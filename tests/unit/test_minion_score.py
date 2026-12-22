@@ -13,12 +13,13 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests"), str(Path(__file__).r
 import test_ailments as ta  # noqa: E402
 import test_client_score as tcs  # noqa: E402
 import test_elemental_ailments as te  # noqa: E402
+import test_jewels as tj  # noqa: E402
 import test_stun as ts  # noqa: E402
 from test_client_score import attack_engine, build, profile  # noqa: E402
-from test_minions import DATA, SPIRIT, V, ZOMBIE  # noqa: E402
+from test_minions import DATA, V, ZOMBIE  # noqa: E402
 
 from pob2opt.catalog import minion_model  # noqa: E402
-from pob2opt.combat import curses, incoming, minion_mods as mm, minions as mn  # noqa: E402
+from pob2opt.combat import incoming, minion_mods as mm, minions as mn  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs, minion_score as ms  # noqa: E402
 
@@ -138,6 +139,25 @@ def test_the_player_stats_that_depend_on_minions():
     total, _, skipped, _ = mm.player_rows(rows, frozenset(), {}, True, False)
     assert total == 0 and len(skipped) == 3
     assert mm.player_rows([("d", "spell_damage_+%_if_minion_died_recently", 15)], frozenset({mm.DIED}), {}, False, True)[0] == 15
+
+
+def test_every_read_support_scores_with_a_minion():
+    """A support's multiplier reaches the hit as a whole percent: none is refused."""
+    for effect in MODEL["supports"]:
+        for skill in ("RaiseZombiePlayer", "WolfPackPlayer"):
+            score(skill, None, supports=(effect,), count=1)
+    plain, frenzy = score(), score(supports=("SupportFeedingFrenzyPlayer",))
+    assert frenzy.minion["per_hit"] > plain.minion["per_hit"]
+
+
+def test_the_scorer_names_a_row_by_the_raw_stats_source():
+    """The once-only rule compares sources: a passive's, a worn mod's and a jewel's raw source leads to the row of the ordinary score."""
+    b = build(nodes=(1,), items=(tcs.wear("Weapon 1", "bow1"), tcs.wear("Ring 1", "ring1", ("RingFire", [15]))))
+    raw = {src for src, _, _ in SCORER.raw_stats(b)}
+    assert raw == {"passive:1", "item:Ring 1:RingFire"} and raw <= {a[0] for a in SCORER.score(b, profile()).applied}
+    sc, jewels = tj.scorer(), (tj.jewel(),)
+    seen = {src for src, _, _ in sc.raw_stats(build(nodes=(tj.SOCKET_A, tj.SOCKET_B), jewels=jewels)) if src.startswith("jewel:")}
+    assert seen and {ms._scored_source(s) for s in seen} <= {a[0] for a in tj.score(sc, list(jewels)).applied}
 
 
 def test_a_state_the_build_already_declares_counts_once():

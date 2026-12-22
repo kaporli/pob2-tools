@@ -76,6 +76,10 @@ spawns the same variety is not visible in the client. Two independent checks agr
 Summon Ancestral Warrior, and the oracle below agrees on all 28 skills it names. A skill whose displayed name starts with `[DNT]` is
 left out: the row of Summon Bloodbound Courtesan points at the skeleton warrior, a placeholder.
 
+One conflict in the client: the art rows of Squire Companion and Summon Mercenary Companion name `Companions/SquirePlayerSummoned`, while the one row of
+`MercenaryCompanionVarieties` (Squire) names `SummonedMercenaryCompanionClone`. No code was found that ties that row to a skill, so the art row is
+used. Neither gets a dps here; if the clone is what spawns, their survival numbers are for the wrong monster.
+
 Unresolved, so declared (14): Summon Beast, Tame Beast and Soul Crystal (any monster), Grave Command, Ancestral Spirits (four monsters), Summon
 Bloodbound Courtesan, and Bloodstalker, Curtain Call, Duplicity, Into the Shadows, Shadow Assault, Shadow Extraction, Shadowstep, Shroud, whose
 rows name no monster art.

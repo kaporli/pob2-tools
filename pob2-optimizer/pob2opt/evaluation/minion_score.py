@@ -19,6 +19,7 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from math import floor, inf
 
+from ..catalog import jewels
 from ..catalog.hit_supports import scale
 from ..combat import ailments, conversion, curses, elemental, incoming, leech, minion_mods, minions, modifiers, stun
 from ..combat.defences import defences
@@ -470,7 +471,7 @@ def _score(scorer, build, enemy, scenario, data, model, rule):
     community = scorer._score(build, enemy, probe)
     # a stat whose words the build declares is already in that score: counted once
     held = {source for source, name, kind, _ in community.applied if (name, kind) == ("Damage", "INC")}
-    applied = {(src, st) for src, st, _ in rows if src in held and minion_mods.PLAYER_WORDS.get(st) in build.conditions | set(dict(build.counts))}
+    applied = {(src, st) for src, st, _ in rows if _scored_source(src) in held and minion_mods.PLAYER_WORDS.get(st) in build.conditions | set(dict(build.counts))}
     inc, p_used, p_skipped, sharing = minion_mods.player_rows(rows, scenario.conditions, counts, "Attack" in tags, "Spell" in tags, applied)
     if "minion" in sharing or ("companion" in sharing and "Companion" in skill.types):
         inc += m.get("damage_inc")
@@ -587,6 +588,14 @@ def _score(scorer, build, enemy, scenario, data, model, rule):
     notes += ["minion spells, area hits, movement, projectiles and pathing: not modeled", "the minions always attack the one target in range"]
     return MinionScore("scored", (), dps, player_dps, minion_dps, attacked, report, count, limit, duration, per_summon, revive, summon.spirit,
                        factors, ail or None, effects, command, player, shade_rep, tuple(sorted(consumed, key=str)), tuple(sorted(skipped, key=str)), tuple(notes), rule)
+
+
+def _scored_source(source):
+    """The name the ordinary score gives a `raw_stats` source: only a jewel's differs (jewel:<node>:<mod> is item:Jewel <node>:<mod>)."""
+    if not source.startswith("jewel:"):
+        return source
+    _, node, mod = source.split(":", 2)
+    return f"item:{jewels.slot(node)}:{mod}"
 
 
 def _shade_stat(stat):

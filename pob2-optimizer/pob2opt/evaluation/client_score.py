@@ -540,7 +540,7 @@ class ClientScorer:
     delivery = None  # #361 (opt-in): the catalog.delivery/1 snapshot, set by `from_client` for a "delivery" hash
     skill_geometry = None  # #361 (opt-in): the catalog.skill_geometry/4 snapshot, set with it (hash "skill_geometry")
 
-    minion_model = None  # #330 (opt-in): the catalog.minion_model/1 snapshot, set by `from_client` for a "minion_model" hash
+    minion_model = None  # #330 (opt-in): the catalog.minion_model/2 snapshot, set by `from_client` for a "minion_model" hash
 
     def score_minions(self, build: Build, enemy: EnemyProfile, scenario):
         """The score of the build's minions with its own hit (#330, opt-in; needs the minions, minion_model, ailments, elemental and stun

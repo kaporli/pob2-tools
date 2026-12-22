@@ -310,7 +310,7 @@ def final_percent(values):
     total = Fraction(100)
     for v in values:
         total = total * (100 + v) / 100
-    return rnd(total)
+    return int(rnd(total))
 
 
 def _applies(scope, stat, data, rows, minion_type, skill):
