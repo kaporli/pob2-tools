@@ -19,6 +19,7 @@ from pob2opt.catalog import movement as catalog  # noqa: E402
 from pob2opt.combat import movement as model  # noqa: E402
 from pob2opt.combat import uptime  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
+from pob2opt.evaluation import movement_score  # noqa: E402
 
 OT = "Pathfinding\n{\n\tbase_speed = 37\n}\nStats\n{\n\tbase_presence_radius = 40\n\tsprint_movement_speed_+% = 50\n}\n"
 WORDS = {"increased": "{0}% increased Movement Speed "}
@@ -56,13 +57,13 @@ def tables():
         "BaseItemTypes": [{"Id": "plate"}, {"Id": "robe"}],
         "ArmourTypes": [{"BaseItemType": 0, "IncreasedMovementSpeed": -500}, {"BaseItemType": 1, "IncreasedMovementSpeed": 0}],
         "GrantedEffects": [effect("fire", 0), effect("DodgeRollPlayer", 1, 750), effect("blink", 2, 700), effect("charge", 3),
-                           effect("mobility", 4), effect("other", 5)],
+                           effect("mobility", 4), effect("other", 5), effect("free", 6)],
         "GrantedEffectsPerLevel": [{"GrantedEffect": 2, "Level": 1, "StoredUses": 1, "Cooldown": 4000},
                                    {"GrantedEffect": 3, "Level": 1, "StoredUses": 0, "Cooldown": 0},
                                    {"GrantedEffect": 0, "Level": 1, "StoredUses": 0, "Cooldown": 0}],
         "GrantedEffectStatSets": [stat_set({catalog.ACTION: -70, catalog.RAMP: 160, catalog.LOCK: 50}, (catalog.MOVES,)),
                                   stat_set({catalog.ROLL: 46}), stat_set({}), stat_set({catalog.CHARGE[0]: 90, catalog.CHANNEL: 500}),
-                                  stat_set({catalog.SUPPORT_PENALTY[0]: -25}), stat_set({})],
+                                  stat_set({catalog.SUPPORT_PENALTY[0]: -25}), stat_set({}), stat_set({}, (catalog.MOVES,))],
         "GrantedEffectStatSetsPerLevel": [{"StatSet": 2, "GemLevel": 1, "FloatStats": [], "BaseResolvedValues": [],
                                            "AdditionalStats": [N[catalog.BLINK]], "AdditionalStatsValues": [40]}]}
 
@@ -83,9 +84,10 @@ def got(*pairs):
 
 def test_the_snapshot_holds_speeds_penalties_and_the_effects_that_carry_a_movement_stat():
     assert (SNAP["base_speed"], SNAP["sprint_pct"], SNAP["armour_permyriad"]) == (37, 50, {"plate": -500})
-    assert set(SNAP["effects"]) == {"fire", "DodgeRollPlayer", "blink", "charge", "mobility"}
+    assert set(SNAP["effects"]) == {"fire", "DodgeRollPlayer", "blink", "charge", "mobility", "free"}
     assert SNAP["effects"]["blink"]["uses"] == {"1": [4000, 1]} and "uses" not in SNAP["effects"]["fire"]
     assert catalog.stats_at(SNAP, "fire", 1) == ({catalog.ACTION: -70, catalog.RAMP: 160, catalog.LOCK: 50}, True)
+    assert catalog.stats_at(SNAP, "free", 1) == ({}, True)  # usable while moving, with no slow
     assert catalog.stats_at(SNAP, "blink", 1) == ({catalog.BLINK: 40}, False) and catalog.stats_at(SNAP, "other", 1) == ({}, False)
 
 
@@ -320,6 +322,41 @@ def test_a_charge_can_land_a_hit():
     move = replace(ROUTE, mode="charge", skill=("fire", 1))
     none, one = (s.score_movement(build(), profile(), replace(move, charge_hits=n)) for n in (0, 1))
     assert one.dps > none.dps and one.travel["damage_per_hit"] == one.community.damage
+
+
+def test_worn_armour_slows_and_can_be_ignored():
+    s = scorer()
+    s.armour = {"plate": {"id": "plate", "name": "Plate", "item_class": "Body Armour", "armour": 100, "evasion": 0, "energy_shield": 0, "ward": 0}}
+    items = (*build().items, {"slot": "Body Armour", "base_id": "plate", "mods": []})
+    worn = s.score_movement(build(items=items), profile(), ROUTE)
+    assert worn.status == "scored", worn.reasons
+    assert worn.speed["units_per_s"] == pytest.approx(37 * 0.95) and worn.speed["armour"] == [("Body Armour", "plate", -500)]
+    free = s.score_movement(build(items=items), profile(), replace(ROUTE, uptime=stats(("ignore_armour_movement_penalties", 1))))
+    assert free.speed["units_per_s"] == 37 and [c[1] for c in free.consumed] == ["ignore_armour_movement_penalties"]
+
+
+def test_dual_wield_is_scored_and_holds_its_condition():
+    from test_chayula_engine import HANDS, two_bows
+    out = scorer().score_movement(two_bows(hands=HANDS), profile(), replace(ROUTE, uptime=stats(("movement_speed_+%_while_dual_wielding", 10))))
+    assert out.status == "scored", out.reasons
+    assert out.speed["total_percent"] == 10 and out.conditions[0]["basis"] == "sources"
+
+
+def test_socketed_movement_stats_are_read_with_the_items_effect():
+    class Soc:
+        bases, effect, gate_nodes = {"boots": "Boots"}, {"Rune": "local_rune_effect_+%"}, frozenset({7})
+        cores = {"core": {"type": "Rune"}}
+
+        def rows_for(self, core, cls):
+            return [{"stats": [HASTE, ("other", 1)], "bonded": [("sprint_movement_speed_+%", 10)]}]
+
+    class Gear(dict):
+        socketables = Soc()
+    s = type("S", (), {"gear": Gear(m={"stats": [("local_rune_effect_+%", 0)]})})()
+    item = {"slot": "Boots", "base_id": "boots", "mods": [{"mod_id": "m", "values": (50,)}], "soul_cores": ("core",)}
+    src = "item:Boots:socket0:core"
+    assert movement_score.socketed_rows(s, build(items=(item,), nodes=())) == [(src, HASTE[0], 45)]
+    assert movement_score.socketed_rows(s, build(items=(item,), nodes=(7,)))[1] == (src, "sprint_movement_speed_+%", 15)
 
 
 def test_refusals_say_why():

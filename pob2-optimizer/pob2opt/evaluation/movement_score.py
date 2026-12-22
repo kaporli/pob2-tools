@@ -74,13 +74,33 @@ def armour_permyriad(scorer, build):
     return out
 
 
+def socketed_rows(scorer, build):
+    """[(source, stat, value)] of the movement stats of socketed runes, idols and soul cores (a gear index with a socketables snapshot), with
+    the item's "increased effect" of that type and the Bonded stats when a gate node is allocated. A fractional value is left out."""
+    soc = getattr(scorer.gear, "socketables", None)
+    out = []
+    for item in build.items if soc is not None else ():
+        cls = soc.bases.get(item.get("base_id"))
+        own = [(st, v) for mod in item["mods"] if mod["mod_id"] in scorer.gear
+               for (st, _), v in zip(scorer.gear[mod["mod_id"]]["stats"], mod.get("values") or ())]
+        for n, core in enumerate(item.get("soul_cores", ()) if cls else ()):
+            kind = soc.cores[core]["type"]
+            percent = 100 + sum(v for st, v in own if st == soc.effect.get(kind))
+            for row in soc.rows_for(core, cls):
+                for st, v in (*row["stats"], *(row["bonded"] if soc.gate_nodes & set(build.nodes) else ())):
+                    if st in catalog.VOCAB and v * percent % 100 == 0:
+                        out.append((f"item:{item['slot']}:socket{n}:{core}", st, v * percent // 100))
+    return out
+
+
 def uptimes(scorer, build, enemy, scenario, base, probe, phrases):
     """({phrase: uptime or average count}, [report]) from the uptime model. "Killed Recently" is left out unless declared."""
     from ..combat import uptime as up
     if not phrases:
         return {}, []
     snap = scorer.uptime
-    stats, missing = scorer._uptime_stats(build, scenario, snap)
+    worn = tuple({**i, "soul_cores": tuple(c for c in i.get("soul_cores", ()) if c in snap["soul_cores"])} for i in build.items)
+    stats, missing = scorer._uptime_stats(replace(build, items=worn), scenario, snap)
     if missing:
         raise ValueError("; ".join(missing))
     if scenario.derive_kills:
@@ -224,14 +244,16 @@ def score_movement(scorer, build, enemy, sc) -> MovementScore:
 
     if community.status != "scored":
         return refuse("community score refused", *community.reasons)
-    if not {"totals", "crit_pct", "melee"} <= set(probe):
-        return refuse("movement: dual wield (Build.hands) is not read")
+    if build.hands:  # the hands share the defences; the use time is the first hand's
+        first = {}
+        scorer._score_one(build, enemy, first, hand=build.hands[0])
+        probe = {**first, **probe}
     life = sc.life
     if life is None:
         if not scorer.monsters or build.enemy_level not in scorer.monsters:
             return refuse("movement: no life declared and no monster of Build.enemy_level")
         life = int(scorer.monsters[build.enemy_level].life)
-    rows = list(scorer.raw_stats(build)) + [(f"declared:{label}", st, v) for st, v, label in sc.uptime.stats]
+    rows = list(scorer.raw_stats(build)) + socketed_rows(scorer, build) + [(f"declared:{label}", st, v) for st, v, label in sc.uptime.stats]
     if sc.mode == "sprint" and any(st == "cannot_sprint" and v for _, st, v in rows):
         return refuse("movement: the build cannot sprint")
     worn = armour_permyriad(scorer, build)

@@ -74,7 +74,8 @@ the blinks: cast 700 ms; cooldown and distance per level. `CooldownNotRecoverDur
    uptime replaces this.
 4. The penalties of a body armour and a shield add before the one factor. The executable reads one stat; that both pieces give that same
    stat was not traced.
-5. A skill without the locked share stat is slowed for its whole use. A skill without `can_perform_skill_while_moving` covers nothing.
+5. A skill without the locked share stat is slowed for its whole use. A skill without `can_perform_skill_while_moving` covers nothing; one
+   with it and no slow stat moves at full speed.
 6. The average multiplier is taken once the use cycle repeats, starting from full speed. The ramp runs in real time.
 7. A part takes the primary stat set's action movement stats, overlaid by its own.
 8. A blink takes its table cast time, with no cast speed. Uses regained in the fight are ready when the leg starts; those left over from
@@ -100,3 +101,4 @@ the blinks: cast 700 ms; cooldown and distance per level. `CooldownNotRecoverDur
 * Penalties while a shield is raised or a weapon is readied (0x26424a0 reads them).
 * Leap Slam, Rake, Rending Dash and the other leaps and dashes: their time and distance rules were not traced.
 * The cooldown travel skills share: one travel skill per route.
+* Socketed stats whose scaled value is a fraction, as in the hit model.

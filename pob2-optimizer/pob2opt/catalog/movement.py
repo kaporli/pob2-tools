@@ -130,7 +130,8 @@ def check_popups(popups, char):
 
 def project_effects(tables):
     """{effect id: {"parts": {part: {"constants", "levels", "flags"}}, travel effects also "cast_ms", "cooldown_while_active" and
-    "uses": {level: [cooldown ms, stored uses]}}} for each effect with a stat of `EFFECT_STATS`."""
+    "uses": {level: [cooldown ms, stored uses]}}} for each effect with a stat of `EFFECT_STATS` or the
+    flag that it can be used while moving."""
     ids = [r["Id"] for r in tables["Stats"]]
     wanted = {i: n for i, n in enumerate(ids) if n in EFFECT_STATS}
     flag = ids.index(MOVES)
@@ -148,8 +149,9 @@ def project_effects(tables):
                 continue
             const = {wanted[s]: v for s, v in zip(sets[ref]["ConstantStats"], sets[ref]["ConstantStatsValues"]) if s in wanted}
             levels = by_set.get(ref, {})
-            if const or levels:
-                parts[str(k)] = {"constants": const, "levels": levels, "flags": [MOVES] if flag in sets[ref]["ImplicitStats"] else []}
+            moves = flag in sets[ref]["ImplicitStats"]
+            if const or levels or moves:
+                parts[str(k)] = {"constants": const, "levels": levels, "flags": [MOVES] if moves else []}
         if not parts:
             continue
         out[effect["Id"]] = {"parts": parts}

@@ -9,7 +9,7 @@ analysis only).
 | `real-score.json` | `scripts/check_movement_score.py`: route scores of a level 90 Witch on the live client snapshots |
 | `oracle-rows.json` | `scripts/check_movement_pob.py` (check only): the walking speed total against PoB 0.26.0, 9 of 9 rows; PoB rounds to a tenth of a percent, the client rule to a whole one |
 
-`catalog.movement/1` SHA-256: `47b5e97a0e70025af2dcc68507ace0ed729d879a98709d95ff8ae88d8720c768`. Reproduce:
+`catalog.movement/1` SHA-256: `a1d371d37fd77f1c8cb89258c031a7f10412b2a776589f970d59b23cac16c57b`. Reproduce:
 
 ```
 python -m pob2opt.catalog.movement --install <PoE2 Steam dir> --tools <client tools>
