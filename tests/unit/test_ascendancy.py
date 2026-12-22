@@ -287,7 +287,8 @@ def test_inevitable_and_concentration_multiply_the_hit(monkeypatch):
 
 def test_claims_are_disjoint_and_known():
     m, d, p = set(A.claims()), set(A.declared_claims()), set(A.partial_claims())
-    assert not m & d and not (m | d) & p and m | d | p == set(A.VOCAB) == A._KNOWN
+    assert not m & d and not (m | d) & p and (m | d | p) - {A.GATE} == set(A.VOCAB) == A._KNOWN
+    assert A.GATE in m and A.GATE not in A._KNOWN  # read by `modifiers.collect`, not by a plan
 
 
 def popups():

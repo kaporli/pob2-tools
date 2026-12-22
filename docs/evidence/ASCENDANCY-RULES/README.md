@@ -41,5 +41,6 @@ is read by the socketables path: a build with a Bonded line in the Body Armour g
 `stat-reads.json` has 15 stats without a reference (no load of the index, no registration, no list): the effect of Small Passives and of rings and
 amulets, the Jade maximum and build up time, damage from Mana while it is higher than Life, the delayed share of the Chronomancer, Life loss over 4 s,
 the three per linked support stats, lucky physical damage, Tailwind on skill use, Concentration and its drain, the Adaptation gain. Searched by stat
-id and index in the stat index, and by id in the client dump: their rule is the stat description or the keyword popup. That is not proof that the
+id and index in the stat index, and by id in every file of the client dump: they occur only in `Stats`, the nodes and mods that hold them, their
+descriptions, a buff definition (Jade maximum) and a timer row (Jade build up). Their rule is the stat description or the keyword popup. That is not proof that the
 server applies them as worded.
