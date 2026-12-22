@@ -62,7 +62,7 @@ them; the others marked text are read by code that only shows or tests them. Eve
 | Damage taken is unlucky; critical chance against you is unlucky | exe 0x277bed9 for damage; "Unlucky" popup: rolled twice, the worse result used |
 | Damage of one type taken as another | text and the existing `taken_as` model |
 | Elemental damage taken per matching Adaptation | exe 0x2774689: one factor of value x count; maximum exe 0x272d9c0; "Adaptation" popup |
-| Jade | "Jade" popup |
+| Jade | exe 0x273a210: percent x stacks joins the other additional physical damage reduction; "Jade" popup |
 | Glancing Blows | popup: evade is unlucky, deflect lucky |
 | Critical damage bonus against you: Pain Attunement, no bonus while red supports are the most | popup and text |
 
@@ -88,7 +88,7 @@ them; the others marked text are read by code that only shows or tests them. Eve
 | Physical damage is lucky | text, "Lucky" popup |
 | Tailwind on skill use, Arcane Surge always on | popups; exe 0x2643016 for Arcane Surge |
 | More damage as the target loses Concentration | text of the three stats |
-| Pain Attunement, Wildsurge Incantation | popups |
+| Pain Attunement, Wildsurge Incantation | popups; exe 0x2769b70 (20%) |
 
 ## Model choices
 
@@ -112,8 +112,9 @@ them; the others marked text are read by code that only shows or tests them. Eve
 12. Inevitable critical hits: chance 100%, bonus x p / (1 - (1 - p) q), q = 1 - the less per failed roll.
 13. Supports socketed in other skills are unknown to a one skill score. `Build.counts["Red Support Gem Socketed"]` (Green, Blue) declares them;
     else only the skill's own supports count.
-14. Enemy accuracy falls only with a declared `Build.distance`. Pain Attunement's damage needs a declared Low Life condition; its critical
-    damage part is always on.
+14. Enemy accuracy falls only with a declared `Build.distance`. Pain Attunement's damage (20% in the popup and at exe
+    0x2769b70) needs a declared Low Life condition and takes the enemy to hit at least every 8 s; its critical damage part is always on.
+15. The node that lets the Bonded lines of augments apply is read by the opt-in socketables path, not by a plan.
 
 ## Not modeled
 

@@ -117,12 +117,14 @@ PARTIAL = {
     JADE_TIME: "Jade is taken at its maximum, the time to build it up is not in the score",
     WILDSURGE: "read only for the damage of Storm and Plant spells; their duration and cost are not read",
 }
+GATE = "ascendancy_shaman_gain_additional_socketable_mods"  # not read by a plan: `modifiers.collect` reads it with a socketables snapshot
+GATE_READER = "Bonded lines of socketed augments (opt-in, combat.modifiers.collect)"
 VOCAB = tuple(dict.fromkeys((*MODELED, *DECLARED, *PARTIAL)))
 
 
 def claims():
-    """{stat id: reader} of the stats a plan reads as a number that changes a score."""
-    return {s: READER for s in MODELED}
+    """{stat id: reader} of the stats that change a score: those a plan reads, and the gate of the Bonded lines."""
+    return {**{s: READER for s in MODELED}, GATE: GATE_READER}
 
 
 def declared_claims():

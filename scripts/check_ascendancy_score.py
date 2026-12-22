@@ -101,8 +101,12 @@ def builds(sc, snap, enemy):
             b = first([k for k in sorted(sc.replay._supports) if snap["support_colours"].get(k[0]) == colour], b, sc, enemy,
                       lambda x, k: replace(x, supports=x.supports + (k,)))
         out[name] = b
+    fire = mod_of(sc, "base_fire_damage_resistance_%")  # kept on the Boots only, so that fire resistance is below its maximum
+
+    def bare(items):
+        return [{**it, "mods": [m for m in it["mods"] if m != fire]} if it["slot"].startswith("Ring") else it for it in items]
     one = {name: replace(spell, items=tuple({**it, "soul_cores": [first_core(sc, soc, idols, spell, enemy, cores)]} if it["slot"] == "Helmet" else it
-                                            for it in worn((name,), (name,))), resistance_penalty=-60, counts={}) for name in ("energy_shield", "evasion")}
+                                            for it in bare(worn((name,), (name,)))), resistance_penalty=-60, counts={}) for name in ("energy_shield", "evasion")}
     return out, one
 
 

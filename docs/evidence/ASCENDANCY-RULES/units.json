@@ -1,0 +1,4122 @@
+{
+ "schema": "ascendancy-units/1",
+ "units": [
+  {
+   "graph_id": 32905,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid1Notable1",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "ascendancy_disconnected_passives_can_be_allocated_around_allocated_keystones",
+   "status": "missing"
+  },
+  {
+   "graph_id": 5571,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid1Notable2",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "ascendancy_oracle_can_allocate_additional_oracle_only_passives_display",
+   "status": "missing"
+  },
+  {
+   "graph_id": 30904,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid1Notable3",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "hit_damage_remove_from_mana_before_life_while_mana_higher_than_life",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 30904,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid1Notable3",
+   "reader": "combat/defences.py (survival)",
+   "stat": "oracle_maximum_life_+%_final",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 30904,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid1Notable3",
+   "owner": 381,
+   "reason": "Mana is scored only in an opt-in model",
+   "stat": "oracle_maximum_mana_+%_final",
+   "status": "partial"
+  },
+  {
+   "graph_id": 4197,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid1Notable4",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 37782,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid1Notable5",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 52374,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid1Notable6",
+   "owner": 333,
+   "reason": "a rule of totems and other deployed skills",
+   "stat": "last_tremor_duration_ms",
+   "status": "missing"
+  },
+  {
+   "graph_id": 52374,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid1Notable6",
+   "reader": "combat/deployables.py (opt-in deployables model)",
+   "stat": "number_of_additional_totems_allowed",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 52374,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid1Notable6",
+   "owner": 333,
+   "reason": "a rule of totems and other deployed skills",
+   "stat": "skills_used_by_totem_cost_efficiency_+%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 34313,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid1Notable7",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "critical_chance_vs_self_is_unlucky",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 34313,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid1Notable7",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "damage_taken_from_hits_is_unlucky",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 55135,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid1Notable8",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "oracle_hits_eventually_crit_with_critical_strike_multiplier_+%_final_per_failed_roll",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 62523,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable1",
+   "owner": 378,
+   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "stat": "enemies_in_presence_have_exposure",
+   "status": "missing"
+  },
+  {
+   "graph_id": 62523,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable1",
+   "owner": 376,
+   "reason": "damage gained as extra, converted, or ignoring resistance",
+   "stat": "non_skill_base_all_damage_%_to_gain_as_random_element",
+   "status": "missing"
+  },
+  {
+   "graph_id": 28745,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable2",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 56933,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable3",
+   "reader": "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)",
+   "stat": "ascendancy_shaman_spell_damage_+%_final_per_2_rage",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 58646,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable4",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "ascendancy_druid_shaman_elemental_damage_taken_+%_final_per_matching_adaptation",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 58646,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable4",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "ascendancy_shaman_reactive_growth_elemental_damage_taken_+%_final",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 58646,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable4",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "base_max_adaptations",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 58646,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable4",
+   "owner": 381,
+   "reason": "only turns the adaptation rule on",
+   "stat": "gain_X_adaptation_matching_type_when_hit_by_elemental_damage",
+   "status": "partial"
+  },
+  {
+   "graph_id": 61983,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable5",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "adaptation_duration_ms",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 61983,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable5",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "double_adaptation_effect",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 61983,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable5",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "physical_hit_and_dot_damage_%_taken_as_cold",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 61983,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable5",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "physical_hit_and_dot_damage_%_taken_as_fire",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 61983,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable5",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "physical_hit_and_dot_damage_%_taken_as_lightning",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 35762,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable6",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "base_rage_regeneration_rate_per_minute_%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 35762,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable6",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "mana_regeneration_rate_modifiers_apply_to_rage_regeneration",
+   "status": "missing"
+  },
+  {
+   "graph_id": 35762,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable6",
+   "owner": 381,
+   "reason": "Rage maximum and cost; no Rage timeline",
+   "stat": "natures_sustenance_added_rage_cost",
+   "status": "missing"
+  },
+  {
+   "graph_id": 35762,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable6",
+   "owner": 381,
+   "reason": "Rage maximum and cost; no Rage timeline",
+   "stat": "natures_sustenance_additional_maximum_rage",
+   "status": "missing"
+  },
+  {
+   "graph_id": 35762,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable6",
+   "reader": "combat/rage.py (opt-in Rage model, score_uptime)",
+   "stat": "no_inherent_rage_loss",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 16204,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable7",
+   "reader": "Spirit and reservation model (opt-in, combat.spirit, ClientScorer spirit=)",
+   "stat": "spirit_+_per_empty_charm_slot",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 42253,
+   "group": "ascendancy notable",
+   "node": "AscendancyDruid2Notable8",
+   "reader": "Bonded lines of socketed augments (opt-in, combat.modifiers.collect)",
+   "stat": "ascendancy_shaman_gain_additional_socketable_mods",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 65349,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1BlankNotable1",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "dummy_master_at_arms_warband_required",
+   "status": "missing"
+  },
+  {
+   "graph_id": 2714,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1BlankNotable2_",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "dummy_master_at_arms_warband_required",
+   "status": "missing"
+  },
+  {
+   "graph_id": 56149,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1BlankNotable3",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "dummy_master_at_arms_warband_required",
+   "status": "missing"
+  },
+  {
+   "graph_id": 36093,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1BlankNotable4_",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "dummy_master_at_arms_warband_required",
+   "status": "missing"
+  },
+  {
+   "graph_id": 32805,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style1Choice1Notable2",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "gain_X_glory_when_an_enemy_is_killed",
+   "status": "missing"
+  },
+  {
+   "graph_id": 32805,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style1Choice1Notable2",
+   "owner": 361,
+   "reason": "projectiles, aftershocks, splash, repeats or skill limits",
+   "stat": "melee_splash",
+   "status": "missing"
+  },
+  {
+   "graph_id": 32805,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style1Choice1Notable2",
+   "owner": 368,
+   "reason": "a rule of curses, hexes, marks or warcries",
+   "stat": "warcry_empowers_next_x_melee_attacks",
+   "status": "missing"
+  },
+  {
+   "graph_id": 49122,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style1Choice1Notable3",
+   "reader": "timing model (opt-in, score_timing)",
+   "stat": "base_cooldown_speed_+%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 49122,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style1Choice1Notable3",
+   "owner": 370,
+   "reason": "movement while using skills",
+   "stat": "deadeye_movement_speed_penalty_+%_final_while_performing_action",
+   "status": "missing"
+  },
+  {
+   "graph_id": 49122,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style1Choice1Notable3",
+   "owner": 315,
+   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "stat": "master_at_arms_ignite_duration_+%_final",
+   "status": "missing"
+  },
+  {
+   "graph_id": 18378,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style1Choice2Notable2",
+   "owner": 361,
+   "reason": "read only for contact uses of skills that can chain (not CannotChain, base_projectiles_cannot_chain or skill_cannot_chain_from_enemies)",
+   "stat": "base_additional_chain_chance_%",
+   "status": "partial"
+  },
+  {
+   "graph_id": 18378,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style1Choice2Notable2",
+   "owner": 315,
+   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "stat": "number_of_additional_poison_stacks",
+   "status": "missing"
+  },
+  {
+   "graph_id": 18378,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style1Choice2Notable2",
+   "owner": 361,
+   "reason": "projectiles, aftershocks, splash, repeats or skill limits",
+   "stat": "repeatable_attacks_repeat_chance_%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 18262,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style1Choice2Notable3",
+   "owner": 372,
+   "reason": "block, parry, guard, a barrier, or a shade that takes damage first",
+   "stat": "additional_block_%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 18262,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style1Choice2Notable3",
+   "reader": "Spirit and reservation model (opt-in, combat.spirit, ClientScorer spirit=)",
+   "stat": "spirit_+%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 18262,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style1Choice2Notable3",
+   "owner": 361,
+   "reason": "projectiles, aftershocks, splash, repeats or skill limits",
+   "stat": "surpassing_chance_%_for_fissures_to_branch",
+   "status": "missing"
+  },
+  {
+   "graph_id": 52449,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style2Choice1Notable1",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "titan_hand_eruption_%_chance_to_grant_redblade_forge_stack_on_hit",
+   "status": "missing"
+  },
+  {
+   "graph_id": 15479,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style2Choice1Notable2",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "redblade_forge_stack_consumption_creates_forged_mirage",
+   "status": "missing"
+  },
+  {
+   "graph_id": 29066,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style2Choice1Notable3",
+   "owner": 315,
+   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "stat": "ignite_proliferation_radius_15",
+   "status": "missing"
+  },
+  {
+   "graph_id": 15234,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style2Choice1Notable4_",
+   "owner": 373,
+   "reason": "gem quality or levels, or a thrown weapon skill",
+   "stat": "weaponmaster_added_attack_damage_%_of_sacrificed_weapon_fire_damage",
+   "status": "missing"
+  },
+  {
+   "graph_id": 40578,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style2Choice2Notable1_",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "tempest_of_the_mutewind_create_three_tempests",
+   "status": "missing"
+  },
+  {
+   "graph_id": 26959,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style2Choice2Notable2",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "tempest_of_the_mutewind_projectile_destroyed_tempests_release_snowball_nova",
+   "status": "missing"
+  },
+  {
+   "graph_id": 54987,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style2Choice2Notable3",
+   "owner": 344,
+   "reason": "a rule of chill, shock, freeze or electrocute",
+   "stat": "freeze_consumptions_+",
+   "status": "missing"
+  },
+  {
+   "graph_id": 38214,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style2Choice2Notable4",
+   "owner": 373,
+   "reason": "gem quality or levels, or a thrown weapon skill",
+   "stat": "weaponmaster_added_attack_damage_%_of_sacrificed_weapon_cold_damage",
+   "status": "missing"
+  },
+  {
+   "graph_id": 2349,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style2Choice3Notable1_",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "brinerot_conduit_additional_arcing_lightning_chains",
+   "status": "missing"
+  },
+  {
+   "graph_id": 2349,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style2Choice3Notable1_",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "create_2_brinerot_conduits",
+   "status": "missing"
+  },
+  {
+   "graph_id": 5252,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style2Choice3Notable2",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "brinerot_conduit_arcs_on_owner_strike",
+   "status": "missing"
+  },
+  {
+   "graph_id": 9029,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style2Choice3Notable3",
+   "reader": "elemental ailment model (opt-in, score_elemental)",
+   "stat": "base_lightning_damage_can_electrocute",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 9029,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style2Choice3Notable3",
+   "owner": 344,
+   "reason": "a rule of chill, shock, freeze or electrocute",
+   "stat": "enemies_are_shocked_when_electrocuted",
+   "status": "missing"
+  },
+  {
+   "graph_id": 9029,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style2Choice3Notable3",
+   "owner": 344,
+   "reason": "a rule of chill, shock, freeze or electrocute",
+   "stat": "lightning_damage_cannot_shock",
+   "status": "missing"
+  },
+  {
+   "graph_id": 62321,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style2Choice3Notable4",
+   "owner": 373,
+   "reason": "gem quality or levels, or a thrown weapon skill",
+   "stat": "weaponmaster_added_attack_damage_%_of_sacrificed_weapon_lightning_damage",
+   "status": "missing"
+  },
+  {
+   "graph_id": 8478,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style3Choice1Notable2_",
+   "owner": 315,
+   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "stat": "ambushing_strikes_inflict_corrupted_blood_%_damage_dealt",
+   "status": "missing"
+  },
+  {
+   "graph_id": 8478,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style3Choice1Notable2_",
+   "owner": 378,
+   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "stat": "empowered_attacks_inflict_impale_X_times_on_hit",
+   "status": "missing"
+  },
+  {
+   "graph_id": 8478,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style3Choice1Notable2_",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "maximum_darkness",
+   "status": "missing"
+  },
+  {
+   "graph_id": 46444,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style3Choice2Notable2",
+   "owner": 354,
+   "reason": "leech, regeneration, recharge or recovery",
+   "stat": "ascendancy_master_at_arms_strikes_are_vampirically_boosted_once_every_x_ms",
+   "status": "missing"
+  },
+  {
+   "graph_id": 46444,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style3Choice2Notable2",
+   "owner": 378,
+   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "stat": "chance_to_intimidate_enemies_in_presence_on_killing_blow_%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 46444,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style3Choice2Notable2",
+   "owner": 372,
+   "reason": "block, parry, guard, a barrier, or a shade that takes damage first",
+   "stat": "parry_duration_ms_+",
+   "status": "missing"
+  },
+  {
+   "graph_id": 13437,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style3Choice3Notable3",
+   "owner": 315,
+   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "stat": "leech_%_blood_loss_of_target_on_kill",
+   "status": "missing"
+  },
+  {
+   "graph_id": 13437,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style3Choice3Notable3",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "physical_damage_is_lucky",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 13437,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1Style3Choice3Notable3",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "repeat_last_step_of_combo_attack",
+   "status": "missing"
+  },
+  {
+   "graph_id": 30726,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1StyleSelection1",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "dummy_display_weaponmaster_youth",
+   "status": "missing"
+  },
+  {
+   "graph_id": 635,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1StyleSelection2",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "dummy_display_weaponmaster_warband",
+   "status": "missing"
+  },
+  {
+   "graph_id": 34566,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1StyleSelection3",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "dummy_display_weaponmaster_culture",
+   "status": "missing"
+  },
+  {
+   "graph_id": 50042,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1ThreeWeaponSetsNode_",
+   "owner": 352,
+   "reason": "attribute requirements or which items may be worn",
+   "stat": "enable_third_weapon_set",
+   "status": "missing"
+  },
+  {
+   "graph_id": 50042,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist1ThreeWeaponSetsNode_",
+   "owner": 352,
+   "reason": "attribute requirements or which items may be worn",
+   "stat": "global_weapon_attribute_requirements_+%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 52006,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist2Notable1",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 60095,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist2Notable10_",
+   "owner": 372,
+   "reason": "block, parry, guard, a barrier, or a shade that takes damage first",
+   "stat": "gain_guard_equal_to_%_of_damage_blocked_on_block",
+   "status": "missing"
+  },
+  {
+   "graph_id": 7040,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist2Notable5",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 39210,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist2Notable7",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 39210,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist2Notable7",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "gain_X_valour_every_2_seconds_while_rare_unique_monster_in_presence",
+   "status": "missing"
+  },
+  {
+   "graph_id": 39210,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist2Notable7",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "gain_X_valour_per_10_glory_consumed",
+   "status": "missing"
+  },
+  {
+   "graph_id": 14460,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist2Notable8",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "honourbound_blade_gain_shrine_buff_for_x_seconds_when_honourbound",
+   "status": "missing"
+  },
+  {
+   "graph_id": 52121,
+   "group": "ascendancy notable",
+   "node": "AscendancyDuelist2Notable9",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "skill_glory_gain_per_2_seconds",
+   "status": "missing"
+  },
+  {
+   "graph_id": 9294,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress1Notable1",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "gain_additional_crit_chance_from_%_chance_to_hit_over_100",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 41008,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress1Notable2",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "real_weapon_attack_added_physical_damage_%_of_weapon_item_accuracy",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 55796,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress1Notable3",
+   "owner": 378,
+   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "stat": "bloodlust_reveal_weakness",
+   "status": "missing"
+  },
+  {
+   "graph_id": 55796,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress1Notable3",
+   "reader": "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in); scenario input declared",
+   "stat": "damage_+%_final_against_bloodlusting_enemies",
+   "status": "modeled_declared"
+  },
+  {
+   "graph_id": 35187,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress1Notable4",
+   "owner": 370,
+   "reason": "movement while using skills",
+   "stat": "movement_speed_+%_against_bloodlusting_enemies",
+   "status": "missing"
+  },
+  {
+   "graph_id": 35187,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress1Notable4",
+   "reader": "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in); scenario input declared",
+   "stat": "skill_speed_+%_against_bloodlusting_enemies",
+   "status": "modeled_declared"
+  },
+  {
+   "graph_id": 42441,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress1Notable5",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "gain_X_instilling_cold_when_charge_is_consumed",
+   "status": "missing"
+  },
+  {
+   "graph_id": 42441,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress1Notable5",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "gain_X_instilling_fire_when_charge_is_consumed",
+   "status": "missing"
+  },
+  {
+   "graph_id": 42441,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress1Notable5",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "gain_X_instilling_lightning_when_charge_is_consumed",
+   "status": "missing"
+  },
+  {
+   "graph_id": 7979,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress1Notable6",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 7979,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress1Notable6",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "gain_X_instilling_cold_when_charge_is_consumed",
+   "status": "missing"
+  },
+  {
+   "graph_id": 7979,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress1Notable6",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "gain_X_instilling_fire_when_charge_is_consumed",
+   "status": "missing"
+  },
+  {
+   "graph_id": 7979,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress1Notable6",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "gain_X_instilling_lightning_when_charge_is_consumed",
+   "status": "missing"
+  },
+  {
+   "graph_id": 47312,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress1Notable7",
+   "owner": 332,
+   "reason": "a rule of flasks and charms",
+   "stat": "life_mana_flasks_restore_mana_life",
+   "status": "missing"
+  },
+  {
+   "graph_id": 63254,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress1Notable8",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "double_evasion_rating_from_gloves_helmets_boots",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 63254,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress1Notable8",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "halve_evasion_rating_from_body",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 3065,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress1Notable9",
+   "owner": 354,
+   "reason": "read only with an attack leech stat of the resource",
+   "stat": "life_leech_also_recovers_based_on_elemental_damage_types",
+   "status": "partial"
+  },
+  {
+   "graph_id": 41401,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable1",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 41401,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable1",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "vivid_stag_maximum_stag_wisps_allowed",
+   "status": "missing"
+  },
+  {
+   "graph_id": 41401,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable1",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "vivid_stag_metres_travled_per_wisp_gain",
+   "status": "missing"
+  },
+  {
+   "graph_id": 27773,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable2",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "ascendancy_vivid_stag_gain_wisps_on_end",
+   "status": "missing"
+  },
+  {
+   "graph_id": 27773,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable2",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "vivid_stag_damage_%_final_per_cascade",
+   "status": "conditional"
+  },
+  {
+   "graph_id": 27773,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable2",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "vivid_stag_shock_effect_%_final_per_cascade",
+   "status": "missing"
+  },
+  {
+   "graph_id": 62743,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable3",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 765,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable4",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "weapon_damage_%_granted_to_companions",
+   "status": "missing"
+  },
+  {
+   "graph_id": 46070,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable5",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 46070,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable5",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "owl_feather_max_bonus_to_stack",
+   "status": "missing"
+  },
+  {
+   "graph_id": 4367,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable6",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "consume_all_owl_feathers_on_dodge",
+   "status": "missing"
+  },
+  {
+   "graph_id": 4367,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable6",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "owl_feather_gain_frequency_+%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 4367,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable6",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "owl_feather_max_bonus_to_stack",
+   "status": "missing"
+  },
+  {
+   "graph_id": 39887,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable7",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "tame_beast_can_target_unique_beasts",
+   "status": "missing"
+  },
+  {
+   "graph_id": 39887,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable7",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "tame_beasts_unique_damage_+%_final",
+   "status": "conditional"
+  },
+  {
+   "graph_id": 39887,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable7",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "tame_beasts_unique_movement_velocity_+%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 39887,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable7",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "tame_beasts_unique_skill_speed_+%",
+   "status": "conditional"
+  },
+  {
+   "graph_id": 39887,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable7",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "tamed_beasts_randomly_possessed_every_x_ms",
+   "status": "missing"
+  },
+  {
+   "graph_id": 56489,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable8",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "companion_damage_+%_per_socketed_idol",
+   "status": "conditional"
+  },
+  {
+   "graph_id": 56489,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable8",
+   "owner": 351,
+   "reason": "Spirit, reservation or an aura",
+   "stat": "reservation_efficiency_+%_of_skills_per_socketed_idol",
+   "status": "missing"
+  },
+  {
+   "graph_id": 56489,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable8",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "resist_all_elements_%_per_socketed_non_idol_augment",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 28254,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable9",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "ascendancy_bear_companion_life_regeneration_rate_per_minute_%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 28254,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable9",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "ascendancy_bear_companion_takes_%_damage_before_you",
+   "status": "missing"
+  },
+  {
+   "graph_id": 28254,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable9",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "ascendancy_spirit_walker_sacred_notable_taken",
+   "status": "missing"
+  },
+  {
+   "graph_id": 28254,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable9",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "ascendancy_vivid_stag_home_in_on_enemies_within_X_angle_in_front",
+   "status": "missing"
+  },
+  {
+   "graph_id": 28254,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress2Notable9",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "multishot_empowered_central_projectile_drops_feathered_ground_for_duration_ms",
+   "status": "missing"
+  },
+  {
+   "graph_id": 7068,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress3Notable1_",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "equipped_jewellery_effect_of_bonuses_+%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 34785,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress3Notable2",
+   "owner": 352,
+   "reason": "attribute requirements or which items may be worn",
+   "stat": "enable_ring_slot_3",
+   "status": "missing"
+  },
+  {
+   "graph_id": 4891,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress3Notable3_",
+   "reader": "flask model (combat/flasks.py, ClientScorer flasks=, opt-in)",
+   "stat": "num_charm_slots",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 4891,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress3Notable3_",
+   "owner": 332,
+   "reason": "a rule of flasks and charms",
+   "stat": "primalist_charm_charges_gained_+%_final",
+   "status": "missing"
+  },
+  {
+   "graph_id": 18280,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress3Notable4",
+   "owner": 332,
+   "reason": "a rule of flasks and charms",
+   "stat": "drain_%_max_mana_to_activate_expended_charms",
+   "status": "missing"
+  },
+  {
+   "graph_id": 62804,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress3Notable5",
+   "owner": 315,
+   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "stat": "elemental_damage_can_inflict_bleeding",
+   "status": "missing"
+  },
+  {
+   "graph_id": 62804,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress3Notable5",
+   "owner": 315,
+   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "stat": "immune_to_corrupted_blood",
+   "status": "missing"
+  },
+  {
+   "graph_id": 62804,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress3Notable5",
+   "owner": 354,
+   "reason": "leech, regeneration, recharge or recovery",
+   "stat": "life_recovery_rate_+%_per_5%_missing_life",
+   "status": "missing"
+  },
+  {
+   "graph_id": 37046,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress3Notable6",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 37046,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress3Notable6",
+   "reader": "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in); scenario input declared",
+   "stat": "ascendancy_ritualist_damage_+%_final_vs_enemies_affected_by_blood_boil",
+   "status": "modeled_declared"
+  },
+  {
+   "graph_id": 30233,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress3Notable7",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 30233,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress3Notable7",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "head_hunt_without_a_corpse",
+   "status": "missing"
+  },
+  {
+   "graph_id": 38813,
+   "group": "ascendancy notable",
+   "node": "AscendancyHuntress3Notable8",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 15044,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable1",
+   "reader": "Spirit and reservation model (opt-in, combat.spirit, ClientScorer spirit=)",
+   "stat": "tactician_spirit_reservation_+%_final_for_permanent_buffs",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 4086,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable10_",
+   "owner": 333,
+   "reason": "a rule of totems and other deployed skills",
+   "stat": "tactician_grants_aura_to_deployed_totems",
+   "status": "missing"
+  },
+  {
+   "graph_id": 16249,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable2",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "aura_grant_%_base_main_hand_attack_damage_to_nearby_allies",
+   "status": "missing"
+  },
+  {
+   "graph_id": 10371,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable3",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "banners_gain_X_glory_per_second",
+   "status": "missing"
+  },
+  {
+   "graph_id": 10371,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable3",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "skills_maximum_glory_is_double_required_glory",
+   "status": "missing"
+  },
+  {
+   "graph_id": 44746,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable4_",
+   "owner": 378,
+   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "stat": "ascendancy_tactician_suppressing_fire_hit_damage_immobilisation_multiplier_+%_final",
+   "status": "missing"
+  },
+  {
+   "graph_id": 54838,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable5",
+   "owner": 378,
+   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "stat": "all_projectile_damage_can_pin",
+   "status": "missing"
+  },
+  {
+   "graph_id": 54838,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable5",
+   "owner": 378,
+   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "stat": "pin_stops_enemies",
+   "status": "missing"
+  },
+  {
+   "graph_id": 44371,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable6",
+   "owner": 316,
+   "reason": "thorns, or deflection that only the opt-in defence stats read",
+   "stat": "base_deflection_rating_%_of_armour",
+   "status": "missing"
+  },
+  {
+   "graph_id": 44371,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable6",
+   "owner": 315,
+   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "stat": "evasion_rating_%_to_gain_as_ailment_threshold",
+   "status": "missing"
+  },
+  {
+   "graph_id": 32637,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable7",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "double_armour_effect",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 32637,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable7",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "enemy_hits_against_you_have_distance_based_accuracy_falloff",
+   "status": "modeled_declared"
+  },
+  {
+   "graph_id": 32637,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable7",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "maximum_chance_to_evade_is_50%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 32637,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable7",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "maximum_physical_damage_reduction_is_50%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 37523,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable8",
+   "owner": 333,
+   "reason": "a rule of totems and other deployed skills",
+   "stat": "ascendency_tactician_totem_skill_speed_+%_final",
+   "status": "conditional"
+  },
+  {
+   "graph_id": 37523,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable8",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "is_focused_totem",
+   "status": "missing"
+  },
+  {
+   "graph_id": 37523,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable8",
+   "reader": "combat/deployables.py (opt-in deployables model)",
+   "stat": "number_of_additional_totems_allowed",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 37523,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable8",
+   "owner": 333,
+   "reason": "a rule of totems and other deployed skills",
+   "stat": "totem_only_uses_skill_when_owner_attacks",
+   "status": "missing"
+  },
+  {
+   "graph_id": 1988,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary1Notable9_",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 61973,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary2Notable1",
+   "owner": 381,
+   "reason": "a kill threshold; the scorer has no time to kill",
+   "stat": "kill_enemy_on_hit_if_under_10%_life",
+   "status": "missing"
+  },
+  {
+   "graph_id": 17646,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary2Notable2",
+   "owner": 381,
+   "reason": "removes a random share of life on the opening hit; the scorer has no time to kill",
+   "stat": "decimating_strike",
+   "status": "missing"
+  },
+  {
+   "graph_id": 3704,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary2Notable3_",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "%_maximum_life_as_focus",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 3704,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary2Notable3_",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "drain_focus_%_of_damage_dealt_on_hit",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 3704,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary2Notable3_",
+   "owner": 381,
+   "reason": "Concentration returns only after seconds without losing any; the build is taken to keep hitting",
+   "stat": "focus_decay_%_per_minute",
+   "status": "missing"
+  },
+  {
+   "graph_id": 3704,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary2Notable3_",
+   "owner": 381,
+   "reason": "Concentration returns only after seconds without losing any; the build is taken to keep hitting",
+   "stat": "focus_decay_delay_ms",
+   "status": "missing"
+  },
+  {
+   "graph_id": 46535,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary2Notable4",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "witchhunter_up_to_damage_+%_final_against_targets_with_missing_focus",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 38601,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary2Notable5",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 38601,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary2Notable5",
+   "reader": "combat/defences.py (survival)",
+   "stat": "witchhunter_armour_evasion_+%_final",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 6935,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary2Notable6",
+   "owner": 372,
+   "reason": "block, parry, guard, a barrier, or a shade that takes damage first",
+   "stat": "sorcery_ward_applies_to_physical_chaos",
+   "status": "missing"
+  },
+  {
+   "graph_id": 37078,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary2Notable7",
+   "owner": 329,
+   "reason": "a skill triggered by an event",
+   "stat": "witchhunter_chance_to_explode_enemies_for_100%_of_life_as_physical",
+   "status": "missing"
+  },
+  {
+   "graph_id": 11641,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary3Notable1_",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 11641,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary3Notable1_",
+   "owner": 372,
+   "reason": "block, parry, guard, a barrier, or a shade that takes damage first",
+   "stat": "base_maximum_number_of_gemling_barrier_stacks",
+   "status": "missing"
+  },
+  {
+   "graph_id": 30996,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary3Notable3",
+   "owner": 370,
+   "reason": "movement while using skills",
+   "stat": "movement_speed_penalty_+%_final_while_performing_action_if_green_support_count_highest",
+   "status": "missing"
+  },
+  {
+   "graph_id": 30996,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary3Notable3",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "no_self_critical_strike_multiplier_if_red_support_count_highest",
+   "status": "modeled_declared"
+  },
+  {
+   "graph_id": 30996,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary3Notable3",
+   "owner": 353,
+   "reason": "skill cost, cooldown or cast speed of other skills",
+   "stat": "skill_cost_+%_final_if_blue_support_count_highest",
+   "status": "missing"
+  },
+  {
+   "graph_id": 14429,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary3Notable4",
+   "owner": 373,
+   "reason": "gem quality or levels, or a thrown weapon skill",
+   "stat": "ascendancy_gemling_enable_thaumaturgy_quality_stats",
+   "status": "missing"
+  },
+  {
+   "graph_id": 58591,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary3Notable5__",
+   "reader": "combat/modifiers.py, combat/defences.py (attributes feed accuracy and pools)",
+   "stat": "gemling_all_attributes_+%_final",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 58591,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary3Notable5__",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "gemling_double_basic_attribute_bonuses",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 53108,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary3Notable6",
+   "owner": 352,
+   "reason": "attribute requirements or which items may be worn",
+   "stat": "gem_requirements_can_be_satisfied_by_highest_attribute",
+   "status": "missing"
+  },
+  {
+   "graph_id": 57819,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary3Notable7",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "skills_gain_critical_strike_chance_+%_per_sockted_or_adjacent_blue_support_gem",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 57819,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary3Notable7",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "skills_gain_damage_+%_per_sockted_or_adjacent_red_support_gem",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 57819,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary3Notable7",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "skills_gain_skill_speed_+%_per_sockted_or_adjacent_green_support_gem",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 36728,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary3Notable8",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "maximum_cold_resistance_+1_per_X_corresponding_support",
+   "status": "modeled_declared"
+  },
+  {
+   "graph_id": 36728,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary3Notable8",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "maximum_fire_resistance_+1_per_X_corresponding_support",
+   "status": "modeled_declared"
+  },
+  {
+   "graph_id": 36728,
+   "group": "ascendancy notable",
+   "node": "AscendancyMercenary3Notable8",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "maximum_lightning_resistance_+1_per_X_corresponding_support",
+   "status": "modeled_declared"
+  },
+  {
+   "graph_id": 41751,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk1Notable1_",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "add_X_ms_to_energy_shield_recharge_delay_per_combo_spent",
+   "status": "missing"
+  },
+  {
+   "graph_id": 41751,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk1Notable1_",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "additional_combo_gain_on_hit",
+   "status": "missing"
+  },
+  {
+   "graph_id": 61586,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk1Notable2",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "can_gain_combo_from_any_attack_hit",
+   "status": "missing"
+  },
+  {
+   "graph_id": 61586,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk1Notable2",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "share_combo_across_weapon_sets_and_weapon_types",
+   "status": "missing"
+  },
+  {
+   "graph_id": 19370,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk1Notable3",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 17356,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk1Notable4",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 39552,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk1Notable5",
+   "owner": 352,
+   "reason": "attribute requirements or which items may be worn",
+   "stat": "enable_chakras",
+   "status": "missing"
+  },
+  {
+   "graph_id": 51546,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk1Notable6",
+   "owner": 381,
+   "reason": "stacks come from immobilising enemies and hold 20 s; no source of their number in the scorer",
+   "stat": "chance_%_to_gain_one_stone_skin_stack_on_immobilising",
+   "status": "missing"
+  },
+  {
+   "graph_id": 51546,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk1Notable6",
+   "owner": 381,
+   "reason": "stacks come from immobilising enemies and hold 20 s; no source of their number in the scorer",
+   "stat": "stone_skin_duration_ms",
+   "status": "missing"
+  },
+  {
+   "graph_id": 51546,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk1Notable6",
+   "owner": 381,
+   "reason": "stacks come from immobilising enemies and hold 20 s; no source of their number in the scorer",
+   "stat": "stone_skin_grants_attack_damage_+%_final_you_use_yourself",
+   "status": "missing"
+  },
+  {
+   "graph_id": 51546,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk1Notable6",
+   "owner": 381,
+   "reason": "stacks come from immobilising enemies and hold 20 s; no source of their number in the scorer",
+   "stat": "stone_skin_grants_damage_reduction_life_threshold_%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 51546,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk1Notable6",
+   "owner": 381,
+   "reason": "stacks come from immobilising enemies and hold 20 s; no source of their number in the scorer",
+   "stat": "stone_skin_grants_damage_taken_+%_final",
+   "status": "missing"
+  },
+  {
+   "graph_id": 51546,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk1Notable6",
+   "owner": 381,
+   "reason": "stacks come from immobilising enemies and hold 20 s; no source of their number in the scorer",
+   "stat": "stone_skin_grants_stun_threshold_+%_final",
+   "status": "missing"
+  },
+  {
+   "graph_id": 51546,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk1Notable6",
+   "owner": 381,
+   "reason": "stacks come from immobilising enemies and hold 20 s; no source of their number in the scorer",
+   "stat": "stone_skin_maximum_stacks",
+   "status": "missing"
+  },
+  {
+   "graph_id": 1739,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk1Notable7",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 39595,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk1Notable8",
+   "owner": 352,
+   "reason": "attribute requirements or which items may be worn",
+   "stat": "ascendancy_hand_wraps",
+   "status": "missing"
+  },
+  {
+   "graph_id": 39595,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk1Notable8",
+   "reader": "item properties (opt-in, catalog.item_properties)",
+   "stat": "ignore_attribute_requirements_for_gloves",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 8143,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk2Notable1_",
+   "reader": "Spirit and reservation model (opt-in, combat.spirit, ClientScorer spirit=)",
+   "stat": "+1_spirit_per_X_energy_shield_on_body_armour",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 8143,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk2Notable1_",
+   "reader": "Spirit and reservation model (opt-in, combat.spirit, ClientScorer spirit=)",
+   "stat": "+1_spirit_per_X_evasion_rating_on_body_armour",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 8143,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk2Notable1_",
+   "reader": "Spirit and reservation model (opt-in, combat.spirit, ClientScorer spirit=)",
+   "stat": "cannot_gain_spirit_from_equipment",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 65173,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk2Notable2_",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "evasion_rating_also_reduces_physical_damage",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 65173,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk2Notable2_",
+   "reader": "combat/defences.py (survival)",
+   "stat": "master_of_elements_evasion_rating_+%_final",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 7621,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk2Notable3",
+   "owner": 344,
+   "reason": "a rule of chill, shock, freeze or electrocute",
+   "stat": "chance_%_to_create_shocking_ground_on_shock",
+   "status": "missing"
+  },
+  {
+   "graph_id": 7621,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk2Notable3",
+   "owner": 376,
+   "reason": "damage gained as extra, converted, or ignoring resistance",
+   "stat": "non_skill_base_all_damage_%_to_gain_as_lightning",
+   "status": "missing"
+  },
+  {
+   "graph_id": 23587,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk2Notable4",
+   "owner": 344,
+   "reason": "a rule of chill, shock, freeze or electrocute",
+   "stat": "create_chilling_ground_on_freeze",
+   "status": "missing"
+  },
+  {
+   "graph_id": 23587,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk2Notable4",
+   "owner": 376,
+   "reason": "damage gained as extra, converted, or ignoring resistance",
+   "stat": "non_skill_base_all_damage_%_to_gain_as_cold",
+   "status": "missing"
+  },
+  {
+   "graph_id": 64031,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk2Notable5",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 64031,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk2Notable5",
+   "owner": 315,
+   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "stat": "gain_unbound_ailment_stacks",
+   "status": "missing"
+  },
+  {
+   "graph_id": 63713,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk2Notable6",
+   "owner": 376,
+   "reason": "damage gained as extra, converted, or ignoring resistance",
+   "stat": "critical_strikes_ignore_positive_elemental_resistances",
+   "status": "missing"
+  },
+  {
+   "graph_id": 52448,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk2Notable7_",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 52448,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk2Notable7_",
+   "owner": 329,
+   "reason": "a skill triggered by an event",
+   "stat": "trigger_wild_strike_on_attack_crit",
+   "status": "missing"
+  },
+  {
+   "graph_id": 12876,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk2Notable8",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 63236,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk2Notable9",
+   "reader": "energy trigger model (opt-in, score_trigger): Energy modifier of the build",
+   "stat": "ascendancy_energy_generated_+%_final",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 63236,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk2Notable9",
+   "reader": "Spirit and reservation model (opt-in, combat.spirit, ClientScorer spirit=)",
+   "stat": "reservation_efficiency_+%_of_meta_skills",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 18826,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk3Notable1",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 34567,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk3Notable10",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 25781,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk3Notable3_",
+   "owner": 354,
+   "reason": "leech, regeneration, recharge or recovery",
+   "stat": "leech_also_recovers_based_on_chaos_damage_as_well",
+   "status": "missing"
+  },
+  {
+   "graph_id": 59759,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk3Notable4",
+   "reader": "combat/defences.py (survival)",
+   "stat": "base_maximum_chaos_damage_resistance_%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 59759,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk3Notable4",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "chaos_damage_resistance_is_doubled",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 59759,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk3Notable4",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "physical_hit_and_dot_damage_%_taken_as_chaos",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 50098,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk3Notable5",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 52395,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk3Notable6_Choice",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "remnant_effect_+%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 52395,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk3Notable6_Choice",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "remnant_pickup_range_+%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 41076,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk3Notable7",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 41076,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk3Notable7",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "chayulas_teachings_%_damage_to_gain_as_chaos",
+   "status": "missing"
+  },
+  {
+   "graph_id": 41076,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk3Notable7",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "maximum_chayulas_teachings",
+   "status": "missing"
+  },
+  {
+   "graph_id": 41076,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk3Notable7",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "melee_attack_hits_grant_your_clone_chayulas_teachings",
+   "status": "missing"
+  },
+  {
+   "graph_id": 31116,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk3Notable8",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 34817,
+   "group": "ascendancy notable",
+   "node": "AscendancyMonk3Notable9",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 12033,
+   "group": "ascendancy notable",
+   "node": "AscendancyRanger1Notable1",
+   "owner": 361,
+   "reason": "read only for contact uses of projectile skills whose count it can change (not for an area use, a skill without the Projectile type, ProjectilesNumberModifiersNotApplied or a cannot-fork flag)",
+   "stat": "number_of_additional_projectiles",
+   "status": "partial"
+  },
+  {
+   "graph_id": 30,
+   "group": "ascendancy notable",
+   "node": "AscendancyRanger1Notable3",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "gain_tailwind_stack_on_skill_use",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 5817,
+   "group": "ascendancy notable",
+   "node": "AscendancyRanger1Notable4",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 37336,
+   "group": "ascendancy notable",
+   "node": "AscendancyRanger1Notable5_",
+   "reader": "combat/uptime.py (opt-in charge uptime, score_uptime)",
+   "stat": "chance_to_gain_1_more_frenzy_charge_%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 23508,
+   "group": "ascendancy notable",
+   "node": "AscendancyRanger1Notable6",
+   "owner": 363,
+   "reason": "a rule of charges",
+   "stat": "chance_%_to_double_effect_of_removing_frenzy_charges",
+   "status": "missing"
+  },
+  {
+   "graph_id": 59913,
+   "group": "ascendancy notable",
+   "node": "AscendancyRanger1Notable7",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 24226,
+   "group": "ascendancy notable",
+   "node": "AscendancyRanger1Notable8",
+   "owner": 368,
+   "reason": "a rule of curses, hexes, marks or warcries",
+   "stat": "apply_X_critical_weakness_on_consuming_mark",
+   "status": "missing"
+  },
+  {
+   "graph_id": 61991,
+   "group": "ascendancy notable",
+   "node": "AscendancyRanger3Notable1_",
+   "owner": 345,
+   "reason": "stun, slow or crowd control",
+   "stat": "cannot_be_heavy_stunned_while_sprinting",
+   "status": "missing"
+  },
+  {
+   "graph_id": 61991,
+   "group": "ascendancy notable",
+   "node": "AscendancyRanger3Notable1_",
+   "owner": 370,
+   "reason": "movement while using skills",
+   "stat": "deadeye_movement_speed_penalty_+%_final_while_performing_action",
+   "status": "missing"
+  },
+  {
+   "graph_id": 24868,
+   "group": "ascendancy notable",
+   "node": "AscendancyRanger3Notable2",
+   "owner": 345,
+   "reason": "stun, slow or crowd control",
+   "stat": "slows_have_no_potency_on_you",
+   "status": "missing"
+  },
+  {
+   "graph_id": 29074,
+   "group": "ascendancy notable",
+   "node": "AscendancyRanger3Notable4",
+   "owner": 315,
+   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "stat": "double_number_of_poison_you_can_inflict",
+   "status": "missing"
+  },
+  {
+   "graph_id": 29074,
+   "group": "ascendancy notable",
+   "node": "AscendancyRanger3Notable4",
+   "owner": 315,
+   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "stat": "pathfinder_poison_duration_+%_final",
+   "status": "missing"
+  },
+  {
+   "graph_id": 40,
+   "group": "ascendancy notable",
+   "node": "AscendancyRanger3Notable5",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "elemental_damage_reduction_%_from_evasion_rating",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 41619,
+   "group": "ascendancy notable",
+   "node": "AscendancyRanger3Notable6",
+   "owner": 332,
+   "reason": "a rule of flasks and charms",
+   "stat": "life_flask_effects_are_not_removed_at_full_life",
+   "status": "missing"
+  },
+  {
+   "graph_id": 46454,
+   "group": "ascendancy notable",
+   "node": "AscendancyRanger3Notable9",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "display_travellers_wisdom_extra_attribute_options",
+   "status": "missing"
+  },
+  {
+   "graph_id": 12799,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow1Notable1",
+   "reader": "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in); scenario input declared",
+   "stat": "ascendancy_assassin_damage_vs_rare_and_unique_enemies_+%_final",
+   "status": "modeled_declared"
+  },
+  {
+   "graph_id": 12799,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow1Notable1",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "gain_X_reapers_touch_per_monster_power_of_slain_rare_or_unique_enemies",
+   "status": "missing"
+  },
+  {
+   "graph_id": 29307,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow1Notable2",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "gain_X_killstreak_per_monster_power_on_kill",
+   "status": "missing"
+  },
+  {
+   "graph_id": 22050,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow1Notable3",
+   "owner": 315,
+   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "stat": "cannot_poison_enemies_poisoned_by_non_necrotic_poison",
+   "status": "missing"
+  },
+  {
+   "graph_id": 22050,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow1Notable3",
+   "owner": 315,
+   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "stat": "faster_poison_%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 22050,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow1Notable3",
+   "owner": 315,
+   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "stat": "non_necrotic_poison_%_chance_to_reapply_on_expiry",
+   "status": "missing"
+  },
+  {
+   "graph_id": 20159,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow1Notable4",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 1053,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow1Notable5",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "has_ascendancy_assassin_contracts",
+   "status": "missing"
+  },
+  {
+   "graph_id": 19530,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow1Notable6",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 11312,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow1Notable7",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 63282,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow1Notable8",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "base_darkness_regeneration_per_minute",
+   "status": "missing"
+  },
+  {
+   "graph_id": 63282,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow1Notable8",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "darkness_remnants_you_create_grant_X_darkguard_stacks",
+   "status": "missing"
+  },
+  {
+   "graph_id": 29322,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow2Notable1_",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "dummy_description_black_venom_impales",
+   "status": "missing"
+  },
+  {
+   "graph_id": 29322,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow2Notable1_",
+   "owner": 378,
+   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "stat": "impales_are_spectral",
+   "status": "missing"
+  },
+  {
+   "graph_id": 29322,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow2Notable1_",
+   "owner": 378,
+   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "stat": "your_impale_explosions_apply_paralysis",
+   "status": "missing"
+  },
+  {
+   "graph_id": 38263,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow2Notable2",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 38263,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow2Notable2",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "dummy_display_dart_traps",
+   "status": "missing"
+  },
+  {
+   "graph_id": 15622,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow2Notable3",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "dummy_display_cadigans_forge",
+   "status": "missing"
+  },
+  {
+   "graph_id": 15622,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow2Notable3",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "infilitrator_stolen_kalguuran_skill_no_reservation",
+   "status": "missing"
+  },
+  {
+   "graph_id": 15622,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow2Notable3",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "infilitrator_stolen_kalguuran_skill_ward_cost_efficiency_+%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 15622,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow2Notable3",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "ward_+_per_armour_and_evasion_rating_on_body_armour",
+   "status": "missing"
+  },
+  {
+   "graph_id": 15622,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow2Notable3",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "ward_+_per_maximum_energy_shield_on_body_armour",
+   "status": "missing"
+  },
+  {
+   "graph_id": 27091,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow2Notable5",
+   "reader": "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)",
+   "stat": "enemies_you_blind_have_critical_strike_chance_+%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 27091,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow2Notable5",
+   "owner": 378,
+   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "stat": "you_have_stolen_sight_while_blind_enemy_in_your_presence",
+   "status": "missing"
+  },
+  {
+   "graph_id": 58418,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow2Notable6",
+   "reader": "timing model (opt-in, score_timing)",
+   "stat": "added_cooldown_count_if_not_instant",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 58418,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow2Notable6",
+   "reader": "timing model (opt-in, score_timing)",
+   "stat": "base_cooldown_speed_+%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 1226,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow2Notable7",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 1226,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow2Notable7",
+   "owner": 372,
+   "reason": "block, parry, guard, a barrier, or a shade that takes damage first",
+   "stat": "shade_takes_%_damage_before_you",
+   "status": "missing"
+  },
+  {
+   "graph_id": 52001,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow2Notable8",
+   "owner": 361,
+   "reason": "projectiles, aftershocks, splash, repeats or skill limits",
+   "stat": "ascendancy_infiltrator_damage_+%_final_if_detonated_by_detonator",
+   "status": "conditional"
+  },
+  {
+   "graph_id": 52001,
+   "group": "ascendancy notable",
+   "node": "AscendancyShadow2Notable8",
+   "owner": 361,
+   "reason": "projectiles, aftershocks, splash, repeats or skill limits",
+   "stat": "non_persistent_area_fire_skills_are_detonators",
+   "status": "missing"
+  },
+  {
+   "graph_id": 8867,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress1Notable1",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "base_should_have_arcane_surge_from_stat",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 42522,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress1Notable10",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "chance_%_for_extra_infusion_on_infused_remnant_pickup",
+   "status": "missing"
+  },
+  {
+   "graph_id": 39204,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress1Notable2",
+   "owner": 381,
+   "reason": "needs the mean missing Mana",
+   "stat": "arcane_surge_effect_on_self_+%_per_10%_missing_mana",
+   "status": "missing"
+  },
+  {
+   "graph_id": 39204,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress1Notable2",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "base_damage_removed_from_mana_before_life_%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 12882,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress1Notable3",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 12882,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress1Notable3",
+   "owner": 329,
+   "reason": "a skill triggered by an event",
+   "stat": "trigger_elemental_storm_on_crit",
+   "status": "missing"
+  },
+  {
+   "graph_id": 38578,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress1Notable4",
+   "owner": 361,
+   "reason": "projectiles, aftershocks, splash, repeats or skill limits",
+   "stat": "elemental_skill_limit_+",
+   "status": "missing"
+  },
+  {
+   "graph_id": 2857,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress1Notable5",
+   "owner": 344,
+   "reason": "a rule of chill, shock, freeze or electrocute",
+   "stat": "can_apply_additional_shock",
+   "status": "missing"
+  },
+  {
+   "graph_id": 2857,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress1Notable5",
+   "owner": 344,
+   "reason": "a rule of chill, shock, freeze or electrocute",
+   "stat": "stormweaver_shock_effect_+%_final",
+   "status": "missing"
+  },
+  {
+   "graph_id": 39640,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress1Notable6",
+   "reader": "elemental ailment model (opt-in, score_elemental)",
+   "stat": "all_damage_can_shock",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 61985,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress1Notable7",
+   "owner": 344,
+   "reason": "a rule of chill, shock, freeze or electrocute",
+   "stat": "can_apply_additional_chill",
+   "status": "missing"
+  },
+  {
+   "graph_id": 61985,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress1Notable7",
+   "owner": 344,
+   "reason": "a rule of chill, shock, freeze or electrocute",
+   "stat": "elementalist_chill_maximum_magnitude_override",
+   "status": "missing"
+  },
+  {
+   "graph_id": 61985,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress1Notable7",
+   "owner": 344,
+   "reason": "a rule of chill, shock, freeze or electrocute",
+   "stat": "stormweaver_chill_effect_+%_final",
+   "status": "missing"
+  },
+  {
+   "graph_id": 18849,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress1Notable8",
+   "reader": "elemental ailment model (opt-in, score_elemental)",
+   "stat": "all_damage_can_chill",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 49189,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress1Notable9",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "remnant_pickup_range_+%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 49189,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress1Notable9",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "remnants_you_create_reappear_X_ms_after_being_collected",
+   "status": "missing"
+  },
+  {
+   "graph_id": 26638,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress2Notable1_",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 58747,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress2Notable2",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 42035,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress2Notable3",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 28153,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress2Notable4",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "chronomancer_damage_taken_+%_final",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 28153,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress2Notable4",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "chronomancer_take_%_of_hit_damage_4_seconds_after_being_hit",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 10987,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress2Notable5",
+   "owner": 361,
+   "reason": "projectiles, aftershocks, splash, repeats or skill limits",
+   "stat": "ascendancy_spell_deja_vu_skill_echo_chance_%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 10987,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress2Notable5",
+   "owner": 361,
+   "reason": "projectiles, aftershocks, splash, repeats or skill limits",
+   "stat": "ascendancy_spell_deja_vu_spell_%_chance_to_reoccur_an_additional_time",
+   "status": "missing"
+  },
+  {
+   "graph_id": 3605,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress2Notable6",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 49049,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress2Notable7",
+   "owner": 345,
+   "reason": "stun, slow or crowd control",
+   "stat": "ascendancy_chronomancer_apex_of_the_moment_base_slow_aura_value",
+   "status": "missing"
+  },
+  {
+   "graph_id": 10731,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress2Notable8",
+   "owner": 361,
+   "reason": "projectiles, aftershocks, splash, repeats or skill limits",
+   "stat": "chronomancer_grant_area_of_effect_+%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 10731,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress2Notable8",
+   "owner": 353,
+   "reason": "skill cost, cooldown or cast speed of other skills",
+   "stat": "chronomancer_grant_cast_speed_+%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 56857,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable1",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "current_energy_shield_%_as_physical_damage_reduction",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 10561,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable10_",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 43426,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable11",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 45602,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable12_",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 23265,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable13",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 25653,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable14",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 36109,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable15",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 64591,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable16",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 25683,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable17",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 14131,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable18",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 46091,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable2",
+   "owner": 354,
+   "reason": "leech, regeneration, recharge or recovery",
+   "stat": "djinn_ascendancy_energy_shield_recharge_rate_+%_final_on_low_energy_shield",
+   "status": "missing"
+  },
+  {
+   "graph_id": 46091,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable2",
+   "reader": "combat/leech.py (opt-in leech, regeneration and recovery, ClientScorer(leech=))",
+   "stat": "energy_shield_recharge_starts_X_ms_sooner",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 2810,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable3",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "elemental_damage_removed_from_mana_before_life_%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 20701,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable5_",
+   "owner": 352,
+   "reason": "attribute requirements or which items may be worn",
+   "stat": "can_equip_staff_with_focus",
+   "status": "missing"
+  },
+  {
+   "graph_id": 20701,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable5_",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "focus_mod_effect_+%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 36891,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable6",
+   "owner": 380,
+   "reason": "a rule of jewels",
+   "stat": "ascendancy_non_unique_jewel_radius_+%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 32705,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable7",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 13289,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable8",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 34207,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable9",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 34207,
+   "group": "ascendancy notable",
+   "node": "AscendancySorceress3Notable9",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "ascendancy_enable_fire_djinn_passive",
+   "status": "missing"
+  },
+  {
+   "graph_id": 42275,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior1Notable1",
+   "owner": 361,
+   "reason": "aftershocks",
+   "stat": "your_slam_aftershock_chance_%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 3762,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior1Notable2",
+   "owner": 361,
+   "reason": "projectiles, aftershocks, splash, repeats or skill limits",
+   "stat": "ancestral_slam_every_other_slam",
+   "status": "missing"
+  },
+  {
+   "graph_id": 59540,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior1Notable3",
+   "owner": 361,
+   "reason": "aftershocks",
+   "stat": "num_cascade_aftershocks_every_third_slam",
+   "status": "missing"
+  },
+  {
+   "graph_id": 59372,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior1Notable4",
+   "owner": 378,
+   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "stat": "crushing_blow",
+   "status": "missing"
+  },
+  {
+   "graph_id": 59372,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior1Notable4",
+   "reader": "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in)",
+   "stat": "titan_damage_+%_final_against_heavy_stunned_enemies",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 30115,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior1Notable5",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "small_passives_effect_+%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 60634,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior1Notable6",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "titan_expanded_main_inventory",
+   "status": "missing"
+  },
+  {
+   "graph_id": 12000,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior1Notable7",
+   "reader": "combat/defences.py (survival)",
+   "stat": "titan_maximum_life_+%_final",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 24807,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior1Notable8",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "ascendancy_titan_damage_reduction_rating_from_body_armour_+%_final",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 58704,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior2Notable1",
+   "owner": 378,
+   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "stat": "armour_break_damage_%_dealt_as_armour_break",
+   "status": "missing"
+  },
+  {
+   "graph_id": 36659,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior2Notable2",
+   "owner": 378,
+   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "stat": "fully_broken_armour_and_sundered_armour_you_inflict_applies_to_all_damage",
+   "status": "missing"
+  },
+  {
+   "graph_id": 36659,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior2Notable2",
+   "owner": 378,
+   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "stat": "warbringer_overbreak_armour",
+   "status": "missing"
+  },
+  {
+   "graph_id": 6127,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior2Notable3",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 6127,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior2Notable3",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "additional_physical_damage_reduction_%_per_jade",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 6127,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior2Notable3",
+   "owner": 381,
+   "reason": "Jade is taken at its maximum, the time to build it up is not in the score",
+   "stat": "buildup_jade_every_x_ms",
+   "status": "partial"
+  },
+  {
+   "graph_id": 6127,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior2Notable3",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "max_jade_stacks",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 47097,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior2Notable4_",
+   "owner": 368,
+   "reason": "a rule of curses, hexes, marks or warcries",
+   "stat": "corpses_in_your_area_of_effect_explode_dealing_%_maximum_life_physical_damage_on_warcry",
+   "status": "missing"
+  },
+  {
+   "graph_id": 47097,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior2Notable4_",
+   "owner": 368,
+   "reason": "a rule of curses, hexes, marks or warcries",
+   "stat": "warcries_bypass_cooldown",
+   "status": "missing"
+  },
+  {
+   "graph_id": 39411,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior2Notable6",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 39411,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior2Notable6",
+   "reader": "combat/deployables.py (opt-in deployables model)",
+   "stat": "number_of_additional_totems_allowed",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 39411,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior2Notable6",
+   "owner": 333,
+   "reason": "a rule of totems and other deployed skills",
+   "stat": "spawn_defender_with_totem",
+   "status": "missing"
+  },
+  {
+   "graph_id": 40915,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior2Notable7",
+   "owner": 333,
+   "reason": "a rule of totems and other deployed skills",
+   "stat": "damage_removed_from_your_nearest_totem_before_life_or_es_%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 23005,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior2Notable8",
+   "owner": 372,
+   "reason": "block, parry, guard, a barrier, or a shade that takes damage first",
+   "stat": "block_chance_from_equipped_shield_is_%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 52068,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior2Notable9",
+   "owner": 372,
+   "reason": "block, parry, guard, a barrier, or a shade that takes damage first",
+   "stat": "base_block_%_damage_taken",
+   "status": "missing"
+  },
+  {
+   "graph_id": 52068,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior2Notable9",
+   "owner": 372,
+   "reason": "block, parry, guard, a barrier, or a shade that takes damage first",
+   "stat": "maximum_block_chance_override",
+   "status": "missing"
+  },
+  {
+   "graph_id": 22541,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable1",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 47184,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable2",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 60298,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable3",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 57959,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable4",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "modifiers_to_fire_resistance_also_apply_to_cold_lightning_resistance_at_%_value",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 48537,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable5",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "modifiers_to_maximum_fire_resistance_apply_to_maximum_cold_and_lightning_resistance",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 9988,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_0",
+   "owner": 381,
+   "reason": "a legality check: a build with another body armour is refused, no number uses it",
+   "stat": "cannot_use_non_normal_body_armour",
+   "status": "partial"
+  },
+  {
+   "graph_id": 9988,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_0",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "connected_notables_grant_armour_display",
+   "status": "missing"
+  },
+  {
+   "graph_id": 61039,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_1",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "base_physical_damage_reduction_rating_no_display",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 61039,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_1",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "body_armour_grants_x_base_fire_damage_resistance_%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 110,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_10",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "base_physical_damage_reduction_rating_no_display",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 110,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_10",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "body_armour_grants_x_base_self_critical_strike_multiplier_-%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 64962,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_11",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "base_physical_damage_reduction_rating_no_display",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 64962,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_11",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "body_armour_grants_base_armour_applies_to_chaos_damage",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 25438,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_12_",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "base_physical_damage_reduction_rating_no_display",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 25438,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_12_",
+   "owner": 315,
+   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "stat": "body_armour_grants_unaffected_by_damaging_ailments",
+   "status": "missing"
+  },
+  {
+   "graph_id": 16276,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_2",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "base_physical_damage_reduction_rating_no_display",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 16276,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_2",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "body_armour_grants_glory_generation_+%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 20195,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_3",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "base_physical_damage_reduction_rating_no_display",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 20195,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_3",
+   "owner": 316,
+   "reason": "thorns, or deflection that only the opt-in defence stats read",
+   "stat": "body_armour_grants_thorns_damage_+%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 49340,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_4_",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "base_physical_damage_reduction_rating_no_display",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 49340,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_4_",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "body_armour_grants_x_strength_+%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 60913,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_5",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "base_physical_damage_reduction_rating_no_display",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 60913,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_5",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "body_armour_grants_x_maximum_life_+%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 22908,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_6",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "base_physical_damage_reduction_rating_no_display",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 22908,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_6",
+   "reader": "Spirit and reservation model (opt-in, combat.spirit, ClientScorer spirit=)",
+   "stat": "body_armour_grants_spirit_+%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 8525,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_7",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "base_physical_damage_reduction_rating_no_display",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 8525,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_7",
+   "owner": 354,
+   "reason": "leech, regeneration, recharge or recovery",
+   "stat": "body_armour_grants_x_life_regeneration_rate_per_minute_%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 13772,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_8",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "base_physical_damage_reduction_rating_no_display",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 13772,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_8",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "body_armour_grants_armour_%_applies_to_fire_cold_lightning_damage",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 9997,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_9",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "base_physical_damage_reduction_rating_no_display",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 9997,
+   "group": "ascendancy notable",
+   "node": "AscendancyWarrior3Notable6_9",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "body_armour_grants_x_physical_damage_taken_%_as_fire",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 36564,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch1Notable1",
+   "owner": 381,
+   "reason": "Mana is scored only in an opt-in model",
+   "stat": "ascendancy_beidats_gaze_mana_+_per_X_maximum_life",
+   "status": "partial"
+  },
+  {
+   "graph_id": 36564,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch1Notable1",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "life_reserved_by_stat_only_for_midnight_bargain_and_infernalist_%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 17754,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch1Notable10",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 10694,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch1Notable11_",
+   "reader": "combat/minions.py (minion model, opt-in)",
+   "stat": "number_of_infernal_familiars_allowed",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 24039,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch1Notable2",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "ascendancy_beidats_hand_energy_shield_+_per_X_maximum_life",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 24039,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch1Notable2",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "life_reserved_by_stat_only_for_midnight_bargain_and_infernalist_%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 46644,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch1Notable3",
+   "reader": "Spirit and reservation model (opt-in, combat.spirit, ClientScorer spirit=)",
+   "stat": "ascendancy_beidats_will_spirit_+_per_X_maximum_life",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 46644,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch1Notable3",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "life_reserved_by_stat_only_for_midnight_bargain_and_infernalist_%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 18348,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch1Notable4",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "cold_hit_and_dot_damage_%_taken_as_fire",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 18348,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch1Notable4",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "lightning_hit_and_dot_damage_%_taken_as_fire",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 18348,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch1Notable4",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "physical_hit_and_dot_damage_%_taken_as_fire",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 25239,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch1Notable5",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 25239,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch1Notable5",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "max_demon_form_stacks",
+   "status": "missing"
+  },
+  {
+   "graph_id": 61267,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch1Notable6",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "demon_form_has_no_max_stacks",
+   "status": "missing"
+  },
+  {
+   "graph_id": 13174,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch1Notable7",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 34419,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch1Notable9",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 34419,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch1Notable9",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "mana_globe_is_lava",
+   "status": "missing"
+  },
+  {
+   "graph_id": 34419,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch1Notable9",
+   "owner": 376,
+   "reason": "damage gained as extra, converted, or ignoring resistance",
+   "stat": "non_skill_base_all_damage_%_to_gain_as_fire",
+   "status": "missing"
+  },
+  {
+   "graph_id": 52703,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch2Notable1",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 52703,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch2Notable1",
+   "owner": 354,
+   "reason": "leech, regeneration, recharge or recovery",
+   "stat": "base_life_leech_does_not_stop_at_full_life",
+   "status": "missing"
+  },
+  {
+   "graph_id": 26383,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch2Notable2_",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "base_spell_critical_strike_chance_override_permyriad",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 8415,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch2Notable3",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 8415,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch2Notable3",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "life_remnants_gain_per_globe",
+   "status": "missing"
+  },
+  {
+   "graph_id": 8415,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch2Notable3",
+   "owner": 353,
+   "reason": "reported by the timing score, no score number uses it",
+   "stat": "skill_cost_base_life_equal_to_base_mana",
+   "status": "partial"
+  },
+  {
+   "graph_id": 26282,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch2Notable4",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 27667,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch2Notable5",
+   "owner": 368,
+   "reason": "a rule of curses, hexes, marks or warcries",
+   "stat": "ascendancy_whispers_of_the_flesh_cursed_enemies_have_at_least_life_reserved_%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 27667,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch2Notable5",
+   "owner": 368,
+   "reason": "a rule of curses, hexes, marks or warcries",
+   "stat": "enemies_cursed_by_you_have_life_regeneration_rate_+%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 23416,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch2Notable6",
+   "owner": 354,
+   "reason": "read only for a skill of that scope (attack or spell) and, for a local stat, from the striking weapon",
+   "stat": "base_life_leech_from_all_spell_damage_permyriad",
+   "status": "partial"
+  },
+  {
+   "graph_id": 56162,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch2Notable7",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "lose_%_of_life_loss_over_4_seconds_instead",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 31223,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch2Notable8",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "gain_%_life_from_body_es",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 65518,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch2Notable9",
+   "owner": 373,
+   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "stat": "<grants a skill>",
+   "status": "missing"
+  },
+  {
+   "graph_id": 17788,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable1",
+   "owner": 353,
+   "reason": "skill cost, cooldown or cast speed of other skills",
+   "stat": "lich_mana_cost_+%_final_if_you_have_no_energy_shield",
+   "status": "missing"
+  },
+  {
+   "graph_id": 17788,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable1",
+   "owner": 377,
+   "reason": "display or state text, no combat number of its own",
+   "stat": "phylactery_can_only_contain_non_unique_jewel",
+   "status": "missing"
+  },
+  {
+   "graph_id": 17788,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable1",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "phylactery_jewel_socket_effect_+%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 23352,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable2",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "allies_in_presence_have_explode_cursed_enemies_for_25%_life_as_chaos_on_kill_chance_%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 23352,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable2",
+   "owner": 368,
+   "reason": "a rule of curses, hexes, marks or warcries",
+   "stat": "explode_cursed_enemies_for_25%_life_as_chaos_on_kill_chance_%",
+   "status": "missing"
+  },
+  {
+   "graph_id": 26085,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable3",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "allies_in_presence_have_unholy_might_while_you_not_on_low_mana",
+   "status": "missing"
+  },
+  {
+   "graph_id": 26085,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable3",
+   "owner": 376,
+   "reason": "damage gained as extra, converted, or ignoring resistance",
+   "stat": "grant_unholy_might_to_self_while_not_on_low_mana",
+   "status": "missing"
+  },
+  {
+   "graph_id": 26085,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable3",
+   "owner": 354,
+   "reason": "leech, regeneration, recharge or recovery",
+   "stat": "mana_degeneration_%_per_minute_not_in_grace",
+   "status": "missing"
+  },
+  {
+   "graph_id": 2877,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable4",
+   "owner": 376,
+   "reason": "damage gained as extra, converted, or ignoring resistance",
+   "stat": "unholy_might_granted_magnitude_+%_per_100_maximum_mana",
+   "status": "missing"
+  },
+  {
+   "graph_id": 33570,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable5",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "base_all_damage_bypass_energy_shield_%",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 33570,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable5",
+   "owner": 354,
+   "reason": "leech, regeneration, recharge or recovery",
+   "stat": "no_inherent_mana_regeneration",
+   "status": "missing"
+  },
+  {
+   "graph_id": 33570,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable5",
+   "owner": 354,
+   "reason": "leech, regeneration, recharge or recovery",
+   "stat": "regenerate_mana_equal_to_x%_of_life_per_minute",
+   "status": "missing"
+  },
+  {
+   "graph_id": 28431,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable6",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "your_life_cannot_change_while_you_have_energy_shield",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 2516,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable7",
+   "owner": 363,
+   "reason": "a rule of charges",
+   "stat": "ascendancy_lich_spells_consume_power_charges_for_spell_damage_+%_final",
+   "status": "conditional"
+  },
+  {
+   "graph_id": 58932,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable8",
+   "owner": 381,
+   "reason": "needs the Energy Shield spent per cast against its recovery",
+   "stat": "ascendancy_lich_spell_damage_+%_final_when_sacrificing_energy_shield",
+   "status": "missing"
+  },
+  {
+   "graph_id": 58932,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable8",
+   "owner": 381,
+   "reason": "needs the Energy Shield spent per cast against its recovery",
+   "stat": "sacrificing_energy_shield_does_not_interrupt_recharge",
+   "status": "missing"
+  },
+  {
+   "graph_id": 58932,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable8",
+   "owner": 381,
+   "reason": "needs the Energy Shield spent per cast against its recovery",
+   "stat": "spells_sacrifice_%_of_your_energy_shield",
+   "status": "missing"
+  },
+  {
+   "graph_id": 59,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable9",
+   "owner": 368,
+   "reason": "a rule of curses, hexes, marks or warcries",
+   "stat": "curses_never_expire",
+   "status": "missing"
+  },
+  {
+   "graph_id": 59,
+   "group": "ascendancy notable",
+   "node": "AscendancyWitch3Notable9",
+   "owner": 368,
+   "reason": "a rule of curses, hexes, marks or warcries",
+   "stat": "number_of_additional_curses_allowed",
+   "status": "missing"
+  },
+  {
+   "graph_id": 37484,
+   "group": "keystone",
+   "node": "passive_keystone_acrobatics",
+   "owner": 375,
+   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "stat": "keystone_druidic_rage",
+   "status": "missing"
+  },
+  {
+   "graph_id": 49547,
+   "group": "keystone",
+   "node": "passive_keystone_alternate_es_recovery",
+   "owner": 354,
+   "reason": "leech, regeneration, recharge or recovery",
+   "stat": "keystone_alternate_es_recovery",
+   "status": "missing"
+  },
+  {
+   "graph_id": 45202,
+   "group": "keystone",
+   "node": "passive_keystone_ancestral_bond",
+   "owner": 333,
+   "reason": "a rule of totems and other deployed skills",
+   "stat": "keystone_ancestral_bond",
+   "status": "missing"
+  },
+  {
+   "graph_id": 55208,
+   "group": "keystone",
+   "node": "passive_keystone_arcane_archery",
+   "owner": 352,
+   "reason": "attribute requirements or which items may be worn",
+   "stat": "keystone_arcane_archery",
+   "status": "missing"
+  },
+  {
+   "graph_id": 11230,
+   "group": "keystone",
+   "node": "passive_keystone_auto_invocation",
+   "owner": 329,
+   "reason": "a skill triggered by an event",
+   "stat": "keystone_auto_invocation",
+   "status": "missing"
+  },
+  {
+   "graph_id": 18684,
+   "group": "keystone",
+   "node": "passive_keystone_avatar_of_fire",
+   "reader": "keystone rules",
+   "stat": "keystone_avatar_of_fire",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 51749,
+   "group": "keystone",
+   "node": "passive_keystone_blood_magic",
+   "owner": 351,
+   "reason": "skill costs are not converted to life costs (no life cost slot)",
+   "stat": "keystone_blood_magic",
+   "status": "partial"
+  },
+  {
+   "graph_id": 56605,
+   "group": "keystone",
+   "node": "passive_keystone_bulwark",
+   "owner": 372,
+   "reason": "block, parry, guard, a barrier, or a shade that takes damage first",
+   "stat": "keystone_bulwark",
+   "status": "missing"
+  },
+  {
+   "graph_id": 56349,
+   "group": "keystone",
+   "node": "passive_keystone_chaos_inoculation",
+   "owner": 315,
+   "reason": "no bleed model (the bleed immunity is not read)",
+   "stat": "keystone_chaos_inoculation",
+   "status": "partial"
+  },
+  {
+   "graph_id": 33979,
+   "group": "keystone",
+   "node": "passive_keystone_conduit",
+   "owner": 363,
+   "reason": "a rule of charges",
+   "stat": "keystone_conduit",
+   "status": "missing"
+  },
+  {
+   "graph_id": 9085,
+   "group": "keystone",
+   "node": "passive_keystone_crimson_dance_",
+   "owner": 315,
+   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "stat": "keystone_crimson_assault",
+   "status": "missing"
+  },
+  {
+   "graph_id": 14793,
+   "group": "keystone",
+   "node": "passive_keystone_darkness",
+   "owner": 375,
+   "reason": "no nightguard model",
+   "stat": "keystone_darkness",
+   "status": "partial"
+  },
+  {
+   "graph_id": 57513,
+   "group": "keystone",
+   "node": "passive_keystone_eldritch_battery__",
+   "reader": "keystone rules",
+   "stat": "keystone_eldritch_battery",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 46742,
+   "group": "keystone",
+   "node": "passive_keystone_elemental_equilibrium",
+   "owner": 344,
+   "reason": "a rule of chill, shock, freeze or electrocute",
+   "stat": "keystone_elemental_equilibrium",
+   "status": "missing"
+  },
+  {
+   "graph_id": 33255,
+   "group": "keystone",
+   "node": "passive_keystone_emergency_aid",
+   "owner": 354,
+   "reason": "leech, regeneration, recharge or recovery",
+   "stat": "keystone_emergency_aid",
+   "status": "missing"
+  },
+  {
+   "graph_id": 33404,
+   "group": "keystone",
+   "node": "passive_keystone_eternal_youth",
+   "owner": 354,
+   "reason": "leech, regeneration, recharge or recovery",
+   "stat": "keystone_eternal_youth",
+   "status": "missing"
+  },
+  {
+   "graph_id": 42680,
+   "group": "keystone",
+   "node": "passive_keystone_fire_spells_to_chaos",
+   "owner": 376,
+   "reason": "no ignite or flammability model",
+   "stat": "keystone_fire_spells_become_chaos_spells",
+   "status": "partial"
+  },
+  {
+   "graph_id": 32349,
+   "group": "keystone",
+   "node": "passive_keystone_giants_blood",
+   "reader": "keystone rules",
+   "stat": "keystone_giants_blood",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 19288,
+   "group": "keystone",
+   "node": "passive_keystone_glancing_blows_",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "keystone_glancing_blows",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 34497,
+   "group": "keystone",
+   "node": "passive_keystone_heartstopper",
+   "owner": 378,
+   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "stat": "keystone_heartstopper",
+   "status": "missing"
+  },
+  {
+   "graph_id": 64601,
+   "group": "keystone",
+   "node": "passive_keystone_hollow_palm_technique",
+   "owner": 352,
+   "reason": "attribute requirements or which items may be worn",
+   "stat": "keystone_hollow_palm_technique",
+   "status": "missing"
+  },
+  {
+   "graph_id": 16498,
+   "group": "keystone",
+   "node": "passive_keystone_indominatable_will",
+   "owner": 344,
+   "reason": "a rule of chill, shock, freeze or electrocute",
+   "stat": "keystone_add_mana_to_thresholds_instead_of_energy_shield",
+   "status": "missing"
+  },
+  {
+   "graph_id": 28492,
+   "group": "keystone",
+   "node": "passive_keystone_iron_reflexes_",
+   "reader": "keystone rules",
+   "stat": "keystone_iron_reflexes",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 61942,
+   "group": "keystone",
+   "node": "passive_keystone_lord_of_the_wilds",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "keystone_lord_of_the_wilds",
+   "status": "missing"
+  },
+  {
+   "graph_id": 45918,
+   "group": "keystone",
+   "node": "passive_keystone_mind_over_matter",
+   "reader": "keystone rules",
+   "stat": "keystone_mana_shield",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 39935,
+   "group": "keystone",
+   "node": "passive_keystone_necromantic_talisman",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "minions_get_amulet_stats_instead_of_you",
+   "status": "missing"
+  },
+  {
+   "graph_id": 25100,
+   "group": "keystone",
+   "node": "passive_keystone_oasis",
+   "owner": 354,
+   "reason": "leech, regeneration, recharge or recovery",
+   "stat": "keystone_oasis",
+   "status": "missing"
+  },
+  {
+   "graph_id": 55048,
+   "group": "keystone",
+   "node": "passive_keystone_pain_attunement",
+   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "stat": "keystone_pain_attunement",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 44017,
+   "group": "keystone",
+   "node": "passive_keystone_resolute_technique",
+   "reader": "keystone rules",
+   "stat": "resolute_technique",
+   "status": "modeled"
+  },
+  {
+   "graph_id": 25520,
+   "group": "keystone",
+   "node": "passive_keystone_resonance",
+   "owner": 363,
+   "reason": "a rule of charges",
+   "stat": "keystone_charge_cycle",
+   "status": "missing"
+  },
+  {
+   "graph_id": 33420,
+   "group": "keystone",
+   "node": "passive_keystone_trarthan_rebellion_technique",
+   "owner": 352,
+   "reason": "attribute requirements or which items may be worn",
+   "stat": "keystone_trarthan_rebellion_technique",
+   "status": "missing"
+  },
+  {
+   "graph_id": 41861,
+   "group": "keystone",
+   "node": "passive_keystone_two_companions",
+   "owner": 330,
+   "reason": "a rule of minions, companions or allies",
+   "stat": "keystone_2_companions",
+   "status": "missing"
+  },
+  {
+   "graph_id": 14540,
+   "group": "keystone",
+   "node": "passive_keystone_unwavering_stance_",
+   "owner": 345,
+   "reason": "stun, slow or crowd control",
+   "stat": "keystone_unwavering_stance",
+   "status": "missing"
+  },
+  {
+   "graph_id": 33369,
+   "group": "keystone",
+   "node": "passive_keystone_vaal_pact",
+   "owner": 354,
+   "reason": "leech, regeneration, recharge or recovery",
+   "stat": "keystone_vaal_pact",
+   "status": "missing"
+  },
+  {
+   "graph_id": 47759,
+   "group": "keystone",
+   "node": "passive_keystone_whispers_of_doom",
+   "owner": 368,
+   "reason": "a rule of curses, hexes, marks or warcries",
+   "stat": "keystone_hex_master",
+   "status": "missing"
+  },
+  {
+   "graph_id": 49363,
+   "group": "keystone",
+   "node": "passive_keystone_wildsurge_incantation",
+   "owner": 381,
+   "reason": "read only for the damage of Storm and Plant spells; their duration and cost are not read",
+   "stat": "keystone_wildsurge_incantation",
+   "status": "partial"
+  },
+  {
+   "graph_id": 59451,
+   "group": "keystone",
+   "node": "passive_keystone_withering_disintegration",
+   "owner": 378,
+   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "stat": "keystone_withering_disintegration",
+   "status": "missing"
+  },
+  {
+   "graph_id": 52,
+   "group": "keystone",
+   "node": "passive_keystone_zealots_oath",
+   "owner": 354,
+   "reason": "leech, regeneration, recharge or recovery",
+   "stat": "keystone_zealots_oath",
+   "status": "missing"
+  }
+ ]
+}

@@ -61,7 +61,11 @@ a Hit trigger = use rate x hits per use x hit chance; of a Critical Hit trigger 
      cap, as a gain at the cap would refresh the oldest charge). The count itself stays a Poisson mean, so with an
      additional-charge chance (gains of 1 or 2) it ignores overdispersion.
    * "shared": a gain refreshes all; P(k) = q^k (1 - q) for k below the maximum, P(max) = q^max, q = 1 - exp(-events x duration).
-   The client does not say which; "independent" is the default. In "shared" the additional-charge chance is not applied to the count.
+   The client states "shared" (see below); it is the default since #363. The additional-charge chance adds one charge per event with its chance.
+   #363: the KeywordPopups `Charges` text says charges last 15 s "refreshing whenever you gain another charge of the same type", the
+   "shared" reading, which is the default from #363 on (the opt-in uptime results move; the default score does not). "independent" stays
+   selectable. See `docs/specs/charges-economy.md`, which also covers Rage, the random-type generator, cannot gain and the supports'
+   cannot generate (a `catalog.charge_sources/4` snapshot).
 4. **Recently.** The window is 4 s (client glossary text, reported as `window_source`) or the N of "in the past N seconds". Hits and crits
    of the skill are independent trials at the use rate, not a Poisson stream: uptime = 1 - (1 - p)^n, n = hits in the window, p = hit chance
    (or hit chance x crit chance). Example: 2 hits a second at 30 percent crit, 4 seconds: "haven't crit" is 0.7^8 = 0.058, not e^-2.4 = 0.091.
@@ -127,7 +131,7 @@ grant 1 Frenzy Charge". Greentusk makes every hit consume Parried, so every hit 
 `consume_parry_debuff_on_hit_to_gain_X_frenzy_charges` (value = charges per event) is a `consume_parried` trigger, enabled at the hit stream
 by `local_unique_greentusk` (or `virtual_hits_count_as_consuming_parry`), times `Scenario.parried_uptime` (declared, default 1: Engage keeps
 the target Parried). Without the enabler the trigger needs a declared event rate. With the real client and a Flicker Strike weapon
-(0.70 hits a second, 15 s duration) the frenzy count averages 2.998 of 3 and sits at the maximum 99.8 percent of the time
+(0.70 hits a second, 15 s duration) the frenzy count averages 2.9998 of 3 and sits at the maximum 99.99 percent of the time
 (`docs/evidence/P09-UPTIME/greentusk-frenzied-riposte.json`). The off-hand and main-hand swap of Master at Arms is not modelled.
 
 ## Charge-consuming skills (Flicker Strike)
