@@ -52,7 +52,7 @@ VOCAB = {
     "block_chance_+%": ("block", "inc", ""),
     "block_chance_+%_while_surrounded": ("block", "inc", "surrounded"),
     "block_chance_+%_while_sprinting": ("block", "inc", "sprinting"),
-    "block_chance_+%_while_companion_in_presence": ("block", "inc", "companion_in_presence"),
+    "block_chance_+%_while_companion_in_presence": ("strike", "strike_inc", "companion_in_presence"),
     "block_chance_+%_if_blocked_with_active_block_recently": ("block", "inc", "active_recently"),
     "additional_block_chance_against_projectiles_%": ("projectile", "projectile_base", ""),
     "block_chance_+%_against_projectiles": ("projectile", "projectile_inc", ""),
@@ -250,7 +250,7 @@ def block_chance(inp, state, kind, shield_base, base_max):
         own = inp["shield_is"] or own
     projectile = kind == "projectile"
     base = own + inp["base"] + (inp["projectile_base"] if projectile else 0)
-    inc = inp["inc"] + (inp["projectile_inc"] if projectile else 0)
+    inc = inp["inc"] + inp["projectile_inc" if projectile else "strike_inc"]  # the companion one is not in 0x263bb20
     uncapped = round_f32(f32(f32(float(base)) * _factor(inc)))
     top = base_max + (0 if "max_to_resistance" in inp.flags else inp["max"])
     top = max(inp.sums.get("max_override", top), 0)
@@ -401,7 +401,7 @@ def evaluate(snapshot, stats, state, scenario, *, kind, shield_base, base_max, l
         off = p * deflect["prevented"] / 100
     factors = {t: (lands * (1 - active) * (1 - passive * (1 - keep[t])) * (1 - off) + active * keep[t]) / lands for t in ALL_TYPES}
     blocks = (active + (1 - active) * lands * passive) / lands
-    parts = {"evade"} | ({"block", "gain", "gain_mana"} if can_block else set()) | ({"projectile"} if source == "projectile" and can_block else set())
+    parts = {"evade"} | ({"block", "gain", "gain_mana"} if can_block else set()) | ({source} if can_block else set())
     parts |= {"deflect"} if deflect and deflect["rating"] > 0 or deflect and "always_deflect" in inp.flags else set()
     if chosen:
         parts |= {"parry_stun"} | ({"parry"} if helped else set())
@@ -460,7 +460,7 @@ def skill_claims():
 
 # The names the stat lexicon gives the rows of these stats in a score's unapplied list (the coverage count moves them to applied).
 ROW_NAMES = {
-    **{s: ("BlockChance", "BlockAttackChance") for s, (part, role, _) in VOCAB.items() if part == "block" and role in ("base", "inc")},
+    **{s: ("BlockChance", "BlockAttackChance") for s, (part, role, _) in VOCAB.items() if part in ("block", "strike") and role in ("base", "inc", "strike_inc")},
     "additional_block_chance_against_projectiles_%": ("BlockProjectileChance",), "block_chance_+%_against_projectiles": ("BlockChance",),
     "additional_maximum_block_%": ("BlockChanceMax",), "recover_X_life_on_block": ("LifeRecoverFlat",),
     "base_deflection_rating_%_of_evasion_rating": ("DeflectionFromEvasion",), "base_deflection_rating_%_of_armour": ("DeflectionFromArmour",),

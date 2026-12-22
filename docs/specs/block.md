@@ -36,9 +36,14 @@ deflects Attacks, and the engine does not guess which one hits. No kind: refused
 4. Buckler, Targe or two one hand swords: Parry. Tower or Crest shield: Raise Shield. The client states this link in KeywordPopups only.
 5. The player's Heavy Stun bar is run in steady state, like the enemy's (`stun.cycle`).
 6. Runic Ward is counted as Life behind Life. It is full when the fight starts and is not spent on gains or Energy Shield.
-7. Block, deflection and evasion multiply as independent chances, as `combat.incoming` already did.
+7. Five stats have no function that loads them, so their stat text is the only source: `parry_stun_threshold_+%_during_parry` (added to the
+   other increases of the Stun Threshold), `block_%_damage_taken_from_elemental` (added to the percent of all blocked damage),
+   `base_damage_%_deflected_vs_crit` (added for critical hits), `additional_block_chance_%_when_in_off_hand` (a base block chance) and
+   `energy_shield_gained_on_block`.
+8. Block, deflection and evasion multiply as independent chances, as `combat.incoming` already did.
 
 ## Not modelled
 
-Guard; charges, buffs, ailments and curses on block; block recovery; damage of Parry and Raise Shield; block per Armour on worn items; added
+Block recovery (what it changes is not visible in the client); Guard; charges, buffs, ailments and curses on block; the time a Light Stunned
+or Frozen player cannot block; damage of Parry and Raise Shield; block per Armour on worn items; added
 damage per block chance; Runic Ward costs; dodge roll stats; block of minions. Conditional stats need their condition declared.

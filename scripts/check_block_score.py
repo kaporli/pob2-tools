@@ -60,24 +60,37 @@ def main(argv=None):
     rows = {r["id"]: r for r in armour_bases.capture(install, tools)["bases"]}
     shield = {c: sorted(b for b, k in snap["offhand"].items() if k == c and b in rows)[0] for c in ("Buckler", "TowerShield")}
 
-    def build(kind, skill, picked):
-        items = ({"slot": "Weapon 1", "base_id": spear, "mods": ()}, {"slot": "Weapon 2", "base_id": shield[kind], "mods": ()})
+    mod = min(k for k, m in sc.gear.items() if [st for st, _ in m["stats"]] == ["local_additional_block_chance_%"] and m["stats"][0][1][0] > 0)
+    local = ({"mod_id": mod, "values": (sc.gear[mod]["stats"][0][1][1],)},)
+
+    def build(kind, skill, picked, mods=()):
+        items = ({"slot": "Weapon 1", "base_id": spear, "mods": ()}, {"slot": "Weapon 2", "base_id": shield[kind], "mods": mods})
         return cs.Build("Huntress", 90, skill, 20, nodes=picked, items=items, rewards=None)
     skill = next(s for s in SKILLS if sc.score(build("Buckler", s, ()), enemy).status == "scored")
+    sure = next((e for e, part in snap["skills"]["global_always_hit"] if part == 1
+                 and sc.score(build("Buckler", e, ()), enemy).status == "scored" and "Attack" in sc.replay.skill_tags(e)), None)
     picked = tuple(sorted(set(found.values())))
     S = block.Scenario
     cases = {"buckler_no_nodes": ("Buckler", (), S(hit_kind="strike")), "buckler_never_parry": ("Buckler", picked, S(hit_kind="strike", active_every=0)),
              "buckler_strike": ("Buckler", picked, S(hit_kind="strike")), "buckler_projectile": ("Buckler", picked, S(hit_kind="projectile")),
              "buckler_spell": ("Buckler", picked, S(hit_kind="spell")), "tower_strike": ("TowerShield", picked, S(hit_kind="strike")),
              "tower_raised": ("TowerShield", picked, S(hit_kind="strike", active_every=4))}
+    runs = [(name, build(kind, skill, nodes_), scenario) for name, (kind, nodes_, scenario) in cases.items()]
+    runs.append(("buckler_local_block", build("Buckler", skill, (), local), S(hit_kind="strike", active_every=0)))
+    if sure:
+        runs.append(("always_hits", build("Buckler", sure, ()), S(hit_kind="strike", active_every=0)))
     out = {}
-    for name, (kind, nodes_, scenario) in cases.items():
-        got = sc.score_block(build(kind, skill, nodes_), enemy, scenario)
+    for name, b, scenario in runs:
+        got = sc.score_block(b, enemy, scenario)
         out[name] = {k: v for k, v in got.as_dict().items() if k not in ("not_modelled", "skipped")}
+        out[name]["skill"], out[name]["hit_pct"] = b.skill, got.community.hit_pct
         out[name]["digest"], out[name]["coverage_before"] = got.digest, str(got.community.coverage)
+        read = {st for _, st, _ in got.consumed}
+        out[name]["picked_not_consumed"] = sorted(st for st, n in found.items() if n in b.nodes and st not in read)
         out[name]["community_total_hits"] = got.community.survival["total_hits"] if got.community.survival else None
         print(name, got.status, got.reasons, "dps", float(got.dps_without or 0), "->", float(got.dps or 0), "hits", out[name]["community_total_hits"], "->",
-              (got.survival or {}).get("total_hits"), "coverage", float(got.community.coverage), "->", float(got.coverage), got.active)
+              (got.survival or {}).get("total_hits"), "coverage", float(got.community.coverage), "->", float(got.coverage), got.active,
+              "not consumed", out[name]["picked_not_consumed"], "moved", len(got.moved), "hit", got.community.hit_pct)
     if args.json:
         args.json.write_text(json.dumps({"skill": skill, "nodes": found, "items": {"spear": spear, **shield}, "pins": dict(sc.pins), "rows": out},
                                         indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")

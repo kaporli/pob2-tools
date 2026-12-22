@@ -17,6 +17,7 @@ NOT_MODELLED = (
     "Parry's and Raise Shield's own damage, and dashes: not scored",
     "Guard, and gains on block of charges, buffs, ailments and curses: not modelled",
     "block recovery: the client holds no reader of virtual_block_recovery_+% (docs/evidence/BLOCK-372)",
+    "blocks lost while Light Stunned or Frozen: not modelled (score_stun reports the Light Stun)",
     "increased block per Armour on worn items, and attack speed on the Parry action: not read",
     "flask, leech and recovery timelines of the community score: the hits are counted without them",
 )
@@ -95,6 +96,9 @@ def score_block(scorer, build, enemy, scenario=None):
         return BlockScore(community, "refused", reasons=reasons, rule=rule)
     if community.status != "scored":
         return refused("community score refused", *community.reasons)
+    if "+low-life" in community.rule:  # the conditions `_score` derived hold for the hands scored here too
+        from .client_score import LOW_LIFE_WORDS
+        build = replace(build, conditions=frozenset(build.conditions) | LOW_LIFE_WORDS)
     # The hands share the defences; the certain hit is the mean of the hands, weighted by their damage.
     probes = []
     for hand in build.hands or (None,):

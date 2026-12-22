@@ -86,6 +86,25 @@ def test_block_adds_the_bases_then_scales_rounds_and_caps():
     assert model.block_chance(inp, shield, "strike", 25, 50)["chance"] == 44
 
 
+def test_the_companion_increase_is_not_in_the_projectile_formula():
+    sc = model.Scenario(conditions=frozenset({"companion_in_presence"}))
+    inp = read(("additional_block_%", 20), ("block_chance_+%_while_companion_in_presence", 50), scenario=sc)
+    assert [model.block_chance(inp, NONE, k, None, 50)["chance"] for k in ("strike", "projectile")] == [30, 20]
+
+
+@pytest.mark.parametrize("stats, expected", [
+    ([(OFF, "local_additional_block_chance_%", 5), (OFF, "local_block_chance_+%", 20), *rows(("additional_block_%", 10), ("block_chance_+%", 50),
+                                                                                             ("additional_maximum_block_%", 5))], (55, 14)),
+    ([(OFF, "local_additional_block_chance_%", 8), (OFF, "local_block_chance_+%", 20)], (39, 0)),
+    (rows(("block_chance_+%", 10)), (28, 0)), ([(OFF, "local_no_block_chance", 1)], (0, 0))])
+def test_the_condition_facts_and_this_model_agree(stats, expected):
+    """#357 counts block for "per 1% Chance to Block" with `ClientScorer._block`: the same formula on the stats both read."""
+    b, kw = held(BUCKLER), {**KW, "shield_block": {BUCKLER: 25}}
+    shield = {**NONE, "shield": True}
+    got = model.block_chance(model.read(stats, shield, model.Scenario()), shield, "strike", 25, 50)
+    assert (got["chance"], max(0, got["uncapped"] - got["maximum"])) == expected == cs.ClientScorer._block(b, stats, kw)
+
+
 def test_block_flags_and_the_state_a_chance_needs():
     shield, dual = {**NONE, "shield": True}, {**NONE, "dual": True}
     pairs = (("shield_block_%", 4), ("block_while_dual_wielding_%", 12))

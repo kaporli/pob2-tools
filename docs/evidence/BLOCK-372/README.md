@@ -24,8 +24,10 @@ model.
 
 ## Searches
 
-* No reader of `virtual_block_recovery_+%` (index 16499) or `block_recovery_+%`: the only load of the first is its registration. The dump has
-  the stat text and no rule or duration for it. Taken as server-side or unused; the stat stays missing.
+* Block recovery: `virtual_block_recovery_+%` (index 16499, function 0x272de70) adds `stun_recovery_+%` and `block_recovery_+%`; its index is
+  loaded only where it is registered. The dump (searched "block_recovery" and "Block Recovery") has the character panel row
+  `CharacterPanelStats` BlockRec, the passive `block19` and the stat texts, and no duration it scales. What it changes is not visible in the
+  client; the stat stays missing. The executable search covers code immediates, not data tables.
 * `parry_stun_threshold_+%_during_parry`, `block_%_damage_taken_from_elemental`, `base_damage_%_deflected_vs_crit`,
   `additional_block_chance_%_when_in_off_hand`, `energy_shield_gained_on_block`: no function loads their index. The model follows their stat
   texts. How the server combines them is not visible: an open check.
