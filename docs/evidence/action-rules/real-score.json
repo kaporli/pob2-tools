@@ -5,6 +5,227 @@
   "level": 90,
   "skill_level": 20
  },
+ "kinds": {
+  "AppliesCurse": {
+   "refusals": {
+    "hit: no direct hit tag": 10
+   },
+   "scored": [],
+   "skills": 10
+  },
+  "Channel": {
+   "refusals": {
+    "hit: missing weapon or unsupported requirement": 20,
+    "hit: no direct hit tag": 8,
+    "hit: skill damage conversion refused: twister_gain_%_elemental_damage_of_corresponding_type (no unconditional engine stat mapping)": 2
+   },
+   "scored": [
+    "BladePlungePlayer",
+    "BladeVortexPlayer",
+    "CandlemakersIncineratePlayer",
+    "FlameblastPlayer",
+    "ParryDaggerPlayer",
+    "ParryQuarterstaffPlayer",
+    "ParrySwordPlayer",
+    "ParrySwordTwoHandPlayer",
+    "PerfectStrikePlayer",
+    "RedirectionPlayer",
+    "SnipePlayer",
+    "SuperchargedSlamPlayer",
+    "VolcanoPlayer"
+   ],
+   "skills": 50
+  },
+  "Chaos": {
+   "refusals": {
+    "hit: missing weapon or unsupported requirement": 8,
+    "hit: no direct hit tag": 16,
+    "hit: no resolved spell damage": 4
+   },
+   "scored": [
+    "CobraLashPlayer",
+    "CoilingBoltsPlayer",
+    "CrushingFearPlayer",
+    "DarkPactPlayer",
+    "EssenceDrainPlayer",
+    "EtherealKnivesPlayer",
+    "GasArrowPlayer",
+    "HandOfChayulaPlayer",
+    "HexblastPlayer",
+    "HisFoulEmergencePlayer",
+    "PestilentVolleyPlayer",
+    "PoisonBurstArrowPlayer",
+    "SoulrendPlayer",
+    "TearThroughRealityPlayer",
+    "ToxicGrowthPlayer",
+    "VineArrowPlayer",
+    "ViperStrikePlayer",
+    "VipersBitePlayer",
+    "WeaponGrantedChaosboltPlayer"
+   ],
+   "skills": 51
+  },
+  "CommandableMinion": {
+   "refusals": {
+    "hit: no direct hit tag": 13
+   },
+   "scored": [],
+   "skills": 13
+  },
+  "CreatesFissure": {
+   "refusals": {
+    "hit: missing weapon or unsupported requirement": 6
+   },
+   "scored": [
+    "BladePlungePlayer",
+    "EarthrendPlayer",
+    "EarthshatterPlayer",
+    "EntanglePlayer",
+    "ForgeHammerPlayer",
+    "GlacialCascadePlayer",
+    "StormWavePlayer",
+    "SunderPlayer",
+    "VolcanicFissurePlayer"
+   ],
+   "skills": 15
+  },
+  "Grenade": {
+   "refusals": {
+    "hit: missing weapon or unsupported requirement": 7,
+    "hit: no direct hit tag": 1,
+    "hit: skill damage conversion refused: sulphite_grenade_spire_mined_buff_non_skill_base_all_damage_%_to_gain_as_lightning (no unconditional engine stat mapping)": 1
+   },
+   "scored": [],
+   "skills": 9
+  },
+  "Guard": {
+   "refusals": {
+    "hit: no direct hit tag": 1
+   },
+   "scored": [],
+   "skills": 1
+  },
+  "Mark": {
+   "refusals": {
+    "hit: no direct hit tag": 3,
+    "hit: skill damage conversion refused: freezing_mark_damage_buff_damage_%_to_gain_as_cold (no unconditional engine stat mapping)": 1,
+    "hit: skill damage conversion refused: thaumaturgist_mark_damage_buff_damage_%_to_gain_as_lightning (no unconditional engine stat mapping)": 1
+   },
+   "scored": [],
+   "skills": 6
+  },
+  "Movement": {
+   "refusals": {
+    "hit: missing weapon or unsupported requirement": 10,
+    "hit: skill damage conversion refused: twister_gain_%_elemental_damage_of_corresponding_type (no unconditional engine stat mapping)": 2
+   },
+   "scored": [
+    "KnifeInTheDarkPlayer",
+    "LightningWarpPlayer",
+    "WaveOfFrostPlayer"
+   ],
+   "skills": 15
+  },
+  "Persistent": {
+   "refusals": {
+    "hit: missing weapon or unsupported requirement": 14,
+    "hit: no direct hit tag": 157,
+    "hit: unresolved primary stat level": 10
+   },
+   "scored": [],
+   "skills": 196
+  },
+  "Plant": {
+   "refusals": {
+    "hit: missing weapon or unsupported requirement": 2,
+    "hit: no resolved spell damage": 1
+   },
+   "scored": [
+    "EntanglePlayer",
+    "ThrashingVinesPlayer",
+    "ToxicGrowthPlayer",
+    "VineArrowPlayer"
+   ],
+   "skills": 7
+  },
+  "Projectile": {
+   "refusals": {
+    "hit: channel duration is unresolved": 2,
+    "hit: missing weapon or unsupported requirement": 39,
+    "hit: unresolved primary stat level": 5
+   },
+   "scored": [
+    "ArcPlayer",
+    "ArohonguiBloodMoonPlayer",
+    "BallLightningPlayer",
+    "ChargedSlashPlayer",
+    "CobraLashPlayer",
+    "CoilingBoltsPlayer",
+    "EmberFusilladePlayer",
+    "EssenceDrainPlayer",
+    "EtherealKnivesPlayer",
+    "FireballPlayer",
+    "FireboltPlayer",
+    "FreezingSalvoPlayer",
+    "FreezingShardsPlayer",
+    "FrostDartsPlayer",
+    "FrostboltPlayer",
+    "GasArrowPlayer",
+    "IceShotPlayer",
+    "LightningArrowPlayer",
+    "LightningTendrilsPlayer",
+    "MagneticSalvoPlayer",
+    "MeleeBowPlayer",
+    "MoltenBlastPlayer",
+    "PestilentVolleyPlayer",
+    "PhantasmalArrowPlayer",
+    "PoisonBurstArrowPlayer",
+    "ScatteringCalamityPlayer",
+    "ShardOfWinterPlayer",
+    "ShockchainArrowPlayer",
+    "SnipePlayer",
+    "SoulrendPlayer",
+    "SparkPlayer",
+    "SpinningThrowPlayer",
+    "StormcallerArrowPlayer",
+    "ToxicGrowthPlayer",
+    "VolcanoPlayer",
+    "WeaponGrantedChaosboltPlayer",
+    "WhirlingBladesPlayer"
+   ],
+   "skills": 93
+  },
+  "ThrowsTrap": {
+   "refusals": {
+    "hit: no direct hit tag": 9
+   },
+   "scored": [],
+   "skills": 9
+  },
+  "Travel": {
+   "refusals": {
+    "hit: missing payment components": 1,
+    "hit: missing weapon or unsupported requirement": 13,
+    "hit: no direct hit tag": 2
+   },
+   "scored": [
+    "RendingDashPlayer",
+    "ShroudPlayer",
+    "SkewerPlayer",
+    "UniqueRendingDashPlayer"
+   ],
+   "skills": 21
+  },
+  "Warcry": {
+   "refusals": {
+    "hit: missing weapon or unsupported requirement": 2,
+    "hit: no direct hit tag": 2,
+    "hit: skill damage conversion refused: ancestral_cry_non_skill_physical_to_fire_convert_% (no unconditional engine stat mapping)": 1
+   },
+   "scored": [],
+   "skills": 9
+  }
+ },
  "pins": {
   "actions": "368237095d03793f8c83d67e7531ff88399646c4e59351b969b7c34602902fef",
   "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
@@ -46,7 +267,8 @@
     "first_dps": "226973507461/1000000000",
     "reasons": [],
     "rule": "client-score/1+round3+mages-legacy+options+stun+control",
-    "status": "scored"
+    "status": "scored",
+    "total_dps": "None"
    },
    "delivery": {
     "consumed": [
@@ -59,10 +281,10 @@
     "first_dps": "1526/5",
     "reasons": [],
     "rule": "client-score/1+round3+mages-legacy+options+delivery+flight",
-    "status": "scored"
+    "status": "scored",
+    "total_dps": "4578/5"
    },
    "dps": "1526/5",
-   "reasons": [],
    "status": "scored",
    "timing": {
     "consumed": [],
@@ -72,18 +294,61 @@
     "first_dps": "1526/5",
     "reasons": [],
     "rule": "client-score/1+round3+mages-legacy+options+timing+client",
-    "status": "scored"
-   }
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "weapon": null
   },
   "BoneshatterPlayer": {
-   "dps": "None",
-   "reasons": [
-    "hit: missing weapon or unsupported requirement"
-   ],
-   "status": "refused"
+   "control": {
+    "consumed": [
+     "base_physical_damage_can_pin",
+     "blind_effect_+%",
+     "cannot_heavy_stun",
+     "chance_to_intimidate_on_hit_%",
+     "global_chance_to_blind_on_hit_%",
+     "hit_damage_immobilisation_multiplier_+%",
+     "hit_damage_pin_multiplier_+%",
+     "stun_threshold_+%_when_not_stunned_recently"
+    ],
+    "coverage": "1",
+    "digest": "39d9f00c1ac24291f5367ee3bddfdddf7811f570e51800f74ee51b4f5a24e6f7",
+    "dps": "381822877601/100000000000",
+    "first_dps": "178150640197/50000000000",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+stun+control",
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "delivery": {
+    "consumed": [],
+    "coverage": "0",
+    "digest": "",
+    "dps": "None",
+    "first_dps": "None",
+    "reasons": [
+     "a flight scenario needs a projectile skill"
+    ],
+    "rule": "client-score/1+round3+mages-legacy+options+delivery+flight",
+    "status": "refused",
+    "total_dps": "None"
+   },
+   "dps": "284466/59375",
+   "status": "scored",
+   "timing": {
+    "consumed": [],
+    "coverage": "1",
+    "digest": "37a4f634ece4e3366fcafc57848dc6da5848d8886bbecf6e71c1382a1f7c052d",
+    "dps": "284466/59375",
+    "first_dps": "284466/59375",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+timing+client",
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "weapon": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace1"
   },
   "ExplosiveGrenadePlayer": {
-   "dps": "None",
    "reasons": [
     "hit: missing weapon or unsupported requirement"
    ],
@@ -106,7 +371,8 @@
     "first_dps": "49074468579/50000000",
     "reasons": [],
     "rule": "client-score/1+round3+mages-legacy+options+stun+control",
-    "status": "scored"
+    "status": "scored",
+    "total_dps": "None"
    },
    "delivery": {
     "consumed": [],
@@ -118,10 +384,10 @@
      "a flight scenario needs a projectile skill"
     ],
     "rule": "client-score/1+round3+mages-legacy+options+delivery+flight",
-    "status": "refused"
+    "status": "refused",
+    "total_dps": "None"
    },
    "dps": "32994/25",
-   "reasons": [],
    "status": "scored",
    "timing": {
     "consumed": [],
@@ -131,18 +397,18 @@
     "first_dps": "32994/25",
     "reasons": [],
     "rule": "client-score/1+round3+mages-legacy+options+timing+client",
-    "status": "scored"
-   }
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "weapon": null
   },
   "FlashGrenadePlayer": {
-   "dps": "None",
    "reasons": [
     "hit: missing weapon or unsupported requirement"
    ],
    "status": "refused"
   },
   "FreezingMarkPlayer": {
-   "dps": "None",
    "reasons": [
     "hit: skill damage conversion refused: freezing_mark_damage_buff_damage_%_to_gain_as_cold (no unconditional engine stat mapping)"
    ],
@@ -165,7 +431,8 @@
     "first_dps": "20848270041/500000000",
     "reasons": [],
     "rule": "client-score/1+round3+mages-legacy+options+stun+control",
-    "status": "scored"
+    "status": "scored",
+    "total_dps": "None"
    },
    "delivery": {
     "consumed": [],
@@ -177,10 +444,10 @@
      "a flight scenario needs a projectile skill"
     ],
     "rule": "client-score/1+round3+mages-legacy+options+delivery+flight",
-    "status": "refused"
+    "status": "refused",
+    "total_dps": "None"
    },
    "dps": "168370/3003",
-   "reasons": [],
    "status": "scored",
    "timing": {
     "consumed": [
@@ -192,46 +459,85 @@
     "first_dps": "84185/1254",
     "reasons": [],
     "rule": "client-score/1+round3+mages-legacy+options+timing+client",
-    "status": "scored"
-   }
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "weapon": null
   },
   "GasGrenadePlayer": {
-   "dps": "None",
    "reasons": [
     "hit: unresolved primary stat level"
    ],
    "status": "refused"
   },
   "IncineratePlayer": {
-   "dps": "None",
    "reasons": [
     "hit: missing payment components"
    ],
    "status": "refused"
   },
   "InfernalCryPlayer": {
-   "dps": "None",
    "reasons": [
     "hit: skill damage conversion refused: infernal_cry_exerted_attack_all_damage_%_to_gain_as_fire_% (no unconditional engine stat mapping)"
    ],
    "status": "refused"
   },
   "LightningArrowPlayer": {
-   "dps": "None",
-   "reasons": [
-    "hit: missing weapon or unsupported requirement"
-   ],
-   "status": "refused"
+   "control": {
+    "consumed": [
+     "base_physical_damage_can_pin",
+     "blind_effect_+%",
+     "chance_to_intimidate_on_hit_%",
+     "global_chance_to_blind_on_hit_%",
+     "hit_damage_immobilisation_multiplier_+%",
+     "hit_damage_pin_multiplier_+%",
+     "stun_threshold_+%_when_not_stunned_recently"
+    ],
+    "coverage": "1",
+    "digest": "40e8c2bb972f81c240df86b48d5c1a3fc6a703c03ce03dd82a28e45fd0272529",
+    "dps": "136247572097/10000000000",
+    "first_dps": "124541141229/10000000000",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+stun+control",
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "delivery": {
+    "consumed": [
+     "base_chance_to_pierce_%",
+     "projectile_chance_to_fork_%"
+    ],
+    "coverage": "1",
+    "digest": "559c753c08b2ec204fb046395376660bd176edadd6ac66bfe0c715087338bf09",
+    "dps": "4689/280",
+    "first_dps": "4689/280",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+delivery+flight",
+    "status": "scored",
+    "total_dps": "14067/280"
+   },
+   "dps": "4689/280",
+   "status": "scored",
+   "timing": {
+    "consumed": [],
+    "coverage": "1",
+    "digest": "7e4d4b1a7a0858a8290a27a53bd62c33176864d6e02e9e3bc7f0b4d28ce3dc43",
+    "dps": "4689/280",
+    "first_dps": "4689/280",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+timing+client",
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "weapon": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow1"
   },
   "SeismicCryPlayer": {
-   "dps": "None",
    "reasons": [
     "hit: no resolved spell damage"
    ],
    "status": "refused"
   },
   "SnipersMarkPlayer": {
-   "dps": "None",
    "reasons": [
     "hit: no direct hit tag"
    ],
@@ -254,7 +560,8 @@
     "first_dps": "131436189269/1000000000",
     "reasons": [],
     "rule": "client-score/1+round3+mages-legacy+options+stun+control",
-    "status": "scored"
+    "status": "scored",
+    "total_dps": "None"
    },
    "delivery": {
     "consumed": [
@@ -267,10 +574,10 @@
     "first_dps": "24743/140",
     "reasons": [],
     "rule": "client-score/1+round3+mages-legacy+options+delivery+flight",
-    "status": "scored"
+    "status": "scored",
+    "total_dps": "74229/140"
    },
    "dps": "24743/140",
-   "reasons": [],
    "status": "scored",
    "timing": {
     "consumed": [],
@@ -280,8 +587,10 @@
     "first_dps": "24743/140",
     "reasons": [],
     "rule": "client-score/1+round3+mages-legacy+options+timing+client",
-    "status": "scored"
-   }
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "weapon": null
   }
  }
 }
