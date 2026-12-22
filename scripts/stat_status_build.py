@@ -81,8 +81,9 @@ SERVER_SIDE = [
     "skill_mysticism_lingers_x_ms", "unique_redblade_banner_enemies_in_presence_monster_power_+%_final",
 ]
 DUMMY = "dummy_stat_display_nothing"
-# mod types whose rows stay open: the equip limit is a rule of what can be worn, and no text or code states its number
-OPEN_MOD_TYPES = ("LocalItemLimit",)
+# tables that show a placeholder modifier is in use, and the mod type that names no rule
+LIVE_TABLES = (("RogueExileModBonuses", "Mod"), ("Incursion2MutatedUniqueModsClient", "Mods"))
+UNNAMED_MOD_TYPE = "DummyStatDisplayNothing"
 
 # tables that carry a claim; a reference from any other table is not evidence
 VISUAL_TABLES = ("ItemisedVisualEffect", "SkillArtVariations", "DamageWhenHitEffects", "PreloadFromStats",
@@ -134,9 +135,7 @@ GROUPS = [
      "readers of the inventory window and of item placement in it", ["titan_expanded_main_inventory"]),
     ("item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
      ("description",), "",
-     ["display_item_can_also_roll_ring_mods", "display_reforged_currency_hash_1", "display_reforged_currency_hash_2",
-      "display_reforged_currency_hash_3", "display_reforged_currency_hash_4", "display_reforged_currency_hash_5",
-      "display_reforged_currency_hash_6", "display_reforged_currency_hash_7", "dummy_display_stat_rune_chaos_convert",
+     ["display_item_can_also_roll_ring_mods", "dummy_display_stat_rune_chaos_convert",
       "dummy_display_stat_rune_cold_convert", "dummy_display_stat_rune_create_jewel_socket",
       "dummy_display_stat_rune_fire_convert", "dummy_display_stat_rune_lightning_convert",
       "dummy_display_stat_rune_olroths_legacy", "dummy_display_stat_rune_upgrade", "essence_abyss_guaranteed_pick",
@@ -336,7 +335,7 @@ def server_side(dump, desc):
         refs = sorted({f"{h['table']}.{h['column']}" for h in hits[0]["tables"] if h["table"] != "Stats"})
         found = (f"id: {hits[0]['counts']['table_hits']} table cells ({', '.join(refs) or 'only the Stats row'}), "
                  f"{hits[0]['counts']['file_hits']} text lines; key words: {hits[1]['counts']['table_hits']} table cells, "
-                 f"{hits[1]['counts']['file_hits']} text lines; no rule text among them")
+                 f"{hits[1]['counts']['file_hits']} text lines")
         idx, rec = searches(dump, stat, [stat, words], found)
         n = rec["no_reader"]["description_entries"]
         evidence = [{"kind": "description", "ref": desc[stat][:3], "entries": n}] if n else []
@@ -348,19 +347,18 @@ def server_side(dump, desc):
 
 def mod_rules(dump):
     """Per-unit rules of the placeholder stat: it says "display nothing", so each modifier that carries only it is decided by
-    that modifier's own table rows."""
+    that modifier's own table rows. A modifier no table shows in use, or whose mod type names a rule, stays missing."""
     mods, types = table(dump, "Mods"), table(dump, "ModType")
-    stats = [r["Id"] for r in table(dump, "Stats")]
     granted = {r["Mod"]["id"] for r in table(dump, "ModGrantedSkills")}
-    exile = {r["Mod"]["id"]: [stats[s["r"]] for s in r["Stats"]] for r in table(dump, "RogueExileModBonuses")}
+    used = {m["id"] for name, col in LIVE_TABLES for r in table(dump, name)
+            for m in (r[col] if isinstance(r[col], list) else [r[col]])}
+    stats = [r["Id"] for r in table(dump, "Stats")]
+    stated = {r["Mod"]["id"] for r in table(dump, "RogueExileModBonuses")  # it says what the modifier does
+              if any(stats[s["r"]] != DUMMY for s in r["Stats"])}
     only = [m for m in mods if m["Stat1"] and m["Stat1"]["id"] == DUMMY and not any(m[f"Stat{n}"] for n in range(2, 9))]
     grant = sorted(m["Id"] for m in only if m["Id"] in granted)
-    rest = []
-    for m in only:
-        kind = types[m["ModType"]["r"]]["Name"] if m["ModType"] else ""
-        stated = [s for s in exile.get(m["Id"], ()) if s != DUMMY]  # a table that says what the modifier does keeps it open
-        if m["Id"] not in granted and kind not in OPEN_MOD_TYPES and not stated:
-            rest.append(m["Id"])
+    rest = sorted(m["Id"] for m in only if m["Id"] not in granted and m["Id"] in used and m["Id"] not in stated and m["ModType"]
+                  and types[m["ModType"]["r"]]["Name"] == UNNAMED_MOD_TYPE)
     exe = EXE.read_bytes()
     named = [m for m in rest if m.encode() in exe or m.encode("utf-16le") in exe]
     db = sqlite3.connect(f"file:{(dump / 'index.sqlite').as_posix()}?mode=ro", uri=True)
@@ -369,16 +367,15 @@ def mod_rules(dump):
         raise ValueError(f"mods named in the executable or a text file, read them: {named[:5]} {lines[:5]}")
     idx, rec = searches(dump, DUMMY, [DUMMY, "each modifier id"],
                         f"{len(rest)} modifier ids: none is in a text file or a string of the executable; the placeholder's "
-                        "description has no text; no table gives one of them another stat")
+                        "description has no text; their mod type is the placeholder's own name")
     index = {"search": {"index": idx}}
     return [
         {"stat": DUMMY, "status": "non_scoring", "entities": grant, **index,
          "reason": "the placeholder of a modifier that grants a skill: the grant is its own unit",
          "evidence": [{"kind": "table", "ref": ["ModGrantedSkills.Mod"]}]},
-        {"stat": DUMMY, "status": "server_side", "entities": sorted(rest), **index, "searches": rec,
-         "reason": "the modifier has only the placeholder stat; no table, text or code gives its rule, so the server applies it "
-                   "(or nothing uses the row)",
-         "evidence": [{"kind": "table", "ref": ["Mods.Stat1"]}]},
+        {"stat": DUMMY, "status": "server_side", "entities": rest, **index, "searches": rec,
+         "reason": "a table shows the modifier in use, its only stat is the placeholder and nothing names a rule for it",
+         "evidence": [{"kind": "table", "ref": [f"{name}.{col}" for name, col in LIVE_TABLES]}]},
     ]
 
 

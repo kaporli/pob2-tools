@@ -138,7 +138,11 @@ def apply(units, stats=None, claimed=(), closure=None, rules=()):
         stats, closure, rules = load(), read(CLOSURE), load_rules()
     claimed = set(claimed)
     named = {u["stat"] for u in units}
+    one = {(r["stat"], x): r for r in rules for x in r["entities"]}
     bad = sorted({u["stat"] for u in units if u["stat"] in stats and u["status"] in READ} | (set(stats) & claimed))
+    bad += sorted({f"{s} ({x})" for s, x in one if s in claimed}
+                  | {f"{u['stat']} ({u['entity']})" for u in units
+                     if (u["stat"], u.get("entity")) in one and u["status"] in READ})
     if bad:
         raise ValueError("stat_status: a scoring path reads these, remove them from stat_status.json: " + ", ".join(bad))
     walked = (closure or {}).get("stats", {})
@@ -150,7 +154,6 @@ def apply(units, stats=None, claimed=(), closure=None, rules=()):
         e = stats.get(u["stat"])
         if e and u["status"] in OPEN:
             u["status"], u["reader"], u["reason"] = e["status"], "", e["reason"]
-    one = {(r["stat"], x): r for r in rules for x in r["entities"]}
     for u in units:
         r = one.get((u["stat"], u.get("entity")))
         if r and u["status"] in OPEN:

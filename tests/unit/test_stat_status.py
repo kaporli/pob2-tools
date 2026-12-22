@@ -121,15 +121,17 @@ def test_only_unread_units_of_a_classified_stat_change():
 NAMED_NOT_READ = {
     "impale_art_variation", "impale_visuals_are_ice",  # combat/impale.py lists them among the stats it does not need
     "local_item_found_rarity_+%_per_rune_or_soul_core",  # catalog/item_properties.py scales it into a rarity row nothing consumes
+    "dummy_stat_display_nothing",  # catalog/campaign_rewards.py MARKER_STATS: marks an event and changes nothing
 }
 
 
 def test_every_committed_entry_has_evidence_and_no_engine_code_names_the_stat():
     stats = ss.load()
     assert stats
+    stats = set(stats) | {r["stat"] for r in ss.load_rules()}
     # the engine reads a stat by its quoted id: none of the classified ids may appear in it
     source = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "pob2-optimizer" / "pob2opt").rglob("*.py"))
-    assert not [s for s in set(stats) - NAMED_NOT_READ if f'"{s}"' in source or f"'{s}'" in source]
+    assert not [s for s in stats - NAMED_NOT_READ if f'"{s}"' in source or f"'{s}'" in source]
 
 
 def test_a_table_is_evidence_only_when_it_maps_art_or_lays_out_the_panel():
@@ -192,6 +194,10 @@ def test_a_unit_rule_reaches_only_the_entities_it_names():
     assert ss.check_rules([rule, rule])
     units = [{**unit("a", "missing"), "entity": x} for x in ("m1", "m2")]
     assert [u["status"] for u in ss.apply(units, {}, rules=[rule])] == ["non_scoring", "missing"]
+    with pytest.raises(ValueError, match="scoring path"):
+        ss.apply([{**unit("a", "modeled"), "entity": "m1"}], {}, rules=[rule])
+    with pytest.raises(ValueError, match="scoring path"):
+        ss.apply([], {}, claimed=["a"], rules=[rule])
 
 
 def test_every_placeholder_modifier_rule_names_what_it_searched():
@@ -199,7 +205,7 @@ def test_every_placeholder_modifier_rule_names_what_it_searched():
     assert {r["status"] for r in rules} == set(ss.STATUSES)
     grant, server_rule = sorted(rules, key=lambda r: r["status"])
     assert not set(grant["entities"]) & set(server_rule["entities"])
-    assert not [m for m in server_rule["entities"] if m.startswith("ItemLimit")]
+    assert server_rule["entities"] == ["UniqueInsanity1", "UniqueMutatedVaalHiddenNonStat", "UniqueMutatedVaalHiddenNonStat1"]
 
 
 def test_the_attribute_choice_is_declared_and_the_ailment_flags_are_modeled():
@@ -208,7 +214,9 @@ def test_the_attribute_choice_is_declared_and_the_ailment_flags_are_modeled():
     data = collection()
     data["mods"] = [{"id": "m", "domain": "item", "kind": "prefix", "granted": False,
                      "stats": [cm.ANY_ATTRIBUTE, "all_damage_can_poison"]}]
+    data["nodes"] = [{"id": 1, "kind": "normal", "stats": [cm.ANY_ATTRIBUTE], "granted_skill": False}]
     for stat in data["mods"][0]["stats"]:
-        data["stats"].setdefault(stat, {"row": 0, "entry": None})
-    got = {u["stat"]: u["status"] for u in cm.analyse(data)["units"] if u["entity"] == "m"}
-    assert got == {cm.ANY_ATTRIBUTE: "modeled_declared", "all_damage_can_poison": "modeled"}
+        data["stats"].setdefault(stat, {"row": None, "entry": None})
+    got = {(u["entity"], u["stat"]): u["status"] for u in cm.analyse(data)["units"] if u["entity"] in ("m", 1)}
+    assert got == {("m", cm.ANY_ATTRIBUTE): "missing", ("m", "all_damage_can_poison"): "modeled",
+                   (1, cm.ANY_ATTRIBUTE): "modeled_declared"}

@@ -641,8 +641,6 @@ def analyse(data, lex_version=2):
             k = keystone.get(stat)
             if stat in claims_minion_mod:
                 memo[stat] = ("modeled", claims_minion_mod[stat], "")
-            elif stat == ANY_ATTRIBUTE:
-                memo[stat] = ("modeled_declared", "combat/round3.choose (round3; Build.choices names the attribute)", "")
             elif stat in claims_ailment:
                 memo[stat] = ("modeled", claims_ailment[stat], "")
             elif stat in claims_elemental:
@@ -864,7 +862,9 @@ def analyse(data, lex_version=2):
                               "reader": "keystone rules" if st != "missing" else "", "reason": k["reason"],
                               "family": family_of(stat, k["reason"] + " " + words.get(stat, ""))[0]})
                 continue
-            if stat in flask_global:
+            if stat == ANY_ATTRIBUTE:  # round3.choose reads passive sources only
+                st, rd, why = "modeled_declared", "combat/round3.choose (round3; Build.choices names the attribute)", ""
+            elif stat in flask_global:
                 st, rd, why = "modeled", flask_global[stat], ""
             elif stat in flask_part_global:
                 (rd, why), st = flask_part_global[stat], "partial"

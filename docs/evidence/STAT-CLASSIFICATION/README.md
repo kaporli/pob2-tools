@@ -14,15 +14,16 @@
 ## Rules per unit (#385)
 
 `dummy_stat_display_nothing` says "display nothing", so each modifier that carries only it is decided by its own rows (the `units`
-section of `stat_status.json`). Unique items are not in the client, and no dummy modifier id is in a string of the executable or a
-text file.
+section of `stat_status.json`).
 
 - Grants a skill (`ModGrantedSkills`): non_scoring. The grant is its own unit, still missing.
-- `LocalItemLimit` modifiers: missing. The equip limit is a rule of what can be worn; no text or code states its number.
-- A modifier `RogueExileModBonuses` gives another stat (`UniqueCriticalsCannotConsumeImpale1`): missing, the rule is that stat.
-- The rest: server_side. A row may also be unused; the client does not say.
+- In use (`RogueExileModBonuses`, `Incursion2MutatedUniqueModsClient`) and of mod type `DummyStatDisplayNothing`: server_side.
+  Searched: the modifier ids in the executable strings and the dumped text files. None found.
+- The rest: missing. Its mod type names a rule, `RogueExileModBonuses` gives it another stat, or no table shows the row in
+  use.
 
-`display_passive_attribute_text` is `modeled_declared`: the scorer takes the attribute from `Build.choices`.
+`display_passive_attribute_text` is `modeled_declared` on passive nodes: the scorer takes the attribute from `Build.choices`.
+On modifiers it stays missing.
 
 `open.json` lists the unclassified stats of the four families. `combat`: to be modeled, assign by family. It holds the stats
 with a description entry and the stats whose id states a quantity the client loads; the latter is judged by name, their readers
@@ -48,8 +49,6 @@ Choices:
   accuracy, damage, area, ignite magnitude or life. The `open` section of `stat_status.json` records these with the converter
   functions, and `display_statset_hide_usage_stats`, `display_generic_ongoing_trigger_hide_energy_stats` and `extra_gore`,
   whose evidence was too thin.
-- `dummy_stat_display_nothing` and `display_passive_attribute_text` stay missing: mods whose only stat is the dummy include
-  combat rules, and the second is the +5 attribute of a passive node.
 
 Reproduce (the scan needs a Python with pefile and capstone):
 

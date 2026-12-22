@@ -331,7 +331,7 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 2 table cells (GrantedEffectStatSets.ImplicitStats), 0 text lines; key words: 0 table cells, 0 text lines; no rule text among them",
+     "result": "id: 2 table cells (GrantedEffectStatSets.ImplicitStats), 0 text lines; key words: 0 table cells, 0 text lines",
      "terms": [
       "active_skill_is_ignored_by_staggering_palm",
       "active skill is ignored by staggering palm"
@@ -373,7 +373,7 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 6 table cells (GrantedEffectStatSets.ConstantStats), 2 text lines; key words: 0 table cells, 0 text lines; no rule text among them",
+     "result": "id: 6 table cells (GrantedEffectStatSets.ConstantStats), 2 text lines; key words: 0 table cells, 0 text lines",
      "terms": [
       "active_skill_on_start_gain_pushiness_+",
       "active skill on start gain pushiness"
@@ -478,7 +478,7 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 8 table cells (GrantedEffectStatSets.ImplicitStats), 0 text lines; key words: 0 table cells, 0 text lines; no rule text among them",
+     "result": "id: 8 table cells (GrantedEffectStatSets.ImplicitStats), 0 text lines; key words: 0 table cells, 0 text lines",
      "terms": [
       "can_create_jagged_ground",
       "can create jagged ground"
@@ -587,7 +587,7 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 14 table cells (ModType.Stat, Mods.Stat1), 0 text lines; key words: 0 table cells, 0 text lines; no rule text among them",
+     "result": "id: 14 table cells (ModType.Stat, Mods.Stat1), 0 text lines; key words: 0 table cells, 0 text lines",
      "terms": [
       "chest_drop_reliquary_items",
       "chest drop reliquary items"
@@ -709,132 +709,6 @@
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 24934
-   },
-   "status": "non_scoring"
-  },
-  "display_reforged_currency_hash_1": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:271749"
-     ]
-    }
-   ],
-   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 28969
-   },
-   "status": "non_scoring"
-  },
-  "display_reforged_currency_hash_2": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:271754"
-     ]
-    }
-   ],
-   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 28970
-   },
-   "status": "non_scoring"
-  },
-  "display_reforged_currency_hash_3": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:271759"
-     ]
-    }
-   ],
-   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 28971
-   },
-   "status": "non_scoring"
-  },
-  "display_reforged_currency_hash_4": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:271764"
-     ]
-    }
-   ],
-   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 28972
-   },
-   "status": "non_scoring"
-  },
-  "display_reforged_currency_hash_5": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:271769"
-     ]
-    }
-   ],
-   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 28973
-   },
-   "status": "non_scoring"
-  },
-  "display_reforged_currency_hash_6": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:271774"
-     ]
-    }
-   ],
-   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 28974
-   },
-   "status": "non_scoring"
-  },
-  "display_reforged_currency_hash_7": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:271779"
-     ]
-    }
-   ],
-   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 28975
    },
    "status": "non_scoring"
   },
@@ -1005,7 +879,7 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 3 table cells (GrantedEffectStatSets.ConstantStats, GrantedEffectStatSets.IgnoredStats), 0 text lines; key words: 0 table cells, 0 text lines; no rule text among them",
+     "result": "id: 3 table cells (GrantedEffectStatSets.ConstantStats, GrantedEffectStatSets.IgnoredStats), 0 text lines; key words: 0 table cells, 0 text lines",
      "terms": [
       "electric_spit_maximum_secondary_explosions",
       "electric spit maximum secondary explosions"
@@ -1041,7 +915,7 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 4 table cells (GameObjectTasksFromStats.Stat, ModType.Stat, Mods.Stat2), 0 text lines; key words: 0 table cells, 0 text lines; no rule text among them",
+     "result": "id: 4 table cells (GameObjectTasksFromStats.Stat, ModType.Stat, Mods.Stat2), 0 text lines; key words: 0 table cells, 0 text lines",
      "terms": [
       "enable_ancient_order_task",
       "enable ancient order task"
@@ -1112,7 +986,7 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 3 table cells (ModType.Stat, Mods.Stat2), 0 text lines; key words: 0 table cells, 0 text lines; no rule text among them",
+     "result": "id: 3 table cells (ModType.Stat, Mods.Stat2), 0 text lines; key words: 0 table cells, 0 text lines",
      "terms": [
       "feast_of_entropy_surge",
       "feast of entropy surge"
@@ -1290,7 +1164,7 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 2 table cells (GrantedEffectStatSets.ConstantStats), 0 text lines; key words: 0 table cells, 0 text lines; no rule text among them",
+     "result": "id: 2 table cells (GrantedEffectStatSets.ConstantStats), 0 text lines; key words: 0 table cells, 0 text lines",
      "terms": [
       "forge_hammer_maximum_hammers",
       "forge hammer maximum hammers"
@@ -1525,7 +1399,7 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 3 table cells (ModType.Stat, Mods.Stat1), 0 text lines; key words: 0 table cells, 0 text lines; no rule text among them",
+     "result": "id: 3 table cells (ModType.Stat, Mods.Stat1), 0 text lines; key words: 0 table cells, 0 text lines",
      "terms": [
       "item_destroyed_on_death",
       "item destroyed on death"
@@ -1770,7 +1644,7 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 3 table cells (ModType.Stat, Mods.Stat1), 0 text lines; key words: 0 table cells, 0 text lines; no rule text among them",
+     "result": "id: 3 table cells (ModType.Stat, Mods.Stat1), 0 text lines; key words: 0 table cells, 0 text lines",
      "terms": [
       "local_maximum_edict_declaration",
       "local maximum edict declaration"
@@ -2164,7 +2038,7 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 366 table cells (ModType.Stat), 0 text lines; key words: 0 table cells, 0 text lines; no rule text among them",
+     "result": "id: 366 table cells (ModType.Stat), 0 text lines; key words: 0 table cells, 0 text lines",
      "terms": [
       "map_extra_content_weighting",
       "map extra content weighting"
@@ -2328,7 +2202,7 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 26 table cells (ModType.Stat, Mods.Stat2, Mods.Stat3, Mods.Stat4, Mods.Stat5), 0 text lines; key words: 0 table cells, 0 text lines; no rule text among them",
+     "result": "id: 26 table cells (ModType.Stat, Mods.Stat2, Mods.Stat3, Mods.Stat4, Mods.Stat5), 0 text lines; key words: 0 table cells, 0 text lines",
      "terms": [
       "map_ignore_rogue_exile_rarity_bias",
       "map ignore rogue exile rarity bias"
@@ -2533,7 +2407,7 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 2 table cells (PassiveSkills.Stats), 0 text lines; key words: 0 table cells, 0 text lines; no rule text among them",
+     "result": "id: 2 table cells (PassiveSkills.Stats), 0 text lines; key words: 0 table cells, 0 text lines",
      "terms": [
       "maximum_chayulas_teachings",
       "maximum chayulas teachings"
@@ -3064,7 +2938,7 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 11 table cells (ModType.Stat, Mods.Stat2, Mods.Stat4, SkillSurgeEffects.Id, SkillSurgeEffects.Stat), 0 text lines; key words: 0 table cells, 0 text lines; no rule text among them",
+     "result": "id: 11 table cells (ModType.Stat, Mods.Stat2, Mods.Stat4, SkillSurgeEffects.Id, SkillSurgeEffects.Stat), 0 text lines; key words: 0 table cells, 0 text lines",
      "terms": [
       "rathpith_surge",
       "rathpith surge"
@@ -3152,7 +3026,7 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 3 table cells (GrantedEffectStatSets.ConstantStats), 0 text lines; key words: 0 table cells, 0 text lines; no rule text among them",
+     "result": "id: 3 table cells (GrantedEffectStatSets.ConstantStats), 0 text lines; key words: 0 table cells, 0 text lines",
      "terms": [
       "skill_mysticism_lingers_x_ms",
       "skill mysticism lingers x ms"
@@ -3361,7 +3235,7 @@
    },
    "searches": {
     "dump": {
-     "result": "id: 4 table cells (ModType.Stat, Mods.Stat1, RogueExileModBonuses.Stats), 0 text lines; key words: 0 table cells, 0 text lines; no rule text among them",
+     "result": "id: 4 table cells (ModType.Stat, Mods.Stat1, RogueExileModBonuses.Stats), 0 text lines; key words: 0 table cells, 0 text lines",
      "terms": [
       "unique_redblade_banner_enemies_in_presence_monster_power_+%_final",
       "unique redblade banner enemies in presence monster power  final"
@@ -3756,383 +3630,26 @@
   },
   {
    "entities": [
-    "AdditionalChanceToBlockAgainstTauntedEnemiesUnique_1",
-    "AdditionalPhysicalDamageReductionPerSiphoningChargeUnique__1",
-    "AdditionalSpellBlockWhileCursedUnique__1",
-    "AfflictionSplitDespair",
-    "AfflictionSplitDisgust",
-    "AfflictionSplitEnvy",
-    "AfflictionSplitFear",
-    "AfflictionSplitGreed",
-    "AfflictionSplitGuilt",
-    "AfflictionSplitIre",
-    "AfflictionSplitIsolation",
-    "AfflictionSplitParanoia",
-    "AfflictionSplitSuffering",
-    "AfflictionUniqueSplitDespair",
-    "AfflictionUniqueSplitDisgust",
-    "AfflictionUniqueSplitEnvy",
-    "AfflictionUniqueSplitFear",
-    "AfflictionUniqueSplitGreed",
-    "AfflictionUniqueSplitGuilt",
-    "AfflictionUniqueSplitIre",
-    "AfflictionUniqueSplitIsolation",
-    "AfflictionUniqueSplitParanoia",
-    "AfflictionUniqueSplitSuffering",
-    "ArmourPercent VsProjectilesUniqueShieldStr2",
-    "AssassinCoinAnsweredCall1",
-    "AssassinCoinAvatarofEvolution1",
-    "AssassinCoinBaryaofKelari1",
-    "AssassinCoinBaryaofNavira1",
-    "AssassinCoinBaryaofRhuzan1",
-    "AssassinCoinBeidatsGaze1",
-    "AssassinCoinBeidatsHand1",
-    "AssassinCoinBeidatsWill1",
-    "AssassinCoinBrewConcoction1",
-    "AssassinCoinColossalCapacity1",
-    "AssassinCoinCrystallinePhylactory1",
-    "AssassinCoinDruidicChampion1",
-    "AssassinCoinFireSpellOnHit1",
-    "AssassinCoinHollowResonance1",
-    "AssassinCoinNavirasFracturing1",
-    "AssassinCoinNecromanticConduit1",
-    "AssassinCoinQuicksandHourglass1",
-    "AssassinCoinRhuzansReckoning1",
-    "AssassinCoinRhuzansTrap1",
-    "AssassinCoinSapOfNightmares3",
-    "AssassinCoinTheLesserHarmCritical1",
-    "AssassinCoinTravellersWisdomCostEfficiency1",
-    "AssassinCoinTravellersWisdomDamage1",
-    "AssassinCoinTravellersWisdomDefence1",
-    "AssassinEssenceOfVirtue1",
-    "AssassinJudgeJuryExecutioner1",
-    "AssassinPitilessKiller1",
-    "AssassinStayLightUseCover1",
-    "AttackDamageLeechPerFrenzyChargeUnique__1",
-    "AttackDamageManaLeechAgainstPoisonedEnemiesUnique_1",
-    "AttackDamageManaLeechAgainstPoisonedEnemiesUnique_2",
-    "BleedDamageForJewel",
-    "BleedDamageUnique__1_",
-    "BlindAuraUnique__1",
-    "BloodlineBloodElementalTrapThrowSpeed",
-    "BreachChaosUniqueJewel1",
-    "BreachChaosUniqueJewelUnleashed1",
-    "BreachChaosUniqueUnleashed__1_",
-    "BreachChaosUnique__1",
-    "BreachColdUniqueUnleashed__1",
-    "BreachColdUnique__1",
-    "BreachFireUniqueUnleashed__1",
-    "BreachFireUnique__1",
-    "BreachLightningUniqueUnleashed__1",
-    "BreachLightningUnique__1_",
-    "BreachPhysicalUniqueUnleashed__1",
-    "BreachPhysicalUnique__1",
-    "BurningArrowThresholdJewel__3",
-    "BurningDamageToChilledEnemiesUniqueOneHandAxe2",
-    "BurningGroundWhileMovingEssence1",
-    "ChanceToBlockSpellsPerPowerChargeUnique__1",
-    "ChanceToBlockSpellsPerPowerChargeUnique__2_",
-    "ChanceToDodgePerFrenzyChargeUniqueBootsStrDex2",
-    "ChanceToDodgeWhileOffhandIsEmpty",
-    "ChaosDamageChanceToPoisonUnique__1",
-    "ChaosDamagePoisonsUniqueDagger10",
-    "ChaosLeechedAsLifeEssence1_",
-    "ChargeBonusDodgeChancePerEnduranceCharge",
-    "ChargeBonusDodgeChancePerFrenzyCharge",
-    "ChargeBonusDodgeChancePerPowerCharge",
-    "ChargeBonusVaalPactEnduranceCharges",
-    "ChilledGroundEffectUnique__1",
-    "ColdResistConvertedToDodgeChanceScaledJewelUnique__1",
-    "ConquerorsAmuletNewDazeOnBlind1",
-    "ConvertFireToChaosUniqueBodyInt4",
-    "ConvertFireToChaosUniqueDagger10",
-    "CorruptThresholdLifeLeechUsesChaosDamageUniqueCorruptedJewel10",
-    "CorruptThresholdPhysBypassesESUniqueCorruptedJewel12",
-    "CriticalStrikeAttackLifeLeechUnique__1",
-    "CriticalStrikesDoNotFreezeUnique___1",
-    "DamageTakenPerEnduranceChargeWhenHitUnique__1_",
-    "DamageTakenPerFrenzyChargeMovingUnique__1",
-    "DamageTakenPerPowerChargeOnCritUnique__1",
-    "DamageTakenPerSiphoningChargeOnSkillUseUnique__1",
-    "DarkExileTrapThrowSpeed",
-    "DisableOffHandSlotUnique__1",
-    "DisableOffhandSlot",
-    "DualWieldingSpellBlockForJewel",
-    "DummyModDoNothingMap_",
-    "DummyModDoNothingShard",
-    "ElementalDamageLeechedAsLifePermyriadUniqueSceptre7_",
-    "ElementalDamageLeechedAsLifeUniqueSceptre7",
-    "ElementalWeaknessOnSpellBlockUniqueShieldInt4",
-    "EndgameRareMonsterVisuals",
-    "EnemiesChilledLessDamageDealtUnique__1",
-    "EnergyShieldDamageTakenPerMinuteUnique__1",
-    "EnergyShieldLeechPerCurseUnique__1_",
-    "ExpeditionLogbookMapExpeditionSagaAdditionalTerrainFeatures__",
-    "ExpeditionRelicDownsideDummyStat",
-    "ExpeditionRelicUpsideDummyStat",
-    "FireDamageLeechedAsLifeWhileIgnitedUnique__1",
-    "GainGhostReaverOnFullLifeUnique__1",
-    "GlobalIgniteProlifUnique__1",
-    "GrantEnemiesUnholyMightOnKillUnique__1",
-    "HandWrapsUniqueCriticalStrikesCannotBeRerolled1",
-    "HandWrapsUniqueElementalDamageConvertToCold1",
-    "HandWrapsUniqueElementalDamageConvertToLightning1",
-    "HandWrapsUniqueShockImmunityWhenShocked1",
-    "IguanaBossManaLeechRate",
-    "IncreasedManaLeechRateUniqueAmulet20",
-    "IncreasedManaPerSpellBlockChanceUnique__1",
-    "IncrementNumWaveMonsters",
-    "InitialNumWaveMonsters",
-    "JewelRadiusTrapThrowSpeed",
-    "JewelTrapThrowSpeed",
-    "LegionEternalEmpireJewel_",
-    "LegionKaruiJewel",
-    "LegionMarakethJewel__",
-    "LegionTemplarJewel",
-    "LegionVaalJewel_",
-    "LifeAndManaLeechImplicitMarakethClaw1",
-    "LifeLeechAnyDamageUnique__1",
-    "LifeLeechFromAttackDamageAgainstMaimedEnemiesUnique__1",
-    "LifeLeechFromAttacksAgainstChilledEnemiesUniqueBelt14",
-    "LifeLeechJewel",
-    "LifeLeechLocalUniqueOneHandMace8",
-    "LifeLeechOnCritPermyriadUniqueTwoHandAxe8",
-    "LifeLeechOnCritUniqueTwoHandAxe8",
-    "LifeLeechPerSiphoningChargeUnique__1",
-    "LifeLeechPermyriadFromAttacksAgainstChilledEnemiesUniqueBelt14",
-    "LifeLeechUniqueOneHandAxe6",
-    "LifeLeechVsCursedEnemiesUnique__1",
-    "LightningResistConvertedToSpellBlockChanceScaledJewelUnique__1",
-    "LocalFlaskUnholyMightUnique__1",
-    "MagicWaveIncreaseUndeadSiege",
-    "ManaLeechCrafted",
-    "ManaLeechFromLightningDamageUniqueStaff8",
-    "ManaLeechFromPhysicalDamagePerBlueSocketUniqueOneHandSword5",
-    "ManaLeechJewel",
-    "ManaLeechPerPowerChargeUniqueBelt5",
-    "ManaLeechPermyriadFromLightningDamageUniqueStaff8",
-    "ManaLeechPermyriadPerPowerChargeUniqueBelt5_",
-    "MapActionSpeedWhileChilled",
-    "MapGainRarityOnKill1",
-    "MapSuffixesNullified1",
-    "MapWildwoodWispEmpowered1",
-    "MaximumLifeLeechAmountUnique__1",
-    "MaximumLifeLeechAmountUnique__2",
-    "MaximumSiphoningChargePerElderOrShaperItemUnique__1",
-    "MinionDamageWhileASpiderUnique__1",
-    "MinionLeechOnPoisonedEnemiesUnique__1",
-    "MinionUnholyMightOnKillUniqueBodyInt9",
-    "MonsterAfflictionAnomalyOnDeath",
-    "MonsterAfflictionFirestormOnDeath",
-    "MonsterAfflictionHasDestroyCorpseDegenZoneDaemon",
-    "MonsterAfflictionHasDestroyCorpseProjectileCascadeDaemon",
-    "MonsterAfflictionHasDestroyCorpseSummonMonsterDaemon",
-    "MonsterAfflictionMagicRewardFireSnap",
-    "MonsterAfflictionMagicRewardFrostOrbs_",
-    "MonsterAfflictionMagicRewardLightningBolt",
-    "MonsterAfflictionMagicRewardSlamma",
-    "MonsterAfflictionMagicRewardSoulMortarOnDeath",
-    "MonsterAfflictionMagicRewardSpineCascadeOnDeath",
-    "MonsterAfflictionRareCold1_",
-    "MonsterAfflictionRareCold2",
-    "MonsterAfflictionRareCold3",
-    "MonsterAfflictionRareFire1",
-    "MonsterAfflictionRareFire2_",
-    "MonsterAfflictionRareFire3",
-    "MonsterAfflictionRareLightning1",
-    "MonsterAfflictionRareLightning2",
-    "MonsterAfflictionRareLightning3",
-    "MonsterAfflictionRarePhysical1",
-    "MonsterAfflictionRarePhysical2",
-    "MonsterAfflictionRarePhysical3",
-    "MonsterAfflictionSpawnDemonPackOnDeathMagic",
-    "MonsterAfflictionSpawnDemonPackOnDeath__",
-    "MonsterAfflictionUniqueCold1",
-    "MonsterAfflictionUniqueCold2_",
-    "MonsterAfflictionUniqueCold3",
-    "MonsterAfflictionUniqueFire1",
-    "MonsterAfflictionUniqueFire2",
-    "MonsterAfflictionUniqueFire3_",
-    "MonsterAfflictionUniqueLightning1_",
-    "MonsterAfflictionUniqueLightning2_",
-    "MonsterAfflictionUniqueLightning3__",
-    "MonsterAfflictionUniquePhysical1__",
-    "MonsterAfflictionUniquePhysical2",
-    "MonsterAfflictionUniquePhysical3",
-    "MonsterAfflictionVolatileOnDeath",
-    "MonsterBlindingAura1",
-    "MonsterChilledAura",
-    "MonsterChilledAuraSkitterbot",
-    "MonsterCorruptionModAdditionalMonsterModifier",
-    "MonsterCorruptionModDuplicateMonster",
-    "MonsterExileSpellBlock",
-    "MonsterShockedAuraSkitterbot___",
-    "MonsterTrapThrowSpeedSideAreaBoss",
-    "MovementSpeedOnTrapThrowUniqueBootsDex6",
-    "MovementSpeedOnTrapThrowUnique__1",
-    "NoEnergyShieldRechargeUnique__1",
-    "NoEnergyShieldRegenerationUnique__1",
-    "NonChaosDamageAddedAsChaosPerSiphoningChargeUnique__1",
-    "NonCriticalDamageMultiplierUniqueHelmetInt7",
-    "PhysicalDamageConvertToChaosPerLevelUnique__1_",
-    "PhysicalDamageToAttacksPerSiphoningChargeUnique__1",
-    "PlayerMonsterBlindingAura1",
-    "PoisonDamageEssence1",
-    "PoisonDamageForJewel",
-    "PoisonDamagePerFrenzyChargeUnique__1",
-    "PoisonDamageUnique__1",
-    "PoisonDamageWithOver300DexterityUnique__1",
-    "ProjectileRetaliationDaemon__",
-    "ProphecyBossTrapThrowSpeed",
-    "PunishmentOnMeleeBlockUniqueShieldInt4",
-    "ReflectsShockToEnemiesInRadiusUnique__1",
-    "SharedSufferingUnique__1",
-    "ShieldSpellBlockJewel",
-    "ShockEffectDuringFlaskEffectUnique__1__",
-    "ShockProliferationDuringFlaskEffectUnique__1",
-    "ShockProliferationUnique__1",
-    "SiphoningChargeOnSkillUseUnique__1",
-    "SocketedGemsAddPercentageOfPhysicalAsLightningEssence1",
-    "SpearImplicitDisableOffhandSlot1",
-    "SpellBlockAmuletEssence1",
-    "SpellBlockIncreasedDuringFlaskEffectUniqueFlask7",
-    "SpellBlockIncreasedDuringFlaskEffectUnique__1_",
-    "SpellBlockOnLowLifeEssence1",
-    "SpellBlockOnLowLifeUniqueShieldStrDex1",
-    "SpellBlockPercentageOnLowLifeUniqueShieldStrDex1_",
-    "SpellBlockPercentageUniqueBootsInt5",
-    "SpellBlockPercentageUniqueShieldInt1",
-    "SpellBlockPercentageUniqueShieldInt4",
-    "SpellBlockPercentageUniqueShieldStrInt1",
-    "SpellBlockPercentageUniqueTwoHandAxe6",
-    "SpellBlockUniqueBootsInt5",
-    "SpellBlockUniqueDescentShieldStr1",
-    "SpellBlockUniqueShieldInt1",
-    "SpellBlockUniqueShieldInt4",
-    "SpellBlockUniqueShieldStrInt1",
-    "SpellBlockUniqueTwoHandAxe6",
-    "SpellLifeLeechJewel",
-    "SpellLifeLeechPermyriadJewel",
-    "SpellManaLeechJewel",
-    "SpellManaLeechPermyriadJewel",
-    "SpiritOfTheAbyssPossessedPlayer",
-    "StaffSpellBlockJewel",
-    "TemporalChainsOnProjectileBlockUniqueShieldInt4",
-    "TowerBreachChestAdditional",
-    "TowerDeliriumAdditionalRewardType",
-    "TowerDeliriumFogDissipationDelay",
-    "TowerDeliriumRewardProgressIncrease",
-    "TrapCascadeSpeed1",
-    "TrapCascadeSpeed2",
-    "TrapCascadeSpeed3",
-    "TrapCascadeSpeed4",
-    "TrapCascadeSpeed5",
-    "TrapThrowSpeedJewel",
-    "TrapThrowSpeedUniqueBootsDex6",
-    "TrapThrowSpeedUnique__1_",
-    "TrapThrowingSpeedBossReduction",
-    "TrapsTriggerAtEndOfDurationUniqueBelt6",
-    "UltimatumDaemonChaosBeam",
-    "UltimatumDaemonChaosBeamRuin",
-    "UltimatumDaemonColdBeam",
-    "UltimatumDaemonColdBeamRuin",
-    "UltimatumDaemonFireBeam",
-    "UltimatumDaemonFireBeamRuin",
-    "UltimatumDaemonLightningBeam",
-    "UltimatumDaemonLightningBeamRuin_",
-    "UltimatumVolatileOnDeath",
-    "UltimatumVolatileOnDeath2",
-    "UltimatumVolatileOnDeath3",
-    "UltimatumVolatileOnDeath4",
-    "UltimatumVolatileOnDeath5",
-    "UnholyMightOnCritUniqueSceptre10",
-    "UnholyMightOnKillPercentChanceUnique__1",
-    "UnholyMightOnMeleeCritUniqueSceptre10",
-    "UnholyMightOnMeleeKillUniqueJewel28",
-    "UnholyMightOnRampageUniqueGlovesDexInt6",
-    "UniqueCanBlockAllDamage1",
-    "UniqueCountsAsAllTwoHandedWeapons1",
-    "UniqueDomhanKulemak1",
-    "UniqueDomhanKulemak2",
-    "UniqueDomhanKulemak3",
-    "UniqueDomhanKulemak4",
-    "UniqueDomhanKulemak5",
-    "UniqueDomhanKulemak6",
-    "UniqueDomhanKulemak7",
-    "UniqueDomhanMarauder1",
-    "UniqueDomhanMarauder2",
-    "UniqueDomhanMarauder3",
-    "UniqueDomhanMarauder4",
-    "UniqueDomhanMarauder5",
-    "UniqueDomhanMarauder6",
-    "UniqueDomhanMidwifeEndgame1",
-    "UniqueDomhanMidwifeEndgame2",
-    "UniqueDomhanMidwifeEndgame3",
-    "UniqueDomhanMidwifeEndgame4",
-    "UniqueDomhanMidwifeEndgame5",
-    "UniqueDomhanMidwifeEndgame6",
-    "UniqueDomhanSiroEndgame1",
-    "UniqueDomhanSiroEndgame2",
-    "UniqueDomhanSiroEndgame3",
-    "UniqueDomhanSiroEndgame4",
-    "UniqueDomhanSiroEndgame5",
-    "UniqueDomhanSiroEndgame6",
-    "UniqueDomhanTemplar1",
-    "UniqueDomhanTemplar2",
-    "UniqueDomhanTemplar3",
-    "UniqueDomhanTemplar4",
-    "UniqueDomhanTemplar5",
-    "UniqueDomhanTemplar6",
-    "UniqueDomhanTorGul1",
-    "UniqueDomhanTorGul2",
-    "UniqueDomhanTorGul3",
-    "UniqueDomhanTorGul4",
-    "UniqueDomhanTorGul5",
-    "UniqueDomhanTorGulEndgame1",
-    "UniqueDomhanTorGulEndgame2",
-    "UniqueDomhanTorGulEndgame3",
-    "UniqueDomhanTorGulEndgame4",
-    "UniqueDomhanTorGulEndgame5",
-    "UniqueDomhanTorGulEndgame6",
-    "UniqueEclipseSkill1",
-    "UniqueEphemeralBow1",
-    "UniqueGrantsPoisonCoating1",
     "UniqueInsanity1",
-    "UniqueMinionCausticCloudOnDeath1",
-    "UniqueMonsterSlowerAggro1",
     "UniqueMutatedVaalHiddenNonStat",
-    "UniqueMutatedVaalHiddenNonStat1",
-    "UniqueTheFallenFormationLegacy1",
-    "UniqueTheFallenFormationLegacy2",
-    "VaalGolemDaemonColdBeam",
-    "VaalGolemDaemonFireBeam",
-    "VaalGolemDaemonLightningBeam",
-    "VulnerabilityAuraDuringFlaskEffectUnique__1",
-    "VulnerabilityOnBlockUniqueShieldStrDex3",
-    "VulnerabilityOnBlockUniqueStaff9",
-    "WeaponPhysicalDamageAddedAsColdOrLightningUnique__1",
-    "WeaponPhysicalDamageAddedAsRandomElementDescentUniqueQuiver1",
-    "WeaponPhysicalDamageAddedAsRandomElementUniqueBow11",
-    "WeaponPhysicalDamageAddedAsRandomElementUnique__1__",
-    "ZealotryMaximumEnergyShieldPerSecondToMaximumEnergyShieldLeechRate",
-    "ZealotryMaximumEnergyShieldPerSecondToMaximumEnergyShieldLeechRateNew",
-    "ZombiesLeechLifeToYouAt1000StrengthUnique__1"
+    "UniqueMutatedVaalHiddenNonStat1"
    ],
    "evidence": [
     {
      "kind": "table",
      "ref": [
-      "Mods.Stat1"
+      "RogueExileModBonuses.Mod",
+      "Incursion2MutatedUniqueModsClient.Mods"
      ]
     }
    ],
-   "reason": "the modifier has only the placeholder stat; no table, text or code gives its rule, so the server applies it (or nothing uses the row)",
+   "reason": "a table shows the modifier in use, its only stat is the placeholder and nothing names a rule for it",
    "search": {
     "index": 452
    },
    "searches": {
     "dump": {
-     "result": "361 modifier ids: none is in a text file or a string of the executable; the placeholder's description has no text; no table gives one of them another stat",
+     "result": "3 modifier ids: none is in a text file or a string of the executable; the placeholder's description has no text; their mod type is the placeholder's own name",
      "terms": [
       "dummy_stat_display_nothing",
       "each modifier id"

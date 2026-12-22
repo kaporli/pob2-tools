@@ -301,48 +301,6 @@
    "index": 24934,
    "readers": []
   },
-  "display_reforged_currency_hash_1": {
-   "derived": [],
-   "feeds": [],
-   "index": 28969,
-   "readers": []
-  },
-  "display_reforged_currency_hash_2": {
-   "derived": [],
-   "feeds": [],
-   "index": 28970,
-   "readers": []
-  },
-  "display_reforged_currency_hash_3": {
-   "derived": [],
-   "feeds": [],
-   "index": 28971,
-   "readers": []
-  },
-  "display_reforged_currency_hash_4": {
-   "derived": [],
-   "feeds": [],
-   "index": 28972,
-   "readers": []
-  },
-  "display_reforged_currency_hash_5": {
-   "derived": [],
-   "feeds": [],
-   "index": 28973,
-   "readers": []
-  },
-  "display_reforged_currency_hash_6": {
-   "derived": [],
-   "feeds": [],
-   "index": 28974,
-   "readers": []
-  },
-  "display_reforged_currency_hash_7": {
-   "derived": [],
-   "feeds": [],
-   "index": 28975,
-   "readers": []
-  },
   "dps_display_statset_index": {
    "derived": [],
    "feeds": [],
