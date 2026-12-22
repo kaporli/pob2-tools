@@ -21,7 +21,8 @@ FORMULAS = (
     "virtual_minion_damage_+%", "virtual_minion_damage_+%_final", "virtual_minion_attack_speed_+%", "virtual_minion_cast_speed_+%",
     "virtual_minion_critical_strike_chance_+%", "virtual_minion_critical_strike_multiplier_+", "virtual_companion_damage_+%",
     "virtual_minion_elemental_resistance_%", "virtual_minion_additional_physical_damage_reduction_%", "virtual_minion_resummon_speed_+%",
-    "minion_added_attack_damage_+%_final_from_offensive_multiplier", "virtual_minion_skill_area_of_effect_+%", "virtual_minion_cooldown_recovery_+%", "minion_duration", "number_of_zombies_allowed",
+    "minion_added_attack_damage_+%_final_from_offensive_multiplier", "virtual_minion_skill_area_of_effect_+%",
+    "virtual_minion_cooldown_recovery_+%", "minion_duration", "number_of_zombies_allowed",
     "number_of_husks_allowed", "number_of_raging_spirits_allowed", "number_of_skeletal_constructs_allowed", "number_of_skeletons_allowed",
     "number_of_spectres_allowed", "number_of_wardbound_minions_allowed", "virtual_number_of_wolves_allowed", "virtual_max_azmerian_swarms")
 # Asked for with the limit rule: every formula that loads this stat is a temporary minion limit.

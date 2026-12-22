@@ -449,10 +449,13 @@ def player_rows(rows, conditions, counts, attack, spell):
     return total, consumed, skipped, sharing
 
 
+DECLARED_SUPPORT = "read only as a declared support of the minion skill (Scenario.supports), which is not checked against the build"
+
+
 def claims():
     """({mod stat: (status, reason)}, {support stat: ...}, {skill stat: ...}) for the coverage map. modeled: `score_minions` reads the stat
     as a number that changes a result of a build; modeled_declared: it does once the scenario declares the state or count the stat names;
-    partial: read, but not wholly; missing: not read, with the reason. A skill entry may be a (skill, stat) pair. The tests change every claimed stat and check a result moves."""
+    partial: read, but not wholly, or only as a declared support; missing: not read, with the reason. A skill entry may be a (skill, stat) pair. The tests change every claimed stat and check a result moves."""
     def row(declared):
         return ("modeled_declared", "the scenario declares the state or the count it depends on") if declared else ("modeled", "")
 
@@ -460,8 +463,6 @@ def claims():
     mods = {**unread, **{k: row(r.declared) for k, r in READS.items()}, **{k: ("modeled", "") for k in PASSED},
             **{k: row(need is not None or per is not None) for k, (_, need, per) in PLAYER.items()},
             **{k: ("partial", why) for k, why in PARTIAL.items()}}
-    supports = {**unread, **{k: ("modeled", "") for k in SUPPORT}, **{k: row(True) for k in SUPPORT_DECLARED},
-                **{k: row(True) for pair in CAPPED for k in pair[:2]}}
-    for k in SUPPORT_SHARED:
-        supports[k] = row(READS[k].declared) if k in READS else ("modeled", "")
+    read_supports = {*SUPPORT, *SUPPORT_DECLARED, *SUPPORT_SHARED, *(k for pair in CAPPED for k in pair[:2])}
+    supports = {**unread, **{k: ("partial", DECLARED_SUPPORT) for k in read_supports}}
     return mods, supports, {**unread, **{k: ("modeled", "") for k in SKILL}, **{k: ("partial", NO_VARIETY) for k in SKILL_PARTIAL}}

@@ -1,0 +1,94 @@
+{
+ "exe": "PathOfExileSteam.exe",
+ "text_va": "0x1000",
+ "rows": [
+  {
+   "stat": "gain_x_rage_when_hit",
+   "index": 18917,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "lose_all_rage_on_reaching_maximum_rage",
+   "index": 20191,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "gain_max_rage_on_rage_gain_from_hit_%_chance",
+   "index": 18918,
+   "byte_matches": 5,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "gain_x_rage_on_hit_with_axes",
+   "index": 18922,
+   "byte_matches": 3,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "local_gain_X_rage_on_hit",
+   "index": 17606,
+   "byte_matches": 0,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "support_rage_gain_rage_on_melee_hit_cooldown_ms",
+   "index": 9036,
+   "byte_matches": 2,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "power_frenzy_or_endurance_charge_on_kill_%",
+   "index": 3748,
+   "byte_matches": 19,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "cannot_gain_power_charges",
+   "index": 5001,
+   "byte_matches": 6,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "cannot_gain_frenzy_charges",
+   "index": 5000,
+   "byte_matches": 80,
+   "mov_edx_loads": [
+    "0x2fa48c2",
+    "0x2fa4951",
+    "0x2fa4be9",
+    "0x2fa4c73",
+    "0x30233bc",
+    "0x3023408",
+    "0x3023462"
+   ]
+  },
+  {
+   "stat": "cannot_gain_endurance_charges",
+   "index": 1740,
+   "byte_matches": 92,
+   "mov_edx_loads": [
+    "0xf0540"
+   ]
+  },
+  {
+   "stat": "skill_cannot_generate_power_charges",
+   "index": 20048,
+   "byte_matches": 4,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "skill_cannot_generate_frenzy_charges",
+   "index": 20063,
+   "byte_matches": 1,
+   "mov_edx_loads": []
+  },
+  {
+   "stat": "skill_cannot_generate_endurance_charges",
+   "index": 20921,
+   "byte_matches": 2,
+   "mov_edx_loads": []
+  }
+ ]
+}

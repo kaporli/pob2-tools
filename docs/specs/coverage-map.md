@@ -48,7 +48,7 @@ full is `partial` with the reader and the reason named.
    minion type, the damage multipliers and the physical conversions) are modeled, its other stats stay
    missing, and the skill is `partial` when it has a modeled stat. The minion score (`minion_mods.claims`, docs/specs/minion-score.md) adds
    its own skill, support, mod and passive stats, only where no other model reads the stat; one that needs a declared state or count is
-   `modeled_declared`. A skill whose delivery has no engine model (totems, traps and mines, triggers and meta skills;
+   `modeled_declared`, and a support stat is `partial`, because the scenario declares the supports and nothing checks them against the build. A skill whose delivery has no engine model (totems, traps and mines, triggers and meta skills;
    `ReadiedSkill` is not a delivery marker, a Readied skill is a hit),
    or that is a standing effect (a type of herald, aura, persistent or reserved buff, curse, mark or warcry: `Herald`, `Aura`,
    `Persistent`, `HasReservation` and so on, even with the `Hit` type), or whose effect is not a hit (movement, damage over time, no
