@@ -23,13 +23,13 @@ The snapshots hold client text and are not committed.
 
 ## Coverage
 
-Same collection before (main 712356e, equal to the record on main) and after.
+Same collection before (main 4a6496c, same modeled counts as the record on main) and after.
 
 | Family | Before | After |
 |---|---|---|
-| overall | 9273 of 28867 (32.12%) | 9562 of 28867 (33.12%) |
+| overall | 9748 of 28867 (33.77%) | 10037 of 28867 (34.77%) |
 | flasks and charms | 387 of 743 (52.1%) | 452 of 741 (61.0%) |
-| item properties | 289 of 564 (51.2%) | 300 of 551 (54.4%) |
+| item properties | 292 of 565 (51.7%) | 303 of 552 (54.9%) |
 | leech, regeneration and recovery | 439 of 1103 (39.8%) | 597 of 1102 (54.2%) |
 | life, mana and energy shield pools | 1049 of 1592 (65.9%) | 1086 of 1597 (68.0%) |
 

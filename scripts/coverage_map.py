@@ -1003,7 +1003,8 @@ def analyse(data, lex_version=2):
                flask_global, flask_part_own, flask_part_global, dep["stats"], dep["mod_stats"], dep["support_stats"],
                claims_spirit, claims_aura_mod, claims_aura_partial, claims_charge, claims_charge_partial,
                *claims_aura_skill.values(),
-               {s for s, v in claims_itemprops.items() if v[0] in stat_status.READ}, *claims_wrath.values()]
+               {s for t in (claims_itemprops, claims_sustain, claims_sustain_own) for s, v in t.items() if v[0] in stat_status.READ},
+               *claims_wrath.values()]
     stat_status.apply(units, claimed=set().union(*claimed))
     return {"units": units, "entities": entities}
 
