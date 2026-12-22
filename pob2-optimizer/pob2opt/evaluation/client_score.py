@@ -17,6 +17,7 @@ from fractions import Fraction
 from ..catalog import armour_bases, class_base, client_constants, gear, implicits, monster_stats
 from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
+from ..catalog import dot_rules as dot_rules_catalog
 from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers
 from ..combat import client_rules
 from ..combat import damage_matrix, flasks as flask_module, item_requirements
@@ -558,6 +559,13 @@ class ClientScorer:
         Dreamer's Wrath, granted skills, ailments and skill_dot snapshots and a links2 scorer). See `evaluation.dreamers_wrath_score`."""
         from . import dreamers_wrath_score
         return dreamers_wrath_score.score_dreamers_wrath(self, build, enemy, scenario)
+
+    dot_rules = None  # #315 (opt-in): the catalog.dot_rules/1 snapshot, set by `from_client` for a "dot_rules" hash
+
+    def score_dot(self, build: Build, enemy: EnemyProfile, scenario):
+        """The hit, its ailments, Withered, Decay and damage over time with the full stat vocabulary (#315). See `evaluation.dot_score`."""
+        from . import dot_score
+        return dot_score.score_dot(self, build, enemy, scenario)
 
     debuffs = None  # #378 (opt-in): the catalog.debuffs/1 snapshot, set by `from_client` for a "debuffs" hash
 
@@ -1339,8 +1347,8 @@ class ClientScorer:
     def score_ailments(self, build: Build, enemy: EnemyProfile, scenario) -> "AilmentScore":
         """The community score of `build` with its ailments and damage over time added (#315, opt-in; needs the ailments snapshot).
 
-        Ignite, bleed and poison come from the hit of the skill and the ailment stats of the build's nodes and items
-        (`combat.ailments`); `scenario.dot_skills` adds the own damage over time of skills (needs the skill_dot snapshot). The sum is
+        Ignite, bleed and poison come from the hit of the skill and the ailment stats of the build's nodes, items and jewels
+        (`combat.ailments`); those of its supports are not read, and `skipped` and `not_modelled` name them; `scenario.dot_skills` adds the own damage over time of skills (needs the skill_dot snapshot). The sum is
         reported as `dps`; `community.dps` stays the hit alone, and `score()` and every digest are unchanged. A refused community score
         refuses this one."""
         snap = self.ailments
@@ -1356,8 +1364,7 @@ class ClientScorer:
         ranges, crit_mult, crit_pct, hit_pct, rate = probe["ailment_hit"]
         hit = ailments_module.HitInput(tuple(ranges), Fraction(crit_mult), Fraction(crit_pct) / 100, Fraction(hit_pct, 100), Fraction(rate))
         tags = self.replay.skill_tags(build.skill)
-        opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
-        raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
+        raw = self.raw_stats(build)
         own = self.skill_dot.get((build.skill, build.skill_level, build.part)) if self.skill_dot else None
         rows = list(raw) + [tuple(r) for r in scenario.stats]
         if own:  # the ailment stats of the skill's own stat set
@@ -1392,6 +1399,12 @@ class ClientScorer:
         consumed, skipped = ailments_module.used(inp, applied, bool(dots))
         cov, moved = self._coverage_with_ailments(community, consumed)
         not_modelled = tuple(dec["notes"]) if dec else ()
+        given = {(r[0], r[1]) for r in rows}
+        unread = [(f"support:{eid}", stat, None, "a support's stat: read by score_dot only") for eid, level in build.supports
+                  for stat in self.replay.support_stats(eid, level) if stat in dot_rules_catalog.VOCAB and (f"support:{eid}", stat) not in given]
+        if unread:
+            skipped += unread
+            not_modelled += ("Ailment and damage over time stats of supports are not read here: " + ", ".join(f"{s[8:]} {st}" for s, st, *_ in unread),)
         out = AilmentScore(community, "scored", community.dps + ailment_dps + dot_dps + decay_dps, community.dps, ailment_dps, dot_dps,
                            res, tuple(dots), tuple(consumed), tuple(skipped), moved, cov, cov >= self.threshold, not_modelled, (), rule,
                            decay=dec, decay_dps=decay_dps)
@@ -2211,7 +2224,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("socketables",) if "socketables" in hashes else ()) + (("item_properties",) if "item_properties" in hashes else ())
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()))
-    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras") if k in hashes)  # #338, #351, #361, opt-in pins
+    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras", "dot_rules") if k in hashes)  # #315, #338, #351, #361, opt-in pins
     extra += (("minion_model",) if "minion_model" in hashes else ())  # #330, opt-in
     extra += ("damage_conversion",) if "damage_conversion" in hashes else ()  # #376, opt-in pin
     extra += ("resources",) if "resources" in hashes else ()  # #375, opt-in pin
@@ -2235,6 +2248,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "dreamers_wrath" in hashes:  # #338, opt-in: the explosion of the Herald of Chayula and the rules of Consume (`score_dreamers_wrath`)
         from ..catalog import dreamers_wrath as dw_catalog
         scorer.dreamers_wrath = dw_catalog.load(dw_catalog.capture(install, tools), hashes["dreamers_wrath"])
+    if "dot_rules" in hashes:  # #315, opt-in: the full ailment and damage over time vocabulary (`score_dot`)
+        from ..catalog import dot_rules
+        scorer.dot_rules = dot_rules.load(dot_rules.capture(install, tools), hashes["dot_rules"])
     if "granted" in hashes:
         from ..catalog import granted_skills
         scorer.granted = granted_skills.load(granted_skills.capture(install, tools), hashes["granted"])
