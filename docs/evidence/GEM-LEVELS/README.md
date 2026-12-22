@@ -20,7 +20,7 @@ of m gems", with both numbers read from the record.
 
 | Snapshot | SHA-256 |
 |---|---|
-| `catalog.gem_levels/1` (1442 gems: 659 active, 727 support, 56 meta) | `e597a7d2a1f6301af453235a229b7c27cb8db62ff311addd849a678fba41f07d` |
+| `catalog.gem_levels/1` (1442 gems: 659 active, 727 support, 56 meta) | `b7a8c88fd33026ab2760383911e31bf1e362fcac82c8ecb51c8bbf9249c9497a` |
 
 ## What the client run shows
 

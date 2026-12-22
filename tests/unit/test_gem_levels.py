@@ -400,3 +400,15 @@ def test_a_source_that_lists_several_skills_grants_the_named_one():
                     ({"granted": "base/b", "granted_effects": (("base/b", "Despair"),)}, "grants one skill")):
         with pytest.raises(ValueError, match=why):
             free(**kw)
+
+
+def test_the_hit_request_keeps_the_final_level():
+    """The damage over time score sends the same build through `_request`."""
+    import sys
+    from pathlib import Path
+    sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
+    import test_client_score as tcs
+    engine, costs = tcs.attack_engine()
+    scorer = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD)
+    for final in (False, True):
+        assert scorer._request(replace(tcs.build(), level_final=final), tcs.profile(), {}).level_final is final

@@ -24,7 +24,7 @@ from ..domain.identity import content_hash
 from .granted_skills import requirements
 
 SCHEMA = "catalog.gem_levels/1"
-PINNED_HASH = "e597a7d2a1f6301af453235a229b7c27cb8db62ff311addd849a678fba41f07d"  # Steam build 27491293
+PINNED_HASH = "b7a8c88fd33026ab2760383911e31bf1e362fcac82c8ecb51c8bbf9249c9497a"  # Steam build 27491293
 GEM_TYPES = ("active", "support", "meta")  # the order of the client's GemTypes enum
 COLOURS = {1: "red", 2: "green", 3: "blue", 4: "white"}
 PARENT_COLUMN = "_col37"  # GrantedEffects: the level scale of an effect that copies its parent gem's level

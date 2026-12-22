@@ -27,7 +27,7 @@ GAME = ("BaseMaximumDarkness", "BaseDarknessDecayDelayMs", "BaseDarknessLossPerM
 # The stat sets that give an Ambushing skill more or less damage (constant stats of a skill, read from every granted effect).
 AMBUSH_EFFECT_STATS = ("active_skill_damage_+%_final_when_ambushing", "active_skill_damage_+%_final_while_dual_wielding_when_ambushing")
 ENGULF_TEXT = "engulfed_in_darkness"  # ActiveSkills row whose description gives the remnant's Darkness
-REMNANT = re.compile(r"grants (\d+) \[Darkness\] when collected")
+REMNANT = re.compile(r"(\d+) \[Darkness\]")
 TABLES = (("Stats", ("Id",)), ("GrantedEffects", ("Id", "StatSet", "CastTime")),
           ("GrantedEffectStatSets", ("Id", "ConstantStats", "ConstantStatsValues")),
           ("GrantedEffectStatSetsPerLevel", ("StatSet", "GemLevel", "AdditionalStats", "AdditionalStatsValues")),
