@@ -90,8 +90,9 @@ spender with a maximum and no needed count is used at the count with the best dp
 * A Remnant's Infusions: x (100 + additional Remnant chance, with the source's own supports)% x 2 when Remnants reappear once x (100 + duplicate chance)% x the declared
   share collected. Then the chances of one more of the same type and of one of another type (either other type equally: model choice).
 * `infusion_chain`: the stationary distribution of the counts at the start of a use, for all the types the skill consumes together. A use
-  takes one of each type; the types it has none of take one Verisium Infusion each, in random order while they last (0x1ce0070). Each
-  Infusion is kept on its own roll. Then the held ones age over the use time and the sources add theirs. Ageing is random per Infusion, as for the charges of
+  takes one of each type; the types it has none of take one Verisium Infusion each, in random order while they last (0x1ce0070). Model
+  choice: each Infusion is kept on its own roll. No code that rolls it was found (the calculated chance 0x282c910 is read once, in 0x1d90980,
+  where the stacks held count as stacks / (1 - chance): what one roll per Infusion gives on average). Then the held ones age over the use time and the sources add theirs. Ageing is random per Infusion, as for the charges of
   `combat.uptime`: against a simulation the share is exact without expiry and at most 0.05 low with 20 s.
 * The infused use: `arc_damage_+%_final_from_infusion_consumption` and `firestorm_damage_+%_final_if_consumed_fire_infusion` as more damage
   (Lightning Tendrils holds the Arc stat).

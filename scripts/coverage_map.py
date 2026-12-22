@@ -407,6 +407,7 @@ def rage_wording(wording):
 
 
 SURVIVAL = "combat/defences.py (survival)"
+RESOURCE_SUPPORT = "read only as a support declared in the scenario: the hit model refuses a build with it"
 DECLARED_SUPPORT = "read only as a declared support (Scenario.supports): the hit model reads none of the support's stats"
 
 
@@ -805,8 +806,9 @@ def analyse(data, lex_version=2):
             elif delivered:
                 st = "partial"  # read by the opt-in delivery model through geometry.skill_geometry(supports=), only in a case
             paid = st == "missing" and s["id"] not in resources_unreached and (stat in claims_resource or stat in claims_resource_partial)
-            if paid:  # read by the opt-in resources score from the support's own stat set; a declared support as for the charges
-                st = "modeled" if stat in claims_resource and in_build else "partial"
+            if paid:  # read by the opt-in resources score from the support's own stat set. Only a support the scorer takes in a
+                # build counts as modeled; any other has to be declared in the scenario.
+                st = "modeled" if stat in claims_resource and s["modeled"] else "partial"
             cursed = stat in claims_cw_support or stat in claims_cw_support_partial
             if cursed and st == "missing":
                 st = "modeled" if stat in claims_cw_support else "partial"
@@ -827,7 +829,7 @@ def analyse(data, lex_version=2):
                                                                       else DECLARED_SUPPORT) if charged
                                                                 else claims_delivery_support[stat][1] if delivered
                                                                 else (claims_resource_partial[stat][1] if stat in claims_resource_partial
-                                                                      else DECLARED_SUPPORT) if paid
+                                                                      else RESOURCE_SUPPORT) if paid
                                                                 else trig_why if claimed else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
         if s["modeled"] and all(p == "modeled" for p in per):

@@ -75,7 +75,7 @@ class _Run:
     def __init__(self, scorer, build, enemy, scenario):
         self.scorer, self.enemy, self.scenario = scorer, enemy, scenario
         self.snap = scorer.resources
-        self.used, self.unread = [], []
+        self.used, self.unread, self.durations = [], [], []
         self.counts = {}  # attributes and declared tribute, for the terms per count
         self.tags = scorer.replay.skill_tags(build.skill)
         self.raw = list(scorer.raw_stats(build)) + [tuple(r) for r in scenario.stats]
@@ -105,6 +105,8 @@ class _Run:
             for stat, value in sorted(catalog.at_level(entry, level).items()):
                 if stat in res.VOCAB or stat in curses.DURATION_READ:
                     rows.append((f"support:{eid}", stat, value))
+                    if stat not in res.VOCAB and (eid, level) not in hit and (eid, level) not in worn:
+                        self.durations.append(rows[-1])  # read where the skill's duration counts, else named as unread
                 elif (eid, level) not in hit and (eid, level) not in worn:
                     self.unread.append((f"support:{eid}", stat, value))
         return rows, tuple(hit)
@@ -721,7 +723,8 @@ def score_resources(scorer, build, enemy, scenario) -> ResourceScore:
     except _Refuse as exc:
         return refuse(str(exc))
     consumed = tuple(sorted(set(run.used)))
+    unread = tuple(sorted({*run.unread, *(set(run.durations) - set(run.used))}))
     coverage, moved = scorer._count_consumed(community, consumed, {})
-    out = ResourceScore(community, scenario.resource, "scored", _sig(dps), _plain(report), consumed, tuple(sorted(set(run.unread))), moved,
+    out = ResourceScore(community, scenario.resource, "scored", _sig(dps), _plain(report), consumed, unread, moved,
                         coverage, coverage >= scorer.threshold and "effect_not_scored" not in report, NOT_MODELLED[scenario.resource], (), rule)
     return replace(out, digest=content_hash(out.as_dict()))

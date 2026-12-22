@@ -36,14 +36,17 @@ Darkness gain stats and Firestorm's infused damage. `no_reference` lists them.
 
 ## Coverage
 
-From one cached collection, with the script of main 116ce3d and of this branch: overall 31.92% to 32.00% (9214 to 9237 of 28867), family
-"charges and resource economy" 26.01% to 28.07% (265 to 286 of 1019). `partial` 1421 to 1593. `modeled_declared` 230 to 218: 12 stats whose
-Combo count or Infusion condition the user had to declare now get it from the model.
+From one cached collection, with the script of main 116ce3d and of this branch: overall 31.92% to 31.98% (9214 to 9233 of 28867), family
+"charges and resource economy" 26.01% to 27.67% (265 to 282 of 1019). `partial` 1421 to 1597. `modeled_declared` 230 to 218: 12 units whose
+Combo count or Infusion condition the user had to declare now get it from the model, 5 of them for every case (`modeled`), 7 only when the
+main skill itself consumes the Infusions (`partial`).
 
 A stat of a resource is `partial` while a skill that uses the resource is not scored; its reason names the skills that are missing. `modeled`:
 the resource stats of Hammer of the Gods, Rain of Steel, Sandblast and Tempest Bell, the infused damage of Arc, Firestorm and Lightning
-Tendrils, the Combo finisher and Culmination requirements, the damage per Combo consumed, and the damage after an Infusion was collected.
+Tendrils, the damage per Combo consumed, and the damage after an Infusion was collected.
 `gain_X_darkness_on_hit_with_chaos_skills` is not claimed: the gear catalog does not load the one mod that has it.
+The stats of Combo Finisher, Culmination, Meginord's Pride, Zerphi's Legacy and the inhibitor supports are `partial`: the scorer refuses these
+supports in a build, so the scenario has to declare them.
 
 ## Open
 

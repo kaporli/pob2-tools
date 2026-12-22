@@ -110,6 +110,18 @@ def test_what_a_support_also_does_is_named(engine):
     assert engine.score_resources(build(), bare(), combo(["Odd"])).unread == (("support:Odd", "unknown_stat", 3),)
 
 
+def test_a_duration_support_is_read_where_the_duration_counts_and_named_elsewhere(engine):
+    more = "support_more_duration_skill_effect_duration_+%_final"
+    engine.resources = {**SNAP, "supports": {**SNAP["supports"], "Longer": support(**{more: 50})}}
+    try:
+        on_spender = engine.score_resources(build(), bare(), combo(["Finisher", "Longer"]))
+        on_main = engine.score_resources(build(), bare(), replace(combo(["Finisher"]), supports=(("Longer", 1),)))
+    finally:
+        engine.resources = SNAP
+    assert on_spender.report["lost_after_s"] == 9 and not on_spender.unread
+    assert on_main.report["lost_after_s"] == 6 and on_main.unread == (("support:Longer", more, 50),)
+
+
 def test_glory_from_hits_pays_for_the_spender(engine, plain):
     got = engine.score_resources(build(), bare(), res.Scenario("glory", res.Use("fire", 1)))
     assert got.status == "scored", got.reasons
