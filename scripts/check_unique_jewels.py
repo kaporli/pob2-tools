@@ -40,12 +40,12 @@ RULES = (0x22BC4D0, 0x22CFA54)  # the jewel code: totals, passives in radius, co
 def build_scorer(install, tools):
     """The round 3 scorer with every opt-in a modeled jewel stat is read by, and one for deployed skills; ((scorer, deployed), pins)."""
     import p09_reference_run as ref
-    from pob2opt.catalog import (charge_sources, condition_keywords, curse_warcry, deployables, elemental_ailments, flasks, leech, spirit_reservation, stun,
-                                 unique_jewels)
+    from pob2opt.catalog import (charge_sources, condition_keywords, curse_warcry, deployables, elemental_ailments, flasks, leech, skill_buffs,
+                                 spirit_reservation, stun, unique_jewels)
     from pob2opt.domain.identity import content_hash
     from pob2opt.evaluation import client_score as cs
     modules = {"unique_jewels": unique_jewels, "leech": leech, "conditions": condition_keywords, "uptime": charge_sources, "stun": stun,
-               "elemental": elemental_ailments, "flasks": flasks, "spirit": spirit_reservation,
+               "elemental": elemental_ailments, "flasks": flasks, "spirit": spirit_reservation, "buffs": skill_buffs,
                "curse_warcry": curse_warcry}
     pins = {k: content_hash(m.capture(install, tools)) for k, m in modules.items()}
     base = {**ref.HASHES, **ref.V4_HASHES, "charges": ref.CHARGES_HASH, "mages_legacy": ref.MAGES_LEGACY_HASH}
@@ -229,7 +229,8 @@ def score_units(sc, units, got):
 
 SKILLS = {"One Hand Axe": "Melee1HAxePlayer", "One Hand Mace": "Melee1HMacePlayer", "One Hand Sword": "Melee1HSwordPlayer",
           "Two Hand Axe": "Melee2HAxePlayer", "Two Hand Mace": "Melee2HMacePlayer", "Two Hand Sword": "Melee2HSwordPlayer",
-          "Bow": "MeleeBowPlayer", "Claw": "MeleeClawPlayer", "Dagger": "MeleeDaggerPlayer", "Warstaff": "MeleeQuarterstaffPlayer"}
+          "Bow": "MeleeBowPlayer", "Claw": "MeleeClawPlayer", "Dagger": "MeleeDaggerPlayer", "Warstaff": "MeleeQuarterstaffPlayer",
+          "Flail": "MeleeFlailPlayer", "Spear": "MeleeSpearPlayer"}
 SPELLS = ("ArcPlayer", "FireballPlayer", "CometPlayer", "EssenceDrainPlayer")
 
 
@@ -244,7 +245,7 @@ def cases(sc):
                 held[w["class_id"]] = item
     shield = {"slot": "Weapon 2", "base_id": next(b for b, r in sc.armour.items() if r["item_class"] == "TowerShield"), "mods": []}
     out = [(s, {"skill": s}) for s in SPELLS] + [(c, {"skill": SKILLS[c], "items": (i,)}) for c, i in held.items()]
-    ones = {c: i for c, i in held.items() if c.startswith("One Hand") or c in ("Claw", "Dagger")}
+    ones = {c: i for c, i in held.items() if c.startswith("One Hand") or c in ("Claw", "Dagger", "Flail", "Spear")}
     out += [(f"{s}, shield", {"skill": s, "items": (shield,)}) for s in SPELLS[:1]]
     out += [(f"{c}, shield", {"skill": SKILLS[c], "items": (i, shield)}) for c, i in ones.items()]
     out += [(f"{s}, two weapons", {"skill": s, "items": (i, {**i, "slot": "Weapon 2"}), "hands": ("Weapon 1", "Weapon 2")}) for s in SPELLS[:1] for i in list(ones.values())[:1]]
@@ -276,7 +277,7 @@ WORN = re.compile(r"(?!while wielding a Staff$)(.*unarmed|.*wielding|.*holding|.
 def methods(sc, deployed):
     """[(name, scorer, call, build fields)]: every score method a modeled jewel stat is read by, as functions of a build that return the
     numbers of the score. "declared": the states the build's rows ask for hold (never what it wears or uses), and every counted state is 2."""
-    from pob2opt.combat import elemental, flasks, modifiers, stun, uptime
+    from pob2opt.combat import buffs, elemental, flasks, modifiers, spirit, stun, uptime
     enemy, kinds = enemy_of(sc), ("endurance", "frenzy", "power")
     counts = {k: (2, "audit") for k in ("curses", "poison_on_you")}
     amulet = {"slot": "Amulet", "base_id": "Metadata/Items/Amulets/FourAmuletB1a", "mods": [
@@ -308,19 +309,22 @@ def methods(sc, deployed):
     flask = flasks.Item(next(b["id"] for b in sc.flasks.bases.values() if b.get("life")),
                         (("local_unique_flask_resist_all_elements_%_during_flask_effect", 50),))
     chest = {"slot": "Body Armour", "base_id": next(b for b, r in sc.armour.items() if r["item_class"] == "Body Armour" and r["armour"]), "mods": []}
-    capped = {"slot": "Amulet", "base_id": amulet["base_id"], "mods": [
-        {"mod_id": m, "values": [200]} for m in ("AllResistances1", "ChaosResist1")]}
+    capped = tuple({"slot": slot, "base_id": amulet["base_id"], "mods": [
+        {"mod_id": m, "values": [sc.gear[m]["stats"][0][1][1]]} for m in ("FireResist8", "ColdResist8", "LightningResist8", "ChaosResist6")]}
+        for slot in ("Amulet", "Ring 1", "Ring 2", "Helmet"))
     hits = enemy_of(deployed)
     return [("score", sc, lambda b: scored(sc.score(b, enemy)), {}),
             ("score_uptime", sc, lambda b: {"dps": weighted(b).weighted_dps}, {}),
             ("score, body armour", sc, lambda b: scored(sc.score(b, enemy)), {"items": (chest,)}),
-            ("score, capped resistances", sc, lambda b: scored(sc.score(b, enemy)), {"items": (capped,)}),
+            ("score, capped resistances", sc, lambda b: scored(sc.score(b, enemy)), {"items": capped}),
             ("score_uptime, conditions declared", sc, held, {}),
             ("score, conditions declared", sc, declared, {"items": (chest,)}),
             ("score_uptime, charges on kill", sc, lambda b: {"dps": weighted(b, kill_rate=0.1, sources=on_kill).weighted_dps}, {"items": (amulet,)}),
             ("score_uptime, many charges on kill", sc, lambda b: {"dps": weighted(b, kill_rate=5, sources=on_kill).weighted_dps}, {"items": (amulet,)}),
             ("score_elemental", sc, lambda b: scored(sc.score_elemental(b, enemy, elemental.Scenario(enemy_level=82))), {}),
             ("score_stun", sc, lambda b: scored(sc.score_stun(b, enemy, stun.Scenario(enemy_level=82))), {}),
+            ("score, a Spirit skill", sc, lambda b: scored(sc.score(b, enemy)), {"reservations": (spirit.Reserve("HeraldOfIcePlayer", 1),)}),
+            ("score_curses", sc, lambda b: scored(sc.score_curses(b, enemy)), {"buffs": (buffs.BuffSkill("DespairPlayer", 20),)}),
             ("score, life flask", sc, lambda b: scored(sc.score(b, enemy)), {"flasks": (flask,), "flask_scenario": flasks.Scenario(kill_rate=1.0)}),
             ("score_deployed", deployed, lambda b: scored(deployed.score_deployed(b, hits)), {"totem": True})]
 

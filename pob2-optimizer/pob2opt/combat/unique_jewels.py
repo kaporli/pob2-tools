@@ -724,7 +724,7 @@ READER = "combat/unique_jewels.py (opt-in unique jewel model)"
 ALLOCATION = frozenset(STARTS) | {DISCONNECTED, AROUND_KEYSTONE, VOICES}
 SCALES = frozenset({EFFECT_ANY, EFFECT_BOTH, NOTHING_SMALL, NOTHING_NOTABLE, COPY, RING, INNER_GAP}
                    | set(EFFECT_KIND.values()) | set(ADORNED.values()) | set(NOTABLES))
-_RANK = ("missing", "conditional", "partial", "modeled_declared", "modeled")
+_RANK = ("non_scoring", "server_side", "ignored", "neutral", "gate", "missing", "conditional", "partial", "modeled_declared", "modeled")
 _NEVER = {SEED: "the client reads it for the jewel's text only; the draw uses another value",
           HIDDEN_SEED: "seeds the draw of the conquered passives; 0 in Mods, only the server has the value",
           TIMELESS: "marks the item, no number",

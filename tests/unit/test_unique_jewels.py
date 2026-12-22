@@ -37,6 +37,7 @@ STAT_ROWS = {
     "UStack": [("elemental_damage_+%_per_stackable_unique_jewel", 1, 20), (uj.STACKS, 1, 1)],
     "UTime": [(uj.CONQUERED, 1, 2), (uj.SEED, 1, 9), (uj.CONQUEROR, 1, 2), (uj.REVISION, 1, 1), (uj.HIDDEN_SEED, 0, 0)],
     "UGrant": [(GRANT, 1, 9)], "UExtra": [(EXTRA, 1, 9)], "UFire": [("local_unique_jewel_damage_increases_applies_to_fire_damage", 1, 1)],
+    "USkill": [(uj.SKILL, 0, 0), (uj.SKILL_LEVEL, 1, 3)],
     "UNotable": [(uj.NOTABLES[0], NOTABLE, NOTABLE)], "UAdorned": [(uj.ADORNED["Magic"], 1, 100)],
 }
 CONQUEST = {
@@ -277,6 +278,13 @@ def test_granted_notable_counts_once():
     out = apply(unique(("UNotable", NOTABLE)))
     assert after(out, SOCKET_A) == dict(passives()[NOTABLE]["stats"])
     assert after(apply(unique(("UNotable", NOTABLE)), nodes=(NOTABLE,)), SOCKET_A) == {}
+
+
+def test_the_level_pair_of_a_skill_stays_a_pair_per_jewel():
+    out = apply(unique(("USkill", (1, 3))), unique(("USkill", (0, 2)), node=SOCKET_B))
+    assert after(out, SOCKET_A) == {uj.SKILL: 1, uj.SKILL_LEVEL: 3} and after(out, SOCKET_B) == {uj.SKILL: 0, uj.SKILL_LEVEL: 2}
+    with pytest.raises(ValueError, match="unknown skill row 2"):
+        apply(unique(("USkill", (2, 3))))
 
 
 def test_corrupted_magic_jewels_give_more():
