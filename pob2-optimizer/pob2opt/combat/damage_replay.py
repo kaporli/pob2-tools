@@ -234,6 +234,7 @@ class DamageReplay:
         self.marks = None
         # #333, opt-in: weapon classes whose damage the hit model reads (the default refuses Crossbow, Talisman and TrapTool). Set by the deployables path.
         self.open_weapon_classes = frozenset()
+        self.open_skills = None  # #391, opt-in: a combat.open_skills.Open; weapon bases refused by default are read
         self.open_requirements = frozenset()  # #333, opt-in: weapon requirement names beyond `_SIMPLE` (Trap, Crossbow, Any Martial Weapon)
         if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1",
                                                                 "catalog.typed_damage/2", "catalog.typed_damage/3", "catalog.typed_damage/4")
@@ -690,6 +691,8 @@ class DamageReplay:
         if "Hit" not in self._tags[req.skill]:
             raise ValueError("no direct hit tag")
         attack = "Attack" in self._tags[req.skill]
+        if self.open_skills is not None:
+            self.open_skills.check(req.skill, req.part)
         if req.base_damage:
             if not self._typed or not self._v4 or not attack or "NonWeaponAttack" not in self._tags[req.skill]:
                 raise ValueError("a base damage needs an Attack with the NonWeaponAttack type and typed-hit/5 or later")
@@ -718,7 +721,7 @@ class DamageReplay:
             weapon_us = _number(weapon["speed_us"])
             if block is not None:
                 weapon_us = modifiers.local_rate_us(weapon_us, block)
-            if not weapon_us or not lo or lo > hi:
+            if not weapon_us or not (hi if self.open_skills else lo) or lo > hi:  # a client base can start at 0 (0 to 133)
                 raise ValueError("invalid base weapon")
         else:
             if multiplier != 10000:
@@ -754,12 +757,14 @@ class DamageReplay:
             if req.base_damage:
                 raw = _base_damage(req.base_damage)
             else:
-                raw = weapon_ranges(weapon, self._mods, req.neutral_weapon_stats) if attack else spell
+                opened = self.open_skills
+                raw = spell if not attack else weapon_ranges(weapon, self._mods, req.neutral_weapon_stats) if opened is None else (
+                    weapon_ranges(weapon, self._mods, req.neutral_weapon_stats | opened.neutral, opened.display))
             mods = character = weapon_crit = None
             if self._v4:
                 local = block is not None and attack
                 if attack and not req.base_damage:
-                    raw = modifiers.local_ranges(raw, block or modifiers.NO_LOCAL)
+                    raw = modifiers.local_ranges(raw, block or modifiers.NO_LOCAL, self.open_skills is not None)
                 if local:
                     weapon_crit = modifiers.local_crit(weapon["crit_raw"], block)
                 mods = modifiers.bucket(char.rows + support_rows, scope if scope is not None else self._tags[req.skill], attack,
@@ -786,6 +791,10 @@ class DamageReplay:
                     character["conditions"] = tuple(sorted({c for e in mods.enabled for c in e[4]}))
                     character["counts"] = tuple(sorted({(c, req.counts[c]) for e in mods.enabled for c in e[4]
                                                         if modifiers.is_counted(c)}))
+                if self.open_skills is not None:
+                    read, unread = self.open_skills.base_rows(weapon, self._mods, attack)
+                    character["applied"] = tuple(character["applied"]) + tuple(read)
+                    character["refused"] += tuple(unread)
             if mods is not None and mods.flat and not req.base_damage:
                 # Flat added damage joins the base before the skill multiplier.
                 raw = dict(raw)
@@ -816,6 +825,8 @@ class DamageReplay:
             # A base damage hit always hits (client stat global_always_hit): the crit input is the spell one, which has no accuracy.
             crit = (self._crit_input(req, attack and not req.base_damage, weapon, mods, weapon_crit, char.rows if char else ())
                     if self._crit else None)
+            if crit is not None and self.open_skills is not None and self.open_skills.always_hits(req.skill, req.part):
+                crit = replace(crit, hit_pct=100)
             if req.character is not None:
                 character["base"] = (("class", req.character[0]), ("level", req.character[1]),
                                      ("accuracy", class_catalog.accuracy(
@@ -825,7 +836,8 @@ class DamageReplay:
                                   weapon["implicit_rows"] if attack and not req.base_damage else (), crit,
                                   increased=(tuple(mods.inc) if mods else ()) + tuple(req.extra_increased),
                                   more=(tuple(mods.more) if mods else ()) + tuple(req.extra_more), character=character, scope=scope,
-                                  rules=self._rules)
+                                  rules=self._rules,
+                                  lucky=self.open_skills.lucky(weapon, self._mods) if self.open_skills is not None else None)
             before = int(sum(dict(details.before).values()))
             # typed-hit/3 judges positivity on the unscaled range, before supports, hit chance and crit.
             # Earlier rules keep their floored expected value so their results do not change.

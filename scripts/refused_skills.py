@@ -1,0 +1,277 @@
+"""Census of the skills and weapon bases the hit model refuses (#391), from the live client. Spec: docs/specs/open-skills.md.
+
+    python scripts/refused_skills.py --install <game> --tools <reader tools> [--json docs/evidence/OPEN-SKILLS/census.json]
+
+Every non-support effect of a gem row (the population of the coverage map) is scored with `ClientScorer.score` on a bare level 90
+build and a bare enemy: at gem level 20, or its highest level below that, once per stat set and per weapon class it can use, with
+the plainest base of the class. Every weapon base is scored with one named attack of its class. Both run twice: `before` with the
+default rules, `after` with the open skills snapshot. The reasons are the strings the code raises. The engine inputs hold the
+additional effects of gems too (`links2`), which the default inputs do not: there they are refused as unknown.
+The file holds client ids and reasons only.
+"""
+import argparse
+import json
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import coverage_map
+from check_trigger_skills import HASHES
+from pob2opt.catalog import (action_profiles, aura_effects, deployables, minion_stats, open_skills as open_catalog, skill_buffs, skill_conversions,
+                             skill_costs, skill_dot, skill_timing, typed_v3)
+from pob2opt.chayula.client import read_files
+from pob2opt.combat import buffs, incoming
+from pob2opt.combat.mitigation import Enemy
+from pob2opt.domain.identity import content_hash
+from pob2opt.evaluation import client_score as cs
+
+SCHEMA = "evidence.refused_skills/1"
+CHARACTER, LEVEL, GEM_LEVEL = "Warrior", 90, 20
+ENEMY = cs.EnemyProfile("bare", Enemy(), incoming.Hit((("physical", 100.0),), 100, hit_rate=1 / 0.7), 10.0)
+# The attack each class of base is scored with. No skill can use a FishingRod.
+ATTACKS = {"Spear": "MeleeSpearPlayer", "One Hand Sword": "Melee1HSwordPlayer", "Two Hand Sword": "Melee2HSwordPlayer",
+           "One Hand Mace": "Melee1HMacePlayer", "Two Hand Mace": "Melee2HMacePlayer", "One Hand Axe": "Melee1HAxePlayer",
+           "Two Hand Axe": "Melee2HAxePlayer", "Bow": "MeleeBowPlayer", "Crossbow": "MeleeCrossbowPlayer", "Dagger": "MeleeDaggerPlayer",
+           "Claw": "MeleeClawPlayer", "Flail": "MeleeFlailPlayer", "Warstaff": "MeleeQuarterstaffPlayer", "Talisman": "BearMaulPlayer",
+           "TrapTool": "ShrapnelTrapPlayer"}
+# Families of the coverage map that another open branch works on.
+OWNERS = {"minions and companions": "engine/minions2", "totems, ballistae and banners": "engine/deployables2",
+          "traps and mines": "engine/deployables2", "triggers and meta skills": "engine/triggers3",
+          "curses, marks and warcries": "engine/curses"}
+RESOURCE_TYPES = {"Banner", "CanGainGlory", "ComboStacking"}
+SET_REASONS = ("invalid damage stats", "ignores damage stats")
+# What a skill without a hit of its own needs before it can score: the first type that matches.
+NEEDS = (({"Banner"}, "banner: its buff, and the uptime its Glory gives (score_resources, #387)"),
+         ({"Mark"}, "mark: its debuff on the enemy"), ({"AppliesCurse"}, "curse: its debuff on the enemy"),
+         ({"Warcry"}, "warcry: what it empowers or grants"),
+         ({"Minion", "CreatesMinion", "CommandsMinions", "Companion", "CreatesShades"}, "minion: the hit of the minion"),
+         ({"SummonsTotem"}, "totem: the hit of the skill it deploys"), ({"ThrowsTrap"}, "trap: the hit of the trap"),
+         ({"Meta", "Invocation"}, "meta gem: the hit of the skills it triggers"),
+         ({"EmpowersOtherSkill"}, "empowerment: the skills it empowers and how often"),
+         ({"Herald", "Aura", "HasReservation", "Persistent"}, "persistent buff: what it grants while reserved"),
+         ({"DamageOverTime", "DegenOnlySpellDamage"}, "damage over time: its rate and uptime"),
+         ({"Buff", "Guard", "Link", "Orb"}, "timed buff: what it grants and its uptime"),
+         ({"GeneratesCharges", "GeneratesInfusion", "GeneratesRemnants"}, "resource: what it generates"),
+         ({"Triggered", "InbuiltTrigger"}, "triggered part: the skill that triggers it"),
+         ({"Movement", "Travel", "Jumping"}, "movement: no damage to score"))
+# The rest, from the stats of the skill.
+NOTHING, UPTIME, SPIRIT = "nothing: no damage, buff or resource in its stats", "timed buff: what it grants and its uptime", "minion: the hit of the minion"
+NAMED = {"AnimusExchangePlayer": "resource: life spent, ward gained", "ManaDrainPlayer": "resource: mana leeched per second",
+         "MeditatePlayer": "resource: energy shield recharge while it channels", "RunicReprievePlayer": "resource: ward while it channels",
+         "CovenantOfBeidatPlayer": UPTIME, "CovenantOfKtashPlayer": UPTIME, "SigilOfPowerPlayer": UPTIME, "SacredGroundPlayer": UPTIME,
+         "StaffConsecratePlayer": UPTIME, "WolfHowlPlayer": UPTIME, "PrimalAvatarPlayer": UPTIME, "ReflectionPlayer": SPIRIT,
+         "WitherPlayer": "withered: its stacks on the enemy and their uptime", "RingOfBladesPlayer": "projectile: the hit of a blade and the blades per second",
+         "DetonatePlayer": "detonation: the hit of what it detonates", "InevitableAgonyPlayer": "debuff: the damage it records and repeats",
+         "IzarosPrototypePulsePlayer": "hazards: the hit of the hazards it triggers",
+         "HeraldOfChayulaActivePlayer": "persistent buff: what it grants while reserved",
+         "TimeFreezePlayer": NOTHING, "TimeSnapPlayer": NOTHING, "DodgeRollPlayer": NOTHING, "DoLiterallyNothingPlayer": NOTHING, "UnusablePlayer": NOTHING,
+         "ReadiedStancePlayer": NOTHING, "InternecineDrawCyclePlayer": NOTHING,
+         **{f"SummonBloodbound{k}Player": SPIRIT for k in ("Cleric", "Fodder", "Tank")}}
+
+
+def plain_bases(replay):
+    """{weapon class: base id}: the base with the fewest implicit stats that has damage."""
+    best = {}
+    for (base,), w in replay._weapons.items():
+        if w["damage_min"]:
+            key = sum(len(replay._mods[r]["stats"]) for r in w["implicit_rows"]), base
+            best[w["class_id"]] = min(best.get(w["class_id"], key), key)
+    return {c: k[1] for c, k in sorted(best.items())}
+
+
+def item(base):
+    return ({"slot": "Weapon 1", "base_id": base, "mods": [], "quality": 0},) if base else ()
+
+
+def try_score(scorer, skill, level, part=1, base=None, **kw):
+    """"scored" or the reasons, as the scorer gives them."""
+    s = scorer.score(cs.Build(CHARACTER, LEVEL, skill, level, items=item(base), part=part, rewards=None, **kw), ENEMY)
+    return "scored" if s.status == "scored" else "; ".join(s.reasons)
+
+
+def group_of(reason):
+    """The reason without ids: the key the groups are counted by."""
+    reason = re.sub(r"^hit: ", "", reason)
+    reason = re.sub(r"^mod\[\d+\]: ", "weapon base: ", reason)
+    reason = re.sub(r"((?:unmodeled hit modifier|unknown) stat) .*", r"\1", reason)
+    return re.sub(r"(skill damage conversion refused).*", r"\1", reason)
+
+
+def main_reason(parts):
+    """"scored" when a stat set scores with a weapon, else the most common group of the primary set (ties: by name)."""
+    if any("scored" in p for p in parts.values()):
+        return "scored"
+    count = Counter()
+    for reason, classes in parts["1"].items():
+        count[group_of(reason)] += len(classes) or 1
+    return min(count, key=lambda g: (-count[g], g))
+
+
+def grants(install, tools):
+    """{effect id: (what grants it, "primary" or "additional")} of the gem effects."""
+    _, _, _, raw = read_files(install, tools, (), (
+        ("GrantedEffects", ("Id", "IsSupport")), ("GemEffects", ("GrantedEffect", "AdditionalGrantedEffects")), ("SkillGems", ("GemEffects",)),
+        ("ModGrantedSkills", ("Skill",)), ("PassiveSkills", ("GrantedSkill", "Ascendancy"))))
+    t = raw["tables"]
+    by_gem = {r["Skill"]: "item" for r in t["ModGrantedSkills"]}
+    for r in t["PassiveSkills"]:
+        if r["GrantedSkill"] is not None and by_gem.get(r["GrantedSkill"]) != "ascendancy":
+            by_gem[r["GrantedSkill"]] = "passive" if r["Ascendancy"] is None else "ascendancy"
+    out = {}
+    for role in ("primary", "additional"):
+        for gem, row in enumerate(t["SkillGems"]):
+            for v in row["GemEffects"] or ():
+                variant = t["GemEffects"][v]
+                for e in [variant["GrantedEffect"]] if role == "primary" else variant["AdditionalGrantedEffects"] or ():
+                    if e is not None and not t["GrantedEffects"][e]["IsSupport"]:
+                        out.setdefault(t["GrantedEffects"][e]["Id"], (by_gem.get(gem, "gem"), role))
+    return out
+
+
+def owner_of(tags, stats, parts):
+    family, _ = coverage_map.skill_family(tags, stats)
+    if tags & RESOURCE_TYPES:
+        return "engine/resources"
+    if family in OWNERS:
+        return OWNERS[family]
+    if "Projectile" in tags and any(any(s in r for s in SET_REASONS) for p in parts.values() for r in p):
+        return "engine/delivery2"
+    return ""
+
+
+def layers(scorer, snaps):
+    """{effect id: opt-in entries of origin/main that take the skill, with what a buff skill gives there}."""
+    out = defaultdict(list)
+
+    def level(sets):  # the highest level every stat set of the skill has
+        return max((lv for lv in range(1, GEM_LEVEL + 1) if all(not s["levels"] or str(lv) in s["levels"] for s in sets)), default=1)
+
+    for eid, skill in sorted(snaps["buffs"]["skills"].items()):
+        try:
+            got = scorer.score(cs.Build(CHARACTER, LEVEL, "Melee1HMacePlayer", GEM_LEVEL, items=item(plain_bases(scorer.replay)["One Hand Mace"]),
+                                        rewards=None, buffs=(buffs.BuffSkill(eid, level(skill["sets"])),), enemy_level=LEVEL), ENEMY)
+        except (ValueError, KeyError) as exc:
+            out[eid].append(f"Build.buffs: refused: {exc}")
+            continue
+        if got.status != "scored":
+            out[eid].append("Build.buffs: refused: " + "; ".join(got.reasons))
+            continue
+        rep, aura = got.buffs, got.auras or {}
+        rows = len(rep["rows"]) + len(rep["gain"]) + len(rep["enemy_resistance_points"])
+        more = sum(len(v) for k, v in aura.items() if k in ("defence_rows", "recovery") and isinstance(v, (list, tuple)))
+        unread = sorted({x["stat"] for x in rep["skills"][0]["statements"] if not x["read"] and "row" not in x})
+        out[eid].append(f"Build.buffs: {rows + more} rows, not read: {', '.join(unread) or 'none'}")
+    for eid in snaps["deployables"]["deployers"]:
+        out[eid].append("score_deployed")
+    for s in snaps["minions"]["skills"]:
+        out[s["id"]].append("minion model (combat.minions)")
+    for eid in {r["effect_id"] for r in snaps["skill_dot"]["rows"]}:
+        out[eid].append("score_ailments dot_skills")
+    out["EclipsePlayer"].append("score_eclipse")
+    return out
+
+
+def census(install, tools):
+    snaps = {"cost": skill_costs.capture2(install, tools), "timing": skill_timing.capture2(install, tools),
+             "profile": action_profiles.capture2(install, tools), "damage": typed_v3.capture(install, tools, "v3", links2=True),
+             "conversions": skill_conversions.capture(install, tools, links2=True), "buffs": skill_buffs.capture(install, tools),
+             "auras": aura_effects.capture(install, tools), "open_skills": open_catalog.capture(install, tools)}
+    pins = {**HASHES, **{k: content_hash(v) for k, v in snaps.items()}}
+    scorer = cs.from_client(install, tools, pins, links2=True)
+    replay, opened = scorer.replay, scorer.open_skills
+    snaps.update(deployables=deployables.capture(install, tools), minions=minion_stats.capture(install, tools),
+                 skill_dot=skill_dot.capture(install, tools))
+    bases, granted = plain_bases(replay), grants(install, tools)
+    levels = defaultdict(list)
+    for eid, level in replay._levels:
+        levels[eid].append(level)
+
+    def switch(on):
+        scorer.open_skills = replay.open_skills = opened if on else None
+
+    skills = {}
+    for eid, tags in sorted(replay._tags.items()):
+        level = max([lv for lv in levels[eid] if lv <= GEM_LEVEL] or [min(levels[eid], default=1)])
+        req = replay._reqs[(eid,)]
+        usable = [c["class_id"] for c in req["allowed"] if c["class_id"] in bases]
+        sets = 1 + ((replay._levels.get((eid, level)) or {}).get("additional_sets") or 0)
+        row = {"level": level, "granted_by": granted[eid][0], "role": granted[eid][1], "requirement": req["requirement_id"]}
+        for when in ("before", "after"):
+            switch(when == "after")
+            parts = {}
+            for part in range(1, sets + 1):
+                got = defaultdict(list)
+                for c in usable or [None]:
+                    got[try_score(scorer, eid, level, part, bases.get(c))].append(c)
+                parts[str(part)] = {r: [c for c in cl if c] for r, cl in sorted(got.items())}
+            row[when] = parts
+        stats = {s for st in opened.skills.get(eid, ()) for s in st[1]}
+        row["unread"] = {p: opened.gaps(eid, int(p))["unread"] for p, r in row["after"].items() if "scored" in r}
+        row["owner"] = "" if main_reason(row["after"]) == "scored" else owner_of(tags, stats, row["after"])
+        if row["before"] == row["after"]:
+            row["after"] = "as before"
+        if not tags & {"Hit"}:
+            row["needs"] = NAMED.get(eid) or next((why for types, why in NEEDS if tags & types), "not settled")
+        skills[eid] = row
+    switch(True)
+    for eid, names in layers(scorer, snaps).items():
+        if eid in skills:
+            skills[eid]["layers"] = names
+    weapons = {}
+    for (base,), w in sorted(replay._weapons.items()):
+        attack = ATTACKS.get(w["class_id"])
+        row = {"class": w["class_id"], "attack": attack}
+        for when in ("before", "after"):
+            switch(when == "after")
+            row[when] = try_score(scorer, attack, skills[attack]["level"], base=base) if attack else "no skill can use the class"
+        weapons[base] = row
+    return {"schema": SCHEMA, "pins": pins, "skills": skills, "bases": weapons}
+
+
+def after(row):
+    return row["before"] if row["after"] == "as before" else row["after"]
+
+
+def summary(data):
+    """Counts per group, before and after, with the owners and the weapon requirements of the refused skills."""
+    skills, bases, out = data["skills"], data["bases"], {}
+    for when, get in (("before", lambda r: r["before"]), ("after", after)):
+        groups = defaultdict(list)
+        for eid, row in skills.items():
+            groups[main_reason(get(row))].append(eid)
+        weapon = Counter(group_of(r[when]) for r in bases.values())
+        out[when] = {"skills_scored": len(groups.pop("scored", ())), "bases_scored": weapon.pop("scored", 0),
+                     "stat_sets_scored": sum("scored" in p for r in skills.values() for p in get(r).values()),
+                     "skills": {g: {"count": len(v), "owners": dict(sorted(Counter(skills[e]["owner"] or "open" for e in v).items())),
+                                    **({"requirements": dict(Counter(str(skills[e]["requirement"]) for e in v).most_common())}
+                                       if g == "missing weapon or unsupported requirement" else {})}
+                                for g, v in sorted(groups.items(), key=lambda x: (-len(x[1]), x[0]))},
+                     "bases": dict(sorted(weapon.items(), key=lambda x: (-x[1], x[0]))),
+                     "bases_by_class": {c: [sum(r[when] == "scored" for r in bases.values() if r["class"] == c),
+                                            sum(r["class"] == c for r in bases.values())] for c in sorted({r["class"] for r in bases.values()})}}
+    out["total_skills"], out["total_bases"] = len(skills), len(bases)
+    out["newly_scored"] = [e for e, r in skills.items() if main_reason(r["before"]) != "scored" and main_reason(after(r)) == "scored"]
+    out["no_longer_scored"] = [e for e, r in skills.items() if main_reason(r["before"]) == "scored" and main_reason(after(r)) != "scored"]
+    out["sets_without_damage_scored_before"] = sorted(f"{e} {p}" for e, r in skills.items() for p, got in after(r).items()
+                                                      if "scored" in r["before"][p] and any("deals no damage" in x for x in got))
+    out["needs"] = dict(Counter(r["needs"] for r in skills.values() if "needs" in r).most_common())
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--install", type=Path, required=True)
+    ap.add_argument("--tools", type=Path, required=True)
+    ap.add_argument("--json", type=Path)
+    args = ap.parse_args(argv)
+    data = census(args.install.resolve(), args.tools.resolve())
+    data = {**{k: data[k] for k in ("schema", "pins")}, "summary": summary(data), "skills": data["skills"], "bases": data["bases"]}
+    print(json.dumps(data["summary"], indent=1))
+    if args.json:
+        lines = [f'"{k}": ' + json.dumps(data[k], indent=1) for k in ("schema", "pins", "summary")]
+        lines += [f'"{k}": {{\n' + ",\n".join(f"{json.dumps(i)}: {json.dumps(r)}" for i, r in data[k].items()) + "\n}" for k in ("skills", "bases")]
+        args.json.write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    main()

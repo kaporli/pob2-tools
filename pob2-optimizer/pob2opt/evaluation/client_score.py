@@ -129,6 +129,7 @@ class Score:
     buffs: dict | None = None  # #320: what the buff skills changed and what was not read; left out of as_dict (and the digest) when None
     spirit: dict | None = None  # #351: the Spirit pool, what each persistent skill reserves and the verdict; left out of as_dict when None
     auras: dict | None = None  # #351: what the buff skills changed beyond the hit (defences, recovery, unreserved Life); left out when None
+    gaps: dict | None = None  # #391: the skill's own stats the hit does not read (needs the open skills snapshot); left out when None
 
     def as_dict(self):
         def plain(x):
@@ -141,7 +142,8 @@ class Score:
             return x
         return {k: plain(getattr(self, k)) for k in self.__dataclass_fields__
                 if (k != "charges" or self.charges is not None) and (k != "buffs" or self.buffs is not None)
-                and (k != "spirit" or self.spirit is not None) and (k != "auras" or self.auras is not None)}
+                and (k != "spirit" or self.spirit is not None) and (k != "auras" or self.auras is not None)
+                and (k != "gaps" or self.gaps is not None)}
 
 
 @dataclass(frozen=True)
@@ -527,6 +529,7 @@ class ClientScorer:
     dreamers_wrath = None  # #338 (opt-in): the catalog.dreamers_wrath/1 snapshot (with `rules`), set by `from_client` for a "dreamers_wrath" hash
     granted = None  # #338 (opt-in): the catalog.granted_skills snapshot, set by `from_client` for a "granted" hash
     delivery = None  # #361 (opt-in): the catalog.delivery/1 snapshot, set by `from_client` for a "delivery" hash
+    open_skills = None  # #391 (opt-in): a combat.open_skills.Open, set by `from_client` for an "open_skills" hash
     skill_geometry = None  # #361 (opt-in): the catalog.skill_geometry/4 snapshot, set with it (hash "skill_geometry")
 
     def score_dreamers_wrath(self, build: Build, enemy: EnemyProfile, scenario):
@@ -548,6 +551,9 @@ class ClientScorer:
 
     def _refused(self, reasons, **extra):
         return Score("refused", tuple(reasons), False, threshold=self.threshold, rule=self.rule, pins=self.pins, **extra)
+
+    def _gaps(self, build):
+        return None if self.open_skills is None else self.open_skills.gaps(build.skill, build.part)
 
     def _finish(self, score):
         return Score(**{**score.__dict__, "digest": content_hash(Score(**{**score.__dict__, "digest": ""}).as_dict())})
@@ -1601,7 +1607,7 @@ class ClientScorer:
         return self._finish(Score(
             "scored", reasons, ranked, damage * n / cycle, damage, sum((s.average_hit or 0 for s in per), Fraction(0)) / n,
             n / cycle, round(sum(hits) / n) if all(h is not None for h in hits) else None, per[0].survival, cov, self.threshold,
-            applied, unapplied, refused, partial, self.rule + "+dual-wield", self.pins))
+            applied, unapplied, refused, partial, self.rule + "+dual-wield", self.pins, gaps=self._gaps(build)))
 
     def _request(self, build: Build, enemy: EnemyProfile, counts, hand=None, buffs=None, conditions=None):
         key = (build.skill, build.skill_level)
@@ -1817,7 +1823,7 @@ class ClientScorer:
         return self._finish(Score(
             "scored", reasons, ranked, damage * rate, damage, strike * 100 / b.hit_pct if b.hit_pct else None, rate,
             b.hit_pct, survival, cov, self.threshold, applied, unapplied, refused, partial, self.rule, self.pins,
-            charges=charge_info, buffs=buff_report, spirit=spirit_report, auras=aura_report))
+            charges=charge_info, buffs=buff_report, spirit=spirit_report, auras=aura_report, gaps=self._gaps(build)))
 
 
 def to_candidate(identity, spend, score: Score, seed=0):
@@ -1887,6 +1893,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     survival timeline and `score_uptime` takes the flask uptimes; the rule id gains `+flasks`).
     "leech" (catalog.leech/1, #354: leech, regeneration, recovery on hit and on kill in `survival["recovery"]`, and the survival timeline with
     them; the rule id gains `+leech`; the scorer's `leech_scenario` or the build's enemy level and rarity give the Leech Resistance).
+    "open_skills" (catalog.open_skills/1, #391: spear and one-handed sword bases are read, base stats that are skipped count as unread and
+    `Score.gaps` lists the skill's stats the hit does not read; the rule id gains `+open`; docs/specs/open-skills.md).
     links2 (#313): cost, timing, profile and damage snapshots are the /2 captures (`gem_links2`: the additional effects of gems, such as
     Dreamer's Wrath, are replayable) and conversions is /3; the hashes are those of the /2 snapshots. Default False keeps every pin."""
     from ..catalog import (action_profiles, enemy_states, gear, jewels, keystones, passives as passives_catalog, skill_conversions, skill_costs, skill_timing, typed_v3)
@@ -2014,7 +2022,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("socketables",) if "socketables" in hashes else ()) + (("item_properties",) if "item_properties" in hashes else ())
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()))
-    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras") if k in hashes)  # #338, #351, #361, opt-in pins
+    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras", "open_skills") if k in hashes)  # #338, #351, #361, opt-in pins
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
@@ -2057,6 +2065,11 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         from ..combat import aura_effects
         scorer.auras = aura_catalog.load(aura_catalog.capture(install, tools), hashes["auras"])
         scorer.rule += aura_effects.SUFFIX
+    if "open_skills" in hashes:  # #391, opt-in: weapon bases the hit refuses by default, and what the hit does not read of a skill
+        from ..catalog import open_skills as open_catalog
+        from ..combat import open_skills
+        scorer.open_skills = replay.open_skills = open_skills.Open(open_catalog.load(open_catalog.capture(install, tools), hashes["open_skills"]))
+        scorer.rule += open_skills.SUFFIX
     if "elemental" in hashes:  # #344, opt-in: shock, chill, freeze and electrocute (`score_elemental`)
         from ..catalog import elemental_ailments
         scorer.elemental = elemental_ailments.load(elemental_ailments.capture(install, tools), hashes["elemental"])
