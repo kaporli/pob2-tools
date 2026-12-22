@@ -3,7 +3,7 @@
     python scripts/check_debuffs_score.py --install <PoE2 Steam dir> --tools <client tools> --snapshot snapshot.json --json FILE
 
 For each claimed stat the script takes a client mod or passive node that carries it, scores a build without and with it (`score_debuffs`,
-round 3 and defence stats on) and records both. The prerequisites of a stat (an Armour Break for an Armour Break duration) are declared
+round 3 on) and records both. The prerequisites of a stat (an Armour Break for an Armour Break duration) are declared
 rows, the same in both runs. Each support the snapshot reads is scored on a skill it can support, and each skill that holds one of the stats
 is scored once. A claim that moves nothing ends the run with exit code 1. The snapshot is written by
 `python -m pob2opt.catalog.debuffs --out`. Takes about five minutes.
@@ -18,7 +18,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import p09_reference_run as ref  # noqa: E402
 
-from pob2opt.catalog import client_constants  # noqa: E402
 from pob2opt.catalog import debuffs as catalog  # noqa: E402
 from pob2opt.combat import debuffs as model  # noqa: E402
 from pob2opt.combat import enemy_presets, support_eligibility  # noqa: E402
@@ -55,8 +54,7 @@ def carriers(sc, stat, limit=12):
 def scorer(install, tools, snap, **kw):
     hashes = {**ref.HASHES, **ref.V4_HASHES, "charges": ref.CHARGES_HASH, "mages_legacy": ref.MAGES_LEGACY_HASH, "debuffs": content_hash(snap)}
     del hashes["item_quality"]
-    hashes["constants"] = content_hash(client_constants.capture(install, tools, defence=True))
-    return cs.from_client(install, tools, hashes, supports="v4", passives="v4", round3=True, defence_stats=True, **kw)
+    return cs.from_client(install, tools, hashes, supports="v4", passives="v4", round3=True, **kw)
 
 
 def rows_of(out):
@@ -129,7 +127,19 @@ def main(argv=None):
                                                                           "chaos": F(2, 5)}, F(1, 2), crit_chance=5, hit_rate=1 / 0.7)
     enemy = replace(enemy, enemy=replace(enemy.enemy, resistances=RESISTANCES))
     out = run(sc, enemy)
-    return out
+    still = [k for k, v in out["stats"].items() if not v.get("moved")]
+    for stat, v in out["stats"].items():
+        print("moved" if v.get("moved") else "STILL", stat, v.get("carrier", ""), v.get("skill", ""), v["status"], *v.get("reasons", ()))
+    for sid, v in out["supports"].items():
+        print("support", sid, v.get("skill", ""), v["status"], v.get("moved"), *v.get("reasons", ()))
+    for effect, v in out["skills"].items():
+        print("skill", effect, v["status"], [c[1] for c in v["consumed"]], *v["reasons"][:1])
+    print(len(out["stats"]) - len(still), "of", len(out["stats"]), "claimed stats move the score")
+    if args.json:
+        args.json.write_text(json.dumps({"build": {"class": "Warrior", "level": 90, "skills": [ATTACK, SPELL], "enemy_level": 82, "rarity": "rare",
+                                                   "resistances": dict(RESISTANCES)}, "pins": dict(sc.pins), **out},
+                                        indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    return 1 if still else 0
 
 
 if __name__ == "__main__":

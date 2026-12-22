@@ -464,7 +464,7 @@ PARTIAL = {
     "physical_damage_taken_+%_while_moving": "read by the defence model only when the build declares 'while moving'",
     "physical_damage_taken_+%_per_rage": "read by the defence model only with a declared Rage count",
 }
-PARTIAL.update({s: "damage taken needs two opt-ins: round3 and defence_stats" for s in DAMAGE_TAKEN})
+PARTIAL.update({s: "damage taken needs two opt-ins (round3 and defence_stats), and from_client cannot build a scorer with both (#378 notes)" for s in DAMAGE_TAKEN})
 PARTIAL.update({s: {"attack": "scoped to one skill kind: attacks", "spell": "scoped to one skill kind: spells",
                     "local": "scoped to one skill kind: attacks with this weapon"}[scope]
                 for s, (_, scope) in VOCAB.items() if scope in ("attack", "spell", "local") and s not in PARTIAL})
