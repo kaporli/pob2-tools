@@ -134,8 +134,8 @@ def main(argv=None):
             if not any(moved):
                 failed.append(f"{eff} {stat}")
 
-    # What the snapshot adds for #329: the final aftershock damage of slams, quality, and the one warcry that empowers any Attack.
-    if not snap["aftershock_final"] or [e for e in WARCRIES if snap["skills"][e]["any_attack"]] != ["WhispersOfTheDamnedPlayer"]:
+    # What the snapshot adds for #329: the final aftershock damage of slams, quality, and the two warcries whose text empowers any Attack.
+    if not snap["aftershock_final"] or [e for e in WARCRIES if snap["skills"][e]["any_attack"]] != ["WhispersOfTheDamnedPlayer", "FerociousRoarMetaPlayer"]:
         failed.append(f"aftershock_final or any_attack: {snap['aftershock_final']}")
     if not any(w.get("quality_20") not in (None, w["dps"]) for w in out["warcries"].values()):
         failed.append("no warcry gains from quality")

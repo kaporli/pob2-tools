@@ -18,7 +18,7 @@ Check: `scripts/check_curse_warcry.py`. Evidence: `docs/evidence/curses-warcries
 | Less slow on Magic, Rare and Unique (15, 30, 50 percent) and the floor of 25 percent of base speed | KeywordPopups `Slow` (parsed) |
 | Power per rarity: normal 1, magic 2, rare 5, unique 20 | KeywordPopups `Power` (parsed) |
 | A warcry empowers Melee skills; the kind (Attack or Slam) | KeywordPopups `Warcry`; the skill's own text of `warcry_empowers_per_X_monster_power` |
-| A warcry whose own text empowers "subsequent Attacks" empowers any Attack: Whispers of the Damned | ActiveSkills `Description`. Executable: 0x1dba020 asks for Melee, 0x1dba0a0 does not |
+| A warcry whose own text empowers "subsequent Attacks" empowers any Attack: Whispers of the Damned, Ferocious Roar | ActiveSkills `Description`. Executable: 0x1dba020 asks for Melee, 0x1dba0a0 does not |
 | Gem quality of a warcry | GrantedEffectQualityStats, thousandths of the value per percent, cut |
 | Seismic Cry: one more aftershock, `seismic_cry_slam_skill_aftershock_damage_+%_final`; an aftershock deals the damage of the impact unless its skill says otherwise | the stats' texts; KeywordPopups `Aftershock`; `active_skill_aftershock_damage_+%_final` of the slam |
 | `base_skill_effect_duration` is no limit on the empowered uses | Infernal Cry: "Destabilises Enemies for {0} seconds" (`infernal_cry.csd`); Whispers: "Links enemies' fates for {0} second duration" (`whispers_of_the_damned.csd`); Seismic Cry has no such stat. Read by nothing, claimed by nothing |
