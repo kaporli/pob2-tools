@@ -339,9 +339,9 @@
    "group": "ascendancy notable",
    "node": "AscendancyDuelist1Style1Choice1Notable2",
    "owner": 368,
-   "reason": "a rule of curses, hexes, marks or warcries",
+   "reason": "read only when the main skill is a Melee Attack or Slam, the kind the warcry empowers",
    "stat": "warcry_empowers_next_x_melee_attacks",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 49122,
@@ -1084,7 +1084,7 @@
    "graph_id": 56489,
    "group": "ascendancy notable",
    "node": "AscendancyHuntress2Notable8",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "reader": "combat/defences.py (survival) (conditions by the uptime model, opt-in)",
    "stat": "resist_all_elements_%_per_socketed_non_idol_augment",
    "status": "modeled"
   },
@@ -2932,10 +2932,9 @@
    "graph_id": 60634,
    "group": "ascendancy notable",
    "node": "AscendancyWarrior1Notable6",
-   "owner": 377,
-   "reason": "display or state text, no combat number of its own",
+   "reader": "",
    "stat": "titan_expanded_main_inventory",
-   "status": "missing"
+   "status": "non_scoring"
   },
   {
    "graph_id": 12000,
@@ -3028,9 +3027,9 @@
    "group": "ascendancy notable",
    "node": "AscendancyWarrior2Notable4_",
    "owner": 368,
-   "reason": "a rule of curses, hexes, marks or warcries",
+   "reason": "read only when the main skill is a Melee Attack or Slam, the kind the warcry empowers",
    "stat": "warcries_bypass_cooldown",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 39411,
@@ -3389,7 +3388,7 @@
    "graph_id": 24039,
    "group": "ascendancy notable",
    "node": "AscendancyWitch1Notable2",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "reader": "combat/defences.py (survival) (conditions by the uptime model, opt-in)",
    "stat": "ascendancy_beidats_hand_energy_shield_+_per_X_maximum_life",
    "status": "modeled"
   },
@@ -3736,10 +3735,9 @@
    "graph_id": 2516,
    "group": "ascendancy notable",
    "node": "AscendancyWitch3Notable7",
-   "owner": 363,
-   "reason": "a rule of charges",
+   "reader": "combat/modifiers.py (hit model) (conditions by the uptime model, opt-in); scenario input declared",
    "stat": "ascendancy_lich_spells_consume_power_charges_for_spell_damage_+%_final",
-   "status": "conditional"
+   "status": "modeled_declared"
   },
   {
    "graph_id": 58932,
@@ -3772,19 +3770,17 @@
    "graph_id": 59,
    "group": "ascendancy notable",
    "node": "AscendancyWitch3Notable9",
-   "owner": 368,
-   "reason": "a rule of curses, hexes, marks or warcries",
+   "reader": "curse model (opt-in, score_curses)",
    "stat": "curses_never_expire",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 59,
    "group": "ascendancy notable",
    "node": "AscendancyWitch3Notable9",
-   "owner": 368,
-   "reason": "a rule of curses, hexes, marks or warcries",
+   "reader": "curse model (opt-in, score_curses)",
    "stat": "number_of_additional_curses_allowed",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 37484,

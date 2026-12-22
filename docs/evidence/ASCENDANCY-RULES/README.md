@@ -23,14 +23,14 @@ On one cached collection, with and without the claims of this module:
 
 | | Before | After |
 |---|---|---|
-| Ascendancy notables, modeled | 34 of 434 (7.83%) | 112 of 434 (25.81%) |
-| Ascendancy notables, modeled with a declared input | 4 | 9 |
-| Ascendancy notables, missing | 370 | 294 |
-| Ascendancy notables, partial | 7 | 12 |
+| Ascendancy notables, modeled | 38 of 434 (8.76%) | 114 of 434 (26.27%) |
+| Ascendancy notables, modeled with a declared input | 5 | 10 |
+| Ascendancy notables, missing | 365 | 289 |
+| Ascendancy notables, partial | 9 | 14 |
 | Keystones, modeled | 6 of 38 (15.79%) | 6 of 38 (15.79%) |
 | Keystones, modeled with a declared input | 0 | 1 |
 | Keystones, partial | 4 | 6 |
-| Every unit, modeled | 9092 of 28867 (31.50%) | 9216 of 28867 (31.93%) |
+| Every unit, modeled | 9220 of 28867 (31.94%) | 9342 of 28867 (32.36%) |
 
 The rest of the overall gain is the same stats on items, jewels and augments. The audit wears each of those mods too. One unit of them, the
 radius jewel mod for damage taken from Mana, follows the map's rule of counting by stat id, but the scorer refuses radius jewels.
