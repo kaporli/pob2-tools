@@ -542,6 +542,7 @@ class ClientScorer:
     delivery = None  # #361 (opt-in): the catalog.delivery/1 snapshot, set by `from_client` for a "delivery" hash
     open_skills = None  # #391 (opt-in): a combat.open_skills.Open, set by `from_client` for an "open_skills" hash
     skill_geometry = None  # #361 (opt-in): the catalog.skill_geometry/4 snapshot, set with it (hash "skill_geometry")
+    movement = None  # #370 (opt-in): the catalog.movement/1 snapshot, set by `from_client` for a "movement" hash
 
     def score_dreamers_wrath(self, build: Build, enemy: EnemyProfile, scenario):
         """The rotation of the build's main attack and Dreamer's Wrath, with the explosion of the Herald of Chayula (#338, opt-in; needs the
@@ -573,6 +574,12 @@ class ClientScorer:
         """The score of `build` weighted by its Eclipse uptime (#311, opt-in; needs the darkness snapshot). See `evaluation.eclipse_score`."""
         from . import eclipse_score
         return eclipse_score.score_eclipse(self, build, enemy, scenario)
+
+    def score_movement(self, build: Build, enemy: EnemyProfile, scenario):
+        """The damage of `build` over a declared route, with the time it takes to move (#370, opt-in; needs the movement, uptime and
+        conditions snapshots). `scenario` is a `combat.movement.Scenario`. See `evaluation.movement_score`."""
+        from . import movement_score
+        return movement_score.score_movement(self, build, enemy, scenario)
 
     def _refused(self, reasons, **extra):
         return Score("refused", tuple(reasons), False, threshold=self.threshold, rule=self.rule, pins=self.pins, **extra)
@@ -2163,6 +2170,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("leech",) if leech_snap else ()))
     extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras", "open_skills") if k in hashes)  # #338, #351, #361, opt-in pins
     extra += ("curse_warcry",) if "curse_warcry" in hashes else ()  # #368, opt-in pin
+    extra += ("movement",) if "movement" in hashes else ()  # #370, opt-in pin
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
@@ -2190,6 +2198,11 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
             raise ValueError("the delivery model also needs the skill geometry /4 hash (hashes['skill_geometry'])")
         scorer.delivery = delivery_catalog.load(delivery_catalog.capture(install, tools), hashes["delivery"])
         scorer.skill_geometry = skill_geometry.load(skill_geometry.capture(install, tools, 4), hashes["skill_geometry"])
+    if "movement" in hashes:  # #370, opt-in: movement speed and travel over a declared route (`score_movement`)
+        from ..catalog import movement as movement_catalog
+        if not {"uptime", "conditions"} <= set(hashes):
+            raise ValueError("the movement model also needs the hashes 'uptime' and 'conditions'")
+        scorer.movement = movement_catalog.load(movement_catalog.capture(install, tools), hashes["movement"])
     if "durations" in hashes:  # #353, opt-in: skill effect durations (`score_timing`)
         from ..catalog import skill_durations
         scorer.durations = skill_durations.load(skill_durations.capture(install, tools), hashes["durations"])
