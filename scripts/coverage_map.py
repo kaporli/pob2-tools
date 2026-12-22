@@ -336,6 +336,13 @@ def aura_mod_claims():
     return aura_effects.claims(), aura_effects.partial_claims()
 
 
+def held_buff_claims():
+    """({effect id: {skill stat: (status, reader, reason)}}, {stat: reader}, {stat: (reader, reason)}, {support id: {stat: (reader, reason)}})
+    of the opt-in held buffs (`combat.held_buffs`, `ClientScorer.score_held_buffs`, #351)."""
+    from pob2opt.combat import held_buffs
+    return held_buffs.skill_claims(), held_buffs.claims(), held_buffs.partial_claims(), held_buffs.support_claims()
+
+
 def aura_skill_claims(routes):
     """{effect id: {skill stat: (status, reader, reason)}} of the buff skills: a statement read into a row with a scoring path (the hit, or
     the defences through the opt-in aura effects) or granting Total Energy Shield is modeled; a granted recovery stat is partial (it needs
@@ -620,6 +627,7 @@ def analyse(data, lex_version=2):
     claims_minion_skill, claims_minion_mod = minion_claims()
     stun_modeled, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
+    held_skill, held_mod, held_partial, held_support = held_buff_claims()
     claims_trigger = trigger_claims()
     keystone = data["keystones"]
     units, entities = [], []
@@ -630,6 +638,10 @@ def analyse(data, lex_version=2):
             k = keystone.get(stat)
             if stat in claims_minion_mod:
                 memo[stat] = ("modeled", claims_minion_mod[stat], "")
+            elif stat in held_mod:
+                memo[stat] = ("modeled", held_mod[stat], "")
+            elif stat in held_partial:
+                memo[stat] = ("partial", *held_partial[stat])
             elif stat in claims_elemental:
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_trigger:
@@ -689,7 +701,10 @@ def analyse(data, lex_version=2):
         per, first = [], len(units)
         cw_modeled, cw_partial = curse_warcry_skill_claims(s["types"], s["stats"])
         for stat in s["stats"]:
-            if kind == "trigger":
+            if stat in held_skill.get(s["id"], {}):
+                st, rd, why = held_skill[s["id"]][stat]
+                ufam = fam
+            elif kind == "trigger":
                 if stat in trig_partial:
                     st, rd, why = "partial", TRIGGER_READER, trig_partial[stat]
                 elif stat in trig_numbers and s["id"] in trig_partial_gems:
@@ -754,6 +769,8 @@ def analyse(data, lex_version=2):
             status, reason = "partial", f"{fam}: some stats are read by the minion model"
         elif kind == "effect" and (cw_modeled or cw_partial):
             status, reason = "partial", f"{fam}: some stats are read by the opt-in curse and warcry models"
+        elif s["id"] in held_skill and kind not in ("hit", "trigger"):
+            status, reason = "partial", f"{fam}: some stats are read by the opt-in held buffs"
         elif s["id"] in claims_aura_skill and ("modeled" in per or "partial" in per):
             status, reason = "partial", f"{fam}: some stats are read by the opt-in aura effects"
         elif s["id"] in claims_wrath and "modeled" in per:
@@ -792,8 +809,11 @@ def analyse(data, lex_version=2):
                 st = "modeled" if stat in claims_cw_support else "partial"
             else:
                 cursed = False
+            held = held_support.get(s["id"], {}).get(stat) if st == "missing" else None
+            if held:
+                st = "partial"
             per.append(st)
-            reader = ("combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
+            reader = (held[0] if held else "combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
                       else (claims_cw_support.get(stat) or claims_cw_support_partial[stat][0]) if cursed
                       else (claims_charge.get(stat) or claims_charge_partial[stat][0]) if charged
                       else claims_delivery_support[stat][0] if delivered
@@ -801,6 +821,7 @@ def analyse(data, lex_version=2):
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if st in ("modeled", "partial") else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
+                                                                else held[1] if held
                                                                 else claims_cw_support_partial[stat][1] if cursed
                                                                 else (claims_charge_partial[stat][1] if stat in claims_charge_partial
                                                                       else DECLARED_SUPPORT) if charged
@@ -869,7 +890,7 @@ def analyse(data, lex_version=2):
                claims_elemental, claims_trigger, claims_minion_skill, claims_minion_mod, stun_modeled, stun_partial, flask_own,
                flask_global, flask_part_own, flask_part_global, dep["stats"], dep["mod_stats"], dep["support_stats"],
                claims_spirit, claims_aura_mod, claims_aura_partial, claims_charge, claims_charge_partial,
-               *claims_aura_skill.values(),
+               *claims_aura_skill.values(), *held_skill.values(), held_mod, held_partial, *held_support.values(),
                {s for s, v in claims_itemprops.items() if v[0] in stat_status.READ}, *claims_wrath.values()]
     stat_status.apply(units, claimed=set().union(*claimed))
     return {"units": units, "entities": entities}

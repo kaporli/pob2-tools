@@ -88,6 +88,7 @@ class Build:
     reservations: tuple = ()  # #351, opt-in: `combat.spirit.Reserve` values (persistent skills that reserve Spirit); needs the spirit snapshot
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
     extra_gain: tuple = ()  # #368 (`score_warcry`): ((conversion row name, percent), ...) gain-as rows of the hit, as a buff's gain joins it
+    extra_defence_rows: tuple = ()  # #351 (`score_held_buffs`): extra modifier rows for the defences (`defences(extra_rows=)`)
 
 
 @dataclass(frozen=True)
@@ -565,6 +566,14 @@ class ClientScorer:
         rotation (#368, opt-in; needs the curse and warcry snapshot). See `evaluation.curse_warcry_score`."""
         from . import curse_warcry_score
         return curse_warcry_score.score_warcry(self, build, enemy, scenario)
+
+    held_buffs = None  # #351 (opt-in): the catalog.held_buffs/1 snapshot, set by `from_client` for a "held_buffs" hash
+
+    def score_held_buffs(self, build: Build, enemy: EnemyProfile, scenario=None):
+        """The score of `build` with its Archon buffs, its timed, stacking and staged buff skills and its event supports (#351, opt-in; needs
+        the held buffs snapshot). See `evaluation.held_buffs_score`."""
+        from . import held_buffs_score
+        return held_buffs_score.score_held_buffs(self, build, enemy, scenario)
 
     def score_eclipse(self, build: Build, enemy: EnemyProfile, scenario):
         """The score of `build` weighted by its Eclipse uptime (#311, opt-in; needs the darkness snapshot). See `evaluation.eclipse_score`."""
@@ -1809,7 +1818,7 @@ class ClientScorer:
                          self.armour, conditions, counts, tuple(build.jewels),
                          self.replay.jewel_index, self.replay.keystone_index, self.replay.round3, tuple(build.choices), build.ascendancy,
                          item_quality=self.replay.item_quality, defence_stats=defence, rules=self.rules,
-                         extra_rows=aura.defence_rows if aura is not None else ())
+                         extra_rows=(tuple(aura.defence_rows) if aura is not None else ()) + tuple(build.extra_defence_rows))
         except ValueError as exc:
             return self._finish(self._refused(["defences: " + str(exc)]))
         aura_report = None
@@ -2155,6 +2164,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("leech",) if leech_snap else ()))
     extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras") if k in hashes)  # #338, #351, #361, opt-in pins
     extra += ("curse_warcry",) if "curse_warcry" in hashes else ()  # #368, opt-in pin
+    extra += ("held_buffs",) if "held_buffs" in hashes else ()  # #351, opt-in pin
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
@@ -2200,6 +2210,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "curse_warcry" in hashes:  # #368, opt-in: curse and warcry skills (`score_curses`, `score_warcry`)
         from ..catalog import curse_warcry
         scorer.curse_warcry = curse_warcry.load(curse_warcry.capture(install, tools), hashes["curse_warcry"])
+    if "held_buffs" in hashes:  # #351, opt-in: Archon buffs, timed and staged buffs (`score_held_buffs`)
+        from ..catalog import held_buffs
+        scorer.held_buffs = held_buffs.load(held_buffs.capture(install, tools), hashes["held_buffs"])
     if "elemental" in hashes:  # #344, opt-in: shock, chill, freeze and electrocute (`score_elemental`)
         from ..catalog import elemental_ailments
         scorer.elemental = elemental_ailments.load(elemental_ailments.capture(install, tools), hashes["elemental"])
