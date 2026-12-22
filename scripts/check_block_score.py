@@ -1,4 +1,4 @@
-"""Dev run of the opt-in block score (#372) on the real client snapshots: a Huntress with a spear, a shield and passive nodes that carry
+"""Dev run of the opt-in block score (#372) on the real client snapshots: a Warrior with a one hand mace, a shield and passive nodes that carry
 block, deflection and Parry stats (found by stat id).
 
     python scripts/check_block_score.py --install <PoE2 Steam dir> --tools <client tools> --snapshot docs/evidence/BLOCK-372/block-snapshot.json \
@@ -25,7 +25,7 @@ from pob2opt.evaluation import client_score as cs  # noqa: E402
 PICK = ("block_chance_+%", "additional_maximum_block_%", "additional_block_%", "recover_X_life_on_block", "base_block_%_damage_taken",
         "base_deflection_rating_%_of_evasion_rating", "base_damage_%_deflected", "deflection_rating_+%", "parried_magnitude_+%",
         "parry_skill_effect_duration_+%", "parry_stun_threshold_+%_during_parry", "maximum_ward_+%", "keystone_glancing_blows")
-SKILLS = ("MeleeSpearOffHandPlayer", "MeleeSpearPlayer", "RapidAssaultPlayer", "WhirlingSlashPlayer", "SpearfieldPlayer", "FangsOfFrostPlayer")
+SKILL = "Melee1HMacePlayer"
 
 
 def nodes(sc):
@@ -56,19 +56,22 @@ def main(argv=None):
     enemy = cs.profile(enemy_presets.natural(sc.monsters, sc.rules, 82), {"physical": 1, "fire": 1, "cold": 1, "lightning": 1,
                                                                           "chaos": F(2, 5)}, F(1, 2), crit_chance=5, hit_rate=1 / 0.7)
     found = nodes(sc)
-    spears = [w["base_id"] for w in sc.weapons if w["class_id"] == "Spear"]
+    maces = [w["base_id"] for w in sc.weapons if w["class_id"] == "One Hand Mace"]
     rows = {r["id"]: r for r in armour_bases.capture(install, tools)["bases"]}
     shield = {c: sorted(b for b, k in snap["offhand"].items() if k == c and b in rows)[0] for c in ("Buckler", "TowerShield")}
 
     mod = min(k for k, m in sc.gear.items() if [st for st, _ in m["stats"]] == ["local_additional_block_chance_%"] and m["stats"][0][1][0] > 0)
     local = ({"mod_id": mod, "values": (sc.gear[mod]["stats"][0][1][1],)},)
 
-    def build(kind, skill, picked, mods=(), spear=None):
-        spear = spear or chosen
-        items = ({"slot": "Weapon 1", "base_id": spear, "mods": ()}, {"slot": "Weapon 2", "base_id": shield[kind], "mods": mods})
-        return cs.Build("Huntress", 90, skill, 20, nodes=picked, items=items, rewards=None)
-    # A spear whose implicit the engine refuses scores nothing: the first base and skill that score.
-    chosen, skill = next((w, s) for w in spears for s in SKILLS if sc.score(build("Buckler", s, (), spear=w), enemy).status == "scored")
+    def build(kind, skill, picked, mods=(), weapon=None, more=()):
+        items = ({"slot": "Weapon 1", "base_id": weapon or chosen, "mods": ()}, {"slot": "Weapon 2", "base_id": shield[kind], "mods": mods}, *more)
+        return cs.Build("Warrior", 90, skill, 20, nodes=picked, items=items, rewards=None)
+    # Every spear is refused: its implicit names Spear Throw and has no stat (catalog.implicits.DISPLAY_ONLY knows only the trap tools').
+    skill, tried = SKILL, {w: sc.score(build("Buckler", SKILL, (), weapon=w), enemy) for w in maces}
+    chosen = next((w for w, got in tried.items() if got.status == "scored"), None)
+    if chosen is None:
+        print("no mace scores:", sorted({str(got.reasons) for got in tried.values()}))
+        return 1
     sure = next((e for e, part in snap["skills"]["global_always_hit"] if part == 1 and "Attack" in sc.replay.skill_tags(e)
                  and sc.score(build("Buckler", e, ()), enemy).status == "scored"), None)
     picked = tuple(sorted(set(found.values())))
@@ -79,6 +82,16 @@ def main(argv=None):
              "tower_raised": ("TowerShield", picked, S(hit_kind="strike", active_every=4))}
     runs = [(name, build(kind, skill, nodes_), scenario) for name, (kind, nodes_, scenario) in cases.items()]
     runs.append(("buckler_local_block", build("Buckler", skill, (), local), S(hit_kind="strike", active_every=0)))
+    # The body armour with the most evasion and the boots with the most Ward that score: deflection and Runic Ward have a pool.
+    worn = []
+    for slot, key in (("Body Armour", "evasion"), ("Boots", "ward")):
+        for r in sorted((r for r in rows.values() if r["item_class"] == slot and r[key]), key=lambda r: (-r[key], r["id"])):
+            piece = {"slot": slot, "base_id": r["id"], "mods": ()}
+            if sc.score(build("Buckler", skill, picked, more=(piece,)), enemy).status == "scored":
+                worn.append(piece)
+                break
+    for name, kind in (("evasion_ward_strike", "strike"), ("evasion_ward_projectile", "projectile")):
+        runs.append((name, build("Buckler", skill, picked, more=tuple(worn)), S(hit_kind=kind)))
     if sure:
         runs.append(("always_hits", build("Buckler", sure, ()), S(hit_kind="strike", active_every=0)))
     out = {}
@@ -94,7 +107,7 @@ def main(argv=None):
               (got.survival or {}).get("total_hits"), "coverage", float(got.community.coverage), "->", float(got.coverage), got.active,
               "not consumed", out[name]["picked_not_consumed"], "moved", len(got.moved), "hit", got.community.hit_pct)
     if args.json:
-        args.json.write_text(json.dumps({"skill": skill, "nodes": found, "items": {"spear": chosen, **shield}, "pins": dict(sc.pins), "rows": out},
+        args.json.write_text(json.dumps({"skill": skill, "nodes": found, "items": {"weapon": chosen, "worn": [w["base_id"] for w in worn], **shield}, "pins": dict(sc.pins), "rows": out},
                                         indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return 0
 
