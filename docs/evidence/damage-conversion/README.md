@@ -37,15 +37,15 @@ bow without the mod:
 
 ## Coverage
 
-One cached collection of the live client (main 00d4ba2), analysed with and without this model's claims on main 1c38afe.
+One cached collection of the live client (main 00d4ba2), analysed with and without this model's claims on main a8683c8.
 
 | | without | with |
 |---|---|---|
-| penetration and conversion, modeled units of 608 | 73 (12.0%) | 396 (65.1%) |
-| overall, modeled units | 9086 (31.48%) | 9583 (33.20%) |
+| penetration and conversion, modeled units of 609 | 73 (12.0%) | 396 (65.0%) |
+| overall, modeled units | 9106 (31.54%) | 9606 (33.28%) |
 
-559 units change: 497 to modeled, 48 to conditional, 11 to partial, 3 to declared. Of the 497, 384 have a stat whose wording an older layer (round 3, opt-in) already
-turned into a conversion, gain or penetration row; the map counted them as missing. 113 had no row at all. 137 of the 497 are penetration units of the family "armour
+559 units change: 500 to modeled, 45 to conditional, 11 to partial, 3 to declared. Of the 500, 385 have a stat whose wording an older layer (round 3, opt-in) already
+turned into a conversion, gain or penetration row; the map counted them as missing. 115 had no row at all. 137 of the 500 are penetration units of the family "armour
 break and enemy debuffs" (#378).
 
 ## Not computed by the client
@@ -63,4 +63,4 @@ overrides, seal gain, experience. The rest:
 * `override_maximum_damage_resistance_%` (2)
 * supports with other unread stats (Extraction, Uul-Netol, Atalui, Sandstorm and others): not admitted
 * penetration from the highest uncapped resistance (0x27a9c70), per 15 Ascendance, per abyss jewel; Holy Flame and devotion conversion
-* 48 conditional units: nothing evaluates the condition yet (Runic Ward, Totem, consumed Frenzy Charge, ground effects, Glory)
+* 45 conditional units: nothing evaluates the condition yet (Runic Ward, Totem, consumed Frenzy Charge, ground effects, Glory)
