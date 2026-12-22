@@ -6,7 +6,8 @@
 The first form puts every unique jewel mod in a socket, with and without each of its stats, over every jewel socket and with the
 passives around it allocated, and records what changes: the passives, the stats the socket gives, a count or the tree rules. With
 --collection FILE (collection.json of scripts/coverage_map.py --cache) every jewel unique unit the coverage map calls modeled must be
-reached and must arrive in the score of a level 90 Witch with Arc; the run fails otherwise. --cache FILE keeps the captured scorer.
+reached and must move a number of a score: of a level 90 Witch with Arc, else of a build and score method that fit (`cases`, `methods`);
+the run fails otherwise. --cache FILE keeps the captured scorer.
 The second form checks the readers of the local stats in the executable.
 """
 import argparse

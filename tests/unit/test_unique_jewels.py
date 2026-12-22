@@ -402,5 +402,8 @@ def test_claims():
     assert kind["life", mods[2]["stats"][0]] == "partial" and "minion_maximum_energy_shield_+%" in got["life", mods[2]["stats"][0]][2]
     assert kind["slam", uj.BASE_RADIUS] == "missing" and kind["free", uj.DISCONNECTED] == "partial"
     assert kind["own", "minion_damage_+%"] == "partial" and kind["stack", uj.STACKS] == "modeled"
+    odd = ("wand_damage_+%", "curse_cast_speed_+%", "unarmed_melee_physical_damage_+%", "spell_staff_damage_+%")
+    odd = uj.claims(tables, [{"id": "odd", "domain": "jewel", "kind": "unique", "stats": list(odd)}], seen, lambda s: ("modeled", "r", ""))
+    assert [v[0] for v in odd.values()] == ["partial", "partial", "partial", "modeled_declared"]  # no build satisfies them
     assert [kind["time", s] for s in mods[3]["stats"]] == ["partial", "missing", "missing", "missing"]
     assert kind["ring", uj.NOTABLES[0]] == "modeled" and ("ring", "plain") not in got and not any(m == "belt" for m, _ in got)
