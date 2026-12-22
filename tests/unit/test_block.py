@@ -92,11 +92,21 @@ def test_the_companion_increase_is_not_in_the_projectile_formula():
     assert [model.block_chance(inp, NONE, k, None, 50)["chance"] for k in ("strike", "projectile")] == [30, 20]
 
 
+MANY = (("additional_block_%", 45), ("additional_maximum_block_%", 5))  # with a shield of 25: 70, at most 55
+
+
 @pytest.mark.parametrize("stats, expected", [
     ([(OFF, "local_additional_block_chance_%", 5), (OFF, "local_block_chance_+%", 20), *rows(("additional_block_%", 10), ("block_chance_+%", 50),
                                                                                              ("additional_maximum_block_%", 5))], (55, 14)),
     ([(OFF, "local_additional_block_chance_%", 8), (OFF, "local_block_chance_+%", 20)], (39, 0)),
     (rows(("additional_block_%", 45), ("additional_maximum_block_%", 5), ("block_chance_+%_final", -10)), (55, 8)),
+    (rows(*MANY, ("maximum_block_chance_override", 75)), (70, 0)),
+    (rows(*MANY, ("maximum_block_chance_override", 60), ("override_maximum_block_%_from_bulwark_link", 65)), (60, 10)),
+    (rows(*MANY, ("override_maximum_block_%_from_bulwark_link", 65)), (65, 5)),
+    (rows(*MANY, ("maximum_block_modifiers_apply_to_maximum_resistances_instead", 1)), (50, 20)),
+    (rows(*MANY, ("unique_merit_of_service_block_%_override", 40)), (40, 15)),
+    (rows(*MANY, ("unique_merit_of_service_block_%_override", 40), ("override_block_%_from_bulwark_link", 60)), (60, 15)),
+    (rows(*MANY, ("cannot_block", 1)), (55, 15)),
     (rows(("block_chance_+%", 10)), (28, 0)), ([(OFF, "local_no_block_chance", 1)], (0, 0))])
 def test_the_condition_facts_and_this_model_agree(stats, expected):
     """#357 counts block for "per 1% Chance to Block" with `ClientScorer._block`: the same formula on the stats both read."""
@@ -366,3 +376,11 @@ def test_per_two_percent_block_multiplies_before_it_divides():
     for block, n in ((55, 11), (54, 10)):
         info = conditions.classify("per 5% Chance to Block Attack Damage")
         assert conditions.derive(info, conditions.Facts({}, pools={"Block": block}), None, None, 4)[2]["count"] == n
+
+
+def test_the_count_and_the_row_agree_on_the_multiply_first_wordings():
+    """`conditions.derive` gives the whole block chance exactly for the wordings whose row divides by it."""
+    for n in (1, 2, 3, 5, 10, 20):
+        for tail in ("", " Attack Damage"):
+            for w in (f"per {n}% Chance to Block{tail}", f"per {n}% chance to block{tail}".lower()):
+                assert (conditions.classify(w)[2:] == conditions.MULTIPLY_FIRST_POOL) == bool(modifiers.MULTIPLY_FIRST.match(w)) == (n == 2)

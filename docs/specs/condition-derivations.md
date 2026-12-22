@@ -131,7 +131,7 @@ A wording whose input is missing has uptime 0 and basis "no source" with the inp
     Block" and "Chance to Block Attack Damage" read `block_%` (the client has one block chance for hits and `projectile_block_%` for projectiles); the handlers of
     the per-block stats read `block_%`: seen in 0x26bf9c0 (spells, per 5%), 0x2673a60 (added physical), 0x265ff70 (gain as fire) and 0x26b0100 (shield skills, per 2%).
     The two per 2% stats multiply before they divide (value x block / 2, truncated: 0x26b0100, 0x265ff70), so the count of a "per 2% Chance to Block" wording is the block chance and
-    `modifiers.Share` divides (#372). The per 5% stats count whole steps first (0x26bf9c0, 0x26c2e00). The opt-in defence model (`combat.defence_taken`, #316) is unchanged and still counts no shield base.
+    `modifiers.Share` divides (#372): a count declared by hand for that wording is the block percent too. The per 5% stats count whole steps first (0x26bf9c0, 0x26c2e00). The opt-in defence model (`combat.defence_taken`, #316) is unchanged and still counts no shield base.
 38. Runic Ward (#357): the pool is round((pieces + `base_maximum_ward` + Life x `base_maximum_life_%_to_gain_as_maximum_ward` / 100) x (1 + `maximum_ward_+%` / 100)), a piece
     being round(its base `ArmourTypes.Ward` plus its `local_ward`, times 1 + its `local_ward_+%` / 100) (the executable sends `local_ward_+%` through the item's local defence
     function, 0x2b5b420, the one its Armour goes through); regeneration is 5 percent of the maximum per second (KeywordPopups Ward) times

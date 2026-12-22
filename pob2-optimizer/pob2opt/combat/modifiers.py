@@ -228,7 +228,8 @@ MULTIPLY_FIRST = re.compile(r"^per (2)% Chance to Block(?: Attack Damage)?$", re
 
 
 class Share(int):
-    """The factor total / n of a MULTIPLY_FIRST row: value * Share(total, n) is value x total / n, truncated once."""
+    """The factor total / n of a MULTIPLY_FIRST row: value * Share(total, n) is value x total / n, truncated once.
+    Only for an int value: with a Fraction or a float it is the number of whole steps."""
 
     def __new__(cls, total, n):
         out = super().__new__(cls, total // n)
