@@ -41,6 +41,8 @@ def main(argv=None):
     ap_.add_argument("--mcp", required=True)
     ap_.add_argument("--json", type=Path)
     args = ap_.parse_args(argv)
+    if args.json:  # the engine changes the working directory
+        args.json = args.json.resolve()
     sys.path.insert(0, args.mcp)
     from pob2mcp.engine import Pob2Engine
     engine, out = Pob2Engine(args.pob_root), {}

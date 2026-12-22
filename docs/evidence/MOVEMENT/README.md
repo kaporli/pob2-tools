@@ -43,7 +43,8 @@ Measured offline with one cached client collection (taken at a168bd1) for both s
 | Partial | 1,242 | 1,642 |
 | Modeled, declared | 231 | 259 |
 
-The recorded map of main at 00d4ba2 counts 8,891 because its collection is newer than the cached one. `COVERAGE-MAP` is not regenerated here.
+The recorded map of main at 00d4ba2 counts 8,891; the cached collection predates #369, and the cause of the 6 units was not checked. The gain was
+also 126 on the code before #369 (8,860 to 8,986). `COVERAGE-MAP` is not regenerated here.
 
 ## Default unchanged
 
