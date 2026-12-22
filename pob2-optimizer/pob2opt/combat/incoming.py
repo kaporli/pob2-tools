@@ -16,9 +16,9 @@ import dataclasses
 from dataclasses import dataclass
 
 from ..catalog.client_constants import Constants
-from ..catalog.engine_constants import (ARMOUR_RATIO, CHAOS_ES_MULTIPLIER, DEFLECT_ACCURACY_OFFSET, DEFLECT_ACCURACY_SCALE,
-                                        DEFLECT_CHANCE_CAP, DEFLECT_RATING_SCALE, HITS_MAX_DAMAGE, HITS_MAX_ITERATIONS,
-                                        HITS_SPEEDUP, HITS_SPEEDUP_TRACKED, MAX_RESIST_CAP, RESIST_FLOOR)
+from ..catalog.engine_constants import (ARMOUR_RATIO, CHAOS_ES_MULTIPLIER, HITS_MAX_DAMAGE, HITS_MAX_ITERATIONS, HITS_SPEEDUP,
+                                        HITS_SPEEDUP_TRACKED, MAX_RESIST_CAP, RESIST_FLOOR)
+from . import client_rules
 
 TYPES = ("physical", "lightning", "cold", "fire", "chaos")  # the engine's type order
 ELEMENTS = ("lightning", "cold", "fire", "chaos")  # the resisted types
@@ -160,6 +160,10 @@ class MitigatedDefences(Defences):
     block_gain: tuple[float, float, float] = (0, 0, 0)
     # Recoup or gain on block is tracked: the hits-to-die search batches 4 hits at a time instead of 8.
     tracked: bool = False
+    # #388 (`client_rules.rolls`): the evade cap that replaces the client's default, and the extra evade and deflect rolls (1 lucky, -1 unlucky).
+    evade_cap: int | None = None
+    evade_rolls: int = 0
+    deflect_rolls: int = 0
 
     def __post_init__(self) -> None:
         Defences.__post_init__(self)
@@ -179,6 +183,10 @@ class MitigatedDefences(Defences):
             raise TypeError("block_gain must be a (life, mana, energy shield) tuple")
         for gain in self.block_gain:
             _num(gain, "block_gain", 0)
+        if self.evade_cap is not None and _int(self.evade_cap, "evade_cap") > 100:
+            raise ValueError("evade_cap must be at most 100")
+        if any(type(n) is not int or n not in (-1, 0, 1) for n in (self.evade_rolls, self.deflect_rolls)):
+            raise ValueError("evade_rolls and deflect_rolls must be -1, 0 or 1")
 
 
 @dataclass(frozen=True)
@@ -220,7 +228,7 @@ def _opt(obj, name, default):
 class Incoming:
     """Result of one hit: `taken` per type if it lands, `expected` after the evade chance."""
 
-    evade_chance: int
+    evade_chance: float
     crit_effect: float
     physical_reduction: float
     taken: dict[str, float]
@@ -237,9 +245,13 @@ def monster_hit_chance(evasion: int, accuracy: int) -> int:
     return max(min(pob_round(raw), 100), 5)
 
 
-def evade_chance(evasion: int, accuracy: int, *, rules: Constants) -> int:
-    """100 - hit chance, 0 to the evade cap. It applies to melee, projectile and spell alike."""
-    return max(0, min(rules.evade_cap, 100 - monster_hit_chance(evasion, accuracy)))
+def evade_chance(evasion: int, accuracy: int, *, rules: Constants, cap: int | None = None, rolls: int = 0) -> float:
+    """100 - hit chance, 0 to the evade cap. It applies to melee, projectile and spell alike. cap replaces the client's default.
+    With an extra roll (`client_rules.evade`) the chance is not rounded: the sheet would show a lucky 99.75% as 100%."""
+    top = rules.evade_cap if cap is None else cap
+    if rolls:
+        return client_rules.evade(evasion, accuracy, top, rolls)
+    return max(0, min(top, 100 - monster_hit_chance(evasion, accuracy)))
 
 
 def armour_reduction(armour: int, raw: float) -> int:
@@ -254,12 +266,9 @@ def _resist_multiplier(resist: int, pen: int) -> float:
     return 1 - (max(resist - pen, 0) if resist > 0 else resist) / 100
 
 
-def deflect_chance(rating: float, accuracy: int) -> int:
-    """Percent chance a hit is deflected, 0 to DEFLECT_CHANCE_CAP."""
-    if rating < 1:
-        return 0
-    raw = accuracy / (accuracy + rating * DEFLECT_RATING_SCALE) * DEFLECT_ACCURACY_SCALE - DEFLECT_ACCURACY_OFFSET
-    return max(min(100 - pob_round(raw), DEFLECT_CHANCE_CAP), 0)
+def deflect_chance(rating: float, accuracy: int, rolls: int = 0) -> int:
+    """Percent chance a hit is deflected, truncated as the client does (`client_rules.deflect`)."""
+    return client_rules.deflect(rating, accuracy, rolls)
 
 
 def block_chance_of(defences: Defences, hit: Hit) -> float:
@@ -292,7 +301,8 @@ def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming
         raise TypeError("defences must be a Defences")
     if not isinstance(hit, Hit):
         raise TypeError("hit must be a Hit")
-    evade = evade_chance(defences.evasion, hit.accuracy, rules=rules)
+    evade = evade_chance(defences.evasion, hit.accuracy, rules=rules, cap=_opt(defences, "evade_cap", None),
+                         rolls=_opt(defences, "evade_rolls", 0))
     crit = max(min(hit.crit_chance * (1 - evade / 100), 100), 0)
     crit_effect = 1 + crit / 100 * (hit.crit_bonus / 100)
     resist = dict(defences.resistances)
@@ -324,7 +334,9 @@ def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming
         if kind in multiplier:
             taken[kind] *= multiplier[kind]
     block = block_chance_of(defences, hit)
-    deflect = deflect_chance(_opt(defences, "deflection", 0), hit.accuracy) if _opt(hit, "source", "") in DEFLECTED else 0
+    deflect = 0
+    if _opt(hit, "source", "") in DEFLECTED:
+        deflect = deflect_chance(_opt(defences, "deflection", 0), hit.accuracy, _opt(defences, "deflect_rolls", 0))
     damage_chance = (1 - block * _opt(defences, "block_effect", 100) / 10000) * (1 - deflect * _opt(defences, "deflect_effect", 0) / 10000) * 100
     expected = sum(taken.values()) * (1 - evade / 100) * damage_chance / 100
     return Incoming(evade, crit_effect, physical_reduction, taken, expected, damage_chance, block, deflect)

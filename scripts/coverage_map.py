@@ -407,6 +407,12 @@ def delivery_claims():
             {x: (delivery.READER, delivery.SUPPORT_ONLY) for x in delivery.SUPPORT_STATS})
 
 
+def client_rule_claims():
+    """{stat id: (status, reader, reason)} of the rules read from the client's functions (`combat.client_rules`, #388)."""
+    from pob2opt.combat import client_rules
+    return client_rules.claims()
+
+
 def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
@@ -587,6 +593,7 @@ def analyse(data, lex_version=2):
     stun_modeled, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
+    claims_client = client_rule_claims()
     keystone = data["keystones"]
     units, entities = [], []
     memo = {}
@@ -594,7 +601,9 @@ def analyse(data, lex_version=2):
     def derived(stat):
         if stat not in memo:
             k = keystone.get(stat)
-            if stat in claims_minion_mod:
+            if stat in claims_client:
+                memo[stat] = claims_client[stat]
+            elif stat in claims_minion_mod:
                 memo[stat] = ("modeled", claims_minion_mod[stat], "")
             elif stat in claims_elemental:
                 memo[stat] = ("modeled", claims_elemental[stat], "")

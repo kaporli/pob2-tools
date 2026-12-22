@@ -30,7 +30,7 @@ kept in the repo.
 | Resistance floor | found: -200, resistance = min(maximum, max(uncapped, -200)), same shape per element (fire read) | function 0x271f8f0; `mov ecx, 0xffffff38` at instruction RVA 0x271fa78 |
 | Resistance cap | found: maximum resistance = min(sum, 90) (fire read; the other elements not read one by one) | function 0x271e470; `mov ecx, 0x5a` at instruction RVA 0x271e59c |
 | Block cap | no 90 clamp in the code read, and none in the data. Maximum block = base (50, Character.ot `object_inherent_base_maximum_block_%_from_ot`) + `combined_additional_maximum_block_%`, or the override stats `maximum_block_chance_override` and the bulwark one; block = min(uncapped, maximum). No 90 or 95 immediate in 0x263b000 to 0x263d000. | functions 0x263c9c0, 0x263ca90, 0x263c190 |
-| Deflect chance | found: min(0.95, max(0, 1.5 * (1 - A / (A + 0.12 * B)))), A the accuracy, B the deflection rating, 0 if B is 0, truncated after 100 times. Equals the engine's `100 - round(A/(A+0.12B)*150 - 50)` before rounding. | function 0x2b94f10: 0.12f at data RVA 0x3bd57b4 (instruction 0x2b94f53), 1.5f at 0x3bd5da8 (instruction 0x2b94f67); callers 0x2757130, 0x2757370 |
+| Deflect chance | found: min(0.95, max(0, 1.5 * (1 - A / (A + 0.12 * B)))), A the accuracy, B the deflection rating, 0 if B is 0, truncated after 100 times. The engine computes the same (`combat.client_rules.deflect`). | function 0x2b94f10: 0.12f at data RVA 0x3bd57b4 (instruction 0x2b94f53), 1.5f at 0x3bd5da8 (instruction 0x2b94f67); callers 0x2757130, 0x2757370 |
 | Deflect: always, rolls | `always_deflect` gives 100; `total_extra_deflect_rolls` n gives 1-(1-p)^(n+1) (n>0) or p^(abs(n)+1) (n<0) | function 0x2757370 |
 | Deflect cap 95 | found: 0.95 as the immediate 0x3f733333 | instruction RVA 0x2b94f32 |
 | Armour display | the sheet estimate rounds half away from zero; physical reduction uses the reference physical damage stat | function 0x2758640 |
@@ -66,9 +66,8 @@ Block: `defence_taken.block_chances` and `fields` no longer clamp the maximum to
 restores it, and `scripts/check_defence_taken.py` passes it, so no #326/#316 evidence row changes. A default engine build with a
 maximum block above 90 now keeps it (opt-in path only). `flasks.apply_defences` follows the same rule (no clamp; `reference_block_cap=True` or `block_max` clamps).
 
-Difference left as is: the sheet's deflect estimate truncates (`cvttss2si`) where the engine rounds, and the sheet's armour
-estimate rounds half away from zero. The engine rounds both. A change would be a new opt-in version; the sheet value is only an
-estimate (`chance_to_deflect_%_estimate`), so the engine keeps its checked rounding. No value changed, so no pinned digest moved.
+The sheet's deflect estimate truncates (`cvttss2si`) and the engine does the same since #388 (`combat.client_rules.deflect`). It is read
+only with the opt-in defence stats, so no pinned digest moved. The sheet's armour estimate rounds half away from zero, as the engine does.
 
 ## Wired
 

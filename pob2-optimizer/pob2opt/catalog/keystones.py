@@ -30,7 +30,8 @@ NO_DEFINITION = "the client has no definition text for this keystone"
 # Engine flags. The hit reads HIT_FLAGS, `combat.defences` reads DEFENCE_FLAGS.
 HIT_FLAGS = frozenset({"accuracy_doubled", "never_crit", "damage_75_to_fire", "fire_spell_fire_to_chaos"})
 DEFENCE_FLAGS = frozenset({"life_is_1", "chaos_immune", "evasion_to_armour", "no_mana", "no_spirit",
-                           "strength_life_halved", "es_to_mana", "damage_from_mana_first", "mana_recovery_halved"})
+                           "strength_life_halved", "es_to_mana", "damage_from_mana_first", "mana_recovery_halved",
+                           "evade_unlucky", "deflect_lucky"})
 # The skill cost is paid by the timed replay (`mana_cost_doubled`), the item rules by the legality checks (#276).
 COST_FLAGS = frozenset({"mana_cost_doubled"})
 # Mind Over Matter (#280) acts only in the opt-in mana model (`enable_mana`); a default index keeps its row unapplied as before.
@@ -80,6 +81,9 @@ MODELED = {
     "keystone_mana_shield": (
         ("All [DamageTypes|Damage] is taken from Mana before Life", "50% less Mana Recovery Rate"),
         ("damage_from_mana_first", "mana_recovery_halved"), {}),
+    "keystone_glancing_blows": (
+        ("Chance to [Evasion|Evade] is [Unlucky]", "Chance to [Deflect] is [Lucky]"),
+        ("evade_unlucky", "deflect_lucky"), {1: "deflection is read only with the opt-in defence stats"}),
 }
 # stat id -> the mechanic the engine lacks. A keystone on the tree whose stat is in neither table is refused as stale.
 REFUSED = {
@@ -89,7 +93,6 @@ REFUSED = {
     "keystone_dance_with_death": "no parry or heavy stun model",
     "keystone_unwavering_stance": "no stun or sprint model",
     "keystone_add_mana_to_thresholds_instead_of_energy_shield": "no stun or ailment threshold model",
-    "keystone_glancing_blows": "no deflect model, and incoming rolls evade once (no unlucky roll)",
     "keystone_oasis": "no flask or charm model",
     "keystone_charge_cycle": "no charge model",
     "keystone_emergency_aid": "no companion or flask model",
