@@ -18,7 +18,7 @@
      "uptime": "139/150"
     }
    ],
-   "digest": "a144f51d86ed693c0dbd8293b975ba1640c6bf98e5098d43dd3272caec6888d4",
+   "digest": "89f0f1bdc1791fddcebca09f3811880de72e687be39bfeeca9b8b404662e7f2a",
    "dps": "241927/900",
    "reasons": [],
    "status": "scored",
@@ -53,7 +53,7 @@
      "uptime": "139/150"
     }
    ],
-   "digest": "42eb92b44a795529af31e070b9c49b02567bcd9ad05739779811fe4286fba1cc",
+   "digest": "89e1324863d6c27e1d282c8d8cacea3932678b265b0bbb434ac4b37459d393e5",
    "dps": "5612948327/13500000",
    "reasons": [],
    "status": "scored",
@@ -88,7 +88,7 @@
      "uptime": "139/150"
     }
    ],
-   "digest": "e0529ef9aff43a184867803b2760b6ce1703ecbe511efa18dc461201b7c2b0d3",
+   "digest": "d389d2ad3d41357ad87fbbdbb20f975e8a901ee475c048cb36c15943360ff9c4",
    "dps": "241927/900",
    "reasons": [],
    "status": "scored",
@@ -121,7 +121,7 @@
      "uptime": "139/150"
     }
    ],
-   "digest": "4d290d85de90430cf057cc25804141fc6fe0740e30eacf30cb0a6c48910df438",
+   "digest": "7978d097ebf7bab1b62743eb977cc75777ec8772398b6a040098c51ac8267788",
    "dps": "4604112737/13500000",
    "reasons": [],
    "status": "scored",
@@ -156,7 +156,7 @@
      "uptime": "139/150"
     }
    ],
-   "digest": "5333eab718783651a7d5aa7b87d2c2ec659dc6ebc086259b103dc24c2c6eab35",
+   "digest": "df8cd552bbccb5b34a04bd8f5c7aa87d75ad4c1c3b2785cbc429eccd92145749",
    "dps": "241927/900",
    "reasons": [],
    "status": "scored",
@@ -191,7 +191,7 @@
      "uptime": "139/150"
     }
    ],
-   "digest": "1d6d95b2b5e56da7f69f05699c77e5634dfe1e2c46dabd97c344d9cc55116953",
+   "digest": "441666a144c819fb557c6f1e252103333a130b62f016609431d2220b48ba2f41",
    "dps": "241927/900",
    "reasons": [],
    "status": "scored",
@@ -225,7 +225,7 @@
      "uptime": "139/150"
     }
    ],
-   "digest": "f0afc6db91b2177fa3542f55b9c7bf66bf86a249ed8c8192793d88a61d11a077",
+   "digest": "af37627009aee5498132c204f9129075000c39a1245988a0112a92dbc45fd918",
    "dps": "98700147/3593750",
    "status": "scored",
    "without": "92157/11500"
