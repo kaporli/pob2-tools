@@ -18,8 +18,8 @@ Executable rules (static analysis of the client at build 27491293; RVAs of funct
 Model choices (docs/specs/curses-warcries.md):
 1. The effect scales the stats a mark puts on its target, not the buff it gives when it activates: a mark that extends it further carries a flag for that.
    The result is rounded half away to a whole number, the form the client uses for curse magnitudes.
-2. The mark is used again as soon as it is gone and its cooldown is over, cycle = max(cooldown, use time + time marked), or when the buff of its last activation
-   ends, whichever gives more damage. Its use time comes off the main skill.
+2. The mark is used again as soon as it is gone and its cooldown is over, cycle = the mean of max(cooldown, use time + time marked), or when the buff of its last
+   activation ends, whichever gives more damage. Its use time comes off the main skill.
 3. Sniper's Mark: the first hit that lands as a crit activates it (the skill text names the next crit). The stat is a
    term of the target's sum, which the client keeps apart from the attacker's own increases, so it multiplies the bonus (100 + X) / 100. Added to the attacker's
    increases it would give less to a build that has many.
@@ -122,6 +122,18 @@ def by_chance(q, rate, duration_s, most=1):
     return acts, time
 
 
+def by_chance_or_wait(q, rate, duration_s, wait_s, most=1):
+    """The mean of the longer of `wait_s` and the seconds marked (choice 3): a mark that activates soon still waits for its cooldown, so the mean of the longer is more
+    than the longer of the means."""
+    wait_s, duration_s, q_ = max(Fraction(wait_s), Fraction(0)), Fraction(duration_s), float(q)
+    out = wait_s
+    for i in range(int(duration_s * rate) + 1):
+        a, b = max(Fraction(i) / rate, wait_s), min(Fraction(i + 1) / rate, duration_s)
+        if b > a:  # the chance that it is still up between hit i and the next one
+            out += (b - a) * Fraction((1 - q_) ** i + (i * q_ * (1 - q_) ** (i - 1) if most > 1 and i else 0.0)).limit_denominator(10 ** 12)
+    return out
+
+
 def by_hits(hits, rate, duration_s, most=1):
     """(activations, seconds marked, seconds to the first activation or None) when every `hits` hits activate the mark (choice 4)."""
     each = Fraction(hits) / rate
@@ -155,9 +167,16 @@ FREEZES = "read only when the main skill freezes or electrocutes the target (it 
 DECLARED = "a mark's support: read only when declared in Scenario.stats"
 
 
-def claims():
-    """{stat id: reader} of the mod and passive stats `score_mark` consumes for any main skill that hits."""
-    return {s: READER for s in (EFFECT, USE_SPEED, OWN_DURATION, TAKEN, NO_CRIT, ACCURACY, *WORDS)}
+def claims(skills):
+    """({stat id: reader}, {stat id: (reader, reason)}) of the mod and passive stats `score_mark` consumes for any main skill that hits. They act on every mark, so they are
+    modeled when every mark is scored and partial until then. skills: the collection's skills ({"id", "types", "stats"}); one the client marks unused is not counted."""
+    marks = [s for s in skills if "Mark" in s["types"] and not s.get("unused")]
+    refused = sorted(s["id"].removesuffix("Player") for s in marks if not any(skill_claims(s["types"], s["stats"])))
+    stats = (EFFECT, USE_SPEED, OWN_DURATION, TAKEN, NO_CRIT, ACCURACY, *WORDS)
+    if marks and not refused:
+        return {s: READER for s in stats}, {}
+    why = f"scored for {len(marks) - len(refused)} of {len(marks)} marks" + (f" (not {', '.join(refused)})" if refused else "")
+    return {}, {s: (READER, why) for s in stats}
 
 
 def support_claims():

@@ -57,6 +57,8 @@ Second part (marks, curses on hit and on the player), before is main at 110e5bb:
 | Question | Searched | Result |
 |---|---|---|
 | When a player recasts a curse or a warcry | dump search `curse`, `warcry`, KeywordPopups `Curse`, `Warcry`, `Hex` | no rule; engine choices 1 and 5 |
+| Which curse goes over the curse limit | exe index: `number_of_additional_curses_allowed` and its sums 0x27c3710 and 0x27c3660, the `_on_self` stat (no reference); the `BuffDefinitions` of the curses (one MergeMode and one class for all); dump search `curse` in the texts | the client counts the limit and says one curse by default; nothing says which one is replaced: engine choice 9 |
+| Whether players can get the Witch Hunter mark | dump: `ActiveSkills.DisplayedName` and its gem's item name | both carry the client's unused marker: left out of the count of marks |
 | `warcry_count_power_from_enemies` | exe index 11082 | one byte match, no `mov edx` load; no effect found, not modeled |
 | `mark_effect_+%` | exe index 12218: references, array items and constants all empty; dump search `mark_effect` | mods, passives, one quality row and the character panel use it; no function of the client reads it, no rule for rounding: engine choice 13 |
 | Curse effect and duration on self, unaffected and immune | exe index: the sums 0x27d9150, 0x2734600, 0x27f2800, 0x27cca70 and their readers | registered, never read by the client: engine choice 16 |

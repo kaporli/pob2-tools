@@ -414,15 +414,16 @@ def delivery_claims():
             {x: (delivery.READER, delivery.SUPPORT_ONLY) for x in delivery.SUPPORT_STATS})
 
 
-def curse_warcry_claims():
+def curse_warcry_claims(skills):
     """(modeled, partial, support modeled, support partial, by scenario input) stat claims of the opt-in curse, mark and warcry models (`combat.curses`, `combat.marks`,
     `combat.self_curses`, `combat.warcries`; `ClientScorer.score_curses`, `score_mark`, `score_cursed`, `score_warcry`, #368). A stat is modeled when the model
     applies it to everything its own text names; one read for only a part of it, or only when declared, is partial with the reason; one that acts on curses the
-    enemy keeps on the player is modeled, with that scenario input as the reason."""
+    enemy keeps on the player is modeled, with that scenario input as the reason. skills: the skills of the collection, for the stats that act on every mark."""
     from pob2opt.combat import curses, marks, self_curses, warcries
     (cm, cp), (km, kp), (wm, wp) = curses.support_claims(), marks.support_claims(), warcries.support_claims()
-    return ({**curses.claims(), **marks.claims(), **self_curses.claims(), **warcries.claims()},
-            {**curses.partial_claims(), **self_curses.partial_claims(), **warcries.partial_claims()}, {**cm, **km, **wm},
+    every_mark, some_marks = marks.claims(skills)
+    return ({**curses.claims(), **every_mark, **self_curses.claims(), **warcries.claims()},
+            {**curses.partial_claims(), **some_marks, **self_curses.partial_claims(), **warcries.partial_claims()}, {**cm, **km, **wm},
             {**cp, **kp, **self_curses.support_claims()[1], **wp}, self_curses.scenario_claims())
 
 
@@ -624,7 +625,7 @@ def analyse(data, lex_version=2):
     claims_movement, movement_skill, movement_support, movement_travel = movement_claims()
     claims_timing_skill = {**movement_skill, **claims_timing_skill}  # stats of hit skills that are read only in a case: partial
     claims_delivery_support = {**movement_support, **claims_delivery_support}
-    claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_cw_input = curse_warcry_claims()
+    claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_cw_input = curse_warcry_claims(data["skills"])
     dep = deployed_claims(data.get("deployables"))
     claims_banner_mod, claims_banner_support, claims_banner_skill = banner_claims()
     dep["mod_stats"].update(claims_banner_mod)
@@ -1003,6 +1004,7 @@ def live_pins(install, tools):
 def collect(install, tools):
     """Read the client with the engine's captures and reduce everything `analyse` needs. Returns a JSON-able dict."""
     from pob2opt.catalog import client_stats, gear, hit_supports as hs, keystones, passives
+    from pob2opt.catalog.passive_tree import UNUSED_PREFIX
     from pob2opt.combat import triggers
     from pob2opt.chayula.client import read_files, read_tables
     import supports_ceiling as sc
@@ -1032,7 +1034,7 @@ def collect(install, tools):
     for b in ft["BaseItemTypes"]:
         class_domains[classes[b["ItemClass"]]].add(b["ModDomain"])
 
-    # skills: every non-support effect of a gem row; the source says what grants it
+    # skills: every non-support effect of a gem row; the source says what grants it, unused that the client marks its name as unused
     effects = T["GrantedEffects"]
     gem_effect = {}  # granted effect row -> the first skill gem row that lists it (None: no gem row lists it)
     for gi, g in enumerate(T["SkillGems"]):
@@ -1073,7 +1075,8 @@ def collect(install, tools):
             ids |= {stat_ids[i] for i in (row["ConstantStats"] or []) + (row["ImplicitStats"] or [])} | per_set[ref]
         active = T["ActiveSkills"][e["ActiveSkill"]]
         skills.append({"id": e["Id"], "name": gem_name.get(k, e["Id"]), "source": source_of(gem_effect[k]),
-                       "types": sorted(types[t] for t in active["ActiveSkillTypes"]), "stats": sorted(ids)})
+                       "types": sorted(types[t] for t in active["ActiveSkillTypes"]), "stats": sorted(ids),
+                       **({"unused": True} if (active["DisplayedName"] or "").startswith(UNUSED_PREFIX) else {})})
     from pob2opt.catalog import deployables as dep
     dsnap = dep.capture(install, tools)
     deployed = {"deployers": sorted(dsnap["deployers"]), "children": dep.children_of(dsnap),

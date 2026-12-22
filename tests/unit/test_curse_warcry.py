@@ -26,8 +26,7 @@ from pob2opt.evaluation import client_score as cs  # noqa: E402
 POPUPS = {  # only the fragments the parser matches, the rest is ours
     "Warcry": "They count enemy [Power] within their area and [Empowered|Empower] your subsequent Melee [Attack|Attacks].",
     "Power": "By rarity.\r\nNormal: 1\r\nMagic: 2\r\nRare: 5\r\n\r\nUnique monsters always have 20 Power. Players have one.",
-    "Slow": "They are multiplicative.\r\n15% less Slow effect on Magic monsters\r\n30% less Slow effect on Rare monsters\r\n50% less Slow effect on Unique "
-            "monsters\r\nThe floor: cannot be slowed below 25% of their base speed.",
+    "Slow": "They are multiplicative.\r\n15% less for Magic\r\n30% less for Rare\r\n50% less for Unique\r\nThe floor: never below 25% of it.",
     "Intimidate": "The target has 10% increased damage taken, and has 10% reduced damage dealt.",
     "Curse": tsb.POPUPS["Curse"],
     "CriticalWeakness": "Per stack +1% to [TotalPlus|Total] [Critical|Critical Hit] Chance. They stack up to 10. One lasts for 8 seconds.",
@@ -145,7 +144,7 @@ def curse(name, cast_ms=700, delay=1500, duration=9000, aura=False):
 
 def test_the_plan_casts_the_curses_in_order_and_keeps_each_up_from_its_landing():
     planned, casting = C.plan([curse("a"), curse("b")], 10)
-    (a, la, na, ua, sa), (b, lb, nb, ub, sb) = planned
+    (a, la, na, ua, sa, _), (b, lb, nb, ub, sb, _) = planned
     assert sa == ((F(22, 10), 10),) and sb == ((F(29, 10), 10),)
     assert (la, lb) == (F(22, 10), F(29, 10)) and (ua, ub) == (F(78, 100), F(71, 100)) and (na, nb) == (1, 1)
     assert casting == F(14, 10)
@@ -184,7 +183,7 @@ def test_the_other_duration_terms_of_the_client_and_what_is_reported_instead():
 
 
 def test_a_curse_shorter_than_its_cast_is_cast_once_and_one_of_no_duration_is_never_up():
-    (_, land, casts, up, spans), = (planned := C.plan([curse("a", duration=0)], 10))[0]
+    (_, land, casts, up, spans, _), = (planned := C.plan([curse("a", duration=0)], 10))[0]
     assert (land, casts, up, spans) == (F(22, 10), 1, 0, ()) and planned[1] == F(7, 10)
     assert C.states(planned[0], 10) == [(1, ())]
     for ms in (300, 700):  # 700 ms is the cast time itself

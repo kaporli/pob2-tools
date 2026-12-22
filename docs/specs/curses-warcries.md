@@ -65,20 +65,26 @@ Static analysis, build 27491293, RVAs of function starts, stats by Stats row + 1
 8. The strongest curse under the limit is still the one `combat.buffs` picks by per-type resistance. Declare `Build.curses` to pick another, such as Elemental Weakness.
 
 9. Curse on hit: every landing hit applies the curse with its chance, at the level its stat states, with the curse's own delay and duration and no cast. Uptime is the
-   chance that at least one hit of the last duration applied it, averaged over the window. No function of the client reads these stats.
+   chance that at least one hit of the last duration applied it, averaged over the window. No function of the client reads these stats. Several sources of one curse roll
+   one by one, 1 - (1 - p1)(1 - p2), and the level is that of a source in proportion to its chance; levels that differ take the longest delay and shortest duration.
+   The curse limit for curses that land at different times: the client does not show which one goes (search in the evidence file). The reading is that the curse that landed
+   last stays and the oldest goes. A cast curse that went comes back at its next planned cast; an aura puts its curse back all the time, so it keeps its place.
 10. Curse zone: the target stays in the zone, so it is a curse with the same delay and duration.
 11. Curse area: only with a declared layout. A curse whose radius does not reach the declared target has no effect; its cast still takes time.
 12. A cursed target: more damage taken multiplies the hit (it adds to a declared Intimidated); chaos resistance is lowered before penetration; a spell's gain per
     curse and the damage per curse on the enemy count the curses up.
 13. Mark effect scales what a mark puts on its target, rounded half away, not the buff its activation gives. No function of the client reads `mark_effect_+%`; Assassin's
-    Mark carries a flag that extends it to Critical Weakness, which shows it does not reach that by itself.
-14. A mark is used again when it is gone and off cooldown, or when the buff of its last activation ends, whichever gives more damage. Sniper's Mark
+    Mark carries a flag that extends it to Critical Weakness, which shows it does not reach that by itself. The one case where more effect lowers the score: the client's
+    keyword text for activating a mark says it uses the mark up, so a freeze that comes sooner ends the bonuses against a marked enemy sooner.
+14. A mark is used again when it is gone and off cooldown (the mean of the longer of the two, not the longer of the means), or when the buff of its last activation ends,
+    whichever gives more damage. Sniper's Mark
     activates on the first landing crit. Its stat is a
     term of the target's own sum (0x2707fb0), so it multiplies the bonus instead of joining the attacker's increases. The other marks activate when the main skill
     freezes or electrocutes the target, from an empty bar, in whole hits.
 15. Critical Weakness adds to the total crit chance: the score is interpolated between the build's own chance and a sure crit.
 16. Curses on the player are a scenario input: effect, level and the time between applications. Magnitude and duration are multiplied by (100 + the stat on self) / 100, magnitude
-    rounded half away. Curses are up independently. Over the limit, the last declared stay. Unaffected: they count without effect. Immune: there is none.
+    rounded half away. Curses are up independently. Over the limit the rule of choice 9: the one that landed last stays. A curse without an interval is put back all the time and keeps its place
+    (of too many, the last declared stay); timed ones share the places left, with even and independent ages. Unaffected: they count without effect. Immune: there is none.
 17. Reflected curses are the build's own at the caster's magnitude, without the less effect on rarer enemies, applied each time the curse is recast.
 18. Survival under changing states averages the damage over time: the hits to die are the reciprocal average over the states.
 19. A player does not do what costs dps. A mark is used only when the average over its cycle is more than the score without it (`MarkScore.rotation_dps`, `used`), and each
@@ -95,6 +101,8 @@ declared, no declared Power Charge use, a state or skill kind outside the model)
 
 * `modeled`: a stat that changes the score of any main skill beside a curse or a mark. `scripts/check_curse_warcry.py` has a row for each.
 * Warcries: `score_warcry` scores only a main skill the warcry empowers (a Melee Attack or Slam), so every warcry stat it reads is `partial`.
+* The stats that act on every mark are `partial`, "scored for n of m marks", counted from the collection: a mark counts as scored when the model claims its own stats.
+  Skills whose name the client marks as unused are left out (the Witch Hunter mark). They become `modeled` by themselves when every mark is scored.
 * The stats that change a curse on the player are `modeled` with the scenario input they need as the reason: which curses the enemy or the map keeps on the player.
 * `partial`: a stat read only when declared, only through a declared layout, only when the main skill freezes or electrocutes.
 

@@ -55,7 +55,8 @@ Model choices (also in docs/specs/curses-warcries.md):
    survival is run once with the enemy's hit rate and damage scaled by the time average of the slow and the less damage (the curses' uptimes
    weight them), not state by state.
 5. A curse applied on hit: every landing hit of the main skill applies it with its chance (`on_hit_uptime`), at the level its stat states, with the curse's own delay and
-   duration and no cast. No function of the client reads these stats, so the rule is the server's. A curse the build also casts is the cast one.
+   duration and no cast. No function of the client reads these stats, so the rule is a reading. A curse the build also casts is the cast one. Several sources of one curse
+   roll one by one (`combined`). With more curses than the limit, the one that landed last stays (`landed_last_states`).
 6. A curse zone (`curse_apply_as_curse_zone`) is a curse whose target stays in the zone: the same delay and duration.
 7. A cursed target: the more damage it takes (and Intimidate's, once) multiplies the hit; chaos resistance is taken off before penetration; a spell's gain per curse
    and the damage per curse on the enemy count the curses up in each state.
@@ -64,9 +65,11 @@ Model choices (also in docs/specs/curses-warcries.md):
 """
 from __future__ import annotations
 
+import itertools
 import struct
 from dataclasses import dataclass, field
 from fractions import Fraction
+from math import prod
 
 from . import geometry_model
 from .modifiers import rnd
@@ -165,6 +168,8 @@ SPELL_GAIN = {"spells_gain_%_of_damage_as_extra_chaos_per_curse_on_target": "Dam
               "spells_gain_%_of_damage_as_extra_phys_per_curse_on_target": "DamageGainAsPhysical"}
 PER_CURSE_WORDS = "per Curse on Enemy"
 MAGNITUDE_FINAL = "coil_of_undoing_curse_magnitude_+%_final"
+STATE_FLOOR = 1e-12  # a chain of landings less likely than this is left out
+STATES_MOST = 20000
 
 
 @dataclass(frozen=True)
@@ -367,7 +372,7 @@ def enemy_effects(stats, scale, rarity, slow_rules):
 
 
 def on_hit(rows, declared=()):
-    """([(curse, level, chance percent)], rows read) of the curses the build's hits apply."""
+    """([(curse, level, chance percent)], rows read) of the curses the build's hits apply, one per source."""
     out, used = [], []
     for source, stat, value in rows:
         if stat in ON_HIT and value:
@@ -375,6 +380,22 @@ def on_hit(rows, declared=()):
             out.append((effect, value if level is None else level, value if chance is None else chance))
             used.append((source, stat, value))
     return out + [tuple(d) for d in declared], used
+
+
+def combined(sources):
+    """{curse: (chance percent that a hit applies it, {level: share})} of the sources of curses on hit (choice 5): each source rolls on its own, and the level is
+    that of a source in proportion to its chance. The order of the sources does not matter."""
+    out = {}
+    for effect in sorted({s[0] for s in sources}):
+        rolls = [(level, min(max(Fraction(chance), Fraction(0)), Fraction(100))) for name, level, chance in sources if name == effect]
+        missed = prod((1 - p / 100 for _, p in rolls), start=Fraction(1))
+        whole, levels = sum(p for _, p in rolls), {}
+        for level, p in rolls:
+            if p:
+                levels[level] = levels.get(level, Fraction(0)) + p / whole
+        if levels:
+            out[effect] = (100 * (1 - missed), dict(sorted(levels.items())))
+    return out
 
 
 def on_hit_uptime(chance, rate, delay_ms, duration_ms, window_s):
@@ -393,6 +414,69 @@ def on_hit_uptime(chance, rate, delay_ms, duration_ms, window_s):
         hits = int(a * rate) + 1 - (int((a - duration) * rate) + 1 if a >= duration else 0)
         up += (b - a) if p == 1 and hits else float(b - a) * (1 - float(1 - p) ** hits) if p < 1 else 0
     return Fraction(up).limit_denominator(10 ** 12) / window
+
+
+def landed_last_states(planned, by_hits, rate, slots, window_s, exempt=()):
+    """[(probability, effect ids up)] over the window when more curses land than the target holds (choice 5): the curse that landed last stays, over the limit the oldest
+    goes, and a cast curse that went is gone until the plan casts it again.
+
+    planned: the output of `plan`. by_hits: [(curse, chance percent)]; hits land at `rate` per second from the start. slots: the curses that fit beside the auras, which put
+    theirs back all the time. exempt: curses that do not count. The state is the curses up in landing order with their ends, so the chances are exact but for states
+    below STATE_FLOOR."""
+    window, rate = Fraction(window_s).limit_denominator(10 ** 6), Fraction(rate).limit_denominator(10 ** 6)
+    auras = tuple(c.effect for c, *_ in planned if c.aura)
+    lands = {}  # moment -> ([(cast curse, end)], [(curse on hit, end, chance)])
+    for c, land, *_, landed in planned:
+        for land in () if c.aura or not c.duration_ms else landed:
+            if land < window:
+                lands.setdefault(land, ([], []))[0].append((c.effect, land + Fraction(c.duration_ms, 1000)))
+    for c, chance in by_hits:
+        p, delay = float(min(max(Fraction(chance, 100), Fraction(0)), Fraction(1))), Fraction(c.delay_ms, 1000)
+        k = 0
+        while p and rate > 0 and c.duration_ms and k / rate + delay < window:
+            at = k / rate + delay
+            lands.setdefault(at, ([], []))[1].append((c.effect, at + Fraction(c.duration_ms, 1000), p))
+            k += 1
+    marks = sorted({Fraction(0), window} | set(lands) | {end for cast, hits in lands.values() for _, end, *_ in (*cast, *hits) if end < window})
+    index = {m: i for i, m in enumerate(marks)}
+    now, merged = {(): 1.0}, {}
+
+    def landed_on(state, effect, end):
+        state = (*(x for x in state if x[0] != effect), (effect, end))
+        counted = [x for x in state if x[0] not in exempt]
+        gone = counted[:max(len(counted) - max(slots, 0), 0)]
+        return tuple(x for x in state if x not in gone) if gone else state
+
+    for i, (a, b) in enumerate(zip(marks, marks[1:])):
+        after = {}
+        cast, hits = lands.get(a, ((), ()))
+        for state, p in now.items():
+            state = tuple(x for x in state if x[1] > i)
+            for effect, end in cast:
+                state = landed_on(state, effect, index.get(end, len(marks)))
+            for on in itertools.product((False, True), repeat=len(hits)):  # which curses this hit applies, each order of them as likely
+                q = p
+                for (_, _, chance), x in zip(hits, on):
+                    q *= chance if x else 1 - chance
+                if q <= STATE_FLOOR:
+                    continue
+                orders = list(itertools.permutations([h for h, x in zip(hits, on) if x]))
+                for order in orders:
+                    new = state
+                    for effect, end, _ in order:
+                        new = landed_on(new, effect, index.get(end, len(marks)))
+                    after[new] = after.get(new, 0.0) + q / len(orders)
+        now = after
+        if len(now) > STATES_MOST:
+            raise ValueError(f"curses on hit: more than {STATES_MOST} states over the curse limit")
+        for state, p in now.items():
+            up = auras + tuple(sorted(e for e, _ in state))
+            merged[up] = merged.get(up, 0.0) + p * float(b - a)
+    whole = sum(merged.values())
+    shares = {up: Fraction(p / whole).limit_denominator(10 ** 12) for up, p in merged.items()}
+    rest = max(shares, key=shares.get)
+    shares[rest] += 1 - sum(shares.values())
+    return [(p, up) for up, p in sorted(shares.items(), key=lambda kv: (len(kv[0]), kv[0])) if p]
 
 
 def with_on_hit(states_, uptimes):
@@ -417,7 +501,7 @@ def reached(layout, centre, r_units):
 
 
 def plan(curses, window_s, most=None):
-    """([(curse, first landing seconds or None, casts, uptime, ((from, to), ...))], casting seconds) of the plan of choice 1 over the window.
+    """([(curse, first landing seconds or None, casts, uptime, ((from, to), ...), (landing, ...))], casting seconds) of the plan of choice 1 over the window.
     most: {curse: the most casts of it}; a curse not in it is cast as often as the plan keeps it up."""
     most = most or {}
     window = Fraction(window_s).limit_denominator(10 ** 6)
@@ -443,7 +527,7 @@ def plan(curses, window_s, most=None):
     out = []
     for (c, _, _, duration), landed in zip(cast, lands):
         if c.aura:
-            out.append((c, Fraction(0), 0, Fraction(1), ((Fraction(0), window),)))
+            out.append((c, Fraction(0), 0, Fraction(1), ((Fraction(0), window),), ()))
             continue
         spans = []
         for land in landed:
@@ -454,7 +538,7 @@ def plan(curses, window_s, most=None):
                 spans[-1] = (spans[-1][0], b)
             else:
                 spans.append((a, b))
-        out.append((c, landed[0] if landed else None, len(landed), sum((b - a for a, b in spans), Fraction(0)) / window, tuple(spans)))
+        out.append((c, landed[0] if landed else None, len(landed), sum((b - a for a, b in spans), Fraction(0)) / window, tuple(spans), tuple(landed)))
     return out, casting
 
 
@@ -488,10 +572,10 @@ def best_casts(curses, window_s, value, forced=()):
 def states(planned, window_s):
     """[(probability, effect ids up)]: the shares of the window the plan spends with each set of curses up."""
     window = Fraction(window_s).limit_denominator(10 ** 6)
-    marks = sorted({Fraction(0), window} | {x for *_, spans in planned for span in spans for x in span})
+    marks = sorted({Fraction(0), window} | {x for *_, spans, _ in planned for span in spans for x in span})
     merged = {}
     for a, b in zip(marks, marks[1:]):
-        up = tuple(c.effect for c, *_, spans in planned if any(x <= a < y for x, y in spans))
+        up = tuple(c.effect for c, *_, spans, _ in planned if any(x <= a < y for x, y in spans))
         merged[up] = merged.get(up, Fraction(0)) + (b - a) / window
     return [(p, up) for up, p in sorted(merged.items(), key=lambda kv: (len(kv[0]), kv[0]))]
 

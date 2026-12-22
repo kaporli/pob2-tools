@@ -154,11 +154,13 @@ def score_mark(scorer, build, enemy, scenario):
                 raise ValueError("the activating crit was not scored: " + "; ".join(strong.reasons))
             bonus = (strong.damage - marked.damage) / (p_marked["strikes"] * q)
             acts, time = M.by_chance(q, Fraction(rate), duration, most)
+            soonest = use + M.by_chance_or_wait(q, Fraction(rate), duration, cooldown - use, most)
             info.update(activated_by="a crit", chance_per_hit=q, crit_bonus_more_pct=extra, extra_damage_per_activation=bonus)
             read += [M.CRIT_BONUS]
         else:
             name, hits, landing = _fill(scorer, build, p_marked, raw, stats, effect)
             acts, time, first = M.by_hits(hits, landing, duration, most)
+            soonest = max(cooldown, use + time)
             info.update(activated_by=name if acts else None, hits_to_activate=hits)
             read += [s for s in (M.FREEZE_MORE, M.ELECTROCUTE_INC, M.IMMOBILISE_INC) if s in stats]
             if acts:
@@ -181,7 +183,6 @@ def score_mark(scorer, build, enemy, scenario):
                     read += [*(s for s in M.GAIN if s in stats), M.BUFF_DURATION_BASE]
                     buff = lambda b, m: (lift if m else scored)(replace(b, extra_gain=tuple(b.extra_gain) + gain)).dps  # noqa: E731
                 b_length += (acts - 1) * first
-        soonest = max(cooldown, use + time)
         memo = {}
 
         def rate_of(is_marked, with_buff):

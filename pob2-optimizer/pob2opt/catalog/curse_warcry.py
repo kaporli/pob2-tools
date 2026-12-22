@@ -73,11 +73,11 @@ def slow(popups):
     text = _plain(popups["Slow"])
     out = {}
     for r in RARITIES[1:]:
-        m = re.search(rf"(\d+)% less Slow effect on {r.capitalize()} monsters", text)
+        m = re.search(rf"(\d+)% less [^%]*\b{r.capitalize()}\b", text)
         if not m:
             raise ValueError("the Slow popup is not the recorded wording")
         out[f"less_{r}_percent"] = int(m[1])
-    m = re.search(r"cannot be slowed below (\d+)% of their base speed", text)
+    m = re.search(r"below (\d+)% of", text)
     if not m or "multiplicative" not in text:
         raise ValueError("the Slow popup is not the recorded wording")
     out["floor_percent_of_base_speed"] = int(m[1])

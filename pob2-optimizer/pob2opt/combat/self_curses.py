@@ -14,13 +14,15 @@ Model choices (docs/specs/curses-warcries.md):
 4. Unaffected: the curses count, without effect. Immune: there is no curse.
 5. The curses are a scenario input. Read of a curse: the stats of `READ` (resistances, armour, damage dealt, action speed, physical damage taken, accuracy); its other
    stats (Punishment's, the bleed chance, the slower expiry under Temporal Chains) are reported as unread.
-6. Over the limit (the keyword text's one plus the additional ones), the curses declared last stay.
+6. Over the limit (the keyword text's one plus the additional ones) the curse that landed last stays. One that never runs out is put back all the time, so it keeps its
+   place (of too many of those the last declared stay); the timed ones share the places left (`limited_states`).
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
-from itertools import product
+from itertools import combinations, product
+from math import prod
 
 from . import curses
 
@@ -103,6 +105,36 @@ def effects(stats, effect_on_self, scale=Fraction(1)):
         else:
             out["speed"] = min(100, -got)
     return out, read
+
+
+def limited_states(timed, slots):
+    """[(probability, indexes up)] of curses put on again every so often when only `slots` of them fit (choice 6): the one that landed last stays, over the limit the
+    oldest goes until it lands again. timed: [(seconds it lasts, seconds between two landings)].
+
+    How long ago each landed is even between 0 and its interval, independent of the others. A curse is up while it lasts and fewer than `slots` landed after it; within one
+    cell of the ages every order is as likely. A curse that landed later and already ran out counts as landed later."""
+    if len(timed) > STATES_MAX:
+        raise ValueError(f"more than {STATES_MAX} timed curses over the curse limit")
+    ends = sorted({Fraction(0)} | {x for lasts, every in timed for x in (min(lasts, every), every)})
+    now = {((), ()): Fraction(1)}  # (landed so far, up) from the youngest age on
+    for a, b in zip(ends, ends[1:]):
+        here = {i: (b - a) / every for i, (_, every) in enumerate(timed) if b <= every}
+        after = {}
+        for (landed, up), p in now.items():
+            left = [i for i in here if i not in landed]
+            for n in range(len(left) + 1):
+                for new in combinations(left, n):
+                    q = p * prod((here[i] for i in new), start=Fraction(1))
+                    kept = list(combinations(new, min(n, max(slots - len(landed), 0))))
+                    for stay in kept:
+                        key = tuple(sorted((*landed, *new))), tuple(sorted((*up, *(i for i in stay if b <= timed[i][0]))))
+                        after[key] = after.get(key, Fraction(0)) + q / len(kept)
+        now = after
+    merged = {}
+    for (landed, up), p in now.items():
+        if len(landed) == len(timed):
+            merged[up] = merged.get(up, Fraction(0)) + p
+    return sorted(((p, up) for up, p in merged.items()), key=lambda x: (len(x[1]), x[1]))
 
 
 def states(uptimes):
