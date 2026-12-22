@@ -25,20 +25,19 @@ from pob2opt.evaluation import client_score as cs  # noqa: E402
 
 
 def kind_text(word):
-    return (f"Grants 25% more [{word}] Damage with [Spell|Spells]\r\n[StatConversion|Convert] 100% of [ElementalDamage|Elemental] Damage with "
-            f"[Spell|Spells] to [{word}] Damage\r\nCannot deal [{word}|Non-{word}] Damage with [Spell|Spells]\r\n"
-            "A non-instant [Attack] causes it to be removed")
+    return (f"test: 25% more [{word}] Damage with [Spell|Spells], also Convert 100% of [ElementalDamage|Elemental] Damage with [Spell|Spells] to "
+            f"[{word}] - Cannot deal [{word}|Non-{word}] Damage with [Spell|Spells] - one non-instant [Attack] causes the buff to be removed")
 
 
 POPUPS = {
-    "Archon": "By default, each Archon Buff lasts 10 seconds. None during a recovery period that lasts 20 seconds by default.",
+    "Archon": "test: each Archon Buff lasts 10 seconds, then the recovery period (test) lasts 20 seconds",
     "FlameArchon": kind_text("Fire"), "IceArchon": kind_text("Cold"), "LightningArchon": kind_text("Lightning"),
-    "ElementalArchon": "25% more [ElementalDamage|Elemental Damage] with [Spell|Spells], Cannot deal [ElementalDamage|Non-Elemental] Damage with [Spell|Spells]",
-    "NatureArchon": "25% more Damage with [Plant] Skills", "UndeadArchon": "25% more [Undead] [Minion] Damage",
-    "Power": "Normal: 1 Magic: 2 Rare: 5 Unique monsters always have 20 Power", "Glory": "a skill gains Glory once every 0.5 seconds per monster",
-    "UnboundFury": "[Ignite|Igniting] Enemies grants 1 Unbound Fury. [Electrocute|Electrocuting] Enemies grants 6 Unbound Fury.",
-    "Affinity": "a maximum of 100 of each type", "ArcaneSurge": "It grants 15% increased Cast Speed and lasts for 8 seconds",
-    "HighMana": "from 65% of your Maximum Mana or more"}
+    "ElementalArchon": "test: 25% more [ElementalDamage|Elemental Damage] with [Spell|Spells], and Cannot deal [ElementalDamage|Non-Elemental] Damage with [Spell|Spells]",
+    "NatureArchon": "test: 25% more Damage with [Plant] things", "UndeadArchon": "test: 25% more [Undead] [Minion] Damage",
+    "Power": "Normal: 1 Magic: 2 Rare: 5 Unique monsters always have 20 Power", "Glory": "test: Glory once every 0.5 seconds per monster",
+    "UnboundFury": "test: [Ignite|Igniting] Enemies grants 1 Unbound Fury, and [Electrocute|Electrocuting] Enemies grants 6 Unbound Fury",
+    "Affinity": "test: maximum of 100 of each type", "ArcaneSurge": "test: grants 15% increased Cast Speed and (test) lasts for 8 seconds",
+    "HighMana": "test: 65% of your Maximum Mana or more"}
 OWN = {
     "ArchmagePlayer": (4, 610), "ArchonOfChayulaPlayer": (20, 100, 100), "ArcticTombPlayer": (10, 10, 870), "AttritionPlayer": (1, 59),
     "BlessingOfLunarisPlayer": (10000, 53), "ChargeRegulationPlayer": (19, 30, 20), "ChargedStaffPlayer": (6000, 1, 22),
