@@ -1,0 +1,311 @@
+{
+ "rules": {
+  "uncapped_block_%": {
+   "function": "0x263b4f0",
+   "stats": {
+    "combined_base_block_%": [
+     "0x263bab0"
+    ],
+    "block_chance_+%": [
+     "0x263b8df"
+    ],
+    "block_chance_+%_final": [
+     "0x263ba31"
+    ],
+    "block_chance_+%_while_surrounded": [
+     "0x263b74b"
+    ],
+    "block_chance_+%_while_sprinting": [
+     "0x263b895"
+    ],
+    "max_chance_to_block_attacks_if_not_blocked_recently": [
+     "0x263b51b"
+    ]
+   },
+   "constants": {
+    "100.0": true,
+    "0.5": true,
+    "-0.5": true
+   }
+  },
+  "uncapped_projectile_block_%": {
+   "function": "0x263bb20",
+   "stats": {
+    "combined_base_block_%": [
+     "0x263bc55"
+    ],
+    "additional_block_chance_against_projectiles_%": [
+     "0x263bc97"
+    ],
+    "block_chance_+%": [
+     "0x263c010"
+    ],
+    "block_chance_+%_against_projectiles": [
+     "0x263bf3e"
+    ]
+   },
+   "constants": {
+    "100.0": true,
+    "0.5": true
+   }
+  },
+  "combined_base_block_%": {
+   "function": "0x263a070",
+   "stats": {
+    "base_block_chance_%_from_shield": [
+     "0x263a349",
+     "0x263b111"
+    ],
+    "block_chance_from_equipped_shield_is_%": [
+     "0x263a2ac",
+     "0x263a2fa"
+    ],
+    "shield_block_%": [
+     "0x263a979"
+    ],
+    "block_while_dual_wielding_%": [
+     "0x263a9c4"
+    ],
+    "additional_staff_block_%": [
+     "0x263ab44"
+    ],
+    "additional_block_chance_%_while_holding_focus": [
+     "0x263ae2c"
+    ],
+    "additional_block_%": [
+     "0x263b390"
+    ]
+   },
+   "constants": {}
+  },
+  "display_effective_block_%": {
+   "function": "0x263c340",
+   "stats": {
+    "always_block": [
+     "0x263c35f"
+    ]
+   },
+   "constants": {
+    "1.0": true,
+    "100.0": true
+   }
+  },
+  "virtual_cannot_block": {
+   "function": "0x263cb80",
+   "stats": {
+    "cannot_block": [
+     "0x263cb86"
+    ]
+   },
+   "constants": {}
+  },
+  "virtual_block_%_damage_taken": {
+   "function": "0x27c8aa0",
+   "stats": {
+    "base_block_%_damage_taken": [
+     "0x27c8b68"
+    ],
+    "block_%_damage_taken_while_active_blocking": [
+     "0x27c8b17"
+    ]
+   },
+   "constants": {}
+  },
+  "deflection_rating": {
+   "function": "0x27f74d0",
+   "stats": {
+    "base_deflection_rating_%_of_evasion_rating": [
+     "0x27f7561"
+    ],
+    "base_deflection_rating_%_of_armour": [
+     "0x27f76db"
+    ],
+    "additional_deflection_rating": [
+     "0x27f78c7"
+    ],
+    "amount_of_missing_50_energy_shield_chunks": [
+     "0x27f7952"
+    ],
+    "deflection_rating_+%": [
+     "0x27f7bbf"
+    ],
+    "deflection_rating_+%_while_moving": [
+     "0x27f7a9b"
+    ],
+    "deflection_rating_+%_if_used_life_flask_in_past_8_seconds": [
+     "0x27f7b30"
+    ]
+   },
+   "constants": {
+    "100.0": true,
+    "0.5": true
+   }
+  },
+  "chance to deflect from accuracy and rating": {
+   "function": "0x2b94f10",
+   "stats": {},
+   "constants": {
+    "0.12": true,
+    "1.5": true,
+    "1.0": true
+   }
+  },
+  "chance to hit from accuracy and evasion": {
+   "function": "0x2b94e30",
+   "stats": {},
+   "constants": {
+    "0.95": true,
+    "4.0": true,
+    "1.0": true
+   }
+  },
+  "total_extra_deflect_rolls": {
+   "function": "0x27f7cd0",
+   "stats": {
+    "keystone_glancing_blows": [
+     "0x27f7d84"
+    ],
+    "base_deflect_chance_luck": [
+     "0x27f7d61"
+    ]
+   },
+   "constants": {}
+  },
+  "damage_%_deflected": {
+   "function": "0x27f8520",
+   "stats": {
+    "base_damage_%_deflected": [
+     "0x27f86a6"
+    ],
+    "base_damage_%_deflected_if_you_have_not_deflected_recently": [
+     "0x27f85f6"
+    ]
+   },
+   "constants": {}
+  },
+  "maximum_chance_to_evade_%": {
+   "function": "0x2756b70",
+   "stats": {
+    "maximum_chance_to_evade_is_50%": [
+     "0x2756b98"
+    ]
+   },
+   "constants": {}
+  },
+  "cannot_evade": {
+   "function": "0x2756af0",
+   "stats": {
+    "base_cannot_evade": [
+     "0x2756b15"
+    ]
+   },
+   "constants": {}
+  },
+  "Parried magnitude": {
+   "function": "0x281c690",
+   "stats": {
+    "parried_magnitude_+%": [
+     "0x281c72f"
+    ]
+   },
+   "constants": {
+    "100.0": true,
+    "0.5": true
+   }
+  },
+  "virtual_parry_effect_duration_+%": {
+   "function": "0x281c1d0",
+   "stats": {
+    "virtual_skill_effect_duration_+%": [
+     "0x281c209"
+    ],
+    "parry_skill_effect_duration_+%": [
+     "0x281c24e"
+    ]
+   },
+   "constants": {}
+  },
+  "virtual_parry_duration_ms": {
+   "function": "0x281c450",
+   "stats": {
+    "additional_parry_duration_seconds": [
+     "0x281c4a1"
+    ],
+    "parry_duration_ms_+": [
+     "0x281c519"
+    ]
+   },
+   "constants": {
+    "100.0": true,
+    "0.5": true
+   }
+  },
+  "player poise threshold": {
+   "function": "0x2643be0",
+   "stats": {
+    "is_player": [
+     "0x2643c0c"
+    ],
+    "post_intermediary_maximum_life_for_thresholds": [
+     "0x2643d2d"
+    ]
+   },
+   "constants": {
+    "100.0": true,
+    "0.5": true
+   }
+  },
+  "virtual_heavy_stun_threshold_+%": {
+   "function": "0x27e1060",
+   "stats": {
+    "heavy_stun_threshold_+%": [
+     "0x27e112a"
+    ],
+    "virtual_stun_threshold_+%": [
+     "0x27e116f"
+    ]
+   },
+   "constants": {}
+  }
+ },
+ "no_reader": {
+  "virtual_block_recovery_+%": {
+   "index": 16499,
+   "loads": [
+    "0xdcb00"
+   ],
+   "registration": 1
+  },
+  "parry_stun_threshold_+%_during_parry": {
+   "index": 21526,
+   "loads": [],
+   "registration": 0
+  },
+  "block_%_damage_taken_from_elemental": {
+   "index": 20444,
+   "loads": [],
+   "registration": 0
+  },
+  "base_damage_%_deflected_vs_crit": {
+   "index": 23547,
+   "loads": [],
+   "registration": 0
+  },
+  "additional_block_chance_%_when_in_off_hand": {
+   "index": 4377,
+   "loads": [],
+   "registration": 0
+  },
+  "energy_shield_gained_on_block": {
+   "index": 13949,
+   "loads": [],
+   "registration": 0
+  },
+  "active_block_light_stun_threshold_+%_final": {
+   "index": 18021,
+   "loads": [],
+   "registration": 0
+  }
+ },
+ "failed": []
+}
