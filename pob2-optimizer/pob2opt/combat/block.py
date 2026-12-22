@@ -329,7 +329,8 @@ def evaluate(snapshot, stats, state, scenario, *, kind, shield_base, base_max, l
 
     natural_evade: percent under the client's cap. player_stun: see `stun_bar`; plus "weighted": the stun damage of one hit. threshold: a
     function of extra percent of Stun Threshold. sure: damage multiplier of a hit that cannot be evaded. Returns a dict; `factors` is the
-    share of each damage type a landing hit keeps, `blocks_per_landing` the blocks a landing hit stands for (active ones included)."""
+    share of each damage type a landing hit keeps, `blocks_per_landing` the blocks a landing hit stands for (active ones included), `blocks_per_s`
+    the same per second, `blocked_share` the share of each type a block prevents."""
     maximum_ward = ward_pool["maximum"] if ward_pool else 0
     source = {"strike": "strike", "projectile": "projectile", "spell_projectile": "projectile"}.get(kind)
     can_block = source is not None and scenario.blockable
@@ -409,7 +410,8 @@ def evaluate(snapshot, stats, state, scenario, *, kind, shield_base, base_max, l
     gains = {"life": inp["life"] + life * inp["life_pct"] / 100, "mana": inp["mana"], "mana_pct": inp["mana_pct"],
              "energy_shield": inp["es"] + armour * inp["es_armour_pct"] / 100}
     return {"block": block, "deflect": deflect, "evade": evade, "lands": lands, "passive_block": passive, "active_share": active,
-            "factors": factors, "blocks_per_landing": blocks, "gains": gains, "consumed": consumed, "skipped": skipped,
+            "factors": factors, "blocks_per_landing": blocks, "blocks_per_s": blocks * lands * hits_per_s,
+            "blocked_share": {t: 1 - keep[t] for t in ALL_TYPES}, "gains": gains, "consumed": consumed, "skipped": skipped,
             "active": {"action": action["effect"] if action else None, **(chosen or {})},
             "parried": {"more_pct": more, "duration_s": duration, "helps": helped} if parries else None,
             "multiplier": chosen["multiplier"] if chosen else 1.0}

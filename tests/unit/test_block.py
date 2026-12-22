@@ -234,6 +234,11 @@ def test_block_multiplies_the_hits_and_only_for_the_kinds_the_client_blocks():
     assert score(("additional_block_%", 50), blockable=False).survival == plain.survival
     part = score(("additional_block_%", 50), ("base_block_%_damage_taken", 40))
     assert part.defence["damage_kept"]["fire"] == pytest.approx(0.7)
+    assert part.defence["blocked_share"]["fire"] == pytest.approx(0.6) and half.defence["blocked_share"]["fire"] == 1
+    # blocks per second: half of the enemy's hits that are not evaded
+    lands = 1 - half.defence["evade"] / 100
+    assert half.defence["blocks_per_s"] == pytest.approx(0.5 * lands * float(profile().hit.hit_rate))
+    assert plain.defence["blocks_per_s"] == 0
     assert plain.survival["total_hits"] < part.survival["total_hits"] < half.survival["total_hits"]
     elemental = score(("additional_block_%", 50), ("block_%_damage_taken_from_elemental", 40)).defence["damage_kept"]
     assert elemental["cold"] == pytest.approx(0.7) and elemental["physical"] == elemental["chaos"] == pytest.approx(0.5)

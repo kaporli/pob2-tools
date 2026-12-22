@@ -180,6 +180,7 @@ def score_block(scorer, build, enemy, scenario=None):
     cov, moved = scorer._coverage_with_ailments(community, consumed, block.ROW_NAMES)
     defence = {"hit_kind": kind, "blockable": scenario.blockable, "block": got["block"], "deflect": got["deflect"], "evade": got["evade"],
                "passive_block": got["passive_block"], "active_share": got["active_share"], "blocks_per_landing": blocks,
+               "blocks_per_s": got["blocks_per_s"], "blocked_share": got["blocked_share"],
                "damage_kept": got["factors"], "gain_per_block": {"life": per_block[0], "mana": per_block[1], "energy_shield": per_block[2]},
                "always_hits": always}
     ward_report = None if not ward_pool else {"maximum": ward_pool["maximum"], "regen_per_s": ward_pool["regen_per_s"],

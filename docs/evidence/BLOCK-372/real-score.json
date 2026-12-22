@@ -64,7 +64,15 @@
      "uncapped": 20
     },
     "blockable": true,
+    "blocked_share": {
+     "chaos": 1,
+     "cold": 1,
+     "fire": 1,
+     "lightning": 1,
+     "physical": 1
+    },
     "blocks_per_landing": 0.2,
+    "blocks_per_s": 0.285714285714,
     "damage_kept": {
      "chaos": 0.8,
      "cold": 0.8,
@@ -87,7 +95,7 @@
     "hit_kind": "strike",
     "passive_block": 0.2
    },
-   "digest": "ddc15e8d487caf0a69bf3181c959bd7392c768941c2c4c5caa8fd72ace627635",
+   "digest": "8e51d7e7450d4ca6cbd495edab01aebaf931033cec73fe0da9488e3c0d90621b",
    "dps": "238238841743/10000000000",
    "dps_without": "222485711987/11243262500",
    "hit_pct": 84,
@@ -140,7 +148,15 @@
      "uncapped": 23
     },
     "blockable": true,
+    "blocked_share": {
+     "chaos": 1,
+     "cold": 1,
+     "fire": 1,
+     "lightning": 1,
+     "physical": 1
+    },
     "blocks_per_landing": 0.23,
+    "blocks_per_s": 0.328571428571,
     "damage_kept": {
      "chaos": 0.77,
      "cold": 0.77,
@@ -163,7 +179,7 @@
     "hit_kind": "strike",
     "passive_block": 0.23
    },
-   "digest": "3cd4b6f82c44f19c184d7a5b41ed4510941ff92eaab07f8f26d605ef17ee49e6",
+   "digest": "0d58d6b8aa81c58846d693340bbc91c106b6f0ca6501c4c136a1e53890f2f7ad",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -253,7 +269,15 @@
      "uncapped": 22
     },
     "blockable": true,
+    "blocked_share": {
+     "chaos": 0.85,
+     "cold": 0.85,
+     "fire": 0.85,
+     "lightning": 0.85,
+     "physical": 0.85
+    },
     "blocks_per_landing": 0.22,
+    "blocks_per_s": 0.314285714286,
     "damage_kept": {
      "chaos": 0.813,
      "cold": 0.813,
@@ -276,7 +300,7 @@
     "hit_kind": "strike",
     "passive_block": 0.22
    },
-   "digest": "89812288590434eb95a2b96045c38423d6ff0052f4bab9e9865f722b8df06278",
+   "digest": "5d6d619fc9a447c610455fa90361b80e51a96b014853820570cc65bfaaeda05f",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -368,7 +392,15 @@
      "uncapped": 20
     },
     "blockable": true,
+    "blocked_share": {
+     "chaos": 1,
+     "cold": 1,
+     "fire": 1,
+     "lightning": 1,
+     "physical": 1
+    },
     "blocks_per_landing": 0.2,
+    "blocks_per_s": 0.285714285714,
     "damage_kept": {
      "chaos": 0.8,
      "cold": 0.8,
@@ -391,7 +423,7 @@
     "hit_kind": "strike",
     "passive_block": 0.2
    },
-   "digest": "6e99a62d83120c30b33ab6efbb607846bf0baa648ba3f9712704113f3113e7d8",
+   "digest": "388470308b92dfc7677187679ef6227bd0a7b9e0b9bd0de3a5e4f3a43e7b86eb",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -496,7 +528,15 @@
      "uncapped": 22
     },
     "blockable": true,
+    "blocked_share": {
+     "chaos": 0.85,
+     "cold": 0.85,
+     "fire": 0.85,
+     "lightning": 0.85,
+     "physical": 0.85
+    },
     "blocks_per_landing": 0.35,
+    "blocks_per_s": 0.5,
     "damage_kept": {
      "chaos": 0.7025,
      "cold": 0.7025,
@@ -519,7 +559,7 @@
     "hit_kind": "projectile",
     "passive_block": 0.22
    },
-   "digest": "fd52a5857f471bab7fb18f90d957c4a712b925281aefdedc52aedc4d899f9bdd",
+   "digest": "d5e0f2a8e9bef141713c9468abcccab41bc66f1f6c9e79883cb8bf46702d750e",
    "dps": "31473/3125",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -626,7 +666,15 @@
     "always_hits": false,
     "block": null,
     "blockable": true,
+    "blocked_share": {
+     "chaos": 0.85,
+     "cold": 0.85,
+     "fire": 0.85,
+     "lightning": 0.85,
+     "physical": 0.85
+    },
     "blocks_per_landing": 0.0,
+    "blocks_per_s": 0.0,
     "damage_kept": {
      "chaos": 1.0,
      "cold": 1.0,
@@ -644,7 +692,7 @@
     "hit_kind": "spell",
     "passive_block": 0.0
    },
-   "digest": "7b40e54fdd4e045fa3d84df296458b9aed37b0a1ec3be2d9bf0953ac992227a4",
+   "digest": "26a0e4050b8e2e9c259aa771bedc686a53c4a504a6da0e5f0d2b137f00e55d44",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -757,7 +805,15 @@
      "uncapped": 22
     },
     "blockable": true,
+    "blocked_share": {
+     "chaos": 0.85,
+     "cold": 0.85,
+     "fire": 0.85,
+     "lightning": 0.85,
+     "physical": 0.85
+    },
     "blocks_per_landing": 0.305786454385,
+    "blocks_per_s": 0.436837791978,
     "damage_kept": {
      "chaos": 0.740081513773,
      "cold": 0.740081513773,
@@ -780,7 +836,7 @@
     "hit_kind": "strike",
     "passive_block": 0.189452793414
    },
-   "digest": "4315faa1439792b429425d8b10cca2befd4f67556cbba1b4530c2e597ef82615",
+   "digest": "62e5935a2a573499a1ae63aa6a99eb577529cda6ee2fa183a7ad506f21cf0818",
    "dps": "867294220671/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -965,7 +1021,15 @@
      "uncapped": 22
     },
     "blockable": true,
+    "blocked_share": {
+     "chaos": 0.85,
+     "cold": 0.85,
+     "fire": 0.85,
+     "lightning": 0.85,
+     "physical": 0.85
+    },
     "blocks_per_landing": 0.35,
+    "blocks_per_s": 0.5,
     "damage_kept": {
      "chaos": 0.7025,
      "cold": 0.7025,
@@ -988,7 +1052,7 @@
     "hit_kind": "projectile",
     "passive_block": 0.22
    },
-   "digest": "586e018b7b84830f5fbeef7f58802672c2b30c46ff617036b86432e2ca3f26cf",
+   "digest": "4fa215bad4495dce2781a000d774c36b83c1bf5624bb8bb1e89d6d482169e338",
    "dps": "31473/3125",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -1191,7 +1255,15 @@
      "uncapped": 22
     },
     "blockable": true,
+    "blocked_share": {
+     "chaos": 0.85,
+     "cold": 0.85,
+     "fire": 0.85,
+     "lightning": 0.85,
+     "physical": 0.85
+    },
     "blocks_per_landing": 0.3072631597,
+    "blocks_per_s": 0.438947371,
     "damage_kept": {
      "chaos": 0.738826314255,
      "cold": 0.738826314255,
@@ -1214,7 +1286,7 @@
     "hit_kind": "strike",
     "passive_block": 0.190457515528
    },
-   "digest": "99c2517b057ede95ad5514fb61be6ddbe7e636d68aec4375556133182bfe88aa",
+   "digest": "304b57894f5e2cde65b6fdb927914322083296b22f14280b03798132e8102f4d",
    "dps": "108986716113/12500000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -1387,7 +1459,15 @@
      "uncapped": 27
     },
     "blockable": true,
+    "blocked_share": {
+     "chaos": 0.85,
+     "cold": 0.85,
+     "fire": 0.85,
+     "lightning": 0.85,
+     "physical": 0.85
+    },
     "blocks_per_landing": 0.344815736772,
+    "blocks_per_s": 0.492593909674,
     "damage_kept": {
      "chaos": 0.706906623744,
      "cold": 0.706906623744,
@@ -1410,7 +1490,7 @@
     "hit_kind": "strike",
     "passive_block": 0.197860460323
    },
-   "digest": "ba61108c8c3c52e9262c1af61a17fed7522735ed47aef76ea497f3603a6dd54c",
+   "digest": "b429fa53b9e668f1db17e14bd6fa102d077673ae3de3686464a1e47118f71716",
    "dps": "466124834007/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -1539,7 +1619,15 @@
      "uncapped": 27
     },
     "blockable": true,
+    "blocked_share": {
+     "chaos": 0.85,
+     "cold": 0.85,
+     "fire": 0.85,
+     "lightning": 0.85,
+     "physical": 0.85
+    },
     "blocks_per_landing": 0.27,
+    "blocks_per_s": 0.385714285714,
     "damage_kept": {
      "chaos": 0.7705,
      "cold": 0.7705,
@@ -1562,7 +1650,7 @@
     "hit_kind": "strike",
     "passive_block": 0.27
    },
-   "digest": "0d9967d3b6cfb370d40c538c7e4b8c3a771a3711d61aa999736e2b5246d987d2",
+   "digest": "7d4163999e1cd412019e231f5aa04ff0f8236e1f76cefffc5d4008712de12e4f",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
