@@ -241,8 +241,8 @@ PoB models no uptime for the other new wordings: Leeching, Full Mana, Ignited, O
 every wording that classifies also evaluates, with and without facts). A row whose conditions are scenario inputs only is `modeled_declared`, a separate bucket that
 is not in the coverage number. Overall 21.21% to 27.06% (modeled 6122 to 7811, modeled_declared 0 to 107, conditional 2374 to 625).
 #357: overall 30.00% to 30.27% (modeled 8661 to 8739, modeled_declared 107 to 231, partial 911 to 922, conditional 619 to 406; mods 37.94% to 38.20%, passives 41.89% to 42.55%).
-#357, last round, on one collection: overall 30.78% to 30.85% (modeled 8885 to 8905, modeled_declared 231 to 237, partial 1242 to 1245, conditional 387 to 358; mods 38.41% to
-38.52%, passives 43.27% to 43.35%). Rows whose condition needs the opt-in flask model are `partial` too.
+#357, last round, on one collection: overall 31.48% to 31.54% (modeled 9086 to 9106, modeled_declared 224 to 230, partial 1324 to 1327, conditional 387 to 358; mods 39.28% to
+39.40%, passives 44.58% to 44.65%). Rows whose condition needs the opt-in flask model are `partial` too.
 Wordings that are derived only with the opt-in mana model (spells that cost Life, Full Mana, not on Low Mana, mana spent recently) make their rows `partial`, not `modeled`.
 With the old collector text the derivations alone give 22.42%. The remainder is a collector fix, not a derivation: the collection read mods and nodes with the gem file's wording
 ("for Supported Skills" on 1310 occurrences, a condition the engine never sees); it now keeps the stat's own text for them (`docs/evidence/COVERAGE-MAP/README.md`).
