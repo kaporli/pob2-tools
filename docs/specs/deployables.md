@@ -114,8 +114,8 @@ Static analysis of build 27491293, RVAs, no code kept. The functions that read e
 
 Of a deployed skill (`deployables.Scenario`):
 
-* `totems`: totems placed, default the limit. Kept up: `min(limit or declared, lifetime x totems per placement / placement time)`; a new totem is placed as
-  soon as the placement time allows.
+* `totems`: totems placed, default the limit. Kept up: `min(limit or declared, lifetime x totems per placement / placement time)`; a new
+  totem is placed as soon as the placement time allows.
 * `wait_us`: the wait for an enemy, default 0; none for `traps_can_be_manually_triggered`.
 * `hits_per_second`: how often the enemy's hit lands on one totem, default 0. The totem then loses the expected hit, lowered by its
   resistance (75% at most plus `totem_maximum_all_elemental_resistances_%`) and physical reduction, less its regeneration, and is

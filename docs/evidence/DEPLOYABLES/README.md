@@ -30,7 +30,7 @@ python scripts/check_deployables_claims.py --install $game --tools $tools --json
 
 ## Coverage
 
-One cached collection of the live client, scored with main at MAINSHA and with this change (the first equals the committed record):
+One cached collection of the live client, scored with main at 116ce3d and with this change (the first equals the committed record):
 
 | | Before | After |
 |---|---|---|
@@ -38,10 +38,10 @@ One cached collection of the live client, scored with main at MAINSHA and with t
 | overall partial | 1422 | 1711 |
 | overall missing | 17222 | 17027 |
 | totems, ballistae and banners: modeled, partial of 683 | 45, 1 | 15, 161 of 673 |
-| traps and mines: modeled, partial of 637 | 2, 0 | 2, 49 |
+| traps and mines: modeled, partial of 637 | 2, 0 | 2, 49 of 637 |
 
 Two units become modeled (`base_number_of_totems_allowed`, `base_totem_duration`) and 65 go from modeled to partial: `totem_damage_+%` 29,
-`summon_totem_cast_speed_+%` 27, `number_of_additional_totems_allowed` 6, `totem_duration_+%` 3. What is missing for them is Spell Totem,
-Mortar Cannon and Ancestral Warrior Totem, whose skill is a socketed gem, and Izaro's Prototype, whose pulse has no hit: the scorer refuses these.
-The bow totem with a socketed skill is refused too; the client marks its gem unused. 10 units change family because
-a conditional unit is filed by its open condition and a partial one by its stat.
+`summon_totem_cast_speed_+%` 27, `number_of_additional_totems_allowed` 6, `totem_duration_+%` 3. What is missing for them: the scorer refuses
+Spell Totem, Mortar Cannon and Ancestral Warrior Totem, whose skill is a socketed gem, and Izaro's Prototype, whose pulse has no hit. It also
+refuses the bow totem with a socketed skill, whose gem the client marks unused. 10 units change family because a conditional unit is filed by
+its open condition and a partial one by its stat.

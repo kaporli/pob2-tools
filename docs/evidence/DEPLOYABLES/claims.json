@@ -147,7 +147,9 @@
    "stat": "base_limit_+"
   },
   {
-   "default": {},
+   "default": {
+    "FlameEffigyPlayer": "2"
+   },
    "in": "mods",
    "stat": "elemental_skill_limit_+"
   },
@@ -229,7 +231,7 @@
     "ShockwaveTotemPlayer": "6/5",
     "SiegeBallistaPlayer": "1199999/1000000"
    },
-   "reason": "the totems with a socketed skill are refused: Spell Totem, Mortar Cannon, Ancestral Warrior Totem and Ballista",
+   "reason": "the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
    "stat": "summon_totem_cast_speed_+%"
   },
   {
@@ -240,7 +242,7 @@
     "ShockwaveTotemPlayer": "700549/1000000",
     "SiegeBallistaPlayer": "700549/1000000"
    },
-   "reason": "the totems with a socketed skill are refused: Spell Totem, Mortar Cannon, Ancestral Warrior Totem and Ballista",
+   "reason": "the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
    "stat": "totem_duration_+%"
   },
   {
@@ -249,7 +251,7 @@
    "limited_case": {
     "SiegeBallistaPlayer": "3413253/1000000"
    },
-   "reason": "the ballistae with a socketed skill are refused: Mortar Cannon and Ballista",
+   "reason": "Mortar Cannon, a ballista with a socketed skill, is refused",
    "stat": "when_placing_a_ballista_totem_place_totems_equal_to_your_max_totem_count"
   },
   {
@@ -260,7 +262,7 @@
     "ShockwaveTotemPlayer": "599887/500000",
     "SiegeBallistaPlayer": "6/5"
    },
-   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon, Ancestral Warrior Totem and Ballista",
+   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
    "stat": "totem_life_+%"
   },
   {
@@ -271,7 +273,7 @@
     "ShockwaveTotemPlayer": "849057/1000000",
     "SiegeBallistaPlayer": "849057/1000000"
    },
-   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon, Ancestral Warrior Totem and Ballista",
+   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
    "stat": "totem_elemental_resistance_%"
   },
   {
@@ -281,7 +283,7 @@
     "DarkEffigyPlayer": "687359/500000",
     "SiegeBallistaPlayer": "2118261/1000000"
    },
-   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon, Ancestral Warrior Totem and Ballista",
+   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
    "stat": "totem_maximum_all_elemental_resistances_%"
   },
   {
@@ -292,7 +294,7 @@
     "ShockwaveTotemPlayer": "1022727/1000000",
     "SiegeBallistaPlayer": "1022727/1000000"
    },
-   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon, Ancestral Warrior Totem and Ballista",
+   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
    "stat": "totem_additional_physical_damage_reduction_%"
   },
   {
@@ -303,7 +305,7 @@
     "ShockwaveTotemPlayer": "63267/62500",
     "SiegeBallistaPlayer": "100793/100000"
    },
-   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon, Ancestral Warrior Totem and Ballista",
+   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
    "stat": "totems_regenerate_%_life_per_minute"
   },
   {
@@ -318,7 +320,9 @@
   {
    "default": {},
    "in": "mods",
-   "limited_case": {},
+   "limited_case": {
+    "FireTrapThrowPlayer": "475549/500000"
+   },
    "reason": "changes the score only when the declared wait makes the trap limit bind, and Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused",
    "stat": "trap_implicit_trap_rearm_time_override_ms"
   },
