@@ -519,7 +519,7 @@ class DamageReplay:
         self._timed.enable_charges(snapshot)
 
     def enable_deployables(self, snapshot):
-        """Opt in to deployed skills (#333): `snapshot` is a validated catalog.deployables/1 and this engine was built from the
+        """Opt in to deployed skills (#333): `snapshot` is a validated catalog.deployables/2 and this engine was built from the
         promoted inputs (`catalog.deployables.captures`). The children of the snapshot's deployers resolve and time as their own
         effects, and the weapon requirement of each deployer (Crossbow, Trap, Any Martial Weapon) is read like a simple one."""
         names, classes, children = set(), set(), set()
