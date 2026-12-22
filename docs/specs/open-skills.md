@@ -14,7 +14,7 @@ Rule suffix `+open`. Census: `scripts/refused_skills.py`, result and counts in `
 
 ## Rules
 
-1. Display-only implicits are skipped. This opens every spear base and most one-handed swords (`SpearImplicitDisplaySpearThrow1`,
+1. Display-only implicits are skipped. This opens every spear base (one needs rule 4 too) and most one-handed swords (`SpearImplicitDisplaySpearThrow1`,
    `SwordImplicitDisplayOffHandParry1`).
 2. An implicit stat that does not change the damage of one hit is skipped, and listed in `Score.refused` as `base:<base id>` with what is left
    out. It counts as an unread unit, so it lowers the coverage. The list is `combat.open_skills.BASE_STATS`. Any other unknown stat keeps the

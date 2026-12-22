@@ -177,7 +177,8 @@ def test_the_census_summary_follows_from_its_rows():
         assert s["skills_scored"] + sum(g["count"] for g in s["skills"].values()) == data["summary"]["total_skills"] == len(data["skills"])
         assert s["bases_scored"] + sum(s["bases"].values()) == data["summary"]["total_bases"] == len(data["bases"])
     spears = [r for r in data["bases"].values() if r["class"] == "Spear"]
-    assert spears and all("no stats" in r["before"] and r["after"] == "scored" for r in spears)
+    assert spears and all(r["before"] != "scored" and r["after"] == "scored" for r in spears)
+    assert {census.group_of(r["before"]) for r in spears} == {"weapon base: no stats", "invalid base weapon"}  # one starts at 0
 
 
 def test_the_census_groups_drop_the_ids():
