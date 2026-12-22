@@ -1,6 +1,112 @@
 {
  "damage_conversion": "8546274d756a39a8b19063926ee5ce9c158d45bac5aac65a70e5bafc212895bc",
  "rows": {
+  "IceShotPlayer 30% elemental penetration": {
+   "dps": "10930624209/57847250",
+   "of_bare": 1.324,
+   "reasons": [],
+   "rule": "client-score/1+conversion",
+   "status": "scored"
+  },
+  "IceShotPlayer Immolate": {
+   "dps": "8255949561/57847250",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+conversion",
+   "status": "scored"
+  },
+  "IceShotPlayer Immolate, Ignited": {
+   "dps": "10731830823/57847250",
+   "of_bare": 1.2999,
+   "reasons": [],
+   "rule": "client-score/1+conversion",
+   "status": "scored"
+  },
+  "IceShotPlayer bare": {
+   "dps": "8255949561/57847250",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+conversion",
+   "status": "scored"
+  },
+  "IceShotPlayer infinite lightning penetration": {
+   "dps": "8255949561/57847250",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+conversion",
+   "status": "scored"
+  },
+  "IceShotPlayer infinite lightning penetration, Shocked": {
+   "dps": "8255949561/57847250",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+conversion",
+   "status": "scored"
+  },
+  "IceShotPlayer physical gained as each element": {
+   "dps": "12267961533/57847250",
+   "of_bare": 1.486,
+   "reasons": [],
+   "rule": "client-score/1+conversion",
+   "status": "scored"
+  },
+  "LightningArrowPlayer 30% elemental penetration": {
+   "dps": "254200563/1666000",
+   "of_bare": 1.324,
+   "reasons": [],
+   "rule": "client-score/1+conversion",
+   "status": "scored"
+  },
+  "LightningArrowPlayer Immolate": {
+   "dps": "191998827/1666000",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+conversion",
+   "status": "scored"
+  },
+  "LightningArrowPlayer Immolate, Ignited": {
+   "dps": "35653923/238000",
+   "of_bare": 1.2999,
+   "reasons": [],
+   "rule": "client-score/1+conversion",
+   "status": "scored"
+  },
+  "LightningArrowPlayer bare": {
+   "dps": "191998827/1666000",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+conversion",
+   "status": "scored"
+  },
+  "LightningArrowPlayer infinite lightning penetration": {
+   "dps": "191998827/1666000",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+conversion",
+   "status": "scored"
+  },
+  "LightningArrowPlayer infinite lightning penetration, Shocked": {
+   "dps": "10997379/66640",
+   "of_bare": 1.432,
+   "reasons": [],
+   "rule": "client-score/1+conversion",
+   "status": "scored"
+  },
+  "LightningArrowPlayer physical gained as each element": {
+   "dps": "285301431/1666000",
+   "of_bare": 1.486,
+   "reasons": [],
+   "rule": "client-score/1+conversion",
+   "status": "scored"
+  },
   "bare": {
    "dps": "4578/25",
    "of_bare": 1.0,
@@ -34,11 +140,9 @@
    "status": "scored"
   },
   "node 18081: [('damage_penetrates_x%_of_elemental_resistances_per_glory_skill_used_in_last_6_seconds', 20)] with (\"for each time you've used a Skill that Requires Glory in the past 6 seconds\",)": {
-   "dps": "4578/25",
-   "of_bare": 1.0,
-   "reasons": [
-    "coverage 0.0000 below threshold 0.9000"
-   ],
+   "dps": "6104/25",
+   "of_bare": 1.3333,
+   "reasons": [],
    "rule": "client-score/1+conversion",
    "status": "scored"
   },
@@ -167,11 +271,9 @@
    "status": "scored"
   },
   "node 38570: [('non_skill_base_all_damage_%_to_gain_as_fire_per_different_grenade_type_fired_in_past_8_seconds', 4)] with ('for every different Grenade fired in the past 8 seconds',)": {
-   "dps": "4578/25",
-   "of_bare": 1.0,
-   "reasons": [
-    "coverage 0.0000 below threshold 0.9000"
-   ],
+   "dps": "119028/625",
+   "of_bare": 1.04,
+   "reasons": [],
    "rule": "client-score/1+conversion",
    "status": "scored"
   },
@@ -203,6 +305,22 @@
   "node 43584: [('non_skill_base_all_damage_%_to_gain_as_fire_if_consumed_endurance_charge_in_past_8_seconds', 15)] with (\"if you've consumed an Endurance Charge in the past 8 seconds\",)": {
    "dps": "52647/250",
    "of_bare": 1.15,
+   "reasons": [],
+   "rule": "client-score/1+conversion",
+   "status": "scored"
+  },
+  "node 47635: [('base_reduce_enemy_lightning_resistance_%', 15), ('lightning_penetration_%_while_on_low_mana', 10)]": {
+   "dps": "2289/10",
+   "of_bare": 1.25,
+   "reasons": [
+    "coverage 0.5000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+conversion",
+   "status": "scored"
+  },
+  "node 47635: [('base_reduce_enemy_lightning_resistance_%', 15), ('lightning_penetration_%_while_on_low_mana', 10)] with ('while on Low Mana',)": {
+   "dps": "12971/50",
+   "of_bare": 1.4167,
    "reasons": [],
    "rule": "client-score/1+conversion",
    "status": "scored"
@@ -278,12 +396,10 @@
    "rule": "client-score/1+conversion",
    "status": "scored"
   },
-  "node 63400: [('non_skill_base_physical_damage_%_to_gain_as_lightning_vs_chilled_enemies', 8), ('non_skill_base_physical_damage_%_to_gain_as_cold_vs_shocked_enemies', 8)] with ('against Chilled Enemies',)": {
+  "node 63400: [('non_skill_base_physical_damage_%_to_gain_as_lightning_vs_chilled_enemies', 8), ('non_skill_base_physical_damage_%_to_gain_as_cold_vs_shocked_enemies', 8)] with ('against Chilled Enemies', 'against Shocked Enemies')": {
    "dps": "4578/25",
    "of_bare": 1.0,
-   "reasons": [
-    "coverage 0.5000 below threshold 0.9000"
-   ],
+   "reasons": [],
    "rule": "client-score/1+conversion",
    "status": "scored"
   },

@@ -2,7 +2,7 @@
 (docs/specs/damage-conversion.md); the snapshots are synthetic."""
 import copy
 import sys
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -227,6 +227,20 @@ def test_the_enemy_keeps_what_round_three_gave_it():
     assert read(("non_skill_base_all_damage_%_to_gain_as_fire", 1)).enemy(enemy) is enemy
 
 
+def test_an_enemy_of_another_model_is_refused_not_stripped():
+    @dataclass(frozen=True)
+    class Other(PenEnemy):
+        crushed: int = 0
+
+    pen = read(("base_reduce_enemy_fire_resistance_%", 15))
+    plain = pen.enemy(Other(resistances=(("fire", 50),)))
+    assert type(plain) is dm.MatrixEnemy and plain.penetration == (("fire", 15),)
+    with pytest.raises(ValueError, match="crushed"):
+        pen.enemy(Other(crushed=15))
+    other = Other(crushed=15)
+    assert read(("non_skill_base_all_damage_%_to_gain_as_fire", 10)).enemy(other) is other
+
+
 # ---------------------------------------------------------------- the engine
 
 EXTRA = ((101, [("non_skill_base_all_damage_%_to_gain_as_fire", 20)]), (102, [("base_reduce_enemy_fire_resistance_%", 15)]),
@@ -365,3 +379,13 @@ def test_every_role_has_a_consumer():
                 assert got.ranges({t: (100, 100) for t in dm.TYPES}) != {t: (100, 100) for t in dm.TYPES}, stat
             elif leaf.role not in ("instead_cold", "no_pen", "floor"):
                 assert got.enemy(enemy) != enemy, stat
+
+
+def test_damage_taken_as_reaches_the_survival_model():
+    """The claimed stat ids, by the row name their text gives, move that share of the damage taken."""
+    from pob2opt.combat import defence_taken
+    for stat in dc.TAKEN_AS:
+        src, dst = stat.split("_hit_and_dot_damage_%_taken_as_")
+        row = {"name": f"text:percent:{src}_damage_taken_as_{dst}_damage", "kind": "PERCENT", "value": 20, "source": "passive:1", "stat": stat,
+               "requires": (), "tags_required": (), "tags_excluded": (), "keywords_required": ()}
+        assert defence_taken.split([row]).mitigation.shift == {src: {dst: 20}}

@@ -6,7 +6,7 @@ The formula files hold one row per stat the client calculates, with an expressio
 totals per pair of damage types and its penetration per type (main hand), and compares them with `combat.damage_matrix`:
 * every stat of `catalog.damage_conversion.VOCAB` alone, with the client's gates (skill kinds, states) on and its counts at 1;
 * random builds of unconditional stats, which exercise the two steps, the scaling above 100 and "gained as cold instead".
-A stat no formula reads is listed: its rule comes from the description text. Read only.
+A stat no formula reads is listed: its rule comes from the description text. Fails on any difference that is not in EXPECTED. Read only.
 """
 import argparse
 import json
@@ -26,6 +26,13 @@ FOLLOW = re.compile(r"damage.*(_as_|convert|_gain|lost_to|conversion)|penetrat|r
 OFF = ("keystone_", "is_holyflame", "skill_is_", "casting_spell", "your_", "cannot_")
 EACH = "non_skill_physical_damage_%_to_gain_as_each_element_with_attacks_while_have_"
 TWIN = {f"local_{EACH}this_two_handed_hand_weapon": f"{EACH}main_hand_weapon"}  # Stats.MainHandAlias_Stat, the others only change the prefix
+# Differ in this comparison and not in the rule: the first four take a raw amount where the model takes whole steps (a cost of 1 is no step of
+# 3), and with the last one the client's other gated terms are on as well.
+EXPECTED = {
+    "non_skill_base_all_damage_%_to_gain_as_lightning_per_50_ward_cost", "non_skill_all_damage_%_to_gain_as_chaos_per_3_life_cost",
+    "non_skill_all_damage_%_to_gain_as_fire_+_per_2%_attack_block_chance", "gain_%_of_damage_as_physical_per_20_life_cost_up_to_40_%",
+    "active_skill_all_damage_%_as_fire_if_heat_is_consumed",
+}
 TOTAL = {(a, b): f"total_{a}_damage_permyriad_" + ("lost_to_conversion" if a == b else f"as_{b}") for a in TYPES for b in TYPES}
 
 
@@ -148,7 +155,7 @@ def main(argv=None):
         theirs = client.table(env, {"skill_is_attack": 1}, 0)
         wrong += any(abs(cells[a][b] * 100 - theirs[a, b]) > 1e-9 for a, b in theirs)
     print(f"{runs} random builds of {len(plain)} unconditional stats: {wrong} differ")
-    return 1 if wrong else 0
+    return 1 if wrong or {stat for stat, *_ in differ} != EXPECTED else 0
 
 
 if __name__ == "__main__":

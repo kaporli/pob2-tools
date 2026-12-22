@@ -49,7 +49,7 @@ before it halves, so an odd block chance gives a little more there.
 | Chance to treat resistance as inverted. | 0x272ddb0 |
 
 0x2804150 calculates `estimate_mitigated_main_hand_minimum_fire_damage`, a tooltip estimate against an enemy with 0 resistance. It uses the lower of the
-floor (0 or -50) and minus the penetration, so 30% penetration shows 30% more damage. That contradicts the client's own text for a real enemy; the text is
+floor (0 or -50) and minus the penetration (compare and conditional move at 0x28042e3), so 30% penetration shows 30% more damage. That contradicts the client's own text for a real enemy; the text is
 followed. The function is a source for the order, the sums and the constant only.
 
 ## Damage taken as another type
@@ -73,15 +73,16 @@ four count in raw units where the model takes whole steps, and in one (Heat) oth
 
 ## Rules from the text
 
-16 stats are read only by a check that asks whether the attacker has a stat that depends on the target (0x27aaca0, and 0x27a5520 for recently revived minions).
-15 are loaded by none of the functions; two of those are read by skill code (0x1d79e40, 0x1d81460), the others nowhere (stat index of #374). The server applies them; the client only says what they do in the description. Both lists are in the script.
+16 stats are read, but not computed with: 15 by the check whether the attacker has a stat that depends on the target (0x27aaca0), one by the check whether
+"revived recently" must be tracked (0x27a5520).
+15 are loaded by none of the functions; two of those are read by skill code (0x1d79e40, 0x1d81460), the others nowhere (stat index of #374). The client does not compute them (the server applies them, unverified); it only says what they do in the description. Both lists are in the script.
 
 ## Model choices
 
 | Choice | Status in the coverage map |
 |---|---|
 | "a random Element": a third to each element | partial |
-| Inverted resistance is capped at the monster maximum, penetration applies after it | modeled |
+| Inverted resistance is capped at the monster maximum, penetration applies after it. The client gives no order; the rule of #378 replaces this one | modeled |
 | "Ignore" makes a resistance 0, also a negative one; "ignore non-negative" keeps a negative one | modeled |
 | "Penetrate infinite Resistance" is 1000000 down to the usual floor | modeled |
 | An admitted support uses the cost multiplier of the support catalog v4 | modeled |

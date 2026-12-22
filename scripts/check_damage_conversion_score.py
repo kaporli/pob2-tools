@@ -4,7 +4,8 @@
 
 Scores a Witch (level 90, Arc 20: lightning damage) against a level 82 enemy with 40% elemental and 10% chaos resistance: bare, with one passive node for each kind of stat the model reads (the
 first node of the tree whose stats are all of that kind), and with each admitted support that fits the skill. A stat with a condition
-is scored with and without the condition declared. Prints and records the dps and its share of the bare one.
+is scored with and without the condition declared (a count is declared as 1). Then a Ranger (level 90, Lightning Arrow and Ice Shot 20)
+with a bow, bare and with weapon mods of the bow. Prints and records the dps and its share of the bare one.
 """
 import argparse
 import json
@@ -15,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pob2-optimizer"))
 from pob2opt.catalog import damage_conversion as dc  # noqa: E402
-from pob2opt.combat import enemy_presets  # noqa: E402
+from pob2opt.combat import enemy_presets, modifiers  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
@@ -36,8 +37,14 @@ def nodes_by_kind(passives):
         stats = [tuple(s[:2]) for s in node["stats"]]
         leaves = [leaf for s, _ in stats for leaf in dc.VOCAB.get(s, ())]
         if leaves and all(s in dc.VOCAB for s, _ in stats) and not any(x.tags or x.weapon or x.hand or x.weapon_skill for x in leaves):
-            out.setdefault((leaves[0].role, leaves[0].dests, leaves[0].requires), (int(g), stats))
+            words = tuple(sorted({w for x in leaves for w in x.requires}))
+            out.setdefault((leaves[0].role, leaves[0].dests, words), (int(g), stats))
     return out
+
+
+def declared(words):
+    """The build fields that declare the wordings: counts at 1, the others as conditions."""
+    return {"conditions": frozenset(w for w in words if not modifiers.is_counted(w)), "counts": {w: 1 for w in words if modifiers.is_counted(w)}}
 
 
 def row(score):
@@ -73,13 +80,41 @@ def run(sc, supports):
         name = f"node {g}: {stats}"
         rows[name] = score(nodes=(g,))
         if requires:
-            rows[name + f" with {requires}"] = score(nodes=(g,), conditions=frozenset(requires))
+            rows[name + f" with {requires}"] = score(nodes=(g,), **declared(requires))
     for key in supports:
         rows[f"support {key[0]}"] = score(supports=(key,))
+    share(rows, bare)
+    rows.update(run_bow(sc, enemy))
+    return rows
+
+
+def share(rows, bare):
     for name, r in rows.items():
         r["of_bare"] = round(float(F(r["dps"]) / bare), 4) if r["dps"] is not None else None
         print(name[:170], "|", r["status"], r["of_bare"], r["reasons"][:1])
-    return rows
+
+
+BOW = "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBowVerisium8"  # has a chaos damage implicit
+SHOCKED, IGNITED = ("against Shocked Enemies",), ("against Ignited Enemies",)
+BOW_CASES = (("30% elemental penetration", "LocalElementalPenetrationUnique__1", 30, None, ()),
+             ("physical gained as each element", "LocalPhysicalDamageAddedAsEachElementUnique__1", 100, None, ()),
+             ("infinite lightning penetration", "UniqueLocalHitsInfinitePenLightningRes1", 1, None, ()),
+             ("infinite lightning penetration, Shocked", "UniqueLocalHitsInfinitePenLightningRes1", 1, None, SHOCKED),
+             ("Immolate", None, 0, "SupportImmolatePlayer", ()), ("Immolate, Ignited", None, 0, "SupportImmolatePlayer", IGNITED))
+
+
+def run_bow(sc, enemy):
+    out = {}
+    for skill in ("LightningArrowPlayer", "IceShotPlayer"):
+        def score(mod=None, value=0, support=None, words=()):
+            bow = {"slot": "Weapon 1", "base_id": BOW, "mods": [{"mod_id": mod, "values": [value]}] if mod else []}
+            return row(sc.score(cs.Build("Ranger", 90, skill, 20, enemy_level=82, items=(bow,), supports=((support, 1),) if support else (),
+                                         **declared(words)), enemy))
+        rows = {f"{skill} bare": score()}
+        rows.update({f"{skill} {name}": score(*case) for name, *case in BOW_CASES})
+        share(rows, F(rows[f"{skill} bare"]["dps"]))
+        out.update(rows)
+    return out
 
 
 if __name__ == "__main__":

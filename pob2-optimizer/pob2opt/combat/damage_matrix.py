@@ -171,7 +171,11 @@ class Read:
             return enemy
         if not isinstance(enemy, mitigation.Enemy):
             raise ValueError("penetration needs an Enemy")
-        old = {f.name: getattr(enemy, f.name) for f in fields(enemy)}
+        known = {f.name for f in fields(MatrixEnemy)}
+        extra = [f.name for f in fields(enemy) if f.name not in known and getattr(enemy, f.name) != f.default]
+        if extra:  # another model's enemy: dropping its state would score without it
+            raise ValueError("conversion and penetration model: the enemy's " + ", ".join(extra) + " is not combined with it")
+        old = {f.name: getattr(enemy, f.name) for f in fields(enemy) if f.name in known}
         none = set(vocab.ELEMENTS) if "no_pen" in self.flags else set()
 
         def merged(name, new):
