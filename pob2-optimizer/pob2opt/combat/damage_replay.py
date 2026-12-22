@@ -13,7 +13,7 @@ from .encounter import Action, Result
 from .mitigation import Enemy
 from .typed_hit import Breakdown, CritInput, FollowUp, resolve_hit
 from ..catalog import item_quality as item_quality_catalog
-from . import buffs as buffs_module, conversion, modifiers, round3 as round3_module
+from . import buffs as buffs_module, client_rules, conversion, modifiers, round3 as round3_module
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TimedReplay, TimedRequest, TimedReport
 
@@ -483,7 +483,7 @@ class DamageReplay:
         taken, _ = class_catalog.reward_rows(self._class, req.rewards)
         return [r for r in taken if r["name"] in class_catalog.ATTRIBUTES]
 
-    def _crit_input(self, req, attack, weapon, mods=None, weapon_crit=None, rows=()):
+    def _crit_input(self, req, attack, weapon, mods=None, weapon_crit=None, rows=(), inherent=frozenset()):
         """Hit and base crit chance for one request. Attacks need an accuracy, spells always hit.
 
         mods (typed-hit/5 and later): the character's bucketed rows. weapon_crit: the weapon's crit in percent
@@ -495,7 +495,7 @@ class DamageReplay:
                 final = req.accuracy if mods is None else mods.accuracy(req.accuracy)
             elif req.character is not None:
                 final = mods.accuracy_exact(class_catalog.accuracy(
-                    self._class, *req.character, list(rows) + self._reward_attributes(req)))
+                    self._class, *req.character, list(rows) + self._reward_attributes(req), inherent))
             else:
                 raise ValueError("accuracy required")
             hit = hit_chance(final, evasion)
@@ -638,9 +638,10 @@ class DamageReplay:
             char = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items,
                                       jewels=req.jewels, jewel_index=self._jewels, **self._options(req))
             if self._keystones is not None:
-                ks = keystones_catalog.read(self._keystones, char.rows)
+                ks = keystones_catalog.read(self._keystones, char.rows, self._defence_stats)
                 char.rows = ks.rows
                 char.partial = list(char.partial) + ks.partial
+            inherent = frozenset()
             if self._round3:
                 r3 = round3_module.take(char.rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions,
                                         req.counts, req.choices, req.enemy_states)
@@ -764,10 +765,17 @@ class DamageReplay:
                     raw = modifiers.local_ranges(raw, block or modifiers.NO_LOCAL)
                 if local:
                     weapon_crit = modifiers.local_crit(weapon["crit_raw"], block)
+                # #388: the stats whose rule is a client function (`client_rules`)
+                crit_bonus, client_rows = client_rules.crit_bonus(char, local, block["slot"] if local else None)
+                if attack and not req.base_damage and req.character is not None:
+                    inherent, more_rows = client_rules.inherent(char, client_rules.ACCURACY_STATS)
+                    client_rows += more_rows
                 mods = modifiers.bucket(char.rows + support_rows, scope if scope is not None else self._tags[req.skill], attack,
                                         modifiers.local_accuracy_row(block) if local else (),
                                         tuple(char.local), self.weapon_flags(weapon, attack), req.conditions, req.counts,
                                         ks, self._v4_supports)
+                mods.crit_bonus = crit_bonus
+                mods.applied += client_rows
                 if r3 is not None:
                     mods.applied += r3.applied
                     mods.unapplied += r3.unapplied
@@ -816,12 +824,13 @@ class DamageReplay:
                         raise ValueError("no fire damage after Avatar of Fire")
                 character["conversion"] = tuple(conv_mods)
             # A base damage hit always hits (client stat global_always_hit): the crit input is the spell one, which has no accuracy.
-            crit = (self._crit_input(req, attack and not req.base_damage, weapon, mods, weapon_crit, char.rows if char else ())
+            crit = (self._crit_input(req, attack and not req.base_damage, weapon, mods, weapon_crit, char.rows if char else (),
+                                     inherent if char else frozenset())
                     if self._crit else None)
             if req.character is not None:
                 character["base"] = (("class", req.character[0]), ("level", req.character[1]),
                                      ("accuracy", class_catalog.accuracy(
-                                         self._class, *req.character, list(char.rows) + self._reward_attributes(req))),
+                                         self._class, *req.character, list(char.rows) + self._reward_attributes(req), inherent)),
                                      ("incomplete", class_catalog.incomplete(char.refused, char.partial)))
             details = resolve_hit(req, ranges, self._tags[req.skill], self._supports, meta,
                                   weapon["implicit_rows"] if attack and not req.base_damage else (), crit,
@@ -881,7 +890,7 @@ class DamageReplay:
         rows = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items, jewels=req.jewels,
                                  jewel_index=self._jewels, **self._options(req)).rows
         if self._keystones is not None:
-            rows = keystones_catalog.read(self._keystones, rows).rows
+            rows = keystones_catalog.read(self._keystones, rows, self._defence_stats).rows
         return round3_module.take(rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions, req.counts,
                                   req.choices, req.enemy_states).intimidated_pct
 

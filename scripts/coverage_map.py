@@ -414,6 +414,13 @@ def delivery_claims():
             {x: (delivery.READER, delivery.SUPPORT_ONLY) for x in delivery.SUPPORT_STATS})
 
 
+def client_rule_claims():
+    """{stat id: (status, reader, reason)} of the rules read from the client's functions (`combat.client_rules`, #388) and of the Rage
+    stats that need a declared input (`combat.rage.DECLARED`)."""
+    from pob2opt.combat import client_rules, rage
+    return {**client_rules.claims(), **{s: ("modeled_declared", rage.READER + "; " + why, "") for s, why in rage.DECLARED.items()}}
+
+
 def curse_warcry_claims():
     """(modeled, partial, support modeled, support partial) stat claims of the opt-in curse and warcry models (`combat.curses`,
     `combat.warcries`, `ClientScorer.score_curses` / `score_warcry`, #368). A stat is modeled when the model applies it to everything its
@@ -648,6 +655,7 @@ def analyse(data, lex_version=2):
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
     claims_debuff, claims_debuff_skill, claims_debuff_support = debuff_claims(data.get("debuffs"))
+    claims_client = client_rule_claims()
     keystone = data["keystones"]
     units, entities = [], []
     memo = {}
@@ -655,7 +663,9 @@ def analyse(data, lex_version=2):
     def derived(stat):
         if stat not in memo:
             k = keystone.get(stat)
-            if stat in claims_minion_mod:
+            if stat in claims_client:
+                memo[stat] = claims_client[stat]
+            elif stat in claims_minion_mod:
                 memo[stat] = ("modeled", claims_minion_mod[stat], "")
             elif stat in claims_elemental:
                 memo[stat] = ("modeled", claims_elemental[stat], "")
@@ -913,7 +923,8 @@ def analyse(data, lex_version=2):
             units.append({"category": "passives", "entity": n["id"], "group": group, "stat": "<grants a skill>",
                           "status": "missing", "reader": "", "reason": "node grants a skill",
                           "family": "granted skills and slots"})
-    claimed = [claims_skill, claims_gear, claims_leech_partial, claims_leech, claims_delivery, claims_delivery_partial,
+    claimed = [claims_client,
+               claims_skill, claims_gear, claims_leech_partial, claims_leech, claims_delivery, claims_delivery_partial,
                claims_delivery_skill, claims_delivery_support, claims_timing_mod, claims_timing_partial, claims_timing_skill,
                claims_elemental, claims_trigger, claims_minion_skill, claims_minion_mod, stun_modeled, stun_partial, flask_own,
                flask_global, flask_part_own, flask_part_global, dep["stats"], dep["mod_stats"], dep["support_stats"],
