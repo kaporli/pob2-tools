@@ -36,16 +36,14 @@ Darkness gain stats and Firestorm's infused damage. `no_reference` lists them.
 
 ## Coverage
 
-From one cached collection, with the script of main 1c38afe and of this branch: overall 31.48% to 31.94% (9086 to 9221 of 28867), family
-"charges and resource economy" 26.08% to 37.20% (265 to 378 of 1016). `partial` 1324 to 1385. `modeled_declared` 224 to 212: 12 stats whose
+From one cached collection, with the script of main 116ce3d and of this branch: overall 31.92% to 32.00% (9214 to 9237 of 28867), family
+"charges and resource economy" 26.01% to 28.07% (265 to 286 of 1019). `partial` 1421 to 1593. `modeled_declared` 230 to 218: 12 stats whose
 Combo count or Infusion condition the user had to declare now get it from the model.
 
-| Stat | Units |
-|---|---|
-| `spell_damage_+%_if_have_consumed_infusion_recently` | 7 passives |
-| `<type>_damage_..._infusion_collected_last_8_seconds` | 3 belt mods |
-| `damage_+%_per_combo_consumed` | 1 unique mod |
-| `combo_finisher_damage_+%_up_to_40%` | 1 passive |
+A stat of a resource is `partial` while a skill that uses the resource is not scored; its reason names the skills that are missing. `modeled`:
+the resource stats of Hammer of the Gods, Rain of Steel, Sandblast and Tempest Bell, the infused damage of Arc, Firestorm and Lightning
+Tendrils, the Combo finisher and Culmination requirements, the damage per Combo consumed, and the damage after an Infusion was collected.
+`gain_X_darkness_on_hit_with_chaos_skills` is not claimed: the gear catalog does not load the one mod that has it.
 
 ## Open
 
