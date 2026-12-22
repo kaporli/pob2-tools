@@ -104,13 +104,13 @@ def test_only_support_rows_reach_the_side_inputs():
 
 def test_a_stat_in_the_vocabulary_of_the_model_is_not_applied_a_second_time(monkeypatch):
     from pob2opt.catalog import elemental_ailments
-    row = ("support:A", "support_pure_shock_shock_duration_+%_final", 50)
-    assert em.read_stats([row]).duration_more["shock"] == F(3, 2)
-    monkeypatch.setattr(elemental_ailments, "VOCAB", {**elemental_ailments.VOCAB, row[1]: ("duration", ("shock",))})
+    row = ("support:A", "support_conduction_chance_to_shock_+%_final", 50)
+    assert em.read_stats([row]).chance_more["shock"] == F(3, 2)
+    monkeypatch.setattr(elemental_ailments, "VOCAB", {**elemental_ailments.VOCAB, row[1]: ("chance", ("shock",))})
     assert row[1] not in support_stats.side("elemental") and row[1] in VOCAB
     inp = em.read_stats([])
     support_stats.apply("elemental", inp, [row])
-    assert inp.duration_more["shock"] == 1 and row not in inp.consumed
+    assert inp.chance_more["shock"] == 1 and row not in inp.consumed
 
 
 def test_every_side_stat_has_a_role_its_model_knows():
