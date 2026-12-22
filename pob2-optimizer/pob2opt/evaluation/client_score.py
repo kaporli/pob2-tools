@@ -128,6 +128,7 @@ class Score:
     charges: dict | None = None  # #298: the charge assumption and what a use consumes; left out of as_dict (and the digest) when None
     buffs: dict | None = None  # #320: what the buff skills changed and what was not read; left out of as_dict (and the digest) when None
     spirit: dict | None = None  # #351: the Spirit pool, what each persistent skill reserves and the verdict; left out of as_dict when None
+    auras: dict | None = None  # #351: what the buff skills changed beyond the hit (defences, recovery, unreserved Life); left out when None
 
     def as_dict(self):
         def plain(x):
@@ -140,7 +141,7 @@ class Score:
             return x
         return {k: plain(getattr(self, k)) for k in self.__dataclass_fields__
                 if (k != "charges" or self.charges is not None) and (k != "buffs" or self.buffs is not None)
-                and (k != "spirit" or self.spirit is not None)}
+                and (k != "spirit" or self.spirit is not None) and (k != "auras" or self.auras is not None)}
 
 
 @dataclass(frozen=True)
@@ -490,7 +491,8 @@ class ClientScorer:
         # #315 (opt-in): the ailments snapshot (catalog.ailments/1) and the skill damage over time rows (catalog.skill_dot/1).
         self.ailments, self.skill_dot = ailments, skill_dot
         self.minions = None  # #351 (opt-in): catalog.minion_stats data for the minion count of minion skills, set by from_client(hashes={'minions': ...})
-        self.spirit = None  # #351 (opt-in): catalog.spirit_reservation/1, set by from_client(hashes={'spirit': ...})
+        self.spirit = None  # #351 (opt-in): catalog.spirit_reservation/2, set by from_client(hashes={'spirit': ...})
+        self.auras = None  # #351 (opt-in): catalog.aura_effects/2, set by from_client(hashes={'auras': ...}): buff effects beyond the hit
         self.elemental = None  # #344 (opt-in): catalog.elemental_ailments/1, set by from_client(hashes={'elemental': ...})
         if ailments is not None and (not isinstance(ailments, dict) or ailments.get("schema") != "catalog.ailments/1"):
             raise ValueError("ailments must be a catalog.ailments/1 snapshot")
@@ -574,10 +576,10 @@ class ClientScorer:
                                 conditions=build.conditions, counts=dict(build.counts))
         return {**{k: _sig(v) if isinstance(v, float) else v for k, v in out.items()}, "mind_over_matter": mom}
 
-    def _leech(self, build, d, b, bound, rate, flags, hand):
+    def _leech(self, build, d, b, bound, rate, flags, hand, extra_raw=()):
         """(report, rates per second) of leech, regeneration and recovery on hit and on kill (opt-in, `combat.leech`, #354)."""
         opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
-        raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
+        raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts) + list(extra_raw)
         scn = self.leech_scenario
         scn = replace(scn, enemy_level=build.enemy_level if build.enemy_level is not None else scn.enemy_level,
                       rarity=build.rarity if build.rarity != "Normal" else scn.rarity)
@@ -689,15 +691,49 @@ class ClientScorer:
                 free.append(b.effect)
             else:
                 auto.append(spirit_module.Reserve(b.effect, b.level, b.supports))
-        report = spirit_module.resolve(self.spirit, tuple(build.reservations) + tuple(auto), raw, info, self.minions)
+        report = spirit_module.resolve(self.spirit, tuple(build.reservations) + tuple(auto), raw, info, self.minions, max_life=d["Life"],
+                                       quality=self.auras["quality"] if self.auras is not None else None)
         report["buff_skills_without_reservation"] = free
         return report
+
+    def _buff_uptimes(self, build):
+        """#351: {effect: share of time on} of the buff skills that are not always on (a declared uptime, or a rate of a timed buff), from
+        `combat.buffs.states` of each buff alone, as the buff states of `score_uptime` weight the hit."""
+        from ..combat import buffs as buffs_module
+        raw, out = self._buff_raw(build), {}
+        for b in build.buffs:
+            u = sum(st.probability for st in buffs_module.states(self.buffs, (b,), raw) if st.buffs)
+            if abs(u - 1) > 1e-12:  # a stacking buff (the Flames) is held in every state
+                out[b.effect] = u
+        return out
+
+    def _aura_report(self, build, aura, d):
+        """#351 (opt-in): what the buff skills changed beyond the hit, and the Presence radius of the build."""
+        from ..combat import aura_effects
+        raw = self.raw_stats(build)
+        out = {"schema": aura_effects.SCHEMA, "presence": aura_effects.presence(self.auras, raw),
+               "effect_on_self_increase": aura_effects.effect_on_self(raw)[1], "routes": [], "total_energy_shield": 0}
+        if aura is not None:
+            routes = [dict(r) for r in aura.report]
+            for r in routes:
+                if (r.get("route") or "").startswith("recovery") and self.leech is None:
+                    r["route"], r["why"] = None, "needs the leech model (leech=)"
+                if (r.get("route") or "").startswith("Energy Shield") and "es_to_mana" in d.get("keystones", {}).get("flags", ()):
+                    r["route"], r["why"] = None, "Eldritch Battery: the build has no Energy Shield"
+            out["routes"] = routes
+            out["total_energy_shield"] = 0 if "es_to_mana" in d.get("keystones", {}).get("flags", ()) else aura.total_energy_shield
+        return out
 
     def _resolve_buffs(self, build):
         """The `combat.buffs.Applied` of the build's buff skills."""
         from ..combat import buffs as buffs_module
         raw = self._buff_raw(build)
-        return buffs_module.resolve(self.buffs, tuple(build.buffs), raw, build.rarity, build.enemy_level, tuple(build.curses))
+        effect = None
+        if self.auras is not None:  # #351: "increased effect of Buffs on you" multiplies the magnitudes (KeywordPopups BuffEffect)
+            from ..combat import aura_effects
+            effect = aura_effects.effect_on_self(raw)
+        return buffs_module.resolve(self.buffs, tuple(build.buffs), raw, build.rarity, build.enemy_level, tuple(build.curses),
+                                    effect_on_self=effect)
 
     @staticmethod
     def _buff_report(applied, build):
@@ -934,6 +970,10 @@ class ClientScorer:
         flask rows and the counts the build declares."""
         from ..combat import conditions as cond
         kw = self.conditions
+        if kw and self.auras is not None:
+            # #351 (opt-in): the Presence radius of the build (KeywordPopups Presence, scaled by Presence area) in place of the base radius.
+            from ..combat import aura_effects
+            kw = {**kw, "presence_metres": aura_effects.presence(self.auras, stats)["metres"]}
         classes = {w["base_id"]: w["class_id"] for w in self.weapons}
         weapons, shield, offhand = [], False, True
         for item in build.items:
@@ -1640,6 +1680,15 @@ class ClientScorer:
             except ValueError as exc:
                 return self._finish(self._refused(["buffs: " + str(exc)]))
             buff_report = self._buff_report(applied_buffs, build)
+        aura = None
+        if self.auras is not None and applied_buffs is not None:
+            # #351 (opt-in): the buff rows a defence total reads, the granted recovery stats and the total Energy Shield.
+            from ..combat import aura_effects
+            from ..catalog.leech import VOCAB as LEECH_VOCAB
+            try:
+                aura = aura_effects.resolve(self.auras, self.buffs, applied_buffs, tuple(LEECH_VOCAB), self._buff_uptimes(build))
+            except ValueError as exc:
+                return self._finish(self._refused(["auras: " + str(exc)]))
         request = self._request(build, enemy, counts, hand, applied_buffs, conditions)
         try:
             res = self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [request], WINDOW_US)
@@ -1654,9 +1703,15 @@ class ClientScorer:
                          self.passives, self.gear, build.resistance_penalty, build.rewards, self.weapons,
                          self.armour, conditions, counts, tuple(build.jewels),
                          self.replay.jewel_index, self.replay.keystone_index, self.replay.round3, tuple(build.choices), build.ascendancy,
-                         item_quality=self.replay.item_quality, defence_stats=defence, rules=self.rules)
+                         item_quality=self.replay.item_quality, defence_stats=defence, rules=self.rules,
+                         extra_rows=aura.defence_rows if aura is not None else ())
         except ValueError as exc:
             return self._finish(self._refused(["defences: " + str(exc)]))
+        aura_report = None
+        if self.auras is not None:
+            aura_report = self._aura_report(build, aura, d)
+            if aura is not None and aura.total_energy_shield and "es_to_mana" not in d.get("keystones", {}).get("flags", ()):
+                d = {**d, "EnergyShield": d["EnergyShield"] + aura.total_energy_shield}
         props = getattr(self.gear, "itemprops", None)
         if props is not None:  # #352, opt-in: an item whose attribute requirements the character does not meet cannot be worn
             try:
@@ -1685,6 +1740,13 @@ class ClientScorer:
                 free_spirit = self._spirit(build, d)
             except ValueError:
                 free_spirit = None  # the condition then falls back to the defence totals
+        life_pool = d["Life"]
+        if aura_report is not None and spirit_report is not None and spirit_report.get("life_reserved_percent"):
+            # #351 (opt-in): reserved Life cannot be used (KeywordPopups Reservation): the hits-to-die pool is the unreserved Life.
+            from ..combat import aura_effects
+            life_pool = aura_effects.unreserved_life(d["Life"], spirit_report["life_reserved_percent"])
+            aura_report["unreserved_life"] = {"maximum_life": d["Life"], "reserved_percent": str(spirit_report["life_reserved_percent"]),
+                                              "unreserved": life_pool}
         _, reward_ignored = class_base.reward_rows(self.index, build.rewards)
         cov, applied, unapplied, refused, partial, _ = coverage_of(
             (b.applied, b.unapplied, b.refused, b.partial), (d["applied"], d["ignored"], d["refused"], d["partial"]),
@@ -1708,7 +1770,7 @@ class ClientScorer:
         mom = "damage_from_mana_first" in flags
         extra = d["mitigation"]["fields"] if defence else {}
         pools = incoming.mitigated(
-            incoming.Defences(d["Life"], d["EnergyShield"], d["Armour"], d["Evasion"], resistances,
+            incoming.Defences(life_pool, d["EnergyShield"], d["Armour"], d["Evasion"], resistances,
                               d.get("armour_elemental", 0), mana=d["Mana"] if mom else 0, mana_share=100 if mom else 0), **extra)
         if flask_rep is not None:  # #332: charm and flask effects change the pools (resistances, reduction, block) by their share of time
             pools = flask_module.apply_defences(pools, flask_rep, build.flask_active,
@@ -1748,7 +1810,7 @@ class ClientScorer:
         if self.leech is not None:
             # Opt-in (#354): leech, regeneration, recovery on hit and on kill. The hits-to-die search becomes a timeline with them.
             try:
-                rep, rates = self._leech(build, d, b, bound, rate, flags, hand)
+                rep, rates = self._leech(build, d, b, bound, rate, flags, hand, aura.recovery if aura is not None else ())
             except ValueError as exc:
                 return self._finish(self._refused(["leech: " + str(exc)]))
             if flask_rep is not None:  # the flask recovery of #332 keeps counting beside it
@@ -1789,7 +1851,7 @@ class ClientScorer:
         return self._finish(Score(
             "scored", reasons, ranked, damage * rate, damage, strike * 100 / b.hit_pct if b.hit_pct else None, rate,
             b.hit_pct, survival, cov, self.threshold, applied, unapplied, refused, partial, self.rule, self.pins,
-            charges=charge_info, buffs=buff_report, spirit=spirit_report))
+            charges=charge_info, buffs=buff_report, spirit=spirit_report, auras=aura_report))
 
 
 def to_candidate(identity, spend, score: Score, seed=0):
@@ -1850,8 +1912,11 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     `+tree` or `+tree-connected`. Optional hashes "item_quality" (catalog.item_quality/1, #305: worn items' "quality" is applied, 0 to the
     client maximum; the rule id gains `+quality`), "socketables" (catalog.socketables/1, #321: the items' `soul_cores` give their client stats by item class, Bonded ones with the Wisdom of the Maji node or a Fox Idol in the item; the rule id gains `+socketables`), "marks" (catalog.mark_effects/1, needs round3: the enemy state ("Marked", effect id)) and
     "buffs" (catalog.skill_buffs/1, #320: a build may carry `combat.buffs.BuffSkill` values; the rule id gains `+buffs`) and
-    "spirit" (catalog.spirit_reservation/1, #351: the Spirit pool, what persistent skills reserve and a refusal when the reservation exceeds
+    "spirit" (catalog.spirit_reservation/2, #351: the Spirit pool, what persistent skills reserve and a refusal when the reservation exceeds
     the pool; `Build.reservations` and the reserving skills of `Build.buffs`; the rule id gains `+spirit`) and
+    "auras" (catalog.aura_effects/2, #351: the buff rows of `Build.buffs` reach the defences, granted recovery stats the leech model, "Total
+    Maximum Energy Shield" the pool, the effect of buffs on you scales them, the Presence radius of the build replaces the base radius in
+    `score_uptime`, and reserved Life leaves the hits-to-die pool; `Score.auras` reports it; the rule id gains `+auras`) and
     "flasks" (catalog.flasks/1, #332: a build may carry `combat.flasks.Item`s; the flask effects change the pools, the flask recovery the
     survival timeline and `score_uptime` takes the flask uptimes; the rule id gains `+flasks`).
     "leech" (catalog.leech/1, #354: leech, regeneration, recovery on hit and on kill in `survival["recovery"]`, and the survival timeline with
@@ -1983,7 +2048,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("socketables",) if "socketables" in hashes else ()) + (("item_properties",) if "item_properties" in hashes else ())
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()))
-    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry") if k in hashes)  # #338, #351, #361, opt-in pins
+    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras") if k in hashes)  # #338, #351, #361, opt-in pins
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
@@ -2021,6 +2086,11 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         from ..catalog import spirit_reservation
         scorer.spirit = spirit_reservation.load(spirit_reservation.capture(install, tools), hashes["spirit"])
         scorer.rule += spirit_module.SUFFIX
+    if "auras" in hashes:  # #351, opt-in: buff effects beyond the hit (defences, recovery, effect on self, Presence radius, unreserved Life)
+        from ..catalog import aura_effects as aura_catalog
+        from ..combat import aura_effects
+        scorer.auras = aura_catalog.load(aura_catalog.capture(install, tools), hashes["auras"])
+        scorer.rule += aura_effects.SUFFIX
     if "elemental" in hashes:  # #344, opt-in: shock, chill, freeze and electrocute (`score_elemental`)
         from ..catalog import elemental_ailments
         scorer.elemental = elemental_ailments.load(elemental_ailments.capture(install, tools), hashes["elemental"])
