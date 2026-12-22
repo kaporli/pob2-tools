@@ -221,7 +221,7 @@ def main(argv=None):
     def on_target(stats=(), nodes=(), mod=None, own=("FlammabilityPlayer",)):
         return sc.score_curses(caster(own, tuple(nodes), items=armed(mod)), enemy, curses.Scenario(stats=stats))
 
-    MORE = [(s, mark) for s in marks.claims()] + [(s, cursed) for s in self_curses.scenario_claims()]
+    MORE = [(s, mark) for s in marks.claims(())[1]] + [(s, cursed) for s in self_curses.scenario_claims()]
     MORE += [(self_curses.REFLECTED, lambda **k: cursed(own=("EnfeeblePlayer",), **k))]
     MORE += [(s, on_target) for s in (curses.CURSED_TAKEN, curses.CURSED_INTIMIDATED, curses.PER_ENEMY_CURSE, *curses.SPELL_GAIN)]
     MORE += [(s, lambda **k: on_target(own=(), **k)) for s in curses.ON_HIT]
