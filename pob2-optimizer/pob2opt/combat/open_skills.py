@@ -27,6 +27,11 @@ ALWAYS_HIT = frozenset({"global_always_hit", "base_skill_cannot_be_avoided_by_do
 READ = frozenset(_STAT) | frozenset(STAT_MAP) | {AREA_STAT, NO_DAMAGE} | ALWAYS_HIT
 
 
+def partial_claims():
+    """{stat id: (reader, reason)} of the skill stats read for the coverage map. They count only for a stat set the hit scores."""
+    return {s: ("combat.open_skills", "read as a hit chance of 100, only for a stat set the hit model scores") for s in sorted(ALWAYS_HIT)}
+
+
 class Open:
     """The loaded `catalog.open_skills` snapshot as the hit and the scorer use it."""
 
@@ -37,19 +42,19 @@ class Open:
         self.skills = snapshot["skills"]
 
     @staticmethod
-    def _stats(weapon, mods):
-        return [x["stat_id"] for row in weapon["implicit_rows"] for x in mods[row]["stats"]] if weapon else []
+    def _stats(worn, mods):
+        return sorted({(w["base_id"], x["stat_id"]) for w in worn for row in w["implicit_rows"] for x in mods[row]["stats"]})
 
-    def lucky(self, weapon, mods):
-        """{damage type: rolls} of the worn weapon. The stat is not local: it holds for spells too."""
-        return {LUCKY[s]: self.rolls for s in self._stats(weapon, mods) if s in LUCKY}
+    def lucky(self, worn, mods):
+        """{damage type: rolls} of the worn weapons. The stat is not local: it holds for spells and for the other hand too."""
+        return {LUCKY[s]: self.rolls for _, s in self._stats(worn, mods) if s in LUCKY}
 
-    def base_rows(self, weapon, mods, attack):
-        """(applied rows, refused rows) of the worn base. An attack reads the hidden damage stats; a spell reads none of them and
-        they do not concern it."""
+    def base_rows(self, worn, mods):
+        """(applied rows, refused rows) of the worn weapon bases. The hidden base damage stats belong to the attack of their own
+        weapon, which reads them: they are no rows."""
         applied, refused = [], []
-        for stat in self._stats(weapon, mods):
-            source = "base:" + weapon["base_id"]
+        for base, stat in self._stats(worn, mods):
+            source = "base:" + base
             if stat in LUCKY:
                 applied.append((source, stat, "FLAG", 1))
             elif stat not in implicits._CONVERSIONS and stat not in implicits._ADDED:

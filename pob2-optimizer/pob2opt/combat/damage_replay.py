@@ -760,7 +760,7 @@ class DamageReplay:
                 opened = self.open_skills
                 raw = spell if not attack else weapon_ranges(weapon, self._mods, req.neutral_weapon_stats) if opened is None else (
                     weapon_ranges(weapon, self._mods, req.neutral_weapon_stats | opened.neutral, opened.display))
-            mods = character = weapon_crit = None
+            mods = character = weapon_crit = lucky = None
             if self._v4:
                 local = block is not None and attack
                 if attack and not req.base_damage:
@@ -792,7 +792,9 @@ class DamageReplay:
                     character["counts"] = tuple(sorted({(c, req.counts[c]) for e in mods.enabled for c in e[4]
                                                         if modifiers.is_counted(c)}))
                 if self.open_skills is not None:
-                    read, unread = self.open_skills.base_rows(weapon, self._mods, attack)
+                    worn = [self._weapons[(b["base_id"],)] for b in char.local.values()]
+                    read, unread = self.open_skills.base_rows(worn, self._mods)
+                    lucky = self.open_skills.lucky(worn, self._mods)
                     character["applied"] = tuple(character["applied"]) + tuple(read)
                     character["refused"] += tuple(unread)
             if mods is not None and mods.flat and not req.base_damage:
@@ -837,7 +839,7 @@ class DamageReplay:
                                   increased=(tuple(mods.inc) if mods else ()) + tuple(req.extra_increased),
                                   more=(tuple(mods.more) if mods else ()) + tuple(req.extra_more), character=character, scope=scope,
                                   rules=self._rules,
-                                  lucky=self.open_skills.lucky(weapon, self._mods) if self.open_skills is not None else None)
+                                  lucky=lucky)
             before = int(sum(dict(details.before).values()))
             # typed-hit/3 judges positivity on the unscaled range, before supports, hit chance and crit.
             # Earlier rules keep their floored expected value so their results do not change.

@@ -224,13 +224,11 @@ SUPPORT_BUCKETS = ("neutral", "ignored", "gate")
 def skill_claims():
     """{stat id: reader} the engine reads from a skill's own stat sets."""
     from pob2opt.catalog import damage_levels, skill_charges, skill_conversions, skill_geometry
-    from pob2opt.combat import open_skills
     out = {s: "skill damage levels" for s in damage_levels._STAT}
     out.update({s: "skill conversions" for s in skill_conversions.STAT_MAP})
     out[skill_conversions.AREA_STAT] = "skill conversions (area flag)"
     out.update({s: "skill geometry" for s in skill_geometry.STATS_4 + skill_geometry.FLAGS})
     out.update({s: "skill charges" for s in skill_charges.STATS})
-    out.update({s: "open skills: hit chance 100" for s in open_skills.ALWAYS_HIT})
     return out
 
 
@@ -408,8 +406,9 @@ def delivery_claims():
     """(modeled, partial, skill, support): the stats the opt-in delivery model (`combat.delivery`, `ClientScorer.score_delivery`, #361)
     consumes. modeled: {stat id: reader}; partial, skill and support: {stat id: (reader, reason)}. A stat read only in a case (a skill
     kind, the Projectile type, a skill that can chain, an area or a contact use, a support that can support the skill) is partial."""
-    from pob2opt.combat import delivery
-    return (delivery.claims(), delivery.partial_claims(), {x: (delivery.READER, delivery.SKILL_ONLY) for x in delivery.SKILL_STATS},
+    from pob2opt.combat import delivery, open_skills
+    return (delivery.claims(), delivery.partial_claims(),
+            {**{x: (delivery.READER, delivery.SKILL_ONLY) for x in delivery.SKILL_STATS}, **open_skills.partial_claims()},
             {x: (delivery.READER, delivery.SUPPORT_ONLY) for x in delivery.SUPPORT_STATS})
 
 

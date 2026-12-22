@@ -34,7 +34,7 @@ A later stat set has the stats of the primary set without its `IgnoredStats`, an
 - Opt-in, because the default refuses these bases in the pinned parity set, and three of its rows would change.
 - `gaps` is outside the coverage. Counting it would lower the coverage of every skill that is already accepted.
 - An even spread between the ends of the damage range, as the plain mean has. The Lucky rule reads the final physical part, so it holds for
-  spells too: the stat is not local.
+  spells and for the hits of the other hand: the stat is not local.
 - The coverage of a base that already scored can fall with the opt-in (its skipped implicits are now listed). Its dps changes only by rules 3, 5
   and 6.
 

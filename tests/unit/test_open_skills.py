@@ -89,6 +89,14 @@ def test_lucky_physical_damage_is_the_mean_of_the_better_of_two_rolls():
     assert ("base:bow1", LUCKY, "FLAG", 1) in [tuple(r) for r in lucky.applied]
 
 
+def test_every_worn_base_is_read():
+    mods = {0: {"stats": [{"stat_id": LUCKY}]}, 1: {"stats": [{"stat_id": DEFLECT}, {"stat_id": FIRE}]}}
+    worn = [{"base_id": "a", "implicit_rows": [1]}, {"base_id": "b", "implicit_rows": [0]}]
+    o = Open(snapshot())
+    assert o.lucky(worn, mods) == {"physical": 2} and o.lucky(worn[:1], mods) == {} == o.lucky([], mods)
+    assert o.base_rows(worn, mods) == ([("base:b", LUCKY, "FLAG", 1)], [("base:a", DEFLECT, BASE_STATS[DEFLECT])])
+
+
 def test_a_damage_range_that_starts_at_zero_is_kept_only_when_opened():
     assert score(scorer(implicits=(), damage_min=0)).status == "refused"
     opened = score(scorer(implicits=(), damage_min=0, opened=snapshot()))

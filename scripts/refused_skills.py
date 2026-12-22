@@ -38,6 +38,7 @@ ATTACKS = {"Spear": "MeleeSpearPlayer", "One Hand Sword": "Melee1HSwordPlayer", 
 OWNERS = {"minions and companions": "engine/minions2", "totems, ballistae and banners": "engine/deployables2",
           "traps and mines": "engine/deployables2", "triggers and meta skills": "engine/triggers3",
           "curses, marks and warcries": "engine/curses"}
+BASE_OWNERS = {"TrapTool": "engine/deployables2", "Crossbow": "engine/deployables2"}  # read there for traps and ballistae only
 RESOURCE_TYPES = {"Banner", "CanGainGlory", "ComboStacking"}
 SET_REASONS = ("invalid damage stats", "ignores damage stats")
 # What a skill without a hit of its own needs before it can score: the first type that matches.
@@ -83,9 +84,12 @@ def item(base):
     return ({"slot": "Weapon 1", "base_id": base, "mods": [], "quality": 0},) if base else ()
 
 
-def try_score(scorer, skill, level, part=1, base=None, **kw):
+def run(scorer, skill, level, part=1, base=None):
+    return scorer.score(cs.Build(CHARACTER, LEVEL, skill, level, items=item(base), part=part, rewards=None), ENEMY)
+
+
+def reason_of(s):
     """"scored" or the reasons, as the scorer gives them."""
-    s = scorer.score(cs.Build(CHARACTER, LEVEL, skill, level, items=item(base), part=part, rewards=None, **kw), ENEMY)
     return "scored" if s.status == "scored" else "; ".join(s.reasons)
 
 
@@ -140,7 +144,7 @@ def owner_of(tags, stats, parts):
 
 
 def layers(scorer, snaps):
-    """{effect id: opt-in entries of origin/main that take the skill, with what a buff skill gives there}."""
+    """{effect id: opt-in entries of main that take the skill}. Only `Build.buffs` is run; the others are the skills of their snapshot."""
     out = defaultdict(list)
 
     def level(sets):  # the highest level every stat set of the skill has
@@ -162,17 +166,17 @@ def layers(scorer, snaps):
         unread = sorted({x["stat"] for x in rep["skills"][0]["statements"] if not x["read"] and "row" not in x})
         out[eid].append(f"Build.buffs: {rows + more} rows, not read: {', '.join(unread) or 'none'}")
     for eid in snaps["deployables"]["deployers"]:
-        out[eid].append("score_deployed")
+        out[eid].append("score_deployed: in its snapshot, not run")
     for s in snaps["minions"]["skills"]:
-        out[s["id"]].append("minion model (combat.minions)")
+        out[s["id"]].append("combat.minions: in its snapshot, not run")
     for eid in {r["effect_id"] for r in snaps["skill_dot"]["rows"]}:
-        out[eid].append("score_ailments dot_skills")
+        out[eid].append("score_ailments dot_skills: in its snapshot, not run")
     for eid, s in snaps["curse_warcry"]["skills"].items():
         if "AppliesCurse" in s["types"]:
-            out[eid].append("score_curses")
+            out[eid].append("score_curses: in its snapshot, not run")
         if s.get("empowers"):
-            out[eid].append("score_warcry")
-    out["EclipsePlayer"].append("score_eclipse")
+            out[eid].append("score_warcry: in its snapshot, not run")
+    out["EclipsePlayer"].append("score_eclipse: made for it, not run")
     return out
 
 
@@ -207,7 +211,7 @@ def census(install, tools):
             for part in range(1, sets + 1):
                 got = defaultdict(list)
                 for c in usable or [None]:
-                    got[try_score(scorer, eid, level, part, bases.get(c))].append(c)
+                    got[reason_of(run(scorer, eid, level, part, bases.get(c)))].append(c)
                 parts[str(part)] = {r: [c for c in cl if c] for r, cl in sorted(got.items())}
             row[when] = parts
         stats = {s for st in opened.skills.get(eid, ()) for s in st[1]}
@@ -225,10 +229,15 @@ def census(install, tools):
     weapons = {}
     for (base,), w in sorted(replay._weapons.items()):
         attack = ATTACKS.get(w["class_id"])
-        row = {"class": w["class_id"], "attack": attack}
-        for when in ("before", "after"):
+        row = {"class": w["class_id"], "attack": attack, "before": "no skill can use the class", "after": "no skill can use the class"}
+        for when in ("before", "after") if attack else ():
             switch(when == "after")
-            row[when] = try_score(scorer, attack, skills[attack]["level"], base=base) if attack else "no skill can use the class"
+            s = run(scorer, attack, skills[attack]["level"], base=base)
+            row[when] = reason_of(s)
+        if row["after"] == "scored":
+            row.update(ranked=s.ranked, unread={r[1]: r[2] for r in s.refused if r[0].startswith("base:")})
+        elif w["class_id"] in BASE_OWNERS:
+            row["owner"] = BASE_OWNERS[w["class_id"]]
         weapons[base] = row
     return {"schema": SCHEMA, "pins": pins, "skills": skills, "bases": weapons}
 
@@ -246,6 +255,7 @@ def summary(data):
             groups[main_reason(get(row))].append(eid)
         weapon = Counter(group_of(r[when]) for r in bases.values())
         out[when] = {"skills_scored": len(groups.pop("scored", ())), "bases_scored": weapon.pop("scored", 0),
+                     **({"bases_ranked": sum(r.get("ranked", False) for r in bases.values())} if when == "after" else {}),
                      "stat_sets_scored": sum("scored" in p for r in skills.values() for p in get(r).values()),
                      "skills": {g: {"count": len(v), "owners": dict(sorted(Counter(skills[e]["owner"] or "open" for e in v).items())),
                                     **({"requirements": dict(Counter(str(skills[e]["requirement"]) for e in v).most_common())}
