@@ -1,0 +1,167 @@
+"""The dps a build can pay for (#316, opt-in): `ClientScorer.score_mana(build, enemy)`. Spec: docs/specs/mana-pace.md.
+
+The community score uses the skill at its full rate for the whole fight. Here the rate is what the Mana pool, the recovery and the cost of a
+use allow over the fight window (`combat.resource_pace`), so maximum Mana, Mana recovery and cost stats change the dps. A cost paid in Life
+is paced by the Life pool the same way and is taken from the survival. `score()` and every pinned digest are unchanged.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field, replace
+from fractions import Fraction
+
+from ..catalog import socket_rows
+from ..combat import leech as leech_module, mana_model, modifiers, resource_pace as pace, skill_timing_mods as tm
+from ..domain.identity import content_hash
+
+SCHEMA = "evaluation.mana_score/1"
+SUFFIX = "+mana-pace"
+NOT_MODELLED = (
+    "Mana the enemy's hits take (Mind Over Matter) and Mana spent on skills are scored apart: neither lowers the pool of the other",
+    "Mana flasks, leech, recovery on hit and on kill count only with their opt-in snapshots (flasks, leech)",
+    "costs that grow with maximum Mana, and Energy Shield, Rage or Ward costs, are not paced",
+)
+POOL_NAMES = {"base_maximum_mana": ("Mana",), "maximum_mana_+%": ("Mana",),
+              pace.CONVERT: ("ManaCostConvertedToLife",), **{s: (s,) for s in (*pace.FREE_USE, *pace.NO_COST)}}
+
+
+@dataclass(frozen=True)
+class ManaScore:
+    """community: the `Score` at the full use rate. share: the part of that rate the pools pay for over the window. dps, rate: community x
+    share. mana, life: the pool, the cost and recovery per second at the full rate, the pool's own share and the seconds until it is empty.
+    survival: with the Life the skill costs taken from the pool between the enemy's hits (the community's when it costs none)."""
+
+    community: object
+    status: str = "scored"
+    dps: Fraction | None = None
+    rate: Fraction | None = None
+    share: Fraction | None = None
+    mana: dict = field(default_factory=dict)
+    life: dict = field(default_factory=dict)
+    survival: dict | None = None
+    consumed: tuple = ()
+    moved: tuple = ()
+    coverage: Fraction = Fraction(0)
+    ranked: bool = False
+    reasons: tuple = ()
+    not_modelled: tuple = ()
+    rule: str = ""
+    digest: str = ""
+
+    def as_dict(self):
+        out = {f: _plain(getattr(self, f)) for f in self.__dataclass_fields__ if f != "community"}
+        return {"schema": SCHEMA, **out, "community_digest": self.community.digest}
+
+
+def _plain(x):
+    if isinstance(x, Fraction):
+        return str(x)
+    if isinstance(x, float) and not math.isfinite(x):
+        return str(x)
+    if isinstance(x, dict):
+        return {str(k): _plain(v) for k, v in x.items()}
+    if isinstance(x, (tuple, list)):
+        return [_plain(i) for i in x]
+    return x
+
+
+def _sig(x):
+    return x if x is None else float(f"{float(x):.12g}")
+
+
+def _mana_gain(scorer, build, probe, paid, raw, attack):
+    """(passive, gained) Mana per second: from the leech model's recovery when it ran, else regeneration and the gains of `mana_model`."""
+    survival, rate = probe["survival"], probe["rate"]
+    if "recovery" in survival:
+        r = survival["recovery"]
+        gained = float((r["leech"].get("mana") or {}).get("rate", 0.0)) + float(r["on_hit"]["mana"])
+        return float(r["mana_per_s"]) - gained, gained
+    got = modifiers.collect(scorer.passives, scorer.gear, scorer.weapons, tuple(build.nodes), tuple(build.items), scope="all",
+                            jewels=tuple(build.jewels), jewel_index=scorer.replay.jewel_index,
+                            **modifiers.options_of(scorer.passives, build.class_name, build.ascendancy))
+    b, bound = probe["breakdown"], probe["bound"]
+    out = mana_model.report(scorer.rules, probe["totals"]["Mana"], got.rows, raw, probe["flags"], paid=bound.amount,
+                            cost={**paid, "mana_increase": 0, "mana_efficiency": 0}, drain_per_minute=bound.rate_per_minute or 0,
+                            rate=rate, attack=attack, physical_per_use=dict(b.after).get("physical", Fraction(0)), hit_pct=b.hit_pct or 0,
+                            conditions=build.conditions, counts=dict(build.counts))
+    reg = mana_model.regeneration(scorer.rules, probe["totals"]["Mana"], got.rows, probe["flags"], build.conditions, dict(build.counts))
+    # `regeneration` rounds to 0.1 for the report; the pace uses the rate itself
+    regen = 0.0 if reg["no_regeneration"] else reg["base"] * max(1 + reg["increase"] / 100, 0) * reg["more"]
+    flask = float(survival["flasks"]["mana_per_s"]) if "flasks" in survival else 0.0
+    return regen + flask, float(out["leech"]) + float(out["on_hit"])
+
+
+def _life_gain(survival):
+    if "recovery" in survival:
+        r = survival["recovery"]
+        gained = float((r["leech"].get("life") or {}).get("rate", 0.0)) + float(r["on_hit"]["life"])
+        return float(r["life_per_s"]) - gained, gained
+    return (float(survival["flasks"]["life_per_s"]) if "flasks" in survival else 0.0), 0.0
+
+
+def _survival(scorer, enemy, probe, spent_per_s):
+    """The survival with the Life spent on the skill taken out between the enemy's hits."""
+    survival, hit = probe["survival"], probe["enemy_hit"]
+    if not spent_per_s or hit.hit_rate is None:
+        return survival
+    r = survival.get("recovery") or {}
+    passive, gained = _life_gain(survival)
+    rates = {"life": passive + gained - spent_per_s, "mana": float(r.get("mana_per_s", 0.0)), "energy_shield": float(r.get("energy_shield_per_s", 0.0))}
+    tl = leech_module.survives(probe["pools"], hit, scorer.rules, enemy.window_s, rates, float(r.get("energy_shield_recharge_per_s", 0.0)),
+                               float(r.get("energy_shield_recharge_delay_s", 0.0)))
+    return {**survival, "survives": tl["survives"], "life_spent_per_s": _sig(spent_per_s),
+            "life_cost_timeline": {"died_at_s": _sig(tl["died_at_s"]), "life_left": _sig(tl["life_left"])}}
+
+
+def score_mana(scorer, build, enemy):
+    rule = scorer.rule + SUFFIX
+    probe = {}
+    community = scorer._score(build, enemy, probe)
+
+    def refused(*reasons):
+        return ManaScore(community, "refused", reasons=reasons, rule=rule)
+    if community.status != "scored":
+        return refused("community score refused", *community.reasons)
+    if build.hands:
+        probe = {}
+        scorer._score_one(build, enemy, probe, hand=build.hands[0])
+    if build.charges is not None:
+        return refused("mana: a charge method (Build.charges) is not read")
+    bound, rate, flags = probe["bound"], float(community.rate), probe["flags"]
+    probe["rate"] = community.rate
+    tags = scorer.replay.skill_tags(build.skill)
+    attack = "Attack" in tags
+    raw = socket_rows.raw_stats(scorer.gear, build.items, scorer.raw_stats(build))
+    mods = tm.read(raw, tags, attack, flags)
+    mods["converted_pct"] = min(100, max(0, mods["converted_pct"] + sum(v for _, s, v in raw if s == pace.CONVERT)))
+    movement = bool({"Movement", "Travel"} & set(tags))
+    free_cost = any(v and s in pace.NO_COST and (pace.NO_COST[s] is None or movement) for _, s, v in raw)
+    if free_cost:
+        mods["no_mana_cost"] = True
+    paid = tm.cost(bound.amount or 0, mods)
+    drain = 0.0 if free_cost else (bound.rate_per_minute or 0) / 60
+    passive, gained = _mana_gain(scorer, build, probe, paid, raw, attack)
+    life_passive, life_gained = _life_gain(probe["survival"])
+    free = pace.free_use(raw, spell="Spell" in tags, melee=attack and "Melee" in tags)
+    totals = probe["totals"]
+    mana = pace.Resource(float(totals["Mana"]), paid["mana"], drain, passive, gained)
+    life = pace.Resource(float(max(totals["Life"] - 1, 0)), paid["life"], 0.0, life_passive, life_gained)
+    window = float(enemy.window_s)
+    shares = {"mana": pace.share(mana, rate, window, bool(free)), "life": pace.share(life, rate, window)}
+    got = Fraction(repr(_sig(min(shares.values()))))
+
+    def shown(name, res):
+        empty = pace.seconds_to_empty(res, rate)
+        return {"pool": res.pool, "cost_per_use": res.per_use, "cost_per_s": _sig(res.per_use * rate + res.drain),
+                "recovery_per_s": _sig(res.passive), "recovery_from_use_per_s": _sig(res.gained), "share": _sig(shares[name]),
+                "seconds_to_empty": None if (free and name == "mana") else _sig(empty)}
+    names = {**{s: tm.ROW_NAMES.get(s, ()) for s in tm.VOCAB}, **POOL_NAMES}
+    pays_mana, pays_life = bool(bound.amount or drain), bool(paid["life"])
+    consumed = [t for t in mods["consumed"] if tm.VOCAB[t[1]] == "cost" and (pays_mana or pays_life)]
+    if pays_mana or pays_life:
+        consumed += [(src, s, v) for src, s, v in raw if s == pace.CONVERT or s in free or (s in pace.NO_COST and free_cost)]
+    cov, moved = scorer._count_consumed(community, consumed, names)
+    out = ManaScore(community, "scored", community.dps * got, community.rate * got, got, shown("mana", mana), shown("life", life),
+                    _survival(scorer, enemy, probe, paid["life"] * rate * float(got)), tuple(consumed), moved, cov, cov >= scorer.threshold,
+                    (), NOT_MODELLED, rule)
+    return replace(out, digest=content_hash(out.as_dict()))

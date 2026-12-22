@@ -552,6 +552,18 @@ class ClientScorer:
         from . import deployed_score
         return deployed_score.score_deployed(self, build, enemy, scenario)
 
+    def score_mana(self, build: Build, enemy: EnemyProfile):
+        """The dps the build's Mana (and Life, for a skill that costs Life) can pay for over the fight window (#316, opt-in). See
+        `evaluation.mana_score`."""
+        from . import mana_score
+        return mana_score.score_mana(self, build, enemy)
+
+    def score_hit_taken(self, build: Build, enemy: EnemyProfile):
+        """The hits to die counted hit by hit with the defence stats that depend on the hit or the state, and the Thorns damage (#316, opt-in).
+        An `incoming.SourcedHit` in the enemy profile declares the kind of hit. See `evaluation.hit_taken_score`."""
+        from . import hit_taken_score
+        return hit_taken_score.score_hit_taken(self, build, enemy)
+
     curse_warcry = None  # #368 (opt-in): the catalog.curse_warcry/1 snapshot, set by `from_client` for a "curse_warcry" hash
 
     def score_curses(self, build: Build, enemy: EnemyProfile, scenario=None):
@@ -1948,6 +1960,7 @@ class ClientScorer:
             probe.update(crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill), breakdown=b, strikes=bound.strikes, bound=bound, flags=flags, rate=rate,
                          totals={**{k: d[k] for k in ("Life", "Mana", "EnergyShield", "Spirit", "Armour", "Evasion")}, **d["attributes"]},
                          resist={name: v["capped"] for name, v in d["resistances"].items()},
+                         resist_total={name.lower(): (v["total"], v["max"]) for name, v in d["resistances"].items()},
                          survival=survival,
                          ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes),
                          pools=pools, enemy_hit=hit, spirit=free_spirit)

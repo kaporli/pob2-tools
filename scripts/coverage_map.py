@@ -384,6 +384,13 @@ def leech_claims():
     return leech.claims(), leech.partial_claims()
 
 
+def defence3_claims():
+    """{stat id: (status, reader)} of the mod and passive stats two opt-in scores read (#316): `score_mana` (the Mana pool, recovery and cost
+    set the use rate) and `score_hit_taken` (damage taken by state and kind of hit, Thorns). modeled_declared: needs a declared condition."""
+    from pob2opt.combat import hit_taken, resource_pace, thorns
+    return {**{s: ("modeled", r) for s, r in resource_pace.claims().items()}, **hit_taken.claims(), **thorns.claims()}
+
+
 def charge_claims():
     """The charge and Rage stats the opt-in uptime score consumes (`combat.charge_economy`, `ClientScorer.score_uptime`, #363):
     (modeled, partial) as {stat id: reader} and {stat id: (reader, reason)}. Skill stats of the same ids are not claimed (the uptime
@@ -607,6 +614,7 @@ def analyse(data, lex_version=2):
     claims_itemprops = itemprop_claims(data["stats"])
     claims_leech, claims_leech_partial = leech_claims()
     claims_charge, claims_charge_partial = charge_claims()
+    claims_defence3 = defence3_claims()
     claims_spirit = spirit_claims()
     claims_aura_skill = aura_skill_claims(data.get("auras"))
     claims_delivery, claims_delivery_partial, claims_delivery_skill, claims_delivery_support = delivery_claims()
@@ -638,6 +646,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_cw[stat], "")
             elif stat in claims_cw_partial:
                 memo[stat] = ("partial", *claims_cw_partial[stat])
+            elif stat in claims_defence3:
+                memo[stat] = (*claims_defence3[stat], "")
             elif stat in claims_timing_mod:
                 memo[stat] = ("modeled", claims_timing_mod[stat], "")
             elif stat in claims_timing_partial:
@@ -864,7 +874,7 @@ def analyse(data, lex_version=2):
             units.append({"category": "passives", "entity": n["id"], "group": group, "stat": "<grants a skill>",
                           "status": "missing", "reader": "", "reason": "node grants a skill",
                           "family": "granted skills and slots"})
-    claimed = [claims_skill, claims_gear, claims_leech_partial, claims_leech, claims_delivery, claims_delivery_partial,
+    claimed = [claims_defence3, claims_skill, claims_gear, claims_leech_partial, claims_leech, claims_delivery, claims_delivery_partial,
                claims_delivery_skill, claims_delivery_support, claims_timing_mod, claims_timing_partial, claims_timing_skill,
                claims_elemental, claims_trigger, claims_minion_skill, claims_minion_mod, stun_modeled, stun_partial, flask_own,
                flask_global, flask_part_own, flask_part_global, dep["stats"], dep["mod_stats"], dep["support_stats"],
