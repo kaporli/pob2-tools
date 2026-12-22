@@ -157,7 +157,7 @@ def score_mark(scorer, build, enemy, scenario):
         else:
             name, hits, landing = _fill(scorer, build, p_marked, raw, stats, effect)
             acts, time, first = M.by_hits(hits, landing, duration, most)
-            info.update(activated_by=name, hits_to_activate=hits)
+            info.update(activated_by=name if acts else None, hits_to_activate=hits)
             read += [s for s in (M.FREEZE_MORE, M.ELECTROCUTE_INC, M.IMMOBILISE_INC) if s in stats]
             if acts:
                 b_start = use + first

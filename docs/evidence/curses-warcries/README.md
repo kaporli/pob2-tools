@@ -34,12 +34,14 @@ Second part (marks, curses on hit and on the player), before is main at 116ce3d:
 
 | | Before | After |
 |---|---|---|
-| Family "curses, marks and warcries" | 120 of 674 (17.80%) | 175 of 674 (25.96%) |
-| Family, partial / modeled_declared / missing | 86 / 7 / 446 | 128 / 37 / 331 |
-| Overall modeled | 9220 of 28867 (31.94%) | 9275 of 28867 (32.13%) |
-| Overall partial / modeled_declared | 1422 / 230 | 1464 / 260 |
-| Balanced | 26.81% | 26.96% |
+| Family "curses, marks and warcries" | 120 of 674 (17.80%) | 174 of 674 (25.82%) |
+| Family, partial / modeled_declared / missing | 86 / 7 / 446 | 129 / 37 / 331 |
+| Overall modeled | 9220 of 28867 (31.94%) | 9274 of 28867 (32.13%) |
+| Overall partial / modeled_declared | 1422 / 230 | 1465 / 260 |
+| Balanced | 26.81% | 26.95% |
 
+* Marks in `real-score.json`: Sniper's Mark lowers the score of the slow mace hit (8.01 to 7.68): one crit in three marks does not pay 0.5 s of use. The other marks
+  are scored on a caster with 50 or 100 times its bare damage, which stands for gear: without it the bar never fills, and the mark only costs its use time.
 * 30 units of curses on the player are `modeled_declared` and not in the coverage number: the curse is declared by the scenario.
 * About 85 of the units still missing are movement while acting (`can_perform_skill_while_moving` and three stats of movement speed, 21 each), and about 40 are display and
   rule flags: neither is a rule of this family.

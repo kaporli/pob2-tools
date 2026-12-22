@@ -161,7 +161,8 @@ def main(argv=None):
                 out["sensitivity"][f"{stat} [{sid}]"] = {"refused": str(exc)}
                 continue
             out["sensitivity"][f"{stat} [{sid}]"] = {"before": key(before), "after": key(after), "reasons": list(after.reasons)}
-    ice = cs.Build("Witch", 90, "IceNovaPlayer", 20, rewards=None, enemy_level=82)
+    # A bare caster never fills the bar of a level 82 monster: 50 times the damage stands for its gear (100 for the 4 seconds of Assassin's Mark).
+    ice = cs.Build("Witch", 90, "IceNovaPlayer", 20, rewards=None, enemy_level=82, extra_more=((4900, None),))
 
     # The enemy's accuracy needs a player with evasion.
     light = tuple({"slot": slot, "base_id": max((b for b in sc.armour.values() if b["item_class"] == kind), key=lambda b: (b["evasion"], b["id"]))["id"], "mods": []}
@@ -174,12 +175,12 @@ def main(argv=None):
 
     shock = (("declared", "base_lightning_damage_can_electrocute", 1),)  # by itself lightning damage builds up no electrocute
     for eff in MARKS:
-        got = (mark(eff, shock, base=replace(ice, skill="SparkPlayer")) if eff == "VoltaicMarkPlayer" else mark(eff, base=None if eff == "SnipersMarkPlayer" else ice))
+        got = (mark(eff, shock, base=replace(ice, skill="SparkPlayer")) if eff == "VoltaicMarkPlayer" else mark(eff, base={"SnipersMarkPlayer": None, "AssassinsMarkPlayer": replace(ice, extra_more=((9900, None),))}.get(eff, ice)))
         d = got.as_dict()
         out["marks"][eff] = {"status": got.status, "reasons": d["reasons"], "without": str(got.community.dps), "dps": d["dps"], "mark": d["mark"], "digest": d["digest"]}
-        print(eff, got.status, *got.reasons, float(got.community.dps), float(got.dps or 0))
-    if out["marks"]["SnipersMarkPlayer"]["status"] != "scored" or out["marks"]["FreezingMarkPlayer"]["status"] != "scored":
-        failed.append("Sniper's Mark on a mace hit, Freezing Mark on Ice Nova")
+        print(eff, got.status, *got.reasons, float(got.community.dps), float(got.dps or 0), *(f"{k} {float(got.mark.get(k) or 0):.3f}" for k in
+              ("activations_per_cycle", "marked_s", "cycle_s", "buff_s")))
+    failed += [f"{e}: not activated" for e in MARKS[:4] if not F(out["marks"][e]["mark"].get("activations_per_cycle", 0)) > 0]
     for eff, stat in (("SnipersMarkPlayer", marks.CRIT_BONUS), ("SnipersMarkPlayer", marks.DURATION_BASE)):
         lv = sc.curse_warcry["skills"][eff]["levels"]["20"]["stats"]
         before, keep = mark(eff), lv[stat]
