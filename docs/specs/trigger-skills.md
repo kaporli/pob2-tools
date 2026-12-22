@@ -91,8 +91,8 @@ the spell's other increased damage (100 + 400 percent is x6, not x10) and `trigg
    gem level and the supports in one pool, more and doubled multiply. Conditional ones ("if crit recently", "on full mana", "per spell crit
    recently") are not read.
 9. Enemy rarity and level are declared; Unique power is the client's fixed 20.
-10. Shocks per second = landed hits per second x the elemental model's chance to Shock per hit; Freezes per second = 1 / the elemental model's
-    freeze cycle (fill, held, immunity); Ignites per second = landed hits per second x the ailment model's chance to Ignite per hit. An Ignite's
+10. Shocks per second = landed hits per second x the elemental model's chance to Shock per hit; Freezes per second = the elemental
+    model's steady state of the freeze bar (`combat.poise_bar`); Ignites per second = landed hits per second x the ailment model's chance to Ignite per hit. An Ignite's
     damage for its Energy is the ailment model's damage of one Ignite before the enemy's mitigation (as choice 2 for hits).
 11. A gem with several events (Cast on Elemental Ailment) uses the mean Energy per event weighted by each event's rate, then choice 4.
 12. An Invocation keeps its Energy, so a trigger takes the mean Energy it pays over the Energy per event (no whole number of events). It is
@@ -104,11 +104,12 @@ the spell's other increased damage (100 + 400 percent is x6, not x10) and `trigg
 14. Energy Capacitor (`skill_maximum_energy_+%`) on a gem whose maximum is the total of its socketed skills is refused: the executable applies
     the increase to `generic_ongoing_trigger_maximum_energy`, and how the client sets that stat for such a gem is not in the client files.
     In the coverage map the stat is `partial` (Invocations only).
-15. Freeze-fed Energy (Cast on Freeze, the Freeze stats of Cast on Elemental Ailment and Elemental Invocation) is scored, but the Freeze rate
-    is the elemental ailment model's freeze cycle, which does not apply the client's `FreezeThresholdModifier` (500) and
-    `FreezeModifierDuration` (14 s) (docs/specs/elemental-ailments.md, choices 1 and 4). It is above the oracle's (0.179 against 0.0144
-    Freezes per second on `coea-fireball-frostbolt-rare-l20`), so Freeze-fed Energy is inflated and those stats are `partial` in the
-    coverage map until the elemental model settles freeze buildup (#344). Cast on Freeze's other numbers are `partial` with it.
+15. Freeze-fed Energy (Cast on Freeze, the Freeze stats of Cast on Elemental Ailment and Elemental Invocation) uses the Freeze rate of the
+    elemental ailment model, which applies the client's `FreezeThresholdModifier` (500 percent) for `FreezeModifierDuration` (14 s) per
+    Freeze, stacking (docs/specs/elemental-ailments.md). On `coea-fireball-frostbolt-rare-l20` it was 12 times the oracle's rate and is
+    now within 1 percent (one Freeze each 70.0 s against 69.6 s; the oracle keeps a fixed hit clock) once the engine is given the oracle's enemy, a
+    Unique boss with 938 percent Poise Threshold. Same algorithm and inputs, so not independent evidence. The stats
+    are counted modeled. How the server turns a hit into its share of the threshold stays a model choice of the elemental model.
 
 ## Oracle
 

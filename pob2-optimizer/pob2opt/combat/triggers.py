@@ -404,13 +404,11 @@ def spell_rate(spell, rate):
 
 
 # What `score_trigger` consumes as a number that changes the triggered damage per second, for every build that uses the gem.
-# A Freeze-fed or kill-fed gain is consumed too, but its event rate is not settled by the build alone (`PARTIAL`).
-FREEZE_WHY = ("the Freeze rate is the elemental ailment model's freeze cycle, which does not apply the client's FreezeThresholdModifier "
-              "and FreezeModifierDuration (docs/specs/elemental-ailments.md, choices 1 and 4): it is above the oracle's (#344)")
+# A kill-fed gain is consumed too, but its event rate is not settled by the build alone (`PARTIAL`).
 KILL_WHY = "the event rate is declared (a kill rate), not derived from the build"
 CAPACITOR_WHY = ("read for Invocations only: refused on a gem whose maximum Energy is the total of its socketed skills (the client does "
                  "not state how they combine)")
-EVENT_WHY = {"freeze": FREEZE_WHY, "kill": KILL_WHY}
+EVENT_WHY = {"kill": KILL_WHY}
 SKILL_STATS = frozenset(s for s, (e, _, _) in EVENTS.items() if e not in EVENT_WHY) | {GEN_STAT, MAX_STAT}
 SUPPORT_NUMBERS = frozenset({COST_STAT, DAMAGE_STAT, INCREASED} | SUPPORT_STATS) - {MAX_INC_STAT}
 PARTIAL = {**{s: EVENT_WHY[e] for s, (e, _, _) in EVENTS.items() if e in EVENT_WHY}, MAX_INC_STAT: CAPACITOR_WHY}

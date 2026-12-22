@@ -5,7 +5,7 @@ Spec: `docs/specs/trigger-skills.md`. Steam build 27491293. Oracle: PoB 0.26.0 a
 | File | What |
 |---|---|
 | `pob-oracle.json` | PoB outputs for 20 plain builds: Cast on Critical (Spark source, Fireball and Spark triggered, Boundless Energy, Energy Retention, gem levels 1, 10, 20, rare and unique power, enemy levels 20, 70, 84), Fire Spell on Hit and Thundergod's Wrath (Sunder source, Wooden Club); #329 part 2: Cast on Elemental Ailment (Spark, Frostbolt and Fireball sources: Shock, Freeze and Ignite events), Elemental Invocation (Spark and Fireball sources, Energy Retention). `scripts/trigger_oracle.py` |
-| `parity.json` | the engine rows beside them (`scripts/check_trigger_skills.py`): 19 of 20 ok (tolerance 1 percent; the Invocation rate cap within 1e-6), 1 known difference |
+| `parity.json` | the engine rows beside them (`scripts/check_trigger_skills.py`): 20 of 20 ok (tolerance 1 percent; the Invocation rate cap within 1e-6) |
 | `exe-stat-loads.json` | `scripts/exe_stat_loads.py` on `PathOfExileSteam.exe` (build 27491293): for each Energy stat, its index (Stats row + 1), the byte matches in `.text` and the `mov edx, imm32` loads. No Energy gain stat has such a load; the cost, the maximum, both maximum increases and `energy_generated_+%` have one. RVAs and counts only |
 | `build-modifiers.json` | engine run, no oracle (all oracle rows are plain builds): a node with `triggered_spell_spell_damage_+%`, `damage_+%_with_invocated_spells` or `invocation_spell_critical_strike_multiplier_+` on the triggered Fireball is an applied row of the hit model with the trigger wordings and raises its damage per cast (284.62 to 324.47, 355.78 to 409.14, 355.78 to 360.43); a node with `energy_generated_+%` on the source build raises the Energy modifier from 57 to 72 percent and the Energy per Critical Hit from 25.91 to 28.39 |
 
@@ -19,11 +19,11 @@ Part 2 rows (Shock, Freeze, Ignite, Invocations). The Shock rows (Spark source) 
 rate and the DPS: the event rates come from the engine's elemental ailment model (chance to Shock per hit) and ailment model (chance to Ignite per
 hit, the Ignite's damage over the Ailment Threshold). The Elemental Invocation rows agree on the trigger rate and on the cap of triggers per use over
 the Invocation's cooldown (17.316 per second: 4 triggers of 120 Energy from 500 stored, one use per 0.231 s; 34.632 with Energy Retention: 8 at the
-mean cost 57.75). Known difference, one row: `coea-fireball-frostbolt-rare-l20` (Freeze events). The oracle raises the Freeze threshold by
-`FreezeThresholdModifier` (500 percent) for `FreezeModifierDuration` (14 s) per Freeze and gets 0.0144 Freezes per second; the engine's elemental
-ailment model does not apply those constants (the client states neither their unit nor where they apply, docs/specs/elemental-ailments.md, choices 1
-and 4) and gets 0.179. The trigger arithmetic on that row is the same; the check script lists the row in `KNOWN` and fails if it starts to agree.
-The Freeze-fed Energy stats are counted `partial` in the coverage map until the elemental model settles freeze buildup (#344).
+mean cost 57.75). The Freeze row
+`coea-fireball-frostbolt-rare-l20` was a known difference (0.179 Freezes per second against 0.0144). The elemental ailment model now applies the client's
+threshold modifiers (docs/specs/elemental-ailments.md), and the check gives that model the oracle's enemy: its power setting does not change the enemy, which stays the
+default boss (Unique, 938 percent Poise Threshold). Against a plain Rare enemy the engine gives 0.069.
+The Freeze-fed Energy stats are counted `modeled` (#344).
 
 ## Coverage map
 

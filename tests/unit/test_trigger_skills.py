@@ -292,7 +292,7 @@ def test_the_coverage_claims_split_numbers_declared_events_and_flags():
     assert trg.AT_MAX in m["flags"] and trg.AT_MAX not in m["numbers"]
     kill = "melee_kill_invocation_gain_X_centienergy_per_monster_power_on_melee_kill"
     assert m["partial"][kill] == trg.KILL_WHY and kill not in m["numbers"]
-    assert m["partial"][FREEZE] == trg.FREEZE_WHY and FREEZE not in m["numbers"]  # the Freeze rate is above the oracle's
+    assert FREEZE in m["numbers"] and FREEZE not in m["partial"]  # the Freeze rate comes from the shared bar model (#344)
     assert m["partial"][trg.MAX_INC_STAT] == trg.CAPACITOR_WHY and trg.MAX_INC_STAT not in m["numbers"]
     assert CRIT in m["numbers"] and SHOCK in m["numbers"] and IGNITE in m["numbers"] and trg.MAX_STAT in m["numbers"]
     assert "ailment" not in m["partial_gems"]  # Shock and Ignite settle its numbers
@@ -334,7 +334,7 @@ def test_a_gem_whose_every_event_is_partial_is_listed_apart():
     m = trg.modeled(s)
     assert "reaper" in m["skills"] and m["partial_gems"]["reaper"] == trg.KILL_WHY
     assert "invocation_support" not in m["partial_gems"]  # the Shock Invocation shares it here
-    assert m["partial_gems"]["freezer"] == trg.FREEZE_WHY and "plain_support" not in m["partial_gems"]  # "ailment" settles it
+    assert "freezer" in m["skills"] and "freezer" not in m["partial_gems"] and "plain_support" not in m["partial_gems"]
     assert trg.plan(s, "reaper", 1, [("ball", 1)]).melee_only
 
 

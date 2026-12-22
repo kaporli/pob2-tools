@@ -140,7 +140,7 @@ def test_a_table_is_evidence_only_when_it_maps_art_or_lays_out_the_panel():
 
 
 def test_no_coverage_claim_names_a_classified_stat():
-    claims = [cm.skill_claims(), cm.gear_claims(), *cm.flask_claims(), *cm.stun_claims(), cm.elemental_claims(),
+    claims = [cm.skill_claims(), cm.gear_claims(), *cm.flask_claims(), *cm.stun_claims(), *cm.elemental_claims(),
               *cm.timing_claims(), cm.spirit_claims(), *cm.leech_claims(), *cm.delivery_claims(), cm.trigger_claims(),
               *cm.minion_claims(), *cm.wrath_claims().values()]
     assert not set(ss.load()) & set().union(*claims)
