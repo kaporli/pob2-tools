@@ -370,6 +370,7 @@ class UptimeScore:
     declared_supports: tuple = ()  # supports named in the scenario: declared, not checked against the build
     buff_states: tuple = ()  # #320: the joint states of the buff skills with their probability and weighted dps
     flasks: dict | None = None  # #332: the flask report, its uptimes and the survival with the effects scaled by their uptime
+    rage: dict | None = None  # #363: the Rage state (a catalog.charge_sources/4 snapshot and a Rage source or a Rage row)
 
     def as_dict(self):
         return {"schema": "evaluation.uptime_score/1", "community_dps": str(self.community.dps), "weighted_dps": self.weighted_dps,
@@ -378,7 +379,11 @@ class UptimeScore:
                 **({"consuming": self.consuming} if self.consuming is not None else {}),
                 **({"declared_supports": list(self.declared_supports)} if self.declared_supports else {}),
                 **({"buff_states": list(self.buff_states)} if self.buff_states else {}),
-                **({"flasks": self.flasks} if self.flasks is not None else {})}
+                **({"flasks": self.flasks} if self.flasks is not None else {}),
+                **({"rage": self.rage} if self.rage is not None else {})}
+
+
+RAGE_KEY = "inherent Rage effect"  # #363: the weighted() count that carries the Rage of a state to the Attack damage multiplier
 
 
 def _sig(x, digits=12):
@@ -767,7 +772,7 @@ class ClientScorer:
                  "checked": False, "why": "the build lists only the supports the hit model reads, so a declared support cannot be "
                  "checked against the skill's sockets or its tags"} for e in scenario.supports]
 
-    def _consuming_uptime(self, build, enemy, scenario, snap, community, stats, enabled, bow, declared_supports):
+    def _consuming_uptime(self, build, enemy, scenario, snap, community, stats, enabled, bow, declared_supports, axe=False):
         """A skill that consumes charges (`Build.charges` is the community method): the charges a use actually gets.
 
         Per charge count n in 0..maximum the skill is scored with ChargeMethod(n): that gives the use rate, the damage of a use, the
@@ -777,7 +782,8 @@ class ClientScorer:
         strike for hit and crit triggers, time for the others. The weighted dps is total damage over total time in the stationary
         distribution. Declared: a fixed count (`Scenario.charges`) is used as the count of every use; the cannot consume flag
         means the skill gets no charge effect (its dps is the count 0 one) while charges still build up. Other conditions keep
-        the build's declared values."""
+        the build's declared values. #363: with the Rage rules (a `/4` snapshot) an Attack's weighted dps carries the expected Rage
+        multiplier, Rage from the landed hits of the stationary uses and the enemy's hits."""
         from ..combat import uptime as up
         method = build.charges
         ctype = community.charges["charge_type"].lower()
@@ -828,6 +834,19 @@ class ClientScorer:
         cycle = sum(p * t for p, t in zip(used, times))
         damage = sum(p * float(o.damage) for p, o in zip(used, scored))
         weighted = damage / cycle
+        rage_out = None
+        if "rage" in snap:  # #363: Rage is independent of the charge count in the model: the expected multiplier
+            from ..combat import rage as rage_module
+            attack = "Attack" in self.replay.skill_tags(build.skill)
+            landed = sum(p * o.charges["strikes"] * float(o.hit_pct) / 100 for p, o in zip(used, scored)) / cycle
+            declared = scenario.counts.get("rage")
+            rs = rage_module.state(stats, snap, landed, float(enemy.hit.hit_rate or 0) if scenario.enemy_hits else 0.0, attack,
+                                   probe["melee"], axe, None if declared is None else declared[0])
+            effect = attack and not rs.druidic and rs.basis in ("sources", "declared")
+            if effect:
+                weighted *= rs.expected_multiplier()
+            if effect or rs.basis == "sources":
+                rage_out = {**rs.as_dict(), "attack": attack, "effect_weighted": bool(effect)}
         info.update({"charges_per_use": _sig(sum(k * p for k, p in enumerate(used))), "charges_held": _sig(held),
                      "distribution": [_sig(p) for p in pi], "uses_per_s": _sig(1.0 / cycle), "damage_per_use": _sig(damage),
                      "community_dps": _sig(float(community.dps)), "weighted_dps": _sig(weighted),
@@ -839,7 +858,7 @@ class ClientScorer:
         shown.update(distribution=info["distribution"], average=info["charges_held"], at_least_one=_sig(1 - pi[0]),
                      at_maximum=_sig(pi[-1]))
         return UptimeScore(community, _sig(weighted), (), {ctype: shown}, (), (), top + 1, info,
-                           declared_supports=tuple(declared_supports))
+                           declared_supports=tuple(declared_supports), rage=rage_out)
 
     def score_uptime(self, build: Build, enemy: EnemyProfile, scenario) -> "UptimeScore":
         """The community score of `build` and its uptime-weighted score (#309, opt-in; needs the charge sources snapshot).
@@ -882,7 +901,8 @@ class ClientScorer:
                                                       for i in build.items)), None)
         bow = weapon is not None and weapon["class_id"] == "Bow"
         if build.charges is not None:
-            return self._consuming_uptime(build, enemy, scenario, snap, community, stats, enabled, bow, declared_supports)
+            axe = weapon is not None and weapon["class_id"] in ("One Hand Axe", "Two Hand Axe")
+            return self._consuming_uptime(build, enemy, scenario, snap, community, stats, enabled, bow, declared_supports, axe)
         probe = {}
         with modifiers.record_requires() as asked:
             base = self._score(replace(build, conditions=frozenset(), counts={}, flask_active=False), enemy, probe)
@@ -905,36 +925,67 @@ class ClientScorer:
         rates = up.trigger_rates(float(base.rate), base.hit_pct, probe["crit_pct"], probe["melee"], scenario, hit_rate, bow, enabled,
                                  facts=facts)
         states = {t: up.charge_state(t, stats, snap, rates, scenario) for t in up.TYPES}
+        rage_state = None
+        attack = "Attack" in self.replay.skill_tags(build.skill)
+        if "rage" in snap:
+            # #363: Rage from the build's sources (combat.rage). The hit stream is the skill's landed hits, the hits taken the enemy's.
+            from ..combat import rage as rage_module
+            axe = weapon is not None and weapon["class_id"] in ("One Hand Axe", "Two Hand Axe")
+            declared = scenario.counts.get("rage")
+            rage_state = rage_module.state(stats, snap, rates["hit"].events, rates.get("hit_taken", up.NONE).events, attack,
+                                           probe["melee"], axe, None if declared is None else declared[0])
+            states["rage"] = rage_state
         known = {}
         # Matching is verbatim: a counted row asks for the game's wording ("per Frenzy Charge") or, from a v3 support, its stat id words.
         counted = {f"per {t.capitalize()} Charge" for t in up.TYPES} | {f"per {t} charge" for t in up.TYPES}
         for w in sorted(row_words | counted):
-            info = up.classify(w, recently)
+            # #363: a Rage wording reads the Rage count when the snapshot has the Rage rules (and no Druidic Rage keystone); otherwise it
+            # stays what `classify` makes of it (the declared count of #357)
+            info = up.classify_rage(w) if rage_state is not None and not rage_state.druidic else None
+            if info is None:
+                info = up.classify(w, recently)
             if info is not None:
                 known[w] = (info, up.evaluate_condition(w, info, states, rates, scenario, hit_rate, enemy.window_s, recently, facts))
         held = frozenset(w for w in build.conditions if w not in known)  # conditions the model does not read keep the declared value
+        # The inherent Rage effect (more Attack damage per Rage) applies to an Attack with a Rage source.
+        rage_effect = rage_state is not None and attack and not rage_state.druidic and rage_state.basis in ("sources", "declared")
 
         unscored = []
 
         def evaluate(conditions, counts):
+            counts = dict(counts)
+            effective = counts.pop(RAGE_KEY, None)
             out = self._score(replace(build, conditions=conditions, counts=counts, flask_active=False), enemy)
             if out.status != "scored":
                 unscored.append((tuple(sorted(conditions)), tuple(sorted(counts.items())), "; ".join(out.reasons)))
                 return Fraction(0)
+            if effective is not None:  # #363: Rage grants more Attack damage per Rage (KeywordPopups `Rage`)
+                return out.dps * (100 + Fraction(rage_state.more_per_rage_pct) * effective) / 100
             return out.dps
 
         # A counted wording no row asks for changes nothing: drop it so it adds no states.
         relevant = {w: v for w, v in known.items()
                     if w in row_words or (v[0][0] == "count" and evaluate(held, {w: 1}) != evaluate(held, {w: 0}))}
+        rage_axis = rage_effect and any(len(v[0]) > 1 and v[0][1] == "rage" for v in relevant.values())
+        if rage_axis:  # a Rage row and the inherent effect read the same count: one axis
+            relevant[RAGE_KEY] = (("count", "rage", 1), up.Condition(RAGE_KEY, "count", None, rage_state.basis, {}))
         try:
             value, n = up.weighted(evaluate, relevant, states, held)
         except ValueError as exc:
             return UptimeScore(community, None, (), {}, (), (str(exc),), 0)
+        if rage_effect and not rage_axis:  # Rage is independent of the other conditions: the expected multiplier
+            value = value * rage_state.expected_multiplier()
+        relevant.pop(RAGE_KEY, None)
         if unscored:
             reasons = tuple(f"a condition state was not scored ({len(unscored)}): {unscored[0][2]}" for _ in (0,))
             return UptimeScore(community, None, (), {}, (), reasons, n)
         used = {v[0][1] for v in relevant.values() if v[0][0] in ("count", "max", "have", "none")}
         used |= {v[0][2] for v in relevant.values() if v[0][0] == "recent" and v[0][1] in ("gain", "consume")}
+        used.discard("rage")
+        rage_out = None
+        if rage_state is not None and (rage_effect or rage_state.basis != "no source"
+                                       or any(len(v[0]) > 1 and v[0][1] == "rage" for v in relevant.values())):
+            rage_out = {**rage_state.as_dict(), "attack": attack, "effect_weighted": bool(rage_effect)}
         flask_out = None
         if flask_rep is not None:
             # The survival with each effect scaled by its uptime (an average): the effect rows of items and passives are weighted above.
@@ -945,7 +996,7 @@ class ClientScorer:
                          "refused": [list(x) for x in flask_rep["refused"]]}
         return UptimeScore(community, _sig(value), tuple(c.as_dict() for _, c in relevant.values()),
                            {t: states[t].as_dict() for t in sorted(used)}, tuple(sorted(row_words - set(known))), (), n,
-                           declared_supports=tuple(declared_supports), flasks=flask_out)
+                           declared_supports=tuple(declared_supports), flasks=flask_out, rage=rage_out)
 
     def _derive_kills(self, build, scenario, base):
         """The scenario with kill_rate = dps / monster life (#343): the unconditioned dps against the life of a monster of the build's
