@@ -1,0 +1,68 @@
+# Damage conversion, gain as extra and penetration (#376, opt-in)
+
+`from_client(..., hashes with "damage_conversion")` (`catalog.damage_conversion/1`): rule id gains `+conversion`, the hit's rule `+conv`. Without the
+hash nothing changes. `catalog/damage_conversion.py` maps 215 stat ids to what they add to; `combat/damage_matrix.py` computes the hit. RVAs are of Steam build
+27491293. `scripts/check_damage_conversion_exe.py` checks the table against the executable: 184 stats are loaded by the functions below, 31 are not (see
+"Rules from the text").
+
+## Conversion and gain
+
+Two steps, as in the client's keyword popups `Conversion` and `Gain`: conversion inherent to skills, then conversion from all other sources. Damage over
+time is neither converted nor gained.
+
+| Rule | Client |
+|---|---|
+| Percents of one source type are added per target. A target below 0 counts as 0. | skill step 0x265b720, other sources 0x265bb00, per pair 0x2659c70 to 0x265b4f0 |
+| Sum above 100: every target becomes `value x 100 / sum`, rounded half away from zero. Three 40s give 33, 33, 33. | 0x265c790, 0x265d500 |
+| Each step has its own 100. | the same two functions |
+| The type keeps 100 less the unscaled sum, at least 0. Nothing is kept at 100 or more, also when the rounded targets add up to 99. | 0x265bfc0, 0x265c360, 0x265c440 |
+| Gain is added to the converted percent of the same step and takes nothing away. | 0x26646c0, 0x26652a0; gain sums 0x265f5b0 to 0x2664660 |
+| The total of a source and target is the product of both steps, in permyriad, at least 0. | 0x2666f20 to 0x266a8e0, own type 0x2665fc0, clamp 0x1c1b70 |
+| Damage modifiers apply by the final type only. | 0x26808b0 (spell), 0x2691a10 (main hand) |
+| `all_damage_gained_as_cold_instead` moves every gain of the second step to cold. | 0x2665ae0 to 0x2665f00 |
+| Avatar of Fire (75% to fire) and fire spells turned to chaos belong to the second step. | 0x265ab00 |
+
+`combat/conversion.py` (used without this option, unchanged) has one shared 100 for both steps, reads skill gain from converted damage and keeps 1% for three 40s.
+
+## Penetration
+
+| Rule | Client |
+|---|---|
+| Penetration of a type is a sum; elemental penetration is added to fire, cold and lightning. | 0x2748390, 0x2748c10, 0x2748f90, 0x2749270; per hand 0x27a6f90 to 0x27a7e60 |
+| Weapon stats (`local_*_penetration_%`) are read through their `main_hand_*` and `off_hand_*` twins (`Stats.MainHandAlias_Stat`), for hits of that weapon only. | per hand functions |
+| Order: "Resisted by" value, cannot penetrate or ignore, ignore, penetration. | 0x2804150 |
+| Penetration takes a positive resistance to 0, or to -50 with the stat that allows it. | constant in 0x2804150; the 0 is in the popups `Penetration` and `ResistedBy` |
+| Critical hits only: Zealotry's penetration. | 0x27c7920 |
+| Ignored elemental and chaos resistance. | 0x27bfdd0, 0x27bfdf0, 0x27bfe10 |
+| Chance to treat resistance as inverted. | 0x272ddb0 |
+
+## Damage taken as another type
+
+0x26e8d90 adds the shares to other types, 0 to 100; 0x26e9c90 gives each target its own percent without scaling. `incoming.converted` (opt-in defence stats)
+already does that, so nothing was added. Hit totals: 0x27ba8c0, 0x27bab00, 0x27bace0, 0x27baf70.
+
+## Refusals of `catalog.skill_conversions` settled
+
+| Pattern | Answer |
+|---|---|
+| Convert and gain on one skill, several targets, sum above 100 | the skill step above |
+| `exploit_debuff...` | not a conversion of the hit: applies Broken Stance to Dazed enemies (its text) |
+| `windstorm_gain...`, `blade_vortex_...`, `walking_calamity...` | belong to the empowered whirlwinds, the spectral or electrified blades and the buff, not to every hit. Listed as unapplied |
+
+## Rules from the text
+
+16 stats are read only by a check that asks whether the attacker has a stat that depends on the target (0x27aaca0, and 0x27a5500 for recently revived minions).
+15 are loaded by none of the functions. The server applies them; the client only says what they do in the description. Both lists are in the script.
+
+## Model choices
+
+| Choice | Status in the coverage map |
+|---|---|
+| "a random Element": a third to each element | partial |
+| "Mace Skills", "Sword Skills": every weapon class the skill allows is of that kind | partial, one skill kind |
+| Inverted resistance is capped at the monster maximum, penetration applies after it | modeled |
+| "Ignore" makes a resistance 0, also a negative one; "ignore non-negative" keeps a negative one | modeled |
+| "Penetrate infinite Resistance" is 1000000 down to the usual floor | modeled |
+| An admitted support uses the cost multiplier of the support catalog v4 | modeled |
+
+A stat with a condition counts when the condition is declared (`combat.uptime` words); the coverage map lists it as declared or conditional.

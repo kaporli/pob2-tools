@@ -85,6 +85,8 @@ def mitigate(damage: dict[str, Fraction], enemy: Enemy, rules: Constants) -> dic
 
 def for_hit(enemy, crit: bool):
     """The enemy as one kind of hit meets it: round 3 penetration of crit hits (or of non-crit hits) is added to the hit's penetration."""
+    if hasattr(enemy, "of_hit"):  # #376 (opt-in): resistances only the critical hit ignores
+        enemy = enemy.of_hit(crit)
     extra = getattr(enemy, "crit_penetration" if crit else "plain_penetration", ())
     if not extra:
         return enemy
@@ -95,7 +97,12 @@ def for_hit(enemy, crit: bool):
 
 
 def _effective(res, kind, enemy, rules):
-    """The resistance a hit meets after the enemy's penetration (round 3, `round3.PenEnemy`; any other enemy: unchanged)."""
+    """The resistance a hit meets: the enemy's own rule (#376, `damage_matrix.MatrixEnemy`), else `penetrated`."""
+    return enemy.met(res, kind, rules) if hasattr(enemy, "met") else penetrated(res, kind, enemy, rules)
+
+
+def penetrated(res, kind, enemy, rules):
+    """The resistance after the enemy's penetration (round 3, `round3.PenEnemy`; any other enemy: unchanged)."""
     pen = dict(getattr(enemy, "penetration", ())).get(kind, 0)
     if not pen:
         return res

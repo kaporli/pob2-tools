@@ -18,7 +18,7 @@ from ..catalog import armour_bases, class_base, client_constants, gear, implicit
 from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
 from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers
-from ..combat import flasks as flask_module, item_requirements
+from ..combat import damage_matrix, flasks as flask_module, item_requirements
 from ..combat import stun as stun_module
 from ..combat.damage_replay import DamageReplay, HitRequest
 from ..combat.defences import defences
@@ -466,6 +466,7 @@ class ClientScorer:
                      + ("+buffs" if buffs is not None else "")
                      + ("+flasks" if flasks is not None else "")
                      + ("+leech" if leech is not None else "")
+                     + ("+conversion" if getattr(replay, "conversion", None) is not None else "")
                      + {"": "", "on-tree": "+tree", "connected": "+tree-connected"}[tree])
         # #303 (opt-in): "on-tree" refuses a build that allocates a node off the passive tree; "connected" also one not joined
         # to the class start. Needs the passives snapshot with the tree (catalog.passives/4).
@@ -1628,6 +1629,8 @@ class ClientScorer:
                          extra_rows=aura.defence_rows if aura is not None else ())
         except ValueError as exc:
             return self._finish(self._refused(["defences: " + str(exc)]))
+        if getattr(self.replay, "conversion", None) is not None:  # #376 (opt-in): the stats the hit's conversion model decided
+            d["refused"], d["partial"] = damage_matrix.without({r[:2] for r in self.replay.conversion_stats(request)}, d["refused"], d["partial"])
         aura_report = None
         if self.auras is not None:
             aura_report = self._aura_report(build, aura, d)
@@ -1879,6 +1882,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
                           jewels=(jewel_snap, hashes["jewels"]) if jewel_snap is not None else None,
                           keystones=(keystone_snap, hashes["keystones"]) if keystone_snap is not None else None, round3=round3,
                           defence_stats=defence_stats, enemy_states=(states_snap, hashes["enemy_states"]) if states_snap is not None else None)
+    if "damage_conversion" in hashes:  # #376, opt-in: two step conversion, gain as extra, penetration (`combat.damage_matrix`)
+        from ..catalog import damage_conversion
+        replay.enable_conversion(damage_conversion.load(damage_conversion.capture(install, tools, links2), hashes["damage_conversion"]))
     if "item_quality" in hashes:
         from ..catalog import item_quality
         replay.item_quality = item_quality.load(item_quality.capture(install, tools), hashes["item_quality"])
@@ -1963,7 +1969,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("socketables",) if "socketables" in hashes else ()) + (("item_properties",) if "item_properties" in hashes else ())
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()))
-    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras") if k in hashes)  # #338, #351, #361, opt-in pins
+    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras", "damage_conversion") if k in hashes)  # #338, #351, #361, opt-in pins
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:

@@ -13,7 +13,8 @@ from .encounter import Action, Result
 from .mitigation import Enemy
 from .typed_hit import Breakdown, CritInput, FollowUp, resolve_hit
 from ..catalog import item_quality as item_quality_catalog
-from . import buffs as buffs_module, conversion, modifiers, round3 as round3_module
+from ..catalog import damage_conversion as conversion_vocab
+from . import buffs as buffs_module, conversion, damage_matrix, modifiers, round3 as round3_module
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TimedReplay, TimedRequest, TimedReport
 
@@ -540,6 +541,33 @@ class DamageReplay:
         if self._keystones is not None:
             self._keystones = keystones_catalog.enable_mana(self._keystones)
 
+    conversion = None  # #376 (opt-in): the `catalog.damage_conversion` Snapshot, set by `enable_conversion`
+
+    def enable_conversion(self, snapshot):
+        """Opt in to the client's two step damage conversion, gain as extra and penetration (#376, `combat.damage_matrix`)."""
+        self.conversion = snapshot
+
+    def conversion_stats(self, req, rows=()):
+        """[(source, stat, value)] of the request's build stats that `combat.damage_matrix` decides."""
+        return damage_matrix.build_stats(self._passives, self._gear, self._jewels, req, self._options(req), rows)
+
+    def _read_matrix(self, req, char, entries, conv_mods):
+        """The `damage_matrix.Read` of a request. conv_mods: the skill's rows of the conversions snapshot, read when the damage conversion
+        snapshot has no row of the skill (a skill of a deployed object). Takes the stats it decides out of `char`, so that no other consumer applies them."""
+        tags = self._tags[req.skill]
+        weapon = "Attack" in tags and not req.base_damage
+        own = [(f"skill:{req.skill}", st, v) for st, v in self.conversion.skills.get((req.skill, req.level, req.part), ())]
+        own += [(f"support:{e['effect_id']}", st, v) for e in entries for st, v in e["stats"]]
+        hit = damage_matrix.Hit(tags, damage_matrix.weapon_skill([c["class_id"] for c in self._reqs[(req.skill,)]["allowed"]]) if weapon else "",
+                                weapon, (req.hand or next(iter(char.local), "")) if weapon else "",
+                                req.character[1] if req.character else None, req.conditions, req.counts)
+        out = damage_matrix.read(self.conversion_stats(req, char.rows), hit, own)
+        if (req.skill, req.level, req.part) not in self.conversion.skills:
+            damage_matrix.by_name(out, conv_mods, conversion_vocab.SKILL)
+        char.rows = [r for r in char.rows if (r["source"], r.get("stat")) not in out.consumed]
+        char.refused, char.partial = damage_matrix.without(out.consumed, char.refused, char.partial)
+        return out
+
     def _rule_with_keystones(self, rule, hits):
         """+9 (#258) when a keystone flag changed a hit: the hit's applied rows then hold a keystone FLAG row (rows no hit flag
         changes are listed as unapplied). The marker composes with the run's rule, so typed-hit/7 (conditions) survives."""
@@ -615,7 +643,8 @@ class DamageReplay:
             raise ValueError("jewels need typed-hit/6 snapshots and a jewels snapshot")
         if (req.choices or req.enemy_states) and not self._round3:
             raise ValueError("attribute choices and enemy states need an engine built with round3")
-        char = block = mods = ks = r3 = None
+        char = block = mods = ks = r3 = matrix = None
+        own_supports = ()
         cost_mult = 1
         conv_mods = []
         scope = None
@@ -630,6 +659,8 @@ class DamageReplay:
                 if self._rule not in _V5:
                     raise ValueError("skill damage conversion unmodeled")
                 conv_mods, refused = self._conv_mods[key]
+                if self.conversion is not None:
+                    refused = conversion_vocab.settle(refused)
                 if refused:
                     raise ValueError("skill damage conversion refused: "
                                      + "; ".join(f"{s} ({why})" for s, why in refused))
@@ -639,6 +670,13 @@ class DamageReplay:
                 ks = keystones_catalog.read(self._keystones, char.rows)
                 char.rows = ks.rows
                 char.partial = list(char.partial) + ks.partial
+            if self.conversion is not None:
+                rest, own_supports = damage_matrix.split_supports(self.conversion.supports, self._supports, req.supports, self._tags[req.skill])
+                if own_supports and self._meta[req.skill, req.level]["prohibited"]:
+                    raise ValueError("active effect cannot be supported")
+                req = replace(req, supports=rest)
+                matrix = self._read_matrix(req, char, own_supports, conv_mods)
+                conv_mods = []
             if self._round3:
                 r3 = round3_module.take(char.rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions,
                                         req.counts, req.choices, req.enemy_states)
@@ -737,12 +775,17 @@ class DamageReplay:
                 if entry is not None and is_v3(entry):
                     support_rows += v3_rows(key, entry, self.support_wording, None if dm is None else int(dm))
                     cost_pct = cost_pct * Fraction(entry.get("cost_pct", 100), 100)
+            for entry in own_supports:
+                support_rows += v3_rows((entry["effect_id"], entry["level"]), entry, self.support_wording, None if dm is None else int(dm))
+                cost_pct = cost_pct * Fraction(entry["cost_pct"], 100)
         if req.buffs:
             if not self._v4:
                 raise ValueError("buffs need typed-hit/5 snapshots")
             support_rows = list(support_rows) + list(req.buffs.rows)
             if req.buffs.enemy:
                 req = replace(req, enemy=buffs_module.apply_enemy(req.enemy, req.buffs.enemy))
+        if matrix is not None:
+            req = replace(req, enemy=matrix.enemy(req.enemy))
         support_rows = support_rows + [dict(r) for r in req.extra_rows]
         if self._typed:
             key = req.skill, req.level
@@ -769,6 +812,10 @@ class DamageReplay:
                 if r3 is not None:
                     mods.applied += r3.applied
                     mods.unapplied += r3.unapplied
+                if matrix is not None:  # the skill's own stats that apply are no unit, as before
+                    mods.applied += [a for a in matrix.applied if not a[0].startswith("skill:")]
+                    mods.unapplied += matrix.unapplied
+                    mods.enabled += matrix.enabled
                 skipped = [] if local or block is None else [
                     (s, "local weapon block", "LOCAL", 0, "spell hit does not use the weapon")
                     for s in block["sources"]]
@@ -797,22 +844,27 @@ class DamageReplay:
             ranges = {name: (x * multiplier, y * multiplier) for name, (x, y) in raw.items()}
             low = sum(x for x, _ in ranges.values())
             high = sum(y for _, y in ranges.values())
-            keystone_conv = self._keystone_conversion(ks, bool(conv_mods), self._tags[req.skill])
+            keystone_conv = ([] if matrix is not None else
+                             self._keystone_conversion(ks, bool(conv_mods), self._tags[req.skill]))
             if keystone_conv:
                 conv_mods = list(conv_mods) + keystone_conv
             if r3 is not None and r3.gain:
                 conv_mods = list(conv_mods) + r3.gain
             if req.buffs and req.buffs.gain:
                 conv_mods = list(conv_mods) + list(req.buffs.gain)
-            if conv_mods:
+            if matrix is not None:
+                damage_matrix.by_name(matrix, conv_mods)
+                damage_matrix.keystones(matrix, ks, self._tags[req.skill])
+                conv_mods = ()
+            if conv_mods or matrix is not None and matrix.converts:
                 # Conversion and gain-as act on the base by type, before INC and MORE.
-                ranges = conversion.apply(ranges, conv_mods)
+                ranges = conversion.apply(ranges, conv_mods) if matrix is None else matrix.ranges(ranges)
                 if ks is not None and "damage_75_to_fire" in ks.flags:
                     # Deal no non-fire damage: the unconverted rest of every other type is not dealt.
                     ranges = {t: r for t, r in ranges.items() if t == "fire"}
                     if not ranges:
                         raise ValueError("no fire damage after Avatar of Fire")
-                character["conversion"] = tuple(conv_mods)
+                character["conversion"] = tuple(conv_mods) if matrix is None else matrix.rows()
             # A base damage hit always hits (client stat global_always_hit): the crit input is the spell one, which has no accuracy.
             crit = (self._crit_input(req, attack and not req.base_damage, weapon, mods, weapon_crit, char.rows if char else ())
                     if self._crit else None)
@@ -928,6 +980,8 @@ class DamageReplay:
             rule += round3_module.SUFFIX
         if self.item_quality is not None:
             rule += "+quality"
+        if self.conversion is not None:
+            rule += damage_matrix.SUFFIX
         planned = 0
         for i, request in enumerate(requests):
             if i >= max_events:
