@@ -68,6 +68,7 @@ OPT_IN = re.compile(r"opt-in|skill geometry|skill charges|dreamers_wrath")
 SUMMON_COUNT = ("skill_desired_amount_override", "skill_desired_initial_amount")
 NO_PATH = "combat/minions.py"
 REPORT_ONLY = ("Spirit and reservation model",)  # report and legality; the life pool only with auras= as well
+SECOND = ("aura effects",)  # applied only with auras= and buffs= together
 OWN_MODEL = ("curse model", "energy trigger model", "combat/deployables.py", "combat.dreamers_wrath", "Spirit and reservation model")
 CONDITION = "conditions by the uptime model"
 
@@ -95,7 +96,7 @@ NOT_ABOUT_HITS = ("curse", "warcry", "herald", "aura", "banner", "mark", "meta",
 
 def counts(kind, skill, why):
     """A refusal that says a skill without a Hit type deals no damage is no gap for a damage stat."""
-    no_damage = why == "no stat set deals damage" or "its effect is not damage" in why
+    no_damage = why == "no stat set deals damage"
     return bool(why) and (not no_damage or "Hit" in skill["types"] or kind in NOT_ABOUT_HITS)
 
 
@@ -157,12 +158,12 @@ def audit(collection, reach):
         family = reader.startswith(OWN_MODEL) and not reader.startswith(REPORT_ONLY)
         if family and (not own or refused.get(u["entity"])):
             flags.add("U")  # its own model decides which skills it scores
-        if not own and why and not family:
+        if not own and why and not family and not reader.startswith(REPORT_ONLY):
             if how != "reach" and all(w.startswith(WEAPON + ":") for w in why):
                 flags.add("W")
             else:
                 flags.add("A")
-        if CONDITION in reader or reader == "skill charges" or reader.startswith(REPORT_ONLY) or summon:
+        if CONDITION in reader or reader == "skill charges" or reader.startswith(REPORT_ONLY + SECOND) or summon:
             flags.add("S")
         if OPT_IN.search(reader):
             flags.add("O")
