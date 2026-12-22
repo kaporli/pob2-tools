@@ -46,7 +46,9 @@ full is `partial` with the reader and the reason named.
    (`skill_charges.STATS`). A minion skill (a `delivery` skill of the minions and companions family) is read by the opt-in minion model
    (`combat/minions.py`, docs/specs/minions.md): the stats it names (`minions.skill_claims`: summon count, duration, the limit stat of the
    minion type, the damage multipliers and the physical conversions) are modeled, its other stats stay
-   missing, and the skill is `partial` when it has a modeled stat. A skill whose delivery has no engine model (totems, traps and mines, triggers and meta skills;
+   missing, and the skill is `partial` when it has a modeled stat. The minion score (`minion_mods.claims`, docs/specs/minion-score.md) adds
+   its own skill, support, mod and passive stats, only where no other model reads the stat; one that needs a declared state or count is
+   `modeled_declared`. A skill whose delivery has no engine model (totems, traps and mines, triggers and meta skills;
    `ReadiedSkill` is not a delivery marker, a Readied skill is a hit),
    or that is a standing effect (a type of herald, aura, persistent or reserved buff, curse, mark or warcry: `Herald`, `Aura`,
    `Persistent`, `HasReservation` and so on, even with the `Hit` type), or whose effect is not a hit (movement, damage over time, no

@@ -4,6 +4,7 @@ Minions summoned by player skills: their life and defences, the basic attack sco
 minion modifiers, the summon count, the duration and the spirit reservation. Opt-in: `combat/minions.py` is imported by nothing else,
 so `ClientScorer.score` and every pinned digest are unchanged. Parent #80, #23; second package of the coverage map (#324, #317).
 Every game value is from the client. Path of Building is used only as a test oracle (below), never in engine code.
+The scorer path that uses these numbers is `ClientScorer.score_minions` (docs/specs/minion-score.md).
 
 ## What is client data
 
