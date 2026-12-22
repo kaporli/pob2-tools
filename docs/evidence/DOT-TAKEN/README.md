@@ -33,10 +33,10 @@ last point of Life as it ends. `sustained` agrees with a simulation of 600 s in 
 | Case | Worked out by hand | Engine |
 |---|---|---|
 | Ignite 200 per second, 4 s, every 4 s; Bleeding 100 per second, 5 s | fire 200 x 1.5 = 300; physical 100 | 300; 100; dead at 1071 / 400 = 2.6775 s |
-| the same with node 372 (30% less Ignite magnitude), node 25211 (debuffs expire 25% faster), Bleeding taken as fire, 100 chaos per Endurance Charge (3), 5% of Life lost per second | Ignite 200 x 0.7 x 0.8 x 1.5 = 168; Bleeding 150 fire for 4 s; chaos 300; Life lost 53.55 | 168; 150 until 4 s; 300; 53.55 |
+| the same with node 372 (30% less Ignite magnitude), node 25211 (debuffs expire 25% faster), Bleeding taken as fire, 100 chaos per Endurance Charge (3), 5% of Life lost per second | Ignite 200 x 0.7 x 1.5 = 210 for 3.2 of every 4 s; Bleeding 150 fire for 4 s; chaos 300; Life lost 53.55 | 210 until 3.2 s, again from 4 s; 150 until 4 s; 300; 53.55 |
 | chaos ground 100 per second with Heartstopper and node 27491 (5% bypass) | 50 for a second, then 150: 1 + 1021 / 150 = 7.8067 s | 50, 150, dead at 7.80666666667 s |
 
-The class base snapshot was captured with the defence constants for this check (see Open in the spec).
+The second row was rerun on the model with the same stats after bursts became phases; the other two do not change. The class base snapshot was captured with the defence constants for this check (see Open in the spec).
 
 ## Coverage
 
