@@ -251,7 +251,9 @@ def test_the_number_of_parries_is_the_best_of_all():
         got = score(*stats, base=BUCKLER, sc=sc)
         assert float(got.dps) == pytest.approx(max(every)[0]), stats
         seen.add(got.active.get("every"))
-    assert None in seen and len(seen) > 2
+    assert None in seen and len(seen) > 2 and max(n for n in seen if n) > 5
+    unknown = ("skill_effect_duration_+%_per_10_tribute", 10)
+    assert "tribute" in next(r[3] for r in score(unknown, ("stun_threshold_+", 100), base=BUCKLER, sc=sc).skipped if r[1] == unknown[0])
     # the peak behind the part of the bar that is searched one by one: every block Stuns for 3 s, the debuff is worth 3.1 s
 
     def plan(n):

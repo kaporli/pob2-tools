@@ -497,6 +497,8 @@ def evaluate(snapshot, stats, state, scenario, *, kind, shield_base, base_max, l
     if "parry" in parts:
         consumed += [tuple(r) for r in lasting if tuple(r) not in consumed]
     skipped = inp.skipped + [(*row, "does not apply to this hit or to an unused Parry") for part, row in inp.rows if part not in parts]
+    if "parry" in parts:
+        skipped += [(*r, why) for r in stats for _, _, why in effect_duration.unread([r], counts=counts)]
     gains = {"life": inp["life"] + life * inp["life_pct"] / 100, "mana": inp["mana"], "mana_pct": inp["mana_pct"],
              "energy_shield": inp["es"] + armour * inp["es_armour_pct"] / 100}
     return {"block": block, "deflect": deflect, "evade": evade, "lands": lands, "passive_block": passive, "active_share": active,
