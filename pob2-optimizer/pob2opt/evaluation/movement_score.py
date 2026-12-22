@@ -10,6 +10,7 @@ from fractions import Fraction
 
 from ..catalog import armour_bases
 from ..catalog import movement as catalog
+from ..combat import charges as charges_module
 from ..combat import movement as model
 from ..combat import skill_timing_mods as timing
 from ..domain.identity import content_hash
@@ -18,7 +19,8 @@ NOT_MODELLED = ("slows, Hinder and Chill on the player: not read", "action speed
                 "acceleration to and from standing still, and the turn time: not read",
                 "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
                 "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-                "cooldowns the travel skills share: one travel skill per route")
+                "cooldowns the travel skills share: one travel skill per route",
+                "the end of a charge (slowing down, its end animation): not counted")
 
 
 @dataclass(frozen=True)
@@ -93,11 +95,34 @@ def socketed_rows(scorer, build):
     return out
 
 
-def uptimes(scorer, build, enemy, scenario, base, probe, phrases):
-    """({phrase: uptime or average count}, [report]) from the uptime model. "Killed Recently" is left out unless declared."""
+def charge_counts(build, community, scenario, phrases):
+    """({phrase: count}, [report]) of the "per X Charge" phrases: the state of the damage score, so `Build.counts`. The charges a skill
+    consumes (`Build.charges`) are gone once it is used: none are left while moving."""
     from ..combat import uptime as up
+    consumed = community.charges["charge_type"].lower() if build.charges is not None else None
+    counts, report = {}, []
+    for phrase in sorted(phrases):
+        info = up.classify(phrase, 0)
+        if info is None or info[0] != "count":
+            continue
+        kind = info[1]
+        n = build.charges.charges if kind == consumed else build.counts.get(phrase, 0)
+        if any(k.lower() == phrase.lower() for k in scenario.declared):
+            raise ValueError(f"{phrase!r}: a counted wording has no uptime; give the count in Build.counts")
+        if scenario.charges.get(kind, n) != n:
+            raise ValueError(f"the scenario declares {scenario.charges[kind]} {kind} charges, the damage score counts {n}")
+        counts[phrase] = 0 if kind == consumed else n
+        report.append({"condition": phrase, "count": counts[phrase], "basis": "consumed by the skill" if kind == consumed else "Build.counts"})
+    return counts, report
+
+
+def uptimes(scorer, build, enemy, scenario, base, probe, phrases):
+    """({phrase: uptime or charge count}, [report]) from the uptime model. "Killed Recently" is left out unless declared."""
+    from ..combat import uptime as up
+    weights, report = charge_counts(build, base, scenario, phrases)
+    phrases = set(phrases) - set(weights)
     if not phrases:
-        return {}, []
+        return weights, report
     snap = scorer.uptime
     worn = tuple({**i, "soul_cores": tuple(c for c in i.get("soul_cores", ()) if c in snap["soul_cores"])} for i in build.items)
     stats, missing = scorer._uptime_stats(replace(build, items=worn), scenario, snap)
@@ -109,10 +134,7 @@ def uptimes(scorer, build, enemy, scenario, base, probe, phrases):
     weapon = next((w for w in scorer.weapons if any(i.get("base_id") == w["base_id"] and i.get("slot") == "Weapon 1" for i in build.items)), None)
     rates = up.trigger_rates(float(base.rate), base.hit_pct, probe["crit_pct"], probe["melee"], scenario, enemy.hit.hit_rate,
                              weapon is not None and weapon["class_id"] == "Bow", up.enabled_triggers(stats, snap), facts=facts)
-    counted = any((up.classify(p, snap["recently_seconds"]) or ("",))[0] == "count" for p in phrases)
-    charges = {t: up.charge_state(t, stats, snap, rates, scenario) for t in up.TYPES} if counted else {}
     declared = {k.lower(): v for k, v in scenario.declared.items()}
-    weights, report = {}, []
     for phrase in sorted(phrases):
         info = up.classify(phrase, snap["recently_seconds"])
         if phrase.lower() in declared:
@@ -124,36 +146,71 @@ def uptimes(scorer, build, enemy, scenario, base, probe, phrases):
             weights[phrase] = 0.0
             report.append({"condition": phrase, "uptime": 0.0, "basis": "no source", "note": "declare its uptime (Scenario.uptime.declared)"})
         else:
-            c = up.evaluate_condition(phrase, info, charges, rates, scenario, enemy.hit.hit_rate, enemy.window_s, snap["recently_seconds"], facts)
-            weights[phrase] = c.uptime if c.uptime is not None else charges[info[1]].average if info[0] == "count" else c.detail["count"]
+            c = up.evaluate_condition(phrase, info, {}, rates, scenario, enemy.hit.hit_rate, enemy.window_s, snap["recently_seconds"], facts)
+            weights[phrase] = c.uptime
             report.append(c.as_dict())
     return weights, report
 
 
-def _travel_damage(scorer, build, enemy, sc):
-    """(damage the charge deals on arrival, report). A use of the charge skill by this build, without supports."""
+def charge_use(scorer, build, enemy, sc):
+    """(seconds, report) of one use of the charge skill: its start lasts that long, before it moves. The client's base time (the skill's
+    override, its AttackTime or the worn weapon's, plus the skill's added time) over the attack speed. Attack speed modifiers are read
+    where the hit model can time the skill and reported as not read otherwise."""
+    effect, level = sc.skill
+    attack = scorer.movement["effects"].get(effect, {}).get("attack")
+    if attack is None or str(level) not in attack["levels"]:
+        raise ValueError(f"{effect} at level {level} is no charge skill of the snapshot")
+    own, more = attack["levels"][str(level)]
+    base, source = (attack["override_ms"], "skill override") if attack["override_ms"] else (own, "skill AttackTime")
+    if not base:
+        worn = {i.get("base_id") for i in build.items if i.get("slot") == "Weapon 1"}
+        weapon = next((w for w in scorer.weapons if w["base_id"] in worn), None)
+        if weapon is None:
+            raise ValueError(f"the start of {effect} lasts the attack time of the weapon, and no weapon is worn")
+        base, source = weapon["speed_us"] / 1000, "weapon base"
+    speed, basis = 100, "cannot be modified"
+    if not attack["fixed_speed"]:
+        speed, basis = 100 + more, "not read"
+        other = replace(build, skill=effect, skill_level=level, supports=(), part=1, charges=None)
+        try:
+            request = replace(scorer._request(other, enemy, dict(build.counts)), base_damage=(("physical", 1),))
+            speed, basis = Fraction(speed * scorer.replay.unweighted_hit(request)[1], 100), "modifiers"
+        except ValueError:
+            pass
+    if speed <= 0:
+        raise ValueError(f"{effect}: no attack speed")
+    seconds = float((base + attack["added_ms"]) / speed / 10)
+    return seconds, {"start_s": seconds, "base_time_ms": base + attack["added_ms"], "base_time_source": source, "attack_speed_percent": speed,
+                     "attack_speed_basis": basis}
+
+
+def _travel_damage(scorer, build, enemy, sc, use_s):
+    """(damage the charge deals on the target, seconds after the arrival, report). A use of the charge skill by this build, without
+    supports. A leg is one use: each hit after the first takes another one."""
     if not sc.charge_hits and sc.charge_delivery is None:
-        return Fraction(0), {"charge_hits": 0}
+        return Fraction(0), 0.0, {"charge_hits": 0}
     other = replace(build, skill=sc.skill[0], skill_level=sc.skill[1], supports=(), part=1)
     if sc.charge_delivery is not None:
         got = scorer.score_delivery(other, enemy, sc.charge_delivery)
         if got.status != "scored":
             raise ValueError("the charge skill is not scored: " + "; ".join(got.reasons))
-        hits, one = got.hits["primary"], got.community
+        hits, one, after = got.hits["primary"], got.community, 0.0  # the hits of one use
     else:
         hits, one = sc.charge_hits, scorer._score(other, enemy)
         if one.status != "scored":
             raise ValueError("the charge skill is not scored: " + "; ".join(one.reasons))
-    return one.damage * hits, {"charge_hits": hits, "damage_per_hit": one.damage, "charge_digest": one.digest}
+        after = (hits - 1) * use_s
+    return one.damage * hits, after, {"charge_hits": hits, "damage_per_hit": one.damage, "charge_digest": one.digest, "further_hits_s": after}
 
 
 class _Run:
     """The inputs of one scored route that do not depend on the build's speed stats, and the route computed from a set of rows."""
 
-    def __init__(self, scorer, build, sc, community, probe, life, worn, weights, by_leg, damage, landed):
+    def __init__(self, scorer, build, sc, community, probe, life, worn, weights, by_leg, damage=Fraction(0), before=0.0, after=0.0,
+                 landed=()):
         self.snap, self.build, self.sc, self.community, self.probe, self.life = scorer.movement, build, sc, community, probe, life
         self.penalty, self.weights, self.by_leg = sum(v for _, _, v in worn), weights, by_leg
-        self.damage, self.landed = damage, landed
+        self.damage, self.before, self.after, self.landed = damage, before, after, dict(landed)
         self.recently = float(scorer.uptime["recently_seconds"])
         self.window = self.recently if by_leg else 0.0
         self.tags = scorer.replay.skill_tags(build.skill)
@@ -192,9 +249,9 @@ class _Run:
             return self.pace(got, base, sc.mode == "sprint").time(0.0, sc.leg_units), {}
         if sc.mode == "roll":
             units = snap["effects"][catalog.DODGE_ROLL]["parts"]["1"]["constants"][catalog.ROLL]
-            leg, more = model.roll_time(sc.leg_units, got, units, sc.roll_ms, self.total(got, 1)[0], fight_s >= self.recently,
-                                        self.total(got, 0)[0] if self.by_leg else None)
-            return leg, {**more, "base_units": units, "roll_ms": sc.roll_ms}
+            leg, more = model.roll_time(sc.leg_units, got, units, snap["dodge_roll"], self.pace(got, base), self.total(got, 1)[0],
+                                        fight_s >= self.recently, self.total(got, 0)[0] if self.by_leg else None)
+            return leg, {**more, "base_units": units, **snap["dodge_roll"]}
         effect, level = sc.skill
         entry, stats = snap["effects"].get(effect), catalog.stats_at(snap, effect, level)[0]
         key = next((s for s in ((catalog.BLINK,) if sc.mode == "blink" else catalog.CHARGE) if stats.get(s)), None)
@@ -202,7 +259,8 @@ class _Run:
             raise ValueError(f"{effect} at level {level} is no {sc.mode} skill of the snapshot")
         if sc.mode == "charge":
             least = stats.get(catalog.CHANNEL, 0) / 1000
-            return max(least, self.pace(got, stats[key]).time(0.0, sc.leg_units)), {"base_units_per_s": stats[key], "minimum_channel_s": least}
+            moving = self.pace(got, stats[key]).time(self.before, sc.leg_units)
+            return max(least, self.before + moving) + self.after, {"base_units_per_s": stats[key], "minimum_channel_s": least}
         cooldown, stored = entry["uses"][str(level)]
         mods = timing.read(rows, self.travel_tags, "Attack" in self.travel_tags, self.probe.get("flags", ()))
         cd = cooldown / 1000 / (timing.recovery_pct(mods) / 100)
@@ -262,8 +320,12 @@ def score_movement(scorer, build, enemy, sc) -> MovementScore:
     try:
         weights, report = uptimes(scorer, build, enemy, sc.uptime, community, probe, phrases)
         by_leg = model.KILLED in phrases and model.KILLED not in weights
-        damage, landed = _travel_damage(scorer, build, enemy, sc) if sc.mode == "charge" else (Fraction(0), {})
-        run = _Run(scorer, build, sc, community, probe, life, worn, weights, by_leg, damage, landed)
+        own = ()
+        if sc.mode == "charge":
+            use_s, start = charge_use(scorer, build, enemy, sc)
+            damage, after, landed = _travel_damage(scorer, build, enemy, sc, use_s)
+            own = damage, use_s, after, {**start, **landed}
+        run = _Run(scorer, build, sc, community, probe, life, worn, weights, by_leg, *own)
         numbers, speed, travel, action = run(rows)
     except ValueError as exc:
         return refuse("movement: " + str(exc))

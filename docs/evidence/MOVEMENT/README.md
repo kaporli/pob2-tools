@@ -1,7 +1,7 @@
 # Movement evidence (#370)
 
-Spec: `docs/specs/movement.md`. Steam build 27491293. Sources: client tables, stat descriptions, Character.ot and the executable (static
-analysis only).
+Spec: `docs/specs/movement.md`. Steam build 27491293. Sources: client tables, stat descriptions, Character.ot, the dodge roll's
+timeline and motion files, and the executable (static analysis only).
 
 | File | What |
 |---|---|
@@ -9,7 +9,7 @@ analysis only).
 | `real-score.json` | `scripts/check_movement_score.py`: route scores of a level 90 Witch on the live client snapshots |
 | `oracle-rows.json` | `scripts/check_movement_pob.py` (check only): the walking speed total against PoB 0.26.0, 9 of 9 rows; PoB rounds to a tenth of a percent, the client rule to a whole one |
 
-`catalog.movement/1` SHA-256: `a1d371d37fd77f1c8cb89258c031a7f10412b2a776589f970d59b23cac16c57b`. Reproduce:
+`catalog.movement/1` SHA-256: `97a2ed7d0b31d8632a0379f49b0d0c1eb27d2bf3af526bc9beb28ebe629e2ee5`. Reproduce:
 
 ```
 python -m pob2opt.catalog.movement --install <PoE2 Steam dir> --tools <client tools>
@@ -17,13 +17,27 @@ python scripts/check_movement_score.py --install <PoE2 Steam dir> --tools <clien
 python scripts/exe_movement_scan.py --exe <PathOfExileSteam.exe> --stats <client dump>/tables/Stats.jsonl
 ```
 
-## Searches for what is still open
+## Dodge roll time: where it was found
 
-* Dodge roll time. `client_dump.py search DodgeRoll`, `dodge_roll`, `animation_length`: the skill, its Animation row 296 (no length column),
-  effect packs and mods; no duration. The animation files are not in the dump. Not shown to be server-side: the client plays the roll.
-* Executable: the time factor at 0x1df68f0 is a virtual method; its callers were not traced.
-* Shield Charge `shield_charge_extra_distance` and `shield_charge_acceleration_duration_ms`: loads found with `scripts/exe_stat_loads.py`, not
-  traced. The acceleration duration is 0 in the player skills.
+* Tables: `client_dump.py search DodgeRoll`, `dodge_roll`, `animation_length`. The skill has `action_attack_or_cast_time_uses_animation_length`;
+  its Animation row has no length.
+* Executable: the roll's action (vtable 0x39ccf20) overrides the time factor (slot +0x7c0, 0x1df68f0), and 0x1d7b0a0 turns it into the play
+  speed of the animation. `dodge_roll_sprint_minimum_time_ms` and `dodge_roll_use_held_speed_bonus`: no reference found.
+* Animation data: `Character.act` maps DodgeRoll to `dodge_roll_*_01` of `base_dodge_roll.atl` (in the dump). Its rig `OneRig.amd` is not in
+  the dump; the capture reads it from the installed bundles. Lengths and the lock are in the snapshot (`dodge_roll`).
+* Check: the standing roll's own motion ends at 500 world units, which is 46 grid units (250 / 23 world units each), the skill's distance,
+  and reaches it at the last of its 61 keys.
+
+## Start of a charge
+
+* `channel_start_duration_as_%_of_use_time`, `channel_skill_start_animation_duration_override_ms` and
+  `channel_skill_start_animation_duration_multiplier_permyriad` (full id search): on none of ShieldChargePlayer, StampedePlayer and
+  BearRampagePlayer. So the start animation is played in one use time.
+
+## Still open
+
+* Shield Charge `shield_charge_extra_distance`: loads found with `scripts/exe_stat_loads.py`, not traced.
+* How often one use of a charge hits one target: not traced.
 
 Nothing here is recorded as server-side.
 

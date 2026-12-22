@@ -56,6 +56,20 @@ RULES = {
     "charge base speed": (0x200C8B0, 0x3DF, ("shield_charge_base_movement_speed",)),
     "charge speed (Rampage)": (0x1F26895, 0xED, ("movement_velocity_+permyriad", "virtual_action_speed_+%", "bear_rampage_base_movement_speed",
                                                  "movement_velocity_cap")),
+    # the dodge roll's time is its animation's, and the start of a charge lasts one use
+    "action time from the animation": (0x1D7B0A0, 0x24B, ("virtual_action_attack_or_cast_time_uses_animation_length",)),
+    "use time": (0x1D858A0, 0xC3, ("skill_minimum_use_time_ms",)),
+    "base use time": (0x1D85970, 0x62C, ("main_hand_total_base_attack_duration_ms", "off_hand_total_base_attack_duration_ms",
+                                         "virtual_base_spell_cast_time_ms")),
+    "base attack time (main hand)": (0x27110C0, 0x2CF, (
+        "active_skill_base_attack_time_override", "bear_skills_additional_base_attack_time_when_performing_from_default_stance",
+        "main_hand_base_weapon_attack_duration_ms", "additional_weapon_base_attack_time_ms")),
+    "base attack time (off hand)": (0x2711390, 0x2E4, ("active_skill_base_attack_time_override", "off_hand_base_weapon_attack_duration_ms")),
+    "attack speed (main hand)": (0x2710510, 0x1BA, ("attack_speed_cannot_be_modified",)),
+    "attack speed (off hand)": (0x2710D70, 0x128, ("attack_speed_cannot_be_modified",)),
+    "channel start override": (0x1D79A30, 0x178, ("channel_skill_start_animation_duration_override_ms", "channel_start_duration_as_%_of_use_time")),
+    "channel start multiplier": (0x1C20330, 0x46, ("channel_skill_start_animation_duration_multiplier_permyriad",)),
+    "minimum channel time": (0x1C149F0, 0x8D, ("minimum_channel_time_ms", "shapeshift_minimum_channel_time_ms_+")),
 }
 
 

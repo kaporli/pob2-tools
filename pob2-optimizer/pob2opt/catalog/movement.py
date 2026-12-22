@@ -3,19 +3,23 @@
 What the client holds, and where:
 * `Metadata/Characters/Character.ot`: Pathfinding `base_speed` (units per second) and `sprint_movement_speed_+%`.
 * Units: 10 per metre. The dodge roll distance texts divide their value by ten and say "metre", and Character.ot
-  `base_presence_radius` 40 is the Presence popup's 4 metres. "Per second" comes from the executable (docs/specs/movement.md) and
-  is the unit the client's own `sand_disk.geal` comments on its `base_speed`.
+  `base_presence_radius` 40 is the Presence popup's 4 metres. "Per second" comes from the executable (docs/specs/movement.md).
 * `ArmourTypes.IncreasedMovementSpeed` (hundredths of a percent) per base, and the ArmourPenalties popup that calls it "less
   Movement Speed" for body armours and shields.
 * GrantedEffectStatSets and GrantedEffectStatSetsPerLevel: the action movement stats, `can_perform_skill_while_moving`, the charge
   speeds, the blink and dodge roll distances and the support penalty multipliers, per effect and part (part 1 the primary set).
-* GrantedEffects.CastTime, CooldownNotRecoverDuringActive and GrantedEffectsPerLevel cooldown and stored uses of the travel effects.
+* GrantedEffects.CastTime, CooldownNotRecoverDuringActive and GrantedEffectsPerLevel cooldown and stored uses of the travel effects, and
+  the attack time numbers of the charges (their start lasts one use).
+* The dodge roll: the length of its animations (`OneRig.amd`, milliseconds) and the end of its `lock_cancelling` event
+  (`base_dodge_roll.atl`), the earliest moment another action can replace it.
 * `Data/StatDescriptions/stat_descriptions.csd`: the wording of each stat in `VOCAB`. A wording that no longer matches refuses the
   capture.
 The executable's rules are listed in docs/specs/movement.md with their RVAs.
 """
 from __future__ import annotations
 
+import base64
+import json
 import re
 
 from ..chayula.client import read_files
@@ -25,11 +29,13 @@ from .delivery import unlink, wording
 SCHEMA = "catalog.movement/1"
 CHARACTER = "Metadata/Characters/Character.ot"
 CSD = "Data/StatDescriptions/stat_descriptions.csd"
+ROLL_TIMELINE = "Metadata/Characters/Timelines/base_dodge_roll/base_dodge_roll.atl"
+ROLL_MOTION = "Art/Models/CharactersFour/Animations/BaseDodgeRoll/OneRig.amd"
 POPUPS = ("ArmourPenalties", "Sprint", "Presence")
 TABLES = (("Stats", ("Id",)), ("KeywordPopups", ("Id", "Definition")), ("BaseItemTypes", ("Id",)),
           ("ArmourTypes", ("BaseItemType", "IncreasedMovementSpeed")),
           ("GrantedEffects", ("Id", "StatSet", "AdditionalStatSets", "CastTime", "CooldownNotRecoverDuringActive")),
-          ("GrantedEffectsPerLevel", ("GrantedEffect", "Level", "StoredUses", "Cooldown")),
+          ("GrantedEffectsPerLevel", ("GrantedEffect", "Level", "StoredUses", "Cooldown", "AttackTime", "AttackSpeedMultiplier")),
           ("GrantedEffectStatSets", ("ImplicitStats", "ConstantStats", "ConstantStatsValues")),
           ("GrantedEffectStatSetsPerLevel", ("StatSet", "GemLevel", "FloatStats", "BaseResolvedValues", "AdditionalStats",
                                              "AdditionalStatsValues")))
@@ -41,6 +47,10 @@ LOCK = "movement_speed_while_performing_action_locked_duration_%"
 MOVES = "can_perform_skill_while_moving"
 CHARGE = ("shield_charge_base_movement_speed", "bear_rampage_base_movement_speed")
 CHANNEL = "base_minimum_channel_time_ms"
+# What the attack time of a charge is made of besides its AttackTime or its weapon's.
+TIME_OVERRIDE = "active_skill_base_attack_time_override"
+TIME_ADDED = "bear_skills_additional_base_attack_time_when_performing_from_default_stance"
+FIXED_SPEED = "attack_speed_cannot_be_modified"
 BLINK = "blink_travel_distance"
 ROLL = "dodge_roll_base_travel_distance"
 DODGE_ROLL = "DodgeRollPlayer"
@@ -128,10 +138,25 @@ def check_popups(popups, char):
         raise ValueError("the Presence popup and base_presence_radius do not give ten units per metre")
 
 
+def dodge_roll(timeline, motion):
+    """{"animation_ms", "lock_end_ms"} of a dodge roll on foot. timeline: the .atl text (JSON). motion: the .amd text, per animation its
+    name, "once", its length in milliseconds and its keys. Refuses rolls of different lengths and a timeline with no single lock."""
+    lengths = {int(ms) for ms in re.findall(r'^"dodge_\w+_01(?:_moving|_sprinting)?"\s+once\s+(\d+)\s', motion.replace("\r", ""), re.M)}
+    if len(lengths) != 1:
+        raise ValueError(f"the dodge roll animations do not share one length: {sorted(lengths)}")
+    ends = [e["end_time"] for a in json.loads(timeline)["animations"] if a.get("name") == "GP_dodge_roll_base_01"
+            for e in a.get("events", ()) if e.get("name") == "lock_cancelling"]
+    length = lengths.pop()
+    if len(ends) != 1 or not 0 < round(ends[0] * 1000) <= length:
+        raise ValueError("the dodge roll timeline does not hold one lock_cancelling event within the roll")
+    return {"animation_ms": length, "lock_end_ms": round(ends[0] * 1000)}
+
+
 def project_effects(tables):
     """{effect id: {"parts": {part: {"constants", "levels", "flags"}}, travel effects also "cast_ms", "cooldown_while_active" and
-    "uses": {level: [cooldown ms, stored uses]}}} for each effect with a stat of `EFFECT_STATS` or the
-    flag that it can be used while moving."""
+    "uses": {level: [cooldown ms, stored uses]}, charges also "attack": {"override_ms", "added_ms", "fixed_speed", "levels": {level:
+    [AttackTime ms, AttackSpeedMultiplier percent]}}}} for each effect with a stat of `EFFECT_STATS` or the flag that it can be used
+    while moving."""
     ids = [r["Id"] for r in tables["Stats"]]
     wanted = {i: n for i, n in enumerate(ids) if n in EFFECT_STATS}
     flag = ids.index(MOVES)
@@ -159,16 +184,24 @@ def project_effects(tables):
             out[effect["Id"]].update(cast_ms=effect["CastTime"], uses={},
                                      cooldown_while_active=not effect["CooldownNotRecoverDuringActive"])
             travel[i] = effect["Id"]
+        if any(s in CHARGE for p in parts.values() for s in p["constants"]):
+            main = sets[effect["StatSet"]]
+            const = {ids[s]: v for s, v in zip(main["ConstantStats"], main["ConstantStatsValues"])}
+            out[effect["Id"]]["attack"] = {"override_ms": const.get(TIME_OVERRIDE, 0), "added_ms": const.get(TIME_ADDED, 0),
+                                           "fixed_speed": ids.index(FIXED_SPEED) in main["ImplicitStats"], "levels": {}}
     for row in tables["GrantedEffectsPerLevel"]:
         if row["GrantedEffect"] in travel:
-            out[travel[row["GrantedEffect"]]]["uses"][str(row["Level"])] = [row["Cooldown"], row["StoredUses"]]
+            entry = out[travel[row["GrantedEffect"]]]
+            entry["uses"][str(row["Level"])] = [row["Cooldown"], row["StoredUses"]]
+            if "attack" in entry:
+                entry["attack"]["levels"][str(row["Level"])] = [row["AttackTime"], row["AttackSpeedMultiplier"]]
     return dict(sorted(out.items()))
 
 
-def build(tables, character_text, csd_text):
+def build(tables, character_text, csd_text, timeline, motion):
     """The snapshot body (pure)."""
     ids = {r["Id"] for r in tables["Stats"]}
-    missing = [s for s in (*VOCAB, *EFFECT_STATS, MOVES) if s not in ids]
+    missing = [s for s in (*VOCAB, *EFFECT_STATS, MOVES, TIME_OVERRIDE, TIME_ADDED, FIXED_SPEED) if s not in ids]
     if missing:
         raise ValueError("stats missing from the client: " + ", ".join(missing))
     char = character(character_text)
@@ -185,22 +218,23 @@ def build(tables, character_text, csd_text):
     bases = tables["BaseItemTypes"]
     penalty = {bases[r["BaseItemType"]]["Id"]: r["IncreasedMovementSpeed"] for r in tables["ArmourTypes"] if r["IncreasedMovementSpeed"]}
     return {"schema": SCHEMA, **char, "units_per_metre": UNITS_PER_METRE, "popups": popups, "stats": stats,
-            "armour_permyriad": dict(sorted(penalty.items())), "effects": project_effects(tables)}
+            "dodge_roll": dodge_roll(timeline, motion), "armour_permyriad": dict(sorted(penalty.items())), "effects": project_effects(tables)}
 
 
 def capture(install, tools):
-    build_id, versions, digest, raw = read_files(install, tools, (CHARACTER, CSD), TABLES)
-    for path in (CHARACTER, CSD):
+    build_id, versions, digest, raw = read_files(install, tools, (CHARACTER, CSD, ROLL_TIMELINE, "bin:" + ROLL_MOTION), TABLES)
+    for path in (CHARACTER, CSD, ROLL_TIMELINE):
         if raw["contents"].get(path) is None:
             raise ValueError(f"{path} not found in the client")
-    return {**build(raw["tables"], raw["contents"][CHARACTER], raw["contents"][CSD]),
+    motion = base64.b64decode(raw["binary"][ROLL_MOTION]).decode("utf-16-le").removeprefix("\ufeff")
+    return {**build(raw["tables"], raw["contents"][CHARACTER], raw["contents"][CSD], raw["contents"][ROLL_TIMELINE], motion),
             "sources": {"steam_build": build_id, "tools": versions, "schema_sha256": digest, "files": raw["files"],
                         "bundles": raw["bundles"]}}
 
 
 def load(snapshot, digest):
     if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA or content_hash(snapshot) != digest
-            or not isinstance(snapshot.get("stats"), dict) or not isinstance(snapshot.get("effects"), dict)):
+            or not isinstance(snapshot.get("stats"), dict) or not isinstance(snapshot.get("dodge_roll"), dict) or not isinstance(snapshot.get("effects"), dict)):
         raise ValueError("invalid or stale movement snapshot")
     return snapshot
 
