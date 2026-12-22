@@ -33,6 +33,7 @@ words. Code: `combat/client_rules.py`, `combat/rage.py`, `combat/impale.py`, `co
 | Block chance against projectiles: round((base + projectile base) x increased x more), one pool | 0x263bb20 | rounded base + unrounded part | 15 and 5, 10% increased: 22.5 to 22 |
 | Poise threshold: trunc(level row x variety percent), then round(x rarity) | 0x282b9b0, 0x2643be0 | rounded down once | level 82, 138%, Unique: 1961573 to 1961568 |
 | Highest maximum resistance 90, for each type | 0x271e470, 0x271e5c0, 0x271eb00, 0x271f060 | the same, from the client text | source only; the override of the maximum skips the cap in both |
+| Armour and evasion of a monster: calculated from the level and the type's ratio, which is added to the base (`catalog/monster_scaling.py`) | 0x282b440, 0x282b0f0, ratios written by 0x21f4d20 | columns of DefaultMonsterStats | opt-in. Level 82: 5375 and 941 to 5356 and 938; a type with 50 armour 13372 |
 
 The rounding of the evade and deflect chance, their exponents and the factor 6 of the accuracy were also checked in the disassembly.
 
@@ -57,6 +58,9 @@ The rounding of the evade and deflect chance, their exponents and the factor 6 o
 * Accuracy at a distance: the client text (KeywordPopups Accuracy) says up to 90% less beyond 9 metres. The sheet functions reach 90% at 12 metres
   and give 63% at 9; they put no limit on it. The engine follows the functions and stops at 90%. -90 is
   `accuracy_rating_+%_final_at_max_distance_scaled` in Character.ot. Without a declared distance nothing changes.
+* Calculated monsters are opt-in (`enemy_presets.calculated`, `workloads.load_data(..., scaling_pair)`): they would move every pinned score and the
+  digest. The constants have their own snapshot, `catalog.monster_scaling/1`, live hash `5eb0f29e...`. At level 80 the 32 bit power decides
+  the truncation (3382.9985, not 3383.01).
 * An explicit `HitRequest.accuracy` keeps its integer floor; the character's own accuracy is rounded.
 * Rage and Impale: see `docs/specs/charges-economy.md` (choices 8, 10 and 11) and `docs/specs/impale.md` (choice 12).
 
@@ -83,6 +87,10 @@ Searched in the client tables (Stats, Mods, PassiveSkills, gem stat sets) and th
 * Shepherd of Souls (`keystone_shepherd_of_souls`, damage x0.7 unless the skill is a Vaal skill, 0x26b47a0): no passive, mod, skill or support
   carries the stat; the dump holds only its description text.
 * `base_poise_threshold`: no source.
+* The level gap (0x27c2240 damage, 0x27c2620 damage taken, 0x27c29b0 evasion, 0x27c2d50 accuracy, 0x27c30f0 curse effect, table
+  `LevelRelativePlayerScaling`): it scales a character whose effective level differs from its level. The effective level (0x27c2110) is the level
+  unless `effective_level_override` is set, and no passive, mod, skill, support or text in the dump sets that. For a build the gap is 0, as in
+  the engine, so there is nothing to add. It is not a rule about the level of the enemy.
 * The minimum and maximum per damage type stay unrounded: see `ROUNDING.md`.
 
 ## Coverage

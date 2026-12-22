@@ -18,9 +18,9 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
 
-from ..catalog import client_values, client_values_pinned, monster_stats, monster_varieties
+from ..catalog import client_values, client_values_pinned, monster_scaling, monster_stats, monster_varieties
 from ..combat import geometry, incoming, survival_run
-from ..combat.enemy_presets import natural
+from ..combat.enemy_presets import calculated, natural
 from ..domain.identity import content_hash
 
 SCHEMA = "workload/2"
@@ -263,15 +263,18 @@ def workload_set(version=SET_VERSION):
 class ClientData:
     levels: dict  # monster_stats.load()
     tables: monster_varieties.Tables
+    scaling: object = None  # opt-in (#388): monster_scaling.load(), the armour and evasion the client calculates
 
 
-def load_data(stats_pair, varieties_pair):
-    """The client data of the workloads from two (snapshot, hash) pairs; a hash other than the pinned one is refused."""
+def load_data(stats_pair, varieties_pair, scaling_pair=None):
+    """The client data of the workloads from two (snapshot, hash) pairs; a hash other than the pinned one is refused. scaling_pair: a
+    `catalog.monster_scaling` pair, then monsters have the armour and evasion the client calculates from their type."""
     if stats_pair[1] != MONSTER_STATS_SHA256:
         raise ValueError("the workloads are defined against monster stats " + MONSTER_STATS_SHA256)
     if varieties_pair[1] != MONSTER_VARIETIES_SHA256:
         raise ValueError("the workloads are defined against monster varieties " + MONSTER_VARIETIES_SHA256)
-    return ClientData(monster_stats.load(*stats_pair), monster_varieties.load(*varieties_pair))
+    return ClientData(monster_stats.load(*stats_pair), monster_varieties.load(*varieties_pair),
+                      None if scaling_pair is None else monster_scaling.load(*scaling_pair))
 
 
 def _fractions(shares_pct):
@@ -300,6 +303,9 @@ def interval_us(wl, data):
 def preset(wl, data, rules):
     """The natural client monster of the workload's level with the variety's resistances (`combat.enemy_presets`)."""
     res = tuple(sorted((k, v) for k, v in resistances(wl, data).items() if v))
+    if data.scaling is not None:
+        kind = data.tables.types[variety(wl, data).type]
+        return calculated(data.levels, rules, wl.value("monster_level"), data.scaling, kind["armour"], kind["evasion"], res)
     return natural(data.levels, rules, wl.value("monster_level"), res)
 
 
