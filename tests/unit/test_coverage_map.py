@@ -159,7 +159,7 @@ def test_conditions_are_modeled_only_when_the_uptime_model_evaluates_them(result
 
 def test_a_row_is_modeled_only_with_a_traced_scoring_path(result):
     mana = find(result, "mods", "M3", "base_maximum_mana")
-    assert mana["status"] == "partial" and "opt-in" in mana["reason"]
+    assert mana["status"] == "modeled" and "score_mana" in mana["reader"]  # #316: the opt-in Mana score paces the skill with the pool
     spirit = find(result, "mods", "M3", "base_spirit")
     assert spirit["status"] == "modeled" and "Spirit and reservation model" in spirit["reader"]  # #351: the opt-in spirit model reads it
 
