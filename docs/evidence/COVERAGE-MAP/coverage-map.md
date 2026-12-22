@@ -11,13 +11,13 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | Units |
 |---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 31.54% | 9104 | 224 | 1223 | 387 | 34 | 102 | 2 | 17791 | 28867 |
+| overall (pooled) | 31.45% | 9079 | 224 | 1248 | 387 | 34 | 102 | 2 | 17791 | 28867 |
 | skills | 10.89% | 826 | 0 | 121 | 0 | 0 | 0 | 0 | 6638 | 7585 |
-| supports | 10.66% | 165 | 0 | 25 | 0 | 34 | 102 | 2 | 1220 | 1548 |
-| mods | 39.41% | 5209 | 52 | 764 | 195 | 0 | 0 | 0 | 6997 | 13217 |
-| passives | 44.56% | 2904 | 172 | 313 | 192 | 0 | 0 | 0 | 2936 | 6517 |
-| balanced (mean of the four) | 26.38% | | | | | | | | | |
-| mechanic families (mean) | 26.19% | | | | | | | | | |
+| supports | 10.53% | 163 | 0 | 27 | 0 | 34 | 102 | 2 | 1220 | 1548 |
+| mods | 39.34% | 5199 | 52 | 774 | 195 | 0 | 0 | 0 | 6997 | 13217 |
+| passives | 44.36% | 2891 | 172 | 326 | 192 | 0 | 0 | 0 | 2936 | 6517 |
+| balanced (mean of the four) | 26.28% | | | | | | | | | |
+| mechanic families (mean) | 26.12% | | | | | | | | | |
 
 ## Entities
 
@@ -45,7 +45,7 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | skills | passive delivery | 0.86% | 116 |
 | skills | passive effect | 0.00% | 72 |
 | skills | passive hit | 17.09% | 158 |
-| supports | support | 10.66% | 1548 |
+| supports | support | 10.53% | 1548 |
 | mods | abyssaleye socketed | 25.00% | 12 |
 | mods | congealedmist socketed | 0.00% | 1 |
 | mods | conqueror suffix | 3.16% | 95 |
@@ -57,27 +57,27 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | mods | flask suffix | 72.50% | 40 |
 | mods | flask unique | 32.84% | 67 |
 | mods | idol bonded | 45.12% | 82 |
-| mods | idol socketed | 22.99% | 87 |
+| mods | idol socketed | 21.84% | 87 |
 | mods | item corrupted | 58.62% | 116 |
 | mods | item implicit | 24.73% | 376 |
 | mods | item prefix | 54.48% | 2041 |
-| mods | item suffix | 40.87% | 1287 |
-| mods | item unique | 35.62% | 6865 |
+| mods | item suffix | 40.79% | 1287 |
+| mods | item unique | 35.59% | 6865 |
 | mods | jewel corrupted | 63.64% | 11 |
 | mods | jewel implicit | 0.00% | 1 |
 | mods | jewel prefix | 46.67% | 180 |
-| mods | jewel suffix | 48.67% | 226 |
+| mods | jewel suffix | 47.79% | 226 |
 | mods | jewel unique | 29.90% | 622 |
 | mods | reforged prefix | 0.00% | 21 |
 | mods | reforged suffix | 0.00% | 21 |
-| mods | rune bonded | 41.72% | 441 |
-| mods | rune socketed | 41.37% | 394 |
+| mods | rune bonded | 41.50% | 441 |
+| mods | rune socketed | 40.61% | 394 |
 | mods | soulcore socketed | 36.26% | 91 |
 | passives | ascendancy notable | 7.60% | 434 |
 | passives | ascendancy small | 61.54% | 234 |
 | passives | keystone | 15.79% | 38 |
-| passives | notable | 37.78% | 1951 |
-| passives | small | 51.41% | 3859 |
+| passives | notable | 37.72% | 1951 |
+| passives | small | 51.10% | 3859 |
 | passives | socket | 0.00% | 1 |
 
 ## Mechanic families
@@ -95,7 +95,7 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | shock, freeze, chill and electrocute | 28.17% | 313 | 1111 |
 | leech, regeneration and recovery | 39.80% | 439 | 1103 |
 | area, range and geometry | 34.85% | 360 | 1033 |
-| charges and resource economy | 30.31% | 308 | 1016 |
+| charges and resource economy | 27.85% | 283 | 1016 |
 | projectiles, chain and fork | 15.85% | 156 | 984 |
 | stun, pin and crowd control | 40.14% | 348 | 867 |
 | damage taken, reflect and thorns | 55.67% | 437 | 785 |
@@ -127,7 +127,7 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 | 1 | minions and companions | 606 | 1454 | 589 / 126 / 505 / 234 | minions and companions: the minion model does not read this stat |
 | 2 | auras, buffs and reservation | 597 | 1343 | 943 / 46 / 205 / 149 | auras, buffs and reservation: the engine has no effect model |
 | 3 | triggers and meta skills | 515 | 1207 | 940 / 224 / 22 / 21 | triggers and meta skills: the engine has no delivery model |
-| 4 | charges and resource economy | 385 | 708 | 173 / 100 / 269 / 166 | open subject |
+| 4 | charges and resource economy | 386 | 733 | 173 / 102 / 279 / 179 | open subject |
 | 5 | shock, freeze, chill and electrocute | 325 | 798 | 120 / 95 / 338 / 245 | open subject |
 | 6 | totems, ballistae and banners | 261 | 637 | 337 / 60 / 62 / 178 | totems, ballistae and banners: the engine has no delivery model |
 | 7 | skill timing: cooldown, duration, speed, cost | 240 | 715 | 426 / 50 / 122 / 117 | reported by the timing score, no score number uses it |

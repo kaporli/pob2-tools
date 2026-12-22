@@ -216,7 +216,8 @@ def test_every_claim_is_a_stat_the_snapshot_reads_and_none_is_both():
     modeled, partial = charge_economy.claims(), charge_economy.partial_claims()
     assert not set(modeled) & set(partial)
     assert set(modeled) | set(partial) <= set(chs.STATS)
-    assert modeled["max_power_charges"] == charge_economy.READER and modeled["gain_x_rage_on_melee_hit"] == rage.READER
+    assert modeled["max_power_charges"] == charge_economy.READER and modeled["base_gain_x_rage_on_hit"] == rage.READER
+    assert {"gain_x_rage_on_melee_hit", "gain_x_rage_on_attack_hit", "gain_x_rage_on_hit_with_axes"} <= set(partial)
     assert "declared" in partial["chance_to_gain_endurance_charge_on_block_%"][1]
     assert "consumes charges" in partial["charge_skip_consume_chance_%"][1]
     assert "keystone_druidic_rage" not in modeled and "keystone_druidic_rage" not in partial

@@ -17,7 +17,8 @@ from ..catalog import charge_sources as cs
 from . import rage
 
 READER = "combat/uptime.py (opt-in charge uptime, score_uptime)"
-BUILD_TRIGGERS = ("hit", "crit", "melee_crit", "bow_crit", "kill", "hit_taken")
+BUILD_TRIGGERS = ("hit", "crit", "kill", "hit_taken")
+SKILL_KIND = {"melee_crit": "read only for a Melee skill", "bow_crit": "read only for a Bow skill"}
 _DECLARED = "the event rate is a declared scenario input (Scenario.events): no build model gives it"
 _PARRIED = "the share of hits on a Parried enemy is assumed 1 unless declared (Scenario.parried_uptime)"
 _CONSUME = ("read only for a skill that consumes charges (Build.charges, the consume chain; only Power Charge strikes are "
@@ -39,7 +40,7 @@ def partial_claims():
     out = {}
     for s, (_, trigger, _) in cs.GENERATORS.items():
         if trigger not in BUILD_TRIGGERS:
-            out[s] = (READER, _PARRIED if trigger == "consume_parried" else _DECLARED)
+            out[s] = (READER, SKILL_KIND.get(trigger) or (_PARRIED if trigger == "consume_parried" else _DECLARED))
     out.update({s: (READER, _PARRIED) for s in cs.ENABLERS})
     out.update({s: (READER, _CONSUME) for s in (*cs.SKIP, *cs.CANNOT_CONSUME)})
     out.update(rage.partial_claims())

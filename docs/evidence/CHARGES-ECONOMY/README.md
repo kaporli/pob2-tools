@@ -7,6 +7,7 @@ Spec: `docs/specs/charges-economy.md`. Steam build 27491293. Snapshot `catalog.c
 |---|---|
 | `check-real-client.json` | `scripts/check_charges_economy.py`: a Monk (level 80) with Mace Strike and a one hand mace on the real client snapshots, 16 rows, 0 failures |
 | `rage-simulation.json` | `scripts/check_rage_simulation.py`: the Rage model against a Monte Carlo simulation of the same rules, 6 cases, 0 failures |
+| `exe-stat-loads.json` | `scripts/exe_stat_loads.py`: the `.text` scan for the stats the spec lists as server-side |
 | `rage-pob-outputs.json` | PoB 0.26.0 (2e216b1) outputs for `scripts/check_rage_pob.py` (oracle input) |
 | `rage-pob-check.json` | the comparison: maximum Rage, effective Rage and the dps ratio at a configured Rage, 8 of 8 rows agree |
 
@@ -74,17 +75,17 @@ compares maxima and durations only. The Greentusk count (`greentusk-frenzied-rip
 
 | | Before | After |
 |---|---|---|
-| overall | 30.69% (8860 modeled, 1184 partial) | 31.54% (9104 modeled, 1223 partial) |
-| charges and resource economy | 10.63% (108 of 1016 units) | 30.31% (308) |
-| mods | 38.32% | 39.41% |
-| passives | 43.06% | 44.56% |
-| supports | 10.53% | 10.66% |
+| overall | 30.69% (8860 modeled, 1184 partial) | 31.45% (9079 modeled, 1248 partial) |
+| charges and resource economy | 10.63% (108 of 1016 units) | 27.85% (283) |
+| mods | 38.32% | 39.34% |
+| passives | 43.06% | 44.36% |
+| supports | 10.53% | 10.53% |
 | skills | 10.89% | 10.89% |
-| balanced (mean of the four) | 25.70% | 26.38% |
-| mechanic families (mean) | 25.30% | 26.19% |
+| balanced (mean of the four) | 25.70% | 26.28% |
+| mechanic families (mean) | 25.30% | 26.12% |
 
 `maximum_rage`, `rage_decay_speed_+%` and `no_inherent_rage_loss` are modeled under the families the grammar files them in. Partial, each with
-its reason: generators on declared events, the Parried consumers, skip and cannot consume, the weapon-scoped Rage stats, charge stats of a
+its reason: Rage on Attack Hit and on Melee Hit, generators on Melee or Bow crits (one skill kind), generators on declared events, the Parried consumers, skip and cannot consume, the weapon-scoped Rage stats, charge stats of a
 support the hit model does not read, survival rows with a Rage condition.
 
 ## Reproduce

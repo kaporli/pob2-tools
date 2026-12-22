@@ -291,11 +291,12 @@ def state(stats, snapshot, hit_events_per_s, enemy_hits_per_s, attack, melee, ax
 
 
 # Coverage claims (scripts/coverage_map.py): the stats score_uptime reads as numbers that change the score through the Rage count.
-MODELED = ("base_gain_x_rage_on_hit", "gain_x_rage_on_attack_hit", "gain_x_rage_on_melee_hit",
-           "gain_x_rage_when_hit", "maximum_rage", "maximum_rage_is_doubled", "rage_decay_speed_+%",
+MODELED = ("base_gain_x_rage_on_hit", "gain_x_rage_when_hit", "maximum_rage", "maximum_rage_is_doubled", "rage_decay_speed_+%",
            "no_inherent_rage_loss", "rage_loss_delay_ms_+", "rage_loss_delay_recovery_rate_+%", "rage_effect_+%",
            "gain_max_rage_on_rage_gain_from_hit_%_chance", "lose_all_rage_on_reaching_maximum_rage")
-PARTIAL = {"local_gain_X_rage_on_hit": "an item-local stat: read from the main hand weapon (Weapon 1) only, for an Attack",
+PARTIAL = {"gain_x_rage_on_attack_hit": "read only for an Attack skill",
+           "gain_x_rage_on_melee_hit": "read only for a Melee skill",
+           "local_gain_X_rage_on_hit": "an item-local stat: read from the main hand weapon (Weapon 1) only, for an Attack",
            "gain_x_rage_on_hit_with_axes": "read only for a Melee skill with an axe in the main hand (Weapon 1)",
            "maximum_rage_+_while_wielding_axe": "read only with an axe in the main hand (Weapon 1); an off hand axe is not read"}
 

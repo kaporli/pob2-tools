@@ -90,7 +90,7 @@ they have no effect of their own.
   `Scenario.kill_rate` or `derive_kills`) and on hits taken, the random-type generator, cannot gain, cannot generate, and the Rage stats.
   A kill generator is modeled here where the recovery on kill of #354 is partial: `score_uptime` can derive the kill rate from the
   build's dps and the monster life (`derive_kills`), the leech path of the plain score cannot.
-* partial: generators on blocks, stuns, armour break, enemy blocks, kills of Shocked enemies and corpses (the event rate is a declared
+* partial: Rage on Attack Hit, Rage on Melee Hit and the generators on Melee or Bow crits (one skill kind); generators on blocks, stuns, armour break, enemy blocks, kills of Shocked enemies and corpses (the event rate is a declared
   scenario input); the Parried consumers (Parried uptime assumed 1 unless declared); skip and cannot consume (read only for a skill that
   consumes charges); the item-local Rage on Hit, the axe Rage on Hit and the axe maximum (Weapon 1 only); a charge stat of a support the hit model does not read (Ferocity,
   Potential, Rally, Charge Profusion, Guatelitzi's Ablation: it reaches the uptime score only as a declared `Scenario.supports` entry); a survival row with a Rage condition (the uptime score weights the dps,
@@ -98,11 +98,14 @@ they have no effect of their own.
 
 ## Not modelled, with the search
 
+The `.text` scans: `scripts/exe_stat_loads.py`, results in `docs/evidence/CHARGES-ECONOMY/exe-stat-loads.json`.
+
 | Item | Why | Searched |
 |---|---|---|
 | Rage gain, loss application, the 0.5 s gate | applied by the server; the rules come from the stat texts and the popup | exe: `gain_x_rage_when_hit`, `lose_all_rage_on_reaching_maximum_rage`, `gain_max_rage_on_rage_gain_from_hit_%_chance`, `gain_x_rage_on_hit_with_axes`, `local_gain_X_rage_on_hit`, `support_rage_gain_rage_on_melee_hit_cooldown_ms`: no `mov edx, <row + 1>` getter in `.text`; GameConstants has no gate row |
 | Random charge type split | engine choice, 1/3 each | exe: `power_frenzy_or_endurance_charge_on_kill_%` (index 3748) has 19 immediate hits, none a getter (field offsets); dump: no table lists type weights |
-| `cannot_gain_*`, `skill_cannot_generate_*` | applied by the server; read from the stat texts | exe: no getter for `cannot_gain_power_charges` or `skill_cannot_generate_frenzy_charges` |
+| `cannot_gain_*`, `skill_cannot_generate_*` | applied by the server; read from the stat texts | exe: no getter load for the power and frenzy `cannot_gain_*` (the seven `mov edx, 5000` are other calls with the constant 5000) or for the three `skill_cannot_generate_*` |
+| `base_cannot_gain_endurance_charges`, `cannot_gain_endurance_charges_while_have_onslaught` | not read: `cannot_gain_endurance_charges` is derived from these two and `currently_has_onslaught` (registrar 0xf0500, function 0x277d240, which tests the base flag first); no node, mod or support in the coverage collection carries any of the three | exe as stated; coverage collection of build 27491293 |
 | "Gain up to maximum charges on gain", "lose all charges on reaching maximum" | not read: they need a per-event chain over the charge count, left for a later change | left missing |
 | Life or Mana on consuming charges | needs the consumption rate; only Flicker Strike consumes charges in the engine | left missing |
 | Added damage per charge, movement speed per charge | the stat lexicon has no consumer for those rows (hit model, movement not scored) | left missing |
