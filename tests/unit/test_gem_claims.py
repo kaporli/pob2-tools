@@ -8,10 +8,11 @@ from pob2opt.combat import gem_levels as gl
 from pob2opt.evaluation import gem_claims as gc
 
 REC = {
-    "stats": {"spell": {"gems": 9, "scored": 3, "by": {"main skill": 3}}, "trap": {"gems": 4, "scored": 2, "by": {"deployed skill": 2}},
+    "stats": {"spell": {"gems": 9, "scored": 3, "by": {"main skill": 3}}, "sword": {"gems": 2, "scored": 1, "by": {"main skill": 1}}, "trap": {"gems": 4, "scored": 2, "by": {"deployed skill": 2}},
               "mark": {"gems": 4, "scored": 0, "by": {}}, "bow": {"gems": 0, "scored": 0, "by": {}},
               gl.CORRUPTED: {"gems": 9, "scored": 3, "by": {"main skill": 3}}, gl.JEWEL_LEVEL: {"gems": 2, "scored": 1, "by": {"main skill": 1}},
               "supported_fire": {"gems": 3, "scored": 1, "by": {"main skill": 1}}, gc.MINION: {"gems": 6, "scored": 1, "by": {"main skill": 1}}},
+    "sources": {"spell": ["mod/A", "X", "moves"], gl.CORRUPTED: ["mod/B", "X", "moves"], "sword": ["node/9", "X", "no score number moves"]},
     "quality": {"a": {"gems": 5, "scored": 2, "read": True}, "b": {"gems": 7, "scored": 6, "read": False}},
     "supports": {"SupFire": ["supported_fire"], "SupMinion": [gc.MINION], "SupAll": [gl.SUPPORT_QUALITY]},
     "grants": {"node/1": [["A", "modeled", ""]], "mod/M": [["A", "declared", ""]], "node/2": [["B", "", "no hit"]],
@@ -22,6 +23,7 @@ def test_stats_count_by_how_their_gems_are_scored():
     got = {k: v[0] for k, v in gc.stat_claims(REC).items()}
     assert got["spell"] == "modeled" and got["trap"] == got["mark"] == "partial" and "bow" not in got and "supported_fire" not in got
     assert got[gl.CORRUPTED] == "modeled_declared"  # the build record does not say which gems are corrupted
+    assert gc.stat_claims(REC)["sword"] == ("partial", gc.READER, "no real source of it moves the score (node/9: no score number moves)")
     assert got[gl.LINEAGE] == got[gl.SLOTS] == "partial"
     assert got[gl.JEWEL_LEVEL] == got[gl.JEWEL_SKILL] == "partial"  # unique jewels are refused by the jewel reader
     assert got[gl.QUALITY] == "partial" and "2 scored gems (of 12" in gc.stat_claims(REC)[gl.QUALITY][2]

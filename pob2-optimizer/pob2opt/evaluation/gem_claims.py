@@ -1,5 +1,5 @@
 """What the coverage map may count for the gem level model (#373): read from the recorded client run of `scripts/check_gem_levels.py`
-(docs/evidence/GEM-LEVELS/reach.json), which scores every gem and every grant. A record of another gem levels snapshot is refused."""
+(docs/evidence/GEM-LEVELS/reach.json), which scores every gem, every grant and a real source of every stat. A record of another gem levels snapshot is refused."""
 from __future__ import annotations
 
 import json
@@ -47,6 +47,10 @@ def stat_claims(rec):
     out[gl.LINEAGE] = out[gl.SLOTS] = "partial", "a limit: it decides whether the build is accepted, it is not a number in the score"
     out.update({s: ("modeled", "") for s in (*gl.COLOUR_STATS, *gl.CONNECTED_STATS)})
     out["maximum_mana_+%_if_10_blue_supports_socketed"] = "partial", "Mana is scored only in an opt-in model"
+    for s, (st, _) in out.items():
+        source, _, verdict = rec["sources"].get(s, ("", "", "no real source was scored"))
+        if st in ("modeled", "modeled_declared") and verdict != "moves":
+            out[s] = "partial", f"no real source of it moves the score ({source + ': ' if source else ''}{verdict})"
     return {s: (st, READER, why) for s, (st, why) in out.items()}
 
 
