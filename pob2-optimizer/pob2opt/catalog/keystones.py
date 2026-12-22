@@ -83,8 +83,10 @@ MODELED = {
         ("damage_from_mana_first", "mana_recovery_halved"), {}),
     "keystone_glancing_blows": (
         ("Chance to [Evasion|Evade] is [Unlucky]", "Chance to [Deflect] is [Lucky]"),
-        ("evade_unlucky", "deflect_lucky"), {1: "deflection is read only with the opt-in defence stats"}),
+        ("evade_unlucky", "deflect_lucky"), {1: "both lines are read only with the opt-in defence stats, together"}),
 }
+# Read as a whole or not at all: the deflect side needs the opt-in defence stats.
+NEEDS_DEFENCE_STATS = {"keystone_glancing_blows": "needs the opt-in defence stats (deflection); the unlucky evade alone is one side of it"}
 # stat id -> the mechanic the engine lacks. A keystone on the tree whose stat is in neither table is refused as stale.
 REFUSED = {
     "keystone_zealots_oath": "no life regeneration or energy shield recharge model",
@@ -275,9 +277,10 @@ class Effects:
                 if set(rule.flags) & flags]
 
 
-def read(index, rows):
+def read(index, rows, defence_stats=False):
     """Effects of a build's modifier rows: the FLAG rows named by a keystone stat of the tree. Without such a row the
-    result carries the same rows and no flag."""
+    result carries the same rows and no flag. defence_stats: the opt-in defence stats are read; without them a keystone whose benefit
+    needs them (`NEEDS_DEFENCE_STATS`) stays unapplied as a whole, so its drawback is not scored alone."""
     out, flags, partial, found = [], set(), [], []
     for r in rows:
         rule = index.get(r["name"]) if r["kind"] == "FLAG" and not r.get("requires") else None
@@ -285,7 +288,9 @@ def read(index, rows):
             out.append(r)
             continue
         found.append((r, rule))
-        if rule.flags:
+        if rule.stat in NEEDS_DEFENCE_STATS and not defence_stats:
+            out.append({**r, "unapplied": f"keystone {rule.name}: {NEEDS_DEFENCE_STATS[rule.stat]}"})
+        elif rule.flags:
             flags |= set(rule.flags)
             if rule.status == "partial":
                 partial.append((r["source"], (rule.stat,)))

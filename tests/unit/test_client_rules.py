@@ -138,6 +138,27 @@ def test_rolls_reads_the_stats_the_conditions_allow():
     assert rules.rolls(c, glancing, {rules.STEALTH_BROKEN, "while on Low Life"}, False)[0] == {} and len(c.rows) == 2
 
 
+def test_one_side_of_a_passive_is_not_scored_alone(scorer):
+    from types import SimpleNamespace
+    flag = lambda source, name: {"source": source, "name": name, "kind": "FLAG", "value": 1}  # noqa: E731
+    both = [flag("passive:1", rules.EVADE_50), flag("passive:1", rules.DOUBLE_ARMOUR)]
+    got = SimpleNamespace(rows=list(both), refused=[], partial=[])
+    assert rules.rolls(got, frozenset(), ())[0] == {} and len(got.rows) == 2  # Stay Light, Use Cover: the doubled armour is not read
+    got = SimpleNamespace(rows=both + [flag("item:Ring 1:m", rules.EVADE_50)], refused=[], partial=[])
+    assert rules.rolls(got, frozenset(), ()) == ({"evade_cap": 50}, [("item:Ring 1:m", rules.EVADE_50, "FLAG", 1)]) and len(got.rows) == 2
+
+
+def test_a_replay_of_the_score_meets_the_same_evade_chance(scorer):
+    from pob2opt.evaluation import workloads
+    from workload_fixtures import NOVA
+    plain, capped = score(scorer, enemy=profile(), nodes=(EVASION,)), score(scorer, rules.EVADE_50, enemy=profile(), nodes=(EVASION,))
+    assert "rolls" not in plain.survival and capped.survival["rolls"] == {"evade_cap": 50}
+    inputs = [workloads.BuildInputs.from_score(s, NOVA, "area") for s in (plain, capped)]
+    assert type(inputs[0].defences) is incoming.Defences  # and so the hash of a build without these stats
+    hit = profile().hit
+    assert [incoming.taken_per_hit(i.defences, hit, rules=cc.RULES).evade_chance for i in inputs] == [77, 50]
+
+
 def test_the_score_uses_the_evade_cap_and_rolls(scorer):
     def landed(*stats, **kw):
         out = score(scorer, *stats, enemy=profile(), nodes=(EVASION,), **kw).survival
@@ -177,6 +198,21 @@ def test_inherent_bonus_numbers_of_the_client(stats, life, mana, accuracy):
     assert (2 * rules.life_points(A, s), 2 * rules.mana_points(A, s), 6 * rules.accuracy_points(A, s)) == (life, mana, accuracy)
 
 
+@pytest.mark.parametrize("stat, removed", [("keystone_iron_grip", "Str"), ("keystone_iron_will", "Str"), ("keystone_supreme_prodigy", "all"),
+                                           ("keystone_alternate_strength_bonus", "Str"), ("keystone_alternate_dexterity_bonus", "Dex"),
+                                           ("keystone_alternate_intelligence_bonus", "Int")])
+def test_keystones_that_remove_an_inherent_bonus(stat, removed):
+    from types import SimpleNamespace
+    got = SimpleNamespace(rows=[{"source": "item:Gloves:m", "name": stat, "kind": "FLAG", "value": 1}], refused=[], partial=[])
+    found, rows = rules.inherent(got, rules.INHERENT)
+    assert rows == [] and len(got.rows) == 1  # the rest of the keystone is not read, so its row stays unapplied
+    a = {"Str": 200, "Dex": 50, "Int": 30}
+    gone = lambda x: removed in (x, "all")  # noqa: E731
+    # 200 Strength with Iron Will: no 400 Life (functions 0x281d980, 0x281d9f0, 0x281da40)
+    assert (2 * rules.life_points(a, found), 2 * rules.mana_points(a, found), 6 * rules.accuracy_points(a, found)) == (
+        0 if gone("Str") else 400, 0 if gone("Int") else 60, 0 if gone("Dex") else 300)
+
+
 def test_the_score_uses_the_inherent_bonuses(scorer):
     life = lambda *stats, nodes=(STR_100,): score(scorer, *stats, nodes=nodes, enemy=profile()).survival["life"]
     own = life(nodes=()) - life(rules.NONE_FROM["Str"], nodes=())  # 2 per point of the class's own Strength
@@ -206,3 +242,8 @@ def test_glancing_blows_makes_evade_unlucky_and_deflect_lucky():
     rule = index["keystone_glancing_blows"]
     assert (rule.status, set(rule.flags)) == ("partial", {"evade_unlucky", "deflect_lucky"})
     assert set(rule.flags) <= keystones.DEFENCE_FLAGS
+    # both sides or neither: without the opt-in defence stats the keystone stays an unapplied row
+    row = {"source": "passive:19288", "stat": rule.stat, "name": rule.stat, "kind": "FLAG", "value": 1, "requires": ()}
+    off, on = keystones.read(index, [row]), keystones.read(index, [row], True)
+    assert off.flags == frozenset() and off.partial == [] and "one side of it" in off.rows[0]["unapplied"]
+    assert on.flags == set(rule.flags) and on.rows == [] and on.partial == [("passive:19288", (rule.stat,))]

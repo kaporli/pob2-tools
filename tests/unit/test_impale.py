@@ -1,4 +1,5 @@
 """Impale with extraction (#314). Synthetic snapshots; the expected value of each test is stated in it."""
+import math
 import sys
 from dataclasses import replace
 from fractions import Fraction as F
@@ -155,6 +156,23 @@ def test_magnitude_per_extracted_impale_is_capped_at_forty_percent():
     assert r.steady_dps == 450 and r.removed == 39
     fast = imp.simulate((src("a", stats=imp.Stats()), src(stats=imp.Stats(on_hit=1, inc_per_extracted_pct=F(2)))), RULES, imp.Scenario(window_s=40))
     assert fast.steady_dps == 300 * F(116, 100)  # eight extractions x 2%
+
+
+def test_the_extracted_term_is_the_expectation_of_the_capped_value():
+    # 20 even chances: ten expected at 4% each is 40 by the mean, E[min(4 n, 40)] = 40 - 4 E[max(10 - n, 0)] = 36.476
+    exact = sum(F(math.comb(20, n), 2 ** 20) * min(4 * n, 40) for n in range(21))
+    assert float(imp.extracted_term(F(4), [(0.5, 0.5)] * 20)) == pytest.approx(float(exact)) == pytest.approx(36.476, abs=1e-3)
+    assert imp.extracted_term(F(4), F(10)) == 40 and imp.extracted_term(F(0), [(0.5, 0.5)]) == 0 and imp.extracted_term(F(5), []) == 0
+    assert imp.extracted_term(F(5), [(0, 1)] * 7) == 35 and imp.extracted_term(F(5), [(0, 1)] * 9) == 40
+    # a swing that takes up to two of three even chances, lands half the time: P(0) = 1/2 + 1/2 x 1/8, P(1) = 1/2 x 3/8, P(2) = 1/2 x 4/8
+    comps = [(None, F(1, 2))] * 3
+    assert imp.extract_counts(comps, F(1, 2), F(0), 2, F(0)) == pytest.approx((9 / 16, 3 / 16, 4 / 16, 0))
+    assert imp.extract_counts(comps, F(1), F(1), 1, F(0)) == pytest.approx((1 / 8, 3 / 8, 3 / 8, 1 / 8))  # all of them
+    # half the hits land: the simulated term stays below the capped mean, and the mean number extracted is unchanged
+    per = imp.Stats(on_hit=1, inc_per_extracted_pct=F(10))
+    r = imp.simulate((src("a", hit=50, stats=imp.Stats()), src(stats=per)), RULES, imp.Scenario(window_s=10))
+    plain = imp.simulate((src("a", hit=50, stats=imp.Stats()), src(stats=imp.Stats(on_hit=1))), RULES, imp.Scenario(window_s=10))
+    assert r.removed == plain.removed and plain.steady_dps < r.steady_dps < plain.steady_dps * F(14, 10)
 
 
 def test_increased_magnitude_on_a_fresh_target_applies_in_proportion_to_the_weight_not_held():

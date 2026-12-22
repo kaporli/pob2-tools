@@ -636,7 +636,7 @@ class DamageReplay:
             char = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items,
                                       jewels=req.jewels, jewel_index=self._jewels, **self._options(req))
             if self._keystones is not None:
-                ks = keystones_catalog.read(self._keystones, char.rows)
+                ks = keystones_catalog.read(self._keystones, char.rows, self._defence_stats)
                 char.rows = ks.rows
                 char.partial = list(char.partial) + ks.partial
             inherent = frozenset()
@@ -766,7 +766,7 @@ class DamageReplay:
                 # #388: the stats whose rule is a client function (`client_rules`)
                 crit_bonus, client_rows = client_rules.crit_bonus(char, local, block["slot"] if local else None)
                 if attack and not req.base_damage and req.character is not None:
-                    inherent, more_rows = client_rules.take(char, client_rules.ACCURACY_STATS)
+                    inherent, more_rows = client_rules.inherent(char, client_rules.ACCURACY_STATS)
                     client_rows += more_rows
                 mods = modifiers.bucket(char.rows + support_rows, scope if scope is not None else self._tags[req.skill], attack,
                                         modifiers.local_accuracy_row(block) if local else (),
@@ -888,7 +888,7 @@ class DamageReplay:
         rows = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items, jewels=req.jewels,
                                  jewel_index=self._jewels, **self._options(req)).rows
         if self._keystones is not None:
-            rows = keystones_catalog.read(self._keystones, rows).rows
+            rows = keystones_catalog.read(self._keystones, rows, self._defence_stats).rows
         return round3_module.take(rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions, req.counts,
                                   req.choices, req.enemy_states).intimidated_pct
 

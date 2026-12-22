@@ -864,9 +864,13 @@ class ClientScorer:
             attack = "Attack" in self.replay.skill_tags(build.skill)
             landed = sum(p * o.charges["strikes"] * float(o.hit_pct) / 100 for p, o in zip(used, scored)) / cycle
             declared = scenario.counts.get("rage")
+            rage_facts = rage_module.facts_of(self.replay, self.weapons, build, scenario, stats, 1.0 / cycle)
+            refused = rage_module.refusal(stats, rage_facts)
+            if refused:
+                return UptimeScore(community, None, (), {}, (), (refused,), 0)
             rs = rage_module.state(stats, snap, landed, float(enemy.hit.hit_rate or 0) if scenario.enemy_hits else 0.0, attack,
                                    probe["melee"], axe, None if declared is None else declared[0],
-                                   rage_module.facts(build.items, self.weapons, scenario, self.replay.skill_tags(build.skill)))
+                                   rage_facts)
             effect = attack and not rs.druidic and rs.basis in ("sources", "declared")
             if effect:
                 weighted *= rs.expected_multiplier()
@@ -956,9 +960,13 @@ class ClientScorer:
             from ..combat import rage as rage_module
             axe = weapon is not None and weapon["class_id"] in ("One Hand Axe", "Two Hand Axe")
             declared = scenario.counts.get("rage")
+            rage_facts = rage_module.facts_of(self.replay, self.weapons, build, scenario, stats, float(base.rate))
+            refused = rage_module.refusal(stats, rage_facts)
+            if refused:
+                return UptimeScore(community, None, (), {}, (), (refused,), 0)
             rage_state = rage_module.state(stats, snap, rates["hit"].events, rates.get("hit_taken", up.NONE).events, attack,
                                            probe["melee"], axe, None if declared is None else declared[0],
-                                           rage_module.facts(build.items, self.weapons, scenario, self.replay.skill_tags(build.skill)))
+                                           rage_facts)
             states["rage"] = rage_state
         known = {}
         # Matching is verbatim: a counted row asks for the game's wording ("per Frenzy Charge") or, from a v3 support, its stat id words.
@@ -1902,6 +1910,8 @@ class ClientScorer:
                     "evasion": d["Evasion"], "resistances": resistances, "ehp": _sig(s.ehp), "hits": _sig(s.hits),
                     "total_hits": _sig(s.total_hits), "time_to_death": _sig(s.time_to_death), "survives": not s.dies_before,
                     "window_s": enemy.window_s}
+        if d.get("rolls"):  # #388: the evade cap and extra rolls, so a replay of these pools (evaluation.workloads) meets the same chance
+            survival["rolls"] = dict(d["rolls"])
         if flask_rep is not None:
             # #332: the hits-to-die search becomes a timeline with the average flask recovery (the same answer with none).
             rates = flask_rep["rates"]

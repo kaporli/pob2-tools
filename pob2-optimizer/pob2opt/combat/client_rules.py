@@ -37,6 +37,12 @@ DEX_TO_MANA = "dexterity_inherently_grants_mana_instead_of_accuracy"
 INT_TO_LIFE = "intelligence_inherently_grants_life_instead_of_mana"
 DOUBLED = "gemling_double_basic_attribute_bonuses"
 NONE_FROM = {a: f"gain_no_inherent_bonus_from_{w}" for a, w in (("Str", "strength"), ("Dex", "dexterity"), ("Int", "intelligence"))}
+# Keystones that remove an attribute's inherent bonus too (functions 0x281d980, 0x281d9f0, 0x281da40). Their other effects are not read, so
+# their rows stay unapplied. Only Iron Grip and Iron Will have a source (a mod) in the client data.
+KEYSTONE_NONE = {"Str": frozenset({"keystone_iron_grip", "keystone_iron_will", "keystone_supreme_prodigy", "keystone_alternate_strength_bonus"}),
+                 "Dex": frozenset({"keystone_supreme_prodigy", "keystone_alternate_dexterity_bonus"}),
+                 "Int": frozenset({"keystone_supreme_prodigy", "keystone_alternate_intelligence_bonus"})}
+DOUBLE_ARMOUR = "double_armour_effect"  # beside the evade cap on one passive; not read
 INHERENT = frozenset({STR_TO_ACCURACY, DEX_TO_MANA, INT_TO_LIFE, DOUBLED, *NONE_FROM.values()})
 STATS = INHERENT | {CRIT_250, NO_CRIT_BONUS, LOCAL_NO_CRIT_BONUS, EVADE_50, CANNOT_EVADE, EVADE_LUCKY_STEALTH, DEFLECT_LUCKY_STEALTH,
                     DEFLECT_LUCKY_LOW_LIFE}
@@ -116,7 +122,12 @@ def rolls(got, flags, conditions, deflection=True):
     wanted = {EVADE_50, CANNOT_EVADE} | ({EVADE_LUCKY_STEALTH} if stealth else set())
     if deflection:
         wanted |= ({DEFLECT_LUCKY_STEALTH} if stealth else set()) | ({DEFLECT_LUCKY_LOW_LIFE} if low else set())
+    # One side of a passive is not scored alone: with doubled armour from the same source the cap stays unread (`DOUBLE_ARMOUR`).
+    sided = {r["source"] for r in got.rows if r["name"] == DOUBLE_ARMOUR}
+    kept = [r for r in got.rows if r["name"] == EVADE_50 and r["source"] in sided]
+    got.rows = [r for r in got.rows if not any(r is k for k in kept)]
     found, rows = take(got, wanted)
+    got.rows += kept
     out = {}
     if CANNOT_EVADE in found:
         out["evade_cap"] = 0
@@ -131,13 +142,25 @@ def rolls(got, flags, conditions, deflection=True):
     return out, rows
 
 
+def inherent(got, wanted):
+    """(stats that change the inherent bonuses, applied rows): `take` of `wanted`, plus the keystones of `KEYSTONE_NONE`, whose rows
+    stay in `got`."""
+    found, rows = take(got, wanted)
+    keys = frozenset().union(*KEYSTONE_NONE.values())
+    return found | {r["name"] for r in got.rows if r["kind"] == "FLAG" and r["name"] in keys and r["value"]}, rows
+
+
+def _none(stats, attribute):
+    return NONE_FROM[attribute] in stats or not KEYSTONE_NONE[attribute].isdisjoint(stats)
+
+
 def _from(stats, attribute, moved):
     """1 when the attribute keeps its own bonus, 0 when a stat moves or removes it."""
-    return 0 if moved in stats or NONE_FROM[attribute] in stats else 1
+    return 0 if moved in stats or _none(stats, attribute) else 1
 
 
 def _to(stats, attribute, moved):
-    return 1 if moved in stats and NONE_FROM[attribute] not in stats else 0
+    return 1 if moved in stats and not _none(stats, attribute) else 0
 
 
 def life_points(attrs, stats):
@@ -161,7 +184,10 @@ ACCURACY_STATS = frozenset({STR_TO_ACCURACY, DEX_TO_MANA, DOUBLED, NONE_FROM["St
 
 # Coverage claims (scripts/coverage_map.py): stat id -> (status, reader, reason).
 def claims():
-    out = {s: ("modeled", READER, "") for s in (INHERENT | {CRIT_250, NO_CRIT_BONUS, EVADE_50, CANNOT_EVADE})}
+    out = {s: ("modeled", READER, "") for s in (INHERENT | {CRIT_250, NO_CRIT_BONUS, CANNOT_EVADE})}
+    out[EVADE_50] = ("partial", READER, "read from an item; the passive that also doubles armour keeps it unread, since its other side is not read")
+    for s in ("keystone_iron_grip", "keystone_iron_will"):
+        out[s] = ("partial", READER, "only the loss of Strength's inherent bonus is read")
     out[LOCAL_NO_CRIT_BONUS] = ("modeled", READER, "")
     out[EVADE_LUCKY_STEALTH] = ("modeled_declared", READER + "; condition declared: " + STEALTH_BROKEN, "")
     deflect_only = "read only with the opt-in defence stats, for a hit that declares its kind"

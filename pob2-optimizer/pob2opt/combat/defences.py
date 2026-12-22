@@ -167,9 +167,9 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     row, level = class_base._class(index, class_name), class_base._level(level, index)
     got = modifiers.collect(passives, gear, weapons, nodes, items, scope="all", jewels=jewels, jewel_index=jewel_index,
                             **modifiers.options_of(passives, class_name, ascendancy))
-    ks = keystones.read(keystone_index, got.rows) if keystone_index is not None else None
+    ks = keystones.read(keystone_index, got.rows, defence_stats) if keystone_index is not None else None
     flags = ks.flags if ks is not None else frozenset()
-    inherent, client_rows = client_rules.take(got, client_rules.INHERENT)  # #388
+    inherent, client_rows = client_rules.inherent(got, client_rules.INHERENT)  # #388
     rolls, roll_rows = client_rules.rolls(got, flags, conditions, defence_stats)
     client_rows += roll_rows
     r3 = round3_module.defence_rows(got.rows, conditions, counts, choices) if round3 else None
