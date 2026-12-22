@@ -2,31 +2,35 @@
 
     python scripts/check_curse_warcry.py --install <PoE2 Steam dir> --tools <client tools> --json docs/evidence/curses-warcries/real-score.json
 
-Curses: a Witch with Fireball level 20 and each curse gem level 20. Warcries: a Monk
-with a mace and each warcry level 20 against four rare enemies in range. Every mod, passive and support stat the coverage map claims for
-the curse model and every one the warcry model reads must change the result: from a passive node of the client that carries the stat and from a
-worn client mod that carries it, when there is one, else as a declared row. A claimed stat that
-changes nothing fails the script. Takes about three minutes.
+Curses: a Witch with Fireball level 20 and each curse gem level 20. Warcries: a Monk with a mace and each warcry level 20 against four rare enemies in range, and a
+warcry beside Fireball. Marks: the mace hit and Ice Nova. Curses on the player: two map curses and a reflected one. Every mod, passive, support and skill stat the
+coverage map claims for these models as modeled or declared must change the result: from a passive node of the client that carries the stat and from a worn client mod
+that carries it, when there is one, else as a declared row. A claimed stat that changes nothing fails the script. Takes a few minutes.
 """
 import argparse
 import json
 import sys
+from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import p09_reference_run as ref  # noqa: E402
 
-from pob2opt.catalog import curse_warcry, skill_buffs  # noqa: E402
-from pob2opt.combat import buffs, curses, enemy_presets, geometry, warcries  # noqa: E402
+from pob2opt.catalog import curse_warcry, elemental_ailments, skill_buffs  # noqa: E402
+from pob2opt.combat import buffs, curses, enemy_presets, geometry, marks, self_curses, warcries  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
 CURSES = ("FlammabilityPlayer", "ElementalWeaknessPlayer", "VulnerabilityPlayer", "EnfeeblePlayer", "TemporalChainsPlayer", "DespairPlayer")
 WARCRIES = ("InfernalCryPlayer", "WhispersOfTheDamnedPlayer", "IntimidatePlayer", "FerociousRoarMetaPlayer", "WolfArcticHowlPlayer", "SeismicCryPlayer",
             "AncestralCryPlayer", "FortifyingCryPlayer")
-VALUE = {"number_of_additional_curses_allowed": 1, "warcry_empowers_next_x_melee_attacks": 1, "curse_delay_+%": -50, "base_curse_delay_+%": -50}
-FLAGS = ("curses_never_expire", "unique_no_curse_delay", "warcries_have_minimum_10_power", "warcries_bypass_cooldown")
+MARKS = ("SnipersMarkPlayer", "FreezingMarkPlayer", "VoltaicMarkPlayer", "AssassinsMarkPlayer", "BloodhoundsMarkPlayer")
+VALUE = {"number_of_additional_curses_allowed": 1, "warcry_empowers_next_x_melee_attacks": 1, "curse_delay_+%": -50, "base_curse_delay_+%": -50,
+         "curse_on_hit_level_flammability": 10, curses.CURSED_CHAOS: -20, self_curses.DURATION: -50, marks.ACCURACY: -50}
+FLAGS = ("curses_never_expire", "unique_no_curse_delay", "warcries_have_minimum_10_power", "warcries_bypass_cooldown", marks.NO_CRIT, self_curses.UNAFFECTED,
+         self_curses.IMMUNE, self_curses.ADDITIONAL, self_curses.REFLECTED, warcries.DEBILITATE, warcries.BLIND, curses.CURSED_INTIMIDATED)
+LATER = (curses.CURSED_TAKEN, curses.CURSED_CHAOS, curses.CURSED_INTIMIDATED, curses.PER_ENEMY_CURSE, *curses.SPELL_GAIN, *curses.ON_HIT)
 
 
 def node_of(sc, stat):
@@ -54,13 +58,14 @@ def main(argv=None):
     args = ap.parse_args(argv)
     install, tools = args.install.resolve(), args.tools.resolve()
     snap, snap_b = curse_warcry.capture(install, tools), skill_buffs.capture(install, tools)
-    hashes = {**ref.HASHES, **ref.V4_HASHES, "buffs": content_hash(snap_b), "curse_warcry": content_hash(snap)}
+    hashes = {**ref.HASHES, **ref.V4_HASHES, "buffs": content_hash(snap_b), "curse_warcry": content_hash(snap),
+              "elemental": content_hash(elemental_ailments.capture(install, tools))}
     del hashes["item_quality"]
     sc = cs.from_client(install, tools, hashes, supports="v4", passives="v4", round3=True)
     enemy = cs.profile(enemy_presets.natural(sc.monsters, sc.rules, 82), {"physical": 1, "fire": 1, "cold": 1, "lightning": 1,
                                                                           "chaos": F(2, 5)}, F(1, 2), crit_chance=5, hit_rate=1 / 0.7)
     enemy = cs.EnemyProfile(enemy.name, enemy.enemy, enemy.hit, 30.0)  # a window of several curse durations
-    out = {"pins": dict(sc.pins), "snapshot": content_hash(snap), "curses": {}, "warcries": {}, "sensitivity": {}}
+    out = {"pins": dict(sc.pins), "snapshot": content_hash(snap), "curses": {}, "warcries": {}, "marks": {}, "on_player": {}, "sensitivity": {}}
     failed = []
 
     bases = {}
@@ -109,7 +114,8 @@ def main(argv=None):
     def key(o):
         d = o.as_dict()
         extra = [[c.get(k) for k in ("curse", "aura", "delay_ms", "duration_ms", "scale", "casts", "uptime", "left_out")] for c in d.get("curses", ())]
-        return [d["status"], d["dps"], d.get("survival", {}).get("time_to_death"), extra]
+        life = d.get("survival", {})
+        return [d["status"], d["dps"], life.get("time_to_death"), extra, *([life["died_at_s"], life["life_left"]] if "life_left" in life else [])]
 
     two = ("FlammabilityPlayer", "ElementalWeaknessPlayer")
     def worn(stat, score):
@@ -121,7 +127,7 @@ def main(argv=None):
         out["sensitivity"][f"{stat} [worn {mod['mod_id']}]"] = {"values": mod["values"], "reasons": list(after.reasons), "before": key(before), "after": key(after),
                                                               "consumed": [list(c) for c in after.consumed if c[1] == stat]}
 
-    for stat in sorted({*curses.claims(), "base_curse_delay_+%"}):
+    for stat in sorted({*curses.claims(), "base_curse_delay_+%"} - set(LATER)):
         effects = two if stat in ("number_of_additional_curses_allowed", "curse_ignores_curse_limit") else two[:1]
         node, row = node_of(sc, stat), (("declared", stat, VALUE.get(stat, 1 if stat in FLAGS else 50)),)
         foe = cs.EnemyProfile(enemy.name, enemy.enemy, enemy.hit, 25.0) if stat == "base_curse_duration_+%" else enemy
@@ -132,7 +138,7 @@ def main(argv=None):
         before = sc.score_curses(caster(effects), foe)
         after = sc.score_curses(caster(effects, (node,)), foe) if node else sc.score_curses(caster(effects), foe, curses.Scenario(stats=row))
         out["sensitivity"][stat] = {"node": node, "declared": None if node else row[0][2], "before": key(before), "after": key(after)}
-    for stat in sorted(set(warcries.partial_claims()) - {"warcry_skill_area_of_effect_+%"}):
+    for stat in sorted(set(warcries.partial_claims()) - {"warcry_skill_area_of_effect_+%", warcries.UNUSABLE, warcries.DURATION_INC}):
         node, row = node_of(sc, stat), (("declared", stat, VALUE.get(stat, 1 if stat in FLAGS else 50)),)
         # 28 Power is one step below three empowered attacks; the minimum Power is seen with no enemy in range.
         weak = ({} if stat == "warcries_have_minimum_10_power" else
@@ -154,8 +160,77 @@ def main(argv=None):
                 out["sensitivity"][f"{stat} [{sid}]"] = {"refused": str(exc)}
                 continue
             out["sensitivity"][f"{stat} [{sid}]"] = {"before": key(before), "after": key(after), "reasons": list(after.reasons)}
+    ice = cs.Build("Witch", 90, "IceNovaPlayer", 20, rewards=None, enemy_level=82)
+
+    light = max((b for b in sc.armour.values() if b["item_class"] == "Body Armour"), key=lambda b: (b["evasion"], b["id"]))["id"]  # accuracy needs evasion
+
+    def mark(eff="SnipersMarkPlayer", stats=(), nodes=(), mod=None, base=None):
+        b = replace(fighter(), rewards=None) if base is None else base
+        b = replace(b, nodes=tuple(nodes), items=(*armed(mod), {"slot": "Body Armour", "base_id": light, "mods": []}) if base is None else b.items)
+        return sc.score_mark(b, enemy, marks.Scenario((eff, 20), stats))
+
+    for eff in MARKS:
+        got = mark(eff, base=None if eff == "SnipersMarkPlayer" else ice)
+        d = got.as_dict()
+        out["marks"][eff] = {"status": got.status, "reasons": d["reasons"], "without": str(got.community.dps), "dps": d["dps"], "mark": d["mark"], "digest": d["digest"]}
+        print(eff, got.status, *got.reasons, float(got.community.dps), float(got.dps or 0))
+    if out["marks"]["SnipersMarkPlayer"]["status"] != "scored" or out["marks"]["FreezingMarkPlayer"]["status"] != "scored":
+        failed.append("Sniper's Mark on a mace hit, Freezing Mark on Ice Nova")
+    for eff, stat in (("SnipersMarkPlayer", marks.CRIT_BONUS), ("SnipersMarkPlayer", marks.DURATION_BASE)):
+        lv = sc.curse_warcry["skills"][eff]["levels"]["20"]["stats"]
+        before, keep = mark(eff), lv[stat]
+        lv[stat] = keep // 2
+        out["sensitivity"][f"{stat} [{eff}]"] = {"before": key(before), "after": key(mark(eff))}
+        lv[stat] = keep
+
+    def spell(eff="WolfLunarBlessingPlayer", stats=(), nodes=(), mod=None):
+        """A warcry beside Fireball, which no warcry empowers."""
+        return sc.score_warcry(caster((), tuple(nodes), items=armed(mod)), enemy, warcries.Scenario((eff, 20), stats=stats))
+
+    for eff in ("WolfLunarBlessingPlayer", "IntimidatePlayer"):
+        got = spell(eff)
+        d = got.as_dict()
+        out["warcries"][f"{eff} beside Fireball"] = {"status": got.status, "reasons": d["reasons"], "plain": str(got.community.dps), "dps": d["dps"], "warcry": d["warcry"],
+                                                     "survival": d["survival"], "digest": d["digest"]}
+        print(eff, "beside Fireball", got.status, *got.reasons, float(got.community.dps), float(got.dps or 0), got.survival.get("time_to_death"))
+        lv = sc.curse_warcry["skills"][eff]["levels"]["20"]["stats"]
+        for stat in warcries.skill_claims(["Warcry"], lv)[0]:
+            keep, before = lv[stat], spell(eff)
+            lv[stat] = keep // 2
+            out["sensitivity"][f"{stat} [{eff}]"] = {"before": key(before), "after": key(spell(eff))}
+            lv[stat] = keep
+
+    def cursed(stats=(), nodes=(), mod=None, own=()):
+        told = () if own else (("MapModEnfeeble", 1, 30), ("MapModTemporalChains", 1, 30))
+        told = tuple((e, max(int(x) for x in sc.curse_warcry["skills"][e]["levels"]), every) for e, _, every in told)
+        return sc.score_cursed(caster(own, tuple(nodes), items=armed(mod)), enemy, self_curses.Scenario(told, stats))
+
+    for name, got in (("MapModEnfeeble, MapModTemporalChains", cursed()),
+                      ("EnfeeblePlayer reflected", cursed(stats=(("declared", self_curses.REFLECTED, 1),), own=("EnfeeblePlayer",)))):
+        d = got.as_dict()
+        out["on_player"][name] = {"status": got.status, "reasons": d["reasons"], "without": str(got.community.dps), "dps": d["dps"], "curses": d["curses"],
+                                  "survival": d["survival"], "digest": d["digest"]}
+        print("on the player:", name, got.status, *got.reasons, float(got.community.dps), float(got.dps or 0))
+
+    def on_target(stats=(), nodes=(), mod=None, own=("DespairPlayer",)):
+        return sc.score_curses(caster(own, tuple(nodes), items=armed(mod)), enemy, curses.Scenario(stats=stats))
+
+    MORE = [(s, mark) for s in marks.claims()] + [(s, spell) for s in (*warcries.claims(), warcries.DURATION_INC) if s != warcries.BLIND]
+    MORE += [(warcries.BLIND, cry)] + [(s, cursed) for s in self_curses.declared_claims()]  # Fireball needs no accuracy: a mace hit does
+    MORE += [(self_curses.REFLECTED, lambda **k: cursed(own=("EnfeeblePlayer",), **k))]
+    MORE += [(s, on_target) for s in (curses.CURSED_TAKEN, curses.CURSED_INTIMIDATED, curses.PER_ENEMY_CURSE, *curses.SPELL_GAIN)]
+    MORE += [(s, lambda **k: on_target(own=(), **k)) for s in curses.ON_HIT]
+    chaos = ("declared", next(iter(curses.SPELL_GAIN)), 30)  # the chaos resistance needs chaos damage in the hit
+    MORE += [(curses.CURSED_CHAOS, lambda stats=(), **k: on_target(stats=(chaos, *stats), **k))]
+    for stat, score in MORE:
+        node, value = node_of(sc, stat), VALUE.get(stat, 1 if stat in FLAGS else 50)
+        worn(stat, lambda mod, f=score: f(mod=mod))
+        before = score()
+        after = score(nodes=(node,)) if node else score(stats=(("declared", stat, value),))
+        out["sensitivity"][f"{stat} [{'node' if node else 'declared'}]"] = {"node": node, "declared": None if node else value, "before": key(before),
+                                                                        "after": key(after), "reasons": list(after.reasons)}
     for stat, r in out["sensitivity"].items():
-        same = "refused" in r or r["before"][1:3] == r["after"][1:3] or r["after"][0] != "scored"
+        same = "refused" in r or r["before"][1:3] + r["before"][4:] == r["after"][1:3] + r["after"][4:] or r["after"][0] != "scored"
         same = same or stat.startswith(curses.AURA) and not all(c[1] for c in r["after"][3])
         print("SAME" if same else "ok  ", stat, r)
         if same:

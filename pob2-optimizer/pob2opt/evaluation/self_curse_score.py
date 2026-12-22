@@ -127,14 +127,16 @@ def score_cursed(scorer, build, enemy, scenario):
         states = S.states([c["uptime"] for c in curses])
     except ValueError as exc:
         return refuse(str(exc))
-    per_curse = any(st == S.PER_CURSE and v for _, st, v in raw) or S.WORDS in build.counts
+    per_curse, got2 = curses_module.total(raw, (S.PER_CURSE,))
     worse, got = curses_module.total(raw, (S.TAKEN_FINAL,))
-    used += got + ([r for r in raw if r[1] == S.PER_CURSE] if per_curse else [])
+    used += got + got2
+    alone = replace(build, counts={k: v for k, v in build.counts.items() if k != S.WORDS})  # the model counts the curses itself
     total, scored, lives, by_count = Fraction(0), [], [], {}
     for p, up in states:
-        if per_curse:
+        if per_curse or S.WORDS in build.counts:
             if len(up) not in by_count:
-                by_count[len(up)] = scorer._score(replace(build, counts={**build.counts, S.WORDS: len(up)}), enemy)
+                inc = ((per_curse * len(up), None),) if per_curse and up else ()
+                by_count[len(up)] = scorer._score(replace(alone, extra_increased=tuple(build.extra_increased) + inc), enemy)
             here = by_count[len(up)]
             if here.status != "scored":
                 return refuse("a state of the curses was not scored: " + "; ".join(here.reasons))

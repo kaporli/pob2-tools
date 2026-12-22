@@ -46,8 +46,10 @@ TWICE = "marks_avoid_consumption_when_first_activated"
 TAKEN = "marked_enemy_damage_taken_+%"
 NO_CRIT = "marked_enemies_cannot_deal_critical_strikes"
 ACCURACY = "marked_enemy_accuracy_rating_+%"
-# Hit rows of the character's own stats that hold while the target is marked: stat -> the condition words of its text.
-WORDS = {"critical_strike_chance_+%_vs_marked_enemies": "against Marked Enemies", "damage_+%_against_enemies_marked_by_you": "against Marked Enemy"}
+CRIT_VS_MARKED = "critical_strike_chance_+%_vs_marked_enemies"
+DAMAGE_VS_MARKED = "damage_+%_against_enemies_marked_by_you"
+# The condition words of those two texts. The score adds the percents itself while the target is marked, so a build that declares the words is refused.
+WORDS = {CRIT_VS_MARKED: "against Marked Enemies", DAMAGE_VS_MARKED: "against Marked Enemy"}
 COOLDOWN = "base_cooldown_speed_+%"
 CRIT_BONUS = "enemy_additional_critical_strike_multiplier_against_self"
 FREEZE_MORE = "freezing_mark_hit_damage_freeze_multiplier_+%_final"

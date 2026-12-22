@@ -125,9 +125,13 @@ def score_mark(scorer, build, enemy, scenario):
         most = 2 if most else 1
         taken, got = M.total(raw, (M.TAKEN,))
         used += got
-        words = [(r, M.WORDS[r[1]]) for r in raw if r[1] in M.WORDS]
-        used += [r for r, _ in words]
-        marked_build = replace(build, conditions=frozenset(build.conditions) | {w for _, w in words}) if words else build
+        if set(M.WORDS.values()) & set(build.conditions):
+            raise ValueError(f"the build declares one of {sorted(M.WORDS.values())}: the model decides it from the mark")
+        crit, got = M.total(raw, (M.CRIT_VS_MARKED,))
+        more, got2 = M.total(raw, (M.DAMAGE_VS_MARKED,))
+        used += got + got2
+        marked_build = replace(build, extra_increased=tuple(build.extra_increased) + (((more, None),) if more else ()),
+                               extra_rows=tuple(build.extra_rows) + ((row("mark", M.CRIT_VS_MARKED, "CritChance", "INC", crit),) if crit else ()))
         p_marked = {}
         lift = with_taken(scorer, enemy, taken)
         marked = lift(marked_build, p_marked)

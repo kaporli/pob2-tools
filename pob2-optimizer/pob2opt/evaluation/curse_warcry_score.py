@@ -262,7 +262,8 @@ def score_curses(scorer, build, enemy, scenario=None):
     spell = "Spell" in scorer.replay.skill_tags(build.skill)
     gains = {s: curses_module.total(raw, (s,)) for s in curses_module.SPELL_GAIN} if spell else {}
     consumed += [r for _, got in (*on_cursed.values(), *gains.values()) for r in got]
-    counted = curses_module.PER_CURSE_WORDS in build.counts or bool(on_cursed[curses_module.PER_ENEMY_CURSE][0])
+    per_curse = on_cursed[curses_module.PER_ENEMY_CURSE][0]
+    counts_now = {k: v for k, v in build.counts.items() if k != curses_module.PER_CURSE_WORDS}  # the model counts the curses that are up
     declared = {s[0] for s in build.enemy_states if isinstance(s, tuple) and s}
     total, rate_f, dmg_f, scored = Fraction(0), Fraction(0), Fraction(0), []
     for p, up in states:
@@ -279,8 +280,7 @@ def score_curses(scorer, build, enemy, scenario=None):
                 taken += snap["debuffs"]["Intimidate"]["taken_percent"]
                 less = Fraction(snap["debuffs"]["Intimidate"]["dealt_less_percent"], 100)
             b2 = replace(b2, extra_gain=tuple(b2.extra_gain) + tuple((curses_module.SPELL_GAIN[s], v * len(up)) for s, (v, _) in gains.items() if v))
-        if counted:
-            b2 = replace(b2, counts={**b2.counts, curses_module.PER_CURSE_WORDS: len(up)})
+        b2 = replace(b2, counts=counts_now, extra_increased=tuple(b2.extra_increased) + (((per_curse * len(up), None),) if per_curse and up else ()))
         for name in up:
             fx = by[name].effects
             if "elemental_resistance" in fx:
