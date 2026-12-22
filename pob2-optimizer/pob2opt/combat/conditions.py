@@ -27,7 +27,7 @@ import re
 from dataclasses import dataclass, field
 
 FAMILIES = ("skill", "gear", "pool", "life", "enemy state", "space", "movement", "enemy kind", "enemy life", "self ailment", "resource", "leech",
-            "recent count", "scenario state", "declared count", "count", "skill cost")
+            "recent count", "scenario state", "declared count", "count", "skill cost", "ward", "reservation", "flask", "ailment time")
 
 _SKILL = re.compile(r"^(?:with|for) (?P<w>[A-Za-z]+(?: Attack)?) Skills?$|^with (?P<w2>Warcries)$", re.I)
 # the worn class sets of a named weapon wording: ItemClasses ids of the client's plural weapon words (`catalog.condition_keywords.WEAPON_WORDS`)
@@ -92,6 +92,15 @@ class Facts:
     taken: dict = field(default_factory=dict)
     enemy_hit_rate: float | None = None
     elemental: dict | None = None
+    # #357 (remaining): the Runic Ward pool (`combat.ward.pool`), the flask model's rows (None: no flask model), counts the build declares
+    # (`Build.spirit_inputs`) and the unconditioned dps
+    ward: dict | None = None
+    flasks: tuple | None = None
+    declared_counts: dict = field(default_factory=dict)
+    dps: float | None = None
+    # the reasons of worn Life flasks the flask model refuses, and the declared most uses per second of a flask (`flasks.Scenario.use_rate_cap`)
+    life_flasks_refused: tuple = ()
+    flask_use_cap: float | None = None
 
 
 def classify(wording):
@@ -185,6 +194,9 @@ def _gear(kind, facts):
         return (1.0 if facts.offhand_empty else 0.0), "nothing in the off hand"
     if kind == "martial weapon":
         return (1.0 if martial else 0.0), "a Martial Weapon equipped (client popup MartialWeapon)"
+    if kind == "weapons":
+        ok = bool(martial) and "Attack" in facts.tags
+        return (1.0 if ok else 0.0), "an Attack with a Martial Weapon equipped (client popup MartialWeapon: Martial Weapons can be used to Attack)"
     if kind == "ranged weapons":
         ranged = [c for c in classes if c in modifiers.WEAPON_CLASS_FLAGS and not modifiers.WEAPON_CLASS_FLAGS[c][1]]
         return (1.0 if ranged else 0.0), "a ranged weapon class equipped"

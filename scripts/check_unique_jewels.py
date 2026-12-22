@@ -40,12 +40,13 @@ RULES = (0x22BC4D0, 0x22CFA54)  # the jewel code: totals, passives in radius, co
 def build_scorer(install, tools):
     """The round 3 scorer with every opt-in a modeled jewel stat is read by, and one for deployed skills; ((scorer, deployed), pins)."""
     import p09_reference_run as ref
-    from pob2opt.catalog import (charge_sources, condition_keywords, deployables, elemental_ailments, flasks, leech, spirit_reservation, stun,
+    from pob2opt.catalog import (charge_sources, condition_keywords, curse_warcry, deployables, elemental_ailments, flasks, leech, spirit_reservation, stun,
                                  unique_jewels)
     from pob2opt.domain.identity import content_hash
     from pob2opt.evaluation import client_score as cs
     modules = {"unique_jewels": unique_jewels, "leech": leech, "conditions": condition_keywords, "uptime": charge_sources, "stun": stun,
-               "elemental": elemental_ailments, "flasks": flasks, "spirit": spirit_reservation}
+               "elemental": elemental_ailments, "flasks": flasks, "spirit": spirit_reservation,
+               "curse_warcry": curse_warcry}
     pins = {k: content_hash(m.capture(install, tools)) for k, m in modules.items()}
     base = {**ref.HASHES, **ref.V4_HASHES, "charges": ref.CHARGES_HASH, "mages_legacy": ref.MAGES_LEGACY_HASH}
     del base["item_quality"]

@@ -106,7 +106,8 @@ Magic and rare jewels, Time-Lost bases and radius affixes included, go the same 
   no other reader than the text (function 0x9ae5f0). So a drawn passive is declared in `conquered`, checked against the conqueror's rows and rolls; an
   allocated one that is not declared refuses the build.
 * The Adorned (0x22bc4d0): corrupted magic jewels give more. Granted notables count once. Prism of Belief names a row of `SkillGemsForUniqueStat`
-  (0x290d420) and adds to that skill's level: a `SkillLevel` row, which only the round 3 scorer reads (`round3=True`).
+  (0x290d420) and adds to that skill's level. Both stats reach `ClientScorer.raw_stats` under
+  the jewel's socket (`passive:<node>`), one pair per jewel; the level rule is the gem level model's (#373).
 * Limits: `UniqueJewelLimits` by the declared name. Sinister sockets: at most as many as the Voices jewels grant.
 * Tree check: passives allowed without a connection, and Split Personality's other class start, go to `TreeIndex.loose` and `extra_starts`.
 

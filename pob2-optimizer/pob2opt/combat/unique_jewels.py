@@ -626,8 +626,7 @@ def apply(index, base_index, passives, build, options=None):
         if level:
             if not 0 <= row < len(index.skills):
                 raise ValueError(f"jewel refused: (node {j['node']}): unknown skill row {row}")
-            if build.skill in index.skills[row]:  # joins the level of all skills (RVA 0x290d420)
-                given["all_skill_gem_level_+"] = given.get("all_skill_gem_level_+", 0) + level
+            given[SKILL], given[SKILL_LEVEL] = row, level  # kept as a pair: the gem level rule (RVA 0x290d420) reads both of one source
         starts += [STARTS[s] for s in STARTS if j["stats"].get(s)]
         socket_stats[j["node"]] = given
         report.jewels.append({"node": j["node"], "name": j["name"], "radius": j["reach"], "nodes": tuple(j["nodes"]),
@@ -803,7 +802,8 @@ def claims(tables, mods, node_stats, status, no_minion_score=frozenset()):
         if stat in ALLOCATION:
             return "partial", READER, "decides what the build may allocate or socket, no number"
         if stat in (SKILL, SKILL_LEVEL):
-            return "partial", READER, "gives levels of one skill; only the round 3 scorer (a second opt-in) reads them"
+            got = on_passive(stat)
+            return got if got[0] == "modeled" else ("partial", READER, "reaches the build's stats; the gem level model (#373) has to read it")
         if stat == TO_MINIONS:
             return "partial", READER, "the passives stop counting for the player; what the minions gain is not scored"
         if stat in SCALES:
