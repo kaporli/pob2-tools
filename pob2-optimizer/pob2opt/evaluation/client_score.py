@@ -562,6 +562,12 @@ class ClientScorer:
         from . import deployed_score
         return deployed_score.score_deployed(self, build, enemy, scenario)
 
+    def score_banner(self, build: Build, enemy: EnemyProfile, banner, scenario=None):
+        """The dps of an attack build that places `banner` (a `combat.buffs.BuffSkill`) whenever its Glory is there (#333, opt-in; needs the
+        skill buffs snapshot). See `evaluation.banner_score`."""
+        from . import banner_score
+        return banner_score.score_banner(self, build, enemy, banner, scenario)
+
     curse_warcry = None  # #368 (opt-in): the catalog.curse_warcry/1 snapshot, set by `from_client` for a "curse_warcry" hash
 
     def score_curses(self, build: Build, enemy: EnemyProfile, scenario=None):
