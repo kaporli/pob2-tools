@@ -18,8 +18,8 @@ Executable rules (static analysis, build 27491293, RVAs, no code kept). "Rounded
   thousand. A use costs the truncated product; the cost per minute is the product rounded half away from zero. The half away rounding at
   0x27cf32e is the product of two such multipliers (the gem's own and the one of its other skill), not a cost.
 
-**Model choices.** The product of the supports' multipliers is rounded half away to parts per ten thousand (how the client joins several
-supports was not found). The cooldown keeps the engine's tick rule. The recovery and duration finals are rounded once, at the end.
+**Model choices.** The product of the supports' multipliers is rounded half away to parts per ten thousand (the joined value is
+a stat no client function calculates, 0x27cf2c0 only reads it). The cooldown keeps the engine's tick rule. The recovery and duration finals are rounded once, at the end.
 """
 from __future__ import annotations
 
