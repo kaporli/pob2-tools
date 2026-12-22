@@ -3,7 +3,8 @@
 Every unit the game puts in front of a character is classified by the engine's own readers (and its most complete
 opt-ins) with a status, a reason and a mechanic family. Only `modeled` counts toward coverage. The other statuses are
 partial (scored only in an opt-in model, or a mix), conditional (needs a condition nothing evaluates), neutral, ignored and
-gate (support stats the catalog sets apart), and missing.
+gate (support stats the catalog sets apart), missing, and non_scoring and server_side (stat_status.py, #377). The second
+headline, discovered, is modeled, non_scoring and server_side units over all units.
 
   skills      every non-support effect of a gem row (gems, and skills granted by items, passives and ascendancies) and each
               stat of its stat sets
@@ -41,9 +42,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pob2-optimizer"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import stat_status  # noqa: E402
+
 SCHEMA = "coverage_map/1"
 CATEGORIES = ("skills", "supports", "mods", "passives")
-STATUSES = ("modeled", "modeled_declared", "partial", "conditional", "neutral", "ignored", "gate", "missing")
+STATUSES = ("modeled", "modeled_declared", "partial", "conditional", "neutral", "ignored", "gate", "missing") + stat_status.STATUSES
 ROLLABLE_GENERATIONS = {1: "prefix", 2: "suffix", 5: "corrupted"}
 UNIQUE_GENERATION = 3
 
@@ -178,6 +181,7 @@ DELIVERY = (
     ("triggers and meta skills", {"Meta", "Triggered", "InbuiltTrigger", "Invocation", "SkillGrantedBySupport",
                                   "EmpowersOtherSkill"}),
 )
+WARCRY_FAMILY = "curses, marks and warcries"
 # `ReadiedSkill` is not a delivery: a Readied skill is used by hand like any other and only has stronger effects from Ready Stance
 # (ActiveSkills ready_stance). Its hit is scored as a hit; the "while Readied" stats stay unread.
 # A skill with one of these types is a standing effect (herald, aura, persistent buff, curse, mark, warcry) even when it
@@ -407,6 +411,22 @@ def delivery_claims():
             {x: (delivery.READER, delivery.SUPPORT_ONLY) for x in delivery.SUPPORT_STATS})
 
 
+def curse_warcry_claims():
+    """(modeled, partial, support modeled, support partial) stat claims of the opt-in curse and warcry models (`combat.curses`,
+    `combat.warcries`, `ClientScorer.score_curses` / `score_warcry`, #368). A stat is modeled when the model applies it to everything its
+    own text names (curses, warcries); one read for only a part of it, or only when declared, is partial with the reason."""
+    from pob2opt.combat import curses, warcries
+    (cm, cp), (wm, wp) = curses.support_claims(), warcries.support_claims()
+    return ({**curses.claims(), **warcries.claims()}, {**curses.partial_claims(), **warcries.partial_claims()}, {**cm, **wm}, {**cp, **wp})
+
+
+def curse_warcry_skill_claims(types, stats):
+    """(modeled, partial) claims of one curse or warcry skill's own stats (#368)."""
+    from pob2opt.combat import curses, warcries
+    (cm, cp), (wm, wp) = curses.skill_claims(types, stats), warcries.skill_claims(types, stats)
+    return {**cm, **wm}, {**cp, **wp}
+
+
 def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
@@ -536,6 +556,8 @@ def classify_skill_stat(stat, claims):
 def skill_family(types, stats):
     """(family, kind) of a skill from its types and stat ids. kind: 'delivery' or 'effect' (no engine model) or 'hit'."""
     ts = set(types)
+    if "Warcry" in ts and "Meta" not in ts:
+        return WARCRY_FAMILY, "effect"  # a warcry empowers other skills (EmpowersOtherSkill) but is used by hand: not a trigger (#368)
     for name, markers in DELIVERY:
         if ts & markers:
             return name, "delivery"
@@ -609,6 +631,7 @@ def analyse(data, lex_version=2):
     claims_aura_mod, claims_aura_partial = aura_mod_claims()
     claims_spirit = {**claims_spirit, **claims_aura_mod}  # mods and passives: the aura effects' magnitude and effect on self
     claims_timing_mod, claims_timing_partial, claims_timing_skill = timing_claims()
+    claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial = curse_warcry_claims()
     dep = deployed_claims(data.get("deployables"))
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
@@ -629,6 +652,10 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_trigger:
                 memo[stat] = ("modeled", claims_trigger[stat], "")
+            elif stat in claims_cw:
+                memo[stat] = ("modeled", claims_cw[stat], "")
+            elif stat in claims_cw_partial:
+                memo[stat] = ("partial", *claims_cw_partial[stat])
             elif stat in claims_timing_mod:
                 memo[stat] = ("modeled", claims_timing_mod[stat], "")
             elif stat in claims_timing_partial:
@@ -680,6 +707,7 @@ def analyse(data, lex_version=2):
         elif s["id"] in dep["children"]:
             kind = "hit"  # the opt-in deployables model scores the skill a totem or a trap uses
         per, first = [], len(units)
+        cw_modeled, cw_partial = curse_warcry_skill_claims(s["types"], s["stats"])
         for stat in s["stats"]:
             if kind == "trigger":
                 if stat in trig_partial:
@@ -708,6 +736,12 @@ def analyse(data, lex_version=2):
             elif kind == "hit":
                 st, rd, why = classify_skill_stat(stat, claims_skill)
                 ufam = family_of(stat, words.get(stat, ""))[0]
+            elif kind == "effect" and stat in cw_modeled:
+                st, rd, why = "modeled", cw_modeled[stat], ""
+                ufam = fam
+            elif kind == "effect" and stat in cw_partial:
+                st, (rd, why) = "partial", cw_partial[stat]
+                ufam = fam
             elif stat in claims_aura_skill.get(s["id"], {}):
                 st, rd, why = claims_aura_skill[s["id"]][stat]
                 ufam = fam
@@ -719,6 +753,9 @@ def analyse(data, lex_version=2):
                     st, rd, why = "modeled", claims_minion_skill[stat], ""
                 else:
                     st, rd, why = "missing", "", f"{fam}: the minion model does not read this stat"
+                ufam = fam
+            elif fam == WARCRY_FAMILY and set(s["types"]) & {"AppliesCurse", "Warcry"}:
+                st, rd, why = "missing", "", f"{fam}: not read by the opt-in curse and warcry models"
                 ufam = fam
             else:
                 st, rd, why = "missing", "", f"{fam}: the engine has no {'delivery' if kind == 'delivery' else 'effect'} model"
@@ -738,6 +775,8 @@ def analyse(data, lex_version=2):
                 status, reason = "missing", "no stats"
         elif fam == MINION_FAMILY and kind == "delivery" and "modeled" in per:
             status, reason = "partial", f"{fam}: some stats are read by the minion model"
+        elif kind == "effect" and (cw_modeled or cw_partial):
+            status, reason = "partial", f"{fam}: some stats are read by the opt-in curse and warcry models"
         elif s["id"] in claims_aura_skill and ("modeled" in per or "partial" in per):
             status, reason = "partial", f"{fam}: some stats are read by the opt-in aura effects"
         elif s["id"] in claims_wrath and "modeled" in per:
@@ -774,15 +813,22 @@ def analyse(data, lex_version=2):
             debuffed = claims_debuff_support.get((s["id"], stat)) if st == "missing" else None
             if debuffed:
                 st = debuffed[0]
+            cursed = stat in claims_cw_support or stat in claims_cw_support_partial
+            if cursed and st == "missing":
+                st = "modeled" if stat in claims_cw_support else "partial"
+            else:
+                cursed = False
             per.append(st)
             reader = ("combat/deployables.py (opt-in deployables model)" if stat in dep["support_stats"]
                       else debuffed[1] if debuffed
+                      else (claims_cw_support.get(stat) or claims_cw_support_partial[stat][0]) if cursed
                       else (claims_charge.get(stat) or claims_charge_partial[stat][0]) if charged
                       else claims_delivery_support[stat][0] if delivered
                       else TRIGGER_READER if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if st in ("modeled", "partial") else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
+                                                                else claims_cw_support_partial[stat][1] if cursed
                                                                 else (claims_charge_partial[stat][1] if stat in claims_charge_partial
                                                                       else DECLARED_SUPPORT) if charged
                                                                 else claims_delivery_support[stat][1] if delivered
@@ -846,6 +892,14 @@ def analyse(data, lex_version=2):
             units.append({"category": "passives", "entity": n["id"], "group": group, "stat": "<grants a skill>",
                           "status": "missing", "reader": "", "reason": "node grants a skill",
                           "family": "granted skills and slots"})
+    claimed = [claims_skill, claims_gear, claims_leech_partial, claims_leech, claims_delivery, claims_delivery_partial,
+               claims_delivery_skill, claims_delivery_support, claims_timing_mod, claims_timing_partial, claims_timing_skill,
+               claims_elemental, claims_trigger, claims_minion_skill, claims_minion_mod, stun_modeled, stun_partial, flask_own,
+               flask_global, flask_part_own, flask_part_global, dep["stats"], dep["mod_stats"], dep["support_stats"],
+               claims_spirit, claims_aura_mod, claims_aura_partial, claims_charge, claims_charge_partial,
+               *claims_aura_skill.values(),
+               {s for s, v in claims_itemprops.items() if v[0] in stat_status.READ}, *claims_wrath.values()]
+    stat_status.apply(units, claimed=set().union(*claimed))
     return {"units": units, "entities": entities}
 
 
@@ -876,8 +930,9 @@ def aggregate(result):
             gb = _counts(gs)
             groups[g] = {"units": len(gs), "by_status": gb, "modeled": gb["modeled"], "coverage": _share(gb["modeled"], len(gs))}
         ents = [e for e in entities if e["category"] == c]
+        n, share = stat_status.discovered(by, len(us))
         cat[c] = {"units": len(us), "by_status": by, "modeled": by["modeled"], "coverage": _share(by["modeled"], len(us)),
-                  "groups": groups, "distinct_stats": len({u["stat"] for u in us})}
+                  "discovered_units": n, "discovered": share, "groups": groups, "distinct_stats": len({u["stat"] for u in us})}
         if ents:
             ec = Counter(e["status"] for e in ents)
             cat[c]["entities"] = {"total": len(ents), "modeled": ec["modeled"], "partial": ec["partial"], "missing": ec["missing"],
@@ -889,21 +944,23 @@ def aggregate(result):
     for u in units:
         fams[u["family"]][u["status"]] += 1
         fams[u["family"]]["units"] += 1
-    family_rows = {f: {"units": c["units"], "modeled": c["modeled"], "coverage": _share(c["modeled"], c["units"])}
-                   for f, c in sorted(fams.items())}
+    family_rows = {f: {"units": c["units"], "modeled": c["modeled"], "coverage": _share(c["modeled"], c["units"]),
+                       "discovered_units": stat_status.discovered(c, c["units"])[0],
+                       "discovered": stat_status.discovered(c, c["units"])[1]} for f, c in sorted(fams.items())}
     family_mean = (sum(r["coverage"] for r in family_rows.values()) / len(family_rows)) if family_rows else 0.0
     overall = {"units": total, "modeled": done, "by_status": by_all, "coverage": _share(done, total),
                "balanced": round(sum(c["coverage"] for c in cat.values()) / len(cat), 6),
                "families_mean": round(family_mean, 6)}
+    overall["discovered_units"], overall["discovered"] = stat_status.discovered(by_all, total)
     return {"overall": overall, "categories": cat, "families": family_rows, "backlog": backlog(units)}
 
 
 def backlog(units, minimum=1):
     """Work packages: one per mechanic family, ranked by the distinct stat ids it unlocks, then by units. Every status
-    but modeled counts as work (partial, conditional, neutral, ignored, gate, missing)."""
+    but modeled, non_scoring and server_side counts as work (partial, conditional, neutral, ignored, gate, missing)."""
     by = defaultdict(list)
     for u in units:
-        if u["status"] != "modeled":
+        if u["status"] not in stat_status.DISCOVERED:
             by[u["family"]].append(u)
     out = []
     for fam, us in by.items():
@@ -1129,8 +1186,14 @@ def validate_record(rec):
                 bad.append(f"{c}: coverage is not modeled over units")
             if sum(g["units"] for g in v["groups"].values()) != v["units"]:
                 bad.append(f"{c}: group units do not add up")
+            # a record from before #377 has no discovered numbers; merge regenerates it
+            if "discovered_units" in v and (v["discovered_units"], v["discovered"]) != stat_status.discovered(by, v["units"]):
+                bad.append(f"{c}: discovered does not add up")
             units, modeled = units + v["units"], modeled + v["modeled"]
         o = rec["overall"]
+        if "discovered_units" in o and (o["discovered_units"] != sum(cats[c]["discovered_units"] for c in CATEGORIES)
+                                        or abs(o["discovered"] - _share(o["discovered_units"], units)) > 1e-5):
+            bad.append("overall discovered does not equal the categories pooled")
         if o["units"] != units or o["modeled"] != modeled or abs(o["coverage"] - _share(modeled, units)) > 1e-5:
             bad.append("overall does not equal the categories pooled")
         if abs(o["balanced"] - sum(cats[c]["coverage"] for c in CATEGORIES) / len(CATEGORIES)) > 1e-5:
@@ -1163,7 +1226,8 @@ def pct(x):
 def render(report, top=15):
     o, cat = report["overall"], report["categories"]
     lines = [f"overall coverage {pct(o['coverage'])} ({o['modeled']} of {o['units']} units), balanced {pct(o['balanced'])}, "
-             f"families mean {pct(o['families_mean'])}"]
+             f"families mean {pct(o['families_mean'])}",
+             f"discovered {pct(o['discovered'])} ({o['discovered_units']} of {o['units']} units)"]
     for c in CATEGORIES:
         v = cat[c]
         e = v.get("entities")
@@ -1189,6 +1253,8 @@ def markdown(report, pins, top=40):
         out.append(f"| {c} | {pct(v['coverage'])} | " + " | ".join(str(v["by_status"][s]) for s in STATUSES) + f" | {v['units']} |")
     out.append(f"| balanced (mean of the four) | {pct(o['balanced'])} |" + " |" * (len(STATUSES) + 1))
     out.append(f"| mechanic families (mean) | {pct(o['families_mean'])} |" + " |" * (len(STATUSES) + 1))
+    out += ["", f"Discovered (modeled, non_scoring or server_side): {pct(o['discovered'])}, {o['discovered_units']} of "
+            f"{o['units']} units. " + ", ".join(f"{c} {pct(cat[c]['discovered'])}" for c in CATEGORIES) + "."]
     out += ["", "## Entities", "", "| Category | Modeled | Partial | Missing | Total |", "|---|---|---|---|---|"]
     for c in ("skills", "supports"):
         e = cat[c]["entities"]
@@ -1197,9 +1263,9 @@ def markdown(report, pins, top=40):
     for c in CATEGORIES:
         for g, v in cat[c]["groups"].items():
             out.append(f"| {c} | {g} | {pct(v['coverage'])} | {v['units']} |")
-    out += ["", "## Mechanic families", "", "| Family | Coverage | Modeled | Units |", "|---|---|---|---|"]
+    out += ["", "## Mechanic families", "", "| Family | Coverage | Modeled | Units | Discovered |", "|---|---|---|---|---|"]
     for f, v in sorted(report["families"].items(), key=lambda kv: -kv[1]["units"]):
-        out.append(f"| {f} | {pct(v['coverage'])} | {v['modeled']} | {v['units']} |")
+        out.append(f"| {f} | {pct(v['coverage'])} | {v['modeled']} | {v['units']} | {pct(v['discovered'])} |")
     out += ["", f"## Backlog (top {top} work packages by distinct stats unlocked)", "",
             "| Rank | Work package | Stats | Units | Skills / supports / mods / passives | Most common reason |",
             "|---|---|---|---|---|---|"]

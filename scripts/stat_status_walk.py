@@ -1,0 +1,109 @@
+"""Walk every classified stat downstream in the stat index (#374) and write docs/evidence/STAT-CLASSIFICATION/closure.json.
+
+    python scripts/stat_status_walk.py [--index stat_index.sqlite]
+
+For each stat of scripts/stat_status.json: the stats computed from it over any number of registration steps, the functions
+that read it or one of those, and the converter stats declared in stat_status_build.py. Every derived stat and function of a
+classified stat needs a verdict below, from reading the function; an unread one, or a verdict nothing uses, fails the run.
+Functions are read with runs/decomp.py. A verdict says the use is display, inventory, loot, art or sound, so no combat number.
+"""
+import argparse
+import json
+import os
+import sqlite3
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import stat_status  # noqa: E402
+import stat_status_build as build  # noqa: E402
+
+LINK = 1242292  # the calculation that returns 0
+
+VERDICTS = {
+    # skill panel damage lines, item and area property text
+    "display": "0xbfac00 0x6c83e0 0x2ac1af0",
+    # inventory window and placing items in it
+    "inventory": "0xa42920 0xa45a90 0xa48be0 0xa54670 0xa54950 0x198aed0 0x22caf40",
+    # sound paths and events, talking item voice
+    "sound": "0x192060 0x193860 0x194f30",
+    # effect, model, animation, footprint and glow selection, and asset preload
+    "art": "0x162ee60 0x16464a0 0x16c2f80 0x16f6670 0x16f6e70 0x18a4b70 0x18ce810 0x18fdc10 0x1908c00 0x1a61680 0x1b4b440 "
+           "0x1c29270 0x1d004a0 0x1d4a7b0 0x1eb8ad0 0x1eee030 0x1fcfba0 0x1ff4cb0 0x1ff6c00 0x200fde0 0x203d6d0 0x21f4d20 "
+           "0x230ca50 0x2315e90 0x276dfd0 0x27dd3f0 0x27dd570 0x27de390 0x27de660 0x27f2f50 0x27f3010 0x27f30d0 0x27f3190 "
+           "0x2822920 0x2822c60 0x2822d10 0x2827f70 0x2828010 0x28280b0 0x2828bf0 0x282cb30 0x282d780 0x282da80 0x282dee0 "
+           "0x2b86dd0",
+}
+# derived stats: each is an art variation or visual override id
+DERIVED_ART = """parry_skill_art_variation skill_art_variation_charged_strike_thunderfist
+skill_art_variation_flicker_strike_thunderfist skill_art_variation_gathering_storm_thunderfist
+skill_art_variation_hand_of_chayula_thunderfist skill_art_variation_killing_palm_thunderfist
+skill_art_variation_shattering_palm_thunderfist skill_art_variation_wind_palm_thunderfist virtual_bear_art_variation
+virtual_blind_art_variation virtual_broken_armour_consume_art_variation virtual_dodge_roll_art_variation
+virtual_endurance_charge_art_variation virtual_frenzy_charge_art_variation virtual_ice_fragment_art_variation
+virtual_ignite_visual_override virtual_impale_art_variation virtual_pinned_art_variation virtual_power_charge_art_variation
+virtual_power_siphon_skill_art_variation virtual_raise_zombie_skill_art_variation virtual_werewolf_skill_art_variation
+werebear_art_variation werewolf_art_variation"""
+
+
+def verdicts():
+    out = {x: kind for kind, ids in VERDICTS.items() for x in ids.split()}
+    out.update({x: "art" for x in DERIVED_ART.split()})
+    return out
+
+
+def walk(db, stat):
+    """(index, derived stats, reader functions) of a stat. An id the index does not have fails."""
+    row = db.execute("select idx from stats where id = ?", (stat,)).fetchone()
+    if not row:
+        raise ValueError(f"unknown stat id: {stat}")
+    seen, readers = [stat], set()
+    for x in seen:
+        for t, calc in db.execute("select t.id, r.calc from stats a join inputs i on i.stat = a.idx join registrations r "
+                                  "on r.id = i.reg join stats t on t.idx = r.stat where a.id = ? and r.effective", (x,)):
+            if t not in seen:
+                seen.append(t)
+    for x in seen:
+        readers |= {hex(f) for f, in db.execute(
+            "select r.func from refs r join stats s on s.idx = r.stat where s.id = ? and r.role != 'write'", (x,))}
+        readers |= {hex(f) for f, in db.execute(
+            "select r.calc from registrations r join stats s on s.idx = r.stat where s.id = ? and r.effective "
+            "and r.calc not in (0, ?)", (x, LINK))}
+        readers |= {"array " + hex(f) for f, in db.execute(
+            "select v.rva from array_items v join stats s on s.idx = v.stat where s.id = ?", (x,))}
+    return row[0], sorted(seen[1:]), sorted(readers)
+
+
+def closure(db, data):
+    converters = {s: converter for _, converter, _, _, stats in build.KEPT_OPEN if converter for s in stats}
+    out = {"build": data["build"]}
+    for part in ("stats", "open"):
+        out[part] = {}
+        for stat in sorted(data[part]):
+            index, derived, readers = walk(db, stat)
+            name = converters.get(stat)
+            feeds = sorted({*build.FED.get(name, ()), *(c for _, cs in build.CONVERTERS.get(name, ()) for c in cs)})
+            # a kept-open stat needs no verdict: only what it feeds is recorded (rarity alone reaches most of the graph)
+            out[part][stat] = {"index": index, "feeds": feeds} if part == "open" else {
+                "index": index, "derived": derived, "readers": readers, "feeds": feeds}
+    known = verdicts()
+    flagged = {x for w in out["stats"].values() for x in w["derived"] + w["readers"]}
+    if flagged - set(known) or set(known) - flagged:
+        raise ValueError(f"unread: {sorted(flagged - set(known))}; verdicts nothing uses: {sorted(set(known) - flagged)}")
+    out["verdicts"] = known
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--index", type=Path, default=build.INDEX)
+    args = ap.parse_args(argv)
+    db = sqlite3.connect(f"file:{args.index.as_posix()}?mode=ro", uri=True)
+    out = closure(db, stat_status.read(stat_status.DATA))
+    stat_status.CLOSURE.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    print(len(out["stats"]), "classified,", len(out["open"]), "kept open,", len(out["verdicts"]), "verdicts")
+
+
+if __name__ == "__main__":
+    main()
