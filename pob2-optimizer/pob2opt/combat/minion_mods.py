@@ -272,12 +272,14 @@ NOT_READ = {
                  "movement_speed_acceleration_+%_per_second_while_performing_action", "movement_speed_while_performing_action_locked_duration_%")},
 }
 
-# Skill stats that scale an attack of a minion whose variety the snapshot does not hold, so no build gets a number from them.
-NO_VARIETY = "read into the damage or speed factor; the client snapshot holds no attack for the minion of this skill"
+# Skill stats that scale the attacks of a minion the score has no attack for: no variety is known, or it only casts. No build gets a number.
+NO_VARIETY = "read into the damage or speed factor; the score has no weapon attack for the minion of this skill"
 SKILL_PARTIAL = {
     ("SummonSpectrePlayer", "active_skill_hidden_minion_damage_+%_final"), ("SummonBeastPlayer", "active_skill_hidden_minion_damage_+%_final"),
     ("SummonBeastPlayer", "active_skill_minion_damage_+%_final"), ("SoulCrystalPlayer", "active_skill_hidden_minion_damage_+%_final"),
     ("SoulCrystalPlayer", "active_skill_minion_damage_+%_final"), ("SupportingFirePlayer", "minion_1%_damage_+%_per_X_player_strength"),
+    ("AncestralSpiritsPlayer", "minion_1%_damage_+%_per_X_player_strength"),
+    ("AncestralSpiritsPlayer", "active_skill_minion_1%_attack_speed_+%_per_X_player_dexterity"),
     ("AzmerianSwarmPlayer", "active_skill_minion_1%_attack_speed_+%_per_X_player_dexterity")}
 
 

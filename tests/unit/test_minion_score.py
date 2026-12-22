@@ -464,6 +464,18 @@ def test_every_claimed_skill_stat_moves_a_result():
             assert m.get(field) or m.lists.get(field), (s.id, stat)
 
 
+def test_a_damage_stat_of_a_skill_whose_minion_has_no_attack_is_partial():
+    links = json.loads((ROOT / "docs/evidence/MINIONS/links.json").read_text(encoding="utf-8"))["skills"]
+    fields = {k for k, (f, _) in mm.SKILL.items() if f in ("damage_inc", "attack_speed_inc")} | set(mn.SKILL_MORE)
+    want = set()
+    for s in (DATA.skill(x["id"]) for x in links if x["summon"]):
+        variety = DATA.variety_of(s.id)
+        if variety is None or mn.attack_effect(DATA, variety) is None:
+            has = set(dict(s.constants)) | {k for _, row in s.level_stats for k, _ in row}
+            want |= {(s.id, k) for k in fields & has}
+    assert mm.SKILL_PARTIAL == want
+
+
 def test_the_squires_own_stats_change_how_long_it_lasts():
     """Its skill makes it take 80 percent less damage and gives 30 percent elemental resistance (the exe's flag rule)."""
     out = score("SquireCompanionPlayer", V + "Companions/SquirePlayerSummoned", count=1)

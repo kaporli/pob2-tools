@@ -8,11 +8,15 @@ other opt-in are unchanged. `combat/minions.py` (docs/specs/minions.md) keeps th
 ## Scenario
 
 The summon skill and gem level, its supports, the variety when the client names none, the number of minions (default: the limit, else what a
-use summons), the states and counts that hold (`minion_mods.CONDITIONS`, `COUNTS`), an optional command effect, the enemy level and an
-optional shade skill. A stat that names an undeclared state or count is skipped with that reason.
+use summons; a count above the limit is refused), the states and counts that hold (`minion_mods.CONDITIONS`, `COUNTS`), an optional command effect, the enemy level and an
+optional shade skill. A stat that names an undeclared state or count is skipped with that reason. A support the client does not have, or one
+listed twice, is refused; one with no stat the score reads is named in `notes`. A state of the player (a companion or ally in presence) that
+`Build.conditions` also declares counts once, in the ordinary score.
 
-Without a variety the result still holds the damage, attack speed and life factors, the revive time, the limit, the duration, the shades and
-the player's part. 59 of 62 summon skills name no variety in the client (docs/specs/minions.md, search record).
+The client names the variety of 46 of the 62 summon skills (docs/specs/minions.md). 20 of those minions have a weapon attack this score can use.
+The other 26 (casters, djinn, offerings, swarms) get life, survival, limit and times but no dps.
+Without a variety (spectres, tamed beasts) the result still holds the damage, attack speed and life factors, the revive time, the limit, the duration, the shades and
+the player's part.
 
 ## Result
 
@@ -26,9 +30,9 @@ the player's part. 59 of 62 summon skills name no variety in the client (docs/sp
 
 ## Snapshot
 
-`catalog.minion_model/1` (`catalog/minion_model.py`, `docs/evidence/MINION-SCORE/snapshot.json`, build 27491293), digest
-`6e76c5d6c9b4f13e4b3390652580cf5778ef9d12b5302a6b7b37358d7d21fb2c`: Character.ot revive times and presence radius, the numbers of eight
-popups, the shade constants, the timing rows of the minions' own effects and of the command skills, and the minion stats of 29 supports.
+`catalog.minion_model/2` (`catalog/minion_model.py`, `docs/evidence/MINION-SCORE/snapshot.json`, build 27491293), digest
+`5722f27e00a7e11dd82c0a4a34d7b7907de8e5a7b58633defe9a20b5852acf62`: Character.ot revive times and presence radius, the numbers of eight
+popups, the shade constants, the timing rows of the minions' own effects and of the command skills, and the minion and duration stats of 40 supports and the ids of all supports.
 
 ## Rules read from the executable
 
@@ -44,7 +48,9 @@ RVAs of the registered formulas; `scripts/exe_minion_formulas.py` lists the stat
 | resummon speed 0x27b2e60 | the plain stat plus the "all active minions are companions" one |
 | elemental resistance 0x2783350 | the plain stat plus 30 for the skill flag `minion_elemental_resistance_30%` |
 | limits (zombies 0x275eab0 and 14 others) | (base + modifiers + `temporary_minion_limit_+`) x increased limit, rounded down; 0 stays 0 |
-| shade limit 0x272e6e0, life 0x272e430, lifetime 0x272e150 | 3 plus modifiers; base x increased x finals, at least 1; the skill's duration or 6 s x increased duration |
+| shade limit 0x272e6e0, life 0x272e430, lifetime 0x272e150 | 3 plus modifiers; base x increased x finals, at least 1; the duration rule below with the skill's duration or 6 s |
+| minion duration 0x276aad0 | the duration rule below with `base_minion_duration_+%`, in whole server ticks |
+| skill effect duration 0x27313e0, finals 0x2732510 | (base + added) x (100 + own increased + V) / 100 x F, rounded; V is the skill effect duration, floored at -99, F the product of its finals. Read with the helpers of `combat/curses.py`. A duration of 0 leaves no minion active |
 
 `minions.defences` rounds life down; the minion score uses the client's rounding. They differ by at most 1.
 
@@ -57,9 +63,9 @@ RVAs of the registered formulas; `scripts/exe_minion_formulas.py` lists the stat
 3. A command makes one minion use the effect whenever its cooldown allows (popup Command: one of your minions). It does not attack meanwhile, and
    the use time of the command skill, when given, is taken from the player's dps. Only weapon attacks are scored: the client gives them a
    damage multiplier. Effects with their own base damage are refused.
-   Unverified: the score applies that multiplier to added damage too. The client's formula (0x2691a10) applies it to the base damage only and
-   gives added damage its own factor (0x26aceb0), one part of which is `active_skill_gem_added_damage_effectiveness_+%_final`. Where that part
-   is set was not found: the dump has only its `Stats` row, and in the executable only 0x26aceb0 loads it.
+   The multiplier scales base and added damage alike: 0x229ed00 writes it to `active_skill_attack_damage_+permyriad_final_from_gem`.
+   The command is used at the rate, from never to every cooldown, that gives the most dps; `force_command` uses it at every cooldown. The
+   ailments, shock, freeze and stun come from the basic attacks that are left; the command's own hit adds none (not modeled).
 4. Immobilisation buildup (popup Immobilised: frozen, pinned, heavy stunned, electrocuted) feeds the freeze, electrocute and stun models.
    The time the enemy is stopped lowers its hit rate.
 5. Unholy Might, Onslaught, Soul Eater, Gigantic and Puppet Master use the popup numbers. The effect of Puppet Master is scaled per stack and
@@ -70,7 +76,9 @@ RVAs of the registered formulas; `scripts/exe_minion_formulas.py` lists the stat
    ends. They are created once. Shades have no defences but the support's resistance.
 9. A companion takes its share of the damage that reaches the player (after the player's mitigation) until its life is gone, and is back after
    the revive time.
-10. Conversion to cold after a revive (Crazed Minions) converts what the skill's own conversion leaves.
+10. "Per different X" finals (Muster, the companion idol) add up per type and then multiply once: 7% with 10 types is 70% more. No client function
+    loads either stat (executable index: no reference), and the text says "for each".
+11. Conversion to cold after a revive (Crazed Minions) converts what the skill's own conversion leaves.
 
 ## Not modeled
 
