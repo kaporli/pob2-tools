@@ -58,13 +58,23 @@ def run(sc):
         off = weighted()
         on = weighted([{"mod_id": mod, "values": [value]}] if mod else (), (node_of(sc.passives, stat),) if stat else ())
         out[name] = {"ratio": round(on.weighted_dps / off.weighted_dps, 4) if on.weighted_dps and off.weighted_dps else None,
-                     "reasons": list(on.reasons + off.reasons),
+                     "reasons": [r for x in (on, off) for r in x.reasons + x.community.reasons],
                      "conditions": [{k: v for k, v in c.items() if k in KEPT} for c in on.conditions]}
         print(name, "|", out[name]["ratio"], "|", out[name]["conditions"], out[name]["reasons"])
     return out
 
 
 KEPT = ("condition", "wording", "uptime", "basis", "count", "magnitude_pct", "life_cost_per_use", "cost_per_use", "maximum_ward", "note", "label")
+
+
+def scorer(install, tools):
+    """(ClientScorer with both opt-ins, {snapshot: hash})."""
+    snaps = {"uptime": charge_sources, "ailments": ailments, "conditions": condition_keywords, "elemental": elemental_ailments,
+             "damage_conversion": damage_conversion}
+    pins = {k: content_hash(m.capture(install, tools)) for k, m in snaps.items()}
+    hashes = {**ref.HASHES, **ref.V4_HASHES, "charges": ref.CHARGES_HASH, "mages_legacy": ref.MAGES_LEGACY_HASH, **pins}
+    del hashes["item_quality"]
+    return cs.from_client(install, tools, hashes, supports="v4", passives="v4", round3=True, mana=True), pins
 
 
 def main(argv=None):
@@ -74,12 +84,8 @@ def main(argv=None):
     ap.add_argument("--json", type=Path)
     args = ap.parse_args(argv)
     install, tools = args.install.resolve(), args.tools.resolve()
-    snaps = {"uptime": charge_sources, "ailments": ailments, "conditions": condition_keywords, "elemental": elemental_ailments,
-             "damage_conversion": damage_conversion}
-    pins = {k: content_hash(m.capture(install, tools)) for k, m in snaps.items()}
-    hashes = {**ref.HASHES, **ref.V4_HASHES, "charges": ref.CHARGES_HASH, "mages_legacy": ref.MAGES_LEGACY_HASH, **pins}
-    del hashes["item_quality"]
-    rows = run(cs.from_client(install, tools, hashes, supports="v4", passives="v4", round3=True, mana=True))
+    sc, pins = scorer(install, tools)
+    rows = run(sc)
     if args.json:
         args.json.write_text(json.dumps({"snapshots": pins, "rows": rows}, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8", newline="\n")
     return 0

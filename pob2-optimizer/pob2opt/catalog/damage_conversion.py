@@ -332,7 +332,12 @@ TEXT_ONLY = frozenset((
     "windstorm_gain_all_damage_%_as_corresponding_element_if_empowered",
 ))
 FROM_TEXT = "the form comes from the description text: no client function found computes this stat"
-UNARMED = "read, but the hit model has no Unarmed attack: an Attack needs a worn weapon"
+# Conditions that are answered for a part only.
+IN_PART = {
+    "with Unarmed Attacks": "read, but the hit model has no Unarmed attack: an Attack needs a worn weapon",
+    "per 50 Runic Ward Cost": "read from the skill's own Ward cost: modifiers of the cost are not read",
+    "per 1% Chill Magnitude on enemy": "the average magnitude times the share of time Chilled is a model choice",
+}
 
 
 def settle(refused):
@@ -350,8 +355,8 @@ def _status(stat, evaluated, declared, needs_mana):
             seen.append(("partial", READER, MODEL_CHOICES[leaf.role]))
         elif open_:
             seen.append(("conditional", READER, "needs a condition nothing evaluates: " + "; ".join(open_)))
-        elif "with Unarmed Attacks" in words:
-            seen.append(("partial", READER, UNARMED))
+        elif any(w in IN_PART for w in words):
+            seen.append(("partial", READER, next(IN_PART[w] for w in words if w in IN_PART)))
         elif leaf.weapon_skill or set(leaf.tags) & {"Bear", "Wolf", "IceFragment"}:
             seen.append(("partial", READER, SKILL_KIND))
         elif any(needs_mana(w) for w in words):

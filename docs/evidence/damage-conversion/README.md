@@ -7,9 +7,9 @@ Spec: `docs/specs/damage-conversion.md`.
 
 | Command | Result |
 |---|---|
-| `scripts/check_damage_conversion_exe.py` | 215 stats: 184 loaded by the client's conversion, gain or penetration functions (6 through the main hand twin), 16 only tested for presence, 15 by none of them. The stat index of #374 agrees on all 215 |
-| `scripts/check_damage_conversion_formulas.py` | 157 stats equal the client's translated formulas, 5 expected differences (see the spec), 26 read by no formula; 3000 random builds of 66 unconditional stats: 0 differ |
-| `scripts/check_damage_conversion_score.py` | `real-score.json`, snapshot `59f5472b...`, 6002 skill rows, 16 supports, 10 support categories |
+| `scripts/check_damage_conversion_exe.py` | 217 stats: 186 loaded by the client's conversion, gain or penetration functions (6 through the main hand twin), 16 only tested for presence, 15 by none of them. The stat index of #374 agreed on the 215 of #403 |
+| `scripts/check_damage_conversion_formulas.py` | 159 stats equal the client's translated formulas, 5 expected differences (see the spec), 26 read by no formula; 3000 random builds of 66 unconditional stats: 0 differ |
+| `scripts/check_damage_conversion_score.py` | `real-score.json`, snapshot `8546274d...`, 6002 skill rows, 16 supports, 10 support categories |
 
 `real-score.json`: a Witch (level 90, Arc 20, lightning damage only) against a level 82 enemy with 40% elemental and 10% chaos resistance. `of_bare` is the dps over the
 bare one.
@@ -94,26 +94,40 @@ no longer missing is filed by its description. The penetration units of the fami
 
 ### Second part (branch engine/conversion3)
 
-Same method on a collection with #383, against the code of #403. 42 units change status: 11 to modeled, 28 to declared (3 of them a critical damage stat of another family with the
-same Readied wording), 3 to partial. Overall modeled 9720 to 9731 of 28867.
+Same method on a collection with #383, against the code of #403. 42 units change status: 9 to modeled (8 "while missing Runic Ward", 1 "against Electrocuted Enemies"), 28 to
+declared (3 of them a critical damage stat of another family with the same Readied wording), 5 to partial. Overall modeled 9720 to 9729 of 28867.
 
-193 units left the family because its search words matched them by accident (8 modeled, 7 declared, 6 partial, 1 neutral, 171 missing). No status changes with the move. **The family's
-percent rises from 65.0% to 91.5% because of the move, not because of new rules.** Units and modeled units, before and after both changes:
+193 units left the family because its search words matched them by accident (8 modeled, 7 declared, 6 partial, 1 neutral, 171 missing). No status changes with the move.
+**The family's percent rises from 65.0% to 91.5% only because of the move: none of the 9 new units is in it.** They count for block and for shock, by the words of their ids. A
+stat whose condition is now answered leaves "conditions and enemy states" for the family of its own words. Modeled units of every family that changes:
 
 | Family | Owner | Before | After |
 |---|---|---|---|
-| penetration and conversion | #376 | 396 of 609 (65.0%) | 388 of 424 (91.5%) |
-| skill timing | #353 | 529 of 1244 (42.5%) | 529 of 1328 (39.8%) |
-| life, mana and energy shield pools | #316 | 1049 of 1592 (65.9%) | 1049 of 1623 (64.6%) |
-| critical strikes | #402 | 342 of 424 (80.7%) | 349 of 446 (78.3%) |
-| projectiles, chain and fork | #361 | 156 of 985 (15.8%) | 157 of 1000 (15.7%) |
-| damage scaling and elemental rules | #402 | 1754 of 2544 (68.9%) | 1754 of 2555 (68.6%) |
-| light, visuals and other utility | #377 | 0 of 1266 | 0 of 1275 |
-| damage taken, reflect and thorns | #316 | 437 of 785 (55.7%) | 437 of 792 (55.2%) |
+| accuracy, hit chance and weapon rules | #381 | 855 of 1196 (71.5%) | 855 of 1199 (71.3%) |
+| area, range and geometry | #361 | 360 of 1033 (34.8%) | 360 of 1036 (34.7%) |
+| armour break and enemy debuffs | #378 | 137 of 351 (39.0%) | 137 of 354 (38.7%) |
+| auras, buffs and reservation | #351 | 215 of 1523 (14.1%) | 215 of 1524 (14.1%) |
+| block, parry and active defence | #372 | 17 of 469 (3.6%) | 25 of 478 (5.2%) |
 | charges and resource economy | #363, #375 | 271 of 1018 (26.6%) | 271 of 1022 (26.5%) |
+| conditions and enemy states | #343 | 0 of 206 (0.0%) | 0 of 186 (0.0%) |
+| critical strikes | #402 | 342 of 424 (80.7%) | 349 of 446 (78.3%) |
+| damage scaling and elemental rules | #402 | 1754 of 2544 (68.9%) | 1754 of 2555 (68.6%) |
+| damage taken, reflect and thorns | #316 | 437 of 785 (55.7%) | 437 of 792 (55.2%) |
+| granted skills and slots | #373 | 15 of 436 (3.4%) | 15 of 439 (3.4%) |
+| ignite and burning | #315 | 34 of 353 (9.6%) | 34 of 354 (9.6%) |
+| item properties | #352 | 288 of 564 (51.1%) | 288 of 563 (51.2%) |
+| life, mana and energy shield pools | #316 | 1049 of 1592 (65.9%) | 1049 of 1623 (64.6%) |
+| light, visuals and other utility | #377 | 0 of 1266 (0.0%) | 0 of 1275 (0.0%) |
+| movement and travel | #370 | 7 of 576 (1.2%) | 7 of 577 (1.2%) |
+| penetration and conversion | #376 | 396 of 609 (65.0%) | 388 of 424 (91.5%) |
+| projectiles, chain and fork | #361 | 156 of 985 (15.8%) | 157 of 1000 (15.7%) |
+| shock, freeze, chill and electrocute | #344 | 327 of 1069 (30.6%) | 328 of 1073 (30.6%) |
+| skill timing: cooldown, duration, speed, cost | #353 | 529 of 1244 (42.5%) | 529 of 1328 (39.8%) |
+| triggers and meta skills | #329 | 74 of 1160 (6.4%) | 74 of 1155 (6.4%) |
 
-Other families gain 1 to 3 units: area (#361), accuracy (#381), armour break (#378), movement (#370), item properties (#352), conditions (#343). A stat whose condition is now
-answered also leaves "conditions and enemy states" for the family of its own words.
+### Live check of the conditions
+
+`scripts/check_conversion_states.py`, result `states-score.json`: LIVE_ROWS
 
 ## Not computed by the client
 

@@ -1,0 +1,109 @@
+{
+ "rows": {
+  "Readied, half the uses": {
+   "conditions": [
+    {
+     "basis": "declared",
+     "condition": "for Skills used while Readied",
+     "label": "declared",
+     "uptime": 0.5
+    }
+   ],
+   "ratio": 1.0071,
+   "reasons": []
+  },
+  "Readied, not declared": {
+   "conditions": [
+    {
+     "basis": "no source",
+     "condition": "for Skills used while Readied",
+     "note": "Readied is a stance the player holds before the use: declare it (Scenario.declared)",
+     "uptime": 0.0
+    }
+   ],
+   "ratio": 1.0,
+   "reasons": []
+  },
+  "chill magnitude": {
+   "conditions": [
+    {
+     "basis": "no source",
+     "condition": "per 1% Chill Magnitude on enemy",
+     "count": 0,
+     "note": "no chance to inflict it from the build's damage"
+    }
+   ],
+   "ratio": 1.0,
+   "reasons": []
+  },
+  "chill magnitude, no cold damage": {
+   "conditions": [
+    {
+     "basis": "no source",
+     "condition": "per 1% Chill Magnitude on enemy",
+     "count": 0,
+     "note": "no chance to inflict it from the build's damage"
+    }
+   ],
+   "ratio": 1.0,
+   "reasons": []
+  },
+  "electrocuted": {
+   "conditions": [
+    {
+     "basis": "no source",
+     "condition": "against Electrocuted Enemies",
+     "note": "no chance to inflict it from the build's damage",
+     "uptime": 0.0
+    }
+   ],
+   "ratio": 1.0,
+   "reasons": []
+  },
+  "missing Ward": {
+   "conditions": [],
+   "ratio": null,
+   "reasons": [
+    "community score refused"
+   ]
+  },
+  "missing Ward, no Ward": {
+   "conditions": [],
+   "ratio": null,
+   "reasons": [
+    "community score refused"
+   ]
+  },
+  "per 3 Life cost": {
+   "conditions": [
+    {
+     "basis": "sources",
+     "condition": "per 3 Life Cost",
+     "count": 0,
+     "life_cost_per_use": 0
+    }
+   ],
+   "ratio": 1.0,
+   "reasons": []
+  },
+  "per 3 Life cost, Spells cost Life": {
+   "conditions": [
+    {
+     "basis": "sources",
+     "condition": "per 3 Life Cost",
+     "count": 27,
+     "life_cost_per_use": 81
+    }
+   ],
+   "ratio": 1.27,
+   "reasons": []
+  }
+ },
+ "snapshots": {
+  "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
+  "conditions": "19b5090ca82f21d4b37c4233ec79114c228f6d47c6bc9034cd19ce144e9cc9f5",
+  "damage_conversion": "8546274d756a39a8b19063926ee5ce9c158d45bac5aac65a70e5bafc212895bc",
+  "elemental": "afe95fe06b41b4a56049f3361fa6819e1f391cc0fe85d0a42a72e580ba1af57b",
+  "uptime": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f"
+ }
+}
