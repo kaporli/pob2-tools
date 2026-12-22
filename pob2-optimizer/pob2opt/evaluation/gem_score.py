@@ -136,7 +136,7 @@ def resolve(scorer, build, inputs=None):
     skills += [(r.effect, r.supports) for r in build.reservations if r.effect not in {b.effect for b in build.buffs}]
     worn = _worn(build)
     free = {e["effect_id"] for g in (getattr(scorer, "granted", None) or {"grants": ()})["grants"] if g["source"] in worn for e in g["effects"]}
-    problems = gl.socketing(snap, skills, raw) + gl.slots(snap, {effect for effect, _ in skills} - free, raw)
+    problems = gl.socketing(snap, skills, raw, build.level) + gl.slots(snap, {effect for effect, _ in skills} - free, raw)
     problems += [f"{s} cannot support {effect}" for effect, supports in skills
                  for s in gl.misfits(snap, supports, [set(scorer.replay.skill_tags(e)) for e in
                                                 (effect, *snap["gems"].get(effect, {}).get("carries", ()))])]

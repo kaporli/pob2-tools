@@ -278,12 +278,13 @@ def slots(snapshot, gems, raw):
     return [f"{n} skill gems, the build has {limit} skill slots"] if n > limit else []
 
 
-def socketing(snapshot, skills, raw):
+def socketing(snapshot, skills, raw, character_level):
     """What stops the build from socketing its supports: a list of reasons (empty when nothing does). skills: [(effect id, supports)]
-    of every skill the build holds. Rules: six support positions, no two supports of one family in a skill (support_families), and
-    copies of a lineage support over all skills within 1 + `lineage_support_gem_limit_+`."""
+    of every skill the build holds. Rules: six support positions, no two supports of one family in a skill (support_families), copies
+    of a lineage support over all skills within 1 + `lineage_support_gem_limit_+`, one copy of a support the client marks as single,
+    and runeforged supports within the limit of the character level (a lineage support skips that test, so it is not counted)."""
     extra = max(0, sum(v for _, st, v in raw if st == LINEAGE))
-    out, copies = [], {}
+    out, copies, runeforged = [], {}, 0
     families = {s: g.get("family", ()) for s, g in snapshot["gems"].items()}
     for effect, supports in skills:
         names = [s for s, _ in supports]
@@ -292,7 +293,18 @@ def socketing(snapshot, skills, raw):
         if len(names) > POSITIONS:
             out.append(f"{effect}: {len(names)} supports, a gem has {POSITIONS} support positions")
         for s in sorted(set(names)):
-            if snapshot["gems"].get(s, {}).get("lineage"):
+            gem = snapshot["gems"].get(s, {})
+            if gem.get("lineage") or gem.get("single"):
                 copies[s] = copies.get(s, 0) + names.count(s)
-    out += [f"{s}: {n} copies of a lineage support, the limit is {1 + extra}" for s, n in sorted(copies.items()) if n > 1 + extra]
+            elif gem.get("runeforged"):
+                runeforged += names.count(s)
+    for s, n in sorted(copies.items()):
+        lineage = snapshot["gems"][s].get("lineage")
+        limit = 1 + extra if lineage else 1
+        if n > limit:
+            out.append(f"{s}: {n} copies of a {'lineage' if lineage else 'single-copy'} support, the limit is {limit}")
+    if runeforged:
+        limit = max((n for lv, n in snapshot["runeforged_limits"] if lv <= character_level), default=1)
+        if runeforged > limit:
+            out.append(f"{runeforged} runeforged supports, the limit at level {character_level} is {limit}")
     return out

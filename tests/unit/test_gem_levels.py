@@ -23,7 +23,7 @@ TAGS = ["spell", "fire", "curse", "melee"]
 
 def tables(top=24):
     def gem(kind, effect, exp=0, own=None, need=1):
-        return {"GemType": kind, "GemColour": 1, "GlobalSkillLevelStat": None if own is None else S[own], "ItemExperienceType": exp,
+        return {"BaseItemType": 1 if effect == E["SupFire"] else 0, "GemType": kind, "GemColour": 1, "GlobalSkillLevelStat": None if own is None else S[own], "ItemExperienceType": exp,
                 "MinLevelReq": need, "GemEffects": [effect]}
 
     supports = {"SupFire": ["supported_fire_skill_gem_level_+"], "SupAll": [gl.SUPPORT_LEVEL, gl.SUPPORT_QUALITY],
@@ -57,7 +57,9 @@ def tables(top=24):
             {"GrantedEffect": 1, "Stats": [S["curse_effect_+%"]], "StatsValuesPermille": [500], "ApplyToStatSets": [],
              "AltStats": [], "AltStatValuesPermille": [], "AltApplyToStatSets": []}],
         "SkillGemsForUniqueStat": [{"Index": 7, "SkillGems": [2]}],
-        "SupportGems": [{"SkillGem": 4, "Family": [0], "IsLineage": True}], "SupportGemFamily": [{"Id": "All"}],
+        "SupportGems": [{"SkillGem": 4, "Family": [0], "IsLineage": True, catalog.SINGLE_COLUMN: False}], "SupportGemFamily": [{"Id": "All"}],
+        "BaseItemTypes": [{"Tags": []}, {"Tags": [0]}], "Tags": [{"Id": catalog.RUNEFORGED}],
+        "KalguuranSupportGemLimitPerLevel": [{"Level": 17, "SupportCount": 2}, {"Level": 1, "SupportCount": 1}],
         "ItemExperiencePerLevel": [{"ItemExperienceType": 0, "ItemCurrentLevel": n, "Level": 1 if n == 1 else 4 * n} for n in range(1, 21)]
         + [{"ItemExperienceType": 1, "ItemCurrentLevel": 1, "Level": 1}],
     }
@@ -166,16 +168,35 @@ def test_a_granted_gem_follows_the_character_level():
 
 def test_lineage_supports_are_limited():
     skills = [("Fireball", [("SupAll", 1)]), ("Slam", [("SupAll", 1)])]
-    assert gl.socketing(SNAP, skills, []) == ["SupAll: 2 copies of a lineage support, the limit is 1"]
-    assert gl.socketing(SNAP, skills, [("a", gl.LINEAGE, 1)]) == []
-    assert "6 support positions" in gl.socketing(SNAP, [("Slam", [(f"Sup{i}", 1) for i in range(7)])], [])[0]
+    assert gl.socketing(SNAP, skills, [], 90) == ["SupAll: 2 copies of a lineage support, the limit is 1"]
+    assert gl.socketing(SNAP, skills, [("a", gl.LINEAGE, 1)], 90) == []
+    assert "6 support positions" in gl.socketing(SNAP, [("Slam", [(f"Sup{i}", 1) for i in range(7)])], [], 90)[0]
 
 
 def test_two_supports_of_one_family_are_refused():
     snap = {"gems": {"A": {"family": ["Area"]}, "B": {"family": ["Area", "Seal"]}, "C": {"family": []}}}
-    assert gl.socketing(snap, [("Slam", [("A", 1), ("C", 1), ("B", 1)])], []) == ["Slam: A and B are both of the support family Area"]
-    assert gl.socketing(snap, [("Slam", [("C", 1), ("C", 1)])], []) == ["Slam: C twice"]
-    assert gl.socketing(snap, [("Slam", [("A", 1)]), ("Fireball", [("B", 1)])], []) == []
+    assert gl.socketing(snap, [("Slam", [("A", 1), ("C", 1), ("B", 1)])], [], 90) == ["Slam: A and B are both of the support family Area"]
+    assert gl.socketing(snap, [("Slam", [("C", 1), ("C", 1)])], [], 90) == ["Slam: C twice"]
+    assert gl.socketing(snap, [("Slam", [("A", 1)]), ("Fireball", [("B", 1)])], [], 90) == []
+
+
+def test_single_copy_and_runeforged_supports_have_a_limit_over_the_character():
+    gems = {"One": {"single": True}, "R1": {"runeforged": True}, "R2": {"runeforged": True}, "RL": {"runeforged": True, "lineage": True}}
+    snap = {"gems": gems, "runeforged_limits": [[1, 1], [17, 2]]}
+    both = [("Slam", [("One", 1)]), ("Fireball", [("One", 1)])]
+    assert gl.socketing(snap, both, [("a", gl.LINEAGE, 5)], 90) == ["One: 2 copies of a single-copy support, the limit is 1"]
+    runes = [("Slam", [("R1", 1), ("R2", 1), ("RL", 1)])]
+    assert gl.socketing(snap, runes, [], 16) == ["2 runeforged supports, the limit at level 16 is 1"]
+    assert gl.socketing(snap, runes, [], 17) == []
+
+
+def test_the_snapshot_holds_the_support_limits():
+    gems = SNAP["gems"]
+    assert [e for e, g in gems.items() if g.get("runeforged")] == ["SupFire"]
+    assert SNAP["runeforged_limits"] == [[1, 1], [17, 2]]
+    t = tables()
+    t["SupportGems"][0][catalog.SINGLE_COLUMN] = True
+    assert [e for e, g in catalog.build(t)["gems"].items() if g.get("single")] == [e for e, g in gems.items() if g.get("lineage")]
 
 
 # ---------------------------------------------------------------- the score

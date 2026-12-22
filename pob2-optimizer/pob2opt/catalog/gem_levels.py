@@ -24,16 +24,18 @@ from ..domain.identity import content_hash
 from .granted_skills import requirements
 
 SCHEMA = "catalog.gem_levels/1"
-PINNED_HASH = "e597a7d2a1f6301af453235a229b7c27cb8db62ff311addd849a678fba41f07d"  # Steam build 27491293
+PINNED_HASH = "d639eaa1bd2effb3bd754a083642459b3a828e778110c2bac9db09928b2da9b9"  # Steam build 27491293
 GEM_TYPES = ("active", "support", "meta")  # the order of the client's GemTypes enum
 COLOURS = {1: "red", 2: "green", 3: "blue", 4: "white"}
+SINGLE_COLUMN = "_col8"  # SupportGems: one copy over the character (offset 0x5d, read by the socketing check 0x213dc10)
+RUNEFORGED = "runeforged"  # base item tag of the supports with a limit by character level (tag hash 0x424e9f87 in 0x213dc10)
 PARENT_COLUMN = "_col37"  # GrantedEffects: the level scale of an effect that copies its parent gem's level
 SUPPORT_STAT = re.compile(r"^supported_.*skill_gem_(level_\+.*|quality_%)$")
 # `GemTags` columns by what they hold (see the module text), schema name first.
 TAG_COLUMNS = (("LocalLevelStat", "spell"), ("LocalQualityStat", "all"), ("GlobalSpellLevelStat", "supported"))
 TABLES = (
     ("Stats", ("Id",)), ("GemTags", ("Id",) + tuple(c for c, _ in TAG_COLUMNS)),
-    ("SkillGems", ("GemType", "GemColour", "GlobalSkillLevelStat", "ItemExperienceType", "MinLevelReq", "GemEffects")),
+    ("SkillGems", ("BaseItemType", "GemType", "GemColour", "GlobalSkillLevelStat", "ItemExperienceType", "MinLevelReq", "GemEffects")),
     ("GemEffects", ("Id", "GrantedEffect", "AdditionalGrantedEffects", "GemTags")),
     ("ActiveSkillType", ("Id",)),
     ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AdditionalStatSets", "AllowedActiveSkillTypes", "ExcludedActiveSkillTypes",
@@ -44,7 +46,8 @@ TABLES = (
     ("GrantedEffectQualityStats", ("GrantedEffect", "Stats", "StatsValuesPermille", "ApplyToStatSets", "AltStats", "AltStatValuesPermille",
                                    "AltApplyToStatSets")),
     ("SkillGemsForUniqueStat", ("Index", "SkillGems")),
-    ("SupportGems", ("SkillGem", "Family", "IsLineage")), ("SupportGemFamily", ("Id",)),
+    ("SupportGems", ("SkillGem", "Family", "IsLineage", SINGLE_COLUMN)), ("SupportGemFamily", ("Id",)),
+    ("BaseItemTypes", ("Tags",)), ("Tags", ("Id",)), ("KalguuranSupportGemLimitPerLevel", ("Level", "SupportCount")),
     ("ItemExperiencePerLevel", ("ItemExperienceType", "ItemCurrentLevel", "Level")),
 )
 
@@ -121,6 +124,11 @@ def build(tables):
                 s = support_gem.get(gi)
                 entry["family"] = sorted(families[f] for f in s["Family"]) if s else []
                 entry["lineage"] = bool(s and s["IsLineage"])
+                if s and s[SINGLE_COLUMN]:
+                    entry["single"] = True
+                base = g["BaseItemType"]
+                if base is not None and RUNEFORGED in {tables["Tags"][t]["Id"] for t in tables["BaseItemTypes"][base]["Tags"]}:
+                    entry["runeforged"] = True
                 mine, other = {}, False
                 for ref2 in [e["StatSet"]] + list(e["AdditionalStatSets"]):
                     st = tables["GrantedEffectStatSets"][ref2]
@@ -141,7 +149,8 @@ def build(tables):
     jewel = {}
     for r in tables["SkillGemsForUniqueStat"]:
         jewel[str(r["Index"])] = sorted(first[g] for g in r["SkillGems"] if g in first)
-    return {"schema": SCHEMA, "tags": tags, "gems": gems, "copies": copies, "jewel_skills": jewel, "requirements": reqs}
+    return {"schema": SCHEMA, "tags": tags, "gems": gems, "copies": copies, "jewel_skills": jewel, "requirements": reqs,
+            "runeforged_limits": sorted([r["Level"], r["SupportCount"]] for r in tables["KalguuranSupportGemLimitPerLevel"])}
 
 
 def capture(install, tools):

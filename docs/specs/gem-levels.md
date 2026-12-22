@@ -19,6 +19,9 @@ Own words; RVAs are functions. Stat indices are `Stats` data row + 1.
 | Quality = the gem's + `all_skill_gem_quality_+` (not for a support) + the supports' `supported_active_skill_gem_quality_%`. A stat is worth trunc(permille x quality / 1000) | 0x290b7b0, 0x290b1d0 |
 | The alternate quality stats count when `ascendancy_gemling_enable_thaumaturgy_quality_stats` is set | 0x290b1d0 |
 | Copies of one lineage support over all skills: at most 1 + max(0, `lineage_support_gem_limit_+`); six support positions per gem | 0x213dc10 (stat at 0x213e6e1) |
+| Two supports of one skill may not be the same SupportGems row and may not share a Family entry; lineage supports too | 0x213dc10; `combat/support_families.py` |
+| The 24 supports with SupportGems `_col8` set: one copy over all skills | 0x213dc10 (byte at row offset 0x5d) |
+| Supports tagged `runeforged` that are not lineage supports: at most the `KalguuranSupportGemLimitPerLevel` count of the character level (1 at level 1, 6 at 80) | 0x213dc10, table read in 0x2b60850 |
 | Skill gem slots: nine, and one more per `num_additional_skill_slots`, clamped to 0 .. 3 | slot test 0x22a49a0, stat read in 0x22a35b0 |
 | Coloured supports: at least 5 for the maximum resistance stats, at least 10 for Life | 0x271dc4a, 0x2645c49 |
 | Level of a gem with no level of its own: the highest level up to the natural maximum whose player level requirement (`ItemExperiencePerLevel`) is met | 0x290bbe0; used for the inherent skills of a base item in 0xb19530 |
