@@ -4658,14 +4658,14 @@
    "no item mod, node or socketable carries it"
   ],
   "curse_skill_gem_level_+": [
-   "core/Metadata/Items/SoulCores/SoulCoreSpecial17",
-   "FireballPlayer",
-   "no score number moves"
+   "mod/UniqueGlobalCurseGemLevel1",
+   "",
+   "no gem it reaches is scored as a main skill"
   ],
   "despair_gem_level_+": [
    "mod/UniqueDespairGemLevel1",
-   "FireballPlayer",
-   "no score number moves"
+   "",
+   "no gem it reaches is scored as a main skill"
   ],
   "dexterity_skill_gem_level_+": [
    "node/63259",
@@ -4678,14 +4678,14 @@
    "moves"
   ],
   "elemental_weakness_gem_level_+": [
-   "mod/UniqueHypothermiaGemLevel1",
-   "FireballPlayer",
-   "no score number moves"
+   "mod/UniqueConductivityGemLevel1",
+   "",
+   "no gem it reaches is scored as a main skill"
   ],
   "enfeeble_gem_level_+": [
    "mod/UniqueEnfeebleGemLevel1",
-   "FireballPlayer",
-   "no score number moves"
+   "",
+   "no gem it reaches is scored as a main skill"
   ],
   "fire_skill_gem_level_+": [
    "mod/UniqueAdditionalElementalGemLevels1",
@@ -4699,18 +4699,18 @@
   ],
   "grenade_skill_gem_level_+": [
    "core/Metadata/Items/SoulCores/SoulCoreSpecial24",
-   "FireballPlayer",
-   "no score number moves"
+   "",
+   "no gem it reaches is scored as a main skill"
   ],
   "hazard_skill_gem_level_+": [
    "core/Metadata/Items/SoulCores/SoulCoreSpecial25",
-   "FireballPlayer",
-   "no score number moves"
+   "",
+   "no gem it reaches is scored as a main skill"
   ],
   "herald_skill_gem_level_+": [
    "core/Metadata/Items/SoulCores/SoulCoreSpecial20",
-   "FireballPlayer",
-   "no score number moves"
+   "",
+   "no gem it reaches is scored as a main skill"
   ],
   "intelligence_skill_gem_level_+": [
    "node/37397",
@@ -4733,9 +4733,9 @@
    "no item mod, node or socketable carries it"
   ],
   "mark_skill_gem_level_+": [
-   "core/Metadata/Items/SoulCores/SoulCoreSpecial18",
-   "FireballPlayer",
-   "no score number moves"
+   "mod/MarksmanInfluenceMarkSkillLevels1",
+   "",
+   "no gem it reaches is scored as a main skill"
   ],
   "maximum_cold_resistance_+%_if_at_least_5_blue_supports_socketed": [
    "node/4579",
@@ -4799,13 +4799,13 @@
   ],
   "raise_spectre_gem_level_+": [
    "mod/MaximumMinionCountUniqueBootsInt4",
-   "FireballPlayer",
-   "no score number moves"
+   "",
+   "no gem it reaches is scored as a main skill"
   ],
   "raise_zombie_gem_level_+": [
    "mod/MaximumMinionCountUniqueBootsInt4",
-   "FireballPlayer",
-   "no score number moves"
+   "",
+   "no gem it reaches is scored as a main skill"
   ],
   "skills_gain_critical_strike_chance_+%_per_sockted_or_adjacent_blue_support_gem": [
    "mod/UniqueDomhanSiro6",
@@ -4849,8 +4849,8 @@
   ],
   "summon_skeleton_gem_level_+": [
    "mod/MaximumMinionCountUniqueBootsInt4",
-   "FireballPlayer",
-   "no score number moves"
+   "",
+   "no gem it reaches is scored as a main skill"
   ],
   "sword_skill_gem_level_+": [
    "mod/IterExsiliumSwordSkillGemLevel",
@@ -4859,18 +4859,18 @@
   ],
   "temporal_chains_gem_level_+": [
    "mod/UniqueTemporalChainsGemLevel1",
-   "FireballPlayer",
-   "no score number moves"
+   "",
+   "no gem it reaches is scored as a main skill"
   ],
   "totem_skill_gem_level_+": [
    "core/Metadata/Items/SoulCores/SoulCoreSpecial16",
-   "FireballPlayer",
-   "no score number moves"
+   "",
+   "no gem it reaches is scored as a main skill"
   ],
   "trap_skill_gem_level_+": [
-   "mod/GlobalTrapSkillGemLevelWeapon2",
-   "FireballPlayer",
-   "no score number moves"
+   "mod/CorruptionGlobalTrapSkillGemsLevel1",
+   "",
+   "no gem it reaches is scored as a main skill"
   ],
   "unique_jewel_specific_skill_level_+_level": [
    "",
@@ -4884,13 +4884,13 @@
   ],
   "vulnerability_gem_level_+": [
    "mod/UniqueVulnerabilityGemLevel1",
-   "FireballPlayer",
-   "no score number moves"
+   "",
+   "no gem it reaches is scored as a main skill"
   ],
   "warcry_skill_gem_level_+": [
    "core/Metadata/Items/SoulCores/SoulCoreSpecial19",
-   "FireballPlayer",
-   "no score number moves"
+   "",
+   "no gem it reaches is scored as a main skill"
   ],
   "wind_skill_gem_level_+": [
    "core/Metadata/Items/SoulCores/SoulCoreSpecial27",
