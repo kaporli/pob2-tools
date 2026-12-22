@@ -502,6 +502,8 @@ class ClientScorer:
         if stun is not None and (not isinstance(stun, dict) or stun.get("schema") != "catalog.stun/1"):
             raise ValueError("stun must be a catalog.stun/1 snapshot")
         self.stun = stun
+        # #372 (opt-in): the block snapshot (catalog.block/1) enables `score_block`.
+        self.block = None
         # #320 (opt-in): the skill buffs snapshot (catalog.skill_buffs/1) lets a build carry `Build.buffs`.
         self.buffs = buffs
         # #332 (opt-in): the flasks snapshot (catalog.flasks/1) lets a build carry `Build.flasks`.
@@ -545,6 +547,12 @@ class ClientScorer:
         effect id. See `evaluation.deployed_score`."""
         from . import deployed_score
         return deployed_score.score_deployed(self, build, enemy, scenario)
+
+    def score_block(self, build: Build, enemy: EnemyProfile, scenario=None):
+        """The community score with block, deflection, evasion caps, Runic Ward and Parry against a declared kind of enemy hit (#372,
+        opt-in, `evaluation.block_score`; scenario: a `combat.block.Scenario`). Needs the block, conditions and stun snapshots."""
+        from . import block_score
+        return block_score.score_block(self, build, enemy, scenario)
 
     def score_eclipse(self, build: Build, enemy: EnemyProfile, scenario):
         """The score of `build` weighted by its Eclipse uptime (#311, opt-in; needs the darkness snapshot). See `evaluation.eclipse_score`."""
@@ -2048,7 +2056,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("socketables",) if "socketables" in hashes else ()) + (("item_properties",) if "item_properties" in hashes else ())
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()))
-    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras") if k in hashes)  # #338, #351, #361, opt-in pins
+    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras", "block") if k in hashes)  # #338, #351, #361, #372, opt-in pins
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
@@ -2079,6 +2087,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "durations" in hashes:  # #353, opt-in: skill effect durations (`score_timing`)
         from ..catalog import skill_durations
         scorer.durations = skill_durations.load(skill_durations.capture(install, tools), hashes["durations"])
+    if "block" in hashes:  # #372, opt-in: block, deflection, Runic Ward and Parry against a declared enemy hit (`score_block`)
+        from ..catalog import block as block_catalog
+        scorer.block = block_catalog.load(block_catalog.capture(install, tools), hashes["block"])
     if "minions" in hashes:  # #351, opt-in: the minion model's count of minions for minion skills that reserve Spirit
         from ..catalog import minion_stats
         scorer.minions = minion_stats.load(minion_stats.capture(install, tools), hashes["minions"])

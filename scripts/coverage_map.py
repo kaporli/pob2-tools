@@ -380,6 +380,13 @@ def leech_claims():
     return leech.claims(), leech.partial_claims()
 
 
+def block_claims():
+    """(modeled, partial, skill): the stats `ClientScorer.score_block` reads (#372, opt-in): block, deflection, evasion caps, Runic Ward
+    and Parry against a declared kind of enemy hit."""
+    from pob2opt.combat import block
+    return block.claims(), block.partial_claims(), block.skill_claims()
+
+
 def delivery_claims():
     """(modeled, partial, skill, support): the stats the opt-in delivery model (`combat.delivery`, `ClientScorer.score_delivery`, #361)
     consumes. modeled: {stat id: reader}; partial, skill and support: {stat id: (reader, reason)}. A stat read only in a case (a skill
@@ -563,7 +570,8 @@ def analyse(data, lex_version=2):
     claims_spirit = spirit_claims()
     claims_aura_skill = aura_skill_claims(data.get("auras"))
     claims_delivery, claims_delivery_partial, claims_delivery_skill, claims_delivery_support = delivery_claims()
-    claims_skill = {**claims_spirit, **claims_elemental, **claims_skill}
+    claims_block, claims_block_partial, claims_block_skill = block_claims()
+    claims_skill = {**claims_spirit, **claims_elemental, **claims_block_skill, **claims_skill}
     claims_aura_mod, claims_aura_partial = aura_mod_claims()
     claims_spirit = {**claims_spirit, **claims_aura_mod}  # mods and passives: the aura effects' magnitude and effect on self
     claims_timing_mod, claims_timing_partial, claims_timing_skill = timing_claims()
@@ -606,6 +614,10 @@ def analyse(data, lex_version=2):
                 memo[stat] = claims_itemprops[stat]
             elif stat in dep["mod_stats"]:
                 memo[stat] = ("modeled", "combat/deployables.py (opt-in deployables model)", "")
+            elif stat in claims_block:
+                memo[stat] = ("modeled", claims_block[stat], "")
+            elif stat in claims_block_partial:
+                memo[stat] = ("partial", *claims_block_partial[stat])
             elif k:  # a keystone granted by a node, an item or a jewel arrives as a FLAG row read by the keystone rules
                 memo[stat] = (({"modeled": "modeled", "partial": "partial"}.get(k["status"], "missing")),
                               "keystone rules" if k["status"] != "refused" else "", k["reason"])
@@ -761,8 +773,11 @@ def analyse(data, lex_version=2):
             if n["kind"] == "keystone" and stat in keystone:
                 k = keystone[stat]
                 st = {"modeled": "modeled", "partial": "partial"}.get(k["status"], "missing")
+                own = claims_block.get(stat)  # a keystone the keystone rules refuse and `score_block` reads (#372)
+                if own:
+                    st = "modeled"
                 units.append({"category": "passives", "entity": n["id"], "group": group, "stat": stat, "status": st,
-                              "reader": "keystone rules" if st != "missing" else "", "reason": k["reason"],
+                              "reader": own or ("keystone rules" if st != "missing" else ""), "reason": k["reason"],
                               "family": family_of(stat, k["reason"] + " " + words.get(stat, ""))[0]})
                 continue
             if stat in flask_global:
