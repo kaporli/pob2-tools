@@ -12,10 +12,16 @@ through registers, conditional moves, joins and stack slots up to each call. A c
 parameter that is a stat index: the parameters of the primitives (see `find_seeds`), and of any function that hands its own
 parameter on to one. Read only: the file is opened for reading, nothing is run or patched, and the output is indices and RVAs.
 
-The build needs `capstone`. Queries and the tests of the analysis need the standard library only.
+The build needs `capstone`. Queries and the tests of the analysis need the standard library only. With the decompile at hand
+(`functions.sqlite`) its function starts are used too; without it the build says so, and leaf functions are split by the code alone.
+
+After a game update: export the dump, put the new executable in `<analysis folder>/<build>/bin` and run `build`. The build id must
+agree between the dump, the folder and the Steam manifest, and the build fails, without replacing the index, when the executable no
+longer has the shape this method rests on (`find_seeds`, `shape_problems`).
 """
 import argparse
 import bisect
+import hashlib
 import json
 import os
 import pickle
@@ -27,12 +33,27 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
-BUILD = "27491293"
 LOCAL = Path(os.environ.get("LOCALAPPDATA", "."))
-ROOT = LOCAL / "pob2-exe-analysis" / BUILD
-DEFAULT_EXE = ROOT / "bin" / "PathOfExileSteam.exe"
-DEFAULT_STATS = LOCAL / "pob2-client-dump" / BUILD / "tables" / "Stats.jsonl"
-DEFAULT_DB = ROOT / "index" / "stat_index.sqlite"
+ANALYSIS = LOCAL / "pob2-exe-analysis"
+
+
+def newest_build(folder=ANALYSIS):
+    """The highest build id with an executable in the analysis folder, or "none"."""
+    builds = [int(p.name) for p in folder.glob("*") if p.name.isdigit() and (p / "bin" / "PathOfExileSteam.exe").is_file()]
+    return str(max(builds)) if builds else "none"
+
+
+def default_paths(build):
+    """{option: path} of a build's executable, stats table, index and decompile."""
+    root = ANALYSIS / build
+    return {"exe": root / "bin" / "PathOfExileSteam.exe", "stats": LOCAL / "pob2-client-dump" / build / "tables" / "Stats.jsonl",
+            "db": root / "index" / "stat_index.sqlite", "decompiled": root / "decompiled" / "functions.sqlite"}
+
+
+BUILD = newest_build()
+ROOT = ANALYSIS / BUILD
+DEFAULT_EXE, DEFAULT_STATS, DEFAULT_DB, DEFAULT_DECOMPILED = default_paths(BUILD).values()
+STEAM = Path(r"C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2")
 
 MASK32, MASK64 = 0xFFFFFFFF, 0xFFFFFFFFFFFFFFFF
 MAX_SET = 256
@@ -109,18 +130,80 @@ class Image:
         body = self.read((unwind & ~1) + 4 + 2 * ((head[2] + 1) & ~1), 12)
         return None if body is None else struct.unpack("<III", body)
 
-    def leaves(self, functions):
-        """[(start, end)] of the code in `.text` that no `.pdata` entry covers: leaf functions, split at int3 padding."""
+    def leaves(self, functions, decode=None, starts=()):
+        """[(start, end)] of the code in `.text` that no `.pdata` entry covers: leaf functions.
+
+        The gaps are cut at int3 padding and at `starts` (function starts known from elsewhere). `decode(rva, bytes)` gives the
+        instructions of a piece; with it a piece is also cut where the code of one function ends, see `split_code`.
+        """
         _, va, vsize, raw, rsize = self.text
         end = va + min(vsize, rsize)
-        pos, out = va, []
+        pos, blocks = va, []
+        starts = sorted(starts)
         for b, e in sorted(p for parts in functions.values() for p in parts) + [(end, end)]:
             if b > pos:
-                blob = self.read(pos, b - pos)
-                for m in re.finditer(rb"[^\xcc](?:.*?)(?=\xcc\xcc|\xcc?\Z)", blob, re.S):
-                    out.append((pos + m.start(), pos + m.end()))
+                cuts = starts[bisect.bisect_right(starts, pos):bisect.bisect_left(starts, b)]
+                for x, y in zip([pos, *cuts], [*cuts, b]):
+                    for m in re.finditer(rb"[^\xcc](?:.*?)(?=\xcc\xcc|\xcc?\Z)", self.read(x, y - x), re.S):
+                        blocks.append((x + m.start(), x + m.end()))
             pos = max(pos, e)
+        if decode is None:
+            return blocks
+        hints = self.targets(blocks)
+        return [f for b, e in blocks for f in split_code(list(decode(b, self.read(b, e - b))), hints)]
+
+    def targets(self, blocks):
+        """Addresses inside `blocks` that a direct call or an 8 byte pointer in the data names. Read from the raw bytes, so some are chance."""
+        begins = [b for b, _ in blocks]
+
+        def inside(t):
+            k = bisect.bisect_right(begins, t) - 1
+            return k >= 0 and t < blocks[k][1]
+        _, va, vsize, raw, rsize = self.text
+        text, out = self.data[raw:raw + min(vsize, rsize)], set()
+        for m in re.finditer(rb"\xe8(?=(...[\x00-\x03\xfc-\xff]))", text, re.S):
+            t = va + m.start() + 5 + struct.unpack("<i", m[1])[0]
+            if inside(t):
+                out.add(t)
+        for name in (".rdata", ".data"):
+            _, _, vsize, raw, rsize = self.by_name[name]
+            for (v,) in struct.iter_unpack("<Q", self.data[raw:raw + min(vsize, rsize) // 8 * 8]):
+                if inside(v - self.base):
+                    out.add(v - self.base)
         return out
+
+
+_PAD = {"int3", "nop"}
+
+
+def split_code(code, hints=()):
+    """[(start, end)] of the functions in a run of leaf code [(address, size, mnemonic, operand string)].
+
+    A function ends at a `ret`, a `jmp` out or a trap that no earlier jump of the same function passes over. One of `hints` that follows
+    such an instruction starts a function even when a jump passes over it: the jump leaves the function. The cases of a jump table
+    (`add` then `jmp` of a register) stay with their function.
+    """
+    out, start, far, table = [], None, 0, False
+    ended = True
+    for k, (addr, size, mn, text) in enumerate(code):
+        after_end = ended or k and code[k - 1][2] in ("ret", "jmp", "int3", "ud2")
+        if start is not None and (ended and mn not in _PAD or after_end and addr in hints):
+            out.append((start, stop))
+            start = None
+        if start is None:
+            if mn in _PAD and not (mn == "nop" and not ended):
+                continue
+            start, far, table = addr, 0, False
+        if mn not in _PAD:
+            stop = addr + size
+        if mn[0] == "j" and text[:2] == "0x" and addr < int(text, 16) <= code[-1][0]:
+            far = max(far, int(text, 16))
+        if mn == "jmp" and text in _REGS and any(c[2] == "add" and c[3].startswith(text + ",") for c in code[max(0, k - 3):k]):
+            table = True
+        ended = mn in ("ret", "jmp", "int3", "ud2") and far <= addr and not table
+    if start is not None:
+        out.append((start, stop))
+    return out
 
 
 def load_stats(path):
@@ -213,7 +296,7 @@ _JUMP_END = {"jmp", "ret", "int3", "ud2", "hlt", "int"}
 
 
 def virtual_noise(x):
-    """Whether a constant given to vtable slot 0 is as likely a destructor flag (1, 3) or an allocation size as a stat."""
+    """Whether a constant given to a virtual getter is as likely a destructor flag (1, 3) or an allocation size as a stat."""
     return x in (1, 3) or x < LOW_ID and x % 8 == 0
 
 
@@ -394,6 +477,8 @@ class Tracer:
                 live = False
                 continue
             self.step(addr, size, mn, operands(text))
+        if live and code and code[-1][2] != "call" and not self.inside(addr + size):
+            self.call(addr, 0, hex(addr + size), True)   # runs on into the next function
         return self
 
     # joins
@@ -867,12 +952,13 @@ class Tracer:
 def compact(root, tracer, top):
     """Events of one traced function that can matter for stat indices 1..top - 1 (`top` itself is the bounds check).
 
-    (root, consts, forwards, registers, guards, compares, returned, chained, refs, constants, blind, kept). `consts` is
+    (root, consts, forwards, registers, guards, compares, returned, chained, refs, constants, blind, kept, relays). `consts` is
     [(site, callee, argument, kind, payload)], `forwards` {(callee, argument, own parameter)}, `registers` the calls with an array
-    in r9, `blind` [(site, callee)] of direct calls whose edx is not known. A callee is an RVA or ("V", vtable offset).
+    in r9, `blind` [(site, callee)] of direct calls whose edx is not known, `relays` the vtable offsets called with edx as the caller left it.
+    A callee is an RVA or ("V", vtable offset).
     """
     consts, forwards, spans, guards, compares, returned, chained = [], set(), [], set(), [], set(), set()
-    blind = []
+    blind, relays = [], set()
     for site, target, slot, _, args, extra, arrays, untouched in tracer.calls:
         callee = target if target is not None else ("V", slot) if slot is not None else None
         if callee is None:
@@ -895,6 +981,8 @@ def compact(root, tracer, top):
                     # a register nobody wrote since entry is an argument only if the callee is known to take it
                     if target is not None or q > 3 or ARGS[q] not in untouched:
                         forwards.add((callee, q, v[1]))
+                    elif q == v[1] == 1:
+                        relays.add(slot)
                 elif 0 < v[2] < top:
                     consts.append((site, callee, q, "offset", (v[2],)))
             elif v[0] == "O":
@@ -925,26 +1013,31 @@ def compact(root, tracer, top):
     for site, x in tracer.constants:
         if x < top:
             constants.setdefault(x, site)
-    return root, consts, forwards, spans, guards, compares, returned, chained, refs, constants, blind, tracer.kept
+    return root, consts, forwards, spans, guards, compares, returned, chained, refs, constants, blind, tracer.kept, relays
 
 
 _WORK = {}
 
 
-def _open(path, top):
+def decoder():
+    """decode(rva, bytes) -> [(address, size, mnemonic, operand string)], with capstone."""
     import capstone
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.skipdata = True
-    _WORK.update(image=Image(Path(path).read_bytes()), md=md, top=top)
+    return lambda rva, code: md.disasm_lite(code, rva)
+
+
+def _open(path, top):
+    _WORK.update(image=Image(Path(path).read_bytes()), decode=decoder(), top=top)
 
 
 def _scan(chunk):
-    image, md, top = _WORK["image"], _WORK["md"], _WORK["top"]
+    image, decode, top = _WORK["image"], _WORK["decode"], _WORK["top"]
     out = []
     for root, parts in chunk:
         code = []
         for b, e in parts:
-            code += md.disasm_lite(image.read(b, e - b), b)
+            code += decode(b, image.read(b, e - b))
         if code:
             if len(code) < 400:
                 code = unroll(code)
@@ -953,15 +1046,30 @@ def _scan(chunk):
 
 
 class Spool:
-    """Events of a scan in a file, read back a chunk at a time on every pass: the whole set does not fit in a small memory budget."""
+    """Events of a scan in a file, read back a chunk at a time on every pass: the whole set does not fit in a small memory budget.
 
-    def __init__(self, path):
-        self.path = path
+    The file starts with `key`, what the events depend on: {what: hash}.
+    """
+
+    def __init__(self, path, key=None):
+        self.path, self.key = path, key
+
+    def differs(self):
+        """What the events in the file were made from that is not as in `key`, as a list of words."""
+        try:
+            with open(self.path, "rb") as f:
+                saved = pickle.load(f)
+        except (OSError, EOFError, pickle.UnpicklingError):
+            return ["no saved scan"]
+        if not isinstance(saved, dict):
+            return ["a scan saved without its hashes"]
+        return [k for k in self.key if saved.get(k) != self.key[k]]
 
     def write(self, chunks):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(".part")
         with open(tmp, "wb") as f:
+            pickle.dump(self.key, f, -1)
             for c in chunks:
                 pickle.dump(c, f, -1)
         os.replace(tmp, self.path)
@@ -969,6 +1077,7 @@ class Spool:
 
     def __iter__(self):
         with open(self.path, "rb") as f:
+            pickle.load(f)
             while True:
                 try:
                     chunk = pickle.load(f)
@@ -996,38 +1105,89 @@ def scan(path, functions, top, jobs):
 GET, REGISTER, LINK = "get", "register", "link"
 
 
-def find_seeds(events, top):
-    """The primitives: {"getter", "registrar"} RVAs, found by shape.
+MIN_REGISTRATIONS = 1000   # functions that call the registrar; 5270 in build 27491293
+
+
+def find_seeds(events, top, minimum=MIN_REGISTRATIONS):
+    """The primitives: {"getters", "registrar"} RVAs, found by shape.
 
     The getter is the function that checks its own edx against the number of rows. The registrar is the function called with a stat
-    index, a calculating function and an array of stat indices from more functions than any other.
+    index, a calculating function and an array of stat indices from more functions than any other: at least `minimum`, and ten times
+    as many as the next.
     """
     getters = sorted(e[0] for e in events if 1 in e[4])
+    if not getters:
+        raise ValueError(f"no function checks edx against {top} (stat rows + 1): the stats table is not this executable's, or the getter changed")
     count = defaultdict(set)
     for e in events:
         for site, callee, *_ in e[3]:
             count[callee].add(e[0])
-    if not getters or not count:
-        raise ValueError("no getter or registrar found: the build changed shape")
-    return {"getters": getters, "registrar": max(count, key=lambda c: len(count[c]))}
+    ranked = sorted(((len(v), str(c), c) for c, v in count.items()), reverse=True)
+    if not ranked or ranked[0][0] < minimum:
+        raise ValueError(f"no registrar: the best candidate is called from {ranked[0][0] if ranked else 0} functions, expected {minimum} or more")
+    if len(ranked) > 1 and ranked[1][0] * 10 > ranked[0][0]:
+        raise ValueError(f"no clear registrar: {ranked[0][1]} is called from {ranked[0][0]} functions, {ranked[1][1]} from {ranked[1][0]}")
+    return {"getters": getters, "registrar": ranked[0][2]}
 
 
-def stat_parameters(events, getters, extra=()):
-    """{(callee, argument): (callee, argument) it hands the index on to, or None for a primitive}, closed over the call graph."""
-    known = {(g, 1): None for g in getters}
-    known[(("V", 0), 1)] = None
-    known.update({k: None for k in extra})
-    users = defaultdict(list)
+def virtual_getters(image, events, names):
+    """Vtable offsets other than 0 at which a stats interface has its getter.
+
+    Such an offset has a function in a table the code uses that hands its edx on to offset 0 of another object, and the literal ids given
+    to it are stats that belong together (3 or more, nearly all from LOW_ID up, related names).
+    """
+    used, starts, relays = defaultdict(list), set(), set()
+    for e in events:
+        starts |= e[8]
+        if 0 in e[12]:
+            relays.add(e[0])
+        for _, callee, q, kind, payload in e[1]:
+            if isinstance(callee, tuple) and callee[1] and q == 1 and kind == "const":
+                used[callee[1]] += payload
+    _, va, vsize, raw, rsize = image.by_name[".rdata"]
+    at = [va + 8 * i for i, (v,) in enumerate(struct.iter_unpack("<Q", image.data[raw:raw + min(vsize, rsize) // 8 * 8]))
+          if v - image.base in relays]
+    out = []
+    for slot, ids in used.items():
+        real = sorted({x for x in ids if x >= LOW_ID})
+        if len(real) >= 3 and sum(x >= LOW_ID for x in ids) >= 0.9 * len(ids) and coherence(real, names) >= 0.25 \
+                and any(p - slot in starts for p in at):
+            out.append(slot)
+    return sorted(out)
+
+
+def stat_parameters(events, getters, finds=(), slots=(0,)):
+    """{(callee, argument): (callee, argument) it hands the index on to, or None for a primitive}, closed over the call graph.
+
+    Primitives are the getters, the list searches `finds` and the getter offsets `slots` of vtables. Offset 0 is the destructor of most
+    classes and the others have their own uses too, so a function that hands an argument on to a virtual call counts only when it or a
+    function that calls it that way is given a literal id from LOW_ID up or compares the argument with one.
+    """
+    users, literal = defaultdict(list), set()
     for e in events:
         for callee, q, n in e[2]:
             users[(callee, q)].append((e[0], n))
-    todo = list(known)
-    while todo:
-        k = todo.pop()
-        for u in users[k]:
-            if u not in known:
-                known[u] = k
-                todo.append(u)
+        for _, callee, q, kind, payload in e[1]:
+            if kind == "const" and max(payload, default=0) >= LOW_ID:
+                literal.add((callee, q))
+        literal |= {(e[0], n) for _, n, x in e[5] if x >= LOW_ID}
+
+    def close(known, todo):
+        while todo:
+            k = todo.pop()
+            for u in users[k]:
+                if u not in known:
+                    known[u] = k
+                    todo.append(u)
+        return known
+    known = {(f, 1): None for f in (*getters, *finds)}
+    close(known, list(known))
+    for v in [("V", k) for k in slots]:
+        for u in sorted(set(users[(v, 1)]), key=str):
+            if u not in known and literal & close({u: None}, [u]).keys():
+                known[u] = (v, 1)
+                close(known, [u])
+    known.update({(("V", k), 1): None for k in slots})
     return known
 
 
@@ -1103,17 +1263,20 @@ create index items_stat on array_items(stat);
 create index frag_func on fragments(func);
 """
 ARG_NAMES = ("ecx", "edx", "r8d", "r9d", "arg5", "arg6")
-VIRTUAL_SITE = 0   # `via` of a read through vtable slot 0
+VIRTUAL_SITE = 0   # `via` of a read through vtable offset 0; another offset is stored negative
 
 
-def analyse(image, events, rows):
+def analyse(image, events, rows, minimum=MIN_REGISTRATIONS):
     """Tables of the database from the scan events, as {table: [row]}. `rows` are the `Stats` rows."""
     top = len(rows) + 1
     names = [None] + [r["Id"] for r in rows]
-    seeds = find_seeds(events, top)
+    seeds = find_seeds(events, top, minimum)
     registrar = seeds["registrar"]
     finds = lower_bounds(image, events, seeds["getters"])
-    known = stat_parameters(events, seeds["getters"], [(f, 1) for f in finds])
+    if not finds:
+        raise ValueError("the getter calls no list search step of the known form: the sorted stat lists changed")
+    slots = virtual_getters(image, events, names)
+    known = stat_parameters(events, seeds["getters"], finds, (0, *slots))
     # a function that searches the list and stores another of its parameters there writes the stat
     searches = {e[0] for e in events if any(f in finds and q == 1 for f, q, _ in e[2])}
     writers = {(e[0], q) for e in events if e[0] in searches for f, q in known if f == e[0] and e[11] - {0, q}}
@@ -1154,14 +1317,15 @@ def analyse(image, events, rows):
                 reg_at[site] = (func, payload)
                 continue
             if (callee, q) not in known:
-                if kind == "const" and isinstance(callee, int):
+                if kind == "const":
+                    where = (callee, ARG_NAMES[q]) if isinstance(callee, int) else (None, f"virtual +{callee[1]:#x} {ARG_NAMES[q]}")
                     for x in payload:
                         if x >= LOW_ID:
-                            seen_const[(x, func)].add((site, callee, ARG_NAMES[q]))
+                            seen_const[(x, func)].add((site, *where))
                 continue
-            via = VIRTUAL_SITE if isinstance(callee, tuple) else callee
+            via = -callee[1] if isinstance(callee, tuple) else callee
             if kind in ("const", "offset", "partial"):
-                ids = [x for x in payload if via != VIRTUAL_SITE or not virtual_noise(x)]
+                ids = [x for x in payload if via > 0 or not virtual_noise(x)]
                 out["constants"] += [(x, func, site, None, "virtual") for x in payload if x not in ids]
                 form = {"offset": "offset", "partial": "on some paths"}.get(kind) or ("constant" if len(payload) == 1 else "one of several")
                 refs.update((x, func, site, role(callee, q), form, via) for x in ids)
@@ -1173,10 +1337,10 @@ def analyse(image, events, rows):
                 else:
                     out["unresolved"].append((site, func, via, "array or variable filled at run time"))
             elif kind == "result":
-                ids = {x for x in results(payload[0]) if via != VIRTUAL_SITE or not virtual_noise(x)}
+                ids = {x for x in results(payload[0]) if via > 0 or not virtual_noise(x)}
                 if ids and len(ids) <= 64:
                     refs.update((x, func, site, role(callee, q), "returned by a call", via) for x in ids)
-                elif via != VIRTUAL_SITE:
+                elif via > 0:
                     out["unresolved"].append((site, func, via, "result of a call"))
         for site, n, x in e[5]:
             if (func, n) in known:
@@ -1227,13 +1391,13 @@ def analyse(image, events, rows):
     for e in events:
         for x, site in e[9].items():
             if (x, e[0]) not in confirmed:
-                calls = sorted(seen_const.get((x, e[0]), ())) or [(site, None, None)]
+                calls = sorted(seen_const.get((x, e[0]), ()), key=str) or [(site, None, None)]
                 out["constants"] += [(x, e[0], *c) for c in calls]
 
     for (callee, q), to in sorted(known.items(), key=str):
         if isinstance(callee, int):
             out["stat_parameters"].append((callee, ARG_NAMES[q], role(callee, q), None if to is None else
-                                           VIRTUAL_SITE if isinstance(to[0], tuple) else to[0]))
+                                           -to[0][1] if isinstance(to[0], tuple) else to[0]))
     out["stat_parameters"].append((registrar, "edx", "register", None))
 
     tally = {k: defaultdict(int) for k in ("reads", "writes", "compares", "inputs", "arrays", "constants")}
@@ -1259,7 +1423,8 @@ def analyse(image, events, rows):
                              row.get("HASH32"), int(derived), int(linked), n["reads"], n["writes"], n["compares"], n["inputs"],
                              n["arrays"], n["constants"]))
     out["meta"] = [("getters", " ".join(map(hex, seeds["getters"]))), ("registrar", hex(registrar)),
-                   ("list_search", " ".join(map(hex, finds))), ("stat_rows", str(top - 1))]
+                   ("list_search", " ".join(map(hex, finds))), ("virtual_getters", " ".join(map(hex, [0, *slots]))),
+                   ("stat_rows", str(top - 1))]
     return out
 
 
@@ -1301,25 +1466,99 @@ def write_db(path, tables, functions, leaves, meta):
     raise SystemExit(f"{path} is in use; the new index is {tmp}")
 
 
+def build_id(exe, stats, install=STEAM):
+    """Build id of the dump that holds `stats`. The analysis folder of `exe` and, for the installed executable, Steam must agree."""
+    manifest = stats.parent.parent / "manifest.json"
+    if not manifest.is_file():
+        raise ValueError(f"{manifest} is missing: the stats table must come from a dump of scripts/client_dump.py")
+    build = str(json.loads(manifest.read_text(encoding="utf-8"))["build"])
+    folder = exe.resolve().parent.parent.name
+    if folder.isdigit() and folder != build:
+        raise ValueError(f"the executable is in the folder of build {folder}, the stats table is of build {build}")
+    installed = install / exe.name
+    if installed.is_file() and installed.stat().st_size == exe.stat().st_size and installed.read_bytes() == exe.read_bytes():
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from client_dump import steam_build
+        steam = steam_build(install)
+        if steam != build:
+            raise ValueError(f"the executable is that of the installed build {steam}, the stats table is of build {build}")
+    return build
+
+
+def shape_problems(tables):
+    """What in a finished analysis says that the method no longer fits the executable, as sentences. Empty when it does."""
+    stats, registered = tables["stats"], [r for r in tables["registrations"] if r[6]]
+    virtual, odd = sum(s[5] for s in stats), sum(s[5] != s[9] for s in stats)
+    partial = sum(not r[7] for r in tables["registrations"])
+    out = []
+    if odd * 100 > max(virtual, 1):
+        out.append(f"{odd} stats have an IsVirtual flag that disagrees with a calculating function, of {virtual} virtual stats")
+    if partial * 20 > len(tables["registrations"]):
+        out.append(f"the inputs of {partial} of {len(tables['registrations'])} registrations were not fully read")
+    reads = sum(r[3] == "read" for r in tables["refs"])
+    if len(tables["unresolved"]) * 10 > reads:
+        out.append(f"{len(tables['unresolved'])} getter calls without a known stat against {reads} with one")
+    if not registered:
+        out.append("no registrations")
+    return out
+
+
+def known_starts(path):
+    """Function starts of the decompile, or None without it."""
+    if not path.is_file():
+        return None
+    db = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
+    try:
+        return {r[0] for r in db.execute("select rva from fn")}
+    finally:
+        db.close()
+
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
 def build(args):
-    import hashlib
     start = time.time()
-    data = args.exe.read_bytes()
-    image = Image(data)
-    functions = image.functions()
-    leaves = image.leaves(functions)
-    functions.update({b: [(b, e)] for b, e in leaves})
-    rows = load_stats(args.stats)
-    cache = args.db.with_name("events.pickle")
-    events = Spool(cache)
-    if not args.reuse:
-        events.write(scan(args.exe, functions, len(rows) + 1, args.jobs))
-        print(f"scanned {len(functions)} functions in {time.time() - start:.0f} s")
-    tables = analyse(image, events, rows)
-    meta = [("build", BUILD), ("exe_sha256", hashlib.sha256(data).hexdigest()), ("exe_size", str(len(data)))]
-    write_db(args.db, tables, functions, {b for b, _ in leaves}, meta)
-    print(f"{args.db} written after {time.time() - start:.0f} s")
-    summary(connect(args.db))
+    paths = default_paths(args.build)
+    exe, stats, target = args.exe or paths["exe"], args.stats or paths["stats"], args.db or paths["db"]
+    try:
+        build = build_id(exe, stats)
+        data = exe.read_bytes()
+        image, decode = Image(data), decoder()
+        functions = image.functions()
+        leaves = image.leaves(functions, decode)
+        starts = known_starts(args.decompiled or paths["decompiled"])
+        if starts is None:
+            leaf_source = f"split by the code alone, no decompile at {args.decompiled or paths['decompiled']}"
+        else:
+            alone, leaves = {b for b, _ in leaves}, image.leaves(functions, decode, starts)
+            seen = {b for b, _ in leaves} & starts
+            leaf_source = f"split with the decompile; the code alone finds {len(alone & seen)} of its {len(seen)} leaf functions"
+        print(f"{len(leaves)} leaf functions, {leaf_source}")
+        functions.update({b: [(b, e)] for b, e in leaves})
+        rows = load_stats(stats)
+        own = Path(__file__).read_text(encoding="utf-8").split("# " + "-" * 64 + " analysis")[0]
+        events = Spool(target.with_name("events.pickle"), {
+            "executable": sha256(data), "stats table": sha256(stats.read_bytes()), "scan code": sha256(own.encode()),
+            "list of functions": sha256(repr(sorted(functions.items())).encode())})
+        if args.reuse:
+            if events.differs():
+                raise ValueError(f"--reuse: the saved scan does not fit ({', '.join(events.differs())}); build without it")
+        else:
+            events.write(scan(exe, functions, len(rows) + 1, args.jobs))
+            print(f"scanned {len(functions)} functions in {time.time() - start:.0f} s")
+        tables = analyse(image, events, rows)
+    except (ValueError, OSError, struct.error) as e:
+        raise SystemExit(f"no index built: {e}") from e
+    meta = [("build", build), ("exe_sha256", sha256(data)), ("exe_size", str(len(data))), ("leaf_functions", leaf_source)]
+    problems = shape_problems(tables)
+    path = target.with_name("rejected.sqlite") if problems else target
+    write_db(path, tables, functions, {b for b, _ in leaves}, meta)
+    print(f"{path} written after {time.time() - start:.0f} s")
+    summary(connect(path))
+    if problems:
+        raise SystemExit("the executable no longer has the expected shape, the index was not replaced:\n  " + "\n  ".join(problems))
 
 
 # ---------------------------------------------------------------- queries
@@ -1392,7 +1631,7 @@ def show_stat(db, key):
             for o in outs:
                 print(f"    {label(db, o['stat'])}" + (f" calc {o['calc']:#x}" if o["calc"] else " (link)"))
         for x in db.execute("select * from refs where stat=? order by role, func, site", (i,)):
-            via = "virtual getter" if x["via"] == VIRTUAL_SITE else f"{x['via']:#x}"
+            via = f"virtual getter +{-x['via']:#x}" if x["via"] <= VIRTUAL_SITE else f"{x['via']:#x}"
             print(f"  {x['role']} at {x['site']:#x} in {x['func']:#x} ({x['form']}, {via})")
         for a in db.execute("select a.* from arrays a join array_items t on t.rva=a.rva where t.stat=?", (i,)):
             print(f"  in the array at {a['rva']:#x} ({a['length']} stats, {a['evidence']}) used by {a['func']:#x}")
@@ -1451,7 +1690,7 @@ def batches(args):
         stats[calc].append({"stat": name, "inputs": [r[0] for r in db.execute(
             "select s.id from inputs i join stats s on s.idx=i.stat where i.reg=? order by i.pos", (reg,))]})
     groups = split([(c, size.get(c, 0) + 200) for c in sorted(stats)], args.parts)
-    out = {"build": BUILD, "batches": []}
+    out = {"build": db.execute("select value from meta where key='build'").fetchone()[0], "batches": []}
     for n, calcs in enumerate(groups, 1):
         words = defaultdict(int)
         for c in calcs:
@@ -1507,16 +1746,18 @@ def validate(args):
         print(f"  {n:4} {k}")
     for source, rva, stat, _ in missing:
         print(f"missing: {stat} at {rva} ({source})")
-    return 1 if missing else 0
+    return 1 if missing or odd else 0
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--db", type=Path, default=DEFAULT_DB)
+    ap.add_argument("--build", default=BUILD, help="build id: a folder of the analysis folder (default: the newest)")
+    ap.add_argument("--db", type=Path)
     sub = ap.add_subparsers(dest="mode", required=True)
     b = sub.add_parser("build")
-    b.add_argument("--exe", type=Path, default=DEFAULT_EXE)
-    b.add_argument("--stats", type=Path, default=DEFAULT_STATS)
+    b.add_argument("--exe", type=Path)
+    b.add_argument("--stats", type=Path)
+    b.add_argument("--decompiled", type=Path, help="functions.sqlite with the function starts of a decompile, optional")
     b.add_argument("--jobs", type=int, default=1, help="processes, about 250 MB each")
     b.add_argument("--reuse", action="store_true", help="analyse the events of the last scan again (after a change to the analysis only)")
     sub.add_parser("summary")
@@ -1527,6 +1768,7 @@ def main(argv=None):
     for name in ("stat", "func", "calc"):
         sub.add_parser(name).add_argument("key", nargs="+")
     args = ap.parse_args(argv)
+    args.db = args.db or default_paths(args.build)["db"]
     run = {"build": build, "batches": batches, "validate": validate}.get(args.mode)
     if run:
         return run(args)

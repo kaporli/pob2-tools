@@ -1,16 +1,26 @@
 {
+ "build": "27491293",
+ "functions_with_text": 162671,
+ "wrappers": {
+  "known": 92,
+  "missing": []
+ },
  "calls": {
-  "direct": 26187,
-  "virtual": 10198
+  "direct": 29043,
+  "virtual": 11110
  },
  "missing": {
-  "direct": [
+  "direct": [],
+  "virtual": [],
+  "text of other code": [
    [
-    "level [1]",
-    "0x132f6e0"
-   ]
-  ],
-  "virtual": [
+    "active_skill_base_area_of_effect_radius [17077]",
+    "0x1976b80"
+   ],
+   [
+    "active_skill_area_of_effect_radius [17078]",
+    "0x1976b80"
+   ],
    [
     "charged_staff_bonus_width [18160]",
     "0x1976b80"

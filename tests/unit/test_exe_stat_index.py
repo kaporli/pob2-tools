@@ -1,7 +1,9 @@
 """Executable stat index (#374) on hand-made files and instructions. No client file is needed."""
 import importlib.util
 import json
+import sqlite3
 import struct
+import sys
 from pathlib import Path
 
 import pytest
@@ -10,6 +12,10 @@ ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location("exe_stat_index", ROOT / "scripts" / "exe_stat_index.py")
 X = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(X)
+sys.modules.setdefault("exe_stat_index", X)
+_spec = importlib.util.spec_from_file_location("check_exe_stat_index", ROOT / "scripts" / "check_exe_stat_index.py")
+CHECK = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(CHECK)
 
 BASE = 0x140000000
 TEXT, RDATA, DATA, PDATA = 0x1000, 0x3000, 0x5000, 0x6000
@@ -70,6 +76,36 @@ def test_functions_merge_chained_fragments_and_find_leaves():
     functions = image.functions()
     assert functions == {root[0]: [root, (TEXT + 0x40, TEXT + 0x50), (TEXT + 0x50, TEXT + 0x58)]}
     assert image.leaves(functions) == [(TEXT + 0x60, TEXT + 0x66)]
+
+
+def spans(*lines, hints=()):
+    return [((b - 0x2000) // 4, (e - 0x2000) // 4) for b, e in X.split_code(code(0x2000, *lines), {0x2000 + 4 * h for h in hints})]
+
+
+def test_leaf_functions_without_padding_are_split():
+    assert spans("mov rcx, rdx", "jmp 0x1000", "mov eax, ecx", "ret ", "int3 ", "xor eax, eax", "ret ") == [(0, 2), (2, 4), (5, 7)]
+    # a jump over the first ret keeps the function together, unless the target is known to be a function
+    assert spans("test ecx, ecx", "je L3", "ret ", "mov eax, ecx", "ret ") == [(0, 5)]
+    assert spans("test ecx, ecx", "je L3", "ret ", "mov eax, ecx", "ret ", hints=[3]) == [(0, 3), (3, 5)]
+    # the cases of a jump table belong to the function
+    assert spans("add rcx, rdx", "jmp rcx", "mov eax, ecx", "ret ", "xor eax, eax", "ret ") == [(0, 6)]
+    # a hint in the middle of straight code is chance
+    assert spans("mov eax, ecx", "add eax, 1", "ret ", hints=[1]) == [(0, 3)]
+
+
+def test_leaves_are_cut_at_known_starts_and_where_the_code_ends():
+    text = bytearray(b"\xcc" * 0x40)
+    text[0x10:0x20] = b"\x90" * 16
+    image = X.Image(pe(bytes(text)))
+    lines = code(TEXT + 0x10, "jmp 0x9000", "mov eax, ecx", "ret ", "ret ")
+    decode = lambda rva, blob: [c for c in lines if rva <= c[0] < rva + len(blob)]
+    assert image.leaves({}, decode) == [(TEXT + 0x10, TEXT + 0x14), (TEXT + 0x14, TEXT + 0x1C), (TEXT + 0x1C, TEXT + 0x20)]
+    assert image.leaves({}, None, {TEXT + 0x18}) == [(TEXT + 0x10, TEXT + 0x18), (TEXT + 0x18, TEXT + 0x20)]
+
+
+def test_a_function_that_runs_on_into_the_next_calls_it():
+    t = X.Tracer(code(0x2000, "mov edx, 0x5dc"), X.Image(pe())).run()
+    assert [c[1] for c in t.calls] == [0x2004] and edx(t) == [1500]
 
 
 def test_operands():
@@ -178,7 +214,7 @@ def index(tmp_path_factory):
     }
     events = [X.compact(f, X.Tracer(X.unroll(c), image).run(), TOP) for f, c in functions.items()]
     path = tmp_path_factory.mktemp("index") / "i.sqlite"
-    X.write_db(path, X.analyse(image, events, rows), {f: [(f, c[-1][0] + 4)] for f, c in functions.items()}, set(),
+    X.write_db(path, X.analyse(image, events, rows, 1), {f: [(f, c[-1][0] + 4)] for f, c in functions.items()}, set(),
                [("build", "0"), ("exe_sha256", "0")])
     return path
 
@@ -247,3 +283,109 @@ def test_decoded_bytes():
     t = X.Tracer(decoded, X.Image(pe())).run()
     assert t.calls[0][0] == 0x2012 and t.calls[0][1] == 0x2017 - 0x1018
     assert t.calls[0][4][2] == 1501
+
+
+# ---------------------------------------------------------------- a build with another shape
+
+def events_of(*functions):
+    image = X.Image(pe(bytes(b"\xcc" * 0x100)))
+    return [X.compact(f[0][0], X.Tracer(X.unroll(f), image).run(), TOP) for f in functions]
+
+
+def test_find_seeds_needs_a_getter_and_a_clear_registrar():
+    with pytest.raises(ValueError, match="no function checks edx against 2001"):
+        X.find_seeds(events_of(registration(0x1200, 1500, 0x1400, 1501)), TOP, 1)
+    one = [getter(), registration(0x1200, 1500, 0x1400, 1501)]
+    assert X.find_seeds(events_of(*one), TOP, 1) == {"getters": [GETTER], "registrar": REGISTRAR}
+    with pytest.raises(ValueError, match="no registrar: the best candidate is called from 1 functions"):
+        X.find_seeds(events_of(*one), TOP)
+    other = [(a, n, m, t.replace(hex(REGISTRAR), "0x1900")) for a, n, m, t in registration(0x1300, 1500, 0x1400, 1501)]
+    with pytest.raises(ValueError, match="no clear registrar"):
+        X.find_seeds(events_of(*one, other), TOP, 1)
+
+
+def test_a_missing_list_search_stops_the_analysis():
+    image = X.Image(pe(bytes(b"\xcc" * 0x1000)))
+    with pytest.raises(ValueError, match="no list search step"):
+        X.analyse(image, events_of(getter(), registration(0x1200, 1500, 0x1400, 1501)), [{"Id": str(i)} for i in range(1, TOP)], 1)
+
+
+def test_shape_problems():
+    good = {"stats": [(i, "", "", 0, 0, 1, 0, 0, 0, 1) for i in range(200)], "registrations": [(0, 0, 0, 0, 1, 0, 1, 1)] * 200,
+            "refs": [(1, 2, 3, "read")] * 100, "unresolved": [()] * 5}
+    assert X.shape_problems(good) == []
+    bad = {"stats": [(i, "", "", 0, 0, 1, 0, 0, 0, 0) for i in range(200)], "registrations": [(0, 0, 0, 0, 1, 0, 1, 0)] * 200,
+           "refs": [], "unresolved": [()] * 5}
+    assert [p.split()[0] for p in X.shape_problems(bad)] == ["200", "the", "5"]
+    assert "no registrations" in X.shape_problems({**good, "registrations": []})
+
+
+def test_a_wrapper_of_a_virtual_call_needs_a_stat_id():
+    forward = ["mov edx, r8d", "mov rax, qword ptr [rcx]", "jmp qword ptr [rax]"]
+    flag = code(0x1100, *forward), code(0x1140, "mov r8d, 1", "call 0x1100", "ret ")
+    stat = code(0x1180, *forward), code(0x11C0, "mov r8d, 0x5dc", "call 0x1180", "ret ")
+    known = X.stat_parameters(events_of(*flag, *stat), [GETTER])
+    assert {k for k in known if isinstance(k[0], int)} == {(GETTER, 1), (0x1180, 2)}
+
+
+def test_the_build_id_must_agree(tmp_path):
+    stats, exe = tmp_path / "dump" / "tables" / "Stats.jsonl", tmp_path / "123" / "bin" / "game.exe"
+    for p in (stats, exe):
+        p.parent.mkdir(parents=True)
+        p.write_bytes(b"x")
+    with pytest.raises(ValueError, match="manifest.json is missing"):
+        X.build_id(exe, stats, tmp_path)
+    manifest = tmp_path / "dump" / "manifest.json"
+    manifest.write_text('{"build": "123"}', encoding="utf-8")
+    assert X.build_id(exe, stats, tmp_path) == "123"
+    manifest.write_text('{"build": "124"}', encoding="utf-8")
+    with pytest.raises(ValueError, match="folder of build 123, the stats table is of build 124"):
+        X.build_id(exe, stats, tmp_path)
+
+
+def test_a_saved_scan_is_tied_to_what_it_was_made_from(tmp_path):
+    key = {"executable": "a", "stats table": "b"}
+    path = tmp_path / "events.pickle"
+    assert X.Spool(path, key).differs() == ["no saved scan"]
+    assert list(X.Spool(path, key).write([[1, 2], [3]])) == [1, 2, 3]
+    assert X.Spool(path, key).differs() == []
+    assert X.Spool(path, {**key, "stats table": "c"}).differs() == ["stats table"]
+
+
+# ---------------------------------------------------------------- the check against the decompile
+
+def test_read_text_of_calls():
+    text = ("x = FUN_140001100(*(longlong *)(param_1 + 8),(ulonglong)param_2,0); func_0x000140001200(a[1],0x5dc);"
+            " (**(code **)*plVar1)(plVar1,0x5dd); (**(code **)(*plVar1 + 0x78))(plVar1,param_3); (**(code **)*(longlong *)(b + 8))(c,7)")
+    forwards, literals = CHECK.read_text(text)
+    assert forwards == {(0x1100, 1, 1), (("V", 0x78), 1, 2)}
+    assert set(literals) == {(0x1100, 2, 0), (0x1200, 1, 0x5DC), (("V", 0), 1, 0x5DD), (("V", 0), 1, 7)}
+
+
+def test_the_check_reports_a_missed_wrapper_and_what_goes_through_it(index, tmp_path, monkeypatch, capsys):
+    from types import SimpleNamespace
+    fake = SimpleNamespace(Cs=lambda *_: SimpleNamespace(disasm_lite=lambda *_: []), CS_ARCH_X86=0, CS_MODE_64=0)
+    monkeypatch.setitem(sys.modules, "capstone", fake)
+    exe, text = tmp_path / "game.exe", tmp_path / "functions.sqlite"
+    blob = bytearray(b"\xcc" * 0x1800)
+    blob[0x15C0 - TEXT + 1:0x15C0 - TEXT + 5] = struct.pack("<I", 1800)
+    exe.write_bytes(pe(bytes(blob)))
+
+    def run(*functions):
+        text.unlink(missing_ok=True)
+        db = sqlite3.connect(text)
+        db.execute("create table fn(rva integer, c text)")
+        db.executemany("insert into fn values(?,?)", functions)
+        db.commit()
+        db.close()
+        status = CHECK.main(["--db", str(index), "--exe", str(exe), "--decompiled", str(text)])
+        return status, json.loads(capsys.readouterr().out)
+    status, out = run((0x1400, "FUN_140001100(a,0x5dd)"), (0x15C0, "FUN_140001700(a,1800)"))
+    assert status == 0 and out["calls"]["direct"] == 1 and out["wrappers"]["missing"] == []
+    # the index does not know 0x1700: the text shows that it hands the id on to a known wrapper
+    status, out = run((0x1700, "FUN_140001100(param_1,param_2)"), (0x15C0, "FUN_140001700(a,1800)"))
+    assert status == 1 and out["wrappers"]["missing"] == [["0x1700", "edx"]]
+    assert out["missing"]["direct"] == [["stray [1800]", "0x15c0"]] == [[out["stats_not_in_the_index_at_all"][0], "0x15c0"]]
+    # an id that the machine code of the function does not hold came from other code
+    status, out = run((0x1400, "FUN_140001100(a,0x6a4)"))
+    assert status == 0 and out["missing"]["text of other code"] == [["written_only [1700]", "0x1400"]]
