@@ -208,7 +208,10 @@ SCORED = {
         "Life", "EnergyShield", "Armour", "Evasion", "ArmourAndEvasion", "ElementalResist", "ElementalResistMax",
         "FireResist", "ColdResist", "LightningResist", "ChaosResist",
         "FireResistMax", "ColdResistMax", "LightningResistMax", "ChaosResistMax")},
+    # #402: flat added damage. The lexicon marks these rows `no consumer`, the hit reads them (scripts/check_flat_added_score.py)
+    **{t + end: "combat/modifiers.py (hit model)" for t in ("Physical", "Fire", "Cold", "Lightning", "Chaos") for end in ("Min", "Max")},
 }
+UNIQUE_JEWEL_FLAT = re.compile(r"^(attack|spell|global)_(minimum|maximum)_added_[a-z]+_damage$")
 TRIGGER_READER = "energy trigger model (opt-in, score_trigger)"
 OPT_IN = {"Mana": "combat/mana_model.py (opt-in mana model; the default scorer does not pay mana)"}
 UNSCORED = {"Spirit": "the Spirit pool is computed by combat/defences.py; only the opt-in spirit model (combat/spirit.py) reads it"}
@@ -245,6 +248,22 @@ def minion_claims():
     snap = json.loads(MINION_SNAPSHOT.read_text(encoding="utf-8"))
     data = minion_stats.load(snap, content_hash(snap))
     return minions.skill_claims(data), minions.claims(data)
+
+
+def minion_reach():
+    """The status of a minion stat by the minion kinds it reaches (`combat.minion_reach`), from the two committed minion snapshots."""
+    from pob2opt.catalog import minion_stats
+    from pob2opt.combat.minion_reach import Reach
+    from pob2opt.domain.identity import content_hash
+    snap = json.loads(MINION_SNAPSHOT.read_text(encoding="utf-8"))
+    links = json.loads((MINION_SNAPSHOT.parent / "links.json").read_text(encoding="utf-8"))
+    return Reach(minion_stats.load(snap, content_hash(snap)), [s["id"] for s in links["skills"] if s["summon"]])
+
+
+def minion_score_claims():
+    """({mod stat: (status, reader, reason)}, {support stat: ...}, {skill stat: ...}) of the opt-in minion score (`combat.minion_mods`)."""
+    from pob2opt.combat import minion_mods
+    return tuple({k: (st, minion_mods.READER if st != "missing" else "", why) for k, (st, why) in c.items()} for c in minion_mods.claims())
 
 
 def wrath_claims():
@@ -512,13 +531,14 @@ def classify_derived(stat, stats, texts, lex):
     evaluated by the uptime model. conditional: a scored row that needs a condition nothing evaluates. partial: a row that is
     only scored in an opt-in model, or a mix of the other statuses. missing: no template, no consumer, or no scoring path."""
     from pob2opt.catalog import client_stats
+    from pob2opt.combat import modifiers
     result = client_stats.derive(stat, stats.get(stat), texts.get(stat), lex)
     if not result["templates"]:
         return "missing", "", result["reason"]
     verdicts = []
     for r in client_stats.rows(stat, 1, "coverage_map", result):
         name = r["name"]
-        if "unapplied" in r:
+        if "unapplied" in r and not modifiers._flat_consumed(r, frozenset()):
             verdicts.append(("missing", "", r["unapplied"]))
         elif name in UNSCORED:
             verdicts.append(("missing", "", f"no scoring path for {name}: {UNSCORED[name]}"))
@@ -669,6 +689,13 @@ def analyse(data, lex_version=2):
     dep["support_stats"].update(claims_banner_support)
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
     claims_minion_skill, claims_minion_mod = minion_claims()
+    minion_mod, minion_support, minion_skill = minion_score_claims()
+    reach = minion_reach()
+
+    def minion_row(got, stat, st, rd, why):  # got: `reach.status` or, for a skill's own stat, `reach.skill_status`
+        st, why = got(stat, st, why)
+        return st, rd, why
+
     stun_modeled, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
@@ -688,7 +715,7 @@ def analyse(data, lex_version=2):
             if stat in claims_client:
                 memo[stat] = claims_client[stat]
             elif stat in claims_minion_mod:
-                memo[stat] = ("modeled", claims_minion_mod[stat], "")
+                memo[stat] = minion_row(reach.status, stat, "modeled", claims_minion_mod[stat], "")
             elif stat in claims_elemental:
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_trigger:
@@ -734,6 +761,9 @@ def analyse(data, lex_version=2):
                               "keystone rules" if k["status"] != "refused" else "", k["reason"])
             else:
                 memo[stat] = classify_derived(stat, rows, base_texts, lex)
+            if stat in minion_mod and (memo[stat][0] == "missing" or memo[stat][0] == "conditional" and minion_mod[stat][0] != "missing"):
+                # only what no other model reads
+                memo[stat] = minion_row(reach.status, stat, *minion_mod[stat])
         return memo[stat]
 
     def unit(category, entity, group, stat, status, reader, reason):
@@ -802,8 +832,9 @@ def analyse(data, lex_version=2):
                 st, (rd, why) = "partial", movement_travel[stat]
                 ufam = fam
             elif kind == "delivery" and fam == MINION_FAMILY:
-                if stat in claims_minion_skill:
-                    st, rd, why = "modeled", claims_minion_skill[stat], ""
+                if stat in claims_minion_skill or stat in minion_skill:
+                    row = ("modeled", claims_minion_skill[stat], "") if stat in claims_minion_skill else minion_skill[stat]
+                    st, rd, why = minion_row(lambda *a, skill=s["id"]: reach.skill_status(skill, *a), stat, *row)
                 else:
                     st, rd, why = "missing", "", f"{fam}: the minion model does not read this stat"
                 ufam = fam
@@ -891,8 +922,11 @@ def analyse(data, lex_version=2):
                 if dot and dot_rules.RANK[dot[0]] <= dot_rules.RANK.get(st, 0):
                     dot = None
                 st = dot[0] if dot else st
+            by_minions = minion_support.get(stat) if st == "missing" else None  # the opt-in minion score reads the supports of a minion skill
+            if by_minions:
+                st = by_minions[0]
             per.append(st)
-            reader = (dot[1] if dot else dep["support_stats"][stat][0] if deployed
+            reader = (dot[1] if dot else by_minions[1] if by_minions else dep["support_stats"][stat][0] if deployed
                       else debuffed[1] if debuffed
                       else (claims_cw_support.get(stat) or claims_cw_support_partial[stat][0]) if cursed
                       else (claims_charge.get(stat) or claims_charge_partial[stat][0]) if charged
@@ -901,7 +935,7 @@ def analyse(data, lex_version=2):
                       else TRIGGER_READER if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if st in dot_rules.RANK else "",
-                          "reason": dot[2] if dot else "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
+                          "reason": dot[2] if dot else "" if st == "modeled" else by_minions[2] if by_minions else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
                                                                 else dep["support_stats"][stat][1] if deployed
                                                                 else claims_cw_support_partial[stat][1] if cursed
                                                                 else (claims_charge_partial[stat][1] if stat in claims_charge_partial
@@ -938,6 +972,8 @@ def analyse(data, lex_version=2):
                 (rd, why), st = stun_partial[stat], "partial"
             else:
                 st, rd, why = derived(stat)
+                if m["domain"] == "jewel" and m["kind"] == "unique" and UNIQUE_JEWEL_FLAT.match(stat):
+                    st, why = "partial", "flat added damage of a unique jewel: the hit refuses unique jewels (#380)"
             if m["domain"] in ("item", "jewel"):  # the mods `ClientScorer.raw_stats` reads (no flask, rune or soul core)
                 st, rd, why = dot_rules.better((st, rd, why), claims_dot.get(stat))
             unit("mods", m["id"], group, stat, st, rd, why)
