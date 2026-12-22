@@ -32,7 +32,7 @@ from fractions import Fraction
 
 from . import curses
 from .curses import skill_duration_ms as duration_ms, total  # noqa: F401  (the scorer reads the rows with them)
-from .warcries import cooldown_of
+from .timing import _TICK_US
 
 SCHEMA = "combat.marks/1"
 SUFFIX = "+mark"
@@ -87,8 +87,12 @@ def use_s(cast_ms, rows):
 
 
 def cooldown_us(cooldown_ms, stored, rows):
-    """(microseconds, recovery percent, rows read) of the mark's cooldown: the general recovery only (0x2793f50)."""
-    return cooldown_of(cooldown_ms, stored, rows, (COOLDOWN,))
+    """(microseconds, recovery percent, rows read) of the mark's cooldown: the general recovery only (0x2793f50), by the tick rule of `combat.timing`."""
+    inc, used = curses.total(rows, (COOLDOWN,))
+    if 100 + inc <= 0:
+        raise ValueError("cooldown recovery leaves no positive rate")
+    tick = _TICK_US if stored <= 1 else 1
+    return -(-cooldown_ms * 1000 * 100 // ((100 + inc) * tick)) * tick, 100 + inc, used
 
 
 def scaled(value, effect):

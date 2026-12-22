@@ -30,17 +30,16 @@ with neither a node nor a wearable mod is tried as a declared row.
 
 Measured on a cached live collection; without the claims of this work it gives main's record (9092 modeled, 1325 partial).
 
-Second part (marks, warcry effects, curses on hit and on the player), before is main at 116ce3d:
+Second part (marks, curses on hit and on the player), before is main at 116ce3d:
 
 | | Before | After |
 |---|---|---|
-| Family "curses, marks and warcries" | 120 of 674 (17.80%) | 220 of 674 (32.64%) |
-| Family, partial / modeled_declared / missing | 86 / 7 / 446 | 98 / 37 / 317 |
-| Overall modeled | 9220 of 28867 (31.94%) | 9320 of 28867 (32.29%) |
-| Overall partial / modeled_declared | 1422 / 230 | 1434 / 260 |
-| Balanced | 26.81% | 27.11% |
+| Family "curses, marks and warcries" | 120 of 674 (17.80%) | 175 of 674 (25.96%) |
+| Family, partial / modeled_declared / missing | 86 / 7 / 446 | 128 / 37 / 331 |
+| Overall modeled | 9220 of 28867 (31.94%) | 9275 of 28867 (32.13%) |
+| Overall partial / modeled_declared | 1422 / 230 | 1464 / 260 |
+| Balanced | 26.81% | 26.96% |
 
-* 35 of the 100 units are warcry speed and cooldown, which moved from `partial`: a warcry with an effect of its own is now scored beside any main skill.
 * 30 units of curses on the player are `modeled_declared` and not in the coverage number: the curse is declared by the scenario.
 * About 85 of the units still missing are movement while acting (`can_perform_skill_while_moving` and three stats of movement speed, 21 each), and about 40 are display and
   rule flags: neither is a rule of this family.
@@ -57,10 +56,10 @@ Second part (marks, warcry effects, curses on hit and on the player), before is 
 |---|---|---|
 | When a player recasts a curse or a warcry | dump search `curse`, `warcry`, KeywordPopups `Curse`, `Warcry`, `Hex` | no rule; engine choices 1 and 5 |
 | `warcry_count_power_from_enemies` | exe index 11082 | one byte match, no `mov edx` load; no effect found, not modeled |
-| `mark_effect_+%` | exe index 12218: references, array items and constants all empty; dump search `mark_effect` | mods, passives, one quality row and the character panel use it; no function of the client reads it, no rule for rounding: engine choice 14 |
-| Curse effect and duration on self, unaffected and immune | exe index: the sums 0x27d9150, 0x2734600, 0x27f2800, 0x27cca70 and their readers | registered, never read by the client: engine choice 17 |
+| `mark_effect_+%` | exe index 12218: references, array items and constants all empty; dump search `mark_effect` | mods, passives, one quality row and the character panel use it; no function of the client reads it, no rule for rounding: engine choice 13 |
+| Curse effect and duration on self, unaffected and immune | exe index: the sums 0x27d9150, 0x2734600, 0x27f2800, 0x27cca70 and their readers | registered, never read by the client: engine choice 16 |
 | The curse on hit stats, `curse_on_block_enfeeble_chance_%` | exe index; dump search `curse_on_hit`, `curse_on_block` | no reference in the executable; two stats state a level, the others none anywhere: declared |
-| `you_are_cursed_with_despair` | dump search `cursed_with_despair` | a flag with no level; not modeled |
+| `you_are_cursed_with_despair` | exe index 13935; dump search `cursed_with_despair` | the client reads it for a sum of curse effect (0x27f0000) and states no level; not modeled |
 | Curse on Hit support | dump search `curse on hit` | only the tutorial text `metadata/ui/ingamestate/tutorialpanel/curses.ui`; no such support gem in the coverage collection |
 | `warcries_have_infinite_power` | exe index 11136 (load 0x1d98a58); dump: Stats and one ModType row | read by the client, on no mod or node in the collection; not modeled |
 

@@ -9,7 +9,7 @@ Coverage family "curses, marks and warcries". Four methods of `ClientScorer`, al
 
 Code: `catalog/curse_warcry.py` (snapshot `catalog.curse_warcry/2`), `combat/curses.py`, `combat/warcries.py`, `combat/marks.py`, `combat/self_curses.py`,
 `evaluation/curse_warcry_score.py`, `evaluation/mark_score.py`, `evaluation/self_curse_score.py`. Check: `scripts/check_curse_warcry.py`. Evidence:
-`docs/evidence/curses-warcries/`. Tests: `tests/unit/test_curse_warcry.py`, `tests/unit/test_marks_warcry_effects_player_curses.py`.
+`docs/evidence/curses-warcries/`. Tests: `tests/unit/test_curse_warcry.py`, `tests/unit/test_marks_player_curses.py`.
 
 ## Client data
 
@@ -22,7 +22,7 @@ Code: `catalog/curse_warcry.py` (snapshot `catalog.curse_warcry/2`), `combat/cur
 | Power per rarity: normal 1, magic 2, rare 5, unique 20 | KeywordPopups `Power` (parsed) |
 | A warcry empowers Melee skills; the kind (Attack or Slam) | KeywordPopups `Warcry`; the skill's own text of `warcry_empowers_per_X_monster_power` |
 | Skills no warcry empowers | stat `cannot_be_empowered_by_warcries` (implicit stat of the stat set) |
-| Intimidate (10 percent more damage taken, 10 less dealt), Debilitate, Blind, Critical Weakness, Recently, one curse per target | KeywordPopups (parsed) |
+| Intimidate (10 percent increased damage taken, 10 reduced dealt), Critical Weakness, one curse per target | KeywordPopups (parsed) |
 | When a mark activates and what it gives | texts and stats of the mark skills; `BuffDefinitions` of the marks |
 
 A support states its flags (`curse_apply_as_aura`, `curse_apply_as_curse_zone`, `curse_ignores_curse_limit`) as implicit stats of its stat set. `combat.buffs`
@@ -47,11 +47,8 @@ Static analysis, build 27491293, RVAs of function starts, stats by Stats row + 1
 | Warcry cooldown recovery adds to the general one for a warcry; the bypass flag skips the cooldown | 0x2793f50 (`virtual_cooldown_speed_+%`, registered at 0xf8230), 0xf8140; 0x2795940 |
 
 | Mark use speed: a rate in hundredths of a use per second, from `mark_use_speed_+%` alone | 0x275a890 |
-| Mark duration and the buff of an activated mark: the skill effect duration with `mark_skill_duration_+%` for a mark, `warcry_duration_+%` for a warcry | 0x272e9a0, 0x272ef40, 0x27313e0 |
+| Mark duration and the buff of an activated mark: the skill effect duration with `mark_skill_duration_+%` for a mark | 0x272e9a0, 0x272ef40, 0x27313e0 |
 | Curse magnitudes: base x increases x finals, rounded half away to a whole number | 0x2817b80 to 0x2818b70, 0x279b510, 0x279b750 |
-| Lunar Blessing's gain as cold: base x `warcry_buff_effect_+%`, rounded half away | 0x2828ce0 |
-| Life and Mana recovered on a warcry: truncated percent of the maximum | 0x27f0360, 0x27f06e0 |
-| `warcry_intimidate_for_ms` is not scaled by a duration stat | reader 0x15e5430 |
 | The sums of curse effect and duration on self, unaffected and immune are registered and nothing in the client reads them | 0x27d9150, 0x2734600, 0x27f2800, 0x27cca70 |
 
 ## Engine choices
@@ -74,18 +71,15 @@ Static analysis, build 27491293, RVAs of function starts, stats by Stats row + 1
 11. Curse area: only with a declared layout. A curse whose radius does not reach the declared target has no effect; its cast still takes time.
 12. A cursed target: more damage taken multiplies the hit (it adds to a declared Intimidated); chaos resistance is lowered before penetration; a spell's gain per
     curse and the damage per curse on the enemy count the curses up.
-13. What a warcry gives any build (Intimidate, Lunar Blessing, Debilitate, Blind, damage per recent warcry, recovery) starts as its use ends, on a target in range. A
-    warcry that empowers and recovers nothing is used again when its longest effect is over and it is off cooldown: earlier would only cost time. On these client
-    numbers Intimidate alone gives back about what the use costs (8 s of 10 percent for 0.8 s); its gain is in survival.
-14. Mark effect scales what a mark puts on its target, rounded half away, not the buff its activation gives. No function of the client reads `mark_effect_+%`; Assassin's
+13. Mark effect scales what a mark puts on its target, rounded half away, not the buff its activation gives. No function of the client reads `mark_effect_+%`; Assassin's
     Mark carries a flag that extends it to Critical Weakness, which shows it does not reach that by itself.
-15. A mark is used again when it is gone and off cooldown. Sniper's Mark activates on the first landing crit, and that crit's damage bonus is multiplied by the mark's
+14. A mark is used again when it is gone and off cooldown. Sniper's Mark activates on the first landing crit, and that crit's damage bonus is multiplied by the mark's
     stat. The other marks activate when the main skill freezes or electrocutes the target, from an empty bar, in whole hits.
-16. Critical Weakness adds to the total crit chance: the score is interpolated between the build's own chance and a sure crit.
-17. Curses on the player are declared: effect, level and the time between applications. Magnitude and duration are multiplied by (100 + the stat on self) / 100, magnitude
+15. Critical Weakness adds to the total crit chance: the score is interpolated between the build's own chance and a sure crit.
+16. Curses on the player are declared: effect, level and the time between applications. Magnitude and duration are multiplied by (100 + the stat on self) / 100, magnitude
     rounded half away. Curses are up independently. Over the limit, the last declared stay. Unaffected: they count without effect. Immune: there is none.
-18. Reflected curses are the build's own at the caster's magnitude, without the less effect on rarer enemies, applied each time the curse is recast.
-19. Survival under changing states averages the damage over time: the hits to die are the reciprocal average over the states.
+17. Reflected curses are the build's own at the caster's magnitude, without the less effect on rarer enemies, applied each time the curse is recast.
+18. Survival under changing states averages the damage over time: the hits to die are the reciprocal average over the states.
 
 ## Rows the curse score does not read
 
@@ -94,11 +88,10 @@ declared, no declared Power Charge use, a state or skill kind outside the model)
 
 ## Coverage claims
 
-* `modeled`: a stat that changes the score of any main skill beside a curse, a mark or a warcry with an effect of its own. `scripts/check_curse_warcry.py` has a row for each.
-* Warcry speed and cooldown moved from `partial` to `modeled` with choice 13: before, only a Melee Attack or Slam could be scored beside a warcry. The stats of the empowered
-  attacks themselves stay `partial`.
+* `modeled`: a stat that changes the score of any main skill beside a curse or a mark. `scripts/check_curse_warcry.py` has a row for each.
+* Warcries: `score_warcry` scores only a main skill the warcry empowers (a Melee Attack or Slam), so every warcry stat it reads is `partial`.
 * `modeled_declared`: the stats of curses on the player. Their numbers change the score, but the curse is declared, unless the build reflects its own.
-* `partial`: a stat read only when declared, only through a declared layout, only when the main skill freezes or electrocutes, or for one warcry of several.
+* `partial`: a stat read only when declared, only through a declared layout, only when the main skill freezes or electrocutes.
 
 ## Not modeled
 
@@ -107,7 +100,7 @@ declared, no declared Power Charge use, a state or skill kind outside the model)
 * Curses: Curse of Repulsion's detonation, Hexblast's use of a curse, the slower expiry under Temporal Chains, spreading, Dark Whispers, Pacify, curse effect in the last half of
   the duration. A build with `coil_of_undoing_curse_magnitude_+%_final` is refused: the resistance part of a curse is scaled in `combat.buffs`, whose lexicon is pinned.
 * Curses on block and `you_are_cursed_with_despair`: the client states no level.
-* Warcries: guard, rage, armour break, Arctic Howl's added cold, explosions, aftershocks, echoes, knockback; Ancestral Cry and Fortifying Cry give nothing the model reads and are
-  refused unless the build has a warcry stat of its own; empowered uses from endurance charges and ice crystals.
+* Warcry buffs and debuffs other than the empowered gain-as: Intimidate, Lunar Blessing, guard, rage, Arctic Howl's added cold, explosions, aftershocks, recovery.
+* Ancestral Cry and Fortifying Cry (no `warcry_empowers_per_X_monster_power`: refused), the empowered uses from endurance charges and ice crystals.
 * Warcry and mark supports: the snapshot has none; their stats count only when declared in `Scenario.stats`.
 * Hex Master: refused by the keystone rules (`docs/specs/keystones.md`), as before.

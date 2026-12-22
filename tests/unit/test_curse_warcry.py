@@ -32,15 +32,9 @@ POPUPS = {
             "monsters\r\n50% less Slow effect on Unique monsters\r\n\r\nAdditionally, Slows have 10% less effect on all monsters for each player "
             "in the area beyond the first and monsters cannot be slowed below 25% of their base speed.",
     "Intimidate": "Intimidate is a [Debuff] that inflicts 10% increased damage taken and 10% reduced damage dealt, and has a default duration of 4 seconds.",
-    "Debilitate": "Debilitate is a [Debuff] that inflicts 20% reduced movement speed and 10% reduced damage dealt. Unless specified, Debilitate lasts 1 second.",
-    "Blind": "Being Blinded causes 20% less [Accuracy|Accuracy] Rating and [Evasion|Evasion] Rating, and lasts for 4 seconds unless otherwise specified.",
-    "Recently": "Recently refers to the past 4 seconds.",
     "Curse": tsb.POPUPS["Curse"],
     "CriticalWeakness": "Critical Weakness causes hits against affected targets to have +1% to [TotalPlus|Total] [Critical|Critical Hit] Chance, and can stack up "
                         "to 10 times. If not otherwise specified, each stack lasts for 8 seconds.",
-    "DarkWhispers": "[Curse|Curses] you inflict have 4% increased [Curse] [BuffMagnitude|Magnitudes] for each Dark Whisper you have. You can have a maximum of "
-                    "10 Dark Whispers.\r\n\r\nDark Whispers last for 8 seconds, and this duration is refreshed whenever you gain more.",
-    "Pacify": "Pacified Enemies cannot deal damage.",
 }
 CRY_CSD = '''description
 	2 warcry_empowers_per_X_monster_power warcry_empowers_per_X_monster_power_mp_cap
@@ -476,7 +470,7 @@ def test_a_skill_is_claimed_only_for_the_stats_its_score_reads():
     assert set(got) == {"base_skill_buff_total_armour_-_to_grant", "curse_delay_duration_ms"} and set(part) == {C.LEVEL_CAP}
     assert cm.curse_warcry_skill_claims(["AppliesCurse"], ["curse_delay_duration_ms"]) == ({}, {})  # no enemy effect the model reads
     got, part = cm.curse_warcry_skill_claims(["Warcry"], [PER, W.RADIUS, "warcry_intimidate_for_ms"])
-    assert set(got) == {"warcry_intimidate_for_ms"} and set(part) == {PER, W.RADIUS} and "Melee" in part[PER][1]
+    assert got == {} and set(part) == {PER, W.RADIUS} and "Melee" in part[PER][1]
     assert cm.curse_warcry_skill_claims(["Warcry"], [W.RADIUS]) == ({}, {})  # refused by score_warcry
 
 

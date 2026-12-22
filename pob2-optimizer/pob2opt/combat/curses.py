@@ -294,7 +294,7 @@ def duration_ms(base, rows, aura=False, types=(), counts=None, power_charge=Fals
 
 def skill_duration_ms(base, rows, own=(), counts=None, types=()):
     """The client's duration of a skill's effect in milliseconds (0x272e9a0, 0x272ef40) and the rows read. own: the stats of the skill's kind that join
-    the general increases (`mark_skill_duration_+%`, `warcry_duration_+%`), floored together at -99."""
+    the general increases (`mark_skill_duration_+%`), floored together at -99."""
     counts = counts or {}
     extra, used = per_count(rows, "B", counts)
     base += extra

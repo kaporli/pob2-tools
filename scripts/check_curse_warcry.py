@@ -2,8 +2,8 @@
 
     python scripts/check_curse_warcry.py --install <PoE2 Steam dir> --tools <client tools> --json docs/evidence/curses-warcries/real-score.json
 
-Curses: a Witch with Fireball level 20 and each curse gem level 20. Warcries: a Monk with a mace and each warcry level 20 against four rare enemies in range, and a
-warcry beside Fireball. Marks: the mace hit and Ice Nova. Curses on the player: two map curses and a reflected one. Every mod, passive, support and skill stat the
+Curses: a Witch with Fireball level 20 and each curse gem level 20. Warcries: a Monk with a mace and each warcry level 20 against four rare enemies in range.
+Marks: the mace hit and Ice Nova. Curses on the player: two map curses and a reflected one. Every mod, passive, support and skill stat the
 coverage map claims for these models as modeled or declared must change the result: from a passive node of the client that carries the stat and from a worn client mod
 that carries it, when there is one, else as a declared row. A claimed stat that changes nothing fails the script. Takes a few minutes.
 """
@@ -29,7 +29,7 @@ MARKS = ("SnipersMarkPlayer", "FreezingMarkPlayer", "VoltaicMarkPlayer", "Assass
 VALUE = {"number_of_additional_curses_allowed": 1, "warcry_empowers_next_x_melee_attacks": 1, "curse_delay_+%": -50, "base_curse_delay_+%": -50,
          "curse_on_hit_level_flammability": 10, curses.CURSED_CHAOS: -20, self_curses.DURATION: -50, marks.ACCURACY: -50}
 FLAGS = ("curses_never_expire", "unique_no_curse_delay", "warcries_have_minimum_10_power", "warcries_bypass_cooldown", marks.NO_CRIT, self_curses.UNAFFECTED,
-         self_curses.IMMUNE, self_curses.ADDITIONAL, self_curses.REFLECTED, warcries.DEBILITATE, warcries.BLIND, curses.CURSED_INTIMIDATED)
+         self_curses.IMMUNE, self_curses.ADDITIONAL, self_curses.REFLECTED, curses.CURSED_INTIMIDATED)
 LATER = (curses.CURSED_TAKEN, curses.CURSED_CHAOS, curses.CURSED_INTIMIDATED, curses.PER_ENEMY_CURSE, *curses.SPELL_GAIN, *curses.ON_HIT)
 
 
@@ -138,7 +138,7 @@ def main(argv=None):
         before = sc.score_curses(caster(effects), foe)
         after = sc.score_curses(caster(effects, (node,)), foe) if node else sc.score_curses(caster(effects), foe, curses.Scenario(stats=row))
         out["sensitivity"][stat] = {"node": node, "declared": None if node else row[0][2], "before": key(before), "after": key(after)}
-    for stat in sorted(set(warcries.partial_claims()) - {"warcry_skill_area_of_effect_+%", warcries.UNUSABLE, warcries.DURATION_INC}):
+    for stat in sorted(set(warcries.partial_claims()) - {"warcry_skill_area_of_effect_+%"}):
         node, row = node_of(sc, stat), (("declared", stat, VALUE.get(stat, 1 if stat in FLAGS else 50)),)
         # 28 Power is one step below three empowered attacks; the minimum Power is seen with no enemy in range.
         weak = ({} if stat == "warcries_have_minimum_10_power" else
@@ -162,11 +162,13 @@ def main(argv=None):
             out["sensitivity"][f"{stat} [{sid}]"] = {"before": key(before), "after": key(after), "reasons": list(after.reasons)}
     ice = cs.Build("Witch", 90, "IceNovaPlayer", 20, rewards=None, enemy_level=82)
 
-    light = max((b for b in sc.armour.values() if b["item_class"] == "Body Armour"), key=lambda b: (b["evasion"], b["id"]))["id"]  # accuracy needs evasion
+    # The enemy's accuracy needs a player with evasion.
+    light = tuple({"slot": slot, "base_id": max((b for b in sc.armour.values() if b["item_class"] == kind), key=lambda b: (b["evasion"], b["id"]))["id"], "mods": []}
+                  for slot, kind in (("Body Armour", "Body Armour"), ("Helmet", "Helmet"), ("Gloves", "Gloves"), ("Boots", "Boots")))
 
     def mark(eff="SnipersMarkPlayer", stats=(), nodes=(), mod=None, base=None):
         b = replace(fighter(), rewards=None) if base is None else base
-        b = replace(b, nodes=tuple(nodes), items=(*armed(mod), {"slot": "Body Armour", "base_id": light, "mods": []}) if base is None else b.items)
+        b = replace(b, nodes=tuple(nodes), items=(*armed(mod), *light) if base is None else b.items)
         return sc.score_mark(b, enemy, marks.Scenario((eff, 20), stats))
 
     for eff in MARKS:
@@ -183,23 +185,6 @@ def main(argv=None):
         out["sensitivity"][f"{stat} [{eff}]"] = {"before": key(before), "after": key(mark(eff))}
         lv[stat] = keep
 
-    def spell(eff="WolfLunarBlessingPlayer", stats=(), nodes=(), mod=None):
-        """A warcry beside Fireball, which no warcry empowers."""
-        return sc.score_warcry(caster((), tuple(nodes), items=armed(mod)), enemy, warcries.Scenario((eff, 20), stats=stats))
-
-    for eff in ("WolfLunarBlessingPlayer", "IntimidatePlayer"):
-        got = spell(eff)
-        d = got.as_dict()
-        out["warcries"][f"{eff} beside Fireball"] = {"status": got.status, "reasons": d["reasons"], "plain": str(got.community.dps), "dps": d["dps"], "warcry": d["warcry"],
-                                                     "survival": d["survival"], "digest": d["digest"]}
-        print(eff, "beside Fireball", got.status, *got.reasons, float(got.community.dps), float(got.dps or 0), got.survival.get("time_to_death"))
-        lv = sc.curse_warcry["skills"][eff]["levels"]["20"]["stats"]
-        for stat in warcries.skill_claims(["Warcry"], lv)[0]:
-            keep, before = lv[stat], spell(eff)
-            lv[stat] = keep // 2
-            out["sensitivity"][f"{stat} [{eff}]"] = {"before": key(before), "after": key(spell(eff))}
-            lv[stat] = keep
-
     def cursed(stats=(), nodes=(), mod=None, own=()):
         told = () if own else (("MapModEnfeeble", 1, 30), ("MapModTemporalChains", 1, 30))
         told = tuple((e, max(int(x) for x in sc.curse_warcry["skills"][e]["levels"]), every) for e, _, every in told)
@@ -215,8 +200,7 @@ def main(argv=None):
     def on_target(stats=(), nodes=(), mod=None, own=("DespairPlayer",)):
         return sc.score_curses(caster(own, tuple(nodes), items=armed(mod)), enemy, curses.Scenario(stats=stats))
 
-    MORE = [(s, mark) for s in marks.claims()] + [(s, spell) for s in (*warcries.claims(), warcries.DURATION_INC) if s != warcries.BLIND]
-    MORE += [(warcries.BLIND, cry)] + [(s, cursed) for s in self_curses.declared_claims()]  # Fireball needs no accuracy: a mace hit does
+    MORE = [(s, mark) for s in marks.claims()] + [(s, cursed) for s in self_curses.declared_claims()]
     MORE += [(self_curses.REFLECTED, lambda **k: cursed(own=("EnfeeblePlayer",), **k))]
     MORE += [(s, on_target) for s in (curses.CURSED_TAKEN, curses.CURSED_INTIMIDATED, curses.PER_ENEMY_CURSE, *curses.SPELL_GAIN)]
     MORE += [(s, lambda **k: on_target(own=(), **k)) for s in curses.ON_HIT]

@@ -1,4 +1,4 @@
-"""Marks, what a warcry gives any build, curses on hit and on a cursed target, and curses on the player (#368, opt-in). Synthetic client tables; expected values
+"""Marks, curses on hit and on a cursed target, and curses on the player (#368, opt-in). Synthetic client tables; expected values
 stated in each test."""
 import copy
 import sys
@@ -18,7 +18,6 @@ from pob2opt.combat import curses as C  # noqa: E402
 from pob2opt.combat import geometry as G  # noqa: E402
 from pob2opt.combat import marks as M  # noqa: E402
 from pob2opt.combat import self_curses as S  # noqa: E402
-from pob2opt.combat import warcries as W  # noqa: E402
 from pob2opt.combat.mitigation import Enemy  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
@@ -36,11 +35,9 @@ def snapshot():
                                              M.FREEZE_MORE: 35}, 500, 500),
         "AssassinsMarkPlayer": skill("Mark", {M.DURATION_BASE: 4000, M.WEAKNESS: 10, M.WEAKNESS_INC: 44, M.WEAKNESS_FLAG: 1, M.IMMOBILISE_INC: 35}, 500, 1000),
         "BloodhoundsMarkPlayer": skill("Mark", {M.DURATION_BASE: 8000}, 500, 500),
-        "WolfLunarBlessingPlayer": skill("Warcry", {W.RADIUS: 40, W.DURATION_BASE: 5000, W.LUNAR_RAGE: 200, W.LUNAR: 59}, 1000, 22000),
         "MapModElementalWeakness": skill("AppliesCurse", {M.DURATION_BASE: 20000, "base_skill_buff_all_elements_resistance_%_to_apply": -30}, 1000, 0),
         "MapModEnfeeble": skill("AppliesCurse", {M.DURATION_BASE: 20000, "base_skill_buff_damage_+%_final_to_apply": -30}, 1000, 0),
         "MapModTemporalChains": skill("AppliesCurse", {M.DURATION_BASE: 20000, "base_skill_debuff_action_speed_+%_final_to_inflict": -30}, 1000, 0)})
-    snap["skills"]["InfernalCryPlayer"]["levels"]["20"]["stats"][W.INTIMIDATE] = 4000
     return snap
 
 
@@ -109,8 +106,11 @@ def test_a_marked_enemy_takes_more_and_hits_less():
     share = base.mark["marked_share"]
     extra = base.community.dps * base.mark["marked_s"] / 10 + base.mark["activations_per_cycle"] * base.mark["extra_damage_per_activation"] / 10
     assert more.dps == base.dps + extra / base.mark["cycle_s"]
-    meek = s.score_mark(crit_build(), bare(), M.Scenario(sc, stats=(("d", M.NO_CRIT, 1), ("d", M.ACCURACY, -50))))
+    meek = s.score_mark(crit_build(), bare(), M.Scenario(sc, stats=(("d", M.NO_CRIT, 1),)))
     assert meek.survival["total_hits"] > base.survival["total_hits"] and 0 < share < 1
+    evasive = replace(bare(), hit=replace(bare().hit, accuracy=20))
+    seen = [s.score_mark(crit_build(), evasive, M.Scenario(sc, stats=(("d", M.ACCURACY, v),))).survival["total_hits"] for v in (0, -90)]
+    assert seen[1] > seen[0]
 
 
 def test_freezing_mark_gives_its_buff_once_the_target_freezes():
@@ -136,58 +136,6 @@ def test_score_mark_refusals():
     assert "not a Mark" in s.score_mark(crit_build(), bare(), M.Scenario(("InfernalCryPlayer", 20))).reasons[0]
     with pytest.raises(TypeError):
         s.score_mark(crit_build(), bare(), ("SnipersMarkPlayer", 20))
-
-
-# ---------------------------------------------------------------- what a warcry gives any build
-
-def test_the_spans_of_a_cycle_refresh_an_effect_and_count_recent_uses():
-    timed = [{"seconds": F(3)}, {"seconds": F(4), "stacks": True}]
-    assert W.spans(timed, F(1), F(10)) == [(0, 1, ()), (1, 4, (0, 1)), (4, 5, (1,)), (5, 10, ())]
-    # A cycle of 3 s: the first effect is always on; a use counts for 4 s, so two count in the first second after each use.
-    assert W.spans(timed, F(1), F(3)) == [(0, 1, (0, 1)), (1, 2, (0, 1, 1)), (2, 3, (0, 1))]
-
-
-def test_a_warcry_with_an_effect_of_its_own_scores_a_skill_it_does_not_empower():
-    s, cry = make(), ("InfernalCryPlayer", 20)
-    got = s.score_warcry(build(), bare(), W.Scenario(cry))
-    assert got.status == "scored", got.reasons
-    plain, w = got.community.dps, got.warcry
-    assert w["empowered_uses"] == 0 and "Melee Attack" in w["empowered_parts"]["none"]
-    cycle = w["rotation"]["cycle_s"]
-    assert cycle == F(8019, 1000)
-    assert got.dps == plain * (cycle - F(8, 10) + 4 * F(1, 10)) / cycle      # 0.8 s of warcry, 4 s of 10% more damage taken
-    assert got.survival["total_hits"] > got.community.survival["total_hits"]
-    assert s.score_warcry(build(), bare(), W.Scenario(cry, stats=(("d", "warcry_speed_+%", 40),))).dps > got.dps
-    recent = s.score_warcry(build(), bare(), W.Scenario(cry, stats=(("d", W.PER_WARCRY, 20), ("d", W.PER_DIFFERENT, 10))))
-    assert recent.dps > got.dps and len(recent.consumed) == 2
-    foe = replace(bare(), enemy=Enemy(evasion=2000))
-    blind = s.score_warcry(build(), foe, W.Scenario(cry, stats=(("d", W.BLIND, 1),)))
-    assert blind.dps > s.score_warcry(build(), foe, W.Scenario(cry)).dps
-    weak = s.score_warcry(build(), bare(), W.Scenario(cry, stats=(("d", W.DEBILITATE, 1),)))
-    assert weak.survival["total_hits"] > got.survival["total_hits"]
-    heal = s.score_warcry(build(), bare(), W.Scenario(cry, stats=(("d", "restore_life_on_warcry_%", 100),)))
-    assert heal.survival["recovered_per_s"]["Life"] > 0 and heal.survival["life_left"] >= 0
-
-
-def test_a_warcry_waits_for_its_longest_effect_when_it_empowers_nothing():
-    s, fast = make(), (("d", "warcry_cooldown_speed_+%", 700),)
-    got = s.score_warcry(build(), bare(), W.Scenario(("InfernalCryPlayer", 20), stats=fast))
-    assert got.warcry["cooldown_us"] < 4_000_000 and got.warcry["rotation"]["cycle_s"] == 4
-    heal = s.score_warcry(build(), bare(), W.Scenario(("InfernalCryPlayer", 20), stats=fast + (("d", "restore_life_on_warcry_%", 5),)))
-    assert heal.warcry["rotation"]["cycle_s"] == F(heal.warcry["cooldown_us"], 10 ** 6)
-
-
-def test_lunar_blessing_gains_cold_for_its_duration_and_the_declared_rage():
-    s, cry = make(), ("WolfLunarBlessingPlayer", 20)
-    got = s.score_warcry(build(), bare(), W.Scenario(cry))
-    (e,) = got.warcry["effects"]
-    assert e["seconds"] == 5 and e["gain"] == (("DamageGainAsCold", 59),) and got.dps > got.community.dps * F(21, 22)
-    long = s.score_warcry(build(), bare(), W.Scenario(cry, stats=(("d", "warcry_duration_+%", 20), ("d", W.BUFF_EFFECT, 50)), rage=10))
-    assert long.warcry["effects"][0]["seconds"] == 8 and long.warcry["effects"][0]["gain"] == (("DamageGainAsCold", 89),)  # 88.5
-    quick = s.score_warcry(build(), bare(), W.Scenario(cry, stats=(("d", "warcry_cooldown_speed_+%", 40),)))
-    assert quick.dps > got.dps and quick.warcry["rotation"]["cycle_s"] < got.warcry["rotation"]["cycle_s"]
-    both = s.score_warcry(build(counts={W.WORDS: 1}), bare(), W.Scenario(cry))
-    assert both.status == "refused" and "counts it itself" in both.reasons[0]
 
 
 # ---------------------------------------------------------------- curses on hit, area, a cursed target
@@ -321,7 +269,7 @@ def test_a_stat_is_claimed_once_and_declared_ones_are_named_so():
     import coverage_map as cm
     modeled, partial, sup, sup_partial, declared = cm.curse_warcry_claims()
     assert not set(modeled) & set(partial) and not set(modeled) & set(declared) and not set(partial) & set(declared) and not set(sup) & set(sup_partial)
-    assert {S.EFFECT, S.DURATION} <= set(declared) and S.REFLECTED in modeled and M.EFFECT in modeled and "warcry_speed_+%" in modeled
+    assert {S.EFFECT, S.DURATION} <= set(declared) and S.REFLECTED in modeled and M.EFFECT in modeled and "warcry_speed_+%" in partial
     got, part = cm.curse_warcry_skill_claims(["Mark"], [M.DURATION_BASE, M.CRIT_BONUS, "number_of_marks_allowed_per_type"])
     assert set(got) == {M.DURATION_BASE, M.CRIT_BONUS} and not part
     got, part = cm.curse_warcry_skill_claims(["Mark"], [M.DURATION_BASE, M.FREEZE_MORE])

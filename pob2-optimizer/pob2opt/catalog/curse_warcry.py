@@ -7,8 +7,7 @@ stored uses (`GrantedEffectsPerLevel`). For a warcry it keeps the kind of skill 
 `warcry_empowers_per_X_monster_power` in the skill's own description file ("Empowers one [Attack] per ...", "one [Slam]"). It keeps the
 skills that carry `cannot_be_empowered_by_warcries`, and parses these keyword texts (`KeywordPopups`): Warcry (what a warcry empowers),
 Power (monster Power by rarity), Slow (less slow effect by rarity and the floor of a slowed monster's speed), Intimidate (damage taken and dealt),
-CriticalWeakness (crit chance per stack, stacks, seconds), DarkWhispers (curse magnitude per stack, stacks), Pacify, Debilitate, Blind, Recently and Curse
-(how many curses one target can have).
+CriticalWeakness (crit chance per stack, stacks, seconds) and Curse (how many curses one target can have).
 
 `combat.curses`, `combat.marks`, `combat.self_curses` and `combat.warcries` read it. The arithmetic of curse duration, curse activation delay, warcry speed and the empowered
 count is in the executable; those rules are written there with their addresses.
@@ -23,17 +22,11 @@ from . import client_stats, skill_buffs, stat_text
 
 SCHEMA = "catalog.curse_warcry/2"  # 2: mark skills and the keyword texts of `DEBUFFS`
 KINDS = ("AppliesCurse", "Mark", "Warcry")
-POPUPS = ("Warcry", "Power", "Slow", "Intimidate", "CriticalWeakness", "DarkWhispers", "Pacify", "Curse", "Debilitate", "Blind", "Recently")
+POPUPS = ("Warcry", "Power", "Slow", "Intimidate", "CriticalWeakness", "Curse")
 # Keyword text -> ((pattern, names of its numbers), ...). A text that no longer says this refuses the snapshot.
 DEBUFFS = {"Intimidate": ((r"inflicts (\d+)% increased damage taken and (\d+)% reduced damage dealt", ("taken_percent", "dealt_less_percent")),),
            "CriticalWeakness": ((r"to have \+(\d+)% to .*?Chance, and can stack up to (\d+) times", ("total_crit_percent", "most")),
-                                (r"each stack lasts for (\d+) seconds", ("seconds",))),
-           "DarkWhispers": ((r"have (\d+)% increased Curse Magnitudes for each", ("curse_magnitude_percent",)),
-                            (r"maximum of (\d+) Dark Whispers", ("most",))),
-           "Pacify": ((r"Pacified Enemies cannot deal damage", ()),),
-           "Debilitate": ((r"(\d+)% reduced damage dealt\. Unless specified, Debilitate lasts (\d+) second", ("dealt_less_percent", "seconds")),),
-           "Blind": ((r"causes (\d+)% less Accuracy Rating and Evasion Rating, and lasts for (\d+) seconds", ("less_percent", "seconds")),),
-           "Recently": ((r"past (\d+) seconds", ("seconds",)),)}
+                                (r"each stack lasts for (\d+) seconds", ("seconds",)))}
 RARITIES = ("normal", "magic", "rare", "unique")
 EMPOWER_STAT = "warcry_empowers_per_X_monster_power"
 NO_EMPOWER = "cannot_be_empowered_by_warcries"
