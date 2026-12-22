@@ -22,7 +22,7 @@ def test_stats_count_by_how_their_gems_are_scored():
     got = {k: v[0] for k, v in gc.stat_claims(REC).items()}
     assert got["spell"] == "modeled" and got["trap"] == got["mark"] == "partial" and "bow" not in got and "supported_fire" not in got
     assert got[gl.CORRUPTED] == "modeled_declared"  # the build record does not say which gems are corrupted
-    assert got[gl.LINEAGE] == "modeled"
+    assert got[gl.LINEAGE] == got[gl.SLOTS] == "partial"
     assert got[gl.JEWEL_LEVEL] == got[gl.JEWEL_SKILL] == "partial"  # unique jewels are refused by the jewel reader
     assert got[gl.QUALITY] == "partial" and "2 scored gems (of 12" in gc.stat_claims(REC)[gl.QUALITY][2]
 

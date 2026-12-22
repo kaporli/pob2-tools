@@ -67,19 +67,23 @@ def carrier(snapshot, effect):
     return found[0]
 
 
+def _worn(build):
+    """The sources of granted skills the build holds, named as the granted skills snapshot does."""
+    return ({f"node/{n}" for n in build.nodes} | {f"base/{i['base_id']}" for i in build.items}
+            | {f"mod/{m['mod_id']}" for i in build.items for m in i["mods"]})
+
+
 def _granted(scorer, build, inputs, snapshot, gem):
     """The level of the main skill from what grants it (needs the granted skills snapshot)."""
     granted = getattr(scorer, "granted", None)
     if granted is None:
         raise ValueError("a granted main skill needs the granted skills snapshot")
     source = inputs.granted
-    kind, _, name = source.partition("/")
+    kind = source.partition("/")[0]
     found = [g for g in granted["grants"] if g["source"] == source]
     if not any(build.skill == e["effect_id"] for g in found for e in g["effects"]):
         raise ValueError(f"{source} does not grant {build.skill}")
-    worn = {"node": lambda: name in {str(n) for n in build.nodes}, "base": lambda: name in {i["base_id"] for i in build.items},
-            "mod": lambda: name in {m["mod_id"] for i in build.items for m in i["mods"]}}
-    if kind not in worn or not worn[kind]():
+    if source not in _worn(build):
         raise ValueError(f"{source} is not in the build")
     if kind != "mod":
         if inputs.granted_level is not None:
@@ -130,7 +134,9 @@ def resolve(scorer, build, inputs=None):
     gem = carrier(snap, build.skill)
     skills = [(gem, build.supports)] + [(b.effect, b.supports) for b in build.buffs]
     skills += [(r.effect, r.supports) for r in build.reservations if r.effect not in {b.effect for b in build.buffs}]
-    problems = gl.socketing(snap, skills, raw)
+    worn = _worn(build)
+    free = {e["effect_id"] for g in (getattr(scorer, "granted", None) or {"grants": ()})["grants"] if g["source"] in worn for e in g["effects"]}
+    problems = gl.socketing(snap, skills, raw) + gl.slots(snap, {effect for effect, _ in skills} - free, raw)
     problems += [f"{s} cannot support {effect}" for effect, supports in skills
                  for s in gl.misfits(snap, supports, [set(scorer.replay.skill_tags(e)) for e in
                                                 (effect, *snap["gems"].get(effect, {}).get("carries", ()))])]
@@ -171,12 +177,15 @@ def resolve(scorer, build, inputs=None):
                 copies[s] = copies.get(s, 0) + 1
     if any(n > 1 for n in copies.values()):
         read |= {r for r in raw if r[1] == gl.LINEAGE}
-    mine = gl.level_stats(snap) | {gl.QUALITY, gl.ALT_QUALITY, gl.LINEAGE, *gl.COLOUR_STATS, *gl.CONNECTED_STATS}
+    if gl.slots(snap, {effect for effect, _ in skills} - free, []):
+        read |= {r for r in raw if r[1] == gl.SLOTS}
+    mine = gl.level_stats(snap) | {gl.QUALITY, gl.ALT_QUALITY, gl.LINEAGE, gl.SLOTS, *gl.COLOUR_STATS, *gl.CONNECTED_STATS}
     given = [r for r in raw if r[1] in mine] + [(f"support:{s}", st, v) for _, supports in skills for s, n in supports
                                                 for st, v in gl.support_stats(snap, s, n)]
     why_quality = "no quality stat of the gem is read by the score" + (": " + ", ".join(st for st, _ in unread) if unread else "")
     skipped = [(*r, why_quality if r[1] in (gl.QUALITY, gl.ALT_QUALITY, gl.SUPPORT_QUALITY)
                 else "no lineage support is socketed twice" if r[1] == gl.LINEAGE
+                else "the build does not need the extra skill slots" if r[1] == gl.SLOTS
                 else "the condition on the other supports does not hold" if r[1] in gl.BY_COUNT
                 else "too few support gems of the colour" if r[1] in gl.COLOUR_STATS or r[1] in gl.CONNECTED_STATS
                 else "reaches no gem of the build") for r in given if tuple(r) not in read]

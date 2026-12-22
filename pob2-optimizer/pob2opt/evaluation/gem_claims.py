@@ -44,7 +44,7 @@ def stat_claims(rec):
     total = sum(r["gems"] for r in rec["quality"].values())
     out[gl.QUALITY] = out[gl.ALT_QUALITY] = "partial", (
         f"the quality is resolved; the score reads the quality stat of {read} scored gems (of {total} quality stats)")
-    out[gl.LINEAGE] = "modeled", ""
+    out[gl.LINEAGE] = out[gl.SLOTS] = "partial", "a limit: it decides whether the build is accepted, it is not a number in the score"
     out.update({s: ("modeled", "") for s in (*gl.COLOUR_STATS, *gl.CONNECTED_STATS)})
     out["maximum_mana_+%_if_10_blue_supports_socketed"] = "partial", "Mana is scored only in an opt-in model"
     return {s: (st, READER, why) for s, (st, why) in out.items()}

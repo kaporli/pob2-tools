@@ -32,6 +32,7 @@ JEWEL_SKILL, JEWEL_LEVEL = "unique_jewel_specific_skill_level_+_skill", "unique_
 QUALITY, SUPPORT_QUALITY = "all_skill_gem_quality_+", "supported_active_skill_gem_quality_%"
 ALT_QUALITY = "ascendancy_gemling_enable_thaumaturgy_quality_stats"
 LINEAGE = "lineage_support_gem_limit_+"
+SLOTS, BASE_SLOTS, MORE_SLOTS = "num_additional_skill_slots", 9, 3  # skill gem slots: 9, and up to 3 more
 SUPPORT_LEVEL = "supported_active_skill_gem_level_+"
 BY_COUNT = {SUPPORT_LEVEL + "_if_no_other_supports": 1, SUPPORT_LEVEL + "_if_one_other_support": 2,
             SUPPORT_LEVEL + "_if_two_other_supports": 3}  # stat: the number of supports on the skill, itself included
@@ -265,6 +266,15 @@ def colour_words(snapshot, skills, main, other=()):
     own = colours(snapshot, main)
     return (frozenset(w for w, need in COLOUR_STATS.values() if all(total[c] >= n for c, n in need.items())),
             {w: own[c] for w, c in CONNECTED_STATS.values()})
+
+
+def slots(snapshot, gems, raw):
+    """What stops the build from holding these skill gems (effect ids of gems no item or node grants): a list of reasons. A build with a
+    meta gem is not judged: skills socketed in it take no slot of their own, and the build record does not say which."""
+    limit = BASE_SLOTS + min(MORE_SLOTS, max(0, sum(v for _, st, v in raw if st == SLOTS)))
+    kinds = {g: snapshot["gems"].get(g, {}).get("type") for g in gems}
+    n = 0 if "meta" in kinds.values() else sum(k == "active" for k in kinds.values())
+    return [f"{n} skill gems, the build has {limit} skill slots"] if n > limit else []
 
 
 def socketing(snapshot, skills, raw):

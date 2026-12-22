@@ -320,3 +320,11 @@ def test_socketed_runes_and_cores_are_read(monkeypatch):
     assert gem_score.socket_stats(sc, build) == [("item:Helmet:socket0:core", gl.ALL, 1), ("item:Helmet:socket1:core", "curse_all", 2)]
     assert seen == {"bonded": True} and gem_score.score_gems(sc, build, None).dps == 11
     assert gem_score.socket_stats(sc, BUILD) == []
+
+
+def test_skill_slots_are_nine_and_up_to_three_more():
+    snap = {"gems": {**{f"s{i}": {"type": "active"} for i in range(13)}, "m": {"type": "meta"}, "sup": {"type": "support"}}}
+    ten, all13 = [f"s{i}" for i in range(10)], [f"s{i}" for i in range(13)]
+    assert gl.slots(snap, ten, []) == ["10 skill gems, the build has 9 skill slots"]
+    assert gl.slots(snap, ten[:9] + ["sup"], []) == [] == gl.slots(snap, ten, [("n", gl.SLOTS, 1)]) == gl.slots(snap, [*ten, "m"], [])
+    assert gl.slots(snap, ten, [("n", gl.SLOTS, -2)]) and "12 skill slots" in gl.slots(snap, all13, [("n", gl.SLOTS, 9)])[0]

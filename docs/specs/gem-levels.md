@@ -19,16 +19,19 @@ Own words; RVAs are functions. Stat indices are `Stats` data row + 1.
 | Quality = the gem's + `all_skill_gem_quality_+` (not for a support) + the supports' `supported_active_skill_gem_quality_%`. A stat is worth trunc(permille x quality / 1000) | 0x290b7b0, 0x290b1d0 |
 | The alternate quality stats count when `ascendancy_gemling_enable_thaumaturgy_quality_stats` is set | 0x290b1d0 |
 | Copies of one lineage support over all skills: at most 1 + max(0, `lineage_support_gem_limit_+`); six support positions per gem | 0x213dc10 (stat at 0x213e6e1) |
+| Skill gem slots: nine, and one more per `num_additional_skill_slots`, clamped to 0 .. 3 | slot test 0x22a49a0, stat read in 0x22a35b0 |
 | Coloured supports: at least 5 for the maximum resistance stats, at least 10 for Life | 0x271dc4a, 0x2645c49 |
 | Level of a gem with no level of its own: the highest level up to the natural maximum whose player level requirement (`ItemExperiencePerLevel`) is met | 0x290bbe0; used for the inherent skills of a base item in 0xb19530 |
 
 ## What the score does
 
-1. Reads the level stats of nodes, items and jewels (`ClientScorer.raw_stats`) by stat id and the level stats of the supports.
+1. Reads the level stats of nodes, items and jewels (`ClientScorer.raw_stats`) by stat id, those of socketed runes and soul cores
+   (`catalog.gear.item_modifiers`, needs the socketables snapshot; `raw_stats` does not list them) and the level stats of the supports.
 2. Resolves the main skill, every `Build.buffs` skill and every `Build.reservations` skill, and the level of the supports that copy theirs.
 3. Hands the resolved build to the ordinary models with `Build.level_final`, so the round 3 level rows are not added a second time.
 4. Supports that carry only level and quality stats leave the hit request: they are read here. A level support whose type lists do not fit the
-   skill refuses, and so does a lineage support socketed too often.
+   skill refuses, and so do a lineage support socketed too often and more skill gems than slots. Skills the worn items and nodes grant
+   take no slot; a build with a meta gem is not judged, because the record does not say which skills sit in it.
 5. Quality stats the hit model has a row for (attack, cast and skill speed, more damage) and cooldown recovery change the score; the others are
    listed in `skipped` with their id.
 6. Coloured support counts set the condition words and counts of the lexicon rows ("if you have at least 5 Red Support Gems Socketed", "per
@@ -57,7 +60,12 @@ also gives `strength_`, `dexterity_` and `intelligence_skill_gem_level_+` to eve
 ## Open
 
 - Quality stats with no consumer (most of them), and quality of buff, reservation and support gems.
-- The family rule of supports (two supports of one family) and `num_additional_skill_slots`: the check was not found in the code.
+- The family rule of supports (two supports of one family): the check was not found in the code.
 - The meta gem half of "Connected".
-- `local_socketed_*`, `local_display_socketed_gems_*` and `local_display_grants_*`: stats of gems socketed in items. No record says yet that they are dead.
+- The three skill slots after the extra ones (12 to 14) hang on something else the actor has (0x22a49a0); not traced, not counted.
+- Stats of gems socketed in items. Stat index, by id: `local_display_socketed_gems*` 182 ids without a code reference and 1 in a data array only;
+  `local_display_grants*` 79 without a reference; `local_socketed_*` 50 without a reference and 2 with one (`local_socketed_items_effect_+%`,
+  `local_socketed_augments_have_no_effect`, which are about runes). No reference by id is not proof that they do nothing: they stay missing.
+- The unique jewel pair is resolved, but only unique jewels carry it and `catalog.jewels` refuses unique jewels: partial.
+- Level stats on conqueror modifiers (warcry, wind): that modifier domain is not in the gear index.
 - The cost multiplier of Dialla's Desire (90%) is not charged by the opt-in mana report.
