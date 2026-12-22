@@ -380,6 +380,15 @@ def leech_claims():
     return leech.claims(), leech.partial_claims()
 
 
+def ascendancy_claims():
+    """{stat id: (status, reader, reason)} of the opt-in ascendancy and keystone rules (`combat.ascendancy`, `ClientScorer.ascendancy`, #381).
+    They only raise a stat no other model reads as a number: see `analyse`."""
+    from pob2opt.combat import ascendancy
+    return {**{s: ("partial", *v) for s, v in ascendancy.partial_claims().items()},
+            **{s: ("modeled", r, "") for s, r in ascendancy.claims().items()},
+            **{s: ("modeled_declared", *v) for s, v in ascendancy.declared_claims().items()}}
+
+
 def delivery_claims():
     """(modeled, partial, skill, support): the stats the opt-in delivery model (`combat.delivery`, `ClientScorer.score_delivery`, #361)
     consumes. modeled: {stat id: reader}; partial, skill and support: {stat id: (reader, reason)}. A stat read only in a case (a skill
@@ -387,6 +396,9 @@ def delivery_claims():
     from pob2opt.combat import delivery
     return (delivery.claims(), delivery.partial_claims(), {x: (delivery.READER, delivery.SKILL_ONLY) for x in delivery.SKILL_STATS},
             {x: (delivery.READER, delivery.SUPPORT_ONLY) for x in delivery.SUPPORT_STATS})
+
+
+RANK = {"partial": 1, "modeled_declared": 2, "modeled": 3}  # a claim of `ascendancy_claims` replaces only a lower status
 
 
 def family_of(stat, text=""):
@@ -562,6 +574,7 @@ def analyse(data, lex_version=2):
     stun_modeled, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
+    claims_ascendancy = ascendancy_claims()
     keystone = data["keystones"]
     units, entities = [], []
     memo = {}
@@ -600,6 +613,8 @@ def analyse(data, lex_version=2):
                               "keystone rules" if k["status"] != "refused" else "", k["reason"])
             else:
                 memo[stat] = classify_derived(stat, rows, base_texts, lex)
+            if RANK.get(claims_ascendancy.get(stat, ("",))[0], 0) > RANK.get(memo[stat][0], 0):
+                memo[stat] = claims_ascendancy[stat]
         return memo[stat]
 
     def unit(category, entity, group, stat, status, reader, reason):
@@ -750,8 +765,11 @@ def analyse(data, lex_version=2):
             if n["kind"] == "keystone" and stat in keystone:
                 k = keystone[stat]
                 st = {"modeled": "modeled", "partial": "partial"}.get(k["status"], "missing")
+                rd, why = "keystone rules" if st != "missing" else "", k["reason"]
+                if RANK.get(claims_ascendancy.get(stat, ("",))[0], 0) > RANK.get(st, 0):
+                    st, rd, why = claims_ascendancy[stat]
                 units.append({"category": "passives", "entity": n["id"], "group": group, "stat": stat, "status": st,
-                              "reader": "keystone rules" if st != "missing" else "", "reason": k["reason"],
+                              "reader": rd, "reason": why,
                               "family": family_of(stat, k["reason"] + " " + words.get(stat, ""))[0]})
                 continue
             if stat in flask_global:
