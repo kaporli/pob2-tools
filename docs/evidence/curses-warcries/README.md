@@ -18,7 +18,15 @@ with neither a node nor a wearable mod is tried as a declared row.
 
 ## Coverage
 
-COVERAGE_TABLE
+| | Before (main at 00d4ba2) | After |
+|---|---|---|
+| Family "curses, marks and warcries" as recorded | 13 of 559 (2.33%) | 120 of 674 (17.80%) |
+| Same family with the warcry skills moved in, no new claim | 13 of 674 (1.93%) | 120 of 674 (17.80%) |
+| "triggers and meta skills" | 74 of 1281 (5.78%) | 74 of 1166 (6.35%) |
+| Overall modeled | 8891 of 28867 (30.80%) | 8999 of 28867 (31.17%) |
+| Overall partial | 1243 | 1336 |
+| Overall modeled_declared | 231 | 231 |
+| Balanced | 25.79% | 26.21% |
 
 * The units of 9 warcry skills (115) moved here from "triggers and meta skills": they carry `EmpowersOtherSkill` but are used by hand. That lowers this family's
   share from 13/559 to 13/674 before any claim, and raises the triggers family's share with nothing newly modeled there.
@@ -40,4 +48,5 @@ No item is recorded as server-side.
 
 ## Default unchanged
 
-DIGEST_LINE
+Parity `scripts/check_client_score.py` (command of `docs/evidence/P07/coverage-gap-cfbc04d/README.md`): records
+`cdcf70147649642d66773b6749ca41c5430710f19572cf6f9bdd2f78d0c62ce5`.
