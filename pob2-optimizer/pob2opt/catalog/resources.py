@@ -1,12 +1,14 @@
 """Glory, Combo, Infusion, Remnant and Darkness rules of the client (#375).
 
-Reads the `GameConstants` rows and the `KeywordPopups` texts that state the numbers of each resource, and the stat sets of every player
+Reads the `GameConstants` rows and the `KeywordPopups` texts the numbers of each resource were read from, and the stat sets of every player
 skill and support that holds a stat of the resource vocabulary (`combat.resources.VOCAB`): constants, implicit flags, the stats of each
 gem level, the use time and the cooldown. A support keeps all its stats, so the score can name what it does not read. The stat set an
 Infusion adds to or swaps for a skill's hit is named by `INFUSED_SETS`; the capture finds its part number. See docs/specs/resources.md.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 
 from ..chayula.client import read_files
@@ -16,7 +18,16 @@ SCHEMA = "catalog.resources/1"
 GAME = ("BaseMaximumInfusionCount", "BaseInfusionDurationMs", "InfusionRemnantBaseDuration", "BaseMaximumDarkness",
         "BaseDarknessDecayDelayMs", "BaseDarknessLossPerMinute", "BaseMoreDamagePerDarkness", "BaseDarknessFromRemnants",
         "BaseComboStacksDecayDelayMs")
-POPUPS = ("Glory", "Combo", "ElementalInfusion", "VerisiumInfusion", "Darkness", "Power")
+# SHA-256 of the plain text of each keyword row the numbers of `RULES` were read from: a changed text is refused, to be read again
+POPUPS = {"Glory": "4485a6efb2fc4dd5eaf36529b0eb0d4ef5ba746b0b19e7cfa27b10081f1b8106",
+          "Combo": "13289266c98f44414ed585f3a94458abf1018c8921263578fc1d20741e36a906",
+          "ElementalInfusion": "0a6378f7935a83cc18d065260f4a5b3c9003c076bbc3041f9a40930e8d5c0b4f",
+          "VerisiumInfusion": "daabb82d7bcf5cff0c0408c1d5a0b58ef25f2f13b3a453535d1c0e71298638a8",
+          "Darkness": "5147197f86f51ea6cd09b24ea37759e42da6b85e072b128a25d6eeee92346c09",
+          "Power": "48fefbf9ee4a16299f1a4931ee29a43a346b9e1eca7999f24001095088d79572"}
+RULES = {"glory": {"interval_s": "0.5", "idle_loss_per_s": 2, "idle_after_s": 15}, "combo": {"decay_s": 6},
+         "infusion": {"duration_s": 20, "maximum": 3}, "darkness": {"more_pct": 2, "maximum": 30, "decay_after_s": 30},
+         "power": {"Normal": 1, "Magic": 2, "Rare": 5, "Unique": 20}}
 GENERATES = "GeneratesInfusion"  # the skill type of the skills that give Infusions; `GeneratesRemnants`: through a Remnant
 CONSUMES = "ConsumesInfusion"
 KEEP = ("base_skill_effect_duration",)  # kept beside the vocabulary: how long a use of the skill lasts
@@ -42,32 +53,16 @@ def _plain(text):
     return re.sub(r"\s+", " ", re.sub(r"\[[^\]|]*\|([^\]]*)\]", r"\1", text).replace("[", "").replace("]", "")).strip()
 
 
-def _find(pattern, texts, name):
-    m = re.search(pattern, texts[name])
-    if not m:
-        raise ValueError(f"KeywordPopups {name}: the text no longer matches {pattern!r}")
-    return m
-
-
-def parse_popups(popups):
-    """The numbers of the keyword texts (pure). A text that no longer states one is refused."""
-    absent = [p for p in POPUPS if not popups.get(p)]
+def check_popups(popups, digests=None):
+    """`RULES`, when every keyword text is still the one its numbers were read from (pure). digests: {row id: SHA-256 of the plain text}."""
+    digests = POPUPS if digests is None else digests
+    absent = [p for p in digests if not popups.get(p)]
     if absent:
         raise ValueError(f"KeywordPopups rows not in the client: {absent}")
-    t = {k: _plain(popups[k]) for k in POPUPS}
-    interval = _find(r"generate Glory once every ([\d.]+) seconds per monster", t, "Glory")
-    idle = _find(r"lose (\d+) Glory per second if they haven't gained Glory in the past (\d+) seconds", t, "Glory")
-    _find(r"cannot gain Glory for a Skill while any instance of that Skill is active unless that Skill is a Banner", t, "Glory")
-    combo = _find(r"gain Combo when you Strike Enemies, and lose all Combo if they do not gain any Combo for (\d+) seconds", t, "Combo")
-    infusion = _find(r"grants you the Infusion for (\d+) seconds or until it is Consumed.*up to (\d+) of each", t, "ElementalInfusion")
-    _find(r"can be used instead of any of the Elemental Infusions\. Skills will prioritise using non-Verisium Infusions", t, "VerisiumInfusion")
-    dark = _find(r"Ambushing Attacks expend all of your Darkness to deal (\d+)% more damage per Darkness expended\. By default you have (\d+) "
-                 r"maximum Darkness, and Darkness only decays if you do not gain any for (\d+) seconds", t, "Darkness")
-    power = _find(r"Normal: (\d+) Magic: (\d+) Rare: (\d+) Unique monsters always have (\d+) Power", t, "Power")
-    return {"glory": {"interval_s": interval[1], "idle_loss_per_s": int(idle[1]), "idle_after_s": int(idle[2])},
-            "combo": {"decay_s": int(combo[1])}, "infusion": {"duration_s": int(infusion[1]), "maximum": int(infusion[2])},
-            "darkness": {"more_pct": int(dark[1]), "maximum": int(dark[2]), "decay_after_s": int(dark[3])},
-            "power": dict(zip(("Normal", "Magic", "Rare", "Unique"), map(int, power.groups())))}
+    changed = [p for p, d in digests.items() if hashlib.sha256(_plain(popups[p]).encode()).hexdigest() != d]
+    if changed:
+        raise ValueError(f"KeywordPopups texts changed, read their rules again: {changed}")
+    return json.loads(json.dumps(RULES))
 
 
 def _agree(rules, game):
@@ -83,13 +78,15 @@ def _agree(rules, game):
             raise ValueError(f"{name}: the keyword text says {text}, GameConstants {value}")
 
 
-def build(tables, vocab):
-    """The snapshot from the client tables (pure). vocab: the stat ids the model reads (`combat.resources.VOCAB`)."""
+def build(tables, vocab, duration=(), digests=None):
+    """The snapshot from the client tables (pure). vocab: the stat ids the model reads (`combat.resources.VOCAB`). duration: the stat ids of
+    the general skill effect duration (`combat.curses.DURATION_READ`), kept beside them. digests: see `check_popups`."""
     stats = [r["Id"] for r in tables["Stats"]]
-    missing = sorted(set(vocab) - set(stats))
+    missing = sorted({*vocab, *duration} - set(stats))
     if missing:
         raise ValueError(f"stat ids not in the client: {missing}")
     want = set(vocab)
+    keep = {*want, *KEEP, *duration}
     kinds = [r["Id"] for r in tables["ActiveSkillType"]]
     sets = tables["GrantedEffectStatSets"]
     levels, cooldowns = {}, {}
@@ -110,7 +107,7 @@ def build(tables, vocab):
             s = sets[n]
             own = {"id": s["Id"], "constants": {stats[a]: v for a, v in zip(s["ConstantStats"], s["ConstantStatsValues"])},
                    "implicit": sorted(stats[a] for a in s["ImplicitStats"]), "levels": levels.get(n, {})}
-            found = found or bool(want & (set(own["constants"]) | set(own["implicit"]) | {k for lv in own["levels"].values() for k in lv}))
+            found = found or bool((keep if e["IsSupport"] else want) & (set(own["constants"]) | set(own["implicit"]) | {k for lv in own["levels"].values() for k in lv}))
             rows.append(own)
         types = [kinds[t] for t in tables["ActiveSkills"][e["ActiveSkill"]]["ActiveSkillTypes"]] if e["ActiveSkill"] is not None else []
         if not found and e["Id"] not in INFUSED_SETS and GENERATES not in types:
@@ -119,7 +116,6 @@ def build(tables, vocab):
             supports[e["Id"]] = {"allowed": [kinds[t] for t in e["AllowedActiveSkillTypes"]],
                                  "excluded": [kinds[t] for t in e["ExcludedActiveSkillTypes"]], "sets": rows}
             continue
-        keep = want | set(KEEP)
         for own in rows:
             own["constants"] = {k: v for k, v in own["constants"].items() if k in keep}
             own["implicit"] = [k for k in own["implicit"] if k in keep]
@@ -147,16 +143,17 @@ def build(tables, vocab):
             raise ValueError(f"GameConstants {g}: not a whole number")
         game[g] = value // divisor
     popups = {r["Id"]: r["Definition"] for r in tables["KeywordPopups"] if r["Id"] in POPUPS}
-    rules = parse_popups(popups)
+    rules = check_popups(popups, digests)
     _agree(rules, game)
     return {"schema": SCHEMA, "game": game, "rules": rules, "skills": skills, "supports": supports, "infused": infused,
             "vocab": sorted(want)}
 
 
 def capture(install, tools):
+    from ..combat.curses import DURATION_READ
     from ..combat.resources import VOCAB
     build_id, versions, digest, raw = read_files(install, tools, (), TABLES)
-    return {**build(raw["tables"], VOCAB), "sources": {"steam_build": build_id, "tools": versions, "schema_sha256": digest,
+    return {**build(raw["tables"], VOCAB, DURATION_READ), "sources": {"steam_build": build_id, "tools": versions, "schema_sha256": digest,
                                                        "files": raw["files"], "bundles": raw["bundles"]}}
 
 

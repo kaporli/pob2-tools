@@ -3,8 +3,8 @@
     python scripts/exe_resource_stats.py --index <stat_index.sqlite> --json out.json
 
 The index (`scripts/exe_stat_index.py`, #374) holds every reference to a `Stats` row in the executable. This lists the player stats whose id
-names Glory, Combo, Infusion, Remnant, Darkness or Eclipse, and the vocabulary of `combat.resources`, with their status, and the functions
-that read the vocabulary. "no reference found" means the client has no code for the stat by name: it can still be applied by the server, or read
+names Glory, Combo, Infusion, Remnant, Darkness or Eclipse, and the vocabulary of `combat.resources`, by status, and names the stats of the
+vocabulary without a reference. The functions of one stat: `scripts/exe_stat_index.py stat <id>`. "no reference found" means the client has no code for the stat by name: it can still be applied by the server, or read
 through data. The database is opened read only.
 """
 import argparse
@@ -27,20 +27,16 @@ def main(argv=None):
     ap.add_argument("--json", type=Path, required=True)
     args = ap.parse_args(argv)
     db = sqlite3.connect(f"file:{args.index.resolve().as_posix()}?mode=ro", uri=True)
-    calc = dict(db.execute("select idx, calc from derived"))
-    readers = {}
-    for stat, func in db.execute("select distinct stat, func from refs order by stat, func"):
-        readers.setdefault(stat, []).append(hex(func) if func else None)
-    rows = [{"stat": s, "index": i, "status": status, "calc": hex(calc[i]) if calc.get(i) else None, "functions": readers.get(i, [])[:12],
-             "read_by_the_model": s in VOCAB}
-            for i, s, status in db.execute("select idx, id, status from stats order by id") if s in VOCAB or (NAMES.search(s) and not SKIP.search(s))]
-    by_status = {}
-    for r in rows:
-        by_status.setdefault(r["status"], []).append(r["stat"])
-    args.json.write_text(json.dumps({"stats": len(rows), "by_status": {k: len(v) for k, v in sorted(by_status.items())},
-                                     "no_reference": by_status.get("no reference found", []), "rows": [r for r in rows if r["read_by_the_model"]]}, indent=1) + "\n",
-                         encoding="utf-8", newline="\n")
-    print({k: len(v) for k, v in by_status.items()})
+    rows = [(s, status) for s, status in db.execute("select id, status from stats order by id")
+            if s in VOCAB or (NAMES.search(s) and not SKIP.search(s))]
+
+    def count(rows):
+        return {k: sum(status == k for _, status in rows) for k in sorted({status for _, status in rows})}
+    model = [r for r in rows if r[0] in VOCAB]
+    out = {"stats": len(rows), "by_status": count(rows), "read_by_the_model": {"stats": len(model), "by_status": count(model),
+           "no_reference": [s for s, status in model if status == "no reference found"]}}
+    args.json.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(out["by_status"], out["read_by_the_model"]["by_status"])
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(_
 from test_client_score import bare, build, scorer  # noqa: E402
 
 from pob2opt.combat import resources as res, uptime  # noqa: E402
+from pob2opt.evaluation.resource_score import glory_rate  # noqa: E402
 
 ANY_HIT = ("node", res.COMBO_ANY_HIT, 1)
 RULES = {"glory": {"interval_s": "0.5", "idle_loss_per_s": 2, "idle_after_s": 15}, "combo": {"decay_s": 6},
@@ -113,6 +114,7 @@ def test_glory_from_hits_pays_for_the_spender(engine, plain):
     got = engine.score_resources(build(), bare(), res.Scenario("glory", res.Use("fire", 1)))
     assert got.status == "scored", got.reasons
     gap = res.gated_interval(1 / plain.rate, 1, F(1, 2))  # 50% of 20 Power each: 4 gains for 40 Glory
+    got = engine.score_resources(build(), bare(), res.Scenario("glory", res.Use("fire", 1), always_spend=True))
     assert got.report["sources"][0]["glory"] == 10
     assert got.report["uses_per_s"] == pytest.approx(float(1 / (4 * gap + 1 / plain.rate)), rel=0.02)
     assert got.dps == pytest.approx(float(plain.dps), rel=1e-6)  # the spender is the same skill: nothing is gained or lost
@@ -120,9 +122,70 @@ def test_glory_from_hits_pays_for_the_spender(engine, plain):
 
 def test_glory_generation_and_rarity_change_the_rate(engine):
     def rate(**kw):
-        return engine.score_resources(build(), bare(), res.Scenario("glory", res.Use("fire", 1), **kw)).report["uses_per_s"]
+        return engine.score_resources(build(), bare(), res.Scenario("glory", res.Use("fire", 1), **kw)).report["available_per_s"]
     assert rate(stats=(("node", "glory_generation_+%", 100),)) > rate() > rate(rarity="Rare")
     assert rate(stats=(("node", res.KEEP_GLORY, 50),)) > rate()
+
+
+def test_100_tribute_raises_the_glory_generation(engine):
+    scenario = res.Scenario("glory", res.Use("fire", 1), stats=(("node", res.GENERATION_TRIBUTE, 50),))
+    got = [engine.score_resources(replace(build(), spirit_inputs=(("tribute", n),) if n else ()), bare(), scenario).report["generation_pct"]
+           for n in (0, 99, 100)]
+    assert got == [0, 0, 50]
+
+
+def test_a_use_that_costs_more_than_it_gives_is_not_made(engine, plain):
+    # the spender is the same skill with a support that takes 40% of its damage
+    engine.resources = {**SNAP, "supports": {"Weak": support(**{res.SUPPORT_MORE[0]: -40}), "Strong": support(**{res.SUPPORT_MORE[0]: 40})}}
+    try:
+        def run(name, **kw):
+            return engine.score_resources(build(), bare(), res.Scenario("glory", res.Use("fire", 1, ((name, 1),)), **kw))
+        weak, asked, strong = run("Weak"), run("Weak", always_spend=True), run("Strong")
+        more = [run("Weak", stats=(("node", s, 50),)).dps for s in (res.GENERATION[0], res.KEEP_GLORY, res.RETAIN_GLORY)]
+        better = [run("Strong", stats=(("node", s, 50),)).dps for s in (res.GENERATION[0], res.KEEP_GLORY, res.RETAIN_GLORY)]
+    finally:
+        engine.resources = SNAP
+    assert weak.dps == pytest.approx(float(plain.dps)) and weak.report["uses_per_s"] == 0 < weak.report["available_per_s"]
+    assert "no use" in weak.report["not_all_used"]
+    assert asked.dps < weak.dps and asked.report["uses_per_s"] == asked.report["available_per_s"]
+    assert strong.dps > plain.dps
+    assert all(x >= weak.dps for x in more) and all(x > strong.dps for x in better)  # a helpful stat never lowers the score
+
+
+def test_a_combo_rotation_below_the_main_skill_is_not_made(engine, plain):
+    engine.resources = {**SNAP, "supports": {"Weak": support(**{res.REQUIRED_COMBO[1]: 4, res.COMBO_MORE: -40})}}
+    try:
+        off, asked = (engine.score_resources(build(), bare(), combo(["Weak"], always_spend=x)) for x in (False, True))
+    finally:
+        engine.resources = SNAP
+    assert off.dps == pytest.approx(float(plain.dps)) and off.report["spender_uses_per_s"] == 0 and off.report["not_used"]
+    assert asked.dps == pytest.approx(float(plain.dps * F(4 * 100 + 60, 500)), rel=1e-3)
+
+
+@pytest.fixture
+def banner(engine):
+    flag = skill(["Banner"], stat_set({res.REQUIRED_GLORY: 40, "active_skill_generates_mp_%_glory_per_attack_hit": 50,
+                                       "base_skill_effect_duration": 10000}, [res.WHILE_ACTIVE]), use_ms=500)
+    engine.resources = {**SNAP, "skills": {**SNAP["skills"], "flag": flag}}
+    yield engine
+    engine.resources = SNAP
+
+
+def test_a_banner_has_a_glory_rate_and_no_dps_here(banner):
+    scenario = res.Scenario("glory", res.Use("flag", 1))
+    assert "glory_rate" in banner.score_resources(build(), bare(), scenario).reasons[0]
+    got = glory_rate(banner, build(), bare(), scenario)
+    assert (got["required"], got["use_s"], got["active_s"], got["every_s"]) == (40, 0.5, 10.032, 10.532)  # the duration ends on a server tick
+    assert 0 < got["uses_per_s"] <= 1 / 10.532 and got["glory_per_s"] > 0 and "dps" not in got
+    slow = replace(scenario, events={"attack_hit": 0.1})
+    rates = [glory_rate(banner, build(), bare(), replace(slow, stats=stats))["uses_per_s"] for stats in
+             ((), (("n", res.GENERATION_BANNER, 50),), (("n", res.EXPIRY_GLORY, 50),), (("n", res.PER_S_BANNER, 2),), (("n", res.KEEP_GLORY, 50),))]
+    assert all(x > rates[0] for x in rates[1:])
+    assert glory_rate(banner, build(), bare(), scenario, active_s=2)["every_s"] == 2.5  # the caller knows the duration
+    with pytest.raises(ValueError, match="needs no Glory"):
+        glory_rate(banner, build(), bare(), res.Scenario("glory", res.Use("nothing", 1)))
+    with pytest.raises(ValueError, match="Glory scenario"):
+        glory_rate(banner, build(), bare(), res.Scenario("darkness"))
 
 
 def test_glory_consumed_raises_attack_damage_for_six_seconds(engine, plain):
@@ -192,6 +255,35 @@ def test_an_ambush_expends_the_darkness_gained_since_the_last_one(engine, plain)
     assert half.dps == pytest.approx(float(plain.dps) * (0.5 + 0.5 * 1.20), rel=1e-3)
     full = engine.score_resources(build(), bare(), replace(scenario, events={"darkness_gained": 1000.0}, stats=(("node", "maximum_darkness", 10),)))
     assert full.report["expended"] == 40 and full.dps == pytest.approx(float(plain.dps) * 1.8, rel=1e-3)
+
+
+def test_an_ambush_finds_no_darkness_spent_when_the_last_one_is_old(engine, plain):
+    def run(per_s, *stats):
+        share = min(1.0, per_s / float(plain.rate))
+        return engine.score_resources(build(), bare(), res.Scenario("darkness", ambush_share=share, events={"darkness_gained": 1}, stats=stats))
+    chaos = ("node", res.CHAOS_PER_DARKNESS, 1)
+    assert run(1 / 16, chaos).report["chaos_damage"] == pytest.approx({"percent": 16, "uptime": 0.5, "ambush_percent": 0}, rel=1e-3)
+    near = run(1 / 4, chaos).report["chaos_damage"]
+    assert near["ambush_percent"] == near["percent"] in (7, 8) and near["uptime"] == 1
+
+
+@pytest.mark.parametrize("kinds", [("cold", "fire"), res.TYPES])
+def test_a_verisium_source_alone_infuses_a_skill_that_consumes_several_types(engine, plain, kinds):
+    firestorm = "firestorm_damage_+%_final_if_consumed_fire_infusion"
+    engine.resources = {**SNAP, "skills": {**SNAP["skills"], "fire": skill(["Attack"], stat_set({firestorm: 50}, [res.CONSUMES[t] for t in kinds]))}}
+    try:
+        def run(*stats, sources=(res.Source("bomb", 1, "verisium"),)):
+            return engine.score_resources(build(), bare(), res.Scenario("infusion", sources=sources, stats=stats))
+        got, implicit = run(), run(("item", res.VERISIUM_EVERY, 5), sources=())
+        assert got.status == "scored", got.reasons
+        assert sorted(got.report["consumes"]) == sorted(kinds)
+        assert 0 < got.report["share"]["fire"] < 1
+        assert got.dps == pytest.approx(float(plain.dps) * (1 + 0.5 * got.report["share"]["fire"]), rel=1e-3)
+        assert implicit.dps > plain.dps
+        assert run(("item", res.VERISIUM_EVERY, 5)).dps > got.dps
+        assert run(("node", res.INFUSION_DURATION, -100)).dps == pytest.approx(float(plain.dps))
+    finally:
+        engine.resources = SNAP
 
 
 def test_the_result_is_deterministic_and_carries_a_digest(engine):

@@ -18,7 +18,7 @@ from fractions import Fraction
 
 from ..catalog import resources as catalog
 from ..catalog.hit_supports import _matches
-from ..combat import resources as res, uptime
+from ..combat import curses, resources as res, uptime
 from ..domain.identity import content_hash
 
 SUFFIX = "+resources"
@@ -76,13 +76,15 @@ class _Run:
         self.scorer, self.enemy, self.scenario = scorer, enemy, scenario
         self.snap = scorer.resources
         self.used, self.unread = [], []
+        self.counts = {}  # attributes and declared tribute, for the terms per count
         self.tags = scorer.replay.skill_tags(build.skill)
         self.raw = list(scorer.raw_stats(build)) + [tuple(r) for r in scenario.stats]
         for skill, level in scenario.persistent:
             if skill not in self.snap["skills"]:
                 raise _Refuse(f"{skill}: the resources snapshot holds no such skill")
             self.raw += self.skill_rows(skill, level)
-        self.main_rows, hit = self._supports(self.tags, scenario.supports, build.supports)
+        worn = tuple(s for s in build.supports if s[0] in self.snap["supports"] and s not in scenario.supports)
+        self.main_rows, hit = self._supports(self.tags, (*scenario.supports, *worn), build.supports)
         self.build = replace(build, supports=tuple(build.supports) + hit)
 
     # -- rows
@@ -101,9 +103,9 @@ class _Run:
             if not _matches(entry["allowed"], entry["excluded"], set(tags), eid):
                 raise _Refuse(f"{eid} does not support this skill: the client's skill types do not admit it")
             for stat, value in sorted(catalog.at_level(entry, level).items()):
-                if stat in res.VOCAB:
+                if stat in res.VOCAB or stat in curses.DURATION_READ:
                     rows.append((f"support:{eid}", stat, value))
-                elif (eid, level) not in hit:
+                elif (eid, level) not in hit and (eid, level) not in worn:
                     self.unread.append((f"support:{eid}", stat, value))
         return rows, tuple(hit)
 
@@ -111,7 +113,8 @@ class _Run:
         entry = self.snap["skills"].get(skill)
         if entry is None:
             return []
-        return [(f"skill:{skill}", k, v) for k, v in sorted(catalog.at_level(entry, level).items()) if k in res.VOCAB]
+        return [(f"skill:{skill}", k, v) for k, v in sorted(catalog.at_level(entry, level).items())
+                if k in res.VOCAB or k in curses.DURATION_READ]
 
     def total(self, stat, *rows):
         """The sum of one stat over the rows; each row counts as read."""
@@ -132,12 +135,11 @@ class _Run:
             raise _Refuse(f"{build.skill} part {build.part}: " + "; ".join(out.reasons))
         return out
 
-    def duration_inc(self, skill, attack):
-        from ..combat import skill_timing_mods as tm
-        mods = tm.read(self.raw, self.scorer.replay.skill_tags(skill) if skill in self.scorer.replay._tags
-                       else frozenset(self.snap["skills"][skill]["types"]), attack)
-        self.used += [r for r in mods["consumed"] if r[1] in tm.DURATION]
-        return mods["duration_increase"]
+    def duration(self, rule, base_ms, rows, types):
+        """Milliseconds by a duration rule of `combat.resources`, from the build's rows and the skill's own."""
+        ms, used = rule(base_ms, (*self.raw, *rows), types, self.counts)
+        self.used += used
+        return ms
 
     def spender(self):
         """(rows, `Build` with the spender as its skill) of the scenario's spender."""
@@ -260,81 +262,160 @@ def _glory_incomes(run, rows, banner, main, probe, generation):
     return incomes, notes
 
 
-def _glory(run, main, probe):
-    from ..combat import skill_timing_mods as tm
-    scenario, rules = run.scenario, run.snap["rules"]
-    rows, spend, tags = run.spender()
-    use = scenario.spender
-    banner = "Banner" in tags
+def _generation(run, banner):
+    """Increased Glory generation, percent (0x2823a60)."""
+    out = run.total(res.GENERATION[0])
+    if banner:
+        out += run.total(res.GENERATION_BANNER)
+    if any(i.get("slot") == "Body Armour" for i in run.build.items):
+        out += run.total(res.GENERATION_BODY)
+    if run.counts.get("tribute", 0) >= res.TRIBUTE:
+        out += run.total(res.GENERATION_TRIBUTE)
+    return out
+
+
+def _glory_economy(run, main, probe, rows, tags, use_s, every_s, active):
+    """The Glory of the spender: what it costs, what gives it and how often the skill can be used. The rates are per second."""
+    banner, rules = "Banner" in tags, run.snap["rules"]["glory"]
     base = run.total(res.REQUIRED_GLORY, rows)
     if not base:
-        raise _Refuse(f"{use.skill} needs no Glory")
+        raise _Refuse(f"{run.scenario.spender.skill} needs no Glory")
     required = res.glory_required(base, run.total(res.DIFFICULTY, rows), run.values(res.REQUIRED_FINAL, rows))
     maximum = required * (2 if run.total(res.DOUBLE_GLORY) else 1)
-    generation = run.total(res.GENERATION[0]) + (run.total(res.GENERATION_BANNER) if banner else 0)
-    if any(i.get("slot") == "Body Armour" for i in run.build.items):
-        generation += run.total(res.GENERATION_BODY)
+    generation = _generation(run, banner)
     incomes, notes = _glory_incomes(run, rows, banner, main, probe, generation)
-    keep = Fraction(min(100, run.total(res.KEEP_GLORY)), 100)
-    retain = Fraction(min(100, run.total(res.RETAIN_GLORY)), 100) * Fraction(res.RETAINED_PCT, 100)
-    entry = run.snap["skills"].get(use.skill)  # None: a skill that needs Glory only through its support
-    lasts = catalog.at_level(entry, use.level).get("base_skill_effect_duration", 0) if entry else 0
-    if entry is None:
+    keep, retain = (Fraction(min(100, run.total(s)), 100) for s in (res.KEEP_GLORY, res.RETAIN_GLORY))
+    refund = Fraction(run.total(res.EXPIRY_GLORY) * required, 100) if banner else Fraction(0)
+    out = (res.glory_uses(required, incomes, use_s, idle_after_s=rules["idle_after_s"], idle_loss_per_s=rules["idle_loss_per_s"],
+                          maximum=maximum, keep=keep, retain=retain, active_s=active,
+                          gain_while_active=bool(run.total(res.WHILE_ACTIVE, rows)), every_s=every_s, expiry_refund=refund)
+           if required else {"uses_per_s": 1 / float(max(use_s, every_s)), "glory_per_s": 0.0})
+    return {"required": required, "maximum": maximum, "generation_pct": generation, "keep_chance": keep, "retain_chance": retain,
+            "expiry_refund": refund, "sources": [{"stat": i.name, "glory": i.amount, "every_s": i.every_s, "basis": i.basis} for i in incomes],
+            "no_income": notes, "use_s": use_s, "active_s": active, "every_s": every_s, "glory_per_s": out["glory_per_s"],
+            "available_per_s": Fraction(out["uses_per_s"]).limit_denominator(10 ** 9)}
+
+
+def _active(run, rows, tags, notes):
+    """Seconds one use of the spender lasts."""
+    from ..combat import skill_timing_mods as tm
+    use = run.scenario.spender
+    entry = run.snap["skills"].get(use.skill)
+    if entry is None:  # a skill that needs Glory only through its support
         notes.append(f"{use.skill}: its duration is not in the snapshot, Glory is taken as gained while it is active")
-    active = Fraction(tm.duration_ms(lasts, run.duration_inc(use.skill, "Attack" in tags)), 1000) if lasts else Fraction(0)
+        return Fraction(0)
+    lasts = catalog.at_level(entry, use.level).get("base_skill_effect_duration", 0)
+    return Fraction(tm.duration_ms(run.duration(res.effect_duration_ms, lasts, rows, tags), 0), 1000) if lasts else Fraction(0)
+
+
+def _use_seconds(run):
+    """Seconds one use of a spender the hit model does not score takes: declared, else the client's use time."""
+    use, entry = run.scenario.spender, run.snap["skills"].get(run.scenario.spender.skill)
+    if use.use_s is not None:
+        return Fraction(use.use_s).limit_denominator(10 ** 6)
+    if entry is None or not entry["use_ms"]:
+        raise _Refuse(f"{use.skill}: the resources snapshot has no use time for it: declare use_s")
+    return Fraction(entry["use_ms"], 1000)
+
+
+def _wait(run, use_s, active):
+    """Least seconds between two uses of a buff or a banner: its cooldown, and it is used again once it has ended."""
+    use, entry = run.scenario.spender, run.snap["skills"].get(run.scenario.spender.skill)
+    return max(Fraction(entry["cooldown_ms"].get(str(use.level), 0) if entry else 0, 1000), use_s + active)
+
+
+def _glory(run, main, probe):
+    rows, spend, tags = run.spender()
+    use = run.scenario.spender
+    if "Banner" in tags and "Attack" not in tags:  # Mounted Charge is a Banner that hits
+        raise _Refuse(f"{use.skill}: what a banner does is not scored here; `glory_rate` gives how often it can be placed")
+    if not run.total(res.REQUIRED_GLORY, rows):
+        raise _Refuse(f"{use.skill} needs no Glory")
+    notes = []
+    active = _active(run, rows, tags, notes)
     buff = run.scorer.buffs is not None and use.skill in run.scorer.buffs["skills"]
     if buff:
         from ..combat.buffs import BuffSkill
         on = run.score(replace(run.build, buffs=tuple(run.build.buffs) + (BuffSkill(use.skill, use.level),)))
-        use_s = Fraction(use.use_s).limit_denominator(10 ** 6) if use.use_s is not None else Fraction(entry["use_ms"], 1000)
-        cooldown = max(Fraction(entry["cooldown_ms"].get(str(use.level), 0), 1000), use_s + active)  # used again once it has ended
+        use_s = _use_seconds(run)
+        every = _wait(run, use_s, active)
     else:
         more = tuple((v, None) for s in (*res.SUPPORT_MORE, res.COMBO_MORE) for v in run.values(s, rows))
         spend = replace(spend, extra_more=tuple(spend.extra_more) + more)
         on = run.score(spend)
-        use_s, cooldown = run.use_time(spend, on), 1 / on.rate
-    refund = Fraction(run.total(res.EXPIRY_GLORY) * required, 100) if banner else Fraction(0)
-    trace = res.glory_trace(required, incomes, use_s, idle_after_s=rules["glory"]["idle_after_s"], idle_loss_per_s=rules["glory"]["idle_loss_per_s"],
-                            maximum=maximum, kept=keep + (1 - keep) * retain, active_s=active,
-                            gain_while_active=bool(run.total(res.WHILE_ACTIVE, rows)), cooldown_s=cooldown, expiry_refund=refund)
-    f = trace["uses_per_s"]
-    rest = main.dps
-    report = {"required": required, "maximum": maximum, "generation_pct": generation, "kept_share": keep + (1 - keep) * retain,
-              "sources": [{"stat": i.name, "glory": i.amount, "every_s": i.every_s, "basis": i.basis} for i in incomes],
-              "no_income": notes, "uses_per_s": f, "first_use_s": trace["first_use_s"], "use_s": use_s, "active_s": active,
-              "glory_wasted": trace["wasted"], "main_dps": main.dps}
+        use_s, every = run.use_time(spend, on), 1 / on.rate
+    report = _glory_economy(run, main, probe, rows, tags, use_s, every, active)
+    report["no_income"] += notes
+    most, required = report["available_per_s"], report["required"]
+    breaks = []
     # while Glory was consumed in the past 6 seconds
     per = run.total(res.ATTACK_PER_GLORY)
-    window = min(Fraction(1), f * res.ATTACK_PER_GLORY_S)
-    if per and "Attack" in run.tags and f:
+    attack = Fraction(0)
+    if per and "Attack" in run.tags and most:
         pct = min(res.ATTACK_PER_GLORY_CAP, per * required)
-        up = run.score(replace(run.build, extra_increased=tuple(run.build.extra_increased) + ((pct, None),)))
-        rest = rest + window * (up.dps - main.dps)
-        report["attack_damage_from_glory"] = {"percent": pct, "uptime": window}
+        attack = run.score(replace(run.build, extra_increased=tuple(run.build.extra_increased) + ((pct, None),))).dps - main.dps
+        breaks.append(Fraction(1, res.ATTACK_PER_GLORY_S))
+        report["attack_damage_from_glory"] = {"percent": pct}
     pen = run.total(res.PEN_PER_GLORY)
     words = _words(run.scorer, res.PEN_PER_GLORY) if pen else ()
     if any(w in run.build.counts for w in words):
         raise _Refuse("the build declares a count of Glory skills used: the model gives it")
-    if pen and f:
+    gains = [Fraction(0)]  # dps with n uses in the past 6 seconds, less the main skill's
+    if pen and most:
+        gains += [run.score(replace(run.build, counts={**dict(run.build.counts), **dict.fromkeys(words, n)})).dps - main.dps
+                  for n in range(1, math.ceil(most * 6) + 1)]
+        breaks += [Fraction(n, 6) for n in range(1, len(gains))]
+        report["penetration"] = {"per_skill_pct": pen}
+    if buff and active:
+        breaks.append(1 / active)
+
+    def dps(f):
         n = f * 6
-        low, share = math.floor(n), n - math.floor(n)
-        gain = Fraction(0)
-        for count, p in ((low, 1 - share), (low + 1, share)):
-            if count and p:
-                gain += p * (run.score(replace(run.build, counts={**dict(run.build.counts), **dict.fromkeys(words, count)})).dps - main.dps)
-        rest += gain
-        report["penetration"] = {"per_skill_pct": pen, "mean_uses_in_6_s": n}
-    busy = f * use_s
+        low = min(math.floor(n), len(gains) - 1)
+        high = min(low + 1, len(gains) - 1)
+        rest = main.dps + min(Fraction(1), f * res.ATTACK_PER_GLORY_S) * attack + gains[low] + (n - low) * (gains[high] - gains[low])
+        if buff:
+            return (1 - f * use_s) * (rest + min(Fraction(1), f * active) * (on.dps - main.dps))
+        return (1 - f * use_s) * rest + f * on.damage
+    f, best = (most, dps(most)) if run.scenario.always_spend else res.best_rate(dps, most, breaks)
+    report.update(uses_per_s=f, main_dps=main.dps)
+    if most and f < most:
+        report["not_all_used"] = "more uses would cost more damage than they give" if f else "no use gives more damage than it costs"
+    if "attack_damage_from_glory" in report:
+        report["attack_damage_from_glory"]["uptime"] = min(Fraction(1), f * res.ATTACK_PER_GLORY_S)
+    if "penetration" in report:
+        report["penetration"]["mean_uses_in_6_s"] = f * 6
     if buff:
-        up = min(Fraction(1), f * active)
-        report.update(mode="buff", buff_uptime=up, buffed_dps=on.dps)
+        report.update(mode="buff", buff_uptime=min(Fraction(1), f * active), buffed_dps=on.dps)
         if on.dps == main.dps:
-            report["effect_not_scored"] = f"{use.skill}: the hit model reads nothing it does for this build, only its use time is charged"
-        dps = (1 - busy) * (rest + up * (on.dps - main.dps))
+            report["effect_not_scored"] = f"{use.skill}: the hit model reads nothing it does for this build"
     else:
         report.update(mode="hit", damage_per_use=on.damage, spender_dps=f * on.damage)
-        dps = (1 - busy) * rest + f * on.damage
-    return dps, report
+    return best, report
+
+
+def glory_rate(scorer, build, enemy, scenario, active_s=None):
+    """How often the Glory of a skill allows its use, without any claim on what the skill does: a banner's placement, for the model that
+    scores the banner. `build` holds the state its main skill attacks in (with or without the banner's buff). active_s: how long a use lasts
+    when the caller knows better than the general skill effect duration (a banner's own duration stats).
+
+    A dict: required, maximum, generation_pct, keep_chance, retain_chance, expiry_refund, sources (stat, glory, every_s, basis), no_income,
+    use_s, active_s, every_s, glory_per_s (while the main skill is used) and uses_per_s (used again as soon as it has ended and can be
+    paid), consumed ((source, stat, value) rows). Raises ValueError when it cannot be told."""
+    if scorer.resources is None:
+        raise ValueError("glory_rate needs the resources snapshot (hashes['resources'], catalog.resources)")
+    res.check(scenario)
+    if scenario.resource != "glory":
+        raise ValueError("glory_rate: a Glory scenario")
+    run, main, probe = _start(scorer, build, enemy, scenario)
+    rows, _, tags = run.spender()
+    notes = []
+    active = _active(run, rows, tags, notes) if active_s is None else Fraction(active_s).limit_denominator(10 ** 6)
+    use_s = _use_seconds(run)
+    out = _glory_economy(run, main, probe, rows, tags, use_s, _wait(run, use_s, active), active)
+    out["no_income"] += notes
+    out["uses_per_s"] = out.pop("available_per_s")
+    return {**_plain(out), "consumed": tuple(sorted(set(run.used)))}
 
 
 # ---------------------------------------------------------------- Combo
@@ -356,8 +437,7 @@ def _combo(run, main, probe):
     if any(r[1] in res.REQUIRED_COMBO for r in own):
         raise _Refuse(f"{run.build.skill} needs Combo itself: it does not build any")
     gain = res.combo_gain(run.total(res.COMBO_CHANCE, run.raw, own), run.total(res.COMBO_EXTRA))
-    delay = Fraction(res.combo_delay_ms(run.snap["game"]["BaseComboStacksDecayDelayMs"], run.total(res.COMBO_FALLOFF, run.raw, rows),
-                                        run.duration_inc(spend.skill, "Attack" in tags)), 1000)
+    delay = Fraction(run.duration(res.combo_delay_ms, run.snap["game"]["BaseComboStacksDecayDelayMs"], rows, tags), 1000)
     counts = dict(spend.counts)
     words = [w for stat in (res.COMBO_INC, res.COMBO_INC_CAPPED) if run.total(stat) for w in _words(run.scorer, stat) if "Combo" in w]
     if any(w in counts for w in words):
@@ -391,6 +471,10 @@ def _combo(run, main, probe):
                           "gain": {str(k): v for k, v in gain.items()}, "lost_after_s": delay, "count_words": words})
     if best is None:
         raise _Refuse(f"no use of {run.build.skill} keeps the Combo: a use takes {float(use_g):.3g} s, the Combo is lost after {float(delay):.3g} s")
+    if best[0] < main.dps and not scenario.always_spend:
+        best[1].update(stacks=0, uses_between=None, cycle_s=None, spender_uses_per_s=0, not_used="no use gives more damage than it costs",
+                       best_rotation_dps=best[0])
+        return main.dps, best[1]
     return best
 
 
@@ -477,14 +561,10 @@ def _infusion(run, main, probe):
     types = [t for t in res.TYPES if (run.total(res.CONSUMES[t], own) or t in run.snap["infused"].get(build.skill, {})) and not blocked
              and not run.total(res.CANNOT_CONSUME[t], run.raw, run.main_rows)]
     rate, use_s = float(main.rate), 1 / float(main.rate)
-    chains = {t: res.infusion_chain(maxima[t], maxima["verisium"], pairs[t], pairs["verisium"] if len(types) == 1 else [], use_s,
-                                    duration, keep) for t in types}
+    chain = res.infusion_chain({t: maxima[t] for t in types}, maxima["verisium"], pairs, pairs["verisium"], use_s, duration, keep)
     # The uptimes of the conditions: consumed Recently (a trial per use), collected in the past 8 seconds, held now
-    miss = 1.0
-    for c in chains.values():
-        miss *= 1 - c["share"]
     states = []  # (label, uptime, changes to the build)
-    share = 1 - miss
+    share = max(0.0, 1 - chain["uses"].get((), 0.0))
     if run.total(res.SPELL_CONSUMED):
         up = uptime.streams_uptime([(uptime.Stream(rate * share, "uses that consume", rate, share, "trial"), 1.0)], RECENTLY_S)
         states.append(("consumed Recently", up, {"conditions": _words(run.scorer, res.SPELL_CONSUMED)}))
@@ -509,7 +589,10 @@ def _infusion(run, main, probe):
         part = run.snap["infused"].get(build.skill, {}).get(t)
         if more or part:
             infused[t] = (more, part)
-    kinds = list(infused)
+    finds = {}  # {types that change the use: share of the uses}
+    for served, p in chain["uses"].items():
+        on = tuple(t for t in infused if t in served)
+        finds[on] = finds.get(on, 0.0) + p
 
     def use(b, on):
         """(damage, seconds) of one use of build `b` with the Infusions of types `on` consumed."""
@@ -532,15 +615,13 @@ def _infusion(run, main, probe):
                             extra_more=tuple(b.extra_more) + ((change["more"],) if "more" in change else ()))
         if weight <= 0:
             continue
-        for on in itertools.product((False, True), repeat=len(kinds)):
-            w = weight
-            for flag, t in zip(on, kinds):
-                w *= chains[t]["share"] if flag else 1 - chains[t]["share"]
-            if w > 0:
-                d, s = use(b, [t for flag, t in zip(on, kinds) if flag])
-                damage, seconds = damage + w * d, seconds + w * s
+        for on, p in finds.items():
+            if p > 0:
+                d, s = use(b, on)
+                damage, seconds = damage + weight * p * d, seconds + weight * p * s
     report = {"supply": supply, "maximum": maxima, "duration_s": duration, "keep_chance": keep, "consumes": types,
-              "chains": chains, "infused": {t: {"more_pct": list(m), "part": p} for t, (m, p) in infused.items()},
+              "uses": [{"consumes": list(k), "share": p} for k, p in sorted(chain["uses"].items())], "share": chain["share"],
+              "held": {**chain["mean"], "verisium": chain["mean_verisium"]}, "infused": {t: {"more_pct": list(m), "part": p} for t, (m, p) in infused.items()},
               "conditions": [{"state": n, "uptime": u} for n, u, _ in states], "main_dps": main.dps}
     if types and not infused:
         report["no_infused_damage"] = "the client states no damage the hit model can put on an infused use of this skill"
@@ -583,17 +664,19 @@ def _darkness(run, main, probe):
     report = {"maximum": maximum, "income_per_s": income, "ambush_interval_s": interval, "expended": spent, "more_pct": more,
               "count_as_increase": count, "crit_recently_uptime": recent_crit, "ambush_words": list(words), "ambush_factor": factor,
               "main_dps": main.dps}
-    plain_build, ambush_build = build, replace(build, conditions=frozenset(build.conditions) | frozenset(words))
+    ambush_build = replace(build, conditions=frozenset(build.conditions) | frozenset(words))
     per = run.total(res.CHAOS_PER_DARKNESS)
     if per:
-        in_window = spent * res.CHAOS_PER_DARKNESS_S / interval if interval < res.CHAOS_PER_DARKNESS_S else spent
-        pct = int(min(res.CHAOS_PER_DARKNESS_CAP, per * in_window))
-        up = min(Fraction(1), res.CHAOS_PER_DARKNESS_S / interval)
-        report["chaos_damage"] = {"percent": pct, "uptime": up}
-        extra = {"extra_increased": tuple(build.extra_increased) + ((pct, ("chaos",)),)}
-        on = q * run.score(replace(ambush_build, **extra)).dps * factor * (1 + more / 100) + (1 - q) * run.score(replace(plain_build, **extra)).dps
-        off = q * ambush.dps * factor * (1 + more / 100) + (1 - q) * main.dps
-        return up * on + (1 - up) * off, report
+        (pct_a, up_a), (pct, up) = res.spent_recently(per, spent, interval)
+        report["chaos_damage"] = {"percent": pct, "uptime": up, "ambush_percent": pct_a}
+
+        def with_chaos(b, plain, pct, up):
+            if not up or not pct:
+                return plain.dps
+            on = run.score(replace(b, extra_increased=tuple(b.extra_increased) + ((pct, ("chaos",)),)))
+            return up * on.dps + (1 - up) * plain.dps
+        return (q * with_chaos(ambush_build, ambush, pct_a, up_a) * factor * (1 + more / 100)
+                + (1 - q) * with_chaos(build, main, pct, up)), report
     return q * ambush.dps * factor * (1 + more / 100) + (1 - q) * main.dps, report
 
 
@@ -608,13 +691,23 @@ NOT_MODELLED = {
     "darkness": ("the Rage a gain of Darkness pushes out", "Darkness lost after 30 seconds without a gain: there is always a gain")}
 
 
+def _start(scorer, build, enemy, scenario):
+    """(run, `Score` of the main skill with the supports the scenario adds, its probe)."""
+    probe = {}
+    run = _Run(scorer, build, enemy, scenario)
+    main = run.score(run.build, probe)
+    tribute = dict(build.spirit_inputs).get("tribute")
+    run.counts = {"strength": int(probe["totals"]["Str"]), "intelligence": int(probe["totals"]["Int"]),
+                  **({"tribute": tribute} if tribute is not None else {})}
+    return run, main, probe
+
+
 def score_resources(scorer, build, enemy, scenario) -> ResourceScore:
     if scorer.resources is None:
         raise ValueError("score_resources needs the resources snapshot (hashes['resources'], catalog.resources)")
     res.check(scenario)
     rule = scorer.rule + SUFFIX
-    probe = {}
-    community = scorer._score(build, enemy, probe)
+    community = scorer._score(build, enemy)
 
     def refuse(*why):
         return ResourceScore(community, scenario.resource, "refused", reasons=tuple(why), rule=rule)
@@ -623,11 +716,7 @@ def score_resources(scorer, build, enemy, scenario) -> ResourceScore:
     if build.hands:
         return refuse("a build with several hands is not modelled")
     try:
-        run = _Run(scorer, build, enemy, scenario)
-        main = community
-        if run.build.supports != tuple(build.supports):
-            probe = {}
-            main = run.score(run.build, probe)
+        run, main, probe = _start(scorer, build, enemy, scenario)
         dps, report = MODELS[scenario.resource](run, main, probe)
     except _Refuse as exc:
         return refuse(str(exc))

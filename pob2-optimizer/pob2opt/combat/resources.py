@@ -1,17 +1,18 @@
 """Glory, Combo, Infusions and Darkness: generation, maximum, decay, spending (#375). Pure; the numbers come from `catalog.resources`.
 
-How often each is available is what the model gives: uses per second of a skill that spends Glory (`glory_trace`), uses of the main skill
+How often each is available is what the model gives: uses per second of a skill that spends Glory (`glory_uses`), uses of the main skill
 it takes to build Combo (`combo_uses`), the share of uses that consume an Infusion (`infusion_chain`), the Darkness an Ambushing attack
 expends (`darkness_spent`). `evaluation.resource_score` puts the damage on them. The formulas are the client's (executable, RVAs in
 docs/specs/resources.md); a statement marked "model choice" there is the engine's.
 """
 from __future__ import annotations
 
+import itertools
 import math
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from . import uptime
+from . import curses, uptime
 
 TYPES = ("fire", "cold", "lightning")
 RESOURCES = ("glory", "combo", "infusion", "darkness")
@@ -44,6 +45,7 @@ PER_S_BANNER = "banners_gain_X_glory_per_second"
 GENERATION = ("glory_generation_+%",)
 GENERATION_BODY = "body_armour_grants_glory_generation_+%"
 GENERATION_BANNER = "glory_generation_+%_for_banners"
+GENERATION_TRIBUTE, TRIBUTE = "glory_generation_+%_if_you_have_at_least_100_tribute", 100
 UNIQUE_FINAL = "glory_generated_from_unique_monsters_+%_final"
 KEEP_GLORY = "chance_to_not_consume_glory_%"
 RETAIN_GLORY, RETAINED_PCT = "chance_to_retain_40%_of_glory_on_use_%", 40
@@ -103,6 +105,7 @@ CHAOS_PER_DARKNESS, CHAOS_PER_DARKNESS_CAP, CHAOS_PER_DARKNESS_S = "chaos_damage
 
 GENERATORS = {**POWER_EVENTS, **HUNDREDTH_EVENTS, **FLAT_EVENTS, **AMOUNT_EVENTS}
 GLORY_STATS = (DIFFICULTY, *GENERATORS, *PER_2S, PER_2S_PRESENCE, PER_S_FLASK, PER_S_BANNER, *GENERATION, GENERATION_BODY, GENERATION_BANNER,
+               GENERATION_TRIBUTE,
                UNIQUE_FINAL, KEEP_GLORY, RETAIN_GLORY, DOUBLE_GLORY, REQUIRED_GLORY, REQUIRED_FINAL, WHILE_ACTIVE, EXPIRY_GLORY,
                PEN_PER_GLORY, ATTACK_PER_GLORY, *SUPPORT_MORE)
 COMBO_STATS = (*REQUIRED_COMBO, MAX_COMBO, COMBO_CHANCE, COMBO_EXTRA, COMBO_FALLOFF, COMBO_ANY_HIT, COMBO_SHARE, COMBO_INC,
@@ -152,7 +155,8 @@ class Scenario:
     value) rows. persistent: ((effect id, level), ...) persistent skills whose resource stats hold (Grim Bargain).
     glory: rares_in_presence. combo: stacks spent per use (None: the best count), other_weapon_set: the spender is bound to the other set.
     infusion: sources (`Source` values), pickup: share of the Remnants collected, lost_archon_uptime: share of time within 6 seconds of
-    losing an Archon. darkness: ambush_share: share of the uses that are Ambushing attacks."""
+    losing an Archon. darkness: ambush_share: share of the uses that are Ambushing attacks.
+    always_spend: use the spender whenever it can be used; without it a use that costs more dps than it gives is not made."""
 
     resource: str
     spender: Use | None = None
@@ -170,6 +174,7 @@ class Scenario:
     pickup: float = 1.0
     lost_archon_uptime: float = 0.0
     ambush_share: float = 1.0
+    always_spend: bool = False
 
 
 def _number(name, x, low=0.0, high=float("inf")):
@@ -185,6 +190,10 @@ def check(scenario):
         raise ValueError(f"resource: one of {', '.join(RESOURCES)}")
     if scenario.resource in ("glory", "combo") and not isinstance(scenario.spender, Use):
         raise ValueError(f"{scenario.resource}: name the skill that spends it (spender)")
+    if scenario.spender is not None and scenario.spender.use_s is not None:
+        _number("spender.use_s", scenario.spender.use_s)
+        if not scenario.spender.use_s > 0:
+            raise ValueError("spender.use_s: a use needs a time above 0 seconds")
     if scenario.rarity not in ("Normal", "Magic", "Rare", "Unique"):
         raise ValueError("rarity: Normal, Magic, Rare or Unique")
     if type(scenario.monsters) is not int or scenario.monsters < 1:
@@ -245,80 +254,236 @@ class Income:
     basis: str = ""
 
 
-def glory_trace(required, incomes, use_s, *, idle_after_s, idle_loss_per_s, maximum=None, kept=Fraction(0), active_s=Fraction(0),
-                gain_while_active=False, cooldown_s=Fraction(0), expiry_refund=Fraction(0), horizon_s=1200):
-    """Follow one skill's Glory through its sources and uses. Every source is regular at its mean interval, the skill is used as soon as
-    it can be, and the main skill waits for the use time. kept: the Glory a use leaves, as a share of what it costs (the mean over the
-    keep and retain chances). expiry_refund: Glory given back when the use's effect ends. Returns a dict with uses per second."""
+def _poisson(mean):
+    """[P(n events)] of a Poisson count, cut where less than 1e-12 is left."""
+    p, out, left = math.exp(-mean), [], 1.0
+    while left > 1e-12 and len(out) < 10000:
+        out.append(p)
+        left -= p
+        p *= mean / len(out)
+    return out
+
+
+GLORY_STEPS = 100  # steps of the chain up to the cost; a gain between two steps is split over both
+
+
+def glory_uses(required, incomes, use_s, *, idle_after_s, idle_loss_per_s, maximum=None, keep=0, retain=0, retained=Fraction(RETAINED_PCT, 100),
+               active_s=0, gain_while_active=False, every_s=0, expiry_refund=0):
+    """{"uses_per_s", "glory_per_s"} of a skill used as soon as it can be: a Markov chain over the Glory held at the start of a use.
+
+    Gains come at random at the mean rate of their source; a "main" source stands still while the skill is used. A use costs `required`:
+    with chance `keep` nothing, else with chance `retain` all but the `retained` share, else all of it. every_s: least time between two
+    uses. active_s: how long a use lasts; a skill gains nothing until then, unless `gain_while_active`. expiry_refund: Glory given back
+    when it ends. The loss after `idle_after_s` without a gain is taken while waiting for Glory, not inside a cooldown."""
     maximum = required if maximum is None else maximum
-    if required <= 0:
+    if type(required) is not int or required <= 0:
         raise ValueError("the skill needs no Glory")
-    incomes = [i for i in incomes if i.amount > 0]
-    use_s, active_s, cooldown_s = Fraction(use_s), Fraction(active_s), Fraction(cooldown_s)
-    horizon = Fraction(horizon_s)
-    t = main = Fraction(0)  # `main` is the time spent on the main skill
-    due = [i.every_s for i in incomes]  # on each source's own clock
-    glory = last = Fraction(0)
-    blocked = refund_at = None  # end of the running instance; when its refund comes
-    ready = Fraction(0)
-    uses, wasted = [], Fraction(0)
+    use, active = float(use_s), float(active_s)
+    if not 0 < use < math.inf:
+        raise ValueError("a use needs a time above 0 seconds")
+    lock = max(use, float(every_s), use + active if expiry_refund else 0.0)
+    keep, retain = (min(1.0, max(0.0, float(x))) for x in (keep, retain))
+    need = required * max(1, GLORY_STEPS // required) if required < GLORY_STEPS else GLORY_STEPS
+    grid = need / required  # steps per point of Glory
+    top = max(need, round(float(maximum) * grid))
+    sources = [(i.clock == "main", 1 / float(i.every_s), *divmod(float(i.amount) * grid, 1)) for i in incomes if i.amount > 0]
+    wall, both = [s for s in sources if not s[0]], sources
+    total = sum(s[1] for s in both)
+    out = {"glory_per_s": sum(float(i.amount) / float(i.every_s) for i in incomes)}
+    if not total:
+        return {**out, "uses_per_s": 1 / lock if keep >= 1 else 0.0}
 
-    def pass_time(now, to, held):
-        """Glory after the idle loss between two moments."""
-        start = max(now, last + idle_after_s)
-        return max(Fraction(0), held - max(Fraction(0), to - start) * idle_loss_per_s)
+    def gain(v, which):
+        """The distribution after one gain of the sources `which`."""
+        rate, new = sum(s[1] for s in which), [0.0] * (top + 1)
+        for g, mass in enumerate(v):
+            if mass:
+                for _, r, whole, part in which:
+                    new[min(top, g + int(whole))] += mass * r / rate * (1 - part)
+                    if part:
+                        new[min(top, g + int(whole) + 1)] += mass * r / rate * part
+        return new
 
-    while t < horizon and (incomes or glory >= required):
-        if glory >= required and t >= ready:
-            uses.append(t)
-            glory -= required * (1 - kept)
-            end = t + use_s
-            # wall sources go on during the use; an active instance of the skill blocks them unless the skill is a banner
-            for n, i in enumerate(incomes):
-                while i.clock == "wall" and due[n] <= end:
-                    if gain_while_active:
-                        got = min(i.amount, maximum - glory)
-                        wasted += i.amount - got
-                        glory, last = glory + got, due[n]
-                    due[n] += i.every_s
-            t = end
-            if active_s:
-                blocked = refund_at = t + active_s
-            ready = max(ready, uses[-1] + max(cooldown_s, use_s))
-            continue
-        times = [due[n] if i.clock == "wall" else t + due[n] - main for n, i in enumerate(incomes)]
-        if refund_at is not None and expiry_refund:
-            times.append(refund_at)
-        if glory >= required:
-            times.append(ready)
-        if not times:
-            break
-        now = min(times)
-        glory = pass_time(t, now, glory)
-        main, t = main + now - t, now
-        if refund_at is not None and refund_at <= now:
-            if expiry_refund:
-                glory, last = min(maximum, glory + expiry_refund), now
-            refund_at = None
-        for n, i in enumerate(incomes):
-            if (due[n] if i.clock == "wall" else due[n] - main + t) <= now:
-                due[n] += i.every_s
-                if gain_while_active or blocked is None or now >= blocked:
-                    got = min(i.amount, maximum - glory)
-                    wasted += i.amount - got
-                    glory, last = glory + got, now
-    if len(uses) >= 2:
-        rate = Fraction(len(uses) - 1) / (uses[-1] - uses[0])
+    def during(v, which, seconds):
+        rate = sum(s[1] for s in which) * seconds
+        if rate <= 0:
+            return v
+        new = [0.0] * (top + 1)
+        for p in _poisson(rate):
+            new = [a + p * b for a, b in zip(new, v)]
+            v = gain(v, which)
+        return new
+
+    def losses(after):
+        """[P(j steps lost)] while waiting for one gain, when the first `after` seconds lose nothing."""
+        loss = float(idle_loss_per_s) * grid
+        if not loss or total * after > 12:
+            return [1.0]
+        above = [1.0] + [math.exp(-total * (after + (j - 0.5) / loss)) for j in range(1, need + 1)] + [0.0]
+        return [a - b for a, b in zip(above, above[1:])]
+
+    def one_gain(table):
+        """rows[g] = {steps held after waiting for one gain from g}: probability."""
+        rows = []
+        for g in range(need):
+            row = {}
+            for lost, p in enumerate(table):
+                if p > 1e-13:
+                    for _, r, whole, part in both:
+                        for add, share in ((int(whole), 1 - part), (int(whole) + 1, part)):
+                            if share:
+                                to = min(top, max(0, g - lost) + add)
+                                row[to] = row.get(to, 0.0) + p * r / total * share
+            rows.append(row)
+        return rows
+    # From g steps: mean seconds until the cost is held, then the chance to hold need, need + 1, ... steps at that moment
+    width, later = 2 + top - need, one_gain(losses(float(idle_after_s)))
+    lines = []
+    for g, row in enumerate(later):
+        line = [0.0] * width
+        line[0] = 1 / total
+        for to, p in row.items():
+            if to >= need:
+                line[1 + to - need] += p
+        lines.append(line)
+    below = [{to: p for to, p in row.items() if to < need} for row in later]
+    if all(to >= g for g, row in enumerate(below) for to in row):  # nothing is lost: from the top down
+        for g in range(need - 1, -1, -1):
+            stay = 1 - below[g].pop(g, 0.0)
+            for to, p in below[g].items():
+                lines[g] = [a + p * b for a, b in zip(lines[g], lines[to])]
+            lines[g] = [x / stay for x in lines[g]]
     else:
-        rate = Fraction(0)  # the Glory is not reached again within the horizon
-    return {"uses_per_s": rate, "uses": len(uses), "first_use_s": uses[0] if uses else None, "horizon_s": horizon, "wasted": wasted}
+        square = [[(n == g) - below[g].get(n, 0.0) for n in range(need)] for g in range(need)]
+        for c in range(need - 1, -1, -1):  # diagonally dominant: no pivoting
+            pivot = square[c][c]
+            if pivot < 1e-12:
+                return {**out, "uses_per_s": 0.0}
+            for g in range(c):
+                f = square[g][c] / pivot
+                if f:
+                    square[g] = [a - f * b for a, b in zip(square[g][:c], square[c])]
+                    lines[g] = [a - f * b for a, b in zip(lines[g], lines[c])]
+        for g in range(need):
+            for n in range(g):
+                f = square[g][n]
+                if f:
+                    lines[g] = [a - f * b for a, b in zip(lines[g], lines[n])]
+            lines[g] = [x / square[g][g] for x in lines[g]]
+    first = one_gain(losses(max(0.0, float(idle_after_s) - (use + active)))) if active and not gain_while_active else later
+
+    def wait(v):
+        """(mean seconds, distribution) from a distribution below the cost until the cost is held."""
+        seconds, done = 0.0, [0.0] * (top + 1)
+        for g, mass in enumerate(v):
+            if mass:
+                seconds += mass / total
+                for to, p in first[g].items():
+                    if to >= need:
+                        done[to] += mass * p
+                    else:
+                        seconds += mass * p * lines[to][0]
+                        for n, x in enumerate(lines[to][1:]):
+                            done[need + n] += mass * p * x
+        return seconds, done
+
+    blocked = use + active if active and not gain_while_active else 0.0
+
+    def step(start):
+        """(mean seconds until the next use, distribution over its Glory) from a use at `start` steps."""
+        v = [0.0] * (top + 1)
+        v[start] += keep
+        v[start - round(need * (1 - float(retained)))] += (1 - keep) * retain
+        v[start - need] += (1 - keep) * (1 - retain)
+        if not blocked:
+            v = during(during(v, wall, use), both, lock - use)
+        elif lock > blocked:
+            v = during(v, both, lock - blocked)
+        if expiry_refund:
+            v = _shift(v, float(expiry_refund) * grid, top)
+        ready, low = v[need:], v[:need]
+        mass = sum(low)
+        if mass < 1e-13:
+            return lock, ready
+        gone = max(0.0, blocked - float(idle_after_s)) * float(idle_loss_per_s) * grid
+        seconds, done = wait(_shift(low, -gone, need - 1) if gone else low)
+        return lock + (max(lock, blocked) - lock) * mass + seconds, [a + b for a, b in zip(ready, done[need:])]
+    # Only what the first use, from no Glory, can lead to: gains of one size can keep apart states that never meet
+    start = [0.0] * (width - 1)
+    for to, p in later[0].items():
+        for n, x in enumerate(lines[to][1:] if to < need else [float(to - need == n) for n in range(width - 1)]):
+            start[n] += p * x
+    chain, todo = {}, [n for n, p in enumerate(start) if p > 1e-12]
+    while todo:
+        n = todo.pop()
+        if n not in chain:
+            seconds, row = step(need + n)
+            chain[n] = (seconds, [p / sum(row) for p in row])
+            todo += [to for to, p in enumerate(row) if p > 1e-12 and to not in chain]
+    states = sorted(chain)
+    rows = [[chain[n][1][to] for to in states] for n in states]
+    rows = [[p / sum(row) for p in row] for row in rows]
+    try:
+        at = _solve(rows)
+    except ValueError:  # several ends: the long run from the first use, by a chain that stays put half the time
+        at = [start[n] for n in states]
+        for _ in range(4000):
+            new = [0.0] * len(states)
+            for mass, row in zip(at, rows):
+                if mass > 1e-15:
+                    new = [a + mass * p for a, p in zip(new, row)]
+            at, old = [(a + b) / 2 for a, b in zip(at, new)], at
+            if sum(abs(a - b) for a, b in zip(at, old)) < 1e-9:
+                break
+        at = [a / sum(at) for a in at]
+    return {**out, "uses_per_s": 1 / sum(a * chain[n][0] for a, n in zip(at, states))}
+
+
+def _shift(v, by, top):
+    """A distribution moved by `by` steps, held between 0 and `top`; a part of a step is split over two."""
+    low = math.floor(by)
+    out = [0.0] * (top + 1)
+    for add, share in ((low, 1 - (by - low)), (low + 1, by - low)):
+        if share:
+            for g, mass in enumerate(v):
+                if mass:
+                    out[min(top, max(0, g + add))] += mass * share
+    return out
+
+
+def best_rate(value, most, breaks=()):
+    """(rate, value) of the best rate from 0 to `most` for a value that is a parabola between the breaks: a use that costs more than it
+    gives is not made, and more Glory never lowers the score."""
+    points = sorted({Fraction(0), Fraction(most), *(Fraction(b) for b in breaks if 0 < b < most)})
+    tries = list(points)
+    for a, b in zip(points, points[1:]):
+        fa, fm, fb = (Fraction(value(x)) for x in (a, (a + b) / 2, b))
+        curve = fa - 2 * fm + fb
+        if curve < 0:
+            x = (a + b) / 2 + (fa - fb) * (b - a) / (4 * curve)
+            if a < x < b:
+                tries.append(x)
+    return max(((x, value(x)) for x in tries), key=lambda p: (p[1], -p[0]))
 
 
 # ---------------------------------------------------------------- Combo
 
-def combo_delay_ms(base_ms, falloff=0, duration_inc=0):
-    """Milliseconds without a gain until the Combo is lost."""
-    return half_away(Fraction(base_ms) * _pct(duration_inc - falloff))
+def effect_duration_ms(base_ms, rows=(), types=(), counts=None):
+    """(milliseconds a use of a skill lasts, rows read) by the same general rule."""
+    extra, fixed, increase, final, used = curses.skill_duration(rows, types, counts)
+    base = base_ms + extra
+    return (base if fixed else half_away(base * _pct(increase) * _pct(final))), used
+
+
+def combo_delay_ms(base_ms, rows=(), types=(), counts=None):
+    """Milliseconds without a gain until the Combo is lost (0x27c0570): the skill effect duration of the skill that holds the Combo (the
+    rule of `combat.curses`) with the falloff speed taken off its increases. rows: [(source, stat, value)]; the rows read are returned too."""
+    extra, fixed, increase, final, used = curses.skill_duration(rows, types, counts)
+    base = max(1, base_ms + extra)
+    if fixed:
+        return base, used
+    falloff, got = curses.total(rows, (COMBO_FALLOFF,))
+    return half_away(base * _pct(increase - falloff) * _pct(final)), used + got
 
 
 def combo_gain(chance, extra):
@@ -366,7 +531,7 @@ def _solve(rows):
     for c in range(n):
         piv = max(range(c, n), key=lambda q: abs(a[q][c]))
         if abs(a[piv][c]) < 1e-14:
-            raise ValueError("the Infusion chain has no unique stationary distribution")
+            raise ValueError("the chain has no unique stationary distribution")
         a[c], a[piv] = a[piv], a[c]
         a[c] = [x / a[c][c] for x in a[c]]
         for q in range(n):
@@ -376,42 +541,95 @@ def _solve(rows):
     return [min(1.0, max(0.0, a[i][n])) for i in range(n)]
 
 
-def infusion_chain(maximum, verisium_maximum, own, verisium, use_s, duration_s, keep):
-    """How often a use finds an Infusion of its type to consume. own, verisium: generator pairs (`combat.uptime` streams). A use takes one
-    of its own type if there is one, else a Verisium one, and with chance `keep` does not remove it. Then the use time passes: each
-    Infusion ages (it lasts duration_s) and the sources add theirs, up to the maximum. A dict: share (uses that consume), held (uses that
-    find one of its own type)."""
-    use_s = float(use_s)
-    survive = max(0.0, 1.0 - use_s / float(duration_s))
-    thin = min(1.0, float(duration_s) / use_s)
-    gains = []
-    for pairs, cap in ((own, maximum), (verisium, verisium_maximum)):
+def _served(held, spare):
+    """[(probability, types served by a Verisium Infusion)]: each type without an Infusion of its own takes one Verisium Infusion, in
+    random order while they last (0x1ce0070)."""
+    missing = [n for n, k in enumerate(held) if not k]
+    if spare >= len(missing):
+        return [(1.0, tuple(missing))]
+    picks = list(itertools.combinations(missing, spare))
+    return [(1.0 / len(picks), p) for p in picks]
+
+
+def infusion_chain(maxima, verisium_maximum, own, verisium, use_s, duration_s, keep):
+    """What a use finds to consume. maxima, own: {type: maximum}, {type: generator pairs} (`combat.uptime` streams) of every type the skill
+    consumes. A use takes one Infusion per type, its own or else a Verisium one, and each is left with chance `keep`. Then the use time
+    passes: each Infusion ages (it lasts duration_s) and the sources add theirs, up to the maximum.
+
+    A dict: uses ({types consumed: probability}), share ({type: uses that consume one}), mean, mean_verisium (held at a use)."""
+    types, use_s, duration_s, keep = list(maxima), float(use_s), float(duration_s), float(keep)
+    if use_s <= 0:
+        raise ValueError("a use needs a time above 0 seconds")
+    if duration_s <= 0 or not types:
+        return {"uses": {(): 1.0}, "share": dict.fromkeys(types, 0.0), "mean": dict.fromkeys(types, 0.0), "mean_verisium": 0.0}
+    survive, thin = max(0.0, 1.0 - use_s / duration_s), min(1.0, duration_s / use_s)
+    caps = [*maxima.values(), verisium_maximum]
+    moves = []  # per axis: moves[a][n] = distribution after the use time from n left
+    for pairs, cap in zip((*(own[t] for t in types), verisium), caps):
         pmf = uptime.events_pmf(pairs, 1, use_s, cap) if pairs else [1.0] + [0.0] * cap
         aged = [0.0] * (cap + 1)
         for g, x in enumerate(pmf):
             for r, y in enumerate(uptime._binomial(g, thin)):
                 aged[r] += x * y
-        gains.append(aged)
+        moves.append([uptime._convolve_capped(uptime._binomial(n, survive) + [0.0] * (cap - n), aged, cap) for n in range(cap + 1)])
+    sizes = [c + 1 for c in caps]
+    strides = [math.prod(sizes[a + 1:]) for a in range(len(sizes))]
+    states = list(itertools.product(*(range(s) for s in sizes)))
+    spent = []  # per state: [(probability, state left)], what it served
+    for state in states:
+        rows = []
+        for p, by_verisium in _served(state[:-1], state[-1]):
+            takes = [a for a in range(len(types)) if state[a]]
+            options = [(p, state)]
+            for a in (*takes, *([len(types)] * len(by_verisium))):
+                options = [(q * w, tuple(k - (n == a and lose) for n, k in enumerate(s))) for q, s in options
+                           for w, lose in ((keep, 0), (1.0 - keep, 1)) if w]
+            rows.append((p, tuple(sorted(types[a] for a in (*takes, *by_verisium))), options))
+        spent.append(rows)
+    index = {s: n for n, s in enumerate(states)}
+    flow = [[(index[s], q) for _, _, options in rows for q, s in options] for rows in spent]
 
-    def after(count, cap, which):
-        stay = uptime._binomial(count, survive) + [0.0] * (cap - count)
-        return uptime._convolve_capped(stay, gains[which], cap)
-
-    m, v = maximum, verisium_maximum
-    index = [(k, w) for k in range(m + 1) for w in range(v + 1)]
-    rows = []
-    for k, w in index:
-        nxt = (k - 1, w) if k else (k, w - 1) if w else (k, w)
-        row = [0.0] * len(index)
-        for (a, b), p in (((k, w), keep if (k or w) else 1.0), (nxt, 1.0 - keep if (k or w) else 0.0)):
-            if p:
-                for x, px in enumerate(after(a, m, 0)):
-                    for y, py in enumerate(after(b, v, 1)):
-                        row[x * (v + 1) + y] += p * px * py
-        rows.append(row)
-    pi = _solve(rows)
-    return {"share": 1.0 - pi[0], "held": sum(p for (k, _), p in zip(index, pi) if k),
-            "mean": sum(p * k for (k, _), p in zip(index, pi)), "mean_verisium": sum(p * w for (_, w), p in zip(index, pi))}
+    def after(pi):
+        v = [0.0] * len(states)
+        for n, mass in enumerate(pi):
+            if mass:
+                for to, q in flow[n]:
+                    v[to] += mass * q
+        for a, move in enumerate(moves):
+            new = [0.0] * len(states)
+            for n, mass in enumerate(v):
+                if mass > 1e-18:
+                    k = states[n][a]
+                    base = n - k * strides[a]
+                    for to, q in enumerate(move[k]):
+                        if q:
+                            new[base + to * strides[a]] += mass * q
+            v = new
+        return v
+    if len(states) <= 64:
+        rows = []
+        for n in range(len(states)):
+            unit = [0.0] * len(states)
+            unit[n] = 1.0
+            rows.append(after(unit))
+        pi = _solve(rows)
+    else:
+        pi = [1.0] + [0.0] * (len(states) - 1)
+        for _ in range(20000):
+            new = after(pi)
+            far = sum(abs(a - b) for a, b in zip(pi, new))
+            pi = new
+            if far < 1e-9:
+                break
+        else:
+            raise ValueError("the Infusion chain does not settle")
+    uses = {}
+    for mass, rows in zip(pi, spent):
+        for p, served, _ in rows:
+            uses[served] = uses.get(served, 0.0) + mass * p
+    return {"uses": uses, "share": {t: sum(p for s, p in uses.items() if t in s) for t in types},
+            "mean": {t: sum(p * s[a] for s, p in zip(states, pi)) for a, t in enumerate(types)},
+            "mean_verisium": sum(p * s[-1] for s, p in zip(states, pi))}
 
 
 # ---------------------------------------------------------------- Darkness
@@ -426,6 +644,15 @@ def darkness_spent(income, interval_s, maximum):
     return min(Fraction(maximum), Fraction(income) * Fraction(interval_s))
 
 
+def spent_recently(per, expended, interval_s):
+    """((percent, share) for the Ambushing attacks, (percent, share) for the other uses) of the chaos damage per Darkness spent in the past
+    8 seconds. Ambushes further apart than that find nothing spent: only the uses after them have it, for 8 seconds."""
+    interval, window = Fraction(interval_s), CHAOS_PER_DARKNESS_S
+    near = interval <= window
+    pct = int(min(CHAOS_PER_DARKNESS_CAP, per * Fraction(expended) * (window / interval if near else 1)))
+    return ((pct, Fraction(1)), (pct, Fraction(1))) if near else ((0, Fraction(0)), (pct, window / interval))
+
+
 def darkness_more(expended, per_darkness, count_inc=0, count_final=()):
     """Percent more damage of an attack that expends that Darkness."""
     x = Fraction(expended) * _pct(count_inc)
@@ -437,29 +664,48 @@ def darkness_more(expended, per_darkness, count_inc=0, count_final=()):
 # ---------------------------------------------------------------- coverage
 
 _DECLARED = "read as a number, at a rate the scenario declares: {}"
-_BANNER = "read for a Banner that spends Glory only"
-_TIME_ONLY = "the score takes the time of its uses, not what the skill does"
+# What is still missing for the whole of a resource. A stat goes to modeled when the last skill named here is scored.
+_GLORY = ("read for the Glory skills whose own hit is scored; missing: Skyfall, Spear of Solaris, Starborn Onslaught, Mounted Charge and Nightmare "
+          "(refused by the hit model), what the banners do (score_banner), and what Eclipse, Ancestral Cry, Apocalypse, Archon of Chayula, "
+          "Shock and Awe and Walking Calamity do")
+_COMBO = "read for the finishers and Tempest Bell; missing: Mantra of Destruction, which spends Combo for a buff"
+_INFUSION = ("read for the skills that consume Infusions and are scored; missing: Comet, Spark, Ball Lightning, Frost Wall, Frost Darts, Ember "
+             "Fusillade, Incinerate and Skyfall (refused by the hit model)")
+_DARKNESS = "read for the Darkness Ambushing attacks expend; missing: the other skills that spend Darkness (Cloak of Darkness, Nightmare)"
+_BANNER = "read for how often a banner can be placed (glory_rate), not in a dps: missing until the banner score calls it"
+_TIME_ONLY = "the score holds the time of its uses when the scenario asks for them, not what the skill does"
 _CONSUMES_ONLY = "the consumption is scored for the bonuses that ask for it, not what the Infusion does to this skill"
 _REMNANTS = "read for the Remnants that give Infusions only (Life, Mana and Ward Remnants are not modelled here)"
 _PARTIAL = {
+    **dict.fromkeys(GLORY_STATS, _GLORY), **dict.fromkeys(COMBO_STATS, _COMBO), **dict.fromkeys(INFUSION_STATS, _INFUSION),
+    **dict.fromkeys(DARKNESS_STATS, _DARKNESS),
     **{s: _DECLARED.format(e.replace("_", " ")) for s, e in {**FLAT_EVENTS, **AMOUNT_EVENTS}.items() if e != "hit_taken"},
     "active_skill_generates_mp_%_glory_per_armour_break": _DECLARED.format("armour break"),
     PER_2S_PRESENCE: _DECLARED.format("rare and unique monsters in your Presence"), PER_S_FLASK: _DECLARED.format("Life Flask uses"),
+    GENERATION_TRIBUTE: _DECLARED.format("tribute"),
     PER_S_BANNER: _BANNER, GENERATION_BANNER: _BANNER, EXPIRY_GLORY: _BANNER, WHILE_ACTIVE: _BANNER,
     COMBO_ANY_HIT: "a flag: it lets an attack that is not a Strike build Combo and holds no number",
     COMBO_SHARE: "a flag: it only matters for a spender the scenario puts in the other weapon set",
+    SPELL_CONSUMED: "read when the main skill itself consumes the Infusions; missing: Infusions another skill consumes",
     KEEP_INFUSION_ARCHON: _DECLARED.format("share of time after losing an Archon"),
     MANA_FLASK_INFUSION: _DECLARED.format("Mana Flask uses"),
     MORE_REMNANTS: _REMNANTS, DUPLICATE_REMNANT: _REMNANTS, REAPPEAR_REMNANT: _REMNANTS,
     DARKNESS_COUNT_FINAL: "read, but not the Darkness cost of the support that has it",
     DARKNESS_ON_STEALTH: _DECLARED.format("times you enter Stealth"),
 }
+# Stats of a spender's or a consumer's own damage, or of the damage of any main skill: nothing they apply to is left out for the resource
+_MODELED = (REQUIRED_COMBO[1], MAX_COMBO, COMBO_MORE, COMBO_MORE_PER, COMBO_INC, COMBO_INC_CAPPED, *SUPPORT_MORE, *MORE_INFUSED, *COLLECTED,
+            *HELD_MORE)
+for _s in _MODELED:
+    del _PARTIAL[_s]
+# Read when a scenario declares it, claimed nowhere: the one mod that has it is not in the gear catalog
+UNCLAIMED = (DARKNESS_ON_HIT,)
 # Skills the scorer was run with on the client (scripts/check_resources.py). Any other skill holding these stats stays open.
-# The skill's own damage, or what its buff does to the main skill's, is in the score:
-SPENDERS = ("HammerOfTheGodsPlayer", "RainOfSteelPlayer", "SandblastPlayer", "TempestBellPlayer", "WarBannerPlayer")
-# Scored, but the hit model reads nothing the skill does: the score holds only the time its uses take
-TIME_ONLY = ("AncestralCryPlayer", "ApocalypsePlayer", "ArchonOfChayulaPlayer", "DefianceBannerPlayer", "DreadBannerPlayer", "EclipsePlayer",
-             "ShockAndAwePlayer", "WalkingCalamityPlayer")
+# The skill's own damage is in the score:
+SPENDERS = ("HammerOfTheGodsPlayer", "RainOfSteelPlayer", "SandblastPlayer", "TempestBellPlayer")
+BANNERS = ("DefianceBannerPlayer", "DreadBannerPlayer", "WarBannerPlayer")  # only how often one can be placed
+# Scored, but the hit model reads nothing the skill does: the score holds only the time its uses take, when they are asked for
+TIME_ONLY = ("AncestralCryPlayer", "ApocalypsePlayer", "ArchonOfChayulaPlayer", "EclipsePlayer", "ShockAndAwePlayer", "WalkingCalamityPlayer")
 CONSUMERS = ("ArcPlayer", "FirestormPlayer", "LightningTendrilsPlayer")
 # Consumption is scored for the bonuses that ask for it, not what the Infusion does to the skill itself
 CONSUMES_ONLY = ("ArohonguiBloodMoonPlayer", "CandlemakersIncineratePlayer", "FireballPlayer", "FlameWallPlayer", "IceNovaPlayer",
@@ -471,26 +717,26 @@ PERSISTENT = {"GrimBargainPlayer": (DARKNESS_REGEN_CRIT, DARKNESS_COUNT[1])}
 
 def claims():
     """{stat id: reader} of the mod, passive and support stats a scoring path reads as a number that changes the dps."""
-    return {s: READER for s in VOCAB if s not in _PARTIAL}
+    return {s: READER for s in _MODELED}
 
 
 def partial_claims():
     """{stat id: (reader, reason)}: read, but not for every build that has the stat."""
-    return {s: (READER, why) for s, why in _PARTIAL.items()}
+    return {s: (READER, why) for s, why in _PARTIAL.items() if s not in UNCLAIMED}
 
 
 def skill_claims():
     """{effect id: {stat id: (status, reader, reason)}} of the skills whose own resource stats the score was run with."""
     spend = {REQUIRED_GLORY, REQUIRED_COMBO[0], UNIQUE_FINAL, WHILE_ACTIVE, *POWER_EVENTS, *HUNDREDTH_EVENTS, *AMOUNT_EVENTS}
     out = {}
-    for skills, stats, why in ((SPENDERS, spend, ""), (TIME_ONLY, spend, _TIME_ONLY), (CONSUMERS, {*CONSUMES.values(), *MORE_INFUSED}, ""),
+    for skills, stats, why in ((SPENDERS, spend, ""), (TIME_ONLY, spend, _TIME_ONLY), (BANNERS, spend, _BANNER), (CONSUMERS, {*CONSUMES.values(), *MORE_INFUSED}, ""),
                                (CONSUMES_ONLY, CONSUMES.values(), _CONSUMES_ONLY)):
         for skill in skills:
             out.setdefault(skill, {}).update(dict.fromkeys(stats, why))
     for t in ("cold", "lightning"):  # the more damage of Firestorm asks for a Fire Infusion, the other two swap its stat set
         out["FirestormPlayer"][CONSUMES[t]] = _CONSUMES_ONLY
-    for table in (SOURCES, PERSISTENT):
+    for table in (SOURCES, PERSISTENT):  # what they give goes to other skills
         for skill, stats in table.items():
-            out.setdefault(skill, {}).update(dict.fromkeys(stats, ""))
-    return {skill: {s: ("partial", READER, why or _PARTIAL[s]) if why or s in _PARTIAL else ("modeled", READER, "")
-                    for s, why in stats.items()} for skill, stats in out.items()}
+            out.setdefault(skill, {}).update({s: _PARTIAL[s] for s in stats})
+    return {skill: {s: ("partial", READER, why) if why else ("modeled", READER, "") for s, why in stats.items()}
+            for skill, stats in out.items()}

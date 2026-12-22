@@ -87,6 +87,7 @@ class Build:
     spirit_inputs: tuple = ()  # #351: declared counts the build does not hold, ((name, n), ...) with name in `combat.spirit.DECLARED` (tribute, idols, unique_jewels)
     reservations: tuple = ()  # #351, opt-in: `combat.spirit.Reserve` values (persistent skills that reserve Spirit); needs the spirit snapshot
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
+    extra_gain: tuple = ()  # #368 (`score_warcry`): ((conversion row name, percent), ...) gain-as rows of the hit, as a buff's gain joins it
 
 
 @dataclass(frozen=True)
@@ -521,9 +522,19 @@ class ClientScorer:
             replay.enable_mana()
         self._drain = {(r["effect_id"], r["level"]): any(c["type_id"] == "ManaPerMinute" for c in r["components"])
                        for r in costs["levels"]}
+        # #357: the Ward a skill spends (CostTypes Ward per use, WardPercent of the maximum per use, WardPerMinute)
+        self._ward_costs = {}
+        for r in costs["levels"]:
+            ward = {}
+            for c in r["components"]:
+                key = {"Ward": "flat", "WardPercent": "percent", "WardPerMinute": "per_s"}.get(c["type_id"])
+                if key:
+                    ward[key] = ward.get(key, 0) + c["amount"] / (c.get("divisor") or 1)  # WardPerMinute: divisor 60, per second
+            if ward:
+                self._ward_costs[(r["effect_id"], r["level"])] = tuple(sorted(ward.items()))
 
     darkness = None  # #311 (opt-in): the catalog.darkness/1 snapshot, set by `from_client` when given a "darkness" hash
-    conditions = None  # #343 (opt-in): the catalog.condition_keywords/1 snapshot, set by `from_client` when given a "conditions" hash
+    conditions = None  # #343 (opt-in): the catalog.condition_keywords/3 snapshot, set by `from_client` when given a "conditions" hash
     dreamers_wrath = None  # #338 (opt-in): the catalog.dreamers_wrath/1 snapshot (with `rules`), set by `from_client` for a "dreamers_wrath" hash
     granted = None  # #338 (opt-in): the catalog.granted_skills snapshot, set by `from_client` for a "granted" hash
     delivery = None  # #361 (opt-in): the catalog.delivery/1 snapshot, set by `from_client` for a "delivery" hash
@@ -540,6 +551,20 @@ class ClientScorer:
         effect id. See `evaluation.deployed_score`."""
         from . import deployed_score
         return deployed_score.score_deployed(self, build, enemy, scenario)
+
+    curse_warcry = None  # #368 (opt-in): the catalog.curse_warcry/1 snapshot, set by `from_client` for a "curse_warcry" hash
+
+    def score_curses(self, build: Build, enemy: EnemyProfile, scenario=None):
+        """The score of `build` with the duration, activation delay, casting time and uptime of its curses and their enemy effects (#368, opt-in;
+        needs the curse and warcry and the skill buffs snapshots). See `evaluation.curse_warcry_score`."""
+        from . import curse_warcry_score
+        return curse_warcry_score.score_curses(self, build, enemy, scenario)
+
+    def score_warcry(self, build: Build, enemy: EnemyProfile, scenario):
+        """The score of `build` with a warcry it uses: Power counted in the declared layout, empowered uses, warcry speed and cooldown and the
+        rotation (#368, opt-in; needs the curse and warcry snapshot). See `evaluation.curse_warcry_score`."""
+        from . import curse_warcry_score
+        return curse_warcry_score.score_warcry(self, build, enemy, scenario)
 
     def score_eclipse(self, build: Build, enemy: EnemyProfile, scenario):
         """The score of `build` weighted by its Eclipse uptime (#311, opt-in; needs the darkness snapshot). See `evaluation.eclipse_score`."""
@@ -750,6 +775,7 @@ class ClientScorer:
         opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
         stats = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), (), **opts)
         missing = []
+        known = (self.conditions or {}).get("augment_types", {})  # #357: a client augment without a charge stat adds none, it does not refuse
         for item in build.items:
             for mod in item["mods"]:
                 mid, vals = mod["mod_id"], mod.get("values") or ()
@@ -762,7 +788,7 @@ class ClientScorer:
                 else:
                     missing.append(f"mod {mid} is in neither the gear index nor the charge sources snapshot")
             for core in item.get("soul_cores", ()):
-                if core not in snap["soul_cores"]:
+                if core not in snap["soul_cores"] and core not in known:
                     missing.append(f"soul core {core} has no charge stats in the snapshot (unknown or not a charge core)")
                 stats += [(f"soul_core:{core}", st, v) for st, v in snap["soul_cores"].get(core, ())]
         for effect in [e for e, _ in build.supports] + list(scenario.supports):
@@ -884,21 +910,11 @@ class ClientScorer:
         stats, missing = self._uptime_stats(build, scenario, snap)
         if missing:
             return UptimeScore(community, None, (), {}, (), tuple(missing), 0)
-        flask_rep = None
-        if build.flasks:
-            # #332: the flask model gives "during any Flask Effect", "while you have an active Charm" their uptime and the "used a flask"
-            # events their rate. What the caller declared in the scenario wins.
-            if self.flasks is None:
-                return UptimeScore(community, None, (), {}, (), ("flasks: the scorer has no flasks snapshot (flasks=)",), 0)
-            if build.flask_scenario is None:
-                build = replace(build, flask_scenario=flask_module.Scenario(kill_rate=scenario.kill_rate,
-                                                                            events=tuple(dict(scenario.events).items())))
-            try:
-                flask_rep = self._flask_report(build, stats)
-            except ValueError as exc:
-                return UptimeScore(community, None, (), {}, (), ("flasks: " + str(exc),), 0)
-            f_events, f_declared = flask_module.uptime_inputs(flask_rep)
-            scenario = replace(scenario, events={**f_events, **dict(scenario.events)}, declared={**f_declared, **dict(scenario.declared)})
+        asked_build, asked_scenario = build, scenario  # as the caller gave them: the flask inputs are worked out again with derived kills
+        try:
+            build, scenario, flask_rep = self._flask_inputs(build, scenario, stats)
+        except ValueError as exc:
+            return UptimeScore(community, None, (), {}, (), ("flasks: " + str(exc),), 0)
         enabled = up.enabled_triggers(stats, snap)
         declared_supports = self._declared_supports(build, scenario, snap)
         weapon = next((w for w in self.weapons if any(i.get("base_id") == w["base_id"] and i.get("slot") == "Weapon 1"
@@ -925,7 +941,16 @@ class ClientScorer:
                 scenario = self._derive_kills(build, scenario, base)
             except ValueError as exc:
                 return UptimeScore(community, None, (), {}, (), (str(exc),), 0)
-        facts = self._condition_facts(build, enemy, scenario, base, probe, stats)
+            if flask_rep is not None and asked_build.flask_scenario is None:
+                # The derived kills give flask charges: the flask report, its events and the survival of the base score follow them. The kill
+                # rate itself stays the one of the first base score (no flask effect counts in it).
+                build, scenario, flask_rep = self._flask_inputs(asked_build, replace(
+                    asked_scenario, kill_rate=scenario.kill_rate, derive_kills=False, kill_basis=scenario.kill_basis), stats)
+                probe = {}
+                base = self._score(replace(build, conditions=frozenset(), counts={}, flask_active=False), enemy, probe)
+                if base.status != "scored":
+                    return UptimeScore(community, None, (), {}, (), ("uptime base score refused: " + "; ".join(base.reasons),), 0)
+        facts = self._condition_facts(build, enemy, scenario, base, probe, stats, flask_rep)
         rates = up.trigger_rates(float(base.rate), base.hit_pct, probe["crit_pct"], probe["melee"], scenario, hit_rate, bow, enabled,
                                  facts=facts)
         states = {t: up.charge_state(t, stats, snap, rates, scenario) for t in up.TYPES}
@@ -995,12 +1020,27 @@ class ClientScorer:
             # The survival with each effect scaled by its uptime (an average): the effect rows of items and passives are weighted above.
             avg = self._score(replace(build, flask_active={"flask": flask_rep["uptime"]["any"], "charm": flask_rep["uptime"]["charm"]}), enemy)
             flask_out = {"uptime": {k: _sig(v) for k, v in flask_rep["uptime"].items()},
-                         "events": {k: _sig(v) for k, v in f_events.items()},
+                         "events": {k: _sig(v) for k, v in flask_module.uptime_inputs(flask_rep)[0].items()},
                          "average_survival": avg.survival if avg.status == "scored" else None,
                          "refused": [list(x) for x in flask_rep["refused"]]}
         return UptimeScore(community, _sig(value), tuple(c.as_dict() for _, c in relevant.values()),
                            {t: states[t].as_dict() for t in sorted(used)}, tuple(sorted(row_words - set(known))), (), n,
                            declared_supports=tuple(declared_supports), flasks=flask_out, rage=rage_out)
+
+    def _flask_inputs(self, build, scenario, stats):
+        """(build, scenario, flask report) with the flask model of the worn flasks (#332), unchanged and None without flasks: it gives
+        "during any Flask Effect", "while you have an active Charm" their uptime and the "used a flask" events their rate. What the caller
+        declared in the scenario wins. The flask scenario takes the kill rate and the events of `scenario` unless the build has its own."""
+        if not build.flasks:
+            return build, scenario, None
+        if self.flasks is None:
+            raise ValueError("the scorer has no flasks snapshot (flasks=)")
+        if build.flask_scenario is None:
+            build = replace(build, flask_scenario=flask_module.Scenario(kill_rate=scenario.kill_rate, events=tuple(dict(scenario.events).items())))
+        rep = self._flask_report(build, stats)
+        f_events, f_declared = flask_module.uptime_inputs(rep)
+        return build, replace(scenario, events={**f_events, **dict(scenario.events)},
+                              declared={**f_declared, **dict(scenario.declared)}), rep
 
     def _derive_kills(self, build, scenario, base):
         """The scenario with kill_rate = dps / monster life (#343): the unconditioned dps against the life of a monster of the build's
@@ -1012,8 +1052,10 @@ class ClientScorer:
         return replace(scenario, kill_rate=rate, derive_kills=False,
                        kill_basis=f"derived: dps {float(base.dps):.6g} / monster life {life} at level {build.enemy_level} (DefaultMonsterStats)")
 
-    def _condition_facts(self, build, enemy, scenario, base, probe, stats):
-        """`combat.conditions.Facts`: the skill's types, the worn weapons, the pools and the states of the enemy the hits inflict."""
+    def _condition_facts(self, build, enemy, scenario, base, probe, stats, flask_rep=None):
+        """`combat.conditions.Facts`: the skill's types, the worn weapons, the pools and the states of the enemy the hits inflict.
+        #357: block, unreserved Spirit, charms (the flask report), keystones and augments as counted pools, the Runic Ward pool, the
+        flask rows and the counts the build declares."""
         from ..combat import conditions as cond
         kw = self.conditions
         if kw and self.auras is not None:
@@ -1050,6 +1092,9 @@ class ClientScorer:
                     for key in ("armour", "evasion", "energy_shield"):
                         pools[f"Slot:{item['slot']}:{key}"] = row[key]
                     pools[f"Slot:{item['slot']}:armour+evasion"] = row["armour"] + row["evasion"]
+        pools.update(self._fact_pools(build, stats, kw, probe, flask_rep))
+        from ..combat import ward as ward_module
+        ward = ward_module.pool(stats, build.items, self.armour, pools.get("Life"), kw, self._ward_cost(build), float(base.rate))
         monster_life = None
         if self.monsters is not None and build.enemy_level in (self.monsters or {}):
             monster_life = float(self.monsters[build.enemy_level].life)
@@ -1062,7 +1107,91 @@ class ClientScorer:
         return cond.Facts(kw, frozenset(self.replay.skill_tags(build.skill)), tuple(weapons), shield, offhand, build.level, len(build.items),
                           pools, any(st == LOW_LIFE_STAT and v for _, st, v in stats), probe.get("survival"), states,
                           build.rarity, None if build.distance is None else float(build.distance), totals, monster_life,
-                          float(base.dps) / hit_events if hit_events else None, taken, hit_rate, self.elemental)
+                          float(base.dps) / hit_events if hit_events else None, taken, hit_rate, self.elemental, ward,
+                          None if flask_rep is None else tuple(flask_rep["flasks"]), dict(build.spirit_inputs), float(base.dps),
+                          self._refused_life_flasks(build, flask_rep), None if flask_rep is None else build.flask_scenario.use_rate_cap)
+
+    def _refused_life_flasks(self, build, flask_rep):
+        """Reasons of the worn flasks the flask model refuses that are, or may be (an unknown base), Life flasks."""
+        out = []
+        for i, why in (() if flask_rep is None else flask_rep["refused"]):
+            try:
+                kind = self.flasks.base(build.flasks[i].base)["kind"]
+            except (KeyError, ValueError):
+                kind = None
+            if kind in ("life", None):
+                out.append(why)
+        return tuple(out)
+
+    def _ward_cost(self, build):
+        """{"flat", "percent", "per_s"} of the main skill's Ward cost (CostTypes Ward, WardPercent, WardPerMinute at its level), None when
+        it costs no Ward."""
+        row = self._ward_costs.get((build.skill, build.skill_level))
+        return dict(row) if row else None
+
+    def _fact_pools(self, build, stats, kw, probe, flask_rep):
+        """Counted pools of the build for the conditions (#357): Block and OvercappedBlock (the worn shield base's block chance, its local
+        and the global block stats, the client base maximum), UnreservedSpirit, Charm (worn charms the flask model keeps), Keystone
+        (allocated keystone nodes) and Idol and NonIdolAugment (socketed augments by their client type). A pool without its source is left
+        out, so the condition has no source."""
+        out = {}
+        kw = kw or {}
+        if "shield_block" in kw:
+            block = self._block(build, stats, kw)
+            if block is not None:
+                out["Block"], out["OvercappedBlock"] = block
+        spirit = probe.get("spirit")
+        if spirit is not None:
+            out["UnreservedSpirit"] = spirit["free"]
+        elif not build.reservations and not build.buffs and "Spirit" in (probe.get("totals") or {}):
+            out["UnreservedSpirit"] = probe["totals"]["Spirit"]  # no persistent skill: nothing is reserved
+        if flask_rep is not None:
+            out["Charm"] = sum(1 for r in flask_rep["flasks"] if r["kind"] == "charm")
+        if "keystones" in kw:
+            keys = set(kw["keystones"])
+            out["Keystone"] = sum(1 for n in set(build.nodes) if n in keys)
+        if "augment_types" in kw:
+            cores = [c for it in build.items for c in tuple(it.get("soul_cores", ())) + tuple(it.get("runes", ()))]
+            kinds = [kw["augment_types"].get(c) for c in cores]
+            if None not in kinds:
+                out["Idol"] = sum(1 for k in kinds if k == "Idol")
+                out["NonIdolAugment"] = len(kinds) - out["Idol"]
+        return out
+
+    @staticmethod
+    def _block(build, stats, kw):
+        """(block chance, overcapped block) in whole percent, or None without the base maximum. The client's code (executable, Steam build
+        27491293): the shield's block is (ShieldTypes.Block + `local_additional_block_chance_%`) x (100 + `local_block_chance_+%`) / 100 in
+        integers, truncated, and 0 with `local_no_block_chance` (function 0x2b72760); the uncapped chance is the base block times
+        max((100 + increases) / 100, 0) times max((100 + `block_chance_+%_final`) / 100, 0) in float32, rounded half away from zero (function
+        0x263b4f0); `block_%` is `override_block_%_from_bulwark_link` when not 0, else `unique_merit_of_service_block_%_override` when not 0 (0x263c250), else
+        min(uncapped, maximum) (0x263c190), and `overcapped_block_%` = max(0, uncapped - maximum) (0x263c760). The
+        maximum is `maximum_block_chance_override` when not 0, else `override_maximum_block_%_from_bulwark_link` when not 0 (0x263ca90), else the
+        client base (Character.ot) plus `additional_maximum_block_%`, the base alone with
+        `maximum_block_modifiers_apply_to_maximum_resistances_instead` (0x263c9c0). Read here: the base block of the shield, `additional_block_%`
+        and `shield_block_%` (with a shield held), the increase `block_chance_+%`; the conditional increases of that function (sprinting,
+        surrounded, per mana, active block, per armour, tribute) and other conditional block stats are not read: a floor."""
+        if kw.get("block_max_base") is None:
+            return None
+        off = next((it for it in build.items if it.get("slot") == "Weapon 2"), None)
+        shield = kw["shield_block"].get(off.get("base_id")) if off is not None else None
+
+        def total(st, local=None):
+            return sum(v for src, s_, v in stats if s_ == st and (local is None or src.startswith(f"item:{local}:")))
+        own = 0
+        if shield is not None and not total("local_no_block_chance", "Weapon 2"):
+            n = (shield + total("local_additional_block_chance_%", "Weapon 2")) * (100 + total("local_block_chance_+%", "Weapon 2"))
+            own = n // 100 if n >= 0 else -(-n // 100)  # integer division toward zero
+        base = own + total("additional_block_%") + (total("shield_block_%") if shield is not None else 0)
+        f32, factor = spirit_module.f32, spirit_module._factor
+        chance = spirit_module.round_f32(f32(f32(float(base)) * factor(total("block_chance_+%"))) * factor(total("block_chance_+%_final")))
+        top = total("maximum_block_chance_override") or total("override_maximum_block_%_from_bulwark_link")
+        if not top:
+            top = kw["block_max_base"]
+            if not total("maximum_block_modifiers_apply_to_maximum_resistances_instead"):
+                top += total("additional_maximum_block_%")
+        held = total("override_block_%_from_bulwark_link") or total("unique_merit_of_service_block_%_override")
+        return held or min(chance, top), max(0, chance - top)
 
     def _enemy_states(self, build, enemy, base, probe, stats, kw, scenario=None):
         """{state: {"chance", "duration_s", "basis", "reason"} or {"uptime", ...}} of the states the skill's hits put on the enemy.
@@ -1669,6 +1798,10 @@ class ClientScorer:
                 aura = aura_effects.resolve(self.auras, self.buffs, applied_buffs, tuple(LEECH_VOCAB), self._buff_uptimes(build))
             except ValueError as exc:
                 return self._finish(self._refused(["auras: " + str(exc)]))
+        if build.extra_gain:  # #368, opt-in: the warcry's gain-as of its empowered uses joins the hit as a buff's gain does
+            from ..combat import buffs as buffs_module
+            applied_buffs = (buffs_module.Applied(gain=tuple(build.extra_gain)) if applied_buffs is None
+                             else replace(applied_buffs, gain=tuple(applied_buffs.gain) + tuple(build.extra_gain)))
         request = self._request(build, enemy, counts, hand, applied_buffs, conditions)
         try:
             res = self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [request], WINDOW_US)
@@ -1714,6 +1847,12 @@ class ClientScorer:
                 return self._finish(self._refused(["spirit: " + str(exc)]))
             if not spirit_report["legal"]:
                 return self._finish(self._refused(["spirit: " + g for g in spirit_module.reasons(spirit_report)]))
+        free_spirit = spirit_report
+        if free_spirit is None and probe is not None and self.spirit is not None:  # #357: nothing reserved, the pool with the items' base Spirit
+            try:
+                free_spirit = self._spirit(build, d)
+            except ValueError:
+                free_spirit = None  # the condition then falls back to the defence totals
         life_pool = d["Life"]
         if aura_report is not None and spirit_report is not None and spirit_report.get("life_reserved_percent"):
             # #351 (opt-in): reserved Life cannot be used (KeywordPopups Reservation): the hits-to-die pool is the unreserved Life.
@@ -1819,7 +1958,7 @@ class ClientScorer:
                          resist={name: v["capped"] for name, v in d["resistances"].items()},
                          survival=survival,
                          ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes),
-                         pools=pools, enemy_hit=hit)
+                         pools=pools, enemy_hit=hit, spirit=free_spirit)
         ranked = cov >= self.threshold
         reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)
         return self._finish(Score(
@@ -2024,6 +2163,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("leech",) if leech_snap else ()))
     extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras") if k in hashes)  # #338, #351, #361, opt-in pins
     extra += ("resources",) if "resources" in hashes else ()  # #375, opt-in pin
+    extra += ("curse_warcry",) if "curse_warcry" in hashes else ()  # #368, opt-in pin
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
@@ -2069,6 +2209,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         from ..combat import aura_effects
         scorer.auras = aura_catalog.load(aura_catalog.capture(install, tools), hashes["auras"])
         scorer.rule += aura_effects.SUFFIX
+    if "curse_warcry" in hashes:  # #368, opt-in: curse and warcry skills (`score_curses`, `score_warcry`)
+        from ..catalog import curse_warcry
+        scorer.curse_warcry = curse_warcry.load(curse_warcry.capture(install, tools), hashes["curse_warcry"])
     if "elemental" in hashes:  # #344, opt-in: shock, chill, freeze and electrocute (`score_elemental`)
         from ..catalog import elemental_ailments
         scorer.elemental = elemental_ailments.load(elemental_ailments.capture(install, tools), hashes["elemental"])

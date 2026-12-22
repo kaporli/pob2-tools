@@ -3,7 +3,7 @@
     python scripts/check_resources.py --install <PoE2 Steam dir> --tools <client tools> --json FILE
 
 Synthetic level 90 builds with a plain weapon and no tree: which spenders and consumers the hit model scores, then one row per rule (the
-Combo supports, Glory from each event model, a Banner, Infusion sources, inhibitor supports, Darkness). Every snapshot is pinned (`HASHES`).
+Combo supports, Glory from each event model, how often a banner can be placed, Infusion sources, inhibitor supports, Darkness). Every snapshot is pinned (`HASHES`).
 Takes several minutes.
 """
 import argparse
@@ -18,6 +18,7 @@ import p09_reference_run as ref  # noqa: E402
 
 from pob2opt.combat import enemy_presets, resources as res  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
+from pob2opt.evaluation.resource_score import glory_rate  # noqa: E402
 
 # Steam build 27491293
 HASHES = {**ref.HASHES, "damage": ref.V4_HASHES["damage"], "passives": ref.V4_HASHES["passives"],
@@ -27,10 +28,10 @@ HASHES = {**ref.HASHES, "damage": ref.V4_HASHES["damage"], "passives": ref.V4_HA
           "charges": ref.CHARGES_HASH,
           "durations": "6b9afab3b4e75339853d8df3ebf4dc25a4f4940c69b6c148511660536aae613b",
           "uptime": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f",
-          "conditions": "e2406430f9c0f22736ea85b0add54b3913264264a47c62a3a7c4de4828c02106",
+          "conditions": "19b5090ca82f21d4b37c4233ec79114c228f6d47c6bc9034cd19ce144e9cc9f5",
           "darkness": "a5de946bc3d6b71db6a2d3ee851a2e83f6bb7cb588c3f600ee60ec20605a2360",
           "buffs": "635f993d59f4eff61b729397ee4a521e2b8c1ea50c53a88ce0acb73a7f7d62d8",
-          "resources": "95cca70aec2065668ada90d69790769686f7856d940fa5ebfd9b3814cb15fc5d"}
+          "resources": "a68da2ebdcfe2e25072bb7efab315989595017853e9b87bfe83ccdc7cf7084c3"}
 ENEMY_LEVEL = 82
 RING, BODY = "Metadata/Items/Rings/FourRing1", "Metadata/Items/Armours/BodyArmours/FourBodyStr1"
 STAFF, MACE, SWORD, SPEAR = "Warstaff", "Two Hand Mace", "Two Hand Sword", "Spear"
@@ -39,8 +40,7 @@ SPENDERS = (("AncestralCryPlayer", MACE_STRIKE), ("ApocalypsePlayer", SPELL), ("
             ("RainOfSteelPlayer", ("Melee2HSwordPlayer", SWORD)), ("SandblastPlayer", ("Melee2HSwordPlayer", SWORD)),
             ("ShockAndAwePlayer", SPELL), ("SkyfallPlayer", SPELL), ("SpearOfSolarisPlayer", ("MeleeSpearPlayer", SPEAR)),
             ("StarbornOnslaughtPlayer", ("MeleeSpearPlayer", SPEAR)), ("MountedChargePlayer", ("SpearThrowPlayer", SPEAR)),
-            ("TempestBellPlayer", STRIKE), ("WalkingCalamityPlayer", MACE_STRIKE), ("WarBannerPlayer", MACE_STRIKE),
-            ("DreadBannerPlayer", MACE_STRIKE), ("DefianceBannerPlayer", MACE_STRIKE), ("EclipsePlayer", STRIKE),
+            ("TempestBellPlayer", STRIKE), ("WalkingCalamityPlayer", MACE_STRIKE), ("EclipsePlayer", STRIKE),
             ("ArchonOfChayulaPlayer", STRIKE), ("NightmarePlayer", SPELL))
 FINISHER = (("SupportComboFinisherPlayer", 1),)
 SOURCES = (res.Source("OrbOfStormsPlayer", 20, "lightning"), res.Source("SnapPlayer", 20, "fire", 0.1),
@@ -65,7 +65,8 @@ TOGGLES = {
                                           res.ATTACK_PER_GLORY)},
     res.PER_2S_PRESENCE: (MACE_STRIKE, {**HAMMER, "rares_in_presence": 1}),
     res.PER_S_FLASK: (MACE_STRIKE, {**HAMMER, "events": {"heavy_stun": 0, "use_life_flask": 0.2}}),
-    res.DOUBLE_GLORY: (MACE_STRIKE, {**HAMMER, "events": {"heavy_stun": 0.08}}), res.PEN_PER_GLORY: (SPELL, {**HAMMER, "spender": res.Use("WarBannerPlayer", 20), "events": {"attack_hit": 1}}),
+    res.DOUBLE_GLORY: (MACE_STRIKE, {**HAMMER, "events": {"heavy_stun": 0.08}}), 
+    res.PEN_PER_GLORY: (SPELL, {**HAMMER, "spender": res.Use("ApocalypsePlayer", 20), "events": {"elemental_hit": 1}}),
     **{s: (MACE_STRIKE, BANNER) for s in (res.PER_S_BANNER, res.GENERATION_BANNER, res.EXPIRY_GLORY)},
     **{s: (MACE_STRIKE, COMBO) for s in (res.COMBO_CHANCE, res.COMBO_EXTRA, res.COMBO_INC, res.COMBO_INC_CAPPED)},
     res.COMBO_FALLOFF: (("BoneshatterPlayer", MACE), COMBO), res.COMBO_ANY_HIT: (("RollingSlamPlayer", MACE), COMBO),
@@ -110,7 +111,7 @@ OTHER = {
     "support LightningInhibition": (("FireballPlayer", None), INFUSION, {"supports": (("SupportLightningInhibitionPlayer", 1),)}),
     **{f"cannot consume {t}": (("FirestormPlayer", None), {"resource": "infusion", "sources": SOURCES},
                                {"supports": ((f"Support{t.title()}InhibitionPlayer", 1),)}) for t in res.TYPES},
-    **{f"event {event} {skill}": (main, {"resource": "glory", "spender": res.Use(skill, 20), "events": {event: 0}}, {"events": {event: rate}})
+    **{f"event {event} {skill}": (main, {"resource": "glory", "spender": res.Use(skill, 20), "events": {event: 0}, "always_spend": True}, {"events": {event: rate}})
        for event, rate, skill, main in (("heavy_stun", 0.05, "HammerOfTheGodsPlayer", MACE_STRIKE), ("attack_hit", 0.3, "WarBannerPlayer", MACE_STRIKE),
                                         ("chaos_hit", 0.3, "ArchonOfChayulaPlayer", STRIKE), ("elemental_hit", 0.3, "ApocalypsePlayer", SPELL),
                                         ("ignite", 0.3, "AncestralCryPlayer", MACE_STRIKE), ("shock", 0.3, "ShockAndAwePlayer", SPELL))},
@@ -150,24 +151,34 @@ def run(scorer, enemy):
         elif on:
             items.append({"slot": "Ring 1", "base_id": RING, "mods": [{"mod_id": on[1], "values": on[2]}]})
         build = cs.Build("Monk", 90, skill, 20, items=tuple(items), nodes=nodes, rewards=None)
-        out = scorer.score_resources(build, enemy, res.Scenario(enemy_level=ENEMY_LEVEL, **scenario))
+        scenario = res.Scenario(enemy_level=ENEMY_LEVEL, **scenario)
+        if scenario.spender and scenario.spender.skill in res.BANNERS:
+            got = glory_rate(scorer, build, enemy, scenario)  # a banner's row: placements per second, no dps
+            return {"status": "rate", "reasons": [], "uses_per_s": round(got["uses_per_s"], 6), "consumed": sorted({r[1] for r in got["consumed"]})}
+        out = scorer.score_resources(build, enemy, scenario)
         return {"status": out.status, "reasons": list(out.reasons), "dps": None if out.dps is None else round(float(out.dps), 4),
                 "main_dps": None if out.dps is None else round(float(out.report["main_dps"]), 4),
-                "consumed": sorted({stat for _, stat, _ in out.consumed}), "ranked": out.ranked}
+                "consumed": sorted({stat for _, stat, _ in out.consumed}), "ranked": out.ranked,
+                **({"uses_per_s": round(out.report["uses_per_s"], 6)} if "uses_per_s" in out.report else {})}
+
+    def result(row):
+        return row.get("dps", row.get("uses_per_s"))
 
     for skill, main in SPENDERS:
         kind = "combo" if skill == "TempestBellPlayer" else "glory"
-        rows[f"spender {skill}"] = score(main, {"resource": kind, "spender": res.Use(skill, 20),
+        rows[f"spender {skill}"] = score(main, {"resource": kind, "spender": res.Use(skill, 20), "always_spend": True,
                                                 "stats": (("declared", res.PER_2S[0], 10),)})
+    for skill in res.BANNERS:
+        rows[f"banner {skill}"] = score(MACE_STRIKE, {**BANNER, "spender": res.Use(skill, 20)})
     for skill in sorted(scorer.resources["skills"]):
         if "ConsumesInfusion" in scorer.resources["skills"][skill]["types"]:
             rows[f"consumer {skill}"] = score((skill, None), {"resource": "infusion", "sources": SOURCES})
     for stat, (main, scenario) in TOGGLES.items():
         on = carrier(scorer, stat)
-        rows[f"stat {stat}"] = {"carrier": None if on is None else on[1], "without": score(main, scenario)["dps"],
+        rows[f"stat {stat}"] = {"carrier": None if on is None else on[1], "without": result(score(main, scenario)),
                                 **score(main, scenario, on)}
     for name, (main, scenario, change) in OTHER.items():
-        rows[name] = {"without": None if scenario is None else score(main, scenario)["dps"], **score(main, {**(scenario or {}), **change})}
+        rows[name] = {"without": None if scenario is None else result(score(main, scenario)), **score(main, {**(scenario or {}), **change})}
     return rows
 
 

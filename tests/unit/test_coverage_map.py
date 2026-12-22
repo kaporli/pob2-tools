@@ -29,7 +29,7 @@ description
 description
 \t1 low_life_damage_+%
 \t1
-\t\t# "{0}% increased Damage while no Mana is Reserved"
+\t\t# "{0}% increased Damage while Fortified"
 
 description
 \t1 full_life_damage_+%
@@ -152,7 +152,7 @@ def test_support_buckets_are_not_modeled_and_make_the_entity_partial(result):
 
 def test_conditions_are_modeled_only_when_the_uptime_model_evaluates_them(result):
     low = find(result, "mods", "M3", "low_life_damage_+%")
-    assert low["status"] == "conditional" and "no Mana is Reserved" in low["reason"] and low["family"] == "conditions and enemy states"
+    assert low["status"] == "conditional" and "while Fortified" in low["reason"] and low["family"] == "conditions and enemy states"
     full = find(result, "mods", "M3", "full_life_damage_+%")
     assert full["status"] == "modeled" and "uptime model" in full["reader"]
 

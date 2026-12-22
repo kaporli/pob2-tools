@@ -1,5 +1,6 @@
 """Glory, Combo, Infusions and Darkness (#375, opt-in). The model is checked by hand and against simulations, the snapshot on synthetic
 tables. The client run is scripts/check_resources.py, its evidence docs/evidence/RESOURCES/README.md."""
+import hashlib
 import random
 import sys
 from fractions import Fraction as F
@@ -46,46 +47,96 @@ def test_an_event_without_a_chance_never_comes():
     assert res.gated_interval(F(1), 0, F(1, 2)) is None
 
 
-def income(amount, every, clock="main"):
+def income(amount, every, clock="wall"):
     return res.Income("s", F(amount), F(every), clock)
 
 
-def test_a_trace_with_one_source_and_no_idle_loss():
+def rate(required, incomes, use_s, **kw):
+    return res.glory_uses(required, incomes, use_s, **{**IDLE, **kw})["uses_per_s"]
+
+
+NOW = 1e-6  # a use that takes no time to speak of
+
+
+def test_a_kept_use_leaves_all_of_its_glory():
+    # the mean of the Glory kept would lose what the next gain adds above the maximum
+    assert [rate(40, [income(40, 10)], NOW, keep=k) for k in (0.3, 0.5, 0.9)] == pytest.approx([1 / 7, 0.2, 1.0], rel=1e-3)
+    assert rate(40, [income(10, 1)], NOW, keep=0.9) == pytest.approx(2.5, rel=1e-3)
+
+
+def test_glory_builds_while_the_main_skill_is_used():
     # 20 Glory every 5 s of main skill time, 40 needed, 1 s to use it: 10 s of building and 1 s of use
-    got = res.glory_trace(40, [income(20, 5)], 1, **IDLE)
-    assert got["uses_per_s"] == F(1, 11)
-    assert got["first_use_s"] == 10 and got["wasted"] == 0
+    assert rate(40, [income(20, 5, "main")], 1, idle_loss_per_s=0) == pytest.approx(1 / 11)
+    assert rate(40, [income(20, 5)], 1, idle_loss_per_s=0) > 1 / 11  # another source runs on during the use
 
 
 def test_glory_above_the_maximum_is_lost_unless_the_skill_stores_double():
-    assert res.glory_trace(30, [income(20, 5)], 0, **IDLE)["uses_per_s"] == F(1, 10)
-    assert res.glory_trace(30, [income(20, 5)], 0, maximum=60, **IDLE)["uses_per_s"] == pytest.approx(F(20, 30 * 5), rel=0.02)
+    single, double = (rate(30, [income(20, 5)], NOW, maximum=m, idle_loss_per_s=0) for m in (30, 60))
+    assert single == pytest.approx(1 / 10, rel=0.01) and double == pytest.approx(1 / 7.5, rel=0.01)
 
 
 def test_glory_is_lost_after_the_idle_time():
-    # one gain every 20 s: 5 s of the wait lose 2 per second, so each gain adds 10 net
-    got = res.glory_trace(40, [income(20, 20)], 0, horizon_s=6000, **IDLE)
-    assert got["first_use_s"] == 60  # 20, 10 + 20 = 30, 20 + 20 = 40
-    # one every 25 s loses all it gave
-    assert res.glory_trace(40, [income(20, 25)], 0, **IDLE)["uses"] == 0
+    assert rate(40, [income(20, 20)], NOW) < rate(40, [income(20, 20)], NOW, idle_loss_per_s=0)
 
 
-def test_kept_glory_and_the_expiry_refund_shorten_the_wait():
-    assert res.glory_trace(40, [income(10, 1)], 0, kept=F(1, 2), **IDLE)["uses_per_s"] == F(1, 2)
-    slow = res.glory_trace(100, [income(10, 1)], 0, active_s=5, gain_while_active=True, **IDLE)
-    fast = res.glory_trace(100, [income(10, 1)], 0, active_s=5, gain_while_active=True, expiry_refund=F(30), **IDLE)
-    assert slow["uses_per_s"] == F(1, 10) and fast["uses_per_s"] == F(1, 7)
+def test_what_keeps_the_glory_from_coming():
+    assert rate(20, [income(10, 1)], NOW, active_s=10, idle_loss_per_s=0) == pytest.approx(1 / 12, rel=1e-3)  # none gained for 10 s
+    assert rate(20, [income(10, 1)], NOW, active_s=10, gain_while_active=True) == pytest.approx(1 / 2, rel=1e-3)
+    assert rate(10, [income(10, 0.01)], NOW, every_s=4) == pytest.approx(1 / 4, rel=0.01)
+    assert rate(40, [], 1) == 0 and rate(40, [], 1, keep=1) == 1
 
 
-def test_a_running_instance_blocks_the_gain_unless_it_may_not():
-    blocked = res.glory_trace(20, [income(10, 1)], 0, active_s=10, **IDLE)
-    free = res.glory_trace(20, [income(10, 1)], 0, active_s=10, gain_while_active=True, **IDLE)
-    assert free["uses_per_s"] == F(1, 2)
-    assert blocked["uses_per_s"] == F(1, 11)  # the gain at the 10 s mark is the first that counts
+def test_the_expiry_refund_shortens_the_wait():
+    slow, fast = (rate(100, [income(10, 1)], 1, active_s=5, every_s=6, gain_while_active=True, expiry_refund=x) for x in (0, 30))
+    assert fast > slow
 
 
-def test_a_cooldown_holds_the_use_back():
-    assert res.glory_trace(10, [income(10, 1)], 0, cooldown_s=4, **IDLE)["uses_per_s"] == F(1, 4)
+def test_a_use_needs_time():
+    for use_s in (0, -1, float("inf")):
+        with pytest.raises(ValueError, match="above 0"):
+            rate(40, [income(10, 1)], use_s, keep=1)
+    with pytest.raises(ValueError, match="above 0"):
+        res.check(res.Scenario("glory", res.Use("X", 1, use_s=0)))
+
+
+def simulate_glory(required, incomes, use_s, maximum=None, keep=0.0, retain=0.0, active_s=0.0, end=60000.0):
+    """Every source gives at random moments; a "main" one stands still during a use."""
+    rng = random.Random(4)
+    top, held, t, n, busy, blocked, last = maximum or required, 0.0, 0.0, 0, 0.0, 0.0, 0.0
+    due = [rng.expovariate(1 / float(i.every_s)) for i in incomes]
+    while t < end:
+        if held >= required - 1e-9 and t >= busy:
+            n += 1
+            if rng.random() >= keep:
+                held -= required * (0.6 if rng.random() < retain else 1.0)
+            busy = t + use_s
+            blocked = busy + active_s if active_s else 0.0
+            due = [d + use_s if i.clock == "main" else d for d, i in zip(due, incomes)]
+        k = min(range(len(due)), key=due.__getitem__)
+        to = min(due[k], busy if t < busy else float("inf"))
+        held = max(0.0, held - 2 * max(0.0, to - max(t, last + 15)))
+        t = to
+        if to == due[k]:
+            due[k] += rng.expovariate(1 / float(incomes[k].every_s))
+            if t >= blocked:
+                held, last = min(top, held + float(incomes[k].amount)), t
+    return n / t
+
+
+@pytest.mark.parametrize("required, incomes, use_s, kw", [
+    (40, [income(10, 1)], 0.5, {"keep": 0.9}), (40, [income(10, 1, "main")], 0.5, {"keep": 0.5}),
+    (100, [income(20, 2), income(5, 1)], 1, {"keep": 0.2, "retain": 0.5}), (40, [income(20, 5)], 0.5, {"maximum": 80, "keep": 0.3}),
+    (50, [income(10, 1)], 1, {"active_s": 10}), (20, [income(5, 14)], 1, {})])
+def test_the_uses_glory_pays_for_match_a_simulation(required, incomes, use_s, kw):
+    assert rate(required, incomes, use_s, **kw) == pytest.approx(simulate_glory(required, incomes, use_s, **kw), rel=0.04)
+
+
+def test_the_best_rate_makes_no_use_that_costs_more_than_it_gives():
+    assert res.best_rate(lambda f: 10 - f, F(2)) == (0, 10)
+    assert res.best_rate(lambda f: 10 + f, F(2)) == (2, 12)
+    f, value = res.best_rate(lambda f: min(F(1), 4 * f) * 5 - f * f, F(2), [F(1, 4)])  # a buff that is up all the time from 1/4 on
+    assert f == F(1, 4) and value == 5 - F(1, 16)
+    assert res.best_rate(lambda f: f * (2 - f), F(3)) == (1, 1)
 
 
 # ---------------------------------------------------------------- Combo
@@ -120,9 +171,15 @@ def test_combo_is_never_built_when_a_use_takes_longer_than_the_delay():
 
 
 def test_the_combo_delay_and_gain():
-    assert res.combo_delay_ms(6000) == 6000
-    assert res.combo_delay_ms(6000, -60) == 9600
-    assert res.combo_delay_ms(6000, 0, 25) == 7500
+    def delay(*rows, counts=None):
+        return res.combo_delay_ms(6000, [("x", *r) for r in rows], (), counts)[0]
+    assert delay() == 6000
+    assert delay((res.COMBO_FALLOFF, -60)) == 9600
+    assert delay(("skill_effect_duration_+%", 25)) == 7500
+    assert delay(("skill_effect_duration_+%", 25), (res.COMBO_FALLOFF, 25)) == 6000
+    assert delay(("support_more_duration_skill_effect_duration_+%_final", 50), ("skill_effect_duration_+%", 20)) == 10800
+    assert delay(("skill_effect_duration_per_100_int", 500), counts={"intelligence": 250}) == 7000
+    assert delay(("skill_effect_duration_+%", 25), ("fixed_skill_effect_duration", 1)) == 6000
     assert res.combo_gain(0, 0) == {1: 1}
     assert res.combo_gain(50, 1) == {2: F(1, 2), 3: F(1, 2)}
     assert res.combo_gain(150, 0) == {2: 1}
@@ -130,43 +187,73 @@ def test_the_combo_delay_and_gain():
 
 # ---------------------------------------------------------------- Infusions
 
-def simulate_infusion(maximum, vmax, own, verisium, use_s, duration, keep, uses=60000):
-    """own, verisium: Poisson gains per second. Every Infusion ages alone."""
+def poisson(rate_per_s):
+    return [(uptime.Stream(rate_per_s, "", None, None, "poisson"), 1.0, 1)] if rate_per_s else []
+
+
+def simulate_infusions(own, verisium, use_s, duration, keep, uses=60000):
+    """{types consumed: share of the uses}. own: {type: random gains per second}; at most 3 of each. Every Infusion ages alone."""
     rng = random.Random(3)
-    held = {"own": [], "ver": []}
-    t, share = 0.0, 0
-    due = {k: rng.expovariate(r) if r else float("inf") for k, r in (("own", own), ("ver", verisium))}
+    rates = {**own, "verisium": verisium}
+    held, seen, t = {k: [] for k in rates}, {}, 0.0
+    due = {k: rng.expovariate(r) if r else float("inf") for k, r in rates.items()}
     for _ in range(uses):
         t += use_s
-        for k, rate, cap in (("own", own, maximum), ("ver", verisium, vmax)):
+        for k in rates:
             while due[k] <= t:
                 held[k] = [x for x in held[k] if x > due[k]]
-                if len(held[k]) < cap:
+                if len(held[k]) < 3:
                     held[k].append(due[k] + duration)
-                due[k] += rng.expovariate(rate)
+                due[k] += rng.expovariate(rates[k])
             held[k] = [x for x in held[k] if x > t]
-        if held["own"] or held["ver"]:
-            share += 1
+        missing = [k for k in own if not held[k]]
+        rng.shuffle(missing)
+        served = missing[:len(held["verisium"])]
+        takes = [k if held[k] else "verisium" for k in own if held[k] or k in served]
+        found = tuple(sorted(k for k in own if held[k] or k in served))
+        seen[found] = seen.get(found, 0) + 1
+        for k in takes:
             if rng.random() >= keep:
-                (held["own"] or held["ver"]).pop(0)
-    return share / uses
+                held[k].pop(0)
+    return {k: n / uses for k, n in seen.items()}
 
 
-@pytest.mark.parametrize("own, verisium, use_s, keep", [(0.2, 0.0, 1.0, 0.0), (0.5, 0.0, 1.0, 0.3), (0.2, 0.2, 1.0, 0.0), (0.1, 0.0, 0.7, 0.5)])
-def test_the_share_of_infused_uses_matches_a_simulation(own, verisium, use_s, keep):
-    def pairs(rate):
-        return [(uptime.Stream(rate, "", None, None, "poisson"), 1.0, 1)] if rate else []
+@pytest.mark.parametrize("own, verisium, use_s, keep", [
+    ({"fire": 0.2}, 0.0, 1.0, 0.0), ({"fire": 0.5}, 0.0, 1.0, 0.3), ({"fire": 0.2}, 0.2, 1.0, 0.0), ({"cold": 0.1, "fire": 0.3}, 0.5, 0.7, 0.2),
+    ({"cold": 0.1, "fire": 0.4, "lightning": 0.05}, 0.6, 0.7, 0.25), ({"cold": 0, "fire": 0, "lightning": 0}, 1.0, 1.0, 0.0)])
+def test_what_the_uses_consume_matches_a_simulation(own, verisium, use_s, keep):
+    def chain(duration):
+        return res.infusion_chain(dict.fromkeys(own, 3), 3, {t: poisson(r) for t, r in own.items()}, poisson(verisium), use_s, duration, keep)
+    seen = simulate_infusions(own, verisium, use_s, 5000, keep)
+    got = chain(5000)["uses"]  # with no expiry to speak of the chain is exact
+    assert sum(got.values()) == pytest.approx(1)
+    for found in {*got, *seen}:
+        assert got.get(found, 0) == pytest.approx(seen.get(found, 0), abs=0.012), found
+    # each Infusion ages at random (as the charges of combat.uptime do): a little low, never high
+    short = simulate_infusions(own, verisium, use_s, 20, keep)
+    for t, share in chain(20)["share"].items():
+        assert -0.05 < share - sum(p for k, p in short.items() if t in k) < 0.012
 
-    def gap(duration):
-        got = res.infusion_chain(3, 3, pairs(own), pairs(verisium), use_s, duration, keep)["share"]
-        return got - simulate_infusion(3, 3, own, verisium, use_s, duration, keep)
-    assert abs(gap(2000)) < 0.005  # with no expiry to speak of the chain is exact
-    assert -0.035 < gap(20) < 0.005  # each Infusion ages at random (as the charges of combat.uptime do): a little low, never high
+
+def test_verisium_infusions_serve_every_type_the_skill_consumes():
+    two, three = (res.infusion_chain(dict.fromkeys(kinds, 3), 3, {t: [] for t in kinds}, poisson(50), 1.0, 20, 0.0)
+                  for kinds in (("cold", "fire"), res.TYPES))
+    assert two["share"] == pytest.approx({"cold": 1, "fire": 1}, abs=1e-6)
+    assert three["uses"][tuple(sorted(res.TYPES))] == pytest.approx(1, abs=1e-6)
+    few = res.infusion_chain(dict.fromkeys(res.TYPES, 3), 3, {t: [] for t in res.TYPES}, poisson(0.5), 1.0, 20, 0.0)
+    assert few["share"]["fire"] == pytest.approx(few["share"]["cold"]) and 0.1 < few["share"]["fire"] < 0.2  # a third of one every 2 s
+
+
+def test_an_infusion_that_lasts_no_time_is_never_consumed():
+    got = res.infusion_chain({"fire": 3}, 3, {"fire": poisson(5)}, poisson(5), 1.0, 0, 0.0)
+    assert got["uses"] == {(): 1.0} and got["share"] == {"fire": 0.0}
+    with pytest.raises(ValueError, match="above 0"):
+        res.infusion_chain({"fire": 3}, 3, {"fire": []}, [], 0, 20, 0.0)
 
 
 def test_more_infusions_than_uses_infuse_every_use():
     stream = uptime.Stream(5.0, "", 5.0, 1.0, "periodic")
-    assert res.infusion_chain(3, 3, [(stream, 1.0, 1)], [], 1.0, 20, 0.0)["share"] == pytest.approx(1.0)
+    assert res.infusion_chain({"fire": 3}, 3, {"fire": [(stream, 1.0, 1)]}, [], 1.0, 20, 0.0)["share"]["fire"] == pytest.approx(1.0)
 
 
 def test_a_mean_above_one_gives_whole_gains_and_a_chance():
@@ -187,6 +274,12 @@ def test_darkness_income_spending_and_damage():
     assert res.darkness_more(30, 2, 0, [-200]) == 0
 
 
+def test_darkness_spent_in_the_past_8_seconds():
+    assert res.spent_recently(1, 10, 4) == ((20, 1), (20, 1))  # two Ambushes in the window
+    assert res.spent_recently(3, 10, 4) == ((30, 1), (30, 1))  # capped
+    assert res.spent_recently(1, 10, 16) == ((0, 0), (10, F(1, 2)))  # the next Ambush finds nothing spent
+
+
 # ---------------------------------------------------------------- the scenario
 
 @pytest.mark.parametrize("change", [
@@ -201,18 +294,8 @@ def test_a_scenario_that_makes_no_sense_is_refused(change):
 
 # ---------------------------------------------------------------- the snapshot
 
-POPUPS = {
-    "Glory": "actions generate Glory equal to the monster's [Power]. each Skill can only generate Glory once every 0.5 seconds per monster. "
-             "Skills lose 2 Glory per second if they haven't gained Glory in the past 15 seconds. You cannot gain Glory for a Skill while any "
-             "instance of that Skill is active unless that Skill is a [Banner], but",
-    "Combo": "Skills gain Combo when you [Strike] Enemies, and lose all Combo if they do not gain any Combo for 6 seconds.",
-    "ElementalInfusion": "Picking up the [Remnant] grants you the Infusion for 20 seconds or until it is Consumed by another Skill. "
-                         "You can have up to 3 of each Infusion by default.",
-    "VerisiumInfusion": "A Verisium Infusion can be used instead of any of the [ElementalInfusion|Elemental Infusions]. Skills will "
-                        "prioritise using non-Verisium Infusions.",
-    "Darkness": "[Ambushing] [Attack|Attacks] expend all of your Darkness to deal 2% more damage per Darkness expended. By default you have 30 "
-                "maximum Darkness, and Darkness only decays if you do not gain any for 30 seconds.",
-    "Power": "Normal: 1 Magic: 2 Rare: 5 Unique monsters always have 20 Power."}
+POPUPS = {k: f"[Row|{k}] text" for k in cat.POPUPS}  # stand-ins: only their digests matter
+DIGESTS = {k: hashlib.sha256(f"{k} text".encode()).hexdigest() for k in POPUPS}
 GAME = {"BaseMaximumInfusionCount": 3, "BaseInfusionDurationMs": 20000, "InfusionRemnantBaseDuration": 12000, "BaseMaximumDarkness": 30,
         "BaseDarknessDecayDelayMs": 30000, "BaseDarknessLossPerMinute": 300, "BaseMoreDamagePerDarkness": 2, "BaseDarknessFromRemnants": 3,
         "BaseComboStacksDecayDelayMs": 6000}
@@ -247,12 +330,14 @@ def tables(**change):
 
 
 def test_the_snapshot_keeps_the_player_skills_of_the_vocabulary():
-    snap = cat.build(tables(), VOCAB)
+    snap = cat.build(tables(), VOCAB, digests=DIGESTS)
     assert set(snap["skills"]) == {"BellPlayer", *cat.INFUSED_SETS}
     bell = snap["skills"]["BellPlayer"]
     assert bell["cooldown_ms"] == {"2": 500} and bell["use_ms"] == 800 and bell["types"] == ["Strike"]
     assert cat.at_level(bell, 2) == {"need": 4, "chance": 8, "base_skill_effect_duration": 6000}
     assert cat.at_level(bell, 3) == {"need": 4, "chance": 1, "base_skill_effect_duration": 6000}
+    longer = cat.build(tables(), ("chance",), ("other",), DIGESTS)  # "other" stands for a duration stat
+    assert set(longer["supports"]) == {"SupportXPlayer"} and not cat.build(tables(), ("chance",), digests=DIGESTS)["supports"]
     # a support keeps every stat, so what the model does not read can be named
     assert cat.at_level(snap["supports"]["SupportXPlayer"], 1) == {"need": 6, "other": 40}
     assert snap["infused"]["CometPlayer"] == {"fire": {"part": 2, "how": "replaces"}}
@@ -262,17 +347,18 @@ def test_the_snapshot_keeps_the_player_skills_of_the_vocabulary():
 def test_the_snapshot_refuses_a_client_that_no_longer_says_so():
     with pytest.raises(ValueError, match="stat ids"):
         cat.build(tables(), (*VOCAB, "gone"))
-    for name, old, new in (("Glory", "2 Glory per second", "Glory slowly"), ("Combo", "Strike", "Slam"), ("Darkness", "2% more", "2% increased")):
-        popups = {**POPUPS, name: POPUPS[name].replace(old, new)}
-        with pytest.raises(ValueError, match=name):
-            cat.build(tables(KeywordPopups=[{"Id": k, "Definition": v} for k, v in popups.items()]), VOCAB)
+    for name in POPUPS:
+        with pytest.raises(ValueError, match=f"changed.*{name}"):
+            cat.build(tables(KeywordPopups=[{"Id": k, "Definition": v + "!" * (k == name)} for k, v in POPUPS.items()]), VOCAB, digests=DIGESTS)
+    with pytest.raises(ValueError, match="rows not in the client"):
+        cat.build(tables(KeywordPopups=[]), VOCAB, digests=DIGESTS)
     game = {**GAME, "BaseMaximumDarkness": 40}
     with pytest.raises(ValueError, match="Darkness maximum"):
-        cat.build(tables(GameConstants=[{"Id": k, "Value": v, "Divisor": 1} for k, v in game.items()]), VOCAB)
+        cat.build(tables(GameConstants=[{"Id": k, "Value": v, "Divisor": 1} for k, v in game.items()]), VOCAB, digests=DIGESTS)
 
 
 def test_load_checks_the_pin():
-    snap = cat.build(tables(), VOCAB)
+    snap = cat.build(tables(), VOCAB, digests=DIGESTS)
     assert cat.load(snap, content_hash(snap)) is snap
     with pytest.raises(ValueError, match="stale"):
         cat.load(snap, "0" * 64)

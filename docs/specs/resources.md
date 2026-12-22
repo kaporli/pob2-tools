@@ -24,7 +24,8 @@ The formulas also read stats that no passive, mod, skill or support of this buil
 | Glory: the monster's Power per event, one event per 0.5 s per monster and skill, 2 lost per second after 15 s without a gain, none gained while the skill is active unless it is a Banner | popup `Glory` (no `GameConstants` row) |
 | Monster Power: Normal 1, Magic 2, Rare 5, Unique 20 | popup `Power` |
 
-The capture refuses a client whose popup and `GameConstants` disagree, or whose popup no longer states a value.
+The popups are pinned by the SHA-256 of their text: the capture refuses a client whose text changed, or whose `GameConstants` no longer
+agree with the numbers read from it.
 
 ## Glory
 
@@ -32,29 +33,38 @@ The capture refuses a client whose popup and `GameConstants` disagree, or whose 
   `support_glory_required_+%_final`)%, truncated (near 0x27c0b70). Maximum: the same, doubled by `skills_maximum_glory_is_double_required_glory`
   (near 0x27c0ce0).
 * One event gives X x 100 hundredths of Glory x (100 + generation)%, rounded half away from zero to a hundredth. Generation is
-  `glory_generation_+%`, plus the banner one for a Banner (up to 0x2823bf8). The `hundred_times` stats are hundredths already. Checked at
+  `glory_generation_+%`, plus the banner one for a Banner, plus `glory_generation_+%_if_you_have_at_least_100_tribute` at 100 declared
+  tribute (`Build.spirit_inputs`) or more (0x2823a60). The `hundred_times` stats are hundredths already. Checked at
   0x2823c2f (Heavy Stun), 0x2824a8f (attack hit), 0x28242bf (boosted skill), 0x2824efc (kill), 0x282524f (banners), 0x282547f (every 2 s).
-* The body armour generation applies when a body armour is worn (stat text).
+* The body armour generation applies when a body armour is worn (stat text; read in 0x2ac1af0).
 * Events. Attack, chaos and elemental hits: the main skill's hits that land, thinned by the 0.5 s rule: the first use that is late enough,
   then a wait for a hit. Ignite and Shock: the chance per hit of the ailment models. Freeze and Heavy Stun: the cycle of the freeze and stun
   models. Enemy hits: the enemy profile. Kills, Warcries, boosted skills, Shades, Life, Ward, Rage and Darkness: declared.
-* `glory_trace` follows the sources in order, each regular at its mean interval, for 1200 s: gain up to the maximum, idle loss, the use as
-  soon as the Glory is there, the use time, the running instance, the cooldown. Glory above the maximum is lost.
-* dps: the uses per second f and the use time t give (1 - f t) x main dps + f x the spender's damage. A spender that is a buff skill
-  (a Banner) gives (1 - f t) x (main dps + uptime x (main dps with the buff - main dps)), uptime = min(1, f x duration). It is used
-  again once the last one has ended. When the hit model reads nothing the skill does, the report says so (`effect_not_scored`) and the
-  score only holds the time its uses take.
+* `glory_uses`: how often the Glory allows a use, from a Markov chain over the Glory held at a use. A use keeps all of its Glory with the
+  keep chance, else 40% with the retain chance, else none. The sources of the main skill stand still during the use. Then: gains up to the
+  maximum, idle loss, the running instance (its duration by the general rule below), the cooldown, the refund when a banner ends.
+* dps: f uses per second of t seconds give (1 - f t) x main dps + f x the spender's damage. A spender that is a buff skill gives
+  (1 - f t) x (main dps + uptime x (main dps with the buff - main dps)), uptime = min(1, f x duration). It is used again once the last one
+  has ended. When the hit model reads nothing the skill does, the report says so (`effect_not_scored`).
+* f is the best rate up to what the Glory allows (`best_rate`): a use that costs more dps than it gives is not made, so more Glory never
+  lowers the score. `always_spend` asks for every use.
+* A banner has no dps here. `evaluation.resource_score.glory_rate(scorer, build, enemy, scenario, active_s=None)` gives its cost, its Glory
+  per second and its placements per second for the model that scores the banner (`score_banner`).
 * `%_attack_damage_per_glory_consumed_...`: X% per Glory of the use, at most 60% (the text; the stat id says 100), for 6 s, on the main
   skill. `damage_penetrates_x%_..._per_glory_skill_used_in_last_6_seconds`: X times the uses in 6 s (0x2748adc); between two whole
   counts both are scored and mixed. It needs the passive in the build: the hit reads its row, times the count.
 
-Model choices: the chances to keep and to retain 40% of the Glory count at their mean; a skill with a duration is active for it; the main
+Model choices: gains come at random moments at the mean rate of their source (the client states no order between sources); gains at even
+intervals would give a few percent more uses, up to twice as many where a gain comes about as rarely as the idle loss sets in. Keep is
+rolled before retain. A skill with a duration is active for it; the main
 skill's own Glory buffs are not put on the spender's hit; `glory_generated_from_unique_monsters_+%_final` multiplies the event's Glory
 (text; the stat index has no reference to it).
 
 ## Combo
 
-* Delay before the loss: (6000 ms) x (100 + skill effect duration % - `combo_falloff_speed_+%`)% (0x27c0570).
+* Delay before the loss (0x27c0570): the general skill effect duration (`combat.curses.skill_duration`) of the skill that holds the Combo:
+  (6000 ms + flat additional duration) x (100 + duration % - `combo_falloff_speed_+%`)% x (100 + final duration %)%, rounded half away from
+  zero; with `fixed_skill_effect_duration` the flat part alone. The spender's supports count.
 * Needed: `active_skill_required_number_of_combo_stacks` + `support_combo_finisher_required_number_of_combo_stacks`, x difficulty,
   truncated (0x27c0910, 0x23db07c). Maximum: the needed count, or `skill_maximum_number_of_combo_stacks` (0x23dc470).
 * A gain: 1, plus `additional_combo_gain_on_hit`, plus 1 with chance `additional_combo_gain_chance_%` (0x23db3c0). Strikes only, or every
@@ -63,7 +73,7 @@ skill's own Glory buffs are not put on the spender's hit; `glory_generated_from_
   `support_combo_finisher_damage_+%_final` (0x26b4eb8), `support_culmination_damage_+%_final_per_combo_stack` x Combo (0x26b87ba).
 * `combo_uses`: the mean uses of the main skill until the Combo is held, exact for a hit chance per use, with the loss when no use lands
   within the delay. dps: the damage of those uses and of the spender over their time, or over the spender's cooldown if that is longer (the
-  main skill fills the rest).
+  main skill fills the rest). A rotation with less dps than the main skill alone is not made, unless `always_spend`.
 
 Model choices: a use that hits several enemies counts one gain (the executable keeps a list of the actions counted; read, not proven); a
 spender with a maximum and no needed count is used at the count with the best dps, unless `stacks` is declared.
@@ -79,9 +89,10 @@ spender with a maximum and no needed count is used at the count with the best dp
   duration) allows, or at a declared rate. Siphon Elements: its chance per Ignite, Freeze or Shock of the main skill.
 * A Remnant's Infusions: x (100 + additional Remnant chance, with the source's own supports)% x 2 when Remnants reappear once x (100 + duplicate chance)% x the declared
   share collected. Then the chances of one more of the same type and of one of another type (either other type equally: model choice).
-* `infusion_chain`: the stationary distribution of the counts at the start of a use. A use takes one of its type, else a Verisium one;
-  then the held ones age over the use time and the sources add theirs. Ageing is random per Infusion, as for the charges of
-  `combat.uptime`: against a simulation the share is exact without expiry and at most 0.03 low with 20 s.
+* `infusion_chain`: the stationary distribution of the counts at the start of a use, for all the types the skill consumes together. A use
+  takes one of each type; the types it has none of take one Verisium Infusion each, in random order while they last (0x1ce0070). Each
+  Infusion is kept on its own roll. Then the held ones age over the use time and the sources add theirs. Ageing is random per Infusion, as for the charges of
+  `combat.uptime`: against a simulation the share is exact without expiry and at most 0.05 low with 20 s.
 * The infused use: `arc_damage_+%_final_from_infusion_consumption` and `firestorm_damage_+%_final_if_consumed_fire_infusion` as more damage
   (Lightning Tendrils holds the Arc stat).
 * Comet, Spark, Ball Lightning, Frost Wall, Frost Darts and Ember Fusillade have an infused stat set, a second set that ignores the damage
@@ -96,7 +107,8 @@ spender with a maximum and no needed count is used at the count with the best dp
 * Maximum: 30 + `maximum_darkness` (part of 0x27bd94d). More damage of an Ambushing attack: 2% x the Darkness expended x (100 +
   `skills_count_as_consuming_darkness_amount_+%`)% x the supports' final percents (0x27bd500 to 0x27bd7b0), on the attack's hits (0x26becb2).
 * Regeneration per minute: `base_darkness_regeneration_per_minute`, and Grim Bargain's share while a crit was dealt Recently (0x27bdad0).
-* Chaos damage per Darkness spent in 8 s: min(30%, X x the Darkness spent) (0x26d5088).
+* Chaos damage per Darkness spent in 8 s: min(30%, X x the Darkness spent) (0x26d5088). Ambushes more than 8 s apart find none spent: only
+  the uses in the 8 s after one have it.
 * Between two Ambushing attacks the income fills the pool; the attack expends min(maximum, income x interval). dps: the share of uses that
   Ambush (declared) scored with the Ambushing wordings and the more damage, the rest without.
 

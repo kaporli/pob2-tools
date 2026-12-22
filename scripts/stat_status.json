@@ -1,0 +1,2521 @@
+{
+ "build": "27491293",
+ "open": {
+  "base_item_found_rarity_+%": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26452d0"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
+   "search": {
+    "index": 149
+   }
+  },
+  "cannot_increase_quantity_of_dropped_items": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26b0100"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_quantity_+%, which damage_+%_per_1%_increased_item_found_quantity turns into damage",
+   "search": {
+    "index": 1260
+   }
+  },
+  "cannot_increase_rarity_of_dropped_items": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26452d0"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
+   "search": {
+    "index": 1261
+   }
+  },
+  "display_generic_ongoing_trigger_hide_energy_stats": {
+   "evidence": [
+    {
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/cast_fire_spell_on_hit.csd:5",
+      "specific_skill_stat_descriptions/cast_lightning_spell_on_hit.csd:5"
+     ]
+    }
+   ],
+   "reason": "no reference in the stat index and no load of its index in the scan; its description entries have no text",
+   "search": {
+    "index": 17661
+   }
+  },
+  "display_statset_hide_usage_stats": {
+   "evidence": [
+    {
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/vine_arrow/statset_1.csd:203"
+     ]
+    }
+   ],
+   "reason": "no reference in the stat index and no load of its index in the scan; one description entry, covering 133 units of one skill, does not show it is panel-only",
+   "search": {
+    "index": 20053
+   }
+  },
+  "extra_gore": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x19b50f0"
+     ]
+    }
+   ],
+   "reason": "death handling (0x19b50f0) sets a flag from it; whether the body is destroyed is not established. Its description says only extra gore, and it is the one stat of mod UniqueDestroyEnemiesOnKillingBlow1",
+   "search": {
+    "index": 1058
+   }
+  },
+  "item_found_quantity_+%_if_wearing_a_magic_item": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26b0100"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_quantity_+%, which damage_+%_per_1%_increased_item_found_quantity turns into damage",
+   "search": {
+    "index": 4435
+   }
+  },
+  "item_found_quantity_+%_per_chest_opened_recently": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26b0100"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_quantity_+%, which damage_+%_per_1%_increased_item_found_quantity turns into damage",
+   "search": {
+    "index": 5076
+   }
+  },
+  "item_found_quantity_+%_when_on_low_life": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26b0100"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_quantity_+%, which damage_+%_per_1%_increased_item_found_quantity turns into damage",
+   "search": {
+    "index": 802
+   }
+  },
+  "item_found_rarity_+%_if_wearing_a_normal_item": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26452d0"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
+   "search": {
+    "index": 4436
+   }
+  },
+  "item_found_rarity_+%_when_on_low_life": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26452d0"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
+   "search": {
+    "index": 803
+   }
+  },
+  "item_found_rarity_+1%_per_X_rampage_stacks": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26452d0"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
+   "search": {
+    "index": 5062
+   }
+  },
+  "light_radius_+%": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x2709410",
+      "0x26aec40",
+      "0x2734870",
+      "0x2735bf0",
+      "0x2787980"
+     ]
+    }
+   ],
+   "reason": "feeds virtual_light_radius_+%, which calculations turn into accuracy, damage, area or ignite magnitude through converter stats",
+   "search": {
+    "index": 1199
+   }
+  },
+  "light_radius_scales_with_energy_shield": {
+   "evidence": [
+    {
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:113743"
+     ]
+    }
+   ],
+   "reason": "not shown to feed virtual_light_radius_+% (no registration in the stat index); it is the same quantity, which converters read, so it stays open",
+   "search": {
+    "index": 1724
+   }
+  },
+  "local_display_item_found_rarity_+%_for_you_and_nearby_allies": {
+   "evidence": [
+    {
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:69194"
+     ]
+    }
+   ],
+   "reason": "not shown to feed item_found_rarity_+% (no reader in the stat index); it is the same quantity, which a converter reads, so it stays open",
+   "search": {
+    "index": 12341
+   }
+  },
+  "local_item_found_rarity_+%_per_rune_or_soul_core": {
+   "evidence": [
+    {
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:340511"
+     ]
+    }
+   ],
+   "reason": "not shown to feed item_found_rarity_+% (no reader in the stat index); it is the same quantity, which a converter reads, so it stays open",
+   "search": {
+    "index": 19520
+   }
+  },
+  "local_unique_flask_item_quantity_+%_while_healing": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x2b3a400"
+     ]
+    }
+   ],
+   "reason": "0x2b3a400 puts it in the flask's buff, so it raises the character's quantity, which a converter turns into damage",
+   "search": {
+    "index": 1367
+   }
+  },
+  "local_unique_flask_item_rarity_+%_while_healing": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x2b3a400"
+     ]
+    }
+   ],
+   "reason": "0x2b3a400 puts it in the flask's buff, so it raises the character's rarity, which a converter turns into life",
+   "search": {
+    "index": 1366
+   }
+  },
+  "local_unique_flask_light_radius_+%_while_healing": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x2b3a400"
+     ]
+    }
+   ],
+   "reason": "0x2b3a400 puts it in the flask's buff, so it raises the character's light radius, which converters turn into combat numbers",
+   "search": {
+    "index": 1368
+   }
+  },
+  "support_tangmazu_light_radius_+%": {
+   "evidence": [
+    {
+     "kind": "description",
+     "ref": [
+      "gem_stat_descriptions.csd:54957"
+     ]
+    }
+   ],
+   "reason": "not shown to feed virtual_light_radius_+% (no registration in the stat index); it is the same quantity, which converters read, so it stays open",
+   "search": {
+    "index": 23816
+   }
+  },
+  "unique_body_armour_item_rarity_only_+%": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26452d0"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
+   "search": {
+    "index": 24978
+   }
+  },
+  "unique_gloves_item_rarity_only_+%": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "0x26452d0"
+     ]
+    }
+   ],
+   "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
+   "search": {
+    "index": 26775
+   }
+  }
+ },
+ "stats": {
+  "additional_scroll_of_wisdom_drop_chance_%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:108631"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 29,
+    "index": 1363
+   },
+   "status": "non_scoring"
+  },
+  "base_pinned_art_variation": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "ItemisedVisualEffect.Stats"
+     ]
+    }
+   ],
+   "reason": "art choice: a dump table maps the stat to visual assets",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 18238
+   },
+   "status": "non_scoring"
+  },
+  "bluetongue_sword_glows_blue": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
+     "ref": [
+      "0x18fdc10"
+     ]
+    }
+   ],
+   "reason": "visual effect",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 1,
+    "index": 27051
+   },
+   "status": "non_scoring"
+  },
+  "broken_armour_consume_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
+     "ref": [
+      "0x27de390"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 17826
+   },
+   "status": "non_scoring"
+  },
+  "cannon_ball_footsteps": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
+     "ref": [
+      "0x18fdc10"
+     ]
+    }
+   ],
+   "reason": "visual effect",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 22668
+   },
+   "status": "non_scoring"
+  },
+  "celestial_footprints_from_item": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:467628"
+     ]
+    }
+   ],
+   "reason": "cosmetic line: the text names a look or a glow and nothing else",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 1,
+    "index": 4863
+   },
+   "status": "non_scoring"
+  },
+  "chance_for_double_items_from_heist_chests_%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:237482"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 11371
+   },
+   "status": "non_scoring"
+  },
+  "charge_elder_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers choose a charge effect from the art variation and cosmetic-item stats",
+     "ref": [
+      "0x282d780",
+      "0x282da80",
+      "0x282dee0"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 4,
+    "exe_other_immediates": 0,
+    "index": 6743
+   },
+   "status": "non_scoring"
+  },
+  "disable_visual_hit_effect": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "ItemisedVisualEffect.Stats"
+     ]
+    }
+   ],
+   "reason": "art choice: a dump table maps the stat to visual assets",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 2,
+    "index": 8620
+   },
+   "status": "non_scoring"
+  },
+  "discipline_art_variation": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "SkillArtVariations.Stat"
+     ]
+    }
+   ],
+   "reason": "art choice: a dump table maps the stat to visual assets",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 25098
+   },
+   "status": "non_scoring"
+  },
+  "display_cowards_trial_waves_of_monsters": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:270499"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 8868
+   },
+   "status": "non_scoring"
+  },
+  "display_cowards_trial_waves_of_undead_monsters": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:270537"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 8869
+   },
+   "status": "non_scoring"
+  },
+  "display_heist_contract_lockdown_timer_+%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:270610"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 12113
+   },
+   "status": "non_scoring"
+  },
+  "dps_display_statset_index": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/forge_of_the_redblade.csd:3"
+     ]
+    },
+    {
+     "kind": "executable",
+     "note": "0xbfac00 picks the statset; its callers build the panel's damage lines",
+     "ref": [
+      "0xbfac00"
+     ]
+    }
+   ],
+   "reason": "skill panel flag: the readers are the skill panel's damage lines, which use it to pick the statset shown",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 18328
+   },
+   "status": "non_scoring"
+  },
+  "exposure_art_variation": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "ItemisedVisualEffect.Stats",
+      "SkillArtVariations.Stat"
+     ]
+    }
+   ],
+   "reason": "art choice: a dump table maps the stat to visual assets",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 13101
+   },
+   "status": "non_scoring"
+  },
+  "fish_quantity_+%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:117745"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 1727
+   },
+   "status": "non_scoring"
+  },
+  "fish_rarity_+%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:117795"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 12,
+    "exe_other_immediates": 38,
+    "index": 1728
+   },
+   "status": "non_scoring"
+  },
+  "fishing_hook_type": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:117621"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 1731
+   },
+   "status": "non_scoring"
+  },
+  "fishing_line_strength_+%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:117447"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 1726
+   },
+   "status": "non_scoring"
+  },
+  "fishing_lure_type": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:117547"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 1730
+   },
+   "status": "non_scoring"
+  },
+  "fishing_pool_consumption_+%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:117497"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 1729
+   },
+   "status": "non_scoring"
+  },
+  "fishing_range_+%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:117695"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 2,
+    "index": 1725
+   },
+   "status": "non_scoring"
+  },
+  "footstep_effect_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
+     "ref": [
+      "0x2315e90"
+     ]
+    }
+   ],
+   "reason": "visual effect",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 4,
+    "index": 1354
+   },
+   "status": "non_scoring"
+  },
+  "frenzy_charge_blood_coated_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers choose a charge effect from the art variation and cosmetic-item stats",
+     "ref": [
+      "0x282da80"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 27456
+   },
+   "status": "non_scoring"
+  },
+  "frenzy_charge_blood_dance_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers choose a charge effect from the art variation and cosmetic-item stats",
+     "ref": [
+      "0x282da80"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 11011
+   },
+   "status": "non_scoring"
+  },
+  "frozen_locus_crystal_display_stat": {
+   "evidence": [
+    {
+     "entries": 6,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/frost_wall_new/statset_0.csd:141",
+      "specific_skill_stat_descriptions/fangs_of_agnar/statset_1.csd:141",
+      "specific_skill_stat_descriptions/frozen_locus/statset_0.csd:123"
+     ]
+    }
+   ],
+   "reason": "skill panel flag: a description lists it beside the stat that carries the number",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 18268
+   },
+   "status": "non_scoring"
+  },
+  "glows_in_area_with_unique_fish": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:168442"
+     ]
+    }
+   ],
+   "reason": "cosmetic line: the text names a look or a glow and nothing else",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 4287
+   },
+   "status": "non_scoring"
+  },
+  "gold_+%_from_enemies": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:304950"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 19396
+   },
+   "status": "non_scoring"
+  },
+  "ground_blood_art_variation": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "GroundEffectTypes.Stat",
+      "ItemisedVisualEffect.Stats"
+     ]
+    }
+   ],
+   "reason": "art choice: a dump table maps the stat to visual assets",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 13512
+   },
+   "status": "non_scoring"
+  },
+  "ground_oil_art_variation": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "GroundEffectTypes.Stat",
+      "ItemisedVisualEffect.Stats"
+     ]
+    }
+   ],
+   "reason": "art choice: a dump table maps the stat to visual assets",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 14666
+   },
+   "status": "non_scoring"
+  },
+  "has_gloomform_visuals": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
+     "ref": [
+      "0x2822920"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 1,
+    "index": 27382
+   },
+   "status": "non_scoring"
+  },
+  "heist_contract_lockdown_timer_+%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "heist_equipment_stat_descriptions.csd:1974"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 11368
+   },
+   "status": "non_scoring"
+  },
+  "impale_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
+     "ref": [
+      "0x27de660"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 22165
+   },
+   "status": "non_scoring"
+  },
+  "impale_visuals_are_ice": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
+     "ref": [
+      "0x27de660"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 22167
+   },
+   "status": "non_scoring"
+  },
+  "item_drops_on_death": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:106982"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 1307
+   },
+   "status": "non_scoring"
+  },
+  "killed_monster_dropped_item_quantity_+%_when_frozen": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:112258"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 1614
+   },
+   "status": "non_scoring"
+  },
+  "killed_monster_dropped_item_rarity_+%_on_crit": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:110286"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 1,
+    "index": 1389
+   },
+   "status": "non_scoring"
+  },
+  "killed_monster_dropped_item_rarity_+%_when_frozen": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:112404"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 1,
+    "index": 2629
+   },
+   "status": "non_scoring"
+  },
+  "killed_monster_dropped_item_rarity_+%_when_shocked": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:112354"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 1615
+   },
+   "status": "non_scoring"
+  },
+  "local_display_aura_allies_have_increased_item_rarity_+%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:69144"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 2,
+    "index": 2835
+   },
+   "status": "non_scoring"
+  },
+  "local_off_hand_visual_identity_override_hash": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader loads ItemVisualIdentity",
+     "ref": [
+      "0x2b86dd0"
+     ]
+    }
+   ],
+   "reason": "item look",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 1,
+    "index": 1659
+   },
+   "status": "non_scoring"
+  },
+  "magic_items_drop_identified": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:169721"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 2,
+    "index": 4333
+   },
+   "status": "non_scoring"
+  },
+  "magic_monster_dropped_item_rarity_+%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:349281"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 4709
+   },
+   "status": "non_scoring"
+  },
+  "map_boss_surrounded_by_tormented_spirits": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:357672"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 1,
+    "index": 11114
+   },
+   "status": "non_scoring"
+  },
+  "map_breach_rules": {
+   "evidence": [
+    {
+     "entries": 2,
+     "kind": "description",
+     "ref": [
+      "atlas_stat_descriptions.csd:17607",
+      "stat_descriptions.csd:109294"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 4787
+   },
+   "status": "non_scoring"
+  },
+  "map_chance_to_not_consume_sextant_use_%": {
+   "evidence": [
+    {
+     "entries": 2,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:358815",
+      "map_stat_descriptions.csd:87"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 16550
+   },
+   "status": "non_scoring"
+  },
+  "map_contains_additional_breaches": {
+   "evidence": [
+    {
+     "entries": 2,
+     "kind": "description",
+     "ref": [
+      "atlas_stat_descriptions.csd:21103",
+      "stat_descriptions.csd:359143"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 5170
+   },
+   "status": "non_scoring"
+  },
+  "map_cowards_trial_extra_ghosts": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:360859"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 8825
+   },
+   "status": "non_scoring"
+  },
+  "map_cowards_trial_extra_oriath_citizens": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:360897"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 0,
+    "index": 8703
+   },
+   "status": "non_scoring"
+  },
+  "map_cowards_trial_extra_phantasms": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:360935"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 8826
+   },
+   "status": "non_scoring"
+  },
+  "map_cowards_trial_extra_raging_spirits": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:360973"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 8828
+   },
+   "status": "non_scoring"
+  },
+  "map_cowards_trial_extra_rhoas": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:361011"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 8684
+   },
+   "status": "non_scoring"
+  },
+  "map_cowards_trial_extra_skeleton_cannons": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:361049"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 1,
+    "index": 8848
+   },
+   "status": "non_scoring"
+  },
+  "map_cowards_trial_extra_zombies": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:361087"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 8827
+   },
+   "status": "non_scoring"
+  },
+  "map_desert_biome": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "tablet_stat_descriptions.csd:2031"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 25709
+   },
+   "status": "non_scoring"
+  },
+  "map_doesnt_consume_sextant_use": {
+   "evidence": [
+    {
+     "entries": 2,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:361972",
+      "map_stat_descriptions.csd:76"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 11112
+   },
+   "status": "non_scoring"
+  },
+  "map_forest_biome": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "tablet_stat_descriptions.csd:3025"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 25707
+   },
+   "status": "non_scoring"
+  },
+  "map_grass_biome": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "tablet_stat_descriptions.csd:3060"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 25706
+   },
+   "status": "non_scoring"
+  },
+  "map_harbinger_portal_drops_additional_fragments": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:364643"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 11115
+   },
+   "status": "non_scoring"
+  },
+  "map_heist_contract_additional_reveals_granted": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:364977"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 14696
+   },
+   "status": "non_scoring"
+  },
+  "map_heist_contract_chest_no_rewards_%_chance": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:365027"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 14695
+   },
+   "status": "non_scoring"
+  },
+  "map_heist_contract_npc_items_cannot_drop": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:365065"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 1,
+    "index": 14697
+   },
+   "status": "non_scoring"
+  },
+  "map_heist_contract_primary_target_value_+%_final": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:365103"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 14694
+   },
+   "status": "non_scoring"
+  },
+  "map_item_drop_quantity_+%": {
+   "evidence": [
+    {
+     "entries": 6,
+     "kind": "description",
+     "ref": [
+      "leaguestone_stat_descriptions.csd:2104",
+      "tablet_stat_descriptions.csd:3",
+      "atlas_stat_descriptions.csd:36138"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 8,
+    "exe_other_immediates": 10,
+    "index": 1035
+   },
+   "status": "non_scoring"
+  },
+  "map_mountain_biome": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "tablet_stat_descriptions.csd:3570"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 25705
+   },
+   "status": "non_scoring"
+  },
+  "map_num_extra_blights_": {
+   "evidence": [
+    {
+     "entries": 2,
+     "kind": "description",
+     "ref": [
+      "atlas_stat_descriptions.csd:43210",
+      "stat_descriptions.csd:373112"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 9274
+   },
+   "status": "non_scoring"
+  },
+  "map_num_extra_invasion_bosses": {
+   "evidence": [
+    {
+     "entries": 3,
+     "kind": "description",
+     "ref": [
+      "leaguestone_stat_descriptions.csd:4971",
+      "atlas_stat_descriptions.csd:43344",
+      "stat_descriptions.csd:109408"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 2380
+   },
+   "status": "non_scoring"
+  },
+  "map_num_extra_stone_circles": {
+   "evidence": [
+    {
+     "entries": 3,
+     "kind": "description",
+     "ref": [
+      "tablet_stat_descriptions.csd:3697",
+      "stat_descriptions.csd:373300",
+      "endgame_map_stat_descriptions.csd:3215"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 23885
+   },
+   "status": "non_scoring"
+  },
+  "map_spawn_bestiary_encounters": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:380548"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 6847
+   },
+   "status": "non_scoring"
+  },
+  "map_spawn_extra_exiles": {
+   "evidence": [
+    {
+     "entries": 4,
+     "kind": "description",
+     "ref": [
+      "tablet_stat_descriptions.csd:4505",
+      "atlas_stat_descriptions.csd:52165",
+      "stat_descriptions.csd:94258"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 2174
+   },
+   "status": "non_scoring"
+  },
+  "map_swamp_biome": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "tablet_stat_descriptions.csd:4689"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 25708
+   },
+   "status": "non_scoring"
+  },
+  "map_water_biome": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "tablet_stat_descriptions.csd:4897"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 25704
+   },
+   "status": "non_scoring"
+  },
+  "monster_projectile_variation": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "SkillArtVariations.Stat"
+     ]
+    }
+   ],
+   "reason": "art choice: a dump table maps the stat to visual assets",
+   "search": {
+    "exe_mov_edx_functions": 166,
+    "exe_other_immediates": 184,
+    "index": 808
+   },
+   "status": "non_scoring"
+  },
+  "muzzle_flash_animation_index": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
+     "ref": [
+      "0x1d004a0"
+     ]
+    }
+   ],
+   "reason": "visual effect",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 23624
+   },
+   "status": "non_scoring"
+  },
+  "normal_monster_dropped_item_quantity_+%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:403803"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 4710
+   },
+   "status": "non_scoring"
+  },
+  "parry_skill_art_variation_from_item": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
+     "ref": [
+      "0x27f3190"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 21941
+   },
+   "status": "non_scoring"
+  },
+  "play_debeons_dirge_sounds": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
+     "ref": [
+      "0x194f30"
+     ]
+    }
+   ],
+   "reason": "sound",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 0,
+    "index": 8166
+   },
+   "status": "non_scoring"
+  },
+  "play_jack_the_axe_sounds": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
+     "ref": [
+      "0x193860"
+     ]
+    }
+   ],
+   "reason": "sound",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 3,
+    "index": 2240
+   },
+   "status": "non_scoring"
+  },
+  "play_tempestuous_steel_sounds": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
+     "ref": [
+      "0x194f30"
+     ]
+    }
+   ],
+   "reason": "sound",
+   "search": {
+    "exe_mov_edx_functions": 4,
+    "exe_other_immediates": 5,
+    "index": 4232
+   },
+   "status": "non_scoring"
+  },
+  "power_charge_redflare_conduit_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers choose a charge effect from the art variation and cosmetic-item stats",
+     "ref": [
+      "0x282dee0"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 27324
+   },
+   "status": "non_scoring"
+  },
+  "power_siphon_unique_elemental_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
+     "ref": [
+      "0x2822c60"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 22244
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_active_skill_base_area_of_effect_radius_is_gem": {
+   "evidence": [
+    {
+     "entries": 30,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/anchor_drop.csd:41",
+      "specific_skill_stat_descriptions/corpse_cloud/statset_0.csd:41",
+      "specific_skill_stat_descriptions/detonate_dead.csd:42"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21502
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_active_skill_base_secondary_area_of_effect_radius_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/storm_wave.csd:98"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21598
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_active_skill_ground_effect_radius_+%_final_per_second_max_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "skill_stat_descriptions.csd:49141"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 20615
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_active_skill_pins_as_though_dealt_damage_+%_final_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "skill_stat_descriptions.csd:20136"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 20616
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_base_number_of_projectiles_is_gem": {
+   "evidence": [
+    {
+     "entries": 22,
+     "kind": "description",
+     "ref": [
+      "skill_stat_descriptions.csd:1794",
+      "specific_skill_stat_descriptions/magnetic_salvo/statset_0.csd:2",
+      "specific_skill_stat_descriptions/magnetic_salvo/statset_0.csd:91"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 20158
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_base_skill_effect_duration_is_gem": {
+   "evidence": [
+    {
+     "entries": 14,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/corpse_cloud/statset_0.csd:91",
+      "specific_skill_stat_descriptions/molten_crash/statset_1.csd:7",
+      "specific_skill_stat_descriptions/starborn_onslaught/statset_0.csd:91"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21368
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_earthshatter_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/earthshatter/statset_0.csd:167"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21636
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_ember_fusilade_is_gem": {
+   "evidence": [
+    {
+     "entries": 2,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/scattering_calamity/statset_0.csd:153",
+      "skill_stat_descriptions.csd:43135"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21632
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_exsanguinate_beam_targets_is_gem": {
+   "evidence": [
+    {
+     "entries": 2,
+     "kind": "description",
+     "ref": [
+      "skill_stat_descriptions.csd:27501",
+      "specific_skill_stat_descriptions/exsanguinate.csd:53"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 13047
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_lightning_arrow_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/lightning_arrow/statset_0.csd:91"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21501
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_sandstorm_swipe_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "skill_stat_descriptions.csd:63943"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 20726
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_shield_wall_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/shield_wall.csd:99"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21540
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_spear_puncture_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "skill_stat_descriptions.csd:23982"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 20727
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_supercharged_slam_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/supercharged_slam/statset_0.csd:149"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21637
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_tornado_shot_is_gem": {
+   "evidence": [
+    {
+     "entries": 2,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/tornado_shot/statset_1.csd:259",
+      "specific_skill_stat_descriptions/blazing_vortex/statset_1.csd:259"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21596
+   },
+   "status": "non_scoring"
+  },
+  "quality_hide_display_character_panel": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "CharacterPanelStats.StatsKeys3"
+     ]
+    }
+   ],
+   "reason": "skill panel flag: the character panel table lists it to pick the rows shown",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 22164
+   },
+   "status": "non_scoring"
+  },
+  "quantity_of_items_dropped_by_maimed_enemies_+%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:170365"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 4350
+   },
+   "status": "non_scoring"
+  },
+  "rarity_of_items_dropped_by_maimed_enemies_+%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:170415"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 4351
+   },
+   "status": "non_scoring"
+  },
+  "redbeak_sword_glows_red": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
+     "ref": [
+      "0x18fdc10"
+     ]
+    }
+   ],
+   "reason": "visual effect",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 1,
+    "index": 27050
+   },
+   "status": "non_scoring"
+  },
+  "shield_wall_segment_display_stat": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/shield_wall.csd:249"
+     ]
+    }
+   ],
+   "reason": "skill panel flag: a description lists it beside the stat that carries the number",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 19188
+   },
+   "status": "non_scoring"
+  },
+  "silver_footprints_from_item": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:467847"
+     ]
+    }
+   ],
+   "reason": "cosmetic line: the text names a look or a glow and nothing else",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 1626
+   },
+   "status": "non_scoring"
+  },
+  "sound_on_kill_wolf_call": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
+     "ref": [
+      "0x194f30"
+     ]
+    }
+   ],
+   "reason": "sound",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 2241
+   },
+   "status": "non_scoring"
+  },
+  "sound_on_rare_kill_ice_whisper": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
+     "ref": [
+      "0x194f30"
+     ]
+    }
+   ],
+   "reason": "sound",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 2825
+   },
+   "status": "non_scoring"
+  },
+  "support_pin_spell_pinned_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
+     "ref": [
+      "0x27dd3f0"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 18381
+   },
+   "status": "non_scoring"
+  },
+  "support_scouring_flame_ignite_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
+     "ref": [
+      "0x27dd570"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 26305
+   },
+   "status": "non_scoring"
+  },
+  "titan_expanded_main_inventory": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:447518"
+     ]
+    },
+    {
+     "kind": "executable",
+     "note": "readers of the inventory window and of item placement in it",
+     "ref": [
+      "0xa45a90",
+      "0xa54670",
+      "0xa54950",
+      "0x198aed0",
+      "0x22caf40"
+     ]
+    }
+   ],
+   "reason": "inventory size: its text adds inventory slots through a carried chest; the readers are inventory code",
+   "search": {
+    "exe_mov_edx_functions": 5,
+    "exe_other_immediates": 2,
+    "index": 19507
+   },
+   "status": "non_scoring"
+  },
+  "unique_arm_of_saresh_zombie_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
+     "ref": [
+      "0x276dfd0"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 27001
+   },
+   "status": "non_scoring"
+  },
+  "unique_kingsguard_endurance_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers choose a charge effect from the art variation and cosmetic-item stats",
+     "ref": [
+      "0x282d780"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 27003
+   },
+   "status": "non_scoring"
+  },
+  "unique_loris_lantern_golden_light": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:106859"
+     ]
+    }
+   ],
+   "reason": "cosmetic line: the text names a look or a glow and nothing else",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 1292
+   },
+   "status": "non_scoring"
+  },
+  "unique_oros_sacrifice_frenzy_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers choose a charge effect from the art variation and cosmetic-item stats",
+     "ref": [
+      "0x282da80"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 27002
+   },
+   "status": "non_scoring"
+  },
+  "unique_vaal_werewolf_effects_visuals": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "GameObjectTasksFromStats.Stat",
+      "PreloadFromStats.Stat"
+     ]
+    }
+   ],
+   "reason": "art choice: a dump table maps the stat to visual assets",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 29504
+   },
+   "status": "non_scoring"
+  },
+  "use_goddess_player_audio": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
+     "ref": [
+      "0x193860"
+     ]
+    }
+   ],
+   "reason": "sound",
+   "search": {
+    "exe_mov_edx_functions": 4,
+    "exe_other_immediates": 0,
+    "index": 2676
+   },
+   "status": "non_scoring"
+  },
+  "use_thunderfist_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
+     "ref": [
+      "0x27f2f50",
+      "0x27f3010"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 5,
+    "exe_other_immediates": 7,
+    "index": 22708
+   },
+   "status": "non_scoring"
+  },
+  "visual_hit_effect_physical_is_blood": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader picks the hit effect colour or material among the visual_hit_effect stats",
+     "ref": [
+      "0x230ca50"
+     ]
+    }
+   ],
+   "reason": "hit effect look",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 0,
+    "index": 23892
+   },
+   "status": "non_scoring"
+  },
+  "visual_hit_effect_physical_is_wind": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader picks the hit effect colour or material among the visual_hit_effect stats",
+     "ref": [
+      "0x230ca50"
+     ]
+    }
+   ],
+   "reason": "hit effect look",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 17271
+   },
+   "status": "non_scoring"
+  },
+  "visual_hit_effect_stone_of_lazhwar_on_block": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "DamageWhenHitEffects.Stat"
+     ]
+    }
+   ],
+   "reason": "art choice: a dump table maps the stat to visual assets",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 27677
+   },
+   "status": "non_scoring"
+  },
+  "visual_use_power_charges_elemental_epk": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "PreloadFromStats.Stat"
+     ]
+    }
+   ],
+   "reason": "art choice: a dump table maps the stat to visual assets",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 22245
+   },
+   "status": "non_scoring"
+  },
+  "werebear_unique_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
+     "ref": [
+      "0x2822d10",
+      "0x2827f70"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 2,
+    "index": 23941
+   },
+   "status": "non_scoring"
+  },
+  "werewolf_art_variation_from_unique": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
+     "ref": [
+      "0x2828010",
+      "0x28280b0",
+      "0x2828bf0"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 3,
+    "exe_other_immediates": 3,
+    "index": 24244
+   },
+   "status": "non_scoring"
+  }
+ }
+}
