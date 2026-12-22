@@ -68,8 +68,8 @@ def main(argv=None):
             "blink": (build, replace(route, mode="blink", skill=("BlinkPlayer", 20))),
             "blink_sand": (build, replace(route, leg_units=200, mode="blink", skill=("BlinkSandPlayer", 20))),
             "charge": (build, replace(route, mode="charge", skill=("StampedePlayer", 20))),
-            "fight": (build, replace(route, fight_units=30)), "fight_arc": (replace(build, skill="ArcPlayer"), replace(route, fight_units=30)),
-            "fight_mobility": (replace(build, supports=(("SupportMobilityPlayer", 1),)), replace(route, fight_units=30))}
+            "fight": (build, replace(route, fight_units=6000)), "fight_arc": (replace(build, skill="ArcPlayer"), replace(route, fight_units=6000)),
+            "fight_mobility": (build, replace(route, fight_units=6000, uptime=uptime.Scenario(supports=("SupportMobilityPlayer",))))}
     out = {"snapshots": {k: content_hash(v) for k, v in snaps.items()}, "nodes": {str(g): s for s, g in found.items()}, "runs": {}}
     for name, (b, scenario) in runs.items():
         d = sc.score_movement(b, enemy, scenario).as_dict()

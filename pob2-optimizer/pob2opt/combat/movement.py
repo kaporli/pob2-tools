@@ -51,7 +51,7 @@ class Scenario:
     "roll" (needs roll_ms, the time of one roll at no speed bonus), "blink" or "charge" (need skill, (effect id, level)).
     charge_hits: hits the charge lands on the target when it arrives, each a use of the skill scored for this build without supports; 0
     counts the travel only. charge_delivery: a `combat.delivery.Scenario`; the hits on its primary target then replace charge_hits.
-    uptime: the `combat.uptime.Scenario` of the conditions; its `stats` are read here too."""
+    uptime: the `combat.uptime.Scenario` of the conditions; its `stats` and `supports` (those the hit model refuses) are read here too."""
 
     leg_units: int
     fight_units: int = 0

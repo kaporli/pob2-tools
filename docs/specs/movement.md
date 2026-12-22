@@ -14,6 +14,9 @@ A route: the target of a stop dies, the next one is `leg_units` away.
 * Time moving apart: `fight_units` is a distance that has to be covered during the fight (to dodge, to follow). What the player covers
   while using the skill counts; the rest is walked and deals no damage. Default 0.
 
+The penalty multipliers of the Mobility and Deliberation supports are read from `Build.supports` and, as the hit model refuses those two,
+from the scenario's declared supports.
+
 Declared: `leg_units`, `fight_units`, `life` (or the monster life of `Build.enemy_level`), the way to travel, and the
 `combat.uptime.Scenario` of the conditions. The report has the walking speed in units and metres per second, the seconds of each part
 and `contact_share`, the share of the time spent attacking.
