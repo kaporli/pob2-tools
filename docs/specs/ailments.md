@@ -7,6 +7,16 @@ Decay consuming skills deal. `score()`, `score_uptime()`, the defences and every
 pins that exist only when given to `from_client(..., hashes={..., "ailments": H, "skill_dot": H2})` (or `ClientScorer(..., ailments=,
 skill_dot=)`). Rule id `client-score/1+ailments`. Evidence: `docs/evidence/ailments/`. What remains is at the end.
 
+The full stat vocabulary, supports and Withered from hits are in `docs/specs/dot-rules.md` (`score_dot`). It also corrects one line below: the
+base of 1 poison is a client value (0x2763da0), not a model choice.
+
+`score_ailments` also reads the 34 stats of that vocabulary that need no kind of skill, condition or count (#388): more magnitude, chance and
+duration, each ailment's own chance and faster damage, `ailment_effect_+%`, `poison_chance_+%`. Before, it left them unread (listed in the
+community score's unread stats): 50 percent increased and 30 percent more poison magnitude gave x 1.5, the client gives x 1.95 (0x28147d0). The
+limited ones are listed in `skipped` as "read by score_dot only". The stats of supports, and the main skill's own
+stats among the new ones (`active_skill_poison_effect_+%_final` and the like), are read by `score_dot` only; `score_ailments` does not list the
+skill's own.
+
 ## What is client data
 
 | Item | Source |
@@ -18,15 +28,15 @@ skill_dot=)`). Rule id `client-score/1+ailments`. Evidence: `docs/evidence/ailme
 | Ignite chance: 1 percent per 5 percent of the Ailment Threshold dealt as fire damage (`IgniteChanceMultiplier` 20); each hit's Flammability lasts 8 s and stacks up to 100 percent | Flammability popup, GameConstants `BaseFlammabilityDuration` |
 | Ailment Threshold per monster level | DefaultMonsterStats `AilmentThreshold` (level 82: 71303) |
 | Bleed and poison have no inherent chance | Bleeding and Poison popups |
-| "Unless otherwise stated, Debuffs of the same type do not stack: only the copy with the strongest effect applies" | Debuff popup (parsed with its qualifier; the snapshot is refused without it) |
+| Of several copies of a debuff only the strongest applies, unless a text states otherwise | Debuff popup (parsed with its qualifier; the snapshot is refused without it) |
 | Each Bleeding and each Ignite is aggravated "independently of other ... on the target", so several instances can coexist | Aggravate and AggravateIgnite popups |
 | Bleeding deals an extra 100 percent while the target moves | Bleeding popup |
 | Withered: 5 percent increased damage over time taken per stack, 10 stacks | Withered popup, BuffDefinitions `withered` (`BuffLimit` 10) |
-| Stacking stats: `bleeding_stacks_up_to_x_times` ("up to X times"), `number_of_additional_poison_stacks` and its `_while_dual_wielding` and `_if_you_have_at_least_100_tribute` forms ("Targets can be affected by +N of your Poisons at the same time"), `number_of_additional_ignites_allowed` ("an additional Ignite"), `double_number_of_poison_you_can_inflict`, `chance_to_poison_on_hit_can_apply_multiple_stacks` ("Hits can apply Poison more than once"), the necrotic stats (`poisons_you_inflict_can_stack_infintely`, `generic_...`, `poisons_inflicted_with_melee_hits_can_stack_infinitely`, `local_hits_with_this_weapon_ignore_poison_limit`) | stat texts; NecroticPoison popup: "does not count towards the maximum number of Poisons that can affect a target ... any number of Necrotic Poisons" |
+| Stacking stats: `bleeding_stacks_up_to_x_times` ("up to X times"), `number_of_additional_poison_stacks` and its `_while_dual_wielding` and `_if_you_have_at_least_100_tribute` forms ("Targets can be affected by +N of your Poisons at the same time"), `number_of_additional_ignites_allowed` ("an additional Ignite"), `double_number_of_poison_you_can_inflict`, `chance_to_poison_on_hit_can_apply_multiple_stacks` ("Hits can apply Poison more than once"), the necrotic stats (`poisons_you_inflict_can_stack_infintely`, `generic_...`, `poisons_inflicted_with_melee_hits_can_stack_infinitely`, `local_hits_with_this_weapon_ignore_poison_limit`) | stat texts; NecroticPoison popup: it is not counted for the limit, and any number can be held |
 | Decay inflicted by a skill per minute (`base_decay_to_inflict_per_minute`: "Inflicts N Decay per second") and increased/more Decay inflicted (`decay_inflicted_+%`, `support_decay_decay_inflicted_+%_final`) | stat sets, stat texts |
 | Decay consumed by a skill per minute (`base_decay_to_consume_per_minute`: "Removes N Decay from targets per second") and the chaos damage it deals while the target has Decay (`base_chaos_damage_to_deal_per_minute_if_target_has_decay`: "Deals N chaos damage per second if target has Decay") | stat sets (Soulrend part 2, Soul Extraction); the buffs `soulrend` and `blight_degen` carry `base_chaos_damage_taken_per_minute_if_has_decay` and `base_decay_lost_per_minute` |
 | Decay per hit of non-Herald attacks (`skill_grants_apply_X_decay_on_hit_with_non_herald_attacks`, 4 at level 1 to 108 at 20), the Decay at which a target is shown fully Decayed (`skill_show_decay_indicator_when_enemies_have_X_decay`, 41 to 1076), "Deals N chaos damage per Decay consumed" (`skill_deal_X_chaos_damage_per_decay_consumed`, 1) | Herald of Chayula stat sets |
-| Decay popup: a Decay removing skill deals higher damage until all the Decay is depleted; fully Decayed means at least 3 seconds of such a skill | KeywordPopups Decay |
+| Decay popup: a skill that removes Decay deals more damage while Decay is left; fully Decayed means at least 3 seconds of such a skill | KeywordPopups Decay |
 | A skill's own DoT per minute and the flag that lets spell damage modifiers apply | stat sets: `base_<type>_damage_to_deal_per_minute`, `spell_damage_modifiers_apply_to_skill_dot` |
 | The stat ids read (70, each present in the Stats table, English text kept), the buff rows and a count of buffs per merge mode | `catalog.ailments/1` |
 
@@ -36,11 +46,12 @@ ailment, DoT or Decay stat). Digests are in `docs/evidence/ailments/README.md`.
 
 ## What the build gives
 
-The stats are read from the raw stat rows of the allocated nodes and worn items (`combat.mana_model.raw_stats`), from the stat set of the
+The stats are read from the raw stat rows of the allocated nodes, worn items and jewels (`ClientScorer.raw_stats`), from the stat set of the
 main skill (source `skill:<effect id>`, from `catalog.skill_dot`) and from `Scenario.stats` (rows on no node or item: a support, a unique
 effect), with an engine vocabulary (`catalog.ailments.VOCAB`). A weapon stat (`local_*`) applies to an attack with the worn weapon, a melee
 stat to a Melee skill, and a stat with a condition (dual wielding, 100 Tribute) only when `Scenario.conditions` declares it. Conditional
-stats (while, vs, per) are not in the vocabulary, so they stay in the score's unread lists.
+stats (while, vs, per) are not in the vocabulary, so they stay in the score's unread lists. The ailment stats of the build's supports are not
+read: `skipped` and `not_modelled` name each one, and `score_dot` reads them.
 
 ## Stacking: the base number of instances and the merge modes
 
@@ -70,13 +81,15 @@ how many).
 ## Model choices (for #135)
 
 1. **Expected value.** A hit lands with the hit chance and crits with the crit chance of the hit model; chance per hit = chance on a
-   normal hit x (1 - crit) + chance on a crit x crit. Instances held = hit chance x chance per hit x attempts per second x duration. The
-   damage per second is the expected damage of the instances held (an instance that is only sometimes present counts by its probability).
+   normal hit x (1 - crit) + chance on a crit x crit. Bleeding and poison chance are cut to a whole percent after the increases and again
+   after the "more" factors, as the client does (0x27b7760, 0x27b88d0, 0x27b7ac0, 0x27b8c30).
 2. **Stacking** as above: the base of 1 is a model choice; the stats are the client's.
-3. **The strongest of several.** When more instances are held than the number allowed, the damage is the expected strongest of `n` uniform
-   rolls of the hit range, `n / (n + 1)` of the way from minimum to maximum (for `m` allowed, the mean of the top `m`:
-   `(n - (m - 1) / 2) / (n + 1)`). With no more than allowed, the middle of the range. An estimate, not a client rule. The chance that the
-   strongest comes from a crit is `1 - (1 - crit)^n`.
+3. **The strongest of several.** Hits come at a steady pace, so an instance lasts for `rate x duration` hits. Each hit inflicts an instance
+   with its chance, a crit with its own, and the value is uniform over the hit range (times the crit multiplier). Of the instances that
+   last, the `m` strongest deal damage, whether a crit inflicted them or not. The expected sum is the integral over `v` of
+   E[min(m, instances stronger than v)] (`combat.ailments.strongest`; 48 point Gauss-Legendre per piece, 13 digits; exact when no more than
+   `m` can last). A higher chance, value, limit or duration never lowers it. Checked against a simulation in `tests/unit/test_dot_rules.py`.
+   An expected value, not a client rule: the client only says that the strongest applies.
 4. **Ignite chance.** Flammability per hit = source average / threshold x 20 percent, plus the build's base chance, times the increased
    chance. Flammability of earlier hits (8 s each) adds `mean x max(hits per second x hit chance x 8 - 1, 0)`: nothing carries until more than
    one hit lands in the window. The chance is capped at 100. The average hit is used, not the roll range.
@@ -107,7 +120,7 @@ how many).
 ## Result
 
 `AilmentScore`: `community` (the unchanged `Score`), `status`, `dps`, `hit_dps`, `ailment_dps`, `dot_dps`, `decay_dps`, `ailments` (per ailment:
-source types, chance on hit and on crit, chance per hit, duration, instances held, the number allowed and its basis, roll, magnitude, enemy multiplier,
+source types, chance on hit and on crit, chance per hit, duration, instances held and active, the number allowed and its basis, magnitude, enemy multiplier,
 damage per second), `dots`, `decay` (inflow by source, consumers, consumed, stock growth, notes), `consumed`, `skipped`, `moved`, `coverage`,
 `ranked`, `not_modelled`, `reasons`, `digest`. A refused community score, ignite with a source and no enemy level, an unknown skill row, a
 consumer uptime outside 0..1, or too many Withered stacks refuse with the reason.
@@ -118,11 +131,13 @@ PoB 0.26.0 at 2e216b1 is a test oracle only (`scripts/check_ailments_pob.py`, `d
 level 20 with mod lines on an amulet and the enemy pinned (level 82 unless a row says otherwise, no boss, explicit resistances). The oracle
 checks the ailment layer on PoB's own hit: the engine is fed PoB's per-type minimum and maximum before the enemy, crit multiplier, crit chance, hit
 chance and speed, plus the client snapshots, so the hit itself is not compared. Compared per row: chance per hit, duration, instances allowed,
-stack potential, damage per second and the enemy multiplier (for DoT rows: damage per second and Decay inflicted). 33 of 33 rows agree to 1e-9
-relative: 7 ignite rows, 4 rows where cold, chaos or fire also contributes to ignite or poison, 4 bleed rows, 3 poison rows, 2 poison rows with
+stack potential, damage per second of one instance and the enemy multiplier (for DoT rows: damage per second and Decay inflicted). 33 of 33 rows
+agree to 1e-9 relative: 7 ignite rows, 4 rows where cold, chaos or fire also contributes to ignite or poison, 4 bleed rows, 3 poison rows, 2 poison rows with
 additional stacks (3 allowed; 4 with the doubling), 4 rows with overlapping instances (bleed, poison, and ignite with and without an additional
 ignite) and 9 DoT rows (base, damage over time, chaos DoT, damage, chaos damage, spell damage, resistance, increased Decay inflicted, all together).
-Both sides use the same estimate for overlapping instances (choice 3), so those rows check the arithmetic, not the estimate.
+The damage per second of an ailment is recorded but not required to agree: PoB counts the expected number of instances up to the limit, the
+engine the strongest of those that last (choice 3). With PoB's hits the engine gives 0.73 to 1.0 of PoB's value. In the 4 overlapping rows the
+one-instance damage is not compared either, because PoB's estimate mixes the roll and the crits into it.
 
 PoB 0.26.0 does not read the client wording of the "also contributes" stats, so 4 of the mod lines use PoB's own phrasing for the same flag
 ("Your Cold damage can Ignite"); `oracle-rows.json` records for each line whether it is the client wording. No PoB row for: bleeding "up to X times" (PoB reads

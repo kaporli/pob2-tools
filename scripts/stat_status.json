@@ -316,6 +316,48 @@
   }
  },
  "stats": {
+  "active_skill_on_start_gain_pushiness_+": {
+   "evidence": [
+    {
+     "entries": 2,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/mounted_charge/statset_2.csd:7",
+      "specific_skill_stat_descriptions/mounted_charge/statset_1.csd:7"
+     ]
+    },
+    {
+     "kind": "table",
+     "ref": [
+      "GrantedEffectStatSets.ConstantStats"
+     ]
+    }
+   ],
+   "reason": "a value the client's data carries and no client code or text gives a rule for",
+   "search": {
+    "index": 24550
+   },
+   "searches": {
+    "dump": {
+     "result": "id: 6 table cells (GrantedEffectStatSets.ConstantStats), 2 text lines; key words: 0 table cells, 0 text lines",
+     "terms": [
+      "active_skill_on_start_gain_pushiness_+",
+      "active skill on start gain pushiness"
+     ]
+    },
+    "executable": {
+     "functions": [],
+     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+    },
+    "no_reader": {
+     "description_entries": 2,
+     "description_text": "",
+     "index_status": "no reference found",
+     "unresolved_sites": 316
+    }
+   },
+   "status": "server_side"
+  },
   "additional_scroll_of_wisdom_drop_chance_%": {
    "evidence": [
     {
@@ -461,6 +503,41 @@
    },
    "status": "non_scoring"
   },
+  "chest_drop_reliquary_items": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "ModType.Stat",
+      "Mods.Stat1"
+     ]
+    }
+   ],
+   "reason": "a value the client's data carries and no client code or text gives a rule for",
+   "search": {
+    "index": 5337
+   },
+   "searches": {
+    "dump": {
+     "result": "id: 14 table cells (ModType.Stat, Mods.Stat1), 0 text lines; key words: 0 table cells, 0 text lines",
+     "terms": [
+      "chest_drop_reliquary_items",
+      "chest drop reliquary items"
+     ]
+    },
+    "executable": {
+     "functions": [],
+     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+    },
+    "no_reader": {
+     "description_entries": 0,
+     "description_text": "",
+     "index_status": "no reference found",
+     "unresolved_sites": 316
+    }
+   },
+   "status": "server_side"
+  },
   "disable_visual_hit_effect": {
    "evidence": [
     {
@@ -549,6 +626,24 @@
    },
    "status": "non_scoring"
   },
+  "display_item_can_also_roll_ring_mods": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:270660"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 24934
+   },
+   "status": "non_scoring"
+  },
   "dps_display_statset_index": {
    "evidence": [
     {
@@ -574,6 +669,150 @@
    },
    "status": "non_scoring"
   },
+  "dummy_display_stat_rune_chaos_convert": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:274185"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 26087
+   },
+   "status": "non_scoring"
+  },
+  "dummy_display_stat_rune_cold_convert": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:274220"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 26085
+   },
+   "status": "non_scoring"
+  },
+  "dummy_display_stat_rune_create_jewel_socket": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:274255"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 26089
+   },
+   "status": "non_scoring"
+  },
+  "dummy_display_stat_rune_fire_convert": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:274295"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 26084
+   },
+   "status": "non_scoring"
+  },
+  "dummy_display_stat_rune_lightning_convert": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:274330"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 26086
+   },
+   "status": "non_scoring"
+  },
+  "dummy_display_stat_rune_olroths_legacy": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:274365"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 26088
+   },
+   "status": "non_scoring"
+  },
+  "dummy_display_stat_rune_upgrade": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:274435"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 24854
+   },
+   "status": "non_scoring"
+  },
+  "essence_abyss_guaranteed_pick": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:285003"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 22559
+   },
+   "status": "non_scoring"
+  },
   "exposure_art_variation": {
    "evidence": [
     {
@@ -591,6 +830,41 @@
     "index": 13101
    },
    "status": "non_scoring"
+  },
+  "feast_of_entropy_surge": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "ModType.Stat",
+      "Mods.Stat2"
+     ]
+    }
+   ],
+   "reason": "a value the client's data carries and no client code or text gives a rule for",
+   "search": {
+    "index": 19699
+   },
+   "searches": {
+    "dump": {
+     "result": "id: 3 table cells (ModType.Stat, Mods.Stat2), 0 text lines; key words: 0 table cells, 0 text lines",
+     "terms": [
+      "feast_of_entropy_surge",
+      "feast of entropy surge"
+     ]
+    },
+    "executable": {
+     "functions": [],
+     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+    },
+    "no_reader": {
+     "description_entries": 0,
+     "description_text": "",
+     "index_status": "no reference found",
+     "unresolved_sites": 316
+    }
+   },
+   "status": "server_side"
   },
   "fish_quantity_+%": {
    "evidence": [
@@ -936,6 +1210,42 @@
    },
    "status": "non_scoring"
   },
+  "item_destroyed_on_death": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "ModType.Stat",
+      "Mods.Stat1"
+     ]
+    }
+   ],
+   "reason": "a value the client's data carries and no client code or text gives a rule for",
+   "search": {
+    "index": 3176
+   },
+   "searches": {
+    "dump": {
+     "result": "id: 3 table cells (ModType.Stat, Mods.Stat1), 0 text lines; key words: 0 table cells, 0 text lines; named BuffDefinitions: Death: the buff named Death is a Royale zone debuff",
+     "terms": [
+      "item_destroyed_on_death",
+      "item destroyed on death",
+      "Death"
+     ]
+    },
+    "executable": {
+     "functions": [],
+     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+    },
+    "no_reader": {
+     "description_entries": 0,
+     "description_text": "",
+     "index_status": "no reference found",
+     "unresolved_sites": 316
+    }
+   },
+   "status": "server_side"
+  },
   "item_drops_on_death": {
    "evidence": [
     {
@@ -951,6 +1261,32 @@
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 1307
+   },
+   "status": "non_scoring"
+  },
+  "item_generation_can_have_multiple_crafted_mods": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:1447"
+     ]
+    },
+    {
+     "kind": "executable",
+     "note": "readers of the crafting eligibility and affix limits",
+     "ref": [
+      "0x212c5e0",
+      "0x22e79d0"
+     ]
+    }
+   ],
+   "reason": "item crafting: the reader limits how many modifiers, instils or enchantments the item may take",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 0,
+    "index": 2393
    },
    "status": "non_scoring"
   },
@@ -1026,6 +1362,32 @@
    },
    "status": "non_scoring"
   },
+  "local_can_have_additional_crafted_mods": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:1485"
+     ]
+    },
+    {
+     "kind": "executable",
+     "note": "readers of the crafting eligibility and affix limits",
+     "ref": [
+      "0x212c5e0",
+      "0x22e79d0"
+     ]
+    }
+   ],
+   "reason": "item crafting: the reader limits how many modifiers, instils or enchantments the item may take",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 0,
+    "index": 11659
+   },
+   "status": "non_scoring"
+  },
   "local_display_aura_allies_have_increased_item_rarity_+%": {
    "evidence": [
     {
@@ -1041,6 +1403,56 @@
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 2,
     "index": 2835
+   },
+   "status": "non_scoring"
+  },
+  "local_item_can_be_instilled": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:467812"
+     ]
+    },
+    {
+     "kind": "executable",
+     "note": "readers of the crafting eligibility and affix limits",
+     "ref": [
+      "0x2b600b0"
+     ]
+    }
+   ],
+   "reason": "item crafting: the reader limits how many modifiers, instils or enchantments the item may take",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 26438
+   },
+   "status": "non_scoring"
+  },
+  "local_item_can_have_x_additional_enchantments": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:922"
+     ]
+    },
+    {
+     "kind": "executable",
+     "note": "readers of the crafting eligibility and affix limits",
+     "ref": [
+      "0x55ab60"
+     ]
+    }
+   ],
+   "reason": "item crafting: the reader limits how many modifiers, instils or enchantments the item may take",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 2,
+    "index": 9480
    },
    "status": "non_scoring"
   },
@@ -1336,6 +1748,41 @@
    },
    "status": "non_scoring"
   },
+  "map_extra_content_weighting": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "ModType.Stat"
+     ]
+    }
+   ],
+   "reason": "a value the client's data carries and no client code or text gives a rule for",
+   "search": {
+    "index": 11175
+   },
+   "searches": {
+    "dump": {
+     "result": "id: 366 table cells (ModType.Stat), 0 text lines; key words: 0 table cells, 0 text lines; named KeywordPopups: Extra Content: the Extra Content popup lists the content kinds and states no weighting",
+     "terms": [
+      "map_extra_content_weighting",
+      "map extra content weighting",
+      "Extra Content"
+     ]
+    },
+    "executable": {
+     "functions": [],
+     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+    },
+    "no_reader": {
+     "description_entries": 0,
+     "description_text": "",
+     "index_status": "no reference found",
+     "unresolved_sites": 316
+    }
+   },
+   "status": "server_side"
+  },
   "map_forest_biome": {
    "evidence": [
     {
@@ -1461,6 +1908,46 @@
     "index": 14694
    },
    "status": "non_scoring"
+  },
+  "map_ignore_rogue_exile_rarity_bias": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "ModType.Stat",
+      "Mods.Stat2",
+      "Mods.Stat3",
+      "Mods.Stat4",
+      "Mods.Stat5"
+     ]
+    }
+   ],
+   "reason": "a value the client's data carries and no client code or text gives a rule for",
+   "search": {
+    "index": 1639
+   },
+   "searches": {
+    "dump": {
+     "result": "id: 26 table cells (ModType.Stat, Mods.Stat2, Mods.Stat3, Mods.Stat4, Mods.Stat5), 0 text lines; key words: 0 table cells, 0 text lines; named KeywordPopups: Rarity, KeywordPopups: Rogue Exile: the Rarity and Rogue Exile popups state no spawn rarity bias",
+     "terms": [
+      "map_ignore_rogue_exile_rarity_bias",
+      "map ignore rogue exile rarity bias",
+      "Rarity",
+      "Rogue Exile"
+     ]
+    },
+    "executable": {
+     "functions": [],
+     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+    },
+    "no_reader": {
+     "description_entries": 0,
+     "description_text": "",
+     "index_status": "no reference found",
+     "unresolved_sites": 316
+    }
+   },
+   "status": "server_side"
   },
   "map_item_drop_quantity_+%": {
    "evidence": [
@@ -2126,6 +2613,44 @@
    },
    "status": "non_scoring"
   },
+  "rathpith_surge": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "ModType.Stat",
+      "Mods.Stat2",
+      "Mods.Stat4",
+      "SkillSurgeEffects.Id",
+      "SkillSurgeEffects.Stat"
+     ]
+    }
+   ],
+   "reason": "a value the client's data carries and no client code or text gives a rule for",
+   "search": {
+    "index": 21858
+   },
+   "searches": {
+    "dump": {
+     "result": "id: 11 table cells (ModType.Stat, Mods.Stat2, Mods.Stat4, SkillSurgeEffects.Id, SkillSurgeEffects.Stat), 0 text lines; key words: 0 table cells, 0 text lines",
+     "terms": [
+      "rathpith_surge",
+      "rathpith surge"
+     ]
+    },
+    "executable": {
+     "functions": [],
+     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+    },
+    "no_reader": {
+     "description_entries": 0,
+     "description_text": "",
+     "index_status": "no reference found",
+     "unresolved_sites": 316
+    }
+   },
+   "status": "server_side"
+  },
   "redbeak_sword_glows_red": {
    "evidence": [
     {
@@ -2478,6 +3003,114 @@
    },
    "status": "non_scoring"
   },
+  "warping_rune_add_item_tag_1": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:457337"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 26167
+   },
+   "status": "non_scoring"
+  },
+  "warping_rune_add_item_tag_2": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:457372"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 26168
+   },
+   "status": "non_scoring"
+  },
+  "warping_rune_add_item_tag_3": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:457407"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 26169
+   },
+   "status": "non_scoring"
+  },
+  "warping_rune_add_item_tag_4": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:457442"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 26170
+   },
+   "status": "non_scoring"
+  },
+  "warping_rune_add_item_tag_5": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:457477"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 26171
+   },
+   "status": "non_scoring"
+  },
+  "warping_rune_add_item_tag_6": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:457512"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 26172
+   },
+   "status": "non_scoring"
+  },
   "werebear_unique_art_variation": {
    "evidence": [
     {
@@ -2517,5 +3150,174 @@
    },
    "status": "non_scoring"
   }
- }
+ },
+ "units": [
+  {
+   "entities": [
+    "HandWrapsUniqueGrantsChargedflame1",
+    "UniqueAncientGiftsSkill1",
+    "UniqueArcticTombSkill1",
+    "UniqueAtziriHeraldSkill1",
+    "UniqueAzmerianSwarmSkill1",
+    "UniqueBatwingBrumeSkill1",
+    "UniqueBearMaul1",
+    "UniqueBlasphemySkill1",
+    "UniqueBloodHarvest1",
+    "UniqueCacklingCompanionSkill1",
+    "UniqueChayulasGraspSkill1",
+    "UniqueCoilingBoltsSkill1",
+    "UniqueCrushingFearSkill1",
+    "UniqueEnduringLegacySkill1",
+    "UniqueEternalScreamsSkill1",
+    "UniqueFangsOfAgnarSkill1",
+    "UniqueFungalTerrainSkill1",
+    "UniqueGrantsArchmageSkill1",
+    "UniqueGrantsArcticCycloneSkill1",
+    "UniqueGrantsBastionOfLight1",
+    "UniqueGrantsBeetleSwarmSkill1",
+    "UniqueGrantsBlazingGlareSkill1",
+    "UniqueGrantsBlessingOfLunaris1",
+    "UniqueGrantsBloodSacrifice1",
+    "UniqueGrantsBonespearFieldSkill1",
+    "UniqueGrantsCandlemakersIncinerate1",
+    "UniqueGrantsCastLightningSpellOnHit1",
+    "UniqueGrantsChaosInfusion1",
+    "UniqueGrantsEmpoweredMedallion1",
+    "UniqueGrantsFlamewalker1",
+    "UniqueGrantsFrostflame1",
+    "UniqueGrantsGravenStakesSkill1",
+    "UniqueGrantsGuillotineDrop1",
+    "UniqueGrantsHeartOfIce1",
+    "UniqueGrantsHeraldOfAsh1",
+    "UniqueGrantsHeraldOfIce1",
+    "UniqueGrantsHeraldOfThunder1",
+    "UniqueGrantsIdleHands1",
+    "UniqueGrantsInfernalStep1",
+    "UniqueGrantsManaTempestSkill1",
+    "UniqueGrantsPowerLeylines1",
+    "UniqueGrantsRadianceSkill1",
+    "UniqueGrantsRaiseHuskSkill1",
+    "UniqueGrantsRedirection1",
+    "UniqueGrantsReflection1",
+    "UniqueGrantsRendingDash1",
+    "UniqueGrantsSerpentBearer1",
+    "UniqueGrantsShadowIllusion1",
+    "UniqueGrantsSiegeOfSands1",
+    "UniqueGrantsSiegeOfTime1",
+    "UniqueGrantsSirensScalesSkill1",
+    "UniqueGrantsSkillBunkerbuster1",
+    "UniqueGrantsSkillDancingMirages1",
+    "UniqueGrantsSkillFlameOaksworn1",
+    "UniqueGrantsSkillLiguriumSelfSacrifice1",
+    "UniqueGrantsSpiritOfTheFox1",
+    "UniqueGrantsTearThroughReality1",
+    "UniqueGrantsWitheringPresence1",
+    "UniqueHarbingerOfMadnessSkill1",
+    "UniqueHolyflameLink1",
+    "UniqueImpuritySkill1",
+    "UniqueMechanicalLimitsSkill1",
+    "UniqueMidnightStarSkill1",
+    "UniqueMistRavenCompanionSkill1",
+    "UniquePerfectDrawSkill1",
+    "UniquePerfectSquallSkill1",
+    "UniqueReflectionSkill1",
+    "UniqueRighteousDescentSkill1",
+    "UniqueSanguineRevelrySkill1",
+    "UniqueShatteringSpiteSkill1",
+    "UniqueSigilOfLifeSkill1",
+    "UniqueSoaringMidnightSkill1",
+    "UniqueSoulforgedArrows1",
+    "UniqueStarbornOnslaughtSkill1",
+    "UniqueTangmazuConspiracySkill1",
+    "UniqueTasaliosChargeSkill1",
+    "UniqueTheStarsAnswerSkill1",
+    "UniqueThunderousImpact1",
+    "UniqueVesselOfWrathSkill1",
+    "UniqueWerewolfPackSkill1",
+    "UniqueWerewolfShred1",
+    "UniqueWyvernRend1"
+   ],
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "ModGrantedSkills.Mod"
+     ]
+    }
+   ],
+   "needs_unit": "<grants a skill>",
+   "reason": "the placeholder of a modifier that grants a skill: the grant is its own unit",
+   "search": {
+    "index": 452
+   },
+   "stat": "dummy_stat_display_nothing",
+   "status": "non_scoring"
+  },
+  {
+   "entities": [
+    "UniqueDomhanMarauder1",
+    "UniqueDomhanMarauder2",
+    "UniqueDomhanMarauder3",
+    "UniqueDomhanMarauder4",
+    "UniqueDomhanMarauder5",
+    "UniqueDomhanMarauder6",
+    "UniqueDomhanMidwifeEndgame1",
+    "UniqueDomhanMidwifeEndgame2",
+    "UniqueDomhanMidwifeEndgame3",
+    "UniqueDomhanMidwifeEndgame4",
+    "UniqueDomhanMidwifeEndgame5",
+    "UniqueDomhanMidwifeEndgame6",
+    "UniqueDomhanSiroEndgame1",
+    "UniqueDomhanSiroEndgame2",
+    "UniqueDomhanSiroEndgame3",
+    "UniqueDomhanSiroEndgame4",
+    "UniqueDomhanSiroEndgame5",
+    "UniqueDomhanSiroEndgame6",
+    "UniqueDomhanTemplar1",
+    "UniqueDomhanTemplar2",
+    "UniqueDomhanTemplar3",
+    "UniqueDomhanTemplar4",
+    "UniqueDomhanTemplar5",
+    "UniqueDomhanTemplar6",
+    "UniqueInsanity1",
+    "UniqueMutatedVaalHiddenNonStat",
+    "UniqueMutatedVaalHiddenNonStat1"
+   ],
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "RogueExileModBonuses.Mod",
+      "Incursion2MutatedUniqueModsClient.Mods",
+      "UniqueSoulEntrapment._col5"
+     ]
+    }
+   ],
+   "reason": "a table shows the modifier in use, its only stat is the placeholder and nothing names a rule for it",
+   "search": {
+    "index": 452
+   },
+   "searches": {
+    "dump": {
+     "result": "27 modifier ids: none is in a text file or a string of the executable; the placeholder's description has no text; their mod type is the placeholder's own name",
+     "terms": [
+      "dummy_stat_display_nothing",
+      "each modifier id"
+     ]
+    },
+    "executable": {
+     "functions": [],
+     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+    },
+    "no_reader": {
+     "description_entries": 0,
+     "description_text": "",
+     "index_status": "no reference found",
+     "unresolved_sites": 316
+    }
+   },
+   "stat": "dummy_stat_display_nothing",
+   "status": "server_side"
+  }
+ ]
 }
