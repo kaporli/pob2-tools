@@ -12,7 +12,7 @@ Engine model choices:
   (1 + increases / 100) x more, rounded to 0.1. Increases: "increased Mana Regeneration Rate", "increased Mana Recovery Rate" and
   "increased Life and Mana Regeneration Rate" rows. More: the keystone's 50% less Recovery Rate (0.5). The no-regeneration flags
   set it to 0. Degeneration is not modeled (listed unread).
-* Cost per use = the paid cost of the replay (client level cost, doubled by Eldritch Battery) x (1 + cost increases / 100), then
+* Cost per use = the paid cost of the replay (client level cost) x (1 + cost increases / 100), doubled by Eldritch Battery (0x2765e00), then
   divided by (1 + cost efficiency / 100), rounded to a whole number (ceil when the increase is negative, floor otherwise), at least 0.
   Cost per second = cost per use x uses per second + the drain per minute / 60 of a skill that drains Mana.
 * Leech and on-hit gains read the client stat ids in LEECH and GAIN. Leech per second = the physical damage the skill deals per
@@ -101,13 +101,14 @@ def regeneration(constants, mana, rows, flags, conditions=frozenset(), counts=No
             "no_regeneration": gone, "left_out": left}
 
 
-def cost_per_use(paid, rows, attack, conditions=frozenset(), counts=None):
-    """Whole Mana of one use after the cost increases and efficiency (see the module text)."""
+def cost_per_use(paid, rows, attack, conditions=frozenset(), counts=None, doubled=False):
+    """Whole Mana of one use after the cost increases and efficiency (see the module text). doubled: `paid` holds Eldritch Battery's doubling."""
+    paid = paid // 2 if doubled else paid
     counts = {} if counts is None else counts
     inc, left = _sum(rows, COST_INC + (COST_INC_ATTACK if attack else ()), "INC", conditions, counts)
     eff, left2 = _sum(rows, COST_EFFICIENCY, "INC", conditions, counts)
     x = paid * (1 + inc / 100)
-    x = max(0, math.ceil(x) if inc < 0 else math.floor(x))
+    x = max(0, math.ceil(x) if inc < 0 else math.floor(x)) * (2 if doubled else 1)
     x = max(0, math.floor(x / (1 + eff / 100) + 0.5)) if x else 0
     return x, inc, eff, left + left2
 
@@ -120,7 +121,7 @@ def report(constants, mana, rows, raw, flags, *, paid, drain_per_minute, rate, a
     physical damage of one use, hit_pct: hit chance in percent."""
     regen = regeneration(constants, mana, rows, flags, conditions, counts)
     if cost is None:
-        per_use, cost_inc, cost_eff, left = cost_per_use(paid, rows, attack, conditions, counts)
+        per_use, cost_inc, cost_eff, left = cost_per_use(paid, rows, attack, conditions, counts, "mana_cost_doubled" in flags)
         life_use = 0
     else:  # #353: the cost of `combat.skill_timing_mods.cost` (the client's order), with the Life cost and the conversion
         per_use, life_use, cost_inc, cost_eff, left = cost["mana"], cost["life"], cost["mana_increase"], cost["mana_efficiency"], []
