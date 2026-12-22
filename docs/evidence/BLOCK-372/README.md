@@ -27,9 +27,10 @@ model.
 * Block recovery: `virtual_block_recovery_+%` (index 16499, function 0x272de70) adds `stun_recovery_+%` and `block_recovery_+%`; its index is
   loaded only where it is registered. The dump (searched "block_recovery" and "Block Recovery") has the character panel row
   `CharacterPanelStats` BlockRec, the passive `block19` and the stat texts, and no duration it scales. What it changes is not visible in the
-  client; the stat stays missing. The executable search covers code immediates, not data tables.
+  client; the stat stays missing. The stat index of the executable (#374, which also covers data
+  arrays and links) agrees: nothing reads the derived stat. Its array hits for index 23 (0x4a5ca90, 0x4a5cab8) are item class numbers.
 * `parry_stun_threshold_+%_during_parry`, `block_%_damage_taken_from_elemental`, `base_damage_%_deflected_vs_crit`,
-  `additional_block_chance_%_when_in_off_hand`, `energy_shield_gained_on_block`: no function loads their index. The model follows their stat
-  texts. How the server combines them is not visible: an open check.
+  `energy_shield_gained_on_block`: "no reference found" in the same index. The model follows their stat texts.
+  `additional_block_chance_%_when_in_off_hand` is not loaded either, but is registered as the off hand alias of `additional_block_%`. How the server combines them is not visible: an open check.
 * Which shield grants Parry or Raise Shield: searched ModGrantedSkills, implicit mods, ItemClasses, the item type files and the popups. Only
   the popups state it.
