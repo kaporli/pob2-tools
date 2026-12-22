@@ -146,9 +146,10 @@ def _split(scorer, snap, build):
     return tuple(keep), tuple(own), rows, bad
 
 
-def _socketed(rows):
-    """[(source, stat, value)] of the runes and cores in the items, as the hit model's rows hold them (scaled by the item's effect)."""
-    out = {}
+def _socketed(rows, left):
+    """[(source, stat, value)] of the runes and cores in the items (the `socketables` pin), scaled by the item's effect: as the hit model's rows hold
+    them, and those it has no row for (left)."""
+    out = {(s, stat): v for s, stat, v in left if ":socket" in s}
     for row in rows:
         if ":socket" in row["source"] and type(row["value"]) is int:
             out.setdefault((row["source"], row["stat"]), row["value"])
@@ -205,8 +206,8 @@ def score_dot(scorer, build, enemy, scenario):
     hit = HitInput(tuple(ranges), Fraction(crit_mult), Fraction(crit_pct) / 100, Fraction(hit_pct, 100) if ranges else Fraction(0), Fraction(rate))
     common = scorer.raw_stats(build) + [tuple(r) for r in scenario.stats]
     request = probe["request"]
-    hit_rows, level = scorer.replay.modifier_rows(request)
-    common += _socketed(hit_rows)
+    hit_rows, level, left = scorer.replay.modifier_rows(request)
+    common += _socketed(hit_rows, left)
     main = (build.skill, level, build.part)
     if main not in snap["skills"] and (build.skill, build.skill_level, build.part) in snap["skills"]:
         return DotScore(community, "refused", (f"no damage over time stats for {build.skill} at its level with the gem levels, {level}",), rule)

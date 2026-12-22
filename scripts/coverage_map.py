@@ -1253,8 +1253,9 @@ def analyse(data, lex_version=2):
                     elif m["id"].startswith("SpearImplicit"):
                         st, why = "partial", "the scorer refuses the skills of a spear"
             st, rd, why = ascendancy_rules.unit_claim(st, rd, why, m["id"])
-            if m["domain"] in ("item", "jewel"):  # the mods `ClientScorer.raw_stats` reads (no flask, rune or soul core)
+            if m["domain"] in ("item", "jewel", "rune", "soulcore", "idol"):  # what `score_dot` reads: worn items, jewels, and sockets (no flask)
                 st, rd, why = dot_rules.better((st, rd, why), claims_dot.get(stat))
+            if m["domain"] in ("item", "jewel"):  # the mods `ClientScorer.raw_stats` reads (no flask, rune or soul core)
                 st, rd, why = dot_taken.better((st, rd, why), claims_dot_taken.get(stat))
             unit("mods", m["id"], group, stat, st, rd, why)
         if m["granted"]:

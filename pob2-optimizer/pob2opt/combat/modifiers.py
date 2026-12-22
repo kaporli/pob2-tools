@@ -94,6 +94,7 @@ class Collected:
     refused: list = field(default_factory=list)
     partial: list = field(default_factory=list)
     inactive: list = field(default_factory=list)  # socketed Bonded lines not applied (and cores without a snapshot)
+    left: list = field(default_factory=list)  # (source, stat, value) of the refused stats of items and jewels
 
 
 def _bonded(passive_index, gear_index, nodes, character, ascendancy):
@@ -141,7 +142,9 @@ def collect(passive_index, gear_index, weapons, nodes, items, scope="hit", jewel
                     "partial": {**item_out["partial"], **extra["partial"]}, "inactive": item_out["inactive"]}
     refused = [(r["source"], r["stat"], r["reason"]) for r in node_out["refusals"] + item_out["refusals"]]
     return Collected(node_out["rows"] + item_out["rows"], item_out["local"], refused,
-                     [(s, tuple(v)) for s, v in item_out["partial"].items()], item_out["inactive"])
+                     [(s, tuple(v)) for s, v in item_out["partial"].items()], item_out["inactive"],
+                     [(r["source"], r["stat"], r["value"]) for r in item_out["refusals"]
+                      if "value" in r and "fractional" not in r["reason"]])
 
 
 @dataclass

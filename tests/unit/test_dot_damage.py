@@ -178,3 +178,21 @@ def test_uptime_weights_the_hit_and_the_damage_over_time_together():
     with modifiers.record_requires() as seen:
         sc.score_dot(b, bare(), dr.Scenario())
     assert "while Leeching" in seen
+
+
+def test_the_ailment_stats_of_runes_and_cores_are_read_with_the_socketables_snapshot(monkeypatch):
+    """A soul core with 25% increased Poison magnitude in a bow, from the hit model's row; a stat it has no row for comes from the refused ones."""
+    import test_socketables as ts
+    source, bow = f"item:Weapon 1:socket0:{ts.P}SoulCoreChaos", [{"base_id": ts.BOW}]
+    worn = ts.worn("Weapon 1", ts.BOW, ["SoulCoreChaos"])
+    got = modifiers.collect({}, ts.index(), bow, (), (worn,))
+    assert [(r["source"], r["stat"], r["value"]) for r in got.rows] == [(source, "base_poison_effect_+%", 25)] and not got.left
+    assert not modifiers.collect({}, ts.index(socketed=False), bow, (), (worn,)).rows
+    left = [("item:Ring 1:socket0:x", "faster_poison_%", 10), ("item:Ring 1:m", "faster_poison_%", 90)]  # the second is an item's own mod
+    sc, b = dotted([])
+    chance = dr.Scenario(stats=(("declared", "base_chance_to_poison_on_hit_%", 50),))
+    plain, real = sc.score_dot(b, bare(), chance), sc.replay.modifier_rows
+    monkeypatch.setattr(sc.replay, "modifier_rows", lambda r: (real(r)[0] + got.rows, real(r)[1], left))
+    out = sc.score_dot(b, bare(), chance)
+    assert out.ailments["poison"]["magnitude_factor"] == F(5, 4) and out.ailments["poison"]["damage_rate_factor"] == F(11, 10)
+    assert plain.ailments["poison"]["magnitude_factor"] == 1 and {(source, "base_poison_effect_+%", 25), left[0]} <= set(out.consumed)

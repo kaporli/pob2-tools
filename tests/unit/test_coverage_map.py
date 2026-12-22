@@ -389,11 +389,12 @@ def test_the_damage_over_time_rules_claim_what_they_read_and_never_lower_a_unit(
     for name in ("Split", "Refused"):
         data["supports"].append({"id": name, "name": name, "modeled": False, "reasons": ["no modeled stat"],
                                  "stats": {"faster_burn_%": ["ignored", "x"]}})
-    for domain in ("item", "rune"):
+    for domain in ("item", "rune", "flask"):
         data["mods"].append({"id": domain, "domain": domain, "kind": "x", "stats": ["faster_burn_%"], "granted": False})
     out = cm.analyse(data)
     assert find(out, "mods", "item", "faster_burn_%")["status"] == "modeled"
-    assert find(out, "mods", "rune", "faster_burn_%")["status"] == "missing"  # sockets are no rows of `raw_stats`
+    assert find(out, "mods", "rune", "faster_burn_%")["status"] == "modeled"
+    assert find(out, "mods", "flask", "faster_burn_%")["status"] == "missing"
     assert find(out, "supports", "Split", "faster_burn_%")["status"] == "modeled"
     assert find(out, "supports", "Refused", "faster_burn_%")["status"] == "ignored"
     assert find(out, "skills", "Dot", "base_chaos_damage_to_deal_per_minute")["status"] == "modeled_declared"
