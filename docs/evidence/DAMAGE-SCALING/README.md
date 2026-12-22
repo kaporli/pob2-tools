@@ -43,6 +43,11 @@ leaves them out.
 * A unique jewel with flat damage (2 units): the hit refuses unique jewels (#380). `partial`.
 * Conditions nothing evaluates (136 units, now `conditional`): allies in presence and minions (#389), unarmed, counterattacks, Bestial Minion, Avian's Might,
   block chance per 1%, Shocked enemies killed Recently.
-* Skills the hit refuses for another reason (Crossbow, Talisman and unarmed attacks among them) do not get any modifier. As for every other modifier of the
-  map, that is counted on the skill, not on the stat.
+* Skills the hit refuses. At level 1 on a bare build with one weapon, 186 of 294 attacks and 49 of 102 other hit skills are refused for reasons that
+  have nothing to do with added damage (weapon requirement or class, payment data, charge method, conversions). No modifier reaches those. The map counts a modifier
+  as modeled all the same, as it does for increased damage or critical chance. By the strict rule (every skill the stat applies to), none of the 474
+  units is complete until those skills are scored.
+* The 42 units on the 32 conditional stats count through declared conditions or `score_uptime`, the map's rule for conditions.
+* Stats against Ignited, Chilled or Shocked enemies: the client function that uses the amount was not found. The only reference is a flag (`0x27aaca0`).
+  Attack or any hit, and the type, come from the description.
 * The explosion of `score_dreamers_wrath` takes no flat damage, by its own rule (`docs/specs/dreamers-wrath.md`).
