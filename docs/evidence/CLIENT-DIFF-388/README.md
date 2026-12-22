@@ -30,6 +30,9 @@ words. Code: `combat/client_rules.py`, `combat/rage.py`, `combat/impale.py`, `co
 | Accuracy: max(0, round(base x increased x more)), each factor at least 0 | 0x270add0 | rounded down | 126.5: 126 to 127 |
 | "More" product of one stat: product x 100 - 100 rounded half away from zero, each factor at least 0 | 0x26460a0 Life, 0x2648a40 Mana | half up | 5% less and 10% less: 0.86 to 0.85 |
 | Accuracy at a declared distance: x (1 + p x (distance - 2 m) / 10 m) beyond 2 m, p = min(0, round(-90 x (100 + `distance_scaled_accuracy_rating_penalty_+%`) / 100)); off with two stats | 0x270ba20, 0x2755970 | not read | 7 m: x0.55, with 50% reduced penalty x0.775 |
+| Block chance against projectiles: round((base + projectile base) x increased x more), one pool | 0x263bb20 | rounded base + unrounded part | 15 and 5, 10% increased: 22.5 to 22 |
+| Poise threshold: trunc(level row x variety percent), then round(x rarity) | 0x282b9b0, 0x2643be0 | rounded down once | level 82, 138%, Unique: 1961573 to 1961568 |
+| Highest maximum resistance 90, for each type | 0x271e470, 0x271e5c0, 0x271eb00, 0x271f060 | the same, from the client text | source only; the override of the maximum skips the cap in both |
 
 The rounding of the evade and deflect chance, their exponents and the factor 6 of the accuracy were also checked in the disassembly.
 
@@ -74,6 +77,12 @@ Searched in the client tables (Stats, Mods, PassiveSkills, gem stat sets) and th
 * Bypass stats without a carrier in the tree, mods, skills and supports: `keystone_divine_flesh`, `%_physical_damage_bypasses_energy_shield`,
   `base_elemental_hit_damage_bypass_energy_shield_%`. The stats for damage over time are not read: the survival model takes hits.
 * `accuracy_range_penalty_+%` (0x270ba20) has no source on the tree, a mod or a gem. The accuracy penalty of enemies against the player is not read.
+* Wildsurge Incantation (`skill_is_storm_or_plant_spell` 0x27c4530): damage x1.5 (0x26b47a0), duration x0.25 (0x2732510), cost x0.5 (0x2766510).
+  Not scored: no score reads a skill's duration, and nearly every Storm or Plant spell gem has one (the ones without: Mana Tempest and three
+  item or event skills). It would count the gain without the drawback.
+* Shepherd of Souls (`keystone_shepherd_of_souls`, damage x0.7 unless the skill is a Vaal skill, 0x26b47a0): no passive, mod, skill or support
+  carries the stat; the dump holds only its description text.
+* `base_poise_threshold`: no source.
 * The minimum and maximum per damage type stay unrounded: see `ROUNDING.md`.
 
 ## Coverage

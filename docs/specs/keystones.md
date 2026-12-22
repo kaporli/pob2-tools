@@ -128,7 +128,7 @@ not on the tree. 125 are atlas, league or map nodes.
 | Unwavering Stance (14540) | `keystone_unwavering_stance` | refused | - | no stun or sprint model |
 | Vaal Pact (33369) | `keystone_vaal_pact` | refused | - | no life leech or life recovery model |
 | Whispers of Doom (47759) | `keystone_hex_master` | refused | - | no curse model |
-| Wildsurge Incantation (49363) | `keystone_wildsurge_incantation` | refused | - | no storm or plant spell rule |
+| Wildsurge Incantation (49363) | `keystone_wildsurge_incantation` | refused | - | no score reads a skill's duration: the 50% more damage would count without the 75% less duration |
 | Withering Disintegration (59451) | `keystone_withering_disintegration` | refused | - | no damage over time or enemy debuff model |
 | Zealot's Oath (52) | `keystone_zealots_oath` | refused | - | no life regeneration or energy shield recharge model |
 

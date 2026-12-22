@@ -15,7 +15,8 @@ from ..catalog.passives import DEFENCE_NAMES
 from . import client_pools, client_rules, defence_taken, modifiers, round3 as round3_module
 
 # Resistance penalties and the base maximum (75) come from the client constants on the class index
-# (HideoutResistPenalties, Character.ot). The cap 90 and floor -200 have no client source: catalog.engine_constants.
+# (HideoutResistPenalties, Character.ot). The cap 90 and the floor -200 are the client's:
+# functions 0x271e470 (fire; cold 0x271e5c0, lightning 0x271eb00, chaos 0x271f060) and 0x271f8f0, catalog.engine_constants.
 RESIST_CAP = MAX_RESIST_CAP
 ELEMENTS = ("Fire", "Cold", "Lightning")
 RESISTS = ELEMENTS + ("Chaos",)

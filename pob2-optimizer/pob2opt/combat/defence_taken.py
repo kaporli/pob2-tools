@@ -263,9 +263,9 @@ def block_chances(m, base_max, reference_cap=False):
     top = m.block_override if m.block_override is not None else base_max + m.block_max
     if reference_cap:
         top = min(top, BLOCK_CHANCE_CAP)
-    mod = (1 + m.block_inc / 100) * m.block_more
+    mod = max(1 + m.block_inc / 100, 0) * max(m.block_more, 0)
     plain = min(_rnd(m.block_base * mod), top)
-    projectile = min(plain + m.block_projectile * mod, top)
+    projectile = min(_rnd((m.block_base + m.block_projectile) * mod), top)  # one pool, rounded once (0x263bb20, #388)
     return {"strike": plain, "projectile": projectile}, top
 
 

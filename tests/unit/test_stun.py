@@ -83,6 +83,10 @@ def test_poise_threshold_is_the_level_row_with_the_variety_and_rarity():
     index = next(i for i, (_, p) in enumerate(SNAP["varieties"]) if p == 125)
     vid = SNAP["varieties"][index][0]
     assert model.poise_threshold(SNAP, 82, "normal", (index, vid)) == int(F(236905 * 125, 100))
+    # truncated after the variety, rounded after the rarity (client 0x282b9b0, 0x2643be0): 296131.25 to 296131, x 2.25 = 666294.75 to 666295
+    assert model.poise_threshold(SNAP, 82, "rare", (index, vid)) == 666295
+    index = next(i for i, (_, p) in enumerate(SNAP["varieties"]) if p == 138)  # 326928.9 to 326928, x 6
+    assert model.poise_threshold(SNAP, 82, "unique", (index, SNAP["varieties"][index][0])) == 1961568
     with pytest.raises(ValueError, match="not"):
         model.poise_threshold(SNAP, 82, "normal", (index, "Metadata/Other"))
     with pytest.raises(ValueError, match="level"):
