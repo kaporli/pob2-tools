@@ -304,8 +304,10 @@ def result(case, stats, held):
 
 
 def moves(stat, held):
+    """held: with every state and count, and the cases that declare a command or shades; else only what the build and its summon give."""
     beside = (WITH[stat],) if stat in WITH else ()
-    return any(result(c, beside + ((stat, v),), held) != result(c, beside, held) for v in (30, 200) for c in range(len(CASES)))
+    cases = [c for c, (_, _, kw) in enumerate(CASES) if held or not {"command", "shades"} & set(kw)]
+    return any(result(c, beside + ((stat, v),), held) != result(c, beside, held) for v in (30, 200) for c in cases)
 
 
 @pytest.mark.parametrize("which", [0, 1])
@@ -324,7 +326,7 @@ def test_every_stat_of_the_minion_module_moves_a_result():
 
 def test_every_claimed_skill_stat_moves_a_result():
     for stat in mm.claims()[2]:
-        if mm.claims()[2][stat][0] != "modeled":
+        if mm.claims()[2][stat][0] not in ("modeled", "modeled_declared"):
             continue
         users = [s for s in DATA.skills.values() if stat in dict(s.constants) or stat in s.implicit
                  or any(stat in dict(row) for _, row in s.level_stats)]

@@ -48,7 +48,9 @@ class Read:
 
     @property
     def declared(self):
-        return self.need is not None or (self.per is not None and self.per[0] not in BUILD_FACTS)
+        """Whether the value waits for something the scenario declares: a state, a count, a command or shades."""
+        return (self.need is not None or self.scope == "shade" or self.field == "command_cdr"
+                or (self.per is not None and self.per[0] not in BUILD_FACTS))
 
 
 def _r(*a, **k):
@@ -457,7 +459,7 @@ def claims():
     as a number that changes a result of a build; modeled_declared: it does once the scenario declares the state or count the stat names;
     partial: read, but not wholly, or only as a declared support; missing: not read, with the reason. A skill entry may be a (skill, stat) pair. The tests change every claimed stat and check a result moves."""
     def row(declared):
-        return ("modeled_declared", "the scenario declares the state or the count it depends on") if declared else ("modeled", "")
+        return ("modeled_declared", "the scenario declares the state, the count, the command or the shades it depends on") if declared else ("modeled", "")
 
     unread = {k: ("missing", why) for k, why in NOT_READ.items()}
     mods = {**unread, **{k: row(r.declared) for k, r in READS.items()}, **{k: ("modeled", "") for k in PASSED},
@@ -465,4 +467,4 @@ def claims():
             **{k: ("partial", why) for k, why in PARTIAL.items()}}
     read_supports = {*SUPPORT, *SUPPORT_DECLARED, *SUPPORT_SHARED, *(k for pair in CAPPED for k in pair[:2])}
     supports = {**unread, **{k: ("partial", DECLARED_SUPPORT) for k in read_supports}}
-    return mods, supports, {**unread, **{k: ("modeled", "") for k in SKILL}, **{k: ("partial", NO_VARIETY) for k in SKILL_PARTIAL}}
+    return mods, supports, {**unread, **{k: row(field.startswith("shade")) for k, (field, _) in SKILL.items()}, **{k: ("partial", NO_VARIETY) for k in SKILL_PARTIAL}}

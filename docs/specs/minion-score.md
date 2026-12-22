@@ -39,7 +39,7 @@ RVAs of the registered formulas; `scripts/exe_minion_formulas.py` lists the stat
 | minion damage 0x2782470, companion damage 0x27d8fa0 | one additive pool; "per N of X" counts whole steps (X divided by N, rounded down) |
 | minion damage final 0x27c5690 | the finals of the summon skill, Meat Shield and Feeding Frenzy (and others) are multiplied, then rounded once to a whole percent |
 | minion attack speed 0x27963d0, critical chance 0x27d8a20, critical bonus 0x27d8cf0 | additive; the "per recent attack critical hit" bonus stops at its cap stat |
-| added attack damage 0x282a8f0, 0x26aceb0 | flat added attack damage times the variety's `DamageMultiplier` (zombie 75%, wolf 70%), as for the base damage; the loader 0x21f4d20 sets both from one column |
+| added attack damage 0x282a8f0, 0x26aceb0 | flat added attack damage times the variety's `DamageMultiplier` (zombie 75%, wolf 70%), as for the base damage; the loader 0x21f4d20 sets both from one column. Not for a monster with `disable_default_attacker_monster_stats` (Squire and Chayula clone .ot files), whose attacks are not scored. The formula also takes `minion_added_damage_+%_final_from_skill`, which no skill, support, mod or passive of the dump grants: not read |
 | minion life 0x276d610 | (base + flat) x increased x finals, the finals rounded together to a whole percent, the result rounded half up |
 | resummon speed 0x27b2e60 | the plain stat plus the "all active minions are companions" one |
 | elemental resistance 0x2783350 | the plain stat plus 30 for the skill flag `minion_elemental_resistance_30%` |
@@ -56,9 +56,10 @@ RVAs of the registered formulas; `scripts/exe_minion_formulas.py` lists the stat
 2. While attacked, the enemy hits one minion until it dies, then the next. A minion that does not revive is lost until its duration ends.
 3. A command makes one minion use the effect whenever its cooldown allows (popup Command: one of your minions). It does not attack meanwhile, and
    the use time of the command skill, when given, is taken from the player's dps. Only weapon attacks are scored: the client gives them a
-   damage multiplier. Effects with their own base damage are refused. The multiplier is applied to added damage too, as for the player's
-   skills: the client keeps a separate added damage effectiveness (`active_skill_gem_added_damage_effectiveness_+%_final`), and no code that
-   sets it was found by index in the decompiled functions.
+   damage multiplier. Effects with their own base damage are refused.
+   Unverified: the score applies that multiplier to added damage too. The client's formula (0x2691a10) applies it to the base damage only and
+   gives added damage its own factor (0x26aceb0), one part of which is `active_skill_gem_added_damage_effectiveness_+%_final`. Where that part
+   is set was not found: the dump has only its `Stats` row, and in the executable only 0x26aceb0 loads it.
 4. Immobilisation buildup (popup Immobilised: frozen, pinned, heavy stunned, electrocuted) feeds the freeze, electrocute and stun models.
    The time the enemy is stopped lowers its hit rate.
 5. Unholy Might, Onslaught, Soul Eater, Gigantic and Puppet Master use the popup numbers. The effect of Puppet Master is scaled per stack and
