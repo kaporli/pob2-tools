@@ -13,7 +13,8 @@ deflects Attacks, and the engine does not guess which one hits. No kind: refused
 | Shield block | (base + local added) x (100 + local increased) / 100, truncated; or the stated value of "instead of the Shield's value" | function 0x2b72760, 0x263a070 |
 | Block chance | round(sum of bases x increases), at most the maximum | 0x263b4f0, 0x263c190 |
 | Projectile block | the same with the projectile base and increases added before the rounding | 0x263bb20 |
-| Maximum | 50 + additions; an override replaces it; nothing is added when the additions go to Resistances | Character.ot, 0x263c8c0 |
+| Maximum | 50 + additions; an override replaces it; nothing is added when the additions go to Resistances | Character.ot, 0x263c8c0, 0x263c9c0, 0x263ca90 |
+| Chance override | the bulwark link's or Merit of Service's value replaces the capped chance, for projectiles too (declared rows only) | 0x263c250, 0x263c4a0 |
 | Luck | two rolls, the best or the worst | 0x263c340, 0x277c460 |
 | At maximum if not blocked recently | mean blocks per hit over the time between two blocks, "recently" 4 s | 0x263b4f0, KeywordPopups Recently |
 | Damage of a blocked hit | 0, or the stated percent; elemental damage adds its own percent | KeywordPopups Block, 0x27c8aa0, stat text |

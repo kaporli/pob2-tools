@@ -544,6 +544,7 @@
   "block_chance_%_while_holding_shield": "{0:+d}% Chance to Block [Attack] Damage while holding a Shield",
   "block_chance_+%": "{0}% increased [Block] chance",
   "block_chance_+%_against_projectiles": "{0}% increased [Block] chance against [Projectile|Projectiles]",
+  "block_chance_+%_final": "",
   "block_chance_+%_if_blocked_with_active_block_recently": "{0}% increased Chance to [Block] if you've [Block|Blocked] a [Hit] with a [ActiveBlocking|Blocking] Skill [Recently]",
   "block_chance_+%_while_companion_in_presence": "{0}% increased [Block] chance while your [Companion] is in your [Presence]",
   "block_chance_+%_while_sprinting": "{0}% increased [Block] chance while [Sprint|Sprinting]",
@@ -572,6 +573,8 @@
   "maximum_block_chance_override": "",
   "maximum_block_modifiers_apply_to_maximum_resistances_instead": "Modifiers to Maximum [Block] Chance instead apply to [MaximumResistances|Maximum Resistances]",
   "maximum_chance_to_evade_is_50%": "Maximum Chance to [Evasion|Evade] is 50%",
+  "override_block_%_from_bulwark_link": "",
+  "override_maximum_block_%_from_bulwark_link": "",
   "parried_magnitude_+%": "{0}% increased [ParriedDebuff|Parried Debuff] [BuffMagnitude|Magnitude]",
   "parry_applies_spell_damage_debuff_instead": "[ParriedDebuff|Parried] enemies take more [Spell] Damage instead of more [Attack] Damage",
   "parry_duration_ms_+": "[ParriedDebuff|Parried] [Debuff] lasts for an additional {0:+d} second",
@@ -581,6 +584,7 @@
   "recover_%_of_maximum_life_on_block": "Recover {0}% of maximum Life when you [Block]",
   "recover_X_life_on_block": "Recover {0} Life when you [Block]",
   "shield_block_%": "{0:+d}% Chance to Block [Attack] Damage while holding a Shield",
-  "skill_effect_duration_+%": "{0}% increased Skill Effect Duration"
+  "skill_effect_duration_+%": "{0}% increased Skill Effect Duration",
+  "unique_merit_of_service_block_%_override": ""
  }
 }

@@ -4,7 +4,7 @@ Spec: `docs/specs/block.md`. Steam build 27491293.
 
 | File | What |
 |---|---|
-| `block-snapshot.json` | `catalog.block/1`, digest `0dcc4cab6f0d3d1573e2fae132c8e5e9ef3c441acd9ab902df182b0e7d7a0c48` |
+| `block-snapshot.json` | `catalog.block/1`, digest `ab7dff1b1fea379d74a4993d94e12b536a8350b40292f37a8c3933956842099e` |
 | `exe-rules.json` | `scripts/check_block_rules.py`: 18 functions with the stats and constants they load, 7 stats no function loads |
 | `real-score.json` | `scripts/check_block_score.py`: the score on the real client snapshots |
 

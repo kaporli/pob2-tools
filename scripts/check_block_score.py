@@ -56,19 +56,21 @@ def main(argv=None):
     enemy = cs.profile(enemy_presets.natural(sc.monsters, sc.rules, 82), {"physical": 1, "fire": 1, "cold": 1, "lightning": 1,
                                                                           "chaos": F(2, 5)}, F(1, 2), crit_chance=5, hit_rate=1 / 0.7)
     found = nodes(sc)
-    spear = next(w["base_id"] for w in sc.weapons if w["class_id"] == "Spear")
+    spears = [w["base_id"] for w in sc.weapons if w["class_id"] == "Spear"]
     rows = {r["id"]: r for r in armour_bases.capture(install, tools)["bases"]}
     shield = {c: sorted(b for b, k in snap["offhand"].items() if k == c and b in rows)[0] for c in ("Buckler", "TowerShield")}
 
     mod = min(k for k, m in sc.gear.items() if [st for st, _ in m["stats"]] == ["local_additional_block_chance_%"] and m["stats"][0][1][0] > 0)
     local = ({"mod_id": mod, "values": (sc.gear[mod]["stats"][0][1][1],)},)
 
-    def build(kind, skill, picked, mods=()):
+    def build(kind, skill, picked, mods=(), spear=None):
+        spear = spear or chosen
         items = ({"slot": "Weapon 1", "base_id": spear, "mods": ()}, {"slot": "Weapon 2", "base_id": shield[kind], "mods": mods})
         return cs.Build("Huntress", 90, skill, 20, nodes=picked, items=items, rewards=None)
-    skill = next(s for s in SKILLS if sc.score(build("Buckler", s, ()), enemy).status == "scored")
-    sure = next((e for e, part in snap["skills"]["global_always_hit"] if part == 1
-                 and sc.score(build("Buckler", e, ()), enemy).status == "scored" and "Attack" in sc.replay.skill_tags(e)), None)
+    # A spear whose implicit the engine refuses scores nothing: the first base and skill that score.
+    chosen, skill = next((w, s) for w in spears for s in SKILLS if sc.score(build("Buckler", s, (), spear=w), enemy).status == "scored")
+    sure = next((e for e, part in snap["skills"]["global_always_hit"] if part == 1 and "Attack" in sc.replay.skill_tags(e)
+                 and sc.score(build("Buckler", e, ()), enemy).status == "scored"), None)
     picked = tuple(sorted(set(found.values())))
     S = block.Scenario
     cases = {"buckler_no_nodes": ("Buckler", (), S(hit_kind="strike")), "buckler_never_parry": ("Buckler", picked, S(hit_kind="strike", active_every=0)),
@@ -92,7 +94,7 @@ def main(argv=None):
               (got.survival or {}).get("total_hits"), "coverage", float(got.community.coverage), "->", float(got.coverage), got.active,
               "not consumed", out[name]["picked_not_consumed"], "moved", len(got.moved), "hit", got.community.hit_pct)
     if args.json:
-        args.json.write_text(json.dumps({"skill": skill, "nodes": found, "items": {"spear": spear, **shield}, "pins": dict(sc.pins), "rows": out},
+        args.json.write_text(json.dumps({"skill": skill, "nodes": found, "items": {"spear": chosen, **shield}, "pins": dict(sc.pins), "rows": out},
                                         indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return 0
 

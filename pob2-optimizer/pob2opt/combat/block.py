@@ -59,6 +59,10 @@ VOCAB = {
     "additional_maximum_block_%": ("block", "max", ""),
     "additional_maximum_block_%_if_blocked_with_active_block_recently": ("block", "max", "active_recently"),
     "maximum_block_chance_override": ("block", "max_override", ""),
+    "override_maximum_block_%_from_bulwark_link": ("block", "max_link", ""),
+    "override_block_%_from_bulwark_link": ("block", "chance_link", ""),
+    "unique_merit_of_service_block_%_override": ("block", "chance_merit", ""),
+    "block_chance_+%_final": ("block", "final", ""),
     "maximum_block_modifiers_apply_to_maximum_resistances_instead": ("block", "max_to_resistance", ""),
     "max_chance_to_block_attacks_if_not_blocked_recently": ("block", "max_if_not_recently", ""),
     "base_block_chance_luck": ("block", "luck", ""),
@@ -178,10 +182,6 @@ class Inputs:
         if role in FLAGS:
             if row[2]:
                 self.flags.add(role)
-        elif role == "max_override":
-            if role in self.sums and self.sums[role] != row[2]:
-                raise ValueError("different maximum block overrides are not modelled")
-            self.sums[role] = row[2]
         else:
             self.sums[role] = self.sums.get(role, 0) + row[2] * times
         self.rows.append((part, tuple(row)))
@@ -251,15 +251,14 @@ def block_chance(inp, state, kind, shield_base, base_max):
     projectile = kind == "projectile"
     base = own + inp["base"] + (inp["projectile_base"] if projectile else 0)
     inc = inp["inc"] + inp["projectile_inc" if projectile else "strike_inc"]  # the companion one is not in 0x263bb20
-    uncapped = round_f32(f32(f32(float(base)) * _factor(inc)))
-    top = base_max + (0 if "max_to_resistance" in inp.flags else inp["max"])
-    top = max(inp.sums.get("max_override", top), 0)
-    chance = max(min(uncapped, top), 0)
-    if "cannot" in inp.flags:
-        chance = uncapped = top = 0
+    uncapped = round_f32(f32(f32(float(base)) * _factor(inc)) * _factor(inp["final"]))
+    top = inp["max_override"] or inp["max_link"] or base_max + (0 if "max_to_resistance" in inp.flags else inp["max"])  # 0x263ca90, 0x263c9c0
+    held = inp["chance_link"] or inp["chance_merit"]     # replaces the chance and is not capped (0x263c250, 0x263c4a0)
+    chance = _clamp(held or min(uncapped, top), 0, 100)
     luck = _clamp(inp["luck"], -1, 1)
-    return {"chance": chance, "maximum": top, "uncapped": uncapped, "effective": lucky(chance, luck),
-            "effective_maximum": lucky(min(top, 100), luck)}
+    # `cannot_block` zeroes the roll of a hit, not the chance other stats count (0x263c340).
+    rolled = [0 if "cannot" in inp.flags else lucky(c, luck) for c in (chance, chance if held else _clamp(top, 0, 100))]
+    return {"chance": chance, "maximum": top, "uncapped": uncapped, "effective": rolled[0], "effective_maximum": rolled[1]}
 
 
 def renewal(chance, top, hits):
@@ -435,6 +434,9 @@ def ward_as_life(ward_pool, per_landing, landings_per_s):
 _CASE = "applies only when the scenario declares its condition or count"
 PARTIAL = {
     **{s: _CASE for s, (_, _, need) in VOCAB.items() if need in CONDITIONS | set(CHARGES) | {"mana_chunks", "missing_es_chunks"}},
+    **{s: "comes from a buff or link the engine does not read: a declared row only" for s in (
+        "override_maximum_block_%_from_bulwark_link", "override_block_%_from_bulwark_link", "unique_merit_of_service_block_%_override",
+        "block_chance_+%_final")},
     "additional_block_chance_against_projectiles_%": "read when the enemy hit is a projectile",
     "block_chance_+%_against_projectiles": "read when the enemy hit is a projectile",
     "mana_gained_on_block": "a survival number only while Mana takes damage before Life",

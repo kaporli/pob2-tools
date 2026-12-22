@@ -96,6 +96,7 @@ def test_the_companion_increase_is_not_in_the_projectile_formula():
     ([(OFF, "local_additional_block_chance_%", 5), (OFF, "local_block_chance_+%", 20), *rows(("additional_block_%", 10), ("block_chance_+%", 50),
                                                                                              ("additional_maximum_block_%", 5))], (55, 14)),
     ([(OFF, "local_additional_block_chance_%", 8), (OFF, "local_block_chance_+%", 20)], (39, 0)),
+    (rows(("additional_block_%", 45), ("additional_maximum_block_%", 5), ("block_chance_+%_final", -10)), (55, 8)),
     (rows(("block_chance_+%", 10)), (28, 0)), ([(OFF, "local_no_block_chance", 1)], (0, 0))])
 def test_the_condition_facts_and_this_model_agree(stats, expected):
     """#357 counts block for "per 1% Chance to Block" with `ClientScorer._block`: the same formula on the stats both read."""
@@ -103,6 +104,17 @@ def test_the_condition_facts_and_this_model_agree(stats, expected):
     shield = {**NONE, "shield": True}
     got = model.block_chance(model.read(stats, shield, model.Scenario()), shield, "strike", 25, 50)
     assert (got["chance"], max(0, got["uncapped"] - got["maximum"])) == expected == cs.ClientScorer._block(b, stats, kw)
+
+
+def test_the_overrides_of_the_chance_and_of_the_maximum():
+    def chance(*pairs):
+        got = model.block_chance(read(("additional_block_%", 70), ("additional_maximum_block_%", 5), *pairs), NONE, "strike", None, 50)
+        return got["chance"], got["maximum"], got["effective"]
+    top, link = ("maximum_block_chance_override", 60), ("override_maximum_block_%_from_bulwark_link", 65)
+    assert chance() == (55, 55, 55) and chance(link) == (65, 65, 65) and chance(link, top) == (60, 60, 60)
+    merit, held = ("unique_merit_of_service_block_%_override", 40), ("override_block_%_from_bulwark_link", 80)
+    assert chance(merit) == (40, 55, 40) and chance(merit, held) == (80, 55, 80)
+    assert chance(("cannot_block", 1)) == (55, 55, 0)
 
 
 def test_block_flags_and_the_state_a_chance_needs():
