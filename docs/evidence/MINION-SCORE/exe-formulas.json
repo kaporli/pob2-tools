@@ -2,7 +2,6 @@
  "registered": 4269,
  "formulas": {
   "virtual_minion_damage_+%": {
-   "rva": "0x2782470",
    "reads": [
     "have_hit_an_enemy_recently",
     "minion_damage_+%_if_enemy_hit_recently",
@@ -28,7 +27,6 @@
    ]
   },
   "virtual_minion_damage_+%_final": {
-   "rva": "0x27c5690",
    "reads": [
     "skill_is_herald_skill",
     "keystone_herald_minion_damage_+%_final",
@@ -44,7 +42,6 @@
    ]
   },
   "virtual_minion_attack_speed_+%": {
-   "rva": "0x27963d0",
    "reads": [
     "minion_has_killed_enemy_recently",
     "have_killed_recently",
@@ -65,7 +62,6 @@
    ]
   },
   "virtual_minion_cast_speed_+%": {
-   "rva": "0x27968d0",
    "reads": [
     "minion_has_killed_enemy_recently",
     "have_killed_recently",
@@ -83,7 +79,6 @@
    ]
   },
   "virtual_minion_critical_strike_chance_+%": {
-   "rva": "0x27d8a20",
    "reads": [
     "modifiers_to_claw_critical_strike_chance_apply_minion_critical_strike_chance",
     "claw_critical_strike_chance_+%",
@@ -97,7 +92,6 @@
    ]
   },
   "virtual_minion_critical_strike_multiplier_+": {
-   "rva": "0x27d8cf0",
    "reads": [
     "modifiers_to_claw_critical_strike_multiplier_apply_minion_critical_strike_multiplier",
     "claw_critical_strike_multiplier_+",
@@ -110,7 +104,6 @@
    ]
   },
   "virtual_companion_damage_+%": {
-   "rva": "0x27d8fa0",
    "reads": [
     "companion_damage_+%",
     "companion_damage_+%_per_socketed_idol",
@@ -118,14 +111,12 @@
    ]
   },
   "virtual_minion_elemental_resistance_%": {
-   "rva": "0x2783350",
    "reads": [
     "minion_elemental_resistance_%",
     "minion_elemental_resistance_30%"
    ]
   },
   "virtual_minion_additional_physical_damage_reduction_%": {
-   "rva": "0x2796030",
    "reads": [
     "minion_additional_physical_damage_reduction_%",
     "physical_damage_reduction_and_minion_physical_damage_reduction_%",
@@ -134,7 +125,6 @@
    ]
   },
   "virtual_minion_resummon_speed_+%": {
-   "rva": "0x27b2e60",
    "reads": [
     "number_of_active_companions",
     "number_of_active_minions",
@@ -145,7 +135,6 @@
    ]
   },
   "minion_added_attack_damage_+%_final_from_offensive_multiplier": {
-   "rva": "0x282a8f0",
    "reads": [
     "monster_should_use_player_summoned_scaling",
     "uses_default_monster_stats",
@@ -155,7 +144,6 @@
   },
   "virtual_minion_skill_area_of_effect_+%": null,
   "virtual_minion_cooldown_recovery_+%": {
-   "rva": "0x2796ef0",
    "reads": [
     "minion_cooldown_recovery_+%",
     "minion_cooldown_recovery_+%_per_10_tribute",
@@ -163,7 +151,6 @@
    ]
   },
   "minion_duration": {
-   "rva": "0x276aad0",
    "reads": [
     "no_minion_duration",
     "base_skill_effect_duration",
@@ -181,7 +168,6 @@
    ]
   },
   "number_of_zombies_allowed": {
-   "rva": "0x275eab0",
    "reads": [
     "you_cannot_have_non_golem_minions",
     "you_cannot_have_non_animated_minions",
@@ -196,7 +182,6 @@
    ]
   },
   "number_of_husks_allowed": {
-   "rva": "0x275ee70",
    "reads": [
     "you_cannot_have_non_golem_minions",
     "you_cannot_have_non_animated_minions",
@@ -209,7 +194,6 @@
    ]
   },
   "number_of_raging_spirits_allowed": {
-   "rva": "0x275f410",
    "reads": [
     "you_cannot_have_non_golem_minions",
     "you_cannot_have_non_animated_minions",
@@ -224,7 +208,6 @@
    ]
   },
   "number_of_skeletal_constructs_allowed": {
-   "rva": "0x275f140",
    "reads": [
     "you_cannot_have_non_golem_minions",
     "you_cannot_have_non_animated_minions",
@@ -237,7 +220,6 @@
    ]
   },
   "number_of_skeletons_allowed": {
-   "rva": "0x2764040",
    "reads": [
     "you_cannot_have_non_golem_minions",
     "you_cannot_have_non_animated_minions",
@@ -247,14 +229,12 @@
    ]
   },
   "number_of_spectres_allowed": {
-   "rva": "0x275e750",
    "reads": [
     "you_cannot_have_non_golem_minions",
     "you_cannot_have_non_animated_minions"
    ]
   },
   "number_of_wardbound_minions_allowed": {
-   "rva": "0x27608e0",
    "reads": [
     "you_cannot_have_non_golem_minions",
     "you_cannot_have_non_animated_minions",
@@ -267,7 +247,6 @@
    ]
   },
   "virtual_number_of_wolves_allowed": {
-   "rva": "0x2764a50",
    "reads": [
     "you_cannot_have_non_golem_minions",
     "you_cannot_have_non_animated_minions",
@@ -280,7 +259,6 @@
    ]
   },
   "virtual_max_azmerian_swarms": {
-   "rva": "0x27fb5e0",
    "reads": [
     "max_azmerian_swarms",
     "virtual_total_limit_+",

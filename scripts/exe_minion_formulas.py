@@ -83,7 +83,7 @@ def build(image):
     formulas = {}
     for stat in FORMULAS:
         rva = found.get(stat)
-        formulas[stat] = None if rva is None else {"rva": hex(rva), "reads": image.reads(rva)}
+        formulas[stat] = None if rva is None else {"reads": image.reads(rva)}
     starts = sorted((rva, stat) for stat, rva in found.items())
     _, loads = scan(image.va, image.text, image.index[TEMPORARY])
     limits = set()
