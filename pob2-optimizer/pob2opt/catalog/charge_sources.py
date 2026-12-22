@@ -12,6 +12,12 @@ declares it (`combat.uptime.Scenario.duration_s`, which also overrides the clien
 
 The classification of each stat (charge type, trigger, chance or always) is engine vocabulary read off the stat text. The
 snapshot checks the id exists in the client and keeps the text. See docs/specs/condition-uptime.md.
+
+`/4` (#363) adds Rage and three charge rules. Rage: base maximum, loss per minute and loss delay from GameConstants
+(`BaseMaximumRage`, `BaseRageLossPerMinute`, `BaseRageLossDelayMs`), the more Attack damage per Rage and the one Rage-granting
+Hit per interval from the `Rage` row of KeywordPopups (its maximum, loss and delay must equal the GameConstants rows). The charge
+rules: a generator of a random charge type, "Cannot gain <type> Charges" and the supports' "Supported Skills cannot generate
+<type> Charges". See docs/specs/charges-economy.md.
 """
 from __future__ import annotations
 
@@ -23,7 +29,8 @@ from ..domain.identity import content_hash
 
 SCHEMA = "catalog.charge_sources/2"
 SCHEMA_DURATION = "catalog.charge_sources/3"
-SCHEMAS = (SCHEMA, SCHEMA_DURATION)
+SCHEMA_RAGE = "catalog.charge_sources/4"
+SCHEMAS = (SCHEMA, SCHEMA_DURATION, SCHEMA_RAGE)
 POPUP_ID = "Charges"
 CHARACTER = "Metadata/Characters/Character.ot"
 CSD = "Data/StatDescriptions/stat_descriptions.csd"
@@ -81,12 +88,31 @@ MORE["chance_to_gain_1_more_charge_%"] = "all"
 # "{0}% increased Charge Duration": the increases of a type and of all types add.
 DURATION = {"power_charge_duration_+%": ("power",), "endurance_charge_duration_+%": ("endurance",),
             "base_frenzy_charge_duration_+%": ("frenzy",), "charge_duration_+%": TYPES, "base_charge_duration_+%": TYPES}
+# #363. "{0}% chance to gain a Power, Frenzy, or Endurance Charge on kill": one charge of a random type per event (trigger, kind).
+RANDOM = {"power_frenzy_or_endurance_charge_on_kill_%": ("kill", "chance")}
+# "Cannot gain Power Charges": no charge of the type is gained. "Supported Skills cannot generate Frenzy Charges" (a support's
+# constant stat): the events of the supported skill (its hits, crits and kills) give no charge of the type.
+CANNOT_GAIN = {f"cannot_gain_{t}_charges": t for t in TYPES}
+NO_GENERATE = {f"skill_cannot_generate_{t}_charges": t for t in TYPES}
+# Rage (#363): stat id -> (role, scope) in `combat.rage`. hit: Rage per Hit of the skill (scope any, attack, melee, melee axe, or the
+# main hand weapon's local stat); when_hit: Rage when Hit by an Enemy; the maximum, the loss, the effect and the two gain rules.
+RAGE = {"base_gain_x_rage_on_hit": ("hit", "any"), "gain_x_rage_on_attack_hit": ("hit", "attack"),
+        "gain_x_rage_on_melee_hit": ("hit", "melee"), "gain_x_rage_on_hit_with_axes": ("hit", "melee_axe"),
+        "local_gain_X_rage_on_hit": ("hit", "main_hand"), "gain_x_rage_when_hit": ("when_hit", ""),
+        "maximum_rage": ("maximum", ""), "maximum_rage_+_while_wielding_axe": ("maximum", "axe"),
+        "maximum_rage_is_doubled": ("doubled", ""), "rage_decay_speed_+%": ("loss_speed", ""), "no_inherent_rage_loss": ("no_loss", ""),
+        "rage_loss_delay_ms_+": ("delay", ""), "rage_loss_delay_recovery_rate_+%": ("delay_speed", ""),
+        "rage_effect_+%": ("effect", ""), "gain_max_rage_on_rage_gain_from_hit_%_chance": ("to_maximum", ""),
+        "lose_all_rage_on_reaching_maximum_rage": ("lose_all", ""), "keystone_druidic_rage": ("druidic", "")}
+RAGE_GAME = ("BaseMaximumRage", "BaseRageLossPerMinute", "BaseRageLossDelayMs")
+RAGE_POPUP = "Rage"
 STATS = tuple(sorted(set(GENERATORS) | set(MORE) | set(DURATION) | set(MAXIMA.values()) | set(PERIODIC) | set(SKIP)
-                     | set(CANNOT_CONSUME) | set(ENABLERS)))
+                     | set(CANNOT_CONSUME) | set(ENABLERS) | set(RANDOM) | set(CANNOT_GAIN) | set(NO_GENERATE) | set(RAGE)))
 TABLES = (("Stats", ("Id",)), ("ClientStrings", ("Id", "Text")), ("KeywordPopups", ("Id", "Definition")),
-          ("GrantedEffects", ("Id", "IsSupport", "StatSet")), ("GrantedEffectStatSets", ("ConstantStats", "ConstantStatsValues")),
+          ("GrantedEffects", ("Id", "IsSupport", "StatSet")), ("GrantedEffectStatSets", ("ConstantStats", "ConstantStatsValues", "ImplicitStats")),
           ("Mods", ("Id", *[f"Stat{k}" for k in range(1, 6)], *[f"Stat{k}Value" for k in range(1, 6)])),
-          ("SoulCoreStats", ("SoulCore", "Stats", "StatsValues")), ("SoulCores", ("BaseItemType",)), ("BaseItemTypes", ("Id",)))
+          ("SoulCoreStats", ("SoulCore", "Stats", "StatsValues")), ("SoulCores", ("BaseItemType",)), ("BaseItemTypes", ("Id",)),
+          ("GameConstants", ("Id", "Value", "Divisor")))
 
 
 def maxima(ot_text):
@@ -122,7 +148,8 @@ def recently(strings):
 
 
 def sources(stat_ids, tables):
-    """{"supports", "mods", "soul_cores"}: the stats of this module on supports (constant stats of the stat set), on mods
+    """{"supports", "mods", "soul_cores"}: the stats of this module on supports (constant stats of the stat set, and its implicit
+    stats as 1), on mods
     (Mods to Stats, by mod id, values as [min, max]) and on soul cores (SoulCoreStats, by base item id; the bonded stats are
     not read). Only stats in `STATS` are kept. Empty without tables."""
     if not tables:
@@ -135,6 +162,8 @@ def sources(stat_ids, tables):
             continue
         row = sets[e["StatSet"]]
         found = [[stat_ids[s], v] for s, v in zip(row["ConstantStats"], row["ConstantStatsValues"]) if s in wanted]
+        # #363: a flag the client lists without a value (ImplicitStats, e.g. Ferocity's "cannot generate Frenzy Charges") reads as 1.
+        found += [[stat_ids[s], 1] for s in row.get("ImplicitStats") or () if s in wanted]
         if found:
             supports[e["Id"]] = found
     mods = {}
@@ -165,9 +194,44 @@ def base_duration(popups):
             "text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()}
 
 
+_RAGE_TEXT = (("more_attack_damage_pct", r"Rage grants (\d+)% more \[Attack(?:\|Attack)?\] damage per 1 Rage"),
+              ("maximum", r"By default, you have (\d+) maximum Rage"),
+              ("loss_interval_s", r"lose 1 Rage every ([\d.]+) seconds"),
+              ("loss_delay_s", r"Rage loss is paused for (\d+) seconds upon gaining Rage, or after taking damage"),
+              ("hit_interval_s", r"Only one \[Hit\] every ([\d.]+) seconds can cause you to gain Rage"))
+
+
+def rage(popups, game_rows):
+    """The Rage rules: GameConstants (maximum, loss per minute, loss delay) and the KeywordPopups `Rage` text (more Attack damage per
+    Rage, one Rage-granting Hit per interval). The text's own maximum, loss and delay must equal the GameConstants rows."""
+    rows = {r["Id"]: r for r in game_rows}
+    absent = [g for g in RAGE_GAME if g not in rows]
+    if absent:
+        raise ValueError(f"GameConstants rows not in the client: {absent}")
+    game = {g: rows[g]["Value"] / rows[g]["Divisor"] for g in RAGE_GAME}
+    text = next((r["Definition"] for r in popups if r["Id"] == RAGE_POPUP), "") or ""
+    flat = re.sub(r"\s+", " ", text)
+    said = {}
+    for key, rx in _RAGE_TEXT:
+        m = re.search(rx, flat)
+        if not m:
+            raise ValueError(f"the Rage keyword popup no longer states {key}")
+        said[key] = float(m.group(1))
+    if (said["maximum"] != game["BaseMaximumRage"] or abs(60 / said["loss_interval_s"] - game["BaseRageLossPerMinute"]) > 1e-9
+            or said["loss_delay_s"] * 1000 != game["BaseRageLossDelayMs"]):
+        raise ValueError("the Rage keyword popup and GameConstants disagree")
+    return {"maximum": int(game["BaseMaximumRage"]), "loss_per_minute": game["BaseRageLossPerMinute"],
+            "loss_delay_ms": game["BaseRageLossDelayMs"], "more_attack_damage_pct": said["more_attack_damage_pct"],
+            "hit_interval_s": said["hit_interval_s"],
+            "sources": {"game_constants": list(RAGE_GAME), "popup": f"KeywordPopups.{RAGE_POPUP}",
+                        "text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()}}
+
+
 def build(ot_text, csd_text, stat_ids, strings, tables=None):
-    """The snapshot body from the client texts and tables (pure; `capture` reads them). With the KeywordPopups table it is `/3`."""
+    """The snapshot body from the client texts and tables (pure; `capture` reads them). With the KeywordPopups table it is `/3`, with
+    GameConstants as well `/4` (Rage and the random, cannot gain and cannot generate charge rules)."""
     popups = (tables or {}).get("KeywordPopups")
+    game_rows = (tables or {}).get("GameConstants")
     known = set(stat_ids)
     missing = [s for s in STATS if s not in known]
     if missing:
@@ -175,7 +239,15 @@ def build(ot_text, csd_text, stat_ids, strings, tables=None):
     seconds, text = recently(strings)
     gens = {s: {"charge": c, "trigger": g, "kind": k, "wording": wording(csd_text, s),
                             "classified_by_id": not wording(csd_text, s)} for s, (c, g, k) in sorted(GENERATORS.items())}
-    return {"schema": SCHEMA if popups is None else SCHEMA_DURATION, "character_maxima": maxima(ot_text), "recently_seconds": seconds, "recently_text": text,
+    schema = SCHEMA if popups is None else SCHEMA_DURATION if game_rows is None else SCHEMA_RAGE
+    extra = {}
+    if schema == SCHEMA_RAGE:
+        extra = {"random": {s: {"trigger": g, "kind": k, "wording": wording(csd_text, s)} for s, (g, k) in sorted(RANDOM.items())},
+                 "cannot_gain": {s: {"charge": t, "wording": wording(csd_text, s)} for s, t in sorted(CANNOT_GAIN.items())},
+                 "no_generate": {s: {"charge": t, "wording": wording(csd_text, s)} for s, t in sorted(NO_GENERATE.items())},
+                 "rage": {**rage(popups, game_rows),
+                          "stats": {s: {"role": r, "scope": sc, "wording": wording(csd_text, s)} for s, (r, sc) in sorted(RAGE.items())}}}
+    return {"schema": schema, "character_maxima": maxima(ot_text), "recently_seconds": seconds, "recently_text": text,
             "generators": gens,
             "more": {s: {"charge": t, "wording": wording(csd_text, s)} for s, t in sorted(MORE.items())},
             "duration": {s: {"charges": list(t), "wording": wording(csd_text, s)} for s, t in sorted(DURATION.items())},
@@ -186,7 +258,7 @@ def build(ot_text, csd_text, stat_ids, strings, tables=None):
             "enablers": {s: {"trigger": t, "main_hand_only": mh, "wording": wording(csd_text, s)} for s, (t, mh) in sorted(ENABLERS.items())},
             **sources(stat_ids, tables),
             "base_duration": None if popups is None else base_duration(popups),
-            **({"base_duration_note": "no client source found; declared in the uptime scenario"} if popups is None else {})}
+            **({"base_duration_note": "no client source found; declared in the uptime scenario"} if popups is None else {}), **extra}
 
 
 def capture(install, tools):
