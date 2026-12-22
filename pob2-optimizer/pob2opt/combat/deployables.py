@@ -24,7 +24,7 @@ from ..catalog import deployables as catalog
 from . import effect_duration, skill_timing_mods as tm, support_eligibility
 from .timing import _TICK_US, resolve
 
-RULE = "deployables/3"
+RULE = "deployables/4"
 READER = "combat/deployables.py (opt-in deployables model)"
 
 # Client stat ids this model reads and the role of each. The roles are engine vocabulary; the ids and values are the client's.
@@ -66,6 +66,17 @@ TOTEM_ACTIVE_SPEED = "attack_speed_+%_while_totem_active"  # applied by the hit 
 DURATION_FINALS = ("support_reduced_duration_skill_effect_duration_+%_final", "support_more_duration_skill_effect_duration_+%_final",
                    "support_limit_skill_effect_duration_+%_final")
 # A totem that breaks into smaller ones is refused: how long the pieces stand is not traced.
+# A totem with a socketed skill: what one placement costs and gives (Spell Totem, Ancestral Warrior Totem), the fixed limit and the pause
+# between spirit warriors of the latter, the cooldown of Mortar Cannon.
+CHARGES_ANY = "active_skill_requires_X_power_or_endurance_charges"
+CHARGES_ENDURANCE = "active_skill_requires_X_endurance_charges"
+CHARGE_DURATION = "spell_totem_totem_duration_+%_final_per_endurance_charge_consumed"
+CHARGE_LIFE = "spell_totem_maximum_life_+%_final_per_endurance_charge_consumed"
+CHARGE_DAMAGE = "spell_totem_damage_+%_final_per_power_charge_consumed"
+FIXED_LIMIT = "non_modifiable_totem_limit"
+IDLE = "ancestral_warrior_totem_total_use_time_%_as_idle_after_animation"
+ADDS_COOLDOWN = "skill_base_cooldown_is_added_to_mortar_cannon"
+GRENADE_COOLDOWN = ("grenade_skill_cooldown_speed_+%",)
 SPLINTERS = "support_splinter_totem_X_times"
 TRAP_COOLDOWN = ("placing_traps_cooldown_recovery_+%",)
 TRAP_USES = ("trap_skill_added_cooldown_count",)
@@ -118,7 +129,8 @@ TOTEM_CONDITION = "while you have a Totem"
 # Stat ids on the deployer and its supports that carry no number the model uses: they name the kind or the owner of a skill, or the
 # skill deals no damage itself. Read as flags by `catalog.deployables`, so a deployer is recognised by its types and these.
 KIND_FLAGS = ("is_hazard", "base_deal_no_damage", "base_skill_summons_ballista_totems", "base_skill_summons_melee_attacking_totems",
-              "skill_used_by_totem", "skill_used_by_melee_totem", "base_skill_is_ballistified", "supported_by_spell_totem")
+              "skill_used_by_totem", "skill_used_by_melee_totem", "base_skill_is_ballistified", "supported_by_spell_totem",
+              "skill_disabled_unless_cloned", ADDS_COOLDOWN, "muzzle_flash_animation_index", "ignore_muzzle_flash_animation_name_override")
 # Stats of a deployer's own stat set that the model reads for a number.
 DEPLOYER_STATS = ("base_totem_duration", "base_number_of_totems_allowed", *TOTEM_RESIST, *TOTEM_CHAOS_RESIST)
 
@@ -195,13 +207,24 @@ class Scenario:
     wait_us: how long a thrown trap waits for an enemy to arrive after it is armed (and again after each rearm).
     hits_per_second: how often the enemy's hit lands on one totem (0: totems are not hit and last their duration).
     totems_near: allied totems near a totem supported by Greatwood.
-    counts: what the duration terms per a count need (`combat.curses.COUNTS`), {"strength": 150, ...}; a term without one is unread."""
+    counts: what the duration terms per a count need (`combat.curses.COUNTS`), {"strength": 150, ...}; a term without one is unread.
+    charges_per_s: {"power": x, "endurance": y}, the charges the character has to spend on totems that cost charges (None: enough)."""
 
     totems: int | None = None
     wait_us: int = 0
     hits_per_second: float = 0
     totems_near: int = 0
     counts: dict | None = None
+    charges_per_s: dict | None = None
+
+
+@dataclass(frozen=True)
+class Socketed:
+    """The skill gem in a totem that uses a socketed skill: a client effect id, its gem level and its stat set part."""
+
+    skill: str
+    level: int
+    part: int = 1
 
 
 @dataclass(frozen=True)
@@ -226,8 +249,11 @@ class Plan:
     age_speed: tuple | None  # (percent per second, cap): speed a totem gains with age
     near: tuple | None  # (source, percent, cap): more damage per allied totem near the supported one
     rows: tuple  # the damage, crit and speed rows for the deployed hit
-    applied: tuple  # (source, stat id, value, role) the model read
-    unapplied: tuple  # (source, stat id, why)
+    charges: tuple = ()  # (("power", n), ("endurance", n)): the charges one placement consumes
+    idle_pct: int = 0  # pause of the totem after each use, percent of the use time
+    child_recovery_pct: int = 100  # cooldown recovery of a socketed skill with a cooldown
+    applied: tuple = ()  # (source, stat id, value, role) the model read
+    unapplied: tuple = ()  # (source, stat id, why)
 
 
 def _ceil_tick(us):
@@ -270,10 +296,42 @@ def _admits(entry, types):
             and not (entry["excluded"] and support_eligibility.matches(entry["excluded"], types)))
 
 
-def refused_supports(snapshot, effect, supports):
-    """[reason] for the deployable supports whose client type lists admit neither the deployer nor the skill it deploys."""
+def meta_support(snapshot, effect):
+    """The support a deployer puts on the skill socketed in it, or None for a deployer with a skill of its own."""
+    children = snapshot["deployers"][effect]["children"]
+    if any(not c["support"] for c in children):
+        return None
+    return next((c["effect"] for c in children if c["effect"] in snapshot["supports"]), None)
+
+
+def refused_socketed(snapshot, effect, skill, types):
+    """[reason] when the client's type lists do not admit the socketed skill, whose client types are `types`."""
+    entry = snapshot["supports"][meta_support(snapshot, effect)]
+    if not types:
+        return [f"{skill} is not a skill in the client"]
+    return [] if _admits(entry, set(types)) else [f"{effect} does not take {skill}: the client's skill types do not admit it"]
+
+
+def socketed_types(snapshot, effect, types):
+    return frozenset(types) | set(snapshot["supports"][meta_support(snapshot, effect)]["added"])
+
+
+def charge_mixes(snapshot, effect, stats=()):
+    """[(("power", n), ("endurance", n))]: the ways to pay one placement. () for a deployer that costs no charges. With Ancestral Bond the
+    client asks no charges of Spell Totem."""
+    own = snapshot["deployers"][effect]["constants"]
+    if own.get(CHARGES_ENDURANCE):
+        return [(("power", 0), ("endurance", own[CHARGES_ENDURANCE]))]
+    n = own.get(CHARGES_ANY, 0)
+    free = [()] if any(st == ANCESTRAL_BOND[0] and v for _, st, v in stats) else []
+    return [(("power", n - e), ("endurance", e)) for e in range(n + 1)] + free if n else [()]
+
+
+def refused_supports(snapshot, effect, supports, types=()):
+    """[reason] for the deployable supports whose client type lists admit neither the deployer nor the skill it deploys. types: the client
+    types of a socketed skill."""
     d = snapshot["deployers"][effect]
-    kinds = [set(d["types"])] + [set(c["types"]) for c in d["children"] if not c["support"]]
+    kinds = [set(d["types"])] + [set(c["types"]) for c in d["children"] if not c["support"]] + ([set(types)] if types else [])
     out = []
     for eid, _ in supports:
         entry = snapshot["supports"][eid]
@@ -316,19 +374,26 @@ def totem_life(snapshot, d, level, increased=0, more=()):
     return max(0, _half_away(x))
 
 
-def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), speed_pct=100, recovery_pct=100, weapon=None, counts=None):
+def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), speed_pct=100, recovery_pct=100, weapon=None, counts=None,
+         socketed=None, charges=()):
     """The plan of one deployer at a level. timing_row: the deployer's timing row at this level (`TimedReplay.timing_row`);
     weapon_us: the worn weapon's attack time (a trap throw is an attack); stats: [(source, stat id, value)] of the build's nodes and
     items; supports: ((effect id, level), ...). speed_pct: the declared placement or throw speed as a whole percent. weapon: the base id of
-    the worn trap, whose model sets the rearm time. counts: `Scenario.counts`."""
+    the worn trap, whose model sets the rearm time. counts: `Scenario.counts`. socketed: {"skill", "types", "cooldown_us"} of the skill in a
+    totem that uses a socketed one. charges: one of `charge_mixes`."""
     d = snapshot["deployers"].get(effect)
     if d is None:
         raise ValueError(f"{effect} is not a deployer in the snapshot")
     if type(level) is not int or str(level) not in d["levels"]:
         raise ValueError(f"{effect}: no level {level}")
-    kind = d["kind"]
-    child = catalog.scored_child(d)
-    child_attack = any(c["effect"] == child and "Attack" in c["types"] for c in d["children"] if not c["support"])
+    kind = "ballista" if "base_skill_summons_ballista_totems" in d["implicit"] else d["kind"]
+    paid = dict(charges)
+    if socketed is None:
+        child = catalog.scored_child(d)
+        child_attack = any(c["effect"] == child and "Attack" in c["types"] for c in d["children"] if not c["support"])
+    else:
+        child, child_attack = socketed["skill"], "Attack" in socketed["types"]
+        supports = (*supports, (meta_support(snapshot, effect), 1))
     sup = support_stats(snapshot, supports)
     # a support that admits only the deployed skill does not change the limit or the duration of its deployer
     child_only = {f"support:{e}" for e, _ in supports
@@ -351,6 +416,7 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
     game = snapshot["game"]
     life = guard = age = near = None
     per_totem = ()
+    idle, child_recovery = 0, 100
     if kind == "trap":
         mods = tm.read(allstats, frozenset(d["types"]), attack)
         recovery = recovery_pct + mods["recovery_increase"] + sum(take(TRAP_COOLDOWN, "trap cooldown recovery"))
@@ -379,9 +445,22 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
         manual = bool(take(MANUAL_TRIGGER, "manual trigger"))
     else:
         inc = sum(take(PLACEMENT_SPEED, "placement speed"))
+        if socketed is not None and socketed["cooldown_us"]:
+            meta = snapshot["supports"][meta_support(snapshot, effect)]
+            if ADDS_COOLDOWN in meta["implicit"]:
+                timing_row = {**timing_row, "cooldown_us": timing_row["cooldown_us"] + socketed["cooldown_us"]}
+            grenade = GRENADE_COOLDOWN if "Grenade" in socketed["types"] else ()
+            faster = sum(take(grenade, "cooldown recovery"))
+            mine = [r for r in allstats if r[0] not in child_only]
+            recovery_pct = tm.recovery_pct(tm.read(mine, frozenset(d["types"]), attack)) + faster
+            mods = tm.read(allstats, frozenset(socketed["types"]), child_attack)
+            child_recovery = tm.recovery_pct(mods) + faster
+            applied += [(src, st, v, "cooldown recovery") for src, st, v in mods["consumed"] if tm.VOCAB[st] == "recovery"]
         duration, cooldown, stored = resolve(timing_row, "attack" if attack else "cast", weapon_us if attack else 0,
                                              speed_pct + inc, recovery_pct)
-        base = d["constants"].get("base_number_of_totems_allowed")
+        idle = d["constants"].get(IDLE, 0)
+        own = d["levels"][str(level)]["stats"]  # the limit and the resistances the skill gives its totem at this level
+        base = d["constants"].get("base_number_of_totems_allowed", own.get("base_number_of_totems_allowed", d["constants"].get(FIXED_LIMIT)))
         if base is None:
             raise ValueError(f"{effect}: the client states no totem limit")
         melee = "base_skill_summons_melee_attacking_totems" in d["implicit"]
@@ -390,9 +469,13 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
         for names in (BALLISTA_LIMIT, MELEE_TOTEM_LIMIT, ATTACKING_TOTEM_LIMIT):
             if not set(names) & set(more):
                 skip(names, f"applies to another kind of totem, not to this {kind}")
-        limit = _limit(int(base), d, effect, take, more, (ANCESTRAL_BOND,))
-        if take(TOTEM_LIMIT_SET, "totem limit set to 1"):
-            limit = 1
+        if FIXED_LIMIT in d["constants"]:
+            limit = int(d["constants"][FIXED_LIMIT])
+            skip((*more, ANY_LIMIT, *TYPE_LIMITS, *DOUBLE_LIMIT, *ANCESTRAL_BOND, *TOTEM_LIMIT_SET), "the client fixes the limit of this totem")
+        else:
+            limit = _limit(int(base), d, effect, take, more, (ANCESTRAL_BOND,))
+            if take(TOTEM_LIMIT_SET, "totem limit set to 1"):
+                limit = 1
         arming, rearm_pct, rearm_us, manual, throws = 0, 0, 0, False, 1
         if kind == "ballista" and any(take(FULL_FORMATION, "ballistae placed at once")):
             throws = max(limit, 1)
@@ -403,9 +486,13 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
         added, inc, final, used = effect_duration.terms(allstats, d["types"], counts)
         applied += [(src, st, v, "totem duration") for src, st, v in used]
         unapplied += effect_duration.unread(allstats, d["types"], counts)
-        dur = _ceil_tick(effect_duration.milliseconds(int(base_dur), added, dur_inc + inc, final) * 1000)
-        life = totem_life(snapshot, d, level, sum(take(TOTEM_LIFE, "totem life")), take(TOTEM_LIFE_MORE, "totem life (more)"))
-        own = d["levels"][str(level)]["stats"]  # the resistances the skill gives its totem at this level
+        longer = d["constants"].get(CHARGE_DURATION, 0) * paid.get("endurance", 0)
+        dur = _ceil_tick(effect_duration.milliseconds(int(base_dur), added, dur_inc + inc, final, longer) * 1000)
+        life = totem_life(snapshot, d, level, sum(take(TOTEM_LIFE, "totem life")),
+                          (*take(TOTEM_LIFE_MORE, "totem life (more)"), d["constants"].get(CHARGE_LIFE, 0) * paid.get("endurance", 0)))
+        harder = d["constants"].get(CHARGE_DAMAGE, 0) * paid.get("power", 0)
+        if harder:
+            rows.append(_row("deployed:charges", CHARGE_DAMAGE, "MORE", harder))
         guard = {"elemental": own.get(TOTEM_RESIST[0], 0) + sum(take(TOTEM_RESIST, "totem resistance")),
                  "chaos": own.get(TOTEM_CHAOS_RESIST[0], 0) + sum(take(TOTEM_CHAOS_RESIST, "totem resistance")),
                  "maximum": sum(take(TOTEM_RESIST_MAX, "totem maximum resistance")),
@@ -447,7 +534,7 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
     unapplied += [(src, st, "support stat the deployables model does not read") for src, st, _ in sup
                   if (src, st) not in seen and st not in KIND_FLAGS]
     return Plan(effect, kind, level, child, duration, cooldown, stored, limit, dur, arming, rearm_pct, rearm_us, manual,
-                throws, life, guard, per_totem, age, near, tuple(rows), tuple(applied), tuple(unapplied))
+                throws, life, guard, per_totem, age, near, tuple(rows), tuple(charges), idle, child_recovery, tuple(applied), tuple(unapplied))
 
 
 def lifetime_us(plan_, scenario=Scenario(), hit=(), maximum=75):
@@ -470,8 +557,8 @@ def lifetime_us(plan_, scenario=Scenario(), hit=(), maximum=75):
 def deployed(plan_, scenario=Scenario(), hit=(), maximum=75):
     """The deployed count the plan sustains and, for a trap, its trigger rate per second (Fractions).
 
-    Totem: one placement takes `place_us` and a totem stands `lifetime_us`, so at most lifetime / place totems can be kept up; the
-    limit and the scenario's `totems` cap that.
+    Totem: one placement takes `place_us`, is ready once per `cooldown_us` and costs its charges, and a totem stands `lifetime_us`. So at
+    most the lifetime over the longest of these can be kept up; the limit and the scenario's `totems` cap that.
 
     Trap: a trap goes off once, and once more each time it rearms. The client rolls the rearm chance after each trigger and takes 100
     points off it when the trap rearms, so a chance R (which may pass 100) gives R / 100 further triggers per trap on average. The first
@@ -485,8 +572,19 @@ def deployed(plan_, scenario=Scenario(), hit=(), maximum=75):
         if type(want) is not int or want < 0 or want > plan_.limit:
             raise ValueError(f"totems: 0 to {plan_.limit}")
         life = lifetime_us(plan_, scenario, hit, maximum)
-        keep = life * plan_.throws / plan_.place_us
-        return {"totems": min(Fraction(want), keep), "lifetime_us": life, "limited_by": "duration" if keep < want else "limit"}
+        every, why = max((Fraction(plan_.place_us), "duration"), (Fraction(plan_.cooldown_us), "cooldown"))
+        for charge, n in plan_.charges if scenario.charges_per_s is not None else ():
+            have = Fraction(scenario.charges_per_s.get(charge, 0)).limit_denominator(10 ** 6)
+            if n and not have:
+                return {"totems": Fraction(0), "lifetime_us": life, "limited_by": "charges"}
+            if n and n * 10 ** 6 / have > every:
+                every, why = n * 10 ** 6 / have, "charges"
+        keep = life * plan_.throws / every
+        up = min(Fraction(want), keep)
+        out = {"totems": up, "lifetime_us": life, "limited_by": why if keep < want else "limit"}
+        if plan_.charges:  # what keeping them up spends
+            out["charges_per_s"] = {c: n * up * 10 ** 6 / life / plan_.throws for c, n in plan_.charges}
+        return out
     wait = 0 if plan_.manual else scenario.wait_us
     throw_rate = min(Fraction(10 ** 6 * plan_.throws, plan_.place_us),
                      Fraction(10 ** 6, plan_.cooldown_us) if plan_.cooldown_us else Fraction(10 ** 6 * plan_.throws, plan_.place_us))

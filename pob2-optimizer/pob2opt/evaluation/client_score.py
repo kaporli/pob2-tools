@@ -546,11 +546,11 @@ class ClientScorer:
         from . import dreamers_wrath_score
         return dreamers_wrath_score.score_dreamers_wrath(self, build, enemy, scenario)
 
-    def score_deployed(self, build: Build, enemy: EnemyProfile, scenario=None):
+    def score_deployed(self, build: Build, enemy: EnemyProfile, scenario=None, socketed=None):
         """The score of a totem, ballista or trap skill (#333, opt-in; needs the deployables snapshot): `build.skill` is the deployer's
         effect id. See `evaluation.deployed_score`."""
         from . import deployed_score
-        return deployed_score.score_deployed(self, build, enemy, scenario)
+        return deployed_score.score_deployed(self, build, enemy, scenario, socketed)
 
     def score_banner(self, build: Build, enemy: EnemyProfile, banner, scenario=None):
         """The dps of an attack build that places `banner` (a `combat.buffs.BuffSkill`) whenever its Glory is there (#333, opt-in; needs the

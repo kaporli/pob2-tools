@@ -234,6 +234,7 @@ class DamageReplay:
         self.marks = None
         # #333, opt-in: weapon classes whose damage the hit model reads (the default refuses Crossbow, Talisman and TrapTool). Set by the deployables path.
         self.open_weapon_classes = frozenset()
+        self.open_skills = frozenset()  # #333, opt-in: the skills these two apply to
         self.open_requirements = frozenset()  # #333, opt-in: weapon requirement names beyond `_SIMPLE` (Trap, Crossbow, Any Martial Weapon)
         if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1",
                                                                 "catalog.typed_damage/2", "catalog.typed_damage/3", "catalog.typed_damage/4")
@@ -534,6 +535,7 @@ class DamageReplay:
         self.open_requirements = frozenset(names - _SIMPLE)
         self.open_weapon_classes = frozenset(classes & {"Crossbow", "Talisman", "TrapTool"})
         self._timed.deployed = frozenset(children)
+        self.open_skills = frozenset(children) | {s for s, t in self._tags.items() if "Grenade" in t and "Attack" in t}  # Mortar Cannon
 
     def enable_mana(self):
         """Opt-in mana model (#280): Mind Over Matter's flags are read. Used by `ClientScorer(mana=True)`."""
@@ -702,7 +704,7 @@ class DamageReplay:
         if weapon_id is not None and weapon is None:
             raise ValueError("unknown weapon base")
         if (attack or name is not None) and not req.base_damage:
-            if (name not in _SIMPLE and not (req.skill in self._timed.deployed and name in self.open_requirements)) or weapon is None:
+            if (name not in _SIMPLE and not (req.skill in self.open_skills and name in self.open_requirements)) or weapon is None:
                 raise ValueError("missing weapon or unsupported requirement")
             if not any((_number(choice["class_row"]), choice["class_id"]) ==
                        (_number(weapon["class_row"]), weapon["class_id"]) for choice in restriction["allowed"]):
@@ -712,7 +714,7 @@ class DamageReplay:
             lo, hi, weapon_us = 0, 0, 0
         elif attack:
             if (weapon["implicit_rows"] and not self._typed) or spell or (weapon["class_id"] in ("Crossbow", "Talisman", "TrapTool")
-                                                                  and not (req.skill in self._timed.deployed and weapon["class_id"] in self.open_weapon_classes)):
+                                                                  and not (req.skill in self.open_skills and weapon["class_id"] in self.open_weapon_classes)):
                 raise ValueError("weapon or skill needs additional damage rules")
             lo, hi = _number(weapon["damage_min"]), _number(weapon["damage_max"])
             weapon_us = _number(weapon["speed_us"])
