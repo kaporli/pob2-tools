@@ -440,9 +440,17 @@ def declared_condition(wording):
 
 def needs_mana_model(wording):
     """True when the uptime model derives the condition only from the opt-in mana model (it has no source without `mana=True`)."""
+    return opt_in_model(wording) == "mana"
+
+
+OPT_IN_MODELS = {"mana": "the opt-in mana model (ClientScorer(mana=True))", "flasks": "the opt-in flask model (ClientScorer(flasks=), Build.flasks)"}
+
+
+def opt_in_model(wording):
+    """The opt-in model ("mana", "flasks") the uptime model derives the condition from, else "" (#357: the flask model joins the mana model)."""
     from pob2opt.combat import condition_states, uptime
     info = uptime.classify(wording, RECENTLY_S)
-    return info is not None and info[0] == "derived" and condition_states.needs_mana_model(info)
+    return condition_states.opt_in_model(info) if info is not None and info[0] == "derived" else ""
 
 
 def evaluated_condition(wording):
@@ -477,10 +485,11 @@ def classify_derived(stat, stats, texts, lex):
             open_ = [w for w in r.get("requires", ()) if not evaluated_condition(w)]
             if open_:
                 verdicts.append(("conditional", SCORED[name], "needs a condition nothing evaluates: " + "; ".join(open_)))
-            elif any(needs_mana_model(w) for w in r.get("requires", ())):
+            elif any(opt_in_model(w) for w in r.get("requires", ())):
+                need = [w for w in r["requires"] if opt_in_model(w)]
                 verdicts.append(("partial", SCORED[name] + " (conditions by the uptime model, opt-in)",
-                                 "a condition is derived only with the opt-in mana model (ClientScorer(mana=True)): "
-                                 + "; ".join(w for w in r["requires"] if needs_mana_model(w))))
+                                 "a condition is derived only with " + " and ".join(sorted({OPT_IN_MODELS[opt_in_model(w)] for w in need}))
+                                 + ": " + "; ".join(need)))
             else:
                 cond = " (conditions by the uptime model, opt-in)" if r.get("requires") else ""
                 rage_words = [w for w in r.get("requires", ()) if rage_wording(w)]
@@ -533,7 +542,8 @@ def skill_family(types, stats):
 SCOPE_FAMILIES = (
     ("minions and companions", _rx(r"minion", r"companion", r"allies", r"(^|\W)ally(\W|$)", r"shades?(\W|$)", r"golem", r"spectre", r"zombie",
                                   r"(^|\W)stags?(\W|$)", r"beast", r"sentinel", r"nearby allies")),
-    ("totems, ballistae and banners", _rx(r"totem", r"banner", r"offering", r"hazard", r"sand disk", r"ice crystal", r"storm", r"fissure")),
+    ("totems, ballistae and banners", _rx(r"totem", r"banner", r"offering", r"hazard", r"sand disk", r"ice crystal", r"storm", r"fissure",
+                                         r"^for affected targets$")),
     ("traps and mines", _rx(r"(^|\W)traps?(\W|$)", r"detonat")),
     ("auras, buffs and reservation", _rx(r"herald", r"archon", r"presence", r"aura")),
     ("curses, marks and warcries", _rx(r"curse", r"(^|\W)mark(ed)?(\W|$)", r"warcr")),
@@ -541,6 +551,7 @@ SCOPE_FAMILIES = (
                            r"magic item", r"socketed", r"support gems?")),
     ("triggers and meta skills", _rx(r"triggered", r"invocat", r"command", r"ready stance", r"readied")),
     ("damage taken, reflect and thorns", _rx(r"hits against you", r"^on you$", r"^on them$")),
+    ("projectiles, chain and fork", _rx(r"^for arrows$")),
 )
 OPEN_PREFIX = "needs a condition nothing evaluates: "
 
