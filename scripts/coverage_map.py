@@ -658,6 +658,7 @@ def analyse(data, lex_version=2):
     claims_aura_skill = aura_skill_claims(data.get("auras"))
     claims_delivery, claims_delivery_partial, claims_delivery_skill, claims_delivery_support = delivery_claims()
     claims_block, claims_block_partial, claims_block_skill = block_claims()
+    from pob2opt.combat.block import READER as block_reader
     claims_skill = {**claims_spirit, **claims_elemental, **claims_skill}
     claims_aura_mod, claims_aura_partial = aura_mod_claims()
     claims_spirit = {**claims_spirit, **claims_aura_mod}  # mods and passives: the aura effects' magnitude and effect on self
@@ -938,6 +939,13 @@ def analyse(data, lex_version=2):
                 st, rd, why = derived(stat)
                 if m["domain"] == "jewel" and m["kind"] == "unique" and UNIQUE_JEWEL_FLAT.match(stat):
                     st, why = "partial", "flat added damage of a unique jewel: the hit refuses unique jewels (#380)"
+                if st == "modeled" and rd == block_reader:
+                    if m["kind"] in ("socketed", "bonded"):
+                        st, why = "partial", "score_block reads nodes, item mods and jewels; the stats of socketed augments only as declared rows"
+                    elif m["domain"] == "jewel" and (m["kind"] == "unique" or "Radius" in m["id"]):
+                        st, why = "partial", "the scorer refuses radius and unique jewels"
+                    elif m["id"].startswith("SpearImplicit"):
+                        st, why = "partial", "the scorer refuses the skills of a spear"
             unit("mods", m["id"], group, stat, st, rd, why)
         if m["granted"]:
             units.append({"category": "mods", "entity": m["id"], "group": group, "stat": "<grants a skill>", "status": "missing",

@@ -123,6 +123,8 @@ def score_block(scorer, build, enemy, scenario=None):
     always = skill in snap["skills"]["global_always_hit"]
     base_dps = float(community.dps) * (sure if always else 1.0)
     raw = scorer.raw_stats(build) + [tuple(r) for r in scenario.stats]
+    sided = {src for src, s, _ in raw if s == client_rules.DOUBLE_ARMOUR}  # one side of a passive is not scored alone (`client_rules.rolls`)
+    raw = [r for r in raw if r[1] != client_rules.EVADE_50 or r[0] not in sided]
     classes = {w["base_id"]: w["class_id"] for w in scorer.weapons}
     state = block.worn(snap, build.items, classes)
     totals, rate = probe["totals"], float(community.rate)
@@ -140,6 +142,8 @@ def score_block(scorer, build, enemy, scenario=None):
     player = {"scale": con["HeavyStunDamageScalePlayer"], "modifier": con["HeavyStunThresholdModifierPlayer"],
               "modifier_s": con["HeavyStunModifierDurationPlayer"], "duration_s": Fraction(ot["base_heavy_stun_duration_ms"], 1000),
               "decay_per_s": ot["poise_decay_%_per_second"], "weighted": float(weighted)}
+    counts = {"strength": int(totals["Str"]), "intelligence": int(totals["Int"]), **{f"{c}_charges": n for c, n in scenario.charges}}
+    counts.update({k: n for k, n in build.spirit_inputs if k == "tribute"})
     luck = int(client_rules.STEALTH_BROKEN in build.conditions and any(s == client_rules.EVADE_LUCKY_STEALTH and v for _, s, v in raw))
 
     def natural(cap, rolls):
@@ -150,7 +154,8 @@ def score_block(scorer, build, enemy, scenario=None):
             life=totals["Life"], energy_shield=totals["EnergyShield"], armour=pools.armour, evasion=pools.evasion,
             natural_evade=natural, evade_luck=luck, accuracy=hit.accuracy, crit_chance=hit.crit_chance, crit_bonus=hit.crit_bonus,
             hits_per_s=float(hit.hit_rate), ward_pool=ward_pool, player_stun=player, threshold=threshold, attack=attack,
-            sure=1.0 if always else sure, use_s=1 / rate, once=skill in snap["skills"]["consume_parried_on_hit"])
+            sure=1.0 if always else sure, use_s=1 / rate, once=skill in snap["skills"]["consume_parried_on_hit"],
+            counts=counts)
     except ValueError as exc:
         return refused("block: " + str(exc))
 

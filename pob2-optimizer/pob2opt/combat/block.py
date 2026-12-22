@@ -17,7 +17,7 @@ import math
 from dataclasses import dataclass
 from fractions import Fraction
 
-from . import stun, ward
+from . import client_rules, curses, effect_duration, stun, ward
 from .incoming import DEFLECTED, HIT_SOURCES, deflect_chance
 from .spirit import _factor, f32, round_f32
 
@@ -99,7 +99,7 @@ VOCAB = {
     "base_cannot_evade": ("evade", "cannot_evade", ""),
     "parried_magnitude_+%": ("parry", "magnitude", ""),
     "parry_skill_effect_duration_+%": ("parry", "duration_inc", ""),
-    "skill_effect_duration_+%": ("parry", "duration_inc", ""),
+    "skill_effect_duration_+%": ("parry", "duration_shared", ""),  # summed by `effect_duration`
     "parry_duration_ms_+": ("parry", "duration_ms", ""),
     "additional_parry_duration_seconds": ("parry", "duration_s", ""),
     "parry_applies_spell_damage_debuff_instead": ("parry", "spell_debuff", ""),
@@ -256,11 +256,19 @@ def block_chance(inp, state, kind, shield_base, base_max):
     uncapped = round_f32(f32(f32(float(base)) * _factor(inc)) * _factor(inp["final"]))
     top = inp["max_override"] or inp["max_link"] or base_max + (0 if "max_to_resistance" in inp.flags else inp["max"])  # 0x263ca90, 0x263c9c0
     held = inp["chance_link"] or inp["chance_merit"]     # replaces the chance and is not capped (0x263c250, 0x263c4a0)
-    chance = _clamp(held or min(uncapped, top), 0, 100)
+    chance = held or min(uncapped, top)                  # what the client counts and shows: not kept in 0..100
     luck = _clamp(inp["luck"], -1, 1)
     # `cannot_block` zeroes the roll of a hit, not the chance other stats count (0x263c340).
-    rolled = [0 if "cannot" in inp.flags else lucky(c, luck) for c in (chance, chance if held else _clamp(top, 0, 100))]
+    rolled = [0 if "cannot" in inp.flags else lucky(_clamp(c, 0, 100), luck) for c in (chance, chance if held else top)]
     return {"chance": chance, "maximum": top, "uncapped": uncapped, "effective": rolled[0], "effective_maximum": rolled[1]}
+
+
+def counted(stats, shield_base, base_max, state=None):
+    """(block chance, overcapped block) in percent, as other stats count them (0x263c250, 0x263c760). state: see `worn`; without it only a
+    shield is known (shield_base: its block, None without one). Conditional stats are left out."""
+    state = state or {**dict.fromkeys(("shield", "dual", "staff", "claws", "focus"), False), "shield": shield_base is not None}
+    got = block_chance(read(stats, state, Scenario()), state, "strike", shield_base, base_max)
+    return got["chance"], max(0, got["uncapped"] - got["maximum"])
 
 
 def renewal(chance, top, hits):
@@ -293,12 +301,20 @@ def evasion_chance(inp, natural, luck=0):
 
 # ---- Parry -------------------------------------------------------------------------------------------------------------------------
 
-def debuff(snapshot, inp):
-    """(percent more damage taken, seconds) of the Parried debuff (0x281c690, 0x281c450)."""
+def debuff(snapshot, inp, stats=(), counts=None):
+    """(percent more damage taken, seconds, duration rows read) of the Parried debuff (0x281c690, 0x281c450). The duration takes the increases
+    and multipliers every skill duration shares (`effect_duration.terms` of the raw rows `stats`; counts: attributes, tribute, charges)."""
     c = snapshot["constants"]
     more = round_f32(f32(f32(float(c["ParryBaseDamageTakenPluspercentFinalMagnitude"])) * _factor(inp["magnitude"])))
-    ms = c["ParryBaseDurationMS"] + 1000 * inp["duration_s"] + inp["duration_ms"]
-    return more, max(round_f32(f32(f32(float(ms)) * _factor(inp["duration_inc"]))), 0) / 1000
+    base = c["ParryBaseDurationMS"] + 1000 * inp["duration_s"]
+    if base <= 0:
+        return more, 0.0, []
+    _, shared, final, used = effect_duration.terms(stats, counts=counts)     # its added milliseconds are not read for Parried
+    tribute, rows = curses.total(stats, (PER_TRIBUTE,))
+    chunks = (counts or {}).get("tribute", 0) // 10
+    fixed = [r for r in stats if r[1] == curses.FIXED and r[2]]
+    ms = effect_duration.milliseconds(base, inp["duration_ms"], shared + inp["duration_inc"] + chunks * tribute, 0 if fixed else final)
+    return more, max(ms, 0) / 1000, used + (rows if chunks else [])
 
 
 def stun_bar(player, per_block, gap, decay_inc, action):
@@ -329,6 +345,21 @@ def stun_bar(player, per_block, gap, decay_inc, action):
         k, first = k + 1, False
 
 
+def settle(player, decay_inc, action):
+    """Seconds between two active blocks from which the bar behaves the same for every longer gap: outside "Recently" and the time the
+    threshold is higher after a Stun, and long enough to empty any bar that is not full."""
+    from ..catalog.block import ACTION_STATS
+    decay = float(player["decay_per_s"]) * max(100 + float(decay_inc), 0.0) / 100
+    return max(float(player["modifier_s"]), RECENTLY_S + 1e-6, action[ACTION_STATS[0]] / 1000 + 100 / decay if decay else 0.0)
+
+
+def parried_window(more, duration_s, use_s, once):
+    """Seconds of attacking one Parried debuff can cover, when nothing else ends it: one use when the skill consumes it, nothing when no
+    whole use fits, since the hit comes at the end of the use."""
+    window = min(duration_s, use_s) if once else duration_s
+    return window if more and window >= use_s - 1e-9 else 0.0
+
+
 def active_plan(every, hits_per_s, cost_s, more, duration_s, sure, use_s, once):
     """Damage multiplier of the skill when every `every`-th enemy hit is met with the active block, None when there is no time left to attack.
     cost_s: seconds one active block takes from attacking; more: percent more damage while Parried (0: no debuff that helps); sure: the
@@ -337,14 +368,52 @@ def active_plan(every, hits_per_s, cost_s, more, duration_s, sure, use_s, once):
     free = cycle_s - cost_s
     if free <= 0:
         return None
-    window = min(duration_s, free, use_s if once else math.inf) if more else 0.0
+    window = min(parried_window(more, duration_s, use_s, once), free)
+    if window < use_s - 1e-9:
+        window = 0.0
     return (free - window + window * (1 + more / 100) * sure) / cycle_s
+
+
+def best_every(plan, hits_per_s, gain_s, window_s, cost_s, settle_s):
+    """The plan with the most dps over every n, None when none beats never parrying.
+
+    gain_s: seconds of dps one debuff adds less the time it costs. Without a Stun an n that leaves room for the whole window gives
+    1 + gain / cycle, which falls with n, so the search ends when that is no better than the best found. From settle_s between two blocks
+    on, the bar either never fills (the first such n is the best of them) or fills every k blocks, which costs D / cycle seconds:
+    (1 + gain / cycle)(1 - D / cycle) has its one peak at cycle = 2 gain D / (gain - D), and nothing above 1 when D >= gain."""
+    best = None
+
+    def offer(n):
+        nonlocal best
+        got = plan(n)
+        if got is not None and got["multiplier"] > (best["multiplier"] if best else 1.0) + 1e-12:
+            best = got
+        return got
+    if gain_s <= 0:
+        return None
+    n = 0
+    while True:
+        n += 1
+        cycle = n / hits_per_s
+        if cycle - cost_s >= window_s and 1 + gain_s / cycle <= (best["multiplier"] if best else 1.0) + 1e-12:
+            return best
+        got = offer(n)
+        if cycle < max(settle_s, cost_s + window_s):
+            continue
+        lost = got["downtime"] * cycle
+        if 0 < lost < gain_s:
+            peak = 2 * gain_s * lost / (gain_s - lost) * hits_per_s
+            for m in (math.floor(peak), math.ceil(peak)):
+                if m > n:
+                    offer(m)
+        return best
 
 
 # ---- one evaluation ----------------------------------------------------------------------------------------------------------------
 
 def evaluate(snapshot, stats, state, scenario, *, kind, shield_base, base_max, life, energy_shield, armour, evasion, natural_evade,
-             evade_luck=0, accuracy, crit_chance, crit_bonus, hits_per_s, ward_pool, player_stun, threshold, attack, sure, use_s, once):
+             evade_luck=0, accuracy, crit_chance, crit_bonus, hits_per_s, ward_pool, player_stun, threshold, attack, sure, use_s, once,
+             counts=None):
     """Everything the enemy hit of `kind` meets, and the active block that is chosen. Pure.
 
     natural_evade, evade_luck: see `evasion_chance`. player_stun: see `stun_bar`; plus "weighted": the stun damage of one hit. threshold: a
@@ -360,7 +429,7 @@ def evaluate(snapshot, stats, state, scenario, *, kind, shield_base, base_max, l
     parries = bool(action) and state["action"] != "raise"
     evade = evasion_chance(first, natural_evade, evade_luck)
 
-    more, duration = debuff(snapshot, first)
+    more, duration, lasting = debuff(snapshot, first, stats, counts)
     helped = parries and (attack != ("spell_debuff" in first.flags))
     cost_s = (action["action_ms"] / 1000 + scenario.active_wait_s) if action else 0
 
@@ -386,10 +455,9 @@ def evaluate(snapshot, stats, state, scenario, *, kind, shield_base, base_max, l
         if chosen is None:
             raise ValueError("the active block takes longer than the hits it meets: no time left to attack")
     elif scenario.active_every is None and helped:
-        for every in range(1, math.ceil((duration + cost_s) * hits_per_s) + 2):
-            got = plan(every)
-            if got is not None and got["multiplier"] > max(1.0, chosen["multiplier"] if chosen else 0.0) + 1e-12:
-                chosen = got
+        window_s = parried_window(more, duration, use_s, once)
+        chosen = best_every(plan, hits_per_s, window_s * ((1 + more / 100) * (sure if attack else 1.0) - 1) - cost_s, window_s, cost_s,
+                            settle(player_stun, first["decay_inc"], action))
     recently = chosen is not None and chosen["gap_s"] <= RECENTLY_S
     inp = read(stats, state, scenario, active_recently=recently, **kw)
     down = chosen["downtime"] if chosen else 0.0
@@ -426,6 +494,8 @@ def evaluate(snapshot, stats, state, scenario, *, kind, shield_base, base_max, l
     if chosen:
         parts |= {"parry_stun"} | ({"parry"} if helped else set())
     consumed = [row for part, row in inp.rows if part in parts]
+    if "parry" in parts:
+        consumed += [tuple(r) for r in lasting if tuple(r) not in consumed]
     skipped = inp.skipped + [(*row, "does not apply to this hit or to an unused Parry") for part, row in inp.rows if part not in parts]
     gains = {"life": inp["life"] + life * inp["life_pct"] / 100, "mana": inp["mana"], "mana_pct": inp["mana_pct"],
              "energy_shield": inp["es"] + armour * inp["es_armour_pct"] / 100}
@@ -454,13 +524,17 @@ def ward_as_life(ward_pool, per_landing, landings_per_s):
 # ---- coverage claims (scripts/coverage_map.py imports them) --------------------------------------------------------------------------
 
 _CASE = "applies only when the scenario declares its condition or count"
+PER_TRIBUTE = "parry_skill_effect_duration_+%_per_10_tribute"
+# Read by `client_rules` (#388), whose claims hold for the community score too; here only so that they are not counted twice.
+SHARED = {client_rules.EVADE_50, client_rules.CANNOT_EVADE, client_rules.DEFLECT_LUCKY_STEALTH, client_rules.DEFLECT_LUCKY_LOW_LIFE,
+          "keystone_glancing_blows"}
 PARTIAL = {
     **{s: _CASE for s, (_, _, need) in VOCAB.items() if need in CONDITIONS | set(CHARGES) | {"mana_chunks", "missing_es_chunks"}},
     **{s: "comes from a buff or link the engine does not read: a declared row only" for s in (
         "override_maximum_block_%_from_bulwark_link", "override_block_%_from_bulwark_link", "unique_merit_of_service_block_%_override",
         "block_chance_+%_final")},
-    "additional_block_chance_against_projectiles_%": "read when the enemy hit is a projectile",
-    "block_chance_+%_against_projectiles": "read when the enemy hit is a projectile",
+    **{s: "read while the build parries or the scenario declares active blocks" for s, (_, _, need) in VOCAB.items() if need == "active_recently"},
+    "additional_block_chance_%_when_in_off_hand": "no function of the client loads it: that it adds to the block chance is its text only",
     "mana_gained_on_block": "a survival number only while Mana takes damage before Life",
     "mana_%_gained_on_block": "a survival number only while Mana takes damage before Life",
     "maximum_block_modifiers_apply_to_maximum_resistances_instead": "takes the maximum block away; the maximum Resistances it gives are not added",
@@ -470,11 +544,11 @@ PARTIAL = {
 
 def claims():
     """{stat id: reader} of the mod and passive stats `score_block` turns into a different survival or dps."""
-    return {s: READER for s in sorted({*VOCAB, *WARD_STATS, WARD_OFF} - {"skill_effect_duration_+%"}) if s not in PARTIAL}
+    return {s: READER for s in sorted({*VOCAB, *WARD_STATS, WARD_OFF} - {"skill_effect_duration_+%"} - SHARED) if s not in PARTIAL}
 
 
 def partial_claims():
-    return {s: (READER, why) for s, why in sorted(PARTIAL.items())}
+    return {s: (READER, why) for s, why in sorted(PARTIAL.items()) if s not in SHARED}
 
 
 def skill_claims():

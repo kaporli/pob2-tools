@@ -108,6 +108,8 @@ MANY = (("additional_block_%", 45), ("additional_maximum_block_%", 5))  # with a
     (rows(*MANY, ("unique_merit_of_service_block_%_override", 40)), (40, 15)),
     (rows(*MANY, ("unique_merit_of_service_block_%_override", 40), ("override_block_%_from_bulwark_link", 60)), (60, 15)),
     (rows(*MANY, ("cannot_block", 1)), (55, 15)),
+    (rows(("block_chance_from_equipped_shield_is_%", 35)), (35, 0)), (rows(("block_chance_%_while_holding_shield", 10)), (35, 0)),
+    (rows(("additional_block_%", -40)), (-15, 0)), (rows(("override_block_%_from_bulwark_link", 125)), (125, 0)),  # the client keeps no bounds
     (rows(("block_chance_+%", 10)), (28, 0)), ([(OFF, "local_no_block_chance", 1)], (0, 0))])
 def test_the_condition_facts_and_this_model_agree(stats, expected):
     """#357 counts block for "per 1% Chance to Block" with `ClientScorer._block`: the same formula on the stats both read."""
@@ -201,12 +203,31 @@ def test_the_cap_and_the_rolls_of_the_community_score_are_not_counted_twice(rule
     assert unlucky.survival["total_hits"] <= got.survival["total_hits"]
 
 
+def test_glancing_blows_makes_evasion_unlucky_once(rules_scorer, monkeypatch):
+    """With the defence stats the defences already carry the unlucky roll of the keystone, which the block score reads from its row."""
+    sc, real = rules_scorer, rules.rolls
+    sc.stun, sc.block, sc.conditions = STUN, SNAP, KW
+    monkeypatch.setattr(rules, "rolls", lambda got, flags, conds, deflection=True: real(got, flags | {"evade_unlucky"}, conds, deflection))
+    got = sc.score_block(build(nodes=(EVASION,)), profile(), model.Scenario(hit_kind="strike", stats=rows(("keystone_glancing_blows", 1))))
+    assert got.community.survival["rolls"] == {"evade_rolls": -1}
+    assert got.defence["evade"] == pytest.approx(76.623 ** 2 / 100, rel=1e-4)
+    assert got.survival["hits"] / got.survival["total_hits"] == pytest.approx(1 - 0.76623 ** 2, rel=1e-4)
+
+
 # ---- Parry -------------------------------------------------------------------------------------------------------------------------
 
 def test_the_parried_debuff():
-    assert model.debuff(SNAP, read()) == (50, 2.0)
+    assert model.debuff(SNAP, read())[:2] == (50, 2.0)
     assert model.debuff(SNAP, read(("parried_magnitude_+%", 25), ("parry_skill_effect_duration_+%", 50), ("parry_duration_ms_+", 500),
-                                   ("additional_parry_duration_seconds", 1))) == (63, 5.25)  # 62.5 rounds away from zero; 3.5 s x 1.5
+                                   ("additional_parry_duration_seconds", 1)))[:2] == (63, 5.25)  # 62.5 rounds away from zero; 3.5 s x 1.5
+
+    def seconds(*pairs, counts=None):
+        return model.debuff(SNAP, read(*pairs), rows(*pairs), counts)[1]
+    # the increases every duration shares stop at -99 before Parry's own are added; the final multiplier comes after (0x27313e0, 0x281c450)
+    assert seconds(("skill_effect_duration_+%", -150), ("parry_skill_effect_duration_+%", 49)) == 1.0
+    assert seconds(("skill_effect_duration_+%", 50), ("support_more_duration_skill_effect_duration_+%_final", 20)) == 3.6
+    assert seconds(("parry_skill_effect_duration_+%_per_10_tribute", 5), counts={"tribute": 39}) == 2.3
+    assert seconds(("additional_parry_duration_seconds", -2), ("parry_duration_ms_+", 500)) == 0  # no debuff without a base
 
 
 def test_the_share_of_time_parried():
@@ -216,6 +237,27 @@ def test_the_share_of_time_parried():
     assert model.active_plan(3, 1.0, 0.75, 50, 2.0, 1.2, 0.5, False) == pytest.approx((0.25 + 2 * 1.5 * 1.2) / 3)
     assert model.active_plan(3, 1.0, 0.75, 50, 2.0, 1.0, 0.5, True) == pytest.approx((1.75 + 0.5 * 1.5) / 3)  # consumed by the first use
     assert model.active_plan(1, 2.0, 0.75, 50, 2.0, 1.0, 0.5, False) is None
+    # a use of 3 s does not fit in the 2 s of Parried, so its hit gets nothing
+    assert model.active_plan(9, 1.0, 0.75, 50, 2.0, 1.0, 3.0, False) == model.active_plan(9, 1.0, 0.75, 0, 2.0, 1.0, 3.0, False)
+
+
+def test_the_number_of_parries_is_the_best_of_all():
+    """Against every n one by one. A bar that one Parry fills, a bar that never empties and a long debuff are among the cases."""
+    sc = scorer()
+    seen = set()
+    for stats in ((), (("stun_threshold_+", 50),), (("parried_magnitude_+%", 300),), (("parry_skill_effect_duration_+%", 300),),
+                  (("stun_threshold_+", 100), ("parry_skill_effect_duration_+%", 200)), (("parried_magnitude_+%", 100), ("stun_threshold_+", 20))):
+        every = [(float(score(*stats, base=BUCKLER, sc=sc, active_every=n).dps), n) for n in (0, *range(2, 60), 120, 400)]
+        got = score(*stats, base=BUCKLER, sc=sc)
+        assert float(got.dps) == pytest.approx(max(every)[0]), stats
+        seen.add(got.active.get("every"))
+    assert None in seen and len(seen) > 2
+    # the peak behind the part of the bar that is searched one by one: every block Stuns for 3 s, the debuff is worth 3.1 s
+
+    def plan(n):
+        return {"every": n, "multiplier": (1 + 3.1 / n) * (1 - 3 / n), "downtime": 3 / n}
+    assert model.best_every(plan, 1.0, 3.1, 2.0, 0.5, 20.0)["every"] == max(range(20, 2000), key=lambda n: plan(n)["multiplier"])
+    assert model.best_every(lambda n: {**plan(n), "multiplier": (1 + 2.9 / n) * (1 - 3 / n)}, 1.0, 2.9, 2.0, 0.5, 20.0) is None
 
 
 def test_ward_stands_behind_life():
@@ -421,6 +463,15 @@ def test_per_two_percent_block_multiplies_before_it_divides():
         assert conditions.derive(info, conditions.Facts({}, pools={"Block": block}), None, None, 4)[2]["count"] == n
 
 
+def test_a_small_count_is_multiplied_too_and_a_declared_one_warns():
+    two = "per 2% Chance to Block"
+    for block, value in ((2, 5), (3, 7)):   # the factor reads as 1 step: 5 x 3 / 2 = 7
+        factor = modifiers.resolve({"requires": (two,), "value": 5}, frozenset(), {two: block})[1]
+        assert factor == 1 and isinstance(factor, modifiers.Share) and 5 * factor == value
+    with pytest.warns(UserWarning, match="percent"):
+        scorer().score(build(counts={two: 27}), profile())
+
+
 def test_the_count_and_the_row_agree_on_the_multiply_first_wordings():
     """`conditions.derive` gives the whole block chance exactly for the wordings whose row divides by it."""
     for n in (1, 2, 3, 5, 10, 20):
@@ -435,7 +486,7 @@ def test_skill_stats_that_miss_some_of_their_skills_are_partial():
 
 
 SWEEP = {"additional_block_%": 100, "block_chance_+%": 300, "additional_maximum_block_%": 50, "base_deflection_rating_%_of_evasion_rating": 200,
-         "base_deflection_rating_%_of_armour": 200, "deflection_rating_+%": 200, "base_damage_%_deflected": 60, "parried_magnitude_+%": 200,
+         "base_deflection_rating_%_of_armour": 200, "deflection_rating_+%": 200, "base_damage_%_deflected": 60, "parried_magnitude_+%": 400,
          "parry_skill_effect_duration_+%": 300, "parry_duration_ms_+": 4000, "parry_stun_threshold_+%_during_parry": 300,
          "base_maximum_ward": 1000, "maximum_ward_+%": 300, "ward_regeneration_rate_+%": 300, "life_gained_on_block": 100,
          "recover_%_of_maximum_life_on_block": 20, "energy_shield_gained_on_block": 100, "base_block_chance_luck": 1,
@@ -445,14 +496,17 @@ SWEEP = {"additional_block_%": 100, "block_chance_+%": 300, "additional_maximum_
 
 @pytest.mark.parametrize("every", [None, 0, 3])
 def test_more_of_a_helpful_stat_never_lowers_the_score(every):
-    """dps never falls. The hits survived fall only where a stat of Parry makes another number of Parries the best dps."""
+    """dps never falls. The hits survived fall only where another number of Parries gives more dps, never at the number used before."""
     sc, base = scorer(), (("additional_block_%", 30), ("base_deflection_rating_%_of_evasion_rating", 30), ("base_maximum_ward", 100))
     for stat, top in SWEEP.items():
         before = None
         for v in sorted({top * k // 10 for k in range(11)}):
             got = score(*base, (stat, v), base=BUCKLER, sc=sc, active_every=every)
+            if before and float(got.survival["total_hits"]) < before[1] * (1 - 1e-9):
+                assert every is None and got.active["every"] != before[2], (stat, v)
+                same = score(*base, (stat, v), base=BUCKLER, sc=sc, active_every=before[2] or 0)
+                assert same.dps >= before[0] * (1 - 1e-9) and same.survival["total_hits"] >= before[1] * (1 - 1e-9), (stat, v)
             now = (float(got.dps), float(got.survival["total_hits"]), got.active.get("every"))
             if before:
                 assert now[0] >= before[0] * (1 - 1e-9), (stat, v)
-                assert now[1] >= before[1] * (1 - 1e-9) or ("parr" in stat and now[2] != before[2]), (stat, v)
             before = now

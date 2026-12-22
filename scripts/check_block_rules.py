@@ -113,8 +113,15 @@ def main(argv=None):
     ap.add_argument("--exe", type=Path, required=True)
     ap.add_argument("--stats", type=Path, required=True)
     ap.add_argument("--json", type=Path)
+    ap.add_argument("--addresses", action="store_true", help="keep the addresses in the JSON (for local use)")
     args = ap.parse_args(argv)
     got = check(Image(args.exe.read_bytes()), stat_indices(args.stats))
+    if args.json and not args.addresses:  # the repository holds no list of stats with addresses
+        for rule in got["rules"].values():
+            rule["stats"] = {s: bool(at) for s, at in rule["stats"].items()}
+            del rule["function"]
+        for rule in got["no_reader"].values():
+            rule["loads"] = len(rule["loads"] or ())
     if args.json:
         args.json.write_text(json.dumps(got, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(len(got["rules"]), "rules,", len(got["no_reader"]), "stats without a reader, failed:", got["failed"] or "none")
