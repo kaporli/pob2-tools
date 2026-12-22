@@ -24,12 +24,13 @@ from pob2opt.combat import enemy_presets, support_eligibility  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
-MACE = "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace1"
-SHIELD = "Metadata/Items/Armours/Shields/FourShieldStr1"
-ATTACK, SPELL = "MeleeMacePlayer", "FireballPlayer"
+W = "Metadata/Items/Weapons/"
+MACE, SHIELD = W + "OneHandWeapons/OneHandMaces/FourOneHandMace1", "Metadata/Items/Armours/Shields/FourShieldStr1"
+WEAPONS = (MACE, W + "TwoHandWeapons/TwoHandMaces/FourTwoHandMace1", W + "TwoHandWeapons/Staves/FourQuarterstaff1",
+           W + "OneHandWeapons/OneHandSpears/FourSpear1", W + "TwoHandWeapons/Crossbows/FourCrossbow1", W + "TwoHandWeapons/Bows/FourBow1", None)
+ATTACK, SPELL = "BoneshatterPlayer", "FireballPlayer"
 RESISTANCES = tuple((t, 40) for t in ("chaos", "cold", "fire", "lightning"))
-ADDED = [("declared", f"{s}_added_{t}_damage", v) for t in ("cold", "fire", "lightning", "chaos") for s, v in (("minimum", 40), ("maximum", 60))]
-BREAK, EXPOSE = ("apply_X_armour_break_on_hit", 400), ("base_inflict_fire_exposure_on_hit_%_chance", 60)
+BREAK, EXPOSE = ("apply_X_armour_break_on_hit", 150), ("base_inflict_fire_exposure_on_hit_%_chance", 60)
 # Rows a role needs before it can do anything.
 NEEDS = (("break_pct_crushed", [("chance_to_crush_on_hit_%", 50)]), ("break_flat", []), ("break_pct", []), ("break", [BREAK]), ("sunder", [BREAK]),
          ("demolish", [BREAK]), ("exposure_on_break", [BREAK]), ("exposure_extra_cold", [("base_inflict_cold_exposure_on_hit_%_chance", 60)]),
@@ -46,8 +47,8 @@ def needs(stat):
 
 def carriers(sc, stat, limit=12):
     """[("mod", id) or ("node", graph id)] that hold the stat, the ones with the fewest stats first."""
-    mods = [(len(e["stats"]), "mod", m) for m, e in sc.gear.items() if isinstance(e, dict) and any(k[0] == stat for k, _ in e.get("stats", ()))]
-    nodes = [(len(n["stats"]), "node", g) for g, n in sc.passives.items() if isinstance(n, dict) and any(s == stat for s, _ in n.get("stats", ()))]
+    mods = [(len(e["stats"]), "mod", m) for m, e in sc.gear.items() if any(k[0] == stat for k, _ in e["stats"])]
+    nodes = [(len(n["stats"]), "node", g) for g, n in sc.passives.items() if any(s == stat for s, _ in n["stats"])]
     return [c[1:] for c in sorted(mods, key=str)[:limit] + sorted(nodes, key=str)[:limit]]
 
 
@@ -66,14 +67,18 @@ def run(sc, enemy):
     top = lambda m: [hi for _, (lo, hi) in sc.gear[m]["stats"]]  # noqa: E731
     snap = sc.debuffs
 
-    def build(skill, mods=(), nodes=(), supports=(), level=20):
-        weapon = {"slot": "Weapon 1", "base_id": MACE, "mods": [{"mod_id": m, "values": top(m)} for m in mods]}
-        return cs.Build("Warrior", 90, skill, level, items=(weapon, {"slot": "Weapon 2", "base_id": SHIELD, "mods": []}), nodes=tuple(nodes),
-                        supports=tuple(supports), rewards=None)
+    added = [min((m for m, e in sc.gear.items() if [k[0] for k, _ in e["stats"]] == [f"local_{x}_added_{t}_damage" for x in ("minimum", "maximum")]),
+                 key=lambda m: (len(m), m)) for t in ("cold", "fire", "lightning")]
 
-    def pair(stat, one, two, rows):
-        s = model.Scenario("rare", tuple(("declared", *r) for r in rows), frozenset(model.CONDITIONS))
-        a, b = sc.score_debuffs(one, enemy, s), sc.score_debuffs(two, enemy, s)
+    def build(skill, mods=(), nodes=(), supports=(), level=20, weapon=MACE):
+        items = [] if weapon is None else [{"slot": "Weapon 1", "base_id": weapon, "mods": [{"mod_id": m, "values": top(m)} for m in (*added, *mods)]}]
+        if weapon == MACE:
+            items.append({"slot": "Weapon 2", "base_id": SHIELD, "mods": []})
+        return cs.Build("Warrior", 90, skill, level, items=tuple(items), nodes=tuple(nodes), supports=tuple(supports), rewards=None)
+
+    def pair(stat, one, two, rows, more=()):
+        s = [model.Scenario("rare", tuple(("declared", *r) for r in rows) + tuple(x), frozenset(model.CONDITIONS)) for x in ((), more)]
+        a, b = sc.score_debuffs(one, enemy, s[0]), sc.score_debuffs(two, enemy, s[1])
         if a.status != "scored" or b.status != "scored":
             return {"status": "refused", "reasons": list(a.reasons or b.reasons)}
         ttd = [x.survival["time_to_death"] if x.survival else None for x in (a, b)]
@@ -84,6 +89,8 @@ def run(sc, enemy):
     out = {"stats": {}, "supports": {}, "skills": {}}
     for stat in {**model.claims(), **model.declared_claims()}:
         best = {"status": "no carrier"}
+        held = [(f"support:{e}", stat, r["stats"][stat]) for e, r in snap["supports"].items() if stat in r["stats"]] + [
+            (f"skill:{r['effect_id']}", stat, r["stats"][stat]) for r in snap["skills"] if stat in r["stats"]]
         for kind, cid in carriers(sc, stat):
             for skill in (ATTACK, SPELL):
                 with_ = build(skill, mods=[cid]) if kind == "mod" else build(skill, nodes=[int(cid)])
@@ -97,9 +104,16 @@ def run(sc, enemy):
                     break
             if best.get("moved"):
                 break
+        for row in held[:1] if not best.get("moved") else ():  # only a skill or a support holds it: its own row
+            for skill in (ATTACK, SPELL):
+                got = {"carrier": f"row of {row[0]}", "skill": skill, **pair(stat, build(skill), build(skill), needs(stat), [row])}
+                if best["status"] == "no carrier" or got.get("moved"):
+                    best = got
+                if got.get("moved"):
+                    break
         out["stats"][stat] = best
     for sid, entry in snap["supports"].items():
-        skill = next((k for k in (ATTACK, SPELL, "AncestralCryPlayer") if not entry["allowed"]
+        skill = next((k for k in (ATTACK, SPELL, "ShieldChargePlayer", "AncestralCryPlayer") if not entry["allowed"]
                       or support_eligibility.matches(entry["allowed"], set(sc.replay.skill_tags(k)))), None)
         if skill is None:
             out["supports"][sid] = {"status": "no skill"}
@@ -109,8 +123,9 @@ def run(sc, enemy):
         except (ValueError, KeyError) as exc:
             out["supports"][sid] = {"skill": skill, "status": "error", "reasons": [str(exc)]}
     for effect in sorted({r["effect_id"] for r in snap["skills"]}):
-        got = sc.score_debuffs(build(effect), enemy, model.Scenario("rare"))
-        out["skills"][effect] = rows_of(got)
+        tries = [(w, sc.score_debuffs(build(effect, weapon=w), enemy, model.Scenario("rare"))) for w in WEAPONS]
+        weapon, got = next((t for t in tries if t[1].status == "scored"), tries[0])
+        out["skills"][effect] = {**rows_of(got), "weapon": (weapon or "none").rsplit("/", 1)[-1]}
     return out
 
 
@@ -133,7 +148,7 @@ def main(argv=None):
     for sid, v in out["supports"].items():
         print("support", sid, v.get("skill", ""), v["status"], v.get("moved"), *v.get("reasons", ()))
     for effect, v in out["skills"].items():
-        print("skill", effect, v["status"], [c[1] for c in v["consumed"]], *v["reasons"][:1])
+        print("skill", effect, v["status"], [c[1] for c in v["consumed"]], *v["reasons"][-1:])
     print(len(out["stats"]) - len(still), "of", len(out["stats"]), "claimed stats move the score")
     if args.json:
         args.json.write_text(json.dumps({"build": {"class": "Warrior", "level": 90, "skills": [ATTACK, SPELL], "enemy_level": 82, "rarity": "rare",
