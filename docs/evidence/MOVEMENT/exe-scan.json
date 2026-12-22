@@ -1,14 +1,69 @@
 {
+ "action time from the animation": {
+  "function": "0x1d7b0a0",
+  "loads": {
+   "virtual_action_attack_or_cast_time_uses_animation_length": "0x1d7b11a"
+  }
+ },
  "armour penalties ignored": {
   "function": "0x263dba0",
   "loads": {
    "ignore_armour_movement_penalties": "0x263dbc8"
   }
  },
+ "attack speed (main hand)": {
+  "function": "0x2710510",
+  "loads": {
+   "attack_speed_cannot_be_modified": "0x2710516"
+  }
+ },
+ "attack speed (off hand)": {
+  "function": "0x2710d70",
+  "loads": {
+   "attack_speed_cannot_be_modified": "0x2710d76"
+  }
+ },
+ "base attack time (main hand)": {
+  "function": "0x27110c0",
+  "loads": {
+   "active_skill_base_attack_time_override": "0x271122d",
+   "additional_weapon_base_attack_time_ms": "0x27111e9",
+   "bear_skills_additional_base_attack_time_when_performing_from_default_stance": "0x27111be",
+   "main_hand_base_weapon_attack_duration_ms": "0x2711314"
+  }
+ },
+ "base attack time (off hand)": {
+  "function": "0x2711390",
+  "loads": {
+   "active_skill_base_attack_time_override": "0x27114ff",
+   "off_hand_base_weapon_attack_duration_ms": "0x27115e6"
+  }
+ },
+ "base use time": {
+  "function": "0x1d85970",
+  "loads": {
+   "main_hand_total_base_attack_duration_ms": "0x1d85c13",
+   "off_hand_total_base_attack_duration_ms": "0x1d85bf5",
+   "virtual_base_spell_cast_time_ms": "0x1d85ba8"
+  }
+ },
  "blink distance": {
   "function": "0x1cc4bf0",
   "loads": {
    "blink_travel_distance": "0x1cc4c52"
+  }
+ },
+ "channel start multiplier": {
+  "function": "0x1c20330",
+  "loads": {
+   "channel_skill_start_animation_duration_multiplier_permyriad": "0x1c20340"
+  }
+ },
+ "channel start override": {
+  "function": "0x1d79a30",
+  "loads": {
+   "channel_skill_start_animation_duration_override_ms": "0x1d79a53",
+   "channel_start_duration_as_%_of_use_time": "0x1d79b16"
   }
  },
  "charge base speed": {
@@ -62,6 +117,13 @@
    "deadeye_movement_speed_penalty_+%_final_while_performing_action": "0x26426a5",
    "support_deliberation_movement_speed_penalty_+%_final_while_performing_action": "0x2642779",
    "support_mobility_movement_speed_penalty_+%_final_while_performing_action": "0x264270d"
+  }
+ },
+ "minimum channel time": {
+  "function": "0x1c149f0",
+  "loads": {
+   "minimum_channel_time_ms": "0x1c14a13",
+   "shapeshift_minimum_channel_time_ms_+": "0x1c14a49"
   }
  },
  "penalty change": {
@@ -147,6 +209,12 @@
   "loads": {
    "combined_movement_speed_+%": "0x2641d9b",
    "combined_movement_velocity_+%_final": "0x2641de1"
+  }
+ },
+ "use time": {
+  "function": "0x1d858a0",
+  "loads": {
+   "skill_minimum_use_time_ms": "0x1d85903"
   }
  },
  "walking speed": {

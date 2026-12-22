@@ -21,7 +21,7 @@
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "1c55e85bcc816f8a8a797f3500b0c87dda548a5e65da63b5f4d76dc24a2cd3e6",
+   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
    "conditions": [
     {
      "basis": "route",
@@ -65,7 +65,7 @@
     ]
    ],
    "coverage": "5/18",
-   "digest": "ef214591d7cbdbcbf01c0620fde4570d4ae7107dc1fddb7708efc05d610e062a",
+   "digest": "3bdbec9bc80d62d8f1a16e08aa1b06441a683cf348f29e8fa7040f313264a3bd",
    "dps": 308.414460059,
    "moved": [
     [
@@ -87,7 +87,8 @@
     "acceleration to and from standing still, and the turn time: not read",
     "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
     "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route"
+    "cooldowns the travel skills share: one travel skill per route",
+    "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
@@ -146,11 +147,11 @@
     ],
     "armour_permyriad": -500,
     "base_units_per_s": 37,
-    "final": "-5",
+    "final": -5,
     "increased": "3",
     "metres_per_s": 3.626,
-    "rounded": true,
     "sprint": 0,
+    "states": 1,
     "total_percent": "-2",
     "units_per_s": 36.26
    },
@@ -177,7 +178,7 @@
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "1c55e85bcc816f8a8a797f3500b0c87dda548a5e65da63b5f4d76dc24a2cd3e6",
+   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
    "conditions": [
     {
      "basis": "route",
@@ -221,8 +222,8 @@
     ]
    ],
    "coverage": "5/18",
-   "digest": "02b6d664d0c96cc670db8041805e3c28d8da734835ad2509c30df5113c86a364",
-   "dps": 301.328291496,
+   "digest": "04abe667b7a5a708fadf71af357814a219bfa09a97ecda06f20145851e84759d",
+   "dps": 301.289573054,
    "moved": [
     [
      "passive:1546",
@@ -243,19 +244,20 @@
     "acceleration to and from standing still, and the turn time: not read",
     "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
     "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route"
+    "cooldowns the travel skills share: one travel skill per route",
+    "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
    "route": {
-    "contact_share": 0.967958537172,
+    "contact_share": 0.967834161707,
     "fight_s": 105.864741053,
-    "leg_s": 3.50434552199,
+    "leg_s": 3.51840044126,
     "life": 32956,
     "moved_while_attacking_units": 0.0,
     "moving_apart_s": 0.0,
-    "route_dps": 301.328291496,
-    "stop_s": 109.369086575
+    "route_dps": 301.289573054,
+    "stop_s": 109.383141494
    },
    "rule": "client-score/1+round3+mages-legacy+options+movement",
    "schema": "evaluation.movement_score/1",
@@ -302,17 +304,17 @@
     ],
     "armour_permyriad": -500,
     "base_units_per_s": 37,
-    "final": "-5",
+    "final": -5,
     "increased": "3",
     "metres_per_s": 3.626,
-    "rounded": true,
     "sprint": 0,
+    "states": 1,
     "total_percent": "-2",
     "units_per_s": 36.26
    },
    "status": "scored",
    "travel": {
-    "average_units_per_s": 57.0719978224,
+    "average_units_per_s": 56.84401288,
     "blink_units": 49,
     "cast_s": 0.7,
     "cooldown_s": 3.04347826087,
@@ -333,11 +335,11 @@
     "usable_while_moving": true,
     "use_s": 1.2
    },
-   "community_digest": "968a3ce3caa8793dcee49947d78ec4630b09c5985172a62ac4c1aecdac3e1877",
+   "community_digest": "3eaaacd519d3bf0947fcbb8755ab4bd1ae7c1a1d294d5dcc4638bd2ef22a9b4a",
    "conditions": [],
    "consumed": [],
    "coverage": "1",
-   "digest": "a817f4da2e6a7322972d8810a835a225a106a5b9a3ed0aa47b75f36c95bbf029",
+   "digest": "17edd9fef0997bbea4375b8c1d457c4d20d2fe5f9fa82f3e2b80006adf46891d",
    "dps": 291.995210728,
    "moved": [],
    "not_modelled": [
@@ -346,7 +348,8 @@
     "acceleration to and from standing still, and the turn time: not read",
     "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
     "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route"
+    "cooldowns the travel skills share: one travel skill per route",
+    "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": true,
    "reasons": [],
@@ -373,11 +376,11 @@
     ],
     "armour_permyriad": -500,
     "base_units_per_s": 37,
-    "final": "-5",
+    "final": -5,
     "increased": "0",
     "metres_per_s": 3.515,
-    "rounded": true,
     "sprint": 0,
+    "states": 1,
     "total_percent": "-5",
     "units_per_s": 35.15
    },
@@ -399,7 +402,7 @@
     "usable_while_moving": true,
     "use_s": 1.2
    },
-   "community_digest": "968a3ce3caa8793dcee49947d78ec4630b09c5985172a62ac4c1aecdac3e1877",
+   "community_digest": "3eaaacd519d3bf0947fcbb8755ab4bd1ae7c1a1d294d5dcc4638bd2ef22a9b4a",
    "conditions": [],
    "consumed": [
     [
@@ -409,7 +412,7 @@
     ]
    ],
    "coverage": "1",
-   "digest": "8bf40ff6ea3f387bf6073c1a4d2fba951c68e28fe4c3a1abbf5c4d01a21bd911",
+   "digest": "23dce9925b0afa87d9e8a8df56e1c1d250351d2ad11bd9b8ccc1464e098d1af9",
    "dps": 292.216184854,
    "moved": [],
    "not_modelled": [
@@ -418,7 +421,8 @@
     "acceleration to and from standing still, and the turn time: not read",
     "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
     "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route"
+    "cooldowns the travel skills share: one travel skill per route",
+    "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": true,
    "reasons": [],
@@ -444,11 +448,11 @@
      ]
     ],
     "base_units_per_s": 37,
-    "final": "0",
+    "final": 0,
     "increased": "0",
     "metres_per_s": 3.7,
-    "rounded": true,
     "sprint": 0,
+    "states": 1,
     "total_percent": "0",
     "units_per_s": 37.0
    },
@@ -470,7 +474,7 @@
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "1c55e85bcc816f8a8a797f3500b0c87dda548a5e65da63b5f4d76dc24a2cd3e6",
+   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
    "conditions": [
     {
      "basis": "route",
@@ -514,8 +518,8 @@
     ]
    ],
    "coverage": "5/18",
-   "digest": "31e3f8b1313a6f0ddd740e203f8ced09d33cbb8f5f7235b5eb922cd1904cffda",
-   "dps": 308.851283076,
+   "digest": "3bfb79d028e8ad3a1d724890e97f0378065f7dbf6b2782af09ed802593fecaf4",
+   "dps": 308.071757147,
    "moved": [
     [
      "passive:1546",
@@ -536,19 +540,20 @@
     "acceleration to and from standing still, and the turn time: not read",
     "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
     "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route"
+    "cooldowns the travel skills share: one travel skill per route",
+    "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
    "route": {
-    "contact_share": 0.99212468463,
+    "contact_share": 0.989620609177,
     "fight_s": 105.864741053,
-    "leg_s": 0.840336134454,
+    "leg_s": 1.11033613445,
     "life": 32956,
     "moved_while_attacking_units": 0.0,
     "moving_apart_s": 0.0,
-    "route_dps": 308.851283076,
-    "stop_s": 106.705077187
+    "route_dps": 308.071757147,
+    "stop_s": 106.975077187
    },
    "rule": "client-score/1+round3+mages-legacy+options+movement",
    "schema": "evaluation.movement_score/1",
@@ -595,22 +600,362 @@
     ],
     "armour_permyriad": -500,
     "base_units_per_s": 37,
-    "final": "-5",
+    "final": -5,
     "increased": "3",
     "metres_per_s": 3.626,
-    "rounded": true,
     "sprint": 0,
+    "states": 1,
     "total_percent": "-2",
     "units_per_s": 36.26
    },
    "status": "scored",
    "travel": {
-    "average_units_per_s": 71.4,
+    "attack_speed_basis": "cannot be modified",
+    "attack_speed_percent": 100,
+    "average_units_per_s": 54.0376901536,
+    "base_time_ms": 270,
+    "base_time_source": "skill override",
     "base_units_per_s": 70,
     "charge_hits": 0,
     "leg_units": 60,
     "minimum_channel_s": 0.0,
-    "mode": "charge"
+    "mode": "charge",
+    "start_s": 0.27
+   }
+  },
+  "charge_no_weapon": {
+   "action": {},
+   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
+   "conditions": [],
+   "consumed": [],
+   "coverage": "0",
+   "digest": "",
+   "dps": null,
+   "moved": [],
+   "not_modelled": [],
+   "ranked": false,
+   "reasons": [
+    "movement: the start of BearRampagePlayer lasts the attack time of the weapon, and no weapon is worn"
+   ],
+   "route": {},
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [],
+   "speed": {},
+   "status": "refused",
+   "travel": {}
+  },
+  "charge_rampage": {
+   "action": {
+    "average_multiplier": 0.6675,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 24.20355,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": [
+      [
+       "Weapon 1",
+       "Two Hand Mace"
+      ]
+     ]
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ]
+   ],
+   "coverage": "5/18",
+   "digest": "70a0e782f7f4aa436a90b6a63bcb830cbdb6dafaab97b86d070504c50ec2cedc",
+   "dps": 302.724276762,
+   "moved": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows, Hinder and Chill on the player: not read",
+    "action speed: not read",
+    "acceleration to and from standing still, and the turn time: not read",
+    "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
+    "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
+    "cooldowns the travel skills share: one travel skill per route",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.972442868361,
+    "fight_s": 105.864741053,
+    "leg_s": 3.0,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 302.724276762,
+    "stop_s": 108.864741053
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "speed": {
+    "after_a_kill_units_per_s": 37.74,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.626,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 36.26
+   },
+   "status": "scored",
+   "travel": {
+    "attack_speed_basis": "not read",
+    "attack_speed_percent": 70,
+    "average_units_per_s": 20.0,
+    "base_time_ms": 1333.0,
+    "base_time_source": "weapon base",
+    "base_units_per_s": 55,
+    "charge_hits": 0,
+    "leg_units": 60,
+    "minimum_channel_s": 3.0,
+    "mode": "charge",
+    "start_s": 1.90428571429
+   }
+  },
+  "charge_shield": {
+   "action": {
+    "average_multiplier": 0.6675,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 24.20355,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": []
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [],
+   "coverage": "1/6",
+   "digest": "10971d2421ecc30cb586a7cc40679924cc568b106bb24bb70560647aa28cfa37",
+   "dps": 307.526521095,
+   "moved": [],
+   "not_modelled": [
+    "slows, Hinder and Chill on the player: not read",
+    "action speed: not read",
+    "acceleration to and from standing still, and the turn time: not read",
+    "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
+    "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
+    "cooldowns the travel skills share: one travel skill per route",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.987869144392,
+    "fight_s": 105.864741053,
+    "leg_s": 1.3,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 307.526521095,
+    "stop_s": 107.164741053
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "speed": {
+    "after_a_kill_units_per_s": 37.74,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.626,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 36.26
+   },
+   "status": "scored",
+   "travel": {
+    "attack_speed_basis": "modifiers",
+    "attack_speed_percent": "105",
+    "average_units_per_s": 46.1538461538,
+    "base_time_ms": 600,
+    "base_time_source": "skill AttackTime",
+    "base_units_per_s": 90,
+    "charge_hits": 0,
+    "leg_units": 60,
+    "minimum_channel_s": 1.3,
+    "mode": "charge",
+    "start_s": 0.571428571429
    }
   },
   "fight": {
@@ -624,7 +969,7 @@
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "1c55e85bcc816f8a8a797f3500b0c87dda548a5e65da63b5f4d76dc24a2cd3e6",
+   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
    "conditions": [
     {
      "basis": "route",
@@ -673,7 +1018,7 @@
     ]
    ],
    "coverage": "1/3",
-   "digest": "46213b02cfb66bbe7d287d624947eff7fb1d9782a0358d73dab1f6f1d709d1f5",
+   "digest": "2fe8adcd97c7acfcbf4fcd63d4f9d176836e7182503cc055b0b4cd44e709df11",
    "dps": 162.937627131,
    "moved": [
     [
@@ -701,7 +1046,8 @@
     "acceleration to and from standing still, and the turn time: not read",
     "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
     "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route"
+    "cooldowns the travel skills share: one travel skill per route",
+    "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
@@ -754,11 +1100,11 @@
     ],
     "armour_permyriad": -500,
     "base_units_per_s": 37,
-    "final": "-5",
+    "final": -5,
     "increased": "3",
     "metres_per_s": 3.626,
-    "rounded": true,
     "sprint": 0,
+    "states": 1,
     "total_percent": "-2",
     "units_per_s": 36.26
    },
@@ -780,7 +1126,7 @@
     "usable_while_moving": true,
     "use_s": 1.04762
    },
-   "community_digest": "05dbdbb1180ae582ef5a4a3c378f371ce2a023617597df7676dcee4791e335fe",
+   "community_digest": "8749b59a97c5f8405ee056f699ca3437b2bdb246e6996d02c73e5099b442c37c",
    "conditions": [
     {
      "basis": "route",
@@ -829,7 +1175,7 @@
     ]
    ],
    "coverage": "1/3",
-   "digest": "db901c7ed035696c9fcd6c9cc2410ca3e9661a66d7716c3015d5209772800635",
+   "digest": "c5c5216d19e9bba7eab0fc648bac816b34a19f81a1b5903613d8dd996c62e1a4",
    "dps": 163.751932738,
    "moved": [
     [
@@ -857,7 +1203,8 @@
     "acceleration to and from standing still, and the turn time: not read",
     "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
     "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route"
+    "cooldowns the travel skills share: one travel skill per route",
+    "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
@@ -910,11 +1257,11 @@
     ],
     "armour_permyriad": -500,
     "base_units_per_s": 37,
-    "final": "-5",
+    "final": -5,
     "increased": "3",
     "metres_per_s": 3.626,
-    "rounded": true,
     "sprint": 0,
+    "states": 1,
     "total_percent": "-2",
     "units_per_s": 36.26
    },
@@ -936,7 +1283,7 @@
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "1c55e85bcc816f8a8a797f3500b0c87dda548a5e65da63b5f4d76dc24a2cd3e6",
+   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
    "conditions": [
     {
      "basis": "route",
@@ -985,7 +1332,7 @@
     ]
    ],
    "coverage": "1/3",
-   "digest": "c4a892967dfd483a9951a3da1fb1baaf39c1f69434a9b073fd59d7d36e85954c",
+   "digest": "f417032a014cc821bbefcf3f4f71c933a361b508982e66560b347a4bb7a73978",
    "dps": 170.430797282,
    "moved": [
     [
@@ -1013,7 +1360,8 @@
     "acceleration to and from standing still, and the turn time: not read",
     "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
     "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route"
+    "cooldowns the travel skills share: one travel skill per route",
+    "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
@@ -1066,11 +1414,11 @@
     ],
     "armour_permyriad": -500,
     "base_units_per_s": 37,
-    "final": "-5",
+    "final": -5,
     "increased": "3",
     "metres_per_s": 3.626,
-    "rounded": true,
     "sprint": 0,
+    "states": 1,
     "total_percent": "-2",
     "units_per_s": 36.26
    },
@@ -1092,11 +1440,11 @@
     "usable_while_moving": true,
     "use_s": 1.2
    },
-   "community_digest": "615e1dc9002de7218e371f85f5c88c0268c221af9eea67ec66cabf7d39bf2aec",
+   "community_digest": "d80c7f9c9fd2dba6f62f391c7e6ffbe6bc6d96e38069405300278a3c545d9191",
    "conditions": [],
    "consumed": [],
    "coverage": "1",
-   "digest": "4812b9737b6a857a38a47cc07ca84de4a70459b2e5b1fabe13a82182802d165e",
+   "digest": "25da5983e6c44de22a17595fda64fbddc735df4ff9ecd5a41727f444b05f8082",
    "dps": 292.216184854,
    "moved": [],
    "not_modelled": [
@@ -1105,7 +1453,8 @@
     "acceleration to and from standing still, and the turn time: not read",
     "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
     "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route"
+    "cooldowns the travel skills share: one travel skill per route",
+    "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": true,
    "reasons": [],
@@ -1125,11 +1474,11 @@
    "speed": {
     "armour": [],
     "base_units_per_s": 37,
-    "final": "0",
+    "final": 0,
     "increased": "0",
     "metres_per_s": 3.7,
-    "rounded": true,
     "sprint": 0,
+    "states": 1,
     "total_percent": "0",
     "units_per_s": 37.0
    },
@@ -1151,7 +1500,7 @@
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "1c55e85bcc816f8a8a797f3500b0c87dda548a5e65da63b5f4d76dc24a2cd3e6",
+   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
    "conditions": [
     {
      "basis": "route",
@@ -1195,7 +1544,7 @@
     ]
    ],
    "coverage": "5/18",
-   "digest": "ff7e6b993ebdbf41e681a2d7e571475a660ac3142a9e0e2cb993b1da8d988411",
+   "digest": "a6a5094c897327a6f94993bc7b0f5f1910f42f683555eabd5e76968f8663909b",
    "dps": 306.697064388,
    "moved": [
     [
@@ -1217,7 +1566,8 @@
     "acceleration to and from standing still, and the turn time: not read",
     "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
     "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route"
+    "cooldowns the travel skills share: one travel skill per route",
+    "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
@@ -1276,11 +1626,11 @@
     ],
     "armour_permyriad": -500,
     "base_units_per_s": 37,
-    "final": "-5",
+    "final": -5,
     "increased": "3",
     "metres_per_s": 3.626,
-    "rounded": true,
     "sprint": 0,
+    "states": 1,
     "total_percent": "-2",
     "units_per_s": 36.26
    },
@@ -1302,7 +1652,7 @@
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "1c55e85bcc816f8a8a797f3500b0c87dda548a5e65da63b5f4d76dc24a2cd3e6",
+   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
    "conditions": [
     {
      "basis": "route",
@@ -1351,7 +1701,7 @@
     ]
    ],
    "coverage": "5/18",
-   "digest": "dd0f87b01d3d16beabfafa52420e993e85ace67316cd48761b1d15806ba7a159",
+   "digest": "0606c9a03ddf945b7fb3cca61b68a438f0b6ee9c980c1bc6eb4b977890195fa7",
    "dps": 307.677535827,
    "moved": [
     [
@@ -1373,7 +1723,8 @@
     "acceleration to and from standing still, and the turn time: not read",
     "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
     "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route"
+    "cooldowns the travel skills share: one travel skill per route",
+    "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
@@ -1432,11 +1783,11 @@
     ],
     "armour_permyriad": -500,
     "base_units_per_s": 37,
-    "final": "-5",
+    "final": -5,
     "increased": "33",
     "metres_per_s": 4.662,
-    "rounded": true,
     "sprint": 0,
+    "states": 1,
     "total_percent": "26",
     "units_per_s": 46.62
    },
@@ -1458,7 +1809,7 @@
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "1c55e85bcc816f8a8a797f3500b0c87dda548a5e65da63b5f4d76dc24a2cd3e6",
+   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
    "conditions": [
     {
      "basis": "route",
@@ -1502,8 +1853,8 @@
     ]
    ],
    "coverage": "5/18",
-   "digest": "ebae8bbe9eb911d6c6b5be93aa276eec1955e5b88932b7cbd51077be32a54e3c",
-   "dps": 308.480411684,
+   "digest": "d08eeb306689ca344a1d858868f0c57e0855bacae15b5ed828bf5229b60a04f2",
+   "dps": 307.351265383,
    "moved": [
     [
      "passive:1546",
@@ -1524,19 +1875,20 @@
     "acceleration to and from standing still, and the turn time: not read",
     "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
     "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route"
+    "cooldowns the travel skills share: one travel skill per route",
+    "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
    "route": {
-    "contact_share": 0.990933332404,
+    "contact_share": 0.987306169496,
     "fight_s": 105.864741053,
-    "leg_s": 0.96862259639,
+    "leg_s": 1.36110673747,
     "life": 32956,
     "moved_while_attacking_units": 0.0,
     "moving_apart_s": 0.0,
-    "route_dps": 308.480411684,
-    "stop_s": 106.833363649
+    "route_dps": 307.351265383,
+    "stop_s": 107.22584779
    },
    "rule": "client-score/1+round3+mages-legacy+options+movement",
    "schema": "evaluation.movement_score/1",
@@ -1583,26 +1935,28 @@
     ],
     "armour_permyriad": -500,
     "base_units_per_s": 37,
-    "final": "-5",
+    "final": -5,
     "increased": "3",
     "metres_per_s": 3.626,
-    "rounded": true,
     "sprint": 0,
+    "states": 1,
     "total_percent": "-2",
     "units_per_s": 36.26
    },
    "status": "scored",
    "travel": {
-    "average_units_per_s": 61.9436302886,
+    "animation_ms": 1000,
+    "average_units_per_s": 44.0817743006,
     "base_units": 46,
     "first_roll": {
-     "seconds": 0.742610657233,
+     "seconds": 0.990147542977,
      "units": 46
     },
     "leg_units": 60,
+    "lock_end_ms": 800,
     "mode": "roll",
-    "roll_ms": 750,
-    "rolls": 2
+    "rolls": 1,
+    "walked_units": 14.0
    }
   },
   "single_modifier": {
@@ -1616,7 +1970,7 @@
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "1c55e85bcc816f8a8a797f3500b0c87dda548a5e65da63b5f4d76dc24a2cd3e6",
+   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
    "conditions": [
     {
      "basis": "route",
@@ -1655,7 +2009,7 @@
     ]
    ],
    "coverage": "1/6",
-   "digest": "f32b71ec3bfa00034438ea964e29d2db382cc185dcc665775277bb1a74dc258c",
+   "digest": "9013dfdbcf88773ec249a3622775e8cd0e13d1f277dfb298333dc352d247bb71",
    "dps": 307.534277133,
    "moved": [],
    "not_modelled": [
@@ -1664,7 +2018,8 @@
     "acceleration to and from standing still, and the turn time: not read",
     "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
     "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route"
+    "cooldowns the travel skills share: one travel skill per route",
+    "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
@@ -1758,7 +2113,7 @@
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "1c55e85bcc816f8a8a797f3500b0c87dda548a5e65da63b5f4d76dc24a2cd3e6",
+   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
    "conditions": [
     {
      "basis": "route",
@@ -1807,7 +2162,7 @@
     ]
    ],
    "coverage": "1/3",
-   "digest": "1e8e7523105643d4c6f01b9590ec5d050ebb1b6fddd7cc7abea00b4e4ef30ae6",
+   "digest": "40b87d7c126ca38b7471adf81bf641fe60cc183c0bf64c2b08597ace56b0ee83",
    "dps": 308.197023206,
    "moved": [
     [
@@ -1835,7 +2190,8 @@
     "acceleration to and from standing still, and the turn time: not read",
     "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
     "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route"
+    "cooldowns the travel skills share: one travel skill per route",
+    "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
@@ -1888,11 +2244,11 @@
     ],
     "armour_permyriad": -500,
     "base_units_per_s": 37,
-    "final": "-5",
+    "final": -5,
     "increased": "3",
     "metres_per_s": 3.626,
-    "rounded": true,
     "sprint": 0,
+    "states": 1,
     "total_percent": "-2",
     "units_per_s": 36.26
    },
@@ -1905,8 +2261,8 @@
   }
  },
  "snapshots": {
-  "conditions": "e2406430f9c0f22736ea85b0add54b3913264264a47c62a3a7c4de4828c02106",
-  "movement": "a1d371d37fd77f1c8cb89258c031a7f10412b2a776589f970d59b23cac16c57b",
-  "uptime": "800cff61a54871bc1fd37ca60e00bc7efaec36dbfa0b1b83c2d1e6a3fc83436a"
+  "conditions": "19b5090ca82f21d4b37c4233ec79114c228f6d47c6bc9034cd19ce144e9cc9f5",
+  "movement": "97a2ed7d0b31d8632a0379f49b0d0c1eb27d2bf3af526bc9beb28ebe629e2ee5",
+  "uptime": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f"
  }
 }

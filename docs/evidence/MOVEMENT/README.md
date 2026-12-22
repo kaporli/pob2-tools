@@ -43,22 +43,21 @@ Nothing here is recorded as server-side.
 
 ## Coverage
 
-Measured offline with one cached client collection (taken at a168bd1) for both sides: main at 00d4ba2 and this branch on top of it.
+Measured offline with one cached client collection (taken at a168bd1) for both sides: main at 116ce3d and this branch with it merged.
 
 | | Before | After |
 |---|---|---|
 | Movement and travel | 7 of 576 (1.22%) | 121 of 576 (21.01%) |
-| Charges and resource economy | 108 modeled | 118 |
 | Damage taken, reflect and thorns | 437 modeled | 438 |
-| Item properties | 284 modeled | 285 |
-| Overall | 8,885 of 28,867 (30.78%) | 9,011 (31.22%) |
-| Balanced | 25.77% | 26.08% |
-| Families mean | 25.34% | 25.95% |
-| Partial | 1,242 | 1,642 |
-| Modeled, declared | 231 | 259 |
+| Item properties | 288 modeled | 289 |
+| Overall | 9,214 of 28,867 (31.92%) | 9,330 (32.32%) |
+| Balanced | 26.79% | 27.08% |
+| Families mean | 26.65% | 27.23% |
+| Partial | 1,421 | 1,833 |
+| Modeled, declared | 230 | 256 |
 
-The recorded map of main at 00d4ba2 counts 8,891; the cached collection predates #369, and the cause of the 6 units was not checked. The gain was
-also 126 on the code before #369 (8,860 to 8,986). `COVERAGE-MAP` is not regenerated here.
+Sprint stats are partial and movement speed per charge is declared (`Build.counts`), so neither counts as modeled. `COVERAGE-MAP` is not
+regenerated here.
 
 ## Default unchanged
 
