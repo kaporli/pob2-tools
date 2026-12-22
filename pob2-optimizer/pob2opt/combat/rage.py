@@ -1,0 +1,309 @@
+"""Rage from the build's own sources (#363, opt-in: `ClientScorer.score_uptime` with a `catalog.charge_sources/4` snapshot).
+
+Client rules (docs/specs/charges-economy.md):
+* GameConstants: base maximum 30 (`BaseMaximumRage`), loss 300 per minute (`BaseRageLossPerMinute`, one Rage every 0.2 s), loss delay
+  4000 ms (`BaseRageLossDelayMs`).
+* KeywordPopups `Rage`: 1% more Attack damage per 1 Rage; the loss is paused for the delay upon gaining Rage or after taking damage;
+  only one Hit every 0.5 seconds can cause you to gain Rage.
+* Executable (static reading, build 27491293): the maximum is trunc((base + `maximum_rage` + `maximum_rage_+_while_wielding_axe` with an
+  axe + ...) x 2 per doubling (`maximum_rage_is_doubled`, the Druidic Rage keystone)), function 0x27d5fe0 (the doublings read as one
+  multiplicative factor); the base values are global fields 0x1cc, 0x1d0, 0x1d4, taken as the GameConstants rows; the loss per minute is
+  max(0, trunc(base x (100 + `virtual_rage_decay_speed_+%`) / 100)), 0 with `no_inherent_rage_loss`, function 0x27d6f10; the delay is
+  max(0, trunc((base + `rage_loss_delay_ms_+`) x 100 / (100 + `rage_loss_delay_recovery_rate_+%`))), function 0x27d6b00; the Rage that
+  per-Rage effects use is trunc(Rage x max(0, (100 + `rage_effect_+%`) / 100)), 0 with the Druidic Rage keystone, function 0x27bdeb0,
+  and `attack_damage_+%_final_from_rage` equals it (function 0x27be500).
+* Rage per Hit: `base_gain_x_rage_on_hit` on any Hit, `gain_x_rage_on_attack_hit` on an Attack Hit, `gain_x_rage_on_melee_hit` on a
+  Melee Hit (the sum the executable forms in function 0x27be0ea); the stat texts give the axe and main hand weapon ones.
+
+Engine choices:
+1. Hits dealt and hits taken are Poisson streams (the hits of the skill at its landed hit rate, the enemy's at its hit rate: an upper
+   bound, evasion is not applied). After a Rage gain no Hit, dealt or taken, grants Rage for the 0.5 s gate, so the gap between two
+   gains is 0.5 s plus an exponential wait (a dead time that does not extend).
+2. The state is read at the gains. Within a gap the loss delay restarts at each hit taken; after each restart Rage stays for the delay,
+   then one Rage is lost every 60 / loss per minute seconds, the first a full interval after the delay. When the delay plus one
+   interval is shorter than the gate, losses within the gate are not counted (noted in the report).
+3. A gain at the maximum is lost; "gain up to your maximum Rage" (chance per Hit gain, only when the Hit grants Rage) sets the maximum;
+   "lose all Rage on reaching maximum" empties it on the gain that reaches the maximum.
+4. Under choices 1 to 3 the count is the time average over the gaps, computed in closed form per gap and solved as a float linear
+   system over the gains.
+5. Druidic Rage (keystone): its regeneration per Rage spent is not modelled; with it, Rage is reported and not weighted.
+6. A Rage count declared in the scenario (`Scenario.counts["rage"]`, #357) replaces the derived one.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+SCHEMA = "combat.rage/1"
+READER = "combat/rage.py (opt-in Rage model, score_uptime)"
+MAX_RAGE = 1000  # engine guard on the state count, not a game value
+
+
+@dataclass
+class RageState:
+    maximum: int
+    dist: list
+    basis: str  # "sources" or "no source"
+    gains_per_s: float
+    rage_per_gain: int
+    resets_per_s: float
+    loss_per_minute: float
+    delay_s: float
+    effect_pct: int
+    more_per_rage_pct: float
+    parts: list = field(default_factory=list)
+    notes: list = field(default_factory=list)
+
+    @property
+    def average(self):
+        return sum(k * p for k, p in enumerate(self.dist))
+
+    @property
+    def at_max(self):
+        return self.dist[-1] if self.maximum > 0 else 0.0
+
+    @property
+    def at_least_one(self):
+        return 1.0 - self.dist[0]
+
+    def effective(self, k):
+        """The Rage per-Rage effects use (executable function 0x27bdeb0): trunc(k x max(0, (100 + effect) / 100))."""
+        return math.trunc(k * max(0.0, (100 + self.effect_pct) / 100) + 1e-9)
+
+    def more_pct(self, k):
+        """The more Attack damage of k Rage, in percent (KeywordPopups `Rage`)."""
+        return self.more_per_rage_pct * self.effective(k)
+
+    def expected_multiplier(self):
+        return sum(p * (100 + self.more_pct(k)) / 100 for k, p in enumerate(self.dist))
+
+    def as_dict(self):
+        from .uptime import sig
+        return {"schema": SCHEMA, "maximum": self.maximum, "basis": self.basis, "gains_per_s": sig(self.gains_per_s),
+                "rage_per_gain": self.rage_per_gain, "resets_per_s": sig(self.resets_per_s),
+                "loss_per_minute": sig(self.loss_per_minute), "loss_delay_s": sig(self.delay_s), "effect_pct": self.effect_pct,
+                "distribution": [sig(p) for p in self.dist], "average": sig(self.average), "at_maximum": sig(self.at_max),
+                "expected_attack_multiplier": sig(self.expected_multiplier()), "parts": [list(p) for p in self.parts],
+                "notes": list(self.notes)}
+
+
+def _solve(a, b):
+    """x with x a = b for a square matrix a (rows), by Gaussian elimination with partial pivoting on the transpose."""
+    n = len(a)
+    m = [[a[j][i] for j in range(n)] + [b[i]] for i in range(n)]
+    for c in range(n):
+        piv = max(range(c, n), key=lambda r: abs(m[r][c]))
+        if abs(m[piv][c]) < 1e-300:
+            raise ValueError("the Rage chain has no unique stationary distribution")
+        m[c], m[piv] = m[piv], m[c]
+        inv = 1.0 / m[c][c]
+        m[c] = [x * inv for x in m[c]]
+        for r in range(n):
+            if r != c and m[r][c]:
+                f = m[r][c]
+                m[r] = [x - f * y for x, y in zip(m[r], m[c])]
+    return [m[i][n] for i in range(n)]
+
+
+def _capped_convolve(a, b, cap):
+    out = [0.0] * (cap + 1)
+    for i, x in enumerate(a):
+        if x:
+            for j, y in enumerate(b):
+                out[min(cap, i + j)] += x * y
+    return out
+
+
+def _losses(kappa, start, delay_s, tau, cap):
+    """P(j losses) in one stretch between two resets of the loss delay, j in 0..cap: an exponential stretch (hazard `kappa`) that starts
+    with the delay already running for an age whose mean of exp(kappa x age) is `start`. The first loss falls at delay + tau after
+    the reset, then one per tau: P(at least j) = start x exp(-kappa (delay + j tau))."""
+    reach = [1.0] + [min(1.0, start * math.exp(-kappa * (delay_s + j * tau))) for j in range(1, cap + 1)]
+    return [reach[j] - reach[j + 1] for j in range(cap)] + [reach[cap]]
+
+
+def gap_losses(maximum, gain_rate, taken_rate, granting_taken, delay_s, tau, lockout_s):
+    """(P(N = n) for n in 0..maximum, the expected time spent with n losses) over one gap between two Rage gains.
+
+    A gap is the lockout (`lockout_s`, no gain) and then an exponential wait for the next gain (hazard `gain_rate`, the Rage-granting
+    hits dealt and taken). Hits taken reset the delay at `taken_rate`; after the lockout a hit taken that grants Rage is a gain, so only
+    a non-granting hit taken resets within the wait. The losses of the stretches between resets add up. With the delay plus one loss
+    interval at least the lockout no loss falls in the lockout (the engine does not count one that would)."""
+    m = maximum
+    if tau is None or m <= 0:
+        return [1.0] + [0.0] * m, [lockout_s + 1.0 / gain_rate] + [0.0] * m
+    rho0 = taken_rate
+    rho = 0.0 if granting_taken else taken_rate
+    kappa = gain_rate + rho
+    # E[exp(kappa x age)] at the end of the lockout: the age is the lockout when no hit is taken in it, else the time since the last one.
+    if rho0 > 0:
+        k = kappa - rho0
+        start = math.exp(k * lockout_s) + (rho0 * (math.exp(k * lockout_s) - 1) / k if abs(k) > 1e-12 else rho0 * lockout_s)
+    else:
+        start = math.exp(kappa * lockout_s)
+    first = _losses(kappa, start, delay_s, tau, m)
+    fresh = _losses(kappa, 1.0, delay_s, tau, m)
+    c = rho / kappa
+    # S = sum over further stretches c^i fresh^(*i): S = e0 + c fresh * S, solved in order of n (fresh[0] > 0)
+    s = [0.0] * (m + 1)
+    for n in range(m):
+        acc = (1.0 if n == 0 else 0.0) + c * sum(fresh[j] * s[n - j] for j in range(1, n + 1))
+        s[n] = acc / (1 - c * fresh[0])
+    s[m] = max(0.0, 1 / (1 - c) - sum(s[:m]))  # m or more losses: the rest of the total mass
+    total = _capped_convolve(first, s, m)
+    norm = sum(total)
+    dist = [x / norm for x in total]
+    # time with n losses: the lockout at 0 (no loss in it), then the wait: memoryless, so its time splits as the loss count does
+    time = [x / gain_rate for x in dist]
+    time[0] += lockout_s
+    return dist, time
+
+
+def distribution(maximum, hit_rate, gain, to_max, taken_rate, when_hit, loss_per_minute, delay_s, lockout_s=0.0, lose_all=False):
+    """P(Rage = k), k in 0..maximum, under the engine choices of this module.
+
+    hit_rate: hits dealt per second (Poisson), each granting `gain` Rage, or with chance `to_max` the maximum (only when `gain` > 0:
+    "if you would gain Rage on Hit"). taken_rate: hits taken per second, each granting `when_hit` Rage and resetting the loss delay.
+    lockout_s: after a gain no Hit, dealt or taken, grants Rage for this long (one Rage-granting Hit every 0.5 s)."""
+    m = maximum
+    dealt = hit_rate if gain > 0 else 0.0
+    taken = taken_rate if when_hit > 0 else 0.0
+    lam = dealt + taken
+    if m <= 0 or lam <= 0:
+        return [1.0] + [0.0] * max(0, m)
+    tau = 60.0 / loss_per_minute if loss_per_minute > 0 else None
+    losses, time = gap_losses(m, lam, taken_rate, taken > 0, delay_s, tau, lockout_s)
+
+    def after(level, add, full):
+        new = m if full else min(m, level + add)
+        return 0 if lose_all and new >= m else new
+
+    pd, pt = dealt / lam, taken / lam
+    rows = []
+    for r in range(m + 1):
+        row = [0.0] * (m + 1)
+        for n, p in enumerate(losses):
+            if p <= 0:
+                continue
+            level = max(0, r - n)
+            if pd:
+                row[after(level, gain, True)] += p * pd * to_max
+                row[after(level, gain, False)] += p * pd * (1 - to_max)
+            if pt:
+                row[after(level, when_hit, False)] += p * pt
+        rows.append(row)
+    a = [[rows[i][j] - (1.0 if i == j else 0.0) for j in range(m + 1)] for i in range(m + 1)]
+    for i in range(m + 1):  # replace one balance equation by the normalisation
+        a[i][m] = 1.0
+    pi = _solve(a, [0.0] * m + [1.0])
+    pi = [max(0.0, x) for x in pi]
+    total = sum(pi)
+    pi = [x / total for x in pi]
+    out = [0.0] * (m + 1)  # time average over a gap: after a gain at level R the level is max(0, R - losses so far)
+    for r, w in enumerate(pi):
+        if w <= 0:
+            continue
+        for n, t in enumerate(time):
+            out[max(0, r - n)] += w * t
+    s = sum(out)
+    return [x / s for x in out]
+
+
+def state(stats, snapshot, hit_events_per_s, enemy_hits_per_s, attack, melee, axe, declared=None):
+    """The `RageState` of a build from its raw stats [(source, stat id, value)] and the event rates.
+
+    hit_events_per_s: the skill's landed hits per second; enemy_hits_per_s: hits taken per second. attack, melee: the skill's types;
+    axe: an axe is wielded (Weapon 1). declared: a fixed Rage count (`Scenario.counts["rage"]`), used as stated."""
+    rule = snapshot["rage"]
+    roles = rule["stats"]
+    base_max, inc_max, doubled, per_hit, when_hit, speed, delay_add, delay_speed, effect, to_max = rule["maximum"], 0, 0, 0, 0, 0, 0, 0, 0, 0
+    no_loss = lose_all = druidic = False
+    parts, notes = [("GameConstants.BaseMaximumRage", rule["maximum"])], []
+    for source, stat, value in stats:
+        r = roles.get(stat)
+        if not r:
+            continue
+        role, scope = r["role"], r["scope"]
+        used = True
+        if role == "hit":
+            ok = (scope == "any" or (scope == "attack" and attack) or (scope == "melee" and melee)
+                  or (scope == "melee_axe" and melee and axe) or (scope == "main_hand" and attack and source.startswith("item:Weapon 1:")))
+            if ok:
+                per_hit += value
+            used = ok
+        elif role == "when_hit":
+            when_hit += value
+        elif role == "maximum":
+            if scope == "axe" and not axe:
+                used = False
+            else:
+                inc_max += value
+        elif role == "doubled":
+            doubled += 1 if value else 0
+        elif role == "loss_speed":
+            speed += value
+        elif role == "no_loss":
+            no_loss = no_loss or bool(value)
+        elif role == "delay":
+            delay_add += value
+        elif role == "delay_speed":
+            delay_speed += value
+        elif role == "effect":
+            effect += value
+        elif role == "to_maximum":
+            to_max += value
+        elif role == "lose_all":
+            lose_all = lose_all or bool(value)
+        elif role == "druidic":
+            druidic = druidic or bool(value)
+            if druidic:
+                doubled += 1
+        if used:
+            parts.append((source, stat, value))
+    maximum = math.trunc((base_max + inc_max) * 2 ** doubled)
+    maximum = max(0, min(maximum, MAX_RAGE))
+    loss = 0.0 if no_loss else max(0, math.trunc(rule["loss_per_minute"] * (100 + speed) / 100))
+    delay = max(0, math.trunc((rule["loss_delay_ms"] + delay_add) * 100 / (100 + delay_speed))) / 1000 if delay_speed > -100 else math.inf
+    lockout = rule["hit_interval_s"]
+    hits = hit_events_per_s or 0.0
+    hits_taken = enemy_hits_per_s or 0.0
+    dealt = hits if per_hit > 0 else 0.0  # "gain up to your maximum" needs a Rage gain on Hit to replace
+    taken = hits_taken if when_hit > 0 else 0.0
+    if declared is not None:
+        k = min(declared, maximum)
+        dist = [0.0] * (maximum + 1)
+        dist[k] = 1.0
+        basis = "declared"
+    else:
+        if math.isfinite(delay) and loss and delay + 60.0 / loss < lockout:
+            notes.append("the loss delay plus one loss interval is shorter than the Rage gate: losses within the gate are not counted")
+        dist = distribution(maximum, hits, per_hit, min(1.0, to_max / 100), hits_taken, when_hit, loss,
+                            delay if math.isfinite(delay) else 1e12, lockout, lose_all)
+        basis = "sources" if dealt + taken > 0 and maximum > 0 else "no source"
+    gains = 1.0 / (lockout + 1.0 / (dealt + taken)) if dealt + taken > 0 else 0.0
+    if druidic:
+        notes.append("keystone_druidic_rage: No Rage effect and the Rage regeneration per Rage spent are not modelled; Rage is "
+                     "reported, not weighted")
+    out = RageState(maximum, dist, basis, gains, per_hit, gains + hits_taken, loss, delay, effect,
+                    rule["more_attack_damage_pct"], parts, notes)
+    out.druidic = druidic
+    return out
+
+
+# Coverage claims (scripts/coverage_map.py): the stats score_uptime reads as numbers that change the score through the Rage count.
+MODELED = ("base_gain_x_rage_on_hit", "gain_x_rage_when_hit", "maximum_rage", "maximum_rage_is_doubled", "rage_decay_speed_+%",
+           "no_inherent_rage_loss", "rage_loss_delay_ms_+", "rage_loss_delay_recovery_rate_+%", "rage_effect_+%",
+           "gain_max_rage_on_rage_gain_from_hit_%_chance", "lose_all_rage_on_reaching_maximum_rage")
+PARTIAL = {"gain_x_rage_on_attack_hit": "read only for an Attack skill",
+           "gain_x_rage_on_melee_hit": "read only for a Melee skill",
+           "local_gain_X_rage_on_hit": "an item-local stat: read from the main hand weapon (Weapon 1) only, for an Attack",
+           "gain_x_rage_on_hit_with_axes": "read only for a Melee skill with an axe in the main hand (Weapon 1)",
+           "maximum_rage_+_while_wielding_axe": "read only with an axe in the main hand (Weapon 1); an off hand axe is not read"}
+
+
+def claims():
+    return {s: READER for s in MODELED}
+
+
+def partial_claims():
+    return {s: (READER, why) for s, why in PARTIAL.items()}
