@@ -5,8 +5,8 @@ Kind: independently measured on the client files and executable (build 27491293)
 
 * `parity.json`: 225 scenarios (12 deployers x levels 1, 10, 20 x mod and support variants), 123 compared, 102 without an oracle row (reason
   in each row and in the spec); 684 compared fields, 0 differences. Rounding: half a point of average damage.
-* `claims.json`: every stat the model claims, scored with and without it (`scripts/check_deployables_claims.py`), and War Banner per enemy
-  rarity.
+* `claims.json`: every stat the model claims, scored with and without it (`scripts/check_deployables_claims.py`) on eight deployers, four of them
+  with a socketed skill, and War Banner per enemy rarity.
 * `exe-stat-reads.json`: the functions of the executable that read each stat, from the stat index of #374.
 * `trap-rearm.json`: the length of the rearm animation of every player trap model and of the model of traps with legs
   (`scripts/trap_rearm_animation.mjs`, needs the game files).
@@ -30,18 +30,19 @@ python scripts/check_deployables_claims.py --install $game --tools $tools --json
 
 ## Coverage
 
-One cached collection of the live client, scored with main at 116ce3d and with this change (the first equals the committed record):
+One cached collection of the live client, scored with main at 3efb4eb and with this change (the collection predates the last merges, so the
+committed record can differ by a few units):
 
 | | Before | After |
 |---|---|---|
-| overall modeled | 9220 / 28867 (31.94%) | 9157 (31.72%) |
-| overall partial | 1422 | 1711 |
-| overall missing | 17222 | 17027 |
-| totems, ballistae and banners: modeled, partial of 683 | 45, 1 | 15, 161 of 673 |
-| traps and mines: modeled, partial of 637 | 2, 0 | 2, 49 of 637 |
+| overall modeled | 9273 / 28867 (32.12%) | 9396 (32.55%) |
+| overall partial | 2123 | 1965 |
+| overall modeled, input declared | 256 | 320 |
+| overall missing | 16473 | 16444 |
+| totems, ballistae and banners: modeled, declared, partial of 673 | 15, 0, 161 | 101, 56, 48 |
+| traps and mines: modeled, partial of 637 | 2, 49 | 2, 49 |
 
-Two units become modeled (`base_number_of_totems_allowed`, `base_totem_duration`) and 65 go from modeled to partial: `totem_damage_+%` 29,
-`summon_totem_cast_speed_+%` 27, `number_of_additional_totems_allowed` 6, `totem_duration_+%` 3. What is missing for them: the scorer refuses
-Spell Totem, Mortar Cannon and Ancestral Warrior Totem, whose skill is a socketed gem, and Izaro's Prototype, whose pulse has no hit. It also
-refuses the bow totem with a socketed skill, whose gem the client marks unused. 10 units change family because a conditional unit is filed by
-its open condition and a partial one by its stat.
+The scorer reads all 10 totems of the client, 4 of them ballistae, so the 65 units that #394 made partial are modeled again: `totem_damage_+%` 29,
+`summon_totem_cast_speed_+%` 27, `number_of_additional_totems_allowed` 6, `totem_duration_+%` 3 (and one on a support). The other new modeled units
+are totem and ballista stats that were partial for the same reason, and the own stats of the four totems with a socketed skill. Trap stats stay
+partial: 7 of 9 traps are scored.
