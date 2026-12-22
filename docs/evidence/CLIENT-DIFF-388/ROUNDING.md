@@ -1,6 +1,7 @@
-# Rounding: measured, not applied (#388)
+# Rounding (#388)
 
-The 45 scored cases of the default parity check, run once per variant with the rule patched in memory. No engine code changed.
+The 45 scored cases of the default parity check, run once per variant with the rule patched in memory. The accuracy and "more" roundings are applied,
+they move no case. The minimum and maximum per damage type are not: they change the digest.
 
 | Variant | Client function | Cases that move | Digest |
 |---|---|---|---|
@@ -53,3 +54,22 @@ the DPS difference against the parity reference: 34 cases come closer and 2 move
 | bow_shot_aspd_crit | 12.876 to 12.868 | -0.008 | 15.864 to 15.854 | -0.06% | +0.06% | -0.00% |
 | fireball_witch_ring_amulet | 18.861 to 18.872 | +0.011 | 15.718 to 15.727 | +0.06% | -0.06% | -0.00% |
 | mace_strike_phys_pct | 29.909 to 29.925 | +0.016 | 43.347 to 43.370 | +0.05% | -0.10% | -0.05% |
+
+## Sheet or hit?
+
+Known: 0x2691a10 and its siblings round the scaled part of each damage type to a whole number, 0x2699570 adds the whole unscalable part and stores
+the result as a stat (`main_hand_minimum_fire_damage` and siblings). That stat feeds the total damage, the average hit (0x275b560), the mitigated
+estimates, the ailment displays, and one stat that is no display: `minimum_unscalable_added_fire_damage_to_add_to_oil_ground_ignite` (0x2707c30),
+which no other function in the executable reads. The stat index holds no reader of the damage stats that rolls a hit.
+
+Inferred: the server rolls a hit between these whole numbers. The client holds the values and an effect built on them, not the roll. Nothing found
+says otherwise.
+
+## The two cases that move away
+
+Both miss rows the default score lists as unapplied; both are unranked and already allowed mismatches in `check_client_score.py`. No arithmetic is wrong.
+
+* `spell_focus_final`: five passives gain elemental damage as extra damage. The engine's 1.11 to 11.1 lightning rounds to 1 to 11. With 6% gained
+  as each element the reference has 1 to 12 lightning, 0 to 1 fire, 0 to 1 cold: 7.5 x 1.09 = 8.175, its average hit.
+* `mixed_09`: Avatar of Fire converts 75% of the damage to fire and the rest is not dealt. 16.98 to 28.3 physical becomes 13 to 21 fire:
+  17 x 1.0405 = 17.6885, the reference's average hit. The keystone is modeled on the opt-in keystone path only.

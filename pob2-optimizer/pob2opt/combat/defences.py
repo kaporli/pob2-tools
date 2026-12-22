@@ -63,16 +63,17 @@ def _mores(rows):
     out = {}
     for r in rows:
         if r["kind"] == "MORE":
-            out[r["name"]] = out.get(r["name"], 1.0) * (1 + r["value"] / 100)
+            out[r["name"]] = out.get(r["name"], 1.0) * max(0.0, 1 + r["value"] / 100)  # the client clamps each factor at 0
     return out
 
 
 def more_factor(mores, names):
-    """The product over the names of round(product, 2), each name rounded on its own. No high-precision names are
-    modeled."""
+    """The product over the names of the name's own product, rounded as the client does (functions 0x26460a0 Life, 0x2648a40 Mana,
+    #388): product x 100 - 100 is rounded half away from zero to a whole percent. No high-precision names are modeled."""
     result = 1.0
     for n in names:
-        result *= math.floor(mores.get(n, 1.0) * 10 ** 2 + 0.5) / 10 ** 2
+        percent = round(mores.get(n, 1.0) * 100 - 100, 9)
+        result *= (100 + math.floor(abs(percent) + 0.5) * (1 if percent >= 0 else -1)) / 100
     return result
 
 

@@ -30,6 +30,10 @@ CRIT, STR = 200, 201
 
 @pytest.fixture(scope="module")
 def scorer():
+    return make()
+
+
+def make(implicit=None):
     nodes = [(NODE[s], [(s, 20 if s == hits.DOUBLE_PER_STR else 1)]) for s in TEXT] + [
         (CRIT, [("critical_strike_chance_+%", 100), ("base_critical_strike_multiplier_+", 50)]), (STR, [("base_strength", 1000)])]
     pas = passive_snapshot(*nodes, extra={s: entry(s, t, semantic=4) for s, t in TEXT.items()})
@@ -38,7 +42,13 @@ def scorer():
                             ("Chilled", hits.DOUBLE_CHILLED, "Attacks with this Weapon deal Double Damage to Chilled Enemies")):
         gears["mods"].append({"id": mod, "level": 1, "granted": False, "stats": [[stat, [1, 1]]]})
         gears["stat_text"].update(stat_text({stat}, {stat: entry(stat, text, local=True)}))
-    args = damage(True)
+    args = list(damage(True))
+    if implicit:
+        at = next(i for i, a in enumerate(args) if isinstance(a, dict) and "weapons" in a and "implicits" in a)
+        args[at] = copy.deepcopy(args[at])
+        next(w for w in args[at]["weapons"] if w["base_id"] == "bow1")["implicit_rows"] = [0]
+        args[at]["implicits"].append({"mod_row": 0, "granted": False, "stats": [{"stat_id": implicit, "min": 1, "max": 1}]})
+        args[at + 1] = content_hash(args[at])
     engine = DamageReplay(*args, passives=(pas, content_hash(pas)), gear=(gears, content_hash(gears)), conversions=conversions2(),
                           class_base=class_with(camp.SNAPSHOT))
     return cs.ClientScorer(engine, args[0], None, {"damage": "t"}, F(0))
@@ -78,6 +88,9 @@ def test_a_weapon_that_rolls_twice(scorer):
     assert not [r for r in twice.refused if r[1] == hits.TWICE] and hits.TWICE in [a[1] for a in twice.applied]
     off = score(scorer, hits.NO_REROLL, nodes=(CRIT,), mod="Twice")
     assert off.average_hit == plain.average_hit and not off.unapplied
+    base = make(implicit=hits.TWICE)  # the implicit of the weapon base (a flail) counts as the modifier does
+    assert score(base, nodes=(CRIT,)).average_hit == twice.average_hit
+    assert score(base, hits.NO_REROLL, nodes=(CRIT,)).average_hit == plain.average_hit
     alone = score(scorer, hits.NO_REROLL)
     assert hits.NO_REROLL in [r[1] for r in alone.unapplied]  # nothing to turn off: the row stays unread
 

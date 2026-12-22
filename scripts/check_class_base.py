@@ -103,7 +103,8 @@ def compare_accuracy(world, engine, scn, maps):
         out["fields"].append(("hit_chance", want, b.hit_pct, want == b.hit_pct))
     else:
         mine = base
-    out["fields"].append(("accuracy", hit["Accuracy"], mine, hit["Accuracy"] == mine))
+    # the client rounds the accuracy (#388), the reference truncates it
+    out["fields"].append(("accuracy", hit["Accuracy"], mine, mine - hit["Accuracy"] in ((0, 1) if attack else (0,))))
     out["status"] = "ok" if all(f[3] for f in out["fields"]) else "mismatch"
     return out
 

@@ -163,11 +163,13 @@ class Bucket:
         return x
 
     def accuracy_exact(self, base):
-        """In doubles: max(0, floor(base * (1 + inc / 100) * more)), more = 1 here. Used with a character."""
+        """In doubles: max(0, round(max(0, 1 + inc / 100) * base * more)), half up. Used with a character. The client rounds here
+        (function 0x270add0, #388) and clamps each factor at 0."""
         more = 1.0
         for v in self.acc_more:
-            more *= 1 + v / 100
-        return max(math.floor((base + self.acc_base) * (1 + self.acc_inc / 100) * more), 0)
+            more *= max(0.0, 1 + v / 100)
+        # round(.., 9): the product in doubles may lie a hair under an exact half
+        return max(math.floor(round((base + self.acc_base) * max(0.0, 1 + self.acc_inc / 100) * more, 9) + 0.5), 0)
 
     def crit_chance(self, base):
         """round(base * (1 + inc / 100), 2), then the 100 cap. base in percent."""

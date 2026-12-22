@@ -1,7 +1,8 @@
 # Differences between the engine and the client's own functions (#388)
 
 Rules read in `PathOfExileSteam.exe`, Steam build 27491293, static reading only. Functions are named by RVA; the rules below are in our own
-words. Code: `combat/client_rules.py`, `combat/rage.py`, `combat/impale.py`. Tests: `test_client_rules.py`, `test_charges_economy.py`, `test_impale.py`.
+words. Code: `combat/client_rules.py`, `combat/rage.py`, `combat/impale.py`, `combat/client_hits.py`,
+`combat/client_pools.py`. Tests: `test_client_rules.py`, `test_charges_economy.py`, `test_impale.py`, `test_client_hits.py`, `test_client_pools.py`.
 
 ## Rules
 
@@ -22,6 +23,12 @@ words. Code: `combat/client_rules.py`, `combat/rage.py`, `combat/impale.py`. Tes
 | Rage regeneration | 0x27d6680, 0x27d6920 | not read | counted against the inherent loss (a lower bound), scaled by the known Mana regeneration rate (0x27d6610) |
 | Rage cost of a use | 0x27d0460, 0x27d3550 | not read | paid from regeneration and gains: Furious Wellspring at one use a second x1.01, not x1.37 |
 | Impale magnitude: min(Impales extracted in 8 s x value, 40) is added to the increased magnitude | 0x27b9980 | not read | 5 extracted at 5%: +25%; the expectation of the minimum, 20 even chances at 4%: +36.5%, not +40% |
+| Critical chance rolled twice (`local_weapon_roll_crits_twice`, off with `critical_strike_chance_cannot_be_rerolled`): 1 - (1 - p)^2 | 0x2743980 | one roll | 10% to 19% |
+| Both rolls critical: p^2, the bonus counts twice | 0x2743bd0 | not read | 10%, bonus 150: x1.15 to x1.30 |
+| Double damage: per 500 Strength, against Full Life, item-local against Chilled | 0x27bc7b0 | not read | an expected x2 at the chance, before mitigation |
+| Part of the damage bypasses Energy Shield: all types, Chaos, hits while Energy Shield is below half (declared), or none | 0x2791bb0, 0x2791c10, 0x2791dc0, 0x27920a0 | not read | that share goes to Life in the survival run and the hits to die |
+| Accuracy: max(0, round(base x increased x more)), each factor at least 0 | 0x270add0 | rounded down | 126.5: 126 to 127 |
+| "More" product of one stat: product x 100 - 100 rounded half away from zero, each factor at least 0 | 0x26460a0 Life, 0x2648a40 Mana | half up | 5% less and 10% less: 0.86 to 0.85 |
 
 The rounding of the evade and deflect chance, their exponents and the factor 6 of the accuracy were also checked in the disassembly.
 
@@ -36,6 +43,14 @@ The rounding of the evade and deflect chance, their exponents and the factor 6 o
   doubles armour, caps physical reduction at 50% and gives enemies an accuracy falloff; only the cap could be read, so it stays unread there and is
   read from an item only. Glancing Blows (unlucky evade, lucky deflect) is read as a whole with the opt-in defence stats, else not at all.
 * Iron Grip and Iron Will: only the loss of Strength's bonus is read; the keystone row stays unapplied and lowers the coverage.
+* A double critical hit deals 1 + 2 x bonus: the client text says the Critical Damage Bonus applies twice, no function read applies it. Every
+  outcome (no, one, two critical rolls) is mitigated on its own.
+* Double damage doubles the hit before mitigation, and ailments do not see it: the function gives the chance only. "On Full Life" and
+  "against Chilled Enemies" are declared conditions.
+* Soulless Form lets damage bypass Energy Shield and regenerates Mana. The Mana is not read, so the bypass stays unread there too.
+* The "below half Energy Shield" bypass follows the declared state, the hits-to-die search does not switch it on by itself.
+* The "more" rounding was read for Life and Mana. The engine uses one function for every pool and attribute, so the others follow it unverified.
+* An explicit `HitRequest.accuracy` keeps its integer floor; the character's own accuracy is rounded.
 * Rage and Impale: see `docs/specs/charges-economy.md` (choices 8, 10 and 11) and `docs/specs/impale.md` (choice 12).
 
 ## Not read, with the search
@@ -50,8 +65,11 @@ Searched in the client tables (Stats, Mods, PassiveSkills, gem stat sets) and th
 * The keystone Elemental Overload also removes the critical damage bonus (0x274c6a0). It is not read: the tables reference
   `keystone_elemental_overload` only from two columns of one buff (`elemental_overload_from_unique`) and one ModType row, no passive, mod, skill
   or support carries it.
-* Critical chance cap (0x27403b0) and extra critical rolls (0x2743980): the player sources are the support Garukhan's Resolve, one unique mod and
-  a timeless jewel keystone (`keystone_sharp_and_brittle`). Open.
+* Critical chance cap (0x27403b0) and the support's own second roll (`attacks_roll_crits_twice`, 0x2743980): the sources are the support
+  Garukhan's Resolve, one unique mod and a timeless jewel keystone (`keystone_sharp_and_brittle`). Open: the lexicon refuses the cap's text (#379).
+* Bypass stats without a carrier in the tree, mods, skills and supports: `keystone_divine_flesh`, `%_physical_damage_bypasses_energy_shield`,
+  `base_elemental_hit_damage_bypass_energy_shield_%`. The stats for damage over time are not read: the survival model takes hits.
+* The minimum and maximum per damage type stay unrounded: see `ROUNDING.md`.
 
 ## Coverage
 
@@ -70,3 +88,14 @@ Units of one collection, main 116ce3d against this branch. The record is not reg
 Balanced 26.81% to 26.84%, mean of the families 26.66% to 26.75%. The Impale stat stays missing, as the other Impale stats: only the opt-in Impale
 model reads it. `gain_no_inherent_bonus_from_intelligence` is partial, it changes Mana only. Partial 1422 to 1437, declared 230 to 237. Glancing Blows also goes from
 refused to partial (2 units); the keystone statuses are in the cached collection, so the numbers above do not show it.
+
+Second part (critical chance rolled twice, double damage, Energy Shield bypass), the first part against it on the same collection:
+
+| Family | Before | After | Units |
+|---|---|---|---|
+| attributes and requirements | 404 (94.4%) | 405 (94.6%) | 428 |
+| block, parry and active defence | 14 (2.9%) | 16 (3.3%) | 478 |
+| damage taken, reflect and thorns | 437 (55.7%) | 439 (55.9%) | 785 |
+| all | 9234 (31.99%) | 9239 (32.01%) | 28867 |
+
+Balanced 26.84% to 26.85%. Partial 1437 to 1443, declared 237 to 241.

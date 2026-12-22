@@ -124,13 +124,16 @@ def _more(name, value):
 
 
 def test_more_rows_are_rounded_per_name_then_multiplied():
-    # ModDB.lua 254-290: round(product, 2) per name, then the product over the names.
+    # the client rounds product x 100 - 100 half away from zero (0x26460a0, 0x2648a40), then the product over the names
     mores = D._mores([_more("Life", 15), _more("Life", -15), _more("Mana", -15)])
     assert D.more_factor(mores, ("Life",)) == 0.98  # 1.15 * 0.85 = 0.9775
     assert D.more_factor(mores, ("Mana",)) == 0.85
     assert D.more_factor(D._mores([_more("Evasion", -25), _more("ArmourAndEvasion", -50)]),
                          ("Evasion", "ArmourAndEvasion")) == 0.75 * 0.5
     assert D.more_factor({}, ("Life",)) == 1.0
+    assert D.more_factor(D._mores([_more("Life", -5), _more("Life", -10)]), ("Life",)) == 0.85  # -14.5 to -15
+    assert D.more_factor(D._mores([_more("Life", 5), _more("Life", 10)]), ("Life",)) == 1.16  # 15.5 to 16
+    assert D.more_factor(D._mores([_more("Life", -150), _more("Life", -150)]), ("Life",)) == 0  # each factor stops at 0
 
 
 def test_pool_applies_more_after_inc():
