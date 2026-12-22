@@ -291,6 +291,8 @@ def score(scorer, build, enemy, scenario):
 def partial_claims():
     """({mod, passive or support stat id: (reader, reason)}, {skill stat id: (reader, reason)}). A stat `skill_timing_mods` already claims
     keeps its claim (the coverage map asks that model first)."""
+    from ..catalog.action_stats import STATS
     kind = {s: (READER, WHY_KIND) for s in SCORED}
     report = {s: (READER, WHY_REPORT) for s in REPORTED}
-    return {**kind, **report}, {**{s: (READER, "read only in an action_timing scenario of a skill with a cooldown") for s in SCORED}, **report}
+    skill = {**{s: (READER, "read only in an action_timing scenario of a skill with a cooldown") for s in SCORED}, **report}
+    return {**kind, **report}, {s: v for s, v in skill.items() if s in STATS}  # a skill's own stats come from the snapshot

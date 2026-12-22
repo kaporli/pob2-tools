@@ -149,4 +149,5 @@ def test_the_scenario_needs_the_action_stats_and_leaves_the_first_model_alone():
 
 def test_every_claim_is_partial():
     mods, skills = at.partial_claims()
-    assert set(mods) == set(at.SCORED) | set(at.REPORTED) == set(skills)
+    assert set(mods) == set(at.SCORED) | set(at.REPORTED)
+    assert set(skills) == set(mods) & set(action_stats.STATS)  # a skill's own stats reach the model through the action snapshot

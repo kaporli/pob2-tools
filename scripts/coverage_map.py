@@ -292,8 +292,10 @@ def flask_claims():
 def stun_claims():
     """(modeled, partial): the mod and passive stats the opt-in stun model reads and `ClientScorer(stun=)` consumes (#345), each
     {stat id: reader} (partial: {stat id: (reader, reason)})."""
-    from pob2opt.combat import stun
-    return stun.claims(), stun.partial_claims()
+    from pob2opt.combat import crowd_control, stun
+    modeled = {**stun.claims(), **crowd_control.claims()}
+    partial = {**stun.partial_claims(), **crowd_control.partial_claims()}
+    return modeled, {s: v for s, v in partial.items() if s not in modeled}
 
 
 def elemental_claims():
@@ -309,12 +311,13 @@ def timing_claims():
     (`combat.skill_timing_mods`, `ClientScorer.score_timing`, #353). Cooldown recovery and added cooldown uses change the rate and the dps:
     modeled. The skill effect duration and the cost stats fill report fields (the cost also feeds the opt-in mana sustain check) and change
     no score number: partial. The stats that need a skill type the scorer cannot score or a state nothing evaluates are not claimed."""
-    from pob2opt.combat import skill_timing_mods as tm
+    from pob2opt.combat import action_timing, skill_timing_mods as tm
     reader = "timing model (opt-in, score_timing)"
     why = "reported by the timing score, no score number uses it"
     modeled = {s: reader for s, k in tm.VOCAB.items() if k in tm.SCORED_KINDS}
     partial = {s: (reader, why) for s, k in tm.VOCAB.items() if k in tm.REPORTED_KINDS}
-    return modeled, partial, {s: (reader, why) for s in tm.DURATION_STATS}
+    more, more_skill = action_timing.partial_claims()  # the client's functions (#353), all read only in a case
+    return modeled, {**more, **partial}, {**more_skill, **{s: (reader, why) for s in tm.DURATION_STATS}}
 
 
 def spirit_claims():
@@ -384,9 +387,12 @@ def delivery_claims():
     """(modeled, partial, skill, support): the stats the opt-in delivery model (`combat.delivery`, `ClientScorer.score_delivery`, #361)
     consumes. modeled: {stat id: reader}; partial, skill and support: {stat id: (reader, reason)}. A stat read only in a case (a skill
     kind, the Projectile type, a skill that can chain, an area or a contact use, a support that can support the skill) is partial."""
-    from pob2opt.combat import delivery
-    return (delivery.claims(), delivery.partial_claims(), {x: (delivery.READER, delivery.SKILL_ONLY) for x in delivery.SKILL_STATS},
-            {x: (delivery.READER, delivery.SUPPORT_ONLY) for x in delivery.SUPPORT_STATS})
+    from pob2opt.combat import action_timing, crowd_control, delivery, projectile_flight
+    flight = projectile_flight.skill_claims()
+    control, timing = crowd_control.skill_claims(), action_timing.partial_claims()[1]
+    skill = {**control, **flight, **{x: (delivery.READER, delivery.SKILL_ONLY) for x in delivery.SKILL_STATS}}
+    support = {**control, **timing, **flight, **{x: (delivery.READER, delivery.SUPPORT_ONLY) for x in delivery.SUPPORT_STATS}}
+    return delivery.claims(), {**projectile_flight.partial_claims(), **delivery.partial_claims()}, skill, support
 
 
 def family_of(stat, text=""):

@@ -1224,6 +1224,9 @@ class ClientScorer:
         snap = self.stun
         if snap is None:
             raise ValueError("score_stun needs the stun snapshot (stun=, catalog.stun)")
+        from ..combat import crowd_control
+        if isinstance(scenario, crowd_control.Scenario):  # opt-in: the client's own functions
+            return crowd_control.score(self, build, enemy, scenario)
         rule = self.rule + "+stun"
         probe = {}
         community = self._score(build, enemy, probe)

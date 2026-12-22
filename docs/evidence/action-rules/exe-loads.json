@@ -1,0 +1,425 @@
+{
+ "build": "27491293",
+ "rows": [
+  {
+   "function": "0x1cfcb40",
+   "rule": "pierce",
+   "stat": "virtual_always_pierce",
+   "index": 5801,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x1cfcb40",
+   "rule": "pierce",
+   "stat": "returning_projectiles_always_pierce",
+   "index": 9436,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x1d01640",
+   "rule": "terrain chain",
+   "stat": "projectile_chance_to_chain_1_extra_time_from_terrain_%",
+   "index": 18717,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x1d05240",
+   "rule": "return",
+   "stat": "projectiles_cannot_return",
+   "index": 21676,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x1d05240",
+   "rule": "return",
+   "stat": "projectiles_return",
+   "index": 1116,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x1d05240",
+   "rule": "return",
+   "stat": "attack_projectiles_return",
+   "index": 2371,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x1d05240",
+   "rule": "return",
+   "stat": "projectile_return_%_chance",
+   "index": 11585,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x2709280",
+   "rule": "Blind effect",
+   "stat": "blind_effect_+%",
+   "index": 13670,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x2718bc0",
+   "rule": "Culling Strike threshold",
+   "stat": "base_culling_strike_threshold_+%",
+   "index": 18738,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x2718f40",
+   "rule": "Culling Strike threshold, rare",
+   "stat": "culling_strike_threshold_+%_vs_rare_or_unique_monsters",
+   "index": 23358,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x272e9a0",
+   "rule": "skill effect duration",
+   "stat": "base_skill_effect_duration",
+   "index": 347,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x272e9a0",
+   "rule": "skill effect duration",
+   "stat": "fixed_skill_effect_duration",
+   "index": 8081,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27313e0",
+   "rule": "duration increases",
+   "stat": "skill_effect_duration_+%",
+   "index": 214,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27313e0",
+   "rule": "duration increases",
+   "stat": "warcry_duration_+%",
+   "index": 3242,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27313e0",
+   "rule": "duration increases",
+   "stat": "mark_skill_duration_+%",
+   "index": 11965,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27313e0",
+   "rule": "duration increases",
+   "stat": "curse_skill_effect_duration_+%",
+   "index": 8236,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x276ccf0",
+   "rule": "Blind chance of a hand",
+   "stat": "global_chance_to_blind_on_hit_%",
+   "index": 972,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x276ccf0",
+   "rule": "Blind chance of a hand",
+   "stat": "attacks_chance_to_blind_on_hit_%",
+   "index": 6312,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27804a0",
+   "rule": "whether any damage pins",
+   "stat": "cannot_pin",
+   "index": 20666,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27804a0",
+   "rule": "whether any damage pins",
+   "stat": "base_all_damage_can_pin",
+   "index": 17492,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x2780520",
+   "rule": "whether physical damage pins",
+   "stat": "base_physical_damage_can_pin",
+   "index": 18287,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x2780520",
+   "rule": "whether physical damage pins",
+   "stat": "support_pin_physical_damage_can_pin",
+   "index": 18304,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x2793f50",
+   "rule": "cooldown recovery",
+   "stat": "base_cooldown_speed_+%",
+   "index": 3195,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x2793f50",
+   "rule": "cooldown recovery",
+   "stat": "base_spell_cooldown_speed_+%",
+   "index": 13550,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x2793f50",
+   "rule": "cooldown recovery",
+   "stat": "warcry_cooldown_speed_+%",
+   "index": 3402,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x2793f50",
+   "rule": "cooldown recovery",
+   "stat": "travel_skill_cooldown_speed_+%",
+   "index": 9338,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x2793f50",
+   "rule": "cooldown recovery",
+   "stat": "movement_skills_cooldown_speed_+%",
+   "index": 6379,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x2793f50",
+   "rule": "cooldown recovery",
+   "stat": "guard_skill_cooldown_recovery_+%",
+   "index": 9084,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x2795040",
+   "rule": "cooldown modifiers",
+   "stat": "base_cooldown_modifier_ms",
+   "index": 5843,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x2795040",
+   "rule": "cooldown modifiers",
+   "stat": "warcry_cooldown_modifier_ms",
+   "index": 12269,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x2795040",
+   "rule": "cooldown modifiers",
+   "stat": "projectile_spell_cooldown_modifier_ms",
+   "index": 14231,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27951f0",
+   "rule": "cooldown before recovery: the unique modifier",
+   "stat": "unique_cooldown_modifier_ms",
+   "index": 19712,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27cb8c0",
+   "rule": "Intimidate effect",
+   "stat": "base_intimidate_effect_+%",
+   "index": 28617,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27d9e80",
+   "rule": "stored uses",
+   "stat": "base_added_cooldown_count",
+   "index": 9141,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27d9e80",
+   "rule": "stored uses",
+   "stat": "added_cooldown_count_if_not_instant",
+   "index": 10684,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27d9e80",
+   "rule": "stored uses",
+   "stat": "grenade_skill_cooldown_count_+",
+   "index": 19274,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27d9e80",
+   "rule": "stored uses",
+   "stat": "trap_skill_added_cooldown_count",
+   "index": 11046,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27dfb10",
+   "rule": "flat stun threshold",
+   "stat": "stun_threshold_+_per_strength",
+   "index": 19312,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27dfb10",
+   "rule": "flat stun threshold",
+   "stat": "stun_threshold_+_per_dexterity",
+   "index": 23536,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27e0150",
+   "rule": "increased stun threshold",
+   "stat": "stun_threshold_+%",
+   "index": 3309,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27e0150",
+   "rule": "increased stun threshold",
+   "stat": "stun_threshold_+%_if_stunned_recently",
+   "index": 25922,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27e0150",
+   "rule": "increased stun threshold",
+   "stat": "stun_threshold_+%_when_not_stunned_recently",
+   "index": 18017,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27e0150",
+   "rule": "increased stun threshold",
+   "stat": "stun_threshold_+%_per_number_of_times_stunned_recently",
+   "index": 18771,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27e0150",
+   "rule": "increased stun threshold",
+   "stat": "stun_threshold_+%_for_each_time_hit_recently_up_to_100%",
+   "index": 22778,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27e0150",
+   "rule": "increased stun threshold",
+   "stat": "stun_threshold_+%_per_rage",
+   "index": 18972,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27e0150",
+   "rule": "increased stun threshold",
+   "stat": "stun_threshold_+%_when_on_full_life",
+   "index": 18706,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27e0150",
+   "rule": "increased stun threshold",
+   "stat": "stun_threshold_+%_while_channelling",
+   "index": 23829,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27e23f0",
+   "rule": "Heavy Stun buildup finals",
+   "stat": "active_skill_hit_damage_stun_multiplier_+%_final",
+   "index": 17776,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27e2d10",
+   "rule": "whether a hit builds Heavy Stun",
+   "stat": "cannot_stun",
+   "index": 1896,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27e2d10",
+   "rule": "whether a hit builds Heavy Stun",
+   "stat": "cannot_heavy_stun",
+   "index": 26926,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27e2d10",
+   "rule": "whether a hit builds Heavy Stun",
+   "stat": "support_pin_buildup_pin_instead_of_stun",
+   "index": 22970,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27e8d40",
+   "rule": "Pin buildup finals",
+   "stat": "active_skill_pins_as_though_dealt_damage_+%_final",
+   "index": 17493,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27e8d40",
+   "rule": "Pin buildup finals",
+   "stat": "support_pin_pin_buildup_+%_final",
+   "index": 22859,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27e8f10",
+   "rule": "Pin buildup increases",
+   "stat": "hit_damage_pin_multiplier_+%",
+   "index": 18764,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27e90a0",
+   "rule": "Pin buildup of one damage type",
+   "stat": "support_pin_buildup_pin_instead_of_stun",
+   "index": 22970,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27ebb60",
+   "rule": "Pin duration",
+   "stat": "pin_duration_+%",
+   "index": 23090,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27ebb60",
+   "rule": "Pin duration",
+   "stat": "support_pin_pin_duration_+%_final",
+   "index": 22860,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27ebb60",
+   "rule": "Pin duration",
+   "stat": "support_pinned_pin_duration_+%_final",
+   "index": 27640,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27f8fc0",
+   "rule": "channel times",
+   "stat": "base_minimum_channel_time_ms",
+   "index": 17605,
+   "loaded": "direct"
+  },
+  {
+   "function": "0x27f9b80",
+   "rule": "immobilisation increases (Heavy Stun and Pin buildup)",
+   "stat": "hit_damage_immobilisation_multiplier_+%",
+   "index": 23072,
+   "loaded": "direct"
+  }
+ ]
+}

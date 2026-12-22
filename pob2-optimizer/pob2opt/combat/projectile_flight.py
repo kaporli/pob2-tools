@@ -289,3 +289,9 @@ NOT_MODELLED = ("projectile paths: the flight model is a ceiling (targets are me
 def partial_claims():
     """{stat id: (reader, reason)}: every flight stat is read only for projectile skills."""
     return {s: (READER, REASON) for s in STATS}
+
+
+def skill_claims():
+    """`partial_claims` for the stats of a skill or a support: only those the action snapshot holds."""
+    from ..catalog import action_stats
+    return {s: v for s, v in partial_claims().items() if s in action_stats.STATS}
