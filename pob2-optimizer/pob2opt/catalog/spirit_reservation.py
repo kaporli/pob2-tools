@@ -25,7 +25,9 @@ from ..chayula.client import read_files
 from ..domain.identity import content_hash
 from . import client_executable as exe, stat_text
 
-SCHEMA = "catalog.spirit_reservation/1"
+# /2 (#351 part 2): the Life chain, the -2% per 1 efficiency, the final terms and the per 100 Life efficiency follow the executable
+# (`client_executable.LIFE_RESERVATION`, embedded below), so a score that reserves Life cannot move without a pin change.
+SCHEMA = "catalog.spirit_reservation/2"
 TABLES = (("Stats", ("Id",)),
           ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AdditionalStatSets", "ActiveSkill", "AllowedActiveSkillTypes",
                               "ExcludedActiveSkillTypes")),
@@ -53,7 +55,9 @@ BUILD_STATS = (
        "local_spirit_+%", "local_spirit", "keystone_ancestral_bond", "totem_reservation_efficiency_+%", "spirit_does_not_exist",
        "local_cannot_give_spirit", "local_spirit_+_per_rune_or_soul_core", "body_armour_grants_spirit_+%", "life_reservation_+%",
        "life_reservation_+%_final", "life_reservation_efficiency_+%", "num_charm_slots", "local_additional_charm_slots",
-       "num_charm_slots_+_if_you_have_at_least_100_tribute", "tribute"))
+       "num_charm_slots_+_if_you_have_at_least_100_tribute", "tribute", "reservation_efficiency_-2%_per_1",
+       "unique_spirit_reservations_are_halved", "tactician_spirit_reservation_+%_final_for_permanent_buffs",
+       "buff_skills_spirit_reservation_efficiency_+%_per_100_maximum_life", "base_life_reservation_efficiency_+%"))
 
 
 # Model choice: the client sets the flag stat of each efficiency kind in code; a skill has the flag of the skill type of the same name.
@@ -161,6 +165,7 @@ def build(t):
         raise ValueError("no reservation data in the client tables")
     return {"schema": SCHEMA, "effects": effects, "item_spirit": dict(sorted(items.items())),
             "efficiency_examples": examples, "exe": {k: v for k, v in sorted(exe.RESERVATION.items())},
+            "exe_life": {k: v for k, v in sorted(exe.LIFE_RESERVATION.items())},
             "terms": {"spirit": list(exe.SPIRIT_TERMS), "efficiency_kinds": dict(exe.EFFICIENCY_KINDS),
                       "non_minion": exe.NON_MINION, "flag_types": dict(FLAG_TYPES)}}
 
@@ -198,7 +203,11 @@ READ = (("base_spirit", "base_spirit_from_equipment", "cannot_gain_spirit_from_e
         + tuple(exe.EFFICIENCY_KINDS)
         + ("base_spirit_reservation", "additional_base_spirit_reservation", "blasphemy_base_spirit_reservation_per_socketed_curse",
            "enduring_legacy_base_spirit_reservation_per_socketed_banner", "skill_no_cost_or_reservation", "skill_no_spirit_reservation",
-           "base_skill_no_spirit_reservation"))
+           "base_skill_no_spirit_reservation")
+        # Read since the executable's Life and efficiency functions were decoded (docs/specs/aura-effects.md).
+        + ("reservation_efficiency_-2%_per_1", "unique_spirit_reservations_are_halved",
+           "tactician_spirit_reservation_+%_final_for_permanent_buffs", "buff_skills_spirit_reservation_efficiency_+%_per_100_maximum_life",
+           "base_life_reservation_efficiency_+%"))
 
 
 def claims():

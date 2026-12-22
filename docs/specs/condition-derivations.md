@@ -42,7 +42,7 @@ The counts in this table are #350's. The counts after #357 are under Not derived
 | skill cost (#357) | "with Spells that cost Life" | 1 when the main skill is a Spell and the mana report pays in Life | `mana_model` cost resource |
 | recent, more (#357) | "if you've Hit an Enemy with a Melee Attack Recently" | the melee hit stream | as "dealt a Melee Hit" |
 | build facts (#357, last round) | "per 1% / 2% / 5% Chance to Block (Attack Damage)", "per Overcapped Block chance", "per 10 Unreserved Spirit", "per Charm", "per allocated Keystone", "per Idol in your Equipment", "per non-Idol Augment in your Equipment", "per N Maximum Life" (a stat whose value is the divisor) | floor(total / N) of the build's block chance, overcapped block, free Spirit, worn charms, allocated keystones and socketed augments (model choices 37, 41, 42) | ShieldTypes.Block, `object_inherent_base_maximum_block_%_from_ot` (Character.ot, 50), KeywordPopups OvercappedBlock, SoulCores.Type, PassiveSkills.IsKeystone (`condition_keywords` /3); the Spirit report (#351); the flask report (#332) |
-| reservation (#357) | "while no Mana is Reserved" | 1: nothing in the client reserves Mana (model choice 41) | the mana reservation stats are referenced by no table row; GrantedEffectsPerLevel.Reservation is Spirit |
+| reservation (#357) | "while no Mana is Reserved" | 1, or 0 with no source when the build has one of the two stats that reserve Mana (model choice 41) | GrantedEffectsPerLevel.Reservation, Mods, PassiveSkills, Stats |
 | ward (#357) | "while on full Runic Ward", "while on Low Runic Ward", "while missing Runic Ward" | the Ward pool (`combat.ward.pool`), what the skill spends and the fatal hit of the survival window (model choice 38) | KeywordPopups Ward (absorbs fatal damage, 5 percent per second), LowWard (35 percent); ArmourTypes.Ward; CostTypes Ward, WardPercent, WardPerMinute |
 | flask (#357) | "while you have no Life Flask uses left" | the worn Life flasks from full over the window (model choice 39) | the flask model (`combat.flasks`, #332) |
 | ailment time (#357) | "for Enemies Ignited by you permanently for each second they have ever been Ignited by you, up to a maximum of 10%" | the ignite state over half a kill, whole seconds (model choice 40) | the ignite state (above); DefaultMonsterStats life |
@@ -149,9 +149,14 @@ A wording whose input is missing has uptime 0 and basis "no source" with the inp
     (`AllAttributesPerAssignedKeystoneUniqueJewel32`), as is "while no Mana is Reserved" (`SpellDamageWithNoManaReservedUniqueJewel30`): the readers take the stat and the
     condition is derived, but `catalog.jewels` refuses unique jewels, so no build reaches these two rows yet. The coverage map counts a unit by its stat, not by its carrier
     (all unique jewel mods).
-    "while no Mana is Reserved" is always true: no table row references a mana reservation stat (`base_mana_reservation`, `base_mana_reservation_permyriad`,
-    `mana_reservation_permyriad`, `total_base_mana_reservation`: only their `Stats` rows), the skills' `GrantedEffectsPerLevel.Reservation` is Spirit (#351, Life where a stat
-    says so), and the KeywordPopups Reservation text ("usually Spirit, though it can also be Life or Mana") names no source. "with Weapons" holds for an Attack with a Martial Weapon.
+    "while no Mana is Reserved" holds unless the build has a stat that reserves Mana. The skills' `GrantedEffectsPerLevel.Reservation` is Spirit (#351, Life where a stat says so)
+    and the general reservation stats (`base_mana_reservation`, `base_mana_reservation_permyriad`, `mana_reservation_permyriad`, `total_base_mana_reservation`) are in no table row
+    but `Stats`; the other mana reservation stats in rows scale or switch off a reservation. Two stats on player rows make one: `herald_mana_reservation_override_45%` (mod
+    `HeraldsAlwaysCost45Unique__1`: Heralds reserve 45% Mana) and `reserve_mana_when_taking_damage_to_mana_while_on_low_life_for_x_ms` (passive `AscendancyRanger2Notable2`, of an
+    ascendancy the client flags Disabled: 8 s). With either on the build the condition has no source and counts 0 until declared: how long Mana is reserved is not derived. A third
+    row is a debuff an enemy puts on the player (`BuffDefinitions` `queen_of_mana_filth_reservation`), not a fact of the build. Search: every table reference to a stat or row id
+    with "mana" and "reserv" in it.
+    "with Weapons" holds for an Attack with a Martial Weapon.
 42. A stat whose value is the divisor of its condition ("+1 to Maximum Energy Shield per {0} Maximum Life"): the row adds the amount the text states (1) per that many (the stat
     value goes into the wording: "per 25 Maximum Life"), so the count is a pool count (`client_stats._per_value`). Before, the stat value was read as the amount and the wording kept
     the placeholder.

@@ -18,7 +18,7 @@ Families:
   and `Scenario.counts` give them; without a value the uptime is 0 and the basis "no source".
 * skill: "with Spells that cost Life".
 * build facts (#357, remaining): block chance and overcapped block (shield base block from ShieldTypes), unreserved Spirit, worn charms,
-  allocated keystones, socketed Idols and other augments (pools); "while no Mana is Reserved" (no mana reservation source in the client);
+  allocated keystones, socketed Idols and other augments (pools); "while no Mana is Reserved" (unless a stat of the build reserves Mana);
   "while you have no Life Flask uses left" (the flask model's charges from full over the window); Runic Ward full, low and missing
   (`combat.ward`); the seconds an enemy has been ignited (the ignite state over the time of one kill).
 """
@@ -119,6 +119,9 @@ SCENARIO_COUNTS = (
      "seconds_shapeshifted", "the seconds spent in a Shapeshift form before reverting are the rotation the player chooses"),
 )
 WARD = re.compile(r"^while on (full|Low) Runic Ward$|^while (missing) Runic Ward$", re.I)
+# The stats of a build that reserve Mana in this client (docs/specs/condition-derivations.md, model choice 41): Heralds reserving 45% Mana (a
+# unique item mod) and Mana reserved when a hit takes Mana on Low Life (a disabled ascendancy's passive).
+MANA_RESERVES = ("herald_mana_reservation_override_45%", "reserve_mana_when_taking_damage_to_mana_while_on_low_life_for_x_ms")
 NO_MANA_RESERVED = re.compile(r"^while no Mana is Reserved$", re.I)
 NO_LIFE_FLASK = re.compile(r"^while you have no Life Flask uses left$", re.I)
 EVER_IGNITED = re.compile(r"^for Enemies Ignited by you permanently for each second they have ever been Ignited by you, up to a maximum of \d+%$",
@@ -432,28 +435,31 @@ def _flask_uses(facts, window_s):
         return 1.0, "sources", {"note": "no Life flask worn: no Life flask use is left"}
     empty = None
     for r in life:
-        spans = _empty_spans(r, window_s)
+        spans = _empty_spans(r, window_s, facts.flask_use_cap)
         empty = spans if empty is None else _intersect(empty, spans)
     share = sum(b - a for a, b in empty) / window_s
     return min(1.0, share), "sources", {"flasks": [r["name"] for r in life], "window_s": window_s,
                                         "note": "from full at the start of the window; a use whenever the charges and the recovery allow it"}
 
 
-def _empty_spans(row, window_s):
-    """[(start, end)] of the window in which one flask holds fewer charges than a use takes (a free use chance lowers the cost of a use
-    to its expected value)."""
-    used = row["charges_used"] * (1 - row.get("free_chance_percent", 0) / 100)
+def _empty_spans(row, window_s, use_cap=None):
+    """[(start, end)] of the window in which one flask holds fewer charges than a use takes. A use needs the full charges of a use; a free
+    use chance lowers what it removes to the expected value. use_cap: the declared most uses per second (`flasks.Scenario.use_rate_cap`)."""
+    need = row["charges_used"]
+    used = need * (1 - row.get("free_chance_percent", 0) / 100)
     top, gain = row["max_charges"], row["gain"]["per_s"]
-    if used <= 0:
+    if need <= 0 and top:
         return []
-    if top < used:
-        return [(0.0, window_s)]
-    wait = row.get("recovery_time_s") or 0.0
+    if not top or top < need:
+        return [(0.0, window_s)]  # as `flasks._uses`: it cannot hold the charges of one use
+    if used <= 0 or use_cap == 0:
+        return []
+    wait = max(row.get("recovery_time_s") or 0.0, 1 / use_cap if use_cap else 0.0)
     t, charges, ready, spans = 0.0, float(top), 0.0, []
     for _ in range(100000):
         if t >= window_s:
             break
-        if charges + 1e-9 >= used:
+        if charges + 1e-9 >= need:
             if t + 1e-12 < ready:  # the recovery of the last use still runs
                 charges = min(top, charges + gain * (ready - t))
                 t = ready
@@ -464,9 +470,9 @@ def _empty_spans(row, window_s):
         if gain <= 0:
             spans.append((t, window_s))
             break
-        t2 = t + (used - charges) / gain
+        t2 = t + (need - charges) / gain
         spans.append((t, min(t2, window_s)))
-        charges, t = used, t2
+        charges, t = need, t2
     return spans
 
 
@@ -522,8 +528,12 @@ def derive(info, facts, rates, scenario, window_s):
         from . import ward
         return ward.state(info[2], facts.ward, facts.survival, scenario, window_s)
     if family == "reservation":
-        return 1.0, "sources", {"note": "no Mana reservation in the client: no skill or mod row holds a mana reservation stat and the "
-                                        "skills' Reservation column is Spirit (Life where a stat says so)"}
+        held = [st for st in MANA_RESERVES if facts.stat_totals.get(st)]
+        if held:
+            return 0.0, "no source", {"stats": held, "note": "the build has a stat that reserves Mana, and how much of the time is not derived: "
+                                                             "declare it (Scenario.declared)"}
+        return 1.0, "sources", {"note": "nothing in the build reserves Mana: the skills' Reservation column is Spirit (Life where a stat says "
+                                        "so) and the build has neither stat that reserves Mana"}
     if family == "flask":
         return _flask_uses(facts, window_s)
     if family == "ailment time":

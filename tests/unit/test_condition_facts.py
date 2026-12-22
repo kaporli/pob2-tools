@@ -1,7 +1,9 @@
 """The last open condition wordings of #357: build facts (block, Spirit, charms, keystones, augments), Runic Ward, flask uses, the time an
 enemy has been ignited, the declared counts and states, and the stat text reader's joins. Synthetic snapshots; each expected value is
 worked out in the test."""
+import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -10,12 +12,15 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(_
 import test_condition_derivations as tcd  # noqa: E402
 from test_client_score import cs, wear  # noqa: E402
 
-from pob2opt.catalog import client_stats, condition_keywords as ck  # noqa: E402
+from pob2opt.catalog import client_stats, condition_keywords as ck, flasks as flask_catalog  # noqa: E402
 from pob2opt.combat import condition_states as cond_states  # noqa: E402
 from pob2opt.combat import conditions as cond  # noqa: E402
+from pob2opt.combat import flasks as flask_model  # noqa: E402
 from pob2opt.combat import uptime as up  # noqa: E402
 from pob2opt.combat import ward  # noqa: E402
+from pob2opt.domain.identity import content_hash  # noqa: E402
 
+FLASK_SNAP = json.loads((Path(__file__).resolve().parents[2] / "docs/evidence/flasks-332/flasks-snapshot.json").read_text(encoding="utf-8"))
 KW = {**tcd.keywords(), **ck.items(shields=[("shield1", 25)], cores=[("idol1", "Idol"), ("rune1", "Rune"), ("core1", "SoulCore")],
                                    keystones=[7, 9], block_max=50)}
 
@@ -95,6 +100,24 @@ def test_block_from_the_shield_base_its_local_stats_and_the_global_ones():
     assert derive("per Overcapped Block chance", f)[2]["count"] == 14
 
 
+def test_the_maximum_block_overrides_replace_the_base_and_the_added_maximum():
+    b = tcd.build(items=(wear("Weapon 1", "bow1"), {"slot": "Weapon 2", "base_id": "shield1", "mods": ()}))
+    block = tcd.cs.ClientScorer._block
+    base = [("passive:1", "additional_block_%", 45), ("passive:2", "additional_maximum_block_%", 5)]  # uncapped 25 + 45 = 70
+    assert block(b, base, KW) == (55, 15)
+    assert block(b, base + [("passive:3", "maximum_block_chance_override", 75)], KW) == (70, 0)
+    assert block(b, base + [("passive:3", "maximum_block_chance_override", 30)], KW) == (30, 40)  # an override can lower it, the +5 is not added
+    link = ("buff", "override_maximum_block_%_from_bulwark_link", 65)
+    assert block(b, base + [link], KW) == (65, 5)
+    assert block(b, base + [link, ("passive:3", "maximum_block_chance_override", 60)], KW) == (60, 10)  # the first override wins
+    instead = ("item:Weapon 2:u", "maximum_block_modifiers_apply_to_maximum_resistances_instead", 1)
+    assert block(b, base + [instead], KW) == (50, 20)  # the added maximum goes to the resistances
+    assert block(b, base + [instead, ("passive:3", "maximum_block_chance_override", 75)], KW) == (70, 0)
+    merit = ("buff", "unique_merit_of_service_block_%_override", 40)  # replaces the block chance itself, the overcap stays
+    assert block(b, base + [merit], KW) == (40, 15)
+    assert block(b, base + [merit, ("buff", "override_block_%_from_bulwark_link", 60)], KW) == (60, 15)
+
+
 def test_spirit_charms_keystones_and_augments_are_counted_from_the_build():
     sc = tcd.scorer()
     b = tcd.build(nodes=(7, 8, 9), items=(dict(wear("Weapon 1", "bow1"), soul_cores=("idol1", "rune1", "core1")),))
@@ -127,9 +150,12 @@ def test_a_worn_idol_without_a_charge_stat_reaches_the_weighted_score():
     assert refused.weighted_dps is None and "soul core mystery" in refused.reasons[0]
 
 
-def test_no_mana_is_ever_reserved_and_weapons_need_an_attack_with_a_martial_weapon():
+def test_no_mana_is_reserved_without_a_reserving_stat_and_weapons_need_an_attack_with_a_martial_weapon():
     u, basis, d = derive("while no Mana is Reserved", cond.Facts(KW))
     assert (u, basis) == (1.0, "sources") and "Reservation" in d["note"]
+    for st in cond_states.MANA_RESERVES:
+        u, basis, d = derive("while no Mana is Reserved", cond.Facts(KW, stat_totals={st: 1}))
+        assert (u, basis) == (0.0, "no source") and d["stats"] == [st]
     bow = (("Weapon 1", "Bow"),)
     assert derive("with Weapons", cond.Facts(KW, tags=frozenset({"Attack"}), weapons=bow))[0] == 1.0
     assert derive("with Weapons", cond.Facts(KW, tags=frozenset({"Spell"}), weapons=bow))[0] == 0.0
@@ -187,6 +213,57 @@ def test_life_flask_uses_run_out_when_the_charges_do_not_keep_up():
     assert cond_states.opt_in_model(up.classify("per Charm", 4)) == "flasks"
     assert cond_states.opt_in_model(up.classify("while on Full Mana", 4)) == "mana"
     assert cond_states.opt_in_model(up.classify("per allocated Keystone", 4)) == ""
+
+
+def test_a_use_needs_the_full_charges_and_the_declared_cap_spaces_the_uses():
+    free = {**FLASK, "free_chance_percent": 50, "gain": {"per_s": 0.0}}
+    # a use removes 10 on average but needs 20: 60, 50, 40, 30, 20 to 10 at 0, 3, 6, 9, 12 s
+    assert cond_states._empty_spans(free, 30.0) == [(12.0, 30.0)]
+    small = {**free, "max_charges": 15}  # above the mean cost of 10, below the 20 a use needs
+    assert cond_states._empty_spans(small, 30.0) == [(0.0, 30.0)]
+    assert cond_states._empty_spans({**small, "free_chance_percent": 100}, 30.0) == [(0.0, 30.0)]
+    assert cond_states._empty_spans({**free, "free_chance_percent": 100}, 30.0) == []
+    still = {**FLASK, "gain": {"per_s": 0.0}}
+    assert cond_states._empty_spans(still, 30.0) == [(6.0, 30.0)]
+    assert cond_states._empty_spans(still, 30.0, 0.1) == [(20.0, 30.0)]  # a use every 10 s
+    assert cond_states._empty_spans(still, 30.0, 10.0) == [(6.0, 30.0)]  # the recovery time is the longer wait
+    assert cond_states._empty_spans(still, 30.0, 0.0) == []  # never used
+    f = cond.Facts(KW, flasks=(still,), flask_use_cap=0.1)
+    assert derive("while you have no Life Flask uses left", f, window=30.0)[0] == pytest.approx(1 / 3)
+
+
+NO_USES = tcd.v3_entry("SupDry", ("x_dry", "Damage", "MORE", 50, None, (), ("while_you_have_no_life_flask_uses_left",), None))
+
+
+def flask_scorer():
+    engine, costs = tcd.attack_engine((*tcd.SUPPORTS, NO_USES), "v3")
+    sc = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, uptime=tcd.tcu.snap())
+    sc.conditions, sc.monsters, sc.flasks = KW, tcd.monster_stats.load(*tcd.monsters()), flask_catalog.load(FLASK_SNAP, content_hash(FLASK_SNAP))
+    return sc
+
+
+def worn(sc, *names):
+    return tuple(flask_model.from_mods(sc.flasks, n, []) for n in names)
+
+
+def dry(sc, flasks, scenario, **extra):
+    out = sc.score_uptime(tcd.build(supports=(("SupDry", 1),), enemy_level=50, flasks=flasks, **extra), replace(tcd.bare(), window_s=60), scenario)
+    assert out.reasons == ()
+    return out, next(c for w, c in tcd.conds(out).items() if "life flask uses" in w)
+
+
+def test_derived_kills_fill_the_flasks_like_the_same_declared_kill_rate():
+    sc = flask_scorer()
+    dps = float(sc._score(tcd.build(supports=(("SupDry", 1),), enemy_level=50), tcd.bare()).dps)
+    sc.monsters = {**sc.monsters, 50: replace(sc.monsters[50], life=dps / 2)}  # two kills a second
+    life = worn(sc, "Greater Life Flask")
+    got, c = dry(sc, life, up.Scenario(10, derive_kills=True))
+    same, d = dry(sc, life, up.Scenario(10, kill_rate=2.0))
+    none, z = dry(sc, life, up.Scenario(10))
+    assert c["uptime"] == pytest.approx(d["uptime"]) and got.weighted_dps == pytest.approx(same.weighted_dps)
+    assert c["uptime"] < z["uptime"]  # without kills the flask runs dry earlier and stays dry
+    own, o = dry(sc, life, up.Scenario(10, derive_kills=True), flask_scenario=flask_model.Scenario(kill_rate=0.0))
+    assert o["uptime"] == pytest.approx(z["uptime"])  # the flask scenario of the build wins
 
 
 # ---------------------------------------------------------------- ignite time, declared counts and states
