@@ -466,19 +466,24 @@ def client_rule_claims():
     return {**client_rules.claims(), **{s: ("modeled_declared", rage.READER + "; " + why, "") for s, why in rage.DECLARED.items()}}
 
 
-def curse_warcry_claims():
-    """(modeled, partial, support modeled, support partial) stat claims of the opt-in curse and warcry models (`combat.curses`,
-    `combat.warcries`, `ClientScorer.score_curses` / `score_warcry`, #368). A stat is modeled when the model applies it to everything its
-    own text names (curses, warcries); one read for only a part of it, or only when declared, is partial with the reason."""
-    from pob2opt.combat import curses, warcries
-    (cm, cp), (wm, wp) = curses.support_claims(), warcries.support_claims()
-    return ({**curses.claims(), **warcries.claims()}, {**curses.partial_claims(), **warcries.partial_claims()}, {**cm, **wm}, {**cp, **wp})
+def curse_warcry_claims(skills):
+    """(modeled, partial, support modeled, support partial, by scenario input) stat claims of the opt-in curse, mark and warcry models (`combat.curses`, `combat.marks`,
+    `combat.self_curses`, `combat.warcries`; `ClientScorer.score_curses`, `score_mark`, `score_cursed`, `score_warcry`, #368). A stat is modeled when the model
+    applies it to everything its own text names; one read for only a part of it, or only when declared, is partial with the reason; one that acts on curses the
+    enemy keeps on the player is modeled, with that scenario input as the reason. skills: the skills of the collection, for the stats that act on every mark."""
+    from pob2opt.combat import curses, marks, self_curses, warcries
+    (cm, cp), (km, kp), (wm, wp) = curses.support_claims(), marks.support_claims(), warcries.support_claims()
+    every_mark, some_marks = marks.claims(skills)
+    return ({**curses.claims(), **every_mark, **self_curses.claims(), **warcries.claims()},
+            {**curses.partial_claims(), **some_marks, **self_curses.partial_claims(), **warcries.partial_claims()}, {**cm, **km, **wm},
+            {**cp, **kp, **self_curses.support_claims()[1], **wp}, self_curses.scenario_claims())
 
 
 def curse_warcry_skill_claims(types, stats):
-    """(modeled, partial) claims of one curse or warcry skill's own stats (#368)."""
-    from pob2opt.combat import curses, warcries
-    (cm, cp), (wm, wp) = curses.skill_claims(types, stats), warcries.skill_claims(types, stats)
+    """(modeled, partial) claims of one curse, mark or warcry skill's own stats (#368)."""
+    from pob2opt.combat import curses, marks, warcries
+    (cm, cp), (km, kp), (wm, wp) = (m.skill_claims(types, stats) for m in (curses, marks, warcries))
+    cm, cp = {**cm, **km}, {**cp, **kp}
     return {**cm, **wm}, {**cp, **wp}
 
 
@@ -693,7 +698,7 @@ def analyse(data, lex_version=2):
     claims_movement, movement_skill, movement_support, movement_travel = movement_claims()
     claims_timing_skill = {**movement_skill, **claims_timing_skill}  # stats of hit skills that are read only in a case: partial
     claims_delivery_support = {**movement_support, **claims_delivery_support}
-    claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial = curse_warcry_claims()
+    claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_cw_input = curse_warcry_claims(data["skills"])
     dep = deployed_claims(data.get("deployables"))
     claims_banner_mod, claims_banner_support, claims_banner_skill = banner_claims()
     dep["mod_stats"].update(claims_banner_mod)
@@ -743,6 +748,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_cw[stat], "")
             elif stat in claims_cw_partial:
                 memo[stat] = ("partial", *claims_cw_partial[stat])
+            elif stat in claims_cw_input:
+                memo[stat] = ("modeled", *claims_cw_input[stat])
             elif stat in claims_timing_mod:
                 memo[stat] = ("modeled", claims_timing_mod[stat], "")
             elif stat in claims_timing_partial:
@@ -851,8 +858,8 @@ def analyse(data, lex_version=2):
                 else:
                     st, rd, why = "missing", "", f"{fam}: the minion model does not read this stat"
                 ufam = fam
-            elif fam == WARCRY_FAMILY and set(s["types"]) & {"AppliesCurse", "Warcry"}:
-                st, rd, why = "missing", "", f"{fam}: not read by the opt-in curse and warcry models"
+            elif fam == WARCRY_FAMILY and set(s["types"]) & {"AppliesCurse", "Mark", "Warcry"}:
+                st, rd, why = "missing", "", f"{fam}: not read by the opt-in curse, mark and warcry models"
                 ufam = fam
             else:
                 st, rd, why = "missing", "", f"{fam}: the engine has no {'delivery' if kind == 'delivery' else 'effect'} model"
@@ -1137,6 +1144,7 @@ def live_pins(install, tools):
 def collect(install, tools):
     """Read the client with the engine's captures and reduce everything `analyse` needs. Returns a JSON-able dict."""
     from pob2opt.catalog import client_stats, gear, hit_supports as hs, keystones, passives
+    from pob2opt.catalog.passive_tree import UNUSED_PREFIX
     from pob2opt.combat import dot_rules, triggers
     from pob2opt.chayula.client import read_files, read_tables
     import supports_ceiling as sc
@@ -1158,7 +1166,7 @@ def collect(install, tools):
     _, _, _, files = read_files(install, tools, (), (
         ("Mods", ("Id", "Domain", "GenerationType") + tuple(f"Stat{n}" for n in range(1, 9))),
         ("BaseItemTypes", ("Id", "ItemClass", "ModDomain", "Implicit_Mods")), ("ItemClasses", ("Id",)),
-        ("ModGrantedSkills", ("Mod", "Skill")),
+        ("ModGrantedSkills", ("Mod", "Skill")), ("ActiveSkills", ("Id", "DisplayedName")),
         ("SoulCoreStats", ("SoulCore", "Stats", "BondedStats")), ("SoulCores", ("BaseItemType", "Type")),
         ("SoulCoreTypes", ("Id",))))
     ft = files["tables"]
@@ -1167,7 +1175,7 @@ def collect(install, tools):
     for b in ft["BaseItemTypes"]:
         class_domains[classes[b["ItemClass"]]].add(b["ModDomain"])
 
-    # skills: every non-support effect of a gem row; the source says what grants it
+    # skills: every non-support effect of a gem row; the source says what grants it, unused that the client marks its name as unused
     effects = T["GrantedEffects"]
     gem_effect = {}  # granted effect row -> the first skill gem row that lists it (None: no gem row lists it)
     for gi, g in enumerate(T["SkillGems"]):
@@ -1208,7 +1216,8 @@ def collect(install, tools):
             ids |= {stat_ids[i] for i in (row["ConstantStats"] or []) + (row["ImplicitStats"] or [])} | per_set[ref]
         active = T["ActiveSkills"][e["ActiveSkill"]]
         skills.append({"id": e["Id"], "name": gem_name.get(k, e["Id"]), "source": source_of(gem_effect[k]),
-                       "types": sorted(types[t] for t in active["ActiveSkillTypes"]), "stats": sorted(ids)})
+                       "types": sorted(types[t] for t in active["ActiveSkillTypes"]), "stats": sorted(ids),
+                       **({"unused": True} if (ft["ActiveSkills"][e["ActiveSkill"]]["DisplayedName"] or "").startswith(UNUSED_PREFIX) else {})})
     from pob2opt.catalog import deployables as dep
     dsnap = dep.capture(install, tools)
     deployed = {"deployers": sorted(dsnap["deployers"]), "children": dep.children_of(dsnap),
