@@ -388,10 +388,10 @@ def leech_claims():
 
 
 def defence3_claims():
-    """{stat id: (status, reader)} of the mod and passive stats two opt-in scores read (#316): `score_mana` (the Mana pool, recovery and cost
+    """{stat id: (status, reader, reason)} of the mod and passive stats two opt-in scores read (#316): `score_mana` (the Mana pool, recovery and cost
     set the use rate) and `score_hit_taken` (damage taken by state and kind of hit, Thorns). modeled_declared: needs a declared condition."""
     from pob2opt.combat import hit_taken, resource_pace, thorns
-    return {**{s: ("modeled", r) for s, r in resource_pace.claims().items()}, **hit_taken.claims(), **thorns.claims()}
+    return {**{s: ("modeled", r, "") for s, r in resource_pace.claims().items()}, **hit_taken.claims(), **thorns.claims()}
 
 
 def charge_claims():
@@ -658,7 +658,7 @@ def analyse(data, lex_version=2):
             elif stat in claims_cw_partial:
                 memo[stat] = ("partial", *claims_cw_partial[stat])
             elif stat in claims_defence3:
-                memo[stat] = (*claims_defence3[stat], "")
+                memo[stat] = claims_defence3[stat]
             elif stat in claims_timing_mod:
                 memo[stat] = ("modeled", claims_timing_mod[stat], "")
             elif stat in claims_timing_partial:

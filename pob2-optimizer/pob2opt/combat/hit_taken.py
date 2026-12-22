@@ -379,6 +379,7 @@ def walk(defences, hit, terms, *, rules, max_life=None, totals=None):
 
 
 def claims():
-    """{stat id: (status, reader)} of the mod and passive stats `score_hit_taken` turns into the hits to die."""
+    """{stat id: (status, reader, reason)} of the mod and passive stats `score_hit_taken` turns into the hits to die."""
     stats = [*INCREASED, *FLAT, *ARMOUR, *REDUCTION, *OTHER]
-    return {s: ("modeled_declared" if s in DECLARED else "modeled", READER) for s in stats}
+    out = {s: ("modeled_declared" if s in DECLARED else "modeled", READER, "") for s in stats}
+    return {s: ("partial", READER, "read for hits; the damage over time part is not") if "hit_and_dot" in s else c for s, c in out.items()}

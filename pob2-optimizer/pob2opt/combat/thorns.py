@@ -162,5 +162,5 @@ def rates(thorns, *, source, hits_taken, melee_attack, hits_dealt, crit_pct):
 
 
 def claims():
-    """{stat id: (status, reader)} of the mod and passive stats this model turns into dps."""
-    return {s: ("modeled_declared" if s in CONDITION else "modeled", READER) for s in sorted(VOCAB - SHARED)}
+    """{stat id: (status, reader, reason)} of the mod and passive stats this model turns into dps."""
+    return {s: ("modeled_declared" if s in CONDITION else "modeled", READER, "") for s in sorted(VOCAB - SHARED)}

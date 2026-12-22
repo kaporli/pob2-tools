@@ -212,14 +212,15 @@ def test_returned_damage_is_not_scaled():
 
 # ---------------------------------------------------------------- the score
 
-def score(monkeypatch, *pairs, source="", conditions=frozenset(), life=900, es=300, melee=False, **hit):
+def score(monkeypatch, *pairs, source="", conditions=frozenset(), life=900, es=300, melee=False, evasion=None, **hit):
     engine, costs = TS.attack_engine()
     s = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD)
     real, read = cs.defences, s.raw_stats
     res = {k: {"total": r, "max": 75, "capped": r, "overcap": 0} for k, r in (("Fire", 10), ("Cold", 20), ("Lightning", 30), ("Chaos", 5))}
 
     def patched(*a, **k):
-        return {**real(*a, **k), "Life": life, "EnergyShield": es, "Armour": 700, "Mana": 200, "resistances": res}
+        return {**real(*a, **k), "Life": life, "EnergyShield": es, "Armour": 700, "Mana": 200, "resistances": res,
+                **({} if evasion is None else {"Evasion": evasion})}
     enemy = TS.profile()
     kw = {"crit_chance": 20, "crit_bonus": 50, "hit_rate": 0.2, **hit}
     dealt = Hit(tuple((k, 60.0) for k in incoming.TYPES), 400, **kw)
@@ -247,6 +248,19 @@ def test_retaliation_adds_to_the_dps(monkeypatch):
     landed = got.survival["hits"] / got.survival["total_hits"]
     assert float(got.dps - got.community.dps) == pytest.approx(float(got.thorns["per_hit"]) * landed)
     assert score(monkeypatch, *SPIKES, source="spell").dps == got.community.dps
+
+
+def test_more_evasion_survives_longer_and_retaliates_less(monkeypatch):
+    # An evaded hit causes no Thorns: the only defence that lowers this dps. Hits survived never go down.
+    got = [score(monkeypatch, *SPIKES, source="strike", hit_rate=1.0, evasion=e) for e in (0, 200, 1000, 5000)]
+    assert all(b.survival["total_hits"] >= a.survival["total_hits"] for a, b in zip(got, got[1:]))
+    assert all(b.dps <= a.dps for a, b in zip(got, got[1:])) and got[-1].dps < got[0].dps
+    for s in got:
+        landed = s.survival["hits"] / s.survival["total_hits"]
+        assert float(s.dps - s.community.dps) == pytest.approx(float(s.thorns["per_hit"]) * landed)
+    # without Thorns, evasion does not touch the dps; armour and life never do
+    assert score(monkeypatch, source="strike", evasion=5000).dps == score(monkeypatch, source="strike", evasion=0).dps
+    assert score(monkeypatch, *SPIKES, source="strike", hit_rate=1.0, evasion=0, life=2000).dps == got[0].dps
 
 
 @pytest.mark.parametrize("stat", sorted((set(H.claims()) | set(T.claims())) - {"body_armour_grants_thorns_damage_+%"}))
