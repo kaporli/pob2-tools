@@ -318,3 +318,14 @@ def test_the_claims_are_the_stats_the_model_reads():
     modeled, partial = model.claims(), model.partial_claims()
     assert not set(modeled) & set(partial) and set(partial) <= set(model.VOCAB)
     assert "block_chance_+%" in modeled and "block_chance_+%_while_surrounded" in partial
+
+
+def test_the_stats_of_worn_items_and_their_units_are_read():
+    sc = scorer()
+    for name, stat in (("own", "local_additional_block_chance_%"), ("wide", "additional_block_%")):
+        sc.gear[name] = {"id": name, "level": 1, "granted": False, "stats": [[stat, [1, 30]]]}
+    b = build(items=(wear("Weapon 1", "bow1"), wear("Weapon 2", BUCKLER, ("own", [10]), ("wide", [6]))))
+    got = sc.score_block(b, profile(), model.Scenario(hit_kind="strike", active_every=0))
+    assert got.defence["block"]["chance"] == 36                   # 20 + 10 on the shield, 6 from the global stat
+    assert {("item:Weapon 2:own", "local_additional_block_chance_%", 10), ("item:Weapon 2:wide", "additional_block_%", 6)} == set(got.consumed)
+    assert len(got.moved) == 2 and got.coverage > got.community.coverage
