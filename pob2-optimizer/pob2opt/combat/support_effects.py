@@ -429,6 +429,9 @@ SCOPED = {
     ("SupportFrostfirePlayer", "ignite_effect_+%_final_against_frozen_enemies"): "the same support stops the skill's Freeze; Freeze of another skill is not read",
     ("SupportDecayPlayer", "support_decay_decay_inflicted_+%_final"): "Decay does damage only when another skill consumes it, which one skill's score does not hold",
     ("SupportUnleashPlayer", "base_maximum_seals_for_skill"): "read as a limit that a skill used without pause does not reach",
+    ("SupportWeaverTrapPlayer", "base_cooldown_speed_+%"): "the support takes trap skills only, which the scorer refuses",
+    ("SupportZarokhsRevoltPlayer", "support_%_of_total_cast_time_as_base_skill_seal_gain_interval"):
+        "read, but the 10 second cooldown of the support fills every seal whatever the interval",
 }
 NO_HEAVY_STUN = "cannot_cause_stun_but_allow_stun_buildup"
 

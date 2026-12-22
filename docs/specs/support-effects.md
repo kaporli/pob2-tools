@@ -51,17 +51,17 @@ Types come from `GrantedEffects` (allowed, excluded, added type expressions; a t
 
 ## The executable (build 27491293, static analysis)
 
-Read with the stat index and the decompiled functions of #374, two of them also in the disassembly (0x27ca350, 0x27f5d80). The rules that the scoring uses:
+The rules that the scoring uses, one function address (RVA) for each:
 
 * **"More" chance and magnitude** (0x277f350 for Shock chance; the same shape for the others): the product of (100 + x) / 100 over the final
   stats, minus 1, rounded half away from zero to a whole percent. The supports' stats are inputs of `combined_chance_to_*_+%_final`,
   `virtual_*_effect_+%_final`, `combined_all_damage_over_time_+%_final` and `virtual_hit_damage_stun_multiplier_+%_final`.
 * `support_ailment_cooldown_ailment_chance_+%_final` is an input of Ignite, Shock, Bleeding and Poison chance only. Freeze and Electrocute have no chance.
-* **Aftershock chance** (0x2800c10, 0x2800b40): sum of the chances x (100 + trunc(attack duration in ms / 250) x percent) / 100, rounded.
+* **Aftershock chance** (0x2800c10): sum of the chances x (100 + trunc(attack duration in ms / 250) x percent) / 100, rounded.
 * **Seal interval** (0x27ca350): (base ms + trunc(percent x (base cast time + total_cast_time_+_ms) / 100)) x 100 / max(100 + frequency, 1).
   The base cast time has no cast speed in it, so cast speed lowers the seals a use finds. Repeats of a use: seals broken x repeats per seal (0x1d82f60).
 * **Growing critical damage** (0x27f5d80): per-second value x a whole count, held at the cap. The count is a stat the server sends.
-* **Attack speed for each recent use** (0x1d84330, 0x1d7e490): the count of a tracked effect of the skill x the stat, set when a use starts.
+* **Attack speed for each recent use** (0x1d84330): the count of a tracked effect of the skill x the stat, set when a use starts.
 * **Echoes** (0x1dafa90): the stat's number is added to the times the area is hit; echoes for each broken seal are added the same way.
 * **Bleeding instead of poison, and the reverse** (0x27b88d0): the base chance of the other ailment replaces the ailment's own base chance; its own
   increased and final chance then apply.
@@ -69,7 +69,8 @@ Read with the stat index and the decompiled functions of #374, two of them also 
 * **Accuracy within 2 metres** (0x2314e40): a multiplier when the squared distance is under 400 (20 units).
 * **Arcane Surge** (0x28034e0): the mana to spend is maximum mana x percent / 100, rounded.
 * **Not in the client**: the index shows no load, registration or list for 41 of the vocabulary's stats, among them the buffs on Shock, Freeze, Heavy Stun
-  and critical hits, Exposure on an ailment, Withered chance and the persistent supports' stats (`docs/evidence/SUPPORTS-379/exe-stats.json`).
+  and critical hits, Exposure on an ailment, Withered chance and the persistent supports' stats. `scripts/check_support_stats_exe.py` repeats
+  the search from a local stat index; its output holds client addresses and stays out of the repository.
   Their numbers and wording are client data; that the server applies them as worded is an assumption.
 
 ## Model choices

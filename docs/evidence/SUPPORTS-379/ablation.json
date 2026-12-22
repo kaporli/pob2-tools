@@ -1,0 +1,3014 @@
+{
+ "pairs": 269,
+ "refused_supports": {
+  "HasUsageCondition": 11,
+  "Triggered": 25,
+  "Triggered, a weapon class restriction": 1,
+  "UsedByProxy": 2,
+  "UsedByProxy, UsedByTotem, skill_disabled_unless_cloned": 5,
+  "UsedByProxy, UsedByTotem, skill_disabled_unless_cloned, a weapon class restriction": 1,
+  "UsedByProxy, skill_disabled_unless_cloned": 2,
+  "UsedByProxy, skill_disabled_unless_cloned, a weapon class restriction": 3,
+  "a weapon class restriction": 5,
+  "skill_unusable": 1,
+  "skill_unusable, a weapon class restriction": 2
+ },
+ "rows": {
+  "RuthlessSupportPlayer": {
+   "support_ruthless_big_hit_max_count": {
+    "change": "no limit",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   },
+   "support_ruthless_big_hit_stun_damage_+%_final": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportAcrimonyPlayer": {
+   "support_acrimony_damage_over_time_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EssenceDrainPlayer"
+   }
+  },
+  "SupportAddedColdDamagePlayer": {
+   "non_skill_base_all_damage_%_to_gain_as_cold": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportAddedFireDamagePlayer": {
+   "non_skill_base_all_damage_%_to_gain_as_fire": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   }
+  },
+  "SupportAddedLightningDamagePlayer": {
+   "non_skill_base_all_damage_%_to_gain_as_lightning": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportAdmixturePlayer": {
+   "mixed_maladies_bleed_effect_+%_final_vs_poisoned": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EtherealKnivesPlayer"
+   },
+   "mixed_maladies_poison_effect_+%_final_vs_bleeding": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EtherealKnivesPlayer"
+   }
+  },
+  "SupportAftershockChancePlayer": {
+   "slam_aftershock_chance_%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "ClawRakePlayer"
+   }
+  },
+  "SupportAftershockChancePlayerThree": {
+   "chance_to_aftershock_+%_per_250_ms_attack_time": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "ClawRakePlayer"
+   },
+   "slam_aftershock_chance_%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "ClawRakePlayer"
+   }
+  },
+  "SupportAftershockChancePlayerTwo": {
+   "slam_aftershock_chance_%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "ClawRakePlayer"
+   }
+  },
+  "SupportArakaalisLustPlayer": {
+   "support_debilitate_hit_damage_+%_final_max": {
+    "change": "no limit",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ToxicGrowthPlayer"
+   },
+   "support_debilitate_hit_damage_+%_final_per_poison_stack": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ToxicGrowthPlayer"
+   }
+  },
+  "SupportArcaneSurgePlayer": {
+   "support_arcane_surge_base_duration_ms": {
+    "change": "zero",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   },
+   "support_arcane_surge_gain_buff_on_%_of_maximum_mana_use_threshold": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportAtzirisImpatiencePlayer": {
+   "support_cooldown_reduction_cooldown_recovery_+%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps",
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "BlazingVortexPlayer"
+   }
+  },
+  "SupportBitingFrostPlayer": {
+   "never_freeze": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportBitingFrostPlayerTwo": {
+   "never_freeze": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportBlazingCriticalPlayer": {
+   "support_blazing_crits_base_duration_ms": {
+    "change": "zero",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "GasArrowPlayer"
+   },
+   "support_blazing_crits_gain_%_fire_damage_with_attacks_on_critical_hit": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "GasArrowPlayer"
+   }
+  },
+  "SupportBleedPlayer": {
+   "base_chance_to_inflict_bleeding_%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportBleedPlayerFour": {
+   "cannot_cause_bleeding": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportBleedPlayerThree": {
+   "base_chance_to_inflict_bleeding_%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportBleedPlayerTwo": {
+   "base_chance_to_inflict_bleeding_%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportBlindsidePlayer": {
+   "support_unseen_critical_damage_multiplier_+%_final_vs_blinded_enemies": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_unseen_critical_strike_chance_+%_final_vs_blinded_enemies": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportBloodCoatingPlayer": {
+   "cannot_cause_bleeding": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "BladePlungePlayer"
+   }
+  },
+  "SupportBloodlustPlayer": {
+   "cannot_cause_bleeding": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "BladePlungePlayer"
+   }
+  },
+  "SupportBoneShrapnelPlayer": {
+   "cannot_pin": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportBoneSpirePlayer": {
+   "cannot_pin": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportBrinkPlayer": {
+   "cannot_cause_stun_but_allow_stun_buildup": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "BladePlungePlayer"
+   },
+   "support_brink_hit_damage_stun_multiplier_+%_final": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportBrinkPlayerTwo": {
+   "cannot_cause_stun_but_allow_stun_buildup": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "BladePlungePlayer"
+   },
+   "support_brink_hit_damage_stun_multiplier_+%_final": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportBrutalityPlayer": {
+   "non_skill_base_all_damage_%_to_gain_as_physical": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportBrutalityPlayerThree": {
+   "base_deal_no_chaos_damage": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "CrushingFearPlayer"
+   },
+   "deal_no_elemental_damage": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ToxicGrowthPlayer"
+   }
+  },
+  "SupportBrutalityPlayerTwo": {
+   "non_skill_base_all_damage_%_to_gain_as_physical": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportBurgeonPlayer": {
+   "support_chanelling_damage_+%_final_per_second_channelling": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled_declared",
+    "skill": "BladePlungePlayer"
+   },
+   "support_channelling_damage_cap": {
+    "change": "no limit",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled_declared",
+    "skill": "BladePlungePlayer"
+   }
+  },
+  "SupportBurgeonPlayerTwo": {
+   "support_chanelling_damage_+%_final_per_second_channelling": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled_declared",
+    "skill": "BladePlungePlayer"
+   },
+   "support_channelling_damage_cap": {
+    "change": "no limit",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled_declared",
+    "skill": "BladePlungePlayer"
+   }
+  },
+  "SupportCadencePlayer": {
+   "support_measured_speed_attack_speed_+%_final_per_stack": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   },
+   "support_measured_speed_disabled_ms": {
+    "change": "zero",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "BladePlungePlayer"
+   },
+   "support_measured_speed_maximum_stacks": {
+    "change": "halved",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportCannibalismPlayer": {
+   "support_cannibalism_recover_%_maximum_life_on_kill": {
+    "change": "left out",
+    "changed": [
+     "survival"
+    ],
+    "claim": "partial",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportCannibalismPlayerTwo": {
+   "support_cannibalism_recover_%_maximum_life_on_kill": {
+    "change": "left out",
+    "changed": [
+     "survival"
+    ],
+    "claim": "partial",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportChaosMasteryPlayer": {
+   "supported_chaos_skill_gem_level_+": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps",
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "ToxicGrowthPlayer"
+   }
+  },
+  "SupportChargedShotsPlayer": {
+   "support_charged_shots_%_damage_to_gain_as_lightning": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "LightningRodPlayer"
+   },
+   "support_charged_shots_applies_every_X_shots": {
+    "change": "halved",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "LightningRodPlayer"
+   }
+  },
+  "SupportChargedShotsPlayerTwo": {
+   "support_charged_shots_%_damage_to_gain_as_lightning": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "LightningRodPlayer"
+   },
+   "support_charged_shots_applies_every_X_shots": {
+    "change": "halved",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "LightningRodPlayer"
+   }
+  },
+  "SupportClarityPlayer": {
+   "support_clarity_mana_regeneration_rate_+%": {
+    "change": "left out",
+    "changed": [
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportClarityPlayerTwo": {
+   "support_clarity_mana_regeneration_rate_+%": {
+    "change": "left out",
+    "changed": [
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportColdExposurePlayer": {
+   "support_apply_exposure_for_X_ms_on_freeze": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportColdMasteryPlayer": {
+   "supported_cold_skill_gem_level_+": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps",
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportColdPenetrationPlayer": {
+   "base_reduce_enemy_cold_resistance_%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportConcussiveSpellsPlayer": {
+   "spell_daze_on_critical_hit_dealing_physical_damage": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportConsideredCastingPlayer": {
+   "support_slow_cast_cast_speed_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportCooldownRecoveryPlayer": {
+   "support_cooldown_reduction_cooldown_recovery_+%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps",
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "BlazingVortexPlayer"
+   }
+  },
+  "SupportCooldownRecoveryPlayerTwo": {
+   "support_cooldown_reduction_cooldown_recovery_+%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps",
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "BlazingVortexPlayer"
+   }
+  },
+  "SupportCullingStrikePlayer": {
+   "culling_strike_vs_rare_or_unique_enemy": {
+    "change": "left out",
+    "changed": [
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportCullingStrikePlayerTwo": {
+   "culling_strike_vs_rare_or_unique_enemy": {
+    "change": "left out",
+    "changed": [
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportDazzlePlayer": {
+   "cannot_daze": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportDeadlyIgnitesPlayer": {
+   "support_stronger_ignites_ignite_effect_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   }
+  },
+  "SupportDeadlyIgnitesPlayerThree": {
+   "support_stronger_ignites_ignite_effect_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   }
+  },
+  "SupportDeadlyIgnitesPlayerTwo": {
+   "support_stronger_ignites_ignite_effect_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   }
+  },
+  "SupportDeadlyPoisonPlayer": {
+   "support_deadly_poison_poison_effect_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ToxicGrowthPlayer"
+   }
+  },
+  "SupportDeadlyPoisonPlayerTwo": {
+   "support_deadly_poison_poison_effect_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ToxicGrowthPlayer"
+   }
+  },
+  "SupportDecayPlayer": {
+   "support_decay_decay_inflicted_+%_final": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportDeepCutsPlayer": {
+   "support_deep_cuts_bleeding_effect_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportDeepCutsPlayerTwo": {
+   "support_deep_cuts_bleeding_effect_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportDerangePlayer": {
+   "support_derange_damage_over_time_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EssenceDrainPlayer"
+   }
+  },
+  "SupportDiallasDesirePlayer": {
+   "supported_active_skill_gem_level_+": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportDirestrikePlayer": {
+   "support_attack_damage_spirit_cost_attack_damage_+%_on_low_life": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportDirestrikePlayerTwo": {
+   "support_attack_damage_spirit_cost_attack_damage_+%_on_low_life": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportElectrocutePlayer": {
+   "base_lightning_damage_can_electrocute": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportElementalArmamentPlayerThree": {
+   "cannot_inflict_elemental_ailments": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportElementalDischargePlayer": {
+   "active_skill_never_freeze_shock_ignite": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportElementalFocusPlayer": {
+   "cannot_inflict_elemental_ailments": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportEonyrsThunderPlayer": {
+   "base_lightning_damage_can_electrocute": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   },
+   "never_shock": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportEscalatingPoisonPlayer": {
+   "number_of_additional_poison_stacks": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ToxicGrowthPlayer"
+   },
+   "support_multi_poison_poison_duration_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ToxicGrowthPlayer"
+   }
+  },
+  "SupportEshsProwess": {
+   "supported_lightning_skill_gem_level_+": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps",
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportEshsRadiancePlayer": {
+   "chaos_damage_can_shock": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   },
+   "non_skill_base_lightning_damage_%_to_gain_as_chaos": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportExcisePlayer": {
+   "support_crit_cooldown_crit_chance_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_hourglass_display_cooldown_time_ms": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportExcoriatePlayer": {
+   "cannot_inflict_elemental_ailments": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "BladePlungePlayer"
+   }
+  },
+  "SupportExecratePlayer": {
+   "support_ailment_cooldown_ailment_chance_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_hourglass_display_cooldown_time_ms": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportExecutePlayer": {
+   "support_executioner_damage_vs_enemies_on_low_life_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportExecutePlayerThree": {
+   "support_executioner_damage_+%_final_while_on_low_life": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_executioner_damage_vs_enemies_on_low_life_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportExecutePlayerTwo": {
+   "support_executioner_damage_vs_enemies_on_low_life_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportExpansePlayer": {
+   "base_skill_area_of_effect_+%": {
+    "change": "left out",
+    "changed": [
+     "total_dps"
+    ],
+    "claim": "partial",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_hourglass_display_cooldown_time_ms": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportExtractionPlayer": {
+   "non_skill_base_all_damage_%_to_gain_as_chaos": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EssenceDrainPlayer"
+   }
+  },
+  "SupportFarCombatPlayer": {
+   "support_far_combat_attack_damage_+%_final_from_distance": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled_declared",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportFarCombatPlayerTwo": {
+   "support_far_combat_attack_damage_+%_final_from_distance": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled_declared",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportFireExposurePlayer": {
+   "inflict_exposure_for_x_ms_on_ignite": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "FlameWallPlayer"
+   }
+  },
+  "SupportFireMasteryPlayer": {
+   "supported_fire_skill_gem_level_+": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps",
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   }
+  },
+  "SupportFirePenetrationPlayer": {
+   "base_reduce_enemy_fire_resistance_%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   }
+  },
+  "SupportFirePenetrationPlayerTwo": {
+   "hits_ignore_enemy_fire_resistance": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   }
+  },
+  "SupportFlamePillarPlayer": {
+   "never_ignite": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "GasArrowPlayer"
+   }
+  },
+  "SupportFlamepiercePlayer": {
+   "never_ignite": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "GasArrowPlayer"
+   }
+  },
+  "SupportFreezePlayer": {
+   "support_hypothermia_hit_damage_freeze_multiplier_+%_final": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportFreezeforkPlayer": {
+   "never_freeze": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "SnipePlayer"
+   }
+  },
+  "SupportFrostfirePlayer": {
+   "ignite_effect_+%_final_against_frozen_enemies": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   },
+   "never_freeze": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportHaemocrystalsPlayer": {
+   "cannot_cause_bleeding": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "BladePlungePlayer"
+   }
+  },
+  "SupportHeftPlayer": {
+   "support_heft_maximum_physical_damage_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportHerbalismPlayer": {
+   "support_herbalism_life_recovery_+%_from_life_flasks": {
+    "change": "left out",
+    "changed": [
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportHerbalismPlayerTwo": {
+   "support_herbalism_life_recovery_+%_from_life_flasks": {
+    "change": "left out",
+    "changed": [
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportHourglassPlayer": {
+   "support_hourglass_display_cooldown_time_ms": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportIceBitePlayer": {
+   "support_ice_bite_base_buff_duration": {
+    "change": "zero",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   },
+   "support_ice_bite_buff_grant_%_added_cold_attack_damage": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   },
+   "support_ice_bite_vs_unique_buff_duration_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportIceBitePlayerTwo": {
+   "support_ice_bite_base_buff_duration": {
+    "change": "zero",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   },
+   "support_ice_bite_buff_grant_%_added_cold_attack_damage": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   },
+   "support_ice_bite_vs_unique_buff_duration_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportIgniteDurationPlayer": {
+   "ignite_duration_+%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   }
+  },
+  "SupportIgniteDurationPlayerTwo": {
+   "ignite_duration_+%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   }
+  },
+  "SupportIgnitePlayer": {
+   "faster_burn_%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   },
+   "support_ignition_chance_to_ignite_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   }
+  },
+  "SupportIgnitePlayerThree": {
+   "faster_burn_%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   },
+   "support_ignition_chance_to_ignite_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   }
+  },
+  "SupportIgnitePlayerTwo": {
+   "faster_burn_%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   },
+   "support_ignition_chance_to_ignite_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   }
+  },
+  "SupportImmolatePlayer": {
+   "never_ignite": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "GasArrowPlayer"
+   },
+   "non_skill_base_all_damage_%_to_gain_as_fire_with_attacks_vs_burning_enemies": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "GasArrowPlayer"
+   }
+  },
+  "SupportIncreasedCriticalDamagePlayer": {
+   "base_critical_strike_multiplier_+": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportInevitableCriticalsPlayer": {
+   "support_inevitable_criticals_critical_strike_chance_+%_cap": {
+    "change": "no limit",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_inevitable_criticals_critical_strike_chance_+%_per_second": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportInevitableCriticalsPlayerTwo": {
+   "support_inevitable_criticals_critical_strike_chance_+%_cap": {
+    "change": "no limit",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_inevitable_criticals_critical_strike_chance_+%_per_second": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_inevitable_criticals_critical_strike_multiplier_+%_final_cap": {
+    "change": "halved",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_inevitable_criticals_critical_strike_multiplier_+%_final_per_second": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportInnervatePlayer": {
+   "support_innervate_buff_base_duration_ms": {
+    "change": "zero",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   },
+   "support_innervate_buff_grant_%_added_lightning_attack_damage": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   },
+   "support_innervate_chance_to_shock_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportLastingFrostPlayer": {
+   "freeze_duration_+%": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportLastingShockPlayer": {
+   "shock_duration_+%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   },
+   "support_lasting_shock_chance_to_shock_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportLifeLeechPlayer": {
+   "base_life_leech_from_physical_attack_damage_permyriad": {
+    "change": "left out",
+    "changed": [
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "BladePlungePlayer"
+   }
+  },
+  "SupportLifeLeechPlayerThree": {
+   "base_life_leech_from_physical_attack_damage_permyriad": {
+    "change": "left out",
+    "changed": [
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "BladePlungePlayer"
+   }
+  },
+  "SupportLifeLeechPlayerTwo": {
+   "base_life_leech_from_physical_attack_damage_permyriad": {
+    "change": "left out",
+    "changed": [
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "BladePlungePlayer"
+   }
+  },
+  "SupportLightningExposurePlayer": {
+   "inflict_exposure_for_x_ms_on_shock": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportLightningInhibitionPlayer": {
+   "support_lightning_inhibitor_fire_and_cold_damage_+%_final_if_you_have_a_lightning_infusion": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled_declared",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportLightningMasteryPlayer": {
+   "supported_lightning_skill_gem_level_+": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps",
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportLightningPenetrationPlayer": {
+   "base_reduce_enemy_lightning_resistance_%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportLongFusePlayer": {
+   "support_long_fuse_detonation_damage_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ToxicGrowthPlayer"
+   }
+  },
+  "SupportLongFusePlayerTwo": {
+   "support_long_fuse_detonation_damage_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ToxicGrowthPlayer"
+   }
+  },
+  "SupportMagnifiedAreaPlayer": {
+   "base_skill_area_of_effect_+%": {
+    "change": "left out",
+    "changed": [
+     "total_dps"
+    ],
+    "claim": "partial",
+    "skill": "BlazingVortexPlayer"
+   }
+  },
+  "SupportMagnifiedAreaPlayerTwo": {
+   "base_skill_area_of_effect_+%": {
+    "change": "doubled",
+    "changed": [
+     "total_dps"
+    ],
+    "claim": "partial",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportMaladyPlayer": {
+   "base_bleed_chance_is_poison_chance_instead": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EtherealKnivesPlayer"
+   },
+   "base_poison_chance_is_bleed_chance_instead": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EtherealKnivesPlayer"
+   }
+  },
+  "SupportManaLeechPlayer": {
+   "base_mana_leech_from_physical_attack_damage_permyriad": {
+    "change": "left out",
+    "changed": [
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "BladePlungePlayer"
+   }
+  },
+  "SupportMorrigansInsight": {
+   "never_freeze": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportMysticismPlayer": {
+   "you_have_mysticism_while_on_full_energy_shield": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportMysticismPlayerTwo": {
+   "you_have_mysticism_while_on_full_energy_shield": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportOlrothsHubrisPlayer": {
+   "physical_damage_can_freeze": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportOpenWoundPlayer": {
+   "support_physical_damage_taken_while_bleeding_+%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "BladePlungePlayer"
+   }
+  },
+  "SupportOpenWoundPlayerTwo": {
+   "base_bleed_duration_+%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "BladePlungePlayer"
+   },
+   "support_physical_damage_taken_while_bleeding_+%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "BladePlungePlayer"
+   }
+  },
+  "SupportOverchargePlayer": {
+   "shock_effect_+%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportOverchargeTwoPlayer": {
+   "shock_effect_+%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportOverextendPlayer": {
+   "support_overextend_critical_strike_multiplier_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportOverpoweringFuryPlayer": {
+   "support_fury_base_buff_duration": {
+    "change": "zero",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_fury_buff_grant_%_added_physical_damage": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_fury_hit_damage_stun_multiplier_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportOverreachPlayer": {
+   "base_skill_area_of_effect_+%": {
+    "change": "left out",
+    "changed": [
+     "total_dps"
+    ],
+    "claim": "partial",
+    "skill": "BlazingVortexPlayer"
+   },
+   "support_reach_accuracy_within_2m_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled_declared",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportPayloadPlayer": {
+   "base_cooldown_speed_+%": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportPhysicalMasteryPlayer": {
+   "supported_physical_skill_gem_level_+": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportPiercePlayer": {
+   "base_chance_to_pierce_%": {
+    "change": "left out",
+    "changed": [
+     "total_dps"
+    ],
+    "claim": "partial",
+    "skill": "ToxicGrowthPlayer"
+   }
+  },
+  "SupportPiercePlayerThree": {
+   "always_pierce": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportPiercePlayerTwo": {
+   "base_chance_to_pierce_%": {
+    "change": "left out",
+    "changed": [
+     "total_dps"
+    ],
+    "claim": "partial",
+    "skill": "ToxicGrowthPlayer"
+   }
+  },
+  "SupportPinPlayer": {
+   "support_pin_buildup_pin_instead_of_stun": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_pin_physical_damage_can_pin": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportPinPlayerThree": {
+   "support_pin_buildup_pin_instead_of_stun": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_pin_physical_damage_can_pin": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   },
+   "support_pin_pin_buildup_+%_final": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   },
+   "support_pin_pin_duration_+%_final": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportPinPlayerTwo": {
+   "pinned_enemies_have_enemy_critical_strike_chance_+%_against_self": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_pin_buildup_pin_instead_of_stun": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_pin_physical_damage_can_pin": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "partial",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportPinnedPlayer": {
+   "support_pinned_pin_duration_+%_final": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportPlannedFusePlayer": {
+   "support_long_fuse_detonation_damage_+%_final": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportPoisonPlayer": {
+   "base_chance_to_poison_on_hit_%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ToxicGrowthPlayer"
+   }
+  },
+  "SupportPoisonPlayerThree": {
+   "base_chance_to_poison_on_hit_%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EtherealKnivesPlayer"
+   },
+   "mixed_maladies_poison_effect_+%_final_vs_bleeding": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EtherealKnivesPlayer"
+   }
+  },
+  "SupportPoisonPlayerTwo": {
+   "base_chance_to_poison_on_hit_%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ToxicGrowthPlayer"
+   }
+  },
+  "SupportPotentExposurePlayer": {
+   "exposure_effect_+%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportPracticalMagicPlayer": {
+   "support_stunning_magic_buff_duration_ms": {
+    "change": "zero",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_stunning_magic_grant_spell_damage_+%_final_buff_on_heavy_stunning": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportPracticalMagicPlayerTwo": {
+   "support_stunning_magic_buff_duration_ms": {
+    "change": "zero",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_stunning_magic_grant_spell_damage_+%_final_buff_on_heavy_stunning": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportPrecisionPlayer": {
+   "support_precision_accuracy_rating_+%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportPrecisionPlayerTwo": {
+   "support_precision_accuracy_rating_+%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportProjectileDecelerationPlayer": {
+   "support_deceleration_projectile_damage_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportProjectileDecelerationPlayerTwo": {
+   "support_deceleration_projectile_damage_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportProlongedElectrocutionPlayer": {
+   "active_skill_electrocute_duration_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportRapidAttacksPlayerThree": {
+   "support_faster_attacks_damage_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportRetaliatePlayer": {
+   "support_max_attack_damage_+%_final_if_current_poise_is_nonzero": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled_declared",
+    "skill": "BladePlungePlayer"
+   }
+  },
+  "SupportRetaliatePlayerTwo": {
+   "support_max_attack_damage_+%_final_if_current_poise_is_nonzero": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled_declared",
+    "skill": "BladePlungePlayer"
+   }
+  },
+  "SupportReveberatePlayer": {
+   "chance_to_aftershock_+%_per_250_ms_attack_time": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "ClawRakePlayer"
+   }
+  },
+  "SupportRicochetPlayerThree": {
+   "always_pierce": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportRimePlayer": {
+   "support_winterblast_chill_effect_+%_final": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "IceNovaPlayer"
+   }
+  },
+  "SupportScouringFlamePlayer": {
+   "support_scouring_flame_ignite_effect_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   }
+  },
+  "SupportSecondWindPlayer": {
+   "base_cooldown_speed_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "TempestBellPlayer"
+   }
+  },
+  "SupportSecondWindPlayerThree": {
+   "base_cooldown_speed_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "TempestBellPlayer"
+   }
+  },
+  "SupportSecondWindPlayerTwo": {
+   "base_cooldown_speed_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "TempestBellPlayer"
+   }
+  },
+  "SupportSeeRedPlayer": {
+   "base_bleed_duration_+%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "BladePlungePlayer"
+   }
+  },
+  "SupportSevirasHungerPlayer": {
+   "your_strikes_are_vampirically_boosted": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SiphoningStrikePlayer"
+   }
+  },
+  "SupportSevirasMalicePlayer": {
+   "never_freeze": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportShockPlayer": {
+   "support_conduction_chance_to_shock_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportSittingDuckPlayer": {
+   "pinned_enemies_have_physical_damage_taken_+%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportSoleraisSpitePlayer": {
+   "never_ignite": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "FlameWallPlayer"
+   }
+  },
+  "SupportSpellEchoPlayer": {
+   "support_spell_echo_number_of_echo_cascades": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportSteadfastPlayer": {
+   "support_steadfast_stun_threshold_+%_final_while_channelling": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "player_stunned"
+    ],
+    "claim": "modeled",
+    "skill": "BladePlungePlayer"
+   }
+  },
+  "SupportSteadfastPlayerTwo": {
+   "support_steadfast_stun_threshold_+%_final_while_channelling": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "player_stunned"
+    ],
+    "claim": "modeled",
+    "skill": "BladePlungePlayer"
+   }
+  },
+  "SupportStormchainPlayer": {
+   "never_shock": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ArcPlayer"
+   }
+  },
+  "SupportStunPlayer": {
+   "support_overpower_hit_damage_stun_multiplier_+%_final": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportStunPlayerThree": {
+   "support_overpower_hit_damage_stun_multiplier_+%_final": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportStunPlayerTwo": {
+   "support_overpower_hit_damage_stun_multiplier_+%_final": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportSurpriseAttackPlayer": {
+   "support_surprise_attack_ambushing_critical_strike_chance_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled_declared",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_surprise_attack_ambushing_critical_strike_multiplier_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled_declared",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportSwiftAfflictionPlayer": {
+   "support_rapid_decay_damage_over_time_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EssenceDrainPlayer"
+   },
+   "support_swift_affliction_damaging_ailment_effect_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EssenceDrainPlayer"
+   },
+   "support_swift_affliction_skill_effect_and_damaging_ailment_duration_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EssenceDrainPlayer"
+   }
+  },
+  "SupportSwiftAfflictionPlayerThree": {
+   "support_swift_affliction_skill_effect_and_damaging_ailment_duration_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EssenceDrainPlayer"
+   }
+  },
+  "SupportSwiftAfflictionPlayerTwo": {
+   "support_rapid_decay_damage_over_time_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EssenceDrainPlayer"
+   },
+   "support_swift_affliction_damaging_ailment_effect_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EssenceDrainPlayer"
+   },
+   "support_swift_affliction_skill_effect_and_damaging_ailment_duration_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EssenceDrainPlayer"
+   }
+  },
+  "SupportTremorsPlayer": {
+   "support_slam_chance_for_one_additional_aftershock_%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "ClawRakePlayer"
+   },
+   "support_slam_chance_for_three_additional_aftershocks_%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "ClawRakePlayer"
+   },
+   "support_slam_chance_for_two_additional_aftershocks_%": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "ClawRakePlayer"
+   }
+  },
+  "SupportTulsStillnessPlayer": {
+   "chaos_damage_can_freeze": {
+    "change": "left out",
+    "changed": [
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   },
+   "non_skill_base_cold_damage_%_to_gain_as_chaos": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
+   }
+  },
+  "SupportUhtredAuguryPlayer": {
+   "supported_active_skill_gem_level_+_if_two_other_supports": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportUhtredExodusPlayer": {
+   "supported_active_skill_gem_level_+_if_no_other_supports": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportUhtredOmenPlayer": {
+   "supported_active_skill_gem_level_+_if_one_other_support": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportUhtredsConstellation": {
+   "base_cooldown_speed_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "TempestBellPlayer"
+   }
+  },
+  "SupportUnleashPlayer": {
+   "base_maximum_seals_for_skill": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   },
+   "skill_rapid_fire_repeats_per_broken_seal": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   },
+   "support_%_of_total_cast_time_as_base_skill_seal_gain_interval": {
+    "change": "halved",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   },
+   "support_spell_rapid_fire_repeat_use_damage_+%_final": {
+    "change": "zero",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   }
+  },
+  "SupportUulNetolsEmbracePlayer": {
+   "non_skill_base_physical_damage_%_to_gain_as_chaos": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EtherealKnivesPlayer"
+   }
+  },
+  "SupportVampirismPlayer": {
+   "support_vampiric_strikes_empower_after_x_ms": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SiphoningStrikePlayer"
+   }
+  },
+  "SupportVitalityPlayer": {
+   "support_vitality_life_regeneration_rate_per_minute_%": {
+    "change": "left out",
+    "changed": [
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportVitalityPlayerTwo": {
+   "support_vitality_life_regeneration_rate_per_minute_%": {
+    "change": "left out",
+    "changed": [
+     "survival"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportVoranasSiege": {
+   "base_skill_area_of_effect_+%": {
+    "change": "left out",
+    "changed": [
+     "total_dps"
+    ],
+    "claim": "partial",
+    "skill": "BlazingVortexPlayer"
+   }
+  },
+  "SupportWeaverTrapPlayer": {
+   "base_cooldown_speed_+%": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportWindowOfOpportunityPlayer": {
+   "support_window_of_opportunity_perfect_timing_damage_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled_declared",
+    "skill": "SnipePlayer"
+   }
+  },
+  "SupportWindowOfOpportunityPlayerTwo": {
+   "support_window_of_opportunity_perfect_timing_damage_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled_declared",
+    "skill": "SnipePlayer"
+   }
+  },
+  "SupportWitheringTouchPlayer": {
+   "support_withered_base_duration_ms": {
+    "change": "zero",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EssenceDrainPlayer"
+   },
+   "wither_on_hit_chance_rollovercapped": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EssenceDrainPlayer"
+   },
+   "withered_on_hit_chance_%_for_every_100%_target_ailment_threshold_dealt_as_chaos_damage": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EssenceDrainPlayer"
+   }
+  },
+  "SupportXophsPyrePlayer": {
+   "base_chaos_damage_can_ignite": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "EssenceDrainPlayer"
+   },
+   "non_skill_base_fire_damage_%_to_gain_as_chaos": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output"
+    ],
+    "claim": "modeled",
+    "skill": "FlameWallPlayer"
+   }
+  },
+  "SupportZarokhsRefrainPlayer": {
+   "support_spell_echo_number_of_echo_cascades": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportZarokhsRevoltPlayer": {
+   "base_maximum_seals_for_skill": {
+    "change": "no limit",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   },
+   "skill_rapid_fire_repeats_per_broken_seal": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   },
+   "support_%_of_total_cast_time_as_base_skill_seal_gain_interval": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   },
+   "support_spell_rapid_fire_repeat_use_damage_+%_final": {
+    "change": "zero",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "enemy_output",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   }
+  },
+  "UnbreakableSupportPlayer": {
+   "support_unbreakable_light_stun_threshold_+%_final_while_performing_action": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "player_stunned"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   }
+  }
+ },
+ "snapshot": "1d5ddbe1f547ae01c29ad0b6c28fb365990e2aeb7c98a11607f90692144fb90e"
+}

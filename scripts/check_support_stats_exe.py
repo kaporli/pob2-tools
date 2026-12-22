@@ -3,7 +3,7 @@
     python scripts/check_support_stats_exe.py --index stat_index.sqlite --json FILE
 
 For each stat: the index's status and the derived stats it is an input of. "no reference found" means no load, registration or list by that
-index; it does not prove the stat does nothing (docs in the index's own notes).
+index; it does not prove the stat does nothing. The JSON holds client addresses: write it outside the repository.
 """
 import argparse
 import json

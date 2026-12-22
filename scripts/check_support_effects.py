@@ -128,8 +128,10 @@ def preferred(sc, skills, text):
     return sorted(skills, key=lambda s: -len(want & set(sc.replay.skill_tags(s[0]))))
 
 
-def with_companions(snap, tags, supports):
+def with_companions(snap, tags, supports, most):
     for eid in COMPANIONS:
+        if len(supports) > most:
+            break
         try:
             se.eligible(snap, tags, supports + ((eid, 1),))
         except ValueError:
@@ -170,6 +172,8 @@ def run(sc, enemy, skills, eid, tries):
     level, why, todo = claimed(sc, eid)
     if not todo:
         return {}
+    # a gem level for "exactly one (two) other supports" needs that many
+    most = min([n for s, n in (("_if_one_other_support", 1), ("_if_two_other_supports", 2)) if any(t.endswith(s) for t in todo)], default=99)
     found, refused, full_snap = {}, Counter(), sc.support_effects
     persistent = all(catalog.VOCAB[s][0] == "global" for s in todo)
     tested = 0
@@ -190,7 +194,7 @@ def run(sc, enemy, skills, eid, tries):
         for i, (scn, distance, more) in enumerate(scenarios(sc, skill)):
             build = replace(alone, distance=distance)
             if more and not persistent:
-                build = replace(build, supports=with_companions(full_snap, tags, build.supports))
+                build = replace(build, supports=with_companions(full_snap, tags, build.supports, most))
             if persistent:
                 scn = replace(scn, persistent=((eid, level),))
             full = sc.score_supported(build, enemy, scn)

@@ -1,5 +1,6 @@
 """Support effects (opt-in, #379): the plan of a skill's supports, the stats it gives other models, and `score_supported`."""
 import functools
+import json
 import sys
 from fractions import Fraction as F
 from pathlib import Path
@@ -275,3 +276,13 @@ def test_a_number_of_another_stat_is_claimed_only_with_that_stat():
     seal = "base_maximum_seals_for_skill"
     assert se.claim("A", seal, "", {seal}) is None
     assert se.claim("A", seal, "", {seal, UNLEASH[0][0]}) == ("modeled", "")
+
+
+def test_every_modeled_claim_moved_a_score_in_the_real_client_ablation():
+    path = Path(__file__).resolve().parents[2] / "docs/evidence/SUPPORTS-379/ablation.json"
+    rows = json.loads(path.read_text(encoding="utf-8"))["rows"]
+    pairs = [(support_id, stat, r) for support_id, stats in rows.items() for stat, r in stats.items()]
+    assert len(pairs) > 200
+    assert [(a, b) for a, b, r in pairs if r["claim"] != "partial" and not r["changed"]] == []
+    assert [(a, b) for a, b, r in pairs if r["claim"] == "partial" and se.claim(a, b, "")[0] == "modeled"
+            and se.VOCAB[b][0] != "side"] == []  # a buildup claim also needs the support's other stats
