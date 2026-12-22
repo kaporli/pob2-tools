@@ -24,8 +24,9 @@ of m gems", with both numbers read from the record.
 
 ## What the client run shows
 
-- Gems: 715 active and meta gems; a level moves the score of 170 (151 as the main skill, 13 deployed, 6 as a buff skill). The
-  rest is mostly refused by the hit model, most often because the gem has no direct hit (`why`).
+- Gems: 715 active and meta gems, 64 of them left out because a player cannot get them (`left_out`; rule in `scripts/gem_reach_facts.py`).
+  A level moves the score of 169 of the other 651 (150 as the main skill, 13 deployed, 6 as a buff skill). The rest is mostly refused by the
+  hit model (`why`). Only stat sets that deal damage are scored.
 - Level and support count stats: 37 of 60 move the score from a real source. For the others `sources` says why: no source in the snapshots, or no
   gem they reach is scored as a main skill.
 - Level supports: all 10 that only carry level and quality stats move the score of a gem they fit.
@@ -35,11 +36,11 @@ of m gems", with both numbers read from the record.
 
 ## Coverage
 
-Both sides from one cached collection. "Before" is `scripts/coverage_map.py` of main 116ce3d; it gives main's recorded number.
+Both sides from one cached collection. "Before" is `scripts/coverage_map.py` of main 712356e; it gives main's recorded number.
 
 | | Units | Before | After |
 |---|---|---|---|
-| overall | 28867 | 9220 modeled + 230 declared (31.94%, 32.74% with declared) | 9232 + 244 (31.98%, 32.83%) |
+| overall | 28867 | 9273 modeled + 256 declared (32.12%, 33.01% with declared) | 9285 + 270 (32.16%, 33.10%) |
 | skill gem levels and support slots | 255 | 1 (0.39%) | 1, 253 partial, 1 missing (0.39%) |
 | granted skills and slots | 439 | 15 (3.42%) | 16 + 14 declared, 1 partial, 408 missing (3.64%, 6.83%) |
 
