@@ -931,6 +931,16 @@ class DamageReplay:
         """The client skill types of an effect id (empty when unknown)."""
         return self._tags.get(skill, frozenset())
 
+    def has_support(self, effect_id, level):
+        """Whether the support catalog of the hit holds this support (it refuses the others)."""
+        return (effect_id, level) in self._supports
+
+    def support_stats(self, effect_id, level):
+        """The stat ids the support catalog lists for a support: those the hit applies and those it leaves out. Empty when unknown."""
+        entry = self._supports.get((effect_id, level)) or {}
+        mods = [m["stat"] for m in entry.get("mods") or () if isinstance(m, dict) and "stat" in m]
+        return tuple(sorted({*mods, *entry.get("neutral", ()), *entry.get("ignored", ())}))
+
     def run(self, actor, targets, requests, limit_us, *, weapon_id=None, max_events=DEFAULT_MAX_EVENTS):
         if not _number(max_events):
             raise ValueError("event budget must be positive")
