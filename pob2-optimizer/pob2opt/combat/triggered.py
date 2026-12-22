@@ -462,13 +462,6 @@ def triggers(stream, plan):
     return rate
 
 
-def lasting(base, rows, types, counts):
-    """The effect duration in milliseconds by the client's calculator (`combat.curses.duration_ms`), without the terms of curses and buffs."""
-    curse = {*curses.CURSE_INC, *curses.CURSE_FINAL, curses.NEVER_EXPIRE, curses.CONSUMED, "curse_skill_effect_duration_+%",
-             *(s for s, (at, *_) in curses.PER.items() if at == "C")}
-    return curses.duration_ms(base, [r for r in rows if r[1] not in curse], types=types, counts=counts)[0]
-
-
 def hits_per_trigger(entry, level, part=1, *, rows=(), counts=None, pin_s=None, granting=()):
     """(hits one trigger gives a target that stays in it, triggers a second its limit allows or None, basis) (choice 4).
     rows, counts: the build's stats and what they count, for the duration. granting: the stat sets of the support that grants the skill,
@@ -478,7 +471,7 @@ def hits_per_trigger(entry, level, part=1, *, rows=(), counts=None, pin_s=None, 
     limit = None
     lasts = stat_value(parts, DURATION, level)
     if lasts is not None:
-        lasts = Fraction(lasting(lasts, rows, entry["types"], counts))
+        lasts = Fraction(curses.skill_duration_ms(lasts, rows, counts=counts, types=entry["types"])[0])
     held_at_once = None
     for stat in LIMITS:
         n = stat_value(parts, stat, level) or stat_value(granting, stat, level)

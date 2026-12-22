@@ -130,7 +130,7 @@ Numbers around the trigger:
 | Deadly Resolve: a stage per 1000 ms of channelling, 3 at most, one spent per trigger, at most one trigger per second | `gain_dangerous_resolve_stack_per_X_ms_channeling`, `maximum_dangerous_resolve_stacks`, `dangerous_resolve_explosion_cooldown_ms`; support description |
 | Deadly Resolve: 1% more damage per 5 to 108 Armour, by gem level | `dangerous_resolve_attack_damage_+1%_final_per_X_armour` |
 | Damage taken per trigger | `cast_on_damage_taken_threshold`, Lightning only (`cast_on_damage_taken_only_tracks_lightning`) |
-| Duration: the client's calculator without the terms of curses and buffs | `combat.curses.duration_ms` (0x2733e60) |
+| Duration of the effect | `combat.curses.skill_duration_ms` (0x272e9a0, 0x272ef40) |
 | Time between hits | `tornado_base_damage_interval_ms`, `solar_orb_base_pulse_frequency_ms`, `sand_disk_hit_frequency_ms`, `grounding_shocks_pulse_delay_ms`, `active_skill_damage_tick_interval_ms` |
 | Limits | `number_of_tornados_allowed`, `geyser_base_limit`, `base_number_of_runic_aftershocks_allowed`; at most one Static Shocks on a target (description) |
 | Blood Nova, Mana Flare: base damage is a percent of current Life or Mana | `support_blood_nova_%_of_current_life_consumed`, `support_mana_flare_%_of_current_mana_consumed` |

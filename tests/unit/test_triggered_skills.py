@@ -222,7 +222,7 @@ def test_hits_per_trigger_come_from_the_interval_the_duration_and_the_limit():
     assert trd.hits_per_trigger(e, 1)[:2] == (20, 2)
     longer = lambda v: [("passive", "skill_effect_duration_+%", v)]  # noqa: E731
     assert trd.hits_per_trigger(e, 1, rows=longer(10))[0] == 22
-    # the client's duration calculator, less the terms of curses
+    # the client's duration calculator, which has no terms of curses
     tribute = [("passive", "skill_effect_duration_+%_per_10_tribute", 1), ("passive", "base_curse_duration_+%", 90), ("passive", "curses_never_expire", 1)]
     assert trd.hits_per_trigger(e, 1, rows=tribute, counts={"tribute": 200})[0] == 24
     assert trd.hits_per_trigger(e, 1, rows=longer(-500))[0] == 0
