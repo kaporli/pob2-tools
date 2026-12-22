@@ -18,7 +18,7 @@ from dataclasses import dataclass
 
 from ..domain.identity import content_hash
 
-SCHEMA = "catalog.damage_conversion/1"
+SCHEMA = "catalog.damage_conversion/2"
 READER = "combat/damage_matrix.py (opt-in damage conversion and penetration model)"
 TYPES = ("physical", "lightning", "cold", "fire", "chaos")
 ELEMENTS = ("fire", "cold", "lightning")
@@ -30,7 +30,7 @@ UNBOUNDED = 10 ** 6  # "Penetrate infinite Resistance": every resistance above t
 @dataclass(frozen=True)
 class Leaf:
     """role: "convert" and "gain" (cells `sources` x `dests` of a stage), "gain_random" (one element at random), "instead_cold", "pen",
-    "crit_pen", "plain_pen", "floor", "ignore", "ignore_positive", "crit_ignore", "crit_ignore_positive", "resisted_as", "invert",
+    "crit_pen", "plain_pen", "floor", "ignore", "ignore_positive", "crit_ignore", "crit_ignore_positive", "resisted_as", "negate",
     "no_pen" (types in `dests`). amount: a fixed value in place of the stat's. cap: the most the counted total can be. once: the client only asks
     whether the count is above 0."""
 
@@ -267,10 +267,10 @@ def _vocab():
     put("hits_ignore_elemental_resistances_vs_frozen_enemies", Leaf("ignore_positive", ELEMENTS, requires=(_FROZEN,)))
     put("critical_strikes_ignore_elemental_resistances", Leaf("crit_ignore", ELEMENTS))
     put("critical_strikes_ignore_positive_elemental_resistances", Leaf("crit_ignore_positive", ELEMENTS))
-    put("treat_enemy_resistances_as_negated_on_elemental_damage_hit_%_chance", Leaf("invert", ELEMENTS))
+    put("treat_enemy_resistances_as_negated_on_elemental_damage_hit_%_chance", Leaf("negate", ELEMENTS))
     put("empowered_skills_treat_enemy_resistances_as_negated_on_elemental_damage_hit_%_chance",
-        Leaf("invert", ELEMENTS, requires=("for Empowered Skills",)))
-    put("treat_frozen_enemy_monster_resistances_as_inverted", Leaf("invert", ELEMENTS, requires=(_FROZEN,), amount=100))
+        Leaf("negate", ELEMENTS, requires=("for Empowered Skills",)))
+    put("treat_frozen_enemy_monster_resistances_as_inverted", Leaf("negate", ELEMENTS, requires=(_FROZEN,), amount=100))
     return out
 
 
@@ -287,6 +287,44 @@ MODEL_CHOICES = {
     "gain_random": "the client does not compute which element is picked; a third of the percent to each is a model choice",
 }
 SKILL_KIND = "applies to one kind of skill only"
+# No client function found computes with these (scripts/check_damage_conversion_exe.py). PRESENCE_ONLY: the client only asks whether the
+# attacker has the stat; TEXT_ONLY: not even that. Their rule is the form of the description text.
+PRESENCE_ONLY = frozenset((
+    "cold_penetration_%_vs_chilled_enemies",
+    "non_skill_all_damage_%_to_gain_as_lightning_vs_frozen_enemies",
+    "non_skill_base_all_damage_%_to_gain_as_fire_with_attacks_vs_burning_enemies",
+    "non_skill_base_all_damage_%_to_gain_as_physical_against_pinned_enemies",
+    "non_skill_base_physical_damage_%_to_gain_as_cold_vs_dazed_enemies",
+    "non_skill_base_physical_damage_%_to_gain_as_cold_vs_shocked_enemies",
+    "non_skill_base_physical_damage_%_to_gain_as_lightning_vs_chilled_enemies",
+    "non_skill_base_physical_damage_%_to_gain_as_lightning_vs_dazed_enemies",
+    "non_skill_cold_damage_%_to_gain_as_fire_per_1%_chill_effect_on_enemy",
+    "non_skill_cold_damage_%_to_gain_as_fire_vs_frozen_enemies",
+    "non_skill_lightning_damage_%_to_gain_as_cold_vs_chilled_enemies",
+    "physical_damage_%_to_gain_as_fire_vs_heavy_stunned",
+    "physical_damage_%_to_gain_as_lightning_vs_electrocuted",
+    "spells_gain_%_of_damage_as_extra_chaos_per_curse_on_target",
+    "spells_gain_%_of_damage_as_extra_phys_per_curse_on_target",
+    "support_crazed_minions_non_skill_base_all_damage_%_to_gain_as_cold_if_revived_recently",
+))
+TEXT_ONLY = frozenset((
+    "blade_vortex_electified_blades_gain_damage_%_as_lightning",
+    "blade_vortex_spectral_blades_gain_damage_%_as_chaos",
+    "critical_strikes_ignore_elemental_resistances",
+    "critical_strikes_ignore_lightning_resistance",
+    "critical_strikes_ignore_positive_elemental_resistances",
+    "hits_ignore_elemental_resistances_vs_frozen_enemies",
+    "local_cold_penetration_%_vs_frozen_enemies",
+    "local_hits_with_this_weapon_penetrate_infinite_lightning_resistance_on_shocked_monsters",
+    "local_hits_with_weapon_penetrate_infinite_cold_resistance_on_chilled_monsters",
+    "non_skill_all_damage_%_to_gain_as_cold_vs_frozen_enemies",
+    "sacrificed_minion_bow_attacks_gain_%_of_damage_as_extra_physical",
+    "support_buried_blade_%_damage_to_gain_as_cold_when_consuming_frenzy_charges_for_chilled_ground",
+    "treat_frozen_enemy_monster_resistances_as_inverted",
+    "walking_calamity_non_skill_base_all_damage_%_to_gain_as_fire",
+    "windstorm_gain_all_damage_%_as_corresponding_element_if_empowered",
+))
+FROM_TEXT = "the form comes from the description text: no client function found computes this stat"
 
 
 def settle(refused):
@@ -312,7 +350,10 @@ def _status(stat, evaluated, declared, needs_mana):
             seen.append(("modeled_declared", READER + "; scenario input declared", ""))
         else:
             seen.append(("modeled", READER, ""))
-    return seen[0]
+    status, reader, reason = seen[0]
+    if status in ("modeled", "modeled_declared") and stat in PRESENCE_ONLY | TEXT_ONLY:
+        reason = FROM_TEXT
+    return status, reader, reason
 
 
 # Damage taken as another type: read by the opt-in defence stats (`defence_stats=True`, `incoming.converted`), whose rule is the client's:
@@ -413,29 +454,33 @@ def project_skills(tables, levels, parts):
 
 def capture(install, tools, links2=False):
     from ..chayula.client import read_tables
-    from . import client_stats
+    from . import client_stats, debuffs
     from .stat_sets import project_parts
     from .typed_damage import build
     inputs = read_tables(install, tools, typed3=True, links2=links2)
     data = build(inputs, "catalog.typed_damage/4" if links2 else "catalog.typed_damage/3", links2=links2)
     tables = inputs[-1]["tables"]
     client = client_stats.load_support(client_stats.capture(install, tools), client_stats.capture_support(install, tools))
+    supports = project_supports(tables, client)
+    held = {s["effect_id"] for s in supports}
     return {"schema": SCHEMA, "sources": data["sources"], "skills": project_skills(tables, data["levels"], project_parts(tables, data["levels"])),
-            "supports": project_supports(tables, client)}
+            "supports": supports, "families": debuffs.capture_families(install, tools, held)}
 
 
 @dataclass(frozen=True)
 class Snapshot:
-    """skills: {(effect, level, part): ((stat, value), ...)}; supports: {(effect, level): entry}."""
+    """skills: {(effect, level, part): ((stat, value), ...)}; supports: {(effect, level): entry}; families: {category: (support id, ...)} of
+    the categories that hold one of the supports."""
 
     skills: dict
     supports: dict
+    families: dict
 
 
 def load(snapshot, digest):
     """The `Snapshot` of a captured snapshot; ValueError when it is not the pinned one or malformed."""
     if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA or not isinstance(snapshot.get("skills"), list)
-            or not isinstance(snapshot.get("supports"), list) or content_hash(snapshot) != digest):
+            or not isinstance(snapshot.get("supports"), list) or not isinstance(snapshot.get("families"), dict) or content_hash(snapshot) != digest):
         raise ValueError("invalid or stale damage conversion snapshot")
     skills, supports = {}, {}
     for r in snapshot["skills"]:
@@ -444,7 +489,7 @@ def load(snapshot, digest):
         supports[r["effect_id"], r["level"]] = {**r, "stats": _stats(r)}
     if len(skills) != len(snapshot["skills"]) or len(supports) != len(snapshot["supports"]):
         raise ValueError("duplicate damage conversion row")
-    return Snapshot(skills, supports)
+    return Snapshot(skills, supports, {f: tuple(ids) for f, ids in snapshot["families"].items()})
 
 
 def _stats(row):

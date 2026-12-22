@@ -11,8 +11,9 @@ percents act on the base damage, then the percents of every other source act on 
 * gain as extra is added on top and takes nothing away.
 The two steps are one product of 5x5 tables. Damage modifiers then apply by the final type only.
 
-Penetration is a sum per type. A hit that is "Resisted by X%" uses X. Otherwise ignored resistances count as 0, then penetration takes a
-positive resistance down to 0, or to -50 for the elements with the stat that says so.
+Penetration is a sum per type. A hit that is "Resisted by X%" uses X, the sum of that stat. Otherwise ignored resistances count as 0, then
+penetration takes a positive resistance down to 0, or to -50 for the elements with the stat that says so. The rules are those of
+`debuffs.DebuffedEnemy`, so the enemy of the debuff score takes them too.
 """
 from __future__ import annotations
 
@@ -21,8 +22,8 @@ from dataclasses import dataclass, field, fields, replace
 from fractions import Fraction
 
 from ..catalog import damage_conversion as vocab
-from . import conversion, mitigation, modifiers
-from .round3 import PenEnemy
+from . import conversion, mitigation, modifiers, support_eligibility
+from .debuffs import DebuffedEnemy
 
 TYPES, SKILL, OTHER = conversion.ORDER, vocab.SKILL, vocab.OTHER
 SUFFIX = "+conv"
@@ -61,42 +62,6 @@ def total(first, second):
     return {s: {t: max(sum(Fraction(first[s][m]) * second[m][t] for m in TYPES) / 100, Fraction(0)) for t in TYPES} for s in TYPES}
 
 
-@dataclass(frozen=True)
-class MatrixEnemy(PenEnemy):
-    """An enemy as this model's hit meets it. ignore: types whose resistance counts as 0; ignore_positive: only when above 0; the `crit_`
-    twins hold for the critical part of the hit. resisted_as: ((type, percent), ...) in place of the enemy's value. invert: ((type, percent
-    chance), ...) that the hit treats the resistance as inverted."""
-
-    ignore: frozenset = frozenset()
-    ignore_positive: frozenset = frozenset()
-    crit_ignore: frozenset = frozenset()
-    crit_ignore_positive: frozenset = frozenset()
-    resisted_as: tuple = ()
-    invert: tuple = ()
-
-    def of_hit(self, crit):
-        """This enemy for the critical or the other part of the expected hit."""
-        if not crit or not (self.crit_ignore or self.crit_ignore_positive):
-            return self
-        return replace(self, ignore=self.ignore | self.crit_ignore, ignore_positive=self.ignore_positive | self.crit_ignore_positive)
-
-    def met(self, res, kind, rules):
-        """The resistance the hit meets, `res` being the enemy's after exposure and its cap."""
-        fixed = dict(self.resisted_as).get(kind)
-        if fixed is not None:
-            return fixed
-        if kind in self.ignore:
-            return 0
-        chance = Fraction(min(max(dict(self.invert).get(kind, 0), 0), 100), 100)
-        out = Fraction(0)
-        for share, value in ((1 - chance, res), (chance, min(-res, rules.monster_max_resist))):
-            if share:
-                if kind in self.ignore_positive:
-                    value = min(value, 0)
-                out += share * mitigation.penetrated(value, kind, self, rules)
-        return out
-
-
 @dataclass
 class Read:
     """The stats of one hit. convert, gain: {stage: {(source, target): percent}}. applied, unapplied: as `modifiers.Bucket`."""
@@ -109,7 +74,7 @@ class Read:
     floor: int = 0
     ignore: dict = field(default_factory=dict)      # role -> set of types
     resisted_as: dict = field(default_factory=dict)
-    invert: dict = field(default_factory=dict)
+    negate_pct: Fraction = Fraction(0)  # one chance for the three elements
     flags: set = field(default_factory=set)
     consumed: set = field(default_factory=set)      # (source, stat) of the build's stats this model decides
     applied: list = field(default_factory=list)
@@ -127,7 +92,7 @@ class Read:
             self.add(leaf.role, leaf.stage, leaf.sources, leaf.dests, value)
         elif leaf.role == "gain_random":  # model choice: every element as likely
             self.add("gain", leaf.stage, leaf.sources, leaf.dests, Fraction(value, len(leaf.dests)))
-        elif leaf.role in ("pen", "crit_pen", "plain_pen", "invert"):
+        elif leaf.role in ("pen", "crit_pen", "plain_pen"):
             table = getattr(self, leaf.role)
             for t in leaf.dests:
                 table[t] = table.get(t, 0) + value
@@ -135,9 +100,9 @@ class Read:
             self.floor = min(self.floor, value)
         elif leaf.role == "resisted_as":
             for t in leaf.dests:
-                if self.resisted_as.get(t, value) != value:
-                    raise ValueError(f"different values for Hits are Resisted by {t} resistance")
-                self.resisted_as[t] = value
+                self.resisted_as[t] = self.resisted_as.get(t, 0) + value
+        elif leaf.role == "negate":
+            self.negate_pct += value
         elif leaf.role in _ALWAYS:
             self.flags.add(leaf.role)
         else:
@@ -165,34 +130,29 @@ class Read:
                             for stage, cells in getattr(self, role).items() for (s, d), v in cells.items() if v))
 
     def enemy(self, enemy):
-        """The enemy this hit meets, or the enemy itself when no stat changes its resistances."""
-        pens = (self.pen, self.crit_pen, self.plain_pen)
-        if not (any(pens) or self.ignore or self.resisted_as or self.invert or self.floor):
+        """The enemy this hit meets, or the enemy itself when no stat changes its resistances. What another model put on the enemy stays:
+        an enemy of the debuff score (`debuffs.DebuffedEnemy`) keeps its armour, damage taken and joint state."""
+        treated = {t: v for t, v in self.resisted_as.items() if v}  # the client reads a sum of 0 as no such stat
+        if not (self.pen or self.crit_pen or self.plain_pen or self.ignore or treated or self.negate_pct or self.floor or "no_pen" in self.flags):
             return enemy
         if not isinstance(enemy, mitigation.Enemy):
             raise ValueError("penetration needs an Enemy")
-        known = {f.name for f in fields(MatrixEnemy)}
-        extra = [f.name for f in fields(enemy) if f.name not in known and getattr(enemy, f.name) != f.default]
-        if extra:  # another model's enemy: dropping its state would score without it
-            raise ValueError("conversion and penetration model: the enemy's " + ", ".join(extra) + " is not combined with it")
-        old = {f.name: getattr(enemy, f.name) for f in fields(enemy) if f.name in known}
-        none = set(vocab.ELEMENTS) if "no_pen" in self.flags else set()
-
-        def merged(name, new):
-            out = dict(old.get(name, ()))
-            for t, v in new.items():
-                out[t] = out.get(t, 0) + v
-            return tuple(sorted((t, v) for t, v in out.items() if t not in none))
+        if not isinstance(enemy, DebuffedEnemy):
+            enemy = DebuffedEnemy(**{f.name: getattr(enemy, f.name) for f in fields(enemy)})
 
         def types(role):
-            return frozenset(self.ignore.get(role, set()) - none)
+            return tuple(sorted(self.ignore.get(role, ())))
 
-        old.update(penetration=merged("penetration", self.pen), crit_penetration=merged("crit_penetration", self.crit_pen),
-                   plain_penetration=merged("plain_penetration", self.plain_pen), elemental_floor=min(old.get("elemental_floor", 0), self.floor),
-                   ignore=types("ignore"), ignore_positive=types("ignore_positive"), crit_ignore=types("crit_ignore"),
-                   crit_ignore_positive=types("crit_ignore_positive"), resisted_as=tuple(sorted(self.resisted_as.items())),
-                   invert=tuple(sorted(self.invert.items())))
-        return MatrixEnemy(**old)
+        def rows(table):
+            return tuple(sorted(table.items()))
+        fixed = {**{t: 0 for t in types("ignore")}, **treated}
+        out = enemy.with_hit(DebuffedEnemy(
+            penetration=rows(self.pen), crit_penetration=rows(self.crit_pen), plain_penetration=rows(self.plain_pen), elemental_floor=self.floor,
+            resist_as=rows(fixed), unpenetrated=tuple(sorted(fixed)), ignore_positive=types("ignore_positive"), crit_ignore=types("crit_ignore"),
+            crit_ignore_positive=types("crit_ignore_positive"), no_pen=vocab.ELEMENTS if "no_pen" in self.flags else ()))
+        if out.negate_pct is None or not self.negate_pct:  # None: the caller scores the negated state itself
+            return out
+        return replace(out, negate_pct=out.negate_pct + self.negate_pct)
 
 
 @dataclass(frozen=True)
@@ -275,24 +235,23 @@ def weapon_skill(classes):
     return kinds.pop() if len(kinds) == 1 else ""
 
 
-def build_stats(passives, gear, jewels, req, options, rows=()):
-    """[(source, stat, value)] of the vocabulary stats of the request's nodes, items and jewels. rows: the collected modifier rows, which
-    also hold the stats of socketed runes and soul cores."""
+def build_stats(passives, gear, weapons, jewels, req, options):
+    """[(source, stat, value)] of the vocabulary stats of the request's nodes, items, socketed cores and jewels."""
     from .mana_model import raw_stats
     out = raw_stats(passives, gear, req.nodes, req.items, **options)
     for jewel in req.jewels:
         for mod in jewel["mods"]:
             out += [(f"jewel:{jewel['node']}:{mod['mod_id']}", stat, value)
                     for (stat, _), value in zip(jewels[mod["mod_id"]]["stats"], mod["values"])]
-    out = [r for r in out if r[1] in vocab.VOCAB]
-    seen = {r[:2] for r in out}
-    return out + sorted({(r["source"], r["stat"], r["value"]) for r in rows if r.get("stat") in vocab.VOCAB
-                         and (r["source"], r["stat"]) not in seen})
+    out += modifiers.socketed_stats(passives, gear, weapons, req.nodes, req.items, **options)
+    return [r for r in out if r[1] in vocab.VOCAB]
 
 
-def split_supports(admitted, index, selected, tags):
-    """(supports the catalog reads, [entry] of the ones this model admits). index: the engine's support catalog, which wins."""
+def split_supports(admitted, index, selected, tags, families=None):
+    """(supports the catalog reads, [entry] of the ones this model admits). index: the engine's support catalog, which wins. families:
+    {category: support ids} (`catalog.debuffs.families`): two selected supports of one category are refused, whoever reads them."""
     from ..catalog import hit_supports
+    support_eligibility.one_per_category(families or {}, (key[0] for key in selected))
     rest, own, seen = [], [], set()
     for key in selected:
         if key in index or key not in admitted:

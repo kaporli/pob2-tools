@@ -56,6 +56,12 @@ def mitigate(damage: dict[str, Fraction], enemy: Enemy, rules: Constants) -> dic
     for name, value in enemy.resistances:
         if value > rules.monster_max_resist:
             raise ValueError(f"resistance must be in [-200, {rules.monster_max_resist}]")
+    if getattr(enemy, "negate_pct", None):  # #376 (opt-in): a chance that the hit counts the elemental resistances negated
+        out = {}
+        for p, state in enemy.negations():
+            for kind, value in mitigate(damage, state, rules).items():
+                out[kind] = out.get(kind, 0) + p * value
+        return out
     armour_cap = Fraction(rules.monster_physical_cap, 100)
     if not isinstance(damage, dict):
         raise TypeError("damage must be a dict")
@@ -82,22 +88,19 @@ def mitigate(damage: dict[str, Fraction], enemy: Enemy, rules: Constants) -> dic
         else:
             res = resist.get(kind, 0) - dict(getattr(enemy, "exposure", ())).get(kind, 0)  # exposure, before penetration and the cap
             res = max(min(res, rules.monster_max_resist), -200)
-            if kind in getattr(enemy, "negated", ()):  # #378: the hit counts the final resistance negated, the maximum holds again
-                res = min(-res, rules.monster_max_resist)
-            res = dict(getattr(enemy, "resist_as", ())).get(kind, res)  # #378: the hit uses this resistance instead of the enemy's
             more = Fraction(getattr(enemy, "taken_pct", 0)) + typed.get(kind, 0)
             if kind == "chaos":
                 more += Fraction(getattr(enemy, "chaos_taken_pct", 0))
-            if kind not in getattr(enemy, "unpenetrated", ()):
-                res = _effective(res, kind, enemy, rules)
+            # an enemy with debuffs has its own rule (#378 and #376, `debuffs.DebuffedEnemy.met`)
+            res = enemy.met(res, kind, rules) if hasattr(enemy, "met") else penetrated(res, kind, enemy, rules)
             out[kind] = amount * Fraction(100 - res, 100) * (1 + more / 100)
     return out
 
 
 def for_hit(enemy, crit: bool):
     """The enemy as one kind of hit meets it: round 3 penetration of crit hits (or of non-crit hits) is added to the hit's penetration."""
-    if hasattr(enemy, "of_hit"):  # #376 (opt-in): resistances only the critical hit ignores
-        enemy = enemy.of_hit(crit)
+    if hasattr(enemy, "of_hit"):  # an enemy with debuffs: also the resistances only the critical hit ignores (#376)
+        return enemy.of_hit(crit)
     extra = getattr(enemy, "crit_penetration" if crit else "plain_penetration", ())
     if not extra:
         return enemy
@@ -105,11 +108,6 @@ def for_hit(enemy, crit: bool):
     for kind, value in extra:
         merged[kind] = merged.get(kind, 0) + value
     return replace(enemy, penetration=tuple(sorted(merged.items())))
-
-
-def _effective(res, kind, enemy, rules):
-    """The resistance a hit meets: the enemy's own rule (#376, `damage_matrix.MatrixEnemy`), else `penetrated`."""
-    return enemy.met(res, kind, rules) if hasattr(enemy, "met") else penetrated(res, kind, enemy, rules)
 
 
 def penetrated(res, kind, enemy, rules):

@@ -549,9 +549,9 @@ class DamageReplay:
         """Opt in to the client's two step damage conversion, gain as extra and penetration (#376, `combat.damage_matrix`)."""
         self.conversion = snapshot
 
-    def conversion_stats(self, req, rows=()):
+    def conversion_stats(self, req):
         """[(source, stat, value)] of the request's build stats that `combat.damage_matrix` decides."""
-        return damage_matrix.build_stats(self._passives, self._gear, self._jewels, req, self._options(req), rows)
+        return damage_matrix.build_stats(self._passives, self._gear, self._weapon_rows, self._jewels, req, self._options(req))
 
     def _read_matrix(self, req, char, entries, conv_mods):
         """The `damage_matrix.Read` of a request. conv_mods: the skill's rows of the conversions snapshot, read when the damage conversion
@@ -563,7 +563,7 @@ class DamageReplay:
         hit = damage_matrix.Hit(tags, damage_matrix.weapon_skill([c["class_id"] for c in self._reqs[(req.skill,)]["allowed"]]) if weapon else "",
                                 weapon, (req.hand or next(iter(char.local), "")) if weapon else "",
                                 req.character[1] if req.character else None, req.conditions, req.counts)
-        out = damage_matrix.read(self.conversion_stats(req, char.rows), hit, own)
+        out = damage_matrix.read(self.conversion_stats(req), hit, own)
         if (req.skill, req.level, req.part) not in self.conversion.skills:
             damage_matrix.by_name(out, conv_mods, conversion_vocab.SKILL)
         char.rows = [r for r in char.rows if (r["source"], r.get("stat")) not in out.consumed]
@@ -674,7 +674,8 @@ class DamageReplay:
                 char.partial = list(char.partial) + ks.partial
             inherent = frozenset()
             if self.conversion is not None:
-                rest, own_supports = damage_matrix.split_supports(self.conversion.supports, self._supports, req.supports, self._tags[req.skill])
+                rest, own_supports = damage_matrix.split_supports(self.conversion.supports, self._supports, req.supports, self._tags[req.skill],
+                                                                   self.conversion.families)
                 if own_supports and self._meta[req.skill, req.level]["prohibited"]:
                     raise ValueError("active effect cannot be supported")
                 req = replace(req, supports=rest)

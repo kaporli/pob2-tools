@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pob2-optimizer"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from exe_stat_loads import scan, stat_indices, text_section  # noqa: E402
-from pob2opt.catalog.damage_conversion import VOCAB  # noqa: E402
+from pob2opt.catalog.damage_conversion import PRESENCE_ONLY, TEXT_ONLY, VOCAB  # noqa: E402
 
 BUILD = "27491293"
 # RVA ranges of the client's functions that compute the totals (docs/specs/damage-conversion.md).
@@ -30,43 +30,8 @@ RANGES = {
     "critical penetration": (0x27C7900, 0x27C7A00),
     "resistances of a hit": (0x2804150, 0x2805200),
 }
-# These only answer "does the attacker have a stat that depends on the target"; the server applies the stat.
+# These only answer "does the attacker have a stat that depends on the target".
 PRESENCE = ((0x27AACA0, 0x27AC680), (0x27A5500, 0x27A56A0))
-PRESENCE_ONLY = frozenset((
-    "cold_penetration_%_vs_chilled_enemies",
-    "non_skill_all_damage_%_to_gain_as_lightning_vs_frozen_enemies",
-    "non_skill_base_all_damage_%_to_gain_as_fire_with_attacks_vs_burning_enemies",
-    "non_skill_base_all_damage_%_to_gain_as_physical_against_pinned_enemies",
-    "non_skill_base_physical_damage_%_to_gain_as_cold_vs_dazed_enemies",
-    "non_skill_base_physical_damage_%_to_gain_as_cold_vs_shocked_enemies",
-    "non_skill_base_physical_damage_%_to_gain_as_lightning_vs_chilled_enemies",
-    "non_skill_base_physical_damage_%_to_gain_as_lightning_vs_dazed_enemies",
-    "non_skill_cold_damage_%_to_gain_as_fire_per_1%_chill_effect_on_enemy",
-    "non_skill_cold_damage_%_to_gain_as_fire_vs_frozen_enemies",
-    "non_skill_lightning_damage_%_to_gain_as_cold_vs_chilled_enemies",
-    "physical_damage_%_to_gain_as_fire_vs_heavy_stunned",
-    "physical_damage_%_to_gain_as_lightning_vs_electrocuted",
-    "spells_gain_%_of_damage_as_extra_chaos_per_curse_on_target",
-    "spells_gain_%_of_damage_as_extra_phys_per_curse_on_target",
-    "support_crazed_minions_non_skill_base_all_damage_%_to_gain_as_cold_if_revived_recently",
-))
-TEXT_ONLY = frozenset((
-    "blade_vortex_electified_blades_gain_damage_%_as_lightning",
-    "blade_vortex_spectral_blades_gain_damage_%_as_chaos",
-    "critical_strikes_ignore_elemental_resistances",
-    "critical_strikes_ignore_lightning_resistance",
-    "critical_strikes_ignore_positive_elemental_resistances",
-    "hits_ignore_elemental_resistances_vs_frozen_enemies",
-    "local_cold_penetration_%_vs_frozen_enemies",
-    "local_hits_with_this_weapon_penetrate_infinite_lightning_resistance_on_shocked_monsters",
-    "local_hits_with_weapon_penetrate_infinite_cold_resistance_on_chilled_monsters",
-    "non_skill_all_damage_%_to_gain_as_cold_vs_frozen_enemies",
-    "sacrificed_minion_bow_attacks_gain_%_of_damage_as_extra_physical",
-    "support_buried_blade_%_damage_to_gain_as_cold_when_consuming_frenzy_charges_for_chilled_ground",
-    "treat_frozen_enemy_monster_resistances_as_inverted",
-    "walking_calamity_non_skill_base_all_damage_%_to_gain_as_fire",
-    "windstorm_gain_all_damage_%_as_corresponding_element_if_empowered",
-))
 
 
 def twins(path):

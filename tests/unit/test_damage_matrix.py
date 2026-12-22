@@ -1,8 +1,9 @@
 """Two step damage conversion, gain as extra and penetration (#376, opt-in). The numbers are worked from the client's formulas
 (docs/specs/damage-conversion.md); the snapshots are synthetic."""
 import copy
+import json
 import sys
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -15,9 +16,9 @@ from damage_fixtures import LIMIT  # noqa: E402
 from hit4_fixtures import NODES, conversions2, damage, gear_snapshot, passive_snapshot, wear  # noqa: E402
 from test_class_base import snapshot as class_snapshot  # noqa: E402
 
-from pob2opt.catalog import damage_conversion as dc  # noqa: E402
+from pob2opt.catalog import damage_conversion as dc, debuffs as debuff_catalog  # noqa: E402
 from pob2opt.catalog import skill_conversions  # noqa: E402
-from pob2opt.combat import conversion, damage_matrix as dm, mitigation, modifiers  # noqa: E402
+from pob2opt.combat import conversion, damage_matrix as dm, debuffs, mitigation, modifiers  # noqa: E402
 from pob2opt.combat.damage_replay import DamageReplay, HitRequest  # noqa: E402
 from pob2opt.combat.encounter import Actor, Target  # noqa: E402
 from pob2opt.combat.mitigation import Enemy  # noqa: E402
@@ -209,7 +210,28 @@ def test_order_of_the_rules():
     pen, ignore = ("base_reduce_enemy_fire_resistance_%", 30), ("hits_ignore_enemy_fire_resistance", 1)
     assert met(read(fixed, pen, ignore), 75) == 25
     assert met(read(pen, ignore), 75) == 0
-    assert met(read(pen, ignore, ("cannot_penetrate_or_ignore_elemental_resistances", 1)), 75) == 75
+    cannot = ("cannot_penetrate_or_ignore_elemental_resistances", 1)
+    assert met(read(pen, ignore, cannot), 75) == 75 and met(read(fixed, pen, cannot), 75) == 25
+    assert met(read(ignore, fixed, own=[(fixed[0], 20)]), 75) == 45  # the client sums the stat (0x2806430)
+    chaos = ("hits_treat_enemy_chaos_resistance_as_x%", 20)
+    assert met(read(chaos, own=[chaos]), 75, kind="chaos") == 40  # 0x2806fd0
+    assert met(read((fixed[0], 25), own=[(fixed[0], -25)]), 75) == 75
+
+
+def test_cannot_penetrate_alone_drops_the_penetration_of_other_sources():
+    enemy = PenEnemy(resistances=(("fire", 60), ("chaos", 60)), penetration=(("chaos", 10), ("fire", 10)), crit_penetration=(("fire", 5),),
+                     plain_penetration=(("fire", 7),))
+    got = read(("cannot_penetrate_or_ignore_elemental_resistances", 1))
+    assert met(got, 0, enemy=enemy) == met(got, 0, crit=True, enemy=enemy) == 60 and met(got, 0, kind="chaos", enemy=enemy) == 50
+    ignored = debuffs.DebuffedEnemy(resistances=(("fire", 60),), resist_as=(("fire", 0),), unpenetrated=("fire",))
+    assert met(got, 0, enemy=ignored) == 60 and met(got, 0, enemy=replace(ignored, resist_as=(("fire", 20),))) == 20
+
+
+def test_ignoring_a_negative_resistance_lowers_the_damage():
+    """Popup IgnoreResistances: the resistance changes the damage in no way. The stats that say "non-negative" or "positive" keep it."""
+    assert met(read(("hits_ignore_enemy_fire_resistance", 1)), -30) == 0
+    frozen = read(("hits_ignore_elemental_resistances_vs_frozen_enemies", 1), hit=replace(HIT, conditions=frozenset({"against Frozen Enemies"})))
+    assert met(frozen, -30) == -30 and met(frozen, 30) == 0
 
 
 def test_inverted_resistance():
@@ -217,6 +239,16 @@ def test_inverted_resistance():
     assert met(always, 40) == -40 and met(always, -40) == 40 and met(always, 40, kind="chaos") == 40
     half = read(("treat_enemy_resistances_as_negated_on_elemental_damage_hit_%_chance", 50), ("base_reduce_enemy_fire_resistance_%", 20))
     assert met(half, 40) == F(-40 + 20, 2)
+
+
+def test_one_chance_negates_the_three_elements_together():
+    chance = "treat_enemy_resistances_as_negated_on_elemental_damage_hit_%_chance"
+    got = read((chance, 30), own=[(chance, 20)]).enemy(Enemy(resistances=(("cold", 20), ("fire", 40))))
+    assert got.negate_pct == 50 and [p for p, _ in got.negations()] == [F(1, 2), F(1, 2)]
+    assert [s.negated for _, s in got.negations()] == [(), tuple(sorted(debuffs.ELEMENTS))]
+    assert mitigation.mitigate({"fire": 100, "cold": 100}, got, RULES) == {"fire": 100, "cold": 100}
+    asked = replace(got, negate_pct=None)  # the debuff score holds the state: a hit does not negate again
+    assert read((chance, 100)).enemy(asked).negate_pct in (None, 0) and met(read((chance, 100)), 0, enemy=asked) == 40
 
 
 def test_the_enemy_keeps_what_round_three_gave_it():
@@ -227,32 +259,30 @@ def test_the_enemy_keeps_what_round_three_gave_it():
     assert read(("non_skill_base_all_damage_%_to_gain_as_fire", 1)).enemy(enemy) is enemy
 
 
-def test_an_enemy_of_another_model_is_refused_not_stripped():
-    @dataclass(frozen=True)
-    class Other(PenEnemy):
-        crushed: int = 0
-
-    pen = read(("base_reduce_enemy_fire_resistance_%", 15))
-    plain = pen.enemy(Other(resistances=(("fire", 50),)))
-    assert type(plain) is dm.MatrixEnemy and plain.penetration == (("fire", 15),)
-    with pytest.raises(ValueError, match="crushed"):
-        pen.enemy(Other(crushed=15))
-    other = Other(crushed=15)
-    assert read(("non_skill_base_all_damage_%_to_gain_as_fire", 10)).enemy(other) is other
+def test_an_enemy_with_debuffs_keeps_its_state():
+    broken = debuffs.DebuffedEnemy(resistances=(("fire", 50),), armour_steps=(0, 500), reduction=F(-15), type_taken=(("fire", 25),),
+                                   penetration=(("fire", 5),), resist_as=(("cold", 20),), unpenetrated=("cold",), taken_pct=F(10))
+    got = read(("base_reduce_enemy_fire_resistance_%", 15), ("hits_treat_enemy_cold_resistance_as_x%", 20)).enemy(broken)
+    assert got == replace(broken, penetration=(("fire", 20),), resist_as=(("cold", 40),))
+    assert mitigation.mitigate({"fire": 100}, got, RULES)["fire"] == 70 * F(135, 100)
+    assert read(("non_skill_base_all_damage_%_to_gain_as_fire", 10)).enemy(broken) is broken
 
 
 # ---------------------------------------------------------------- the engine
 
 EXTRA = ((101, [("non_skill_base_all_damage_%_to_gain_as_fire", 20)]), (102, [("base_reduce_enemy_fire_resistance_%", 15)]),
-         (103, [("non_skill_base_physical_damage_%_to_convert_to_cold", 50)]), (104, [("some_unknown_stat", 3), ("reduce_enemy_elemental_resistance_%", 5)]))
+         (103, [("non_skill_base_physical_damage_%_to_convert_to_cold", 50)]), (104, [("some_unknown_stat", 3), ("reduce_enemy_elemental_resistance_%", 5)]),
+         *((105 + n, [("hits_treat_enemy_fire_resistance_as_x%", 20)]) for n in range(2)),
+         *((107 + n, [("treat_enemy_resistances_as_negated_on_elemental_damage_hit_%_chance", 50)]) for n in range(2)),
+         (109, [("hits_ignore_enemy_fire_resistance", 1)]), (110, [("cannot_penetrate_or_ignore_elemental_resistances", 1)]))
 FIRE_ADDED = {"effect_id": "Added", "level": 1, "stats": [["non_skill_base_all_damage_%_to_gain_as_fire", 25]], "cost_pct": 120, "allowed": [],
               "excluded": ["Spell"], "mods": [{"stat": "x_final", "name": "Damage", "kind": "MORE", "value": -50, "types": ["cold", "lightning"],
                                                "tags": [], "requires": [], "part": None, "source": "text"}]}
 
 
-def snap(*skills, supports=()):
+def snap(*skills, supports=(), families=None):
     data = {"schema": dc.SCHEMA, "sources": {}, "skills": [{"effect_id": e, "level": lv, "part": p, "stats": [list(s) for s in st]}
-                                                         for e, lv, p, st in skills], "supports": list(supports)}
+                                                         for e, lv, p, st in skills], "supports": list(supports), "families": families or {}}
     return dc.load(data, content_hash(data))
 
 
@@ -331,6 +361,69 @@ def test_a_support_only_these_stats_kept_out():
     assert "does not support" in run(barred, supports=(("Added", 1),)).gaps[0]
 
 
+def test_two_supports_of_a_category_are_refused():
+    two = snap(supports=[FIRE_ADDED, {**FIRE_ADDED, "effect_id": "Second"}], families={"Fam": ["Added", "Second", "Catalog"]})
+    assert run(engine(two), supports=(("Added", 1),)).status == "modeled"
+    for other in ("Second", "Catalog"):  # "Catalog": whoever reads the other one
+        assert "one support of the category Fam: " in run(engine(two), supports=(("Added", 1), (other, 1))).gaps[0]
+
+
+# ---------------------------------------------------------------- with the enemy debuffs (#378)
+
+RAW = json.loads((Path(__file__).resolve().parents[2] / "docs" / "evidence" / "enemy-debuffs" / "snapshot.json").read_text(encoding="utf-8"))
+PEN_SUPPORT, WEAK = ("SupportFirePenetrationPlayerTwo", 1), Enemy(armour=1000, resistances=(("fire", 60),))
+
+
+def both(nodes=(), supports=(), stats=(), enemy=WEAK, on=True):
+    """`score_debuffs` of a fire hit (node 101) with the conversion model on."""
+    from pob2opt.combat import incoming
+    s = cs.ClientScorer(engine(snap() if on else None), damage(True)[0], None, {}, F(0))
+    s.debuffs = debuff_catalog.load(RAW, content_hash(RAW))
+    build = cs.Build(class_name="Ranger", level=50, skill="fire", skill_level=1, items=(wear("Weapon 1", "bow1"),), rewards=None,
+                     nodes=(101, *nodes), supports=supports)
+    profile = cs.EnemyProfile("bare", enemy, incoming.Hit((("physical", 10.0),), 100, hit_rate=1.0), 10.0)
+    out = s.score_debuffs(build, profile, debuffs.Scenario("rare", tuple(("declared", *r) for r in stats)))
+    assert out.status == "scored", out.reasons
+    return out
+
+
+def fire(resistance):
+    return Enemy(armour=1000, resistances=(("fire", resistance),))
+
+
+def test_penetration_works_with_a_costed_support_and_armour_break():
+    broken = (("apply_X_armour_break_on_hit", 100),)
+    assert both((102,), stats=broken).dps == both(enemy=fire(45), stats=broken).dps > both(stats=broken).dps > both().dps
+    assert RAW["supports"][PEN_SUPPORT[0]]["stats"] == {"hits_ignore_enemy_fire_resistance": 1}
+    got = both((102,), (PEN_SUPPORT,), broken)
+    assert got.dps == both(enemy=fire(0), stats=broken).dps and got.cost["supports_pct"] == 120
+    assert both((102, 110), (PEN_SUPPORT,)).dps == both().dps  # "cannot penetrate or ignore" also drops the support's
+
+
+def test_a_stat_both_models_read_counts_once():
+    assert both((105,)).dps == both(enemy=fire(20)).dps and both((105, 106)).dps == both(enemy=fire(40)).dps
+    treated = (("hits_treat_enemy_fire_resistance_as_x%", 20),)
+    assert both((105,), stats=treated).dps == both(enemy=fire(40)).dps
+    assert both((109, 102)).dps == both(enemy=fire(0)).dps and both((109, 110)).dps == both().dps
+    seen = [r[:2] for r in both((105, 106)).consumed + both((105, 106)).community.applied]
+    assert sorted(seen) == sorted(set(seen))
+
+
+def test_the_negation_is_one_state_of_the_debuffs():
+    negated = both((107, 108))
+    assert negated.dps == both(enemy=fire(-60)).dps
+    half = both((107,), stats=(("apply_X_armour_break_on_hit", 100),))
+    assert half.debuffs["negated_resistances"] == {"chance": 0.5}
+    ends = [both(enemy=fire(r), stats=(("apply_X_armour_break_on_hit", 100),)).dps for r in (60, -60)]
+    assert float(half.dps) == pytest.approx(float(sum(ends) / 2))
+
+
+def test_the_damage_of_an_armour_break_meets_the_conversion_models_penetration():
+    share = (("armour_break_fire_damage_%_dealt_as_armour_break", 10),)
+    a, b = both(stats=share), both((102,), stats=share)
+    assert b.debuffs["armour_break"]["uptime"] > a.debuffs["armour_break"]["uptime"] > 0
+
+
 def test_score_counts_the_stats_once():
     eng, costs = engine(snap()), damage(True)[0]
     build = cs.Build(class_name="Ranger", level=50, skill="fire", skill_level=1, items=(wear("Weapon 1", "bow1"),), rewards=None, nodes=(101, 104))
@@ -348,7 +441,8 @@ def test_score_counts_the_stats_once():
 
 def test_the_snapshot_is_pinned():
     data = {"schema": dc.SCHEMA, "sources": {}, "skills": [{"effect_id": "a", "level": 1, "part": 1, "stats": [["base_reduce_enemy_fire_resistance_%", 5]]}],
-            "supports": []}
+            "supports": [], "families": {"F": ["a", "b"]}}
+    assert dc.load(data, content_hash(data)).families == {"F": ("a", "b")}
     assert dc.load(data, content_hash(data)).skills["a", 1, 1] == (("base_reduce_enemy_fire_resistance_%", 5),)
     bad = copy.deepcopy(data)
     bad["skills"][0]["stats"] = [["life", 5]]
@@ -365,6 +459,27 @@ def test_claims_follow_the_conditions():
     assert got["lightning_penetration_%_while_on_low_mana"][0] == "partial"
     assert got["unique_sword_physical_damage_with_sword_skills_%_to_convert_to_chaos"][0] == "partial"
     assert set(got) == set(dc.VOCAB) | set(dc.TAKEN_AS)
+    assert dc.PRESENCE_ONLY | dc.TEXT_ONLY <= set(dc.VOCAB) and not dc.PRESENCE_ONLY & dc.TEXT_ONLY
+    every = dc.claims(lambda w: True, lambda w: False, lambda w: False)
+    for stat, (status, _, reason) in every.items():  # a rule read off the text says so
+        assert status != "modeled" or (reason == dc.FROM_TEXT) == (stat in dc.PRESENCE_ONLY | dc.TEXT_ONLY), stat
+
+
+def test_the_stats_of_socketed_cores_reach_the_hit():
+    from pob2opt.catalog import socketables
+    raw = json.loads((Path(__file__).resolve().parents[1] / "socketables_subset.json").read_text(encoding="utf-8"))
+    core, bow = "Metadata/Items/SoulCores/RuneFire", "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow1"
+    raw["cores"][core]["rows"] = [{"category": "Martial Weapon", "stats": [["local_elemental_penetration_%", 25]],
+                                   "bonded": [["base_reduce_enemy_lightning_resistance_%", 10]]}]
+    raw["bases"]["bow1"] = raw["bases"][bow]
+    eng = engine(snap())
+    eng._gear.socketables = socketables.load(raw, content_hash(raw))
+    worn = {**wear("Weapon 1", "bow1"), "soul_cores": [core]}
+    hit = run(eng, nodes=(101,), items=(worn,), enemy=WEAK).hits[0].breakdown
+    source = f"item:Weapon 1:socket0:{core}"
+    assert (source, "local_elemental_penetration_%", "PEN", 25) in hit.applied
+    assert not any(r[0].startswith(source) for r in hit.refused)
+    assert not any("lightning" in r[1] for r in hit.applied)  # Bonded: no node unlocks it
 
 
 def test_every_role_has_a_consumer():
