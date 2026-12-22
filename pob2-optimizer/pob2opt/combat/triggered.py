@@ -150,6 +150,7 @@ MIN_INTERVAL = {"support_trigger_buried_blade_on_hit_%": "support_trigger_buried
                 "dangerous_resolve_explosion_cooldown_ms": "dangerous_resolve_explosion_cooldown_ms"}
 RECOVERY_SCALES_INTERVAL = {"support_lundaras_gale_base_repeat_interval_ms":
                             "support_lundaras_gale_cooldown_recovery_modifiers_also_apply_to_repeat_interval"}
+RECOVERY_SCALES_FLOOR = ("support_trigger_buried_blade_on_hit_base_minimum_interval_ms",)
 DAMAGE_THRESHOLD = "cast_on_damage_taken_threshold"
 ONLY_LIGHTNING = "cast_on_damage_taken_only_tracks_lightning"
 DURATION, SECONDARY_DURATION = "base_skill_effect_duration", "base_secondary_skill_effect_duration"
@@ -348,7 +349,9 @@ def plan(snapshot, effect, level, *, quality=0, stats=(), support=None, support_
             raise ValueError(f"{effect}: no {floor}")
         if cooldown:
             raise ValueError(f"{effect}: a cooldown and a least time between triggers, how they combine is not modelled")
-        cooldown, uses = least * 1000, 1  # the wording states a time, not a cooldown: recovery and the server tick are not applied
+        # Cooldown recovery shortens the buried blade's interval (executable, function RVA 0x2795500), not held to the server tick.
+        # Deadly Resolve's least time has no such function: it stays as stated.
+        cooldown, uses = (_whole_ms(least, recovery) if floor in RECOVERY_SCALES_FLOOR else least) * 1000, 1
     stage = None
     if stat in STAGES:
         stage = tuple(stat_value(parts, s, at) for s in STAGES[stat])
@@ -360,13 +363,18 @@ def plan(snapshot, effect, level, *, quality=0, stats=(), support=None, support_
             raise ValueError(f"{effect}: no time between triggers")
         interval = value * 1000
         if RECOVERY_SCALES_INTERVAL.get(stat) and stat_value(parts, RECOVERY_SCALES_INTERVAL[stat], at):
-            interval = -(-interval * 100 // recovery)
+            interval = _whole_ms(value, recovery) * 1000
     threshold = None
     if rule.event == "lightning_taken":
         threshold = stat_value(entry["parts"], DAMAGE_THRESHOLD, level)
         if not threshold or not stat_value(entry["parts"], ONLY_LIGHTNING, level):
             raise ValueError(f"{effect}: no threshold of Lightning damage taken")
     return Plan(effect, level, stat, origin, value, rule, chance, cooldown, uses, interval, threshold, stage)
+
+
+def _whole_ms(ms, recovery):
+    """An interval after recovery, to the nearest millisecond, half up (executable, functions RVA 0x2795500 and 0x2795720)."""
+    return max(int(Fraction(ms * 100, recovery) + Fraction(1, 2)), 1)
 
 
 def _tick(ms, recovery):

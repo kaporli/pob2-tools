@@ -170,6 +170,8 @@ def test_the_granting_modifier_and_the_support_give_the_trigger():
                  boom=effect(grants=[{"kind": "support", "id": "Sup", "stats": {}}]))
     p = trd.plan(s, "boom", 1, support="Sup")
     assert (p.origin, p.chance, p.cooldown_us, p.uses) == ("Sup", F(1, 4), 10 ** 6, 1)
+    # recovery shortens it, to the nearest millisecond: 1000 / 1.15 = 869.6
+    assert trd.plan(s, "boom", 1, support="Sup", recovery_increase=15).cooldown_us == 870000
     gale, scales = "support_lundaras_gale_base_repeat_interval_ms", "support_lundaras_gale_cooldown_recovery_modifiers_also_apply_to_repeat_interval"
     s = snapshot({"Sup": {**part({gale: 1000}, [scales]), "allowed": [], "excluded": []}},
                  boom=effect(grants=[{"kind": "support", "id": "Sup", "stats": {}}]))
