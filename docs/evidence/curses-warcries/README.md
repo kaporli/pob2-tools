@@ -18,17 +18,19 @@ with neither a node nor a wearable mod is tried as a declared row.
 
 ## Coverage
 
-| | Before (main at 00d4ba2) | After |
+| | Before (main at 1c38afe) | After |
 |---|---|---|
 | Family "curses, marks and warcries" as recorded | 13 of 559 (2.33%) | 120 of 674 (17.80%) |
 | Same family with the warcry skills moved in, no new claim | 13 of 674 (1.93%) | 120 of 674 (17.80%) |
 | "triggers and meta skills" | 74 of 1281 (5.78%) | 74 of 1166 (6.35%) |
-| Overall modeled | 8891 of 28867 (30.80%) | 8999 of 28867 (31.17%) |
-| Overall partial | 1243 | 1336 |
-| Overall modeled_declared | 231 | 231 |
-| Balanced | 25.79% | 26.21% |
+| Overall modeled | 9092 of 28867 (31.50%) | 9200 of 28867 (31.87%) |
+| Overall partial | 1325 | 1419 |
+| Overall modeled_declared | 224 | 224 |
+| Balanced | 26.34% | 26.76% |
 
-* The units of 9 warcry skills (115) moved here from "triggers and meta skills": they carry `EmpowersOtherSkill` but are used by hand. That lowers this family's
+Measured on a cached live collection; without the claims of this work it gives main's record (9092 modeled, 1325 partial).
+
+* The units of 7 warcry skills (115) moved here from "triggers and meta skills": they carry `EmpowersOtherSkill` but are used by hand. That lowers this family's
   share from 13/559 to 13/674 before any claim, and raises the triggers family's share with nothing newly modeled there.
 * A stat is `modeled` when `score_curses` applies it for any main skill. Warcry stats are all `partial`: the main skill must be a Melee Attack or Slam.
 * `score_curses` needs two snapshots, `curse_warcry` and `buffs`. `curse_effect_+%` and the curse limit already act in `score()` with `buffs` alone.

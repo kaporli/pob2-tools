@@ -39,7 +39,8 @@ class CurseScore:
     """community: the `Score` of the build as declared (every curse on, the #320 method). dps: the time average over the curse states, less
     the casting share. curses: per curse its cast, delay, duration, landing, casts, uptime and enemy effects. states: (probability, curses
     up). survival: the hit count and time to death with the enemy's hit rate and damage scaled by the curses. consumed: (source, stat, value)
-    the model read from the build. not_modelled: what the client states and the model leaves out."""
+    the model read from the build. unread: (curse, source, stat, value, why) the client's delay and duration rules read and this score does not.
+    not_modelled: what the client states and the model leaves out."""
 
     community: object
     status: str = "scored"
@@ -50,6 +51,7 @@ class CurseScore:
     survival: dict = field(default_factory=dict)
     consumed: tuple = ()
     skill_stats: tuple = ()
+    unread: tuple = ()
     not_modelled: tuple = ()
     reasons: tuple = ()
     rule: str = ""
@@ -126,8 +128,15 @@ def score_curses(scorer, build, enemy, scenario=None):
     if not cursed:
         return refuse("curses: the build has no curse skill in Build.buffs")
     raw = list(scorer._buff_raw(build)) + [tuple(r) for r in scenario.stats]
+    strange = sorted({st for _, st, _ in map(tuple, scenario.stats) if not curses_module.known(st)})
+    if strange:
+        return refuse(f"curses: declared stats the model does not read: {strange}")
+    names = {b.effect for b in cursed}  # also the curses the limit or the level cap leaves out: no state may apply them
+    attributes = {long: int(probe["totals"][short]) for short, long in (("Str", "strength"), ("Int", "intelligence"))}
+    tribute = {"tribute": dict(build.spirit_inputs)["tribute"]} if "tribute" in dict(build.spirit_inputs) else {}
+    counts = {**attributes, **tribute, **(scenario.counts or {})}
     window = enemy.window_s
-    built, consumed, skill_stats, left_out = [], [], [], []
+    built, consumed, skill_stats, left_out, unread = [], [], [], [], set()
     try:
         for b in cursed:
             entry = entries[b.effect]
@@ -149,11 +158,13 @@ def score_curses(scorer, build, enemy, scenario=None):
                 raise ValueError(f"{b.effect}: a support turns the curse into a curse zone, which is not modelled")
             rows = raw + sup_rows
             aura = any(st == curses_module.AURA and v for _, st, v in sup_rows)
-            delay, used_d = (curses_module.delay_ms(stats[curses_module.DELAY_BASE], rows, scenario.on_low_mana)
+            delay, used_d = (curses_module.delay_ms(stats[curses_module.DELAY_BASE], rows, scenario.on_low_mana, counts)
                              if curses_module.DELAY_BASE in stats and not aura else (0, []))
             if curses_module.DURATION_BASE not in stats and not aura:
                 raise ValueError(f"{b.effect}: the client states no duration for this curse")
-            dur, used_t = curses_module.duration_ms(stats.get(curses_module.DURATION_BASE, 0), rows, aura)
+            dur, used_t = curses_module.duration_ms(stats.get(curses_module.DURATION_BASE, 0), rows, aura, sk["types"], counts,
+                                                      scenario.power_charge)
+            unread |= {(b.effect, *r) for r in curses_module.unread(rows, sk["types"], counts, scenario.power_charge, scenario.on_low_mana)}
             scale = Fraction(entry["curse_effect"]["scale"])
             effects, read = curses_module.enemy_effects(stats, scale, build.rarity, snap["slow"])
             speed, used_c = curses_module.total(raw, curses_module.CAST_SPEED)
@@ -170,7 +181,6 @@ def score_curses(scorer, build, enemy, scenario=None):
     states = curses_module.states(planned, window)
     by = {c.effect: c for c, _ in built}
     total, rate_f, dmg_f, scored = Fraction(0), Fraction(0), Fraction(0), []
-    names = {c.effect for c, _ in built}
     for p, up in states:
         keep = tuple(x for x in build.buffs if x.effect not in names or x.effect in up)
         b2 = replace(build, buffs=keep, curses=tuple(x for x in build.curses if x not in names or x in up))
@@ -206,10 +216,10 @@ def score_curses(scorer, build, enemy, scenario=None):
                 "enemy_reduced_pct": _sig(ehit2.reduced_pct)}
     report = tuple({"curse": c.effect, "level": c.level, "cast_ms": c.cast_ms, "cast_us": cast_, "delay_ms": c.delay_ms,
                     "duration_ms": c.duration_ms, "aura": c.aura, "scale": c.scale, "effects": c.effects, "landing_s": land,
-                    "casts": n, "uptime": up} for (c, land, n, up), (_, cast_) in zip(planned, built))
+                    "casts": n, "uptime": up} for (c, land, n, up, _), (_, cast_) in zip(planned, built))
     out = CurseScore(community, "scored", dps, share, report + tuple({"curse": x["curse"], "left_out": x["why"]} for x in left_out),
                      tuple((p, list(up), d) for p, up, d in scored), survival, tuple(sorted(set(consumed), key=str)),
-                     tuple(sorted(set(skill_stats))), CURSE_NOT_MODELLED, (), rule)
+                     tuple(sorted(set(skill_stats))), tuple(sorted(unread, key=str)), CURSE_NOT_MODELLED, (), rule)
     return replace(out, digest=content_hash(out.as_dict()))
 
 

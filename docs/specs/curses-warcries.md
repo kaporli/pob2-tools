@@ -30,7 +30,9 @@ Static analysis, build 27491293, RVAs of function starts, stats by Stats row + 1
 | Rule | RVA |
 |---|---|
 | Curse activation delay: base x increases x support finals, rounded half away; 0 with the no delay flags; doubled with Hex Master | 0x27ddb40, 0x27dde90, 0x27ddff0 |
-| Curse duration: base x increases x finals, rounded half away; 0 as an aura; infinite with `curses_never_expire` | 0x2733e60, 0x2734130, 0x2734380, 0x27db510 |
+| Curse duration: base x increases x finals, rounded half away; 0 as an aura; infinite with `curses_never_expire`; only base plus added time with `fixed_skill_effect_duration` | 0x2733e60, 0x2734130, 0x2734380, 0x27db510, 0x2732b30 |
+| The skill effect duration increases are summed and floored at -99; the buff and curse duration increases are added after that floor | 0x27313e0, 0x27b0800, 0x2734130 |
+| Duration finals: consumed Power Charge, the general skill effect duration finals, Impending Doom, the jewel | 0x2734380, 0x2732510, 0x1d79e40 |
 | Power: sum x `warcry_monster_power_+%` x the Echoing Cry final, truncated | 0x1d985d0 |
 | Minimum Power: the largest of 10 with the flag stat, a skill's and quality's | 0x1d99c50 |
 | Empowered count: own + added + 3 on a chance + Power term with minimum benefit and cap | 0x1d9a290, 0x1d9a6f0, 0x27ed8d0 |
@@ -41,8 +43,9 @@ Static analysis, build 27491293, RVAs of function starts, stats by Stats row + 1
 
 ## Engine choices
 
-1. Curses are cast one after the other at the start of the window, in `Build.buffs` order, and recast so that a curse lands as the old one ends. Uptime is
-   (window - landing) / window. The schedule is deterministic, so the event streams of `combat.uptime` are not used. The client states no recast policy.
+1. Curses are cast one after the other at the start of the window, in `Build.buffs` order, and recast so that a curse lands as the old one ends, or as soon as the
+   player is free. A curse whose duration is not longer than its cast is cast once: keeping it up would take all the player's time. Uptime is the share of
+   the window the casts cover. The schedule is deterministic, so the event streams of `combat.uptime` are not used. The client states no recast policy.
 2. The casting time of curses, and the use time of the warcry, is taken off the main skill's time.
 3. A curse effect is scaled and rounded as `combat.buffs` does (resistance and armour to a whole point, half up). A slow is lessened by rarity and stops at the floor.
 4. Damage is the time average over the curse states. Survival runs once, with the enemy's hit rate and damage at their time average.
@@ -50,6 +53,11 @@ Static analysis, build 27491293, RVAs of function starts, stats by Stats row + 1
 6. The warcry counts the declared enemies (`combat.geometry.Layout`) within its radius of the player.
 7. The chance of 3 more empowered attacks is its expected value; a chance p not to count one divides the count by 1 - p.
 8. The strongest curse under the limit is still the one `combat.buffs` picks by per-type resistance. Declare `Build.curses` to pick another, such as Elemental Weakness.
+
+## Rows the curse score does not read
+
+`CurseScore.unread` lists each build row the client's delay and duration rules read and the score does not, with the reason (a count that is not
+declared, no declared Power Charge use, a state or skill kind outside the model). A row in `Scenario.stats` that these rules do not know is refused.
 
 ## Coverage claims
 

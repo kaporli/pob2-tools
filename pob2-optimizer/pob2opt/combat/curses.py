@@ -21,19 +21,30 @@ Executable rules (static analysis of the client at build 27491293; RVAs of funct
   `base_curse_delay_+%` + `curse_delay_+%` + trunc(tribute / 20) x `curse_delay_+%_per_20_tribute`. F = `virtual_curse_delay_+%_final`
   (registered at 0x10f8f0, computed at 0x27ddff0): 100 with `keystone_hex_master`, else 0.
 * Curse duration, `curse_effect_duration` (registered at 0xde280, computed at 0x2733e60): 0 when `curse_apply_as_aura` (the curse lasts
-  while the aura holds it); the largest int with `virtual_hexes_infinite_duration` (0x27db510: `curses_never_expire`); else B = `base_skill_effect_duration` +
-  `virtual_additional_skill_effect_duration`, and with `fixed_skill_effect_duration` B itself; else round half away from zero of
-  B x max(0, (100 + C) / 100) x max(0, (100 + Cf) / 100). C = `combined_curse_duration_+%` (0x2734130): `virtual_skill_effect_duration_+%`
-  (0x27313e0: `skill_effect_duration_+%`, and `curse_skill_effect_duration_+%` for a curse skill, among others) + `virtual_skill_buff_duration_+%`
-  + `base_curse_duration_+%` + the tribute terms. Cf = `combined_curse_duration_+%_final` (0x2734380): round half away of 100 x the product of
-  max(0, (100 + x) / 100) over the power-charge final, `virtual_skill_effect_duration_pluspercent_final`,
-  `support_impending_doom_curse_duration_+%_final` and `unique_jewel_curse_duration_+%_final`, minus 100.
+  while the aura holds it); the largest int with `virtual_hexes_infinite_duration` (0x27db510: `curses_never_expire`); else B =
+  `base_skill_effect_duration` + `virtual_additional_skill_effect_duration` (0x2732b30: trunc(intelligence / 100) x
+  `skill_effect_duration_per_100_int` + the Blood Sacrament term), and with `fixed_skill_effect_duration` B itself; else round half away from
+  zero of B x max(0, (100 + C) / 100) x max(0, (100 + Cf) / 100).
+* C = `combined_curse_duration_+%` (0x2734130) = V + `virtual_skill_buff_duration_+%` + `base_curse_duration_+%` + trunc(tribute / 10) x
+  `curse_duration_+%_per_10_tribute` + `curse_duration_+%_if_you_have_at_least_100_tribute` at 100 tribute or more.
+* V = `virtual_skill_effect_duration_+%` (0x27313e0) = max(-99, the sum of all its terms): `skill_effect_duration_+%`,
+  `skill_effect_and_damaging_ailment_duration_+%`, `malevolence_skill_effect_duration_+%`, `curse_skill_effect_duration_+%` for a curse,
+  `chaos_skill_effect_duration_+%` for a Chaos skill, and the terms per tribute (10), strength (10), intelligence (100), frenzy charge and
+  enemy frozen in the last 8 seconds (that product at most 40). The floor of -99 holds for V alone: C can go below -100, and the duration
+  is then 0. The other terms are of other skill kinds or states; the ones a curse could meet are in NOT_READ.
+* Buff duration (0x27b0800) = `buff_duration_+%` + the two terms per endurance charge, one of them counting at most 5 charges.
+* Cf = `combined_curse_duration_+%_final` (0x2734380) = round half away of 100 x the product of max(0, (100 + x) / 100) - 100, over
+  `skill_has_consumed_power_charge_for_curse_duration_+%_final` (0x1d79e40 sets it to the support's
+  `support_consume_power_charge_to_gain_curse_duration_+%_final` when the use consumed a Power Charge), F,
+  `support_impending_doom_curse_duration_+%_final` and `unique_jewel_curse_duration_+%_final`.
+* F = `virtual_skill_effect_duration_pluspercent_final` (0x2732510): the same product and rounding over SKILL_FINAL.
 
 Model choices (also in docs/specs/curses-warcries.md):
 1. Plan: the curses are cast one after the other at the start of the fight window, in the order of `Build.buffs`; each lands its delay after
-   its cast ends, and is recast so that the new curse lands as the old one ends. A curse is then up from its first landing to the end of the
-   window: uptime = (window - landing) / window. The client states no recast policy. A curse held by an aura (`curse_apply_as_aura`, the
-   Blasphemy support) is cast never and is up all the window.
+   its cast ends, and is recast so that the new curse lands as the old one ends, or as soon as the player is free. No cast starts that would
+   land after the window, except the first of each curse. A curse is up from a landing until its duration ends or it lands again. A curse whose
+   duration is not longer than its cast is cast once: keeping it up would take all of the player's time. The client states no recast policy.
+   A curse held by an aura (`curse_apply_as_aura`, the Blasphemy support) is never cast and is up all the window.
 2. Casting time: every cast of a curse takes its cast time over (100 + cast speed increases) / 100, during which the main skill is not
    used: the main skill's damage per second is scaled by (1 - casting time / window). Cast speed: `base_cast_speed_+%`, `skill_speed_+%`
    and `curse_cast_speed_+%` add (the SkillSpeed keyword text says skill speed adds with cast speed; `curse_cast_speed_+%` is read by the
@@ -60,9 +71,43 @@ DELAY_INC = ("base_curse_delay_+%", "curse_delay_+%")
 DELAY_FINAL = ("support_focus_curse_curse_delay_+%_final", "support_ritual_curse_curse_delay_+%_final")
 NO_DELAY = "unique_no_curse_delay"
 HEX_MASTER = "keystone_hex_master"
+LOW_MANA_DELAY = "no_curse_delay_while_on_low_mana"
 DURATION_BASE = "base_skill_effect_duration"
-DURATION_INC = ("skill_effect_duration_+%", "curse_skill_effect_duration_+%", "base_curse_duration_+%")
-DURATION_FINAL = ("support_impending_doom_curse_duration_+%_final", "unique_jewel_curse_duration_+%_final")
+CHAOS_DURATION = "chaos_skill_effect_duration_+%"
+SKILL_INC = ("skill_effect_duration_+%", "skill_effect_and_damaging_ailment_duration_+%", "malevolence_skill_effect_duration_+%",
+             "curse_skill_effect_duration_+%")          # V, floored at V_FLOOR
+CURSE_INC = ("buff_duration_+%", "base_curse_duration_+%")  # added to V in C
+V_FLOOR = -99
+SKILL_FINAL = ("support_reduced_duration_skill_effect_duration_+%_final", "active_skill_quality_duration_+%_final",
+               "support_swift_affliction_skill_effect_and_damaging_ailment_duration_+%_final",
+               "passive_mastery_more_skill_effect_duration_+%_final", "passive_mastery_less_skill_effect_duration_+%_final",
+               "unique_ebb_and_flow_support_duration_+%_final", "support_more_duration_skill_effect_duration_+%_final",
+               "support_limit_skill_effect_duration_+%_final", "support_chaotic_assassination_skill_effect_duration_+%_final")
+CONSUME = "support_consume_power_charge_to_gain_curse_duration_+%_final"
+CONSUMED = "skill_has_consumed_power_charge_for_curse_duration_+%_final"
+CURSE_FINAL = ("support_impending_doom_curse_duration_+%_final", "unique_jewel_curse_duration_+%_final")
+FIXED = "fixed_skill_effect_duration"
+# Terms per a count of the player: stat -> (where it adds, count, divisor, most of the count, most of the product).
+PER = {"skill_effect_duration_+%_per_10_tribute": ("V", "tribute", 10, None, None),
+       "skill_effect_duration_+%_per_10_strength": ("V", "strength", 10, None, None),
+       "skill_effect_duration_per_100_int_+%": ("V", "intelligence", 100, None, None),
+       "skill_effect_duration_+%_per_removable_frenzy_charge": ("V", "frenzy_charges", 1, None, None),
+       "skill_effect_duration_+%_per_enemy_frozen_last_8_seconds": ("V", "enemies_frozen_last_8_seconds", 1, None, 40),
+       "curse_duration_+%_per_10_tribute": ("C", "tribute", 10, None, None),
+       "curse_duration_+%_if_you_have_at_least_100_tribute": ("C", "tribute", 100, 1, None),
+       "buff_effect_duration_+%_per_removable_endurance_charge": ("C", "endurance_charges", 1, None, None),
+       "buff_effect_duration_+%_per_removable_endurance_charge_limited_to_5": ("C", "endurance_charges", 1, 5, None),
+       "skill_effect_duration_per_100_int": ("B", "intelligence", 100, None, None),
+       "curse_delay_+%_per_20_tribute": ("I", "tribute", 20, None, None)}
+COUNTS = ("tribute", "strength", "intelligence", "frenzy_charges", "endurance_charges", "enemies_frozen_last_8_seconds")
+# Stats the calculators read for a state or a kind this model does not decide: reported, never dropped in silence.
+NOT_READ = {"hex_skill_duration_+%": "the client asks whether the skill is a Hex; no curse skill of the snapshot has that type",
+            "skill_effect_duration_+%_if_killed_maimed_enemy_recently": "a kill of a Maimed enemy is not modelled",
+            "skill_effect_duration_+%_while_affected_by_malevolence": "the state is not modelled",
+            "skill_effect_duration_+%_while_dead": "the state is not modelled",
+            "blood_sacrament_duration_ms_+_per_100_life_sacrificed": "the sacrificed Life is not modelled",
+            "totemified_skill_effect_duration_+%": "a curse cast by a totem is not modelled",
+            "from_stealth_batswarm_duration_+%_final": "use from stealth is not modelled"}
 AURA = "curse_apply_as_aura"
 NEVER_EXPIRE = "curses_never_expire"
 ZONE = "curse_apply_as_curse_zone"
@@ -99,11 +144,20 @@ def _factor(pct):
 @dataclass(frozen=True)
 class Scenario:
     """What the build does not state. stats: extra (source, stat id, value) rows. on_low_mana: the player is on Low Mana (for
-    `no_curse_delay_while_on_low_mana`; the condition is declared). cast_speed: extra cast speed increase of the curse casts, declared."""
+    `no_curse_delay_while_on_low_mana`; the condition is declared). cast_speed: extra cast speed increase of the curse casts, declared.
+    counts: {count of COUNTS: whole number} for the terms per tribute, attribute or charge; the build's declared tribute and its attributes are
+    used when not given. power_charge: each cast of a curse with `support_consume_power_charge_to_gain_curse_duration_+%_final` consumes one."""
 
     stats: tuple = ()
     on_low_mana: bool = False
     cast_speed: int = 0
+    counts: dict | None = None
+    power_charge: bool = False
+
+    def __post_init__(self):
+        for k, v in (self.counts or {}).items():
+            if k not in COUNTS or type(v) is not int or v < 0:
+                raise ValueError(f"counts must hold whole numbers of {COUNTS}, got {k!r}: {v!r}")
 
 
 @dataclass
@@ -125,15 +179,41 @@ def total(rows, names):
     return sum(v for _, _, v in got), got
 
 
-def delay_ms(base, rows, on_low_mana=False):
+def _per(rows, where, counts):
+    """(sum, rows) of the terms per a count that add at `where`. A term whose count is not known is left to `unread`."""
+    out, used = 0, []
+    for name, (at, count, div, most, cap) in PER.items():
+        v, got = total(rows, (name,))
+        if at != where or not v or count not in counts:
+            continue
+        n = counts[count] // div
+        x = v * (n if most is None else min(n, most))
+        out += x if cap is None else min(x, cap)
+        used += got
+    return out, used
+
+
+def _product(rows, names, used):
+    """The client's final percent: round half away of 100 x the product of the factors, minus 100."""
+    x = _f32(1.0)
+    for name in names:
+        v, got = total(rows, (name,))
+        used += got
+        x = _f32(x * _factor(v))
+    return _half_away(_f32(x * _f32(100.0)) - 100)
+
+
+def delay_ms(base, rows, on_low_mana=False, counts=None):
     """The client's curse activation delay in milliseconds (0x27ddb40) and the rows read."""
     flags = {st for _, st, v in rows if v}
     if NO_DELAY in flags:
         return 0, [r for r in rows if r[1] == NO_DELAY]
-    if "no_curse_delay_while_on_low_mana" in flags and on_low_mana:
-        return 0, [r for r in rows if r[1] == "no_curse_delay_while_on_low_mana"]
+    if LOW_MANA_DELAY in flags and on_low_mana:
+        return 0, [r for r in rows if r[1] == LOW_MANA_DELAY]
     inc, used = total(rows, DELAY_INC)
-    x = _f32(base) * _factor(inc)
+    more, got = _per(rows, "I", counts or {})
+    used += got
+    x = _f32(base) * _factor(inc + more)
     for name in DELAY_FINAL:
         v, got = total(rows, (name,))
         used += got
@@ -145,21 +225,61 @@ def delay_ms(base, rows, on_low_mana=False):
     return _half_away(x), used
 
 
-def duration_ms(base, rows, aura=False):
-    """The client's curse duration in milliseconds (0x2733e60); 0 for a curse an aura holds. The rows read are returned too."""
+def duration_ms(base, rows, aura=False, types=(), counts=None, power_charge=False):
+    """The client's curse duration in milliseconds (0x2733e60); 0 for a curse an aura holds. The rows read are returned too. types: the skill's
+    client types. counts, power_charge: see `Scenario`."""
     if aura:
         return 0, []
     forever = [r for r in rows if r[1] == NEVER_EXPIRE and r[2]]
     if forever:
         return INT_MAX, forever
-    inc, used = total(rows, DURATION_INC)
-    product = _f32(1.0)
-    for name in DURATION_FINAL:
-        v, got = total(rows, (name,))
+    counts = counts or {}
+    extra, used = _per(rows, "B", counts)
+    base += extra
+    fixed = [r for r in rows if r[1] == FIXED and r[2]]
+    if fixed:
+        return base, used + fixed
+    v, got = total(rows, SKILL_INC + ((CHAOS_DURATION,) if "Chaos" in types else ()))
+    used += got
+    more, got = _per(rows, "V", counts)
+    used += got
+    c, got = total(rows, CURSE_INC)
+    used += got
+    more_c, got = _per(rows, "C", counts)
+    used += got
+    c += max(v + more, V_FLOOR) + more_c
+    charge = _product(rows, (CONSUMED, *((CONSUME,) if power_charge else ())), used)
+    skill = _product(rows, SKILL_FINAL, used)
+    x = _f32(_factor(charge) * _factor(skill))
+    for name in CURSE_FINAL:
+        f, got = total(rows, (name,))
         used += got
-        product = _f32(product * _factor(v))
-    final = _half_away(_f32(product * _f32(100.0)) - 100)
-    return _half_away(_f32(_f32(base) * _factor(inc)) * _factor(final)), used
+        x = _f32(x * _factor(f))
+    final = _half_away(_f32(x * _f32(100.0)) - 100)
+    return _half_away(_f32(_f32(base) * _factor(c)) * _factor(final)), used
+
+
+def unread(rows, types=(), counts=None, power_charge=False, on_low_mana=False):
+    """[(source, stat, value, why)] of the rows the client's delay and duration calculators read and this call does not."""
+    counts, out = counts or {}, []
+    for source, stat, value in rows:
+        why = NOT_READ.get(stat)
+        if stat in PER and PER[stat][1] not in counts:
+            why = f"needs the count {PER[stat][1]!r} (Scenario.counts)"
+        elif stat == CHAOS_DURATION and "Chaos" not in types:
+            why = "read for Chaos skills only"
+        elif stat == CONSUME and not power_charge:
+            why = "no Power Charge consumption is declared (Scenario.power_charge)"
+        elif stat == LOW_MANA_DELAY and not on_low_mana:
+            why = "Low Mana is not declared (Scenario.on_low_mana)"
+        if why and value:
+            out.append((source, stat, value, why))
+    return out
+
+
+def known(stat):
+    """Whether a declared row of this stat reaches the model or its unread list; another one is refused."""
+    return stat in _KNOWN
 
 
 def cast_us(cast_ms, increase):
@@ -191,40 +311,56 @@ def enemy_effects(stats, scale, rarity, slow_rules):
 
 
 def plan(curses, window_s):
-    """[(curse, landing seconds, casts, uptime)] of the plan of choice 1, and the casting seconds of the window."""
-    t, out, casting = Fraction(0), [], Fraction(0)
+    """([(curse, first landing seconds, casts, uptime, ((from, to), ...))], casting seconds) of the plan of choice 1 over the window."""
     window = Fraction(window_s).limit_denominator(10 ** 6)
-    for c, cast in curses:
-        if c.aura:
-            out.append((c, Fraction(0), 0, Fraction(1)))
+    cast = [(c, Fraction(us, 10 ** 6), Fraction(c.delay_ms, 1000), Fraction(c.duration_ms, 1000)) for c, us in curses]
+    lands = [[] for _ in cast]
+    t, casting = Fraction(0), Fraction(0)
+    due = [(Fraction(0), i) for i, (c, *_) in enumerate(cast) if not c.aura]  # (earliest start, curse)
+    while due:
+        start, i = min(due)
+        due.remove((start, i))
+        c, use, delay, duration = cast[i]
+        start = max(start, t)
+        land = start + use + delay
+        if lands[i] and land >= window:
             continue
-        t += Fraction(cast, 10 ** 6)
-        land = t + Fraction(c.delay_ms, 1000)
-        if land >= window:
-            n, up = 1, Fraction(0)
-        else:
-            dur = Fraction(c.duration_ms, 1000)
-            n = 1 + (int(-(-(window - land) // dur)) - 1 if dur > 0 else 0)
-            up = (window - land) / window
-        casting += n * Fraction(cast, 10 ** 6)
-        out.append((c, land, n, up))
-    return out, min(casting, window)
+        casting += max(min(start + use, window) - min(start, window), Fraction(0))
+        t = start + use
+        lands[i].append(land)
+        if duration > use:
+            due.append((land + duration - delay - use, i))
+    out = []
+    for (c, _, _, duration), landed in zip(cast, lands):
+        if c.aura:
+            out.append((c, Fraction(0), 0, Fraction(1), ((Fraction(0), window),)))
+            continue
+        spans = []
+        for land in landed:
+            a, b = land, min(land + duration, window)
+            if b <= a:
+                continue
+            if spans and a <= spans[-1][1]:
+                spans[-1] = (spans[-1][0], b)
+            else:
+                spans.append((a, b))
+        out.append((c, landed[0], len(landed), sum((b - a for a, b in spans), Fraction(0)) / window, tuple(spans)))
+    return out, casting
 
 
 def states(planned, window_s):
-    """[(probability, effect ids up)]: the time shares of the plan, curses landing in order and staying up to the end of the window."""
+    """[(probability, effect ids up)]: the shares of the window the plan spends with each set of curses up."""
     window = Fraction(window_s).limit_denominator(10 ** 6)
-    marks = sorted({min(land, window) for c, land, _, up in planned if not c.aura} | {Fraction(0), window})
-    out = []
-    for a, b in zip(marks, marks[1:]):
-        if b <= a:
-            continue
-        up = tuple(c.effect for c, land, _, u in planned if u > 0 and (c.aura or land <= a))
-        out.append(((b - a) / window, up))
+    marks = sorted({Fraction(0), window} | {x for *_, spans in planned for span in spans for x in span})
     merged = {}
-    for p, up in out:
-        merged[up] = merged.get(up, Fraction(0)) + p
+    for a, b in zip(marks, marks[1:]):
+        up = tuple(c.effect for c, *_, spans in planned if any(x <= a < y for x, y in spans))
+        merged[up] = merged.get(up, Fraction(0)) + (b - a) / window
     return [(p, up) for up, p in sorted(merged.items(), key=lambda kv: (len(kv[0]), kv[0]))]
+
+
+_KNOWN = {NO_DELAY, LOW_MANA_DELAY, HEX_MASTER, NEVER_EXPIRE, FIXED, CHAOS_DURATION, CONSUME, CONSUMED, *DELAY_INC, *DELAY_FINAL, *SKILL_INC, *CURSE_INC,
+          *SKILL_FINAL, *CURSE_FINAL, *PER, *NOT_READ, *CAST_SPEED}
 
 
 # ---------------------------------------------------------------------------------------------------------------- coverage claims
@@ -233,6 +369,7 @@ READER = "curse model (opt-in, score_curses)"
 LOW_LEVEL = "a level cap the client states only below gem level 18; from there on it is 0, no cap"
 SOUL_CORE = "the client gives it only on a bonded soul core, which this model does not read; read when declared in Scenario.stats"
 LOW_MANA = "read only with the declared Low Mana state of the scenario"
+CHARGE = "read only when each cast is declared to consume a Power Charge (Scenario.power_charge)"
 OTHER_USE = "the support uses the curse through another skill; the plan casts it by hand"
 
 
@@ -243,14 +380,14 @@ def claims():
 
 
 def partial_claims():
-    return {"no_curse_delay_while_on_low_mana": (READER, LOW_MANA), "base_curse_delay_+%": (READER, SOUL_CORE)}
+    return {LOW_MANA_DELAY: (READER, LOW_MANA), "base_curse_delay_+%": (READER, SOUL_CORE)}
 
 
 def support_claims():
     """({stat id: reader}, {stat id: (reader, reason)}) of the stats of the supports socketed in a curse."""
     return ({s: READER for s in ("curse_effect_+%", "support_blasphemy_curse_effect_+%_final", "curse_ignores_curse_limit", AURA,
                                  "support_impending_doom_curse_duration_+%_final", *DELAY_FINAL)},
-            {"base_curse_duration_+%": (READER, OTHER_USE)})
+            {"base_curse_duration_+%": (READER, OTHER_USE), CONSUME: (READER, CHARGE)})
 
 
 def skill_claims(types, stats):

@@ -118,6 +118,10 @@ def test_curse_duration_adds_the_increases_and_multiplies_the_finals():
     assert C.duration_ms(9000, rows)[0] == 13500
     doom = rows + [("support:d", "support_impending_doom_curse_duration_+%_final", -20)]
     assert C.duration_ms(9000, doom)[0] == 10800                                     # 13500 x 0.8
+    assert C.duration_ms(9000, [("p", "skill_effect_duration_+%", -200)])[0] == 90      # that sum stops at -99%
+    assert C.duration_ms(9000, [("p", "base_curse_duration_+%", -100)])[0] == 0         # this one is added after the floor
+    assert C.duration_ms(9000, [("p", "skill_effect_duration_+%", -200), ("q", "base_curse_duration_+%", 49)])[0] == 4500  # -99 + 49
+    assert C.duration_ms(9000, [("p", "buff_duration_+%", 10), ("q", "skill_effect_and_damaging_ailment_duration_+%", 10)])[0] == 10800
     assert C.duration_ms(9000, rows, aura=True) == (0, [])                            # an aura holds the curse
     assert C.cast_us(700, 0) == 700_000 and C.cast_us(700, 40) == 500_000
 
@@ -141,7 +145,8 @@ def curse(name, cast_ms=700, delay=1500, duration=9000, aura=False):
 
 def test_the_plan_casts_the_curses_in_order_and_keeps_each_up_from_its_landing():
     planned, casting = C.plan([curse("a"), curse("b")], 10)
-    (a, la, na, ua), (b, lb, nb, ub) = planned
+    (a, la, na, ua, sa), (b, lb, nb, ub, sb) = planned
+    assert sa == ((F(22, 10), 10),) and sb == ((F(29, 10), 10),)
     assert (la, lb) == (F(22, 10), F(29, 10)) and (ua, ub) == (F(78, 100), F(71, 100)) and (na, nb) == (1, 1)
     assert casting == F(14, 10)
     states = C.states(planned, 10)
@@ -149,9 +154,50 @@ def test_the_plan_casts_the_curses_in_order_and_keeps_each_up_from_its_landing()
     long, casting = C.plan([curse("a", duration=3000)], 20)
     assert long[0][2] == 6 and casting == F(42, 10)  # 17.8 s up over 3 s casts: 6 casts
     aura, casting = C.plan([curse("a", aura=True)], 10)
-    assert aura[0][1:] == (0, 0, 1) and casting == 0
+    assert aura[0][1:4] == (0, 0, 1) and casting == 0
     late, _ = C.plan([curse("a", delay=20000)], 10)
     assert late[0][3] == 0
+
+
+def test_the_other_duration_terms_of_the_client_and_what_is_reported_instead():
+    more = [("support:m", "support_more_duration_skill_effect_duration_+%_final", 30), ("passive:l", "passive_mastery_less_skill_effect_duration_+%_final", -10)]
+    assert C.duration_ms(9000, more)[0] == 10530                                       # 1.3 x 0.9 = 1.17
+    hexed = [("support:a", C.CONSUME, 80)]
+    assert C.duration_ms(9000, hexed)[0] == 9000 and "Power Charge" in C.unread(hexed)[0][3]
+    assert C.duration_ms(9000, hexed, power_charge=True)[0] == 16200 and C.unread(hexed, power_charge=True) == []
+    assert C.duration_ms(9000, [("d", C.CONSUMED, 80)])[0] == 16200
+    fixed = [("d", C.FIXED, 1), ("d", "skill_effect_duration_+%", 100), ("d", "skill_effect_duration_per_100_int", 50)]
+    assert C.duration_ms(9000, fixed, counts={"intelligence": 250})[0] == 9100         # added time stays, increases do not
+    chaos = [("item:c", C.CHAOS_DURATION, 20)]
+    assert C.duration_ms(9000, chaos, types=("Chaos",))[0] == 10800 and C.duration_ms(9000, chaos)[0] == 9000
+    assert "Chaos" in C.unread(chaos)[0][3] and C.unread(chaos, types=("Chaos",)) == []
+    per = [("d", "skill_effect_duration_+%_per_enemy_frozen_last_8_seconds", 10)]
+    assert C.duration_ms(9000, per, counts={"enemies_frozen_last_8_seconds": 9})[0] == 12600   # at most 40%
+    assert "enemies_frozen" in C.unread(per)[0][3]
+    tribute = [("d", "curse_duration_+%_if_you_have_at_least_100_tribute", 10), ("d", "curse_duration_+%_per_10_tribute", 1)]
+    assert C.duration_ms(9000, tribute, counts={"tribute": 99})[0] == 9810 and C.duration_ms(9000, tribute, counts={"tribute": 250})[0] == 12150
+    buff = [("d", "buff_effect_duration_+%_per_removable_endurance_charge_limited_to_5", 2)]
+    assert C.duration_ms(9000, buff, counts={"endurance_charges": 7})[0] == 9900
+    assert C.delay_ms(1500, [("d", "curse_delay_+%_per_20_tribute", -5)], counts={"tribute": 59})[0] == 1350
+    with pytest.raises(ValueError, match="counts"):
+        C.Scenario(counts={"rage": 3})
+
+
+def test_a_curse_shorter_than_its_cast_is_cast_once_and_one_of_no_duration_is_never_up():
+    (_, land, casts, up, spans), = (planned := C.plan([curse("a", duration=0)], 10))[0]
+    assert (land, casts, up, spans) == (F(22, 10), 1, 0, ()) and planned[1] == F(7, 10)
+    assert C.states(planned[0], 10) == [(1, ())]
+    for ms in (300, 700):  # 700 ms is the cast time itself
+        planned, casting = C.plan([curse("a", duration=ms)], 10)
+        assert planned[0][2] == 1 and planned[0][3] == F(ms, 10_000) and casting == F(7, 10)
+        assert C.states(planned, 10) == [(1 - F(ms, 10_000), ()), (F(ms, 10_000), ("a",))]
+    planned, casting = C.plan([curse("a", duration=1000)], 10)  # recast every second, up all the time from the first landing
+    assert planned[0][2] == 8 and planned[0][3] == F(78, 100) and casting == F(56, 10)
+    # Two short curses wait for each other: 1.4 s of casts for 1 s of duration leaves gaps, and no time for the main skill until the last cast.
+    planned, casting = C.plan([curse("a", duration=1000), curse("b", duration=1000)], 10)
+    assert all(p[3] < F(78, 100) for p in planned) and casting <= 10
+    assert sum(p for p, _ in C.states(planned, 10)) == 1
+    assert casting == F(7, 10) * sum(p[2] for p in planned)
 
 
 # ---------------------------------------------------------------- score_curses (opt-in)
@@ -273,6 +319,41 @@ def test_flags_a_support_holds_as_implicit_stats_reach_the_curse():
     assert "left_out" in s.score_curses(fire_build(buffs=plain), resist).curses[1]
     worn = B.resolve(snap, plain, [("item:x", "curse_ignores_curse_limit", 1)], "Normal", 82, ())
     assert all(e.get("applied", True) for e in worn.report)
+
+
+def test_a_curse_the_limit_leaves_out_applies_in_no_state():
+    """Limit 1, two curses, one chosen or picked: while the chosen one is not up, the other must not act."""
+    s = curse_scorer()
+    resist = cs.EnemyProfile("r", Enemy(1500, (("fire", 60),)), bare().hit, 10.0)
+    none = s.score(fire_build(), resist).dps
+    both = (B.BuffSkill("FlammabilityPlayer", 18), B.BuffSkill("VulnerabilityPlayer", 20))
+    alone = {b.effect: s.score_curses(fire_build(buffs=(b,)), resist) for b in both}
+    assert s.score(fire_build(buffs=both[:1]), resist).dps > none
+    declared = s.score_curses(fire_build(buffs=both, curses=("VulnerabilityPlayer",)), resist)
+    assert declared.status == "scored" and "left_out" in declared.curses[1]
+    assert dict((up[0] if up else "", d) for _, up, d in declared.states)[""] == none
+    assert declared.dps == alone["VulnerabilityPlayer"].dps
+    picked = s.score_curses(fire_build(buffs=both), resist)  # the strongest by resistance: Flammability
+    assert picked.states[0][1:] == ([], none) and picked.dps == alone["FlammabilityPlayer"].dps
+    turned = s.score_curses(fire_build(buffs=both[::-1], curses=("FlammabilityPlayer",)), resist)
+    assert turned.dps == picked.dps
+
+
+def test_curse_scores_at_the_edges_of_the_duration_and_declared_rows_the_model_does_not_read():
+    s = curse_scorer()
+    resist = cs.EnemyProfile("r", Enemy(0, (("fire", 60),)), bare().hit, 10.0)
+    b = fire_build(buffs=(B.BuffSkill("FlammabilityPlayer", 18),))
+    none = s.score(fire_build(), resist).dps
+    gone = s.score_curses(b, resist, C.Scenario(stats=(("declared", "base_curse_duration_+%", -100),)))
+    assert gone.curses[0]["duration_ms"] == 0 and gone.curses[0]["uptime"] == 0 and gone.curses[0]["casts"] == 1
+    assert gone.dps == none * F(93, 100)
+    short = s.score_curses(b, resist, C.Scenario(stats=(("declared", "base_curse_duration_+%", -97),)))
+    assert short.curses[0]["duration_ms"] == 270 and short.curses[0]["casts"] == 1 and short.curses[0]["uptime"] == F(27, 1000)
+    assert short.dps > gone.dps
+    odd = s.score_curses(b, resist, C.Scenario(stats=(("declared", "mark_skill_duration_+%", 50),)))
+    assert odd.status == "refused" and "mark_skill_duration_+%" in odd.reasons[0]
+    told = s.score_curses(b, resist, C.Scenario(stats=(("declared", "hex_skill_duration_+%", 50),)))
+    assert told.status == "scored" and told.unread[0][:4] == ("FlammabilityPlayer", "declared", "hex_skill_duration_+%", 50)
 
 
 def test_score_curses_refusals():
