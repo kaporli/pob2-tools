@@ -819,6 +819,7 @@ def analyse(data, lex_version=2):
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit" and (s["id"], stat) in claims_debuff_skill and stat not in claims_skill:
                 st, rd, why = claims_debuff_skill[s["id"], stat]
+                ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit" and stat in claims_conversion and stat not in claims_skill:
                 st, rd, why = claims_conversion[stat]
                 ufam = family_of(stat, words.get(stat, ""))[0]
