@@ -31,7 +31,8 @@ UNBOUNDED = 10 ** 6  # "Penetrate infinite Resistance": every resistance above t
 class Leaf:
     """role: "convert" and "gain" (cells `sources` x `dests` of a stage), "gain_random" (one element at random), "instead_cold", "pen",
     "crit_pen", "plain_pen", "floor", "ignore", "ignore_positive", "crit_ignore", "crit_ignore_positive", "resisted_as", "invert",
-    "no_pen" (types in `dests`). amount: a fixed value in place of the stat's. per: the value counts once per this many."""
+    "no_pen" (types in `dests`). amount: a fixed value in place of the stat's. cap: the most the counted total can be. once: the client only asks
+    whether the count is above 0."""
 
     role: str
     dests: tuple = ()
@@ -43,6 +44,8 @@ class Leaf:
     weapon: bool = False
     requires: tuple = ()
     amount: int | None = None
+    cap: int | None = None
+    once: bool = False
 
 
 _FROZEN, _CHILLED, _SHOCKED = "against Frozen Enemies", "against Chilled Enemies", "against Shocked Enemies"
@@ -199,7 +202,7 @@ def _vocab():
     for n in (1, 2):
         put(f"non_skill_all_damage_%_to_gain_as_fire_+_per_{n}%_attack_block_chance",
             Leaf("gain", ("fire",), TYPES, requires=(f"per {n}% Chance to Block",)))
-    put("gain_%_of_damage_as_physical_per_20_life_cost_up_to_40_%", Leaf("gain", ("physical",), TYPES, requires=("per 20 Life cost, up to 40%",)))
+    put("gain_%_of_damage_as_physical_per_20_life_cost_up_to_40_%", Leaf("gain", ("physical",), TYPES, requires=("per 20 Life cost, up to 40%",), cap=40))
     put("spells_gain_%_physical_damage_if_they_cost_life", Leaf("gain", ("physical",), TYPES, tags=("Spell",), requires=("for Spells which cost Life",)))
     for kind, dst in (("chaos", "chaos"), ("phys", "physical")):
         put(f"spells_gain_%_of_damage_as_extra_{kind}_per_curse_on_target",
@@ -245,7 +248,7 @@ def _vocab():
     put("lightning_penetration_%_while_on_low_mana", Leaf("pen", ("lightning",), requires=("while on Low Mana",)))
     put("cold_penetration_%_vs_chilled_enemies", Leaf("pen", ("cold",), requires=(_CHILLED,)))
     put("damage_penetrates_x%_of_elemental_resistances_per_glory_skill_used_in_last_6_seconds",
-        Leaf("pen", ELEMENTS, requires=("for each time you've used a Skill that Requires Glory in the past 6 seconds",)))
+        Leaf("pen", ELEMENTS, requires=("for each time you've used a Skill that Requires Glory in the past 6 seconds",), once=True))
     put("critical_strikes_penetrates_%_elemental_resistances_while_affected_by_zealotry",
         Leaf("crit_pen", ELEMENTS, requires=("while affected by Zealotry",)))
     put("non_critical_strikes_penetrate_elemental_resistances_%", Leaf("plain_pen", ELEMENTS))

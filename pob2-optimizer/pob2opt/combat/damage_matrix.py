@@ -6,7 +6,7 @@ turns the hit's base ranges into the ranges after conversion and gain, `Read.ene
 Conversion and gain (docs/specs/damage-conversion.md, RVAs there; KeywordPopups `Conversion` and `Gain`): two steps. The skill's own
 percents act on the base damage, then the percents of every other source act on the result. In each step:
 * the percents of one source type are added per target type, a target below 0 counts as 0;
-* above 100 in total every target is scaled by 100 / total and rounded (half away from zero): three 40s give 33, 33, 33;
+* above 100 in total every target is scaled by 100 / total and rounded (half away from zero, in 32-bit floats): three 40s give 33, 33, 33;
 * the type keeps 100 less the unscaled total (at least 0), so nothing is kept at 100 or more;
 * gain as extra is added on top and takes nothing away.
 The two steps are one product of 5x5 tables. Damage modifiers then apply by the final type only.
@@ -16,6 +16,7 @@ positive resistance down to 0, or to -50 for the elements with the stat that say
 """
 from __future__ import annotations
 
+import struct
 from dataclasses import dataclass, field, fields, replace
 from fractions import Fraction
 
@@ -29,12 +30,17 @@ LEVEL = "per Level"
 _ALWAYS = {"no_pen": True, "instead_cold": True}
 
 
+def _f32(x):
+    return struct.unpack("f", struct.pack("f", x))[0]
+
+
 def scaled(amounts):
     """({target: percent}, percent the source keeps) of the summed conversion percents of one source type in one step."""
     amounts = {t: max(v, 0) for t, v in amounts.items()}
     total = sum(amounts.values())
     if total > 100:
-        amounts = {t: modifiers.rnd(Fraction(v * 100) / total) for t, v in amounts.items()}
+        scale = _f32(100 / _f32(total))
+        amounts = {t: int(_f32(_f32(_f32(v) * scale) + 0.5)) for t, v in amounts.items()}
     return amounts, 100 - min(total, 100)
 
 
@@ -143,7 +149,8 @@ class Read:
 
     def table(self):
         """The two steps as one {source: {target: percent}}."""
-        return total(step(self.convert[SKILL], self.gain[SKILL]), step(self.convert[OTHER], self.gain[OTHER], "instead_cold" in self.flags))
+        cold = "instead_cold" in self.flags
+        return total(*(step(self.convert[stage], self.gain[stage], cold) for stage in (SKILL, OTHER)))
 
     def ranges(self, base):
         """{type: (min, max)} after conversion and gain, from the base ranges. Types without damage are dropped."""
@@ -230,20 +237,24 @@ def read(stats, hit, own=()):
                 raise ValueError(f"{source}: {stat} must be an int")
             if mine:
                 out.consumed.add((source, stat))
-            reasons, done = [], False
+            reasons, done, taken = [], False, set()
             for leaf in leaves:
+                cell = (leaf.role, leaf.stage, leaf.sources, leaf.dests)
+                if cell in taken:  # "Werewolf and Ice Fragment Skills": the client asks for one or the other
+                    continue
                 key = (source, stat, leaf.role.upper(), value)
                 why = _scope(leaf, hit, source)
                 if not why and record is not None:
                     record.update(w for w in leaf.requires if w != LEVEL)
                 if not why:
-                    # The cap of "up to 40%" is the row's own value times the count.
-                    why, factor = modifiers.resolve({"requires": leaf.requires, "value": value}, hit.conditions, counts)
+                    why, factor = modifiers.resolve({"requires": leaf.requires}, hit.conditions, counts)
                 if why:
                     reasons.append(why)
                     continue
                 if value:
-                    out._take(leaf, (value if leaf.amount is None else leaf.amount) * factor)
+                    amount = (value if leaf.amount is None else leaf.amount) * (min(factor, 1) if leaf.once else factor)
+                    out._take(leaf, amount if leaf.cap is None else min(amount, leaf.cap))
+                taken.add(cell)
                 done = True
                 if leaf.requires:
                     out.enabled.append(key + (leaf.requires,))

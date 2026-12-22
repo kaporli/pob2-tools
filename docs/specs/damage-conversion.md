@@ -13,16 +13,27 @@ time is neither converted nor gained.
 | Rule | Client |
 |---|---|
 | Percents of one source type are added per target. A target below 0 counts as 0. | skill step 0x265b720, other sources 0x265bb00, per pair 0x2659c70 to 0x265b4f0 |
-| Sum above 100: every target becomes `value x 100 / sum`, rounded half away from zero. Three 40s give 33, 33, 33. | 0x265c790, 0x265d500 |
+| Sum above 100: every target becomes `value x 100 / sum`, rounded half away from zero, in 32-bit floats (90 of 144 gives 62, not 62.5 rounded up). Three 40s give 33, 33, 33. | 0x265c790, 0x265d500 |
 | Each step has its own 100. | the same two functions |
 | The type keeps 100 less the unscaled sum, at least 0. Nothing is kept at 100 or more, also when the rounded targets add up to 99. | 0x265bfc0, 0x265c360, 0x265c440 |
 | Gain is added to the converted percent of the same step and takes nothing away. | 0x26646c0, 0x26652a0; gain sums 0x265f5b0 to 0x2664660 |
 | The total of a source and target is the product of both steps, in permyriad, at least 0. | 0x2666f20 to 0x266a8e0, own type 0x2665fc0, clamp 0x1c1b70 |
 | Damage modifiers apply by the final type only. | 0x26808b0 (spell), 0x2691a10 (main hand) |
-| `all_damage_gained_as_cold_instead` moves every gain of the second step to cold. | 0x2665ae0 to 0x2665f00 |
+| `all_damage_gained_as_cold_instead` moves every gain of both steps to cold. | 0x265eaa0 to 0x265f400, 0x2662910 to 0x2664470 |
 | Avatar of Fire (75% to fire) and fire spells turned to chaos belong to the second step. | 0x265ab00 |
 
 `combat/conversion.py` (used without this option, unchanged) has one shared 100 for both steps, reads skill gain from converted damage and keeps 1% for three 40s.
+
+## Scopes and counts
+
+| Rule | Client |
+|---|---|
+| "Mace Skills", "Sword Skills": every weapon class the skill allows is of that kind. A skill for maces, swords and axes is neither. | `ActiveSkillWeaponRequirement.Stat` gives `skill_is_mace_skill`, `skill_is_sword_skill` on exactly those rows; read by 0x265a7d0, 0x2659fd0 |
+| "Werewolf and Ice Fragment Skills" counts once for a skill that is both. | 0x265a2f0 |
+| "per 20 Life cost, up to 40%": the total stops at 40. | `non_skill_all_damage_%_to_gain_as_physical` |
+
+A count is the number of whole steps ("per 3 Life Cost": the cost over 3, truncated), declared by the caller. The client's "per 2% Chance to Block" multiplies
+before it halves, so an odd block chance gives a little more there.
 
 ## Penetration
 
@@ -32,6 +43,7 @@ time is neither converted nor gained.
 | Weapon stats (`local_*_penetration_%`) are read through their `main_hand_*` and `off_hand_*` twins (`Stats.MainHandAlias_Stat`), for hits of that weapon only. | per hand functions |
 | Order: "Resisted by" value, cannot penetrate or ignore, ignore, penetration. | 0x2804150 |
 | Penetration takes a positive resistance to 0, or to -50 with the stat that allows it, and never raises a resistance already below. | text only: the popups `Penetration` and `ResistedBy`, the description of `elemental_penetration_can_go_down_to_override`. The constant -50 is in 0x2804150 |
+| "for each time you've used a Skill that Requires Glory in the past 6 seconds" counts once, however often. | 0x2748390 reads the count through the yes or no getter 0x2639860 |
 | Critical hits only: Zealotry's penetration. | 0x27c7920 |
 | Ignored elemental and chaos resistance. | 0x27bfdd0, 0x27bfdf0, 0x27bfe10 |
 | Chance to treat resistance as inverted. | 0x272ddb0 |
@@ -53,6 +65,12 @@ already does that, so nothing was added. Hit totals: 0x27ba8c0, 0x27bab00, 0x27b
 | `exploit_debuff...` | not a conversion of the hit: applies Broken Stance to Dazed enemies (its text) |
 | `windstorm_gain...`, `blade_vortex_...`, `walking_calamity...` | belong to the empowered whirlwinds, the spectral or electrified blades and the buff, not to every hit. Listed as unapplied |
 
+## Check against the translated formulas
+
+`scripts/check_damage_conversion_formulas.py` evaluates the client's own totals (the formula files of #374) and compares them with the model. 157 stats are equal one
+by one with their gates on, 26 are read by no formula, and 3000 random builds of unconditional stats give the same 25 cells (0 differ). It lists 5 as different:
+four count in raw units where the model takes whole steps, and in one (Heat) other gated terms of the client are on at the same time.
+
 ## Rules from the text
 
 16 stats are read only by a check that asks whether the attacker has a stat that depends on the target (0x27aaca0, and 0x27a5520 for recently revived minions).
@@ -63,7 +81,6 @@ already does that, so nothing was added. Hit totals: 0x27ba8c0, 0x27bab00, 0x27b
 | Choice | Status in the coverage map |
 |---|---|
 | "a random Element": a third to each element | partial |
-| "Mace Skills", "Sword Skills": every weapon class the skill allows is of that kind | partial, one skill kind |
 | Inverted resistance is capped at the monster maximum, penetration applies after it | modeled |
 | "Ignore" makes a resistance 0, also a negative one; "ignore non-negative" keeps a negative one | modeled |
 | "Penetrate infinite Resistance" is 1000000 down to the usual floor | modeled |

@@ -2,6 +2,7 @@
 (docs/specs/damage-conversion.md); the snapshots are synthetic."""
 import copy
 import sys
+from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -28,7 +29,10 @@ HIT = dm.Hit(frozenset({"Hit", "Attack", "Melee"}), weapon=True, slot="Weapon 1"
 SPELL = dm.Hit(frozenset({"Hit", "Spell"}))
 
 
-def read(*stats, own=(), hit=HIT):
+def read(*stats, own=(), hit=HIT, **changes):
+    if changes:
+        changes = {k: frozenset(v) if k in ("tags", "conditions") else v for k, v in changes.items()}
+        hit = replace(hit, **changes)
     return dm.read([("passive:1", s, v) for s, v in stats], hit, [("skill:x", s, v) for s, v in own])
 
 
@@ -88,6 +92,32 @@ def test_gain_as_cold_instead():
     got = read(("all_damage_gained_as_cold_instead", 1), ("non_skill_base_all_damage_%_to_gain_as_fire", 20),
                ("non_skill_base_all_damage_%_to_gain_as_cold", 10), ("non_skill_base_physical_damage_%_to_convert_to_fire", 50))
     assert out(got, physical=100) == {"physical": 50, "fire": 50, "cold": 30}
+
+
+def test_gain_as_cold_instead_moves_the_skills_own_gain_too():
+    got = read(("all_damage_gained_as_cold_instead", 1), own=(("active_skill_all_damage_%_as_fire_if_heat_is_consumed", 20),),
+               conditions=("for Skills consuming Heat",))
+    assert out(got, physical=100) == {"physical": 100, "cold": 20}
+
+
+def test_scaling_is_in_32_bit_floats():
+    # 90 x 100 / 144 is exactly 62.5; the client's float product is just below it.
+    assert dm.scaled({"fire": 90, "cold": 54}) == ({"fire": 62, "cold": 38}, 0)
+
+
+def test_capped_and_counted_once():
+    capped, once = "gain_%_of_damage_as_physical_per_20_life_cost_up_to_40_%", "damage_penetrates_x%_of_elemental_resistances_per_glory_skill_used_in_last_6_seconds"
+    words = {s: dc.VOCAB[s][0].requires[0] for s in (capped, once)}
+    for n, total in ((1, 15), (2, 30), (3, 40)):
+        assert out(read((capped, 15), counts={words[capped]: n}), fire=100) == {"physical": total, "fire": 100}
+    for n, total in ((0, 0), (1, 20), (3, 20)):
+        assert read((once, 20), counts={words[once]: n}).pen.get("fire", 0) == total
+
+
+def test_either_of_two_skill_kinds_counts_once():
+    stat = "wolf_and_ice_fragment_non_skill_base_all_damage_%_to_convert_to_lightning"
+    for tags in (("Wolf",), ("IceFragment",), ("Wolf", "IceFragment")):
+        assert out(read((stat, 40), tags=tags), cold=100) == {"cold": 60, "lightning": 40}
 
 
 def test_random_element_is_a_third_each():

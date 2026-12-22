@@ -2,9 +2,9 @@
 
     python scripts/check_damage_conversion_score.py --install <PoE2 Steam dir> --tools <client tools> --json FILE
 
-Scores a Witch (level 90, Arc 20) against a level 82 enemy: bare, with one passive node for each kind of stat the model reads (the
+Scores a Witch (level 90, Arc 20: lightning damage) against a level 82 enemy with 40% elemental and 10% chaos resistance: bare, with one passive node for each kind of stat the model reads (the
 first node of the tree whose stats are all of that kind), and with each admitted support that fits the skill. A stat with a condition
-is scored with and without the condition declared. Prints and records dps and the hit's damage per type.
+is scored with and without the condition declared. Prints and records the dps and its share of the bare one.
 """
 import argparse
 import json
@@ -21,6 +21,7 @@ from pob2opt.evaluation import client_score as cs  # noqa: E402
 
 README = Path(__file__).resolve().parents[1] / "docs/evidence/P07/score-2e216b1/README.md"
 SKILL = ("ArcPlayer", 20)
+RESISTANCES = (("fire", 40), ("cold", 40), ("lightning", 40), ("chaos", 10))
 
 
 def pins():
@@ -62,11 +63,12 @@ def main(argv=None):
 
 
 def run(sc, supports):
-    enemy = cs.profile(enemy_presets.natural(sc.monsters, sc.rules, 82), {"fire": 1}, F(1, 2), crit_chance=5, hit_rate=1)
+    enemy = cs.profile(enemy_presets.natural(sc.monsters, sc.rules, 82, RESISTANCES), {"fire": 1}, F(1, 2), crit_chance=5, hit_rate=1)
 
     def score(**kw):
         return row(sc.score(cs.Build("Witch", 90, *SKILL, enemy_level=82, **kw), enemy))
     rows = {"bare": score()}
+    bare = F(rows["bare"]["dps"])
     for (role, dests, requires), (g, stats) in sorted(nodes_by_kind(sc.passives).items(), key=str):
         name = f"node {g}: {stats}"
         rows[name] = score(nodes=(g,))
@@ -75,7 +77,8 @@ def run(sc, supports):
     for key in supports:
         rows[f"support {key[0]}"] = score(supports=(key,))
     for name, r in rows.items():
-        print(name[:150], "|", r["status"], r["dps"], r["reasons"][:1])
+        r["of_bare"] = round(float(F(r["dps"]) / bare), 4) if r["dps"] is not None else None
+        print(name[:170], "|", r["status"], r["of_bare"], r["reasons"][:1])
     return rows
 
 
