@@ -19,7 +19,8 @@ Own words; RVAs are functions. Stat indices are `Stats` data row + 1.
 | Quality = the gem's + `all_skill_gem_quality_+` (not for a support) + the supports' `supported_active_skill_gem_quality_%`. A stat is worth trunc(permille x quality / 1000) | 0x290b7b0, 0x290b1d0 |
 | The alternate quality stats count when `ascendancy_gemling_enable_thaumaturgy_quality_stats` is set | 0x290b1d0 |
 | Copies of one lineage support over all skills: at most 1 + max(0, `lineage_support_gem_limit_+`); six support positions per gem | 0x213dc10 (stat at 0x213e6e1) |
-| Two supports of one skill may not be the same SupportGems row and may not share a Family entry; lineage supports too | 0x213dc10; `combat/support_families.py` |
+| Two supports of one skill may not be the same SupportGems row and may not share a Family entry; lineage supports too. Replacing a support in its own position by one of the same family with a higher value at SkillGems offset 0xcb is allowed (no effect on a finished build) | 0x213dc10; `combat/support_families.py` |
+| A support without a family (15 rows) twice in one skill: refused on the client text `ItemErrorDuplicateSupportGemInSkill`. The family test above skips these rows. Searched without a hit: the row numbers of that text and of `EquipErrorSkillAlreadyHasSupport` (ClientStrings2 165 and 45) as literals in the decompiled functions | client text only |
 | The 24 supports with SupportGems `_col8` set: one copy over all skills | 0x213dc10 (byte at row offset 0x5d) |
 | Supports tagged `runeforged` that are not lineage supports: at most the `KalguuranSupportGemLimitPerLevel` count of the character level (1 at level 1, 6 at 80) | 0x213dc10, table read in 0x2b60850 |
 | Skill gem slots: nine, and one more per `num_additional_skill_slots`, clamped to 0 .. 3 | slot test 0x22a49a0, stat read in 0x22a35b0 |
