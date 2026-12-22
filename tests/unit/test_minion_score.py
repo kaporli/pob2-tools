@@ -146,7 +146,10 @@ def test_added_damage_counts_when_the_minions_are_in_presence():
     stats = (("allies_in_presence_attack_minimum_added_fire_damage", 10), ("allies_in_presence_attack_maximum_added_fire_damage", 20))
     assert score("RaiseZombiePlayer", ZOMBIE, *stats).minion["ranges"] == score().minion["ranges"]
     held = score("RaiseZombiePlayer", ZOMBIE, *stats, conditions=frozenset({mm.PRESENCE}))
-    assert ("fire", 10, 20) in held.minion["ranges"]
+    assert ("fire", 8, 15) in held.minion["ranges"]  # the zombie takes 75% of it, its variety's damage percent
+    assert DATA.variety(ZOMBIE).damage_multiplier == 75
+    wolf = score("WolfPackPlayer", WOLF, *stats, conditions=frozenset({mm.PRESENCE}))
+    assert ("fire", 7, 14) in wolf.minion["ranges"]
 
 
 def test_a_command_attack_uses_its_own_multiplier_speed_and_cooldown():

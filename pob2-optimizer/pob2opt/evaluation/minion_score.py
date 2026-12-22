@@ -150,11 +150,13 @@ def attack(data, model, variety, level, m, enemy, rules, *, skill, facts, popups
         timing = {**timing, "cooldown_ms": 0, "stored_uses": 0}
     lo, hi = minions.base_hit(data, variety, level)
     base = {"physical": [Fraction(lo), Fraction(hi)]}
+    share = Fraction(v.damage_multiplier, 100)  # a player's minion takes added attack damage times its variety's damage percent (0x282a8f0)
     for t in minion_mods.TYPES:
         a, b = m.get(f"added_min_{t}"), m.get(f"added_max_{t}")
         if t == "cold" and m.get("added_cold_life_pct"):
             extra = rnd(Fraction(facts["max_life"] * m.get("added_cold_life_pct"), 100))
             a, b = a + extra, b + extra
+        a, b = a * share, b * share
         if a or b:
             row = base.setdefault(t, [Fraction(0), Fraction(0)])
             row[0] += a
