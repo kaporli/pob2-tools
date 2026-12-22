@@ -208,7 +208,10 @@ SCORED = {
         "Life", "EnergyShield", "Armour", "Evasion", "ArmourAndEvasion", "ElementalResist", "ElementalResistMax",
         "FireResist", "ColdResist", "LightningResist", "ChaosResist",
         "FireResistMax", "ColdResistMax", "LightningResistMax", "ChaosResistMax")},
+    # #402: flat added damage. The lexicon marks these rows `no consumer`, the hit reads them (scripts/check_flat_added_score.py)
+    **{t + end: "combat/modifiers.py (hit model)" for t in ("Physical", "Fire", "Cold", "Lightning", "Chaos") for end in ("Min", "Max")},
 }
+UNIQUE_JEWEL_FLAT = re.compile(r"^(attack|spell|global)_(minimum|maximum)_added_[a-z]+_damage$")
 TRIGGER_READER = "energy trigger model (opt-in, score_trigger)"
 OPT_IN = {"Mana": "combat/mana_model.py (opt-in mana model; the default scorer does not pay mana)"}
 UNSCORED = {"Spirit": "the Spirit pool is computed by combat/defences.py; only the opt-in spirit model (combat/spirit.py) reads it"}
@@ -484,13 +487,14 @@ def classify_derived(stat, stats, texts, lex):
     evaluated by the uptime model. conditional: a scored row that needs a condition nothing evaluates. partial: a row that is
     only scored in an opt-in model, or a mix of the other statuses. missing: no template, no consumer, or no scoring path."""
     from pob2opt.catalog import client_stats
+    from pob2opt.combat import modifiers
     result = client_stats.derive(stat, stats.get(stat), texts.get(stat), lex)
     if not result["templates"]:
         return "missing", "", result["reason"]
     verdicts = []
     for r in client_stats.rows(stat, 1, "coverage_map", result):
         name = r["name"]
-        if "unapplied" in r:
+        if "unapplied" in r and not modifiers._flat_consumed(r, frozenset()):
             verdicts.append(("missing", "", r["unapplied"]))
         elif name in UNSCORED:
             verdicts.append(("missing", "", f"no scoring path for {name}: {UNSCORED[name]}"))
@@ -833,6 +837,8 @@ def analyse(data, lex_version=2):
                 (rd, why), st = stun_partial[stat], "partial"
             else:
                 st, rd, why = derived(stat)
+                if m["domain"] == "jewel" and m["kind"] == "unique" and UNIQUE_JEWEL_FLAT.match(stat):
+                    st, why = "partial", "flat added damage of a unique jewel: the hit refuses unique jewels (#380)"
             unit("mods", m["id"], group, stat, st, rd, why)
         if m["granted"]:
             units.append({"category": "mods", "entity": m["id"], "group": group, "stat": "<grants a skill>", "status": "missing",
