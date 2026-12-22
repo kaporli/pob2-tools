@@ -157,11 +157,9 @@ def _sum(rows, events=None):
     return total
 
 
-def _more(rows):
-    out = Fraction(1)
-    for r in rows:
-        out *= max(Fraction(100) + r.amount, Fraction(0)) / 100
-    return out
+def _more(rows, *percent):
+    """One family of more stats, with `percent` that is no stat row: the client holds the product as a whole percent."""
+    return dot_damage.whole(dot_damage.product((*(r.amount for r in rows), *percent)))
 
 
 def _types(names):
@@ -275,7 +273,7 @@ def ailment(name, rules, snapshot, inp, hit, scenario, enemy, limits, taken):
     summed = [r for r in chances if r.stat in cat.POISON_SUM]
     if summed and inp.find("chance_whole", origin):
         base += _sum(summed) * (whole_factor(_sum(take("chance_whole", origin))) - 1)
-    increased, more = _sum(take("chance_inc")), _more(take("chance_more")) * (2 if take("chance_double") else 1)
+    increased, more = _sum(take("chance_inc")), _more(take("chance_more"), *((100,) if take("chance_double") else ()))
     mult, avg = Fraction(hit.crit_multiplier), (lo + hi) / 2
     carry = Fraction(0)
     ch, cr = whole_chance(base, increased, more), whole_chance(base + on_crit, increased, more)
@@ -334,9 +332,10 @@ def ailment(name, rules, snapshot, inp, hit, scenario, enemy, limits, taken):
     if hit.crit > 0 and cr > 0:
         touched += crit_rows
         crit_inc = _sum(crit_rows)
-    more = _more(take("magnitude_more"))
-    if crimson:
-        more *= Fraction(100 + rules["crimson_assault_more_percent"], 100)
+    rows = take("magnitude_more")  # two families: all damaging ailments, and the ailment's own with Crimson Assault
+    shared = [x for x in rows if x.rule.target == cat.ALL]
+    own = [x for x in rows if x not in shared]
+    more = _more(shared) * _more(own, *((rules["crimson_assault_more_percent"],) if crimson else ()))
     magnitude, magnitude_crit = (max(Fraction(100) + x, Fraction(0)) / 100 * more for x in (inc, inc + crit_inc))
     # The strongest of those that last deal damage. Their value is source damage x magnitude.
     active, total = strongest(limit, hit.rate * duration, (

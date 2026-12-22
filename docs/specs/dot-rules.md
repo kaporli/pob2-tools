@@ -40,6 +40,17 @@ not read. A support that holds one of the 19 changes the hit: it is never taken 
 Each of those client functions returns a whole percent, rounded half away from zero, and passes it on: the group of kinds of skill
 (0x26b47a0) into all damage (0x26b76a0), spell and projectile into the skill's own factor (0x26c8c60). The damage per minute is a whole number
 too (0x26d6d30, 0x26d8780, 0x26e0be0). Both scores round the same way (`combat.dot_damage.more`): 13 and 13 percent more give 28 percent.
+The more families of the ailments are whole percents too: ignite chance with the doubled Flammability (0x277e530), the magnitude shared by the
+damaging ailments (0x2786760), the ailment's own with Crimson Assault (0x2787260 for Bleeding), and each duration (0x2784650, 0x2789e80, 0x278ab90).
+
+**Uptime.** `ClientScorer.score_dot_uptime` weights `score_dot` by the states of `score_uptime`, so one state moves the hit, its ailments and the
+damage over time together. The conditions and counts that only a damage over time row asks for are asked for too. Refused: a charge method,
+skill buffs, and the inherent effect of Rage.
+
+**Runes, soul cores and idols.** Their stats are read from the items (`Build.items` with sockets), scaled by the item's effect as in the hit model.
+
+**A skill without a hit** is scored when the hit model admits it with 0 damage per second: no ailment applies, and a stat that needs a hit
+is in `skipped` with "the skill does not hit". Its own damage over time and Decay count.
 
 **Damage with a condition or count.** `combat.dot_damage` takes these rows from the hit model (nodes, items, jewels, supports), so one declared
 condition or count (`Build.conditions`, `Build.counts`) moves the hit and the damage over time together: on low Life, per charge, per Combo,
@@ -114,11 +125,12 @@ not searched for: unverified.
 
 ## Open
 
-* Ailments on the player (duration, magnitude, avoidance, threshold), spread, refresh, consume, reflect, and effects on kill.
-* A skill without a hit as the main skill: the hit model refuses it, so it is only read through `dot_skills` (`modeled_declared`).
+* Ailments on the player (duration, magnitude, avoidance, threshold), spread, refresh, consume, reflect, and effects on kill. A spread, a
+  refresh or an explosion needs a second target or a kill: `score_dot` has one target that does not die.
+* A skill without a hit as the main skill: this score takes it, the hit model still refuses most of them, so they are read through
+  `dot_skills` (`modeled_declared`).
 * `poison_effect_+%_vs_non_poisoned_enemies` and its chance form, `non_necrotic_poison_%_chance_to_reapply_on_expiry`, Aggravate of older
   Bleeding, against Heavy Stunned, pinned or jagged ground targets, Incision, corrupted blood, impale.
-* Runes, soul cores and idols: `raw_stats` reads the mods of items and jewels only, so their stats are not claimed.
 * Poison chance with a beast minion and during a flask effect, and bleeding chance with a beast minion (terms of 0x27977e0 and 0x27b6cd0).
   `your_ailments_deal_damage_faster_%_while_affected_by_malevolence` (one mod).
 * `poison_chance_+%` reaches a build only through `Scenario.stats`: the two mods that hold it are Abyss mods (domain UNVEILED), which the gear

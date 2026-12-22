@@ -1,7 +1,7 @@
 # Damage over time rules evidence (#315)
 
-Kind of evidence: static reads of the client (Steam build 27491293) and a dev run of the engine on its data. No Path of Building data.
-Spec: `docs/specs/dot-rules.md`. Snapshot `catalog.dot_rules/1`: SHA-256 `52eb6a8398cd240d7fd1c7442135bf7163b8c3330726b25a3ce2eccc0961cc95`.
+Kind of evidence: static reads of the client (Steam build 27491293) and a dev run of the engine on its data. Path of Building is a check only (last section).
+Spec: `docs/specs/dot-rules.md`. Snapshot `catalog.dot_rules/1`: SHA-256 `9455ec80a41c39e0173d8ecaf6197d497e7cb660eea28e5abc34203e2af66441`.
 
 ## Why so few units counted
 
@@ -90,3 +90,18 @@ python scripts/check_dot_formulas.py --index <stat_index.sqlite>
 python scripts/check_dot_score.py --install <game> --tools <tools> --ailments <hash> --dot-rules <hash> --json docs/evidence/dot-rules/real-score.json
 python scripts/coverage_map.py --cache <dir> --json <file>
 ```
+
+## Path of Building, as a check only
+
+`scripts/check_dot_rules_pob.py` gives this model PoB's own hit and compares 18 ailment rows and 7 rows of Contagion (`pob-results.json`, PoB 0.26.0):
+21 of 25 agree. The other four, looked up in the client:
+
+| Row | Engine | PoB | Client |
+|---|---|---|---|
+| Bleeding chance 10% with 50% increased | 15% | 10% | the bleeding chance function reads `bleed_chance_+%` (0x27b7ac0) |
+| Bleeding chance 7% with 20% increased | 8% | 7% | the same, cut to a whole percent |
+| Bleeding, 30% increased magnitude with critical hits | 50.04 | 62.60 | the text limits it to critical hits; PoB gives it to every instance |
+| Ignite, 30% increased magnitude with critical hits | 74.92 | 71.76 | the same text; PoB gives it to no instance |
+
+No code reference to the critical hit magnitudes was found (docs/specs/dot-rules.md, choice 10), so those two rows rest on the text. The damage over time
+rows differ by up to 0.01%: the client rounds to a whole number per minute and to whole percents, PoB does not.

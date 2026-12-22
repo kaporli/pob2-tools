@@ -280,6 +280,22 @@ def test_increased_magnitudes_add_and_more_magnitudes_multiply():
     assert out["dps"] == 100 * F(3, 10) * out["magnitude_factor"]
 
 
+def test_each_family_of_more_stats_is_a_whole_percent():
+    chance = ("base_chance_to_inflict_bleeding_%", 100)
+    shared = [("active_skill_damaging_ailment_effect_+%_final", 13), ("support_swift_affliction_damaging_ailment_effect_+%_final", 13)]
+    own = ("support_deep_cuts_bleeding_effect_+%_final", 13)
+    assert run("bleed", [chance, *shared, own], HIT)["magnitude_factor"] == F(128, 100) * F(113, 100)  # 27.69 percent is 28
+    assert run("bleed", [chance, own, ("keystone_crimson_assault", 1)], HIT)["magnitude_factor"] == F(170, 100)  # one family: 69.5 is 70
+    longer = [("support_swift_affliction_skill_effect_and_damaging_ailment_duration_+%_final", -20),
+              ("support_unending_ailments_all_ailment_duration_+%_final", 13)]
+    assert run("bleed", [chance, *longer], HIT)["duration_s"] == 8 * F(90, 100)  # 0.904
+    ignite = [("support_ignition_chance_to_ignite_+%_final", 13), ("active_skill_ignite_chance_+%_final", 13)]
+    fire = old.hit([("fire", 100, 100)], rate=F(1, 100))
+    base = run("ignite", [], fire)["chance_on_hit"]
+    assert run("ignite", ignite, fire)["chance_on_hit"] == base * F(128, 100)
+    assert run("ignite", [*ignite, ("chance_to_ignite_is_doubled", 1)], fire)["chance_on_hit"] == base * F(255, 100)  # 2.5538
+
+
 def test_critical_hit_magnitude_joins_the_increases_of_critical_instances_only():
     # every hit is a crit for 200: 200 x 20% x (100 + 50 + 100)%; with no crit the stat does nothing
     pairs = [("global_poison_on_hit", 1), ("base_poison_effect_+%", 50), ("critical_hit_damaging_ailment_effect_+%", 100)]
