@@ -71,21 +71,23 @@ compares maxima and durations only. The Greentusk count (`greentusk-frenzied-rip
 `docs/evidence/P09-UPTIME/README.md` do depend on it and were recomputed with `combat.uptime.distribution` from their recorded rates
 (the "independent" reading reproduces the old numbers).
 
-## Coverage (against main a168bd1)
+## Coverage (against main 00d4ba2)
 
 | | Before | After |
 |---|---|---|
-| overall | 30.69% (8860 modeled, 1184 partial) | 31.45% (9079 modeled, 1248 partial) |
-| charges and resource economy | 10.63% (108 of 1016 units) | 27.85% (283) |
-| mods | 38.32% | 39.34% |
-| passives | 43.06% | 44.36% |
+| overall | 30.80% (8891 modeled, 1243 partial) | 31.48% (9086 modeled, 1324 partial) |
+| charges and resource economy | 10.63% (108 of 1016) | 26.08% (265 of 1016) |
+| mods | 38.41% | 39.28% |
+| passives | 43.27% | 44.58% |
 | supports | 10.53% | 10.53% |
-| skills | 10.89% | 10.89% |
-| balanced (mean of the four) | 25.70% | 26.28% |
-| mechanic families (mean) | 25.30% | 26.12% |
+| skills | 10.97% | 10.89% |
+| balanced (mean of the four) | 25.79% | 26.32% |
+| mechanic families (mean) | 25.36% | 26.12% |
+
+After is computed from a cached collection (made at a168bd1); the merge script regenerates the record.
 
 `maximum_rage`, `rage_decay_speed_+%` and `no_inherent_rage_loss` are modeled under the families the grammar files them in. Partial, each with
-its reason: Rage on Attack Hit and on Melee Hit, generators on Melee or Bow crits (one skill kind), generators on declared events, the Parried consumers, skip and cannot consume, the weapon-scoped Rage stats, charge stats of a
+its reason: generators on kill and the random-type one (a declared kill rate or `derive_kills`), Rage on Attack Hit and on Melee Hit, generators on Melee or Bow crits (one skill kind), generators on declared events, the Parried consumers, skip and cannot consume, the weapon-scoped Rage stats, charge stats of a
 support the hit model does not read, survival rows with a Rage condition.
 
 ## Reproduce

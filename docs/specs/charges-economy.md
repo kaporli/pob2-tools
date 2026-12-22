@@ -86,11 +86,10 @@ A stat counts as modeled when `score_uptime` reads it as a number that changes t
 (`combat.charge_economy.claims`). Charges change the score through the rows that read the count and through a consuming skill, since
 they have no effect of their own.
 
-* modeled: maxima, durations, additional charge chances, periodic gains, generators on the skill's hits, crits and kills (kills from
-  `Scenario.kill_rate` or `derive_kills`) and on hits taken, the random-type generator, cannot gain, cannot generate, and the Rage stats.
-  A kill generator is modeled here where the recovery on kill of #354 is partial: `score_uptime` can derive the kill rate from the
-  build's dps and the monster life (`derive_kills`), the leech path of the plain score cannot.
-* partial: Rage on Attack Hit, Rage on Melee Hit and the generators on Melee or Bow crits (one skill kind); generators on blocks, stuns, armour break, enemy blocks, kills of Shocked enemies and corpses (the event rate is a declared
+* modeled: maxima, durations, additional charge chances, periodic gains, generators on the skill's hits and crits and
+  on hits taken, cannot gain, cannot generate, and the Rage stats.
+* partial: generators on kill and the random-type generator (they need a declared `Scenario.kill_rate` or `derive_kills`, as the recovery
+  on kill of #354 needs a declared kill rate); Rage on Attack Hit, Rage on Melee Hit and the generators on Melee or Bow crits (one skill kind); generators on blocks, stuns, armour break, enemy blocks, kills of Shocked enemies and corpses (the event rate is a declared
   scenario input); the Parried consumers (Parried uptime assumed 1 unless declared); skip and cannot consume (read only for a skill that
   consumes charges); the item-local Rage on Hit, the axe Rage on Hit and the axe maximum (Weapon 1 only); a charge stat of a support the hit model does not read (Ferocity,
   Potential, Rally, Charge Profusion, Guatelitzi's Ablation: it reaches the uptime score only as a declared `Scenario.supports` entry); a survival row with a Rage condition (the uptime score weights the dps,

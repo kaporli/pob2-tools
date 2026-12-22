@@ -219,6 +219,9 @@ def test_every_claim_is_a_stat_the_snapshot_reads_and_none_is_both():
     assert modeled["max_power_charges"] == charge_economy.READER and modeled["base_gain_x_rage_on_hit"] == rage.READER
     assert {"gain_x_rage_on_melee_hit", "gain_x_rage_on_attack_hit", "gain_x_rage_on_hit_with_axes"} <= set(partial)
     assert "declared" in partial["chance_to_gain_endurance_charge_on_block_%"][1]
+    on_kill = {s for s, (_, trigger, _) in chs.GENERATORS.items() if trigger == "kill"} | set(chs.RANDOM)
+    assert "add_frenzy_charge_on_kill_%_chance" in on_kill and "power_frenzy_or_endurance_charge_on_kill_%" in on_kill
+    assert all("kill rate" in partial[s][1] and "derive_kills" in partial[s][1] for s in on_kill)
     assert "consumes charges" in partial["charge_skip_consume_chance_%"][1]
     assert "keystone_druidic_rage" not in modeled and "keystone_druidic_rage" not in partial
 
