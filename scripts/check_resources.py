@@ -24,6 +24,10 @@ HASHES = {**ref.HASHES, "damage": ref.V4_HASHES["damage"], "passives": ref.V4_HA
           "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
           "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
           "elemental": "afe95fe06b41b4a56049f3361fa6819e1f391cc0fe85d0a42a72e580ba1af57b",
+          "charges": ref.CHARGES_HASH,
+          "durations": "6b9afab3b4e75339853d8df3ebf4dc25a4f4940c69b6c148511660536aae613b",
+          "uptime": "800cff61a54871bc1fd37ca60e00bc7efaec36dbfa0b1b83c2d1e6a3fc83436a",
+          "conditions": "e2406430f9c0f22736ea85b0add54b3913264264a47c62a3a7c4de4828c02106",
           "darkness": "a5de946bc3d6b71db6a2d3ee851a2e83f6bb7cb588c3f600ee60ec20605a2360",
           "buffs": "635f993d59f4eff61b729397ee4a521e2b8c1ea50c53a88ce0acb73a7f7d62d8",
           "resources": "95cca70aec2065668ada90d69790769686f7856d940fa5ebfd9b3814cb15fc5d"}
@@ -146,7 +150,8 @@ def run(scorer, enemy):
         build = cs.Build("Monk", 90, skill, 20, items=tuple(items), nodes=nodes, rewards=None)
         out = scorer.score_resources(build, enemy, res.Scenario(enemy_level=ENEMY_LEVEL, **scenario))
         return {"status": out.status, "reasons": list(out.reasons), "dps": None if out.dps is None else round(float(out.dps), 4),
-                "main_dps": None if out.dps is None else round(float(out.report["main_dps"]), 4)}
+                "main_dps": None if out.dps is None else round(float(out.report["main_dps"]), 4),
+                "consumed": sorted({stat for _, stat, _ in out.consumed}), "ranked": out.ranked}
 
     for skill, main in SPENDERS:
         kind = "combo" if skill == "TempestBellPlayer" else "glory"

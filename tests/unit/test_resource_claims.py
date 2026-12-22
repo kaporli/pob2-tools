@@ -1,10 +1,13 @@
 """The coverage claims of the resources score (#375) against the recorded client run, docs/evidence/RESOURCES/runs.json."""
 import json
+import sys
 from pathlib import Path
 
 import pytest
 
-from pob2opt.combat import resources as res
+sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "pob2-optimizer")]
+
+from pob2opt.combat import resources as res  # noqa: E402
 
 EVIDENCE = Path(__file__).resolve().parents[2] / "docs" / "evidence" / "RESOURCES"
 ROWS = json.loads((EVIDENCE / "runs.json").read_text(encoding="utf-8"))["rows"]
@@ -28,27 +31,29 @@ NOT_SHOWN = {"active_skill_generates_mp_%_glory_per_freeze", "active_skill_hundr
              res.DARKNESS_GAINED, res.DARKNESS_ON_HIT}  # no skill, support, passive or mod of the snapshots has them
 
 
-def moved(row):
+def moved(row, stat=None):
+    """The scored row changes the dps, and the model read the stat in it."""
     before = row["main_dps"] if row.get("without") is None else row["without"]
-    return row["status"] == "scored" and row["dps"] != before
+    return row["status"] == "scored" and row["dps"] != before and (stat is None or stat in row["consumed"])
 
 
 @pytest.mark.parametrize("stat", sorted(r.removeprefix("stat ") for r in ROWS if r.startswith("stat ")))
 def test_a_claimed_stat_moves_the_score_when_a_client_passive_or_mod_adds_it(stat):
     row = ROWS["stat " + stat]
     assert row["carrier"] is not None and row["status"] == "scored"
-    assert row["without"] is None or row["dps"] != row["without"]
+    assert stat in row["consumed"] and (row["without"] is None or row["dps"] != row["without"])
     assert stat in res.claims() or stat in res.partial_claims()
 
 
 @pytest.mark.parametrize("stat, row", sorted(OWN.items()))
 def test_a_claimed_stat_of_a_support_or_skill_moves_the_score(stat, row):
-    assert moved(ROWS[row]) and stat in res.VOCAB
+    assert moved(ROWS[row], stat) and stat in res.VOCAB
 
 
 def test_claimed_skills_were_scored_on_the_client():
     for skill in res.SPENDERS + res.TIME_ONLY:
         assert moved(ROWS["spender " + skill]), skill
+        assert not (skill in res.TIME_ONLY and ROWS["spender " + skill]["ranked"]), skill
     for skill in res.CONSUMERS:
         assert ROWS["consumer " + skill]["dps"] > ROWS["consumer " + skill]["main_dps"], skill
     for skill in res.CONSUMES_ONLY:

@@ -487,6 +487,8 @@ def skill_claims():
                                (CONSUMES_ONLY, CONSUMES.values(), _CONSUMES_ONLY)):
         for skill in skills:
             out.setdefault(skill, {}).update(dict.fromkeys(stats, why))
+    for t in ("cold", "lightning"):  # the more damage of Firestorm asks for a Fire Infusion, the other two swap its stat set
+        out["FirestormPlayer"][CONSUMES[t]] = _CONSUMES_ONLY
     for table in (SOURCES, PERSISTENT):
         for skill, stats in table.items():
             out.setdefault(skill, {}).update(dict.fromkeys(stats, ""))

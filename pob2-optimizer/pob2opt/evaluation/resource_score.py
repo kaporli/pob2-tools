@@ -634,5 +634,5 @@ def score_resources(scorer, build, enemy, scenario) -> ResourceScore:
     consumed = tuple(sorted(set(run.used)))
     coverage, moved = scorer._count_consumed(community, consumed, {})
     out = ResourceScore(community, scenario.resource, "scored", _sig(dps), _plain(report), consumed, tuple(sorted(set(run.unread))), moved,
-                        coverage, coverage >= scorer.threshold, NOT_MODELLED[scenario.resource], (), rule)
+                        coverage, coverage >= scorer.threshold and "effect_not_scored" not in report, NOT_MODELLED[scenario.resource], (), rule)
     return replace(out, digest=content_hash(out.as_dict()))
