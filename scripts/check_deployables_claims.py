@@ -16,9 +16,12 @@ from check_deployables_pob import DEFAULT_PINS, WEAPONS
 LEVEL = 10
 VALUE = {"number_of_additional_totems_allowed": 1, "additional_ballista_totems_allowed": 1, "base_number_of_traps_allowed": 1,
          "totem_skill_gem_level_+": 1, "trap_skill_gem_level_+": 1, "hazard_skill_gem_level_+": 1, "trap_skill_added_cooldown_count": 1,
+         "base_limit_+": 1, "elemental_skill_limit_+": 1, "additional_melee_attacking_totems_allowed": 1,
+         "additional_attacking_totems_allowed": 1, "when_placing_a_ballista_totem_place_totems_equal_to_your_max_totem_count": 1,
          "trap_implicit_trap_rearm_time_override_ms": 4000, "totem_duration_+%": -30, "totem_elemental_resistance_%": -20, "totems_regenerate_%_life_per_minute": 300}
 SUBJECTS = (("DarkEffigyPlayer", "Witch", None), ("ShockwaveTotemPlayer", "Warrior", "mace"), ("SiegeBallistaPlayer", "Mercenary", "crossbow"),
             ("FireTrapThrowPlayer", "Ranger", "trap"))
+TOTEM_SPEED_NODE = 24259  # a passive node whose only stat is attack_speed_+%_while_totem_active
 
 
 def main(argv=None):
@@ -44,11 +47,11 @@ def main(argv=None):
     crowded = {"number_of_additional_totems_allowed": 40}
     waits = dep.Scenario(wait_us=30 * 10 ** 6)
 
-    def dps(subject, scenario, stats, supports=()):
+    def dps(subject, scenario, stats, supports=(), nodes=()):
         eff, cls, weapon = subject
         items = ({"slot": "Weapon 1", "base_id": WEAPONS[weapon][1], "mods": []},) if weapon else ()
         extra[:] = [("probe", s, v) for s, v in stats.items()]
-        r = scorer.score_deployed(cs.Build(cls, 50, eff, LEVEL, (), items, supports, None), enemy, scenario)
+        r = scorer.score_deployed(cs.Build(cls, 50, eff, LEVEL, nodes, items, supports, None), enemy, scenario)
         return r.dps if r.status == "scored" else None
 
     def changed(scenario, base, stats=None, supports=()):
@@ -60,7 +63,7 @@ def main(argv=None):
         return out
 
     def case(why):
-        return ((waits, {}) if why == dep._WAIT else (hurt, {}) if why == dep._LIFE else (dep.Scenario(), crowded))
+        return (waits, {}) if why == dep._WAIT else (hurt, {}) if why == dep._LIFE else (dep.Scenario(), crowded)
 
     rows, bad = [], []
     for stat in dep.SCALING_MOD_STATS:
@@ -68,7 +71,11 @@ def main(argv=None):
         rows.append({"stat": stat, "in": "mods", "default": got})
         bad += [] if got else [stat]
     for stat, why in dep.LIMITED_MOD_STATS.items():
-        if stat == "attack_speed_+%_while_totem_active":  # applied by the hit model from a worn mod or node, not by the plan
+        if stat == dep.TOTEM_ACTIVE_SPEED:  # applied by the hit model from a worn mod or a node, not by the plan
+            pairs = {s[0]: (dps(s, dep.Scenario(), {}), dps(s, dep.Scenario(), {}, nodes=(TOTEM_SPEED_NODE,))) for s in SUBJECTS}
+            got = {k: str(round(Fraction(b, a), 6)) for k, (a, b) in pairs.items() if a and b and a != b}
+            rows.append({"stat": stat, "in": "nodes", "default": got, "reason": why})
+            bad += [] if got and "FireTrapThrowPlayer" not in got else [stat]
             continue
         add = {stat: VALUE.get(stat, 20)}
         got = changed(dep.Scenario(), {}, add)

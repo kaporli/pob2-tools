@@ -1,7 +1,8 @@
-"""The dps of an attack build that places a banner (#333, opt-in). Rule `banners/1`.
+"""The dps of an attack build that places a banner (#333, opt-in). Rule `banners/2`.
 
 The build is scored with the banner's buff held and without it, and the two are weighted by the share of time the banner stands
-(`combat.banners`): the Glory its attacks earn, its duration and the time it takes to place. Needs the skill buffs snapshot (#320), which
+(`combat.banners`): the Glory its attacks earn, its duration and the time it takes to place. A banner that costs more dps than it gives is
+not placed, unless the scenario declares how often the character places one. Needs the skill buffs snapshot (#320), which
 applies the buff. See docs/specs/deployables.md.
 """
 from __future__ import annotations
@@ -12,7 +13,7 @@ from fractions import Fraction
 from ..combat import banners, buffs as buffs_module
 from ..domain.identity import content_hash
 
-RULE = "banners/1"
+RULE = "banners/2"
 
 
 @dataclass(frozen=True)
@@ -72,17 +73,22 @@ def score_banner(scorer, build, enemy, banner, scenario=None):
         for sid, level in banner.supports:
             for stat, v in buffs_module._levels(snap["supports"][sid]["sets"], level, sid).items():
                 own[stat] = own.get(stat, 0) + v
-        b = banners.banner(own, scorer._buff_raw(build), build.rarity)
+        b = banners.banner(own, scorer._buff_raw(build), build.rarity, skill["types"], scenario.counts)
         glory = [banners.glory_per_second(b, s.rate if attack else 0, Fraction(s.hit_pct, 100), scenario) for s in (held, without)]
         place = Fraction(timing["cast_us"], 10 ** 6)
-        out = banners.cycle(b, place, *glory)
+        out = banners.cycle(b, place, *glory, scenario.every_s)
     except ValueError as exc:
         return refused("banner: " + str(exc))
-    if out is None:
+    if out is None and scenario.every_s is not None:
         return refused("banner: the build earns no Glory")
-    dps = held.dps * out["uptime"] + without.dps * (out["attacking"] - out["uptime"])
+    dps = None if out is None else held.dps * out["uptime"] + without.dps * (out["attacking"] - out["uptime"])
+    placed = out is not None and (scenario.every_s is not None or dps > without.dps)
+    if not placed:  # the player keeps attacking
+        why = "the build earns no Glory" if out is None else "placing the banner costs more dps than it gives"
+        out, dps = {"uptime": Fraction(0), "attacking": Fraction(1), "off_s": None, "cycle_s": None}, without.dps
     report = {"banner": banner.effect, "level": banner.level, "place_s": place, "duration_ms": b.duration_ms, "required_glory": b.required,
               "glory_per_hit": b.per_hit, "glory_per_second_with": glory[0], "glory_per_second_without": glory[1],
               "glory_recovered": b.recovered, "increased_generation": b.generation, "off_s": out["off_s"], "cycle_s": out["cycle_s"],
-              "applied": [list(a) for a in b.applied], "digests": [without.digest, held.digest]}
+              "placed": placed, **({} if placed else {"not_placed": why}),
+              "applied": [list(a) for a in b.applied], "unread": [list(u) for u in b.unread], "digests": [without.digest, held.digest]}
     return _finish(BannerScore("scored", (), dps, without.dps, held.dps, out["uptime"], report))

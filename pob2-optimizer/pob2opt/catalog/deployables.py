@@ -28,6 +28,8 @@ DEPLOYER_TYPES = (TOTEM, TRAP)
 # The GameConstants rows of the trap rules: arming time and expiry (ms), the base number of traps and the detection radius.
 GAME = ("TrapBaseArmingTimeMs", "TrapBaseExpirationDurationMs", "TrapBaseLimit", "TrapBaseDetectionRadius")
 STAT_WORDS = re.compile(r"totem|trap|ballista|hazard|(^|_)mines?(_|$)", re.I)
+# Supports of the limit and of the skill effect duration: they change a deployer too.
+LIMIT_WORDS = re.compile(r"^base_limit_\+$|^skill_has_double_limit$|^support_(reduced|more)_duration_skill_effect_duration_")
 TABLES = (
     ("Stats", ("Id",)),
     ("GrantedEffects", ("Id", "IsSupport", "StatSet", "ActiveSkill", "CastTime", "AllowedActiveSkillTypes", "AddedActiveSkillTypes",
@@ -190,7 +192,8 @@ def build(tables):
             continue
         b = body(i)
         names = set(b["constants"]) | {k for lv in b["levels"].values() for k in lv["stats"]}
-        if not any(STAT_WORDS.search(n) for n in names) and not STAT_WORDS.search(e["Id"]):
+        if (not any(STAT_WORDS.search(n) for n in names) and not STAT_WORDS.search(e["Id"])
+                and not any(LIMIT_WORDS.search(n) for n in (*names, *b["implicit"]))):
             continue
         b.update(allowed=[kinds[t] for t in e["AllowedActiveSkillTypes"]],
                  excluded=[kinds[t] for t in e["ExcludedActiveSkillTypes"]],

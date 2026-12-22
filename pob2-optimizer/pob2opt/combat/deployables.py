@@ -21,10 +21,10 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from ..catalog import deployables as catalog
-from . import skill_timing_mods as tm, support_eligibility
+from . import effect_duration, skill_timing_mods as tm, support_eligibility
 from .timing import _TICK_US, resolve
 
-RULE = "deployables/2"
+RULE = "deployables/3"
 READER = "combat/deployables.py (opt-in deployables model)"
 
 # Client stat ids this model reads and the role of each. The roles are engine vocabulary; the ids and values are the client's.
@@ -51,6 +51,22 @@ TOTEM_LIMIT = ("number_of_additional_totems_allowed",)
 BALLISTA_LIMIT = ("additional_ballista_totems_allowed",)
 TRAP_LIMIT = ("base_number_of_traps_allowed", "number_of_additional_traps_allowed")
 TOTEM_LIMIT_SET = ("number_of_totems_allowed_is_1",)
+# Limits of the kind of totem (melee attacking, any attacking), and what every limited skill has: more for every skill, for its damage type
+# or kind, and the doubling.
+MELEE_TOTEM_LIMIT = ("additional_melee_attacking_totems_allowed",)
+ATTACKING_TOTEM_LIMIT = ("additional_attacking_totems_allowed",)
+ANY_LIMIT = "base_limit_+"
+TYPE_LIMITS = {"elemental_skill_limit_+": ("Fire", "Cold", "Lightning"), "fire_skill_limit_+": ("Fire",), "cold_skill_limit_+": ("Cold",),
+               "lightning_skill_limit_+": ("Lightning",), "hazard_skill_limit_+": ("Hazard",), "storm_skill_limit_+": ("Storm",),
+               "support_storm_skill_limit_+": ("Storm",), "plant_skill_limit_+": ("Plant",)}
+DOUBLE_LIMIT = ("skill_has_double_limit",)
+ANCESTRAL_BOND = ("keystone_ancestral_bond",)  # doubles the totem limit
+FULL_FORMATION = ("when_placing_a_ballista_totem_place_totems_equal_to_your_max_totem_count",)
+TOTEM_ACTIVE_SPEED = "attack_speed_+%_while_totem_active"  # applied by the hit model from a worn mod or a node
+DURATION_FINALS = ("support_reduced_duration_skill_effect_duration_+%_final", "support_more_duration_skill_effect_duration_+%_final",
+                   "support_limit_skill_effect_duration_+%_final")
+# A totem that breaks into smaller ones is refused: how long the pieces stand is not traced.
+SPLINTERS = "support_splinter_totem_X_times"
 TRAP_COOLDOWN = ("placing_traps_cooldown_recovery_+%",)
 TRAP_USES = ("trap_skill_added_cooldown_count",)
 EXTRA_TRAPS = ("base_number_of_additional_traps_to_attempt_to_throw",)
@@ -79,6 +95,15 @@ REARM_TIME = ("trap_implicit_trap_rearm_time_override_ms",)
 MANUAL_TRIGGER = ("traps_can_be_manually_triggered",)
 NO_TRIGGER_SECONDS = ("hazards_cant_trigger_x_seconds_after_creation",)
 ARMING_TIME = ("trap_arming_duration_+%", "skill_detonation_time_+%")
+# Without a stated rearm time a trap rearms for as long as its model plays the non destructive detonation: 233 ms, but 1500 ms for the
+# models of the Medallion and the Refined Trap (docs/evidence/DEPLOYABLES/trap-rearm.json). Traps with legs have a model of their own.
+LEGS = ("traps_have_legs",)
+REARM_ANIMATION_MS = 233
+REARM_ANIMATION_OTHER_MS = {f"Metadata/Items/Weapons/TwoHandWeapons/Traps/{b}": 1500
+                            for b in ("FourTrap11", "FourTrap13", "FourTrap13Endgame")}
+# The client counts in ticks of 1/30 s. The traps of one player go off at least a tick after they are set off and 6 ticks apart.
+CLIENT_TICK_US = Fraction(10 ** 6, 30)
+TRAP_SPACING_US = 6 * CLIENT_TICK_US
 TRAP_IMPLICIT = (REARM_CHANCE[0], *REARM_TIME, TRAP_LIMIT[0])  # worn trap tool implicits read here; the hit model skips them
 # Life of a totem and what it takes from a hit: only read into the score when the scenario says how often a totem is hit.
 TOTEM_LIFE = ("totem_life_+%",)
@@ -101,41 +126,52 @@ DEPLOYER_STATS = ("base_totem_duration", "base_number_of_totems_allowed", *TOTEM
 SCORED_DEPLOYERS = ("DarkEffigyPlayer", "FlameEffigyPlayer", "ShockwaveTotemPlayer", "SiegeBallistaPlayer", "ArtilleryBallistaPlayer",
                       "ShrapnelTrapThrowPlayer", "FireTrapThrowPlayer", "ClusterTrapThrowPlayer", "FreezingTrapThrowPlayer",
                       "ElectrocutionTrapThrowPlayer", "ConcussiveTrapThrowPlayer", "NullTrapThrowPlayer")
-# Every mod and support stat below reaches the score only for a skill of the kind it names, so none counts as modeled: each is partial
-# with its reason. `SCALING` are the ones that change the dps under the default scenario, `LIMITED` the ones that need more than that
-# (scripts/check_deployables_claims.py scores each one with and without it).
-_KIND = "read only for a skill of the kind the stat names (totem, ballista, trap)"
-SCALING_MOD_STATS = (*TOTEM_ATTACK_SPEED, *TOTEM_CAST_SPEED, *BALLISTA_ATTACK_SPEED, *ATTACK_SPEED_PER_TOTEM, *CAST_SPEED_PER_TOTEM,
-                     *TOTEM_SPEED_MORE, *TOTEM_LIMIT, *BALLISTA_LIMIT, *TRAP_COOLDOWN, *TOTEM_LEVEL, TRAP_LEVEL[0], REARM_CHANCE[0],
-                     "totem_damage_+%", "ballista_damage_+%", "trap_damage_+%", "trap_critical_strike_chance_+%",
-                     "trap_critical_strike_multiplier_+", "ballista_critical_damage_+%")
-SCALING_SUPPORT_STATS = (*TOTEM_ATTACK_SPEED, *TOTEM_CAST_SPEED, AGE_SPEED, AGE_SPEED_CAP, *TOTEM_DURATION,
-                         "support_trap_damage_+%_final", "support_clustertrap_damage_+%_final")
-MODELED_DEPLOYER_STATS = ("base_number_of_totems_allowed",)
-_HAZARD = "read for traps only: no scoring path has the other hazards"
-_LIMITED = "changes the score only when the placements, not the limit, bind"
-_LIFE = "changes the score only with a declared rate of hits on a totem"
-_WAIT = "changes the score only when the declared wait makes the trap limit bind"
+# A stat of a kind counts as modeled when every skill of that kind is scored with it. These are refused, so the stats are partial:
+REFUSED_TOTEMS = "the totems with a socketed skill are refused: Spell Totem, Mortar Cannon, Ancestral Warrior Totem and Ballista"
+REFUSED_BALLISTAE = "the ballistae with a socketed skill are refused: Mortar Cannon and Ballista"
+REFUSED_TRAPS = "Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused"
+_HAZARD = "read for traps only: no scoring path has the other hazards, and " + REFUSED_TRAPS
+_LIFE = "changes the score only with a declared rate of hits on a totem, and " + REFUSED_TOTEMS
+_WAIT = "changes the score only when the declared wait makes the trap limit bind, and " + REFUSED_TRAPS
+_LIMIT = "read for the limit of totems and traps, not for the other skills with a limit"
+_DURATION = "read for the duration of a totem, not for the other skills with a duration"
+# `SCALING` stats change the dps under the default scenario, `LIMITED` ones need more than that (scripts/check_deployables_claims.py scores
+# each one with and without it).
+SCALING_TOTEM_STATS = (*TOTEM_ATTACK_SPEED, *TOTEM_CAST_SPEED, *ATTACK_SPEED_PER_TOTEM, *CAST_SPEED_PER_TOTEM, *TOTEM_SPEED_MORE,
+                       *TOTEM_LIMIT, *TOTEM_LEVEL, "totem_damage_+%")
+SCALING_BALLISTA_STATS = (*BALLISTA_ATTACK_SPEED, *BALLISTA_LIMIT, "ballista_damage_+%", "ballista_critical_damage_+%")
+SCALING_TRAP_STATS = (*TRAP_COOLDOWN, TRAP_LEVEL[0], REARM_CHANCE[0], "trap_damage_+%", "trap_critical_strike_chance_+%",
+                      "trap_critical_strike_multiplier_+")
+SCALING_MOD_STATS = {**dict.fromkeys(SCALING_TOTEM_STATS, REFUSED_TOTEMS), **dict.fromkeys(SCALING_BALLISTA_STATS, REFUSED_BALLISTAE),
+                     **dict.fromkeys(SCALING_TRAP_STATS, REFUSED_TRAPS), ANY_LIMIT: _LIMIT, "elemental_skill_limit_+": _LIMIT,
+                     MELEE_TOTEM_LIMIT[0]: REFUSED_TOTEMS, ATTACKING_TOTEM_LIMIT[0]: REFUSED_TOTEMS}
+SCALING_SUPPORT_STATS = {**dict.fromkeys((*TOTEM_ATTACK_SPEED, *TOTEM_CAST_SPEED, AGE_SPEED, AGE_SPEED_CAP, *TOTEM_DURATION),
+                                         REFUSED_TOTEMS),
+                         **dict.fromkeys(("support_trap_damage_+%_final", "support_clustertrap_damage_+%_final"), REFUSED_TRAPS),
+                         ANY_LIMIT: _LIMIT, DOUBLE_LIMIT[0]: _LIMIT}
+MODELED_DEPLOYER_STATS = ("base_number_of_totems_allowed", "base_totem_duration")
 LIMITED_MOD_STATS = {
-    **{s: _HAZARD for s in ("hazard_damage_+%", "hazard_critical_strike_chance_+%", "hazard_critical_strike_multiplier_+",
-                            REARM_CHANCE[1], TRAP_LEVEL[1])},
-    **{s: _LIMITED for s in PLACEMENT_SPEED + TOTEM_DURATION},
-    **{s: _LIFE for s in TOTEM_LIFE + TOTEM_RESIST + TOTEM_RESIST_MAX + TOTEM_PHYS_REDUCTION + TOTEM_REGEN},
-    **{s: _WAIT for s in (TRAP_LIMIT[0], *REARM_TIME)},
-    **{s: "reported: stored uses do not change the steady rate" for s in TRAP_USES},
-    "attack_speed_+%_while_totem_active": "read for the skill of a totem only, not for the character's own attacks",
+    **dict.fromkeys(("hazard_damage_+%", "hazard_critical_strike_chance_+%", "hazard_critical_strike_multiplier_+", REARM_CHANCE[1],
+                     TRAP_LEVEL[1]), _HAZARD),
+    **dict.fromkeys(PLACEMENT_SPEED + TOTEM_DURATION, REFUSED_TOTEMS),  # the placements must bind
+    **dict.fromkeys(FULL_FORMATION, REFUSED_BALLISTAE),
+    **dict.fromkeys(TOTEM_LIFE + TOTEM_RESIST + TOTEM_RESIST_MAX + TOTEM_PHYS_REDUCTION + TOTEM_REGEN, _LIFE),
+    **dict.fromkeys((TRAP_LIMIT[0], *REARM_TIME), _WAIT),
+    **dict.fromkeys(TRAP_USES, "reported: stored uses do not change the steady rate"),
+    TOTEM_ACTIVE_SPEED: "read for the skill of a totem only, not for the character's own attacks",
 }
 LIMITED_SUPPORT_STATS = {
-    TOTEM_LIMIT_SET[0]: "changes the score only when the build raises the totem limit",
+    TOTEM_LIMIT_SET[0]: "changes the score only when the build raises the totem limit, and " + REFUSED_TOTEMS,
     REARM_CHANCE[1]: _HAZARD, NO_TRIGGER_SECONDS[0]: _WAIT, "skill_detonation_time_+%": _WAIT,
-    **{s: _LIMITED for s in PLACEMENT_SPEED}, **{s: _LIFE for s in TOTEM_LIFE_MORE},
-    **{s: "changes the score only with a declared number of totems near the supported one" for s in (NEAR_DAMAGE, NEAR_CAP)},
-    EXTRA_TRAPS[0]: "every trap thrown spends a cooldown use: changes the score only when the throw time binds",
+    **dict.fromkeys(PLACEMENT_SPEED, REFUSED_TOTEMS), **dict.fromkeys(TOTEM_LIFE_MORE, _LIFE),
+    **dict.fromkeys((NEAR_DAMAGE, NEAR_CAP),
+                    "changes the score only with a declared number of totems near the supported one, and " + REFUSED_TOTEMS),
+    **dict.fromkeys(DURATION_FINALS, _DURATION),
+    EXTRA_TRAPS[0]: "every trap thrown spends a cooldown use: changes the score only when the throw time binds, and " + REFUSED_TRAPS,
 }
-PARTIAL_MOD_STATS = {**{s: _KIND for s in SCALING_MOD_STATS}, **LIMITED_MOD_STATS}
-PARTIAL_SUPPORT_STATS = {**{s: _KIND for s in SCALING_SUPPORT_STATS}, **LIMITED_SUPPORT_STATS}
-PARTIAL_DEPLOYER_STATS = {"base_totem_duration": _LIMITED, **{s: _LIFE for s in TOTEM_RESIST + TOTEM_CHAOS_RESIST}}
-
+PARTIAL_MOD_STATS = {**SCALING_MOD_STATS, **LIMITED_MOD_STATS}
+PARTIAL_SUPPORT_STATS = {**SCALING_SUPPORT_STATS, **LIMITED_SUPPORT_STATS}
+PARTIAL_DEPLOYER_STATS = dict.fromkeys(TOTEM_RESIST + TOTEM_CHAOS_RESIST, "changes the score only with a declared rate of hits on a totem")
 
 def claims(info):
     """What the coverage map may count: {"deployers", "children"} (sets of effect ids), "stats" {stat: (status, reader, reason)} of a
@@ -156,12 +192,14 @@ class Scenario:
     """What the client does not state. totems: how many totems are placed (None: as many as the limit allows).
     wait_us: how long a thrown trap waits for an enemy to arrive after it is armed (and again after each rearm).
     hits_per_second: how often the enemy's hit lands on one totem (0: totems are not hit and last their duration).
-    totems_near: allied totems near a totem supported by Greatwood."""
+    totems_near: allied totems near a totem supported by Greatwood.
+    counts: what the duration terms per a count need (`combat.curses.COUNTS`), {"strength": 150, ...}; a term without one is unread."""
 
     totems: int | None = None
     wait_us: int = 0
     hits_per_second: float = 0
     totems_near: int = 0
+    counts: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -175,11 +213,11 @@ class Plan:
     stored_uses: int
     limit: int  # totems placed at once, or traps alive at once
     duration_us: int  # totem duration, 0 when the deployed skill does not expire
-    arming_us: int  # trap arming time (at least the seconds a hazard cannot trigger after creation), 0 for a totem
+    arming_us: int  # trap arming time plus the seconds a hazard cannot trigger, 0 for a totem
     rearm_pct: int  # chance a trap rearms after it goes off, percent; over 100 carries over
     rearm_us: int  # time a trap takes to rearm
     manual: bool  # the player sets the trap off: no wait for an enemy
-    throws: int  # traps thrown by one throw
+    throws: int  # traps thrown by one throw, or totems placed by one placement
     life: int | None  # life of one totem
     guard: dict | None  # what one totem takes from a hit: resistances, maximum, physical reduction, regeneration percent per minute
     per_totem: tuple  # (source, stat id, value): speed increases that count once per totem kept up
@@ -224,6 +262,12 @@ def support_stats(snapshot, supports):
     return out
 
 
+def _admits(entry, types):
+    """Whether the client type lists of a support admit a skill of these types."""
+    return ((not entry["allowed"] or support_eligibility.matches(entry["allowed"], types))
+            and not (entry["excluded"] and support_eligibility.matches(entry["excluded"], types)))
+
+
 def refused_supports(snapshot, effect, supports):
     """[reason] for the deployable supports whose client type lists admit neither the deployer nor the skill it deploys."""
     d = snapshot["deployers"][effect]
@@ -231,11 +275,23 @@ def refused_supports(snapshot, effect, supports):
     out = []
     for eid, _ in supports:
         entry = snapshot["supports"][eid]
-        fits = any((not entry["allowed"] or support_eligibility.matches(entry["allowed"], k))
-                   and not (entry["excluded"] and support_eligibility.matches(entry["excluded"], k)) for k in kinds)
+        fits = any(_admits(entry, k) for k in kinds)
         if not fits:
             out.append(f"{eid} does not support {effect}: the client's skill types do not admit it")
+        elif SPLINTERS in entry["constants"]:
+            out.append(f"{eid}: the totems a splintering totem breaks into are not modelled")
     return out
+
+
+def _limit(base, d, effect, take, extra=(), doubled=()):
+    """The client's limit of a totem or trap skill: base, the kind's own points and the points for every skill of a type, doubled."""
+    types = set(d["types"])
+    names = tuple(extra) + (ANY_LIMIT, *(s for s, kinds in TYPE_LIMITS.items() if types & set(kinds)))
+    n = base + sum(take(names, "limit"))
+    for name in (DOUBLE_LIMIT, *doubled):
+        if any(take(name, "doubled limit")):
+            n *= 2
+    return max(n, 0)
 
 
 def level_bonus(snapshot, effect, stats):
@@ -258,10 +314,11 @@ def totem_life(snapshot, d, level, increased=0, more=()):
     return max(0, _half_away(x))
 
 
-def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), speed_pct=100, recovery_pct=100):
+def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), speed_pct=100, recovery_pct=100, weapon=None, counts=None):
     """The plan of one deployer at a level. timing_row: the deployer's timing row at this level (`TimedReplay.timing_row`);
     weapon_us: the worn weapon's attack time (a trap throw is an attack); stats: [(source, stat id, value)] of the build's nodes and
-    items; supports: ((effect id, level), ...). speed_pct: the declared placement or throw speed as a whole percent."""
+    items; supports: ((effect id, level), ...). speed_pct: the declared placement or throw speed as a whole percent. weapon: the base id of
+    the worn trap, whose model sets the rearm time. counts: `Scenario.counts`."""
     d = snapshot["deployers"].get(effect)
     if d is None:
         raise ValueError(f"{effect} is not a deployer in the snapshot")
@@ -271,7 +328,11 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
     child = catalog.scored_child(d)
     child_attack = any(c["effect"] == child and "Attack" in c["types"] for c in d["children"] if not c["support"])
     sup = support_stats(snapshot, supports)
-    allstats = list(stats) + sup
+    # a support that admits only the deployed skill does not change the limit or the duration of its deployer
+    child_only = {f"support:{e}" for e, _ in supports
+                  if e in snapshot["supports"] and not _admits(snapshot["supports"][e], set(d["types"]))}
+    own_stats = (*effect_duration.STATS, ANY_LIMIT, *TYPE_LIMITS, *DOUBLE_LIMIT)
+    allstats = list(stats) + [r for r in sup if not (r[0] in child_only and r[1] in own_stats)]
     applied, unapplied, rows = [], [], []
 
     def take(names, role):
@@ -299,10 +360,11 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
                                              recovery)
         stored = stored + added if cooldown else stored
         skip(PLACEMENT_SPEED + TOTEM_DURATION, "applies to totems, not a trap")
-        limit = int(game["TrapBaseLimit"]) + sum(take(TRAP_LIMIT, "trap limit"))
+        limit = _limit(int(game["TrapBaseLimit"]), d, effect, take, TRAP_LIMIT)
         slower = sum(take(ARMING_TIME, "arming time"))
         arming = _half_away(Fraction(int(game["TrapBaseArmingTimeMs"]) * max(100 + slower, 0), 100)) * 1000
-        rearm_us = (sum(take(REARM_TIME, "rearm time")) * 1000) or arming
+        model = None if any(take(LEGS, "model of the trap")) else weapon
+        rearm_us = (sum(take(REARM_TIME, "rearm time")) or REARM_ANIMATION_OTHER_MS.get(model, REARM_ANIMATION_MS)) * 1000
         expiry = int(game["TrapBaseExpirationDurationMs"]) * 1000
         dur_inc = sum(take(TRAP_DURATION, "trap duration")) if expiry else 0
         if not expiry:
@@ -310,7 +372,7 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
         dur = _ceil_tick(expiry * (100 + dur_inc) // 100) if expiry else 0
         throws = 1 + sum(take(EXTRA_TRAPS, "additional traps per throw"))
         hold = sum(take(NO_TRIGGER_SECONDS, "seconds a hazard cannot trigger after creation")) * 10 ** 6
-        arming = max(arming, hold)
+        arming = max(arming + hold, int(CLIENT_TICK_US))
         rearm_pct = max(0, sum(take(REARM_CHANCE, "rearm chance")))
         manual = bool(take(MANUAL_TRIGGER, "manual trigger"))
     else:
@@ -320,19 +382,26 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
         base = d["constants"].get("base_number_of_totems_allowed")
         if base is None:
             raise ValueError(f"{effect}: the client states no totem limit")
-        limit = int(base) + sum(take(TOTEM_LIMIT, "totem limit"))
-        if kind == "ballista":
-            limit += sum(take(BALLISTA_LIMIT, "ballista limit"))
-        else:
-            skip(BALLISTA_LIMIT, "applies to ballista skills, not a totem")
+        melee = "base_skill_summons_melee_attacking_totems" in d["implicit"]
+        more = TOTEM_LIMIT + (BALLISTA_LIMIT if kind == "ballista" else ()) + (MELEE_TOTEM_LIMIT if melee else ())
+        more += ATTACKING_TOTEM_LIMIT if melee or kind == "ballista" else ()
+        for names in (BALLISTA_LIMIT, MELEE_TOTEM_LIMIT, ATTACKING_TOTEM_LIMIT):
+            if not set(names) & set(more):
+                skip(names, f"applies to another kind of totem, not to this {kind}")
+        limit = _limit(int(base), d, effect, take, more, (ANCESTRAL_BOND,))
         if take(TOTEM_LIMIT_SET, "totem limit set to 1"):
             limit = 1
         arming, rearm_pct, rearm_us, manual, throws = 0, 0, 0, False, 1
+        if kind == "ballista" and any(take(FULL_FORMATION, "ballistae placed at once")):
+            throws = max(limit, 1)
         base_dur = d["constants"].get("base_totem_duration")
         if base_dur is None:
             raise ValueError(f"{effect}: the client states no totem duration")
         dur_inc = sum(take(TOTEM_DURATION, "totem duration"))
-        dur = _ceil_tick(_half_away(Fraction(int(base_dur) * (100 + dur_inc), 100)) * 1000)
+        added, inc, final, used = effect_duration.terms(allstats, d["types"], counts)
+        applied += [(src, st, v, "totem duration") for src, st, v in used]
+        unapplied += effect_duration.unread(allstats, d["types"], counts)
+        dur = _ceil_tick(effect_duration.milliseconds(int(base_dur), added, dur_inc + inc, final) * 1000)
         life = totem_life(snapshot, d, level, sum(take(TOTEM_LIFE, "totem life")), take(TOTEM_LIFE_MORE, "totem life (more)"))
         own = d["levels"][str(level)]["stats"]  # the resistances the skill gives its totem at this level
         guard = {"elemental": own.get(TOTEM_RESIST[0], 0) + sum(take(TOTEM_RESIST, "totem resistance")),
@@ -403,28 +472,33 @@ def deployed(plan_, scenario=Scenario(), hit=(), maximum=75):
     limit and the scenario's `totems` cap that.
 
     Trap: a trap goes off once, and once more each time it rearms. The client rolls the rearm chance after each trigger and takes 100
-    points off it when the trap rearms, so a chance R (which may pass 100) gives 1 + R / 100 triggers per trap on average. A trap is
-    alive from its throw until its last trigger: arming plus the wait for an enemy, then (rearm time plus the wait) per further
-    trigger. `manual` traps need no wait. Every trap thrown spends one cooldown use, so traps are thrown at most once per cooldown
-    and `throws` per throw time. At most limit traps are alive, so at most limit x triggers / lifetime triggers go off per second."""
+    points off it when the trap rearms, so a chance R (which may pass 100) gives R / 100 further triggers per trap on average. The first
+    trigger holds a slot of the limit for the arming time and the wait for an enemy; a trap that does not rearm gives its slot back when it
+    is set off. Each further trigger holds it for a tick, the rearm time, the arming time again and the wait. At the limit a new trap
+    removes the oldest one, so the player is free to replace a trap that has gone off by a new one, which is the faster use of a slot: traps are
+    thrown as often as the cooldown, the throw time and the slots allow, and rearmed traps use the slots that are left. The traps of one
+    player go off at least `TRAP_SPACING_US` apart. `manual` traps need no wait. Every trap thrown spends one cooldown use."""
     if plan_.kind != "trap":
         want = plan_.limit if scenario.totems is None else scenario.totems
         if type(want) is not int or want < 0 or want > plan_.limit:
             raise ValueError(f"totems: 0 to {plan_.limit}")
         life = lifetime_us(plan_, scenario, hit, maximum)
-        keep = life / plan_.place_us
+        keep = life * plan_.throws / plan_.place_us
         return {"totems": min(Fraction(want), keep), "lifetime_us": life, "limited_by": "duration" if keep < want else "limit"}
     wait = 0 if plan_.manual else scenario.wait_us
     throw_rate = min(Fraction(10 ** 6 * plan_.throws, plan_.place_us),
                      Fraction(10 ** 6, plan_.cooldown_us) if plan_.cooldown_us else Fraction(10 ** 6 * plan_.throws, plan_.place_us))
-    limit = Fraction(plan_.limit)
-    triggers = 1 + Fraction(plan_.rearm_pct, 100)
-    life = Fraction(plan_.arming_us + wait) + (triggers - 1) * (plan_.rearm_us + wait)
-    want = throw_rate * triggers
-    cap = limit * triggers * 10 ** 6 / life if life else want
-    rate = min(want, cap)
-    return {"traps": min(limit, rate / triggers * life / 10 ** 6), "rate": rate, "throw_rate": throw_rate,
-            "triggers_per_trap": triggers, "limited_by": "limit" if cap < want else "throw rate"}
+    slots = Fraction(plan_.limit)
+    first = Fraction(plan_.arming_us + wait, 10 ** 6)
+    again = (CLIENT_TICK_US + plan_.rearm_us) / 10 ** 6 + first
+    chance = Fraction(plan_.rearm_pct, 100)
+    thrown = min(throw_rate, slots / first)
+    rearmed = min(thrown * chance, (slots - thrown * first) / again)
+    rate = min(thrown + rearmed, 10 ** 6 / TRAP_SPACING_US)
+    limited = ("trap spacing" if rate < thrown + rearmed else
+               "limit" if thrown < throw_rate or rearmed < thrown * chance else "throw rate")
+    return {"traps": thrown * first + rearmed * again, "rate": rate, "throw_rate": throw_rate, "thrown": thrown,
+            "triggers_per_trap": (thrown + rearmed) / thrown if thrown else 1 + chance, "limited_by": limited}
 
 
 def standing_rows(plan_, out, scenario=Scenario()):

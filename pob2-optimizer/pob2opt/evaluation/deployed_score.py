@@ -1,4 +1,4 @@
-"""Score a totem, ballista or trap skill (#333, opt-in). Rule `deployables/2`.
+"""Score a totem, ballista or trap skill (#333, opt-in). Rule `deployables/3`.
 
 `build.skill` is the deployer's client effect id (for example `SiegeBallistaPlayer`). The skill it deploys (its child) is scored
 through the ordinary hit and timed models at the same level (with the gem levels the build adds to totem or trap skills), with the
@@ -90,7 +90,8 @@ def score_deployed(scorer, build, enemy, scenario=None):
     try:
         treq, _ = scorer.replay.resolve(scorer._request(first, enemy, dict(build.counts)))
         stats = raw + [(f"weapon:{weapon}", st, v) for st, v in implicit if st in neutral]
-        plan = deployables.plan(snap, build.skill, level, row, treq.weapon_us, stats, own, build.speed_pct)
+        plan = deployables.plan(snap, build.skill, level, row, treq.weapon_us, stats, own, build.speed_pct, weapon=weapon,
+                                counts=scenario.counts)
     except ValueError as exc:
         return _refused(["plan: " + str(exc)], deployer=build.skill, kind=d["kind"], child=child)
     try:

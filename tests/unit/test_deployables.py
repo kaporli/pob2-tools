@@ -145,15 +145,74 @@ def test_rearm_chance_adds_one_trigger_per_hundred_percent(snap):
     out = dep.deployed(p)
     assert out["triggers_per_trap"] == 2 and out["rate"] == Fraction(2, 3)  # one throw per 3 s cooldown, two triggers each
     assert dep.deployed(trap(snap, stats + [("s", "hazard_rearm_surpassing_%_chance", 25)]))["triggers_per_trap"] == Fraction(9, 4)
-    late = dep.deployed(p, dep.Scenario(wait_us=10 ** 7))  # alive 0.4 + 10 + 4 + 10 s: the limit of 5 binds
-    assert late["limited_by"] == "limit" and late["rate"] == Fraction(5 * 2 * 10) / 244
+    # 10.4 s to the first trigger, 14.43 s to the second (a tick, 4 s, 0.4 s, 10 s): a trap every 3 s takes 3.47 of the 5 slots
+    late = dep.deployed(p, dep.Scenario(wait_us=10 ** 7))
+    again = Fraction(144, 10) + Fraction(1, 30)
+    assert late["limited_by"] == "limit" and late["rate"] == Fraction(1, 3) + (5 - Fraction(104, 30)) / again
     assert dep.deployed(trap(snap, stats + [("m", "traps_can_be_manually_triggered", 1)]), dep.Scenario(wait_us=10 ** 7)) == out
-    assert trap(snap, stats[:1]).rearm_us == 400000  # no stated rearm time: the arming time again
+    assert trap(snap, stats[:1]).rearm_us == 233000  # no stated rearm time: the animation of the trap's model
+    refined = next(iter(dep.REARM_ANIMATION_OTHER_MS))
+    assert trap(snap, stats[:1], weapon=refined).rearm_us == 1500000
+    assert trap(snap, stats[:1] + [("s", "traps_have_legs", 1)], weapon=refined).rearm_us == 233000
+
+
+@pytest.mark.parametrize("wait", [0, 2 * 10 ** 6, 10 ** 7, 6 * 10 ** 7])
+@pytest.mark.parametrize("rearm_ms", [233, 4000])
+def test_more_rearm_limit_or_recovery_never_lowers_the_trigger_rate(snap, wait, rearm_ms):
+    def rate(**kw):
+        stats = [("w", "trap_rearm_surpassing_%_chance", kw.get("rearm", 0)), ("w", "trap_implicit_trap_rearm_time_override_ms", rearm_ms),
+                 ("w", "number_of_additional_traps_allowed", kw.get("limit", 0)), ("w", "base_cooldown_speed_+%", kw.get("recovery", 0))]
+        return dep.deployed(trap(snap, stats), dep.Scenario(wait_us=wait))["rate"]
+    for key, values in (("rearm", (0, 25, 100, 150, 200, 400)), ("limit", (0, 1, 2, 5)), ("recovery", (0, 20, 100, 900))):
+        for other in ({}, {"rearm": 100}, {"limit": 3}, {"recovery": 400}):
+            rates = [rate(**{**other, key: v}) for v in values]
+            assert rates == sorted(rates), (key, other)
+
+
+def test_the_traps_of_a_player_go_off_a_fifth_of_a_second_apart(snap):
+    out = dep.deployed(trap(snap, [("w", "trap_rearm_surpassing_%_chance", 5000), ("w", "number_of_additional_traps_allowed", 90)]))
+    assert out["limited_by"] == "trap spacing" and out["rate"] == 5
+
+
+def test_limits_add_the_points_of_the_kind_and_double(snap):
+    import copy
+    typed = copy.deepcopy(snap)
+    typed["deployers"]["TrapThrowPlayer"]["types"].append("Fire")
+    stats = [("a", "base_limit_+", 1), ("a", "elemental_skill_limit_+", 2)]
+    assert trap(snap, stats).limit == 6 and trap(typed, stats).limit == 8
+    assert trap(typed, stats + [("s", "skill_has_double_limit", 1)]).limit == 16
+    more = [("n", "additional_melee_attacking_totems_allowed", 1), ("n", "additional_attacking_totems_allowed", 1)]
+    spell = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0, more)
+    assert spell.limit == 1 and {u[1] for u in spell.unapplied} == {s for _, s, _ in more}
+    typed["deployers"]["TotemPlayer"]["implicit"].append("base_skill_summons_melee_attacking_totems")
+    assert dep.plan(typed, "TotemPlayer", 1, timing(cast_us=600000), 0, more + [("n", "keystone_ancestral_bond", 1)]).limit == 6
+    typed["deployers"]["TotemPlayer"]["kind"] = "ballista"
+    full = dep.plan(typed, "TotemPlayer", 1, timing(cast_us=600000), 0, [("n", dep.FULL_FORMATION[0], 1), ("n", dep.TOTEM_LIMIT[0], 39)])
+    assert full.throws == 40 and dep.deployed(full)["totems"] == 40  # one placement places them all
+
+
+def test_totem_duration_takes_the_general_duration_terms(snap):
+    def ms(stats, counts=None):
+        p = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0, stats, counts=counts)
+        return p.duration_us, {u[1] for u in p.unapplied}
+    assert ms([("n", "totem_duration_+%", 20), ("n", "skill_effect_duration_+%", 30)]) == (18018000, set())
+    more = [("s", "support_more_duration_skill_effect_duration_+%_final", 50)]
+    assert ms(more + [("n", "skill_effect_duration_+%", 50)])[0] == 27027000
+    assert ms([("n", "skill_effect_duration_+%", -300), ("n", "totem_duration_+%", 49)])[0] == 6006000  # -99 at least, then the totem's own
+    per = [("n", "skill_effect_duration_+%_per_10_strength", 1)]
+    assert ms(per) == (12012000, {per[0][1]}) and ms(per, {"strength": 509}) == (18018000, set())
+
+
+def test_a_splintering_totem_is_refused(snap):
+    import copy
+    own = copy.deepcopy(snap)
+    own["supports"]["SupportUrgentPlayer"]["constants"][dep.SPLINTERS] = 2
+    assert "not modelled" in dep.refused_supports(own, "TotemPlayer", (("SupportUrgentPlayer", 1),))[0]
 
 
 def test_arming_time_modifiers_and_the_hold(snap):
     assert trap(snap, [("s", "skill_detonation_time_+%", 50), ("s", "trap_arming_duration_+%", -25)]).arming_us == 500000
-    assert trap(snap, [("s", "hazards_cant_trigger_x_seconds_after_creation", 3)]).arming_us == 3000000
+    assert trap(snap, [("s", "hazards_cant_trigger_x_seconds_after_creation", 3)]).arming_us == 3400000  # added to it
 
 
 def test_trap_cooldown_recovery_sums_and_each_trap_spends_a_use(snap):
@@ -255,14 +314,18 @@ def test_unknown_deployer_and_level_refuse(snap):
         dep.plan(snap, "TotemPlayer", 9, timing(cast_us=600000), 0)
 
 
-def test_coverage_claims_are_partial_for_stats_of_one_kind():
+def test_coverage_claims_name_the_refused_skills_of_the_kind():
     info = {"deployers": ["DarkEffigyPlayer", "FreezingTrapThrowPlayer", "MetaMortarCannonPlayer"],
             "scored": {"DarkEffigyPlayer": "DarkEffigyProjectilePlayer", "FreezingTrapThrowPlayer": "FreezingTrapPlayer",
                        "MetaMortarCannonPlayer": None}}
     c = cm.deployed_claims(info)
     assert c["deployers"] == {"DarkEffigyPlayer", "FreezingTrapThrowPlayer"}
     assert c["children"] == {"DarkEffigyProjectilePlayer", "FreezingTrapPlayer"}  # not the other skills a trap sets off
-    assert c["stats"]["base_number_of_totems_allowed"][0] == "modeled" and c["stats"]["base_totem_duration"][0] == "partial"
+    assert c["stats"]["base_number_of_totems_allowed"][0] == "modeled" and c["stats"]["base_totem_duration"][0] == "modeled"
+    for stat, names in (("totem_damage_+%", ("Spell Totem", "Mortar Cannon", "Ancestral Warrior", "Ballista")),
+                        ("totem_duration_+%", ("Spell Totem",)), ("summon_totem_cast_speed_+%", ("Spell Totem",)),
+                        ("ballista_damage_+%", ("Mortar Cannon", "Ballista")), ("trap_damage_+%", ("Weaver Trap", "Poison Trap"))):
+        assert all(n in c["mod_stats"][stat][1] for n in names), stat
     assert not set(dep.KIND_FLAGS) & (set(c["stats"]) | set(c["mod_stats"]) | set(c["support_stats"]))
     assert all(why for _, why in [*c["mod_stats"].values(), *c["support_stats"].values()])
     assert cm.deployed_claims(None)["deployers"] == set()

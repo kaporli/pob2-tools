@@ -42,14 +42,25 @@ def test_a_monster_gives_glory_once_per_interval():
         bn.glory_per_second(b, 1, 1, bn.Scenario(enemies=-1))
 
 
-def test_cycle_waits_for_glory_or_refreshes():
+def test_cycle_waits_for_glory_or_follows_at_once():
     b = bn.banner(OWN, [], "Normal")  # 9.9 s, 100 Glory
     slow = bn.cycle(b, Fraction(1, 2), Fraction(2), Fraction(1))
     assert slow["off_s"] == Fraction(401, 5) and slow["cycle_s"] == Fraction(1, 2) + Fraction(99, 10) + Fraction(401, 5)
     assert slow["uptime"] == Fraction(99, 10) / slow["cycle_s"]
     fast = bn.cycle(b, Fraction(1, 2), Fraction(20), Fraction(10))
-    assert fast["off_s"] == 0 and fast["uptime"] == fast["attacking"] == Fraction(94, 99)
+    assert fast["off_s"] == 0 and fast["uptime"] == fast["attacking"] == Fraction(99, 104)  # placed when the last one ended
+    often = bn.cycle(b, Fraction(1, 2), Fraction(20), Fraction(10), 20)
+    assert (often["cycle_s"], often["uptime"], often["attacking"]) == (20, Fraction(99, 200), Fraction(39, 40))
+    with pytest.raises(ValueError, match="allow one every"):
+        bn.cycle(b, Fraction(1, 2), Fraction(2), Fraction(1), 20)
     assert bn.cycle(b, Fraction(1, 2), Fraction(0), Fraction(0)) is None
+
+
+def test_more_glory_never_lowers_the_score():
+    b = bn.banner(OWN, [], "Normal")
+    shares = [bn.cycle(b, Fraction(1, 2), Fraction(g, 10), Fraction(g, 10)) for g in range(1, 400, 3)]
+    dps = [2 * c["uptime"] + (c["attacking"] - c["uptime"]) for c in shares]
+    assert dps == sorted(dps)
 
 
 class Replay:
@@ -66,7 +77,8 @@ class Replay:
 class Scorer:
     replay = Replay()
 
-    def __init__(self, raw=()):
+    def __init__(self, raw=(), gain=2):
+        self.gain = gain
         level = {"constants": {k: v for k, v in OWN.items() if k != bn.BASE_DURATION}, "levels": {"1": {bn.BASE_DURATION: 9900}}}
         self.buffs = {"skills": {"WarBannerPlayer": {"types": ["Banner"], "sets": [level]}, "Haste": {"types": ["Aura"], "sets": []}},
                       "supports": {}}
@@ -76,7 +88,7 @@ class Scorer:
         return self.raw
 
     def _score_one(self, build, enemy):
-        rate = Fraction(2) if build.buffs else Fraction(1)
+        rate = Fraction(self.gain) if build.buffs else Fraction(1)
         return cs.Score("scored", (), True, 100 * rate, Fraction(100), None, rate, 100, None, Fraction(1), cs.THRESHOLD)
 
 
@@ -93,7 +105,18 @@ def test_score_weights_the_two_scores_by_the_cycle():
     more = banner_score.score_banner(Scorer([("n", bn.GENERATION[1], 50)]), build(), None, war)
     assert more.uptime > r.uptime and more.dps > r.dps and more.digest != r.digest
     assert banner_score.score_banner(Scorer([("n", bn.PER_SECOND, 5)]), build("Bolt"), None, war).status == "scored"
-    assert "no Glory" in banner_score.score_banner(Scorer(), build("Bolt"), None, war).reasons[0]
+    none = banner_score.score_banner(Scorer(), build("Bolt"), None, war)
+    assert none.dps == none.dps_without and none.uptime == 0 and "no Glory" in none.report["not_placed"]
+
+
+def test_a_banner_that_gives_no_dps_is_placed_only_at_a_declared_rate():
+    war, glory = BuffSkill("WarBannerPlayer", 1), [("n", bn.PER_SECOND, 50)]
+    for gain in (1, Fraction(101, 100)):  # nothing, or less than the time of placing costs
+        r = banner_score.score_banner(Scorer(glory, gain), build(), None, war)
+        assert r.dps == r.dps_without == 100 and r.uptime == 0 and r.report["placed"] is False
+    r = banner_score.score_banner(Scorer(glory, 1), build(), None, war, bn.Scenario(every_s=20))
+    assert r.dps == Fraction(975, 10) and r.uptime == Fraction(99, 200) and r.report["placed"]
+    assert banner_score.score_banner(Scorer(), build("Bolt"), None, war, bn.Scenario(every_s=20)).status == "refused"
 
 
 def test_score_refuses_what_it_cannot_place():

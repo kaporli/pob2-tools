@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from ..catalog import client_values, client_values_pinned
-from . import skill_timing_mods as tm
+from . import effect_duration
 
 READER = "combat/banners.py (opt-in banner model, score_banner)"
 REQUIRED = "active_skill_requires_X_glory"
@@ -24,7 +24,7 @@ BASE_DURATION = "base_skill_effect_duration"
 GENERATION = ("glory_generation_+%", "glory_generation_+%_for_banners")
 PER_SECOND = "banners_gain_X_glory_per_second"
 ON_EXPIRY = "on_banner_expiry_recover_%_of_required_glory"
-DURATION = ("banner_duration_+%", "skill_effect_duration_+%")
+DURATION = (effect_duration.BANNER,)
 EFFECT = ("banner_aura_effect_+%", "war_banner_aura_effect_+%")  # applied by combat.buffs
 
 _KIND = "read only for a banner skill"
@@ -36,9 +36,12 @@ SKILL_STATS = {"WarBannerPlayer": (REQUIRED, PER_ATTACK_HIT, BASE_DURATION, "bas
 
 @dataclass(frozen=True)
 class Scenario:
-    """enemies: how many monsters of the build's enemy rarity each attack use can hit; each gives its own Glory."""
+    """enemies: how many monsters of the build's enemy rarity each attack use can hit; each gives its own Glory.
+    every_s: the character places a banner once in this many seconds, gain or not (None: as soon as it can, if that gains dps)."""
 
     enemies: int = 1
+    every_s: float | None = None
+    counts: dict | None = None  # what the duration terms per a count need (`combat.curses.COUNTS`)
 
 
 @dataclass(frozen=True)
@@ -51,6 +54,7 @@ class Banner:
     recovered: Fraction  # Glory given back when the banner expires
     interval_s: Fraction  # a monster gives Glory at most once in this time
     applied: tuple
+    unread: tuple = ()  # (source, stat, why) of the duration rows left out
 
 
 def _half_away(x):
@@ -62,9 +66,9 @@ def _hundredths(x):
     return Fraction(_half_away(x * 100), 100)
 
 
-def banner(own, raw, rarity):
+def banner(own, raw, rarity, types=(), counts=None):
     """The `Banner` of a banner skill. own: {stat: value} of the skill at its level and of its supports; raw: [(source, stat, value)] of
-    the build; rarity: the enemy's ("Normal", "Magic", "Rare", "Unique")."""
+    the build; rarity: the enemy's ("Normal", "Magic", "Rare", "Unique"); types: the skill's client types; counts: `Scenario.counts`."""
     if not own.get(REQUIRED) or not own.get(BASE_DURATION):
         raise ValueError("not a banner that costs Glory and has a duration")
     values = client_values.load(client_values_pinned.SNAPSHOT, client_values_pinned.DIGEST)["values"]
@@ -82,9 +86,14 @@ def banner(own, raw, rarity):
     scale = Fraction(max(100 + increased, 0), 100)
     power = Fraction(values["monster_power"][rarity.lower()])
     unique = Fraction(100 + own.get(UNIQUE_FINAL, 0), 100) if rarity == "Unique" else 1
-    return Banner(required, tm.duration_ms(own[BASE_DURATION], total(DURATION)), increased,
+    rows = [*raw, *(("banner", st, v) for st, v in own.items())]
+    added, longer, final, used = effect_duration.terms(rows, types, counts, DURATION)
+    applied += [r for r in used if r[0] != "banner"]
+    duration = effect_duration.milliseconds(own[BASE_DURATION], added, longer, final)
+    return Banner(required, duration, increased,
                   _hundredths(power * own.get(PER_ATTACK_HIT, 0) / 100 * scale * unique), _hundredths(total((PER_SECOND,)) * scale),
-                  Fraction(required * total((ON_EXPIRY,)), 100), Fraction(str(values["glory"]["interval_s"])), tuple(applied))
+                  Fraction(required * total((ON_EXPIRY,)), 100), Fraction(str(values["glory"]["interval_s"])), tuple(applied),
+                  tuple(effect_duration.unread(rows, types, counts)))
 
 
 def glory_per_second(b, attack_rate, hit_chance, scenario=Scenario()):
@@ -100,21 +109,23 @@ def glory_per_second(b, attack_rate, hit_chance, scenario=Scenario()):
     return b.per_second + scenario.enemies * b.per_hit / (period * uses)
 
 
-def cycle(b, place_s, on, off):
-    """The steady cycle of one banner placed whenever its Glory is there. on, off: Glory per second with and without the banner.
-    {"uptime", "attacking", "off_s", "cycle_s"}: the share of the time the banner stands and the character attacks, the share it
-    attacks at all, the seconds without a banner, and the length of a cycle. None: the Glory never comes."""
+def cycle(b, place_s, on, off, every_s=None):
+    """The steady cycle of placing one banner again and again. on, off: Glory per second with and without the banner. The next banner is
+    placed when this one has ended and its Glory is there: placing it earlier would spend the end of the standing one on time in which the
+    character does not attack. every_s: place one banner in this many seconds instead, no faster than that.
+    {"uptime", "attacking", "off_s", "cycle_s"}: the share of the time the banner stands, the share the character attacks, the seconds
+    without a banner beside the placement, and the length of a cycle. None: the Glory never comes."""
     place, stands = Fraction(place_s), Fraction(b.duration_ms, 1000)
-    if stands <= place:
-        raise ValueError("the banner does not outlast its placement")
-    if on * (stands - place) >= b.required:  # the next one is placed before this one ends
-        share = (stands - place) / stands
-        return {"uptime": share, "attacking": share, "off_s": Fraction(0), "cycle_s": stands}
     missing = max(Fraction(0), b.required - b.recovered - on * stands)
     if missing and not off:
         return None
     gap = missing / off if missing else Fraction(0)
     whole = place + stands + gap
+    if every_s is not None:
+        if Fraction(every_s) < whole:
+            raise ValueError(f"a banner every {float(every_s):g} s: its Glory and its duration allow one every {float(whole):.3f} s")
+        whole = Fraction(every_s)
+        gap = whole - place - stands
     return {"uptime": stands / whole, "attacking": (stands + gap) / whole, "off_s": gap, "cycle_s": whole}
 
 
