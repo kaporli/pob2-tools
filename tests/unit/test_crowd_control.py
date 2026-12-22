@@ -205,6 +205,16 @@ def test_a_skill_that_cannot_be_stunned_is_not():
     assert score(("skill_cannot_be_stunned", 1)).player_stunned == 0
 
 
-def test_claims_do_not_overlap_and_flags_are_partial():
-    assert not set(cc.claims()) & set(cc.partial_claims())
-    assert {cc.CULL, "global_maim_on_hit", "base_fire_damage_can_pin"} <= set(cc.partial_claims())
+def test_the_immobilisation_final_multiplies_stun_and_pin():
+    flag = ("base_physical_damage_can_pin", 1)
+    for state, rows in (("heavy_stun", ()), ("pin", (flag,))):
+        base, more = score(*rows, level=10), score(*rows, (cc.IMMOBILISE_FINAL, 50), level=10)
+        assert abs(more.dealt[state]["per_hit"] / base.dealt[state]["per_hit"] - F(3, 2)) < F(1, 10 ** 6)
+    none = score(flag, (cc.IMMOBILISE_FINAL, -100), level=10)
+    assert none.enemy_downtime == 0 and none.dealt["pin"]["downtime"] == 0
+
+
+def test_every_claim_is_partial_with_its_reason():
+    claims = cc.partial_claims()
+    assert claims[cc.IMMOBILISE][1] == cc.SECOND and all(why for _, why in claims.values())
+    assert {cc.CULL, "global_maim_on_hit", "base_fire_damage_can_pin"} <= set(claims)

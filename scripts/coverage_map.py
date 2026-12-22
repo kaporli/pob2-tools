@@ -293,8 +293,7 @@ def stun_claims():
     """(modeled, partial): the mod and passive stats the opt-in stun model reads and `ClientScorer(stun=)` consumes (#345), each
     {stat id: reader} (partial: {stat id: (reader, reason)})."""
     from pob2opt.combat import crowd_control, stun
-    modeled = {**stun.claims(), **crowd_control.claims()}
-    partial = {**stun.partial_claims(), **crowd_control.partial_claims()}
+    modeled, partial = stun.claims(), {**crowd_control.partial_claims(), **stun.partial_claims()}
     return modeled, {s: v for s, v in partial.items() if s not in modeled}
 
 

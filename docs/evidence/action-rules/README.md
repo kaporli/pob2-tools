@@ -4,7 +4,7 @@ Spec: [docs/specs/action-rules.md](../../specs/action-rules.md). Client build 27
 
 | File | What | Made by |
 |---|---|---|
-| `exe-loads.json` | 60 (function, stat) pairs of the rules: every stat is loaded in the function the rule cites | `scripts/exe_action_rules.py` |
+| `exe-loads.json` | 61 (function, stat) pairs of the rules: every stat is loaded in the function the rule cites | `scripts/exe_action_rules.py` |
 | `cost-rule.json` | costs that move under the client's rounding | `scripts/check_cost_rule.py` |
 | `real-score.json` | level 20 skills scored with the first and the new scenario of each method, on the live client | `scripts/check_action_rules.py` |
 
@@ -46,8 +46,9 @@ The rules cover the kinds in the last cell, but no build reaches them, so their 
 | Subject | Result |
 |---|---|
 | Knockback | Popups 27 and 451 describe the distance and state no damage or defence number. `global_knockback`, `base_knockback_distance` and `base_global_chance_to_knockback_%` are loaded. Not modelled: a distance changes no score |
-| `base_combined_support_cost_multiplier_permyriad` | index 10748: read by the function at 0x27cf2c0 only, registered as an input of the combined stat, calculated by no client function. In the whole client dump the id stands in the `Stats` table only (no granted effect, stat set, mod or description names it). So its value reaches the client from outside: server-side by inference |
-| Stun duration on an enemy | `base_stun_duration_+%` feeds `stun_duration_+%` (0x27e16b0). `local_base_stun_duration_+%` and `chance_to_double_stun_duration_%` have no reference by name. Which enemy stun they lengthen is not settled: not modelled |
+| `base_combined_support_cost_multiplier_permyriad` | index 10748: read by the function at 0x27cf2c0 only, registered as an input of the combined stat, calculated by no client function. In the whole client dump the id stands in the `Stats` table only (no granted effect, stat set, mod or description names it). Where its value comes from is unverified: the server, or an index only known at run time |
+| Stun duration on an enemy | `base_stun_duration_+%` feeds `stun_duration_+%` (0x27e16b0). `local_base_stun_duration_+%` joins per hand through its aliases (0x27e1850, 0x27e1a10). `chance_to_double_stun_duration_%` has no reference by name. Which enemy stun they lengthen is not settled: not modelled |
+| `modifiers_to_stun_buildup_instead_apply_to_freeze` | drops the stun modifiers in 0x27e2d60; its client text limits it to Parry, which has no score: not read |
 | `always_light_stun` | index 20894, one byte match, no `mov edx` load and no reference in the stat index. An enemy Light Stun is not modelled: Popup 58 states an interrupt and no number |
 | `stun_threshold_+%_final_while_performing_action` | loaded at 0x27e08d9 in the threshold finals (0x27e07b0); its client text names Heavy Stuns, so it is not applied to the Light Stun threshold |
 | `base_chance_to_avoid_cooldown_%` | the chance is read in 0x27959c0 (100 with `skill_avoids_cooldown`); one mod has it: not modelled |
@@ -56,7 +57,7 @@ The rules cover the kinds in the last cell, but no build reaches them, so their 
 
 ## Open
 
-* How the cost multipliers of several supports are joined and rounded into one (server-side, above). The product rounded once is a model choice.
+* How the cost multipliers of several supports are joined and rounded into one (unverified, above). The product rounded once is a model choice.
 * Skills of the kinds that do not score: grenades, traps, warcries, marks, guard skills and curses need a damage or effect model first.
 * Conditional crowd control stats: close range, shapeshifted recently, empowered attacks, per Darkness spent, against constructs.
 * Knockback, player Heavy Stun (shield raise, parry, sprint), enemy Light Stun, effects of on-stun triggers.

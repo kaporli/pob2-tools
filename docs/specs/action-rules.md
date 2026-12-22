@@ -40,6 +40,6 @@ The rules, each with its function, are in the module docstrings, with the model 
 
 ## Counting
 
-Flight and timing stats are `partial`: each is read only for a kind of skill or reported only. A timing stat of a kind of skill that never
-scores (warcry, grenade, trap thrower, mark, guard, curse, persistent, command) is not claimed. A crowd control stat is `modeled` when it is a number that
-changes the score for any skill; flags, attack or weapon stats, stats with a declared condition and the stats of a skill or support are `partial`.
+Every stat these rules add is `partial`. A flight stat is read only for projectile skills. A timing stat is read for a kind of skill or reported only; a kind
+of skill that never scores (warcry, grenade, trap thrower, mark, guard, curse, persistent, command) is not claimed. A crowd control number applies to
+every skill, but needs a second opt-in on top of the stun model (the `actions` snapshot and the scenario). What the first models claim keeps its status.

@@ -22,6 +22,7 @@ RULES = {
     0x27E23F0: ("Heavy Stun buildup finals", ["active_skill_hit_damage_stun_multiplier_+%_final"]),
     0x27E2D10: ("whether a hit builds Heavy Stun", ["cannot_stun", "cannot_heavy_stun", "support_pin_buildup_pin_instead_of_stun"]),
     0x27E90A0: ("Pin buildup of one damage type", ["support_pin_buildup_pin_instead_of_stun"]),
+    0x27F9D00: ("immobilisation final (Heavy Stun and Pin buildup)", ["ascendancy_tactician_suppressing_fire_hit_damage_immobilisation_multiplier_+%_final"]),
     0x27E8F10: ("Pin buildup increases", ["hit_damage_pin_multiplier_+%"]),
     0x27E8D40: ("Pin buildup finals", ["active_skill_pins_as_though_dealt_damage_+%_final", "support_pin_pin_buildup_+%_final"]),
     0x27EBB60: ("Pin duration", ["pin_duration_+%", "support_pin_pin_duration_+%_final", "support_pinned_pin_duration_+%_final"]),

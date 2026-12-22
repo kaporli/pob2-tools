@@ -365,8 +365,8 @@ def test_the_coverage_claims_cover_the_vocabulary_and_name_what_is_only_partial(
     import coverage_map
     modeled, partial = coverage_map.stun_claims()
     first = set(catalog.VOCAB) | set(model.STATE_STATS)
-    assert set(modeled) | set(partial) == first | set(control.claims()) | set(control.partial_claims()) and not set(modeled) & set(partial)
-    assert "stun_threshold_+%" in modeled and "hit_damage_pin_multiplier_+%" in model.partial_claims()
+    assert set(modeled) | set(partial) == first | set(control.partial_claims()) and not set(modeled) & set(partial)
+    assert "stun_threshold_+%" in modeled and "hit_damage_pin_multiplier_+%" in partial and control.IMMOBILISE in partial
     assert all(reason for _, reason in partial.values())
 
 

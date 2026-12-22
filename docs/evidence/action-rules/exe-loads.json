@@ -420,6 +420,13 @@
    "stat": "hit_damage_immobilisation_multiplier_+%",
    "index": 23072,
    "loaded": "direct"
+  },
+  {
+   "function": "0x27f9d00",
+   "rule": "immobilisation final (Heavy Stun and Pin buildup)",
+   "stat": "ascendancy_tactician_suppressing_fire_hit_damage_immobilisation_multiplier_+%_final",
+   "index": 22821,
+   "loaded": "direct"
   }
  ]
 }

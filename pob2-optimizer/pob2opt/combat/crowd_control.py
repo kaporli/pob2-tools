@@ -4,7 +4,7 @@ damage pins, attribute and recent-event stun thresholds, Blind, Maim, Intimidate
 
 Executable rules (static analysis, build 27491293, RVAs, no code kept):
 * Heavy Stun buildup per damage type (0x27e2d60 and its siblings to 0x27e49f0): (100 + stun increases + immobilisation increases) times the
-  finals, rounded half away from zero. The finals multiply (0x27e23f0). None with `cannot_stun`, `cannot_heavy_stun` or
+  finals, rounded half away from zero. The finals multiply (0x27e23f0); the immobilisation final (0x27f9d00) counts here and for Pin. None with `cannot_stun`, `cannot_heavy_stun` or
   `support_pin_buildup_pin_instead_of_stun` (0x27e2d10). `local_double_hit_damage_stun_build_up` doubles that weapon's (0x27e2a10).
 * Pin buildup per type (0x27e90a0 and siblings): (100 + pin increases + immobilisation increases) times the pin finals; the stun increases, the
   stun finals and the physical bonus join only with `support_pin_buildup_pin_instead_of_stun`. Pin duration (0x27ebb60): the increases, then
@@ -38,6 +38,7 @@ from .action_timing import rounded
 READER = "crowd control rules (opt-in, score_stun with a crowd_control.Scenario)"
 TYPES = stun.TYPES
 IMMOBILISE = "hit_damage_immobilisation_multiplier_+%"
+IMMOBILISE_FINAL = "ascendancy_tactician_suppressing_fire_hit_damage_immobilisation_multiplier_+%_final"
 STUN_FINALS = ("active_skill_hit_damage_stun_multiplier_+%_final", "support_overpower_hit_damage_stun_multiplier_+%_final",
                "support_brink_hit_damage_stun_multiplier_+%_final", "support_fury_hit_damage_stun_multiplier_+%_final")
 LOCAL_DOUBLE = "local_double_hit_damage_stun_build_up"
@@ -87,7 +88,7 @@ def _finals(values):
 def read(rows, tags, attack, scenario):
     """The crowd control numbers of raw rows [(source, stat, value)]. used: {row: part}; skipped: rows with a reason."""
     melee_weapon = attack
-    out = {"immobilise": 0, "stun_finals": [], "pin_finals": [], "pin_duration_finals": [], "pin_types": set(), "pin_instead": False,
+    out = {"immobilise": 0, "immobilise_finals": [], "stun_finals": [], "pin_finals": [], "pin_duration_finals": [], "pin_types": set(), "pin_instead": False,
            "blind": 0, "blind_crit": 0, "maim": 0, "maim_crit": 0, "intimidate": 0, "blind_effect": 0, "intimidate_effect": 0, "cannot": set(),
            "cull": False, "cull_inc": 0, "pacify": False, "threshold": {s: 0 for s in THRESHOLD}, "shape_stun": 0, "shape_threshold": 0,
            "no_stun": False, "used": {}, "skipped": []}
@@ -106,6 +107,9 @@ def read(rows, tags, attack, scenario):
         part = why = None
         if stat == IMMOBILISE:
             out["immobilise"], part = out["immobilise"] + value, "buildup"
+        elif stat == IMMOBILISE_FINAL:
+            out["immobilise_finals"].append(value)
+            part = "buildup"
         elif stat in STUN_FINALS:
             out["stun_finals"].append(value)
             part = "stun final"
@@ -220,7 +224,7 @@ def pin(snapshot, inp, got, scenario, hit, crit, crit_p, land, melee):
         d = (1 - crit_p) * hit.get(t, 0) + crit_p * crit.get(t, 0)
         damage += d * (more if t == "physical" and got["pin_instead"] else 1)
     inc = inp.pin_inc + got["immobilise"] + ((inp.buildup_inc + got["shape_stun"]) if got["pin_instead"] else 0)
-    finals = _finals(got["pin_finals"]) * (_finals(got["stun_finals"]) * (more if melee else 1) if got["pin_instead"] else 1)
+    finals = _finals(got["pin_finals"] + got["immobilise_finals"]) * (_finals(got["stun_finals"]) * (more if melee else 1) if got["pin_instead"] else 1)
     pct = rounded(max(100 + inc, 0) * finals)
     per_hit = damage * Fraction(c["PinDamageScale"]).limit_denominator(10 ** 6) / poise * pct
     duration = Fraction(c["PinDuration"]) * max(100 + inp.pin_duration_inc, Fraction(0)) / 100 * _finals(got["pin_duration_finals"])
@@ -293,7 +297,7 @@ def score(scorer, build, enemy, scenario):
         ranges, crit_mult, crit_pct, hit_pct, rate = probe2["ailment_hit"]
         # 3. Heavy Stun with the client's folding
         heavy = 0 if got["cannot"] & {"heavy"} or got["pin_instead"] else rounded(
-            max(100 + inp.buildup_inc + got["immobilise"] + got["shape_stun"], 0) * _finals(got["stun_finals"]))
+            max(100 + inp.buildup_inc + got["immobilise"] + got["shape_stun"], 0) * _finals(got["stun_finals"] + got["immobilise_finals"]))
         inp2 = _copy(inp, buildup_inc=Fraction(heavy - 100))
         hit, crit = stun.hit_averages(ranges, crit_mult, after.enemy, scorer.rules)
         dealt = stun.dealt(snap, inp2, replace(scenario, pins=False), hit, crit, Fraction(crit_pct) / 100, Fraction(hit_pct, 100), Fraction(rate), melee)
@@ -370,12 +374,13 @@ NOT_MODELLED = ("Knockback: no damage or defence number depends on it", "player 
                 "enemy Light Stun: not modelled", "a pinned enemy still hits (the client text stops its movement and evasion only)",
                 "stun triggers and effects on a stunned, pinned or blinded enemy other than hit rows with a simple condition: not read")
 
-# Read as a number for any skill and it changes the dps or the survival.
-MODELED = (IMMOBILISE, BLIND_EFFECT, "global_chance_to_blind_on_hit_%", "%_chance_to_blind_on_critical_strike", *INTIMIDATE, INTIMIDATE_EFFECT,
+# Read as a number for any skill and it changes the dps or the survival, but only with a second opt-in beside the stun model: partial.
+EVERY_SKILL = (IMMOBILISE, IMMOBILISE_FINAL, BLIND_EFFECT, "global_chance_to_blind_on_hit_%", "%_chance_to_blind_on_critical_strike", *INTIMIDATE, INTIMIDATE_EFFECT,
            CULL_THRESHOLD, *PER_ATTRIBUTE, NOT_RECENT, RECENT, PER_STUN, PER_HIT, "hit_damage_pin_multiplier_+%", "pin_duration_+%")
+SECOND = "a number for every skill, behind a second opt-in: the actions snapshot and a crowd_control.Scenario on top of the stun model"
 ATTACK, WEAPON = "read only for attacks", "read only for an attack with the worn weapon"
 FLAG = "a rule flag: the model recognises it and reads no number"
-PARTIAL = {"attacks_chance_to_blind_on_hit_%": ATTACK, "maim_on_hit_%": ATTACK, "local_chance_to_blind_on_hit_%": WEAPON, "local_maim_on_hit_%": WEAPON,
+PARTIAL = {**{s: SECOND for s in EVERY_SKILL}, "attacks_chance_to_blind_on_hit_%": ATTACK, "maim_on_hit_%": ATTACK, "local_chance_to_blind_on_hit_%": WEAPON, "local_maim_on_hit_%": WEAPON,
            "local_maim_on_hit": WEAPON, "local_always_maim_on_crit": WEAPON, LOCAL_DOUBLE: WEAPON, "global_maim_on_hit": FLAG, CULL: FLAG, PACIFY: FLAG,
            PIN_INSTEAD: FLAG, **{s: FLAG for s in (*PIN_FLAGS, *CANNOT, "skill_cannot_be_stunned")},
            "cannot_be_light_stunned_while_channelling": FLAG, CULL_RARE: "read only against a rare or unique enemy",
@@ -384,13 +389,9 @@ PARTIAL = {"attacks_chance_to_blind_on_hit_%": ATTACK, "maim_on_hit_%": ATTACK, 
 FINALS = (*STUN_FINALS, *PIN_FINALS, *PIN_DURATION_FINALS)
 
 
-def claims():
-    """{stat id: reader} of the mod and passive stats read as numbers for every skill."""
-    return {s: READER for s in MODELED}
-
-
 def partial_claims():
-    """{stat id: (reader, reason)} of the mod and passive stats read only in a case, or as a flag."""
+    """{stat id: (reader, reason)} of the mod and passive stats. All partial: the model is a second opt-in of `score_stun`. A stat the first
+    stun model already claims as modeled keeps that claim (the coverage map asks it first)."""
     return {s: (READER, why) for s, why in PARTIAL.items()}
 
 
@@ -400,5 +401,5 @@ def skill_claims():
     from ..catalog.action_stats import STATS
     from ..catalog.stun import VOCAB
     why = "read only for the scored skill that carries it or that the support supports"
-    out = {**{s: (READER, why) for s in (*VOCAB, *FINALS, *MODELED)}, **partial_claims()}
+    out = {**{s: (READER, why) for s in (*VOCAB, *FINALS)}, **partial_claims()}
     return {s: v for s, v in out.items() if s in STATS}
