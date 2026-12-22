@@ -19,7 +19,9 @@ SUFFIX = "+dot-taken"
 NOT_MODELLED = (
     "Runic Ward: the client lets it absorb damage over time that would take the last point of Life; the survival has no Ward pool.",
     "Corrupted Blood, damage reserved or delayed by a unique, damage that heals, and damage taken that alternates every few seconds: not read.",
-    "Hits take Mana before Life only with Mind Over Matter, as in the community score.",
+    "Hits meet the real Life and Energy Shield: a share of them that goes around Energy Shield is not modelled, and they take Mana before "
+    "Life only with Mind Over Matter.",
+    "Recoup, Guard and recovery with a condition are not part of the recovery rates used.",
     "Mana spent on skills is not taken from the Mana pool.",
 )
 # The names the stat lexicon gives a stat that is read here: an unapplied row of the community score with one of them is the same unit.
@@ -51,9 +53,10 @@ _NEGATED = ("base_self_ignite_duration_-%", "self_elemental_status_duration_-%",
 @dataclass(frozen=True)
 class DotTakenScore:
     """community: the plain `Score`. sources: each declared source with what the character's modifiers make of it. taken: per second after
-    the defences, {"total", "by_type", "by_channel"}, while every source is on. pools: what is aimed at each pool per second. net: per second
-    with the recovery, once the sources that end have ended (`combat.dot_taken.balance`). survival: the enemy's hits and the damage over time
-    together; without_hits: the damage over time alone. recovery: the rates used, None when the scorer has no recovery model."""
+    the defences, {"total", "by_type", "by_channel"} while every source is on, "phases" up to where the pattern first repeats and
+    "repeats_every_s" (None: it does not vary, or repeats too late). pools: what is aimed at each pool per second. net: per second with the
+    recovery, once the sources that end have ended (`combat.dot_taken.balance`). survival: the enemy's hits and the damage over time
+    together; without_hits: the damage over time alone, "if_none_avoided" when a chance to avoid counts. recovery: the rates used, None when the scorer has no recovery model."""
 
     community: object
     status: str = "scored"
@@ -168,15 +171,27 @@ def score_dot_taken(scorer, build, enemy, scenario=None):
     inp = model.Inputs(raw, facts)
     defence = model.Defence(dict(defences.resistances), getattr(defences, "reduction", 0), sums.taken_inc if sums else {},
                             sums.taken_more if sums else {}, defences.mana_share)
-    plan = model.plan(scenario.sources, defence, inp, facts)
-    phases = plan["phases"]
-    rec, known = _recovery(community.survival, defences.energy_shield)
     window = enemy.window_s if scenario.window_s is None else scenario.window_s
+    try:
+        plan = model.plan(scenario.sources, defence, inp, facts, window)
+    except ValueError as exc:
+        return DotTakenScore(community, "refused", ("dot taken: " + str(exc),), rule)
+    phases = plan["phases"]
+    # The pools before an opt-in stretched them for what goes around Energy Shield or to Mana (#381): both are counted here.
+    life, shield = probe["raw_pools"]
+    defences = replace(defences, life=life, energy_shield=shield)
+    rec, known = _recovery(community.survival, shield)
+
+    def alone(phases):
+        pools = start()
+        return _end(pools, model.advance(pools, phases, rec, 0.0, window))
 
     def start():
-        return model.Pools(defences.life, totals["Mana"], defences.energy_shield)
-    alone = start()
-    without_hits = _end(alone, model.advance(alone, phases, rec, 0.0, window))
+        return model.Pools(life, totals["Mana"], shield)
+    without_hits = alone(phases)
+    if any(0 < r["avoid_percent"] < 100 for r in plan["sources"]):
+        got = alone(model.plan(scenario.sources, defence, inp, facts, window, avoidance=False)["phases"])
+        without_hits["if_none_avoided"] = {k: got[k] for k in ("survives", "died_at_s")}
     hit = probe["enemy_hit"]
     survival = None
     if hit.hit_rate:
@@ -190,14 +205,16 @@ def score_dot_taken(scorer, build, enemy, scenario=None):
             return state.life, state.energy_shield, state.mana, state.last, died
         got = leech.survives(defences, hit, scorer.rules, window, None, between=between)
         survival = {**got, "community_survives": community.survival["survives"]}
-    first, last = phases[0], phases[-1]
+    first = phases[0]
+    shown = phases if plan["period_s"] is None else plan["cycle"]
     by_type = {}
     for amounts in first[2].values():
         for t, v in amounts.items():
             by_type[t] = by_type.get(t, 0) + v
     taken = {"total": sum(by_type.values()) / 60, "by_type": {t: v / 60 for t, v in by_type.items()},
              "by_channel": {c: {t: v / 60 for t, v in a.items()} for c, a in first[2].items()},
-             "phases": [{"until_s": u, "total": sum(v for a in r.values() for v in a.values()) / 60} for u, _, r in phases]}
+             "phases": [{"until_s": u, "total": sum(v for a in r.values() for v in a.values()) / 60} for u, _, r in shown],
+             "repeats_every_s": plan["period_s"] if len(shown) > 1 and any(r["every_s"] for r in plan["sources"]) else None}
     own = {"damage_per_second": {t: v / 60 for t, v in plan["self_damage"].items() if v},
            "lost_per_second": {p: v / 60 for p, v in plan["losses"].items() if v}}
     consumed = sorted(inp.used, key=str)
@@ -210,7 +227,7 @@ def score_dot_taken(scorer, build, enemy, scenario=None):
         notes += ("Increased and more damage taken and physical damage reduction need defence_stats=True: not applied.",)
     out = DotTakenScore(
         community, "scored", (), rule, tuple(_tidy(r) for r in plan["sources"]), _tidy(own), _tidy(taken), _tidy(_per_second(first[1])),
-        _tidy(model.balance(last[1], rec, start())), None if survival is None else _tidy({**survival, "window_s": window}),
+        _tidy(model.balance(plan, rec, start())), None if survival is None else _tidy({**survival, "window_s": window}),
         _tidy({**without_hits, "window_s": window}),
         _tidy({f: getattr(rec, f) for f in rec.__dataclass_fields__}) if known else None, tuple(consumed),
         tuple(sorted(inp.skipped, key=str)) + tuple(inp.left()), moved, cov, notes)

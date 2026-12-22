@@ -12,7 +12,9 @@ Amounts are whole numbers per minute, as the client keeps them. Three routes sta
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field, fields
+import math
+from bisect import bisect_right
+from dataclasses import dataclass, field, fields, replace
 from fractions import Fraction
 
 SCHEMA = "dot_taken/1"
@@ -25,6 +27,7 @@ INT32 = 2 ** 31 - 1
 MIN_RESISTANCE = -200
 EXTRA_HARD = 2  # Energy Shield lost per point of chaos damage
 RESPITE_S, RESPITE_PERCENT, HEARTSTOPPER_PERCENT = 1, -50, 50  # Heartstopper: the client's keyword text
+MAX_CHANGES, MAX_ROUNDS = 50_000, 2_000  # how far a pattern of renewed sources is followed
 LOW_LIFE = ("while on Low Life", "on Low Life")
 LOW_MANA = ("while on Low Mana", "on Low Mana")
 
@@ -138,8 +141,8 @@ def _number(x, what, low=0, positive=False):
 class Source:
     """One declared damage over time. kind: a key of KINDS; type: needed for "skill" and "other", fixed for the rest. per_second: the
     amount before the character's defences. nonlethal: the client's self damage that cannot kill. duration_s: how long one application
-    lasts before the character's own modifiers (None: it does not end). every_s: seconds between applications (needs duration_s); the
-    source then counts by the share of time it is on. Without it the application starts with the window and is not renewed."""
+    lasts before the character's own modifiers (None: it does not end). every_s: seconds between applications (needs duration_s), the first
+    at the start of the window; a new one renews the source and does not add to it. Without it there is one application, at the start."""
 
     kind: str
     per_second: float
@@ -406,33 +409,66 @@ def losses(inp, facts):
 
 
 def effective(source, inp):
-    """What the character's own modifiers make of a declared source: {"immune", "per_minute" (while on), "duration_s", "uptime", ...}.
-    duration = declared x (100 + duration on you) / 100 / ((100 + faster expiry) / 100). With applications every `every_s` seconds that are
-    each avoided with a chance a, the source is on unless every application of the last `duration` was avoided."""
+    """What the character's own modifiers make of a declared source: {"immune", "per_minute" (of an application that lands), "duration_s",
+    "every_s", "avoid_percent", "uptime", "average_per_minute"}. duration = declared x (100 + duration on you) / 100 / ((100 + faster expiry)
+    / 100). uptime: the chance that a source that is applied once is there while it lasts, the share of time a renewed one is on; the
+    average is for the report, the pools follow `share`."""
     out = {"kind": source.kind, "type": source.damage_type, "nonlethal": source.nonlethal, "declared_per_second": float(source.per_second),
-           "immune": False, "duration_s": None, "uptime": Fraction(1), "avoid_percent": Fraction(0)}
+           "immune": False, "duration_s": None, "every_s": None, "uptime": Fraction(1), "avoid_percent": Fraction(0)}
     per_minute = Fraction(source.per_second).limit_denominator(10 ** 6) * 60
     if per_minute and inp.total("immune", source.kind):
         return {**out, "immune": True, "uptime": Fraction(0), "per_minute": 0, "average_per_minute": 0}
     if source.kind == "ignite":
         per_minute *= _pct(inp.total("magnitude", "ignite"))
+    avoid = min(max(inp.total("avoid", source.kind), 0), 100) / 100
+    out["avoid_percent"], uptime = avoid * 100, 1 - avoid
     if source.duration_s is not None:
         time = Fraction(source.duration_s).limit_denominator(10 ** 6)
         time *= _pct(inp.total("duration", source.kind) - inp.total("duration_less", source.kind))
         speed = _pct(inp.total("expiry"))
         out["duration_s"] = time / speed if speed else None  # expiry stopped: it does not end
-        if source.every_s is not None and speed:
-            avoid = min(max(inp.total("avoid", source.kind), 0), 100) / 100
-            covered = time / speed / Fraction(source.every_s).limit_denominator(10 ** 6)
-            whole = int(covered)
-            part = covered - whole
-            out["avoid_percent"] = avoid * 100
-            if whole > 1000 and avoid < 1:
-                out["uptime"] = Fraction(1)
+        if source.every_s is not None:
+            out["every_s"] = every = Fraction(source.every_s).limit_denominator(10 ** 6)
+            if out["duration_s"] is None:
+                uptime = Fraction(int(avoid < 1))  # one that lands stays
             else:
-                out["uptime"] = 1 - ((1 - part) * avoid ** whole + part * avoid ** (whole + 1))
-            out["duration_s"] = None if out["uptime"] else Fraction(0)
-    return {**out, "per_minute": rhaz(per_minute), "average_per_minute": rhaz(per_minute * out["uptime"])}
+                whole, part = divmod(out["duration_s"] / every, 1)
+                uptime = (1 - part) * _landed(avoid, int(whole)) + part * _landed(avoid, int(whole) + 1)
+        elif out["duration_s"] == 0:
+            uptime = Fraction(0)
+    return {**out, "per_minute": rhaz(per_minute), "uptime": uptime, "average_per_minute": rhaz(per_minute * uptime)}
+
+
+def _landed(avoid, n):
+    """The chance that at least one of n applications lands."""
+    return Fraction(1) if n > 1000 and avoid < 1 else 1 - avoid ** n
+
+
+def _constant(row):
+    """Whether an `effective` row is the same all the time."""
+    return (row["duration_s"] is None or not row["average_per_minute"]
+            or (row["every_s"] is not None and row["duration_s"] >= row["every_s"] and not row["avoid_percent"]))
+
+
+def share(row, t):
+    """The chance that the source of an `effective` row is on from t seconds on: 1 or 0 without avoidance."""
+    if _constant(row):
+        return row["uptime"]
+    avoid, duration, every = row["avoid_percent"] / 100, row["duration_s"], row["every_s"]
+    if every is None:
+        return 1 - avoid if t < duration else Fraction(0)
+    ended = (t - duration) // every if t >= duration else -1
+    return _landed(avoid, int(t // every - ended))
+
+
+def _changes(row, end):
+    """The times before `end` at which `share` can change."""
+    if _constant(row):
+        return set()
+    if row["every_s"] is None:
+        return {row["duration_s"]} if row["duration_s"] < end else set()
+    n = int(end / row["every_s"]) + 1
+    return {t for k in range(n) for t in (k * row["every_s"], k * row["every_s"] + row["duration_s"]) if t < end}
 
 
 def _channel(row, inp):
@@ -444,33 +480,77 @@ def _channel(row, inp):
     return "nonlethal" if row["nonlethal"] else "damage", row["type"]
 
 
-def plan(sources, defence, inp, facts):
-    """{"sources", "self_damage", "losses", "phases"}: phases is [(until_s or None, Flow, taken by channel and type)], each constant."""
+def _cycle(rows, heart):
+    """(settled, period): from `settled` seconds on the damage repeats every `period` seconds. period None: it repeats too late to follow."""
+    moving = [r for r in rows if not _constant(r)]
+    settled = max([r["duration_s"] for r in moving], default=Fraction(0))
+    period = Fraction(1)
+    every = [r["every_s"] for r in moving if r["every_s"] is not None]
+    if every:
+        period = Fraction(math.lcm(*(e.numerator for e in every)), math.gcd(*(e.denominator for e in every)))
+    if heart:  # the last start of the damage has to repeat too
+        settled = max(settled, Fraction(RESPITE_S)) + period
+    if sum(2 * (settled + period) / e for e in every) > MAX_CHANGES:
+        return settled, None
+    return settled, period
+
+
+def plan(sources, defence, inp, facts, window_s=None, avoidance=True):
+    """{"sources", "self_damage", "losses", "phases", "settled_s", "period_s", "cycle"}. phases: [(until_s or None, Flow, taken by channel and
+    type)] up to window_s (default: until the pattern has repeated once), each constant: a renewed source is on for its duration after each
+    application. An application that can be avoided counts with the chance that one is on. cycle: the phases of the first settled_s +
+    period_s seconds, after which the pattern repeats. avoidance False: nothing is avoided."""
     rows = [effective(s, inp) for s in sources]
+    if not avoidance:
+        bare = Inputs((), facts)
+        bare.rows = {k: v for k, v in inp.rows.items() if k[0] != "avoid"}
+        rows = [effective(s, bare) for s in sources]
     own = rhaz(inp.total("self_damage", "chaos"))
     lost = losses(inp, facts)
-    ends = {r["duration_s"] for r in rows if r["duration_s"] is not None and r["per_minute"]}
-    any_damage = own or any(r["average_per_minute"] for r in rows)
-    heart = bool(any_damage and inp.total("heartstopper"))
-    if heart:
-        ends.add(Fraction(RESPITE_S))
-    phases, start = [], Fraction(0)
-    for end in [*sorted(e for e in ends if e > 0), None]:
-        channels = {}
-        for r in rows:
-            if r["average_per_minute"] and (r["duration_s"] is None or start < r["duration_s"]):
-                channel, t = _channel(r, inp)
-                amounts = channels.setdefault(channel, {})
-                amounts[t] = amounts.get(t, 0) + r["average_per_minute"]
-        if own:
-            channels["self"] = {"chaos": own}
-        final = (RESPITE_PERCENT if start < RESPITE_S else HEARTSTOPPER_PERCENT) if heart else 0
-        flow, report = pools_of(channels, defence, inp, final)
-        flow = Flow(**{**{f.name: getattr(flow, f.name) for f in fields(Flow)}, "life_loss": lost["life"], "mana_loss": lost["mana"],
-                       "energy_shield_loss": lost["energy_shield"]})
-        phases.append((None if end is None else float(end), flow, report))
-        start = end
-    return {"sources": rows, "self_damage": {"chaos": own}, "losses": lost, "phases": phases}
+    known = {}
+
+    def flow(on, final):
+        if (on, final) not in known:
+            channels = {}
+            for r, chance in zip(rows, on):
+                amount = rhaz(r["per_minute"] * chance)
+                if amount:
+                    channel, t = _channel(r, inp)
+                    amounts = channels.setdefault(channel, {})
+                    amounts[t] = amounts.get(t, 0) + amount
+            if own:
+                channels["self"] = {"chaos": own}
+            flow, report = pools_of(channels, defence, inp, final)
+            known[on, final] = (replace(flow, life_loss=lost["life"], mana_loss=lost["mana"], energy_shield_loss=lost["energy_shield"]), report)
+        return known[on, final]
+    heart = bool((own or any(r["average_per_minute"] for r in rows)) and inp.total("heartstopper"))
+    settled, period = _cycle(rows, heart)
+
+    def phases(end):
+        if sum(2 * end / r["every_s"] for r in rows if r["every_s"] and not _constant(r)) > MAX_CHANGES:
+            raise ValueError("a source is renewed too often to follow")
+        times = sorted(set().union({Fraction(0)}, *(_changes(r, end) for r in rows)))
+        out, started = [], None
+        for t, until in zip(times, [*times[1:], None]):
+            on = tuple(share(r, t) for r in rows)
+            parts = [(until, 0)]
+            if heart:
+                started = (t if started is None else started) if flow(on, 0)[1] else None
+                if started is not None:
+                    calm = started + RESPITE_S
+                    parts = [(until, HEARTSTOPPER_PERCENT)]
+                    if t < calm:
+                        parts = [(calm, RESPITE_PERCENT), *parts] if until is None or calm < until else [(until, RESPITE_PERCENT)]
+            for stop, final in parts:
+                now = (None if stop is None else float(stop), *flow(on, final))
+                if out and out[-1][1:] == now[1:]:
+                    out.pop()
+                out.append(now)
+        return out
+    cycle = None if period is None else phases(settled + period)
+    window = settled + (period or 1) if window_s is None else Fraction(window_s).limit_denominator(10 ** 6)
+    return {"sources": rows, "self_damage": {"chaos": own}, "losses": lost, "phases": phases(window), "settled_s": float(settled),
+            "period_s": None if period is None else float(period), "cycle": cycle}
 
 
 @dataclass(frozen=True)
@@ -495,11 +575,14 @@ class Pools:
     mana: float | None = None
     energy_shield: float | None = None
     last: float = 0.0
+    low: list | None = None  # the lowest and highest Life, Mana and Energy Shield `advance` met
+    high: list | None = None
 
     def __post_init__(self):
         for name in ("life", "mana", "energy_shield"):
             if getattr(self, name) is None:
                 setattr(self, name, float(getattr(self, "max_" + name)))
+        self.low, self.high = [self.life, self.mana, self.energy_shield], [self.life, self.mana, self.energy_shield]
 
 
 def aimed(flow):
@@ -549,13 +632,21 @@ def rates(flow, rec, *, energy_shield, mana, life, recharging):
     return d_life, d_mana, d_shield
 
 
+def _usable(rec, pools):
+    """The recovery without that of a pool the character does not have."""
+    if not pools.max_mana:
+        rec = replace(rec, mana=0.0)
+    return rec if pools.max_energy_shield else replace(rec, energy_shield=0.0, recharge=0.0)
+
+
 def advance(pools, phases, rec, start, end):
     """Move `pools` from `start` to `end` seconds under the phases of `plan` and the recovery. Returns the time of death, or None."""
+    rec = _usable(rec, pools)
     t = float(start)
-    for _ in range(100_000):
+    for _ in range(20 * MAX_CHANGES):
         if t >= end:
             return None
-        until, flow = next((u, f) for u, f, _ in phases if u is None or u > t)
+        until, flow, _ = phases[bisect_right(phases, t, key=lambda p: math.inf if p[0] is None else p[0])]
         stop = end if until is None else min(end, until)
         blocked = any(aimed(flow)) or flow.energy_shield_loss > 0
         ready = pools.last + rec.delay_s
@@ -580,6 +671,8 @@ def advance(pools, phases, rec, start, end):
         t = stop if whole and hit is None else (ready if hit is None else t + step)
         for name, d, now, target in moves:
             setattr(pools, name, target if d and abs(now + d * step - target) <= 1e-9 * max(target, 1.0) else now + d * step)
+        now = (pools.life, pools.mana, pools.energy_shield)
+        pools.low, pools.high = list(map(min, pools.low, now)), list(map(max, pools.high, now))
         if blocked:
             pools.last = t
         if pools.life <= 0:
@@ -588,21 +681,74 @@ def advance(pools, phases, rec, start, end):
     raise ValueError("the damage over time timeline did not settle")
 
 
-def balance(flow, rec, pools):
-    """Net per second of the pools in a phase that lasts: with Energy Shield up, and with Energy Shield and any draining Mana empty; and
-    whether Life holds for good (`sustained`; nonlethal damage never kills)."""
-    blocked = any(aimed(flow)) or flow.energy_shield_loss > 0
-    on = bool(rec.recharge) and not blocked
+def _average(plan, rec, **state):
+    """(Life, Mana, Energy Shield) per second over one round of the pattern, with the pools in the given state. The recharge counts after its
+    delay in the stretches without damage aimed at Energy Shield."""
+    begin, length = plan["settled_s"], plan["period_s"]
+    parts, start = [], 0.0
+    for until, flow, _ in plan["cycle"]:
+        stop = begin + length if until is None else min(until, begin + length)
+        if stop > max(start, begin):
+            parts.append((stop - max(start, begin), flow, any(aimed(flow)) or flow.energy_shield_loss > 0))
+        start = stop
+    total, quiet = [0.0, 0.0, 0.0], 0.0 if any(p[2] for p in parts) else rec.delay_s
+    for lap in (0, 1):  # the first lap only finds how long the stretch at the start of a round has been quiet
+        for time, flow, blocked in parts:
+            quiet = 0.0 if blocked else quiet
+            wait = 0.0 if blocked else min(max(rec.delay_s - quiet, 0.0), time)
+            for on, seconds in ((False, wait), (not blocked and rec.recharge > 0, time - wait)):
+                if lap:
+                    total = [a + r * seconds for a, r in zip(total, rates(flow, rec, recharging=on, **state))]
+            quiet += time
+    return dict(zip(("life", "mana", "energy_shield"), (x / length for x in total)))
 
-    def at(shield, mana, life=""):
-        return dict(zip(("life", "mana", "energy_shield"), rates(flow, rec, energy_shield=shield, mana=mana, life=life, recharging=on)))
-    up = at(True, pools.max_mana > 0) if pools.max_energy_shield else None
-    first = up if up is not None else at(False, pools.max_mana > 0)
-    shield_left = pools.max_energy_shield > 0 and first["energy_shield"] >= 0
-    mana_left = pools.max_mana > 0 and at(shield_left, True)["mana"] >= 0
-    last = at(shield_left, mana_left)
-    return {"with_energy_shield": up, "at_the_end": last, "energy_shield_holds": shield_left, "mana_holds": mana_left,
-            "sustained": at(shield_left, mana_left, "low")["life"] >= 0}
+
+def _settle(plan, rec, pools):
+    """(holds or None, pools): whether Life lasts for good, followed from full pools until death or until a round leaves the pools as it
+    found them; and the pools with the lowest values of the last round. Rounds that take the same from each pool are skipped together,
+    as long as no pool can reach its end within them. None: neither came."""
+    p = Pools(pools.max_life, pools.max_mana, pools.max_energy_shield)
+    if plan["cycle"] is None:
+        return None, p
+    begin, end = plan["settled_s"], plan["settled_s"] + plan["period_s"]
+    if advance(p, plan["cycle"], rec, 0.0, begin) is not None:
+        return False, p
+    names, change = ("life", "mana", "energy_shield"), None
+    for _ in range(MAX_ROUNDS):
+        before = [getattr(p, n) for n in names]
+        waited = min(begin - p.last, rec.delay_s)
+        p.low, p.high = list(before), list(before)
+        if advance(p, plan["cycle"], rec, begin, end) is not None:
+            return False, p
+        p.last -= end - begin
+        now = [getattr(p, n) for n in names]
+        same = abs(min(begin - p.last, rec.delay_s) - waited) < 1e-9
+        old, change = change, [b - a for a, b in zip(before, now)]
+        if same and all(abs(c) <= 1e-9 * max(getattr(p, "max_" + n), 1.0) for c, n in zip(change, names)):
+            return True, p
+        if same and old is not None and all(abs(a - b) <= 1e-9 for a, b in zip(old, change)):
+            room = [(x - (a - low) - 1) / -c if c < 0 else (getattr(p, "max_" + n) - (high - a) - x) / c
+                    for x, a, low, high, c, n in zip(now, before, p.low, p.high, change, names) if abs(c) > 1e-12]
+            skip = int(min(room, default=0)) - 2
+            if skip > 0:
+                for n, x, c in zip(names, now, change):
+                    setattr(p, n, x + skip * c)
+    return None, p
+
+
+def balance(plan, rec, pools):
+    """Net per second of the pools once the sources that end have ended, over one round of the pattern: with Energy Shield up, and with the
+    pools empty that do not hold. sustained: Life lasts for good from full pools, every burst and the sources that end included (nonlethal
+    damage never kills); None when the pattern takes too long to repeat."""
+    rec = _usable(rec, pools)
+    sustained, p = _settle(plan, rec, pools)
+    shield, mana = (top > 0 and low > 0 for top, low in ((pools.max_energy_shield, p.low[2]), (pools.max_mana, p.low[1])))
+    out = {"with_energy_shield": None, "at_the_end": None, "energy_shield_holds": shield, "mana_holds": mana, "sustained": sustained}
+    if plan["cycle"] is None:
+        return {**out, "energy_shield_holds": None, "mana_holds": None}
+    if pools.max_energy_shield:
+        out["with_energy_shield"] = _average(plan, rec, energy_shield=True, mana=pools.max_mana > 0, life="")
+    return {**out, "at_the_end": _average(plan, rec, energy_shield=shield, mana=mana, life="")}
 
 
 READER = "combat/dot_taken.py (opt-in damage over time taken, ClientScorer.score_dot_taken)"
