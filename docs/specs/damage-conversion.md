@@ -70,7 +70,7 @@ already does that, so nothing was added. Hit totals: 0x27ba8c0, 0x27bab00, 0x27b
 
 ## Check against the translated formulas
 
-`scripts/check_damage_conversion_formulas.py` evaluates the client's own totals (the formula files of #374) and compares them with the model. 157 stats are equal one
+`scripts/check_damage_conversion_formulas.py` evaluates the client's own totals (the formula files of #374) and compares them with the model. 159 stats are equal one
 by one with their gates on, 26 are read by no formula, and 3000 random builds of unconditional stats give the same 25 cells (0 differ). It lists 5 as different:
 four count in raw units where the model takes whole steps, and in one (Heat) other gated terms of the client are on at the same time.
 
@@ -100,4 +100,20 @@ Stats of socketed runes and soul cores are read from the core, also where the le
 | "Penetrate infinite Resistance" is 1000000 down to the usual floor | modeled |
 | An admitted support uses the cost multiplier of the support catalog v4 | modeled |
 
-A stat with a condition counts when the condition is declared (`combat.uptime` words); the coverage map lists it as declared or conditional.
+## Conditions
+
+`score_uptime` answers the conditions of these stats. The ones added for them are in `combat/conversion_states.py`:
+
+| Condition | From | Client |
+|---|---|---|
+| while missing Runic Ward | `combat.ward` | `missing_ward`: a maximum above 0 and not full (0x27aefb0) |
+| per 50 Runic Ward Cost | the skill's own Ward cost, no cost modifiers: partial | trunc(cost / 50) (0x2661670) |
+| per 3 Life Cost, per 20 Life cost, Spells which cost Life | Life cost of a use, opt-in mana model: partial | trunc(cost / 3) (0x2661f10), trunc(cost / 20) and cost above 0 (0x265fb30) |
+| against Electrocuted Enemies | elemental model | text |
+| per 1% Chill Magnitude on enemy | elemental model: average magnitude times the share of time Chilled, whole percent (model choice, a lower bound): partial | text |
+| per N Intelligence, Unarmed | the total; the value is the divisor. Partial: the hit model has no Unarmed attack | trunc(Int / value) (0x265ff70) |
+| Readied, ground under the player, consumed Frenzy Charge, Empowered Skills, whirlwind and blade kinds, Walking Calamity, Heat, sacrificed Minion, all Shaper or Elder Items | `Scenario.declared` | |
+| Spirit Charges, Shaper Items, Sacrificial Flames, different Grenades, tenths of Mana missing | `Scenario.counts` | trunc(tenths x value / 100) for Mana (0x265fb30) |
+
+Not answered: "while you have a Totem" (#333), "per Undead Minion" (#330), Glory skills used (#375), "per Curse on target" (#368), "for Sand Disks" (#379), "if one of your
+Minions has Revived Recently" (#330), "per Rune Socketed" (only on a stat that is partial anyway).

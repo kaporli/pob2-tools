@@ -648,7 +648,7 @@
    "dps": null,
    "of_bare": null,
    "reasons": [
-    "hit: a skill takes one support of the category BreachLineage: SupportEshsRadiancePlayer, SupportTulsStillnessPlayer, SupportXophsPyrePlayer"
+    "hit: a skill takes one support of the category BreachLineage: SupportEshsRadiancePlayer, SupportTulsStillnessPlayer"
    ],
    "rule": "client-score/1+socketables+conversion",
    "status": "refused"

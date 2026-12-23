@@ -282,3 +282,46 @@ def test_the_recorded_evidence_is_read_without_caring_about_line_endings():
     import json
     root = Path(__file__).resolve().parents[2] / "docs" / "evidence" / "CONDITIONS-357"
     assert json.loads((root / "count-rows.json").read_text(encoding="utf-8"))["rows"]
+
+
+# Every client wording with a cap on a counted total, with the value its node, mod or soul core has in the client.
+CAPPED = (
+    ('per 15 Spirit, up to a maximum of 40% Other Modifiers to Movement Speed except', 1),
+    ('per 20 Dexterity, up to a maximum of 12%', 1),
+    ('for each time you have Hit an Enemy Recently, up to 50%', 5),
+    ('per Combo consumed, up to 40%', 8),
+    ('per Impale on them up to 20%', 2),
+    ('for each Hazard triggered in the last 8 seconds, up to 50%', 10),
+    ('for each Minion in your Presence, up to a maximum of 80%', 5),
+    ('for When you Shapeshift to Human form, per second you were Shapeshifted, up to a maximum of 80%, for 8 seconds', 10),
+    ('per Ignite you have inflicted Recently, up to a maximum of 200%', 10),
+    ('per Impale you have extracted in the past 8 seconds, up to 40%', 4),
+    ('for each Minion in your Presence, up to a maximum of 40%', 5),
+    ('per Hazard Triggered in the past 8 seconds, up to 30%', 10),
+    ('per Hazard Triggered in the past 8 seconds, up to 30%', 10),
+    ('per 600 Evasion Rating, up to 75%', 1),
+    ('for Enemies Ignited by you permanently for each second they have ever been Ignited by you, up to a maximum of 10%', 1),
+    ("for each time you've been Hit by an Enemy Recently, up to 100%", 10),
+    ('per 2% of maximum Runic Ward lost from Hits Recently, up to 100% more', 1),
+)
+
+
+def test_the_cap_is_on_the_total():
+    """The client's min(count x value, cap). With every value the client has the cap is a whole number of steps, so no result moved."""
+    from pob2opt.combat import modifiers
+    for wording, value in CAPPED:
+        cap = int(modifiers.CAP.search(wording)[1])
+        for v in (value, 7, 9):
+            for n in range(2 * cap):
+                factor = modifiers.resolve({"requires": (wording,), "value": v}, frozenset(), {wording: n})[1]
+                got = modifiers.times(v, factor)
+                assert got == min(n * v, cap) and type(got) is int
+        assert cap % value == 0
+
+
+def test_a_capped_row_reaches_the_hit_as_an_int():
+    from pob2opt.combat import modifiers
+    row = {"source": "passive:1", "name": "Damage", "kind": "INC", "value": 15, "requires": ("per Combo consumed, up to 40%",), "tags_required": (),
+           "tags_excluded": (), "keywords_required": (), "damage_types": None, "stat": "x"}
+    b = modifiers.bucket([row], frozenset({"Hit", "Attack"}), True, counts={"per Combo consumed, up to 40%": 3})
+    assert [v for v, _ in b.inc] == [40] and type(b.inc[0][0]) is int

@@ -77,7 +77,7 @@ def _sum(rows, names, kind, conditions, counts):
             if why:
                 left.append((r["source"], r["name"], why))
             else:
-                total += r["value"] * factor
+                total += modifiers.times(r["value"], factor)
     return total, left
 
 

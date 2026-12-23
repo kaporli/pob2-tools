@@ -5,7 +5,8 @@
 For every stat of `catalog.damage_conversion.VOCAB`: it exists in `Stats`, and one of the client's own conversion, gain or
 penetration functions loads it or its main hand twin (`mov edx, <index>` inside `RANGES`). The others are listed in `PRESENCE_ONLY`
 and `TEXT_ONLY`: no such function computes with them, so their rule comes from the client's description text. The method and its
-limits are those of scripts/exe_stat_loads.py. Read only.
+limits are those of scripts/exe_stat_loads.py. `UNREAD` holds stats outside the vocabulary for which no load may exist anywhere in the
+executable, by index or by name. Read only.
 """
 import argparse
 import json
@@ -33,6 +34,8 @@ RANGES = {
 # These only answer "does the attacker have a stat that depends on the target".
 PRESENCE = ((0x27AACA0, 0x27AC680), (0x27A5500, 0x27A56A0))
 
+UNREAD = ("physical_damage_from_hits_%_taken_as_random_element", "chaos_damage_from_hits_%_taken_as_random_element")  # #316
+
 
 def twins(path):
     """{stat: its main hand twin} from the `MainHandAlias_Stat` column."""
@@ -53,7 +56,8 @@ def main(argv=None):
     ap.add_argument("--stats", type=Path, required=True)
     args = ap.parse_args(argv)
     index, twin = stat_indices(args.stats), twins(args.stats)
-    va, text = text_section(args.exe.read_bytes())
+    raw = args.exe.read_bytes()
+    va, text = text_section(raw)
     bad, found = [], dict.fromkeys(RANGES, 0)
     for stat in VOCAB:
         if stat not in index:
@@ -67,6 +71,12 @@ def main(argv=None):
         listed = "presence" if stat in PRESENCE_ONLY else "text" if stat in TEXT_ONLY else "computed"
         if kind != listed:
             bad.append(f"{stat}: listed as {listed}, the scan says {kind} {sorted(map(hex, loads))[:6]}")
+    for stat in UNREAD:
+        loads = scan(va, text, index[stat])[1] if stat in index else ["not in Stats"]
+        named = any(stat.encode(code) in raw for code in ("ascii", "utf-16-le"))
+        print(f"{stat} [{index.get(stat)}]: loads {loads or 'none'}, name in the file: {'yes' if named else 'no'}")
+        if loads or named:
+            bad.append(f"{stat}: listed as unread")
     for name, n in found.items():
         print(f"{n:4d} stats loaded by: {name}")
     print(f"{len(VOCAB)} stats, {len(PRESENCE_ONLY)} only tested for presence, {len(TEXT_ONLY)} loaded by none of these, {len(bad)} differ from the lists")
