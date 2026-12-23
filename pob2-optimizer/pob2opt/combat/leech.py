@@ -1,5 +1,5 @@
 """Leech, recovery on hit and on kill, and regeneration of a build (#354). Opt-in: nothing calls it unless
-`ClientScorer(leech=)` is given a `catalog.leech/1` snapshot; `survival["recovery"]` then carries its report and the survival
+`ClientScorer(leech=)` is given a `catalog.leech/2` snapshot; `survival["recovery"]` then carries its report and the survival
 timeline uses its rates.
 
 Client data only: the KeywordPopups text of Leech, the damage cap and the monster Leech Resistance, Character.ot and GameConstants for

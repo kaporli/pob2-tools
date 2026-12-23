@@ -511,7 +511,7 @@ class ClientScorer:
         if sustain is not None:
             leech = leech if leech is not None else sustain.leech
             flasks = flasks if flasks is not None else sustain.flasks
-        self.leech = leech  # #354, opt-in: a catalog.leech/1 snapshot (leech, regeneration, recovery on hit and kill in the survival)
+        self.leech = leech  # #354, opt-in: a catalog.leech/2 snapshot (leech, regeneration, recovery on hit and kill in the survival)
         self.leech_scenario = leech_scenario if leech_scenario is not None else leech_module.Scenario()
         # #298 (opt-in): the skill charges snapshot lets a build carry a charge method (`Build.charges`).
         self.charges = charges

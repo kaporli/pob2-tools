@@ -14,12 +14,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import p09_reference_run as ref  # noqa: E402
 
 from pob2opt.catalog import action_stats, leech  # noqa: E402
-from pob2opt.combat import enemy_presets  # noqa: E402
-from pob2opt.combat.skill_timing_mods import BASE_LIFE, PAID_POOLS  # noqa: E402
+from pob2opt.combat import enemy_presets, skill_timing_mods as tm  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
-COSTS = {s for s in PAID_POOLS if "cost_life" in s or "gain" in s} | {BASE_LIFE}
+COSTS = {*tm.CONVERT, *tm.GAIN_LIFE, *tm.GAIN_ES, tm.BASE_LIFE}  # stats that make a skill pay Life or Energy Shield
 
 
 def main(argv=None):
@@ -52,7 +51,8 @@ def main(argv=None):
             print(name, rows[name])
             continue
         m, r = out.survival["mana"], out.survival["recovery"]
-        rows[name] = {"status": out.status, "stats": sorted([s, v] for _, s, v in sc.raw_stats(cs.Build("Witch", 90, "ArcPlayer", 20, nodes=nodes)) if s in COSTS),
+        build = cs.Build("Witch", 90, "ArcPlayer", 20, nodes=nodes, supports=supports)
+        rows[name] = {"status": out.status, "stats": sorted([s, v] for _, s, v in sc.raw_stats(build) + sc._cost_rows(build) if s in {*COSTS, *action_stats.COST}),
                       "mana": m["cost_per_use"], "life": m["life_cost_per_use"], "energy_shield": m["energy_shield_cost_per_use"],
                       "life_cost_per_s": m["life_cost_per_second"], "energy_shield_cost_per_s": m["energy_shield_cost_per_second"],
                       "life_gain_per_s": r["life_per_s"], "life_sustain": r.get("life_sustain"), "energy_shield_sustain": r.get("energy_shield_sustain"),
