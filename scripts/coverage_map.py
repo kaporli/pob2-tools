@@ -671,6 +671,36 @@ REFILED = tuple((re.compile(rx), family) for rx, family in (
 ))
 
 
+# Stat ids the display words of the light family match (`display`, `dummy`, `visual`, `light_radius`) that state a combat rule in their text or feed one
+# in the executable: the family that owns them, whatever their status. First match wins. What stays has no combat number or no known rule (#377).
+LIGHT_FAMILY = "light, visuals and other utility"
+NOT_LIGHT = tuple((re.compile(rx), family) for rx, family in (
+    (r"^display_passive_attribute_text$|travellers_wisdom", "attributes and requirements"),
+    (r"^dummy_display_dart_traps$", "traps and mines"),
+    (r"^local_display_(aura_(?!allies_have_increased_item_rarity)|nearby_|socketed_(non_)?curse_)|^disable_blessing_skills", "auras, buffs and reservation"),
+    (r"^local_display_socketed_spells_|^lightning_burst_display$", "projectiles, chain and fork"),
+    (r"number_of_totems_in_formation$", "totems, ballistae and banners"),
+    (r"^local_display_socketed_warcry_", "curses, marks and warcries"),
+    (r"^(local_)?display_(trigger|cast_|abberaths)|^local_display_(attack_with|fire_burst|manifest|molten_burst|raise_spider|"
+     r"summon_raging|use_level)", "triggers and meta skills"),
+    (r"^local_display_gain_power_charge|charge_generator_buff_display$", "charges and resource economy"),
+    (r"summon_harbinger|petrification_statue$|illusory_warp_level$|jewel_slot$|character_start_point$|oracle_only_passives_display$|"
+     r"^dummy_display_weaponmaster_", "granted skills and slots"),
+    (r"^local_weapon_implicit_hidden_%", "penetration and conversion"),
+    (r"^local_weapon_implicit_hidden_added|facebreaker", "damage scaling and elemental rules"),
+    (r"^local_hidden_no_energy_shield$", "life, mana and energy shield pools"),
+    (r"cooldown|^display_attack_time_|^cyclone_blood_wave_scale", "skill timing: cooldown, duration, speed, cost"),
+    (r"^display_charge_speed_is_move_speed$", "movement and travel"),
+    (r"^dodge_roll_", "block, parry and active defence"),
+    (r"dual_wielding$|^display_thrown_weapon_", "accuracy, hit chance and weapon rules"),
+    (r"^display_causes_shockwave|^light_radius_.*_apply_to_area", "area, range and geometry"),
+    (r"^display_fake_attack_hit_ignite$|light_radius_.*_ignite", "ignite and burning"),
+    (r"^display_fake_attack_hit_(gas_)?poison$", "bleeding and poison"),
+    (r"^display_skill_deals_thorns|elemental_damage_taken|^base_physical_damage_reduction_rating_no_display$", "damage taken, reflect and thorns"),
+    (r"number_of_blade_pillars", "skill-specific parameters"),
+))
+
+
 def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
@@ -682,6 +712,8 @@ def family_of(stat, text=""):
                 name = next((owner for moved, owner in NOT_SHOCK if moved.search(hay)), name)
             elif name == CONVERSION:
                 name = next((owner for moved, owner in REFILED if moved.search(stat)), name)
+            elif name == LIGHT_FAMILY:
+                name = next((owner for moved, owner in NOT_LIGHT if moved.search(stat)), name)
             return name, FAMILY_PACKAGE[name]
     return OTHER
 
