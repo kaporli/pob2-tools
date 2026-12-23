@@ -24,7 +24,7 @@ from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
 POPUPS = {  # only the fragments the parser matches, the rest is ours
-    "Warcry": "They count enemy [Power] within their area and [Empowered|Empower] your subsequent Melee [Attack|Attacks].",
+    "Warcry": "A shout sums enemy [Power], then helps subsequent Melee [Attack|Attacks].",
     "Power": "By rarity.\r\nNormal: 1\r\nMagic: 2\r\nRare: 5\r\n\r\nUnique monsters always have 20 Power. Players have one.",
     "Slow": "They are multiplicative.\r\n15% less for Magic\r\n30% less for Rare\r\n50% less for Unique\r\nThe floor: never below 25% of it.",
     "Intimidate": "The target has 10% increased damage taken, and has 10% reduced damage dealt.",
@@ -34,9 +34,9 @@ POPUPS = {  # only the fragments the parser matches, the rest is ours
 CRY_CSD = '''description
 	2 warcry_empowers_per_X_monster_power warcry_empowers_per_X_monster_power_mp_cap
 	3
-		# # table_only "Enemy [Power] required per [Empowered] [Attack] (max)@{0} ({1})"
-		1 # "[Empowered|Empowers] one [Attack] per enemy [Power] in\\nrange, counting up to {1} [Power]"
-		# # "[Empowered|Empowers] one [Attack] per {0} enemy [Power] in\\nrange, counting up to {1} [Power]"
+		# # table_only "table line {0} ({1})"
+		1 # "one [Attack] per point,\\nat most {1}"
+		# # "one [Attack] per {0} points,\\nat most {1}"
 '''
 STATS = ["curse_delay_duration_ms", "base_skill_effect_duration", "base_skill_buff_total_armour_-_to_grant", PER := "warcry_empowers_per_X_monster_power",
          "warcry_empowers_per_X_monster_power_mp_cap", "active_skill_base_area_of_effect_radius", "cannot_be_empowered_by_warcries",
@@ -60,10 +60,12 @@ def tables():
           {"Id": "ShieldPlayer", "IsSupport": False, "StatSet": 2, "AdditionalStatSets": [], "ActiveSkill": 2, "CastTime": 1000}]
     gel = [{"GrantedEffect": 1, "Level": 20, "Cooldown": 8000, "StoredUses": 1}]
     t = lambda *n: [TYPES.index(x) for x in n]  # noqa: E731
-    active = [{"Id": "vuln", "DisplayedName": "Vulnerability", "ActiveSkillTypes": t("Spell", "AppliesCurse"), "StatDescription": "vuln.csd"},
-              {"Id": "cry", "DisplayedName": "Infernal Cry", "ActiveSkillTypes": t("Warcry"), "StatDescription": "cry.csd"},
-              {"Id": "shield", "DisplayedName": "Shield", "ActiveSkillTypes": t("Attack", "Melee"), "StatDescription": "shield.csd"}]
+    active = [{"Id": "vuln", "DisplayedName": "Vulnerability", "ActiveSkillTypes": t("Spell", "AppliesCurse"), "StatDescription": "vuln.csd", "Description": ""},
+              {"Id": "cry", "DisplayedName": "Infernal Cry", "ActiveSkillTypes": t("Warcry"), "StatDescription": "cry.csd",
+               "Description": "[Empowered|Empowering] subsequent [Melee|Melee] [Attack|Attacks]"},
+              {"Id": "shield", "DisplayedName": "Shield", "ActiveSkillTypes": t("Attack", "Melee"), "StatDescription": "shield.csd", "Description": ""}]
     return {"Stats": [{"Id": n} for n in STATS], "ActiveSkillType": [{"Id": n} for n in TYPES], "GrantedEffects": ge,
+            "GrantedEffectQualityStats": [{"GrantedEffect": 1, "Stats": [ix[PER]], "StatsValuesPermille": [-50]}],
             "GrantedEffectsPerLevel": gel, "GrantedEffectStatSets": sets, "GrantedEffectStatSetsPerLevel": per, "ActiveSkills": active}
 
 
@@ -81,6 +83,8 @@ def test_the_snapshot_keeps_curse_and_warcry_skills_with_their_levels_cast_time_
                                                                           "base_skill_buff_total_armour_-_to_grant": 19210}
     cry = snap["skills"]["InfernalCryPlayer"]
     assert cry["levels"]["20"]["cooldown_ms"] == 8000 and cry["levels"]["20"]["stored_uses"] == 1 and cry["empowers"] == "Attack"
+    assert cry["quality"] == {PER: -50} and cry["any_attack"] is False and snap["aftershock_final"] == {}
+    assert cw.any_attack("[Empowered|Empowering] subsequent [Attack|Attacks]")
     assert snap["cannot_be_empowered"] == ["ShieldPlayer"]  # an implicit stat of the skill's stat set
     assert snap["power"] == {"normal": 1, "magic": 2, "rare": 5, "unique": 20}
     assert snap["warcry"] == {"counts": "Power", "empowers": "Melee"}
@@ -429,15 +433,19 @@ def test_power_counts_the_declared_enemies_in_the_radius_by_rarity():
     assert W.radius({"active_skill_base_area_of_effect_radius": 40}, [("p", "warcry_skill_area_of_effect_+%", 44)])[0] == 48
 
 
+def sure(n):
+    return ((n, F(1)),)
+
+
 def test_empowered_count_is_power_over_x_with_the_cap_the_minimum_and_the_additional_attacks():
     stats = {PER: 10, "warcry_empowers_per_X_monster_power_mp_cap": 50}
-    assert W.empowered(stats, [], 2900)[0] == 2              # 29 Power / 10
-    assert W.empowered(stats, [], 9000)[0] == 5              # capped at 50 Power
-    assert W.empowered(stats, [], 500)[0] == 0
-    assert W.empowered({**stats, "warcry_minimum_benefit_if_monster_power_present": 1}, [], 500)[0] == 1
+    assert W.empowered(stats, [], 2900)[0] == sure(2)              # 29 Power / 10
+    assert W.empowered(stats, [], 9000)[0] == sure(5)              # capped at 50 Power
+    assert W.empowered(stats, [], 500)[0] == sure(0)
+    assert W.empowered({**stats, "warcry_minimum_benefit_if_monster_power_present": 1}, [], 500)[0] == sure(1)
     rows = [("passive:1", "warcry_empowers_next_x_melee_attacks", 1), ("passive:2", "chance_to_gain_3_additional_exerted_attacks_%", 25)]
-    count, parts, used = W.empowered(stats, rows, 2900)
-    assert count == F(2) + 1 + F(3, 4) and parts["chance_of_3_expected"] == F(3, 4) and len(used) == 2
+    counts, parts, used = W.empowered(stats, rows, 2900)
+    assert counts == ((3, F(3, 4)), (6, F(1, 4))) and parts["chance_of_3_expected"] == F(3, 4) and len(used) == 2
 
 
 def test_warcry_speed_and_cooldown_follow_the_client_rules():
@@ -452,14 +460,15 @@ def test_minimum_power_kept_empowerments_and_bypassed_cooldown():
     assert W.scaled_power(0, [("passive:1", "warcries_have_minimum_10_power", 1)])[0] == 1000
     assert W.scaled_power(2900, [("passive:1", "warcries_have_minimum_10_power", 1)])[0] == 2900
     stats = {PER: 10, "warcry_empowers_per_X_monster_power_mp_cap": 50}
-    assert W.empowered(stats, [("item:x", "chance_for_exerted_attacks_to_not_reduce_count_%", 20)], 4000)[0] == 5  # 4 / 0.8
-    with pytest.raises(ValueError, match="no cycle"):
-        W.empowered(stats, [("item:x", "chance_for_exerted_attacks_to_not_reduce_count_%", 100)], 4000)
+    for chance, kept in ((20, 20), (100, 100), (130, 100)):
+        counts, parts, used = W.empowered(stats, [("item:x", "chance_for_exerted_attacks_to_not_reduce_count_%", chance)], 4000)
+        assert counts == sure(4) and parts["kept_chance"] == kept and len(used) == 1
     assert W.cooldown_us(8000, 1, [("passive:2", "warcries_bypass_cooldown", 1)])[0] == 0
     chained = W.rotation(F(8, 10), F(0), 4, F(2))
     assert chained["cycle_s"] == F(28, 10) and chained["empowered_share"] == 1
+    assert W.rotation(F(8, 10), F(0), 0, F(2))["warcry_time_share"] == 1  # nothing but shouting: `score_warcry` does not use it
     with pytest.raises(ValueError, match="no cycle"):
-        W.rotation(F(8, 10), F(0), 0, F(2))
+        W.rotation(F(0), F(0), 0, F(2))
     assert C.duration_ms(9000, [("passive:3", "curses_never_expire", 1)])[0] == 2 ** 31 - 1
 
 
@@ -482,7 +491,7 @@ def melee(s):
 def test_score_warcry_mixes_plain_and_empowered_uses_by_the_rotation():
     s = melee(curse_scorer())
     layout = G.Layout(tuple(G.Place(f"t{i}", 10 * i, 0, 1) for i in range(4)))
-    sc = W.Scenario(("InfernalCryPlayer", 20), layout, {"t0": "rare", "t1": "rare", "t2": "rare", "t3": "rare"})
+    sc = W.Scenario(("InfernalCryPlayer", 20), layout, {"t0": "rare", "t1": "rare", "t2": "rare", "t3": "rare"}, forced=True)
     got = s.score_warcry(build(), bare(), sc)
     assert got.status == "scored" and got.rule.endswith("+warcry")
     w = got.warcry
@@ -515,8 +524,20 @@ def test_a_skill_is_claimed_only_for_the_stats_its_score_reads():
     assert set(got) == {"base_skill_buff_total_armour_-_to_grant", "curse_delay_duration_ms"} and set(part) == {C.LEVEL_CAP}
     assert cm.curse_warcry_skill_claims(["AppliesCurse"], ["curse_delay_duration_ms"]) == ({}, {})  # no enemy effect the model reads
     got, part = cm.curse_warcry_skill_claims(["Warcry"], [PER, W.RADIUS, "warcry_intimidate_for_ms"])
-    assert got == {} and set(part) == {PER, W.RADIUS} and "Melee" in part[PER][1]
+    assert got == {} and set(part) == {PER, W.RADIUS} and part[PER][1] == W.SOME
+    for own, why in ((next(iter(W.GAIN)), W.IN_RANGE), (W.AFTERSHOCKS, W.STUNNED)):
+        got, part = cm.curse_warcry_skill_claims(["Warcry"], [PER, W.RADIUS, own, "base_skill_effect_duration"])
+        assert got == {} and set(part) == {PER, W.RADIUS, own} and part.pop(W.RADIUS)[1] == W.AREA
+        assert {r[1] for r in part.values()} == {why} <= set(W.DECLARED_REASONS)
     assert cm.curse_warcry_skill_claims(["Warcry"], [W.RADIUS]) == ({}, {})  # refused by score_warcry
+
+
+def test_the_modifiers_of_every_warcry_count_the_warcries_scored():
+    fire, shout = {"id": "FirePlayer", "types": ["Warcry"], "stats": [next(iter(W.GAIN))]}, {"id": "ShoutPlayer", "types": ["Warcry"], "stats": []}
+    modeled, partial = W.claims([fire, shout, {"id": "Hit", "types": ["Attack"], "stats": []}])
+    assert not modeled and partial[W.COOLDOWN][1] == "scored for 1 of 2 warcries (not Shout)"
+    modeled, partial = W.claims([fire, {**shout, "unused": True}])
+    assert W.COOLDOWN in modeled and set(partial) == {W.KEEP}  # other skills also empower attacks
 
 
 def test_a_warcry_belongs_to_its_own_family_not_to_the_triggers():

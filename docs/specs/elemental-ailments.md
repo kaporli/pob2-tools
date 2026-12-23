@@ -3,8 +3,8 @@
 Parent #80, #23; extends the ailment layer of `docs/specs/ailments.md` (#315, #328). With the opt-in
 `ClientScorer.score_elemental(build, enemy, scenario)` (`scenario` is a `combat.elemental.Scenario`) the hit score gains the effects of the four
 elemental ailments: the damage taken multiplier (shock and the damage electrocuted enemies take), the enemy's action speed (chill), its downtime
-(freeze and electrocute) and the enemy's hit rate in the survival numbers. `score()`, `score_ailments()` and every pinned digest are unchanged. The
-snapshot `catalog.elemental_ailments/1` exists only when given to `from_client(..., hashes={..., "elemental": H})`; rule id `client-score/1+elemental`.
+(freeze and electrocute) and the enemy's hit rate in the survival numbers; and what the enemy's hits do to the player (shock, chill, freeze). `score()`, `score_ailments()` and every pinned digest are unchanged. The
+snapshot `catalog.elemental_ailments/2` exists only when given to `from_client(..., hashes={..., "elemental": H})`; rule id `client-score/1+elemental`.
 Evidence: `docs/evidence/elemental-ailments/`. What remains is at the end.
 
 ## What is client data
@@ -16,8 +16,12 @@ Evidence: `docs/evidence/elemental-ailments/`. What remains is at the end.
 | Chill: cold hits chill without a chance; magnitude from the damage over the Ailment Threshold, minimum 30 percent (smaller chills are ignored), default maximum 50; 8 seconds (2 on players) | Chill popup; `ChillEffectMultiplier` 100, `ChillMaxEffect` 50, `BaseChillDuration` 8 |
 | Chill effect on the enemy: `action_speed_+%_final_from_chill`; Shock: `base_damage_taken_+%_from_shock` | BuffDefinitions rows `chilled`, `shocked` (merge mode 13) |
 | Freeze: cold damage builds Freeze up, 100 percent freezes (the target cannot move or act); 4 seconds (2 on players); consumed 1 more time from Rare and 2 from Unique enemies | Freeze, Frozen popups; `FreezeDuration` 4000/1000, `FreezeDurationPlayer`; rows `frozen` |
-| Electrocute: only lightning from skills or effects that allow it builds Electrocution; 5 seconds; same consume counts | Electrocute popup; `ElectrocuteDuration` 5000 (milliseconds, divisor 1) |
-| Buildup per hit uses `FreezeDamageScale` 2.1 and `ElectrocuteDamageScale` 1.7 over the monster's Poise Threshold | GameConstants; DefaultMonsterStats `PoiseThreshold` (level 82: 236905). The use of the constants as scale over that column is an engine model choice (below) |
+| Electrocute: only lightning from skills or effects that allow it builds Electrocution; same consume counts. Duration: choice 6 | Electrocute popup |
+| Buildup per hit uses `FreezeDamageScale` 2.1 and `ElectrocuteDamageScale` 1.7 over the monster's Poise Threshold | GameConstants; DefaultMonsterStats `PoiseThreshold` (level 82: 236905); the executable multiplies the hit's share of the threshold by the scale (below) |
+| Every Freeze makes the next buildup 500 percent harder for 14 seconds, every Electrocute for 15 seconds | `FreezeThresholdModifier` 500, `FreezeModifierDuration` 14, `ElectrocuteThresholdModifier` 500, `ElectrocuteModifierDuration` 15; use read from the executable (below) |
+| Poise Threshold by rarity: Magic 26, Rare 125, Unique 500 percent more; per additional player 50 percent, and 10, 30, 85 more on Magic, Rare, Unique | the monster rarity modifiers in `Mods` (`poise_threshold_+%_final_from_rarity`, `poise_threshold_+%_final_per_additional_player`); Monster.ot |
+| Buildup decay: monster 5 percent a second after 8 seconds without buildup, character 50 percent after 2 seconds | Monster.ot, Character.ot `poise_decay_delay_ms`, `poise_decay_%_per_second` |
+| Player's Ailment Threshold: half of maximum Life | `PlayerAilmentThresholdLifeFactor` 0.5; use read from the executable |
 | Primed at 40 percent buildup (Magic 50, Rare 60, Unique 70) | PrimedFreeze, PrimedElectrocution popups |
 | Drenched: 50 percent more chance to Shock, 25 percent more Freeze buildup | Drenched popup; `DrenchedShockChanceMultiplier`, `DrenchedFreezeBuildupMultiplier` |
 | Modifiers to Ailment Application apply to Shock chance and to Freeze and Electrocution buildup | AilmentApplication popup |
@@ -27,91 +31,113 @@ Evidence: `docs/evidence/elemental-ailments/`. What remains is at the end.
 | Jolt: 5 percent more lightning damage taken for the Electrocute duration | Jolt popup |
 | Strongest instance of a debuff applies unless stated | Debuff popup (parsed; the qualifier is required) |
 | Ailment Threshold per monster level | DefaultMonsterStats `AilmentThreshold` (level 82: 71303) |
-| Stat vocabulary: 43 stats, each must exist in `Stats`, English text kept | `catalog/elemental_ailments.py` `VOCAB` |
+| Stat vocabulary, each must exist in `Stats`, English text kept | `catalog/elemental_ailments.py`: `VOCAB` (what the build inflicts), `SELF_VOCAB` (what the player suffers), `SCOPE`, `LOCAL`, `CONDITION` (when a stat applies) |
+| The skills' own ailment stats, per level and part | the skill stat sets (`skills` of the snapshot) |
 
-## Engine rules (all in exact fractions, `combat/elemental.py`)
+## Engine rules (`combat/elemental.py`)
 
-* **Shock** per hit: `(lightning damage x ShockChanceMultiplier / threshold + base chance) x (1 + increases) x (more if Drenched)`, capped at 100
-  (`always_shock` is 100). Pre-mitigation damage ("dealt", as for ignite). Magnitude `20 x (1 + shock, non-damaging and elemental magnitude increases)`,
-  at least `shock_minimum_damage_taken_increase_%`. Time on the enemy: `1 - (1 - p) ^ (hits landing in one duration)`; damage taken multiplier
-  `1 + uptime x magnitude`.
-* **Chill** per hit: `ChillEffectMultiplier x cold damage / threshold x (1 + increases)`, ignored below 30, at most 50 (the minimum of
-  `chill_minimum_slow_%` lifts a smaller chill instead of ignoring it). The strongest chill of the hits in one duration applies (normal and crit hits
-  are two classes). Enemy action speed `1 - time-averaged magnitude`.
-* **Freeze** per hit: `FreezeDamageScale x cold damage / (Poise Threshold) x 100` percent of the bar, times `1 + (freeze buildup + ailment chance
-  increases)`, times the final more multipliers and Drenched. The bar fills in `ceil(100 / buildup per hit)` hits; then the target is frozen for
-  `4 s x (1 + freeze duration increases)`. Downtime `duration / (duration + time to fill)`.
-* **Electrocute**: the same with 1.7, 5 seconds and only the damage that `all_damage_can_electrocute` or `base_lightning_damage_can_electrocute`
-  allows; `Scenario.impale_explosions` adds explosions per second (40 percent of the stored damage, 800 percent more buildup), then the bar fills
-  continuously. Electrocuted enemies take `electrocuted_enemy_damage_taken_+%` for the share of time they are electrocuted.
-* **Effects**: damage taken multiplier = shock x electrocute; downtime = `1 - (1 - freeze) x (1 - electrocute)` (independent); enemy output factor
-  = `(1 - downtime) x action speed`. The score's `dps` is the hit `dps x damage taken multiplier`. In the survival numbers the enemy hit rate is
-  multiplied by the output factor (`ElementalScore.survival`: time to death and survives, the community values beside them).
+* **Increased and more**: chance, magnitude, duration and buildup are each `base x (1 + sum of increased) x (1 + more) x ...` with every more multiplier on its
+  own. +50 percent increased and 30 percent more is x 1.95.
+* **Shock** per hit: `(lightning damage x ShockChanceMultiplier / threshold + base chance) x (1 + increases) x (more: Drenched, the skill's final)`,
+  capped at 100 (`always_shock` is 100). The more multipliers also apply inside the base chance, as in the client (0x277e940, then 0x2812510). The damage is the one after the enemy's mitigation. Magnitude `20 x (1 + increases) x finals`, at least
+  `shock_minimum_damage_taken_increase_%`. Hit and crit are two classes of magnitude. Time on the enemy: `1 - (1 - p) ^ n` for the n hits of one duration, averaged over the two
+  whole numbers around it.
+* **Chill** per hit: `ChillEffectMultiplier x cold damage / threshold x (1 + increases) x finals` on the mitigated damage, ignored below 30, at most 50 (the
+  minimum of `chill_minimum_slow_%` lifts a smaller chill instead of ignoring it). The strongest chill of the hits in one duration applies. Enemy action
+  speed `1 - time-averaged magnitude`.
+* **Freeze** per hit: `FreezeDamageScale x cold damage / Poise Threshold x 100` percent of the bar, times `1 + (freeze buildup + elemental ailment chance
+  increases)`, times the finals and Drenched. Poise Threshold = the level's row x the monster's own percent x rarity x players x `threshold_inc`.
+* **Electrocute**: the same with 1.7 and only the damage that `all_damage_can_electrocute`, `local_all_damage_can_electrocute` or
+  `base_lightning_damage_can_electrocute` allows; `Scenario.impale_explosions` adds explosions per second (40 percent of the stored damage, 800 percent
+  more buildup), each a whole event beside the hits.
+* **The two bars** (`combat/poise_bar.py`): the bar triggers at 100 percent and starts again at 0. Each trigger adds 500 percent to one list that both bars
+  read, for 14 or 15 seconds from the trigger. The buildup of a hit is divided by `1 + the sum of the list`. A bar does not build while its own state is
+  held. The bars are followed hit by hit over 40000 hits or 4000 triggers: a hit lands, crits, freezes outright or is avoided as a whole. The first fifth is
+  left out. Results: events per second, share of time held, share of time either holds.
+* **A helpful stat can lower the result with two bars.** Freeze and Electrocute make each other harder, and they overlap when they trigger together. With
+  equal bars at one hit a second, 23.5 percent a hit gives 36 percent of the time frozen or electrocuted, 24 percent gives 22: both then fill on the same hits.
+  This follows from the client's shared list and whole hits. With misses, crits and different buildups the two fall out of step and the drop is smaller. One bar alone
+  has no such drop.
+* **Damage taken**: shock, electrocute (`electrocuted_enemy_damage_taken_+%`), freeze (`frozen_monsters_take_increased_damage`), chill
+  (`enemies_chilled_by_hits_take_damage_increased_by_chill_effect`) and Jolt are increases weighted by their share of time and added up.
+* **On the player** (`combat/elemental_taken.py`): threshold `(0.5 x Life + flat + a share of Energy Shield) x increases`; Shock and Chill as above with the
+  player durations; the Freeze bar is maximum Life, scale 2, 2 seconds. Avoidance, immunity, self durations, effects and Slowing Potency are read. Shock raises
+  the damage the player takes in the survival numbers; Chill and Freeze lower the player's `dps`.
+* **Effects**: enemy output factor `(1 - downtime) x action speed`. The score's `dps` is the hit `dps x damage taken multiplier x the player's output factor`.
+  In the survival numbers the enemy hit rate is multiplied by the enemy's output factor (`ElementalScore.survival`: time to death and survives, the
+  community values beside them).
 
 ## Model choices (#135)
 
 Not client values; each is a choice of the engine:
 
-1. Buildup per hit is `scale x damage / PoiseThreshold x 100`. **The client does not settle the bar.** The AilmentThreshold popup only says a higher
-   Ailment Threshold lowers Freeze and Electrocute buildup; the Freeze and Electrocute Threshold popups say only that the threshold sets the buildup
-   needed. No readable table or code says which monster column is the base. The engine takes `DefaultMonsterStats.PoiseThreshold` because it is the column
-   the oracle's freeze rows agree with (PoB's table equals it at all 100 levels); that is the only support. `FreezeThresholdModifier` and
-   `ElectrocuteThresholdModifier` (both 500, the same as the Pin and Heavy Stun ones) are captured and not used: applied as a 500 percent factor they
-   would give a bar 5 times the oracle's, and the client states neither their unit nor where they apply (the executable has no reader, below). A threshold
-   increase (`Scenario.threshold_inc`) divides both bars; the client holds no rarity value for it. The Ailment Threshold stays the divisor of shock chance
-   and chill, as the popups say.
+1. **What the server does.** It sends each hit's share of the threshold as one byte per bar. The client multiplies the share by the intermediate Poise Threshold
+   and the scale, and the bar's maximum is `poise_threshold`. Unverified: that the server's share is damage over that same intermediate threshold. The engine assumes it, so
+   the threshold cancels and a hit gives `damage x scale` points. Which damage the server divides (before or after mitigation) is not in the client: the engine
+   takes it after mitigation, as in the Heavy Stun model (#345).
+   Not simulated: the byte has 3 bits of exponent and 5 of mantissa (steps of about 3 percent, smallest share 1/2048), and the points of a hit are rounded to a
+   whole number. How the server rounds the byte is not in the client. A hit far below the threshold can be off by more than 3 percent.
 2. Chill magnitude is `ChillEffectMultiplier` percent of the damage over the threshold. The popup states that it depends on the chilling damage over the
    threshold, with the minimum and maximum; the slope is the model's.
-3. Hits land at a steady rate; the share of time an ailment is on is `1 - (1 - p) ^ n` with n the hits in one duration (one real power, rounded to 12
-   digits). A second Shock or Chill is not modelled.
-4. Freeze and electrocute buildup has no decay (the client states none; `FreezeModifierDuration` 14 s and `ElectrocuteModifierDuration` 15 s are
-   read, their use is not stated), the bar fills in whole hits, and buildup while the ailment is on is not counted. No immunity window after a freeze
-   is applied (no default for `freeze_prevention_ms_when_frozen` in the client files searched).
-5. `freeze_buildup_+%_if_chilled` counts for the share of time the target is chilled by the build's own hits. Increases to ailment application are added
-   to the freeze or electrocute buildup increases (the popup names them; whether they add or multiply is not stated).
-6. Freeze and electrocute downtime are independent; chill slows only while the enemy acts.
-7. Enemy rarity and players (`Scenario.rarity`, `players`) are declared: the enemy profile holds no rarity. The Slow popup's rules are applied to chill, the
+3. Hits come at a steady rate; the share of time an ailment is on is `1 - (1 - p) ^ n` over the hits in one duration (powers rounded to 12 digits). A second Shock or Chill is not modelled.
+4. Hits have no fixed phase to the end of a state or of a modifier: the hit after a trigger comes half to one and a half intervals later (uniform), all others one
+   interval after the last. So one bar gives no jumps from a small change of attack speed or duration. The random numbers are fixed lists of 4096 equally spaced
+   values in a fixed order, so a result repeats exactly; the error against a plain random simulation is below 4 percent in the tests, mostly the simulation's own.
+5. Increases to ailment application are added to the buildup increases (the popup names them; whether they add or multiply is not stated).
+   `hit_damage_electrocute_multiplier_+%` has no reader in the executable (server side); it is used like the freeze one.
+6. An Electrocute lasts 4 seconds before modifiers, 2 on a player: the code outranks the text. 0x221b880 is the only code that starts one. It takes `FreezeDuration` or
+   `FreezeDurationPlayer`, applies the electrocute duration stats (which nothing else reads) and writes the milliseconds into the hit record; the Electrocute handler
+   0x2223d00 starts the state with that time. The popup and `ElectrocuteDuration` say 5 seconds, but that constant has no reader, and the buff
+   `electrocute_display_buff` has neither stats nor a time.
+7. Enemy rarity, players and the monster's own `MonsterVarieties.PoiseThreshold` percent (`Scenario.rarity`, `players`, `poise_percent`) are declared: the
+   enemy profile holds none of them. A boss has several hundred percent, so its Freeze rate is far below a plain Unique's. The Slow popup's rules are applied to chill, the
    only action-speed reduction modelled: 15, 30 and 50 percent less slow effect on Magic, Rare and Unique monsters, 10 percent less for each player beyond the
    first, and never below 25 percent of base speed (all parsed from the popup).
 8. Consume (popup): a debuff the build consumes gives the enemy 1 second of immunity to it. Consumption is declared per ailment
    (`Scenario.consumed`: seconds the ailment lasts before it is consumed); buildup during the immunity is not counted. Without a declaration nothing is consumed.
 9. Jolt (popup): each Electrocute applies a Jolt, 5 percent more lightning damage taken for the Electrocute duration; the lightning share of the hit gets it
    for the electrocute time share (`effects["jolt_multiplier"]`). One Jolt per Electrocute is the model's reading of "each Jolt".
-10. Elemental stats of the skill's own stat set are not read from the stat sets (the pinned `skill_dot` rows hold none); declare them in `Scenario.stats`.
+10. The skill's own ailment stats are read from its stat set (level and part). Those of supports are not: declare them in `Scenario.stats`.
+    A support listed twice in the build, or one of its stats given twice, is refused (the rule of `score_dot`).
+11. On the player: the enemy's hits are average, a blocked hit applies nothing, and the enemy may inflict each ailment. An avoided hit builds no Freeze; the others
+   build all of theirs.
+12. The magnitude modifiers of a Chill come before its limits (30 percent at least, 50 at most) on both sides: the client's own Chill estimate (0x28151d0) multiplies by
+   them first. "Effect of Chill on you" is one of them for the engine; no client code reads it, so its place is unverified. Slowing Potency comes after the limits.
 
 ## Client executable (searched)
 
-The game executable was searched for the formulas (`docs/specs/client-executable.md`, #339; the method: stats by their `Stats` row index, constants by name). Results, Steam
-build 27491293, RVAs from image base 0x140000000:
+Method: `docs/specs/client-executable.md` (#339). Steam build 27491293, RVAs from image base 0x140000000. Only the functions a rule above rests on:
 
-* The constants above are loaded by name in one function (0x2b12d40 on, `FreezeDamageScale` stored at 0x4d61db8, `ShockChanceMultiplier` at 0x4d61dfc,
-  `ChillMaxEffect` at 0x4d61e14, `ElectrifiedImpaleAOEMoreElectrocutionBuildup` at 0x4d61e94) and have **no reader outside that loader** (searched
-  rip-relative references to the block). The hit-to-ailment formulas are therefore not in the client: not client-side, as for the evade and deflect
-  constants. They are model choices above, not values.
-* What the client does hold is the composition of the modifiers (the stat registrars), which fix the vocabulary: `virtual_shock_effect_+%` is read from
-  `shock_effect_+%`, `lightning_ailment_effect_+%`, `virtual_non_damaging_ailment_effect_+%`, `virtual_elemental_ailment_magnitude_+%` and
-  `active_skill_shock_effect_+%_final` (function 0x2788840); the chill equivalent adds `cold_ailment_effect_+%` (0x27883d0); the chill
-  minimum is `chill_minimum_slow_%` plus the skill and mastery variants (0x27898a0); the chill maximum overrides are 0x27cb9c0; shock chance reads
-  `shock_chance_+%`, `virtual_ailment_chance_+%` and `virtual_elemental_ailment_chance_+%` (0x277ef50) and `ailment_chance_+%` feeds the ailment chance
-  (0x2801960); the freeze and electrocute thresholds read `virtual_ailment_threshold_+%` (0x27e86f0, 0x27e8b40); and the character sheet's chill estimate
-  (0x2815010) multiplies `(1 + chill effect) x (1 + chill effect final) x (1 + non-damaging ailment effect final)`.
-* Not in the client in a readable form (searched, dump and executable): the base maximum of Shock magnitude (`shock_maximum_magnitude_+` has no base),
-  the effect of a second Shock or Chill (buffs `additional_shock` and `additional_chill` exist; their value is in no table), the buildup decay and the
-  per-rarity Poise Threshold.
+| Rule | Function |
+|---|---|
+| The constants are read through an accessor and a field offset, which an earlier scan missed | 0x2b19330 |
+| Points of a hit: `share x threshold x scale / ((1 + flat / threshold) x (1 + sum of the list) x (1 + increases) x (1 + final))`, divisor at least 0.01 | 0x221b000 |
+| Order freeze, electrocute, heavy stun, pin; a bar is skipped while its state is held; the share is decoded from one byte | 0x221a610 |
+| Freeze stores its modifier in the target's list, and so do Electrocute, Heavy Stun and Pin | 0x221b530, 0x221b880, 0x221b140, 0x221bcf0 |
+| Electrocute duration (choice 6) | 0x221b880, 0x2223d00 |
+| Whole-number thresholds: level row x percent cut, rarity rounded, difficulty and players rounded | 0x282b9b0, 0x2643be0, 0x2643e10 |
+| (1 + increased) x (1 + more) for chance, magnitude, duration, buildup | 0x2812510, 0x281f0a0, 0x281ef40, 0x27e76d0 |
+| Modifiers before the limits of a Chill | 0x28151d0 |
+| Player's Ailment Threshold | 0x2643120 |
+| Increased damage taken from Shock is summed with the other increases | 0x276ec80 |
+
+Not in the client in a readable form (searched, dump and executable): how the server makes and rounds a hit's share, a reader of `ElectrocuteDuration`,
+`ElectrocuteDurationPlayer` and `hit_damage_electrocute_multiplier_+%`, a second Shock or Chill. Read by the executable and not modelled:
+`from_difficulty_life_and_poise_+%_final` (no value in the tables), `ailment_threshold_pluspercent_final_for_map_boss` and
+`crowd_control_effects_are_triggered_at_%_poise_threshold_instead` (states applied below 100 percent of the bar, 2 item modifiers; next branch).
 
 ## Oracle
 
 The oracle runs the PoB 0.26.0 (2e216b1) headless engine (`Pob2Engine` on `runs/p12-dev`, never the MCP server) with a lightning skill (Arc) and a cold
 skill (Frostbolt) and one mod line per row on an amulet, the enemy at level 82 (`scripts/check_elemental_pob.py`). The engine is given PoB's own hit
 (per-type pre-mitigation minimum and maximum, crit multiplier and chance, hit chance, speed), so the oracle compares the ailment layer, not the hit.
-10 of 12 rows agree to 1e-9 relative:
+11 of 12 rows agree to 1e-9 relative:
 
 * shock: base, `shock_chance_+%`, base chance, `ailment_chance_+%`, duration, magnitude, all together: chance on hit, chance on crit, duration, magnitude factor
-* freeze: base, buildup increase, duration: buildup per hit (percent of the bar) and duration
+* freeze: base, buildup increase, ailment chance increase, duration: buildup per hit (percent of the bar) and duration
 
-Two rows differ, each by a rule the client states (the engine follows the client; they are not failures):
+One row differs by a rule the client states (the engine follows the client; it is not a failure):
 
-* `freeze_ailment_chance_increase`: the AilmentApplication popup says modifiers to Ailment Application apply to Freeze buildup; the oracle leaves them out.
 * `chill_gate`: the client states a minimum chill of 30 percent (damage at 30 percent of the Ailment Threshold: 21391 at level 82); the oracle's gate is one
   percent of the threshold (713).
 
@@ -119,18 +145,23 @@ The oracle has no rows for shock time on the enemy, chill magnitude from damage,
 source list is empty), and the oracle's shock effect (`50 x (damage / threshold) ^ 0.4`) and freeze duration (0.3 to 3 s) breakdown values are not the
 client's popup values (20 percent, 4 s): those are not compared.
 
+The Freeze rate is compared in `docs/evidence/TRIGGERS/parity.json` (`coea-fireball-frostbolt-rare-l20`). It was 12 times the oracle's. Three causes: the threshold
+modifiers, the rarity's Poise Threshold, and the oracle's enemy, a Unique boss with 938 percent Poise Threshold and not a plain Rare. The rates of each step are in
+the evidence README. The oracle runs the same algorithm on the same inputs, so its number checks the arithmetic and is not independent evidence for the rule; the rule comes
+from the executable. The rates differ by 0.7 percent (0.0143 against 0.0144): the oracle's hit clock is fixed and counts the hit at the thaw, ours is averaged over its phase.
+
 ## Coverage
 
-The coverage map (`scripts/coverage_map.py`, `elemental_claims`) counts a stat of the vocabulary as modeled because `score_elemental` consumes it; the
-stats the client names and the model does not read (`UNMODELLED`) are not claimed. Before and after on the same cache: overall 19.14 to 20.16 percent
-(modeled 5524 to 5819), mods 26.13 to 27.11, passives 17.78 to 20.24, skills 10.02 to 10.09, balanced 15.94 to 16.81; the family "shock, freeze, chill and
-electrocute" 0.65 to 25.82 percent (7 to 276 of 1069 units). The score's own coverage (`ElementalScore.coverage`) counts the stats read, as `AilmentScore` does.
+`scripts/coverage_map.py` (`elemental_claims`): a stat is `modeled` when `score_elemental` consumes it whole for every build it applies to; the reader names the scenario inputs (the enemy's level, rarity and hit). `partial` (`PARTIAL`): the stat also does something
+this model does not read (other Slows, Heavy Stun and Pin, the player's side of Ignite), or counts for one kind of skill only. The stats of the build that Ignite, Bleeding and
+Poison share (`combat.dot_rules.ALSO_ELEMENTAL`) are whole because `score_dot` reads that side: neither score applies the other's ailments. `modeled_declared` (`CONDITION`): the scenario declares a state of the player or the enemy.
+`UNMODELLED` stats are not claimed. Counts: the evidence README. The score's own coverage (`ElementalScore.coverage`) counts only
+the stats that changed a number.
 
 ## What remains
 
-* Conditional shock, chill and freeze stats (on crit, while, vs, per charge), `chance_to_electrocute_instead_on_shock_%`, always-freeze and freeze on full
-  life, ailments on the player (avoid, threshold from life and energy shield), brittle, sap, scorch, hinder and the skills that consume or spread these
-  ailments, and the skills' own ailment stat sets (declare them in `Scenario.stats`).
-* A second Shock or Chill, a maximum Shock magnitude, buildup decay and the time after a freeze before the next one, the monster rarity thresholds:
-  not stated by the client.
-* The offence side of downtime (a frozen enemy that is not attacking is not scored as extra damage) and ailment effects in `score_uptime`.
+* Support gems' own ailment stats, and the skills that consume or spread these ailments (`chills_cause_shattering...`, `freeze_consumptions_+`).
+* A second Shock or Chill, a maximum Shock magnitude: no value in the client.
+* Freeze and Electrocute do not share their list with Heavy Stun and Pin yet: the stun model (#345) runs its own bar.
+* The rarity and Poise percent of the enemy are declared, not read from an enemy variety.
+* The offence side of downtime (a frozen enemy that does not move or evade is not scored as extra damage) and ailment effects in `score_uptime`.

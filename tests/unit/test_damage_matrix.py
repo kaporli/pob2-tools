@@ -358,6 +358,15 @@ def test_a_skill_without_a_row_falls_back_to_the_conversions_snapshot():
     assert got["physical"] == base / 4 and got["cold"] == base * F(3, 4)  # half in the skill step, half of the rest in the other
 
 
+def test_rows_of_an_empowering_skill_join_the_second_step_once():
+    """`HitRequest.extra_gain` (#329): the gain reads every type, the conversion what the skill's own conversion leaves, with either engine."""
+    conv = conversions2(("fire", 1, 1, [("active_skill_base_physical_damage_%_to_convert_to_cold", 50)], []))
+    base = ranges(run(engine()))["physical"]
+    for eng in (engine(snap(), conv=conv), engine(conv=conv)):
+        assert ranges(run(eng, extra_gain=(("DamageGainAsFire", 50),))) == {"physical": base / 2, "cold": base / 2, "fire": base / 2}
+        assert ranges(run(eng, extra_gain=(("SkillPhysicalDamageConvertToFire", 100),))) == {"cold": base / 2, "fire": base / 2}
+
+
 def test_a_support_only_these_stats_kept_out():
     base, eng = ranges(run(engine())), engine(snap(supports=[FIRE_ADDED]))
     rep = run(eng, supports=(("Added", 1),))
