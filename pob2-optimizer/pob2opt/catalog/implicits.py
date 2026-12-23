@@ -133,7 +133,7 @@ def project_implicits(tables: dict, weapons: list) -> list:
 DISPLAY_ONLY = ("TrapImplicitDisplay",)
 
 
-def _resolve(weapon: dict, mods: dict, neutral=frozenset()) -> tuple:
+def _resolve(weapon: dict, mods: dict, neutral=frozenset(), display=frozenset()) -> tuple:
     ctx = "weapon"
     dmin = _int(_field(weapon, "damage_min", ctx), ctx + ".damage_min")
     dmax = _int(_field(weapon, "damage_max", ctx), ctx + ".damage_max")
@@ -160,7 +160,7 @@ def _resolve(weapon: dict, mods: dict, neutral=frozenset()) -> tuple:
             raise ValueError(f"{mctx}: granted effects unsupported")
         stats = _list(_field(mod, "stats", mctx), mctx + ".stats")
         if not stats:
-            if str(mod.get("mod_id", "")).startswith(DISPLAY_ONLY):
+            if str(mod.get("mod_id", "")).startswith(DISPLAY_ONLY) or mod.get("mod_id") in display:
                 continue  # a trap tool's implicit names its trap skill in the item text and has no stat (#333)
             raise ValueError(f"{mctx}: no stats")
         for x in stats:
@@ -211,9 +211,10 @@ def _resolve(weapon: dict, mods: dict, neutral=frozenset()) -> tuple:
     return out, tuple(ignored)
 
 
-def weapon_ranges(weapon: dict, mods: dict, neutral=frozenset()) -> dict:
-    """The base hit ranges. neutral (opt-in): stat ids the caller declares cannot change this hit, skipped like `_NEUTRAL` ones."""
-    return _resolve(weapon, mods, neutral)[0]
+def weapon_ranges(weapon: dict, mods: dict, neutral=frozenset(), display=frozenset()) -> dict:
+    """The base hit ranges. neutral (opt-in): stat ids the caller declares cannot change this hit, skipped like `_NEUTRAL` ones.
+    display (#391, opt-in): ids of mods without stats that only print a line (`catalog.open_skills`)."""
+    return _resolve(weapon, mods, neutral, display)[0]
 
 
 def weapon_ignored_stats(weapon: dict, mods: dict) -> tuple:
