@@ -49,6 +49,7 @@ def catalog(name):
 def memoize():
     """Read every client capture once: each catalog `capture*` function keeps its results for this run."""
     import copy
+    import functools
     import pkgutil
 
     import pob2opt.catalog as package
@@ -56,6 +57,7 @@ def memoize():
     def wrap(fn):
         kept = {}
 
+        @functools.wraps(fn)  # `catalog.kept.Reader` names a kept capture after its function
         def call(*args, **kw):
             key = content_hash([[a if isinstance(a, dict) else str(a) for a in args], {k: v if isinstance(v, dict) else str(v) for k, v in kw.items()}])
             if key not in kept:

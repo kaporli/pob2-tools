@@ -50,7 +50,7 @@ The other 12:
 character wears no body armour. The ascendancy rules read it as flat armour of a node without that condition (`docs/specs/ascendancy-rules.md`, exe 0x2729052). The
 other stat of the node does ask for a body armour. The function was not read again here. If the armour asks for one too, this EHP is too high.
 
-`check_client_score.py` in the standard mode is meant to fail on three scenarios: `def_immunities` and the two bows. They are not on its list of known causes.
+`check_client_score.py` in the standard mode gives the standard digest and fails on three scenarios, `def_immunities` and the two bows: they are not on its list of known causes.
 
 ## Skills
 
@@ -87,17 +87,18 @@ before the others see it: item properties, socketables, Mage's Legacy).
 
 | Result | Checks |
 |---|---|
-| pass | paid pools, damage over time, movement, stun, ailments, block, aura, action rules, Dreamer's Wrath, condition derivations, timing, item properties, charges economy, conditions, spirit, gem levels, resources, trigger skills |
+| pass | paid pools, damage over time, movement, stun, ailments, block, aura, action rules, Dreamer's Wrath, condition derivations, timing, item properties, charges economy, conditions, spirit, gem levels, resources, trigger skills, unique jewels |
 | pass once the attributes their builds lack are given | curse and warcry, held buffs, debuffs, on block |
 | pass once the Spirit their builds lack is given too | minion score, offerings |
-| differ, explained | flat added damage (expects unrounded damage), deployables claims (whole damage hides +1 totem level at low damage), sustain (its builds wear two supports of one category), ascendancy (some stats are also read by the defence layer, with the same value once) |
-| not run this way | support effects, unique jewels, triggered skills, elemental score, charge skills |
+| differ, explained | flat added damage (expects unrounded damage), deployables claims (whole damage hides +1 totem level at low damage), sustain (its builds wear two supports of one category), ascendancy (some stats are also read by the defence layer, with the same value once), triggered skills (two rows with Ice Strike: the open skills rules count its three steps, the third as long as two, so 1.47 uses a second and not 1.96) |
+| not finished in 9 minutes | support effects |
+| not run this way | elemental score, charge skills |
 
-## Client update
+## Client build
 
-On 2026-12-23, after these runs, Steam queued build 27615557. The engine reads no client while an update is pending, so three things are not checked live on the last
-commit: `check_client_score.py` without flags, `check_item_properties_score.py` after the Giant's Blood fix (none of its cases has the stat), and the checks not run above.
-Every pin of the mode is of build 27491293.
+Every pin of the mode is of build 27491293. Steam queued build 27615557 on 2026-12-23, and the engine reads no client while an update is pending. The last
+runs (both digests, the default command of `check_client_score.py`, item properties, unique jewels, triggered skills) therefore read a local copy of build 27491293.
+`check_item_properties_score.py` with its own scorer gives the same file on this branch and on main f6083475.
 
 ## Open
 
