@@ -77,7 +77,7 @@ def mitigation(sc, enemy):
     enemy = replace(enemy, hit=incoming.SourcedHit(**{f.name: getattr(enemy.hit, f.name) for f in fields(enemy.hit)}, source="strike"))
     nodes = sorted(int(g) for g, n in sc.passives.items() if any(s == "additional_block_%" for s, _ in n["stats"]))
     got = sc.score(build(nodes=(nodes[0],)), enemy)
-    return got.status == "scored" and got.rule.endswith("+defence") and got.survival["mitigation"]["block_chance"] > 0
+    return got.status == "scored" and "+defence" in got.rule and got.survival["mitigation"]["block_chance"] > 0
 
 
 def flask(sc, enemy):
@@ -118,7 +118,7 @@ OPTIONS = {
     "flasks": (ROUND3, ("flasks",), flask),
     "delivery": (ROUND3, ("delivery", "skill_geometry"), delivered),
     # everything that can be on together
-    "all": ({**ROUND3, "mana": True, "tree": "connected", "links2": True, "defence_stats": True},
+    "all": ({**ROUND3, "mana": True, "tree": "on-tree", "links2": True, "defence_stats": True},
             tuple(k for k in SNAPSHOTS if k != "deployables"), mitigation),
 }
 

@@ -61,6 +61,32 @@
    }
   },
   "armour_%_applies_to_fire_cold_lightning_damage": {
+   "core": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     11.5743133055
+    ],
+    "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBlackbraid",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     10.221274053
+    ],
+    "id": "ArmourAppliesToElementalDamage1",
+    "skill": "ArcPlayer"
+   },
    "node": {
     "dps": [
      305.2,
@@ -2219,6 +2245,19 @@
    }
   },
   "x%_of_armour_applies_to_elemental_damage_while_shapeshifted": {
+   "bonded": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     10.2933818065
+    ],
+    "id": "Metadata/Items/SoulCores/TalismanOx",
+    "skill": "ArcPlayer"
+   },
    "node": {
     "dps": [
      305.2,
@@ -2226,10 +2265,10 @@
     ],
     "enemy": "strike 60",
     "hits": [
-     9.34189273194,
-     9.6408795941
+     9.26772129302,
+     9.6888939353
     ],
-    "id": 43460,
+    "id": 41338,
     "skill": "ArcPlayer"
    }
   },
@@ -2327,6 +2366,11 @@
    "ascendancy_shaman_reactive_growth_elemental_damage_taken_+%_final",
    "node",
    58646,
+   [
+    "ascendancy_druid_shaman_elemental_damage_taken_+%_final_per_matching_adaptation",
+    "base_max_adaptations",
+    "gain_X_adaptation_matching_type_when_hit_by_elemental_damage"
+   ],
    9.89630773086,
    10.7582442106
   ],
@@ -2334,6 +2378,9 @@
    "body_armour_grants_thorns_damage_+%",
    "node",
    20195,
+   [
+    "base_physical_damage_reduction_rating_no_display"
+   ],
    9.26772129302,
    9.65084329769
   ],
@@ -2341,6 +2388,10 @@
    "physical_hit_and_dot_damage_%_taken_as_chaos",
    "node",
    59759,
+   [
+    "base_maximum_chaos_damage_resistance_%",
+    "chaos_damage_resistance_is_doubled"
+   ],
    9.0223137812,
    9.14963626583
   ],
@@ -2348,6 +2399,9 @@
    "projectile_damage_taken_+%",
    "bonded",
    "Metadata/Items/SoulCores/RuneOlrothsLegacyLegionstride",
+   [
+    "additional_block_%"
+   ],
    10.3343875158,
    11.5195722078
   ],
@@ -2355,6 +2409,10 @@
    "thorns_maximum_base_physical_damage",
    "bonded",
    "Metadata/Items/SoulCores/RuneOlrothsLegacyCrownofThorns",
+   [
+    "keystone_pain_attunement",
+    "thorns_minimum_base_physical_damage"
+   ],
    9.26772129302,
    8.96790018658
   ],
@@ -2362,36 +2420,15 @@
    "thorns_minimum_base_physical_damage",
    "bonded",
    "Metadata/Items/SoulCores/RuneOlrothsLegacyCrownofThorns",
+   [
+    "keystone_pain_attunement",
+    "thorns_maximum_base_physical_damage"
+   ],
    9.26772129302,
    8.96790018658
   ]
  ],
- "refused": [
-  [
-   "armour_%_applies_to_fire_cold_lightning_damage",
-   "mod",
-   "ArmourAppliesToElementalDamage1",
-   [
-    "ArmourAppliesToElemental of item:Ring 1:ArmourAppliesToElementalDamage1: a damage taken row that no stat of the build gives is not read"
-   ]
-  ],
-  [
-   "armour_%_applies_to_fire_cold_lightning_damage",
-   "core",
-   "Metadata/Items/SoulCores/RuneOlrothsLegacyBlackbraid",
-   [
-    "ArmourAppliesToElemental of item:Body Armour:socket0:Metadata/Items/SoulCores/RuneOlrothsLegacyBlackbraid: a damage taken row that no stat of the build gives is not read"
-   ]
-  ],
-  [
-   "x%_of_armour_applies_to_elemental_damage_while_shapeshifted",
-   "bonded",
-   "Metadata/Items/SoulCores/TalismanOx",
-   [
-    "ArmourAppliesToElemental of item:Weapon 1:socket0:Metadata/Items/SoulCores/TalismanOx:bonded: a damage taken row that no stat of the build gives is not read"
-   ]
-  ]
- ],
+ "refused": [],
  "resistance_pairs": {
   "cold_and_lightning_damage_resistance_%": [
    5.62994522215,
