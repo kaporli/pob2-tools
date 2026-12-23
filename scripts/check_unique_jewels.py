@@ -333,23 +333,23 @@ def prove(sc, deployed, units, got):
     """{(mod, stat): [score method, build case, numbers that move]} for units the first build only carries; [] when nothing moves them."""
     mods, out, (places, _) = {m["id"]: m for m in every_mod(sc)}, {}, cases(sc)
     totems = [(s, {"skill": s, "items": f.get("items", ())}) for s in deployed.deployables["deployers"] if "Totem" in s for _, f in places]
+    kinds = methods(sc, deployed)
     for key in units:
         socket, attribute, alone = got[key][0]
         mod = mods[key[0]]
         local = bool({s for s, _ in mod["stats"]} & uj.READ) or mod["radius"] in (1, 2)
         out[key] = []
-        for name, scorer, call, extra in methods(sc, deployed):
-            for case, fields in totems if extra.get("totem") else places:
-                fields = {**extra, **fields, "items": (*fields.get("items", ()), *extra.get("items", ()))}
-                fields.pop("totem", None)
-                try:
-                    a, b = with_and_without(scorer, mod, socket, key[1], call, attribute, alone or not local, **fields)
-                except Exception as exc:
-                    a = b = exc
-                if isinstance(a, dict) and isinstance(b, dict) and moved(a, b):
-                    out[key] = [name, case, ", ".join(moved(a, b)[:4])]
-                    break
-            if out[key]:
+        every = [(m, p) for m in kinds for p in (totems if m[3].get("totem") else places)]
+        first = [(m, (totems if m[3].get("totem") else places)[0]) for m in kinds]  # every method on one build, then all builds
+        for (name, scorer, call, extra), (case, fields) in first + every:
+            fields = {**extra, **fields, "items": (*fields.get("items", ()), *extra.get("items", ()))}
+            fields.pop("totem", None)
+            try:
+                a, b = with_and_without(scorer, mod, socket, key[1], call, attribute, alone or not local, **fields)
+            except Exception as exc:
+                a = b = exc
+            if isinstance(a, dict) and isinstance(b, dict) and moved(a, b):
+                out[key] = [name, case, ", ".join(moved(a, b)[:4])]
                 break
     return out
 
