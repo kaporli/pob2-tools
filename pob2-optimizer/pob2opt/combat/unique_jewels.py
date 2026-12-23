@@ -632,8 +632,8 @@ def apply(index, base_index, passives, build, options=None):
                     given[t] = given.get(t, 0) + v
         level, row = j["stats"].get(SKILL_LEVEL, 0), j["stats"].get(SKILL, 0)
         if level:
-            if not 0 <= row < len(index.skills):
-                raise ValueError(f"jewel refused: (node {j['node']}): unknown skill row {row}")
+            if str(row) not in index.skills:
+                raise ValueError(f"jewel refused: (node {j['node']}): unknown skill number {row}")
             given[SKILL], given[SKILL_LEVEL] = row, level  # kept as a pair: the gem level rule (RVA 0x290d420) reads both of one source
         starts += [STARTS[s] for s in STARTS if j["stats"].get(s)]
         socket_stats[j["node"]] = given

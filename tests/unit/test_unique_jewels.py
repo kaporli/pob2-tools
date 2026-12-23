@@ -72,7 +72,7 @@ def body(**over):
         "transforms": [["local_jewel_transform_x", "cold_damage_+%", "lightning_damage_+%"]],
         "grants": [{"stat": GRANT, "grants": "damage_+%", "replaces": False, "small": True, "notable": False, "keystone": False}],
         "attributes": {"Str": ["base_strength", 5], "Dex": ["base_dexterity", 5], "Int": ["base_intelligence", 5]},
-        "skills": [["other"], ["fire"]], "conquest": CONQUEST,
+        "skills": {"1": ["other"], "2": ["fire"]}, "conquest": CONQUEST,
         "kinds": {str(k): v for k, v in {SOCKET_A: "socket", SOCKET_B: "socket", SMALL: "small", SMALL2: "small", NOTABLE: "notable",
                                          KEY: "keystone", ATTR: "attribute", PLAIN: "small", FAR: "small"}.items()},
         "distances": {"sockets": {str(SOCKET_A): near, str(SOCKET_B): [[0.0, SOCKET_B], [10.0, SMALL]], str(SINISTER): [[0.0, SINISTER]]},
@@ -171,7 +171,7 @@ def test_project_reads_every_table():
         catalog.MODIFYING: base64.b64encode(struct.pack("<I", 1) + bytes(32) + bytes([0, 1, 0, 1]))}}
     got = catalog.project(raw, {1: "PREFIX", 3: "UNIQUE"}, {1: "ITEM"})
     assert [m["id"] for m in got["mods"]] == ["Granted", "Keep"] and got["kinds"] == {"1": "socket", "2": "notable", "3": "attribute", "4": "start"}
-    assert got["names"] == {"One": 1, "Two": None} and got["fixed"] == ["a", "b"] and got["skills"] == [["fire"]]
+    assert got["names"] == {"One": 1, "Two": None} and got["fixed"] == ["a", "b"] and got["skills"] == {"0": ["fire"]}
     assert got["grants"] == [{"stat": uj.EFFECT_ANY, "grants": "plain", "replaces": False, "small": True, "notable": False, "keystone": True}]
     assert got["conquest"]["versions"][0][1]["notable"] == [20, [1, 2]] and [r["id"] for r in got["conquest"]["passives"]] == ["alt"]
     assert got["conquest"]["extra"] == [[EXTRA, "damage_+%", "small", 1]] and got["attributes"] == {"Str": ["base_strength", 5]}
@@ -306,10 +306,10 @@ def test_granted_notable_counts_once():
 
 
 def test_the_level_pair_of_a_skill_stays_a_pair_per_jewel():
-    out = apply(unique(("USkill", (1, 3))), unique(("USkill", (0, 2)), node=SOCKET_B))
-    assert after(out, SOCKET_A) == {uj.SKILL: 1, uj.SKILL_LEVEL: 3} and after(out, SOCKET_B) == {uj.SKILL: 0, uj.SKILL_LEVEL: 2}
-    with pytest.raises(ValueError, match="unknown skill row 2"):
-        apply(unique(("USkill", (2, 3))))
+    out = apply(unique(("USkill", (2, 3))), unique(("USkill", (1, 2)), node=SOCKET_B))
+    assert after(out, SOCKET_A) == {uj.SKILL: 2, uj.SKILL_LEVEL: 3} and after(out, SOCKET_B) == {uj.SKILL: 1, uj.SKILL_LEVEL: 2}
+    with pytest.raises(ValueError, match="unknown skill number 0"):
+        apply(unique(("USkill", (0, 3))))
 
 
 def test_a_socket_that_holds_no_unique_jewel():

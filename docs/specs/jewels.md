@@ -106,8 +106,8 @@ Diamond is refused for them like the Diamond (both carry every attribute tag and
   `local_unique_jewel_break_timeless_jewel_calculators` (0x22cf25f), which is 0 in `Mods`: the real value comes from the server. The seed in the text has
   no other reader than the text (function 0x9ae5f0). So a drawn passive is declared in `conquered`, checked against the conqueror's rows and rolls; an
   allocated one that is not declared refuses the build.
-* The Adorned (0x22bc4d0): corrupted magic jewels give more. Granted notables count once. Prism of Belief names a row of `SkillGemsForUniqueStat`
-  (0x290d420) and adds to that skill's level. Both stats reach `ClientScorer.raw_stats` under
+* The Adorned (0x22bc4d0): corrupted magic jewels give more. Granted notables count once. Prism of Belief names an `Index` of `SkillGemsForUniqueStat`
+  (0x290d420, key map 0x2842fd0; the first row is 1) and adds to that skill's level. Both stats reach `ClientScorer.raw_stats` under
   the jewel's socket (`passive:<node>`), one pair per jewel; the level rule is the gem level model's (#373).
 * Crystalline Phylactery: its own stat `phylactery_can_only_contain_non_unique_jewel` (read at 0xb15880) refuses a unique jewel in its socket. The scale of its
   jewel is the ascendancy rule's (`combat.ascendancy`); it also counts for the folded jewel, once.

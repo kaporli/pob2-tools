@@ -41,16 +41,16 @@ RULES = (0x22BC4D0, 0x22CFA54)  # the jewel code: totals, passives in radius, co
 def build_scorer(install, tools):
     """The round 3 scorer with every opt-in a modeled jewel stat is read by, and one for deployed skills; ((scorer, deployed), pins)."""
     import p09_reference_run as ref
-    from pob2opt.catalog import (ailments, block, charge_sources, condition_keywords, curse_warcry, damage_conversion, deployables, dot_rules,
-                                 elemental_ailments, flasks, leech, minion_model, minion_stats, open_skills, skill_buffs, skill_dot,
-                                 spirit_reservation, stun, sustain, unique_jewels)
+    from pob2opt.catalog import (ailments, ascendancy_rules, block, charge_sources, condition_keywords, curse_warcry, damage_conversion, deployables, dot_rules,
+                                 elemental_ailments, flasks, gem_levels, item_properties, leech, minion_model, minion_stats, open_skills, skill_buffs, skill_dot,
+                                 socketables, spirit_reservation, stun, sustain, unique_jewels)
     from pob2opt.domain.identity import content_hash
     from pob2opt.evaluation import client_score as cs
     modules = {"unique_jewels": unique_jewels, "leech": leech, "conditions": condition_keywords, "uptime": charge_sources, "stun": stun,
                "elemental": elemental_ailments, "flasks": flasks, "spirit": spirit_reservation, "buffs": skill_buffs,
                "curse_warcry": curse_warcry, "ailments": ailments, "skill_dot": skill_dot, "dot_rules": dot_rules, "block": block,
                "damage_conversion": damage_conversion, "minions": minion_stats, "minion_model": minion_model, "open_skills": open_skills,
-               "sustain": sustain}
+               "sustain": sustain, "gems": gem_levels, "ascendancy": ascendancy_rules, "socketables": socketables, "item_properties": item_properties}
     pins = {k: content_hash(m.capture(install, tools)) for k, m in modules.items()}
     base = {**ref.HASHES, **ref.V4_HASHES, "charges": ref.CHARGES_HASH, "mages_legacy": ref.MAGES_LEGACY_HASH}
     del base["item_quality"]
@@ -78,7 +78,7 @@ def jewel(node, *mods, base=BASE, name="Megalomaniac", **extra):
 def rolls(sc, mod):
     """The highest roll of every stat (the smallest ring), and a real choice where the client's range is 0 (the server fills it in)."""
     index = sc.unique_jewels
-    fill = {uj.AROUND_KEYSTONE: min(index.keystones), uj.SKILL: next(i for i, r in enumerate(index.skills) if "ArcPlayer" in r)}
+    fill = {uj.AROUND_KEYSTONE: min(index.keystones), uj.SKILL: next(int(i) for i, r in index.skills.items() if "ArcPlayer" in r)}
     fill.update({s: g for s, g in zip(uj.NOTABLES, sorted(n for n, k in index.kinds.items() if k == "notable"
                                                   and any(s == "spell_damage_+%" for s, _ in sc.passives[n]["stats"])))})
     return [fill.get(s, lo if s == uj.RING else hi) for s, (lo, hi) in mod["stats"]]
@@ -404,6 +404,43 @@ def spectrum(sc):
     return out
 
 
+GARB = {"slot": "Amulet", "base_id": "Metadata/Items/Amulets/FourAmuletB1a", "corrupted": True,  # the mod of a body armour no low build can wear
+        "mods": [{"mod_id": "VerisiumSacrificialGarbImplicitLifePerCorruptedItem1", "values": [1]}]}
+
+
+def together(sc):
+    """{rule: [with the rule, the same number reached another way]}: a jewel under gem levels, ascendancy rules and item properties at once,
+    in one build each for a Witch3 and a Warrior1. Both numbers of a rule are equal when it counts once."""
+    from pob2opt.evaluation.client_score import Build
+    enemy, places = enemy_of(sc), sockets(sc)
+    effect, small = (next(g for g in sc.passives if any(s == stat for s, _ in sc.passives[g]["stats"]))
+                     for stat in ("phylactery_jewel_socket_effect_+%", "small_passives_effect_+%"))
+    places = [p for p in places if p != effect]
+    prism = next(m for m in every_mod(sc) if any(s == uj.SKILL for s, _ in m["stats"]))
+    skill = lambda level: jewel(places[0], (prism["id"], [rolls(sc, prism)[0], level]), name="Prism of Belief")
+    rare = lambda node: {"node": node, "base_id": BASE.replace("Str", "Int"), "rarity": "Magic", "mods": [{"mod_id": "JewelSpellDamage", "values": [8]}]}
+
+    def dps(cls, ascendancy, own, jewels, level=20, items=(GARB,)):
+        b = Build(cls, 90, "ArcPlayer", level, rewards="all", nodes=(*own, *places[:3]), jewels=jewels, items=items, ascendancy=ascendancy, enemy_level=82)
+        out = sc.score_gems(b, enemy)
+        if out.status != "scored":
+            raise ValueError(str(out.reasons))
+        return [float(out.dps), out.survival["life"]]
+    lich, titan = ("Witch", "Witch3", (effect,)), ("Warrior", "Warrior1", (small,))
+    both = (skill(3), rare(effect))
+    near = [n for n in around(sc, places[1], 1000) if sc.unique_jewels.kinds[n] == "small"][:4]
+    lost = {"node": places[1], "base_id": RADIUS_BASES[2], "rarity": "Magic", "mods": [{"mod_id": "JewelRadiusSpellDamage", "values": [2]}]}
+    out = {"plain": [dps(*lich, ()), dps(*titan, ())],
+           "the jewel's skill levels": [dps(*lich, both), dps(*lich, (both[1],), 23)],
+           "the Phylactery's effect": [dps(*lich, both), dps(*lich, (skill(3), rare(places[1]), rare(places[2])))],
+           "corrupted items": [[x[1] for x in (dps(*lich, both), dps(*lich, both, items=()))], [x[1] for x in (dps(*lich, ()), dps(*lich, (), items=()))]],
+           "a jewel is no small passive": [dps(*titan, (skill(3), rare(places[1]))), dps("Warrior", "Warrior1", (), (skill(3), rare(places[1])))]}
+    raw = lambda own: sum(v for g, s, v in sc.raw_stats(Build("Warrior", 90, "ArcPlayer", 20, rewards="all", nodes=(*own, places[1], *near), jewels=(lost,),
+                                                              ascendancy="Warrior1", enemy_level=82)) if s == "spell_damage_+%")
+    out["small passives with a radius stat"] = [raw((small,)), raw(()) * 3 / 2]
+    return out
+
+
 def check_exe(exe, stats, out=None):
     """The immediate loads of every local stat the rules read: inside the jewel code, elsewhere, or none (then the rule is the stat's
     text). The seed of a timeless jewel has loads outside the jewel code only."""
@@ -437,18 +474,21 @@ def main(argv=None):
     result = {"pins": pins, "spectrum": spectrum(sc),
               "reached": sum(1 for f, _ in got.values() if f), "not reached": {f"{m} | {s}": what for (m, s), (f, what) in got.items() if not f}}
     print("reached", sum(1 for f, _ in got.values() if f), "of", len(got))
-    lost = []
+    result["together"] = together(sc)
+    lost = [k for k, (a, b) in result["together"].items() if a != b and k != "plain"]
+    print("rules that count once together", len(result["together"]) - 1 - len(lost), "not:", lost)
     if args.collection:
         import coverage_map
         units = coverage_map.analyse(json.loads(args.collection.read_text(encoding="utf-8")))["units"]
         units = [u for u in units if (u["group"] == "jewel unique" or u["entity"] in AFFIXES or "unique jewel model" in u["reader"]) and u["status"] in ("modeled", "modeled_declared")]
-        lost = [(u["entity"], u["stat"]) for u in units if not got.get((u["entity"], u["stat"]), (None,))[0]]
-        found = score_units(sc, [u for u in units if (u["entity"], u["stat"]) not in lost], got)
+        gone = [(u["entity"], u["stat"]) for u in units if not got.get((u["entity"], u["stat"]), (None,))[0]]
+        found = score_units(sc, [u for u in units if (u["entity"], u["stat"]) not in gone], got)
         second = prove(sc, deployed, [k for k, v in found.items() if v[0] != "number"], got)
         found = {k: second[k] if k in second else ["score", "ArcPlayer, first build", v[1]] for k, v in found.items()}
-        lost += [k for k, v in found.items() if not v]
+        gone += [k for k, v in found.items() if not v]
+        lost += gone
         result["modeled units"] = {f"{m} | {s}": v for (m, s), v in sorted(found.items())}
-        print("modeled units", len(units), Counter(v[0] for v in found.values() if v), "no number moves:", lost)
+        print("modeled units", len(units), Counter(v[0] for v in found.values() if v), "no number moves:", gone)
     if args.json:
         args.json.write_text(json.dumps(result, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8", newline="\n")
     return 1 if lost else 0

@@ -161,9 +161,10 @@ def project(raw, generation, domains) -> dict:
     jewel_tab = next(i for i, u in enumerate(t["UniqueStashTypes"]) if u["Id"] == "Jewel")
     names = {words[u["WordsKey"]] for u in t["UniqueStashLayout"] if u["UniqueStashTypesKey"] == jewel_tab} | set(limits)
     scale = next(c for c in t["GameConstants"] if c["Id"] == "PassiveTreeJewelDistanceMultiplier")
-    # `unique_jewel_specific_skill_level_+_skill` holds a row number of SkillGemsForUniqueStat (reader RVA 0x290d420).
-    skills = [sorted({t["GrantedEffects"][t["GemEffects"][e]["GrantedEffect"]]["Id"] for g in r["SkillGems"]
-                      for e in t["SkillGems"][g]["GemEffects"]}) for r in t["SkillGemsForUniqueStat"]]
+    # `unique_jewel_specific_skill_level_+_skill` holds an `Index` of SkillGemsForUniqueStat, not a row number: the client looks it up in the
+    # table's key map (RVA 0x290d420, 0x2842fd0). The first row has Index 1.
+    skills = {str(r["Index"]): sorted({t["GrantedEffects"][t["GemEffects"][e]["GrantedEffect"]]["Id"] for g in r["SkillGems"]
+                      for e in t["SkillGems"][g]["GemEffects"]}) for r in t["SkillGemsForUniqueStat"]}
     return {
         "multiplier": [scale["Value"], scale["Divisor"]],
         "radii": [[r["ID"], r["RingOuterRadius"], r["RingInnerRadius"], r["Radius"]] for r in t["PassiveJewelRadii"]],
