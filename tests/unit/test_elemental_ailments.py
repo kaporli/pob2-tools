@@ -1,6 +1,7 @@
 """Shock, chill, freeze and electrocute (#344). Synthetic snapshots; the expected value of every test is stated in it."""
 import random
 import sys
+from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -749,3 +750,31 @@ def test_a_stat_read_for_a_part_of_what_it_does_is_claimed_partial():
     assert set(declared) == set(cat.CONDITION) and not set(declared) & (set(whole) | set(partial))
     assert "level" in whole["shock_effect_+%"] and "hit" in whole["base_avoid_shock_%"]
     assert read(("active_skill_never_freeze_shock_ignite", 1)).never == {"shock", "freeze"}
+
+
+def test_the_same_support_counts_once():
+    sc = scorer()
+    row = ("support:X", "shock_chance_+%", 50)
+    once = sc.score_elemental(build(), bare(), em.Scenario(enemy_level=82, stats=(row,)))
+    assert once.status == "scored"
+    out = sc.score_elemental(build(), bare(), em.Scenario(enemy_level=82, stats=(row, row)))
+    assert out.status == "refused" and out.reasons == ("support:X shock_chance_+%: given twice",) and out.dps is None
+    out = sc.score_elemental(replace(build(), supports=(("X", 1), ("X", 1))), bare(), em.Scenario(enemy_level=82))
+    assert out.status == "refused" and "support X: listed twice" in out.reasons
+
+
+def test_a_stat_shared_with_ignite_bleeding_and_poison_is_whole_when_both_models_read_it():
+    from pob2opt.combat import dot_rules
+    whole, partial, dots, supports = em.claims(), em.partial_claims(), dot_rules.claims(), dot_rules.claims("supports")
+    shared = dot_rules.ALSO_ELEMENTAL & set(cat.VOCAB)
+    assert {"ailment_effect_+%", "base_all_ailment_duration_+%", "active_skill_never_freeze_shock_ignite"} <= shared
+    for stat in shared:
+        assert (stat in whole) != (stat in partial)
+        assert (dots[stat][2].startswith(dot_rules.HALF)) == (stat in partial)
+        assert supports[stat][0] == "partial"          # this model reads no support stats
+    assert dots["physical_damage_can_ignite_freeze_shock"][0] == "partial" and "physical_damage_can_ignite_freeze_shock" not in cat.VOCAB
+
+
+def test_a_stat_for_one_kind_of_skill_is_claimed_partial():
+    kinds = {s for s, k in cat.SCOPE.items() if k != "rare_or_unique"}
+    assert kinds and all(em.partial_claims()[s][1].startswith("read only for: ") for s in kinds) and not kinds & set(em.claims())

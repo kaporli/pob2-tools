@@ -98,6 +98,7 @@ Not client values; each is a choice of the engine:
 9. Jolt (popup): each Electrocute applies a Jolt, 5 percent more lightning damage taken for the Electrocute duration; the lightning share of the hit gets it
    for the electrocute time share (`effects["jolt_multiplier"]`). One Jolt per Electrocute is the model's reading of "each Jolt".
 10. The skill's own ailment stats are read from its stat set (level and part). Those of supports are not: declare them in `Scenario.stats`.
+    A support listed twice in the build, or one of its stats given twice, is refused (the rule of `score_dot`).
 11. On the player: the enemy's hits are average, a blocked hit applies nothing, and the enemy may inflict each ailment. An avoided hit builds no Freeze; the others
    build all of theirs.
 12. The magnitude modifiers of a Chill come before its limits (30 percent at least, 50 at most) on both sides: the client's own Chill estimate (0x28151d0) multiplies by
@@ -152,7 +153,8 @@ from the executable. The rates differ by 0.7 percent (0.0143 against 0.0144): th
 ## Coverage
 
 `scripts/coverage_map.py` (`elemental_claims`): a stat is `modeled` when `score_elemental` consumes it whole for every build it applies to; the reader names the scenario inputs (the enemy's level, rarity and hit). `partial` (`PARTIAL`): the stat also does something
-this model does not read (other Slows, Heavy Stun and Pin, Ignite). `modeled_declared` (`CONDITION`): the scenario declares a state of the player or the enemy.
+this model does not read (other Slows, Heavy Stun and Pin, the player's side of Ignite), or counts for one kind of skill only. The stats of the build that Ignite, Bleeding and
+Poison share (`combat.dot_rules.ALSO_ELEMENTAL`) are whole because `score_dot` reads that side: neither score applies the other's ailments. `modeled_declared` (`CONDITION`): the scenario declares a state of the player or the enemy.
 `UNMODELLED` stats are not claimed. Counts: the evidence README. The score's own coverage (`ElementalScore.coverage`) counts only
 the stats that changed a number.
 

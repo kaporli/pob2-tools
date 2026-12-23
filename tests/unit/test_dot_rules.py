@@ -424,8 +424,8 @@ def test_decay_is_consumed_up_to_the_capacity_and_life_scales_what_is_inflicted(
 
 # ---------------------------------------------------------------- the scorer
 
-def scorer(**over):
-    engine, costs = attack_engine(ALL_V3, "v3")
+def scorer(engine_supports=(), **over):
+    engine, costs = attack_engine((*ALL_V3, *engine_supports), "v3")
     sc = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, ailments=AIL)
     snap = snapshot(**over)
     sc.dot_rules = cat.load(snap, content_hash(snap))
@@ -458,6 +458,25 @@ def test_a_support_with_only_ailment_stats_is_read_here_and_refused_when_it_cann
     for name, why in (("SpellOnly", "cannot support fire"), ("Mixed", "stats not read: hit_stat")):
         bad = sc.score_dot(build(supports=((name, 1),)), bare(), dr.Scenario())
         assert bad.status == "refused" and why in bad.reasons[0] and bad.dps is None
+
+
+def test_more_damage_that_reaches_hits_reaches_skill_damage_over_time():
+    """#388: 100 a second, 50 percent increased, 30 percent more is 195 (0x26d6d30). Spell and projectile multipliers need the skill's flag."""
+    stats = {"base_physical_damage_to_deal_per_minute": 6000}
+
+    def dps(pairs, stats=stats):
+        return dr.skill_dot(("x", 1, 1), stats, dr.read(rows(*pairs), SPELL), Enemy(), LIMITS, F(0))[0]["dps"]
+    inc = ("damage_over_time_+%", 50)
+    assert dps([inc, ("support_deliberation_damage_+%_final", 30)]) == dps([inc, ("support_brutality_physical_damage_+%_final", 30)]) == 195
+    wand = [inc, ("wand_mod_all_spell_damage_+%_final", 30)]
+    assert dps(wand) == 150 and dps(wand, {**stats, cat.SPELL_FLAG: 1}) == 195
+    pair = [("support_cold_and_fire_damage_+%_final", 30)]
+    assert dps(pair) == 100 and dps(pair, {"base_fire_damage_to_deal_per_minute": 6000}) == 130
+
+
+def test_a_support_that_also_changes_the_hit_is_never_taken_out_of_the_hit():
+    record = {**SUPPORTS["Ignite"], "levels": {"1": {"support_deliberation_damage_+%_final": 30}}}
+    assert dr.support_route(record) == ("refused", "changes the hit too: support_deliberation_damage_+%_final")
 
 
 def test_a_support_counts_once():

@@ -52,19 +52,23 @@ MCP server; absolute paths, the engine changes the working directory; the script
 
 ## Coverage
 
-Before and after on one cached collection (main at df5cd8c); the record in `docs/evidence/COVERAGE-MAP/` is regenerated at the merge.
+Before and after on one cached collection (main at 701f1e8, #405 merged into the branch); the record in `docs/evidence/COVERAGE-MAP/` is regenerated at the merge.
 
 | | Before | After |
 |---|---|---|
-| shock, freeze, chill and electrocute | 317 of 1115 (28.4%) | 569 of 1115 (51.0%) |
-| overall | 9287 of 28867 (32.17%) | 9539 of 28867 (33.04%) |
-| mods, passives, skills, supports | 40.29, 45.04, 11.31, 10.92% | 41.32, 46.05, 11.97, 10.92% |
+| shock, freeze, chill and electrocute | 321 of 1058 (30.3%) | 553 of 1058 (52.3%) |
+| overall | 10277 of 28867 (35.60%) | 10510 of 28867 (36.41%) |
+| mods, passives, skills, supports | 45.65, 48.53, 11.42, 13.82% | 46.64, 49.32, 12.09, 13.82% |
 
-Expected on top: 5 trigger units (74 to 79 of 1166), Freeze-fed Energy. They come from the live collection, which was not rerun, so they are not in the table.
+Expected on top: 5 trigger units (73 to 78 of 1166), Freeze-fed Energy. They come from the live collection, which was not rerun, so they are not in the table.
 
-170 units are `partial` because the model reads a part of the stat: 72 Slow Magnitude and Slowing Potency (Chill only), 74 player threshold, avoidance and duration (the
-Ignite or Stun side is in another model), 24 Immobilisation Buildup (Heavy Stun and Pin are in the stun model). 8 are `modeled_declared` (a declared state). In the family 339
-units are missing, 42 ignored, 9 neutral; 118 of them are in it by their words only: aftershocks and Frost Wall (74) and damaging ailments (44).
+190 units are `partial`: 72 Slow Magnitude and Slowing Potency (Chill only), 74 player threshold, avoidance and duration (their Ignite or Stun side is not read here), 24
+Immobilisation Buildup (Heavy Stun and Pin are in the stun model), 20 for one kind of skill (projectile, spell, one-handed, quarterstaff, fragment). 8 are `modeled_declared`
+(a declared state). In the family 282 units are missing, 32 ignored, 6 neutral.
+
+Overlap with the damage over time rules (#396, #405): of the 36 mod and passive units they left `partial` because they read only the Ignite, Bleeding and Poison side, 25 are
+whole now, 7 stay `partial` (one kind of skill) and 4 stay `partial` because this model does not read them (`elemental_damage_also_contributes_to_...`,
+`physical_damage_can_ignite_freeze_shock`, `spell_ailment_magnitude_+%_per_100_max_life_...`). 3 support units wait for #409.
 
 `docs/evidence/COVERAGE-MAP/README.md` still says that Freeze-fed Energy is `partial` because the threshold modifiers are not applied. They are applied now, and it is
 `modeled`.

@@ -47,6 +47,29 @@ class Rule:
 
 
 R = Rule
+# More damage that the client multiplies into hits and skill damage over time alike, the factors without a condition (functions: docs/specs/dot-rules.md).
+# `support_controlled_destruction_spell_damage_+%_final` is not here: the client divides it out of skill damage over time.
+HIT_MORE = {
+    "support_faster_attacks_damage_+%_final": R("dot_more", "all"),
+    "support_deliberation_damage_+%_final": R("dot_more", "all"),
+    "support_long_fuse_detonation_damage_+%_final": R("dot_more", "all"),
+    "support_grenade_ballista_damage_+%_final": R("dot_more", "all"),
+    "support_decay_damage_+%_final": R("dot_more", "all"),
+    "support_slow_cast_spell_damage_+%_final": R("dot_more", "all", scope="spell modifiers"),
+    "wand_mod_all_spell_damage_+%_final": R("dot_more", "all", scope="spell modifiers"),
+    "foci_mod_all_spell_damage_+%_final": R("dot_more", "all", scope="spell modifiers"),
+    "staff_mod_all_spell_damage_+%_final": R("dot_more", "all", scope="spell modifiers"),
+    "tornado_shot_projectile_damage_+%_final": R("dot_more", "all", scope="projectile modifiers"),
+    "support_advancing_assault_projectile_damage_+%_final": R("dot_more", "all", scope="projectile modifiers"),
+    "support_deceleration_projectile_damage_+%_final": R("dot_more", "all", scope="projectile modifiers"),
+    "support_brutality_physical_damage_+%_final": R("dot_more", "physical"),
+    "support_gem_elemental_damage_+%_final": R("dot_more", "elemental"),
+    "support_steel_infusion_elemental_damage_+%_final": R("dot_more", "elemental"),
+    "support_attack_skills_elemental_damage_+%_final": R("dot_more", "elemental", scope="attack"),
+    "support_fire_and_lightning_damage_+%_final": R("dot_more", ("fire", "lightning")),
+    "support_cold_and_fire_damage_+%_final": R("dot_more", ("cold", "fire")),
+    "support_cold_and_lightning_damage_+%_final": R("dot_more", ("cold", "lightning")),
+}
 VOCAB = {
     # chance on hit
     "base_chance_to_ignite_%": R("chance", IG),
@@ -268,6 +291,8 @@ VOCAB = {
     "chaos_dot_multiplier_+": R("dot_mult", "chaos"),
     "support_rapid_decay_damage_over_time_+%_final": R("dot_more", "all"),
     "support_acrimony_damage_over_time_+%_final": R("dot_more", "all"),
+    "support_derange_damage_over_time_+%_final": R("dot_more", "all"),
+    **HIT_MORE,
     # Decay
     "decay_inflicted_+%": R("decay_inc", "decay"),
     "decay_inflicted_+%_per_100_max_life": R("decay_inc", "decay", per=("maximum Life", 100)),
