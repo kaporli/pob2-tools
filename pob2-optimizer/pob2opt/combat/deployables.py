@@ -147,12 +147,12 @@ KIND_FLAGS = ("is_hazard", "base_deal_no_damage", "base_skill_summons_ballista_t
               "skill_disabled_unless_cloned", ADDS_COOLDOWN)
 LOOKS = "muzzle_flash"  # in the id of the stats that only choose an animation
 # What the coverage map may claim. The deployers `score_deployed` scores (docs/evidence/DEPLOYABLES/README.md). The four from Spell Totem on
-# take the socketed skill as an input.
+# take the socketed skill as an input. The unused bow totem is not among them: it needs a crossbow and no skill it takes scores with one.
 SCORED_DEPLOYERS = ("DarkEffigyPlayer", "FlameEffigyPlayer", "ShockwaveTotemPlayer", "SiegeBallistaPlayer", "ArtilleryBallistaPlayer",
                       "ShrapnelTrapThrowPlayer", "FireTrapThrowPlayer", "ClusterTrapThrowPlayer", "FreezingTrapThrowPlayer",
                       "ElectrocutionTrapThrowPlayer", "ConcussiveTrapThrowPlayer", "NullTrapThrowPlayer",
                       "SummonMetaTotemSpellTotemPlayer", "AncestralWarriorTotemPlayer", "MetaMortarCannonPlayer",
-                      "SummonMetaTotemBallistaPlayer", "IzarosPrototypePlayer")
+                      "IzarosPrototypePlayer")
 # A claim: (kind of skill, what else keeps it partial or "", what the scenario must declare or ""). A stat of a kind counts as modeled only
 # when every skill of that kind in the client is scored: `claims` counts them. A ballista is a totem.
 TOTEMS, BALLISTAE, TRAPS = ("totem", "ballista"), ("ballista",), ("trap",)
