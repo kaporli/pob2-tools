@@ -33,7 +33,7 @@ the player's part.
 ## Snapshot
 
 `catalog.minion_model/3` (`catalog/minion_model.py`, `docs/evidence/MINION-SCORE/snapshot.json`, build 27491293), digest
-`114e8a8cd3e27e51773709c8ffad759b49a94ec5113021b9290487f72887617f`: Character.ot revive times and presence radius, the numbers of eight
+`db962dae85373784aa8fe1fae83d1787b0b7dec9cfbafd398bdae90d39c295ce`: Character.ot revive times and presence radius, the numbers of eight
 popups, the shade constants, the base damage of the minions' spells, the command skills of each summon gem, the minions without an AI, the timing rows of the minions' own effects and of the command skills, and the minion and duration stats of 40 supports and the ids of all supports.
 
 `catalog.minion_monsters/1` (`catalog/minion_monsters.py`, `docs/evidence/MINION-MONSTERS/snapshot.json`), digest

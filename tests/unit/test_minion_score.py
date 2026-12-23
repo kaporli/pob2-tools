@@ -21,6 +21,7 @@ from test_minions import DATA, V, ZOMBIE  # noqa: E402
 
 from pob2opt.catalog import minion_model, minion_monsters  # noqa: E402
 from pob2opt.combat import incoming, minion_mods as mm, minion_own, minions as mn  # noqa: E402
+from pob2opt.combat.buffs import BuffSkill  # noqa: E402
 from pob2opt.combat.minion_reach import Reach  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs, minion_score as ms  # noqa: E402
@@ -64,7 +65,7 @@ def read(skill, *stats, **kw):
 # ---- snapshot -------------------------------------------------------------------------------------------------------------------
 
 def test_the_snapshot_holds_the_client_values():
-    assert DIGEST == "114e8a8cd3e27e51773709c8ffad759b49a94ec5113021b9290487f72887617f"
+    assert DIGEST == "db962dae85373784aa8fe1fae83d1787b0b7dec9cfbafd398bdae90d39c295ce"
     assert MODEL["ot"] == {"global_resummon_time_ms": 7500, "global_companion_resummon_time_ms": 15000, "base_presence_radius": 40}
     assert MODEL["constants"] == {"BaseShadeLifetimeMs": 6000, "BaseMaximumNumberOfShadesLimit": 3}
     assert MODEL["popups"]["Shade"] == {"duration_s": 6, "limit": 3}  # the popup and the constants agree
@@ -498,7 +499,8 @@ def test_it_needs_its_snapshots_and_changes_no_other_score():
 # enemy level, command or shades.
 CASES = [("SummonSkeletalFrostMagesPlayer", {"count": 2}), ("SummonSkeletalBrutesPlayer", {}), ("RaiseZombiePlayer", {}), ("WolfPackPlayer", {"count": 1}), ("SummonSkeletalWarriorsPlayer", {"count": 3}),
          ("SummonSkeletalSnipersPlayer", {"count": 3, "command": "GasShotSkeletonSniperMinion"}),
-         ("SummonSpectrePlayer", {"variety": V + "Ghouls/Ghoul"}), ("RagingSpiritsPlayer", {}), ("RaiseZombiePlayer", {"shades": ("CreateShadePlayer", 1, ()), "enemy": FAST})]
+         ("SummonSpectrePlayer", {"variety": V + "Ghouls/Ghoul"}), ("RagingSpiritsPlayer", {}), ("RaiseZombiePlayer", {"shades": ("CreateShadePlayer", 1, ()), "enemy": FAST}),
+         *(("RaiseZombiePlayer", {"player": build(buffs=(BuffSkill("PainOfferingPlayer", 10),)), "other_skeletons": True, "offerings_hit": hit}) for hit in (False, True))]
 HELD = {"conditions": mm.CONDITIONS, "counts": {c: 100 for c in mm.COUNTS}, "enemy_level": 20}
 WITH = {"minion_life_recovery_rate_+%": ("minion_life_regeneration_rate_per_minute_%", 600)}  # what a stat needs beside it
 WITH.update({f"minion_base_maximum_{e}_damage_resistance_%": ("minion_elemental_resistance_%", 90) for e in mm.ELEMENTS})
@@ -575,7 +577,7 @@ def test_a_stat_is_partial_while_a_kind_it_reaches_is_not_scored():
     assert len(REACH.kinds) == 49  # 62 summons less 9 that make shades, 2 that make no minion and 2 no player can get
     assert REACH.status("minion_damage_+%") == ("partial", "scored for 28 of 46 minion kinds (5 have no known monster, 13 no effect the score reads)")
     # survival is read for every monster a kind can have, but moves the score through the dps of the kind only
-    assert REACH.status("minion_maximum_life_+%") == ("partial", "report-only for 21 of 49 minion kinds: their damage is not scored")
+    assert REACH.status("minion_maximum_life_+%") == ("partial", "report-only for 18 of 49 minion kinds: their damage is not scored")
     assert REACH.status("spectre_maximum_life_+%")[1] == "report-only for 1 of 1 minion kinds (SummonSpectrePlayer): their damage is not scored"
     assert REACH.status("companion_takes_%_damage_before_you")[0] == "partial"
     status, why = REACH.status("minion_damage_+%_per_rage", "modeled_declared", "declared")
