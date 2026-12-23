@@ -798,6 +798,7 @@ def analyse(data, lex_version=2):
     # buckets and are not modeled: none is claimed provably irrelevant to every scored outcome.
     for s in data["supports"]:
         per = []
+        refused = next((why for mark, why in dep["refused_supports"].items() if mark in s["stats"]), "")
         in_build = s["modeled"] or any(kind == "modeled" for kind, _ in s["stats"].values())
         for stat, (kind, why) in s["stats"].items():
             st = kind if kind in SUPPORT_BUCKETS else "modeled" if kind == "modeled" else "missing"
@@ -812,7 +813,7 @@ def analyse(data, lex_version=2):
             charged = st == "missing" and not deployed and (stat in claims_charge or stat in claims_charge_partial)
             delivered = stat in claims_delivery_support and st == "missing" and not charged and not deployed
             if deployed:
-                st = dep["support_stats"][stat][0]
+                st = "partial" if refused else dep["support_stats"][stat][0]
             elif charged:  # #363: a charge or Rage stat of the support's stat set, read by the opt-in uptime score
                 # Only a support the hit model reads is in `Build.supports`; any other reaches the uptime score only as a declared
                 # `Scenario.supports` entry, which is not checked against the build: partial.
@@ -833,7 +834,7 @@ def analyse(data, lex_version=2):
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if st in ("modeled", "modeled_declared", "partial") else "",
                           "reason": "" if st == "modeled" else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
-                                                                else dep["support_stats"][stat][2] if deployed
+                                                                else (refused or dep["support_stats"][stat][2]) if deployed
                                                                 else claims_cw_support_partial[stat][1] if cursed
                                                                 else (claims_charge_partial[stat][1] if stat in claims_charge_partial
                                                                       else DECLARED_SUPPORT) if charged

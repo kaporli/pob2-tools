@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from ..catalog import deployables as catalog
-from . import effect_duration, skill_timing_mods as tm, support_eligibility
+from . import effect_duration, rage, skill_timing_mods as tm, support_eligibility
 from .timing import _TICK_US, resolve
 
 RULE = "deployables/4"
@@ -156,6 +156,8 @@ TOTEMS, BALLISTAE, TRAPS = ("totem", "ballista"), ("ballista",), ("trap",)
 _HAZARD = "read for traps only: no scoring path has the other hazards"
 _LIMIT = "read for the limit of totems and traps, not for the other skills with a limit"
 _DURATION = "read for the duration of a totem, not for the other skills with a duration"
+# Splintering Totem is refused, so what its support says is read only on other supports.
+REFUSED_SUPPORTS = {SPLINTERS: "the scorer refuses a totem with this support: how long the pieces stand is not traced"}
 HITS, WAIT, NEAR = "how often a totem is hit", "how long a trap waits for an enemy", "how many totems stand near the supported one"
 CHARGES, RAGE, CURSES = "the charges per second", "the Rage of the character", "the curses on the character"
 # scripts/check_deployables_claims.py scores each stat with and without it: without a declared input it changes the dps under the default
@@ -170,7 +172,7 @@ MOD_CLAIMS = {
                     (BALLISTAE, "", "")),
     **dict.fromkeys((*TRAP_COOLDOWN, TRAP_LEVEL[0], REARM_CHANCE[0], "trap_damage_+%", "trap_critical_strike_chance_+%",
                      "trap_critical_strike_multiplier_+"), (TRAPS, "", "")),
-    **dict.fromkeys((TRAP_LIMIT[0], *REARM_TIME), (TRAPS, "", WAIT)),
+    **dict.fromkeys((TRAP_LIMIT[0], *REARM_TIME), (TRAPS, "", "")),
     **dict.fromkeys(TRAP_USES, (TRAPS, "reported: stored uses do not change the steady rate", "")),
     **dict.fromkeys(("hazard_damage_+%", "hazard_critical_strike_chance_+%", "hazard_critical_strike_multiplier_+", REARM_CHANCE[1],
                      TRAP_LEVEL[1]), (TRAPS, _HAZARD, "")),
@@ -207,10 +209,10 @@ def _claim(kinds, why, needs, of_kind):
 
 def claims(info):
     """What the coverage map may count: {"deployers", "children"} (sets of effect ids) and "stats" (a deployer's own), "mod_stats" and
-    "support_stats", {stat: (status, reader, reason)}. `info` is {"deployers": [...], "kinds": {deployer: "totem", "ballista" or "trap"},
+    "support_stats", {stat: (status, reader, reason)}, and "refused_supports" {the stat that marks such a support: reason}. `info` is {"deployers": [...], "kinds": {deployer: "totem", "ballista" or "trap"},
     "scored": {deployer: the child the score reads}}; only the scored child of these deployers counts. None gives no claims."""
     if not info:
-        return {"deployers": set(), "children": set(), "stats": {}, "mod_stats": {}, "support_stats": {}}
+        return {"deployers": set(), "children": set(), "stats": {}, "mod_stats": {}, "support_stats": {}, "refused_supports": {}}
     deployers = set(SCORED_DEPLOYERS) & set(info["deployers"])
     of_kind = {}
     for d in info["deployers"]:
@@ -218,7 +220,7 @@ def claims(info):
     return {"deployers": deployers, "children": {info["scored"][d] for d in deployers if info["scored"].get(d)},
             "stats": {s: _claim(TOTEMS, "", needs, of_kind) for s, needs in DEPLOYER_CLAIMS.items()},
             "mod_stats": {s: _claim(*c, of_kind) for s, c in MOD_CLAIMS.items()},
-            "support_stats": {s: _claim(*c, of_kind) for s, c in SUPPORT_CLAIMS.items()}}
+            "support_stats": {s: _claim(*c, of_kind) for s, c in SUPPORT_CLAIMS.items()}, "refused_supports": REFUSED_SUPPORTS}
 
 
 @dataclass(frozen=True)
@@ -386,12 +388,12 @@ def skill_speed(stats):
 
 def damage_counts(stats, counts=None):
     """{"devotion", "rage", "curses_on_self": how many count} for `DAMAGE_PER`; a count nobody states is missing. Rage counts as the client's
-    per Rage effects do: x (100 + rage effect) / 100, cut to a whole number, and not at all with Druidic Rage."""
+    per Rage effects do (`rage.effective`), and not at all with Druidic Rage."""
     counts = counts or {}
     out = {"devotion": sum(v for _, st, v in stats if st == DEVOTION), **{k: counts[k] for k in ("rage", "curses_on_self") if k in counts}}
     if "rage" in out:
-        effect = max(0, 100 + sum(v for _, st, v in stats if st == RAGE_EFFECT))
-        out["rage"] = 0 if any(st == NO_RAGE_EFFECT and v for _, st, v in stats) else int(Fraction(out["rage"]) * effect / 100)
+        effect, final = (sum(v for _, st, v in stats if st == name) for name in (RAGE_EFFECT, rage.EFFECT_FINAL))
+        out["rage"] = 0 if any(st == NO_RAGE_EFFECT and v for _, st, v in stats) else rage.effective(out["rage"], effect, final)
     return out
 
 

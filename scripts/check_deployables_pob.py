@@ -55,6 +55,11 @@ DEPLOYERS = (("DarkEffigyPlayer", "Dark Effigy", "Witch", None), ("FlameEffigyPl
              ("ClusterTrapThrowPlayer", "Cluster Trap", "Ranger", "trap"), ("FreezingTrapThrowPlayer", "Freezing Trap", "Ranger", "trap"),
              ("ElectrocutionTrapThrowPlayer", "Electrocution Trap", "Ranger", "trap"),
              ("ConcussiveTrapThrowPlayer", "Concussive Trap", "Ranger", "trap"), ("NullTrapThrowPlayer", "Null Trap", "Ranger", "trap"))
+# The same with the skill socketed in the totem (effect id, gem name). PoB lists no Firebolt under Spell Totem: no oracle row.
+SOCKETED = (("SummonMetaTotemSpellTotemPlayer", "Spell Totem", "Witch", None, "FireboltPlayer", "Firebolt"),
+            ("AncestralWarriorTotemPlayer", "Ancestral Warrior Totem", "Warrior", "mace", "EarthquakePlayer", "Earthquake"),
+            ("MetaMortarCannonPlayer", "Mortar Cannon", "Mercenary", "crossbow", "ExplosiveGrenadePlayer", "Explosive Grenade"))
+SOCKETED_VARIANTS = ("base", "totem_damage", "more_totems", "placement", "duration", "totem_life")
 LEVELS = (1, 10, 20)
 # Amulet mods worn in a variant: (client mod id, value, the PoB line). Values lie in the client range of the mod.
 MODS = {"totem_damage": ("TotemDamageUnique__1_", 40, "40% increased Totem Damage"),
@@ -95,6 +100,12 @@ def scenarios():
                     continue
                 out.append({"deployer": eff, "name": name, "class": cls, "weapon": weapon, "level": level, "variant": vname,
                             "mods": list(mods), "supports": [list(s) for s in supports]})
+    for eff, name, cls, weapon, inner, inner_name in SOCKETED:
+        for level in LEVELS:
+            for vname, mods, supports, _ in VARIANTS:
+                if vname in SOCKETED_VARIANTS:
+                    out.append({"deployer": eff, "name": name, "class": cls, "weapon": weapon, "level": level, "variant": vname, "mods": list(mods),
+                                "supports": [], "inner": inner, "inner_name": inner_name})
     return out
 
 
@@ -111,6 +122,8 @@ def pob_group(pob_root, mcp, group):
     e.eval_lua("print = function() end")
     s0 = group[0]
     gems = GEM.format(level=s0["level"], name=s0["name"], skill=s0["deployer"])
+    if s0.get("inner"):
+        gems += GEM.format(level=s0["level"], name=s0["inner_name"], skill=s0["inner"])
     for eid, gname, lvl in s0["supports"]:
         gems += GEM.format(level=lvl, name=gname, skill=eid)
     e.call("load_build_xml", {"xml": DOC.format(cls=s0["class"], level=50, cid=CLASSES[s0["class"]], gems=gems)})
@@ -151,6 +164,7 @@ def pob_side(pob_root, mcp, scns):
 
 def engine_side(install, tools, pins, scns):
     from pob2opt.combat import enemy_presets, incoming
+    from pob2opt.combat.deployables import Socketed
     from pob2opt.combat.mitigation import Enemy
     from pob2opt.evaluation import client_score as cs
     hashes = dict(DEFAULT_PINS)
@@ -167,7 +181,7 @@ def engine_side(install, tools, pins, scns):
         if s["mods"]:
             items.append({"slot": "Amulet", "base_id": "a", "mods": [{"mod_id": MODS[m][0], "values": [MODS[m][1]]} for m in s["mods"]]})
         build = cs.Build(s["class"], 50, s["deployer"], s["level"], (), tuple(items), tuple((e, lv) for e, _, lv in s["supports"]), None)
-        r = scorer.score_deployed(build, enemy)
+        r = scorer.score_deployed(build, enemy, None, Socketed(s["inner"], s["level"]) if s.get("inner") else None)
         rows.append({**s, "status": r.status, "reasons": list(r.reasons), "engine": r.as_dict() if r.status == "scored" else None,
                      "pins": {k: v for k, v in hashes.items() if k in pins}})
     return rows
