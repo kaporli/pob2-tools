@@ -21,6 +21,7 @@ from collections import Counter
 from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import p09_reference_run as ref  # noqa: E402
@@ -32,7 +33,7 @@ from pob2opt.combat.gem_levels import POSITIONS  # noqa: E402
 from pob2opt.combat import support_effects as se, support_families  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
-from pob2opt.evaluation.support_score import Scenario, score_supported  # noqa: E402
+from pob2opt.evaluation.support_score import OWN_PROJECTILE, SPECTRAL, Scenario, _weapon, score_supported  # noqa: E402
 
 OPT_IN = {"ailments": ailments, "skill_dot": skill_dot, "elemental": elemental_ailments, "stun": stun, "leech": leech, "flasks": flasks,
           "delivery": delivery, "dot_rules": dot_rules, "gems": gem_levels, "support_effects": catalog}
@@ -127,8 +128,8 @@ def scenarios(sc, skill, recovers=False):
     freeze = tuple(("declared", s, 1) for s in ("physical_damage_can_freeze", "chaos_damage_can_shock"))
     dots = tuple((skill, 20, p) for p in (2, 3) if (skill, 20, p) in sc.dot_rules["skills"])
     for level, rarity, more, distance in ((82, "normal", False, 3), (1, "unique", True, 9), (20, "normal", True, 1), (40, "rare", False, 6)):
-        seconds = 30 if more else 1
-        out.append((Scenario(enemy_level=level, rarity=rarity, delivery=target, seconds=(("channelling", seconds), ("stationary", seconds)),
+        seconds = 30 if more else 2
+        out.append((Scenario(enemy_level=level, rarity=rarity, move_speed=5, delivery=target, seconds=(("channelling", seconds), ("stationary", seconds)),
                              ailments=dr.Scenario(enemy_level=level, stats=chances if more else (), dot_skills=dots if more else (),
                                                   conditions=frozenset({"enemy on Full Life"}), counts={"Rage": 20}),
                              stun=sm.Scenario(enemy_level=level, rarity=rarity, pins=more, stats=daze if more else ()),
@@ -151,7 +152,7 @@ def preferred(sc, skills, text):
     return sorted(skills, key=lambda s: -len(want & set(sc.replay.skill_tags(s[0]))))
 
 
-def with_companions(sc, tags, supports, most):
+def with_companions(sc, tags, supports, most, weapon=None):
     snap, families = sc.support_effects, {k: g.get("family", ()) for k, g in sc.gems["gems"].items()}
     for eid in COMPANIONS:
         if len(supports) > most or len(supports) >= POSITIONS:
@@ -159,7 +160,7 @@ def with_companions(sc, tags, supports, most):
         if support_families.conflicts(families, [s for s, _ in supports] + [eid]):
             continue
         try:
-            se.eligible(snap, tags, supports + ((eid, 1),))
+            se.eligible(snap, tags, supports + ((eid, 1),), weapon)
         except ValueError:
             continue
         supports = supports + ((eid, 1),)
@@ -196,19 +197,24 @@ def score_with(sc, snaps, build, enemy, scn):
         sc.support_effects, sc.dot_rules = kept
 
 
-def conditions(sc, eid, level, tags):
+def conditions(sc, eid, level, tags, weapon=None):
     try:
-        p = se.plan(sc.support_effects, tags, ((eid, level),), sc.replay._supports, 30, {"channelling": 1, "stationary": 1})
+        p = se.plan(sc.support_effects, tags, ((eid, level),), sc.replay._supports, 30, {"channelling": 2, "stationary": 2}, weapon=weapon)
     except ValueError:
         return frozenset()
-    return frozenset(w for r in p.hit.rows for w in r["requires"])
+    return frozenset(w for r in p.hit.rows for w in r["requires"] if not (p.spectral and w in (SPECTRAL, OWN_PROJECTILE)))
+
+
+def weapon_of(sc, items):
+    """The item class of the weapon in `items`."""
+    return _weapon(sc, SimpleNamespace(items=items))
 
 
 def claimed(sc, eid):
     info = sc.support_effects["supports"][eid]
     level = next(iter(info["levels"]))
     stats = [s for s, _ in info["levels"][level]["stats"]]
-    why = se.refusal(info["added"], stats, info["weapons"])
+    why = se.refusal(info["added"], stats)
     hit = {m["stat"] for m in sc.replay._supports.get((eid, int(level)), {}).get("mods", ())}  # the hit support catalog applies these
     return int(level), why, {s: se.claim(eid, s, why, stats) for s in stats if s not in hit and se.claim(eid, s, why, stats)}
 
@@ -232,11 +238,11 @@ def run(sc, enemies, skills, eid, tries):
         tags = sc.replay.skill_tags(skill)
         if not persistent:
             try:
-                se.eligible(full_snap, tags, ((eid, level),))
+                se.eligible(full_snap, tags, ((eid, level),), weapon_of(sc, items))
             except ValueError as exc:
                 refused[str(exc)] += 1
                 continue
-        cond = conditions(sc, eid, level, tags)
+        cond = conditions(sc, eid, level, tags, weapon_of(sc, items))
         alone = cs.Build("Witch", 90, skill, 20, items=items, rewards=None, conditions=cond | {"while on Full Energy Shield",
                          "while on Low Life"} if persistent else cond, supports=() if persistent else ((eid, level),),
                          flasks=(flask_items.Item(FLASK),) if persistent else (),
@@ -245,7 +251,7 @@ def run(sc, enemies, skills, eid, tries):
         for i, (scn, distance, more, weaker) in enumerate(scenarios(sc, skill, recovers(todo))):
             build, enemy = replace(alone, distance=distance), enemies[weaker]
             if more and not persistent:
-                build = replace(build, supports=with_companions(sc, tags, build.supports, most))
+                build = replace(build, supports=with_companions(sc, tags, build.supports, most, weapon_of(sc, items)))
             if persistent:
                 scn = replace(scn, persistent=((eid, level),))
             full = sc.score_supported(build, enemy, scn)
@@ -288,7 +294,7 @@ def sweep(sc, enemies, skills, eid, rows):
         got = {"dps": [], "time_to_death": []}
         for name, change in SWEEP:
             VALUE["sweep"] = lambda v, f=change: int(f(v))
-            supports = with_companions(sc, tags, ((eid, level),), 99) if more else ((eid, level),)
+            supports = with_companions(sc, tags, ((eid, level),), 99, weapon_of(sc, items[r["skill"]])) if more else ((eid, level),)
             b = cs.Build("Witch", 90, r["skill"], 20, items=items[r["skill"]], rewards=None, distance=distance, conditions=frozenset(r["conditions"]),
                          supports=supports)
             s = score_with(sc, without(sc, eid, stat, "left out" if change is None else "sweep"), b, enemies[weaker], scn)
@@ -328,12 +334,12 @@ def drawbacks(sc, enemy, skills, only, tries=3):
             first = [s for s in wanted if sc.replay._timed._timing.get((s[0], 20), {}).get("cooldown_us")][:1]  # recovery needs a cooldown
             for skill, items in first + [s for s in wanted if s not in first]:
                 try:
-                    se.eligible(snap, sc.replay.skill_tags(skill), ((eid, int(level)),))
+                    se.eligible(snap, sc.replay.skill_tags(skill), ((eid, int(level)),), weapon_of(sc, items))
                 except ValueError:
                     continue
                 for own, (rows, stats, values) in OWN.items():
                     for v in (0, *values) if own == "cooldown" else values:
-                        b = cs.Build("Witch", 90, skill, 20, items=items, rewards=None, distance=1, conditions=conditions(sc, eid, int(level), sc.replay.skill_tags(skill)),
+                        b = cs.Build("Witch", 90, skill, 20, items=items, rewards=None, distance=1, conditions=conditions(sc, eid, int(level), sc.replay.skill_tags(skill), weapon_of(sc, items)),
                                      extra_rows=tuple(se._hit_row("own", s, s, k, v) for s, k in rows), extra_stats=tuple(("own", s, v) for s in stats))
                         kept = sc.support_effects, sc.replay._supports
                         sc.support_effects, sc.replay._supports = snap, {k: x for k, x in replay_supports.items() if k[0] != eid}
@@ -406,7 +412,7 @@ def main(argv=None):
     for e, s, r in flat:
         if not r["skill"]:
             print("  no change:", e, s, r["claim"], r["tested"], r["refused"])
-        elif not r["read"] and catalog.VOCAB.get(s, ("model",))[0] not in ("row", "fixed", "distance"):  # the hit counts its rows itself
+        elif not r["read"] and catalog.VOCAB.get(s, ("model",))[0] not in ("row", "fixed", "distance", "seconds"):  # the hit counts its rows itself
             print("  not reported read:", e, s, r["changed"])
     if args.json:
         args.json.write_text(json.dumps({"pins": dict(sc.pins), "skills": len(skills), "refused": dict(sorted(refusals.items())), "rows": rows},
