@@ -14,7 +14,7 @@ from .mitigation import Enemy
 from .typed_hit import Breakdown, CritInput, FollowUp, resolve_hit
 from ..catalog import item_quality as item_quality_catalog
 from ..catalog import damage_conversion as conversion_vocab
-from . import buffs as buffs_module, client_rules, conversion, damage_matrix, modifiers, round3 as round3_module
+from . import ascendancy as ascendancy_module, buffs as buffs_module, client_rules, conversion, damage_matrix, modifiers, round3 as round3_module
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TimedReplay, TimedRequest, TimedReport
 
@@ -83,6 +83,8 @@ class HitRequest:
     # tags_required, keywords_required) judged with the character's rows. The deployables model gives the totem and trap damage rows.
     extra_rows: tuple = ()
     stored_add: int = 0  # #353, opt-in: cooldown uses added (`combat.skill_timing_mods`)
+    crit_add: Fraction = Fraction(0)  # #381, opt-in: percent points added to the base critical chance (`combat.ascendancy`)
+    crit_reroll_less: int = 0  # #381, opt-in: Inevitable Critical Hits, percent less critical damage bonus per failed roll
     # #329, opt-in: the microseconds between two uses of a skill of the client type Triggered (`combat.triggered`), in place of its
     # cast time and cooldown. Default None keeps the refusal of triggered skills.
     triggered_us: int | None = None
@@ -90,6 +92,8 @@ class HitRequest:
     # #329, opt-in: conversion and gain rows ((row name, whole percent), ...) another skill gives this use (`combat.empower`, `combat.warcries`).
     extra_gain: tuple = ()
     support_effects: object = None  # #379, opt-in: a `combat.support_effects.HitEffects` (needs round3). None changes nothing
+    # #351, opt-in: the only damage types the hit deals, as a buff that forbids the others says (`combat.held_buffs`). () is every type.
+    only_types: tuple = ()
     level_final: bool = False  # #373, opt-in: `level` already holds the gem level stats (`combat.gem_levels`); round 3 adds none
     action_timing: object = None  # #353, opt-in: a `combat.action_timing.Rules`
     # #378, opt-in: the cost multiplier, as a percent, of supports another model reads (they are not in `supports`). 100 changes nothing.
@@ -539,7 +543,14 @@ class DamageReplay:
         if mods is None:
             return CritInput(hit, Fraction(min(raw, 10000), 100), Fraction(100 + self._rules.player_crit_bonus, 100))
         base = weapon_crit if attack and own is None and weapon_crit is not None else Fraction(raw, 100)
-        return CritInput(hit, mods.crit_chance(base), mods.multiplier(self._rules.player_crit_bonus))
+        chance, multiplier = mods.crit_chance(base + req.crit_add), mods.multiplier(self._rules.player_crit_bonus)
+        if req.crit_reroll_less:
+            chance, multiplier = ascendancy_module.inevitable(chance, multiplier, req.crit_reroll_less)
+        return CritInput(hit, chance, multiplier)
+
+    def base_crit_raw(self, skill, level, part=1):
+        """The base critical chance of a stat set in hundredths of a percent, None when it has none of its own (a weapon attack)."""
+        return self._crits[skill, level, part]["crit_raw"]
 
     def enable_charges(self, snapshot):
         """Opt-in charge-consuming skills (#298): the skill charges snapshot (validated by the caller). Used by `ClientScorer`."""
@@ -937,6 +948,8 @@ class DamageReplay:
                 for t, more in effects.max_more:
                     if t in ranges:
                         ranges[t] = (ranges[t][0], ranges[t][1] * Fraction(100 + more, 100))
+            if req.only_types:
+                ranges = {t: r if t in req.only_types else (0, 0) for t, r in ranges.items()}
             # A base damage hit always hits (client stat global_always_hit): the crit input is the spell one, which has no accuracy.
             crit = (self._crit_input(req, attack and (not req.base_damage or _ranged(req.base_damage)), weapon, mods, weapon_crit, char.rows if char else (),
                                      inherent if char else frozenset())

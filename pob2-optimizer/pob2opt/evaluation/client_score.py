@@ -21,7 +21,7 @@ from ..catalog.passives import DEFENCE_NAMES
 from ..catalog import dot_rules as dot_rules_catalog
 from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, elemental_taken as elemental_taken_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers
 from . import sustain_score
-from ..combat import client_rules, dot_damage
+from ..combat import ascendancy as ascendancy_module, client_rules, dot_damage
 from ..combat import damage_matrix, equipment_counts, flasks as flask_module, item_requirements
 from ..combat import stun as stun_module
 from ..combat.damage_replay import DamageReplay, HitRequest
@@ -100,6 +100,9 @@ class Build:
     support_effects: object = None  # #379, opt-in: a `combat.support_effects.HitEffects`; `score_supported` makes it from the supports
     extra_stats: tuple = ()  # #379, opt-in: (source, stat, value) rows the character has beside its nodes, items and jewels (persistent supports)
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
+    extra_defence_rows: tuple = ()  # #351 (`score_held_buffs`): extra modifier rows for the defences (`defences(extra_rows=)`)
+    extra_life_per_s: float = 0.0  # #351 (`score_held_buffs`): Life a held buff recovers per second, added to the survival timeline
+    only_types: tuple = ()  # #351 (`score_held_buffs`): `HitRequest.only_types`, the only damage types the hit deals
     sustain: object = None  # #354: the `combat.sustain.Context` `score_uptime` sets for its averaged survival; None reads `conditions`
     cost_pct: object = 100  # #378 (`score_debuffs`): cost multiplier (percent) of supports another model reads; 100 changes nothing
 
@@ -563,6 +566,7 @@ class ClientScorer:
             if ward:
                 self._ward_costs[(r["effect_id"], r["level"])] = tuple(sorted(ward.items()))
 
+    ascendancy = None  # #381 (opt-in): the catalog.ascendancy_rules/1 snapshot, set by `from_client` when given an "ascendancy" hash
     darkness = None  # #311 (opt-in): the catalog.darkness/1 snapshot, set by `from_client` when given a "darkness" hash
     conditions = None  # #343 (opt-in): the catalog.condition_keywords/3 snapshot, set by `from_client` when given a "conditions" hash
     dreamers_wrath = None  # #338 (opt-in): the catalog.dreamers_wrath/1 snapshot (with `rules`), set by `from_client` for a "dreamers_wrath" hash
@@ -652,6 +656,14 @@ class ClientScorer:
         rotation (#368, opt-in; needs the curse and warcry snapshot). See `evaluation.curse_warcry_score`."""
         from . import curse_warcry_score
         return curse_warcry_score.score_warcry(self, build, enemy, scenario)
+
+    held_buffs = None  # #351 (opt-in): the catalog.held_buffs/1 snapshot, set by `from_client` for a "held_buffs" hash
+
+    def score_held_buffs(self, build: Build, enemy: EnemyProfile, scenario=None):
+        """The score of `build` with its Archon buffs, its timed, stacking and staged buff skills and its event supports (#351, opt-in; needs
+        the held buffs snapshot). See `evaluation.held_buffs_score`."""
+        from . import held_buffs_score
+        return held_buffs_score.score_held_buffs(self, build, enemy, scenario)
 
     def score_mark(self, build: Build, enemy: EnemyProfile, scenario):
         """The score of `build` with a mark it keeps on the target (#368, opt-in; needs the curse and warcry snapshot). See `evaluation.mark_score`."""
@@ -1869,7 +1881,8 @@ class ClientScorer:
             for mod in jewel["mods"]:
                 rows += [(f"jewel:{jewel['node']}:{mod['mod_id']}", stat, value)
                          for (stat, _), value in zip(index[mod["mod_id"]]["stats"], mod["values"])]
-        return rows + [tuple(r) for r in build.extra_stats]
+        scaled = [] if self.ascendancy is None else ascendancy_module.scaled_raw(self.ascendancy, rows, build.items, self.armour)
+        return rows + scaled + [tuple(r) for r in build.extra_stats]
 
     def _score_hands(self, build: Build, enemy: EnemyProfile, probe=None) -> Score:
         """Dual wield (opt-in, `Build.hands`): the skill's strikes alternate between the hands, so the build is scored once per hand
@@ -1918,7 +1931,7 @@ class ClientScorer:
                              enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
                              distance=build.distance, hand=hand, buffs=buffs, extra_increased=build.extra_increased, extra_more=build.extra_more,
                              speed_pct=build.speed_pct, extra_rows=build.extra_rows,
-                             triggered_us=build.triggered_us, base_damage=build.base_damage, always_hit=build.always_hit, extra_gain=build.extra_gain,
+                             triggered_us=build.triggered_us, base_damage=build.base_damage, always_hit=build.always_hit, extra_gain=build.extra_gain, only_types=build.only_types,
                              recovery_pct=build.recovery_pct, stored_add=build.stored_add, action_timing=build.action_timing, cost_pct=build.cost_pct,
                              level_final=build.level_final, support_effects=build.support_effects,
                              neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
@@ -1968,22 +1981,34 @@ class ClientScorer:
                 aura = aura_effects.resolve(self.auras, self.buffs, applied_buffs, tuple(LEECH_VOCAB), self._buff_uptimes(build))
             except ValueError as exc:
                 return self._finish(self._refused(["auras: " + str(exc)]))
+        asc = None
+        if self.ascendancy is not None:
+            asc = ascendancy_module.Plan(self, build, conditions, counts, hand)
+            counts = asc.counts
+            if asc.refused:
+                return self._finish(self._refused(["ascendancy: " + r for r in asc.refused]))
         request = self._request(build, enemy, counts, hand, applied_buffs, conditions)
+        defence = bool(getattr(self.replay, "defence_stats", False))
+
+        def totals(rules=asc):
+            return defences(self.index, build.class_name, build.level, tuple(build.nodes), tuple(build.items),
+                            self.passives, self.gear, build.resistance_penalty, build.rewards, self.weapons,
+                            self.armour, conditions, counts, tuple(build.jewels),
+                            self.replay.jewel_index, self.replay.keystone_index, self.replay.round3, tuple(build.choices), build.ascendancy,
+                            item_quality=self.replay.item_quality, defence_stats=defence, rules=self.rules,
+                            extra_rows=(tuple(aura.defence_rows) if aura is not None else ()) + tuple(build.extra_defence_rows)
+                            + (() if rules is None else tuple(rules.defence_rows)),
+                            asc=rules)
         try:
-            res = self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [request], WINDOW_US)
+            run = lambda r: self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [r], WINDOW_US)  # noqa: E731
+            res = run(request) if asc is None else asc.run(request, run, totals, enemy)
         except ValueError as exc:
             return self._finish(self._refused(["hit: " + str(exc)]))
         if not res.result:
             return self._finish(self._refused(["hit: " + g for g in res.gaps]))
         b = res.hits[0].breakdown
-        defence = bool(getattr(self.replay, "defence_stats", False))
         try:
-            d = defences(self.index, build.class_name, build.level, tuple(build.nodes), tuple(build.items),
-                         self.passives, self.gear, build.resistance_penalty, build.rewards, self.weapons,
-                         self.armour, conditions, counts, tuple(build.jewels),
-                         self.replay.jewel_index, self.replay.keystone_index, self.replay.round3, tuple(build.choices), build.ascendancy,
-                         item_quality=self.replay.item_quality, defence_stats=defence, rules=self.rules,
-                         extra_rows=aura.defence_rows if aura is not None else ())
+            d = totals()
         except ValueError as exc:
             return self._finish(self._refused(["defences: " + str(exc)]))
         if getattr(self.replay, "conversion", None) is not None:  # #376 (opt-in): the stats the hit's conversion model decided
@@ -2028,6 +2053,8 @@ class ClientScorer:
             life_pool = aura_effects.unreserved_life(d["Life"], spirit_report["life_reserved_percent"])
             aura_report["unreserved_life"] = {"maximum_life": d["Life"], "reserved_percent": str(spirit_report["life_reserved_percent"]),
                                               "unreserved": life_pool}
+        if asc is not None:
+            life_pool = asc.usable_life(life_pool)
         _, reward_ignored = class_base.reward_rows(self.index, build.rewards)
         cov, applied, unapplied, refused, partial, _ = coverage_of(
             (b.applied, b.unapplied, b.refused, b.partial), (d["applied"], d["ignored"], d["refused"], d["partial"]),
@@ -2070,7 +2097,12 @@ class ClientScorer:
             hit = replace(hit, damage=tuple((k, v) for k, v in hit.damage if k != "chaos"))
             if not hit.damage:
                 return self._finish(self._refused(["survival: the enemy hit is chaos damage only and the build is immune"]))
+        if asc is not None:  # #381, opt-in: one-off ascendancy and keystone rules on the enemy hit, the pools and the time to death
+            hit = asc.enemy_hit(hit)
+            pools = asc.pools(pools, d, hit, flags)
         s = incoming.survival(pools, hit, enemy.window_s, rules=self.rules)
+        if asc is not None:
+            asc.describe(pools, hit, s)
         survival = {"life": d["Life"], "energy_shield": d["EnergyShield"], "armour": d["Armour"],
                     "evasion": d["Evasion"], "resistances": resistances, "ehp": _sig(s.ehp), "hits": _sig(s.hits),
                     "total_hits": _sig(s.total_hits), "time_to_death": _sig(s.time_to_death), "survives": not s.dies_before,
@@ -2080,7 +2112,7 @@ class ClientScorer:
         if flask_rep is not None:
             # #332: the hits-to-die search becomes a timeline with the average flask recovery (the same answer with none).
             rates = flask_rep["rates"]
-            tl = flask_module.survives(pools, hit, self.rules, enemy.window_s, rates["life_per_s"], rates["mana_per_s"])
+            tl = flask_module.survives(pools, hit, self.rules, enemy.window_s, rates["life_per_s"] + build.extra_life_per_s, rates["mana_per_s"])
             survival["survives"] = tl["survives"]
             survival["flasks"] = self._flask_summary(flask_rep, tl)
         if defence:
@@ -2091,6 +2123,9 @@ class ClientScorer:
                                       "damage_chance": inc_hit.damage_chance,
                                       "recoup": (defence_taken.recoup_report(d["mitigation"]["sums"], s, self.rules.recoup_seconds)
                                                    if d["mitigation"]["sums"].recoup else {})}
+        if build.extra_life_per_s and self.leech is None and flask_rep is None and hit.hit_rate:
+            survival["survives"] = leech_module.survives(pools, hit, self.rules, enemy.window_s,
+                                                         {"life": build.extra_life_per_s, "mana": 0.0, "energy_shield": 0.0})["survives"]
         if self.leech is not None:
             # Opt-in (#354): leech, regeneration, recovery on hit and on kill. The hits-to-die search becomes a timeline with them.
             sustained = None if self.sustain is None else sustain_score.Run(self, build, d["attributes"], flask_rep, conditions)
@@ -2100,6 +2135,8 @@ class ClientScorer:
                 return self._finish(self._refused(["leech: " + str(exc)]))
             if flask_rep is not None:  # the flask recovery of #332 keeps counting beside it
                 rates = {**rates, "life": rates["life"] + flask_rep["rates"]["life_per_s"], "mana": rates["mana"] + flask_rep["rates"]["mana_per_s"]}
+            if build.extra_life_per_s:
+                rates = {**rates, "life": rates["life"] + build.extra_life_per_s}
             recharge = rep["recharge_per_second"] if d["EnergyShield"] else 0.0
             tl = sustain_report = None
             if sustained is not None:  # opt-in (`combat.sustain`): one timeline with recoup, conditional recovery, Guard and the rest
@@ -2132,6 +2169,11 @@ class ClientScorer:
                 gain = rates["mana"]
                 survival["recovery"]["mana_sustain"] = {"gain_per_s": _sig(gain), "cost_per_s": cost,
                                                         "ratio": None if not cost else _sig(gain / cost), "sustains": gain >= cost}
+        if asc is not None:
+            # A recovery timeline does not know the delayed damage: a build that lasts the window without recovery lasts it with it.
+            survival["survives"] = survival["survives"] or not s.dies_before
+            survival["ascendancy"] = {"stats": sorted({st for _, st, _ in asc.consumed}), **asc.report}
+            cov, applied, unapplied, refused, partial = asc.count(applied, unapplied, refused, partial)
         if probe is not None:
             probe.update(request=request, crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill), breakdown=b, strikes=bound.strikes, bound=bound, flags=flags, rate=rate,
                          totals={**{k: d[k] for k in ("Life", "Mana", "EnergyShield", "Spirit", "Armour", "Evasion")}, **d["attributes"]},
@@ -2213,6 +2255,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     `score_uptime`, and reserved Life leaves the hits-to-die pool; `Score.auras` reports it; the rule id gains `+auras`) and
     "flasks" (catalog.flasks/1, #332: a build may carry `combat.flasks.Item`s; the flask effects change the pools, the flask recovery the
     survival timeline and `score_uptime` takes the flask uptimes; the rule id gains `+flasks`).
+    "ascendancy" (catalog.ascendancy_rules/1, #381: one-off rules of ascendancy notables and keystones on the hit, the defence totals, the
+    pools and the time to death, `combat.ascendancy`; `survival["ascendancy"]` lists the stats used; the rule id gains `+ascendancy`),
     "leech" (catalog.leech/1, #354: leech, regeneration, recovery on hit and on kill in `survival["recovery"]` and in the survival timeline;
     the scorer's `leech_scenario` or the build's enemy level and rarity give the Leech Resistance; the rule id gains `+leech`) and
     "sustain" (catalog.sustain/1, #332, #352, #354: recoup, conditional recovery, Guard and the wider flask stats in one survival timeline; it
@@ -2360,6 +2404,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     extra += ("damage_conversion",) if "damage_conversion" in hashes else ()  # #376, opt-in pin
     extra += ("resources",) if "resources" in hashes else ()  # #375, opt-in pin
     extra += ("curse_warcry",) if "curse_warcry" in hashes else ()  # #368, opt-in pin
+    extra += ("held_buffs",) if "held_buffs" in hashes else ()  # #351, opt-in pin
+    extra += ("ascendancy",) if "ascendancy" in hashes else ()  # #381, opt-in pin
     extra += ("debuffs",) if "debuffs" in hashes else ()  # #378, opt-in pin
     extra += ("movement",) if "movement" in hashes else ()  # #370, opt-in pin
 
@@ -2439,6 +2485,10 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         from ..combat import aura_effects
         scorer.auras = aura_catalog.load(aura_catalog.capture(install, tools), hashes["auras"])
         scorer.rule += aura_effects.SUFFIX
+    if "ascendancy" in hashes:  # #381, opt-in: one-off rules of ascendancy notables and keystones (`combat.ascendancy`)
+        from ..catalog import ascendancy_rules
+        scorer.ascendancy = ascendancy_rules.load(ascendancy_rules.capture(install, tools), hashes["ascendancy"])
+        scorer.rule += ascendancy_module.SUFFIX
     if "open_skills" in hashes:  # #391, opt-in: weapon bases the hit refuses by default, and what the hit does not read of a skill
         from ..catalog import open_skills as open_catalog
         from ..combat import open_skills
@@ -2447,6 +2497,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "curse_warcry" in hashes:  # #368, opt-in: curse and warcry skills (`score_curses`, `score_warcry`)
         from ..catalog import curse_warcry
         scorer.curse_warcry = curse_warcry.load(curse_warcry.capture(install, tools), hashes["curse_warcry"])
+    if "held_buffs" in hashes:  # #351, opt-in: Archon buffs, timed and staged buffs (`score_held_buffs`)
+        from ..catalog import held_buffs
+        scorer.held_buffs = held_buffs.load(held_buffs.capture(install, tools), hashes["held_buffs"])
     if "debuffs" in hashes:  # #378, opt-in: Armour Break, Exposure and other debuffs on the enemy (`score_debuffs`)
         from ..catalog import debuffs as debuffs_catalog
         scorer.debuffs = debuffs_catalog.load(debuffs_catalog.capture(install, tools), hashes["debuffs"])

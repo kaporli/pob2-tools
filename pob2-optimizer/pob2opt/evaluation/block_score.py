@@ -123,7 +123,7 @@ def score_block(scorer, build, enemy, scenario=None):
     always = skill in snap["skills"]["global_always_hit"]
     base_dps = float(community.dps) * (sure if always else 1.0)
     raw = scorer.raw_stats(build) + [tuple(r) for r in scenario.stats]
-    sided = {src for src, s, _ in raw if s == client_rules.DOUBLE_ARMOUR}  # one side of a passive is not scored alone (`client_rules.rolls`)
+    sided = {src for src, s, _ in raw if s == client_rules.DOUBLE_ARMOUR and scorer.ascendancy is None}  # one side of a passive is not scored alone (`client_rules.rolls`)
     raw = [r for r in raw if r[1] != client_rules.EVADE_50 or r[0] not in sided]
     classes = {w["base_id"]: w["class_id"] for w in scorer.weapons}
     state = block.worn(snap, build.items, classes)
