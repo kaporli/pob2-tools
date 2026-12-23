@@ -103,8 +103,8 @@ VOCAB = {
     "movement_velocity_+%_per_frenzy_charge": ("count", "per Frenzy Charge", None),
     "movement_speed_+%_per_power_charge": ("count", "per Power Charge", None),
     "movement_speed_+%_per_endurance_charge": ("count", "per Endurance Charge", None),
-    "movement_velocity_+1%_per_X_evasion_rating": ("evasion_step", "", r"^1% .* Evasion Rating, up to 75%"),
-    "movement_speed_is_only_base_+1%_per_x_evasion_rating": ("only_base", "", r" 25%, plus 1% per .* 75%"),
+    "movement_velocity_+1%_per_X_evasion_rating": ("evasion_step", "", r"^1% .* up to 75%"),
+    "movement_speed_is_only_base_+1%_per_x_evasion_rating": ("only_base", "", r"25%, plus 1% .* 75%"),
     "abyss_socketable_movement_speed_is_only_base_+%_per_15_spirit_up_to_+40%": ("spirit_only", "", r"per 15 Spirit, .* 40%"),
     "vivisection_movement_speed_+%_final": ("more", "", r"(less|more) Movement Speed$"),
     "ignore_armour_movement_penalties": ("ignore_armour", "", r"^Ignore .* from Armour$"),
@@ -121,10 +121,10 @@ VOCAB = {
     "dodge_roll_travel_distance_+_if_not_dodge_rolled_recently": ("roll_distance_fresh", "", r"distance if you haven't .* Recently$"),
     "dodge_roll_speed_+%": ("roll_speed", "", r"faster Dodge Roll$"),
     "base_slow_potency_+%": ("slow_potency", "", r"Slowing Potency .* on You$"),
-    "slow_potency_+%_while_totem_active": ("slow_potency", "while you have a Totem", r"Slowing Potency .* while you have a Totem$"),
-    "slows_have_no_potency_on_you": ("slow_immune", "", r"unaffected by Slows$"),
-    "slows_have_no_potency_on_you_while_sprinting": ("slow_immune", "while Sprinting", r"unaffected by Slows while Sprinting$"),
-    "action_speed_cannot_be_reduced_below_base": ("action_floor", "", r"^Action Speed .* below base value$"),
+    "slow_potency_+%_while_totem_active": ("slow_potency", "while you have a Totem", r"Slowing Potency .* a Totem$"),
+    "slows_have_no_potency_on_you": ("slow_immune", "", r"by Slows$"),
+    "slows_have_no_potency_on_you_while_sprinting": ("slow_immune", "while Sprinting", r"Slows while Sprinting$"),
+    "action_speed_cannot_be_reduced_below_base": ("action_floor", "", r"^Action Speed .* base value$"),
 }
 
 
