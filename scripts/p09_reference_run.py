@@ -4,7 +4,8 @@ Maps the seed (scripts/p09_seed_import.py), scores the Build through `evaluation
 runs the four workloads of `evaluation.workloads`. Writes the mapping, the scores and the workload results.
 
 Usage (repository root, PYTHONPATH="pob2-optimizer;scripts"):
-    python scripts/p09_reference_run.py --out-dir docs/evidence/P09-REF
+    python scripts/p09_reference_run.py --out-dir <directory>                                  # the standard mode
+    python scripts/p09_reference_run.py --mode records --out-dir docs/evidence/P09-REF         # the recorded reference
 """
 import argparse
 import json
@@ -166,7 +167,7 @@ def main(argv=None):
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--install", type=Path, default=imp.INSTALL)
     ap.add_argument("--tools", type=Path, default=Path(os.environ.get("LOCALAPPDATA", "")) / "pob2-chayula-audit" / "client-v1")
-    ap.add_argument("--mode", choices=(modes.STANDARD, "records"), default=modes.STANDARD, help="records: the scorer of docs/evidence/P09-MODEL")
+    ap.add_argument("--mode", choices=(modes.STANDARD, "records"), default=modes.STANDARD, help="records: the scorer of docs/evidence/P09-REF")
     args = ap.parse_args(argv)
     install, tools = args.install, args.tools
     out = args.out_dir

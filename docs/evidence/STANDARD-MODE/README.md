@@ -33,8 +33,8 @@ The other 12:
 
 | Scenario | Value | Minimal | Standard | PoB | Cause |
 |---|---|---|---|---|---|
-| `axe_two_hand` | dps | refused | 0.757 | 0.848 | `open_skills`, `hit_rules`. The skill has `global_always_hit`, which is unread: the hit chance is 90%, not 100% |
-| `flail_melee` | dps | refused | 1.628 | 1.725 | the same, hit chance 95% |
+| `axe_two_hand` | dps | refused | 0.757 | 0.848 | `open_skills`, `hit_rules`. Guillotine Drop has `global_always_hit`, which is unread (`unread` in the open skills census): the hit chance is 90%, not 100% |
+| `flail_melee` | dps | refused | 1.628 | 1.725 | the same skill, hit chance 95% |
 | `mixed_09` | dps | 6.913 | 20.765 | 20.775 | `keystones`, `hit_rules`. Now ok |
 | `mixed_10` | EHP | 862.4 | 0.717 | 0.788 | `keystones` (`hit_rules` for the dps) |
 | `mixed_11` | EHP | 366.7 | 514.0 | 514.0 | `keystones`, `mana`. Now ok |
@@ -46,8 +46,11 @@ The other 12:
 | `def_immunities` | EHP | 837.5 | 907.5 | 837.5 | `ascendancy`. Was ok, now a mismatch, see below |
 | `bow_shot_aspd_crit`, `lightning_arrow_phys_lightning` | | scored | refused | | `item_properties`: the bow needs 31 Dexterity, the character has 15. Not possible in the game |
 
-`def_immunities` is the one scenario that was ok and now differs. Node 25438 gives +200 armour with `base_physical_damage_reduction_rating_no_display`, and the
-ascendancy model applies it to a character without a body armour. Whether the client asks for a worn body armour is not settled. Until then this EHP may be too high.
+`def_immunities` is the one scenario that was ok and now differs. Node 25438 has 200 of `base_physical_damage_reduction_rating_no_display`, a stat without a text, and the
+character wears no body armour. The ascendancy rules read it as flat armour of a node without that condition (`docs/specs/ascendancy-rules.md`, exe 0x2729052). The
+other stat of the node does ask for a body armour. The function was not read again here. If the armour asks for one too, this EHP is too high.
+
+`check_client_score.py` in the standard mode is meant to fail on three scenarios: `def_immunities` and the two bows. They are not on its list of known causes.
 
 ## Skills
 
@@ -89,6 +92,12 @@ before the others see it: item properties, socketables, Mage's Legacy).
 | pass once the Spirit their builds lack is given too | minion score, offerings |
 | differ, explained | flat added damage (expects unrounded damage), deployables claims (whole damage hides +1 totem level at low damage), sustain (its builds wear two supports of one category), ascendancy (some stats are also read by the defence layer, with the same value once) |
 | not run this way | support effects, unique jewels, triggered skills, elemental score, charge skills |
+
+## Client update
+
+On 2026-12-23, after these runs, Steam queued build 27615557. The engine reads no client while an update is pending, so three things are not checked live on the last
+commit: `check_client_score.py` without flags, `check_item_properties_score.py` after the Giant's Blood fix (none of its cases has the stat), and the checks not run above.
+Every pin of the mode is of build 27491293.
 
 ## Open
 

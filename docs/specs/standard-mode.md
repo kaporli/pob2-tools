@@ -90,7 +90,8 @@ A skill that both scorers refuse stays refused until its rules are finished.
 
 `smoke_search_score.py`, `coverage_gap.py`, `check_client_score.py`, `p09_reference_run.py` and `chayula_run.py` start in the standard mode. In the first
 three any hash flag, or `--mode minimal`, chooses the minimal scorer, so the commands in the older evidence still give the older records. The last two take
-`--mode records` for theirs. The checks of one model (`check_*_score.py`) keep their own small scorer.
+`--mode records` for theirs. The checks of one model (`check_*.py`) keep their own small scorer, and so do three tools that describe older records or
+compare scorers: `refused_skills.py`, `deployables_socketed_survey.py` and `p09_damage_breakdown.py`. The `pob2opt` command line starts no client scorer.
 
 `scripts/check_standard_mode.py` runs the reference scenarios with both scorers and scores every skill of the open skills census in the standard mode.
 
