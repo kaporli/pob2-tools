@@ -79,7 +79,8 @@ def rolls(sc, mod):
     """The highest roll of every stat (the smallest ring), and a real choice where the client's range is 0 (the server fills it in)."""
     index = sc.unique_jewels
     fill = {uj.AROUND_KEYSTONE: min(index.keystones), uj.SKILL: next(i for i, r in enumerate(index.skills) if "ArcPlayer" in r)}
-    fill.update({s: g for s, g in zip(uj.NOTABLES, sorted(n for n, k in index.kinds.items() if k == "notable"))})
+    fill.update({s: g for s, g in zip(uj.NOTABLES, sorted(n for n, k in index.kinds.items() if k == "notable"
+                                                  and any(s == "spell_damage_+%" for s, _ in sc.passives[n]["stats"])))})
     return [fill.get(s, lo if s == uj.RING else hi) for s, (lo, hi) in mod["stats"]]
 
 
@@ -243,6 +244,7 @@ SKILLS = {"One Hand Axe": "Melee1HAxePlayer", "One Hand Mace": "Melee1HMacePlaye
           "Two Hand Axe": "Melee2HAxePlayer", "Two Hand Mace": "Melee2HMacePlayer", "Two Hand Sword": "Melee2HSwordPlayer",
           "Bow": "MeleeBowPlayer", "Claw": "MeleeClawPlayer", "Dagger": "MeleeDaggerPlayer", "Warstaff": "MeleeQuarterstaffPlayer",
           "Flail": "MeleeFlailPlayer", "Spear": "MeleeSpearPlayer"}
+HERALDS = ("HeraldOfIcePlayer", "HeraldOfThunderPlayer", "HeraldOfAshPlayer", "GhostDancePlayer")  # 120 Spirit; the build has 104
 SPELLS = ("ArcPlayer", "FireballPlayer", "CometPlayer", "EssenceDrainPlayer")
 
 
@@ -309,6 +311,10 @@ def methods(sc, deployed):
         words = {w for w in asked if not modifiers.is_counted(w) and not WORN.match(w)}
         return scored(sc.score(replace(build, conditions=frozenset(words), counts={w: 2 for w in asked if modifiers.is_counted(w)}), enemy))
 
+    def legal(build):
+        o = sc.score(build, enemy)
+        return {"dps": 0} if "exceeds the Spirit pool" in str(o.reasons) else scored(o)
+
     def weighted(build, **scenario):
         o = sc.score_uptime(build, enemy, uptime.Scenario(counts=counts, **scenario))
         scored(o)
@@ -342,7 +348,7 @@ def methods(sc, deployed):
             ("score_uptime, many charges on kill", sc, lambda b: {"dps": weighted(b, kill_rate=5, sources=on_kill).weighted_dps}, {"items": (amulet,)}),
             ("score_elemental", sc, lambda b: scored(sc.score_elemental(b, enemy, elemental.Scenario(enemy_level=82))), {}),
             ("score_stun", sc, lambda b: scored(sc.score_stun(b, enemy, stun.Scenario(enemy_level=82))), {}),
-            ("score, a Spirit skill", sc, lambda b: scored(sc.score(b, enemy)), {"reservations": (spirit.Reserve("HeraldOfIcePlayer", 1),)}),
+            ("score, four Spirit skills", sc, legal, {"reservations": tuple(spirit.Reserve(s, 1) for s in HERALDS)}),
             ("score_curses", sc, lambda b: scored(sc.score_curses(b, enemy)), {"buffs": (buffs.BuffSkill("DespairPlayer", 20),)}),
             ("score, life flask", sc, lambda b: scored(sc.score(b, enemy)), {"flasks": (flask,), "flask_scenario": flasks.Scenario(kill_rate=1.0)}),
             ("score_dot", sc, lambda b: scored(sc.score_dot(b, enemy, dot_rules.Scenario(enemy_level=82, dot_skills=(("FlameWallPlayer", 20),)))), {}),
@@ -356,8 +362,12 @@ def methods(sc, deployed):
             ("score_deployed", deployed, lambda b: scored(deployed.score_deployed(b, hits)), {"totem": True})]
 
 
+OUTCOME = re.compile(r"(dps|\w*_dps|damage|ehp|life|energy_shield|armour|evasion|resistances|recovery\..*|survival\..*|without_hits\..*)$")  # a result, not a step on the way
+
+
 def prove(sc, deployed, units, got):
-    """{(mod, stat): [score method, build case, numbers that move]} for units the first build only carries; [] when nothing moves them."""
+    """{(mod, stat): [score method, build case, numbers that move]} for units the first build only carries: the first case that moves damage
+    or survival, else []."""
     mods, out, (places, _) = {m["id"]: m for m in every_mod(sc)}, {}, cases(sc)
     totems = [(s, {"skill": s, "items": f.get("items", ())}) for s in deployed.deployables["deployers"] if "Totem" in s for _, f in places]
     kinds = methods(sc, deployed)
@@ -375,8 +385,9 @@ def prove(sc, deployed, units, got):
                 a, b = with_and_without(scorer, mod, socket, key[1], call, attribute, alone or not local, **fields)
             except Exception as exc:
                 a = b = exc
-            if isinstance(a, dict) and isinstance(b, dict) and moved(a, b):
-                out[key] = [name, case, ", ".join(moved(a, b)[:4])]
+            names = [n for n in moved(a, b) if OUTCOME.match(n)] if isinstance(a, dict) and isinstance(b, dict) else []
+            if names:
+                out[key] = [name, case, ", ".join(names[:4])]
                 break
     return out
 

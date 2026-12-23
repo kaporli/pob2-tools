@@ -127,7 +127,8 @@ The 51 units in "area, range and geometry" are jewel radius and passive effect s
 * Notables a jewel names by hash (`local_historic_jewel_override_*`, 0 in `Mods`) and Zarokh's Gift are refused.
 * What minions gain from passives applied to them is not scored.
 * The skill level of a jewel (Prism of Belief) counts as the gem level model counts it: partial, 103 of 298 gems.
-* Wands, Staves and unarmed attacks are not scored.
+* A build that wears a Wand or a Staff scores, but it does not count as holding one: stats that name the class do not apply. Unarmed attacks are refused.
+* The Time-Lost Diamond is refused for rare jewels like the Diamond. The client flags every Time-Lost base `not_for_sale`, so this is a choice.
 * 37 radius affixes have spawn weight 0 on every base, so the model refuses them. Units other models count on them were left as they are.
 * `small_passives_effect_+%` (ascendancy rule) on top of a jewel's own effect percent multiplies: unverified.
 * `score_trigger`, `score_triggered`, `score_empowered` and `score_impale` score the build without the fold, where a unique or radius jewel is refused.

@@ -503,7 +503,7 @@ def _affix_reasons(mods, base, rarity, index):
     """The magic and rare rules of `catalog.jewels.resolve`, with radius bases and radius affixes allowed."""
     why, families, count = [], set(), {"PREFIX": 0, "SUFFIX": 0}
     radius = sum(t.endswith("_radius_jewel") for t in base["tags"])  # Time-Lost bases carry not_for_sale all, and take their own affixes
-    if radius > 1 or "not_for_sale" in base["tags"] and not radius:  # one attribute each; those with all three are Diamonds, for uniques
+    if radius > 1 or "not_for_sale" in base["tags"] and not radius:  # one attribute each; a base with all three is refused like the Diamond (a choice)
         why.append(f"{base['name']}: not a regular drop base")
     for m in mods:
         if m.get("generation") not in count:
@@ -737,7 +737,7 @@ _NEVER = {SEED: "the client reads it for the jewel's text only; the draw uses an
 
 # Stats the map names a reader for that no build satisfies, or only some of the kind the stat names (scripts/check_unique_jewels.py tries
 # every weapon class and score method).
-_NO_WAND = ("partial", "the weapon catalog has no Wand base, so no build counts as holding one")
+_NO_WAND = ("partial", "the weapon catalog has no Wand base, so a worn Wand does not count as one")
 _NO_BUILD = {**dict.fromkeys(("wand_damage_+%", "wand_attack_speed_+%", "wand_critical_strike_chance_+%", "wand_critical_strike_multiplier_+"), _NO_WAND),
              "unarmed_melee_physical_damage_+%": ("partial", "the hit model refuses an attack without a weapon"),
              **dict.fromkeys(("cast_speed_+%_while_holding_staff", "spell_staff_damage_+%"),
