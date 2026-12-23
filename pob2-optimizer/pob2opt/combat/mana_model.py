@@ -19,8 +19,8 @@ Engine model choices:
   second (expected, hit chance and crit included) x the leech percent / 100 x (1 + leech amount increases / 100), average and not paced
   by instances; it needs an Attack. A gain per hit is per landed hit of an Attack. The recovery rate factor applies to
   regeneration and leech, not to the gains. Gains on kill have no kill rate here and are listed unread.
-* Blood Magic converts the skill's Mana cost to Life (client text) and the pool is 0: `cost_resource` is "life" and the cost numbers are
-  the amount paid in Life, not Mana (no life pool or life sustain is modeled, so the ratio and `sustains` do not describe Mana).
+* Blood Magic converts the skill's Mana cost to Life (client text) and the pool is 0: `cost_resource` is "life". With `cost` given, what is
+  paid in Life and Energy Shield is in its own fields and the Mana cost is 0; without it the cost numbers are the amount paid in Life.
 * Sustain ratio = mana gained per second / mana cost per second. It sustains when the ratio is at least 1 (or the skill costs
   nothing). Reported only; a build is never refused for it. When it does not sustain, `seconds_to_empty` is the pool over the net loss.
 """

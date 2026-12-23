@@ -4,7 +4,7 @@
 * skill resource: "for Spells which cost Life", "per N Life Cost" (whole Life cost of a use, opt-in mana model) and "per N Runic Ward Cost"
   (`combat.ward`). The client divides the whole cost and drops the rest: trunc(life_cost / 3) (0x2661f10), trunc(life_cost / 20)
   (0x265fb30), trunc(ward_cost / 50) (0x2661670). A Spell costs Life when its Life cost, per use or per minute, is above 0 (0x265fb30).
-  The mana model moves a cost per minute to Life only when Life pays every cost; a share of it paid with Life is not read.
+  The mana model gives the part of a cost per minute paid with Life (`life_drain_per_minute`, #353).
 * chill magnitude: "per N% Chill Magnitude on enemy": the elemental model's chill, its average magnitude times the share of time the enemy is
   Chilled, whole percent (a lower bound).
 * "against Electrocuted Enemies": the enemy state of the elemental model.
@@ -84,7 +84,7 @@ def needs_mana_model(info):
 def _life_cost(facts):
     """(Life cost of a use or None, True when Life pays a cost per minute)."""
     m = (facts.survival or {}).get("mana") or {}
-    return m.get("life_cost_per_use"), m.get("cost_resource") == "life" and m.get("cost_per_second", 0) > 0
+    return m.get("life_cost_per_use"), m.get("life_drain_per_minute", 0) > 0
 
 
 def derive(info, facts, rates):
