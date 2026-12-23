@@ -210,12 +210,12 @@
    }
   },
   "axes_alternate_bleed_on_both": {
-   "ailment_dps": "7713843578151/1000000000000",
+   "ailment_dps": "7713843876087/1000000000000",
    "ailments": {
     "bleed": {
-     "active": "4704071256531/5000000000000",
+     "active": "9408142888483/10000000000000",
      "chance_per_hit": "1/4",
-     "dps": "7713843578151/1000000000000"
+     "dps": "7713843876087/1000000000000"
     },
     "ignite": {
      "chance_per_hit": "0",
@@ -241,10 +241,10 @@
    "coverage": "1",
    "coverage_before": "0",
    "decay_dps": "0",
-   "digest": "92aba84ca56b04d326d1f5c784c5826869d60eba02e3b6bda2ceb47a4d3c6a50",
+   "digest": "c2a4dc90ad413814b57e73f13039ece9a3f27ed955ebe78f9bf1c3fe8fd7a58d",
    "dot_dps": "0",
    "dots": [],
-   "dps": "9924162466626717/667000000000000",
+   "dps": "9924162665350029/667000000000000",
    "hit_dps": "2986893/416875",
    "hit_only_digest": "c727e9a9eae19aa45447e6550273d295f7fe38c03f09dadae9b8f8533669b93f",
    "reasons": [],
