@@ -75,7 +75,7 @@ def build(**kw):
 def mitigation(sc, enemy):
     """A passive that adds Block, against a hit that declares its source (a plain profile hit gets no block, nor does a shield base give any)."""
     enemy = replace(enemy, hit=incoming.SourcedHit(**{f.name: getattr(enemy.hit, f.name) for f in fields(enemy.hit)}, source="strike"))
-    nodes = sorted(int(g) for g, n in sc.passives.items() if [s for s, _ in n["stats"]] == ["additional_block_%"])
+    nodes = sorted(int(g) for g, n in sc.passives.items() if any(s == "additional_block_%" for s, _ in n["stats"]))
     got = sc.score(build(nodes=(nodes[0],)), enemy)
     return got.status == "scored" and got.rule.endswith("+defence") and got.survival["mitigation"]["block_chance"] > 0
 

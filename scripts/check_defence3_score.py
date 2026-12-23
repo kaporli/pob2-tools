@@ -3,12 +3,12 @@
     python scripts/check_defence3_score.py --install <PoE2 Steam dir> --tools <client tools> [--json FILE]
 
 For every stat the two models claim, the first client item mod, passive node or socketed core that carries it is put on a build, and the
-build is scored with the stat and without it (its own raw rows left out; for the maximum Mana stats, whose rows the character totals read, the carrier left out).
+build is scored with the stat and without it (its own raw rows at 0; for the maximum Mana stats, whose rows the character totals read, the carrier left out).
 Each kind of carrier (mod, node, core, Bonded line of a core) is tried on its own.
 `changed`: the dps or the survival differs; `same`: neither does in any case tried; `refused`; `no_carrier`: no item mod, node or
 core of the snapshots holds the stat. The case that proves a stat is scored again with `defence_stats=True` and the ascendancy rules on:
-`options_differ` lists the stats whose hits then differ, so a rule that two options read counts once. Exits 1 when a claimed stat with a
-carrier is refused, changes nothing or differs.
+`options_differ` lists the stats whose hits then differ, with the carrier's other stats, which those options may read. Exits 1 when a claimed
+stat with a carrier is refused or changes nothing, or differs on a carrier without other stats (a rule that two options read counts once).
 """
 import argparse
 import json
@@ -26,6 +26,9 @@ RING = "Metadata/Items/Rings/FourRing1"
 STAFF = "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaff3Endgame"
 SKILLS = ("ArcPlayer", "WaveOfFrostPlayer", "VolcanoPlayer")  # a spell, a melee attack that is a movement skill, a channelled spell
 POOL = ("base_maximum_mana", "maximum_mana_+%")
+PAIRS = ("fire_and_lightning_damage_resistance_%", "cold_and_lightning_damage_resistance_%")  # rows of the round 3 stat lexicon
+PER_ITEM = {"fire_and_lightning_resist_+_per_equipped_item_with_a_cold_resistance_mod": "base_cold_damage_resistance_%",
+            "cold_and_lightning_resist_+_per_equipped_item_with_a_fire_resistance_mod": "base_fire_damage_resistance_%"}
 MANA = resource_pace.claims()
 GATE = 42253  # the node whose stat opens the Bonded lines (catalog.socketables `gate`)
 
@@ -53,6 +56,18 @@ def carriers(sc, stat):
     return sorted(out, key=lambda c: (c[0] != "mod", len(c[2] or ()), str(c[1])))
 
 
+def beside(sc, stat, carrier):
+    """The other stats of the carrier."""
+    kind, i, cls = carrier
+    if kind == "mod":
+        held = sc.gear[i]["stats"]
+    elif kind == "node":
+        held = sc.passives[i]["stats"]
+    else:
+        held = [s for r in sc.gear.socketables.rows_for(i, cls) for s in (*r["stats"], *r["bonded"])]
+    return sorted({s for s, _ in held} - {stat})
+
+
 def companions(stat):
     """Rows beside the stat, so that it has something to act on (raw stats, not client values)."""
     if stat in thorns.claims() and stat not in thorns.RETURN:
@@ -77,6 +92,25 @@ def enemies(natural, rules):
 
 def outcome(got):
     return got.dps, json.dumps(cs.ClientScorer._plain(got.survival), sort_keys=True, default=str)
+
+
+def resistance_pairs(sc, props):
+    """{stat: [hits without, hits with]} of the resistance pairs in `ClientScorer.score`. props: a scorer with the item properties, which count
+    the items of the per item stats."""
+    foe, out = next(iter(enemies(enemy_presets.natural(sc.monsters, sc.rules, 82), sc.rules))), {}
+    for stat in (*PAIRS, *PER_ITEM):
+        kind, i, values = carriers(sc, stat)[0]
+        own = [{"mod_id": i, "values": values}] if kind == "mod" else []
+        beside = [{"mod_id": m, "values": v} for _, m, v in [next(c for c in carriers(sc, PER_ITEM[stat]) if c[0] == "mod" and len(c[2]) == 1)]] \
+            if stat in PER_ITEM else []
+        got = []
+        for held in (False, True):
+            build = cs.Build("Monk", 90, "ArcPlayer", 20, nodes=(i,) if kind == "node" and held else (), rewards=None, resistance_penalty=0,
+                             items=({"slot": "Ring 1", "base_id": RING, "mods": own if held else []}, {"slot": "Ring 2", "base_id": RING, "mods": beside}))
+            score = (props if stat in PER_ITEM else sc).score(build, foe)
+            got.append(score.survival["hits"] if score.status == "scored" else list(score.reasons)[:2])
+        out[stat] = got
+    return out
 
 
 def run(sc, both):
@@ -107,7 +141,7 @@ def run(sc, both):
         counted = named is not None and modifiers.is_counted(named)
         build = cs.Build("Monk", 90, skill, 20, nodes=nodes, items=items, rewards=None,
                          resistance_penalty=0, conditions=frozenset([named] if named and not counted else []), counts=((named, 3),) if counted else ())
-        mana_score.raw_rows = hit_taken_score.raw_rows = lambda *a: [r for r in raw(*a) if held or r[1] != stat] + [("check", s, v) for s, v in companions(stat)]
+        mana_score.raw_rows = hit_taken_score.raw_rows = lambda *a: [r if held or r[1] != stat else (*r[:2], 0) for r in raw(*a)] + [("check", s, v) for s, v in companions(stat)]
         try:
             return sc.score_mana(build, foe) if stat in MANA else sc.score_hit_taken(build, foe)
         finally:
@@ -126,7 +160,7 @@ def run(sc, both):
                         if stat not in MANA:
                             again = score(stat, carrier, skill, foe, True, both)
                             if again.status != "scored" or abs(again.survival["hits"] / on.survival["hits"] - 1) > 1e-9 or again.thorns != on.thorns:
-                                result["options_differ"].append([stat, carrier[0], carrier[1], on.survival["hits"],
+                                result["options_differ"].append([stat, carrier[0], carrier[1], beside(sc, stat, carrier), on.survival["hits"],
                                                                  again.survival["hits"] if again.status == "scored" else list(again.reasons)[:2]])
                         return {"id": carrier[1], "skill": skill, "enemy": foe.name, "dps": [float(off.dps), float(on.dps)],
                                 "hits": [off.survival["hits"], on.survival["hits"]]}, None
@@ -159,11 +193,14 @@ def main(argv=None):
     options.memoize()
     result = run(options.scorer(*client, options.ROUND3, ("socketables",)),
                  options.scorer(*client, {**options.ROUND3, "defence_stats": True}, ("socketables", "ascendancy")))
+    result["resistance_pairs"] = resistance_pairs(options.scorer(*client, options.ROUND3, ("socketables",)),
+                                                  options.scorer(*client, options.ROUND3, ("socketables", "item_properties")))
+    print(result["resistance_pairs"])
     print({k: len(v) for k, v in result.items()}, "same", result["same"], "refused", result["refused"], "no carrier", result["no_carrier"],
           "options differ", result["options_differ"])
     if args.json:
         args.json.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-    return 1 if result["same"] or result["refused"] or result["options_differ"] else 0
+    return 1 if result["same"] or result["refused"] or any(not r[3] for r in result["options_differ"]) or any(a == b for a, b in result["resistance_pairs"].values()) else 0
 
 
 if __name__ == "__main__":

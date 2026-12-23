@@ -15,6 +15,21 @@
     "skill": "ArcPlayer"
    }
   },
+  "additional_physical_damage_reduction_%_during_flask_effect": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.45540297169
+    ],
+    "id": "AdditionalPhysicalDamageReductionDuringFlaskEffectEssence1",
+    "skill": "ArcPlayer"
+   }
+  },
   "all_damage_taken_%_as_fire_damage": {
    "mod": {
     "dps": [
@@ -46,32 +61,6 @@
    }
   },
   "armour_%_applies_to_fire_cold_lightning_damage": {
-   "core": {
-    "dps": [
-     305.2,
-     305.2
-    ],
-    "enemy": "strike 60",
-    "hits": [
-     9.26772129302,
-     11.5743133055
-    ],
-    "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBlackbraid",
-    "skill": "ArcPlayer"
-   },
-   "mod": {
-    "dps": [
-     305.2,
-     305.2
-    ],
-    "enemy": "strike 60",
-    "hits": [
-     9.26772129302,
-     10.221274053
-    ],
-    "id": "ArmourAppliesToElementalDamage1",
-    "skill": "ArcPlayer"
-   },
    "node": {
     "dps": [
      305.2,
@@ -83,6 +72,21 @@
      9.52678634446
     ],
     "id": 10824,
+    "skill": "ArcPlayer"
+   }
+  },
+  "ascendancy_shaman_reactive_growth_elemental_damage_taken_+%_final": {
+   "node": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.89630773086
+    ],
+    "id": 58646,
     "skill": "ArcPlayer"
    }
   },
@@ -625,8 +629,8 @@
   "base_self_critical_strike_multiplier_-%": {
    "bonded": {
     "dps": [
-     355.6,
-     355.6
+     280.0,
+     280.0
     ],
     "enemy": "strike 60",
     "hits": [
@@ -673,6 +677,47 @@
      9.33337476114
     ],
     "id": 25092,
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_skill_cost_efficiency_+%": {
+   "core": {
+    "dps": [
+     96.7647275718984,
+     111.9706133332752
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "Metadata/Items/SoulCores/TalismanSpecial4",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     96.7647275718984,
+     126.4184344084676
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "UniqueMutatedVaalSkillCostEfficiency",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     96.7647275718984,
+     101.7914666667248
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": 32399,
     "skill": "ArcPlayer"
    }
   },
@@ -915,21 +960,6 @@
     "skill": "ArcPlayer"
    }
   },
-  "cold_and_lightning_damage_resistance_%": {
-   "mod": {
-    "dps": [
-     305.2,
-     305.2
-    ],
-    "enemy": "strike 60",
-    "hits": [
-     9.26772129302,
-     10.101856312
-    ],
-    "id": "RingImplicitColdLightningResistance",
-    "skill": "ArcPlayer"
-   }
-  },
   "cold_damage_to_return_to_melee_attacker": {
    "mod": {
     "dps": [
@@ -990,6 +1020,21 @@
     "skill": "ArcPlayer"
    }
   },
+  "damage_taken_+%_per_frenzy_charge": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     8.98810975888
+    ],
+    "id": "DamageTakenPerFrenzyChargeUniqueOneHandSword6",
+    "skill": "ArcPlayer"
+   }
+  },
   "damage_taken_+%_while_es_full": {
    "mod": {
     "dps": [
@@ -1047,21 +1092,6 @@
      9.19616715399
     ],
     "id": "UniqueElementalDamageTakenAsPhysical1",
-    "skill": "ArcPlayer"
-   }
-  },
-  "fire_and_lightning_damage_resistance_%": {
-   "mod": {
-    "dps": [
-     305.2,
-     305.2
-    ],
-    "enemy": "strike 60",
-    "hits": [
-     9.26772129302,
-     9.96388815071
-    ],
-    "id": "RingImplicitFireLightningResistance",
     "skill": "ArcPlayer"
    }
   },
@@ -1197,6 +1227,21 @@
      9.38707504528
     ],
     "id": "HandWrapsIncreasedLife1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "hand_wraps_damage_taken_+%_final_while_cursed": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     7.77610495663
+    ],
+    "id": "HandWrapsUniqueChillImmunityWhenChilled1",
     "skill": "ArcPlayer"
    }
   },
@@ -1546,6 +1591,51 @@
     "skill": "ArcPlayer"
    }
   },
+  "physical_damage_reduction_%_while_affected_by_herald_of_purity": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.41726096697
+    ],
+    "id": "HeraldBonusPurityPhysicalDamageReduction",
+    "skill": "ArcPlayer"
+   }
+  },
+  "physical_damage_reduction_percent_per_frenzy_charge": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.37942544681
+    ],
+    "id": "ChargeBonusPhysicalDamageReductionPerFrenzyCharge__",
+    "skill": "ArcPlayer"
+   }
+  },
+  "physical_damage_reduction_percent_per_power_charge": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.37942544681
+    ],
+    "id": "ChargeBonusPhysicalDamageReductionPerPowerCharge_",
+    "skill": "ArcPlayer"
+   }
+  },
   "physical_damage_reduction_rating_%_while_not_moving": {
    "mod": {
     "dps": [
@@ -1648,6 +1738,36 @@
      8.81956552214
     ],
     "id": "IncreasedPhysicalDamageTakenUniqueBootsDex8",
+    "skill": "ArcPlayer"
+   }
+  },
+  "physical_damage_taken_+%_per_rage": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.19761639631
+    ],
+    "id": "UniqueRageAlsoGrantsIncreasedDamageTaken1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "physical_damage_taken_+%_while_moving": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.03809134228
+    ],
+    "id": "IncreasedPhysicalDamageTakenWhileMovingUnique__1",
     "skill": "ArcPlayer"
    }
   },
@@ -2099,19 +2219,6 @@
    }
   },
   "x%_of_armour_applies_to_elemental_damage_while_shapeshifted": {
-   "bonded": {
-    "dps": [
-     305.2,
-     305.2
-    ],
-    "enemy": "strike 60",
-    "hits": [
-     9.26772129302,
-     10.2933818065
-    ],
-    "id": "Metadata/Items/SoulCores/TalismanOx",
-    "skill": "ArcPlayer"
-   },
    "node": {
     "dps": [
      305.2,
@@ -2119,10 +2226,10 @@
     ],
     "enemy": "strike 60",
     "hits": [
-     9.26772129302,
-     9.6888939353
+     9.34189273194,
+     9.6408795941
     ],
-    "id": 41338,
+    "id": 43460,
     "skill": "ArcPlayer"
    }
   },
@@ -2215,6 +2322,93 @@
   "thorns_maximum_base_chaos_damage",
   "thorns_minimum_base_chaos_damage"
  ],
- "refused": [],
+ "options_differ": [
+  [
+   "ascendancy_shaman_reactive_growth_elemental_damage_taken_+%_final",
+   "node",
+   58646,
+   9.89630773086,
+   10.7582442106
+  ],
+  [
+   "body_armour_grants_thorns_damage_+%",
+   "node",
+   20195,
+   9.26772129302,
+   9.65084329769
+  ],
+  [
+   "physical_hit_and_dot_damage_%_taken_as_chaos",
+   "node",
+   59759,
+   9.0223137812,
+   9.14963626583
+  ],
+  [
+   "projectile_damage_taken_+%",
+   "bonded",
+   "Metadata/Items/SoulCores/RuneOlrothsLegacyLegionstride",
+   10.3343875158,
+   11.5195722078
+  ],
+  [
+   "thorns_maximum_base_physical_damage",
+   "bonded",
+   "Metadata/Items/SoulCores/RuneOlrothsLegacyCrownofThorns",
+   9.26772129302,
+   8.96790018658
+  ],
+  [
+   "thorns_minimum_base_physical_damage",
+   "bonded",
+   "Metadata/Items/SoulCores/RuneOlrothsLegacyCrownofThorns",
+   9.26772129302,
+   8.96790018658
+  ]
+ ],
+ "refused": [
+  [
+   "armour_%_applies_to_fire_cold_lightning_damage",
+   "mod",
+   "ArmourAppliesToElementalDamage1",
+   [
+    "ArmourAppliesToElemental of item:Ring 1:ArmourAppliesToElementalDamage1: a damage taken row that no stat of the build gives is not read"
+   ]
+  ],
+  [
+   "armour_%_applies_to_fire_cold_lightning_damage",
+   "core",
+   "Metadata/Items/SoulCores/RuneOlrothsLegacyBlackbraid",
+   [
+    "ArmourAppliesToElemental of item:Body Armour:socket0:Metadata/Items/SoulCores/RuneOlrothsLegacyBlackbraid: a damage taken row that no stat of the build gives is not read"
+   ]
+  ],
+  [
+   "x%_of_armour_applies_to_elemental_damage_while_shapeshifted",
+   "bonded",
+   "Metadata/Items/SoulCores/TalismanOx",
+   [
+    "ArmourAppliesToElemental of item:Weapon 1:socket0:Metadata/Items/SoulCores/TalismanOx:bonded: a damage taken row that no stat of the build gives is not read"
+   ]
+  ]
+ ],
+ "resistance_pairs": {
+  "cold_and_lightning_damage_resistance_%": [
+   5.62994522215,
+   6.03486521047
+  ],
+  "cold_and_lightning_resist_+_per_equipped_item_with_a_fire_resistance_mod": [
+   5.86649754241,
+   6.13456245648
+  ],
+  "fire_and_lightning_damage_resistance_%": [
+   5.62994522215,
+   5.96882017397
+  ],
+  "fire_and_lightning_resist_+_per_equipped_item_with_a_cold_resistance_mod": [
+   5.96677955169,
+   6.19993967626
+  ]
+ },
  "same": []
 }
