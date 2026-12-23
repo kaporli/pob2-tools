@@ -439,7 +439,7 @@
   "PlaytestSpell": "",
   "PoisonBurstArrowPlayer": "main skill",
   "PoisonCoatingPlayer": "",
-  "PoisonTrapThrowPlayer": "deployed skill",
+  "PoisonTrapThrowPlayer": "",
   "PowerLeylinesPlayer": "",
   "PowerSiphonPlayer": "main skill",
   "PoweredByVerisiumPlayer": "",
@@ -3297,7 +3297,7 @@
   ]
  },
  "pins": {
-  "gems": "e597a7d2a1f6301af453235a229b7c27cb8db62ff311addd849a678fba41f07d"
+  "gems": "eb522d7e866ca9565a9aeaebe1ee18de3b442ed6cf0fe3538048630ed99a8a4b"
  },
  "quality": {
   "accuracy_range_penalty_+%": {
@@ -4902,19 +4902,19 @@
   "all_skill_gem_level_+": {
    "by": {
     "buff skill": 6,
-    "deployed skill": 13,
+    "deployed skill": 12,
     "main skill": 151
    },
    "gems": 715,
-   "scored": 170
+   "scored": 169
   },
   "attack_skill_gem_level_+": {
    "by": {
-    "deployed skill": 11,
+    "deployed skill": 10,
     "main skill": 98
    },
    "gems": 335,
-   "scored": 109
+   "scored": 108
   },
   "aura_skill_gem_level_+": {
    "by": {
@@ -4926,11 +4926,11 @@
   "chaos_skill_gem_level_+": {
    "by": {
     "buff skill": 2,
-    "deployed skill": 3,
+    "deployed skill": 2,
     "main skill": 19
    },
    "gems": 55,
-   "scored": 24
+   "scored": 23
   },
   "chaos_spell_skill_gem_level_+": {
    "by": {
@@ -4960,11 +4960,11 @@
   "corrupted_skill_gem_level_+": {
    "by": {
     "buff skill": 6,
-    "deployed skill": 13,
+    "deployed skill": 12,
     "main skill": 151
    },
    "gems": 715,
-   "scored": 170
+   "scored": 169
   },
   "corrupted_spell_skill_gem_level_+": {
    "by": {
@@ -4991,20 +4991,20 @@
   },
   "dexterity_skill_gem_level_+": {
    "by": {
-    "deployed skill": 9,
+    "deployed skill": 8,
     "main skill": 56
    },
    "gems": 200,
-   "scored": 65
+   "scored": 64
   },
   "elemental_skill_gem_level_+": {
    "by": {
     "buff skill": 3,
-    "deployed skill": 6,
+    "deployed skill": 5,
     "main skill": 65
    },
    "gems": 253,
-   "scored": 74
+   "scored": 73
   },
   "elemental_weakness_gem_level_+": {
    "by": {},
@@ -5019,11 +5019,11 @@
   "fire_skill_gem_level_+": {
    "by": {
     "buff skill": 1,
-    "deployed skill": 4,
+    "deployed skill": 3,
     "main skill": 24
    },
    "gems": 111,
-   "scored": 29
+   "scored": 28
   },
   "fire_spell_skill_gem_level_+": {
    "by": {
@@ -5040,10 +5040,10 @@
   },
   "hazard_skill_gem_level_+": {
    "by": {
-    "deployed skill": 8
+    "deployed skill": 7
    },
    "gems": 19,
-   "scored": 8
+   "scored": 7
   },
   "herald_skill_gem_level_+": {
    "by": {},
@@ -5053,11 +5053,11 @@
   "intelligence_skill_gem_level_+": {
    "by": {
     "buff skill": 6,
-    "deployed skill": 9,
+    "deployed skill": 8,
     "main skill": 77
    },
    "gems": 244,
-   "scored": 92
+   "scored": 91
   },
   "lightning_skill_gem_level_+": {
    "by": {
@@ -5196,38 +5196,38 @@
   "supported_active_skill_gem_level_+": {
    "by": {
     "buff skill": 6,
-    "deployed skill": 13,
+    "deployed skill": 12,
     "main skill": 151
    },
    "gems": 715,
-   "scored": 170
+   "scored": 169
   },
   "supported_active_skill_gem_level_+_if_no_other_supports": {
    "by": {
     "buff skill": 6,
-    "deployed skill": 13,
+    "deployed skill": 12,
     "main skill": 151
    },
    "gems": 715,
-   "scored": 170
+   "scored": 169
   },
   "supported_active_skill_gem_level_+_if_one_other_support": {
    "by": {
     "buff skill": 6,
-    "deployed skill": 13,
+    "deployed skill": 12,
     "main skill": 151
    },
    "gems": 715,
-   "scored": 170
+   "scored": 169
   },
   "supported_active_skill_gem_level_+_if_two_other_supports": {
    "by": {
     "buff skill": 6,
-    "deployed skill": 13,
+    "deployed skill": 12,
     "main skill": 151
    },
    "gems": 715,
-   "scored": 170
+   "scored": 169
   },
   "supported_aura_skill_gem_level_+": {
    "by": {
@@ -5239,11 +5239,11 @@
   "supported_chaos_skill_gem_level_+": {
    "by": {
     "buff skill": 2,
-    "deployed skill": 3,
+    "deployed skill": 2,
     "main skill": 19
    },
    "gems": 55,
-   "scored": 24
+   "scored": 23
   },
   "supported_cold_skill_gem_level_+": {
    "by": {
@@ -5264,11 +5264,11 @@
   "supported_fire_skill_gem_level_+": {
    "by": {
     "buff skill": 1,
-    "deployed skill": 4,
+    "deployed skill": 3,
     "main skill": 24
    },
    "gems": 111,
-   "scored": 29
+   "scored": 28
   },
   "supported_lightning_skill_gem_level_+": {
    "by": {
@@ -5322,19 +5322,19 @@
   },
   "trap_skill_gem_level_+": {
    "by": {
-    "deployed skill": 8
+    "deployed skill": 7
    },
    "gems": 11,
-   "scored": 8
+   "scored": 7
   },
   "unique_jewel_specific_skill_level_+_level": {
    "by": {
     "buff skill": 1,
-    "deployed skill": 11,
+    "deployed skill": 10,
     "main skill": 89
    },
    "gems": 298,
-   "scored": 101
+   "scored": 100
   },
   "vulnerability_gem_level_+": {
    "by": {},
@@ -5754,6 +5754,7 @@
   "PlaytestSlam": "main skill: the level changes no score number",
   "PlaytestSpell": "gems: hit: no resolved spell damage",
   "PoisonCoatingPlayer": "gems: hit: no direct hit tag",
+  "PoisonTrapThrowPlayer": "gems: PoisonTrapThrowPlayer deploys no skill with a direct hit (its effect is not damage)",
   "PowerLeylinesPlayer": "gems: hit: no direct hit tag",
   "PoweredByVerisiumPlayer": "gems: hit: no direct hit tag",
   "PrimalAvatarPlayer": "gems: hit: no direct hit tag",
