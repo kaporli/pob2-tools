@@ -27,9 +27,15 @@ sweep lowers a score.
 ## Check against PoB 0.26.0
 
 Hit of each stat set at level 20 on plain bases: Earthquake 1 and 2 (both mace classes), Explosive Spear 1 to 3, Pestilent Volley 1 and 2, Frost Bomb,
-Explosive Grenade. The damage ranges agree within PoB's rounding to whole numbers once two known differences are taken out: PoB gives the test weapon 20%
-quality, and it applies the 30% Elemental Exposure of Frost Bomb to its own hit. The use rates agree. PoB shows one stat set at a time and its
+Explosive Grenade. With PoB's default item quality (20%) taken out, the damage ranges agree within its rounding to whole numbers. Frost Bomb is 1.30
+times ours in PoB, which fits the Elemental Exposure of the skill itself (not traced in PoB; ours names those stats as unread). The use rates agree. PoB shows one stat set at a time and its
 modules name none of the limit stats, so there is no PoB number for the rate of the blasts.
+
+## Measured by hand
+
+- `cannot_poison` of Pestilent Volley: `score_dot` with 100% chance to Poison gives 5.54 with the flag and 6.85 without it.
+- Supports in `score_supported`: Long Fuse lowers Earthquake (two-hand, level 20) from 99.9 to 93.4 dps and raises Frost Bomb by its 30%, as the cooldown is
+  still the longer time. Tremors on Earthquake gives 74.2: its aftershocks repeat the slam, its damage penalty also hits the one blast that is counted.
 
 ## Searched and not found
 
