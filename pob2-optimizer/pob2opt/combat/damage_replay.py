@@ -1101,6 +1101,30 @@ class DamageReplay:
         timed, hit = self._resolve(request, None)
         return hit, timed.speed_pct
 
+    def attack_speed(self, request):
+        """Opt-in (movement score): (the worn weapon's attack time in microseconds with its local attack speed, or None without a
+        weapon; the attack speed percent of the request's modifiers) for an attack whose damage the hit model may refuse. Raises
+        ValueError when the modifiers cannot be read. The weapon is the hand of the request, else the first one."""
+        tags = self._tags.get(request.skill, ())
+        if not self._v4 or "Attack" not in tags:
+            raise ValueError("the attack speed of this skill is not read")
+        modifiers.check_inputs(request.conditions, request.counts)
+        char = modifiers.collect(self._passives, self._gear, self._weapon_rows, request.nodes, request.items, jewels=request.jewels,
+                                 jewel_index=self._jewels, **self._options(request))
+        ks = keystones_catalog.read(self._keystones, char.rows, self._defence_stats) if self._keystones is not None else None
+        block = char.local.get(request.hand or min(char.local, default=None))
+        weapon = self._weapons.get((block["base_id"],)) if block else None
+        area = self._area.get((request.skill, request.level, request.part)) if self._rule in _V5 else None
+        scope = tags if area is None else (tags - {"Area"}) | ({"Area"} if area else set())
+        mods = modifiers.bucket(self.modifier_rows(request)[0], scope, True, (), tuple(char.local), self.weapon_flags(weapon, True), request.conditions,
+                                request.counts, ks, self._v4_supports)
+        return (modifiers.local_rate_us(_number(weapon["speed_us"]), block) if weapon else None), mods.speed_factor_pct()
+
+    def weapon_classes(self, skill):
+        """The item classes the skill can be used with, in either hand; empty when it names none, None for a skill the snapshot lacks."""
+        found = self._reqs.get((skill,))
+        return None if found is None else frozenset(c["class_id"] for c in found["allowed"])
+
     def takes_supports(self, skill, level):
         """False for a skill no support can support (the client's CannotBeSupported)."""
         return not (self._typed and self._meta[skill, level]["prohibited"])

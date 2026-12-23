@@ -1,4 +1,274 @@
 {
+ "attack_speed": {
+  "read": 1.260504202,
+  "timed": "500000/396667"
+ },
+ "each_stat": {
+  "abyss_socketable_movement_speed_is_only_base_+%_per_15_spirit_up_to_+40%": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled",
+   "with": "135.56",
+   "without": "130.009"
+  },
+  "action_speed_cannot_be_reduced_below_base": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled",
+   "with": "152.952",
+   "without": "130.009"
+  },
+  "base_movement_velocity_+%": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled",
+   "with": "150.382",
+   "without": "130.009"
+  },
+  "base_slow_potency_+%": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled",
+   "with": "139.186",
+   "without": "130.009"
+  },
+  "cannot_sprint": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled",
+   "with": "129.33",
+   "without": "130.009"
+  },
+  "deadeye_movement_speed_penalty_+%_final_while_performing_action": {
+   "by": "FireballPlayer, life None",
+   "status": "partial",
+   "with": "137.455",
+   "without": "130.009"
+  },
+  "dodge_roll_base_travel_distance": {
+   "by": "FireballPlayer, life None",
+   "status": "partial",
+   "with": "130.066",
+   "without": "130.009"
+  },
+  "dodge_roll_speed_+%": {
+   "by": "FireballPlayer, life None",
+   "status": "partial",
+   "with": "130.063",
+   "without": "130.009"
+  },
+  "dodge_roll_travel_distance_+_if_dodge_rolled_recently": {
+   "by": "FireballPlayer, life 1000",
+   "status": "partial",
+   "with": "4.78476",
+   "without": "4.78221"
+  },
+  "dodge_roll_travel_distance_+_if_not_dodge_rolled_recently": {
+   "by": "FireballPlayer, life None",
+   "status": "partial",
+   "with": "130.066",
+   "without": "130.009"
+  },
+  "ignore_armour_movement_penalties": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled",
+   "with": "135.56",
+   "without": "130.009"
+  },
+  "keystone_unwavering_stance": {
+   "by": "FireballPlayer, life None",
+   "status": "partial",
+   "with": "129.423",
+   "without": "130.009"
+  },
+  "movement_speed_+%_against_bloodlusting_enemies": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled_declared",
+   "with": "140.381",
+   "without": "130.009"
+  },
+  "movement_speed_+%_during_flask_effect": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled_declared",
+   "with": "140.381",
+   "without": "130.009"
+  },
+  "movement_speed_+%_if_enemy_killed_recently": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled",
+   "with": "130.318",
+   "without": "130.009"
+  },
+  "movement_speed_+%_if_used_a_mark_recently": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled_declared",
+   "with": "140.381",
+   "without": "130.009"
+  },
+  "movement_speed_+%_if_used_a_warcry_recently": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled_declared",
+   "with": "140.381",
+   "without": "130.009"
+  },
+  "movement_speed_+%_per_endurance_charge": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled_declared",
+   "with": "145.163",
+   "without": "130.009"
+  },
+  "movement_speed_+%_per_power_charge": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled_declared",
+   "with": "145.163",
+   "without": "130.009"
+  },
+  "movement_speed_+%_while_affected_by_ailment": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled_declared",
+   "with": "140.381",
+   "without": "130.009"
+  },
+  "movement_speed_+%_while_bleeding": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled_declared",
+   "with": "140.381",
+   "without": "130.009"
+  },
+  "movement_speed_+%_while_dual_wielding": {
+   "by": "Melee1HMacePlayer, life None",
+   "status": "modeled",
+   "with": "6.50932",
+   "without": "6.46767"
+  },
+  "movement_speed_+%_while_in_stealth": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled_declared",
+   "with": "140.381",
+   "without": "130.009"
+  },
+  "movement_speed_+%_while_surrounded": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled_declared",
+   "with": "140.381",
+   "without": "130.009"
+  },
+  "movement_speed_+%_while_using_charm": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled_declared",
+   "with": "140.381",
+   "without": "130.009"
+  },
+  "movement_speed_+%_while_you_have_energy_shield": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled",
+   "with": "152.458",
+   "without": "132.248"
+  },
+  "movement_speed_cannot_be_reduced_below_base": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled",
+   "with": "135.413",
+   "without": "130.009"
+  },
+  "movement_speed_is_only_base_+1%_per_x_evasion_rating": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled",
+   "with": "161.572",
+   "without": "130.009"
+  },
+  "movement_speed_penalty_+%_while_performing_action": {
+   "by": "FireballPlayer, life None",
+   "status": "partial",
+   "with": "137.455",
+   "without": "130.009"
+  },
+  "movement_speed_penalty_+%_while_performing_cold_skills": {
+   "by": "FrostboltPlayer, life None",
+   "status": "partial",
+   "with": "134.287",
+   "without": "124.699"
+  },
+  "movement_speed_penalty_+%_while_performing_fire_skills": {
+   "by": "FireballPlayer, life None",
+   "status": "partial",
+   "with": "137.455",
+   "without": "130.009"
+  },
+  "movement_velocity_+%_on_full_energy_shield": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled",
+   "with": "133.707",
+   "without": "132.248"
+  },
+  "movement_velocity_+%_per_frenzy_charge": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled_declared",
+   "with": "145.163",
+   "without": "130.009"
+  },
+  "movement_velocity_+%_when_on_full_life": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled",
+   "with": "131.49",
+   "without": "130.009"
+  },
+  "movement_velocity_+%_when_on_low_life": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled",
+   "with": "130.525",
+   "without": "130.009"
+  },
+  "movement_velocity_+%_while_cursed": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled_declared",
+   "with": "140.381",
+   "without": "130.009"
+  },
+  "movement_velocity_+%_while_ignited": {
+   "by": "FireballPlayer, life None",
+   "status": "partial",
+   "with": "150.382",
+   "without": "130.009"
+  },
+  "movement_velocity_+1%_per_X_evasion_rating": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled",
+   "with": "135.519",
+   "without": "132.248"
+  },
+  "parry_movement_speed_+%_if_youve_parried_recently": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled_declared",
+   "with": "140.381",
+   "without": "130.009"
+  },
+  "slow_potency_+%_while_totem_active": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled_declared",
+   "with": "134.598",
+   "without": "130.009"
+  },
+  "slows_have_no_potency_on_you": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled",
+   "with": "152.952",
+   "without": "130.009"
+  },
+  "slows_have_no_potency_on_you_while_sprinting": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled",
+   "with": "130.448",
+   "without": "130.009"
+  },
+  "sprint_movement_speed_+%": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled",
+   "with": "130.352",
+   "without": "130.009"
+  },
+  "vivisection_movement_speed_+%_final": {
+   "by": "FireballPlayer, life None",
+   "status": "modeled",
+   "with": "118.589",
+   "without": "130.009"
+  }
+ },
  "nodes": {
   "1448": "movement_speed_penalty_+%_while_performing_action",
   "1546": "base_movement_velocity_+%",
@@ -10,18 +280,19 @@
   "53941": "movement_speed_+%_while_you_have_energy_shield"
  },
  "runs": {
-  "blink": {
+  "best": {
    "action": {
     "average_multiplier": 0.6675,
     "penalty_change_percent": -5,
     "period_s": 1.142858,
+    "rate_factor": 1.0,
     "skill_percent": -70,
     "target_multiplier": "67/200",
     "units_per_s": 24.20355,
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
    "conditions": [
     {
      "basis": "route",
@@ -54,6 +325,11 @@
    ],
    "consumed": [
     [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3
+    ],
+    [
      "passive:1546",
      "base_movement_velocity_+%",
      3
@@ -64,10 +340,16 @@
      4
     ]
    ],
-   "coverage": "5/18",
-   "digest": "3bdbec9bc80d62d8f1a16e08aa1b06441a683cf348f29e8fa7040f313264a3bd",
-   "dps": 308.414460059,
+   "coverage": "1/3",
+   "digest": "50dccc7c266bdf4c8d8b293e1dc0c35fa2bfe7de3bb756dc8be6efbbc7726b26",
+   "dps": 307.701438332,
    "moved": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
     [
      "passive:1546",
      "base_movement_velocity_+%",
@@ -82,35 +364,28 @@
     ]
    ],
    "not_modelled": [
-    "slows, Hinder and Chill on the player: not read",
-    "action speed: not read",
+    "slows on the player: only those the scenario declares",
     "acceleration to and from standing still, and the turn time: not read",
-    "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
-    "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
     "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
    "route": {
-    "contact_share": 0.990721475636,
+    "contact_share": 0.988431031998,
+    "enemy_hits_per_stop": 153.005459628,
     "fight_s": 105.864741053,
-    "leg_s": 0.991467938527,
+    "leg_s": 1.23908068665,
     "life": 32956,
     "moved_while_attacking_units": 0.0,
     "moving_apart_s": 0.0,
-    "route_dps": 308.414460059,
-    "stop_s": 106.856208991
+    "route_dps": 307.701438332,
+    "stop_s": 107.103821739
    },
    "rule": "client-score/1+round3+mages-legacy+options+movement",
    "schema": "evaluation.movement_score/1",
    "skipped": [
-    [
-     "passive:291",
-     "sprint_movement_speed_+%",
-     3,
-     "changes nothing in this scenario"
-    ],
     [
      "passive:1448",
      "movement_speed_penalty_+%_while_performing_action",
@@ -136,6 +411,7 @@
      "changes nothing in this scenario"
     ]
    ],
+   "slows": {},
    "speed": {
     "after_a_kill_units_per_s": 37.74,
     "armour": [
@@ -157,7 +433,891 @@
    },
    "status": "scored",
    "travel": {
-    "average_units_per_s": 60.5163290395,
+    "animation_ms": 1000,
+    "average_units_per_s": 48.4229966996,
+    "base_units": 46,
+    "by": "sprint",
+    "first_roll": {
+     "seconds": 0.990147542977,
+     "units": 46
+    },
+    "left": 14.0,
+    "leg_units": 60,
+    "lock_end_ms": 800,
+    "mode": "best",
+    "rolls": 1,
+    "sprint_units": 14.0,
+    "walked_units": 0.0
+   }
+  },
+  "best_far": {
+   "action": {
+    "average_multiplier": 0.6675,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 1.0,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 24.20355,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": []
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ]
+   ],
+   "coverage": "1/3",
+   "digest": "be5589895422cbcb1b5b9aa8954f2d03c31b2a9510ea6d9d51a4204febd7f646",
+   "dps": 295.803062643,
+   "moved": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.950209813972,
+    "enemy_hits_per_stop": 159.159947768,
+    "fight_s": 105.864741053,
+    "leg_s": 5.54722238526,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 295.803062643,
+    "stop_s": 111.411963438
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {},
+   "speed": {
+    "after_a_kill_units_per_s": 37.74,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.626,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 36.26
+   },
+   "status": "scored",
+   "travel": {
+    "animation_ms": 1000,
+    "average_units_per_s": 54.081120093,
+    "base_units": 46,
+    "by": "sprint",
+    "first_roll": {
+     "seconds": 0.990147542977,
+     "units": 46
+    },
+    "left": 254.0,
+    "leg_units": 300,
+    "lock_end_ms": 800,
+    "mode": "best",
+    "rolls": 1,
+    "sprint_units": 254.0,
+    "walked_units": 0.0
+   }
+  },
+  "best_far_all_slowed": {
+   "action": {
+    "average_multiplier": 0.46725,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 0.7,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 16.942485,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": []
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ]
+   ],
+   "coverage": "1/3",
+   "digest": "e9ffdc3862ba494b0a5705ec1154f7c2b9ce0174cb8cd50e2f261db502143208",
+   "dps": 207.00188484,
+   "moved": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.949933284899,
+    "enemy_hits_per_stop": 227.437542593,
+    "fight_s": 151.235344361,
+    "leg_s": 7.97093545385,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 207.00188484,
+    "stop_s": 159.206279815
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {
+    "action_percent": {
+     "-30": "1"
+    },
+    "action_speed": 0.7,
+    "damage_rate_factor": 0.7,
+    "movement_percent": {
+     "0": "1"
+    }
+   },
+   "speed": {
+    "after_a_kill_units_per_s": 26.418,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 2.5382,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 25.382
+   },
+   "status": "scored",
+   "travel": {
+    "animation_ms": 1000,
+    "average_units_per_s": 37.6367368343,
+    "base_units": 46,
+    "by": "sprint",
+    "first_roll": {
+     "seconds": 1.41449648997,
+     "units": 46
+    },
+    "left": 254.0,
+    "leg_units": 300,
+    "lock_end_ms": 800,
+    "mode": "best",
+    "rolls": 1,
+    "sprint_units": 254.0,
+    "walked_units": 0.0
+   }
+  },
+  "best_far_slowed": {
+   "action": {
+    "average_multiplier": 0.567375,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 0.85,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 20.5730175,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": []
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ]
+   ],
+   "coverage": "1/3",
+   "digest": "bff530d578891ae00545474336b2d60590005717300083da776bc4e3aff45e06",
+   "dps": 251.396012095,
+   "moved": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.950071529314,
+    "enemy_hits_per_stop": 187.27425152,
+    "fight_s": 124.54675418,
+    "leg_s": 6.54522188409,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 251.396012095,
+    "stop_s": 131.091976064
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {
+    "action_percent": {
+     "-30": "1/2",
+     "0": "1/2"
+    },
+    "action_speed": 0.85,
+    "damage_rate_factor": 0.85,
+    "movement_percent": {
+     "0": "1"
+    }
+   },
+   "speed": {
+    "after_a_kill_units_per_s": 32.079,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.0821,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 30.821
+   },
+   "status": "scored",
+   "travel": {
+    "animation_ms": 1000,
+    "average_units_per_s": 45.8349625593,
+    "base_units": 46,
+    "by": "sprint",
+    "first_roll": {
+     "seconds": 1.16487946233,
+     "units": 46
+    },
+    "left": 254.0,
+    "leg_units": 300,
+    "lock_end_ms": 800,
+    "mode": "best",
+    "rolls": 1,
+    "sprint_units": 254.0,
+    "walked_units": 0.0
+   }
+  },
+  "best_far_slowed_potency": {
+   "action": {
+    "average_multiplier": 0.607425,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 0.91,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 22.0252305,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": []
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ],
+    [
+     "declared:boots",
+     "base_slow_potency_+%",
+     -40
+    ]
+   ],
+   "coverage": "1/3",
+   "digest": "75798627fbf4e8765ae9cf01081c54823b924ebc4c1067216f70f91580dc37ec",
+   "dps": 269.157281203,
+   "moved": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.950126838347,
+    "enemy_hits_per_stop": 174.916315805,
+    "fight_s": 116.334880278,
+    "leg_s": 6.10654078571,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 269.157281203,
+    "stop_s": 122.441421063
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {
+    "action_percent": {
+     "-18": "1/2",
+     "0": "1/2"
+    },
+    "action_speed": 0.91,
+    "damage_rate_factor": 0.91,
+    "movement_percent": {
+     "0": "1"
+    }
+   },
+   "speed": {
+    "after_a_kill_units_per_s": 34.3434,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.29966,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 32.9966
+   },
+   "status": "scored",
+   "travel": {
+    "animation_ms": 1000,
+    "average_units_per_s": 49.127650257,
+    "base_units": 46,
+    "by": "sprint",
+    "first_roll": {
+     "seconds": 1.08807422305,
+     "units": 46
+    },
+    "left": 254.0,
+    "leg_units": 300,
+    "lock_end_ms": 800,
+    "mode": "best",
+    "rolls": 1,
+    "sprint_units": 254.0,
+    "walked_units": 0.0
+   }
+  },
+  "blink": {
+   "action": {
+    "average_multiplier": 0.6675,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 1.0,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 24.20355,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": []
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ]
+   ],
+   "coverage": "1/3",
+   "digest": "90d317bd28dfbec785d5b2497fff248c629d457ade949ca858b9be5ed6548a7c",
+   "dps": 308.691435986,
+   "moved": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.991611206938,
+    "enemy_hits_per_stop": 152.514759114,
+    "fight_s": 105.864741053,
+    "leg_s": 0.895590327169,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 308.691435986,
+    "stop_s": 106.76033138
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {},
+   "speed": {
+    "after_a_kill_units_per_s": 37.74,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.626,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 36.26
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 66.9949174079,
     "blink_units": 49,
     "cast_s": 0.7,
     "cooldown_s": 3.04347826087,
@@ -167,18 +1327,19 @@
     "uses_per_leg": 1
    }
   },
-  "blink_sand": {
+  "blink_far": {
    "action": {
     "average_multiplier": 0.6675,
     "penalty_change_percent": -5,
     "period_s": 1.142858,
+    "rate_factor": 1.0,
     "skill_percent": -70,
     "target_multiplier": "67/200",
     "units_per_s": 24.20355,
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
    "conditions": [
     {
      "basis": "route",
@@ -211,6 +1372,11 @@
    ],
    "consumed": [
     [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3
+    ],
+    [
      "passive:1546",
      "base_movement_velocity_+%",
      3
@@ -221,10 +1387,16 @@
      4
     ]
    ],
-   "coverage": "5/18",
-   "digest": "04abe667b7a5a708fadf71af357814a219bfa09a97ecda06f20145851e84759d",
-   "dps": 301.289573054,
+   "coverage": "1/3",
+   "digest": "9014009100974f88845ea2185e3f4fbf50bc21b70905efd0f826e09ba905ddf4",
+   "dps": 297.213390681,
    "moved": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
     [
      "passive:1546",
      "base_movement_velocity_+%",
@@ -239,35 +1411,28 @@
     ]
    ],
    "not_modelled": [
-    "slows, Hinder and Chill on the player: not read",
-    "action speed: not read",
+    "slows on the player: only those the scenario declares",
     "acceleration to and from standing still, and the turn time: not read",
-    "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
-    "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
     "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
    "route": {
-    "contact_share": 0.967834161707,
+    "contact_share": 0.954740218529,
+    "enemy_hits_per_stop": 158.404706774,
     "fight_s": 105.864741053,
-    "leg_s": 3.51840044126,
+    "leg_s": 5.01855368882,
     "life": 32956,
     "moved_while_attacking_units": 0.0,
     "moving_apart_s": 0.0,
-    "route_dps": 301.289573054,
-    "stop_s": 109.383141494
+    "route_dps": 297.213390681,
+    "stop_s": 110.883294741
    },
    "rule": "client-score/1+round3+mages-legacy+options+movement",
    "schema": "evaluation.movement_score/1",
    "skipped": [
-    [
-     "passive:291",
-     "sprint_movement_speed_+%",
-     3,
-     "changes nothing in this scenario"
-    ],
     [
      "passive:1448",
      "movement_speed_penalty_+%_while_performing_action",
@@ -293,6 +1458,7 @@
      "changes nothing in this scenario"
     ]
    ],
+   "slows": {},
    "speed": {
     "after_a_kill_units_per_s": 37.74,
     "armour": [
@@ -314,7 +1480,338 @@
    },
    "status": "scored",
    "travel": {
-    "average_units_per_s": 56.84401288,
+    "average_units_per_s": 59.7781788542,
+    "blink_units": 49,
+    "cast_s": 0.7,
+    "cooldown_s": 3.04347826087,
+    "leg_units": 300,
+    "mode": "blink",
+    "stored_uses": 1,
+    "uses_per_leg": 2
+   }
+  },
+  "blink_far_slowed": {
+   "action": {
+    "average_multiplier": 0.46725,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 0.7,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 16.942485,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": []
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:363",
+     "base_cooldown_speed_+%",
+     15
+    ]
+   ],
+   "coverage": "2/9",
+   "digest": "52def51ca9fceb1b03a16c157d25378b8ea9100cdabffe3ddbc2bfa4019e7a89",
+   "dps": 208.157662037,
+   "moved": [
+    [
+     "passive:363",
+     "base_cooldown_speed_+%",
+     15,
+     "unapplied row CooldownRecovery"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.955237155586,
+    "enemy_hits_per_stop": 226.174715547,
+    "fight_s": 151.235344361,
+    "leg_s": 7.08695652174,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 208.157662037,
+    "stop_s": 158.322300883
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {
+    "action_percent": {
+     "-30": "1"
+    },
+    "action_speed": 0.7,
+    "damage_rate_factor": 0.7,
+    "movement_percent": {
+     "0": "1"
+    }
+   },
+   "speed": {
+    "after_a_kill_units_per_s": 26.418,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 2.5382,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 25.382
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 42.3312883436,
+    "blink_units": 49,
+    "cast_s": 1.0,
+    "cooldown_s": 3.04347826087,
+    "leg_units": 300,
+    "mode": "blink",
+    "stored_uses": 1,
+    "uses_per_leg": 3
+   }
+  },
+  "blink_sand": {
+   "action": {
+    "average_multiplier": 0.6675,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 1.0,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 24.20355,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": []
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ]
+   ],
+   "coverage": "1/3",
+   "digest": "ccc87301fbca2606db41290bf1817c59c0fc8af7371b89b887e330ac2c4e2d2e",
+   "dps": 302.606447848,
+   "moved": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.972064365891,
+    "enemy_hits_per_stop": 155.581615444,
+    "fight_s": 105.864741053,
+    "leg_s": 3.04238975818,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 302.606447848,
+    "stop_s": 108.907130811
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {},
+   "speed": {
+    "after_a_kill_units_per_s": 37.74,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.626,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 36.26
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 65.7377968955,
     "blink_units": 49,
     "cast_s": 0.7,
     "cooldown_s": 3.04347826087,
@@ -329,32 +1826,32 @@
     "average_multiplier": 0.65,
     "penalty_change_percent": 0,
     "period_s": 1.2,
+    "rate_factor": 1.0,
     "skill_percent": -70,
     "target_multiplier": "3/10",
     "units_per_s": 22.8475,
     "usable_while_moving": true,
     "use_s": 1.2
    },
-   "community_digest": "3eaaacd519d3bf0947fcbb8755ab4bd1ae7c1a1d294d5dcc4638bd2ef22a9b4a",
+   "community_digest": "5bd0b1ad2fcb098e02ee6f6a7b6140af0f2f7cb55e5542500fba58983ead4914",
    "conditions": [],
    "consumed": [],
    "coverage": "1",
-   "digest": "17edd9fef0997bbea4375b8c1d457c4d20d2fe5f9fa82f3e2b80006adf46891d",
+   "digest": "e9afe0e6177db31b0e775e33c43a71562d75ca75d95266072c65454ed6d7a3b7",
    "dps": 291.995210728,
    "moved": [],
    "not_modelled": [
-    "slows, Hinder and Chill on the player: not read",
-    "action speed: not read",
+    "slows on the player: only those the scenario declares",
     "acceleration to and from standing still, and the turn time: not read",
-    "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
-    "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
     "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": true,
    "reasons": [],
    "route": {
     "contact_share": 0.984875983061,
+    "enemy_hits_per_stop": 161.235521236,
     "fight_s": 111.157894737,
     "leg_s": 1.70697012802,
     "life": 32956,
@@ -366,6 +1863,7 @@
    "rule": "client-score/1+round3+mages-legacy+options+movement",
    "schema": "evaluation.movement_score/1",
    "skipped": [],
+   "slows": {},
    "speed": {
     "armour": [
      [
@@ -396,13 +1894,14 @@
     "average_multiplier": 0.65,
     "penalty_change_percent": 0,
     "period_s": 1.2,
+    "rate_factor": 1.0,
     "skill_percent": -70,
     "target_multiplier": "3/10",
     "units_per_s": 24.05,
     "usable_while_moving": true,
     "use_s": 1.2
    },
-   "community_digest": "3eaaacd519d3bf0947fcbb8755ab4bd1ae7c1a1d294d5dcc4638bd2ef22a9b4a",
+   "community_digest": "5bd0b1ad2fcb098e02ee6f6a7b6140af0f2f7cb55e5542500fba58983ead4914",
    "conditions": [],
    "consumed": [
     [
@@ -412,22 +1911,21 @@
     ]
    ],
    "coverage": "1",
-   "digest": "23dce9925b0afa87d9e8a8df56e1c1d250351d2ad11bd9b8ccc1464e098d1af9",
+   "digest": "cc602c97f9516f61d2cb5cf051de662de2d939cb7589e8fb79c6cd18ad243457",
    "dps": 292.216184854,
    "moved": [],
    "not_modelled": [
-    "slows, Hinder and Chill on the player: not read",
-    "action speed: not read",
+    "slows on the player: only those the scenario declares",
     "acceleration to and from standing still, and the turn time: not read",
-    "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
-    "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
     "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": true,
    "reasons": [],
    "route": {
     "contact_share": 0.985621310731,
+    "enemy_hits_per_stop": 161.113594798,
     "fight_s": 111.157894737,
     "leg_s": 1.62162162162,
     "life": 32956,
@@ -439,6 +1937,7 @@
    "rule": "client-score/1+round3+mages-legacy+options+movement",
    "schema": "evaluation.movement_score/1",
    "skipped": [],
+   "slows": {},
    "speed": {
     "armour": [
      [
@@ -463,18 +1962,19 @@
     "mode": "run"
    }
   },
-  "charge": {
+  "buff": {
    "action": {
     "average_multiplier": 0.6675,
     "penalty_change_percent": -5,
     "period_s": 1.142858,
+    "rate_factor": 1.0,
     "skill_percent": -70,
     "target_multiplier": "67/200",
-    "units_per_s": 24.20355,
+    "units_per_s": 27.6612,
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
    "conditions": [
     {
      "basis": "route",
@@ -518,7 +2018,165 @@
     ]
    ],
    "coverage": "5/18",
-   "digest": "3bfb79d028e8ad3a1d724890e97f0378065f7dbf6b2782af09ed802593fecaf4",
+   "digest": "1eb1d20708831bef8a085ff6497087dc0d6d41ef6fa9d6b3445f038d60c5cb8d",
+   "dps": 307.245695375,
+   "moved": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.986967046376,
+    "enemy_hits_per_stop": 153.232415323,
+    "fight_s": 105.864741053,
+    "leg_s": 1.39794967381,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 307.245695375,
+    "stop_s": 107.262690726
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {},
+   "speed": {
+    "after_a_kill_units_per_s": 42.92,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "18",
+    "metres_per_s": 4.144,
+    "sprint": 0,
+    "states": 2,
+    "total_percent": "12",
+    "units_per_s": 41.44
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 42.92,
+    "leg_units": 60,
+    "mode": "run"
+   }
+  },
+  "charge": {
+   "action": {
+    "average_multiplier": 0.6675,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 1.0,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 24.20355,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": [
+      [
+       "Weapon 1",
+       "Two Hand Mace"
+      ]
+     ]
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ]
+   ],
+   "coverage": "5/18",
+   "digest": "cf5c4f39e039bd59516323d7717893aec5398dae55276dfeeeed7b6c4f8457de",
    "dps": 308.071757147,
    "moved": [
     [
@@ -535,18 +2193,17 @@
     ]
    ],
    "not_modelled": [
-    "slows, Hinder and Chill on the player: not read",
-    "action speed: not read",
+    "slows on the player: only those the scenario declares",
     "acceleration to and from standing still, and the turn time: not read",
-    "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
-    "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
     "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
    "route": {
     "contact_share": 0.989620609177,
+    "enemy_hits_per_stop": 152.821538839,
     "fight_s": 105.864741053,
     "leg_s": 1.11033613445,
     "life": 32956,
@@ -589,6 +2246,7 @@
      "changes nothing in this scenario"
     ]
    ],
+   "slows": {},
    "speed": {
     "after_a_kill_units_per_s": 37.74,
     "armour": [
@@ -613,7 +2271,7 @@
     "attack_speed_basis": "cannot be modified",
     "attack_speed_percent": 100,
     "average_units_per_s": 54.0376901536,
-    "base_time_ms": 270,
+    "base_time_ms": 270.0,
     "base_time_source": "skill override",
     "base_units_per_s": 70,
     "charge_hits": 0,
@@ -623,9 +2281,9 @@
     "start_s": 0.27
    }
   },
-  "charge_no_weapon": {
+  "charge_no_mace": {
    "action": {},
-   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
    "conditions": [],
    "consumed": [],
    "coverage": "0",
@@ -635,12 +2293,36 @@
    "not_modelled": [],
    "ranked": false,
    "reasons": [
-    "movement: the start of BearRampagePlayer lasts the attack time of the weapon, and no weapon is worn"
+    "movement: StampedePlayer cannot be used with a bare hand: it needs one of One Hand Mace, Two Hand Mace"
    ],
    "route": {},
    "rule": "client-score/1+round3+mages-legacy+options+movement",
    "schema": "evaluation.movement_score/1",
    "skipped": [],
+   "slows": {},
+   "speed": {},
+   "status": "refused",
+   "travel": {}
+  },
+  "charge_no_weapon": {
+   "action": {},
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [],
+   "consumed": [],
+   "coverage": "0",
+   "digest": "",
+   "dps": null,
+   "moved": [],
+   "not_modelled": [],
+   "ranked": false,
+   "reasons": [
+    "movement: BearRampagePlayer cannot be used with a bare hand: it needs one of Talisman"
+   ],
+   "route": {},
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [],
+   "slows": {},
    "speed": {},
    "status": "refused",
    "travel": {}
@@ -650,13 +2332,14 @@
     "average_multiplier": 0.6675,
     "penalty_change_percent": -5,
     "period_s": 1.142858,
+    "rate_factor": 1.0,
     "skill_percent": -70,
     "target_multiplier": "67/200",
     "units_per_s": 24.20355,
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
    "conditions": [
     {
      "basis": "route",
@@ -694,22 +2377,21 @@
    ],
    "consumed": [],
    "coverage": "1/6",
-   "digest": "f39937c94df7677db49c5b089cfd93696fc3eb9781c1c759220ea485ff81125d",
+   "digest": "85d6acc86850d4d84527bc7e26acd243c9ffb9f9a31c72b35b0170ccebe35ea4",
    "dps": 302.724276762,
    "moved": [],
    "not_modelled": [
-    "slows, Hinder and Chill on the player: not read",
-    "action speed: not read",
+    "slows on the player: only those the scenario declares",
     "acceleration to and from standing still, and the turn time: not read",
-    "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
-    "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
     "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
    "route": {
     "contact_share": 0.972442868361,
+    "enemy_hits_per_stop": 155.521058647,
     "fight_s": 105.864741053,
     "leg_s": 3.0,
     "life": 32956,
@@ -764,6 +2446,7 @@
      "changes nothing in this scenario"
     ]
    ],
+   "slows": {},
    "speed": {
     "after_a_kill_units_per_s": 37.74,
     "armour": [
@@ -785,17 +2468,17 @@
    },
    "status": "scored",
    "travel": {
-    "attack_speed_basis": "not read",
-    "attack_speed_percent": 70,
+    "attack_speed_basis": "modifiers",
+    "attack_speed_percent": "147/2",
     "average_units_per_s": 20.0,
     "base_time_ms": 1300.0,
-    "base_time_source": "weapon base",
+    "base_time_source": "weapon",
     "base_units_per_s": 55,
     "charge_hits": 0,
     "leg_units": 60,
     "minimum_channel_s": 3.0,
     "mode": "charge",
-    "start_s": 1.85714285714
+    "start_s": 1.76870748299
    }
   },
   "charge_shield": {
@@ -803,13 +2486,14 @@
     "average_multiplier": 0.6675,
     "penalty_change_percent": -5,
     "period_s": 1.142858,
+    "rate_factor": 1.0,
     "skill_percent": -70,
     "target_multiplier": "67/200",
-    "units_per_s": 24.20355,
+    "units_per_s": 23.7096,
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
+   "community_digest": "c0df40c7a21a6037b5214da2364674b0387b3e8456a8aa16b163bd42363ae234",
    "conditions": [
     {
      "basis": "route",
@@ -823,7 +2507,12 @@
      "kind": "derived",
      "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
      "uptime": 0.0,
-     "weapons": []
+     "weapons": [
+      [
+       "Weapon 1",
+       "One Hand Mace"
+      ]
+     ]
     },
     {
      "basis": "no source",
@@ -842,22 +2531,21 @@
    ],
    "consumed": [],
    "coverage": "1/6",
-   "digest": "10971d2421ecc30cb586a7cc40679924cc568b106bb24bb70560647aa28cfa37",
+   "digest": "c429091b41867cce8ca7a3cc2885302f58026470f212123d39388fe89a0387a0",
    "dps": 307.526521095,
    "moved": [],
    "not_modelled": [
-    "slows, Hinder and Chill on the player: not read",
-    "action speed: not read",
+    "slows on the player: only those the scenario declares",
     "acceleration to and from standing still, and the turn time: not read",
-    "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
-    "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
     "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
    "route": {
     "contact_share": 0.987869144392,
+    "enemy_hits_per_stop": 153.092487218,
     "fight_s": 105.864741053,
     "leg_s": 1.3,
     "life": 32956,
@@ -912,31 +2600,37 @@
      "changes nothing in this scenario"
     ]
    ],
+   "slows": {},
    "speed": {
-    "after_a_kill_units_per_s": 37.74,
+    "after_a_kill_units_per_s": 37.0,
     "armour": [
      [
       "Body Armour",
       "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
       -500
+     ],
+     [
+      "Weapon 2",
+      "Metadata/Items/Armours/Shields/FourShieldStrDex1",
+      -150
      ]
     ],
-    "armour_permyriad": -500,
+    "armour_permyriad": -650,
     "base_units_per_s": 37,
-    "final": -5,
+    "final": -7,
     "increased": "3",
-    "metres_per_s": 3.626,
+    "metres_per_s": 3.552,
     "sprint": 0,
     "states": 1,
-    "total_percent": "-2",
-    "units_per_s": 36.26
+    "total_percent": "-4",
+    "units_per_s": 35.52
    },
    "status": "scored",
    "travel": {
     "attack_speed_basis": "modifiers",
     "attack_speed_percent": "105",
     "average_units_per_s": 46.1538461538,
-    "base_time_ms": 600,
+    "base_time_ms": 600.0,
     "base_time_source": "skill AttackTime",
     "base_units_per_s": 90,
     "charge_hits": 0,
@@ -946,18 +2640,65 @@
     "start_s": 0.571428571429
    }
   },
+  "charge_shield_buckler": {
+   "action": {},
+   "community_digest": "5a555e9cbf776b8d1b5ed7c59a73d308dad9cf77dfae384d6f6d75cd23c0ebaf",
+   "conditions": [],
+   "consumed": [],
+   "coverage": "0",
+   "digest": "",
+   "dps": null,
+   "moved": [],
+   "not_modelled": [],
+   "ranked": false,
+   "reasons": [
+    "movement: ShieldChargePlayer cannot be used with a Buckler and a One Hand Mace: it needs one of CrestShield, Targe, TowerShield"
+   ],
+   "route": {},
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [],
+   "slows": {},
+   "speed": {},
+   "status": "refused",
+   "travel": {}
+  },
+  "charge_shield_no_shield": {
+   "action": {},
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [],
+   "consumed": [],
+   "coverage": "0",
+   "digest": "",
+   "dps": null,
+   "moved": [],
+   "not_modelled": [],
+   "ranked": false,
+   "reasons": [
+    "movement: ShieldChargePlayer cannot be used with a One Hand Mace: it needs one of CrestShield, Targe, TowerShield"
+   ],
+   "route": {},
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [],
+   "slows": {},
+   "speed": {},
+   "status": "refused",
+   "travel": {}
+  },
   "fight": {
    "action": {
     "average_multiplier": 0.6675,
     "penalty_change_percent": -5,
     "period_s": 1.142858,
+    "rate_factor": 1.0,
     "skill_percent": -70,
     "target_multiplier": "67/200",
     "units_per_s": 24.20355,
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
    "conditions": [
     {
      "basis": "route",
@@ -1006,7 +2747,7 @@
     ]
    ],
    "coverage": "1/3",
-   "digest": "2fe8adcd97c7acfcbf4fcd63d4f9d176836e7182503cc055b0b4cd44e709df11",
+   "digest": "a4aa5b20b321ed2c7ce50584e9040d6f0a61f4119a3ba2c38a6b8a98f74aba22",
    "dps": 162.937627131,
    "moved": [
     [
@@ -1029,18 +2770,17 @@
     ]
    ],
    "not_modelled": [
-    "slows, Hinder and Chill on the player: not read",
-    "action speed: not read",
+    "slows on the player: only those the scenario declares",
     "acceleration to and from standing still, and the turn time: not read",
-    "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
-    "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
     "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
    "route": {
     "contact_share": 0.523405440707,
+    "enemy_hits_per_stop": 288.944922232,
     "fight_s": 105.864741053,
     "leg_s": 1.58982511924,
     "life": 32956,
@@ -1077,6 +2817,7 @@
      "changes nothing in this scenario"
     ]
    ],
+   "slows": {},
    "speed": {
     "after_a_kill_units_per_s": 37.74,
     "armour": [
@@ -1108,13 +2849,14 @@
     "average_multiplier": 0.6675,
     "penalty_change_percent": -5,
     "period_s": 1.04762,
+    "rate_factor": 1.0,
     "skill_percent": -70,
     "target_multiplier": "67/200",
     "units_per_s": 24.20355,
     "usable_while_moving": true,
     "use_s": 1.04762
    },
-   "community_digest": "8749b59a97c5f8405ee056f699ca3437b2bdb246e6996d02c73e5099b442c37c",
+   "community_digest": "2906c550e1c612a65eee6cf1553bb5501969ffe278fdee32bcf0b4ece1ba3c58",
    "conditions": [
     {
      "basis": "route",
@@ -1163,7 +2905,7 @@
     ]
    ],
    "coverage": "1/3",
-   "digest": "c5c5216d19e9bba7eab0fc648bac816b34a19f81a1b5903613d8dd996c62e1a4",
+   "digest": "e2a0ea6f13349f0123a917b607f8bf74adbedc5737465833ef03b6fdac662d95",
    "dps": 163.751932738,
    "moved": [
     [
@@ -1186,18 +2928,17 @@
     ]
    ],
    "not_modelled": [
-    "slows, Hinder and Chill on the player: not read",
-    "action speed: not read",
+    "slows on the player: only those the scenario declares",
     "acceleration to and from standing still, and the turn time: not read",
-    "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
-    "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
     "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
    "route": {
     "contact_share": 0.510990705872,
+    "enemy_hits_per_stop": 287.508056929,
     "fight_s": 102.839761468,
     "leg_s": 1.58982511924,
     "life": 32956,
@@ -1234,6 +2975,7 @@
      "changes nothing in this scenario"
     ]
    ],
+   "slows": {},
    "speed": {
     "after_a_kill_units_per_s": 37.74,
     "armour": [
@@ -1265,13 +3007,14 @@
     "average_multiplier": 0.7515,
     "penalty_change_percent": -29,
     "period_s": 1.142858,
+    "rate_factor": 1.0,
     "skill_percent": -70,
     "target_multiplier": "503/1000",
     "units_per_s": 27.24939,
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
    "conditions": [
     {
      "basis": "route",
@@ -1320,7 +3063,7 @@
     ]
    ],
    "coverage": "1/3",
-   "digest": "f417032a014cc821bbefcf3f4f71c933a361b508982e66560b347a4bb7a73978",
+   "digest": "c3bb28b6acfdf7b04901f8328c1af5bf429fb729681b66fa0e2396c693ddfbdb",
    "dps": 170.430797282,
    "moved": [
     [
@@ -1343,18 +3086,17 @@
     ]
    ],
    "not_modelled": [
-    "slows, Hinder and Chill on the player: not read",
-    "action speed: not read",
+    "slows on the player: only those the scenario declares",
     "acceleration to and from standing still, and the turn time: not read",
-    "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
-    "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
     "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
    "route": {
     "contact_share": 0.547475792623,
+    "enemy_hits_per_stop": 276.241153305,
     "fight_s": 105.864741053,
     "leg_s": 1.58982511924,
     "life": 32956,
@@ -1391,6 +3133,7 @@
      "changes nothing in this scenario"
     ]
    ],
+   "slows": {},
    "speed": {
     "after_a_kill_units_per_s": 37.74,
     "armour": [
@@ -1417,78 +3160,345 @@
     "mode": "run"
    }
   },
-  "no_nodes": {
-   "action": {
-    "average_multiplier": 0.65,
-    "penalty_change_percent": 0,
-    "period_s": 1.2,
-    "skill_percent": -70,
-    "target_multiplier": "3/10",
-    "units_per_s": 24.05,
-    "usable_while_moving": true,
-    "use_s": 1.2
-   },
-   "community_digest": "d80c7f9c9fd2dba6f62f391c7e6ffbe6bc6d96e38069405300278a3c545d9191",
-   "conditions": [],
-   "consumed": [],
-   "coverage": "1",
-   "digest": "25da5983e6c44de22a17595fda64fbddc735df4ff9ecd5a41727f444b05f8082",
-   "dps": 292.216184854,
-   "moved": [],
-   "not_modelled": [
-    "slows, Hinder and Chill on the player: not read",
-    "action speed: not read",
-    "acceleration to and from standing still, and the turn time: not read",
-    "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
-    "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route",
-    "the end of a charge (slowing down, its end animation): not counted"
-   ],
-   "ranked": true,
-   "reasons": [],
-   "route": {
-    "contact_share": 0.985621310731,
-    "fight_s": 111.157894737,
-    "leg_s": 1.62162162162,
-    "life": 32956,
-    "moved_while_attacking_units": 0.0,
-    "moving_apart_s": 0.0,
-    "route_dps": 292.216184854,
-    "stop_s": 112.779516358
-   },
-   "rule": "client-score/1+round3+mages-legacy+options+movement",
-   "schema": "evaluation.movement_score/1",
-   "skipped": [],
-   "speed": {
-    "armour": [],
-    "base_units_per_s": 37,
-    "final": 0,
-    "increased": "0",
-    "metres_per_s": 3.7,
-    "sprint": 0,
-    "states": 1,
-    "total_percent": "0",
-    "units_per_s": 37.0
-   },
-   "status": "scored",
-   "travel": {
-    "average_units_per_s": 37.0,
-    "leg_units": 60,
-    "mode": "run"
-   }
-  },
-  "nodes": {
+  "fight_no_contact": {
    "action": {
     "average_multiplier": 0.6675,
     "penalty_change_percent": -5,
     "period_s": 1.142858,
+    "rate_factor": 1.0,
     "skill_percent": -70,
     "target_multiplier": "67/200",
     "units_per_s": 24.20355,
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": []
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ]
+   ],
+   "coverage": "1/3",
+   "digest": "a4aa5b20b321ed2c7ce50584e9040d6f0a61f4119a3ba2c38a6b8a98f74aba22",
+   "dps": 162.937627131,
+   "moved": [
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "unapplied row MovementSpeedPenalty"
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.523405440707,
+    "enemy_hits_per_stop": 288.944922232,
+    "fight_s": 105.864741053,
+    "leg_s": 1.58982511924,
+    "life": 32956,
+    "moved_while_attacking_units": 2562.3025533,
+    "moving_apart_s": 94.8068793904,
+    "route_dps": 162.937627131,
+    "stop_s": 202.261445562
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {},
+   "speed": {
+    "after_a_kill_units_per_s": 37.74,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.626,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 36.26
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 37.74,
+    "leg_units": 60,
+    "mode": "run"
+   }
+  },
+  "fight_slowed": {
+   "action": {
+    "average_multiplier": 0.567375,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 0.85,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 20.5730175,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": []
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ]
+   ],
+   "coverage": "1/3",
+   "digest": "27f4661cb9e411842afa3d50d739feafe81c361bf54a12a8f702e272919405f5",
+   "dps": 138.496983061,
+   "moved": [
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "unapplied row MovementSpeedPenalty"
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.523405440707,
+    "enemy_hits_per_stop": 339.935202626,
+    "fight_s": 124.54675418,
+    "leg_s": 1.87038249322,
+    "life": 32956,
+    "moved_while_attacking_units": 2562.3025533,
+    "moving_apart_s": 111.537505165,
+    "route_dps": 138.496983061,
+    "stop_s": 237.954641838
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {
+    "action_percent": {
+     "-30": "1/2",
+     "0": "1/2"
+    },
+    "action_speed": 0.85,
+    "damage_rate_factor": 0.85,
+    "movement_percent": {
+     "0": "1"
+    }
+   },
+   "speed": {
+    "after_a_kill_units_per_s": 32.079,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.0821,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 30.821
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 32.079,
+    "leg_units": 60,
+    "mode": "run"
+   }
+  },
+  "hinder": {
+   "action": {
+    "average_multiplier": 0.6675,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 1.0,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 20.498925,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
    "conditions": [
     {
      "basis": "route",
@@ -1532,7 +3542,1283 @@
     ]
    ],
    "coverage": "5/18",
-   "digest": "a6a5094c897327a6f94993bc7b0f5f1910f42f683555eabd5e76968f8663909b",
+   "digest": "01a9f6c45db5fb394ef8795e937a4247c4ce8db569d7d3f024bebd832fd8702a",
+   "dps": 305.886103671,
+   "moved": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.982599622426,
+    "enemy_hits_per_stop": 153.913497328,
+    "fight_s": 105.864741053,
+    "leg_s": 1.87470707702,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 305.886103671,
+    "stop_s": 107.73944813
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {
+    "action_percent": {
+     "0": "1"
+    },
+    "action_speed": 1.0,
+    "damage_rate_factor": 1.0,
+    "movement_percent": {
+     "-30": "1/2",
+     "0": "1/2"
+    }
+   },
+   "speed": {
+    "after_a_kill_units_per_s": 32.005,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.071,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-17",
+    "units_per_s": 30.71
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 32.005,
+    "leg_units": 60,
+    "mode": "run"
+   }
+  },
+  "leap_molten_crash": {
+   "action": {
+    "average_multiplier": 0.6675,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 1.0,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 24.20355,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": [
+      [
+       "Weapon 1",
+       "Talisman"
+      ]
+     ]
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ]
+   ],
+   "coverage": "5/18",
+   "digest": "1a0682c2e0b2a5860f123f57a89cd8633cc5848081e7a81b21fc5d5aecd3087d",
+   "dps": 300.864890973,
+   "moved": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.966469953109,
+    "enemy_hits_per_stop": 156.48219986,
+    "fight_s": 105.864741053,
+    "leg_s": 3.67279884927,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 300.864890973,
+    "stop_s": 109.537539902
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {},
+   "speed": {
+    "after_a_kill_units_per_s": 37.74,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.626,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 36.26
+   },
+   "status": "scored",
+   "travel": {
+    "attack_speed_basis": "modifiers",
+    "attack_speed_percent": "105",
+    "average_units_per_s": 54.4543843014,
+    "base_time_ms": 800.0,
+    "base_time_source": "weapon",
+    "charge_hits": 0,
+    "cooldown_s": 0.0,
+    "leap_s": 1.04761904762,
+    "leap_units": 60,
+    "leg_units": 200,
+    "mode": "leap",
+    "stored_uses": 1,
+    "uses_per_leg": 3
+   }
+  },
+  "leap_slam": {
+   "action": {
+    "average_multiplier": 0.6675,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 1.0,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 24.20355,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": [
+      [
+       "Weapon 1",
+       "Two Hand Mace"
+      ]
+     ]
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ]
+   ],
+   "coverage": "1/3",
+   "digest": "ff8ad3c7a39a10b9ae252309ea3c22e964bde68a3784e806a68186b02267fcf2",
+   "dps": 300.712216456,
+   "moved": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.965979515916,
+    "enemy_hits_per_stop": 156.561647394,
+    "fight_s": 105.864741053,
+    "leg_s": 3.72841212335,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 300.712216456,
+    "stop_s": 109.593153176
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {},
+   "speed": {
+    "after_a_kill_units_per_s": 37.74,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.626,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 36.26
+   },
+   "status": "scored",
+   "travel": {
+    "attack_speed_basis": "modifiers",
+    "attack_speed_percent": "105",
+    "average_units_per_s": 53.6421386326,
+    "base_time_ms": 833.0,
+    "base_time_source": "weapon",
+    "charge_hits": 0,
+    "cooldown_s": 0.0,
+    "leap_s": 1.26952380952,
+    "leap_units": 65,
+    "leg_units": 200,
+    "mode": "leap",
+    "stored_uses": 1,
+    "uses_per_leg": 0
+   }
+  },
+  "leap_slam_hit": {
+   "action": {},
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [],
+   "consumed": [],
+   "coverage": "0",
+   "digest": "",
+   "dps": null,
+   "moved": [],
+   "not_modelled": [],
+   "ranked": false,
+   "reasons": [
+    "movement: LeapSlamPlayer is not scored: hit: skill damage conversion refused: active_skill_consume_enemy_fully_broken_armour_to_gain_hit_damage_stun_multiplier_+% (no unconditional engine stat mapping)"
+   ],
+   "route": {},
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [],
+   "slows": {},
+   "speed": {},
+   "status": "refused",
+   "travel": {}
+  },
+  "leap_slam_no_sprint": {
+   "action": {
+    "average_multiplier": 0.6675,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 1.0,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 24.20355,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": [
+      [
+       "Weapon 1",
+       "Two Hand Mace"
+      ]
+     ]
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ],
+    [
+     "declared:unique",
+     "cannot_sprint",
+     1
+    ]
+   ],
+   "coverage": "5/18",
+   "digest": "6a6fdd8dc3c56442c4452da093687aed852f5dacd60b5a96a13426cfcc46c0fe",
+   "dps": 300.129871354,
+   "moved": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.964108845523,
+    "enemy_hits_per_stop": 156.865425583,
+    "fight_s": 105.864741053,
+    "leg_s": 3.94105685517,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 300.129871354,
+    "stop_s": 109.805797908
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {},
+   "speed": {
+    "after_a_kill_units_per_s": 37.74,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.626,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 36.26
+   },
+   "status": "scored",
+   "travel": {
+    "attack_speed_basis": "modifiers",
+    "attack_speed_percent": "105",
+    "average_units_per_s": 50.7478088618,
+    "base_time_ms": 833.0,
+    "base_time_source": "weapon",
+    "charge_hits": 0,
+    "cooldown_s": 0.0,
+    "leap_s": 1.26952380952,
+    "leap_units": 65,
+    "leg_units": 200,
+    "mode": "leap",
+    "stored_uses": 1,
+    "uses_per_leg": 3
+   }
+  },
+  "leap_thunderous": {
+   "action": {
+    "average_multiplier": 0.6675,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 1.0,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 24.20355,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": [
+      [
+       "Weapon 1",
+       "Spear"
+      ]
+     ]
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ]
+   ],
+   "coverage": "5/18",
+   "digest": "a1d30a3a74c4ee833740f4f67712a955450938b77c1e6fb5387a5d5a04c69b84",
+   "dps": 304.873687081,
+   "moved": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.979347431018,
+    "enemy_hits_per_stop": 154.424609256,
+    "fight_s": 105.864741053,
+    "leg_s": 2.2324854266,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 304.873687081,
+    "stop_s": 108.097226479
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {},
+   "speed": {
+    "after_a_kill_units_per_s": 37.74,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.626,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 36.26
+   },
+   "status": "scored",
+   "travel": {
+    "attack_speed_basis": "modifiers",
+    "attack_speed_percent": "105",
+    "average_units_per_s": 89.5862510979,
+    "base_time_ms": 625.0,
+    "base_time_source": "weapon",
+    "charge_hits": 0,
+    "cooldown_s": 0.0,
+    "leap_s": 0.7,
+    "leap_units": 65,
+    "leg_units": 200,
+    "mode": "leap",
+    "stored_uses": 1,
+    "uses_per_leg": 3
+   }
+  },
+  "leap_vaulting": {
+   "action": {
+    "average_multiplier": 0.6675,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 1.0,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 24.20355,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": [
+      [
+       "Weapon 1",
+       "Warstaff"
+      ]
+     ]
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [],
+   "coverage": "1/6",
+   "digest": "a99243c03cf604fa4bedffa4f4b819adab7c0f3a47e1bb23f65a8572f5b337cc",
+   "dps": 303.504891024,
+   "moved": [],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.974950439872,
+    "enemy_hits_per_stop": 155.121058647,
+    "fight_s": 105.864741053,
+    "leg_s": 2.72,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 303.504891024,
+    "stop_s": 108.584741053
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {},
+   "speed": {
+    "after_a_kill_units_per_s": 37.74,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.626,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 36.26
+   },
+   "status": "scored",
+   "travel": {
+    "attack_speed_basis": "modifiers",
+    "attack_speed_percent": "105",
+    "average_units_per_s": 73.5294117647,
+    "base_time_ms": 714.0,
+    "base_time_source": "weapon",
+    "charge_hits": 0,
+    "cooldown_s": 0.0,
+    "leap_s": 0.68,
+    "leap_units": 56,
+    "leg_units": 200,
+    "mode": "leap",
+    "stored_uses": 1,
+    "uses_per_leg": 4
+   }
+  },
+  "leap_wolf_pounce": {
+   "action": {
+    "average_multiplier": 0.6675,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 1.0,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 24.20355,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": [
+      [
+       "Weapon 1",
+       "Talisman"
+      ]
+     ]
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ]
+   ],
+   "coverage": "5/18",
+   "digest": "12edeba6ee888a909cc287597d6cbaddceaf15e35c7ff59b5f2e1a3bcf6f7223",
+   "dps": 300.865690745,
+   "moved": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.966472522222,
+    "enemy_hits_per_stop": 156.481783893,
+    "fight_s": 105.864741053,
+    "leg_s": 3.67250767251,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 300.865690745,
+    "stop_s": 109.537248725
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {},
+   "speed": {
+    "after_a_kill_units_per_s": 48.1,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.626,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 36.26
+   },
+   "status": "scored",
+   "travel": {
+    "attack_speed_basis": "modifiers",
+    "attack_speed_percent": "105",
+    "average_units_per_s": 54.4587017468,
+    "base_time_ms": 800.0,
+    "base_time_source": "weapon",
+    "charge_hits": 0,
+    "cooldown_s": 4.4347826087,
+    "leap_s": 0.761904761905,
+    "leap_units": 60,
+    "leg_units": 200,
+    "mode": "leap",
+    "stored_uses": 1,
+    "uses_per_leg": 1
+   }
+  },
+  "leap_wrong_weapon": {
+   "action": {},
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [],
+   "consumed": [],
+   "coverage": "0",
+   "digest": "",
+   "dps": null,
+   "moved": [],
+   "not_modelled": [],
+   "ranked": false,
+   "reasons": [
+    "movement: LeapSlamPlayer cannot be used with a Spear: it needs one of One Hand Mace, Two Hand Mace"
+   ],
+   "route": {},
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [],
+   "slows": {},
+   "speed": {},
+   "status": "refused",
+   "travel": {}
+  },
+  "no_nodes": {
+   "action": {
+    "average_multiplier": 0.65,
+    "penalty_change_percent": 0,
+    "period_s": 1.2,
+    "rate_factor": 1.0,
+    "skill_percent": -70,
+    "target_multiplier": "3/10",
+    "units_per_s": 24.05,
+    "usable_while_moving": true,
+    "use_s": 1.2
+   },
+   "community_digest": "fc1f03023937b4e192de98f817760fbea2e269931fee3d48e3f4ef2434324699",
+   "conditions": [],
+   "consumed": [],
+   "coverage": "1",
+   "digest": "fd382984cf2c4df05c332f5d33f7ff771e6794fb271c7e9f84652c4fa563a946",
+   "dps": 292.216184854,
+   "moved": [],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": true,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.985621310731,
+    "enemy_hits_per_stop": 161.113594798,
+    "fight_s": 111.157894737,
+    "leg_s": 1.62162162162,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 292.216184854,
+    "stop_s": 112.779516358
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [],
+   "slows": {},
+   "speed": {
+    "armour": [],
+    "base_units_per_s": 37,
+    "final": 0,
+    "increased": "0",
+    "metres_per_s": 3.7,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "0",
+    "units_per_s": 37.0
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 37.0,
+    "leg_units": 60,
+    "mode": "run"
+   }
+  },
+  "nodes": {
+   "action": {
+    "average_multiplier": 0.6675,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 1.0,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 24.20355,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": []
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ]
+   ],
+   "coverage": "5/18",
+   "digest": "b5d776e136a8b77e89a7eb2b036251b07ebcca91a40418563a70b3a8bb69534f",
    "dps": 306.697064388,
    "moved": [
     [
@@ -1549,18 +4835,17 @@
     ]
    ],
    "not_modelled": [
-    "slows, Hinder and Chill on the player: not read",
-    "action speed: not read",
+    "slows on the player: only those the scenario declares",
     "acceleration to and from standing still, and the turn time: not read",
-    "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
-    "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
     "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
    "route": {
     "contact_share": 0.985204676024,
+    "enemy_hits_per_stop": 153.506523103,
     "fight_s": 105.864741053,
     "leg_s": 1.58982511924,
     "life": 32956,
@@ -1603,6 +4888,7 @@
      "changes nothing in this scenario"
     ]
    ],
+   "slows": {},
    "speed": {
     "after_a_kill_units_per_s": 37.74,
     "armour": [
@@ -1634,13 +4920,14 @@
     "average_multiplier": 0.6675,
     "penalty_change_percent": -5,
     "period_s": 1.142858,
+    "rate_factor": 1.0,
     "skill_percent": -70,
     "target_multiplier": "67/200",
     "units_per_s": 31.11885,
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
    "conditions": [
     {
      "basis": "route",
@@ -1689,7 +4976,7 @@
     ]
    ],
    "coverage": "5/18",
-   "digest": "0606c9a03ddf945b7fb3cca61b68a438f0b6ee9c980c1bc6eb4b977890195fa7",
+   "digest": "fe2ed151eee26d1efaf13546faf6bc149ef64c5841dd69297ea719a1eb5d51db",
    "dps": 307.677535827,
    "moved": [
     [
@@ -1706,18 +4993,17 @@
     ]
    ],
    "not_modelled": [
-    "slows, Hinder and Chill on the player: not read",
-    "action speed: not read",
+    "slows on the player: only those the scenario declares",
     "acceleration to and from standing still, and the turn time: not read",
-    "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
-    "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
     "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
    "route": {
     "contact_share": 0.988354249849,
+    "enemy_hits_per_stop": 153.017346143,
     "fight_s": 105.864741053,
     "leg_s": 1.2474012474,
     "life": 32956,
@@ -1760,6 +5046,7 @@
      "changes nothing in this scenario"
     ]
    ],
+   "slows": {},
    "speed": {
     "after_a_kill_units_per_s": 48.1,
     "armour": [
@@ -1791,13 +5078,14 @@
     "average_multiplier": 0.6675,
     "penalty_change_percent": -5,
     "period_s": 1.142858,
+    "rate_factor": 1.0,
     "skill_percent": -70,
     "target_multiplier": "67/200",
     "units_per_s": 24.20355,
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
    "conditions": [
     {
      "basis": "route",
@@ -1841,7 +5129,7 @@
     ]
    ],
    "coverage": "5/18",
-   "digest": "d08eeb306689ca344a1d858868f0c57e0855bacae15b5ed828bf5229b60a04f2",
+   "digest": "e48ff16904f0ce3596eda1c58bfa9ffaaf858d1867c17c8e35c05e11568b89b7",
    "dps": 307.351265383,
    "moved": [
     [
@@ -1858,18 +5146,17 @@
     ]
    ],
    "not_modelled": [
-    "slows, Hinder and Chill on the player: not read",
-    "action speed: not read",
+    "slows on the player: only those the scenario declares",
     "acceleration to and from standing still, and the turn time: not read",
-    "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
-    "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
     "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
    "route": {
     "contact_share": 0.987306169496,
+    "enemy_hits_per_stop": 153.179782557,
     "fight_s": 105.864741053,
     "leg_s": 1.36110673747,
     "life": 32956,
@@ -1912,6 +5199,7 @@
      "changes nothing in this scenario"
     ]
    ],
+   "slows": {},
    "speed": {
     "after_a_kill_units_per_s": 37.74,
     "armour": [
@@ -1940,6 +5228,7 @@
      "seconds": 0.990147542977,
      "units": 46
     },
+    "left": 0.0,
     "leg_units": 60,
     "lock_end_ms": 800,
     "mode": "roll",
@@ -1952,13 +5241,14 @@
     "average_multiplier": 0.6675,
     "penalty_change_percent": -5,
     "period_s": 1.142858,
+    "rate_factor": 1.0,
     "skill_percent": -70,
     "target_multiplier": "67/200",
     "units_per_s": 30.871875,
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
    "conditions": [
     {
      "basis": "route",
@@ -1997,22 +5287,21 @@
     ]
    ],
    "coverage": "1/6",
-   "digest": "9013dfdbcf88773ec249a3622775e8cd0e13d1f277dfb298333dc352d247bb71",
+   "digest": "2b79b064c6873d28a8ac012223d924718caba1d3c0fe00446252620a372b87e4",
    "dps": 307.534277133,
    "moved": [],
    "not_modelled": [
-    "slows, Hinder and Chill on the player: not read",
-    "action speed: not read",
+    "slows on the player: only those the scenario declares",
     "acceleration to and from standing still, and the turn time: not read",
-    "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
-    "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
     "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
    "route": {
     "contact_share": 0.987894059153,
+    "enemy_hits_per_stop": 153.088626214,
     "fight_s": 105.864741053,
     "leg_s": 1.2972972973,
     "life": 32956,
@@ -2067,6 +5356,7 @@
      "changes nothing in this scenario"
     ]
    ],
+   "slows": {},
    "speed": {
     "after_a_kill_units_per_s": 46.25,
     "armour": [
@@ -2090,18 +5380,503 @@
     "mode": "run"
    }
   },
+  "single_modifier_hindered": {
+   "action": {
+    "average_multiplier": 0.6675,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 1.0,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 30.871875,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": []
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "declared:unique",
+     "movement_speed_is_only_base_+1%_per_x_evasion_rating",
+     600
+    ]
+   ],
+   "coverage": "1/6",
+   "digest": "03259d92409f0581bae9606d2f06f91b04ae1c2ff1fb93daea3f4ddc11c78568",
+   "dps": 307.534277133,
+   "moved": [],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.987894059153,
+    "enemy_hits_per_stop": 153.088626214,
+    "fight_s": 105.864741053,
+    "leg_s": 1.2972972973,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 307.534277133,
+    "stop_s": 107.16203835
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {
+    "action_percent": {
+     "0": "1"
+    },
+    "action_speed": 1.0,
+    "damage_rate_factor": 1.0,
+    "movement_percent": {
+     "0": 1
+    }
+   },
+   "speed": {
+    "after_a_kill_units_per_s": 46.25,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "base_units_per_s": 37,
+    "metres_per_s": 4.625,
+    "single_modifier": 25,
+    "sprint": 0,
+    "total_percent": "25",
+    "units_per_s": 46.25
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 46.25,
+    "leg_units": 60,
+    "mode": "run"
+   }
+  },
+  "slowed": {
+   "action": {
+    "average_multiplier": 0.567375,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 0.85,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 20.5730175,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": []
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ]
+   ],
+   "coverage": "5/18",
+   "digest": "1d74d1d45be1686bd32a5845c3392f274986bb634682a3304130e28ab82fba1a",
+   "dps": 260.69250473,
+   "moved": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.985204676024,
+    "enemy_hits_per_stop": 180.595909533,
+    "fight_s": 124.54675418,
+    "leg_s": 1.87038249322,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 260.69250473,
+    "stop_s": 126.417136673
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {
+    "action_percent": {
+     "-30": "1/2",
+     "0": "1/2"
+    },
+    "action_speed": 0.85,
+    "damage_rate_factor": 0.85,
+    "movement_percent": {
+     "0": "1"
+    }
+   },
+   "speed": {
+    "after_a_kill_units_per_s": 32.079,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.0821,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 30.821
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 32.079,
+    "leg_units": 60,
+    "mode": "run"
+   }
+  },
+  "slowed_potency": {
+   "action": {
+    "average_multiplier": 0.607425,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 0.91,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 22.0252305,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": []
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ],
+    [
+     "declared:boots",
+     "base_slow_potency_+%",
+     -40
+    ]
+   ],
+   "coverage": "5/18",
+   "digest": "014bf09217cf7f185ab658a3dc5c3545b6f5970cff9430155e4ce00cf42cc76a",
+   "dps": 279.094328593,
+   "moved": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.985204676024,
+    "enemy_hits_per_stop": 168.688486926,
+    "fight_s": 116.334880278,
+    "leg_s": 1.74706057059,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 279.094328593,
+    "stop_s": 118.081940848
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {
+    "action_percent": {
+     "-18": "1/2",
+     "0": "1/2"
+    },
+    "action_speed": 0.91,
+    "damage_rate_factor": 0.91,
+    "movement_percent": {
+     "0": "1"
+    }
+   },
+   "speed": {
+    "after_a_kill_units_per_s": 34.3434,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.29966,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 32.9966
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 34.3434,
+    "leg_units": 60,
+    "mode": "run"
+   }
+  },
   "sprint": {
    "action": {
     "average_multiplier": 0.6675,
     "penalty_change_percent": -5,
     "period_s": 1.142858,
+    "rate_factor": 1.0,
     "skill_percent": -70,
     "target_multiplier": "67/200",
     "units_per_s": 24.20355,
     "usable_while_moving": true,
     "use_s": 1.142858
    },
-   "community_digest": "ff08446efde7d683f4cdba2586f1a3a1739e40a00f86f1c8574706ec581c849e",
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
    "conditions": [
     {
      "basis": "route",
@@ -2150,8 +5925,8 @@
     ]
    ],
    "coverage": "1/3",
-   "digest": "40b87d7c126ca38b7471adf81bf641fe60cc183c0bf64c2b08597ace56b0ee83",
-   "dps": 308.197023206,
+   "digest": "6837ef18a4976d394ee5a035e71dd27339028b404623bf1a30754312294ea1c2",
+   "dps": 307.701438332,
    "moved": [
     [
      "passive:291",
@@ -2173,25 +5948,24 @@
     ]
    ],
    "not_modelled": [
-    "slows, Hinder and Chill on the player: not read",
-    "action speed: not read",
+    "slows on the player: only those the scenario declares",
     "acceleration to and from standing still, and the turn time: not read",
-    "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
-    "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-    "cooldowns the travel skills share: one travel skill per route",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
     "the end of a charge (slowing down, its end animation): not counted"
    ],
    "ranked": false,
    "reasons": [],
    "route": {
-    "contact_share": 0.99002300203,
+    "contact_share": 0.988431031998,
+    "enemy_hits_per_stop": 153.005459628,
     "fight_s": 105.864741053,
-    "leg_s": 1.06685633001,
+    "leg_s": 1.23908068665,
     "life": 32956,
     "moved_while_attacking_units": 0.0,
     "moving_apart_s": 0.0,
-    "route_dps": 308.197023206,
-    "stop_s": 106.931597383
+    "route_dps": 307.701438332,
+    "stop_s": 107.103821739
    },
    "rule": "client-score/1+round3+mages-legacy+options+movement",
    "schema": "evaluation.movement_score/1",
@@ -2221,6 +5995,7 @@
      "changes nothing in this scenario"
     ]
    ],
+   "slows": {},
    "speed": {
     "after_a_kill_units_per_s": 37.74,
     "armour": [
@@ -2242,15 +6017,1490 @@
    },
    "status": "scored",
    "travel": {
-    "average_units_per_s": 56.24,
+    "animation_ms": 1000,
+    "average_units_per_s": 48.4229966996,
+    "base_units": 46,
+    "first_roll": {
+     "seconds": 0.990147542977,
+     "units": 46
+    },
+    "left": 14.0,
     "leg_units": 60,
-    "mode": "sprint"
+    "lock_end_ms": 800,
+    "mode": "sprint",
+    "rolls": 1,
+    "sprint_units": 14.0,
+    "walked_units": 0.0
+   }
+  },
+  "two_maces_fast_slow_0": {
+   "action": {
+    "average_multiplier": 0.0,
+    "period_s": 0.6685715,
+    "rate_factor": 1.0,
+    "units_per_s": 0.0,
+    "usable_while_moving": false,
+    "use_s": 0.6685715
+   },
+   "community_digest": "5ff96a69179bcd608caf454cc4fdbe8af49c3044d4c0a12af3c77115895ccacc",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 1.0,
+     "weapons": [
+      [
+       "Weapon 1",
+       "One Hand Mace"
+      ],
+      [
+       "Weapon 2",
+       "One Hand Mace"
+      ]
+     ]
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3
+    ]
+   ],
+   "coverage": "1/3",
+   "digest": "4740df396b57689a56815ff89445896ea4f974b7d2a6c717e05224adbf1a5e5c",
+   "dps": 33.6671536423,
+   "moved": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.998493986906,
+    "enemy_hits_per_stop": 1398.39561432,
+    "fight_s": 977.402728549,
+    "leg_s": 1.4742014742,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 33.6671536423,
+    "stop_s": 978.876930023
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {},
+   "speed": {
+    "after_a_kill_units_per_s": 40.7,
+    "armour": [],
+    "base_units_per_s": 37,
+    "final": 0,
+    "increased": "6",
+    "metres_per_s": 3.922,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "6",
+    "units_per_s": 39.22
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 40.7,
+    "leg_units": 60,
+    "mode": "run"
+   }
+  },
+  "two_maces_fast_slow_10": {
+   "action": {
+    "average_multiplier": 0.0,
+    "period_s": 0.6685715,
+    "rate_factor": 0.9,
+    "units_per_s": 0.0,
+    "usable_while_moving": false,
+    "use_s": 0.6685715
+   },
+   "community_digest": "5ff96a69179bcd608caf454cc4fdbe8af49c3044d4c0a12af3c77115895ccacc",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 1.0,
+     "weapons": [
+      [
+       "Weapon 1",
+       "One Hand Mace"
+      ],
+      [
+       "Weapon 2",
+       "One Hand Mace"
+      ]
+     ]
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3
+    ]
+   ],
+   "coverage": "1/3",
+   "digest": "e53517b178334ecb54a0645454a92115924b0d7ae4ccbe6dc4a06b718aee8c86",
+   "dps": 30.3004382781,
+   "moved": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.998493986906,
+    "enemy_hits_per_stop": 1553.7729048,
+    "fight_s": 1086.00303172,
+    "leg_s": 1.638001638,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 30.3004382781,
+    "stop_s": 1087.64103336
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {
+    "action_percent": {
+     "-10": "1"
+    },
+    "action_speed": 0.9,
+    "damage_rate_factor": 0.9,
+    "movement_percent": {
+     "0": "1"
+    }
+   },
+   "speed": {
+    "after_a_kill_units_per_s": 36.63,
+    "armour": [],
+    "base_units_per_s": 37,
+    "final": 0,
+    "increased": "6",
+    "metres_per_s": 3.5298,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "6",
+    "units_per_s": 35.298
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 36.63,
+    "leg_units": 60,
+    "mode": "run"
+   }
+  },
+  "two_maces_fast_slow_30": {
+   "action": {
+    "average_multiplier": 0.0,
+    "period_s": 0.6685715,
+    "rate_factor": 0.7,
+    "units_per_s": 0.0,
+    "usable_while_moving": false,
+    "use_s": 0.6685715
+   },
+   "community_digest": "5ff96a69179bcd608caf454cc4fdbe8af49c3044d4c0a12af3c77115895ccacc",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 1.0,
+     "weapons": [
+      [
+       "Weapon 1",
+       "One Hand Mace"
+      ],
+      [
+       "Weapon 2",
+       "One Hand Mace"
+      ]
+     ]
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3
+    ]
+   ],
+   "coverage": "1/3",
+   "digest": "1b6242430e738549df9cabe8659da69fdf73badcc3c9519ca49b345cee34f936",
+   "dps": 23.5670075496,
+   "moved": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.998493986906,
+    "enemy_hits_per_stop": 1997.70802045,
+    "fight_s": 1396.28961221,
+    "leg_s": 2.106002106,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 23.5670075496,
+    "stop_s": 1398.39561432
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {
+    "action_percent": {
+     "-30": "1"
+    },
+    "action_speed": 0.7,
+    "damage_rate_factor": 0.7,
+    "movement_percent": {
+     "0": "1"
+    }
+   },
+   "speed": {
+    "after_a_kill_units_per_s": 28.49,
+    "armour": [],
+    "base_units_per_s": 37,
+    "final": 0,
+    "increased": "6",
+    "metres_per_s": 2.7454,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "6",
+    "units_per_s": 27.454
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 28.49,
+    "leg_units": 60,
+    "mode": "run"
+   }
+  },
+  "two_maces_fast_slow_75": {
+   "action": {
+    "average_multiplier": 0.0,
+    "period_s": 0.6685715,
+    "rate_factor": 0.25,
+    "units_per_s": 0.0,
+    "usable_while_moving": false,
+    "use_s": 0.6685715
+   },
+   "community_digest": "5ff96a69179bcd608caf454cc4fdbe8af49c3044d4c0a12af3c77115895ccacc",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 1.0,
+     "weapons": [
+      [
+       "Weapon 1",
+       "One Hand Mace"
+      ],
+      [
+       "Weapon 2",
+       "One Hand Mace"
+      ]
+     ]
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3
+    ]
+   ],
+   "coverage": "1/3",
+   "digest": "15537749069e1adf7a61b84c8f2699e766d0f3a12e9a598fa9b8f3533acac07f",
+   "dps": 8.41663454999,
+   "moved": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.998475734234,
+    "enemy_hits_per_stop": 5593.68471096,
+    "fight_s": 3909.61091419,
+    "leg_s": 5.96838347782,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 8.41663454999,
+    "stop_s": 3915.57929767
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {
+    "action_percent": {
+     "-75": "1"
+    },
+    "action_speed": 0.25,
+    "damage_rate_factor": 0.25,
+    "movement_percent": {
+     "0": "1"
+    }
+   },
+   "speed": {
+    "after_a_kill_units_per_s": 10.175,
+    "armour": [],
+    "base_units_per_s": 37,
+    "final": 0,
+    "increased": "6",
+    "metres_per_s": 0.9805,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "6",
+    "units_per_s": 9.805
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 10.0529733424,
+    "leg_units": 60,
+    "mode": "run"
+   }
+  },
+  "two_maces_slow_fast_0": {
+   "action": {
+    "average_multiplier": 0.0,
+    "period_s": 0.6685715,
+    "rate_factor": 1.0,
+    "units_per_s": 0.0,
+    "usable_while_moving": false,
+    "use_s": 0.6685715
+   },
+   "community_digest": "5ff96a69179bcd608caf454cc4fdbe8af49c3044d4c0a12af3c77115895ccacc",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 1.0,
+     "weapons": [
+      [
+       "Weapon 1",
+       "One Hand Mace"
+      ],
+      [
+       "Weapon 2",
+       "One Hand Mace"
+      ]
+     ]
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3
+    ]
+   ],
+   "coverage": "1/3",
+   "digest": "4740df396b57689a56815ff89445896ea4f974b7d2a6c717e05224adbf1a5e5c",
+   "dps": 33.6671536423,
+   "moved": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.998493986906,
+    "enemy_hits_per_stop": 1398.39561432,
+    "fight_s": 977.402728549,
+    "leg_s": 1.4742014742,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 33.6671536423,
+    "stop_s": 978.876930023
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {},
+   "speed": {
+    "after_a_kill_units_per_s": 40.7,
+    "armour": [],
+    "base_units_per_s": 37,
+    "final": 0,
+    "increased": "6",
+    "metres_per_s": 3.922,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "6",
+    "units_per_s": 39.22
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 40.7,
+    "leg_units": 60,
+    "mode": "run"
+   }
+  },
+  "two_maces_slow_fast_10": {
+   "action": {
+    "average_multiplier": 0.0,
+    "period_s": 0.6685715,
+    "rate_factor": 0.9,
+    "units_per_s": 0.0,
+    "usable_while_moving": false,
+    "use_s": 0.6685715
+   },
+   "community_digest": "5ff96a69179bcd608caf454cc4fdbe8af49c3044d4c0a12af3c77115895ccacc",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 1.0,
+     "weapons": [
+      [
+       "Weapon 1",
+       "One Hand Mace"
+      ],
+      [
+       "Weapon 2",
+       "One Hand Mace"
+      ]
+     ]
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3
+    ]
+   ],
+   "coverage": "1/3",
+   "digest": "e53517b178334ecb54a0645454a92115924b0d7ae4ccbe6dc4a06b718aee8c86",
+   "dps": 30.3004382781,
+   "moved": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.998493986906,
+    "enemy_hits_per_stop": 1553.7729048,
+    "fight_s": 1086.00303172,
+    "leg_s": 1.638001638,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 30.3004382781,
+    "stop_s": 1087.64103336
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {
+    "action_percent": {
+     "-10": "1"
+    },
+    "action_speed": 0.9,
+    "damage_rate_factor": 0.9,
+    "movement_percent": {
+     "0": "1"
+    }
+   },
+   "speed": {
+    "after_a_kill_units_per_s": 36.63,
+    "armour": [],
+    "base_units_per_s": 37,
+    "final": 0,
+    "increased": "6",
+    "metres_per_s": 3.5298,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "6",
+    "units_per_s": 35.298
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 36.63,
+    "leg_units": 60,
+    "mode": "run"
+   }
+  },
+  "two_maces_slow_fast_30": {
+   "action": {
+    "average_multiplier": 0.0,
+    "period_s": 0.6685715,
+    "rate_factor": 0.7,
+    "units_per_s": 0.0,
+    "usable_while_moving": false,
+    "use_s": 0.6685715
+   },
+   "community_digest": "5ff96a69179bcd608caf454cc4fdbe8af49c3044d4c0a12af3c77115895ccacc",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 1.0,
+     "weapons": [
+      [
+       "Weapon 1",
+       "One Hand Mace"
+      ],
+      [
+       "Weapon 2",
+       "One Hand Mace"
+      ]
+     ]
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3
+    ]
+   ],
+   "coverage": "1/3",
+   "digest": "1b6242430e738549df9cabe8659da69fdf73badcc3c9519ca49b345cee34f936",
+   "dps": 23.5670075496,
+   "moved": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.998493986906,
+    "enemy_hits_per_stop": 1997.70802045,
+    "fight_s": 1396.28961221,
+    "leg_s": 2.106002106,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 23.5670075496,
+    "stop_s": 1398.39561432
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {
+    "action_percent": {
+     "-30": "1"
+    },
+    "action_speed": 0.7,
+    "damage_rate_factor": 0.7,
+    "movement_percent": {
+     "0": "1"
+    }
+   },
+   "speed": {
+    "after_a_kill_units_per_s": 28.49,
+    "armour": [],
+    "base_units_per_s": 37,
+    "final": 0,
+    "increased": "6",
+    "metres_per_s": 2.7454,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "6",
+    "units_per_s": 27.454
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 28.49,
+    "leg_units": 60,
+    "mode": "run"
+   }
+  },
+  "two_maces_slow_fast_75": {
+   "action": {
+    "average_multiplier": 0.0,
+    "period_s": 0.6685715,
+    "rate_factor": 0.25,
+    "units_per_s": 0.0,
+    "usable_while_moving": false,
+    "use_s": 0.6685715
+   },
+   "community_digest": "5ff96a69179bcd608caf454cc4fdbe8af49c3044d4c0a12af3c77115895ccacc",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 1.0,
+     "weapons": [
+      [
+       "Weapon 1",
+       "One Hand Mace"
+      ],
+      [
+       "Weapon 2",
+       "One Hand Mace"
+      ]
+     ]
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3
+    ]
+   ],
+   "coverage": "1/3",
+   "digest": "15537749069e1adf7a61b84c8f2699e766d0f3a12e9a598fa9b8f3533acac07f",
+   "dps": 8.41663454999,
+   "moved": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.998475734234,
+    "enemy_hits_per_stop": 5593.68471096,
+    "fight_s": 3909.61091419,
+    "leg_s": 5.96838347782,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 8.41663454999,
+    "stop_s": 3915.57929767
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {
+    "action_percent": {
+     "-75": "1"
+    },
+    "action_speed": 0.25,
+    "damage_rate_factor": 0.25,
+    "movement_percent": {
+     "0": "1"
+    }
+   },
+   "speed": {
+    "after_a_kill_units_per_s": 10.175,
+    "armour": [],
+    "base_units_per_s": 37,
+    "final": 0,
+    "increased": "6",
+    "metres_per_s": 0.9805,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "6",
+    "units_per_s": 9.805
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 10.0529733424,
+    "leg_units": 60,
+    "mode": "run"
+   }
+  },
+  "werewolf": {
+   "action": {
+    "average_multiplier": 0.6675,
+    "penalty_change_percent": -5,
+    "period_s": 1.142858,
+    "rate_factor": 1.0,
+    "skill_percent": -70,
+    "target_multiplier": "67/200",
+    "units_per_s": 24.20355,
+    "usable_while_moving": true,
+    "use_s": 1.142858
+   },
+   "community_digest": "51f0c7f9dde5a3d41e0d7431920d7033f6c80d1ebf22e32ca2256aba3970c998",
+   "conditions": [
+    {
+     "basis": "route",
+     "condition": "if you've Killed Recently",
+     "note": "the first seconds of each leg, which starts with a kill"
+    },
+    {
+     "basis": "sources",
+     "condition": "while Dual Wielding",
+     "family": "gear",
+     "kind": "derived",
+     "note": "2 Martial Weapons, one in each hand (client popup DualWield)",
+     "uptime": 0.0,
+     "weapons": []
+    },
+    {
+     "basis": "no source",
+     "condition": "while in Stealth",
+     "note": "declare its uptime (Scenario.uptime.declared)",
+     "uptime": 0.0
+    },
+    {
+     "basis": "sources",
+     "condition": "while you have Energy Shield",
+     "energy_shield": 0,
+     "family": "life",
+     "kind": "derived",
+     "uptime": 0.0
+    }
+   ],
+   "consumed": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4
+    ]
+   ],
+   "coverage": "5/18",
+   "digest": "e504a3f8eadd2b47079f41cc05cefefce08425e740496370932425737fd6071b",
+   "dps": 307.677535827,
+   "moved": [
+    [
+     "passive:1546",
+     "base_movement_velocity_+%",
+     3,
+     "unapplied row MovementSpeed"
+    ],
+    [
+     "passive:17340",
+     "movement_speed_+%_if_enemy_killed_recently",
+     4,
+     "unapplied row MovementSpeed"
+    ]
+   ],
+   "not_modelled": [
+    "slows on the player: only those the scenario declares",
+    "acceleration to and from standing still, and the turn time: not read",
+    "the form a mount or a shapeshift other than the werewolf gives: not read",
+    "Agility, which grants the sprint bonus on foot: not read",
+    "the end of a charge (slowing down, its end animation): not counted"
+   ],
+   "ranked": false,
+   "reasons": [],
+   "route": {
+    "contact_share": 0.988354249849,
+    "enemy_hits_per_stop": 153.017346143,
+    "fight_s": 105.864741053,
+    "leg_s": 1.2474012474,
+    "life": 32956,
+    "moved_while_attacking_units": 0.0,
+    "moving_apart_s": 0.0,
+    "route_dps": 307.677535827,
+    "stop_s": 107.1121423
+   },
+   "rule": "client-score/1+round3+mages-legacy+options+movement",
+   "schema": "evaluation.movement_score/1",
+   "skipped": [
+    [
+     "passive:291",
+     "sprint_movement_speed_+%",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:1448",
+     "movement_speed_penalty_+%_while_performing_action",
+     -5,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:3680",
+     "movement_speed_+%_while_in_stealth",
+     6,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:45488",
+     "movement_speed_+%_while_dual_wielding",
+     3,
+     "changes nothing in this scenario"
+    ],
+    [
+     "passive:53941",
+     "movement_speed_+%_while_you_have_energy_shield",
+     3,
+     "changes nothing in this scenario"
+    ]
+   ],
+   "slows": {},
+   "speed": {
+    "after_a_kill_units_per_s": 48.1,
+    "armour": [
+     [
+      "Body Armour",
+      "Metadata/Items/Armours/BodyArmours/FourBodyStr1",
+      -500
+     ]
+    ],
+    "armour_permyriad": -500,
+    "base_units_per_s": 37,
+    "final": -5,
+    "increased": "3",
+    "metres_per_s": 3.626,
+    "sprint": 0,
+    "states": 1,
+    "total_percent": "-2",
+    "units_per_s": 36.26
+   },
+   "status": "scored",
+   "travel": {
+    "average_units_per_s": 48.1,
+    "by": "run",
+    "leg_units": 60,
+    "mode": "best"
    }
   }
  },
  "snapshots": {
   "conditions": "19b5090ca82f21d4b37c4233ec79114c228f6d47c6bc9034cd19ce144e9cc9f5",
-  "movement": "97a2ed7d0b31d8632a0379f49b0d0c1eb27d2bf3af526bc9beb28ebe629e2ee5",
+  "movement": "ec4c986e58122b1963516e589832f5ff9bd7c215ea5d89fb30722afe78f09ffa",
   "uptime": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f"
  }
 }

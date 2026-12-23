@@ -11,6 +11,8 @@ The rules are the client's (docs/specs/movement.md lists each with its RVA); dis
   divided by sqrt((1 + total / 100) x (1 + roll speed / 100)). Another action can replace it once its lock has ended.
 * A charge (Shield Charge, Stampede, Rampage) starts with one attack time, then moves at its own base speed x (1 + total / 100).
 * A blink covers its distance in its cast time.
+* A leap lasts its attack time plus an added time that grows with the distance, over the attack speed, and at least its minimum use time.
+* Action speed scales walking and the speed at which every action plays, not cooldowns (`combat.action_speed`).
 
 Model choices:
 1. The score is a route: a stop's target is killed, the next one is `leg_units` away. Route dps = the target's life / (time to travel
@@ -23,10 +25,13 @@ Model choices:
 4. Blink when ready and faster than walking the same distance, walking between uses at the average speed of walking the whole leg.
    Uses regained during the fight are ready at the start of the leg, at most the stored uses. Its cast time is the client's, with no
    cast speed.
+   Leaps are used the same way, each as far as it goes.
 5. Rolls follow each other at full length. The last one is cut when the leg ends, but not before its lock ends; the rest of a leg is
    walked when that is faster.
 6. The first use of a skill starts from full speed; the average is taken once the cycle repeats.
-7. A charge lands its first hit on arrival and each further one after another attack time.
+7. A charge or a leap lands its first hit on arrival and each further one after another attack time.
+8. The mode "best", the default, takes the fastest of walking, rolling and sprinting. A sprint starts with one dodge roll.
+9. The contact point of an attack sets the speed multiplier to its goal at once; it is put at half of the use (`contact_percent`).
 """
 from __future__ import annotations
 
@@ -36,10 +41,12 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 
 from ..catalog import movement as catalog
+from . import action_speed
 from . import uptime as uptime_module
 
-SCHEMA = "combat.movement/1"
-MODES = ("run", "sprint", "roll", "blink", "charge")
+SCHEMA = "combat.movement/2"
+MODES = ("best", "run", "sprint", "roll", "blink", "leap", "charge")
+WITH_SKILL = ("blink", "leap", "charge")
 KILLED = "if you've Killed Recently"
 EVASION_CAP = 75
 ONLY_BASE = 25
@@ -53,18 +60,25 @@ class Scenario:
 
     leg_units: distance between two targets. fight_units: distance that has to be covered during each fight. life: the life of a stop's
     target; None takes the monster life of `Build.enemy_level` (monsters snapshot). mode: how the leg is travelled, "run", "sprint",
-    "roll", "blink" or "charge" (the last two need skill, (effect id, level)).
-    charge_hits: hits the charge lands on the target, each a use of the skill scored for this build without supports: the first when it
+    "roll", "best" (the fastest of those three), "blink", "leap" or "charge" (the last three need skill, (effect id, level)).
+    charge_hits: hits the charge or the leap lands on the target, each a use of the skill scored for this build without supports: the first when it
     arrives, each further one after another use; 0 counts the travel only. charge_delivery: a `combat.delivery.Scenario`; the hits on its primary target then replace charge_hits.
+    slows: the `combat.action_speed.Slow`s on the player. form: a shapeshift form with its own movement speed ("werewolf"), which cannot
+    roll or sprint here. buffs: ((effect id, level, uptime), ...) buff skills that grant movement speed. contact_percent: the share of a
+    use at which its contact point sets the speed multiplier to its goal; None for a skill without one.
     uptime: the `combat.uptime.Scenario` of the conditions; its `stats` and `supports` (those the hit model refuses) are read here too."""
 
     leg_units: int
     fight_units: int = 0
     life: int | None = None
-    mode: str = "run"
+    mode: str = "best"
     skill: tuple | None = None
     charge_hits: int = 0
     charge_delivery: object = None
+    slows: tuple = ()
+    form: str | None = None
+    buffs: tuple = ()
+    contact_percent: int | None = 50
     uptime: uptime_module.Scenario = field(default_factory=uptime_module.Scenario)
 
     def __post_init__(self):
@@ -76,12 +90,25 @@ class Scenario:
             raise ValueError("life: expected a positive whole number")
         if self.mode not in MODES:
             raise ValueError(f"mode must be one of {MODES}")
-        if (self.mode in ("blink", "charge")) != (self.skill is not None):
-            raise ValueError("skill, (effect id, level), goes with the modes blink and charge")
+        if (self.mode in WITH_SKILL) != (self.skill is not None):
+            raise ValueError("skill, (effect id, level), goes with the modes blink, leap and charge")
         if self.skill is not None and (len(self.skill) != 2 or type(self.skill[0]) is not str or type(self.skill[1]) is not int):
             raise ValueError("skill: (effect id, level)")
-        if self.mode != "charge" and (self.charge_hits or self.charge_delivery is not None):
-            raise ValueError("charge_hits and charge_delivery go with the mode charge")
+        if self.mode not in ("charge", "leap") and (self.charge_hits or self.charge_delivery is not None):
+            raise ValueError("charge_hits and charge_delivery go with the modes charge and leap")
+        if (type(self.slows) is not tuple or len(self.slows) > action_speed.MAX_SLOWS
+                or not all(isinstance(s, action_speed.Slow) for s in self.slows)):
+            raise ValueError(f"slows: a tuple of at most {action_speed.MAX_SLOWS} combat.action_speed.Slow")
+        if self.form is not None and (self.form not in catalog.FORMS or self.mode in ("sprint", "roll")):
+            raise ValueError(f"form: one of {tuple(catalog.FORMS)}, which neither rolls nor sprints here")
+        if type(self.buffs) is not tuple or not all(
+                type(b) is tuple and len(b) == 3 and type(b[0]) is str and type(b[1]) is int and not isinstance(b[2], bool)
+                and isinstance(b[2], (int, float, Fraction)) and 0 <= b[2] <= 1 for b in self.buffs):
+            raise ValueError("buffs: ((effect id, level, uptime 0..1), ...)")
+        if len({b[0] for b in self.buffs}) != len(self.buffs):
+            raise ValueError("buffs: one entry per buff skill")
+        if self.contact_percent is not None and (type(self.contact_percent) is not int or not 0 <= self.contact_percent <= 100):
+            raise ValueError("contact_percent: a whole percent from 0 to 100, or None")
         if not isinstance(self.uptime, uptime_module.Scenario):
             raise ValueError("uptime: a combat.uptime.Scenario")
 
@@ -120,8 +147,13 @@ def collect(rows):
 
 
 def conditions(got):
-    """The condition phrases the build's speed stats ask for."""
-    return {catalog.VOCAB[stat][1] for role in ("increased", "declared", "count") for _, stat, _ in got.get(role, ())} - {""}
+    """The condition phrases the build's stats ask for. Sprinting is a way to travel here, not a condition."""
+    return {catalog.VOCAB[stat][1] for role in (*catalog.SPEED_ROLES, "slow_potency") for _, stat, _ in got.get(role, ())} - {""}
+
+
+def scoped(got):
+    """The Slowing Potency rows as `combat.action_speed.potency` takes them."""
+    return {role: [(catalog.VOCAB[stat][1], v) for _, stat, v in got.get(role, ())] for role in ("slow_potency", "slow_immune")}
 
 
 def _by_stat(rows):
@@ -132,17 +164,22 @@ def _by_stat(rows):
     return out
 
 
-def total_percent(got, weights, pools, armour_permyriad=0, sprint_pct=None):
+def total_percent(got, weights, pools, armour_permyriad=0, sprint_pct=None, extras=(), slowed=None):
     """(total percent, parts): the change of walking speed, averaged over the states of the conditions that hold part of the time.
     weights: {condition phrase: uptime 0..1, or the whole charge count}. pools: {"Evasion", "Spirit"}. armour_permyriad: the sum over the
-    worn pieces. sprint_pct: the base sprint bonus when sprinting."""
+    worn pieces. sprint_pct: the base sprint bonus when sprinting. extras: ((increase, uptime), ...) of forms and buffs. slowed: {percent:
+    share of the time} of the slows of movement speed (`action_speed.states`)."""
     parts = {}
     sprint = 0 if sprint_pct is None else sprint_pct + sum(v for _, _, v in got.get("sprint", ()))
+    if got.get("sprint_half"):
+        sprint = int(Fraction(sprint, 2))
     floor = 0 if got.get("base_floor") else -100
     only = sum(v for _, _, v in got.get("only_base", ()))
     spirit = sum(v for _, _, v in got.get("spirit_only", ()))
     if only > 0 or spirit > 0:
-        # Other modifiers do not apply, sprinting excepted. With both stats the client counts neither.
+        # The single modifier replaces the total (0x263d700): no other increase (a buff or a form neither) and no final multiplier (armour,
+        # a slow of the movement speed) applies, sprinting excepted. A slow of the action speed is not part of this total. With both
+        # stats the client counts neither.
         own = 0
         if only > 0 and spirit <= 0:
             own = ONLY_BASE + min(EVASION_CAP - ONLY_BASE, int(pools.get("Evasion", 0) // only))
@@ -165,8 +202,8 @@ def total_percent(got, weights, pools, armour_permyriad=0, sprint_pct=None):
         parts["evasion_step"] = min(EVASION_CAP, int(pools.get("Evasion", 0) // step))
         always += parts["evasion_step"]
     states = {always: Fraction(1)}  # sum of increases: share of the time
-    for phrase, value in sometimes.items():
-        on, new = Fraction(weights.get(phrase, 0)).limit_denominator(10 ** 9), {}
+    for value, on in (*((v, weights.get(phrase, 0)) for phrase, v in sometimes.items()), *extras):
+        on, new = action_speed.share(on), {}
         for inc, share in states.items():
             for total, part in ((inc + value, share * on), (inc, share * (1 - on))):
                 if part:
@@ -176,9 +213,10 @@ def total_percent(got, weights, pools, armour_permyriad=0, sprint_pct=None):
     if armour_permyriad and not got.get("ignore_armour"):
         factors.append((armour_permyriad, 10_000))
         parts["armour_permyriad"] = armour_permyriad
-    final = final_percent(factors)
-    parts.update(increased=sum(inc * share for inc, share in states.items()), final=final, sprint=sprint, states=len(states))
-    return sum(max(floor, combine(inc, final)) * share for inc, share in states.items()), parts
+    slowed = slowed or {0: Fraction(1)}
+    finals = {slow: final_percent([*factors, (slow, 100)] if slow else factors) for slow in slowed}
+    parts.update(increased=sum(inc * share for inc, share in states.items()), final=final_percent(factors), sprint=sprint, states=len(states))
+    return sum(max(floor, combine(inc, finals[slow])) * share * part for inc, share in states.items() for slow, part in slowed.items()), parts
 
 
 def action_multiplier(own, got, support_values, tags):
@@ -189,16 +227,17 @@ def action_multiplier(own, got, support_values, tags):
     return min(Fraction(1), max(Fraction(0), 1 + Fraction(own, 100) * (1 + Fraction(pct, 100)))), pct
 
 
-def average_multiplier(target, ramp_pct, lock_pct, action_s, period_s):
-    """The average speed multiplier over one use once the cycle repeats. ramp_pct: change per second in percent (0: at once).
-    lock_pct: the share of the action the slow lasts (None: all of it). period_s: the time between two uses."""
+def average_multiplier(target, ramp_pct, lock_pct, uses, contact_pct=None):
+    """The average speed multiplier over a cycle of uses once it repeats. ramp_pct: change per second in percent (0: at once).
+    lock_pct: the share of the action the slow lasts (None: all of it). uses: ((seconds of the action, seconds until the next use), ...),
+    one per hand. contact_pct: the share of the action at which the multiplier is set to its goal: the target before the release, 1 after it."""
     target, rate = float(target), abs(ramp_pct or 0) / 100
-    hold = action_s * (1.0 if lock_pct is None else min(100, max(0, lock_pct)) / 100)
-    if period_s <= 0:
+    share = 1.0 if lock_pct is None else min(100, max(0, lock_pct)) / 100
+    cycle = sum(period for _, period in uses)
+    if not uses or min(period for _, period in uses) <= 0:
         raise ValueError("a use takes time")
-    hold = min(hold, period_s)
     if not rate:
-        return (target * hold + (period_s - hold)) / period_s
+        return sum(target * min(action * share, period) + period - min(action * share, period) for action, period in uses) / cycle
 
     def segment(start, goal, seconds):
         """(end value, integral) of a linear move toward goal."""
@@ -210,13 +249,22 @@ def average_multiplier(target, ramp_pct, lock_pct, action_s, period_s):
 
     value, area = 1.0, 0.0
     for _ in range(MAX_EVENTS):
-        low, a = segment(value, target, hold)
-        end, b = segment(low, 1.0, period_s - hold)
-        area = a + b
-        if abs(end - value) < 1e-12:
+        now, area = value, 0.0
+        for action, period in uses:
+            hold = min(action * share, period)
+            contact = None if contact_pct is None else min(action * contact_pct / 100, period)
+            for goal, begin, end in ((target, 0.0, hold), (1.0, hold, period)):
+                if contact is not None and begin <= contact <= end and (goal != 1.0 or contact > hold):
+                    now, part = segment(now, goal, contact - begin)
+                    area += part + goal * (end - contact)
+                    now = goal if end > begin else now
+                else:
+                    now, part = segment(now, goal, end - begin)
+                    area += part
+        if abs(now - value) < 1e-12:
             break
-        value = end
-    return area / period_s
+        value = now
+    return area / cycle
 
 
 class Pace:
@@ -237,74 +285,104 @@ class Pace:
             return math.inf
         return early + (units - self.fast * early) / self.slow
 
+    def after(self, seconds):
+        """The pace once `seconds` of the leg are over."""
+        return Pace(self.fast, self.slow, max(0.0, self.window - seconds))
 
-def roll_time(leg, got, base_units, roll, pace, total, fresh_first, slow_total=None):
+
+def roll_time(leg, got, base_units, roll, pace, total, fresh_first, slow_total=None, rate=1.0, start=0.0, most=None,
+              window=4.0):
     """(seconds, detail) to cover `leg` by rolling. A roll moves at one speed for the length of its animation, and another action can
     replace it only once its lock has ended (roll: the snapshot's "dodge_roll"), so the last one takes at least that long; the rest of
     the leg is walked when that is faster. fresh_first: no roll in the last four seconds before the first one. total: the speed change
-    in percent at the start of the leg; slow_total after "recently" ends (None: the same)."""
-    window = 4.0 if slow_total is not None else math.inf
+    in percent at the start of the leg; slow_total once `window` seconds are over (None: the same). rate: the action speed. start: seconds walked
+    before the first roll. most: no more than this many rolls, and the rest of the leg stays uncovered ("left")."""
+    window = window if slow_total is not None else math.inf
     flat = base_units + sum(v for _, _, v in got.get("roll_distance", ()))
     recent = sum(v for _, _, v in got.get("roll_distance_recent", ()))
     fresh = sum(v for _, _, v in got.get("roll_distance_fresh", ()))
     faster = max(0.0, 1 + sum(v for _, _, v in got.get("roll_speed", ())) / 100)
-    t, left, rolls, first, walked = 0.0, float(leg), 0, None, 0.0
-    while left > 0:
+    walked = min(float(leg), pace.distance(0.0, start))
+    t, left, rolls, first = (start if walked < leg else pace.time(0.0, leg)), leg - walked, 0, None
+    while left > 0 and rolls != most:
         v = 1 + float(total if t < window else slow_total) / 100
         root = _f32(math.sqrt(max(0.0, _f32(_f32(_f32((v - 1) * 10_000) / 10_000) + 1))))  # from the permyriad, as the client
         units = int(_f32(root * (flat + (fresh if rolls == 0 and fresh_first else recent))))
         if units <= 0 or faster <= 0 or rolls >= MAX_EVENTS:
             return math.inf, {"rolls": rolls}
-        scale = 1 / 1000 / math.sqrt(v * faster)
+        scale = 1 / 1000 / math.sqrt(v * faster) / rate
         seconds = roll["animation_ms"] * scale
         first = first or {"units": units, "seconds": seconds}
         if left <= units:
             seconds, walk = max(roll["lock_end_ms"] * scale, seconds * left / units), pace.time(t, left)
             if walk <= seconds:
-                t, walked = t + walk, left
+                t, walked, left = t + walk, walked + left, 0.0
                 break
         t += seconds
         left -= units
         rolls += 1
-    return t, {"rolls": rolls, "first_roll": first, "walked_units": walked}
+    return t, {"rolls": rolls, "first_roll": first, "walked_units": walked, "left": max(0.0, left)}
 
 
-def blink_time(leg, pace, units, cast_s, cooldown_s, stored, ready, while_active):
-    """(seconds, uses) to cover `leg` with blinks, walking in between at the average speed of walking the whole leg. A blink is used when
-    ready and faster than walking the distance it covers. ready: the uses regained before the leg, a fraction being the progress of the
-    next. Uses come back one at a time. while_active: the cooldown also runs during the blink itself."""
+def _crossing(over, low, high):
+    """Where over(x) changes sign between low and high."""
+    side = over(low) > 0
+    for _ in range(50):
+        mid = (low + high) / 2
+        low, high = (mid, high) if (over(mid) > 0) == side else (low, mid)
+    return high
+
+
+def jump_time(leg, foot, units, cast_s, cooldown_s, stored, ready, while_active, before=None, least=0):
+    """(seconds, uses) to cover `leg` with blinks or leaps and the rest on foot, for the number of uses that is fastest (at least `least`,
+    0 or 1). foot(distance, gone): seconds to cover a distance on foot when `gone` seconds of the leg are over. before: the `Pace` until
+    the first use, when the uses change how the player travels (a blink starts a sprint); the player picks the moment of the first use.
+    None: the same as `foot`. units: the distance of one use. cast_s: seconds, or a function of the distance. ready: the uses regained
+    before the leg, a fraction being the progress of the next. Uses come back one at a time. while_active: the cooldown also runs during
+    a use.
+
+    With n uses the leg takes the uses and the walk, and no less than it takes to regain the last one. n = 0 is the leg on foot."""
     if units <= 0:
-        raise ValueError("a blink covers a distance")
-    speed = leg / pace.time(0.0, leg)
-    stock = min(float(stored), ready)
-    t, left, uses = 0.0, float(leg), 0
+        raise ValueError("a jump covers a distance")
+    lasts = cast_s if callable(cast_s) else lambda distance: cast_s
+    ready, full = min(float(stored), ready), lasts(units)
+    best = (math.inf, 0) if least else ((before.time(0.0, leg) if before is not None else foot(leg, 0.0)), 0)
+    for n in range(1, MAX_EVENTS):
+        rest = leg - (n - 1) * units
+        regained = max(0.0, n - ready) * cooldown_s
+        if regained and not while_active:
+            regained += (n - 1) * full
+        if rest <= 1e-9 or regained >= best[0]:
+            return best
+        if before is None:
+            last, spent = min(units, rest), (n - 1) * full
 
-    def regain(seconds):
-        return min(float(stored), stock + (seconds / cooldown_s if cooldown_s > 0 else stored))
+            def on_foot(jumped):
+                """Seconds until the last use, which covers `jumped`: the walk comes before the uses or after them."""
+                left = rest - jumped
+                orders = (0.0, spent + lasts(jumped)) if n == 1 or not cooldown_s else (spent + lasts(jumped),)
+                return spent + (min(foot(left, gone) for gone in orders) if left > 1e-9 else 0.0)
+            t = max(on_foot(last), regained) + lasts(last)
+            if callable(cast_s) and on_foot(last) < regained:  # while it waits the player walks on, and the last use covers less
+                jumped = _crossing(lambda x: on_foot(x) - regained, 0.0, last)
+                t = min(t, max(on_foot(jumped), regained) + lasts(jumped))
+        else:
+            wait, casts = max(0.0, 1 - ready) * cooldown_s, n * full
 
-    def walk(distance):
-        return distance / speed if speed else math.inf
+            def walked(start):
+                left = rest - before.distance(0.0, start) - units
+                return start + casts + (foot(left, start + casts) if left > 1e-9 else 0.0)
 
-    while left > 1e-9:
-        if cast_s >= walk(min(units, left)):  # walking the distance is as fast, now and for any shorter rest
-            return t + walk(left), uses
-        if stock >= 1 - 1e-9:
-            stock -= 1
-            if while_active:
-                stock = regain(cast_s)
-            t += cast_s
-            left -= units
-            uses += 1
-            if uses >= MAX_EVENTS:
-                raise ValueError("too many blinks in one leg")
-            continue
-        wait = (1 - stock) * cooldown_s
-        if walk(left) <= wait:
-            return t + walk(left), uses
-        left -= speed * wait
-        t += wait
-        stock = 1.0
-    return t, uses
+            def recovered(start):
+                return regained + start - wait + full
+            # both are linear between these starts, so the best start is one of them or where the two cross
+            whole = before.time(0.0, max(0.0, rest - units))
+            starts = sorted({wait, *(x for x in (before.window - casts, before.window, whole) if wait < x < best[0])})
+            starts += [_crossing(lambda x: walked(x) - recovered(x), a, b) for a, b in zip(starts, starts[1:])
+                       if (walked(a) > recovered(a)) != (walked(b) > recovered(b))]
+            t = min(max(walked(x), recovered(x)) for x in starts)
+        best = min(best, (t, n), key=lambda x: x[0])
+    raise ValueError("too many uses in one leg")
 
 
 def route(life, dps, leg_s, fight_units, fight_speed, walk_speed, arrival_damage=0):
@@ -327,9 +405,10 @@ def route(life, dps, leg_s, fight_units, fight_speed, walk_speed, arrival_damage
 READER = "movement model (opt-in, score_movement)"
 _BUILD = {"", "when on Low Life", "when on Full Life", KILLED, "while you have Energy Shield", "while on Full Energy Shield",
           "while Dual Wielding"}
-_ACTION = ("changes the score only when the scenario declares a distance to cover during the fight and the skill can be used while moving")
-_ROLL = "changes the score only when the scenario travels by dodge rolls"
-_SPRINT = "changes the score only when the scenario travels by sprinting"
+_ACTION = "changes the score only when the scenario declares a distance to cover during the fight and the skill can be used while moving"
+_BUFFED = "its uptime is declared (Scenario.buffs); the effect of buffs on the player is not applied to it"
+_ROLLS = "scored for the roll on foot; the bear, wolf, demon and wyvern forms and mounts roll with the same skill, and their rolls are not scored"
+_SLOWS = "the slows on the player are declared (Scenario.slows)"
 # lexicon row names a stat gives, for the coverage count of the hit rows it leaves unapplied
 ROW_NAMES = {stat: ("MovementSpeed",) for stat, (role, _, _) in catalog.VOCAB.items()
              if role in ("increased", "declared", "count", "more", "sprint", "evasion_step", "spirit_only")}
@@ -342,39 +421,58 @@ ROW_NAMES.update({"ignore_armour_movement_penalties": ("ignore_armour_movement_p
                   "dodge_roll_speed_+%": ("text:percent:faster_dodge_roll",)})
 
 
-def claims():
-    """{stat: (status, reader, reason)} of the mod and passive stats."""
+def moving_skills(skills, scored):
+    """(how many of the skills with an action movement stat the hit model scores in every part, whether it is all of them). skills:
+    [(effect id, its stats)]. scored: the ids of the skills it scores in every part, or None when no census is at hand."""
+    mine = {i for i, stats in skills if {catalog.ACTION, catalog.RAMP, catalog.LOCK} & set(stats)}
+    if scored is None:
+        return f"the hit model refuses some of the {len(mine)} skills with these stats", False
+    return f"every part scored for {len(mine & set(scored))} of the {len(mine)} skills with these stats", mine <= set(scored)
+
+
+def claims(moving=("", False)):
+    """{stat: (status, reader, reason)} of the mod and passive stats. moving: what `moving_skills` gives. A stat for moving while using a
+    skill is partial until every skill it applies to is scored; the distance to cover is then what the scenario declares."""
+    why, complete = moving
     out = {}
     for stat, (role, scope, _) in catalog.VOCAB.items():
-        if role == "increased" and scope in _BUILD or role in ("evasion_step", "only_base", "spirit_only", "more", "ignore_armour",
-                                                                         "base_floor"):
-            out[stat] = ("modeled", READER, "")
-        elif scope == "while Ignited":
+        if scope == "while Ignited":
             out[stat] = ("partial", READER, "its uptime needs the elemental ailments snapshot, a second opt-in")
-        elif role in ("increased", "declared"):
+        elif role == "increased" and scope not in _BUILD or role == "declared" or role == "slow_potency" and scope:
             out[stat] = ("modeled_declared", READER, "the uptime of its condition is declared by the scenario")
         elif role == "count":
             out[stat] = ("modeled_declared", READER, "the charges are Build.counts, those of the damage score")
-        elif role == "sprint":
-            out[stat] = ("partial", READER, _SPRINT)
+        elif role.startswith("roll_"):
+            out[stat] = ("partial", READER, _ROLLS)
+        elif role == "sprint_half":
+            out[stat] = ("partial", READER, "only its halved sprint bonus: no stun model reads the rest")
+        elif role in ("slow_potency", "slow_immune", "action_floor"):
+            out[stat] = ("modeled", READER, _SLOWS)
         elif role.startswith("penalty"):
-            out[stat] = ("partial", READER, _ACTION)
+            out[stat] = ("modeled_declared" if complete else "partial", READER, _ACTION if complete else f"{why}; {_ACTION}")
         else:
-            out[stat] = ("partial", READER, _ROLL)
+            out[stat] = ("modeled", READER, "")
     return out
 
 
 def travel_claims():
     """{stat: (reader, reason)} of the travel distance and speed of a travel skill, which may deal no damage itself."""
     why = "changes the score only when the scenario travels by this skill"
-    return {s: (READER, why) for s in (*catalog.CHARGE, catalog.BLINK)}
+    return {**{s: (READER, why) for s in (*catalog.CHARGE, catalog.BLINK)}, catalog.BUFF: (READER, _BUFFED)}
 
 
-def skill_claims():
+def leap_claims():
+    """{effect id: {stat: (reader, reason)}} of the leaps the model travels with."""
+    why = "changes the score only when the scenario travels by this leap"
+    stats = (catalog.LEAP_LEAST, catalog.LEAP_ADDED, catalog.LEAP_STEP, catalog.LEAP_REACH)
+    return {effect: {s: (READER, why) for s in stats} for effect in catalog.LEAPS}
+
+
+def skill_claims(moving=("", False)):
     """{stat: (reader, reason)} of the stats of a skill that hits: read only in a case."""
-    return {**{s: (READER, _ACTION) for s in (catalog.ACTION, catalog.RAMP, catalog.LOCK)}, **travel_claims()}
+    return {**{s: (READER, f"{moving[0]}; {_ACTION}") for s in (catalog.ACTION, catalog.RAMP, catalog.LOCK)}, **travel_claims()}
 
 
 def support_claims():
-    """{stat: (reader, reason)} of the support stats."""
-    return {s: (READER, _ACTION) for s in catalog.SUPPORT_PENALTY}
+    """{stat: (reader, reason)} of the support stats. The hit model refuses both supports."""
+    return {s: (READER, "the hit model refuses the support, so the scenario declares it; " + _ACTION) for s in catalog.SUPPORT_PENALTY}
