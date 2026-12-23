@@ -51,5 +51,5 @@ The rules, each with its function, are in the module docstrings, with the model 
 another cannot be in `Build.supports`. `modeled_declared`: Rage, full life, shapeshifting and Tribute, states and choices of the player. `partial`: flight stats
 (projectile skills on a declared layout), a stat that names a kind of skill (attack type, spell, channelling, movement, travel, not instant), with "scored for
 n of m" from the recorded counts (`docs/evidence/action-rules/real-score.json`), and stats that are only reported (durations, channel times, costs). A
-kind also counts the skills that score only with `open_skills` (`open` in the evidence). A kind of skill that never scores (warcry, grenade,
+kind also counts the skills that score only with `open_skills` (`open` in the evidence). A kind of skill that never scores (warcry,
 trap thrower, mark, guard, curse, persistent, command) is not claimed.

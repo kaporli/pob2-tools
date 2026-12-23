@@ -2,7 +2,7 @@
 
 The opt-in has the rule suffix `+open`. Census: `scripts/refused_skills.py`, result and counts in `docs/evidence/OPEN-SKILLS/`.
 
-`from_client(hashes={..., "open_skills": <hash>})` loads `catalog.open_skills/2`. Without it every score, rule id and digest is as before, except for
+`from_client(hashes={..., "open_skills": <hash>})` loads `catalog.open_skills/3`. Without it every score, rule id and digest is as before, except for
 the next section.
 
 ## Default: a stat set that deals no damage
@@ -28,6 +28,8 @@ the hit took the weapon damage for it.
 | `ammo` | `GemEffects` | {crossbow shot: the ammunition skill of the same gem effect} |
 | `reload_ms` | `WeaponTypes.ReloadTime` | The reload time of each crossbow base |
 | `free` | `GrantedEffects.CostTypes`, `GrantedEffectsPerLevel.CostAmounts` | Effects with no cost type and no cost amount. Skills whose text starts with the `[DNT` mark are left out |
+| `grenades` | `ActiveSkillTypes` | Effects of the type Grenade that are neither ammunition nor its shot |
+| `combos` | `GrantedEffects.Animation`, the animation controllers of the player (on foot, werewolf), the `statset_index_for_*` stats | {skill: the stat set number of each step} |
 | `forms`, `talisman_forms` | `ActiveSkills`, `CharacterShapeShiftBasicSkills` | The form of a skill, and the forms that attack with the Talisman: bear, wolf, wyvern |
 
 ## Rules
@@ -54,6 +56,11 @@ A skill the default refuses is opened by group. With the snapshot every skill mu
 |---|---|---|
 | Talisman | the skill has a bear, wolf or wyvern form. It hits with the worn Talisman. Any Talisman takes any of the three forms: the weapon requirement names the one Talisman class, and no base names a form or grants a skill | `forms`, `talisman_forms` |
 | Crossbow | the skill is the shot of an ammunition skill, or the basic attack | `ammo` |
+| Grenade | the skill is thrown with the crossbow. No reload: it uses no bolt | `grenades` |
+| Any Martial Weapon | the worn weapon is one of the classes the requirement lists, as for every other list | the requirement row |
+| Combo | the steps and their stat sets are known (see Combos) | `combos` |
+| Hits of a placed object | the skill is Solar Orb or Batwing Brume (see Hits of a placed object) | `catalog.open_skills.PULSES` |
+| Optional Power Charge | Wyvern Rend and Falling Thunder consume Power Charges if there are any, for a buff or for another hit. Scored without | the text of the two skills |
 | No cost | the client lists no cost type and no amount. An amount without a type, or the reverse, stays refused | `free` |
 | Cooldown group | the skill shares its cooldown with others. One skill is scored, so the group is its own | `GrantedEffectsPerLevel.CooldownGroup` |
 | Frenzy Charges | the caller passes `Build.charges` | `ActiveSkillTypes`, `active_skill_requires_X_frenzy_charges` |
@@ -76,6 +83,48 @@ assumption. The bonus the charges give the skill is not scored. Modifiers per Fr
 as for Power Charges ([charge-skills.md](charge-skills.md), choice 3). The build's own maximum is not known where the charges are read: a count above the
 client's base maximum of 3 is accepted, and `Score.charges` says that the build must raise the maximum.
 
+### Combos (`evaluation/combo_score.py`)
+
+The client picks the stat set of a use from the step of the combo (0x1c18430): the first step takes the primary set, step n the set of its own
+stat, the last step the one of `statset_index_for_final_animation_combo_index`. An index above the last set takes the last set. The number of steps is
+the number of animations joined in the animation controller of the form the skill is used in.
+
+| Skill | Stat set of each step |
+|---|---|
+| Ice Strike, Haemorrhage | 1, 1, 2 |
+| Tempest Flurry | 1, 1, 2, 3 |
+| Primal Strikes, Perforate | 1, 2, 3 |
+| Wolf Shred | 1, 1, 2, 2, 2, 3 |
+| Shadow Assault | 1, 1, 1 |
+
+- The score is the whole chain: the damage of all steps over the sum of their times. Each step has its own damage and attack speed, and is one hit.
+- `Build.part` names any step: the chain is the same.
+- Coverage is that of the worst step. `Score.gaps["steps"]` holds the chain.
+- Cost, leech and recovery are one report at the uses per second of the chain, with the mean of the steps' hits.
+- A report that reads one hit (stun, ailments) gets the weakest step at the rate of the chain: a lower bound.
+- `score_timing` and two weapons are refused. The route of the movement score takes the mean time of a step.
+
+### Multiplier of a later stat set
+
+For an attack the client adds the attack damage of a later set to that of the primary set, and takes the primary's away again when the set's row says so
+(`UseSetAttackMulti`; 0x21cb160, 0x229ed00). So a set with the flag has its own value, one without it the sum, and one without a value the primary's.
+The default takes the own value in all cases, and refuses a set without one. No opened skill needs the sum: their later sets have the flag, no value, or a
+primary set without damage. The sum was read in the executable and not checked in the game.
+
+### Hits of a placed object
+
+Solar Orb (0x1eae030) and Batwing Brume (0x1f221c0) hit first after one interval and then after each one while they last. No speed changes the
+interval (0x27f9f60). A use gives `duration // interval` hits. A limit says how many last at once, and a new one ends the oldest, so the player
+waits for the last hit of that one: one use every `hits x interval / limit`, or slower when the cast or a cooldown takes longer.
+
+- The wait is no use time (`TimedBinding.wait_us`): the action is the cast alone, and in `score_movement` the player walks during the rest.
+- The duration is the calculated one: the rows of the build and, in `score_supported`, of the supports by the shared rule of `combat.curses.skill_duration`.
+  More duration gives more hits for each cast and the same dps, so it saves Mana and casts. An object that ends before its first hit is refused.
+- `Score.gaps["object"]` holds the life, the hits, the rows read, and the rows not read: duration per a count that no input declares, and stats
+  that raise the limit (0x27fa350, 0x27629c0).
+- A support that repeats the use is refused: its objects count toward the limit.
+- A totem is refused: when it uses the skill again, which replaces the object, is not traced. Of the two skills only Solar Orb fits one (Spell Totem).
+
 ### What refuses a use (`skill is not settled`)
 
 What the use needs and no input declares:
@@ -87,17 +136,21 @@ What the use needs and no input declares:
 | Ready Stance, a hit of the enemy, two weapons | client types `RequiresReadiedStance`, `ActiveBlock`, `DualWieldOnly` (met by `Build.hands`) |
 | an enemy that can be culled, is cursed, has an Ailment or an Impale or took enough damage; a Minion, a Shade, arrows of other skills | the text of 12 skills (`combat.open_skills.STATES`): no type or stat says it |
 
-What the tables leave open: hits again after an interval, a use as long as an animation or a charge, steps of a combo (`statset_index_for_*`),
+What the tables leave open: hits again after an interval, a use as long as an animation or a charge, the steps of a combo when their number is not known,
 Bloodstone Lances, a reload bolt by bolt, a shot only while another skill lasts, ice crystals that explode only when damaged or pushed
 (`is_ice_crystal_explosion`: Frost Wall, Frozen Locus), and a later stat set, as no table says when it hits. Two later sets are known: the second of
 Spear Throw, which takes one Frenzy Charge, and the second of Rolling Slam, the first slam of every use. Its first set deals no damage. The second
 slam is refused by its own damage stat against Heavy Stunned enemies, so the score is one slam of the two.
 
-Hits again after an interval: Thunderstorm, Ball Lightning, Orb of Storms and Solar Orb have one rule, by the stat that gives the interval of the
-scored hit. The interval and the duration are known (Orb of Storms 4 s, at most 6 hits in 12 s; Solar Orb 1.4 s in 10 s; Thunderstorm 0.35 s in 12 s, with
-random strikes; Ball Lightning 0.2 s while it flies past). What is not known is when the first hit comes, how many storm strikes hit one target and how long the ball
-stays in reach. One hit per use is no lower bound: the first three allow one object at a time, and a new cast after less than a second replaces it before its
-next hit is due.
+Hits again after an interval, by the stat that gives the interval of the scored hit. One hit per use is no lower bound when a new cast replaces the
+object before its next hit is due, so these stay refused:
+
+| Skill | What is not known |
+|---|---|
+| Orb of Storms (4 s, at most 6 hits in 12 s) | when its first bolt comes: the start of the state that fires was not found |
+| Thunderstorm (0.35 s in 12 s) | how many of the random strikes hit one target |
+| Ball Lightning (0.2 s) | how long it stays in reach as it flies past |
+| Twister | it hits a target again after 1000 ms (0x1fafb80). Whether several twisters share that list is not settled |
 
 Only a skill the default refuses is also refused for a channel or for two weapons. The default has rules for both (`channel duration`, `Build.hands`).
 A triggered use of a skill the default takes is not checked: its trigger has the rules for when it happens.
@@ -120,12 +173,17 @@ A later stat set has the stats of the primary set without its `IgnoredStats`, an
 
 - A leap is timed at its longest distance and a bear skill from its slower stance. Both take the longer time.
 - The reload is a share of every shot, as in a long fight. A short fight that ends before the last bolt is faster.
-- One use of a shot or a thrown spear is one hit on one target. More projectiles, splits, explosions of later stat sets and grounds are left out.
+- Both storms of Batwing Brume hit the target.
+- The player uses a placed object again right after its last hit.
+- One use of a shot, a grenade, a step of a combo or a thrown spear is one hit on one target. More projectiles, splits, explosions of later stat sets and grounds are left out.
 - The time to take a form is left out: it is spent once.
 - Extra damage in a state (Twister on elemental ground, Electrocuting Arrow on a target with its debuff) is left out and is an unread `skill:<id>` unit.
 
 ## Not modeled
 
+- Channels: the time between two hits is a percent of the attack or cast time (`main_channelling_action_sustains_every_ms`, 0x27f95f0, read in 0x1d7f480),
+  but what ends a use differs per skill.
+- Costs in Life, Ward or Rage: the default score does not take the drawback, so the skill stays refused.
 - What consumed Frenzy Charges add to the skill, and how the build gains them (docs/specs/charge-skills.md).
 - Dodge rolls and moves that reload a crossbow, and a cooldown shared with a second skill.
 - Lucky physical damage in the ailment and stun scores: they use the plain range.

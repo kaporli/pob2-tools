@@ -24,8 +24,8 @@ of m gems", with both numbers read from the record.
 
 ## What the client run shows
 
-- Gems: 715 active and meta gems, 64 of them left out because a player cannot get them (`left_out`; rule in `scripts/gem_reach_facts.py`).
-  A level moves the score of 168 of the other 651 (150 as the main skill, 12 deployed, 6 as a buff skill). The rest is mostly refused by the
+- Gems: 715 active and meta gems, 63 of them left out because a player cannot get them (`left_out`; rule in `scripts/gem_reach_facts.py`).
+  A level moves the score of 205 of the other 652 (150 as the main skill, 12 deployed, 6 as a buff skill, 37 as the main skill with the open skills snapshot). The rest is mostly refused by the
   hit model (`why`). Only stat sets that deal damage are scored.
 - Level and support count stats: 37 of 60 move the score from a real source. For the others `sources` says why: no source in the snapshots, or no
   gem they reach is scored as a main skill.

@@ -7,6 +7,7 @@ gem level 19 and with +1, through `ClientScorer.score_gems`. A gem counts when t
 Per level stat of the build and of a support: the gems its tags reach, and those of them that count. Per grant (node, base item, item
 mod): whether a build that holds the source scores the granted skill at the level the client gives it, and whether that level moves
 the score. Weapons are plain bases of a class the skill allows.
+A gem that only counts with the open skills snapshot (#391) is an "open skill": a second opt-in, tried when nothing else counts.
 Gems a player cannot get are left out (`left_out`, rule in `gem_reach_facts.py`).
 Per stat a real mod or node carries: a build with that source against the same build without it (`sources`).
 Per level support: a gem it fits, with the support and without it, beside the other supports its count stats need (`support_sources`)."""
@@ -22,9 +23,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gem_reach_facts  # noqa: E402
 import p09_reference_run as ref  # noqa: E402
 
-from pob2opt.catalog import aura_effects, deployables, gem_levels, skill_buffs, socketables, spirit_reservation  # noqa: E402
+from pob2opt.catalog import aura_effects, deployables, gem_levels, open_skills as open_catalog, skill_buffs, socketables, spirit_reservation  # noqa: E402
 from pob2opt.combat import enemy_presets, gem_levels as gl  # noqa: E402
 from pob2opt.combat.buffs import BuffSkill  # noqa: E402
+from pob2opt.combat.open_skills import Open  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
@@ -67,7 +69,17 @@ def number(out):
     return out.dps, tuple(s.get(k) for k in ("ehp", "total_hits", "life", "energy_shield", "armour", "evasion", "resistances"))
 
 
-def try_gem(sc, enemy, effect, fact):
+def try_open(sc, enemy, effect, fact, opened):
+    """`try_gem` as a main skill with the open skills snapshot, which is taken off again."""
+    sc.open_skills = sc.replay.open_skills = opened
+    try:
+        how, _ = try_gem(sc, enemy, effect, fact, hosts=())
+    finally:
+        sc.open_skills = sc.replay.open_skills = None
+    return "open skill" if how == "main skill" else ""
+
+
+def try_gem(sc, enemy, effect, fact, hosts=HOSTS):
     """(how the gem is scored, "") or ("", the last refusal). Only the stat sets that deal damage are scored. "flat": the score holds and
     the client's rows of the gem are the same at every level, so no level can change it."""
     cap = sc.gems["gems"][effect]["cap"]
@@ -85,7 +97,7 @@ def try_gem(sc, enemy, effect, fact):
                 why = "main skill: the level changes no score number"
             elif not why or part == parts[0]:
                 why = next(iter((a.reasons or ()) + (b.reasons or ())), why)
-    for host in HOSTS:
+    for host in hosts:
         try:
             a, b = (sc.score_gems(cs.Build(CLASS, LEVEL, host, GEM, rewards="all", enemy_level=82,
                                            buffs=(BuffSkill(effect, n),)), enemy) for n in (GEM, GEM + 1))
@@ -259,7 +271,11 @@ def main(argv=None, sc=None, facts=None):
     ap.add_argument("--tools", type=Path, required=True)
     ap.add_argument("--json", type=Path)
     args = ap.parse_args(argv)
-    sc = sc or scorer(args.install.resolve(), args.tools.resolve())
+    opened = None
+    if sc is None:
+        sc = scorer(args.install.resolve(), args.tools.resolve())
+        snapshot = open_catalog.capture(args.install.resolve(), args.tools.resolve())
+        opened = Open(open_catalog.load(snapshot, content_hash(snapshot)))
     enemy, snap = enemy_of(sc), sc.gems
     caps = {e: g["cap"] for e, g in snap["gems"].items() if g["type"] != "support"}
     if facts is None:
@@ -268,6 +284,9 @@ def main(argv=None, sc=None, facts=None):
     how, why, left_out = {}, {}, {e: facts[e]["out"] for e in sorted(caps) if facts[e]["out"]}
     for effect in sorted(set(caps) - set(left_out)):
         how[effect], why[effect] = try_gem(sc, enemy, effect, facts[effect])
+        if not how[effect] and opened is not None:
+            how[effect] = try_open(sc, enemy, effect, facts[effect], opened)
+            why[effect] = "" if how[effect] else why[effect]
     stats = {}
     for effect in how:
         gem = snap["gems"][effect]

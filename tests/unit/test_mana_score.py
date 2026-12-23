@@ -238,7 +238,11 @@ def test_every_claimed_stat_changes_the_dps_or_the_survival(monkeypatch, stat):
 def test_the_claims_count_the_skills_the_score_takes():
     skills = {"a": ["Attack"], "b": ["Attack", "Movement"], "c": ["Spell"], "d": ["Spell", "Persistent"]}
     got = P.claims(skills, {"a", "c"})
-    assert got["base_maximum_mana"] == ("partial", P.READER, "scored for 2 of 3 skills that are not persistent")
+    assert got["base_maximum_mana"] == ("partial", P.READER, "scored for 2 of 3 skills that cost something and are not persistent")
     assert got["attack_mana_cost_+%"][2] == "scored for 1 of 2 Attack skills" and got["movement_skills_cost_no_mana"][2] == "scored for 0 of 1 Movement skills"
     assert got["base_spell_mana_cost_efficiency_+%"] == ("modeled", P.READER, "")
     assert P.claims({}, set())["base_maximum_mana"][0] == "partial"
+    # A skill the open skills snapshot adds is a second opt-in, which stays partial; one that costs nothing is in no count.
+    got = P.claims(skills, {"a", "c"}, opened={"b"})["attack_mana_cost_+%"]
+    assert got[0] == "partial" and got[2] == "scored for 2 of 2 Attack skills, 1 of them only with the open skills snapshot (open_skills)"
+    assert P.claims(skills, {"a", "c"}, left={"b"})["attack_mana_cost_+%"][0] == "modeled"

@@ -25,7 +25,8 @@ class HitEffects:
     """What the supports change in one hit request and its timing. rows: modifier rows. no_damage: types not dealt. max_more: ((type,
     percent more maximum damage), ...). cost_pct: cost multipliers as a percent. cooldown: (ms, uses) given to a skill without a
     cooldown, or (). hits: hits of one use on one target, one with less damage counted by its share. pace: uses per second against
-    the pace without a pause. unread: (source, stat, reason) of the stats the hit does not read."""
+    the pace without a pause. unread: (source, stat, reason) of the stats the hit does not read. duration: the (source, stat, value) rows of
+    the supports for an object the skill places (`combat.open_skills.Open.lasts`)."""
 
     rows: tuple = ()
     no_damage: tuple = ()
@@ -35,6 +36,7 @@ class HitEffects:
     hits: Fraction = Fraction(1)
     unread: tuple = ()
     pace: Fraction = Fraction(1)
+    duration: tuple = ()
 
     def plus(self, rows):
         return replace(self, rows=self.rows + tuple(rows))

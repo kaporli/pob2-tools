@@ -29,3 +29,12 @@ def test_who_counts_and_what_deals_damage():
     assert got["Unused"]["out"] and got["Playtest"]["out"]
     assert not got["UnusedButGranted"]["out"] and got["UnusedButGranted"]["flat"] == "one level"
     assert got["NoSource"] == {"out": "", "parts": [1], "flat": "equal rows at every level"}  # no known source is not proof, so it counts
+
+
+def test_an_effect_is_out_only_when_every_gem_that_holds_it_is():
+    t = _tables()
+    t["GemEffects"][0]["AdditionalGrantedEffects"] = [1]  # the craftable gem holds the unused gem's effect too
+    t["GemEffects"][3]["AdditionalGrantedEffects"] = [5, 6]  # a playtest gem and nothing else, by id 6 with a grant
+    t["GrantedEffects"] += [{"Id": i, "StatSet": 1, "AdditionalStatSets": []} for i in ("Extra", "Granted")]
+    got = gf.facts(t, {"Granted"}, dict.fromkeys(("Slam", "Unused", "UnusedButGranted", "Playtest", "Extra", "Granted"), 3))
+    assert {e: bool(f["out"]) for e, f in got.items()} == {"Slam": False, "Unused": False, "UnusedButGranted": True, "Playtest": True, "Extra": True, "Granted": False}

@@ -15,6 +15,7 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from ..catalog import dot_rules as dot_catalog
+from ..catalog import open_skills
 from ..catalog.support_effects import SPECTRAL_DAMAGE
 from ..combat import dot_rules as dot_module, elemental as elemental_module, gem_levels, stun as stun_module
 from ..combat import action_timing, skill_timing_mods as timing_mods, support_effects as se, support_pace
@@ -367,6 +368,7 @@ def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenari
             plan.spectral = ()
     except ValueError as exc:
         return refused("supports: " + str(exc))
+    lengths = _object_rows(scorer, build, plan, tags)
     own_shot = OWN_PROJECTILE not in build.conditions and SPECTRAL not in build.conditions and (bool(plan.spectral) or any(
         OWN_PROJECTILE in need for *_, need in _losses(snap, plan, build.conditions)))
     if own_shot:  # a projectile is one or the other: the hit scored is the skill's own
@@ -386,7 +388,7 @@ def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenari
     b = replace(base, support_effects=plan.hit, skill_level=build.skill_level + plan.level, extra_stats=build.extra_stats + recovery + tuple(plan.character))
     if scenario.rarity != "normal" and b.rarity == "Normal":
         b = replace(b, rarity=scenario.rarity.capitalize())
-    skipped, read = list(plan.skipped), list(plan.used)
+    skipped, read = [r for r in plan.skipped if tuple(r[:3]) not in lengths], [*plan.used, *lengths]
     try:
         b, hits, pct, pace = _timed(scorer, b, enemy, plan, tags, read, skipped, 1 if scenario.overlap is None else scenario.overlap, scenario.move_speed)
         if (plan.move or plan.spectral) and plan.states:
@@ -422,14 +424,14 @@ def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenari
     hit_dps *= _f(el.effects["consume_damage_multiplier"])
     dps = hit_dps * taken * (1 - stunned) + ail
     kill = dps / (1 - culled)
-    delivered, reached = {}, ()
+    delivered, reached = {}, {r[:2] for r in lengths}
     if scenario.delivery is not None:
         dl = scorer.score_delivery(b, enemy, supports=tuple(build.supports), scenario=replace(scenario.delivery, stats=tuple(scenario.delivery.stats) + tuple(
             r for r in plan.stats if se.VOCAB[r[1]][:2] == ("model", ("delivery",))))) if scorer.delivery is not None else None
         if dl is not None and dl.status == "scored":
             delivered = {"primary_dps": dps * dl.hits["primary"], "total_dps": dps * dl.hits["total"], "hits": dl.hits, "expected": dl.expected}
             read += list(dl.consumed)
-            reached = {r[:2] for r in dl.consumed}
+            reached |= {r[:2] for r in dl.consumed}
         elif dl is not None:
             delivered = {"refused": list(dl.reasons)}
     for m in (out["dot"], el, st):
@@ -581,6 +583,16 @@ def _recovery_read(supported, plan, recovery, scorer):
     return leeched + [r for r in plan.character if r[1] in got["stats_read"] or flask and r[1].startswith("flask_")]
 
 
+def _object_rows(scorer, build, plan, tags):
+    """The duration rows of the supports that decide how long the object of a skill of `open_skills.PULSES` lasts (#391, opt-in): the hit request
+    gets them. None for any other skill, whose duration no score reads."""
+    if scorer.open_skills is None or build.skill not in open_skills.PULSES:
+        return []
+    rows = scorer.open_skills.lasts(build.skill, build.skill_level, [tuple(r) for r in plan.raw], tags)[1]
+    plan.hit = replace(plan.hit, duration=tuple(rows))
+    return list(rows)
+
+
 def _cooldown(scorer, b, tags, bound, rows=()):
     """(build, recovery percent, rows read): the build with its own cooldown recovery, added time and added uses, and the recovery `rows` of its
     supports, by the rules of `score_timing` (`combat.action_timing`). A skill without a cooldown is left as it is."""
@@ -624,6 +636,8 @@ def _timed(scorer, b, enemy, plan, tags, read, skipped, overlap, move_speed):
         if first.status != "scored":
             raise ValueError("; ".join(first.reasons))
     bound = probe["bound"]
+    if bound.wait_us and (plan.hits or plan.seals):
+        raise ValueError("a support that repeats the use places more objects than last at once: their hits are not modelled")
     hits, used = se.hit_count(plan, tags, Fraction(bound.duration_us, 10 ** 6), overlap)
     read += used
     period, pace = 1 / Fraction(probe["rate"]), Fraction(1)
