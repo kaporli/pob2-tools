@@ -113,8 +113,8 @@ WARD_STATS = ("local_ward", "local_ward_+%", "base_maximum_ward", "base_maximum_
               "ward_regeneration_rate_+%", "base_ward_regeneration_per_minute")
 WARD_OFF = "damage_cannot_be_taken_from_ward"
 SKILL_STATS = {  # stat of the scored skill: why the coverage map counts it as partial
-    "global_always_hit": "read for a skill's first part when it is the scored skill; the Herald parts and the skills the scorer refuses are not",
-    "consume_parried_on_hit": "read for the scored skill; the spear skills that have it are refused with every spear"}
+    "global_always_hit": "read by the block score for the scored part; the default scores 13 of 33 gem skill parts that have it and refuses the rest",
+    "consume_parried_on_hit": "read for the scored skill; the spear skills that have it need the open skills snapshot (#391)"}
 ELEMENTAL = ("fire", "cold", "lightning")
 ALL_TYPES = ("physical", "lightning", "cold", "fire", "chaos")
 

@@ -483,7 +483,7 @@
    "main_dps": null,
    "ranked": false,
    "reasons": [
-    "NightmarePlayer: stat set 1 deals no damage"
+    "NightmarePlayer part 1: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
    ],
    "status": "refused"
   },

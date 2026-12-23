@@ -132,10 +132,6 @@ class _Run:
     # -- scores
 
     def score(self, build, probe=None):
-        flagged = self.snap["no_damage"].get(build.skill)  # to go when the hit model refuses such a set itself (#391)
-        if flagged and build.part in flagged["none"]:
-            others = [n for n in range(1, flagged["sets"] + 1) if n not in flagged["none"]]
-            raise _Refuse(f"{build.skill}: stat set {build.part} deals no damage" + (f", name one that does: {others}" if others else ""))
         out = self.scorer._score(build, self.enemy, probe)
         if out.status != "scored":
             raise _Refuse(f"{build.skill} part {build.part}: " + "; ".join(out.reasons))
