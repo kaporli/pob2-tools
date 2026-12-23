@@ -52,7 +52,7 @@ MCP server; absolute paths, the engine changes the working directory; the script
 
 ## Coverage
 
-Before and after on one cached collection (main at 701f1e8, #405 merged into the branch); the record in `docs/evidence/COVERAGE-MAP/` is regenerated at the merge.
+Before and after on one cached collection (main at 701f1e8; #405, merged since, changes no unit); the record in `docs/evidence/COVERAGE-MAP/` is regenerated at the merge.
 
 | | Before | After |
 |---|---|---|
