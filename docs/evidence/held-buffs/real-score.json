@@ -553,20 +553,21 @@
     {
      "buff": "SacredGroundPlayer",
      "duration_s": "119/10",
-     "left_out": "the build does not last longer with it (its Life regeneration counts only when it makes the build survive)",
      "life_per_s": "44525/918",
+     "maximum_stages": 4,
      "mean_stages": "685/306",
      "more_defences": 31,
+     "note": "cheaper skills and more maximum Mana slow its Stages: the client counts the Mana spent, as a share of the maximum",
      "stage_every_s": "3773/1800",
      "uptime": "1",
      "use_s": "3/5"
     }
    ],
    "community_dps": 305.2,
-   "dps": 305.2,
+   "dps": 289.81176470588235,
    "ehp": 879.485680888,
-   "evasion": 7,
-   "life_per_s": 0.0,
+   "evasion": 9,
+   "life_per_s": 48.5021786492,
    "mana": {},
    "minion_dps": null,
    "resistances": [
@@ -586,7 +587,7 @@
    "states": 1,
    "status": "scored",
    "survives": false,
-   "using_share": 0.0
+   "using_share": 0.05042016806722689
   },
   "arc ScavengedPlatingPlayer": {
    "armour": 0,
@@ -668,7 +669,9 @@
     {
      "buff": "SigilOfPowerPlayer",
      "duration_s": "119/10",
+     "maximum_stages": 4,
      "mean_stages": "76/51",
+     "note": "cheaper skills and more maximum Mana slow its Stages: the client counts the Mana spent, as a share of the maximum",
      "stage_every_s": "539/180",
      "uptime": "1",
      "use_s": "3/5"
@@ -1234,8 +1237,20 @@
      "increased_Evasion": 0,
      "increased_Life": 0,
      "left_out": "the build holds no Motes: no passive with base_maximum_number_of_gemling_barrier_stacks",
-     "maximum_per_type": 0,
-     "mean_motes_per_type": "0"
+     "maximum_motes": {
+      "dexterity": 0,
+      "intelligence": 0,
+      "strength": 0
+     },
+     "mean_motes": {
+      "dexterity": "0",
+      "intelligence": "0",
+      "strength": "0"
+     },
+     "skill_gems": [
+      "ArcPlayer",
+      "VirtuousBarrierPlayer"
+     ]
     }
    ],
    "community_dps": 305.2,
@@ -2824,20 +2839,21 @@
     {
      "buff": "SacredGroundPlayer",
      "duration_s": "119/10",
-     "left_out": "the build does not last longer with it (its Life regeneration counts only when it makes the build survive)",
      "life_per_s": "574944851/12580000",
+     "maximum_stages": 4,
      "mean_stages": "132679581/62900000",
      "more_defences": 30,
+     "note": "cheaper skills and more maximum Mana slow its Stages: the client counts the Mana spent, as a share of the maximum",
      "stage_every_s": "832442933/370000000",
      "uptime": "1",
      "use_s": "3/5"
     }
    ],
    "community_dps": 121.25440662969746,
-   "dps": 121.25440662969746,
+   "dps": 115.14073906853625,
    "ehp": 879.485680888,
-   "evasion": 7,
-   "life_per_s": 0.0,
+   "evasion": 9,
+   "life_per_s": 45.7030883148,
    "mana": {},
    "minion_dps": null,
    "resistances": [
@@ -2857,7 +2873,7 @@
    "states": 1,
    "status": "scored",
    "survives": false,
-   "using_share": 0.0
+   "using_share": 0.05042016806722689
   },
   "staff ScavengedPlatingPlayer": {
    "armour": 0,
@@ -2939,7 +2955,9 @@
      "buff": "SigilOfPowerPlayer",
      "duration_s": "119/10",
      "left_out": "the skill is not a Spell",
+     "maximum_stages": 4,
      "mean_stages": "303688743/220150000",
+     "note": "cheaper skills and more maximum Mana slow its Stages: the client counts the Mana spent, as a share of the maximum",
      "stage_every_s": "118920419/37000000",
      "uptime": "1",
      "use_s": "3/5"
@@ -3468,8 +3486,20 @@
      "increased_Evasion": 0,
      "increased_Life": 0,
      "left_out": "the build holds no Motes: no passive with base_maximum_number_of_gemling_barrier_stacks",
-     "maximum_per_type": 0,
-     "mean_motes_per_type": "0"
+     "maximum_motes": {
+      "dexterity": 0,
+      "intelligence": 0,
+      "strength": 0
+     },
+     "mean_motes": {
+      "dexterity": "0",
+      "intelligence": "0",
+      "strength": "0"
+     },
+     "skill_gems": [
+      "TempestFlurryPlayer",
+      "VirtuousBarrierPlayer"
+     ]
     }
    ],
    "community_dps": 121.25440662969746,
@@ -3722,7 +3752,7 @@
   "debuffs": "5a5c78bce15fd116ca77aa4fe1b27f4384d1b43ec7fc94c46fb45d23ff5a83c2",
   "dot_rules": "52eb6a8398cd240d7fd1c7442135bf7163b8c3330726b25a3ce2eccc0961cc95",
   "elemental": "bc25ae4f59390f9e0a8a786a3c054da976bb7e876f775fd2f4b6153803b1eca3",
-  "held_buffs": "2a37a75673d056cb9e600a2bb75f34a2467cbfee0a478fb43b13bf54f915e101",
+  "held_buffs": "9dd5ea2e5b790d0f0bc2d4fcf8bdb2659597892e5cae6648ecb98e508f8aa798",
   "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
   "sustain": "8ce9de2130d15f6ef99e501f5ec17b4db08405f17406b6af48b5b624455cab81"
  }

@@ -124,6 +124,18 @@ def test_the_sigil_is_more_spell_damage_per_stage(spent):
     assert buff_of(held(s, spell(gb.SIGIL)), gb.SIGIL)["stage_every_s"] == max(per_stage, 1)
 
 
+def test_more_mana_and_cheaper_skills_slow_the_stages(spent):
+    """The client's rule: a Stage takes a share of the maximum Mana, spent. The report says so."""
+    s, spent.rate = spell_scorer(), None
+    longer = ("skill_effect_duration_+%", 800)
+    plain = held(s, spell(gb.SIGIL), stats(longer))
+    mana = held(s, spell(gb.SIGIL, extra_defence_rows=(hb.row("c", "", "Mana", "INC", 50),)), stats(longer))
+    cheap = held(s, spell(gb.SIGIL), stats(longer, ("base_mana_cost_-%", 50)))
+    for got in (mana, cheap):
+        assert got.dps < plain.dps and buff_of(got, gb.SIGIL)["stage_every_s"] > buff_of(plain, gb.SIGIL)["stage_every_s"]
+        assert "slow its Stages" in buff_of(got, gb.SIGIL)["note"]
+
+
 def test_a_sigil_that_gives_too_little_is_not_made(spent):
     s = spell_scorer()
     base = held(s, spell()).dps

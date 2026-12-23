@@ -10,7 +10,7 @@
   "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
   "elemental": "bc25ae4f59390f9e0a8a786a3c054da976bb7e876f775fd2f4b6153803b1eca3",
   "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
-  "held_buffs": "2a37a75673d056cb9e600a2bb75f34a2467cbfee0a478fb43b13bf54f915e101",
+  "held_buffs": "9dd5ea2e5b790d0f0bc2d4fcf8bdb2659597892e5cae6648ecb98e508f8aa798",
   "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
   "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
   "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
@@ -27,7 +27,7 @@
   "grown_rows": {
    "arc": {
     "buffs": [],
-    "digest": "b3ef6c886b61ce6ecd8dc5272c8188da0376af52757c857b2f7311f0af9643d2",
+    "digest": "571d1d49726278fd7c571a79ff8431fbc720d7cb02e0e8449202693ee0dd136a",
     "dps": 305.2,
     "ehp": 879.485680888,
     "survives": false
@@ -41,11 +41,23 @@
       "increased_Evasion": 0,
       "increased_Life": 0,
       "left_out": "the build holds no Motes: no passive with base_maximum_number_of_gemling_barrier_stacks",
-      "maximum_per_type": 0,
-      "mean_motes_per_type": "0"
+      "maximum_motes": {
+       "dexterity": 0,
+       "intelligence": 0,
+       "strength": 0
+      },
+      "mean_motes": {
+       "dexterity": "0",
+       "intelligence": "0",
+       "strength": "0"
+      },
+      "skill_gems": [
+       "ArcPlayer",
+       "VirtuousBarrierPlayer"
+      ]
      }
     ],
-    "digest": "9244f9c1bc23c2e943b73ff3f698165598aeb5f9eced8531dd3e3c70ec590c94",
+    "digest": "1d5e33f6b24e543718a192028751fe82c0cbf0615d297e468d04d4eb3661498d",
     "dps": 305.2,
     "ehp": 879.485680888,
     "survives": false
@@ -55,17 +67,38 @@
      {
       "buff": "SacredGroundPlayer",
       "duration_s": "119/10",
-      "left_out": "the build does not last longer with it (its Life regeneration counts only when it makes the build survive)",
       "life_per_s": "44525/918",
+      "maximum_stages": 4,
       "mean_stages": "685/306",
       "more_defences": 31,
+      "note": "cheaper skills and more maximum Mana slow its Stages: the client counts the Mana spent, as a share of the maximum",
       "stage_every_s": "3773/1800",
       "uptime": "1",
       "use_s": "3/5"
      }
     ],
-    "digest": "2acaccfefd54ba87fd7efe55cf960cb4b8cd776b205a1c959dd579261294f251",
-    "dps": 305.2,
+    "digest": "0c1f9ef25c27b8356da2987d5b0ed5f23b89b2aedb40442e0599a011471d39ee",
+    "dps": 289.81176470588235,
+    "ehp": 879.485680888,
+    "survives": false
+   },
+   "arc rite, Nadir": {
+    "buffs": [
+     {
+      "buff": "SacredGroundPlayer",
+      "duration_s": "119/10",
+      "life_per_s": "84305/1836",
+      "maximum_stages": 3,
+      "mean_stages": "1297/612",
+      "more_defences": 30,
+      "note": "cheaper skills and more maximum Mana slow its Stages: the client counts the Mana spent, as a share of the maximum",
+      "stage_every_s": "3773/1800",
+      "uptime": "1",
+      "use_s": "3/5"
+     }
+    ],
+    "digest": "c0da73f450de3e7b39e69ba4536adb8c98b6a86f762326023e0600d7baf46bf5",
+    "dps": 289.81176470588235,
     "ehp": 879.485680888,
     "survives": false
    },
@@ -74,17 +107,18 @@
      {
       "buff": "SacredGroundPlayer",
       "duration_s": "119/10",
-      "left_out": "the build survives without it, and using it costs damage",
       "life_per_s": "44525/918",
+      "maximum_stages": 4,
       "mean_stages": "685/306",
       "more_defences": 31,
+      "note": "cheaper skills and more maximum Mana slow its Stages: the client counts the Mana spent, as a share of the maximum",
       "stage_every_s": "3773/1800",
       "uptime": "1",
       "use_s": "3/5"
      }
     ],
-    "digest": "8f102e6877b0248cf49236caf0aa540b16388e254961c855dbe24c60f8085ac0",
-    "dps": 305.2,
+    "digest": "e2387eada11732e8aa9b0607883256a325bea52eedd4005541d576fe8be18c66",
+    "dps": 289.81176470588235,
     "ehp": 879.485680888,
     "survives": true
    },
@@ -93,14 +127,65 @@
      {
       "buff": "SigilOfPowerPlayer",
       "duration_s": "119/10",
+      "maximum_stages": 4,
       "mean_stages": "76/51",
+      "note": "cheaper skills and more maximum Mana slow its Stages: the client counts the Mana spent, as a share of the maximum",
       "stage_every_s": "539/180",
       "uptime": "1",
       "use_s": "3/5"
      }
     ],
-    "digest": "26e70ee4b8edcf4fa06c7b93e394e49ca972bbce99d98db09f0d1ba4bf4bbb93",
+    "digest": "dd4b347ac87aefe53c76fa479984d4041d4722f20ac2771897aba4cc78262eff",
     "dps": 350.27445444059975,
+    "ehp": 879.485680888,
+    "survives": false
+   },
+   "arc sigil and rite": {
+    "buffs": [
+     {
+      "buff": "SigilOfPowerPlayer",
+      "duration_s": "119/10",
+      "maximum_stages": 4,
+      "mean_stages": "76/51",
+      "note": "cheaper skills and more maximum Mana slow its Stages: the client counts the Mana spent, as a share of the maximum",
+      "stage_every_s": "539/180",
+      "uptime": "1",
+      "use_s": "3/5"
+     },
+     {
+      "buff": "SacredGroundPlayer",
+      "duration_s": "119/10",
+      "left_out": "it shares its Limit with Sigil of Power, which raises the damage per second: leave that out of the build to score this one",
+      "life_per_s": "44525/918",
+      "maximum_stages": 4,
+      "mean_stages": "685/306",
+      "more_defences": 31,
+      "note": "cheaper skills and more maximum Mana slow its Stages: the client counts the Mana spent, as a share of the maximum",
+      "stage_every_s": "3773/1800",
+      "uptime": "1",
+      "use_s": "3/5"
+     }
+    ],
+    "digest": "2f3d3a78956ceca5e4d07fd5b5ef4c4dcc7e7b2e31badf07105ceb3118ba392d",
+    "dps": 350.27445444059975,
+    "ehp": 879.485680888,
+    "survives": false
+   },
+   "arc sigil, Nadir": {
+    "buffs": [
+     {
+      "buff": "SigilOfPowerPlayer",
+      "duration_s": "119/10",
+      "maximum_stages": 3,
+      "mean_stages": "533/306",
+      "note": "cheaper skills and more maximum Mana slow its Stages: the client counts the Mana spent, as a share of the maximum",
+      "stage_every_s": "539/180",
+      "uptime": "1",
+      "use_s": "3/5"
+     }
+    ],
+    "digest": "d47269f66e3939feaa287ada006ce9ab0bd7ab189b514e720cea56e4aaa0bb5d",
+    "dps": 360.4841630142253,
     "ehp": 879.485680888,
     "survives": false
    },
@@ -270,7 +355,7 @@
       305.2,
       12600,
       25209,
-      50778.8347206,
+      51022.5921522,
       38
      ],
      [
@@ -286,14 +371,14 @@
       305.2,
       12600,
       25209,
-      50778.8347206,
+      51022.5921522,
       38
      ],
      [
       305.2,
       12600,
       25209,
-      48713.0541872,
+      48965.5172414,
       36
      ]
     ],
@@ -302,15 +387,15 @@
       305.2,
       12600,
       25209,
-      50778.8347206,
+      51022.5921522,
       38
      ],
      [
       305.2,
       12600,
       21007,
-      47661.8303571,
-      35
+      47890.625,
+      36
      ]
     ],
     "VirtuousBarrierPlayer gem_barrier_green_grants_physical_damage_reduction_rating_+%": [
@@ -318,14 +403,14 @@
       305.2,
       12600,
       25209,
-      50778.8347206,
+      51022.5921522,
       38
      ],
      [
       305.2,
       10500,
       25209,
-      48281.5149802,
+      48513.2843414,
       36
      ]
     ],
@@ -334,7 +419,7 @@
       305.2,
       12600,
       25209,
-      50778.8347206,
+      51022.5921522,
       38
      ],
      [
@@ -346,9 +431,25 @@
      ]
     ]
    },
+   "client rule, base_mana_cost_-%: sigil": [
+    350.27445444059975,
+    343.56122140588707,
+    330.2875968007261,
+    310.4478592286269,
+    305.2,
+    305.2
+   ],
+   "client rule, increased maximum Mana: sigil": [
+    350.27445444059975,
+    344.4403352556709,
+    335.6891564782776,
+    325.7446351403306,
+    311.15933717800846,
+    305.2
+   ],
    "gemling": {
     "buffs": [],
-    "digest": "1c3824473f66ef1becb418c434e2b71c976a47b6d31aa1476921bd3f48061b96",
+    "digest": "bf5540f473f750985678f2f5b736bdbb6434acc912261bf656c59c346829bad4",
     "dps": 305.2,
     "ehp": 885.363613593,
     "survives": false
@@ -361,11 +462,56 @@
       "increased_EnergyShield": 1,
       "increased_Evasion": 1,
       "increased_Life": 1,
-      "maximum_per_type": 3,
-      "mean_motes_per_type": "270159179/1000000000"
+      "maximum_motes": {
+       "dexterity": 3,
+       "intelligence": 5,
+       "strength": 3
+      },
+      "mean_motes": {
+       "dexterity": "135806739/500000000",
+       "intelligence": "17390201/62500000",
+       "strength": "135806739/500000000"
+      },
+      "skill_gems": [
+       "ArcPlayer",
+       "VirtuousBarrierPlayer"
+      ]
      }
     ],
-    "digest": "cac9f22632ca4417bd1c6c79e5ea7fc737977b546cf45c31542af94bc30553c1",
+    "digest": "b22a6fae53b896da30cb4d0e736a6ec8baedddf893f9c8a52a405f7bbde6324e",
+    "dps": 305.2,
+    "ehp": 894.180512649,
+    "survives": false
+   },
+   "gemling barrier, more gems": {
+    "buffs": [
+     {
+      "buff": "VirtuousBarrierPlayer",
+      "increased_Armour": 1,
+      "increased_EnergyShield": 1,
+      "increased_Evasion": 1,
+      "increased_Life": 1,
+      "maximum_motes": {
+       "dexterity": 3,
+       "intelligence": 9,
+       "strength": 5
+      },
+      "mean_motes": {
+       "dexterity": "17078149/62500000",
+       "intelligence": "280606617/1000000000",
+       "strength": "56023559/200000000"
+      },
+      "skill_gems": [
+       "ArcPlayer",
+       "ArchmagePlayer",
+       "SacredGroundPlayer",
+       "ShieldWallPlayer",
+       "SigilOfPowerPlayer",
+       "VirtuousBarrierPlayer"
+      ]
+     }
+    ],
+    "digest": "88f63dd748ba2c822547c3ea10234ae2d4d70a74a45891d53b6aac5dbf65d927",
     "dps": 305.2,
     "ehp": 894.180512649,
     "survives": false
@@ -405,7 +551,7 @@
   },
   "offering_rows": {
    "SummonSkeletalSnipersPlayer, other, all": {
-    "digest": "cf18ea1728f869c8301b9b8a571555ec5e4da974e7d8f9fe4e80db87c6641d4c",
+    "digest": "f028094504315923484e4fdd8507a7a411f5d05449ffb251a5729d1d29fb02bb",
     "dps": "813693509755/525056463",
     "dps_attacked": "1094516078959/910159669",
     "minion_dps": "119081261614/102224821",
@@ -487,7 +633,7 @@
     "status": "scored"
    },
    "SummonSkeletalSnipersPlayer, other, bone": {
-    "digest": "f3e49ac7d49c225f11fc37c382d83771ca66e5432f63edff2640987cc1b65a46",
+    "digest": "bf45fbcc6234435d7e3d211fd83bf585bf97f164573cc4740582536e70b92adc",
     "dps": "526744601998/730542235",
     "dps_attacked": "521080456805/904130471",
     "minion_dps": "391825875039/922913473",
@@ -528,9 +674,9 @@
     "status": "scored"
    },
    "SummonSkeletalSnipersPlayer, other, hit, all": {
-    "digest": "2e1f5f0e96f933ff43a5ed3fff6337df46ddff1619e48480d447cb97531daadf",
+    "digest": "e907a2bed851765601a5835559cb597117d1199a479e46ed55036e61b2652d2f",
     "dps": "686733696767/564091729",
-    "dps_attacked": "271174199098/328474123",
+    "dps_attacked": "304946430932/369382529",
     "minion_dps": "119081261614/102224821",
     "offerings": {
      "dps": {
@@ -557,7 +703,7 @@
       "BoneOfferingPlayer": {
        "player_share": "1/100",
        "skeletons_away": "0",
-       "uptime": "7/288",
+       "uptime": "7/192",
        "uses_per_s": "1/60"
       },
       "PainOfferingPlayer": {
@@ -584,9 +730,9 @@
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
        "gem_level": 20,
-       "spike_dies_after_s": 1.458333333,
+       "spike_dies_after_s": 2.1875,
        "spike_life": 871,
-       "stands_s": "35/24",
+       "stands_s": "35/16",
        "use_s": "3/5"
       },
       "PainOfferingPlayer": {
@@ -616,9 +762,9 @@
     "status": "scored"
    },
    "SummonSkeletalSnipersPlayer, other, hit, bone": {
-    "digest": "ec34437c063f427bdc090b1b6bfe1ab242627dbd8e20187e2565c6a11e08bc5d",
+    "digest": "ab288808f68d3d2028cb03ff55210dc2ee5c45bb6676d14df29919467f9cb817",
     "dps": "526744601998/730542235",
-    "dps_attacked": "7835301888/13595089",
+    "dps_attacked": "521080456805/904130471",
     "minion_dps": "391825875039/922913473",
     "offerings": {
      "dps": {
@@ -633,7 +779,7 @@
       "BoneOfferingPlayer": {
        "player_share": "1/100",
        "skeletons_away": "0",
-       "uptime": "7/288",
+       "uptime": "7/192",
        "uses_per_s": "1/60"
       }
      },
@@ -648,9 +794,9 @@
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
        "gem_level": 20,
-       "spike_dies_after_s": 1.458333333,
+       "spike_dies_after_s": 2.1875,
        "spike_life": 871,
-       "stands_s": "35/24",
+       "stands_s": "35/16",
        "use_s": "3/5"
       }
      }
@@ -817,7 +963,7 @@
     "status": "scored"
    },
    "SummonSkeletalSnipersPlayer, own, all": {
-    "digest": "74635829f51df90ec0b68f73ba895cc65475d39b25f0e6360c194bb5c8711dd4",
+    "digest": "1ec6aaf16e840b7f579f8fea392e61e9d08ed9aab8a0e6e68c2935f06782e572",
     "dps": "1053266029371/900515639",
     "dps_attacked": "70085037033/109567442",
     "minion_dps": "564842227563/625659994",
@@ -899,7 +1045,7 @@
     "status": "scored"
    },
    "SummonSkeletalSnipersPlayer, own, bone": {
-    "digest": "1e05cbd116e813aec586a19150c7d0686ea7e00d4d200ce84a48fdac94855b66",
+    "digest": "2cab0f942bb896b362348a8d26507dfda358fa10fa80ad1476ef30981b5d9e5e",
     "dps": "526744601998/730542235",
     "dps_attacked": "377234759755/735251764",
     "minion_dps": "391825875039/922913473",
@@ -1217,7 +1363,7 @@
     "status": "scored"
    },
    "SummonSkeletalWarriorsPlayer, other, all": {
-    "digest": "e6744f60f32d06f068ac219a62a8bfa4836771bdc49ef006ac772ce2dec8aabf",
+    "digest": "b5a11bb6d40755cc5826e6e77cce507f8a22a036f6d579d829e350e95a2f354f",
     "dps": "784076984189/678100451",
     "dps_attacked": "540588455914/557976791",
     "minion_dps": "737055759632/955410591",
@@ -1299,7 +1445,7 @@
     "status": "scored"
    },
    "SummonSkeletalWarriorsPlayer, other, bone": {
-    "digest": "6bc0e49c924e93afc4b98e73d213acce3a851485545c5693eac077a02c593d97",
+    "digest": "090274f0902fde0182e6b19ae2b72c6c99f9ce5390f77b1a93323b8d8fff8b90",
     "dps": "280365416455/440862847",
     "dps_attacked": "455031016090/823127161",
     "minion_dps": "2144079/6316",
@@ -1340,7 +1486,7 @@
     "status": "scored"
    },
    "SummonSkeletalWarriorsPlayer, other, hit, all": {
-    "digest": "412433421877a40f76b4a527dd170fda0d6d82451a8fb810dbff7d39fe39aad6",
+    "digest": "bb57645f95c21c169df0f67b839dadd38c0d2e6e68b0e1f909cbcd93679e32af",
     "dps": "291346872059/353587619",
     "dps_attacked": "324256817277/507595952",
     "minion_dps": "737055759632/955410591",
@@ -1369,7 +1515,7 @@
       "BoneOfferingPlayer": {
        "player_share": "1/100",
        "skeletons_away": "0",
-       "uptime": "7/288",
+       "uptime": "7/192",
        "uses_per_s": "1/60"
       },
       "PainOfferingPlayer": {
@@ -1396,9 +1542,9 @@
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
        "gem_level": 20,
-       "spike_dies_after_s": 1.458333333,
+       "spike_dies_after_s": 2.1875,
        "spike_life": 871,
-       "stands_s": "35/24",
+       "stands_s": "35/16",
        "use_s": "3/5"
       },
       "PainOfferingPlayer": {
@@ -1428,9 +1574,9 @@
     "status": "scored"
    },
    "SummonSkeletalWarriorsPlayer, other, hit, bone": {
-    "digest": "0f4e6beb4e69fb6354f99a49bedbd783e926972c9ff7427a5420ad487d4aa5ec",
+    "digest": "f1d5f93c8aa22c25eb8dd3b25f4e4c1bd373e76a03081c6c83ca381b0d4f9f26",
     "dps": "280365416455/440862847",
-    "dps_attacked": "455031016090/823127161",
+    "dps_attacked": "447053437406/808696141",
     "minion_dps": "2144079/6316",
     "offerings": {
      "dps": {
@@ -1445,7 +1591,7 @@
       "BoneOfferingPlayer": {
        "player_share": "1/100",
        "skeletons_away": "0",
-       "uptime": "7/288",
+       "uptime": "7/192",
        "uses_per_s": "1/60"
       }
      },
@@ -1460,9 +1606,9 @@
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
        "gem_level": 20,
-       "spike_dies_after_s": 1.458333333,
+       "spike_dies_after_s": 2.1875,
        "spike_life": 871,
-       "stands_s": "35/24",
+       "stands_s": "35/16",
        "use_s": "3/5"
       }
      }
@@ -1629,7 +1775,7 @@
     "status": "scored"
    },
    "SummonSkeletalWarriorsPlayer, own, all": {
-    "digest": "636b7437f702685ec7416c58b931b4e637a0bef11f7d91bcaef688b7df27459e",
+    "digest": "54bc451991e5f9815838d99410b2c134a427b428e203dc997992ddbb693e5caa",
     "dps": "24368564281/28181249",
     "dps_attacked": "579793568867/987306149",
     "minion_dps": "578344596710/967330067",
@@ -1711,7 +1857,7 @@
     "status": "scored"
    },
    "SummonSkeletalWarriorsPlayer, own, bone": {
-    "digest": "b71a6773864f3272ac8ebda954a319a66c9623a746e9d384314ffe795ade4ace",
+    "digest": "ca4ff94c8de9a44d55b0bf86291b7881f68a30c65f79591245d378f365ce0037",
     "dps": "280365416455/440862847",
     "dps_attacked": "460335671915/910026844",
     "minion_dps": "2144079/6316",
@@ -2032,27 +2178,27 @@
     "BoneOfferingPlayer base_skill_effect_duration": [
      [
       613.7110885713532,
-      533.5365340118954
+      533.5365340118955
      ],
      [
-      517.3553594046865,
-      484.29274695706766
+      458.0595260713532,
+      444.2707559383183
      ]
     ],
     "BoneOfferingPlayer bone_offering_after_shield_loss_buff_duration_ms": [
      [
       613.7110885713532,
-      533.5365340118954
+      533.5365340118955
      ],
      [
       613.7110885713532,
-      500.3168573479135
+      500.3168573479136
      ]
     ],
     "BoneOfferingPlayer bone_offering_damage_taken_+%_final": [
      [
       613.7110885713532,
-      533.5365340118954
+      533.5365340118955
      ],
      [
       613.7110885713532,
@@ -2062,21 +2208,21 @@
     "BoneOfferingPlayer bone_offering_damage_taken_+%_final_after_shield_loss": [
      [
       613.7110885713532,
-      533.5365340118954
+      533.5365340118955
      ],
      [
       613.7110885713532,
-      580.6484761237343
+      584.7224738187648
      ]
     ],
     "BoneOfferingPlayer bone_offering_hit_threshold_%_of_maximum_life": [
      [
       613.7110885713532,
-      533.5365340118954
+      533.5365340118955
      ],
      [
       613.7110885713532,
-      500.3168573479135
+      500.3168573479136
      ]
     ],
     "PainOfferingPlayer base_skill_effect_duration": [
@@ -2137,15 +2283,15 @@
     ],
     [
      883.7758884964411,
-     684.5308067765333
+     684.5308067765332
     ],
     [
      973.4800446854662,
-     753.1257083688564
+     753.1257083688566
     ],
     [
      1122.9857601267058,
-     867.4799912307658
+     867.4799912307657
     ],
     [
      1421.9982546583528,
@@ -2153,7 +2299,7 @@
     ],
     [
      2020.0234670245702,
-     1554.38314517403
+     1554.3831451740302
     ]
    ],
    "sweep minion_attack_speed_+%, own skeletons": [
@@ -2175,11 +2321,11 @@
     ],
     [
      975.4148854760397,
-     718.5718924697023
+     718.5718924697022
     ],
     [
      1314.8807080776435,
-     931.6661093470683
+     931.6661093470681
     ]
    ],
    "sweep minion_damage_+%, other skeletons": [
@@ -2189,7 +2335,7 @@
     ],
     [
      907.992385570609,
-     703.032649998149
+     703.0326499981492
     ],
     [
      1037.6019380673865,
@@ -2197,7 +2343,7 @@
     ],
     [
      1271.5575585776458,
-     981.0724048185858
+     981.0724048185857
     ],
     [
      1787.0585506799262,
@@ -2205,7 +2351,7 @@
     ],
     [
      2943.6221941816966,
-     2274.71535779998
+     2274.7153577999798
     ]
    ],
    "sweep minion_damage_+%, own skeletons": [
@@ -2215,7 +2361,7 @@
     ],
     [
      672.518569674647,
-     528.7471724990319
+     528.7471724990318
     ],
     [
      728.7381476050831,
@@ -2223,15 +2369,15 @@
     ],
     [
      844.0966617382978,
-     636.2378614561761
+     636.2378614561759
     ],
     [
      1182.5656869063585,
-     848.5642953144389
+     848.564295314439
     ],
     [
      2000.090207629579,
-     1362.8632835010355
+     1362.8632835010358
     ]
    ],
    "sweep minion_maximum_life_+%, other skeletons": [
@@ -2241,11 +2387,11 @@
     ],
     [
      823.9736246505848,
-     681.5063772957834
+     681.5063772957836
     ],
     [
      823.9736246505848,
-     681.5063772957834
+     681.5063772957836
     ],
     [
      823.9736246505848,
@@ -2253,11 +2399,11 @@
     ],
     [
      945.9536246505847,
-     867.8527072545494
+     867.8527072545495
     ],
     [
      945.9536246505847,
-     905.7577564042429
+     905.7577564042432
     ]
    ],
    "sweep minion_maximum_life_+%, own skeletons": [
@@ -2267,11 +2413,11 @@
     ],
     [
      635.9470260713532,
-     526.6918674768888
+     526.6918674768887
     ],
     [
      635.9470260713532,
-     526.6918674768888
+     526.6918674768887
     ],
     [
      635.9470260713532,
@@ -2297,11 +2443,11 @@
     ],
     [
      823.9736246505848,
-     686.9575256871243
+     686.9575256871242
     ],
     [
      823.9736246505848,
-     721.5155341105678
+     721.5155341105676
     ],
     [
      823.9736246505848,
@@ -2309,7 +2455,7 @@
     ],
     [
      823.9736246505848,
-     789.6732944504625
+     789.6732944504624
     ]
    ],
    "sweep minion_resummon_speed_+%, own skeletons": [
@@ -2319,7 +2465,7 @@
     ],
     [
      635.9470260713532,
-     521.5127861333045
+     521.5127861333044
     ],
     [
      635.9470260713532,
@@ -2405,15 +2551,15 @@
     ],
     [
      823.9736246505848,
-     638.8089109051839
-    ],
-    [
-     945.9536246505847,
-     760.788910905184
+     638.808910905184
     ],
     [
      945.9536246505847,
      760.7889109051839
+    ],
+    [
+     945.9536246505847,
+     760.788910905184
     ]
    ],
    "sweep offering_life_+%, own skeletons": [
@@ -2431,15 +2577,15 @@
     ],
     [
      635.9470260713532,
-     505.84845375726087
-    ],
-    [
-     644.7309118264174,
-     505.84845375726087
-    ],
-    [
-     644.7309118264174,
      505.8484537572608
+    ],
+    [
+     644.7309118264174,
+     505.84845375726087
+    ],
+    [
+     644.7309118264174,
+     505.84845375726087
     ]
    ],
    "sweep offering_spells_effect_+%, other skeletons": [
@@ -2449,15 +2595,15 @@
     ],
     [
      876.5121754741679,
-     678.9390560644808
+     678.939056064481
     ],
     [
      987.0549758099422,
-     763.3741718842068
+     763.3741718842069
     ],
     [
      1184.477933722642,
-     984.61269867335
+     984.6126986733499
     ],
     [
      1640.5233758064303,
@@ -2483,15 +2629,15 @@
     ],
     [
      642.649445588431,
-     526.6918674768888
+     526.6918674768887
     ],
     [
      703.2462785042724,
-     537.3496116056509
+     537.3496116056511
     ],
     [
      925.424572684619,
-     674.0981677204178
+     674.0981677204179
     ]
    ]
   }

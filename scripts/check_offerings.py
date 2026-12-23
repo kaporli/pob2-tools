@@ -136,8 +136,10 @@ def grown_rows(sc, enemy):
         out[f"sweep {stat}: sigil"] = values
         if any(b < a - 1e-9 for a, b in zip(values, values[1:])):
             wrong.append(f"sweep {stat}: sigil")
-    for stat in ("maximum_mana_+%", "base_mana_cost_-%"):  # not a failure: the client counts the Mana spent, as a share of the maximum
-        out[f"client rule, {stat}: sigil"] = [float(run(arc((gb.SIGIL,)), ((stat, n),) if n else ()).dps) for n in STEPS]
+    # not a failure: the client counts the Mana spent, as a share of the maximum
+    out["client rule, base_mana_cost_-%: sigil"] = [float(run(arc((gb.SIGIL,)), (("base_mana_cost_-%", n),) if n else ()).dps) for n in STEPS]
+    out["client rule, increased maximum Mana: sigil"] = [
+        float(run(arc((gb.SIGIL,), extra_defence_rows=(hb.row("sweep", "", "Mana", "INC", n),))).dps) for n in STEPS]
     moved, kept = {}, sc.held_buffs
     foes = [cs.profile(enemy_presets.natural(sc.monsters, sc.rules, 82), {"physical": 1}, F(n, 8), crit_chance=0, hit_rate=1, window_s=30) for n in range(1, 65)]
 
