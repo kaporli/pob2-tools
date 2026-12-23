@@ -59,12 +59,17 @@ def load(snapshot, damage_sources):
     return snapshot["sets"]
 
 
+def flagged(sets, skill, part):
+    """Whether stat set `part` (1 is the primary) of the skill deals no damage."""
+    flags = sets.get(skill, ())
+    return 1 <= part <= len(flags) and flags[part - 1]
+
+
 def check(sets, skill, part):
     """Raise when stat set `part` (1 is the primary) of the skill deals no damage. The reason names the sets
     without the flag. That is all it says of them: the hit judges each on its own."""
-    flags = sets.get(skill, ())
-    if not 1 <= part <= len(flags) or not flags[part - 1]:
+    if not flagged(sets, skill, part):
         return
-    rest = [str(n) for n, no in enumerate(flags, 1) if not no]
+    rest = [str(n) for n, no in enumerate(sets[skill], 1) if not no]
     raise ValueError(f"stat set {part} deals no damage ({FLAG}); "
                      + (f"without that flag: {', '.join(rest)} (each can still be refused for its own reason)" if rest else "the skill has no other stat set that deals damage"))

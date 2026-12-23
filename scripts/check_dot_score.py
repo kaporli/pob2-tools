@@ -42,10 +42,10 @@ CASES = {
 }
 
 
-def axe(sc):
+def axe(sc, slot="Weapon 1"):
     """A worn axe with the first client mod that holds only the local bleeding chance."""
     mod = min(k for k, e in sc.gear.items() if [x for x, _ in e["stats"]] == [LOCAL])
-    return {"slot": "Weapon 1", "base_id": AXE, "quality": 0, "mods": [{"mod_id": mod, "values": [sc.gear[mod]["stats"][0][1][1]]}]}
+    return {"slot": slot, "base_id": AXE, "quality": 0, "mods": [{"mod_id": mod, "values": [sc.gear[mod]["stats"][0][1][1]]}]}
 
 
 def wand():
@@ -62,6 +62,10 @@ def run(sc):
     limited = {"stats": tuple(("declared", s, v) for s, v in LIMITED), "counts": {"Power Charge": 3}}
     cases["axe_attack"] = cs.Build("Witch", 90, "Melee1HAxePlayer", 20, items=(axe(sc),), rewards=None), limited
     cases["axe_attack_crimson_assault"] = cs.replace(cases["axe_attack"][0], nodes=(CRIMSON_ASSAULT,)), limited
+    first, second = axe(sc), axe(sc, "Weapon 2")
+    for name, items in {"both": (first, second), "first": (first, {**second, "mods": []}), "second": ({**first, "mods": []}, second)}.items():
+        cases["axes_alternate_bleed_on_" + name] = cs.replace(cases["axe_attack"][0], items=items, hands=("Weapon 1", "Weapon 2")), {}
+    cases["axe_attack_no_limits"] = cases["axe_attack"][0], {}
     cases["essence_drain_wand"] = cs.replace(cases["essence_drain"][0], items=(wand(),)), CASES["essence_drain"][2]
     for name, (build, scenario) in cases.items():
         plain = sc.score(cs.replace(build, supports=()), enemy)

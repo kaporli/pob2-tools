@@ -339,7 +339,7 @@ def jump_time(leg, foot, units, cast_s, cooldown_s, stored, ready, while_active,
     the first use, when the uses change how the player travels (a blink starts a sprint); the player picks the moment of the first use.
     None: the same as `foot`. units: the distance of one use. cast_s: seconds, or a function of the distance. ready: the uses regained
     before the leg, a fraction being the progress of the next. Uses come back one at a time. while_active: the cooldown also runs during
-    a use.
+    a use. A use that must be made (`least`) lands its hit where it ends, so the walk comes before the last one.
 
     With n uses the leg takes the uses and the walk, and no less than it takes to regain the last one. n = 0 is the leg on foot."""
     if units <= 0:
@@ -360,7 +360,8 @@ def jump_time(leg, foot, units, cast_s, cooldown_s, stored, ready, while_active,
             def on_foot(jumped):
                 """Seconds until the last use, which covers `jumped`: the walk comes before the uses or after them."""
                 left = rest - jumped
-                orders = (0.0, spent + lasts(jumped)) if n == 1 or not cooldown_s else (spent + lasts(jumped),)
+                late = spent + lasts(jumped)
+                orders = (late,) if n > 1 and cooldown_s else (0.0,) if least else (0.0, late)
                 return spent + (min(foot(left, gone) for gone in orders) if left > 1e-9 else 0.0)
             t = max(on_foot(last), regained) + lasts(last)
             if callable(cast_s) and on_foot(last) < regained:  # while it waits the player walks on, and the last use covers less

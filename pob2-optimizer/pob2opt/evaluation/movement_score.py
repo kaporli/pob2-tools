@@ -168,7 +168,8 @@ def usable_weapons(scorer, build, effect):
 
 def attack_use(scorer, build, enemy, sc):
     """(base seconds, attack speed, report) of one use of a charge or leap skill. The client's base time (the skill's override, its
-    AttackTime or the worn weapon's, plus the skill's added time) and the attack speed: the modifiers of the build, times the skill's own.
+    AttackTime or the worn weapon's, plus what the level and the stance add, by the rule of the hit model) and the attack speed: the
+    modifiers of the build, times the skill's own.
     With two weapons the time is the mean of the hands: the client takes it for a use with both, and uses that alternate average to it."""
     effect, level = sc.skill
     entry = scorer.movement["effects"].get(effect, {})
@@ -199,7 +200,7 @@ def attack_use(scorer, build, enemy, sc):
         base, source = sum(times) / len(times) / 1000, "weapon" if local else "weapon base"
     if speed <= 0:
         raise ValueError(f"{effect}: no attack speed")
-    base = float(base + attack["added_ms"])
+    base = float(scorer.replay.attack_base_us(effect, level, Fraction(base) * 1000, 0, 1000 * attack["added_ms"]) / 1000)
     return base / 1000, float(speed / 100), {"base_time_ms": base, "base_time_source": source, "attack_speed_percent": speed,
                                              "attack_speed_basis": basis}
 
@@ -224,7 +225,7 @@ def _travel_damage(scorer, build, enemy, sc, use_s):
     supports. The last use of a leg lands one: each hit after the first takes another one."""
     if not sc.charge_hits and sc.charge_delivery is None:
         return Fraction(0), 0.0, {"charge_hits": 0}
-    other = replace(build, skill=sc.skill[0], skill_level=sc.skill[1], supports=(), part=1, level_final=False)
+    other = replace(build, skill=sc.skill[0], skill_level=sc.skill[1], supports=(), part=1, charges=None, level_final=False)
     if sc.charge_delivery is not None:
         got = scorer.score_delivery(other, enemy, sc.charge_delivery)
         if got.status != "scored":
@@ -392,7 +393,12 @@ class _Run:
         # the declared hits of a leap need one use, faster than walking or not
         leg, uses = self.jumps(got, fight_s, units, cast, cd, stored, fight_s / cd if cd else stored, entry["cooldown_while_active"],
                                least=1 if self.landed.get("charge_hits") else 0)
-        return leg + self.after / rate, {**report, "cooldown_s": cd, "stored_uses": stored, "uses_per_leg": uses}
+        after = self.after / rate
+        if after and cd:  # each further hit is a use that waits for the cooldown
+            use = self.before / rate
+            after *= max(1.0, cd / use) if entry["cooldown_while_active"] else 1 + cd / use
+            report["further_hits_s"] = after
+        return leg + after, {**report, "cooldown_s": cd, "stored_uses": stored, "uses_per_leg": uses}
 
     def __call__(self, rows):
         got = model.collect(rows)
@@ -411,7 +417,7 @@ class _Run:
         if self.by_leg:
             speed["after_a_kill_units_per_s"] = self.pace(got, base).fast
         travel = {"mode": self.sc.mode, "leg_units": self.sc.leg_units, "average_units_per_s": self.sc.leg_units / leg if leg else None,
-                  **travel, **self.landed}
+                  **self.landed, **travel}
         slows = {"action_speed": rate, "damage_rate_factor": action["rate_factor"], "action_percent": self.slows(got)[0],
                  "movement_percent": {0: 1} if "single_modifier" in parts else self.slows(got)[1]} if self.sc.slows else {}
         return ({**numbers, "life": self.life, "enemy_hits_per_stop": numbers["stop_s"] * self.hit_rate}, speed, travel,

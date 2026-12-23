@@ -15,7 +15,7 @@ from fractions import Fraction
 
 from ..catalog import dot_rules as cat
 from . import dot_damage
-from .ailments import DAMAGE_TYPE, DURATION_CONSTANT, PERCENT_CONSTANT, SOURCE, TYPES, enemy_multiplier, nearest, strongest, whole_chance, whole_factor
+from .ailments import DAMAGE_TYPE, DURATION_CONSTANT, PERCENT_CONSTANT, SOURCE, TYPES, enemy_multiplier, nearest, strongest_of, whole_chance, whole_factor
 
 AILMENTS = ("ignite", "bleed", "poison")
 ELEMENTAL = ("fire", "cold", "lightning")
@@ -54,6 +54,7 @@ class Facts:
 
     types: frozenset = frozenset()
     weapons: tuple = ()
+    hand: str = "Weapon 1"  # the weapon the strike is made with
     shield: bool = False
     attributes: dict = field(default_factory=dict)
     life: int = 0
@@ -63,9 +64,9 @@ class Facts:
 
     def scope(self, scope, source):
         t = self.types
-        attack, main = "Attack" in t, next((c for s, c in self.weapons if s == "Weapon 1"), "")
+        attack, main = "Attack" in t, next((c for s, c in self.weapons if s == self.hand), "")
         if scope == "weapon":
-            return attack and source.startswith("item:Weapon 1")
+            return attack and source.startswith("item:" + self.hand)
         if scope == "melee attack":
             return attack and "Melee" in t
         if scope == "bow":
@@ -122,6 +123,19 @@ class Inputs:
                 and any(t in (r.rule.target if isinstance(r.rule.target, tuple) else (r.rule.target,)) for t in targets)]
 
 
+def asked(stats, facts):
+    """The conditions and counts the rows ask for, as wordings for `modifiers.note_requires` (`score_uptime`). A row for another kind of
+    skill asks for nothing."""
+    out = set()
+    for source, stat, value in stats:
+        rule = cat.VOCAB.get(stat)
+        if rule is None or not value or rule.scope and rule.scope not in ROW_SCOPES and not facts.scope(rule.scope, source):
+            continue
+        out |= {rule.when} if rule.when else set()
+        out |= {f"per {rule.per[0]}"} if rule.per and rule.per[0] in DECLARED_COUNTS and rule.per[0] != "Tribute" else set()  # Tribute is the build's
+    return out
+
+
 def read(stats, facts):
     """`Inputs` of raw rows [(source, stat id, value)]."""
     out = Inputs([])
@@ -157,49 +171,56 @@ def _sum(rows, events=None):
     return total
 
 
-def _more(rows):
-    out = Fraction(1)
-    for r in rows:
-        out *= max(Fraction(100) + r.amount, Fraction(0)) / 100
-    return out
+def _more(rows, *percent):
+    """One family of more stats, with `percent` that is no stat row: the client holds the product as a whole percent."""
+    return dot_damage.whole(dot_damage.product((*(r.amount for r in rows), *percent)))
 
 
 def _types(names):
     return set(TYPES) if names == "all" else set(ELEMENTAL) if names == "elemental" else set(TYPES) - {"chaos"} if names == "non-chaos" else {names}
 
 
-def withered(snapshot, rules, inp, hit, scenario, aura=Fraction(0)):
+def withered(snapshot, rules, hands, scenario, aura=Fraction(0)):
     """{"stacks", "percent", ...}: increased damage taken over time from Withered. The stacks are declared, or what the hits keep up:
-    hits per second x stacks per hit x duration, and the `aura` stacks of a Withering Presence, at most the client's limit."""
+    hits per second x stacks per hit x duration, and the `aura` stacks of a Withering Presence, at most the client's limit. hands: as in
+    `ailment`."""
     limit = rules["withered_max_stacks"]
-    take = inp.find("wither_magnitude", "wither")
+    take = hands[0][0].find("wither_magnitude", "wither")
     each = Fraction(rules["withered_dot_taken_percent"]) * max(Fraction(100) + _sum(take), Fraction(0)) / 100
     if scenario.withered is not None:
         if type(scenario.withered) is not int or not 0 <= scenario.withered <= limit:
             raise ValueError(f"Withered has 0 to {limit} stacks")
         stacks, basis, rows = Fraction(scenario.withered), "declared", []
     else:
-        surpass, forever = inp.find("wither_surpass", "wither"), inp.find("wither_forever", "wither")
-        longer = inp.find("wither_duration_inc", "wither")
-        base = inp.find("wither_duration", "wither")
-        inc = max(Fraction(100) + _sum(longer), Fraction(0)) / 100
-        named = max((r.amount for r in base), default=Fraction(WITHER_SECONDS * 1000)) / 1000
-        fixed = [r for r in inp.find("wither_chance", "wither") if "4_seconds" in r.stat or r.stat.startswith("spells_have")]
-        plain = [r for r in inp.find("wither_chance", "wither") if r not in fixed]
-        chaos = inp.find("wither_chaos", "wither")
-        share = Fraction(0)
-        if chaos:
-            avg = sum((lo + hi for t, lo, hi in hit.ranges if t == "chaos"), Fraction(0)) / 2 * (1 + hit.crit * (hit.crit_multiplier - 1))
-            share = _sum(chaos) * avg / _threshold(snapshot, scenario)
-
-        def chance(pct):
-            return pct / 100 if surpass else min(pct / 100, Fraction(1))
-        applied = inp.find("wither_stacks", "wither")
-        held = hit.hit * hit.rate * inc * (chance(_sum(fixed)) * WITHER_SECONDS + (chance(_sum(plain) + share) + _sum(applied)) * named)
-        stacks = Fraction(limit) if forever and held + aura > 0 else min(held + aura, Fraction(limit))
+        held, forever, rows = aura, hands[0][0].find("wither_forever", "wither"), []
+        for inp, hit in hands:
+            one, own = _withered_by(snapshot, inp, hit, scenario)
+            held, rows = held + one, rows + own
+        stacks = Fraction(limit) if forever and held > 0 else min(held, Fraction(limit))
         basis = "kept up by the hits" + (" and the aura" if aura else "")
-        rows = [*fixed, *plain, *chaos, *applied, *surpass, *forever, *longer, *base]
     return {"stacks": stacks, "percent_per_stack": each, "percent": stacks * each, "basis": basis}, (rows + take if stacks > 0 else [])
+
+
+def _withered_by(snapshot, inp, hit, scenario):
+    """(stacks the hits of one hand keep up without the limit, rows)."""
+    surpass, forever = inp.find("wither_surpass", "wither"), inp.find("wither_forever", "wither")
+    longer = inp.find("wither_duration_inc", "wither")
+    base = inp.find("wither_duration", "wither")
+    inc = max(Fraction(100) + _sum(longer), Fraction(0)) / 100
+    named = max((r.amount for r in base), default=Fraction(WITHER_SECONDS * 1000)) / 1000
+    fixed = [r for r in inp.find("wither_chance", "wither") if "4_seconds" in r.stat or r.stat.startswith("spells_have")]
+    plain = [r for r in inp.find("wither_chance", "wither") if r not in fixed]
+    chaos = inp.find("wither_chaos", "wither")
+    share = Fraction(0)
+    if chaos:
+        avg = sum((lo + hi for t, lo, hi in hit.ranges if t == "chaos"), Fraction(0)) / 2 * (1 + hit.crit * (hit.crit_multiplier - 1))
+        share = _sum(chaos) * avg / _threshold(snapshot, scenario)
+
+    def chance(pct):
+        return pct / 100 if surpass else min(pct / 100, Fraction(1))
+    applied = inp.find("wither_stacks", "wither")
+    held = hit.hit * hit.rate * inc * (chance(_sum(fixed)) * WITHER_SECONDS + (chance(_sum(plain) + share) + _sum(applied)) * named)
+    return held, [*fixed, *plain, *chaos, *applied, *surpass, *forever, *longer, *base]
 
 
 def _threshold(snapshot, scenario):
@@ -229,142 +250,215 @@ def _limit(name, inp, scenario):
     return n, BASE_BASIS[name] + (f", {n} with the stats" if add or double else ""), add + double
 
 
-def _aggravated(inp, hit, duration):
-    """(share of the Bleeding's time it is Aggravated, rows). An instance is Aggravated from the first later hit that does it."""
-    always = inp.find("aggravated", "bleed")
+def _aggravated(hands, duration):
+    """(share of the Bleeding's time it is Aggravated, rows). An instance is Aggravated from the first later hit, of any hand, that does it."""
+    always = hands[0][0].find("aggravated", "bleed")
     if always:
         return Fraction(1), always
-    on_hit, on_crit = inp.find("aggravate_hit", "bleed"), inp.find("aggravate_crit", "bleed")
-    chance = min((_sum(on_hit) + hit.crit * _sum(on_crit)) / 100, Fraction(1))
-    x = float(hit.hit * hit.rate * chance * duration)
+    per_s, rows = Fraction(0), []
+    for inp, hit in hands:
+        on_hit, on_crit = inp.find("aggravate_hit", "bleed"), inp.find("aggravate_crit", "bleed")
+        per_s += hit.hit * hit.rate * min((_sum(on_hit) + hit.crit * _sum(on_crit)) / 100, Fraction(1))
+        rows += on_hit + on_crit
+    x = float(per_s * duration)
     share = 1 - (1 - math.exp(-x)) / x if x > 0 else 0.0
-    return Fraction(str(round(share, 12))), on_hit + on_crit
+    return Fraction(str(round(share, 12))), rows
 
 
-def ailment(name, rules, snapshot, inp, hit, scenario, enemy, limits, taken):
-    """One damaging ailment of the skill's hits: {"applies", "dps", ...}. rules: the `catalog.dot_rules` rules; snapshot: the
-    `catalog.ailments` snapshot; limits: `rules.monster_max_resist` of the hit model; taken: increased damage taken over time."""
-    r, c = snapshot["rules"], snapshot["constants"]
-    out = {"ailment": name, "applies": False, "dps": Fraction(0)}
-    touched = []
+class _Strike:
+    """The hits of one hand (or of the skill, when it has one kind of strike) and what they inflict of one ailment. `reason` says why nothing."""
 
-    def take(role, *targets):
-        rows = inp.find(role, *(targets or (name,)))
-        touched.extend(rows)
+    def __init__(self, name, inp, hit):
+        self.name, self.inp, self.hit, self.touched, self.out, self.reason = name, inp, hit, [], {}, ""
+        self.per_s = hit.hit * hit.rate
+
+    def take(self, role, *targets):
+        rows = self.inp.find(role, *(targets or (self.name,)))
+        self.touched.extend(rows)
         return rows
-    can, cannot = inp.find("can", name), inp.find("cannot", name)
-    types = set(SOURCE[name])
-    for row in can:
-        types |= _types(row.rule.target[1])
-    for row in cannot:
-        types -= _types(row.rule.target[1])
-    touched += can + cannot
-    ranges = {t: (Fraction(lo), Fraction(hi)) for t, lo, hi in hit.ranges}
-    out["source_types"] = [t for t in TYPES if t in types]
-    lo = sum((ranges[t][0] for t in out["source_types"] if t in ranges), Fraction(0))
-    hi = sum((ranges[t][1] for t in out["source_types"] if t in ranges), Fraction(0))
-    if hi <= 0:
-        return {**out, "reason": "no source damage"}
-    never = inp.find("never", name) + inp.find("no_dot", name)
 
-    # Chance. The base may be the other ailment's ("calculated from your base chance to Poison instead").
-    swap = take("swap")
-    origin = {"bleed": "poison", "poison": "bleed"}[name] if swap else name
-    chances, on_crit = take("chance", origin), _sum(take("chance_crit", origin))
-    base = _sum(chances)
-    summed = [r for r in chances if r.stat in cat.POISON_SUM]
-    if summed and inp.find("chance_whole", origin):
-        base += _sum(summed) * (whole_factor(_sum(take("chance_whole", origin))) - 1)
-    increased, more = _sum(take("chance_inc")), _more(take("chance_more")) * (2 if take("chance_double") else 1)
-    mult, avg = Fraction(hit.crit_multiplier), (lo + hi) / 2
-    carry = Fraction(0)
-    ch, cr = whole_chance(base, increased, more), whole_chance(base + on_crit, increased, more)
-    if name == "ignite":
-        factor = max(Fraction(100) + increased, Fraction(0)) / 100 * more
-        ch, cr = base * factor, (base + on_crit) * factor
-        if c["AilmentChanceExponent"] != 1:
-            raise ValueError("the client's AilmentChanceExponent is no longer 1")
-        threshold = _threshold(snapshot, scenario)
-        flam = Fraction(c["IgniteChanceMultiplier"], threshold) * factor
-        ch, cr = ch + avg * flam, cr + avg * mult * flam
-        # Flammability of earlier hits lasts its own duration and adds to the chance of the next hit.
-        carry = (ch * (1 - hit.crit) + cr * hit.crit) * max(hit.hit * hit.rate * r["flammability_duration"] - 1, Fraction(0))
-        ch, cr = ch + carry, cr + carry
-        out.update(flammability_threshold=threshold, flammability_carried_percent=carry)
-    always, always_crit = take("always"), take("always_crit")
-    if always:
-        ch, cr = max(ch, Fraction(100)), max(cr, Fraction(100))
-    if always_crit:
-        cr = max(cr, Fraction(100))
-    surpass = inp.find("surpass", name)
-    if surpass:
-        if max(ch, cr) > 100:
-            touched += surpass
-    else:
-        ch, cr = min(ch, Fraction(rules["chance_cap_percent"])), min(cr, Fraction(rules["chance_cap_percent"]))
-    p = (ch * (1 - hit.crit) + cr * hit.crit) / 100
-    if p <= 0:
-        return {**out, "reason": "no chance to inflict", "chance_per_hit": Fraction(0)}
-    if never:
-        inp.used.update(never)
-        return {**out, "reason": "a stat prevents it: " + never[0].stat, "chance_per_hit": Fraction(0)}
-    out.update(chance_on_hit=ch, chance_on_crit=cr, chance_per_hit=p)
+    def source(self):
+        can, cannot = self.take("can"), self.take("cannot")
+        types = set(SOURCE[self.name])
+        for row in can:
+            types |= _types(row.rule.target[1])
+        for row in cannot:
+            types -= _types(row.rule.target[1])
+        ranges = {t: (Fraction(lo), Fraction(hi)) for t, lo, hi in self.hit.ranges}
+        self.out["source_types"] = [t for t in TYPES if t in types]
+        self.lo, self.hi = (sum((ranges[t][n] for t in self.out["source_types"] if t in ranges), Fraction(0)) for n in (0, 1))
+        if self.hi <= 0:
+            self.reason = "no source damage"
 
-    # Faster damage and duration. Expected events of the past seconds feed the "Recently" rows.
-    recent = hit.hit * hit.rate * rules["recently_seconds"]
-    events = {"hits": recent, "inflicted": recent * p}
-    faster = max(Fraction(100) + _sum(take("faster"), events), Fraction(1)) / 100
-    base_s, crimson = Fraction(c[DURATION_CONSTANT[name]]), take("crimson_assault")
-    if crimson:
-        base_s = Fraction(rules["crimson_assault_duration_seconds"])
-    duration = (base_s * max(Fraction(100) + _sum(take("duration_inc"), events), Fraction(0)) / 100 * _more(take("duration_more")) / faster)
-    if duration <= 0:
-        return {**out, "reason": "no duration"}
+    def base_chance(self, rules, snapshot, scenario):
+        """Chance on a hit and on a critical hit. The base may be the other ailment's ("calculated from your base chance to Poison instead")."""
+        name, inp, take, hit = self.name, self.inp, self.take, self.hit
+        origin = {"bleed": "poison", "poison": "bleed"}[name] if take("swap") else name
+        chances, on_crit = take("chance", origin), _sum(take("chance_crit", origin))
+        base = _sum(chances)
+        summed = [r for r in chances if r.stat in cat.POISON_SUM]
+        if summed and inp.find("chance_whole", origin):
+            base += _sum(summed) * (whole_factor(_sum(take("chance_whole", origin))) - 1)
+        increased, more = _sum(take("chance_inc")), _more(take("chance_more"), *((100,) if take("chance_double") else ()))
+        self.ch, self.cr = whole_chance(base, increased, more), whole_chance(base + on_crit, increased, more)
+        if name == "ignite":
+            c, avg = snapshot["constants"], (self.lo + self.hi) / 2
+            factor = max(Fraction(100) + increased, Fraction(0)) / 100 * more
+            if c["AilmentChanceExponent"] != 1:
+                raise ValueError("the client's AilmentChanceExponent is no longer 1")
+            threshold = _threshold(snapshot, scenario)
+            flam = Fraction(c["IgniteChanceMultiplier"], threshold) * factor
+            self.ch, self.cr = base * factor + avg * flam, (base + on_crit) * factor + avg * hit.crit_multiplier * flam
+            self.out["flammability_threshold"] = threshold
 
-    # Instances held.
-    concurrent = hit.hit * p * hit.rate * duration
-    limit, basis, rows = _limit(name, inp, scenario)
-    touched += rows
-    if limit == 0:
-        return {**out, "reason": "no instance can be held"}
+    def mean_chance(self):
+        return self.ch * (1 - self.hit.crit) + self.cr * self.hit.crit
 
-    # Magnitude. A critical hit's own increase joins the other increases of the instances it inflicts.
-    inc, crit_inc = _sum(take("magnitude_inc"), events), Fraction(0)
-    crit_rows = inp.find("magnitude_crit", name)
-    if hit.crit > 0 and cr > 0:
-        touched += crit_rows
-        crit_inc = _sum(crit_rows)
-    more = _more(take("magnitude_more"))
-    if crimson:
-        more *= Fraction(100 + rules["crimson_assault_more_percent"], 100)
-    magnitude, magnitude_crit = (max(Fraction(100) + x, Fraction(0)) / 100 * more for x in (inc, inc + crit_inc))
-    # The strongest of those that last deal damage. Their value is source damage x magnitude.
-    active, total = strongest(limit, hit.rate * duration, (
-        (hit.hit * (1 - hit.crit), ch / 100, lo * magnitude, hi * magnitude),
-        (hit.hit * hit.crit, cr / 100, lo * mult * magnitude_crit, hi * mult * magnitude_crit)))
-    per_s = Fraction(c[PERCENT_CONSTANT[name]], 6000)
-    aggravated = Fraction(0)
-    if name == "bleed":
-        still = inp.find("no_moving", name) or inp.find("stacks_set", name)
+    def chance(self, rules, carry):
+        """The chance with the Flammability of earlier hits, always and never, and the 100 percent stop."""
+        name, inp, take, ch, cr = self.name, self.inp, self.take, self.ch + carry, self.cr + carry
+        if name == "ignite":
+            self.out["flammability_carried_percent"] = carry
+        always, always_crit = take("always"), take("always_crit")
+        if always:
+            ch, cr = max(ch, Fraction(100)), max(cr, Fraction(100))
+        if always_crit:
+            cr = max(cr, Fraction(100))
+        surpass = inp.find("surpass", name)
+        if surpass:
+            if max(ch, cr) > 100:
+                self.touched += surpass
+        else:
+            ch, cr = min(ch, Fraction(rules["chance_cap_percent"])), min(cr, Fraction(rules["chance_cap_percent"]))
+        self.ch, self.cr = ch, cr
+        self.p = self.mean_chance() / 100
+        never = inp.find("never", name) + inp.find("no_dot", name)
+        if self.p <= 0:
+            self.reason, self.p = "no chance to inflict", Fraction(0)
+        elif never:
+            inp.used.update(never)
+            self.reason, self.p = "a stat prevents it: " + never[0].stat, Fraction(0)
+        else:
+            self.out.update(chance_on_hit=ch, chance_on_crit=cr)
+        self.out["chance_per_hit"] = self.p
+
+    def instance(self, rules, snapshot, scenario, events):
+        """Duration, faster damage, magnitude and the instances held."""
+        name, take = self.name, self.take
+        faster = max(Fraction(100) + _sum(take("faster"), events), Fraction(1)) / 100
+        base_s, crimson = Fraction(snapshot["constants"][DURATION_CONSTANT[name]]), take("crimson_assault")
+        if crimson:
+            base_s = Fraction(rules["crimson_assault_duration_seconds"])
+        duration = base_s * max(Fraction(100) + _sum(take("duration_inc"), events), Fraction(0)) / 100 * _more(take("duration_more")) / faster
+        if duration <= 0:
+            self.reason = "no duration"
+            return
+        self.limit, basis, rows = _limit(name, self.inp, scenario)
+        self.touched += rows
+        if self.limit == 0:
+            self.reason = "no instance can be held"
+            return
+        # A critical hit's own increase joins the other increases of the instances it inflicts.
+        inc, crit_inc = _sum(take("magnitude_inc"), events), Fraction(0)
+        crit_rows = self.inp.find("magnitude_crit", name)
+        if self.hit.crit > 0 and self.cr > 0:
+            self.touched += crit_rows
+            crit_inc = _sum(crit_rows)
+        rows = take("magnitude_more")  # two families: all damaging ailments, and the ailment's own with Crimson Assault
+        shared = [x for x in rows if x.rule.target == cat.ALL]
+        own = [x for x in rows if x not in shared]
+        more = _more(shared) * _more(own, *((rules["crimson_assault_more_percent"],) if crimson else ()))
+        magnitude, magnitude_crit = (max(Fraction(100) + x, Fraction(0)) / 100 * more for x in (inc, inc + crit_inc))
+        self.duration, self.faster, self.crimson, self.magnitude, self.magnitude_crit = duration, faster, bool(crimson), magnitude, magnitude_crit
+        self.out.update(duration_s=duration, max_stacks=self.limit, max_stacks_basis=basis, magnitude_factor=magnitude,
+                        magnitude_factor_crit=magnitude_crit, damage_rate_factor=faster)
+
+    def extra(self, rules, r, scenario, strikes):
+        """The factor of the extra damage of Bleeding on a moving target, or of Aggravated Bleeding."""
+        still = self.inp.find("no_moving", "bleed") or self.inp.find("stacks_set", "bleed")
+        share, rows = _aggravated([(s.inp, s.hit) for s in strikes], self.duration)
+        self.out["aggravated_share"] = Fraction(0)
         if still:  # no extra damage on a moving target, so none from Aggravated Bleeding either
-            touched += still if scenario.moving or crimson or _aggravated(inp, hit, duration)[0] else []
-        elif scenario.moving:
-            per_s *= 1 + Fraction(r["bleed_moving_extra_percent"], 100)
-        else:  # Aggravated Bleeding deals the damage of a moving target, so it adds nothing on a moving one
-            aggravated, rows = _aggravated(inp, hit, duration)
-            if crimson:
-                aggravated, rows = Fraction(1), []
-            touched += rows
-            per_s *= 1 + Fraction(rules["aggravated_extra_percent"], 100) * aggravated
-    deals = take("deals")
+            self.touched += still if scenario.moving or self.crimson or share else []
+            return Fraction(1)
+        if scenario.moving:
+            return 1 + Fraction(r["bleed_moving_extra_percent"], 100)
+        if self.crimson:  # Aggravated Bleeding deals the damage of a moving target, so it adds nothing on a moving one
+            share, rows = Fraction(1), []
+        self.touched += [x for x in rows if x in self.inp.rows]
+        self.out["aggravated_share"] = share
+        return 1 + Fraction(rules["aggravated_extra_percent"], 100) * share
+
+    def kinds(self, value):
+        """The kinds of hit `ailments.strongest_of` takes. value: the damage per second of 1 source damage."""
+        h, m, n = self.hit, self.magnitude * value, self.magnitude_crit * self.hit.crit_multiplier * value
+        return ((h.hit * (1 - h.crit), self.ch / 100, self.lo * m, self.hi * m),
+                (h.hit * h.crit, self.cr / 100, self.lo * n, self.hi * n))
+
+
+def ailment(name, rules, snapshot, hands, scenario, enemy, limits, taken):
+    """One damaging ailment of the skill's hits: {"applies", "dps", ...}. rules: the `catalog.dot_rules` rules; snapshot: the
+    `catalog.ailments` snapshot; hands: [(inputs, hit), ...], one entry, or one per hand of strikes that alternate, each with its own rate;
+    limits: `rules.monster_max_resist` of the hit model; taken: increased damage taken over time.
+
+    The instances of all hands are held on one target: those with the same limit share it, and a weapon whose hits ignore the limit adds its own."""
+    r, out = snapshot["rules"], {"ailment": name, "applies": False, "dps": Fraction(0)}
+    strikes = [_Strike(name, inp, hit) for inp, hit in hands]
+
+    def result(**more):
+        """The numbers of the one strike, or `hands` with those of each."""
+        if len(strikes) == 1:
+            return {**out, **strikes[0].out, **more}
+        rate = sum((s.per_s for s in strikes), Fraction(0))
+        chance = sum((s.per_s * s.out.get("chance_per_hit", 0) for s in strikes), Fraction(0)) / rate if rate else Fraction(0)
+        return {**out, "chance_per_hit": chance, "hands": [{**s.out, **({"reason": s.reason} if s.reason else {})} for s in strikes], **more}
+
+    def live():
+        return [s for s in strikes if not s.reason]
+
+    def failed():
+        return result(reason="; ".join(dict.fromkeys(s.reason for s in strikes)))
+    for s in strikes:
+        s.source()
+    for s in live():
+        s.base_chance(rules, snapshot, scenario)
+    if not live():
+        return failed()
+    # Flammability of earlier hits lasts its own duration and adds to the chance of the next hit.
+    carry, rate = Fraction(0), sum((s.per_s for s in strikes), Fraction(0))
+    if name == "ignite" and rate:
+        mean = sum((s.per_s * s.mean_chance() for s in live()), Fraction(0)) / rate
+        carry = mean * max(rate * r["flammability_duration"] - 1, Fraction(0))
+    for s in live():
+        s.chance(rules, carry)
+    if not live():
+        return failed()
+    # Expected events of the past seconds feed the "Recently" rows.
+    recent = rules["recently_seconds"]
+    events = {"hits": rate * recent, "inflicted": sum((s.per_s * s.p for s in live()), Fraction(0)) * recent}
+    for s in live():
+        s.instance(rules, snapshot, scenario, events)
+    if not live():
+        return failed()
+    first = live()[0]
+    deals = first.take("deals")
     damage_type = deals[0].rule.target[1] if deals else DAMAGE_TYPE[name]
     multiplier, resistance = enemy_multiplier(damage_type, enemy, limits, taken)
-    inp.used.update(touched)
-    out.update(applies=True, damage_type=damage_type, duration_s=duration, concurrent=concurrent, max_stacks=limit, max_stacks_basis=basis,
-               active=active, magnitude_factor=magnitude, magnitude_factor_crit=magnitude_crit, damage_rate_factor=faster,
-               aggravated_share=aggravated, resistance=resistance, damage_taken_percent=taken, enemy_multiplier=multiplier,
-               source_damage=total / active if active else Fraction(0), dps=total * per_s * faster * multiplier)
-    return out
+    # The strongest of those that last deal damage. Their value is source damage x magnitude x what differs between the hands.
+    value = {id(s): s.faster * (s.extra(rules, r, scenario, live()) if name == "bleed" else 1) for s in live()}
+    unit = value[id(first)]
+    active = total = Fraction(0)
+    for limit in dict.fromkeys(s.limit for s in live()):
+        n, amount = strongest_of(limit, [(s.hit.rate * s.duration, s.kinds(value[id(s)] / unit)) for s in live() if s.limit == limit])
+        active, total = active + n, total + amount
+    for s in live():
+        s.inp.used.update(s.touched)
+    if name != "bleed":
+        first.out["aggravated_share"] = Fraction(0)
+    concurrent = sum((s.per_s * s.p * s.duration for s in live()), Fraction(0))
+    return result(applies=True, damage_type=damage_type, concurrent=concurrent, active=active, resistance=resistance,
+                  damage_taken_percent=taken, enemy_multiplier=multiplier, source_damage=total / active if active else Fraction(0),
+                  dps=total * Fraction(snapshot["constants"][PERCENT_CONSTANT[name]], 6000) * unit * multiplier)
 
 
 def _term(rule, damage_type):

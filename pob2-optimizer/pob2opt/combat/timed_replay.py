@@ -5,7 +5,7 @@ from itertools import islice
 from types import MappingProxyType
 
 from ..domain.identity import content_hash
-from . import charges as charges_module
+from . import charges as charges_module, open_skills as open_module
 from .catalog_replay import Binding, Replay, _index, _isint
 from .encounter import Action, simulate
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
@@ -31,6 +31,8 @@ class TimedRequest:
     triggered_us: int | None = None  # #329, opt-in: the time between two uses of a Triggered skill (`combat.triggered`)
     action_timing: object = None  # #353, opt-in: a combat.action_timing.Rules (the client's cooldown, stored uses and cost functions)
     cooldown: tuple = ()  # #379, opt-in: (ms, stored uses) a support gives to a skill without a cooldown
+    min_us: int = 0  # #391, opt-in: the shortest time of a use, after speed
+    extra_us: int = 0  # #391, opt-in: time each use adds that speed does not divide (its share of a crossbow reload)
 
 
 @dataclass(frozen=True)
@@ -131,6 +133,7 @@ class TimedReplay:
         self._profiles = _profiles(costs, profiles, profile_hash)
         self._profile_hash = profile_hash
         self._charges = None
+        self.open_skills = None  # #391, opt-in: a combat.open_skills.Open (set by the damage replay)
         self.deployed = frozenset()  # #333, opt-in: effect ids of deployed children (see catalog.deployables)
 
     def timing_row(self, skill, level):
@@ -170,6 +173,9 @@ class TimedReplay:
             return self._bind_triggered(request)
         key = a.skill, request.level
         cost = self._costs.get(key, "missing skill level")
+        opened = None if a.skill in self.deployed else self.open_skills
+        if opened is not None and cost == open_module.NO_COST and a.skill in opened.free:
+            cost = Binding(a.skill, request.level, self._timing[key]["level_row"], 0, None)  # the client's cost list is empty
         if isinstance(cost, str):
             raise ValueError(cost)
         manual, tags = self._profiles[a.skill]
@@ -177,6 +183,8 @@ class TimedReplay:
         if a.skill in self.deployed:
             # a deployed child is used by its totem or trap, not cast from a gem slot: its own timing and cost apply
             manual, special = True, special - _DEPLOYED
+        elif opened is not None and a.skill in opened.ammo:
+            manual = True  # the ammunition skill is the one a player uses; it puts the shot in place of the basic attack
         use = None
         if request.charges is not None:
             if "ConsumesCharges" not in tags:
@@ -189,7 +197,12 @@ class TimedReplay:
         if not manual or special:
             raise ValueError("requires a manual gem without special timing or activation rules")
         if request.charges is not None:
-            use = charges_module.plan(self._charges, a.skill, request.charges)
+            if opened is not None and open_module.FRENZY in tags:
+                if self._charges is None:
+                    raise ValueError("charge skills need a skill charges snapshot (enable_charges)")
+                use = opened.frenzy(a.skill, request.level, request.charges, self._charges["character_maxima"])
+            else:
+                use = charges_module.plan(self._charges, a.skill, request.charges)
         if tags & {"Spell", "Attack"} != ({"Attack"} if request.kind == "attack" else {"Spell"}):
             raise ValueError("action kind does not match the client tags")
         if "Channel" in tags and cost.rate_per_minute is None:
@@ -207,7 +220,10 @@ class TimedReplay:
             row = {**row, "stored_uses": row["stored_uses"] + request.stored_add}
         if request.action_timing is not None:
             row = request.action_timing.row(row)
+        if opened is not None and row["cooldown_group_raw"] != open_module.OWN_GROUP:
+            row = {**row, "cooldown_group_raw": open_module.OWN_GROUP}  # one skill is used: no other shares its cooldown
         duration, cooldown, uses = resolve(row, request.kind, request.weapon_us, request.speed_pct, request.recovery_pct)
+        duration = max(duration, request.min_us) + request.extra_us
         if type(request.cost_mult) is not int or request.cost_mult < 1:
             raise ValueError("invalid cost multiplier")
         pct = request.cost_pct
@@ -228,6 +244,10 @@ class TimedReplay:
         return bound, TimedBinding(a.skill, request.level, cost.level_row, amount,
                                    rate, duration, cooldown, uses,
                                    None if use is None else use.as_dict(), 1 if use is None else use.strikes)
+
+    def open_facts(self, skill, level):
+        """(the cost row or why there is none, the cooldown group) of a skill level, as the opt-in of #391 needs them."""
+        return self._costs.get((skill, level)), self._timing[skill, level]["cooldown_group_raw"]
 
     def _bind_triggered(self, request):
         """A Triggered skill (client type) at the rate of its trigger: one use every `triggered_us`, which already holds the cooldown.

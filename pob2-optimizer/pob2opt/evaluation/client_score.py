@@ -19,7 +19,7 @@ from ..catalog import armour_bases, class_base, client_constants, gear, implicit
 from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
 from ..catalog import dot_rules as dot_rules_catalog
-from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, elemental_taken as elemental_taken_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers, window as window_module
+from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, elemental_taken as elemental_taken_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers, open_skills as open_skills_module, window as window_module
 from . import sustain_score
 from ..combat import ascendancy as ascendancy_module, client_hits, client_rules, dot_damage
 from ..combat import damage_matrix, equipment_counts, flasks as flask_module, item_requirements
@@ -1043,13 +1043,23 @@ class ClientScorer:
         return UptimeScore(community, _sig(weighted), (), {ctype: shown}, (), (), top + 1, info,
                            declared_supports=tuple(declared_supports), rage=rage_out)
 
-    def score_uptime(self, build: Build, enemy: EnemyProfile, scenario) -> "UptimeScore":
+    def score_dot_uptime(self, build: Build, enemy: EnemyProfile, scenario, uptime) -> "UptimeScore":
+        """`score_dot` weighted by the uptime of the build's conditions and counts (`score_uptime`): one state of the build moves the hit, its
+        ailments and the damage over time together. scenario: `combat.dot_rules.Scenario`; uptime: `combat.uptime.Scenario`."""
+        return self.score_uptime(build, enemy, uptime, lambda b, e: self.score_dot(b, e, scenario))
+
+    def score_uptime(self, build: Build, enemy: EnemyProfile, scenario, scored=None) -> "UptimeScore":
         """The community score of `build` and its uptime-weighted score (#309, opt-in; needs the charge sources snapshot).
 
         community: `score(build)` as given (its conditions and counts are the declared, charges-assumed method). weighted: the
         time average of the score over the states of the build's conditions, each with an uptime from the build's own
-        sources and the scenario (`combat.uptime`). A build with a charge method is refused (consumption is not modelled)."""
+        sources and the scenario (`combat.uptime`). A build with a charge method is refused (consumption is not modelled).
+        scored: the score of one state, (build, enemy) -> a result with status, reasons and dps (default: the community score)."""
         from ..combat import uptime as up
+        if scored is None:
+            scored = self._score
+        elif build.charges is not None or build.buffs:
+            return UptimeScore(self.score(build, enemy), None, (), {}, (), ("a charge method or skill buffs with another score per state: not modelled",), 0)
         snap = self.uptime
         if snap is None:
             raise ValueError("score_uptime needs the charge sources snapshot (uptime=, catalog.charge_sources)")
@@ -1079,6 +1089,8 @@ class ClientScorer:
         probe = {}
         with modifiers.record_requires() as asked:
             base = self._score(replace(build, conditions=frozenset(), counts={}, flask_active=False), enemy, probe)
+            if scored != self._score and base.status == "scored":
+                scored(replace(build, conditions=frozenset(), counts={}, flask_active=False), enemy)  # the wordings its own rows ask for
         if base.status != "scored":
             return UptimeScore(community, None, (), {}, (), ("uptime base score refused: " + "; ".join(base.reasons),), 0)
         recently = snap["recently_seconds"]
@@ -1134,15 +1146,18 @@ class ClientScorer:
             if info is not None:
                 known[w] = (info, up.evaluate_condition(w, info, states, rates, scenario, hit_rate, enemy.window_s, recently, facts))
         held = frozenset(w for w in build.conditions if w not in known)  # conditions the model does not read keep the declared value
+        kept = {w: n for w, n in dict(build.counts).items() if w not in known}  # and so do counts
         # The inherent Rage effect (more Attack damage per Rage) applies to an Attack with a Rage source.
         rage_effect = rage_state is not None and attack and not rage_state.druidic and rage_state.basis in ("sources", "declared")
+        if rage_effect and scored != self._score:  # Rage is more damage of the hits only, and it moves ailment chance too
+            return UptimeScore(community, None, (), {}, (), ("the inherent effect of Rage with another score per state: not modelled",), 0)
 
         unscored = []
 
         def evaluate(conditions, counts):
-            counts = dict(counts)
+            counts = {**kept, **dict(counts)}
             effective = counts.pop(RAGE_KEY, None)
-            out = self._score(replace(build, conditions=conditions, counts=counts, flask_active=False), enemy)
+            out = scored(replace(build, conditions=conditions, counts=counts, flask_active=False), enemy)
             if out.status != "scored":
                 unscored.append((tuple(sorted(conditions)), tuple(sorted(counts.items())), "; ".join(out.reasons)))
                 return Fraction(0)
@@ -1921,6 +1936,8 @@ class ClientScorer:
             return self._finish(self._refused(["hands: the defences differ between the hands"]))
         if probe is not None:  # the mean crit chance over the hands (a hand's own is in its Score); melee is the skill's
             probe.update(crit_pct=sum(p["crit_pct"] for p in probes) / n, melee=probes[0]["melee"])
+            spent = sum((1 / s.rate for s in per), Fraction(0))  # one use of each hand; `share` is the part of the time a hand strikes
+            probe["hands"] = [(h, p, 1 / s.rate / spent) for h, p, s in zip(build.hands, probes, per)]
         applied = tuple(sorted({tuple(a) for s in per for a in s.applied}))
         done = {a[:4] for a in applied}
         unapplied = tuple(sorted({tuple(u) for s in per for u in s.unapplied if tuple(u[:4]) not in done}))
@@ -1960,9 +1977,11 @@ class ClientScorer:
         counts = dict(build.counts)
         if build.charges is not None:
             # Charges are assumed present, so every "per Power Charge" row counts them; a different count is a contradiction.
-            if counts.get(charges_module.COUNT, build.charges.charges) != build.charges.charges:
-                return self._finish(self._refused(["charges: the build's count of Power Charges differs from the charge method"]))
-            counts[charges_module.COUNT] = build.charges.charges
+            frenzy = self.open_skills is not None and open_skills_module.FRENZY in self.replay.skill_tags(build.skill)
+            word, kind = (open_skills_module.FRENZY_COUNT, "Frenzy") if frenzy else (charges_module.COUNT, "Power")
+            if counts.get(word, build.charges.charges) != build.charges.charges:
+                return self._finish(self._refused([f"charges: the build's count of {kind} Charges differs from the charge method"]))
+            counts[word] = build.charges.charges
             if self.mana:
                 return self._finish(self._refused(["mana: the mana report is not modelled with a charge method"]))
         if self.tree:
@@ -2300,8 +2319,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     the scorer's `leech_scenario` or the build's enemy level and rarity give the Leech Resistance; the rule id gains `+leech`) and
     "sustain" (catalog.sustain/1, #332, #352, #354: recoup, conditional recovery, Guard and the wider flask stats in one survival timeline; it
     carries its own leech and flask snapshots; the rule id gains `+sustain`).
-    "open_skills" (catalog.open_skills/1, #391: spear and one-handed sword bases are read, base stats that are skipped count as unread and
-    `Score.gaps` lists the skill's stats the hit does not read; the rule id gains `+open`; docs/specs/open-skills.md).
+    "open_skills" (catalog.open_skills/2, #391: spear, one-handed sword, crossbow and Talisman bases and more skills are read, skipped base stats
+    count as unread and `Score.gaps` lists the skill's stats the hit does not read; the rule id gains `+open`; docs/specs/open-skills.md).
     links2 (#313): cost, timing, profile and damage snapshots are the /2 captures (`gem_links2`: the additional effects of gems, such as
     Dreamer's Wrath, are replayable) and conversions is /3; the hashes are those of the /2 snapshots. Default False keeps every pin.
     A stat set the client says deals no damage is always refused (catalog.no_damage, #391): read from the client on each call, no pin."""
