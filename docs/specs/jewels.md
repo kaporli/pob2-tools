@@ -109,6 +109,8 @@ Diamond is refused for them like the Diamond (both carry every attribute tag and
 * The Adorned (0x22bc4d0): corrupted magic jewels give more. Granted notables count once. Prism of Belief names a row of `SkillGemsForUniqueStat`
   (0x290d420) and adds to that skill's level. Both stats reach `ClientScorer.raw_stats` under
   the jewel's socket (`passive:<node>`), one pair per jewel; the level rule is the gem level model's (#373).
+* Crystalline Phylactery: its own stat `phylactery_can_only_contain_non_unique_jewel` (read at 0xb15880) refuses a unique jewel in its socket. The scale of its
+  jewel is the ascendancy rule's (`combat.ascendancy`); it also counts for the folded jewel, once.
 * Limits: `UniqueJewelLimits` by the declared name. Sinister sockets: at most as many as the Voices jewels grant.
 * Tree check: passives allowed without a connection, and Split Personality's other class start, go to `TreeIndex.loose` and `extra_starts`.
 

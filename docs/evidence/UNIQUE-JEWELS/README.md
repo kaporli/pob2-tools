@@ -14,32 +14,53 @@ python scripts/check_unique_jewels.py --exe <PathOfExileSteam.exe> --stats <Stat
 
 ## Can a build reach the modeled units
 
-Every (mod, stat) pair is tried in the client's sockets, with the mod and with the mod short of that stat. 603 of 651 pairs change the build. The
-other 48 are not counted as modeled.
+Every (mod, stat) pair is tried in the client's sockets, with the mod and with the mod short of that stat. 614 of 659 pairs change the build. The
+other 45 are not counted as modeled.
 
-Every unit counted as modeled or declared is then scored with and without the stat, first with a level 90 Witch, Arc and no gear, then with the
-build and score method that fit it (`cases`, `methods`: four spells, the basic attack of every weapon class alone, with a shield and with two
-weapons, worn armour, capped resistances, a flask, a Spirit skill, a curse, charges on kill, and the uptime, elemental, stun, curse and deployed
-scores). The audit scorer has `round3=True`, supports and passives v4 and these opt-ins: unique jewels, leech, conditions, uptime, stun,
-elemental, flasks, spirit, buffs, curses and warcries. The run fails when a unit moves no number.
+Every unit counted as modeled or declared (277 of the group, 12 others the jewel model or the block model reads on a radius jewel) is then scored
+with and without the stat, first with a level 90 Witch, Arc and no gear, then with the build and score method that fit it (`cases`, `methods`:
+four spells, the basic attack of every weapon class alone, with a shield and with two weapons, and the score methods below). The audit scorer has
+`round3=True`, supports and passives v4 and these opt-ins: unique jewels, leech, sustain, conditions, uptime, stun, elemental, flasks, spirit,
+buffs, curses and warcries, ailments, skill damage over time, damage over time rules, block, damage conversion, minions, open skills. The run
+fails when a unit moves no number. Lists of read stats, coverage and digests do not count as numbers. All 289 move one:
 
-@RESULT@
+| Score method that shows it first | Units |
+|---|---|
+| score | 170 |
+| score_uptime | 28 |
+| score_elemental | 17 |
+| score_dot | 15 |
+| score, body armour | 14 |
+| score_uptime, conditions declared | 6 |
+| score, conditions declared | 5 |
+| score_dot_taken | 5 |
+| score_uptime, charges on kill | 5 |
+| score_block, Parry | 4 |
+| score, capped resistances | 4 |
+| score_block | 3 |
+| score_curses | 3 |
+| score, life flask | 3 |
+| score_cursed | 2 |
+| score_stun | 2 |
+| score_minions | 1 |
+| score, leech | 1 |
+| score, a Spirit skill | 1 |
 
 "conditions declared" means that the states the stat names (leeching, a chilled enemy, bleeding) are declared to hold. What the build wears or uses
 is never declared, except a wielded Staff: the weapon catalog has no Staff base. Those two units count as declared.
 
 ## Units corrected
 
-The map counted 25 units of the group as modeled that no build, or only some of the builds the stat names, can use. Now partial, except the Staves:
+The map counted 8 units of the group as modeled that no build can use:
 
-| Units | Stats | Why |
-|---|---|---|
-| 9 | minion damage, life, resistances and counts, Skeleton attack speed | no score method scores a minion with the build's stats |
-| 7 | one-handed (4) and melee (3) weapon stats | the hit model refuses every Spear base |
-| 4 | Wand damage, attack speed, critical chance and multiplier | the weapon catalog has no Wand base |
-| 2 | totem damage | totems that use a socketed skill are not scored |
-| 1 | unarmed melee damage | the hit model refuses an attack without a weapon |
-| 2 | cast speed and spell damage with a Staff | the weapon catalog has no Staff base: declared |
+| Units | Stats | Why | Now |
+|---|---|---|---|
+| 4 | Wand damage, attack speed, critical chance and multiplier | the weapon catalog has no Wand base | partial |
+| 1 | unarmed melee damage | the hit model refuses an attack without a weapon | partial |
+| 1 | number of zombies | the client's range is 0 to 0 on this mod | partial |
+| 2 | cast speed and spell damage with a Staff | the weapon catalog has no Staff base | declared |
+
+Melee and one-handed stats need the opt-in `open_skills` for Spears (#391). With it every weapon class of `SKILLS` scores.
 
 Two jewel stats that give such a stat follow it: a claim is modeled only when every stat it gives is.
 
@@ -65,32 +86,31 @@ equal. The other 87 sets differ by 100 passives in all, each at most 5.1 from th
 
 ## Coverage
 
-One cached collection, main at 116ce3d.
+One cached collection, the merge stack at f14400c3 (before) and this branch (after).
 
 | | Before | After |
 |---|---|---|
-| `jewel unique` (622) | 189 modeled (30.39%), 6 declared, 16 partial, 14 conditional, 397 missing | 215 modeled (34.57%), 10 declared, 85 partial, 11 conditional, 301 missing |
-| mods (13217) | 5254 (39.75%) | 5290 (40.02%) |
-| overall (28867) | 9220 (31.94%) | 9256 (32.06%) |
+| `jewel unique` (622) | 220 modeled (35.37%), 4 declared, 50 partial, 9 conditional, 339 missing | 269 modeled (43.25%), 8 declared, 100 partial, 7 conditional, 238 missing |
+| mods (13217) | 6907 (52.26%) | 6968 (52.72%) |
+| overall (28867) | 11857 (41.07%) | 11918 (41.29%) |
 
-In the group 51 units are newly modeled and 25 are corrected down: +26. Outside it 10 are new (The Adorned and the granted notables on item
-uniques 5, radius size and effect of magic and rare jewels 5): +36 in all.
+In the group 57 units are newly modeled and 8 are corrected down: +49. Outside it 12 are new: The Adorned and the granted notables on item
+uniques (5), radius size and effect of rare jewels (4), block and Parry in a radius (3). +61 in all.
 
 | Family | Units | Before | After |
 |---|---|---|---|
-| area, range and geometry | 1033 | 360 (34.85%) | 410 (39.69%) |
-| item properties | 563 | 288 (51.15%) | 295 (52.40%) |
-| charges and resource economy | 1019 | 265 (26.01%) | 268 (26.30%) |
-| accuracy, hit chance and weapon rules | 1196 | 855 (71.49%) | 851 (71.15%) |
-| critical strikes | 424 | 342 (80.66%) | 336 (79.25%) |
-| damage scaling and elemental rules | 2544 | 1754 (68.95%) | 1753 (68.91%) |
-| minions and companions | 1865 | 408 (21.88%) | 400 (21.45%) |
-| skill timing | 1244 | 529 (42.52%) | 526 (42.28%) |
-| totems, ballistae and banners | 683 | 45 (6.59%) | 43 (6.30%) |
+| area, range and geometry | 1033 | 360 (34.85%) | 411 (39.79%) |
+| item properties | 555 | 304 (54.77%) | 311 (56.04%) |
+| block, parry and active defence | 462 | 284 (61.47%) | 289 (62.55%) |
+| charges and resource economy | 1019 | 327 (32.09%) | 330 (32.38%) |
+| damage scaling and elemental rules | 2538 | 2186 (86.13%) | 2188 (86.21%) |
+| stun, pin and crowd control | 867 | 497 (57.32%) | 498 (57.44%) |
+| accuracy, hit chance and weapon rules | 1188 | 876 (73.74%) | 873 (73.48%) |
+| critical strikes | 425 | 356 (83.76%) | 354 (83.29%) |
+| skill timing | 1244 | 525 (42.20%) | 523 (42.04%) |
+| minions and companions | 1873 | 60 (3.20%) | 59 (3.15%) |
 
-The 50 units in "area, range and geometry" are jewel radius and passive effect stats, not skill areas.
-
-The same overcount is left on units outside the group: 78 (melee 37, totem 27, one-handed 14), and the minion stats.
+The 51 units in "area, range and geometry" are jewel radius and passive effect stats, not skill areas.
 
 ## Searches
 
@@ -105,7 +125,10 @@ The same overcount is left on units outside the group: 78 (melee 37, totem 27, o
 
 * Drawn conquered passives must be declared by the build.
 * Notables a jewel names by hash (`local_historic_jewel_override_*`, 0 in `Mods`) and Zarokh's Gift are refused.
-* What minions gain from passives applied to them, and minion stats, are not scored (#330).
-* Prism of Belief: both stats reach `raw_stats`; the gem level model (#373) has to read them.
-* Spears, Wands, Staves, unarmed attacks and totems with a socketed skill are not scored (#391).
-* Stats the jewels give that no score reads (keystones, conquered passives, Elemental Hit, Ground Slam, totem life and more) stay missing or partial.
+* What minions gain from passives applied to them is not scored.
+* The skill level of a jewel (Prism of Belief) counts as the gem level model counts it: partial, 103 of 298 gems.
+* Wands, Staves and unarmed attacks are not scored.
+* 37 radius affixes have spawn weight 0 on every base, so the model refuses them. Units other models count on them were left as they are.
+* `small_passives_effect_+%` (ascendancy rule) on top of a jewel's own effect percent multiplies: unverified.
+* `score_trigger`, `score_triggered`, `score_empowered` and `score_impale` score the build without the fold, where a unique or radius jewel is refused.
+* Stats the jewels give that no score reads (keystones, conquered passives, Elemental Hit, Ground Slam and more) stay missing or partial.
