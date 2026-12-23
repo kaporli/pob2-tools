@@ -274,6 +274,12 @@ def minion_score_claims():
     return tuple({k: (st, minion_mods.READER if st != "missing" else "", why) for k, (st, why) in c.items()} for c in minion_mods.claims())
 
 
+def offering_claims():
+    """{effect id: {skill stat: (status, reader, reason)}} of the offerings in the opt-in minion score (`combat.offerings`, #351)."""
+    from pob2opt.combat import offerings
+    return offerings.skill_claims()
+
+
 def wrath_claims():
     """{effect id: {skill stat: reader}} the opt-in Dreamer's Wrath score (`evaluation.dreamers_wrath_score`) reads: only stats a
     ClientScorer path consumes. The display stats (the Decay indicator), the proliferation and the radius stay unread."""
@@ -971,6 +977,7 @@ def analyse(data, lex_version=2):
 
     stun_modeled, stun_declared, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
+    claims_offering = offering_claims()
     held_skill, held_mod, held_partial, held_support = held_buff_claims()
     held_declared, more = archon_claims(data)
     held_partial = {**held_partial, **more}
@@ -1187,6 +1194,9 @@ def analyse(data, lex_version=2):
                 ufam = fam
             elif stat in claims_banner_skill.get(s["id"], {}):
                 st, rd, why = "modeled", claims_banner_skill[s["id"]][stat], ""
+                ufam = fam
+            elif stat in claims_offering.get(s["id"], {}):
+                st, rd, why = claims_offering[s["id"]][stat]
                 ufam = fam
             elif stat in claims_wrath.get(s["id"], {}):
                 st, rd, why = "modeled", claims_wrath[s["id"]][stat], ""

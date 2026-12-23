@@ -12,13 +12,14 @@ last kind it reaches is scored.
 * Every other stat (damage, speed, crit, limit, count, duration, revive, gem level) moves the score through the kind's dps: its monster is known
   and `minion_effects.uses` finds an effect the score reads, one of its own or the command of its own gem. A minion the client gives no
   damage at all is not reached by damage, speed and critical stats.
+* The spike of an offering (`combat.offerings`) deals nothing by itself: its life, duration and gem level move the score through its buff.
 * An attack speed needs an attack among the effects used, a cast speed a spell, a cooldown an effect with one.
 """
 from __future__ import annotations
 
 from . import minion_effects as me
 from . import minion_mods as mm
-from . import minion_own, minions
+from . import minion_own, minions, offerings
 
 SURVIVAL = frozenset({"life_inc", "life_base", "life_final", "es_from_life", "evasion_inc", "evasion_flat", "reduction", "taken_as_lightning", "taken_final",
                       "regen_pct_minute", "regen_minute", "regen_yours_minute", "regen_yours_second", "recovery_inc", "recoup", "cannot_die",
@@ -26,6 +27,7 @@ SURVIVAL = frozenset({"life_inc", "life_base", "life_final", "es_from_life", "ev
 SPIRIT = frozenset({"reservation_efficiency", "reservation_efficiency_undead"})
 HIT_FIELDS = frozenset({"damage_inc", "physical_inc", "crit_chance_inc", "crit_bonus_inc", "attack_speed_inc", "cast_speed_inc", "elemental_gain_chaos",
                         "damage_final", "physical_final", "unholy_might", "passed"})  # need a minion that deals damage
+SPIKE = frozenset({"duration_inc", "gem_levels", "offering_effect", "offering_safe"})  # besides the survival
 COUNTS = frozenset({"skill_desired_amount_override", "skill_desired_initial_amount"})  # and the limit stats
 CHOICE = "Scenario.variety names the monster, which the player chooses"
 NAMED = 4  # up to this many missing kinds are named in the reason
@@ -114,6 +116,8 @@ class Reach:
 
     def _moves(self, skill, field):
         """Whether the kind's number moves with a stat of the field."""
+        if skill.id in offerings.READ and (_survival(field) or field in SPIKE):
+            return True
         if _survival(field):
             return self.has_life(skill) and self.has_dps(skill)
         if field in ("limit", "temporary_limit", "limit_inc"):

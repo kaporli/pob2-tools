@@ -22,7 +22,7 @@
   "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
   "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
   "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
-  "minion_model": "114e8a8cd3e27e51773709c8ffad759b49a94ec5113021b9290487f72887617f",
+  "minion_model": "db962dae85373784aa8fe1fae83d1787b0b7dec9cfbafd398bdae90d39c295ce",
   "minion_monsters": "002e41474b8460c8a671ad50cd16d7a5bfa6b1a9046e6ad774c136b738b24911",
   "minions": "b6deba277d25270b639425d230c0938e483cdb45e5e4d22ad94217968b6b4ffa",
   "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
@@ -219,7 +219,7 @@
     "status": "scored"
    },
    "default": {
-    "digest": "41f2d499a1bcab285f2d704bec296eaed9bcc0b0d30492d1ab9a258cbe87048e",
+    "digest": "795a13f9bdd0606ad9ebcf5cd108d62fcf15247734cc951f8acce411d74800c4",
     "dps": "14231/48"
    },
    "fire_djinn": {
@@ -1970,7 +1970,7 @@
     "status": "scored"
    },
    "default": {
-    "digest": "c7ce9fe5564d06dc2de33998856b8fd24cb06ceec8daeabee16a67fb6a7eec1c",
+    "digest": "0052e91059b22d19b340dd1e79558deddf781e24a82cd5e002dab963d300c91e",
     "dps": "14231/48"
    },
    "fire_djinn": {
