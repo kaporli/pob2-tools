@@ -1051,19 +1051,21 @@ class DamageReplay:
         rows of its nodes and items (0 without the state or without round 3). The survival model applies it to the declared enemy hit."""
         if not (self._round3 and isinstance(req, HitRequest) and self._v4 and req.enemy_states and req.skill in self._tags):
             return Fraction(0)
-        rows = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items, jewels=req.jewels,
-                                 jewel_index=self._jewels, **self._options(req)).rows
+        got = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items, jewels=req.jewels,
+                                jewel_index=self._jewels, **self._options(req))
+        rows = got.rows
         if self._keystones is not None:
             rows = keystones_catalog.read(self._keystones, rows, self._defence_stats).rows
         return round3_module.take(rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions, req.counts,
                                   req.choices, req.enemy_states).intimidated_pct
 
     def modifier_rows(self, req):
-        """(rows, skill level) of a request that `run` scored: the modifier rows its hit was bucketed from (nodes, items, jewels, supports, buffs
-        and `extra_rows`) and the level the skill has with the gem level rows."""
+        """(rows, skill level, left) of a request that `run` scored: the modifier rows its hit was bucketed from (nodes, items, jewels, supports,
+        buffs and `extra_rows`), the level the skill has with the gem level rows, and the (source, stat, value) of the items' stats no row holds."""
         req = self._releveled(req)
-        rows = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items, jewels=req.jewels,
-                                 jewel_index=self._jewels, **self._options(req)).rows
+        got = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items, jewels=req.jewels,
+                                jewel_index=self._jewels, **self._options(req))
+        rows = got.rows
         if self._keystones is not None:
             rows = keystones_catalog.read(self._keystones, rows).rows
         if self._round3:
@@ -1074,7 +1076,7 @@ class DamageReplay:
         for key in req.supports:
             if key in self._supports and is_v3(self._supports[key]):
                 rows += v3_rows(key, self._supports[key], self.support_wording, distance)
-        return rows + (list(req.buffs.rows) if req.buffs else []) + [dict(r) for r in req.extra_rows], req.level
+        return rows + (list(req.buffs.rows) if req.buffs else []) + [dict(r) for r in req.extra_rows], req.level, got.left
 
     def _releveled(self, req):
         """Round 3: the request at the skill level plus the gem level rows that apply (`+1 to Level of all Melee Skills`). A request

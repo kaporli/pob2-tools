@@ -348,56 +348,89 @@ def _gauss():
     return tuple(out)
 
 
-def _expected_least(limit, hits, per_hit):
-    """E[min(limit, instances)] of `hits` hits. per_hit: chance of 0, 1, 2, ... instances from one hit."""
-    if len(per_hit) == 2:
-        none, one, total = per_hit[0], per_hit[1], 0.0
-        if none <= 0:
-            return float(min(limit, hits))
-        for j in range(min(limit, hits + 1)):  # limit - sum of (limit - j) x P(exactly j)
-            total += (limit - j) * math.exp(math.lgamma(hits + 1) - math.lgamma(j + 1) - math.lgamma(hits - j + 1)
-                                            + (j * math.log(one) if j else 0.0) + (hits - j) * math.log(none)) if one > 0 or not j else 0.0
-        return limit - total
+def _join(limit, a, b):
+    out = [0.0] * (limit + 1)
+    for i, x in enumerate(a):
+        for j, y in enumerate(b):
+            out[min(i + j, limit)] += x * y
+    return out
 
-    def join(a, b):
+
+def _least(limit, hits, per_hit):
+    """The chances of 0, 1, ... limit as min(limit, instances) of `hits` hits. per_hit: chance of 0, 1, 2, ... instances from one hit."""
+    if len(per_hit) == 2:
+        none, one = per_hit
         out = [0.0] * (limit + 1)
-        for i, x in enumerate(a):
-            for j, y in enumerate(b):
-                out[min(i + j, limit)] += x * y
+        if none <= 0:
+            out[min(limit, hits)] = 1.0
+            return out
+        for j in range(min(limit, hits + 1)):
+            out[j] = math.exp(math.lgamma(hits + 1) - math.lgamma(j + 1) - math.lgamma(hits - j + 1)
+                              + (j * math.log(one) if j else 0.0) + (hits - j) * math.log(none)) if one > 0 or not j else 0.0
+        out[limit] = max(0.0, 1.0 - sum(out[:limit]))
         return out
     total, power, n = [1.0], list(per_hit), hits
     while n:
         if n & 1:
-            total = join(total, power)
-        power, n = join(power, power) if n > 1 else power, n >> 1
-    return sum(i * x for i, x in enumerate(total))
+            total = _join(limit, total, power)
+        power, n = _join(limit, power, power) if n > 1 else power, n >> 1
+    return total
 
 
 def strongest(limit, hits, kinds):
-    """(instances active, sum of their values) expected at a random moment. An instance lasts for `hits` hits of the skill, which come at a steady
-    pace, and of those that last the `limit` strongest deal damage (None: all). kinds: ((share of the hits, chance, low, high), ...) for the kinds of
-    hit; a value is uniform between low and high; a chance above 1 gives more than one instance with the value of the hit.
+    """`strongest_of` for one stream of hits."""
+    return strongest_of(limit, [(hits, kinds)])
+
+
+def _ages(parts):
+    """[(chance, one more hit or not for each stream)] at a random moment. parts: for each stream the fraction of a hit beyond the whole ones
+    its instances last. The streams strike in turn, 1 / len(parts) of a cycle apart, so their last hits are not independent."""
+    n = len(parts)
+    cuts = sorted({0.0, 1.0, *((x - i / n) % 1 for i, part in enumerate(parts) for x in (0.0, part))})
+    out = {}
+    for a, b in zip(cuts, cuts[1:]):
+        key = tuple(((a + b) / 2 + i / n) % 1 < part for i, part in enumerate(parts))
+        out[key] = out.get(key, 0.0) + b - a
+    return sorted((w, key) for key, w in out.items())
+
+
+def strongest_of(limit, streams):
+    """(instances active, sum of their values) expected at a random moment. streams: ((hits, kinds), ...), one for each hand that strikes in turn.
+    The hands strike equally often, each one as far from the other's strikes on both sides (`_ages`). An instance lasts for `hits` hits of its
+    stream, which come at a steady pace, and of those that last the `limit` strongest of all streams deal
+    damage (None: all). kinds: ((share of the hits, chance, low, high), ...) for the kinds of hit; a value is uniform between low and high; a
+    chance above 1 gives more than one instance with the value of the hit.
 
     The sum is the integral over v of E[min(limit, instances stronger than v)]. A higher chance, value, limit or duration never lowers it."""
-    kinds = [tuple(Fraction(x) for x in k) for k in kinds if k[0] > 0 and k[1] > 0]
-    count = sum((p * c for p, c, _, _ in kinds), Fraction(0)) * hits
-    value = sum((p * c * (lo + hi) / 2 for p, c, lo, hi in kinds), Fraction(0)) * hits
-    most = max((math.ceil(c) for _, c, _, _ in kinds), default=0)
-    if limit is None or math.ceil(hits) * most <= limit:  # never more than can be held
+    streams = [(hits, [tuple(Fraction(x) for x in k) for k in kinds if k[0] > 0 and k[1] > 0]) for hits, kinds in streams]
+    count = sum((p * c * hits for hits, kinds in streams for p, c, _, _ in kinds), Fraction(0))
+    value = sum((p * c * hits * (lo + hi) / 2 for hits, kinds in streams for p, c, lo, hi in kinds), Fraction(0))
+    most = [max((math.ceil(c) for _, c, _, _ in kinds), default=0) for _, kinds in streams]
+    if limit is None or sum(math.ceil(hits) * m for (hits, _), m in zip(streams, most)) <= limit:  # never more than can be held
         return count, value
-    whole, part = int(hits), float(hits - int(hits))
-    rolls = [(float(p), int(c), float(c - int(c)), float(lo), float(hi)) for p, c, lo, hi in kinds]
+    rolls = [(int(hits), float(hits - int(hits)), m, [(float(p), int(c), float(c - int(c)), float(lo), float(hi)) for p, c, lo, hi in kinds])
+             for (hits, kinds), m in zip(streams, most)]
+    ages = _ages([part for _, part, _, _ in rolls])
 
     def least(v):
-        per_hit = [0.0] * (most + 1)
-        for p, sure, extra, lo, hi in rolls:
-            above = p * (1.0 if v < lo else 0.0 if v >= hi else (hi - v) / (hi - lo))
-            per_hit[sure] += above * (1 - extra)
-            if extra:
-                per_hit[sure + 1] += above * extra
-        per_hit[0] += max(0.0, 1.0 - sum(per_hit))
-        return _expected_least(limit, whole, per_hit) * (1 - part) + (_expected_least(limit, whole + 1, per_hit) * part if part else 0.0)
-    edges, total = sorted({0.0, *(x for r in rolls for x in r[3:])}), 0.0
+        held = []
+        for whole, part, top, kinds in rolls:
+            per_hit = [0.0] * (top + 1)
+            for p, sure, extra, lo, hi in kinds:
+                above = p * (1.0 if v < lo else 0.0 if v >= hi else (hi - v) / (hi - lo))
+                per_hit[sure] += above * (1 - extra)
+                if extra:
+                    per_hit[sure + 1] += above * extra
+            per_hit[0] += max(0.0, 1.0 - sum(per_hit))
+            held.append((_least(limit, whole, per_hit), _least(limit, whole + 1, per_hit) if part else None))
+        mean = 0.0
+        for chance, longer in ages:
+            total = [1.0]
+            for (plain, more), one in zip(held, longer):
+                total = _join(limit, total, more if one else plain)
+            mean += chance * sum(i * x for i, x in enumerate(total))
+        return mean
+    edges, total = sorted({0.0, *(x for *_, kinds in rolls for r in kinds for x in r[3:])}), 0.0
     for a, b in zip(edges, edges[1:]):
         total += (b - a) * sum(w * least(a + (b - a) * x) for x, w in _gauss())
     return tuple(Fraction(f"{x:.13g}") for x in (least(-1.0), total))

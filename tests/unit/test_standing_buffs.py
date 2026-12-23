@@ -235,7 +235,7 @@ def test_the_auras_stacks_join_those_of_the_hits_up_to_the_limit():
 
     def stacks(aura, **kw):  # the hits keep two stacks up: 0.5 a second x 4 s
         inp = dr.read(tdr.rows(("withered_on_hit_for_4_seconds_%_chance", 50)), tdr.SPELL)
-        return dr.withered(tdr.AIL, tdr.AIL["rules"], inp, tdr.HIT, dr.Scenario(enemy_level=82, **kw), aura)[0]["stacks"]
+        return dr.withered(tdr.AIL, tdr.AIL["rules"], [(inp, tdr.HIT)], dr.Scenario(enemy_level=82, **kw), aura)[0]["stacks"]
     assert stacks(F(0)) == 2 and stacks(F(4)) == 6 and stacks(F(9)) == 10 and stacks(F(4), withered=3) == 3
 
 
