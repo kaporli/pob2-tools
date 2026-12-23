@@ -4,7 +4,7 @@ Spec: `docs/specs/minion-score.md`. Steam build 27491293.
 
 | File | Kind | Made by |
 |---|---|---|
-| `snapshot.json` | client data, `catalog.minion_model/2` | `python -m pob2opt.catalog.minion_model --install <install> --tools <tools> --out snapshot.json` |
+| `snapshot.json` | client data, `catalog.minion_model/3` | `python -m pob2opt.catalog.minion_model --install <install> --tools <tools> --out snapshot.json` |
 | `exe-formulas.json` | static scan of the executable: the stats each registered minion formula loads, and the limits that take the temporary limit | `scripts/exe_minion_formulas.py` (`--check` compares) |
 | `open-units.json` | the units of the family no score counts as modeled, by stat, status and reason | `scripts/minion_units.py` |
 | `parity.json` | check against Path of Building 0.26.0 | `scripts/check_minion_score_pob.py` |

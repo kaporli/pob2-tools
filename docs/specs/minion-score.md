@@ -30,8 +30,8 @@ the player's part.
 
 ## Snapshot
 
-`catalog.minion_model/2` (`catalog/minion_model.py`, `docs/evidence/MINION-SCORE/snapshot.json`, build 27491293), digest
-`5722f27e00a7e11dd82c0a4a34d7b7907de8e5a7b58633defe9a20b5852acf62`: Character.ot revive times and presence radius, the numbers of eight
+`catalog.minion_model/3` (`catalog/minion_model.py`, `docs/evidence/MINION-SCORE/snapshot.json`, build 27491293), digest
+`114e8a8cd3e27e51773709c8ffad759b49a94ec5113021b9290487f72887617f`: Character.ot revive times and presence radius, the numbers of eight
 popups, the shade constants, the timing rows of the minions' own effects and of the command skills, and the minion and duration stats of 40 supports and the ids of all supports.
 
 ## Rules read from the executable

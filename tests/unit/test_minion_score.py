@@ -61,7 +61,7 @@ def read(skill, *stats, **kw):
 # ---- snapshot -------------------------------------------------------------------------------------------------------------------
 
 def test_the_snapshot_holds_the_client_values():
-    assert DIGEST == "5722f27e00a7e11dd82c0a4a34d7b7907de8e5a7b58633defe9a20b5852acf62"
+    assert DIGEST == "114e8a8cd3e27e51773709c8ffad759b49a94ec5113021b9290487f72887617f"
     assert MODEL["ot"] == {"global_resummon_time_ms": 7500, "global_companion_resummon_time_ms": 15000, "base_presence_radius": 40}
     assert MODEL["constants"] == {"BaseShadeLifetimeMs": 6000, "BaseMaximumNumberOfShadesLimit": 3}
     assert MODEL["popups"]["Shade"] == {"duration_s": 6, "limit": 3}  # the popup and the constants agree
@@ -270,7 +270,7 @@ def test_an_effect_with_its_own_base_damage_is_refused():
     assert out.status == "refused" and "not an effect of" in out.reasons[0]
     out = SCORER.score_minions(build(), ENEMY, ms.Scenario("RaiseHuskPlayer", 10, V + "Zombies/PlayerSummoned/PlayerSummonedHusk", count=1,
                                                            command="RaiseHuskTriggeredPoisonCloud"))
-    assert out.status == "refused" and "not a weapon attack" in out.reasons[0]
+    assert out.status == "refused" and "deals no damage" in out.reasons[0]
 
 
 # ---- counts, times and the enemy ------------------------------------------------------------------------------------------------
@@ -496,7 +496,8 @@ def test_every_claimed_skill_stat_moves_a_result():
 
 LINKED = json.loads((ROOT / "docs/evidence/MINIONS/links.json").read_text(encoding="utf-8"))["skills"]
 SUMMONS = [s["id"] for s in LINKED if s["summon"]]
-REACH = Reach(DATA, SUMMONS)
+LEFT_OUT = json.loads((ROOT / "docs/evidence/GEM-LEVELS/reach.json").read_text(encoding="utf-8"))["left_out"]
+REACH = Reach(DATA, SUMMONS, MODEL, LEFT_OUT)
 
 
 def test_a_stat_is_partial_while_a_kind_it_reaches_is_not_scored():
@@ -537,7 +538,7 @@ def test_the_status_rises_by_itself_when_the_last_kind_is_scored():
     zombie = DATA.variety(ZOMBIE).effects
     varieties = {k: dataclasses.replace(v, effects=zombie) for k, v in DATA.varieties.items()}
     skills = {k: dataclasses.replace(s, variety=DATA.variety_of(k) or ZOMBIE) for k, s in DATA.skills.items()}
-    done = Reach(dataclasses.replace(DATA, varieties=varieties, skills=skills), SUMMONS)
+    done = Reach(dataclasses.replace(DATA, varieties=varieties, skills=skills), SUMMONS, MODEL, LEFT_OUT)
     for stat in ("minion_damage_+%", "minion_maximum_life_+%", "minion_resummon_speed_+%", "companion_damage_+%", "minion_skill_gem_level_+"):
         assert done.status(stat) == ("modeled", ""), stat
     assert done.status("minion_damage_+%_per_rage", "modeled_declared", "declared") == ("modeled_declared", "declared")
