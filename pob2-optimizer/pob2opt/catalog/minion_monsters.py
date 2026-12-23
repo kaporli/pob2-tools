@@ -8,10 +8,11 @@ tamed beast or a bound undead has the life, defences and own stats of the declar
 * MonsterVarieties.MonsterCategory: a tamed monster is of the category the client text of the capture skill names.
 * TotemDefenderVarieties: the monsters of Ancestral Spirits, with a weight. Characters.DeadRinger: one monster per class. SpectreOverrides: the
   monster that is summoned for a bound one.
-* A monster's own stats: its Mods and Special_Mods, the modifier of its first stance (Mods2) and the Stats blocks of its .ot file and the files
-  that one extends. What another stance changes is in `stances`: the score names it and does not read it. A stat that touches neither
+* A monster's own stats: its Mods and Special_Mods and the Stats blocks of its .ot file and the files that one extends. What a stance (Mods2)
+  changes is in `stances`: the score names it and does not read it. A stat that touches neither
   life nor defences (`OTHER`) is left out here; what is kept is read or refused by `combat.minion_own`.
-* A monster whose object file the client does not have cannot be shown by it: it is left out and named in `no_object_file`.
+* The object file is the one BaseMonsterTypeIndex names, else the one of the monster's own id (`_object`). A monster with neither is left out and
+  named in `no_object_file`.
 * Mods whose id starts with PlayerMonster: the versions of the rare monster modifiers a captured monster keeps (at most `KEPT`, client text).
 """
 from __future__ import annotations
@@ -32,7 +33,7 @@ KEPT = 4
 MOD_PREFIX = "PlayerMonster"
 STAT_SLOTS = 8
 MOD_COLUMNS = ("Mods", "Special_Mods")  # the lists the monster loader (0x21f4d20) walks, whole
-STANCES = "Mods2"  # one modifier per stance, in order: a list can hold the same one twice, so it is never a sum. The first is the stance it starts in
+STANCES = "Mods2"  # one modifier per stance, in order: a list can hold the same one twice, so it is never a sum
 EMPTY_COLUMNS = ("Part1_Mods", "Part2_Mods", "Endgame_Mods")  # of parts of the campaign; no monster has one
 SCALING = "additional_life_scaling_index"  # names a row of AdditionalLifeScaling, which names a table of life percents per level
 TABLES = (
@@ -173,6 +174,12 @@ def _kept(own, scaling):
             if k not in OTHER and not (k == SCALING and not isinstance(v, list) and v in scaling)]
 
 
+def _object(row, files):
+    """The path of the monster's object file: the base one, or that of its own id when the client has no base file."""
+    base, own = (row[c].lower() + ".ot" for c in ("BaseMonsterTypeIndex", "Id"))
+    return own if files.get(base) is None else base
+
+
 def _type(t, row):
     """[armour, evasion, Energy Shield from life, damage spread, damage ignores attack speed, resistances] of a MonsterTypes row."""
     m = t["MonsterTypes"][row]
@@ -198,21 +205,21 @@ def build(t, files):
     types, owns, monsters, missing, stances = {}, {}, [], [], []
     for i in wanted(t):
         r = rows[i]
-        own = ot_stats(files, r["BaseMonsterTypeIndex"].lower() + ".ot")
+        own = ot_stats(files, _object(r, files))
         if own is not None:
             own = {k: v for k, v in own.items() if base.get(k) != v}
             if any(r[c] for c in EMPTY_COLUMNS):
                 raise ValueError(f"{r['Id']}: a modifier of one part of the campaign, which nothing reads")
-            for m in [m for c in MOD_COLUMNS for m in r[c]] + r[STANCES][:1]:
+            for m in [m for c in MOD_COLUMNS for m in r[c]]:
                 for stat, value in _mod_stats(t["Mods"][m], stats):
                     own[stat] = own[stat] + value if isinstance(own.get(stat), int) and isinstance(value, int) else value
         if own is None:
             missing.append(r["Id"].removeprefix(ROOT_ID))
             continue
         kept = _kept(own, scaling)
-        later = sorted({k for m in r[STANCES][1:] for k, _ in _kept(dict(_mod_stats(t["Mods"][m], stats)), scaling)})
-        if later:
-            stances.append([r["Id"].removeprefix(ROOT_ID), later])
+        changed = sorted({k for m in r[STANCES] for k, _ in _kept(dict(_mod_stats(t["Mods"][m], stats)), scaling)})
+        if changed:
+            stances.append([r["Id"].removeprefix(ROOT_ID), changed])
         key = content_hash(kept)
         owns.setdefault(key, (len(owns), kept))
         kind = json.dumps(_type(t, r["MonsterType"]))
@@ -251,7 +258,9 @@ def capture(install, tools):
         seen.update({p: got[3]["files"].get(p) for p in paths})
         return got[3]["contents"]
 
-    files = read_ot(read, [BASE, *(t["MonsterVarieties"][i]["BaseMonsterTypeIndex"].lower() + ".ot" for i in wanted(t))])
+    rows = [t["MonsterVarieties"][i] for i in wanted(t)]
+    files = read_ot(read, [BASE, *(r["BaseMonsterTypeIndex"].lower() + ".ot" for r in rows)])
+    files = {**read_ot(read, [p for p in (_object(r, files) for r in rows) if p not in files]), **files}
     return {**build(t, files), "sources": {"steam_build": steam, "tools": versions, "schema_sha256": digest, "files": raw["files"],
                                            "bundles": raw["bundles"], "object_files": [len(files), content_hash(seen)]}}
 
@@ -266,7 +275,7 @@ class Monsters:
     totem_defenders: dict  # id -> weight
     dead_ringers: dict  # class name -> id
     kept_mods: dict  # modifier id -> ((stat, value), ...)
-    stances: dict  # id -> own stats that a stance other than the first changes
+    stances: dict  # id -> own stats that a stance changes
 
     def choices(self, skill):
         """The monsters a summon skill (`minion_stats.Skill`) can have when the client names none for it; () when it does or no rule is known."""

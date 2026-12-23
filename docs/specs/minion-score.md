@@ -16,7 +16,7 @@ listed twice, is refused; one with no stat the score reads is named in `notes`. 
 
 The client names the variety of 46 of the 62 summon skills (docs/specs/minions.md). 28 of the 49 kinds a player can get deal damage the score
 reads with nothing declared, and the Water Djinn does with a declared command. The others get life, survival, limit and times but no dps.
-A skill whose monster is a choice takes only a monster the client allows: Summon Spectre one of 1654, Summon Beast a beast, Soul Crystal an undead,
+A skill whose monster is a choice takes only a monster the client allows: Summon Spectre one of 1656, Summon Beast a beast, Soul Crystal an undead,
 Ancestral Spirits one of four; Dead Ringer takes the one of the class. The survival of every one of them is scored, its damage is not. Without a variety the result still holds the damage, attack speed and life factors, the revive time, the limit, the duration, the shades and
 the player's part.
 
@@ -37,7 +37,7 @@ the player's part.
 popups, the shade constants, the base damage of the minions' spells, the command skills of each summon gem, the minions without an AI, the timing rows of the minions' own effects and of the command skills, and the minion and duration stats of 40 supports and the ids of all supports.
 
 `catalog.minion_monsters/1` (`catalog/minion_monsters.py`, `docs/evidence/MINION-MONSTERS/snapshot.json`), digest
-`66bb8d60854c6e879af9f4f47c78b1f5a49114a0fb5390e80ad58a10f9f8bf10`: the monsters above with their life, defences and own stats, the modifiers a captured monster can keep.
+`76a3e7d418650782ffacfa17184ed281159ca5af659f22d36453f4b3e677e06f`: the monsters above with their life, defences and own stats, the modifiers a captured monster can keep.
 
 ## Rules read from the executable
 
@@ -124,13 +124,14 @@ Base armour, evasion and the Energy Shield a type takes out of its life: `catalo
     within each effect's own limit, the minions' time and the player's time: every corner of these limits is tried, and with ailments or debuffs the best
     corners are improved further. So more cooldown recovery or speed never lowers the dps. With `force_command` each command is used as often as the ones before
     it allow, in the best order; a command that gets no time is named in the notes.
-19. A monster is scored in its first stance (`Mods2`, one modifier per stance). Another stance of 45 monsters changes damage taken or block: the notes name it.
+19. A monster is scored without the modifier of a stance (`Mods2`, one per stance; the first changes nothing here). A later stance of 45 monsters changes damage taken, block or regeneration: the notes name it.
 20. A tamed beast or bound undead keeps the modifiers the player declares, at most four (client text). Those that are a skill of the monster, an aura for others or a
     stat the survival does not have are named and not read.
 21. The client's text gives totem life modifiers to the ancestral spirits. No function reads the stat that says so, so the modifiers join the minion's life pool, as
     `combat/deployables.py` reads them for a totem. Which of the four spirits comes is drawn with the weights of `TotemDefenderVarieties`: the monster is declared.
 22. Left out of a monster's survival and named in the notes: life leech of its attacks (11 monsters) and chaos damage that does not count double against Energy Shield (4).
     Energy Shield recharge is not modeled for any minion, so a shield that starts empty stays empty. Resistances that differ per tier (109 monsters, mostly bosses) use the first tier.
+    A captured rare monster may use another one: the client does not say what the tiers are.
 23. The Dead Ringer's file gives 1000 of each attribute. What its class would add (`starting_attribute_*`) is not in the monster's data: at most about 30 life of more than 2000.
 
 ## Coverage status
@@ -167,7 +168,7 @@ Hydra, Demon Magus, Spirit Vessel, the clone, the Dead Ringer, the Squire and th
 the stats, weapon and speed of a `Build`. It cannot take a minion as it is: it builds its pools from the class, the tree and the gear. It would need an entry that takes the
 gem's effect and the attacker's numbers (modifier rows, weapon or base damage, attack time, critical chance, level) apart from the build. The minion side is then
 `minion_mods.Mods` and the variety; the gems, their levels and supports, and for the companions the weapon, become inputs of `Scenario`. All seven kinds are in the way of the largest blocked
-sets, so no stat of them moves before all are scored, together with the damage of 1654 spectres.
+sets, so no stat of them moves before all are scored, together with the damage of 1656 spectres.
 
 ## Tests
 

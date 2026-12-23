@@ -55,9 +55,9 @@ def life(out):
 # ---- snapshot -------------------------------------------------------------------------------------------------------------------
 
 def test_the_snapshot_is_the_captured_one():
-    assert content_hash(RAW) == "66bb8d60854c6e879af9f4f47c78b1f5a49114a0fb5390e80ad58a10f9f8bf10"
-    assert (len(M.own), len(M.free), len(M.kept_mods)) == (1723, 1654, 113)
-    assert RAW["no_object_file"] == ["BloodClan/BloodClanVillager", "BeehiveBehemoth/FungusBehemothVine"]
+    assert content_hash(RAW) == "76a3e7d418650782ffacfa17184ed281159ca5af659f22d36453f4b3e677e06f"
+    assert (len(M.own), len(M.free), len(M.kept_mods)) == (1725, 1656, 113)
+    assert RAW["no_object_file"] == []
     with pytest.raises(ValueError, match="stale"):
         mo.load({**RAW, "own": []}, content_hash(RAW))
 
@@ -107,8 +107,8 @@ def test_the_tables_give_the_monsters_and_their_own_stats():
     ids = ["cannot_die", "monster_no_drops", "additional_life_scaling_index", "base_maximum_life"]
     tables = {
         "Stats": [{"Id": i} for i in ids], "MonsterCategories": [{"Name": "Beast"}, {"Name": "Undead"}],
-        "MonsterVarieties": [variety("A", mods=(0,), special=(1,), stances=(1, 4, 4)), variety("Gone"), variety("Closed", closed=True), variety("B", kind=None, mods=(2,)),
-                             variety("Totem", closed=True), variety("Ring", closed=True)],
+        "MonsterVarieties": [variety("A", mods=(0,), special=(1,), stances=(4, 4)), variety("Gone"), variety("Closed", closed=True), variety("B", kind=None, mods=(2,)),
+                             {**variety("Totem", closed=True), "BaseMonsterTypeIndex": "Metadata/Monsters/B"}, {**variety("Ring", closed=True), "BaseMonsterTypeIndex": "Metadata/Monsters/Lost"}],
         "MonsterTypes": [{"Armour": 10, "Evasion": 20, "EnergyShieldFromLife": 0, "DamageSpread": 30, "MonsterResistances": [0, 0], "BaseDamageIgnoresAttackSpeed": True}],
         "MonsterResistances": [{f"{e}{n}": [n, n + 1] if e == "Cold" else n for e in mo.ELEMENTS for n in range(1, mo.TIERS + 1)}],
         "Mods": [mod("M1", base_maximum_life=5), mod("M2", base_maximum_life=2, monster_no_drops=1), mod("M3", additional_life_scaling_index=6),
@@ -119,14 +119,16 @@ def test_the_tables_give_the_monsters_and_their_own_stats():
         "MinionType": [], "ActiveSkillType": [], "ActiveSkills": [], "GrantedEffects": [], **{name: [] for name, _ in mo.ART_TABLES}}
     base = mo.BASE.removesuffix(".ot") + ".ot"
     files = {base: ([], {"cannot_die": 0}), "metadata/monsters/a.ot": ([base], {"cannot_die": 1, "base_maximum_life": 1}),
-             **{f"metadata/monsters/{x}.ot": ([base], {}) for x in ("b", "totem", "ring")}, "metadata/monsters/gone.ot": None}
+             **{f"metadata/monsters/{x}.ot": ([base], {}) for x in ("b",)}, "metadata/monsters/gone.ot": None,
+             "metadata/monsters/lost.ot": None, "metadata/monsters/ring.ot": ([base], {"base_maximum_life": 4})}
     body = mo.build(tables, files)
     got = mo.load(body, content_hash(body))
     a, b = V + "A", V + "B"
     assert body["no_object_file"] == ["Gone"] and V + "Closed" not in got.own and got.free == {a, b}
-    assert got.own[a] == (("base_maximum_life", 10), ("cannot_die", 1)) and got.own[b] == ()  # no drops; a scaling table without a percent
-    assert got.stances == {a: ("cannot_die",)}  # one modifier per stance: only the first is on it
+    assert got.own[a] == (("base_maximum_life", 8), ("cannot_die", 1)) and got.own[b] == ()  # no drops; a scaling table without a percent
+    assert got.stances == {a: ("cannot_die",)}  # one modifier per stance: never a sum
     assert got.categories[a] == "Beast" and got.categories[b] is None
+    assert got.own[V + "Ring"] == (("base_maximum_life", 4),)  # its base file is not in the client: the one of its own id
     v = got.varieties[a]
     assert (v.life_multiplier, v.damage_multiplier, v.attack_speed, v.armour, v.evasion, v.damage_spread) == (100, 90, 1500, 10, 20, 30)
     assert v.ignores_attack_speed and dict(v.resistances)["cold"][:2] == (2, 4)
@@ -264,10 +266,10 @@ def test_protection_that_is_not_read_is_named():
     assert any("lasts longer than this: leech" in n for n in minion("SummonSpectrePlayer", leech).notes)
 
 
-def test_a_monster_with_stances_is_scored_in_its_first():
+def test_a_monster_with_stances_is_scored_without_one():
     praying = V + "BloodBathers/BloodBatherMace/BloodBatherMace"
     assert M.own[praying] == () and M.stances[praying] == ("base_damage_taken_+%",)
-    assert any("first stance" in n and "base_damage_taken_+%" in n for n in minion("SummonSpectrePlayer", praying).notes)
+    assert any("without a stance" in n and "base_damage_taken_+%" in n for n in minion("SummonSpectrePlayer", praying).notes)
 
 
 def test_resistances_that_differ_per_tier_are_named():
@@ -321,6 +323,13 @@ def test_increased_life_makes_the_squire_tankier_instead():
     a, b = plain.minion["survival"]["taken_per_hit"], more.minion["survival"]["taken_per_hit"]
     assert b / a == pytest.approx(13 / 20)
     assert own.tankiness(-30, 100) == 130
+
+
+def test_the_squire_has_the_attributes_of_its_skill():
+    given = dict(dict(DATA.skill("SquireCompanionPlayer").level_stats)[10])["additional_all_attributes"]
+    out = minion("SquireCompanionPlayer", None)
+    base, _ = mn.base_pool(M.extend(DATA), SQUIRE, out.minion["level"])
+    assert given and life(out) == base + 2 * given
 
 
 def test_the_squire_wears_the_declared_equipment():

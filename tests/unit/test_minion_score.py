@@ -453,7 +453,7 @@ def test_it_needs_its_snapshots_and_changes_no_other_score():
 
 # ---- every claim moves a result --------------------------------------------------------------------------------------------------
 
-# No case declares a variety: the client's link gives it. A stat claimed modeled must move a result without any declared state, count,
+# The client's link gives the variety; a spectre's is an input of the build, as its gem is. A stat claimed modeled must move a result without any declared state, count,
 # enemy level, command or shades.
 CASES = [("SummonSkeletalFrostMagesPlayer", {"count": 2}), ("SummonSkeletalBrutesPlayer", {}), ("RaiseZombiePlayer", {}), ("WolfPackPlayer", {"count": 1}), ("SummonSkeletalWarriorsPlayer", {"count": 3}),
          ("SummonSkeletalSnipersPlayer", {"count": 3, "command": "GasShotSkeletonSniperMinion"}),

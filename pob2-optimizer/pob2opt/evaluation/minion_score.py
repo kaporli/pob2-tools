@@ -642,7 +642,7 @@ def _own(monsters, skill, scenario, variety, m, stats, notes):
     if any(len(set(tiers[:3])) > 1 for _, tiers in monsters.varieties[variety].resistances):
         notes.append(f"{variety}: its resistances differ per tier, whose meaning the client does not state; the first is read")
     if variety in monsters.stances:
-        notes.append(f"{variety}: scored in its first stance; another one changes " + ", ".join(monsters.stances[variety]))
+        notes.append(f"{variety}: scored without a stance; one changes " + ", ".join(monsters.stances[variety]))
     if monsters.keeps_mods(skill) and not scenario.kept_mods:
         notes.append("no kept_mods are declared: the monster is scored as one that was not rare")
     if scenario.kept_mods:
