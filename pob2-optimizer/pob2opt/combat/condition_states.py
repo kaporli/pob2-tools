@@ -27,6 +27,8 @@ from __future__ import annotations
 import math
 import re
 
+from . import conversion_states
+
 OPENING = re.compile(r"^for Opening Blows$", re.I)
 ENEMY_LIFE = re.compile(r"^against Enemies that are on (Full|Low) Life$|^against Enemies on (Low) Life$", re.I)
 SELF_AILMENT = re.compile(r"^while (?:you are )?(Ignited|Shocked|Chilled|Frozen)$|^while (Chilled or Frozen)$", re.I)
@@ -93,7 +95,7 @@ SCENARIO_STATES = (
     (re.compile(r"^for Spells which do not already consume Power Charges consume a Power Charge if able to$", re.I), "spell_power_charge",
      ("Spell",), "a Power Charge at the cast depends on the Power Charge economy with one consumed per cast (the charge model); "
                  "a Spell that already consumes Power Charges does not get it"),
-)
+) + conversion_states.STATES  # #376
 SCENARIO_COUNTS = (
     (re.compile(r"^for Every (?:(?P<n>\d+) )?Rage$", re.I), "rage", "Rage depends on the hits dealt and taken over time"),
     (re.compile(r"^per Combo consumed(?:, up to \d+%)?$", re.I), "combo", "Combo depends on the strikes landed and spent (the cap is applied to the row)"),
@@ -117,7 +119,7 @@ SCENARIO_COUNTS = (
      "the minions' missing Life: the minion model has no damage taken"),
     (re.compile(r"^for When you Shapeshift to Human form, per second you were Shapeshifted, up to a maximum of \d+%, for \d+ seconds$", re.I),
      "seconds_shapeshifted", "the seconds spent in a Shapeshift form before reverting are the rotation the player chooses"),
-)
+) + conversion_states.COUNTS  # #376
 WARD = re.compile(r"^while on (full|Low) Runic Ward$|^while (missing) Runic Ward$", re.I)
 # The stats of a build that reserve Mana in this client (docs/specs/condition-derivations.md, model choice 41): Heralds reserving 45% Mana (a
 # unique item mod) and Mana reserved when a hit takes Mana on Low Life (a disabled ascendancy's passive).
@@ -182,12 +184,12 @@ def classify(w):
         return ("derived", "ailment time", "ignite", 1)
     if WEAPONS.match(w):
         return ("derived", "gear", "weapons")
-    return None
+    return conversion_states.classify(w)
 
 
 def needs_mana_model(info):
     """True when the derivation reads the opt-in mana model (`ClientScorer(mana=True)`): without it the condition has no source."""
-    return info[1] == "skill cost" or (info[1] == "resource" and info[2] in ("full_mana", "not_low_mana")) or (
+    return info[1] == "skill cost" or conversion_states.needs_mana_model(info) or (info[1] == "resource" and info[2] in ("full_mana", "not_low_mana")) or (
         info[1] == "recent count" and info[2] == "mana_spent")
 
 
@@ -481,7 +483,7 @@ def _ignited_seconds(facts, rates):
 
 
 DERIVES = ("enemy life", "self ailment", "resource", "leech", "recent count", "scenario state", "declared count", "count", "skill cost",
-           "ward", "reservation", "flask", "ailment time")
+           "ward", "reservation", "flask", "ailment time") + conversion_states.DERIVES
 
 
 def derive(info, facts, rates, scenario, window_s):
@@ -532,4 +534,6 @@ def derive(info, facts, rates, scenario, window_s):
         if not m:
             return 0.0, "no source", {"note": "needs the mana model (ClientScorer(mana=True))"}
         return (1.0 if m.get("cost_resource") == "life" else 0.0), "sources", {"cost_resource": m.get("cost_resource")}
+    if family in conversion_states.DERIVES:
+        return conversion_states.derive(info, facts, rates)
     raise ValueError(f"unknown family {family}")

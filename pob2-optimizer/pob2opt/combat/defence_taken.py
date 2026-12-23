@@ -166,7 +166,7 @@ def split(rows, conditions=frozenset(), counts=None):
         if r["tags_required"] or r["keywords_required"] or r.get("weapon_class") or why:
             out.ignored.append((r["source"], r["name"], "conditional row" if not why else why))
             continue
-        v = r["value"] * factor
+        v = modifiers.times(r["value"], factor)
         kind = r["kind"]
         name = r["name"]
         ok = True
