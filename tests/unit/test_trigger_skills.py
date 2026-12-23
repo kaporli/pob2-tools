@@ -349,10 +349,11 @@ BLOCK, DODGE = "cast_on_block_gain_X_centienergy_on_block", "cast_on_dodge_roll_
 CHANNEL = "cast_while_channelling_gain_X_energy_per_second_while_channelling"
 SLING = "spellslinger_invocation_gain_X_centienergy_per_10ms_base_cast_time"
 BARRIER = "barrier_invocation_gain_1_energy_per_X_energy_shield_damage_taken_when_hit"
+MINION = "cast_on_minion_death_gain_1_energy_per_X_minion_relative_defensiveness_%"
 FLAT_TEXT = {BLOCK: ("{0} when you [Block|Block]", 100), DODGE: ("{0} per metre travelled", 100),
              CHANNEL: ("{0} per second while you are Channelling", 1),
              SLING: ("{0} per 0.1 seconds of base\\ntime", 1),
-             BARRIER: ("gain 1 [Energy] for each {0} lost", 1)}
+             BARRIER: ("gain 1 [Energy] for each {0} lost", 1), MINION: ("Gains 50 base [Energy] for a death", 1)}
 
 
 def flat(stat, value, meta="meta"):
@@ -364,7 +365,8 @@ def flat(stat, value, meta="meta"):
     return snap
 
 
-@pytest.mark.parametrize("stat,value,per_unit", [(BLOCK, 2500, 25), (DODGE, 200, 2), (CHANNEL, 60, 60), (SLING, 20, F(1, 5)), (BARRIER, 10, F(1, 10))])
+@pytest.mark.parametrize("stat,value,per_unit", [(BLOCK, 2500, 25), (DODGE, 200, 2), (CHANNEL, 60, 60), (SLING, 20, F(1, 5)), (BARRIER, 10, F(1, 10)),
+                                                  (MINION, 2, 50)])
 def test_a_flat_gain_is_per_unit_of_its_event_whatever_the_enemy(stat, value, per_unit):
     p = trg.plan(flat(stat, value), "meta", 1, [("ball", 1)])
     assert p.per_power == per_unit
@@ -400,6 +402,9 @@ def test_declared_energy_events_must_be_declared_and_cast_and_channel_come_from_
     assert "declare it" in go(flat(BLOCK, 2500)).reasons[0]
     assert go(flat(BLOCK, 2500), events={"block": 2}).trigger_rate == F(2, 4)  # 25 of 100 Energy a Block
     assert go(flat(DODGE, 200), events={"dodge_roll_metres": 5}).trigger_rate == F(10, 100)
+    assert "declare it" in go(flat(MINION, 2)).reasons[0]
+    died = [go(flat(MINION, value), events={"minion_deaths": rate}) for value, rate in ((2, 1), (2, 2), (4, 1))]
+    assert [o.trigger_rate for o in died] == [F(1, 2), 1, F(1, 4)] and died[1].triggered_dps == 2 * died[0].triggered_dps == 4 * died[2].triggered_dps > 0
     assert "not a Spell" in go(flat(SLING, 20, "invocation"), "invocation").reasons[0]
     assert "not Channelled" in go(flat(CHANNEL, 60)).reasons[0]
     tags = scorer.replay.skill_tags

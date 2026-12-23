@@ -1115,6 +1115,7 @@ def analyse(data, lex_version=2):
     trig_numbers, trig_partial = set(trig.get("numbers", ())), dict(trig.get("partial", {}))
     not_settled = lambda why: "modeled_declared" if why in triggers.DECLARED_REASONS else "partial"  # noqa: E731
     trig_flags, trig_partial_gems = set(trig.get("flags", ())), dict(trig.get("partial_gems", {}))
+    by_hand = scored_skills()[0] or ()
     for s in data["skills"]:
         fam, kind = skill_family(s["types"], s["stats"])
         if s["id"] in trig["skills"]:
@@ -1123,6 +1124,8 @@ def analyse(data, lex_version=2):
             kind = "hit"  # the opt-in deployables model scores the skill a totem or a trap uses
         elif kind != "hit" and s["id"] in tdone["skills"]:
             kind = "triggered"  # scored by the opt-in triggered skill model
+        elif kind == "delivery" and fam == "triggers and meta skills" and s["id"] in by_hand:
+            kind = "hit"  # used by hand and scored as any hit; what it also triggers is another skill
         elif s["id"] in fused:
             fam, kind = "", "hit"  # a delayed blast or a Detonator is a hit like any other (#333)
         per, first = [], len(units)
@@ -1564,7 +1567,7 @@ def live_pins(install, tools):
 def collect(install, tools):
     """Read the client with the engine's captures and reduce everything `analyse` needs. Returns a JSON-able dict."""
     from pob2opt.catalog import client_stats, gear, hit_supports as hs, keystones, passives, unique_jewels as unique_catalog
-    from pob2opt.catalog import empowering, triggered_effects
+    from pob2opt.catalog import empowering, event_effects, triggered_effects
     from pob2opt.catalog.passive_tree import UNUSED_PREFIX
     from pob2opt.combat import dot_rules, empower_claims, triggered_claims, triggers
     from pob2opt.chayula.client import read_files, read_tables
@@ -1698,7 +1701,7 @@ def collect(install, tools):
     return {"schema": SCHEMA, "pins": pins, "excluded_mod_domains": {str(k): v for k, v in sorted(excluded.items())},
             "triggers": triggers.modeled(got["triggers"]), "conversion_supports": conversion_supports, "stats": text_stats, "skills": skills, "supports": supports, "mods": mods,
             "nodes": nodes, "keystones": ks, "deployables": deployed, "auras": aura_collect(install, tools),
-            "triggered": triggered_claims.modeled(triggered_effects.capture(install, tools)),
+            "triggered": triggered_claims.modeled(event_effects.joined(triggered_effects.capture(install, tools), event_effects.capture(install, tools))),
             "empowering": empower_claims.modeled(empowering.capture(install, tools)),
             "dot_rules": dot_rules.collect(inputs),
             "debuffs": debuff_collect(install, tools), "support_effects": support_collect(install, tools),

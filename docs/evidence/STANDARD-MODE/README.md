@@ -1,6 +1,6 @@
 # Standard mode (#388): evidence
 
-Spec: `docs/specs/standard-mode.md`. Main b2c2b153, Steam build 27491293. From the repository root, `PYTHONPATH` = `pob2-optimizer` and `scripts`:
+Spec: `docs/specs/standard-mode.md`. Main a1ca3399, Steam build 27491293. From the repository root, `PYTHONPATH` = `pob2-optimizer` and `scripts`:
 
 ```
 python scripts/check_standard_mode.py --install <PoE2 Steam dir> --tools <client tools> --causes --stats --json docs/evidence/STANDARD-MODE/reference.json
@@ -46,9 +46,11 @@ The other 12:
 | `def_immunities` | EHP | 837.5 | 907.5 | 837.5 | `ascendancy`. Was ok, now a mismatch, see below |
 | `bow_shot_aspd_crit`, `lightning_arrow_phys_lightning` | | scored | refused | | `item_properties`: the bow needs 31 Dexterity, the character has 15. Not possible in the game |
 
-`def_immunities` is the one scenario that was ok and now differs. Node 25438 has 200 of `base_physical_damage_reduction_rating_no_display`, a stat without a text, and the
-character wears no body armour. The ascendancy rules read it as flat armour of a node without that condition (`docs/specs/ascendancy-rules.md`, exe 0x2729052). The
-other stat of the node does ask for a body armour. The function was not read again here. If the armour asks for one too, this EHP is too high.
+`def_immunities` is the one scenario that was ok and now differs: 907.5 is what the client data gives. Node 25438 has two stats. The first,
+`body_armour_grants_unaffected_by_damaging_ailments`, asks for a body armour. The second, `base_physical_damage_reduction_rating_no_display` with 200, has no text of
+its own. Its text is on the root of the twelve connected nodes, 9988 (`connected_notables_grant_armour_display`, 200): Armour for each connected notable that is
+allocated, without a word on a body armour. The function that sums flat armour reads the stat (index 0x5f08, exe 0x2729052) with no test before it but the one for a
+value it already has. The PoB record of the scenario gives the node no armour, and its total is 0. The scenario takes the node without its root, which the game does not allow.
 
 `check_client_score.py` in the standard mode gives the standard digest and fails on three scenarios, `def_immunities` and the two bows: they are not on its list of known causes.
 
@@ -103,14 +105,14 @@ before the others see it: item properties, socketables, Mage's Legacy).
 
 `units.json` is the output of `python scripts/check_second_options.py --install <PoE2 Steam dir> --tools <client tools> --json docs/evidence/STANDARD-MODE/units.json`
 (under a minute; a new pin needs it again, a unit test checks that). It scores, in the standard mode, a build with and without each stat that was partial for a second option: 17 mod and node stats and 129 own stats of
-41 skills move a score, 44 move none. It also names the skills that the mode never scores without a gap. Every unit that goes up was run this way, not a sample. Rule: `docs/specs/standard-mode.md`. On the collection of main b2c2b153:
+41 skills move a score, 44 move none. It also names the skills that the mode never scores without a gap. Every unit that goes up was run this way, not a sample. Rule: `docs/specs/standard-mode.md`. On a new collection of main a1ca3399:
 
 | | Units | |
 |---|---|---|
 | up | 142 | 85 to modeled, 57 to modeled_declared |
 | down to partial | 224 | of 34 of the 38 skills with a gap; the other 4 had no modeled unit |
-| modeled | 12663 to 12596 of 28867 | 43.87% to 43.63% |
-| modeled_declared | 1313 to 1298 | |
+| modeled | 12673 to 12606 of 28867 | 43.90% to 43.67% |
+| modeled_declared | 1371 to 1356 | |
 
 Up, by model: movement 57 (declared, the player's route is), skill geometry 23, open skills 17, mana 11, conditions 11, marks 9, held buffs 8, damage conversion 2,
 glancing blows 2, damage taken over time 1, client rules 1.
@@ -121,15 +123,28 @@ Still partial although a second option is named in the reason, because the reaso
 use only; a report field (timing); a declared kill rate or presence; Mana that reaches the survival only through Mind Over Matter. 13 units of the opened grenade and
 spear skills are partial with "only with open_skills on" alone: their stat moved no score or was not tried (ailment chances and multipliers, projectile counts).
 
+## Triggered skills, heralds and event skills (#438)
+
+The mode holds the joined snapshot, 169 skills. With the snapshot of `check_triggered_skills.py` each skill was scored with its own scorer and with the standard one: both
+score the same 92 and refuse the same 77. Before a fix the mode refused four of them, the two heralds of ice and thunder and their unique versions: the open skills rules
+asked when their later stat set hits, which the trigger answers. 50 of the 92 differ in dps, by whole damage and by the three steps of Ice Strike as the source.
+
+`TriggeredHaemocrystalsPlayer` falls at some higher attack speeds, because the events that a cooldown lets through are counted in whole uses. The scorer of #438 has
+the same steps (436 dps at 180% speed, 350 at 200%); its check does not try those speeds. Open.
+
 ## Client build
+
+The mode reads 57 captures. 56 were given the build number of another client, one at a time, and `modes.standard` refused each time. The other one, the client constants,
+compares its hash while it reads. A kept capture is used only from the folder of the same build, index size and index time, and only with a pinned hash, so builds
+cannot mix.
+
 
 Every pin of the mode is of build 27491293. Steam queued build 27615557 on 2026-12-23, and the engine reads no client while an update is pending. The last
 runs therefore read a local copy of build 27491293. `check_item_properties_score.py` with its own scorer gives the same file on this branch and on main f6083475. The single
-model checks and the probe on equipped builds ran before the join with b2c2b153, `reference.json` and both digests after it.
+model checks and the probe on equipped builds ran before the join with b2c2b153, `reference.json`, both digests and the triggered skill check after the join with a1ca3399.
 
 ## Open
 
 * `global_always_hit` on a skill outside the block score and the triggered ones.
-* The armour of node 25438 without a body armour.
 * The 32 skills above, and the 717 refused ones.
 * A stat whose reason for partial names more than a second option, see the coverage map above.

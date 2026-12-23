@@ -45,6 +45,7 @@ A test compares the mode with the options and the snapshots `scripts/check_score
 | `coverage="defence-read"` and two weapons | refused | `coverage="settled"` |
 | `damage_conversion` and conditions | an error for a conversion per character level when the build declares any condition | the level is a count like the others |
 | `open_skills` and 32 skills the minimal scorer takes | refused | they keep a number with a gap, see below |
+| `open_skills` and a triggered skill or a herald with a weapon requirement | refused, because the rules asked when its later stat set hits | the trigger says when |
 
 `item_properties` and `spirit` refuse builds that the minimal scorer scores: a weapon whose attributes the character lacks, or minions without the Spirit
 for them. Those are rules of the game, not conflicts.
