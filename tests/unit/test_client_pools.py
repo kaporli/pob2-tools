@@ -37,6 +37,13 @@ def test_rows_that_are_not_read_stay():
     assert shares(*soulless, ("n", pools.MANA_FROM_LIFE, 360)) == {} and shares(*soulless)["cold"] == 10
 
 
+def test_a_condition_on_a_row_has_to_hold():
+    g = got(("a", pools.ALL, 5))
+    g.rows[0]["requires"] = ("on Low Life",)
+    assert pools.bypass(g, ()) == ({}, []) and len(g.rows) == 1
+    assert dict(pools.bypass(g, {"on Low Life"})[0]["bypass"])["fire"] == 5 and not g.rows
+
+
 def test_bypass_reaches_life_before_energy_shield_is_gone():
     # 100 fire with 25% bypass: 75 from Energy Shield, 25 from Life
     assert inc._reduce(500, 1000, {"fire": 100}, None, (("fire", 25),)) == (475, 925, 0)

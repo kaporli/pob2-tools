@@ -31,7 +31,7 @@ def bypass(got, conditions):
     refused = getattr(got, "refused", ())
     sided = {r["source"] for r in got.rows if r.get("stat") == MANA_FROM_LIFE} | {r[0] for r in refused if MANA_FROM_LIFE in r[1].split(",")}
     use = [r for r in got.rows if r.get("stat") in STATS and r["value"] and (r["stat"] != LOW or BELOW_HALF in conditions)
-           and r["source"] not in sided and (r["stat"] == LOW or not r.get("requires"))]
+           and r["source"] not in sided and (r["stat"] == LOW or all(c in conditions for c in r.get("requires") or ()))]
     if not use:
         return {}, []
     got.rows = [r for r in got.rows if not any(r is u for u in use)]

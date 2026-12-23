@@ -864,7 +864,7 @@ class DamageReplay:
             weapon_us = 0
         details = before = None
         support_rows = []
-        dm = None if req.distance is None else Fraction(req.distance) * 10
+        dm = None if req.distance is None or not (self._v3 or self.hit_rules) else Fraction(req.distance) * 10
         if dm is not None and (isinstance(req.distance, bool) or req.distance < 0 or dm.denominator != 1):
             raise ValueError("distance must be a nonnegative number of metres in tenths")
         cost_pct = req.cost_pct

@@ -3,6 +3,7 @@ import sys
 from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -14,7 +15,7 @@ import test_window as tw  # noqa: E402
 from hand_stat_text import entry  # noqa: E402
 from hit4_fixtures import passive_snapshot  # noqa: E402
 
-from pob2opt.combat import ascendancy as A, block, client_hits, client_pools as P, defence_taken, hit_taken, incoming as I, typed_hit  # noqa: E402
+from pob2opt.combat import ascendancy as A, block, client_hits, client_pools as P, defence_taken, incoming as I, typed_hit  # noqa: E402
 
 RULES = ta.RULES
 TEXT = {P.ALL: "{0}% of all damage goes past the shield", P.CHAOS: "{0}% of chaos goes past the shield", P.NEVER: "Nothing goes past the shield",
@@ -184,6 +185,15 @@ def test_double_damage_doubles_a_critical_hit_once():
     assert raw["physical"] == after["physical"] == 100 * average(F(19, 100), F(1, 100), F(3, 2)) * F(14, 10)
 
 
+def test_lucky_damage_double_critical_and_double_damage_count_once_each():
+    # 90 to 180 lucky: 150. Two critical rolls at 10%, bonus 150%, and 40% double damage
+    req = SimpleNamespace(enemy=tch.Enemy(), followups=(), supports=(), skill="s")
+    meta = {"prohibited": False, "offset_ms": 0}
+    crit = typed_hit.CritInput(100, F(19), F(5, 2), F(1), F(40))
+    got = typed_hit.resolve_hit(req, {"physical": (900_000, 1_800_000)}, (), {}, meta, (), crit, rules=RULES, lucky={"physical": 2})
+    assert dict(got.after)["physical"] == 150 * average(F(19, 100), F(1, 100), F(3, 2)) * F(14, 10)
+
+
 def test_off_leaves_every_stat_unread():
     on, off = tch.make(), tch.make(on=False)
     stats = (client_hits.DOUBLE_PER_STR, client_hits.DOUBLE_FULL_LIFE, client_hits.FAR_PENALTY)
@@ -198,5 +208,7 @@ def test_off_leaves_every_stat_unread():
 def test_the_two_block_models_round_a_projectile_alike():
     got = defence_taken.block_chances(defence_taken.Mitigation(block_base=15, block_projectile=5, block_inc=10), 75)[0]
     assert got == {"strike": 17, "projectile": 22}
-    text = block.__doc__
-    assert "rounded half away" in text and hit_taken.BYPASS == P.ALL
+    state = {"shield": False, "dual": False, "staff": False, "claws": False, "focus": False, "action": None}
+    inp = block.read([("t", "additional_block_%", 15), ("t", "additional_block_chance_against_projectiles_%", 5), ("t", "block_chance_+%", 10)],
+                     state, block.Scenario())
+    assert {k: block.block_chance(inp, state, k, None, 75)["chance"] for k in got} == got  # 16.5 and 22
