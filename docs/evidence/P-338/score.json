@@ -10,7 +10,7 @@
   "damage": "fa652e04435b2e0bb7bddfbce33711f0f4c02a3dfe04b449bcea739182d22161",
   "dreamers_wrath": "2317fb7d6dee5a16b0c29c5500d710b26449492be25a7058415cde059b8c7212",
   "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
-  "granted": "8a926262bd1e8795ffbc9ff187c0719c137cddd44a95a0a00786df40aa3a555c",
+  "granted": "e6696a551809ae83a245d23aba9367c90673e15bc02a951dee9003ed9986640a",
   "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
   "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
   "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
@@ -46,7 +46,7 @@
     "per_attack": "697/10",
     "per_second": "0"
    },
-   "digest": "1cc31933634ce3c55c37790629e6fe80f5957d0d16864a9893b9770916e7fd80",
+   "digest": "d6941c711c76209bba119b13a2ee29c33bf7758dee302e67ef9103449877b528",
    "explosion": {
     "base_crit_pct": "14",
     "chaos_per_decay": 1,
@@ -125,7 +125,7 @@
     "per_attack": "697/10",
     "per_second": "0"
    },
-   "digest": "6811c1f7b34933b30928a210bd48ccf0007653b27e3a038ed7e22749080c5a30",
+   "digest": "9da7c54ff3790e92dc3264eb259634736936cc69368d26379f244dce21e583bb",
    "explosion": {
     "base_crit_pct": "14",
     "chaos_per_decay": 1,
@@ -204,7 +204,7 @@
     "per_attack": "697/10",
     "per_second": "0"
    },
-   "digest": "7ce8208ad36a294d6708bea7a371b0e80befcf996c3976abd1aa003a7fdb6874",
+   "digest": "4b9e7ab37bb9f3239251c525dcf986f410b11f70bc7dc7684a64a38d564e6807",
    "explosion": {
     "base_crit_pct": "14",
     "chaos_per_decay": 1,
@@ -283,7 +283,7 @@
     "per_attack": "697/10",
     "per_second": "0"
    },
-   "digest": "73ddc4b181e2344970e82e80ee0731eeb86fd69f214c3f41cbd992467f10f3ea",
+   "digest": "c1a09f0f485dff95fe0ff9595dcb6bc7192685c15a185106b0e445839128ddb3",
    "explosion": {
     "base_crit_pct": "14",
     "chaos_per_decay": 1,
@@ -362,7 +362,7 @@
     "per_attack": "697/10",
     "per_second": "0"
    },
-   "digest": "51d8454dc982f252098c6dd77c6d5712a199ef7af8d6f64a35825de56763b824",
+   "digest": "7b686cd24d75bca3cf7aafd59551a0fc02799286e0b1ff5318972da7d21602d5",
    "explosion": {
     "base_crit_pct": "14",
     "chaos_per_decay": 1,
@@ -441,7 +441,7 @@
     "per_attack": "779/10",
     "per_second": "0"
    },
-   "digest": "74366d1a9d2ad7a57b4c5a7e79b8f1b7eb0c818f0fef23dd80dd946ce4641641",
+   "digest": "5d4dba8c7440701738aeab70b51d64ba82a081900b796a38f6343d155518f688",
    "explosion": {
     "base_crit_pct": "14",
     "chaos_per_decay": 1,
@@ -526,7 +526,7 @@
     "per_attack": "697/10",
     "per_second": "0"
    },
-   "digest": "26a97ddb0e42a48150876fa6415822848a782e141e5ecac16420046c116bf348",
+   "digest": "4bd8c8acec01935d673516883283abbedb814214e49955bf16b07d4c65fe86b0",
    "explosion": {
     "base_crit_pct": "14",
     "chaos_per_decay": 1,
@@ -611,7 +611,7 @@
     "per_attack": "697/10",
     "per_second": "0"
    },
-   "digest": "de29a04a60dc4e8e07e2fc4ba253405444f91d6e4cd5daadc7c8cea4847ae740",
+   "digest": "605ad977fd70eaae44011c5502bec2b1a706cd1572820d8a49dc291dcd978465",
    "explosion": {
     "base_crit_pct": "14",
     "chaos_per_decay": 1,
@@ -696,7 +696,7 @@
     "per_attack": "46699/500",
     "per_second": "0"
    },
-   "digest": "b236677df07f752ebe455956476be28e9198ee16117c220ad75dd86a0a4d480e",
+   "digest": "795715eafd6bf826419a530a46d35dff3fa25b6adf7e7bc6fb8feefd0138bc78",
    "explosion": {
     "base_crit_pct": "14",
     "chaos_per_decay": 1,
@@ -803,7 +803,7 @@
     "per_attack": "2091/20",
     "per_second": "0"
    },
-   "digest": "1c262b72418971be358be4695c9be6c86d901bed17626886f95a88e331c72fc3",
+   "digest": "5943f1bf35aa0862e3d863b64a83d50f39fbcef60044e41a384736f3c9eb7c6f",
    "explosion": {
     "base_crit_pct": "14",
     "chaos_per_decay": 1,
@@ -887,7 +887,7 @@
     "per_attack": "697/10",
     "per_second": "939/20"
    },
-   "digest": "1706dc155cfa344c87a13a0110ef5bd6e4b30b7ba4d15eb830c066b394d66bca",
+   "digest": "e4bee1529cdb7a3fe5b2d01a50f3c08719a885f7b5b17e058c4fd8374f820411",
    "explosion": {
     "base_crit_pct": "14",
     "chaos_per_decay": 1,

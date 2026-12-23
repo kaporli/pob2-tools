@@ -228,11 +228,12 @@ def main(argv=None):
     ap.add_argument("--allow", action="append", metavar="NAME=CAUSE", help="more scenarios with a known cause")
     ap.add_argument("--supports", choices=("v3",), default="v3", help="support catalog (v3: typed-hit/8; pass its damage hash)")
     ap.add_argument("--enemy-check", action="store_true")
+    ap.add_argument("--hit-rules", action="store_true", help="with the client's hit rules (#388), whole damage among them")
     ap.add_argument("--json", type=Path, help="write the rows here")
     args = ap.parse_args(argv)
     hashes = {k: getattr(args, k + "_hash") for k in HASH_KEYS}
     check_scorer_options.memoize()  # the option check at the end reuses the captures
-    scorer = cs.from_client(args.install.resolve(), args.tools.resolve(), hashes, supports=args.supports)
+    scorer = cs.from_client(args.install.resolve(), args.tools.resolve(), hashes, supports=args.supports, hit_rules=args.hit_rules)
     s = scorer.snapshots
     world = v4.make_world(s["costs"], s["profiles"], s["damage"], s["passives"], s["gear"])
     rewards = {"pob": POB_DEFAULT_REWARDS, "none": None, "all": "all"}[args.rewards]

@@ -200,6 +200,25 @@ def test_a_base_damage_hit_refuses_without_a_base():
         replay.unweighted_hit(HitRequest(0, "fire", 1, "t"))
 
 
+def test_whole_damage_rounds_the_explosion_not_the_damage_of_one_decay():
+    from types import SimpleNamespace
+
+    from pob2opt.combat.client_hits import whole
+    from pob2opt.evaluation.dreamers_wrath_score import _per_decay
+
+    def explode(n):  # 50% more than one chaos damage per Decay, in whole numbers
+        lo, hi = (x / 10_000 for x in whole({"chaos": (n * 15_000, n * 15_000)})["chaos"])
+        return SimpleNamespace(after=(("chaos", (lo + hi) / 2),), ranges=(("chaos", lo, hi),))
+    one = explode(1)
+    assert dict(one.after)["chaos"] == 2  # 1.5 alone would be 2
+    damage, ranges = _per_decay(explode, one, 70, True)
+    assert damage == F(3, 2) and ranges == (("chaos", F(3, 2), F(3, 2)),)
+    # 70.25 Decay on average: 105 at 70 and 107 (106.5) at 71
+    assert _per_decay(explode, one, F(281, 4), True)[0] * F(281, 4) == F(3, 4) * 105 + F(1, 4) * 107
+    assert _per_decay(explode, one, F(1, 2), True)[0] == 2  # half of the uses consume one Decay, the others nothing
+    assert _per_decay(explode, one, 70, False) == (2, one.ranges) and _per_decay(explode, one, 0, True)[0] == 2
+
+
 # ---------------------------------------------------------------- the client (opt-in)
 
 EVIDENCE = ROOT / "docs" / "evidence" / "P-338" / "score.json"

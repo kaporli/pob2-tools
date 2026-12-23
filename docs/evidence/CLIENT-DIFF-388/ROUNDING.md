@@ -1,7 +1,8 @@
 # Rounding (#388)
 
-The 45 scored cases of the default parity check, run once per variant with the rule patched in memory. None of them is applied:
-they change default scores. The first two move no case of the check, the third changes the digest.
+The 45 scored cases of the default parity check, run once per variant with the rule patched in memory. The third
+is part of `hit_rules` (`combat/client_hits.py`, `whole`): without that option the digest is unchanged, and
+`scripts/check_client_score.py --hit-rules` gives the scores with it. The first two move no case of the check.
 
 | Variant | Client function | Cases that move | Digest |
 |---|---|---|---|

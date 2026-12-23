@@ -26,6 +26,7 @@ words. Code: `combat/client_rules.py`, `combat/rage.py`, `combat/impale.py`, `co
 | Impale magnitude: min(Impales extracted in 8 s x value, 40) is added to the increased magnitude | 0x27b9980 | not read | 5 extracted at 5%: +25%; the expectation of the minimum, 20 even chances at 4%: +36.5%, not +40% |
 | A weapon that rolls its critical chance twice (`hit_rules`): 1 - (1 - p)^2; off when the chance cannot be rolled again | 0x2743980 | one roll | 10% to 19% |
 | Both rolls critical (`hit_rules`): p^2, the bonus counts twice | 0x2743bd0 | not read | 10%, bonus 150: x1.15 to x1.30 |
+| Minimum and maximum of each damage type (`hit_rules`): whole numbers after every increase and multiplier, half away from zero, at least 0 | 0x2691a10 and siblings | not rounded | 16.95 to 33.9 is 17 to 34; `ROUNDING.md` |
 | Double damage (`hit_rules`): per 500 Strength, against Full Life, on the weapon against Chilled | 0x27bc7b0 | not read | an expected x2 at the chance, before mitigation |
 | Part of the damage bypasses Energy Shield (`hit_rules`): all types, Chaos, hits while Energy Shield is below half (declared), or none | 0x2791bb0, 0x2791c10, 0x2791dc0, 0x27920a0 | only in the opt-in ascendancy and hits taken scores | that share of each hit goes to Life in every count and timeline |
 | Accuracy at a declared distance (`hit_rules`): x (1 + p x (distance - 2 m) / 10 m) beyond 2 m, p = min(0, round(-90 x (100 + increased penalty) / 100)); two stats turn it off | 0x270ba20, 0x2755970, combat 0x2314e40 | not read | 7 m: x0.55, with 50% reduced penalty x0.775 |
