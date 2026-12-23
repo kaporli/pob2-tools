@@ -37,12 +37,18 @@ Model choices (also in docs/specs/curses-warcries.md):
 2. The Power counted is the Power of the declared enemies within the warcry's radius of the player (distance squared at most radius
    squared, radius units). The radius is the skill's `active_skill_base_area_of_effect_radius` scaled by the area increases as
    `combat.geometry_model.scale_radius` does.
-3. The chance of three more empowered attacks is taken as its expected value (3 x chance). A chance p not to count an empowered attack makes
-   E uses of the count E / (1 - p) empowered uses, the mean of the per-attack roll. A chance of 100% and a warcry with no cooldown and no
-   empowered use have no cycle and are refused.
+3. The three more attacks and the attacks that do not count are rolls: the cycle and its empowered uses are averaged over whole uses
+   (`combat.empowered_uses`). A count lasts at most for the whole uses the fight window has room for, which is what bounds one that is never spent (a
+   chance of 100%). A warcry with no cooldown that empowers nothing leaves no time for a use, so it is not used.
 4. Empowered attacks: `empowered_attack_damage_+%` is increased damage of the empowered uses; the warcry's own "Empowered Attacks Gain X% of
    damage as extra Fire / Chaos damage" is a gain-as row of those uses. Other effects of a warcry (buffs, debuffs, explosions, guard,
    rage, endurance charges) are not read and are listed.
+5. A warcry whose rotation scores below never using it is not used (`WarcryScore.used`), unless `Scenario.forced`. With E fixed the score is c + k / cycle, so the
+   shortest cycle that spends the empowered uses, or no use at all, is the best plan.
+6. Seismic Cry empowers slams only when an enemy in range is Heavy Stunned: declared (`Scenario.heavy_stunned`). Its aftershock hits the target.
+
+The empowered uses have no duration of their own in the client data: `base_skill_effect_duration` is the destabilise time of Infernal Cry and the link time of
+Whispers of the Damned by their texts, Seismic Cry has none, and no warcry has `base_osm_duration`, the time other empowering skills state (0x15f9370).
 """
 from __future__ import annotations
 
@@ -50,7 +56,7 @@ import struct
 from dataclasses import dataclass
 from fractions import Fraction
 
-from . import geometry_model
+from . import empowered_uses, geometry_model
 from .timing import _TICK_US
 
 SCHEMA = "combat.warcries/1"
@@ -76,8 +82,10 @@ EMPOWERED_INC = "empowered_attack_damage_+%"
 # The warcry's own gain-as of its empowered uses ("Empowered Attacks Gain {0}% of damage as extra Fire damage") -> conversion row name.
 GAIN = {"infernal_cry_exerted_attack_all_damage_%_to_gain_as_fire_%": "DamageGainAsFire",
         "dark_whispers_cry_gain_all_damage_%_as_chaos": "DamageGainAsChaos"}
+AFTERSHOCKS, AFTERSHOCK_FINAL = "seismic_cry_slam_skill_additional_aftershocks", "seismic_cry_slam_skill_aftershock_damage_+%_final"
+EMPOWERED_WORDS = "for Empowered Attacks"  # the wording of EMPOWERED_INC: the model adds the increase itself
 # Skill stats the model reads as numbers.
-SKILL_READ = (RADIUS, PER_X, CAP, MINIMUM, SKILL_EMPOWERS, *GAIN)
+SKILL_READ = (RADIUS, PER_X, CAP, MINIMUM, SKILL_EMPOWERS, *GAIN, AFTERSHOCKS, AFTERSHOCK_FINAL)
 
 
 def _f32(x):
@@ -95,20 +103,36 @@ def _trunc(x):
 
 @dataclass(frozen=True)
 class Scenario:
-    """warcry: (effect id, gem level) of the warcry the build uses. layout: the declared enemies (`combat.geometry.Layout`), positions in radius
-    units (ten per metre) with the player at `origin`. rarities: {place name: "normal" | "magic" | "rare" | "unique"} (an unnamed place is
-    normal). stats: extra (source, stat id, value) rows the build has (supports on the warcry, declared)."""
+    """warcry: (effect id, gem level) or (effect id, gem level, gem quality) of the warcry the build uses.
+    layout: the declared enemies (`combat.geometry.Layout`), positions in radius units (ten per metre) with the player at `origin`. rarities: {place name: "normal" | "magic" | "rare" | "unique"} (an unnamed place is
+    normal). stats: extra (source, stat id, value) rows the build has (supports on the warcry, declared).
+    heavy_stunned: an enemy in range is Heavy Stunned at each use. forced: score the rotation also when it loses damage."""
 
     warcry: tuple
     layout: object = None
     rarities: dict = None
     origin: tuple = (0, 0)
     stats: tuple = ()
+    heavy_stunned: bool = False
+    forced: bool = False
 
 
 def _sum(rows, name):
     got = [r for r in rows if r[1] == name]
     return sum(v for _, _, v in got), got
+
+
+def with_quality(stats, per_quality, quality):
+    """The skill's stats with those of its gem quality: thousandths of the value per percent of quality, cut to whole."""
+    if type(quality) is not int or quality < 0:
+        raise ValueError("gem quality must be a whole percent, zero or more")
+    return {**stats, **{s: stats.get(s, 0) + int(Fraction(v * quality, 1000)) for s, v in per_quality.items() if int(Fraction(v * quality, 1000))}}
+
+
+def aftershocks(stats, own_final=0):
+    """The damage the additional aftershocks of an empowered slam add, as a share of the slam's (`own_final`: the slam's own final aftershock damage)."""
+    n = stats.get(AFTERSHOCKS, 0)
+    return n * Fraction(100 + stats.get(AFTERSHOCK_FINAL, 0), 100) * Fraction(100 + own_final, 100)
 
 
 def radius(stats, rows):
@@ -154,7 +178,8 @@ def scaled_power(p100, rows):
 
 
 def empowered(stats, rows, p100):
-    """(expected empowered uses of one warcry, its parts, rows read) by the client's count (0x1d9a290)."""
+    """(((attacks the count holds, probability), ...), its parts, rows read) by the client's count (0x1d9a290); see `combat.empowered_uses` for
+    the attacks that do not count (`parts["kept_chance"]`)."""
     own = stats.get(SKILL_EMPOWERS, 0)
     extra, used = _sum(rows, WARCRY_EMPOWERS)
     chance, got = _sum(rows, CHANCE_3)
@@ -169,17 +194,15 @@ def empowered(stats, rows, p100):
         if cap:
             p = min(p, cap * 100)
         term = (p // 100) // x
-    lucky = Fraction(3 * min(max(chance, 0), 100), 100)
-    parts = {"skill": own, "warcry_empowers": extra, "power_term": term, "chance_of_3_expected": lucky}
-    count = own + extra + term + lucky
+    lucky = Fraction(min(max(chance, 0), 100), 100)
+    parts = {"skill": own, "warcry_empowers": extra, "power_term": term, "chance_of_3_expected": 3 * lucky}
+    count = max(own + extra + term, 0)
+    counts = tuple((n, p) for n, p in ((count, 1 - lucky), (count + 3, lucky)) if p)
     keep, got = _sum(rows, KEEP)
-    if count and keep > 0:
-        if keep >= 100:
-            raise ValueError("no empowered attack is ever counted (chance of 100%): the rotation has no cycle")
-        parts["kept_chance"] = keep
-        count = count / Fraction(100 - keep, 100)
+    if keep > 0 and any(n for n, _ in counts):
+        parts["kept_chance"] = min(keep, 100)
         used += got
-    return count, parts, used
+    return counts, parts, used
 
 
 def use_us(cast_ms, rows):
@@ -219,40 +242,45 @@ def cooldown_us(cooldown_ms, stored, rows):
     return -(-cd * 100 // rec), rec, used
 
 
-def rotation(use_s, cooldown_s, count, rate):
-    """{cycle, empowered share, time share of the warcry}: choice 1. rate: main skill uses per second."""
+def rotation(use_s, cooldown_s, uses, rate):
+    """{cycle, empowered uses and share, time share of the warcry}: choice 1, averaged over `uses`, a distribution of `empowered_uses.attacks`
+    (or one certain number of uses). rate: main skill uses per second."""
     if rate <= 0:
         raise ValueError("the main skill has no use rate")
-    if not count and not cooldown_s:
-        raise ValueError("a warcry with no cooldown and no empowered use has no cycle")
-    attack_time = Fraction(count) / rate
-    cycle = max(Fraction(cooldown_s), Fraction(use_s) + attack_time)
+    uses = uses if isinstance(uses, tuple) else ((uses, Fraction(1)),)
+    count = empowered_uses.mean(uses)
+    cycle = empowered_uses.mean(uses, lambda n: max(Fraction(cooldown_s), Fraction(use_s) + Fraction(n) / rate))
     if cycle <= 0:
         raise ValueError("a warcry with no use time and no cooldown has no cycle")
-    uses = rate * (cycle - use_s)
-    share = Fraction(count) / uses if uses else Fraction(0)
-    return {"cycle_s": cycle, "empowered_share": min(share, Fraction(1)), "warcry_time_share": Fraction(use_s) / cycle,
-            "uses_per_cycle": uses}
+    total = rate * (cycle - use_s)
+    share = count / total if total else Fraction(0)
+    return {"cycle_s": cycle, "empowered_uses": count, "empowered_share": min(share, Fraction(1)), "warcry_time_share": Fraction(use_s) / cycle,
+            "uses_per_cycle": total}
 
 
 # ---------------------------------------------------------------------------------------------------------------- coverage claims
 
 READER = "warcry model (opt-in, score_warcry)"
-MELEE_ONLY = "read only when the main skill is a Melee Attack or Slam, the kind the warcry empowers"
-IN_RANGE = "read only through the declared enemies the radius takes in"
+SOME = "read for the count of Empowered attacks; what this warcry gives them is not scored"
+IN_RANGE = "declared: the enemies in range of the warcry and their rarity"
+STUNNED = "declared: the enemies in range of the warcry, their rarity, and that one is Heavy Stunned"
+DECLARED_REASONS = (IN_RANGE, STUNNED)
+AREA = "read for the enemies counted in range; what the warcry itself does to them (its hit, Destabilise, linked fates) is not scored"
 DECLARED = "a warcry's support: read only when declared in Scenario.stats"
 
 
-def claims():
-    """No stat is claimed as modeled: `score_warcry` scores only a main skill of the kind the warcry empowers (MELEE_ONLY)."""
-    return {}
-
-
-def partial_claims():
-    """{stat id: (reader, reason)} of the mod and passive stats `score_warcry` consumes. `empowered_attack_damage_+%` is consumed too but keeps
-    its status in the coverage map: other skills also empower attacks."""
-    return {**{s: (READER, MELEE_ONLY) for s in (POWER_INC, WARCRY_EMPOWERS, CHANCE_3, KEEP, MIN_POWER, BYPASS, "warcry_speed_+%", COOLDOWN)},
-            "warcry_skill_area_of_effect_+%": (READER, IN_RANGE)}
+def claims(skills):
+    """({stat id: reader}, {stat id: (reader, reason)}) of the mod and passive stats `score_warcry` consumes. They act on every warcry, so they are modeled when
+    what every warcry gives its Empowered attacks is scored and partial until then. skills: the collection's skills ({"id", "types", "stats"}); one the client
+    marks unused is not counted. The chance to keep the count also acts on the attacks other skills empower, some of which are refused (`combat.empower`).
+    `empowered_attack_damage_+%` is consumed too but keeps its status in the coverage map: other skills also empower attacks."""
+    cries = [s for s in skills if "Warcry" in s["types"] and not s.get("unused")]
+    refused = sorted(s["id"].removesuffix("Player") for s in cries if not any(x in s["stats"] for x in (*GAIN, AFTERSHOCKS)))
+    stats = (POWER_INC, WARCRY_EMPOWERS, CHANCE_3, MIN_POWER, BYPASS, "warcry_speed_+%", COOLDOWN, "warcry_skill_area_of_effect_+%")
+    why = f"scored for {len(cries) - len(refused)} of {len(cries)} warcries" + (f" (not {', '.join(refused)})" if refused else "")
+    if cries and not refused:
+        return {s: READER for s in stats}, {KEEP: (READER, "read for the warcries, not for every other skill that empowers attacks")}
+    return {}, {s: (READER, why) for s in (*stats, KEEP)}
 
 
 def support_claims():
@@ -261,7 +289,9 @@ def support_claims():
 
 
 def skill_claims(types, stats):
-    """({stat id: reader}, {stat id: (reader, reason)}) of a warcry's own stats; empty when its text states no empowered count of Power."""
+    """({stat id: reader}, {stat id: (reader, reason)}) of a warcry's own stats; empty when its text states no empowered count of Power. A
+    warcry whose empowered uses are scored (a gain, an aftershock) rests on declared enemies only (DECLARED_REASONS)."""
     if "Warcry" not in types or PER_X not in stats:
         return {}, {}
-    return {}, {s: (READER, IN_RANGE if s == RADIUS else MELEE_ONLY) for s in SKILL_READ if s in stats}
+    why = STUNNED if AFTERSHOCKS in stats else IN_RANGE if any(s in stats for s in GAIN) else SOME
+    return {}, {s: (READER, AREA if s == RADIUS and why != SOME else why) for s in SKILL_READ if s in stats}

@@ -10,7 +10,7 @@ The oracle compares the ailment layer, not the hit. Compared per row: shock chan
 magnitude factor (the skill's own bonus, read from PoB's unmodified row, is declared to the engine),
 freeze buildup per hit and freeze duration. Rows where the engine follows the client and PoB differs are listed as `differs`
 with the reason; they are not failures. The engine models what PoB has no row for (shock uptime, chill magnitude, downtime,
-electrocute buildup); those rows are not compared. PoB is a test oracle only and is run through the pob2-mcp engine class, never the MCP
+electrocute buildup); those rows are not compared. `TRIGGERS/parity.json` compares the Freeze rate. PoB is a test oracle only and is run through the pob2-mcp engine class, never the MCP
 server. Restart after about 12 loads.
 """
 import argparse
@@ -45,7 +45,6 @@ ROWS = {
 }
 # Rows where the client states a rule PoB does not follow (the engine follows the client).
 DIFFERS = {
-    "freeze_ailment_chance_increase": "the client's Ailment Application popup says modifiers to Ailment Application apply to Freeze buildup; PoB leaves them out",
     "chill_gate": "the client states a minimum chill of 30 percent (damage at 30 percent of the Ailment Threshold); PoB's gate is one percent of it",
 }
 KEYS = ("Speed", "HitChance", "CritChance", "CritMultiplier", "EnemyAilmentThreshold", "ShockChanceOnHit", "ShockChanceOnCrit",
@@ -105,7 +104,7 @@ def engine_side(snapshot, pob):
                       "magnitude_factor": p["ShockEffectMod"]}
         elif kind == "freeze":
             hit = hit_input(p, "freeze")
-            e = model.freeze(snapshot, inp, hit, scen)
+            e = model.buildup(snapshot, inp, hit, scen)[0]
             ours = {"buildup_per_hit_percent": float(e["buildup_per_hit_percent"]), "duration": float(e["duration_s"]) / 4}
             theirs = {"buildup_per_hit_percent": p["FreezeBuildupAvg"], "duration": p["FreezeDurationMod"]}
         else:
@@ -121,7 +120,7 @@ def engine_side(snapshot, pob):
 
 def main(argv=None):
     ap_ = argparse.ArgumentParser(description=__doc__)
-    ap_.add_argument("--snapshot", type=Path, required=True, help="catalog.elemental_ailments/1 JSON")
+    ap_.add_argument("--snapshot", type=Path, required=True, help="catalog.elemental_ailments/2 JSON")
     ap_.add_argument("--pob-root", default=str(Path(__file__).resolve().parents[2] / "p12-dev"))
     ap_.add_argument("--mcp", default=str(Path.home() / "PycharmProjects/pob2-mcp"))
     ap_.add_argument("--save-pob")

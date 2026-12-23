@@ -21,10 +21,10 @@ from pob2opt.combat.mitigation import Enemy  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
-TEXT = {hits.NO_REROLL: "Your Critical Hit Chance cannot be Rerolled",
-        hits.DOUBLE_PER_STR: "{0}% chance to deal Double Damage per 500 Strength",
-        hits.FAR_PENALTY: "{0}% increased penalty to [Accuracy] Rating at range", hits.FAR_NEVER: "You have no [Accuracy] Penalty at Distance",
-        hits.DOUBLE_FULL_LIFE: "Deal Double Damage to Enemies that are on Full Life"}
+TEXT = {hits.NO_REROLL: "No second roll of the critical chance",
+        hits.DOUBLE_PER_STR: "{0}% chance of twice the damage for each 500 Strength",
+        hits.FAR_PENALTY: "{0}% increased far penalty", hits.FAR_NEVER: "No far penalty",
+        hits.DOUBLE_FULL_LIFE: "Twice the damage against a full bar"}
 NODE = {s: 100 + i for i, s in enumerate(TEXT)}
 CRIT, STR = 200, 201
 
@@ -34,13 +34,13 @@ def scorer():
     return make()
 
 
-def make(implicit=None):
+def make(implicit=None, on=True):
     nodes = [(NODE[s], [(s, {hits.DOUBLE_PER_STR: 20, hits.FAR_PENALTY: -50}.get(s, 1))]) for s in TEXT] + [
         (CRIT, [("critical_strike_chance_+%", 100), ("base_critical_strike_multiplier_+", 50)]), (STR, [("base_strength", 1000)])]
     pas = passive_snapshot(*nodes, extra={s: entry(s, t, semantic=4) for s, t in TEXT.items()})
     gears = copy.deepcopy(gear2())
-    for mod, stat, text in (("Twice", hits.TWICE, "Bifurcates Critical Hits"),
-                            ("Chilled", hits.DOUBLE_CHILLED, "Attacks with this Weapon deal Double Damage to Chilled Enemies")):
+    for mod, stat, text in (("Twice", hits.TWICE, "Two critical rolls"),
+                            ("Chilled", hits.DOUBLE_CHILLED, "This weapon deals twice the damage to the chilled")):
         gears["mods"].append({"id": mod, "level": 1, "granted": False, "stats": [[stat, [1, 1]]]})
         gears["stat_text"].update(stat_text({stat}, {stat: entry(stat, text, local=True)}))
     args = list(damage(True))
@@ -52,6 +52,7 @@ def make(implicit=None):
         args[at + 1] = content_hash(args[at])
     engine = DamageReplay(*args, passives=(pas, content_hash(pas)), gear=(gears, content_hash(gears)), conversions=conversions2(),
                           class_base=class_with(camp.SNAPSHOT))
+    engine.hit_rules = on
     return cs.ClientScorer(engine, args[0], None, {"damage": "t"}, F(0))
 
 

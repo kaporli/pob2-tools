@@ -1,11 +1,13 @@
-"""Walk every classified stat downstream in the stat index (#374) and write docs/evidence/STAT-CLASSIFICATION/closure.json.
+"""Walk every classified stat downstream in the stat index (#374) and write the walk beside the index
+(stat-closure.json, with indices and addresses) and its ids to docs/evidence/STAT-CLASSIFICATION/closure.json.
 
     python scripts/stat_status_walk.py [--index stat_index.sqlite]
 
 For each stat of scripts/stat_status.json: the stats computed from it over any number of registration steps, the functions
 that read it or one of those, and the converter stats declared in stat_status_build.py. Every derived stat and function of a
 classified stat needs a verdict below, from reading the function; an unread one, or a verdict nothing uses, fails the run.
-Functions are read with runs/decomp.py. A verdict says the use is display, inventory, loot, art or sound, so no combat number.
+Functions are read with runs/decomp.py. A verdict says the use is display, inventory, loot, art or sound, so no combat number,
+or a flag without a number (`STOPS`).
 """
 import argparse
 import json
@@ -20,12 +22,18 @@ import stat_status  # noqa: E402
 import stat_status_build as build  # noqa: E402
 
 LINK = 1242292  # the calculation that returns 0
+# The walk stops at these derived stats: a yes or no that the engine applies itself. What they feed is not followed.
+STOPS = ("deal_no_damage",)  # no hit at all (catalog/no_damage.py)
 
 VERDICTS = {
     # skill panel damage lines, item and area property text
-    "display": "0xbfac00 0x6c83e0 0x2ac1af0",
+    "display": "0xbfac00 0x6c83e0 0x2ac1af0 0x275c4c0 0x275c6c0 0x275c770 0xba8850 0xbfd120",
     # inventory window and placing items in it
     "inventory": "0xa42920 0xa45a90 0xa48be0 0xa54670 0xa54950 0x198aed0 0x22caf40",
+    # which modifiers an item may take and how many
+    "crafting": "0x212c5e0 0x22e79d0 0x2b600b0 0x55ab60",
+    # whether a stat set deals damage at all: no number
+    "no hit": "0x2703bc0 deal_no_damage",
     # sound paths and events, talking item voice
     "sound": "0x192060 0x193860 0x194f30",
     # effect, model, animation, footprint and glow selection, and asset preload
@@ -46,10 +54,14 @@ virtual_ignite_visual_override virtual_impale_art_variation virtual_pinned_art_v
 virtual_power_siphon_skill_art_variation virtual_raise_zombie_skill_art_variation virtual_werewolf_skill_art_variation
 werebear_art_variation werewolf_art_variation"""
 
+# derived stats only the skill panel's damage lines read
+DERIVED_DISPLAY = """skill_show_average_damage_instead_of_dps display_hundred_times_damage_per_skill_use hundred_times_damage_per_second"""
+
 
 def verdicts():
     out = {x: kind for kind, ids in VERDICTS.items() for x in ids.split()}
     out.update({x: "art" for x in DERIVED_ART.split()})
+    out.update({x: "display" for x in DERIVED_DISPLAY.split()})
     return out
 
 
@@ -60,13 +72,16 @@ def walk(db, stat):
         raise ValueError(f"unknown stat id: {stat}")
     seen, readers = [stat], set()
     for x in seen:
+        if x in STOPS:
+            continue
         for t, calc in db.execute("select t.id, r.calc from stats a join inputs i on i.stat = a.idx join registrations r "
                                   "on r.id = i.reg join stats t on t.idx = r.stat where a.id = ? and r.effective", (x,)):
             if t not in seen:
                 seen.append(t)
     for x in seen:
-        readers |= {hex(f) for f, in db.execute(
-            "select r.func from refs r join stats s on s.idx = r.stat where s.id = ? and r.role != 'write'", (x,))}
+        if x not in STOPS:
+            readers |= {hex(f) for f, in db.execute(
+                "select r.func from refs r join stats s on s.idx = r.stat where s.id = ? and r.role != 'write'", (x,))}
         readers |= {hex(f) for f, in db.execute(
             "select r.calc from registrations r join stats s on s.idx = r.stat where s.id = ? and r.effective "
             "and r.calc not in (0, ?)", (x, LINK))}
@@ -92,7 +107,17 @@ def closure(db, data):
     if flagged - set(known) or set(known) - flagged:
         raise ValueError(f"unread: {sorted(flagged - set(known))}; verdicts nothing uses: {sorted(set(known) - flagged)}")
     out["verdicts"] = known
+    moved = [s for part in ("stats", "open") for s, e in data[part].items() if e["search"]["index"] != out[part][s]["index"]]
+    if moved:
+        raise ValueError(f"index does not match the stat index: {moved[:5]}")
     return out
+
+
+def committed(walk):
+    """The part of the walk the repository holds: ids only, no stat index numbers and no function addresses."""
+    return {"build": walk["build"],
+            "stats": {s: {"derived": w["derived"], "feeds": w["feeds"], "read": bool(w["readers"])} for s, w in walk["stats"].items()},
+            "open": {s: {"feeds": w["feeds"]} for s, w in walk["open"].items()}}
 
 
 def main(argv=None):
@@ -101,7 +126,9 @@ def main(argv=None):
     args = ap.parse_args(argv)
     db = sqlite3.connect(f"file:{args.index.as_posix()}?mode=ro", uri=True)
     out = closure(db, stat_status.read(stat_status.DATA))
-    stat_status.CLOSURE.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    local = args.index.parent.parent / "stat-closure.json"
+    for path, data in ((local, out), (stat_status.CLOSURE, committed(out))):
+        path.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(len(out["stats"]), "classified,", len(out["open"]), "kept open,", len(out["verdicts"]), "verdicts")
 
 

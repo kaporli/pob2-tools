@@ -14,7 +14,7 @@ import test_client_score as tcs  # noqa: E402
 from test_client_score import ALL_V3, attack_engine, build, profile, v3_entry  # noqa: E402
 
 from pob2opt.catalog import stun as catalog  # noqa: E402
-from pob2opt.combat import stun as model  # noqa: E402
+from pob2opt.combat import crowd_control as control, stun as model  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
@@ -175,8 +175,8 @@ def test_a_missing_level_is_refused():
 
 # ---- stun taken -----------------------------------------------------------------------------------------------------------------
 
-def taken(*pairs, life=1000, es=0, damage=None, rate=0, evade=0, melee=False, **kw):
-    return model.taken(SNAP, inputs(*pairs, **kw), life, es, damage or {"fire": 300}, rate, evade, melee)
+def taken(*pairs, life=1000, es=0, damage=None, rate=0, evade=0, melee=False, shield_pool=None, **kw):
+    return model.taken(SNAP, inputs(*pairs, **kw), life, es, damage or {"fire": 300}, rate, evade, melee, shield_pool)
 
 
 def test_the_threshold_is_life_with_flat_energy_shield_and_increased():
@@ -184,6 +184,13 @@ def test_the_threshold_is_life_with_flat_energy_shield_and_increased():
     assert taken(("stun_threshold_+", 100), ("stun_threshold_+%", 50))["threshold"] == 1650
     assert taken(("add_%_maximum_energy_shield_to_stun_threshold", 10), es=500)["threshold"] == 1050
     assert taken(("stun_threshold_based_on_energy_shield_instead_of_life", 1), es=400)["threshold"] == 400
+
+
+def test_the_energy_shield_share_of_the_threshold_is_rounded_and_can_come_from_mana():
+    row = ("add_%_maximum_energy_shield_to_stun_threshold", 25)
+    assert taken(row, life=1000, es=101)["threshold"] == 1025  # 25.25
+    assert taken(row, life=1000, es=102)["threshold"] == 1026  # 25.5
+    assert taken(row, life=1000, es=102, shield_pool=400)["threshold"] == 1100
 
 
 def test_chance_is_damage_over_threshold_with_the_monster_bonuses_and_a_minimum():
@@ -367,10 +374,12 @@ def test_a_row_with_another_unmet_condition_or_a_declared_state_is_left_alone():
 
 def test_the_coverage_claims_cover_the_vocabulary_and_name_what_is_only_partial():
     import coverage_map
-    modeled, partial = coverage_map.stun_claims()
-    assert set(modeled) | set(partial) == set(catalog.VOCAB) | set(model.STATE_STATS) and not set(modeled) & set(partial)
-    assert "stun_threshold_+%" in modeled and "hit_damage_pin_multiplier_+%" in partial
-    assert all(reason for _, reason in partial.values())
+    modeled, declared, partial = coverage_map.stun_claims()
+    first = set(catalog.VOCAB) | set(model.STATE_STATS)
+    assert set(modeled) | set(declared) | set(partial) == first | set(control.claims(coverage_map.skill_kind_counts()))
+    assert set(partial) == set(control.KIND) and not set(partial) & (set(modeled) | set(declared)) and not set(modeled) & set(declared)
+    assert {"stun_threshold_+%", "hit_damage_pin_multiplier_+%", control.IMMOBILISE} <= set(modeled) and control.PER_RAGE in declared
+    assert all(reason for _, reason in (*declared.values(), *partial.values()))
 
 
 def test_the_saved_reference_rows_agree_with_the_engine():

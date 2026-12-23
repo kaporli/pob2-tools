@@ -11,7 +11,6 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from ..catalog.client_constants import Constants
-from ..catalog.monster_scaling import rating
 from ..catalog.monster_stats import MonsterLevel
 from .incoming import Hit, TYPES
 from .mitigation import Enemy
@@ -61,9 +60,10 @@ def natural(levels, rules, level, resistances=()):
     return EnemyPreset(f"natural level {level}", levels[level], rules, tuple(resistances))
 
 
-def calculated(levels, rules, level, scaling, armour_ratio=0, evasion_ratio=0, resistances=()):
-    """`natural` with the armour and evasion the client calculates for a monster (#388, `catalog.monster_scaling`), not the columns of
-    DefaultMonsterStats. The ratios are the monster type's (`MonsterTypes.Armour`, `Evasion`). Opt-in: the pinned scores use `natural`."""
+def calculated(levels, rules, level, base_rules, armour_ratio=0, evasion_ratio=0, resistances=()):
+    """`natural` with the armour and evasion the client calculates for a monster (#388), not the columns of DefaultMonsterStats.
+    base_rules: `catalog.monster_base.load()`. The ratios are the monster type's (`MonsterTypes.Armour`, `Evasion`). Its Energy Shield share of
+    the life is not applied. Opt-in: the pinned scores use `natural`."""
     base = natural(levels, rules, level, resistances)
-    stats = replace(base.stats, armour=rating(scaling, "armour", level, armour_ratio), evasion=rating(scaling, "evasion", level, evasion_ratio))
+    stats = replace(base.stats, armour=base_rules.armour(level, armour_ratio), evasion=base_rules.evasion(level, evasion_ratio))
     return replace(base, name=f"calculated level {level}", stats=stats)

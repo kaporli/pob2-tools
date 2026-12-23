@@ -166,6 +166,15 @@ class MitigatedDefences(Defences):
     deflect_rolls: int = 0
     # #388 (`client_pools.bypass`): percent of the damage of a type that goes past Energy Shield.
     bypass: tuple[tuple[str, float], ...] = ()
+    # #381 (`combat.ascendancy`): armour counts `armour_factor` times; ratings added to the armour against physical damage, and against
+    # elemental damage; percent of the armour that also reduces chaos damage; a lower physical reduction cap; `order` (an
+    # `ascendancy.PoolOrder`) says which pool a hit takes from. Only `survival` reads `order`: a timeline runs on the real pools.
+    armour_factor: float = 1
+    physical_rating: float = 0
+    elemental_rating: float = 0
+    armour_chaos: float = 0
+    physical_cap: float = 100
+    order: object = None
 
     def __post_init__(self) -> None:
         Defences.__post_init__(self)
@@ -190,6 +199,9 @@ class MitigatedDefences(Defences):
             raise ValueError("evade_cap must be at most 100")
         if any(type(n) is not int or n not in (-1, 0, 1) for n in (self.evade_rolls, self.deflect_rolls)):
             raise ValueError("evade_rolls and deflect_rolls must be -1, 0 or 1")
+        for name in ("armour_factor", "physical_rating", "elemental_rating", "armour_chaos"):
+            _num(getattr(self, name), name)
+        _num(self.physical_cap, "physical_cap", 0, 100)
 
 
 @dataclass(frozen=True)
@@ -306,6 +318,11 @@ def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming
         raise TypeError("hit must be a Hit")
     evade = evade_chance(defences.evasion, hit.accuracy, rules=rules, cap=_opt(defences, "evade_cap", None),
                          rolls=_opt(defences, "evade_rolls", 0))
+    # Armour ratings against physical, elemental and chaos damage (the opt-in rules of #381 add to them).
+    armour = defences.armour * _opt(defences, "armour_factor", 1)
+    ratings = {"physical": armour + _opt(defences, "physical_rating", 0), "chaos": armour * _opt(defences, "armour_chaos", 0) / 100}
+    physical_cap = min(rules.player_physical_cap, _opt(defences, "physical_cap", 100))
+    elemental = armour * defences.armour_elemental / 100 + _opt(defences, "elemental_rating", 0)
     crit = max(min(hit.crit_chance * (1 - evade / 100), 100), 0)
     crit_effect = 1 + crit / 100 * (hit.crit_bonus / 100)
     resist = dict(defences.resistances)
@@ -318,20 +335,20 @@ def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming
         damage = raw.get(kind, 0) * crit_effect * (1 - hit.reduced_pct / 100)
         if kind == "physical":
             reduct = 0
-            if defences.armour > 0:
-                reduct = min(rules.player_physical_cap, armour_reduction(defences.armour, damage))
+            if ratings[kind] > 0:
+                reduct = min(physical_cap, armour_reduction(ratings[kind], damage))
             if _opt(defences, "reduction", 0):
-                reduct = min(rules.player_physical_cap, reduct + defences.reduction)
-            mult = 1 - max(min(rules.player_physical_cap, reduct - hit.overwhelm), 0) / 100
+                reduct = min(physical_cap, reduct + defences.reduction)
+            mult = 1 - max(min(physical_cap, reduct - hit.overwhelm), 0) / 100
             physical_reduction = 100 - mult * 100
             taken[kind] = max(damage * mult, 0)
         else:
             after = max(damage * _resist_multiplier(resist.get(kind, 0), pen.get(kind, 0)), 0)
-            if defences.armour_elemental and defences.armour > 0 and kind != "chaos":
+            rating = ratings.get(kind, elemental)
+            if rating > 0:
                 # Armour reduces the elemental hit as it reduces a physical one (the hit before resistance, with its share of the
                 # armour and the physical cap); resistance then applies to what is left.
-                reduct = min(rules.player_physical_cap,
-                             armour_reduction(defences.armour * defences.armour_elemental / 100, damage))
+                reduct = min(rules.player_physical_cap, armour_reduction(rating, damage))
                 after = max(damage * (1 - reduct / 100) * _resist_multiplier(resist.get(kind, 0), pen.get(kind, 0)), 0)
             taken[kind] = after
         if kind in multiplier:
@@ -358,6 +375,9 @@ def max_hit(defences: Defences, kind: str, penetration: int = 0, overwhelm: floa
         raise ValueError(f"unknown damage type: {kind}")
     if defences.armour_elemental and kind in ("lightning", "cold", "fire"):
         raise ValueError("armour that applies to elemental damage is not modeled in max_hit")
+    if any(_opt(defences, n, d) != d for n, d in (("armour_factor", 1), ("physical_rating", 0), ("elemental_rating", 0), ("armour_chaos", 0),
+                                                  ("physical_cap", 100), ("order", None))):
+        raise ValueError("the ascendancy rules are not modeled in max_hit")
     if _opt(defences, "taken_as", ()):
         raise ValueError("damage taken as another type is not modeled in max_hit")
     if _opt(defences, "bypass", ()):
@@ -505,6 +525,8 @@ def survival(defences: Defences, hit: Hit, duration: float, *, rules: Constants)
         raise ValueError("hit_rate is required for survival")
     if _num(duration, "duration") <= 0:
         raise ValueError("duration must be positive")
+    if _opt(defences, "order", None) is not None:  # #381, opt-in: the order in which the pools pay
+        return defences.order.survival(dataclasses.replace(defences, order=None), hit, duration, rules)
     incoming = taken_per_hit(defences, hit, rules=rules)
     # Block and deflection are an expected share of the damage of every hit (the hit still counts as landing).
     through = {k: v * incoming.damage_chance / 100 for k, v in incoming.taken.items()}

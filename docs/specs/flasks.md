@@ -70,7 +70,7 @@ The rest of the build's stats (nodes, worn mods, jewels) are the global flask st
 * `score` (the community method, like charges assumed present): the effects hold (`flask_active=True`). The wordings of `condition_words` join the
   build's conditions, so the item, passive and support rows that ask for them apply in the hit and defence paths. `apply_defences` changes the pools
   (resistances, maximum resistance, physical reduction, block), and the hits-to-die search becomes `flasks.survives`, a timeline that adds the
-  average flask Life and Mana per second between hits (the same answer with no recovery; tested). `survival["survives"]` follows the timeline;
+  average flask Life and Mana per second between hits (the same answer with no recovery, see [leech.md](leech.md) point 10). `survival["survives"]` follows the timeline;
   `survival["flasks"]` lists each flask (uses per second and its basis, effect uptime, charges), the rates and the uptimes.
   `flask_active=False` leaves the effects off, a number or `{"flask": u, "charm": u}` scales each by its uptime.
 * `score_uptime`: the flask report gives `Scenario.events` (`use_flask`, `use_life_flask`, `use_mana_flask`, `use_charm`) and `Scenario.declared`
@@ -157,6 +157,7 @@ recovery stats (`local_flask_mana_to_recover_+%`, `..._when_on_low_mana`, `charm
 
 ## Remaining
 
-Flask-domain during-effect hit lines into the hit rows, guard, ailment immunity as an avoided hit share, instant recovery proportional to the
+The `+sustain` opt-in (`docs/specs/sustain.md`) reads Guard, the item-domain flask lines, "also recovers", "instead" and overcap rules, charge transfers and
+recovery per flask use. Not read by either: flask-domain during-effect hit lines into the hit rows, guard, ailment immunity as an avoided hit share, instant recovery proportional to the
 pool, a timed use schedule against the hit schedule (the survival timeline uses the average rate), and the remaining 224 stats of the
 "flasks and charms" backlog package.

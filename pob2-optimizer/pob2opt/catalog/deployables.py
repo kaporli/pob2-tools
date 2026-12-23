@@ -4,8 +4,9 @@ Two readers over the client tables.
 
 * `capture` / `build`: the deployer skills (an active skill with the `SummonsTotem` or `ThrowsTrap` type), the effects their gem
   registers beside them (`GemEffects.AdditionalGrantedEffects`: the skill the totem or the trap uses), each deployer's cast time,
-  per-level cooldown, stored uses and attack time, its constant and per-level stats, the `GameConstants` trap rows, and the
-  deployable supports with their stats. Nothing is typed in: a value that is not in these tables is a declared scenario input
+  per-level cooldown, stored uses and attack time, its constant and per-level stats, the `GameConstants` trap rows, the monster
+  variety of each totem with its life percent, the totem level of each gem level with the ally life of that level, and the
+  deployable supports with their stats and type expressions (client order). Nothing is typed in: a value that is not in these tables is a declared scenario input
   (`combat.deployables`).
 * `captures`: the engine input snapshots of the /2 family (the effect a gem registers beside its own is a skill of its own, #313)
   with what a deployed child needs: no cost, and its deployer's weapon. The default snapshots and their pinned digests are not
@@ -21,16 +22,23 @@ import re
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
 
-SCHEMA = "catalog.deployables/1"
+SCHEMA = "catalog.deployables/3"  # /3: the weapon restriction of the supports, the gems the client marks unused
 TOTEM, TRAP, BALLISTA = "SummonsTotem", "ThrowsTrap", "TotemsAreBallistae"
+BALLISTA_FLAG = "base_skill_summons_ballista_totems"
 DEPLOYER_TYPES = (TOTEM, TRAP)
 # The GameConstants rows of the trap rules: arming time and expiry (ms), the base number of traps and the detection radius.
 GAME = ("TrapBaseArmingTimeMs", "TrapBaseExpirationDurationMs", "TrapBaseLimit", "TrapBaseDetectionRadius")
 STAT_WORDS = re.compile(r"totem|trap|ballista|hazard|(^|_)mines?(_|$)", re.I)
+# Supports of the limit and of the skill effect duration: they change a deployer too.
+LIMIT_WORDS = re.compile(r"^base_limit_\+$|^skill_has_double_limit$|^support_(reduced|more)_duration_skill_effect_duration_")
 TABLES = (
     ("Stats", ("Id",)),
     ("GrantedEffects", ("Id", "IsSupport", "StatSet", "ActiveSkill", "CastTime", "AllowedActiveSkillTypes", "AddedActiveSkillTypes",
-                        "ExcludedActiveSkillTypes", "CannotBeSupported")),
+                        "ExcludedActiveSkillTypes", "CannotBeSupported", "SupportWeaponRestrictions")),
+    ("WieldableClasses", ("ItemClass",)),
+    ("ItemClasses", ("Id",)),
+    ("SkillGems", ("BaseItemType", "GemEffects")),
+    ("BaseItemTypes", ("Name",)),
     ("GrantedEffectStatSets", ("Id", "ImplicitStats", "ConstantStats", "ConstantStatsValues")),
     ("GrantedEffectStatSetsPerLevel", ("StatSet", "GemLevel", "AdditionalStats", "AdditionalStatsValues", "FloatStats",
                                        "FloatStatsValues")),
@@ -40,6 +48,11 @@ TABLES = (
     ("SkillGemInfo", ("Id",)),
     ("GemEffects", ("Id", "GrantedEffect", "AdditionalGrantedEffects")),
     ("GameConstants", ("Id", "Value", "Divisor")),
+    ("SkillTotemVariations", ("SkillTotemsKey", "TotemSkinId", "MonsterVarietiesKey")),
+    ("MonsterVarieties", ("Id", "MonsterType", "LifeMultiplier")),
+    ("MonsterTypes", ("Id", "EnergyShieldFromLife")),
+    ("MinionGemLevelScaling", ("GemLevel", "MinionLevel")),
+    ("DefaultMonsterStats", ("DisplayLevel", "AllyLife")),
 )
 
 
@@ -50,6 +63,9 @@ def _stat_map(stats, ids, values):
             raise ValueError("stat reference out of range")
         out[stats[s]] = v
     return out
+
+
+UNUSED = "[DNT-UNUSED]"  # the client's own mark in the name of a gem no player can have
 
 
 MINE_STAT = re.compile(r"(^|_)mines?(_|$)")
@@ -109,6 +125,20 @@ def find_mines(tables, stats, kinds, effects, actives, per_set):
             "player_mine_skills": sorted(e for r in rows for e in r["registered_by_a_gem"])}
 
 
+def totem_varieties(tables):
+    """{SkillTotemId: {"variety", "life_pct"}}: the monster a totem is, without a skin (`TotemSkinId` 0). A variety whose type turns life
+    into Energy Shield is refused: no totem of the client does."""
+    out = {}
+    for r in tables["SkillTotemVariations"]:
+        if r["TotemSkinId"] != 0 or r["MonsterVarietiesKey"] is None:
+            continue
+        v = tables["MonsterVarieties"][r["MonsterVarietiesKey"]]
+        if tables["MonsterTypes"][v["MonsterType"]]["EnergyShieldFromLife"]:
+            raise ValueError(f"{v['Id']}: a totem with Energy Shield from life is not modeled")
+        out[r["SkillTotemsKey"]] = {"variety": v["Id"], "life_pct": v["LifeMultiplier"]}
+    return out
+
+
 def build(tables):
     """The snapshot body from the raw tables of `TABLES`."""
     stats = [r["Id"] for r in tables["Stats"]]
@@ -140,8 +170,11 @@ def build(tables):
                 "implicit": sorted(stats[i] for i in s["ImplicitStats"]),
                 "constants": _stat_map(stats, s["ConstantStats"], s["ConstantStatsValues"]), "levels": levels}
 
+    varieties = totem_varieties(tables)
+    unused = {g for r in tables["SkillGems"] for g in r["GemEffects"] or ()
+              if type(r["BaseItemType"]) is int and (tables["BaseItemTypes"][r["BaseItemType"]]["Name"] or "").startswith(UNUSED)}
     deployers, children_seen = {}, {}
-    for g in tables["GemEffects"]:
+    for gi, g in enumerate(tables["GemEffects"]):
         row = g["GrantedEffect"]
         if type(row) is not int or not 0 <= row < len(effects) or effects[row]["IsSupport"]:
             continue
@@ -149,8 +182,10 @@ def build(tables):
         if not types & set(DEPLOYER_TYPES):
             continue
         d = body(row)
-        d["gem"] = g["Id"]
-        d["kind"] = "trap" if TRAP in types else ("ballista" if BALLISTA in types else "totem")
+        d["gem"], d["unused"] = g["Id"], gi in unused
+        d["kind"] = kind_of(types, ())
+        if d["kind"] != "trap":
+            d["totem"] = varieties.get(actives[effects[row]["ActiveSkill"]]["SkillTotemId"])
         d["children"] = []
         for c in g["AdditionalGrantedEffects"]:
             if effects[c]["IsSupport"]:
@@ -167,11 +202,13 @@ def build(tables):
             continue
         b = body(i)
         names = set(b["constants"]) | {k for lv in b["levels"].values() for k in lv["stats"]}
-        if not any(STAT_WORDS.search(n) for n in names) and not STAT_WORDS.search(e["Id"]):
+        if (not any(STAT_WORDS.search(n) for n in names) and not STAT_WORDS.search(e["Id"])
+                and not any(LIMIT_WORDS.search(n) for n in (*names, *b["implicit"]))):
             continue
-        b.update(allowed=sorted(kinds[t] for t in e["AllowedActiveSkillTypes"]),
-                 excluded=sorted(kinds[t] for t in e["ExcludedActiveSkillTypes"]),
-                 added=sorted(kinds[t] for t in e["AddedActiveSkillTypes"]))
+        b.update(allowed=[kinds[t] for t in e["AllowedActiveSkillTypes"]],
+                 excluded=[kinds[t] for t in e["ExcludedActiveSkillTypes"]],
+                 added=sorted(kinds[t] for t in e["AddedActiveSkillTypes"]),
+                 weapons=[tables["ItemClasses"][tables["WieldableClasses"][w]["ItemClass"]]["Id"] for w in e["SupportWeaponRestrictions"]])
         supports[e["Id"]] = b
 
     rows = {r["Id"]: r for r in tables["GameConstants"]}
@@ -181,6 +218,8 @@ def build(tables):
     game = {g: rows[g]["Value"] / rows[g]["Divisor"] for g in GAME}
     mines = find_mines(tables, stats, kinds, effects, actives, per_set)
     return {"schema": SCHEMA, "deployers": deployers, "supports": supports, "game": game, "mines": mines,
+            "totem_level": {str(r["GemLevel"]): r["MinionLevel"] for r in tables["MinionGemLevelScaling"]},
+            "ally_life": {str(int(r["DisplayLevel"])): r["AllyLife"] for r in tables["DefaultMonsterStats"]},
             "child_of": children_seen}
 
 
@@ -200,6 +239,21 @@ def load(snapshot, digest):
 # ---------------------------------------------------------------------------------------------------------------------
 # Engine inputs with the deployed children
 # ---------------------------------------------------------------------------------------------------------------------
+
+
+NO_HIT = "display_statset_no_hit_damage"  # the client shows no hit damage for the skill: Poison Trap's gas poisons without a hit
+
+
+def scored_child(deployer):
+    """The effect id of the child the deployables model scores: the first one that is a skill with a direct hit, or None. A first hit
+    skill whose stat set deals no hit damage (`NO_HIT`) gives None."""
+    first = next((c for c in deployer["children"] if not c["support"] and "Hit" in c["types"]), None)
+    return None if first is None or NO_HIT in first["implicit"] else first["effect"]
+
+
+def kind_of(types, stats):
+    """"trap", "ballista" or "totem" from a deployer's client types and its own stat ids; a totem its stats call a ballista is one."""
+    return "trap" if TRAP in types else "ballista" if BALLISTA in types or BALLISTA_FLAG in stats else "totem"
 
 
 def children_of(snapshot):

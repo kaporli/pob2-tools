@@ -11,6 +11,7 @@ import math
 from dataclasses import dataclass
 from fractions import Fraction
 
+from . import support_stats
 from .mitigation import mitigate
 
 NON_STUN = ("cold",)  # damage types that cannot build up Heavy Stun (Cold popup)
@@ -57,6 +58,7 @@ class Inputs:
         self.consumed = []  # (source, stat, value)
         self.feeds = {}     # (source, stat, value) -> the parts of the model that use it: "heavy", "pin", "daze", "taken"
         self.skipped = []   # (source, stat, value, reason)
+        support_stats.neutral(self)  # #379: what only supports carry
 
 
 _PART = {"buildup_inc": "heavy", "pin_inc": "pin", "pin_duration_inc": "pin", "daze_chance": "daze", "daze_magnitude": "daze",
@@ -103,6 +105,7 @@ def read_stats(snapshot, stats, melee=False, projectile=False, weapon_class=None
             out.cannot_light_stun = True
         out.consumed.append((source, stat, value))
         out.feeds[(source, stat, value)] = (_PART.get(role, "taken"),)
+    support_stats.apply(out, stats)
     return out
 
 
@@ -236,6 +239,8 @@ def dealt(snapshot, inp, scenario, hit, crit, crit_p, hit_p, rate, melee):
         raise ValueError("stun needs the enemy level (its poise threshold divides the damage)")
     poise = poise_threshold(snapshot, scenario.enemy_level, scenario.rarity, scenario.variety)
     land = Fraction(rate) * Fraction(hit_p)
+    if inp.daze_on_crit and hit.get("physical", 0) > 0:
+        inp.daze_chance = 100 - (100 - min(inp.daze_chance, Fraction(100))) * (1 - Fraction(crit_p))
     p_daze, daze_extra, daze_up = _daze(snapshot, inp, land)
     out = {"poise_threshold": poise, "landing_hits_per_s": land, "daze": {"chance_per_hit": p_daze, "uptime": daze_up,
                                                                            "extra_buildup": daze_extra}}
@@ -250,7 +255,9 @@ def dealt(snapshot, inp, scenario, hit, crit, crit_p, hit_p, rate, melee):
     types = tuple(t for t in TYPES if t not in NON_STUN)
     dmg = weighted(types, True) * (1 + Fraction(r["player_physical_more"], 100) if melee else 1)
     heavy_per_hit = (dmg * Fraction(c["HeavyStunDamageScale"]).limit_denominator(10 ** 6) / poise * 100
-                     * (100 + inp.buildup_inc) / 100 * (1 + daze_up * daze_extra))
+                     * (100 + inp.buildup_inc) / 100 * inp.buildup_more * (1 + daze_up * daze_extra))
+    if inp.cannot_fill:  # #379: a support whose hits cannot fill the bar
+        heavy_per_hit = Fraction(0)
     prime = Fraction(primed_percent(snapshot, scenario.rarity if scenario.rarity != "normal" else "normal"))
     heavy = cycle(heavy_per_hit, land, Fraction(ot["base_heavy_stun_duration_ms"], 1000), Fraction(c["HeavyStunThresholdModifier"]),
                   Fraction(c["HeavyStunModifierDuration"]).limit_denominator(1000), Fraction(ot["poise_decay_delay_ms"], 1000),
@@ -272,16 +279,19 @@ RAMP_STAT = "light_stun_threshold_+%_final_per_number_of_times_stunned_in_past_d
 RAMP_WINDOW = "x_ms_for_number_of_times_stunned_in_past_duration_from_ot"
 
 
-def taken(snapshot, inp, life, energy_shield, damage, hit_rate, evade_pct, melee):
+def taken(snapshot, inp, life, energy_shield, damage, hit_rate, evade_pct, melee, shield_pool=None):
     """The player side. damage: {type: damage taken from one landing hit} (after mitigation, before block); hit_rate: enemy hits a
-    second; evade_pct: chance to evade. A dict: chance per hit, duration, stunned share.
+    second; evade_pct: chance to evade. shield_pool: the pool the "percent of maximum Energy Shield" stat takes its share of (default the
+    energy shield; Mana with its keystone); the share is rounded half away from zero (0x27df7b0). A dict: chance per hit, duration, stunned share.
 
     Repeat rule (Character.ot): each stun in the past 4 s multiplies the threshold by one more 50 percent (linear: 100 + 50 x N). In
     steady state N is 4 s times the stun rate and the rate depends on N, so N solves `s N^2 + N = window x rate x raw`. A chance
     under the minimum is no stun: the count then rests where the chance equals the minimum, with stuns often enough to hold it."""
     ot = snapshot["ot"]["character"]
     base = Fraction(energy_shield if inp.threshold_from_es else life)
-    threshold = (base + inp.threshold_add + Fraction(energy_shield) * inp.threshold_es_pct / 100) * max(100 + inp.threshold_inc, 0) / 100
+    pool = energy_shield if shield_pool is None else shield_pool
+    share = int(Fraction(pool) * max(inp.threshold_es_pct, 0) / 100 + Fraction(1, 2))
+    threshold = (base + inp.threshold_add + share) * max(100 + inp.threshold_inc, 0) / 100 * inp.threshold_more
     mon = snapshot["ot"]["monster"]
     phys_w = 1 + Fraction(mon["physical_hit_damage_stun_multiplier_+%_final_from_ot"], 100)
     melee_w = 1 + Fraction(mon["melee_hit_damage_stun_multiplier_+%_final_from_ot"], 100) if melee else 1

@@ -159,9 +159,24 @@ def test_conditions_are_modeled_only_when_the_uptime_model_evaluates_them(result
 
 def test_a_row_is_modeled_only_with_a_traced_scoring_path(result):
     mana = find(result, "mods", "M3", "base_maximum_mana")
-    assert mana["status"] == "partial" and "opt-in" in mana["reason"]
+    # #316: the opt-in Mana score paces the skill with the pool, but no deployed skill and none the community score refuses
+    assert mana["status"] == "partial" and "score_mana" in mana["reader"] and mana["reason"].startswith("scored for ")
     spirit = find(result, "mods", "M3", "base_spirit")
     assert spirit["status"] == "modeled" and "Spirit and reservation model" in spirit["reader"]  # #351: the opt-in spirit model reads it
+
+
+def test_stats_of_radius_and_unique_jewels_are_not_claimed():
+    """`catalog.jewels` refuses those jewels, whatever model reads the stat (#316)."""
+    data = collection()
+    stat = "thorns_damage_+%"
+    data["stats"][stat] = {"row": srow(stat), "entry": None}
+    for name, kind in (("JewelThorns", "prefix"), ("JewelRadiusThorns", "prefix"), ("ThornsUniqueJewel", "unique")):
+        data["mods"].append({"id": name, "domain": "jewel", "kind": kind, "stats": [stat], "granted": False})
+    got = cm.analyse(data)
+    assert find(got, "mods", "JewelThorns", stat)["status"] == "modeled"
+    for name in ("JewelRadiusThorns", "ThornsUniqueJewel"):
+        unit = find(got, "mods", name, stat)
+        assert unit["status"] == "missing" and "score_hit_taken" not in unit["reader"]
 
 
 def test_a_herald_is_a_standing_effect_not_a_hit_skill(result):
@@ -333,7 +348,8 @@ def test_the_minion_model_claims_minion_skill_stats_and_minion_mod_stats():
     entity = next(e for e in out["entities"] if e["entity"] == "Raise")
     assert entity["status"] == "partial"
     mod = find(out, "mods", "M2", "minion_damage_+%")
-    assert (mod["status"], mod["reader"]) == ("modeled", "combat/minions.py (minion model, opt-in)")
+    assert (mod["status"], mod["reader"]) == ("partial", "combat/minions.py (minion model, opt-in)")
+    assert mod["reason"].startswith("scored for ")  # of the minion kinds (combat.minion_reach)
 
 
 def test_every_minion_claim_names_a_stat_the_minion_module_applies():
@@ -351,6 +367,37 @@ def test_scope_wordings_take_the_family_of_their_entity_and_states_stay_conditio
     assert cm.scope_family(pre + "for Minions; while no Mana is Reserved") == ""  # one open wording is a state: the unit is a condition
     assert cm.scope_family(pre + "for Minions; for Totems") == ""  # two entities: no single family
     assert cm.scope_family("") == ""
+
+
+def test_damaging_ailment_stats_are_not_in_the_shock_family():
+    assert cm.family_of("damaging_ailment_duration_+%")[0] == "damage over time"
+    assert cm.family_of("support_x_+%_final", "more Damage with Damaging Ailments, freezes")[0] == "damage over time"
+    assert cm.family_of("support_x_damage_over_time_+%_final", "more non-Ailment Damage over Time")[0] == "damage over time"
+    assert cm.family_of("withered_on_hit_chance_%_for_every_100%_target_ailment_threshold")[0] == "bleeding and poison"
+    assert cm.family_of("ailment_effect_+%")[0] == cm.family_of("non_damaging_ailment_effect_+%")[0] == cm.SHOCK_FAMILY
+
+
+def test_the_damage_over_time_rules_claim_what_they_read_and_never_lower_a_unit():
+    from pob2opt.combat import dot_rules
+    assert dot_rules.better(("modeled", "a", ""), ("partial", "b", "why")) == ("modeled", "a", "")
+    assert dot_rules.better(("ignored", "", "x"), ("modeled_declared", "b", "why")) == ("modeled_declared", "b", "why")
+    data = collection()
+    dot = {"skills": {"Dot": [[], ["base_chaos_damage_to_deal_per_minute"]]}, "supports": {"Split": "split", "Refused": "stats not read: x"}}
+    data["dot_rules"] = dot
+    data["stats"]["faster_burn_%"] = {"row": srow("faster_burn_%"), "entry": None}
+    data["skills"].append({"id": "Dot", "name": "Dot", "types": ["Spell", "Hit"], "stats": ["base_chaos_damage_to_deal_per_minute", "base_ignite_effect_+%"]})
+    for name in ("Split", "Refused"):
+        data["supports"].append({"id": name, "name": name, "modeled": False, "reasons": ["no modeled stat"],
+                                 "stats": {"faster_burn_%": ["ignored", "x"]}})
+    for domain in ("item", "rune"):
+        data["mods"].append({"id": domain, "domain": domain, "kind": "x", "stats": ["faster_burn_%"], "granted": False})
+    out = cm.analyse(data)
+    assert find(out, "mods", "item", "faster_burn_%")["status"] == "modeled"
+    assert find(out, "mods", "rune", "faster_burn_%")["status"] == "missing"  # sockets are no rows of `raw_stats`
+    assert find(out, "supports", "Split", "faster_burn_%")["status"] == "modeled"
+    assert find(out, "supports", "Refused", "faster_burn_%")["status"] == "ignored"
+    assert find(out, "skills", "Dot", "base_chaos_damage_to_deal_per_minute")["status"] == "modeled_declared"
+    assert find(out, "skills", "Dot", "base_ignite_effect_+%")["status"] == "missing"  # the skill's rows hold no value for it
 
 
 def test_charge_and_rage_stats_are_claimed_from_the_uptime_model():

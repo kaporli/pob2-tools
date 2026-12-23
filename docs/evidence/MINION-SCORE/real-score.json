@@ -1,0 +1,2929 @@
+{
+ "nodes": [
+  95,
+  229,
+  761,
+  770,
+  4084,
+  4271,
+  10305,
+  16938
+ ],
+ "pins": {
+  "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
+  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
+  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
+  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
+  "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
+  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
+  "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
+  "elemental": "dbbd7761d2ac8690c933dd171c7fdda83445ff525809cc4f20f18d68ae971118",
+  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
+  "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
+  "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
+  "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
+  "minion_model": "114e8a8cd3e27e51773709c8ffad759b49a94ec5113021b9290487f72887617f",
+  "minions": "b6deba277d25270b639425d230c0938e483cdb45e5e4d22ad94217968b6b4ffa",
+  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
+  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
+  "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
+  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
+ },
+ "rows": {
+  "bare": {
+   "azmerian_swarm": {
+    "command": null,
+    "count": 1,
+    "digest": "bf22fe6681925cfaa374f5baccbf2807a91fc0366acd504e00380302cd1dd57d",
+    "dps": "237694952299/726654192",
+    "dps_attacked": "4189959271327041037/13820972178344496",
+    "minion": {
+     "attack_s": "9901/10000",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "AzmerianSwarmAttack",
+     "level": 38,
+     "per_hit": "7419041/244640",
+     "ranges": [
+      [
+       "physical",
+       "80",
+       "147"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 3.125,
+      "life": 1599,
+      "regeneration_per_s": "0",
+      "resistances": [],
+      "seconds": 2.187991444,
+      "taken_per_hit": 728.4320866
+     },
+     "uptime_attacked": 0.2181012205,
+     "variety": "Metadata/Monsters/UniqueItemMonsters/AzmerianSwarmMinion/AzmerianSwarmMinion"
+    },
+    "minion_dps": "927380125/30277258",
+    "player_dps": "14231/48",
+    "status": "scored"
+   },
+   "brutes": {
+    "command": null,
+    "count": 3,
+    "digest": "d00b14c2538a2f18c68a5d8de6d25274922d122ee1ad2a94744f91b8303f7df0",
+    "dps": "50239358546345324377979/56195646707852190000",
+    "dps_attacked": "3258247644561328915332190200487/6438289631185380868272450000",
+    "minion": {
+     "attack_s": "7/4",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "MinionMeleeStep",
+     "level": 38,
+     "own_effects": [
+      {
+       "effect": "BoneshatterBruteMinion",
+       "per_hit": "1741655047/3522096",
+       "use_s": "729167/500000",
+       "uses_per_s": "500/2013"
+      }
+     ],
+     "per_hit": "5693245056/27175085",
+     "ranges": [
+      [
+       "physical",
+       "303",
+       "561"
+      ]
+     ],
+     "survival": {
+      "armour": 1117,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 4.166666667,
+      "life": 2742,
+      "regeneration_per_s": "0",
+      "resistances": [],
+      "seconds": 2.924433189,
+      "taken_per_hit": 692.2687915
+     },
+     "uptime_attacked": 0.3507685276,
+     "variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonBrutePlayerSummoned_"
+    },
+    "minion_dps": "8394630010026724240901/14048911676963047500",
+    "player_dps": "14231/48",
+    "status": "scored"
+   },
+   "default": {
+    "digest": "f2949b0583dd135887a8887fc8d1c9c6561df11eba4dbd6d61ec1645f58eba05",
+    "dps": "14231/48"
+   },
+   "fire_djinn": {
+    "command": {
+     "dps_gain": "31422296499341786307911869307/99996119716185000000000000",
+     "player_share": "2/5",
+     "uses": [
+      {
+       "cooldown_s": "0",
+       "effect": "LivingBombFireDjinn",
+       "most_uses_per_s": "1",
+       "per_hit": "89131/200",
+       "use_s": "3/5",
+       "uses_per_s": "1"
+      },
+      {
+       "cooldown_s": "8019/1000",
+       "effect": "FireRuneFireDjinn",
+       "most_uses_per_s": "1000/8019",
+       "per_hit": "20651/100",
+       "use_s": "1",
+       "uses_per_s": "0"
+      },
+      {
+       "cooldown_s": "3003/250",
+       "effect": "MeteorFireDjinn",
+       "most_uses_per_s": "250/3003",
+       "per_hit": "4173/8",
+       "use_s": "23/10",
+       "uses_per_s": "0"
+      },
+      {
+       "cooldown_s": "7029/1000",
+       "effect": "MassFusilladeFireDjinn",
+       "most_uses_per_s": "1000/7029",
+       "per_hit": "31137/200",
+       "use_s": "23/10",
+       "uses_per_s": "0"
+      }
+     ]
+    },
+    "count": 1,
+    "digest": "8697fa7d18b6a43fbd15a272063b05aaa91ae38048bed7db170164d392982d85",
+    "dps": "131160931474691262432713/155234910140625000000",
+    "dps_attacked": "23836421689012043707643026264967/65314967513672969203125000000",
+    "minion": {
+     "level": 38,
+     "own_effects": [
+      {
+       "effect": "FlameSliceFireDjinn",
+       "per_hit": "26944614148/28664265",
+       "use_s": "1733/1000",
+       "uses_per_s": "400/1733"
+      }
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 4.166666667,
+      "life": 2285,
+      "regeneration_per_s": "0",
+      "resistances": [],
+      "seconds": 2.922948424,
+      "taken_per_hit": 728.4320866
+     },
+     "uptime_attacked": 0.2804339334,
+     "variety": "Metadata/Monsters/MarakethTimeDjinn/FireDjinn"
+    },
+    "minion_dps": "103546581397050832745213/155234910140625000000",
+    "player_dps": "14231/80",
+    "status": "scored"
+   },
+   "frost_mages": {
+    "command": null,
+    "count": 4,
+    "digest": "8490ade0409ed970896e48f6d6e63fe9c8b716579431759ab9543bd6b539e132",
+    "dps": "4901083/6000",
+    "dps_attacked": "114079571809481/143385168000",
+    "minion": {
+     "attack_s": "5/4",
+     "crit_multiplier": "2",
+     "crit_pct": "11",
+     "effect": "FrostBoltSkeletonMageMinion",
+     "level": 38,
+     "per_hit": "32523/200",
+     "ranges": [
+      [
+       "cold",
+       "117",
+       "176"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 181,
+      "evasion": 324,
+      "hits": 2.083333333,
+      "life": 1030,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "cold",
+        50
+       ]
+      ],
+      "seconds": 38.45612621,
+      "taken_per_hit": 642.3290031
+     },
+     "uptime_attacked": 0.9592002165,
+     "variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonFrostMagePlayerSummoned"
+    },
+    "minion_dps": "65046/125",
+    "player_dps": "14231/48",
+    "status": "scored"
+   },
+   "manifestation": {
+    "command": null,
+    "count": 1,
+    "digest": "2b4c30f8955ce0c647a011a07a98d098660460b8a8081290a6a52d0894b0b0b4",
+    "dps": "18722419349/53303640",
+    "dps_attacked": "14231/48",
+    "minion": {
+     "attack_s": "1",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "MPAKalguuranManifestation",
+     "level": 38,
+     "per_hit": "5838001163/106607280",
+     "ranges": [
+      [
+       "physical",
+       "152",
+       "227"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 1.041666667,
+      "life": 571,
+      "regeneration_per_s": "0",
+      "resistances": [],
+      "seconds": 0.7294592335,
+      "taken_per_hit": 728.4320866
+     },
+     "uptime_attacked": 0.0,
+     "variety": "Metadata/Monsters/LeagueExpeditionNew/PlayerSummoned/KalguurManifestationWispPlayerSummoned_"
+    },
+    "minion_dps": "5838001163/106607280",
+    "player_dps": "14231/48",
+    "status": "scored"
+   },
+   "raven": {
+    "command": {
+     "cooldown_s": "3003/250",
+     "dps_gain": "1952597399773503125/15303432085165224",
+     "effect": "MistRavenCommandDiveBomb",
+     "most_uses_per_s": "250/3003",
+     "per_hit": "2333113065/930314",
+     "player_share": "250/3003",
+     "use_s": "1",
+     "uses_per_s": "250/3003"
+    },
+    "count": 1,
+    "digest": "b361465b29349384da5731c109761f75032ef50dff0d1154cf637ef54b293fac",
+    "dps": "33754244957657194255/30606864170330448",
+    "dps_attacked": "13194196276217776182289884533/29762008054307694033588720",
+    "minion": {
+     "attack_s": "1",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "MistRavenDriveByAttack",
+     "level": 38,
+     "per_hit": "8675564859/12781468",
+     "ranges": [
+      [
+       "chaos",
+       "454",
+       "680"
+      ],
+      [
+       "physical",
+       "194",
+       "292"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 974,
+      "hits": 5.555555556,
+      "life": 3427,
+      "regeneration_per_s": "0",
+      "resistances": [],
+      "seconds": 3.901224773,
+      "taken_per_hit": 682.2991914
+     },
+     "uptime_attacked": 0.2064006338,
+     "variety": "Metadata/Monsters/UniqueItemMonsters/MistRavenCompanion/MistRavenCompanion"
+    },
+    "minion_dps": "706538427872781159/850190671398068",
+    "player_dps": "5596849/20592",
+    "status": "scored"
+   },
+   "ravenous_swarm": {
+    "command": null,
+    "count": 1,
+    "digest": "fad497517012b64b323d13905f1c3914a06b5e9de0e56bc5003cd1dfc6bbd87a",
+    "dps": "702050334286748903/1762950000000000",
+    "dps_attacked": "14231/48",
+    "minion": {
+     "attack_s": "7/10",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "RavenousSwarmAttack",
+     "level": 38,
+     "per_hit": "5546683/134320",
+     "ranges": [
+      [
+       "physical",
+       "106",
+       "196"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 3.125,
+      "life": 1599,
+      "regeneration_per_s": "0",
+      "resistances": [],
+      "seconds": 2.188445328,
+      "taken_per_hit": 728.4320866
+     },
+     "uptime_attacked": 0.0,
+     "variety": "Metadata/Monsters/Daemon/RavenousSwarmPlayer/RavenousSwarmPlayerSummoned"
+    },
+    "minion_dps": "59790795803916301/587650000000000",
+    "player_dps": "14231/48",
+    "status": "scored"
+   },
+   "sand_djinn": {
+    "command": {
+     "cooldown_s": "5",
+     "dps_gain": "3604116901/2176306800",
+     "effect": "KnifeThrowSandDjinn",
+     "most_uses_per_s": "1/5",
+     "per_hit": "18407495673/145087120",
+     "player_share": "2/25",
+     "use_s": "4/5",
+     "uses_per_s": "1/5"
+    },
+    "count": 1,
+    "digest": "d46a6a0b92366b33652229c1d9d48ec57e3034ccc69bc0a9d1a52ae90c007043",
+    "dps": "40552108961/136019175",
+    "dps_attacked": "36031254553551841073/128744380940123400",
+    "minion": {
+     "level": 38,
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 4.166666667,
+      "life": 2285,
+      "regeneration_per_s": "0",
+      "resistances": [],
+      "seconds": 2.917209628,
+      "taken_per_hit": 728.4320866
+     },
+     "uptime_attacked": 0.2800375275,
+     "variety": "Metadata/Monsters/MarakethSamdDjinn/SandDjinn"
+    },
+    "minion_dps": "18407495673/725435600",
+    "player_dps": "327313/1200",
+    "status": "scored"
+   },
+   "shades": {
+    "ailments": null,
+    "command": null,
+    "consumed": [
+     [
+      "skill:CreateShadePlayer",
+      "skill_shade_base_maximum_life",
+      1586
+     ]
+    ],
+    "count": 1,
+    "damage_per_summon": null,
+    "digest": "3567e2620de00a1bcbe3e3d62477a48d5da0f2e635b2c606991e9b667c4f4e1d",
+    "dps": "14231/48",
+    "dps_attacked": "14231/48",
+    "duration_s": null,
+    "effects": null,
+    "factors": {
+     "attack_speed": "1",
+     "damage": "1",
+     "life": "1"
+    },
+    "limit": null,
+    "minion": {
+     "level": 38,
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 4.166666667,
+      "life": 2285,
+      "regeneration_per_s": "0",
+      "resistances": [],
+      "seconds": 2.916666667,
+      "taken_per_hit": 728.4320866
+     },
+     "uptime_attacked": 0.28,
+     "variety": "Metadata/Monsters/MarakethWaterDjinn/WaterDjinn"
+    },
+    "minion_dps": "0",
+    "notes": [
+     "Metadata/Monsters/MarakethWaterDjinn/WaterDjinn: the client gives it no AI: it acts on a command only",
+     "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
+     "the minions always attack the one target in range"
+    ],
+    "player": {
+     "companion_share_pct": 0,
+     "increased_damage": 0,
+     "survives": false,
+     "time_to_death": 2.8,
+     "time_to_death_alone": 0.7,
+     "window_s": 10.0
+    },
+    "player_dps": "14231/48",
+    "reasons": [],
+    "revive_s": "15/2",
+    "rule": "client-score/1+round3+options+minions",
+    "shades": {
+     "hits_each": 3.0,
+     "life": 1586,
+     "lifetime_s": "6",
+     "limit": 3
+    },
+    "skipped": [],
+    "spirit": 0,
+    "status": "scored"
+   },
+   "snipers": {
+    "ailments": null,
+    "command": {
+     "cooldown_s": "1683/500",
+     "dps_gain": "0",
+     "effect": "GasShotSkeletonSniperMinion",
+     "most_uses_per_s": "500/1683",
+     "per_hit": "6524854991/110046720",
+     "player_share": "0",
+     "use_s": "5/4",
+     "uses_per_s": "0"
+    },
+    "consumed": [
+     [
+      "support:SupportBiddingPlayer",
+      "minion_command_skill_cooldown_speed_+%",
+      20
+     ],
+     [
+      "support:SupportBiddingPlayer",
+      "support_command_skill_damage_+%_final",
+      20
+     ]
+    ],
+    "count": 6,
+    "damage_per_summon": null,
+    "digest": "4b2855de03d6556abb7bfaece6c5b186bcf16f7ec17b4c67be44378d1f4b3dea",
+    "dps": "374854453837/680056080",
+    "dps_attacked": "1400087376774198107/3866069170706160",
+    "duration_s": null,
+    "effects": {
+     "damage_taken_multiplier": "1",
+     "enemy_action_speed": "1",
+     "heavy_stun_share": "1255931956152/680130044326237",
+     "immobilised_share": "0"
+    },
+    "factors": {
+     "attack_speed": "1",
+     "damage": "1",
+     "life": "1"
+    },
+    "limit": null,
+    "minion": {
+     "attack_s": "3/2",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "MinionMeleeBow",
+     "level": 38,
+     "per_hit": "1804499937/28335670",
+     "ranges": [
+      [
+       "physical",
+       "145",
+       "269"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 2.083333333,
+      "life": 1256,
+      "regeneration_per_s": "0",
+      "resistances": [],
+      "seconds": 1.461031282,
+      "taken_per_hit": 728.4320866
+     },
+     "uptime_attacked": 0.2577939818,
+     "variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArcherPlayerSummoned"
+    },
+    "minion_dps": "3608999874/14167835",
+    "notes": [
+     "the command is not used: it adds no dps",
+     "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
+     "the minions always attack the one target in range"
+    ],
+    "player": {
+     "companion_share_pct": 0,
+     "increased_damage": 0,
+     "survives": false,
+     "time_to_death": 0.7012950153,
+     "time_to_death_alone": 0.7,
+     "window_s": 10.0
+    },
+    "player_dps": "14231/48",
+    "reasons": [],
+    "revive_s": "15/2",
+    "rule": "client-score/1+round3+options+minions",
+    "shades": null,
+    "skipped": [],
+    "spirit": 30,
+    "status": "scored"
+   },
+   "snipers_forced": {
+    "ailments": null,
+    "command": {
+     "cooldown_s": "1683/500",
+     "dps_gain": "-2840539756691460575/26240053070157696",
+     "effect": "GasShotSkeletonSniperMinion",
+     "most_uses_per_s": "500/1683",
+     "per_hit": "6524854991/110046720",
+     "player_share": "625/1683",
+     "use_s": "5/4",
+     "uses_per_s": "500/1683"
+    },
+    "consumed": [
+     [
+      "support:SupportBiddingPlayer",
+      "minion_command_skill_cooldown_speed_+%",
+      20
+     ],
+     [
+      "support:SupportBiddingPlayer",
+      "support_command_skill_damage_+%_final",
+      20
+     ]
+    ],
+    "count": 6,
+    "damage_per_summon": null,
+    "digest": "1ab3c42bcc07e3afb1d1a921d6a8248208a88ed18eb42d323acc8979bbb81194",
+    "dps": "58116342627567639197/131200265350788480",
+    "dps_attacked": "32404143252326663196670380697/128324874168948128185261440",
+    "duration_s": null,
+    "effects": {
+     "damage_taken_multiplier": "1",
+     "enemy_action_speed": "1",
+     "heavy_stun_share": "440646052615848/254163917730993263",
+     "immobilised_share": "0"
+    },
+    "factors": {
+     "attack_speed": "1",
+     "damage": "1",
+     "life": "1"
+    },
+    "limit": null,
+    "minion": {
+     "attack_s": "3/2",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "MinionMeleeBow",
+     "level": 38,
+     "per_hit": "1804499937/28335670",
+     "ranges": [
+      [
+       "physical",
+       "145",
+       "269"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 2.083333333,
+      "life": 1256,
+      "regeneration_per_s": "0",
+      "resistances": [],
+      "seconds": 1.460866049,
+      "taken_per_hit": 728.4320866
+     },
+     "uptime_attacked": 0.2577669741,
+     "variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArcherPlayerSummoned"
+    },
+    "minion_dps": "33663438428381154637/131200265350788480",
+    "notes": [
+     "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
+     "the minions always attack the one target in range"
+    ],
+    "player": {
+     "companion_share_pct": 0,
+     "increased_damage": 0,
+     "survives": false,
+     "time_to_death": 0.7012157034,
+     "time_to_death_alone": 0.7,
+     "window_s": 10.0
+    },
+    "player_dps": "7528199/40392",
+    "reasons": [],
+    "revive_s": "15/2",
+    "rule": "client-score/1+round3+options+minions",
+    "shades": null,
+    "skipped": [],
+    "spirit": 30,
+    "status": "scored"
+   },
+   "spectre": {
+    "ailments": null,
+    "command": null,
+    "consumed": [
+     [
+      "skill:SummonSpectrePlayer",
+      "active_skill_hidden_minion_damage_+%_final",
+      25
+     ]
+    ],
+    "count": 1,
+    "damage_per_summon": null,
+    "digest": "19b5b75de7a2ababd4c990bf060de982577bef5555e6e929f41f15419dcbbb5d",
+    "dps": "14231/48",
+    "dps_attacked": null,
+    "duration_s": null,
+    "effects": null,
+    "factors": {
+     "attack_speed": "1",
+     "damage": "5/4",
+     "life": "1"
+    },
+    "limit": null,
+    "minion": null,
+    "minion_dps": null,
+    "notes": [
+     "SummonSpectrePlayer: the client names no variety for it; declare Scenario.variety for the minions' damage and survival",
+     "dps is the player's own part only",
+     "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
+     "the minions always attack the one target in range"
+    ],
+    "player": {
+     "companion_share_pct": 0,
+     "increased_damage": 0,
+     "survives": false,
+     "time_to_death": 0.7,
+     "time_to_death_alone": 0.7,
+     "window_s": 10.0
+    },
+    "player_dps": "14231/48",
+    "reasons": [],
+    "revive_s": "15/2",
+    "rule": "client-score/1+round3+options+minions",
+    "shades": null,
+    "skipped": [],
+    "spirit": 50,
+    "status": "scored"
+   },
+   "storm_mages": {
+    "command": {
+     "cooldown_s": "627/125",
+     "dps_gain": "2004888894323388886889869/11793870000000000000000",
+     "effect": "DeathStormSkeletonStormMageMinion",
+     "most_uses_per_s": "125/627",
+     "per_hit": "35497/20",
+     "player_share": "250/627",
+     "use_s": "2",
+     "uses_per_s": "125/627"
+    },
+    "count": 4,
+    "digest": "626dc8d2e72619d74ae80e2824991383fb605edce33ac562d7ee2dabc7b975ba",
+    "dps": "209377951106193255747091/184279218750000000000",
+    "dps_attacked": "62928071999296604748680261634151/163805791097102343750000000000",
+    "minion": {
+     "attack_s": "5/4",
+     "crit_multiplier": "2",
+     "crit_pct": "9",
+     "effect": "ArcSkeletonMageMinion",
+     "level": 38,
+     "per_hit": "2071/10",
+     "ranges": [
+      [
+       "lightning",
+       "19",
+       "361"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 181,
+      "evasion": 324,
+      "hits": 2.083333333,
+      "life": 1030,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "lightning",
+        50
+       ]
+      ],
+      "seconds": 1.462519998,
+      "taken_per_hit": 642.3290031
+     },
+     "uptime_attacked": 0.2139748774,
+     "variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonStormMagePlayerSummoned_"
+    },
+    "minion_dps": "14692570275805845447593/15356601562500000000",
+    "player_dps": "282373/1584",
+    "status": "scored"
+   },
+   "supporting_fire": {
+    "command": {
+     "cooldown_s": "1254/125",
+     "dps_gain": "1141504192325/24333338304",
+     "effect": "DeathFromAboveDaemonMinion",
+     "most_uses_per_s": "125/1254",
+     "per_hit": "411224072/606393",
+     "player_share": "175/2508",
+     "use_s": "1",
+     "uses_per_s": "125/1254"
+    },
+    "count": 1,
+    "digest": "6bd6436289ea860d265fdaa8b1e3ca05078dcbe848ace3d8375a27a7564f3e45",
+    "dps": "8355832054913/24333338304",
+    "dps_attacked": "1747417/6336",
+    "minion": {
+     "level": 38,
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 4.166666667,
+      "life": 2285,
+      "regeneration_per_s": "0",
+      "resistances": [],
+      "seconds": 2.916666667,
+      "taken_per_hit": 728.4320866
+     },
+     "uptime_attacked": 0.0,
+     "variety": "Metadata/Monsters/Daemon/ArtilleryPlayer/SummonArtilleryDaemon"
+    },
+    "minion_dps": "25701504500/380208411",
+    "player_dps": "1747417/6336",
+    "status": "scored"
+   },
+   "water_djinn": {
+    "command": {
+     "cooldown_s": "627/125",
+     "dps_gain": "8229025/15048",
+     "effect": "ChilledGroundBurstWaterDjinn",
+     "most_uses_per_s": "125/627",
+     "per_hit": "14308/5",
+     "player_share": "50/627",
+     "use_s": "6/5",
+     "uses_per_s": "125/627"
+    },
+    "count": 1,
+    "digest": "67fabbebdbf76ba84b1f050e06cc74bad2b469a4a1d5b70cbbc2ecbba4f4835f",
+    "dps": "25380887/30096",
+    "dps_attacked": "461523561829589/1052241843312",
+    "minion": {
+     "level": 38,
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 4.166666667,
+      "life": 2285,
+      "regeneration_per_s": "0",
+      "resistances": [],
+      "seconds": 3.071990995,
+      "taken_per_hit": 728.4320866
+     },
+     "uptime_attacked": 0.2905782834,
+     "variety": "Metadata/Monsters/MarakethWaterDjinn/WaterDjinn"
+    },
+    "minion_dps": "357700/627",
+    "player_dps": "432173/1584",
+    "status": "scored"
+   },
+   "wolf": {
+    "ailments": null,
+    "command": null,
+    "consumed": [
+     [
+      "support:SupportLoyaltyPlayer",
+      "support_loyalty_parent_damage_takes_%_from_companion_life",
+      10
+     ],
+     [
+      "support:SupportLoyaltyPlayer",
+      "support_trusty_companion_minion_life_+%_final",
+      -30
+     ]
+    ],
+    "count": 1,
+    "damage_per_summon": null,
+    "digest": "91dd132a90f34094c62a3d6f5ee39ab0c1d0f2434343407ebdebd7da9d98a480",
+    "dps": "51373735/151584",
+    "dps_attacked": "22803883825469/75526851162",
+    "duration_s": null,
+    "effects": {
+     "damage_taken_multiplier": "1",
+     "enemy_action_speed": "1",
+     "heavy_stun_share": "1492278984/4798642467179",
+     "immobilised_share": "0"
+    },
+    "factors": {
+     "attack_speed": "1",
+     "damage": "1",
+     "life": "7/10"
+    },
+    "limit": null,
+    "minion": {
+     "attack_s": "4/5",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "MeleeAtAnimationSpeedWolfCompanion",
+     "level": 38,
+     "per_hit": "2144079/63160",
+     "ranges": [
+      [
+       "physical",
+       "101",
+       "151"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 518,
+      "hits": 3.157894737,
+      "life": 1759,
+      "regeneration_per_s": "0",
+      "resistances": [],
+      "seconds": 2.211213958,
+      "taken_per_hit": 720.7376606
+     },
+     "uptime_attacked": 0.1284751885,
+     "variety": "Metadata/Monsters/Wolves/WolfCompanionPlayerSummoned"
+    },
+    "minion_dps": "2144079/50528",
+    "notes": [
+     "damage of the minion that is not read: WolfLeapAttackMinion: its use time depends on the distance or the stance",
+     "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
+     "the minions always attack the one target in range"
+    ],
+    "player": {
+     "companion_share_pct": 10,
+     "increased_damage": 0,
+     "survives": false,
+     "time_to_death": 1.400435507,
+     "time_to_death_alone": 0.7,
+     "window_s": 10.0
+    },
+    "player_dps": "14231/48",
+    "reasons": [],
+    "revive_s": "15",
+    "rule": "client-score/1+round3+options+minions",
+    "shades": null,
+    "skipped": [],
+    "spirit": 60,
+    "status": "scored"
+   },
+   "wolf_leader": {
+    "command": {
+     "cooldown_s": "3003/200",
+     "dps_gain": "45375821510045288265713/207100333496216160000",
+     "effect": "GreatHuntPackleaderMinion",
+     "most_uses_per_s": "200/3003",
+     "per_hit": "29929043618/7284693",
+     "player_share": "200/3003",
+     "use_s": "666667/1000000",
+     "uses_per_s": "200/3003"
+    },
+    "count": 1,
+    "digest": "b181e06de27fc5194535077ad9c012560f7892b5a40b3cc70fe9544760fa7c49",
+    "dps": "1040201527308908594195749992135772827847/468543532548393863526287322000000000",
+    "dps_attacked": "37680328244531732059083301994313385222339304027/43124354506249486624746480673605570750000000",
+    "minion": {
+     "attack_s": "1",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "MeleeAtAnimationSpeedWolfPackleader",
+     "level": 38,
+     "own_effects": [
+      {
+       "effect": "WolfPackleaderDashAttack",
+       "per_hit": "2635824605561/957460230",
+       "use_s": "1",
+       "uses_per_s": "250/1881"
+      },
+      {
+       "effect": "WolfPackleaderLungeBite",
+       "per_hit": "1433594161643/1189434480",
+       "use_s": "1",
+       "uses_per_s": "1000/3531"
+      }
+     ],
+     "per_hit": "4449386731/5680224",
+     "ranges": [
+      [
+       "physical",
+       "875",
+       "1310"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 518,
+      "hits": 9.473684211,
+      "life": 6169,
+      "regeneration_per_s": "0",
+      "resistances": [],
+      "seconds": 6.651782995,
+      "taken_per_hit": 720.7376606
+     },
+     "uptime_attacked": 0.3072164079,
+     "variety": "Metadata/Monsters/UniqueItemMonsters/AzmerianPackleader/PackleaderWolfMinion"
+    },
+    "minion_dps": "910539772662274470122775789623647827847/468543532548393863526287322000000000",
+    "player_dps": "5698499/20592",
+    "status": "scored"
+   },
+   "zombies": {
+    "ailments": null,
+    "command": null,
+    "consumed": [],
+    "count": 10,
+    "damage_per_summon": "3786399837/6460000",
+    "digest": "b91f286103fc97bb92c5b2fbb17fac4910f9baf0b8854992312979d8688ee2cd",
+    "dps": "9133261/15504",
+    "dps_attacked": "394673576021483/840013030128",
+    "duration_s": "20031/1000",
+    "effects": {
+     "damage_taken_multiplier": "1",
+     "enemy_action_speed": "1",
+     "heavy_stun_share": "131562792/62142673327",
+     "immobilised_share": "0"
+    },
+    "factors": {
+     "attack_speed": "1",
+     "damage": "1",
+     "life": "1"
+    },
+    "limit": 10,
+    "minion": {
+     "attack_s": "5/4",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "MinionMeleeStep",
+     "level": 38,
+     "per_hit": "189027/5168",
+     "ranges": [
+      [
+       "physical",
+       "95",
+       "175"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 3.125,
+      "life": 1599,
+      "regeneration_per_s": "0",
+      "resistances": [],
+      "seconds": 2.192141001,
+      "taken_per_hit": 728.4320866
+     },
+     "uptime_attacked": 0.5924683991,
+     "variety": "Metadata/Monsters/Zombies/PlayerSummoned/PlayerSummonedZombie_"
+    },
+    "minion_dps": "189027/646",
+    "notes": [
+     "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
+     "the minions always attack the one target in range"
+    ],
+    "player": {
+     "companion_share_pct": 0,
+     "increased_damage": 0,
+     "survives": false,
+     "time_to_death": 0.7014851202,
+     "time_to_death_alone": 0.7,
+     "window_s": 10.0
+    },
+    "player_dps": "14231/48",
+    "reasons": [],
+    "revive_s": null,
+    "rule": "client-score/1+round3+options+minions",
+    "shades": null,
+    "skipped": [],
+    "spirit": 0,
+    "status": "scored"
+   }
+  },
+  "moves": {
+   "CommandFireDjinnFireRunesPlayer command_minion_skill_index_offset": [
+    [
+     "scored",
+     "103546581397050832745213/155234910140625000000",
+     "None"
+    ],
+    [
+     "scored",
+     "1214986992752444882312641361/4673794401045000000000000",
+     "None"
+    ]
+   ],
+   "CommandFireDjinnMassFusillade command_minion_skill_index_offset": [
+    [
+     "scored",
+     "103546581397050832745213/155234910140625000000",
+     "None"
+    ],
+    [
+     "scored",
+     "1050225295970107551162932551/4096782746595000000000000",
+     "None"
+    ]
+   ],
+   "CommandFireDjinnMeteorPlayer command_minion_skill_index_offset": [
+    [
+     "scored",
+     "103546581397050832745213/155234910140625000000",
+     "None"
+    ],
+    [
+     "scored",
+     "16019576942289983114970881/57701165445000000000000",
+     "None"
+    ]
+   ],
+   "CommandSandDjinnExplosiveTeleportPlayer command_minion_skill_index_offset": [
+    [
+     "scored",
+     "18407495673/725435600",
+     "None"
+    ],
+    [
+     "scored",
+     "367603464933/2681873600",
+     "None"
+    ]
+   ],
+   "CommandWaterDjinnGroundBurstPlayer command_minion_skill_index_offset": [
+    [
+     "refused",
+     "None",
+     "None"
+    ],
+    [
+     "scored",
+     "357700/627",
+     "None"
+    ]
+   ],
+   "azmerian_swarm own active_skill_minion_1%_attack_speed_+%_per_X_player_dexterity": [
+    [
+     "scored",
+     "927380125/30277258",
+     "422885337/1376239"
+    ],
+    [
+     "scored",
+     "4636900625/142897282",
+     "2114426685/6495331"
+    ]
+   ],
+   "azmerian_swarm own base_skill_effect_duration": [
+    [
+     "scored",
+     "927380125/30277258",
+     "422885337/1376239"
+    ],
+    [
+     "scored",
+     "927380125/30277258",
+     "7589678943/2752478"
+    ]
+   ],
+   "azmerian_swarm own skill_desired_amount_override": [
+    [
+     "scored",
+     "927380125/30277258",
+     "422885337/1376239"
+    ],
+    [
+     "scored",
+     "927380125/15138629",
+     "422885337/1376239"
+    ]
+   ],
+   "brutes minion_cooldown_recovery_+%": [
+    [
+     "scored",
+     "8394630010026724240901/14048911676963047500",
+     "None"
+    ],
+    [
+     "scored",
+     "6698969598824303632901/9327556113393498750",
+     "None"
+    ]
+   ],
+   "brutes skeleton_attack_speed_+%": [
+    [
+     "scored",
+     "8394630010026724240901/14048911676963047500",
+     "None"
+    ],
+    [
+     "scored",
+     "1931207247798447456097/2809782335392609500",
+     "None"
+    ]
+   ],
+   "fire_djinn minion_damage_+%": [
+    [
+     "scored",
+     "103546581397050832745213/155234910140625000000",
+     "None"
+    ],
+    [
+     "scored",
+     "326835027619970007165241/320286994500000000000",
+     "None"
+    ]
+   ],
+   "fire_djinn own skill_desired_amount_override": [
+    [
+     "scored",
+     "103546581397050832745213/155234910140625000000",
+     "None"
+    ],
+    [
+     "scored",
+     "190119795493967424762654529/189872897542453125000000",
+     "None"
+    ]
+   ],
+   "frost_mages allies_in_presence_cast_speed_+%": [
+    [
+     "scored",
+     "65046/125",
+     "None"
+    ],
+    [
+     "scored",
+     "32523/50",
+     "None"
+    ]
+   ],
+   "frost_mages minion_attack_and_cast_speed_+%": [
+    [
+     "scored",
+     "65046/125",
+     "None"
+    ],
+    [
+     "scored",
+     "32523/50",
+     "None"
+    ]
+   ],
+   "frost_mages minion_cast_speed_+%": [
+    [
+     "scored",
+     "65046/125",
+     "None"
+    ],
+    [
+     "scored",
+     "32523/50",
+     "None"
+    ]
+   ],
+   "frost_mages skeleton_cast_speed_+%": [
+    [
+     "scored",
+     "65046/125",
+     "None"
+    ],
+    [
+     "scored",
+     "32523/50",
+     "None"
+    ]
+   ],
+   "frost_mages you_and_allies_in_presence_cast_speed_+%": [
+    [
+     "scored",
+     "65046/125",
+     "None"
+    ],
+    [
+     "scored",
+     "32523/50",
+     "None"
+    ]
+   ],
+   "raven own skill_desired_amount_override": [
+    [
+     "scored",
+     "706538427872781159/850190671398068",
+     "None"
+    ],
+    [
+     "scored",
+     "320903722069658892/212547667849517",
+     "None"
+    ]
+   ],
+   "storm_mages minion_command_skill_cooldown_speed_+%": [
+    [
+     "scored",
+     "14692570275805845447593/15356601562500000000",
+     "None"
+    ],
+    [
+     "scored",
+     "216050389413244897485389/196700625000000000000",
+     "None"
+    ]
+   ],
+   "supporting_fire own minion_1%_damage_+%_per_X_player_strength": [
+    [
+     "scored",
+     "25701504500/380208411",
+     "None"
+    ],
+    [
+     "scored",
+     "3505495625/56046276",
+     "None"
+    ]
+   ]
+  },
+  "nodes": {
+   "azmerian_swarm": {
+    "command": null,
+    "count": 1,
+    "digest": "723e3c697009e484dd34874d998aae12b3a940b07faf12bc69523c24aab89ab2",
+    "dps": "2837306235917/7779809760",
+    "dps_attacked": "65462757653282027381/195679535913795680",
+    "minion": {
+     "attack_s": "9901/10000",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "AzmerianSwarmAttack",
+     "level": 38,
+     "per_hit": "10003319/261920",
+     "ranges": [
+      [
+       "physical",
+       "99",
+       "182"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 3.125,
+      "life": 1695,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "fire",
+        8
+       ],
+       [
+        "cold",
+        8
+       ],
+       [
+        "lightning",
+        8
+       ]
+      ],
+      "seconds": 2.188118695,
+      "taken_per_hit": 687.1026065
+     },
+     "uptime_attacked": 0.218113905,
+     "variety": "Metadata/Monsters/UniqueItemMonsters/AzmerianSwarmMinion/AzmerianSwarmMinion"
+    },
+    "minion_dps": "1250414875/32415874",
+    "player_dps": "156541/480",
+    "status": "scored"
+   },
+   "brutes": {
+    "command": null,
+    "count": 3,
+    "digest": "5c98a2f0234510f955bb38ae7220a65dcbe5785de15ce7e209daa975fe14ef58",
+    "dps": "27405981293261911862317/24094671854192940000",
+    "dps_attacked": "462736189170631557081245438651/667220183780272196654580000",
+    "minion": {
+     "attack_s": "7/4",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "MinionMeleeStep",
+     "level": 38,
+     "own_effects": [
+      {
+       "effect": "BoneshatterBruteMinion",
+       "per_hit": "49113758248/74038965",
+       "use_s": "729167/500000",
+       "uses_per_s": "500/2013"
+      }
+     ],
+     "per_hit": "527331808/1818735",
+     "ranges": [
+      [
+       "physical",
+       "376",
+       "696"
+      ]
+     ],
+     "survival": {
+      "armour": 1117,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 5.208333333,
+      "life": 2907,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "fire",
+        8
+       ],
+       [
+        "cold",
+        8
+       ],
+       [
+        "lightning",
+        8
+       ]
+      ],
+      "seconds": 3.658785404,
+      "taken_per_hit": 650.9393114
+     },
+     "uptime_attacked": 0.4528540125,
+     "variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonBrutePlayerSummoned_"
+    },
+    "minion_dps": "203625585808127184752/250986165147843125",
+    "player_dps": "156541/480",
+    "status": "scored"
+   },
+   "default": {
+    "digest": "18624b0f051c01fbd37cd1306ac7ebe66bc26f108aa43c03804bcd545096b8a1",
+    "dps": "14231/48"
+   },
+   "fire_djinn": {
+    "command": {
+     "dps_gain": "10381358805119661430007417/25518589635000000000000",
+     "player_share": "2/5",
+     "uses": [
+      {
+       "cooldown_s": "0",
+       "effect": "LivingBombFireDjinn",
+       "most_uses_per_s": "1",
+       "per_hit": "110531/200",
+       "use_s": "3/5",
+       "uses_per_s": "1"
+      },
+      {
+       "cooldown_s": "3201/500",
+       "effect": "FireRuneFireDjinn",
+       "most_uses_per_s": "500/3201",
+       "per_hit": "51253/200",
+       "use_s": "1",
+       "uses_per_s": "0"
+      },
+      {
+       "cooldown_s": "9603/1000",
+       "effect": "MeteorFireDjinn",
+       "most_uses_per_s": "1000/9603",
+       "per_hit": "129363/200",
+       "use_s": "23/10",
+       "uses_per_s": "0"
+      },
+      {
+       "cooldown_s": "561/100",
+       "effect": "MassFusilladeFireDjinn",
+       "most_uses_per_s": "100/561",
+       "per_hit": "38627/200",
+       "use_s": "23/10",
+       "uses_per_s": "0"
+      }
+     ]
+    },
+    "count": 1,
+    "digest": "cf55e1cc5bf7c0915c8c35bebc6a2a38cdceccfb3cf65cf89bac4ecf6ba718c2",
+    "dps": "653727405456461500463/633844750000000000",
+    "dps_attacked": "120845525611478383404518162111/270635370267724000000000000",
+    "minion": {
+     "level": 38,
+     "own_effects": [
+      {
+       "effect": "FlameSliceFireDjinn",
+       "per_hit": "560386983/468160",
+       "use_s": "1733/1000",
+       "uses_per_s": "400/1733"
+      }
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 4.166666667,
+      "life": 2422,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "fire",
+        8
+       ],
+       [
+        "cold",
+        8
+       ],
+       [
+        "lightning",
+        8
+       ]
+      ],
+      "seconds": 2.924432387,
+      "taken_per_hit": 687.1026065
+     },
+     "uptime_attacked": 0.3001691667,
+     "variety": "Metadata/Monsters/MarakethTimeDjinn/FireDjinn"
+    },
+    "minion_dps": "529699041694274000463/633844750000000000",
+    "player_dps": "156541/800",
+    "status": "scored"
+   },
+   "frost_mages": {
+    "command": null,
+    "count": 4,
+    "digest": "18f44a1ef98be5fccf4019f31992180e6d9abd07f169d730fd23c9a1ce736063",
+    "dps": "11649781/12000",
+    "dps_attacked": "8159570441692351/8620390308000",
+    "minion": {
+     "attack_s": "5/4",
+     "crit_multiplier": "2",
+     "crit_pct": "11",
+     "effect": "FrostBoltSkeletonMageMinion",
+     "level": 38,
+     "per_hit": "40293/200",
+     "ranges": [
+      [
+       "cold",
+       "145",
+       "218"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 181,
+      "evasion": 324,
+      "hits": 2.083333333,
+      "life": 1092,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "fire",
+        8
+       ],
+       [
+        "cold",
+        58
+       ],
+       [
+        "lightning",
+        8
+       ]
+      ],
+      "seconds": 38.45612621,
+      "taken_per_hit": 600.999523
+     },
+     "uptime_attacked": 0.9623507122,
+     "variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonFrostMagePlayerSummoned"
+    },
+    "minion_dps": "80586/125",
+    "player_dps": "156541/480",
+    "status": "scored"
+   },
+   "manifestation": {
+    "command": null,
+    "count": 1,
+    "digest": "a4617175bcd4360a9d0b412e17bc6afc612ca8acd9ce611557169234bee9d7aa",
+    "dps": "16772128583/41440960",
+    "dps_attacked": "156541/480",
+    "minion": {
+     "attack_s": "1",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "MPAKalguuranManifestation",
+     "level": 38,
+     "per_hit": "9771327503/124322880",
+     "ranges": [
+      [
+       "physical",
+       "188",
+       "281"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 1.041666667,
+      "life": 605,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "fire",
+        8
+       ],
+       [
+        "cold",
+        8
+       ],
+       [
+        "lightning",
+        8
+       ]
+      ],
+      "seconds": 0.7295861284,
+      "taken_per_hit": 687.1026065
+     },
+     "uptime_attacked": 0.0,
+     "variety": "Metadata/Monsters/LeagueExpeditionNew/PlayerSummoned/KalguurManifestationWispPlayerSummoned_"
+    },
+    "minion_dps": "9771327503/124322880",
+    "player_dps": "156541/480",
+    "status": "scored"
+   },
+   "raven": {
+    "command": {
+     "cooldown_s": "9603/1000",
+     "dps_gain": "1534481214102875/6200232877872",
+     "effect": "MistRavenCommandDiveBomb",
+     "most_uses_per_s": "1000/9603",
+     "per_hit": "2904278038463/782613120",
+     "player_share": "1000/9603",
+     "use_s": "1",
+     "uses_per_s": "1000/9603"
+    },
+    "count": 1,
+    "digest": "18ce336108f04a27ec50d95187110de58069278c05de04835e6f7e8c2618b043",
+    "dps": "98079282678451223/62002328778720",
+    "dps_attacked": "17698420385291730710629139/28448230344341000735520",
+    "minion": {
+     "attack_s": "1",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "MistRavenDriveByAttack",
+     "level": 38,
+     "per_hit": "283479497/281160",
+     "ranges": [
+      [
+       "chaos",
+       "653",
+       "980"
+      ],
+      [
+       "physical",
+       "280",
+       "420"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 974,
+      "hits": 6.666666667,
+      "life": 3907,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "fire",
+        8
+       ],
+       [
+        "cold",
+        8
+       ],
+       [
+        "lightning",
+        8
+       ]
+      ],
+      "seconds": 4.688231689,
+      "taken_per_hit": 643.5871805
+     },
+     "uptime_attacked": 0.2558436684,
+     "variety": "Metadata/Monsters/UniqueItemMonsters/MistRavenCompanion/MistRavenCompanion"
+    },
+    "minion_dps": "39982151270577937/31001164389360",
+    "player_dps": "122429293/419040",
+    "status": "scored"
+   },
+   "ravenous_swarm": {
+    "command": null,
+    "count": 1,
+    "digest": "a6b38186fc42a4a046d0645e2a1b366a318f99080ccd0aa8000da09d2cd1e8e0",
+    "dps": "421188692757072000757/924534450000000000",
+    "dps_attacked": "156541/480",
+    "minion": {
+     "attack_s": "7/10",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "RavenousSwarmAttack",
+     "level": 38,
+     "per_hit": "1413901577/26415270",
+     "ranges": [
+      [
+       "physical",
+       "131",
+       "243"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 3.125,
+      "life": 1695,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "fire",
+        8
+       ],
+       [
+        "cold",
+        8
+       ],
+       [
+        "lightning",
+        8
+       ]
+      ],
+      "seconds": 2.188724385,
+      "taken_per_hit": 687.1026065
+     },
+     "uptime_attacked": 0.0,
+     "variety": "Metadata/Monsters/Daemon/RavenousSwarmPlayer/RavenousSwarmPlayerSummoned"
+    },
+    "minion_dps": "119672969137384500757/924534450000000000",
+    "player_dps": "156541/480",
+    "status": "scored"
+   },
+   "sand_djinn": {
+    "command": {
+     "cooldown_s": "4",
+     "dps_gain": "20927034131/1764487200",
+     "effect": "KnifeThrowSandDjinn",
+     "most_uses_per_s": "1/4",
+     "per_hit": "10462898739/58816240",
+     "player_share": "1/10",
+     "use_s": "4/5",
+     "uses_per_s": "1/4"
+    },
+    "count": 1,
+    "digest": "a878aa12b1bf45fa546fd8e9fcce10392ef054f3d9610cd801f82a38974e1beb",
+    "dps": "99395683041/294081200",
+    "dps_attacked": "239762221246875492813/781386678562201600",
+    "minion": {
+     "level": 38,
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 4.166666667,
+      "life": 2422,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "fire",
+        8
+       ],
+       [
+        "cold",
+        8
+       ],
+       [
+        "lightning",
+        8
+       ]
+      ],
+      "seconds": 2.917617491,
+      "taken_per_hit": 687.1026065
+     },
+     "uptime_attacked": 0.2996792968,
+     "variety": "Metadata/Monsters/MarakethSamdDjinn/SandDjinn"
+    },
+    "minion_dps": "10462898739/235264960",
+    "player_dps": "469623/1600",
+    "status": "scored"
+   },
+   "shades": {
+    "ailments": null,
+    "command": null,
+    "consumed": [
+     [
+      "passive:10305",
+      "allies_in_presence_damage_+%",
+      8
+     ],
+     [
+      "passive:16938",
+      "damage_+%_while_in_presence_of_companion",
+      10
+     ],
+     [
+      "passive:229",
+      "minion_damage_+%",
+      6
+     ],
+     [
+      "passive:229",
+      "minion_maximum_life_+%",
+      6
+     ],
+     [
+      "passive:4271",
+      "minion_elemental_resistance_%",
+      8
+     ],
+     [
+      "passive:761",
+      "minion_command_skill_cooldown_speed_+%",
+      25
+     ],
+     [
+      "passive:770",
+      "minion_resummon_speed_+%",
+      10
+     ],
+     [
+      "passive:95",
+      "minion_damage_+%",
+      10
+     ],
+     [
+      "skill:CreateShadePlayer",
+      "skill_shade_base_maximum_life",
+      1586
+     ]
+    ],
+    "count": 1,
+    "damage_per_summon": null,
+    "digest": "81e50aeac4cea672c5275d3e0f47601cd8a782f72793ce3201563de3467750ab",
+    "dps": "156541/480",
+    "dps_attacked": "156541/480",
+    "duration_s": null,
+    "effects": null,
+    "factors": {
+     "attack_speed": "1",
+     "damage": "31/25",
+     "life": "53/50"
+    },
+    "limit": null,
+    "minion": {
+     "level": 38,
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 4.166666667,
+      "life": 2422,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "fire",
+        8
+       ],
+       [
+        "cold",
+        8
+       ],
+       [
+        "lightning",
+        8
+       ]
+      ],
+      "seconds": 2.916666667,
+      "taken_per_hit": 687.1026065
+     },
+     "uptime_attacked": 0.2996108949,
+     "variety": "Metadata/Monsters/MarakethWaterDjinn/WaterDjinn"
+    },
+    "minion_dps": "0",
+    "notes": [
+     "Metadata/Monsters/MarakethWaterDjinn/WaterDjinn: the client gives it no AI: it acts on a command only",
+     "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
+     "the minions always attack the one target in range"
+    ],
+    "player": {
+     "companion_share_pct": 0,
+     "increased_damage": 10,
+     "survives": false,
+     "time_to_death": 2.8,
+     "time_to_death_alone": 0.7,
+     "window_s": 10.0
+    },
+    "player_dps": "156541/480",
+    "reasons": [],
+    "revive_s": "75/11",
+    "rule": "client-score/1+round3+options+minions",
+    "shades": {
+     "hits_each": 3.0,
+     "life": 1586,
+     "lifetime_s": "6",
+     "limit": 3
+    },
+    "skipped": [
+     [
+      "passive:10305",
+      "attack_damage_+%_while_ally_in_presence",
+      8,
+      "does not apply to the player's skill"
+     ],
+     [
+      "passive:16938",
+      "companion_damage_+%",
+      12,
+      "does not reach this minion (its type or skill)"
+     ],
+     [
+      "passive:4084",
+      "companion_damage_+%",
+      8,
+      "does not reach this minion (its type or skill)"
+     ],
+     [
+      "passive:4084",
+      "companion_maximum_life_+%",
+      8,
+      "does not reach this minion (its type or skill)"
+     ]
+    ],
+    "spirit": 0,
+    "status": "scored"
+   },
+   "snipers": {
+    "ailments": null,
+    "command": {
+     "cooldown_s": "693/250",
+     "dps_gain": "0",
+     "effect": "GasShotSkeletonSniperMinion",
+     "most_uses_per_s": "250/693",
+     "per_hit": "11041959119/129265920",
+     "player_share": "0",
+     "use_s": "5/4",
+     "uses_per_s": "0"
+    },
+    "consumed": [
+     [
+      "passive:10305",
+      "allies_in_presence_damage_+%",
+      8
+     ],
+     [
+      "passive:16938",
+      "damage_+%_while_in_presence_of_companion",
+      10
+     ],
+     [
+      "passive:229",
+      "minion_damage_+%",
+      6
+     ],
+     [
+      "passive:229",
+      "minion_maximum_life_+%",
+      6
+     ],
+     [
+      "passive:4271",
+      "minion_elemental_resistance_%",
+      8
+     ],
+     [
+      "passive:761",
+      "minion_command_skill_cooldown_speed_+%",
+      25
+     ],
+     [
+      "passive:770",
+      "minion_resummon_speed_+%",
+      10
+     ],
+     [
+      "passive:95",
+      "minion_damage_+%",
+      10
+     ],
+     [
+      "support:SupportBiddingPlayer",
+      "minion_command_skill_cooldown_speed_+%",
+      20
+     ],
+     [
+      "support:SupportBiddingPlayer",
+      "support_command_skill_damage_+%_final",
+      20
+     ]
+    ],
+    "count": 6,
+    "damage_per_summon": null,
+    "digest": "1ce64589104c68f4ea9db78708adae5c985a9f772126ab977c03f8677940d286",
+    "dps": "123380215839/178222240",
+    "dps_attacked": "193360186569934030277/450434012324402400",
+    "duration_s": null,
+    "effects": {
+     "damage_taken_multiplier": "1",
+     "enemy_action_speed": "1",
+     "heavy_stun_share": "2129013426552/806649423513637",
+     "immobilised_share": "0"
+    },
+    "factors": {
+     "attack_speed": "1",
+     "damage": "31/25",
+     "life": "53/50"
+    },
+    "limit": null,
+    "minion": {
+     "attack_s": "3/2",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "MinionMeleeBow",
+     "level": 38,
+     "per_hit": "3058927337/33416670",
+     "ranges": [
+      [
+       "physical",
+       "180",
+       "334"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 2.083333333,
+      "life": 1331,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "fire",
+        8
+       ],
+       [
+        "cold",
+        8
+       ],
+       [
+        "lightning",
+        8
+       ]
+      ],
+      "seconds": 1.462192541,
+      "taken_per_hit": 687.1026065
+     },
+     "uptime_attacked": 0.2817057137,
+     "variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArcherPlayerSummoned"
+    },
+    "minion_dps": "6117854674/16708335",
+    "notes": [
+     "the command is not used: it adds no dps",
+     "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
+     "the minions always attack the one target in range"
+    ],
+    "player": {
+     "companion_share_pct": 0,
+     "increased_damage": 10,
+     "survives": false,
+     "time_to_death": 0.7018524196,
+     "time_to_death_alone": 0.7,
+     "window_s": 10.0
+    },
+    "player_dps": "156541/480",
+    "reasons": [],
+    "revive_s": "75/11",
+    "rule": "client-score/1+round3+options+minions",
+    "shades": null,
+    "skipped": [
+     [
+      "passive:10305",
+      "attack_damage_+%_while_ally_in_presence",
+      8,
+      "does not apply to the player's skill"
+     ],
+     [
+      "passive:16938",
+      "companion_damage_+%",
+      12,
+      "does not reach this minion (its type or skill)"
+     ],
+     [
+      "passive:4084",
+      "companion_damage_+%",
+      8,
+      "does not reach this minion (its type or skill)"
+     ],
+     [
+      "passive:4084",
+      "companion_maximum_life_+%",
+      8,
+      "does not reach this minion (its type or skill)"
+     ]
+    ],
+    "spirit": 30,
+    "status": "scored"
+   },
+   "snipers_forced": {
+    "ailments": null,
+    "command": {
+     "cooldown_s": "693/250",
+     "dps_gain": "-204936326910645425/1425480074992512",
+     "effect": "GasShotSkeletonSniperMinion",
+     "most_uses_per_s": "250/693",
+     "per_hit": "11041959119/129265920",
+     "player_share": "625/1386",
+     "use_s": "5/4",
+     "uses_per_s": "250/693"
+    },
+    "consumed": [
+     [
+      "passive:10305",
+      "allies_in_presence_damage_+%",
+      8
+     ],
+     [
+      "passive:16938",
+      "damage_+%_while_in_presence_of_companion",
+      10
+     ],
+     [
+      "passive:229",
+      "minion_damage_+%",
+      6
+     ],
+     [
+      "passive:229",
+      "minion_maximum_life_+%",
+      6
+     ],
+     [
+      "passive:4271",
+      "minion_elemental_resistance_%",
+      8
+     ],
+     [
+      "passive:761",
+      "minion_command_skill_cooldown_speed_+%",
+      25
+     ],
+     [
+      "passive:770",
+      "minion_resummon_speed_+%",
+      10
+     ],
+     [
+      "passive:95",
+      "minion_damage_+%",
+      10
+     ],
+     [
+      "support:SupportBiddingPlayer",
+      "minion_command_skill_cooldown_speed_+%",
+      20
+     ],
+     [
+      "support:SupportBiddingPlayer",
+      "support_command_skill_damage_+%_final",
+      20
+     ]
+    ],
+    "count": 6,
+    "damage_per_summon": null,
+    "digest": "7f0a2d80efe11742f0e3a49500930aecb4d3e517b38e3ffac278b05c4baf8965",
+    "dps": "3909496033923222191/7127400374962560",
+    "dps_attacked": "1976852171363669113756703443/6982329502934784427524480",
+    "duration_s": null,
+    "effects": {
+     "damage_taken_multiplier": "1",
+     "enemy_action_speed": "1",
+     "heavy_stun_share": "16374242263611432/6698726729140257167",
+     "immobilised_share": "0"
+    },
+    "factors": {
+     "attack_speed": "1",
+     "damage": "31/25",
+     "life": "53/50"
+    },
+    "limit": null,
+    "minion": {
+     "attack_s": "3/2",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "MinionMeleeBow",
+     "level": 38,
+     "per_hit": "3058927337/33416670",
+     "ranges": [
+      [
+       "physical",
+       "180",
+       "334"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 2.083333333,
+      "life": 1331,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "fire",
+        8
+       ],
+       [
+        "cold",
+        8
+       ],
+       [
+        "lightning",
+        8
+       ]
+      ],
+      "seconds": 1.461906791,
+      "taken_per_hit": 687.1026065
+     },
+     "uptime_attacked": 0.2816550914,
+     "variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArcherPlayerSummoned"
+    },
+    "minion_dps": "2633235180183702389/7127400374962560",
+    "notes": [
+     "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
+     "the minions always attack the one target in range"
+    ],
+    "player": {
+     "companion_share_pct": 0,
+     "increased_damage": 10,
+     "survives": false,
+     "time_to_death": 0.7017152596,
+     "time_to_death_alone": 0.7,
+     "window_s": 10.0
+    },
+    "player_dps": "1547113/8640",
+    "reasons": [],
+    "revive_s": "75/11",
+    "rule": "client-score/1+round3+options+minions",
+    "shades": null,
+    "skipped": [
+     [
+      "passive:10305",
+      "attack_damage_+%_while_ally_in_presence",
+      8,
+      "does not apply to the player's skill"
+     ],
+     [
+      "passive:16938",
+      "companion_damage_+%",
+      12,
+      "does not reach this minion (its type or skill)"
+     ],
+     [
+      "passive:4084",
+      "companion_damage_+%",
+      8,
+      "does not reach this minion (its type or skill)"
+     ],
+     [
+      "passive:4084",
+      "companion_maximum_life_+%",
+      8,
+      "does not reach this minion (its type or skill)"
+     ]
+    ],
+    "spirit": 30,
+    "status": "scored"
+   },
+   "spectre": {
+    "ailments": null,
+    "command": null,
+    "consumed": [
+     [
+      "passive:10305",
+      "allies_in_presence_damage_+%",
+      8
+     ],
+     [
+      "passive:16938",
+      "damage_+%_while_in_presence_of_companion",
+      10
+     ],
+     [
+      "passive:229",
+      "minion_damage_+%",
+      6
+     ],
+     [
+      "passive:229",
+      "minion_maximum_life_+%",
+      6
+     ],
+     [
+      "passive:4271",
+      "minion_elemental_resistance_%",
+      8
+     ],
+     [
+      "passive:761",
+      "minion_command_skill_cooldown_speed_+%",
+      25
+     ],
+     [
+      "passive:770",
+      "minion_resummon_speed_+%",
+      10
+     ],
+     [
+      "passive:95",
+      "minion_damage_+%",
+      10
+     ],
+     [
+      "skill:SummonSpectrePlayer",
+      "active_skill_hidden_minion_damage_+%_final",
+      25
+     ]
+    ],
+    "count": 1,
+    "damage_per_summon": null,
+    "digest": "1caca5cfad0242e23b46bdc3a6034f094e099e42456a79c244927606a8332cf3",
+    "dps": "156541/480",
+    "dps_attacked": null,
+    "duration_s": null,
+    "effects": null,
+    "factors": {
+     "attack_speed": "1",
+     "damage": "31/20",
+     "life": "53/50"
+    },
+    "limit": null,
+    "minion": null,
+    "minion_dps": null,
+    "notes": [
+     "SummonSpectrePlayer: the client names no variety for it; declare Scenario.variety for the minions' damage and survival",
+     "dps is the player's own part only",
+     "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
+     "the minions always attack the one target in range"
+    ],
+    "player": {
+     "companion_share_pct": 0,
+     "increased_damage": 10,
+     "survives": false,
+     "time_to_death": 0.7,
+     "time_to_death_alone": 0.7,
+     "window_s": 10.0
+    },
+    "player_dps": "156541/480",
+    "reasons": [],
+    "revive_s": "75/11",
+    "rule": "client-score/1+round3+options+minions",
+    "shades": null,
+    "skipped": [
+     [
+      "passive:10305",
+      "attack_damage_+%_while_ally_in_presence",
+      8,
+      "does not apply to the player's skill"
+     ],
+     [
+      "passive:16938",
+      "companion_damage_+%",
+      12,
+      "does not reach this minion (its type or skill)"
+     ],
+     [
+      "passive:4084",
+      "companion_damage_+%",
+      8,
+      "does not reach this minion (its type or skill)"
+     ],
+     [
+      "passive:4084",
+      "companion_maximum_life_+%",
+      8,
+      "does not reach this minion (its type or skill)"
+     ]
+    ],
+    "spirit": 50,
+    "status": "scored"
+   },
+   "storm_mages": {
+    "command": {
+     "cooldown_s": "2013/500",
+     "dps_gain": "344417477795864831133329737/1215650700000000000000000",
+     "effect": "DeathStormSkeletonStormMageMinion",
+     "most_uses_per_s": "500/2013",
+     "per_hit": "44011/20",
+     "player_share": "1000/2013",
+     "use_s": "2",
+     "uses_per_s": "500/2013"
+    },
+    "count": 4,
+    "digest": "eaab3553580591569cf164b52d896b2bd340f13b444e20fed2d9a584523464f9",
+    "dps": "438545018555424561748975039/303912675000000000000000",
+    "dps_attacked": "28427497742325407082916213330054073/61301668602316725000000000000000",
+    "minion": {
+     "attack_s": "5/4",
+     "crit_multiplier": "2",
+     "crit_pct": "9",
+     "effect": "ArcSkeletonMageMinion",
+     "level": 38,
+     "per_hit": "6431/25",
+     "ranges": [
+      [
+       "lightning",
+       "24",
+       "448"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 181,
+      "evasion": 324,
+      "hits": 2.083333333,
+      "life": 1092,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "fire",
+        8
+       ],
+       [
+        "cold",
+        8
+       ],
+       [
+        "lightning",
+        58
+       ]
+      ],
+      "seconds": 1.463373822,
+      "taken_per_hit": 600.999523
+     },
+     "uptime_attacked": 0.2334984301,
+     "variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonStormMagePlayerSummoned_"
+    },
+    "minion_dps": "1348167231088863283441403/1055252343750000000000",
+    "player_dps": "14416003/87840",
+    "status": "scored"
+   },
+   "supporting_fire": {
+    "command": {
+     "cooldown_s": "8019/1000",
+     "dps_gain": "53587051045655/654440276952",
+     "effect": "DeathFromAboveDaemonMinion",
+     "most_uses_per_s": "1000/8019",
+     "per_hit": "722179887083/816112080",
+     "player_share": "700/8019",
+     "use_s": "1",
+     "uses_per_s": "1000/8019"
+    },
+    "count": 1,
+    "digest": "c6d3d9c9e7bb85749a4ce1b26c9f902673444312a383539251ac3104a0bbb31b",
+    "dps": "5340354995677393/13088805539040",
+    "dps_attacked": "104156689/349920",
+    "minion": {
+     "level": 38,
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 4.166666667,
+      "life": 2422,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "fire",
+        8
+       ],
+       [
+        "cold",
+        8
+       ],
+       [
+        "lightning",
+        8
+       ]
+      ],
+      "seconds": 2.918333767,
+      "taken_per_hit": 687.1026065
+     },
+     "uptime_attacked": 0.0,
+     "variety": "Metadata/Monsters/Daemon/ArtilleryPlayer/SummonArtilleryDaemon"
+    },
+    "minion_dps": "18054497177075/163610069238",
+    "player_dps": "104156689/349920",
+    "status": "scored"
+   },
+   "water_djinn": {
+    "command": {
+     "cooldown_s": "2013/500",
+     "dps_gain": "20509615/24156",
+     "effect": "ChilledGroundBurstWaterDjinn",
+     "most_uses_per_s": "500/2013",
+     "per_hit": "88718/25",
+     "player_share": "200/2013",
+     "use_s": "6/5",
+     "uses_per_s": "500/2013"
+    },
+    "count": 1,
+    "digest": "57454dd16b5b2b96de48f4da5f0a10974c58aa7b465fc3844585764bb0ed6bd0",
+    "dps": "1135501633/966240",
+    "dps_attacked": "34708844169332711/60691164446880",
+    "minion": {
+     "level": 38,
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 4.166666667,
+      "life": 2422,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "fire",
+        8
+       ],
+       [
+        "cold",
+        8
+       ],
+       [
+        "lightning",
+        8
+       ]
+      ],
+      "seconds": 3.143798446,
+      "taken_per_hit": 687.1026065
+     },
+     "uptime_attacked": 0.3155796702,
+     "variety": "Metadata/Monsters/MarakethWaterDjinn/WaterDjinn"
+    },
+    "minion_dps": "1774360/2013",
+    "player_dps": "25800803/87840",
+    "status": "scored"
+   },
+   "wolf": {
+    "ailments": null,
+    "command": null,
+    "consumed": [
+     [
+      "passive:10305",
+      "allies_in_presence_damage_+%",
+      8
+     ],
+     [
+      "passive:16938",
+      "companion_damage_+%",
+      12
+     ],
+     [
+      "passive:16938",
+      "damage_+%_while_in_presence_of_companion",
+      10
+     ],
+     [
+      "passive:229",
+      "minion_damage_+%",
+      6
+     ],
+     [
+      "passive:229",
+      "minion_maximum_life_+%",
+      6
+     ],
+     [
+      "passive:4084",
+      "companion_damage_+%",
+      8
+     ],
+     [
+      "passive:4084",
+      "companion_maximum_life_+%",
+      8
+     ],
+     [
+      "passive:4271",
+      "minion_elemental_resistance_%",
+      8
+     ],
+     [
+      "passive:761",
+      "minion_command_skill_cooldown_speed_+%",
+      25
+     ],
+     [
+      "passive:770",
+      "minion_resummon_speed_+%",
+      10
+     ],
+     [
+      "passive:95",
+      "minion_damage_+%",
+      10
+     ],
+     [
+      "support:SupportLoyaltyPlayer",
+      "support_loyalty_parent_damage_takes_%_from_companion_life",
+      10
+     ],
+     [
+      "support:SupportLoyaltyPlayer",
+      "support_trusty_companion_minion_life_+%_final",
+      -30
+     ]
+    ],
+    "count": 1,
+    "damage_per_summon": null,
+    "digest": "9ae9aef22b7176699be7c47faa80cadb49a7df713d7cd3e803053d28aa3953c6",
+    "dps": "161056946441/413626080",
+    "dps_attacked": "137748010568446375301/411244975703933280",
+    "duration_s": null,
+    "effects": {
+     "damage_taken_multiplier": "1",
+     "enemy_action_speed": "1",
+     "heavy_stun_share": "910447322424/1966212796210069",
+     "immobilised_share": "0"
+    },
+    "factors": {
+     "attack_speed": "1",
+     "damage": "36/25",
+     "life": "399/500"
+    },
+    "limit": null,
+    "minion": {
+     "attack_s": "4/5",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "MeleeAtAnimationSpeedWolfCompanion",
+     "level": 38,
+     "per_hit": "1308113969/25851630",
+     "ranges": [
+      [
+       "physical",
+       "145",
+       "217"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 518,
+      "hits": 3.157894737,
+      "life": 2005,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "fire",
+        8
+       ],
+       [
+        "cold",
+        8
+       ],
+       [
+        "lightning",
+        8
+       ]
+      ],
+      "seconds": 2.211550366,
+      "taken_per_hit": 679.8447437
+     },
+     "uptime_attacked": 0.1395483573,
+     "variety": "Metadata/Monsters/Wolves/WolfCompanionPlayerSummoned"
+    },
+    "minion_dps": "1308113969/20681304",
+    "notes": [
+     "damage of the minion that is not read: WolfLeapAttackMinion: its use time depends on the distance or the stance",
+     "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
+     "the minions always attack the one target in range"
+    ],
+    "player": {
+     "companion_share_pct": 10,
+     "increased_damage": 10,
+     "survives": false,
+     "time_to_death": 1.400648565,
+     "time_to_death_alone": 0.7,
+     "window_s": 10.0
+    },
+    "player_dps": "156541/480",
+    "reasons": [],
+    "revive_s": "150/11",
+    "rule": "client-score/1+round3+options+minions",
+    "shades": null,
+    "skipped": [
+     [
+      "passive:10305",
+      "attack_damage_+%_while_ally_in_presence",
+      8,
+      "does not apply to the player's skill"
+     ]
+    ],
+    "spirit": 60,
+    "status": "scored"
+   },
+   "wolf_leader": {
+    "command": {
+     "cooldown_s": "3003/250",
+     "dps_gain": "9689057798429190395432819/23496796330545578040000",
+     "effect": "GreatHuntPackleaderMinion",
+     "most_uses_per_s": "250/3003",
+     "per_hit": "1153324648427/188715930",
+     "player_share": "250/3003",
+     "use_s": "666667/1000000",
+     "uses_per_s": "250/3003"
+    },
+    "count": 1,
+    "digest": "7d2b8650f6eb6af04a0481106d703343c671badde0a960ce83f455d9d9287c00",
+    "dps": "40242817057910352470195313441231360528546121/12093965945784635456397002279130000000000",
+    "dps_attacked": "2710409464165223152239781177671548036869026298093087/1986201974563201088866742570835894484425000000000",
+    "minion": {
+     "attack_s": "1",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "MeleeAtAnimationSpeedWolfPackleader",
+     "level": 38,
+     "own_effects": [
+      {
+       "effect": "WolfPackleaderDashAttack",
+       "per_hit": "61277134789/14784006",
+       "use_s": "1",
+       "uses_per_s": "250/1881"
+      },
+      {
+       "effect": "WolfPackleaderLungeBite",
+       "per_hit": "32557625467/17334336",
+       "use_s": "1",
+       "uses_per_s": "1000/3531"
+      }
+     ],
+     "per_hit": "388115823953/310961070",
+     "ranges": [
+      [
+       "physical",
+       "1260",
+       "1886"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 518,
+      "hits": 10.52631579,
+      "life": 7033,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "fire",
+        8
+       ],
+       [
+        "cold",
+        8
+       ],
+       [
+        "lightning",
+        8
+       ]
+      ],
+      "seconds": 7.403097066,
+      "taken_per_hit": 679.8447437
+     },
+     "uptime_attacked": 0.3518672447,
+     "variety": "Metadata/Monsters/UniqueItemMonsters/AzmerianPackleader/PackleaderWolfMinion"
+    },
+    "minion_dps": "36626999685597382856439965908702169216046121/12093965945784635456397002279130000000000",
+    "player_dps": "5596849/18720",
+    "status": "scored"
+   },
+   "zombies": {
+    "ailments": null,
+    "command": null,
+    "consumed": [
+     [
+      "passive:10305",
+      "allies_in_presence_damage_+%",
+      8
+     ],
+     [
+      "passive:16938",
+      "damage_+%_while_in_presence_of_companion",
+      10
+     ],
+     [
+      "passive:229",
+      "minion_damage_+%",
+      6
+     ],
+     [
+      "passive:229",
+      "minion_maximum_life_+%",
+      6
+     ],
+     [
+      "passive:4271",
+      "minion_elemental_resistance_%",
+      8
+     ],
+     [
+      "passive:761",
+      "minion_command_skill_cooldown_speed_+%",
+      25
+     ],
+     [
+      "passive:770",
+      "minion_resummon_speed_+%",
+      10
+     ],
+     [
+      "passive:95",
+      "minion_damage_+%",
+      10
+     ]
+    ],
+    "count": 10,
+    "damage_per_summon": "10338019131/13960000",
+    "digest": "428b1e777db4b5b62a84197430db37f08dbe5c365c7355d7cff4502cd5aad422",
+    "dps": "116564929/167520",
+    "dps_attacked": "30829077261471521/56539884432480",
+    "duration_s": "20031/1000",
+    "effects": {
+     "damage_taken_multiplier": "1",
+     "enemy_action_speed": "1",
+     "heavy_stun_share": "359206296/134817163001",
+     "immobilised_share": "0"
+    },
+    "factors": {
+     "attack_speed": "1",
+     "damage": "31/25",
+     "life": "53/50"
+    },
+    "limit": 10,
+    "minion": {
+     "attack_s": "5/4",
+     "crit_multiplier": "2",
+     "crit_pct": "5",
+     "effect": "MinionMeleeStep",
+     "level": 38,
+     "per_hit": "516101/11168",
+     "ranges": [
+      [
+       "physical",
+       "118",
+       "217"
+      ]
+     ],
+     "survival": {
+      "armour": 361,
+      "burn_per_s": "0",
+      "energy_shield": 0,
+      "evasion": 324,
+      "hits": 3.125,
+      "life": 1695,
+      "regeneration_per_s": "0",
+      "resistances": [
+       [
+        "fire",
+        8
+       ],
+       [
+        "cold",
+        8
+       ],
+       [
+        "lightning",
+        8
+       ]
+      ],
+      "seconds": 2.193343937,
+      "taken_per_hit": 687.1026065
+     },
+     "uptime_attacked": 0.5927386408,
+     "variety": "Metadata/Monsters/Zombies/PlayerSummoned/PlayerSummonedZombie_"
+    },
+    "minion_dps": "516101/1396",
+    "notes": [
+     "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
+     "the minions always attack the one target in range"
+    ],
+    "player": {
+     "companion_share_pct": 0,
+     "increased_damage": 10,
+     "survives": false,
+     "time_to_death": 0.7018700597,
+     "time_to_death_alone": 0.7,
+     "window_s": 10.0
+    },
+    "player_dps": "156541/480",
+    "reasons": [],
+    "revive_s": null,
+    "rule": "client-score/1+round3+options+minions",
+    "shades": null,
+    "skipped": [
+     [
+      "passive:10305",
+      "attack_damage_+%_while_ally_in_presence",
+      8,
+      "does not apply to the player's skill"
+     ],
+     [
+      "passive:16938",
+      "companion_damage_+%",
+      12,
+      "does not reach this minion (its type or skill)"
+     ],
+     [
+      "passive:4084",
+      "companion_damage_+%",
+      8,
+      "does not reach this minion (its type or skill)"
+     ],
+     [
+      "passive:4084",
+      "companion_maximum_life_+%",
+      8,
+      "does not reach this minion (its type or skill)"
+     ]
+    ],
+    "spirit": 0,
+    "status": "scored"
+   }
+  },
+  "once": {
+   "both": "156541/480",
+   "build": "156541/480",
+   "none": "14231/48",
+   "scenario": "156541/480"
+  }
+ },
+ "schema": "check_minion_score/1"
+}

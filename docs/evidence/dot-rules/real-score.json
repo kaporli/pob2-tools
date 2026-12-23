@@ -1,0 +1,1231 @@
+{
+ "pins": {
+  "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
+  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
+  "charges": "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a",
+  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
+  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
+  "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
+  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
+  "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
+  "dot_rules": "52eb6a8398cd240d7fd1c7442135bf7163b8c3330726b25a3ce2eccc0961cc95",
+  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
+  "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
+  "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
+  "mages_legacy": "ee8775608e520e345f97bf39d8503db2f0cc277700f84f6c57038bebbf31d653",
+  "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
+  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
+  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
+  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
+ },
+ "rows": {
+  "axe_attack": {
+   "ailment_dps": "11722044092513/1000000000000",
+   "ailments": {
+    "bleed": {
+     "active": "9555234162811/10000000000000",
+     "chance_per_hit": "27/100",
+     "dps": "7946281137099/1000000000000",
+     "duration_s": "202/25",
+     "max_stacks": 1
+    },
+    "ignite": {
+     "dps": "0"
+    },
+    "poison": {
+     "active": "7551409024813/10000000000000",
+     "chance_per_hit": "11/50",
+     "dps": "1887881477707/500000000000",
+     "duration_s": "23/5",
+     "max_stacks": 1
+    }
+   },
+   "consumed": [
+    [
+     "declared",
+     "base_chance_to_poison_on_hit_%",
+     20
+    ],
+    [
+     "declared",
+     "bleed_duration_per_12_intelligence_+%",
+     1
+    ],
+    [
+     "declared",
+     "one_handed_attack_ailment_chance_+%",
+     10
+    ],
+    [
+     "declared",
+     "poison_duration_+%_per_power_charge",
+     5
+    ],
+    [
+     "item:Weapon 1:AxeImplicitLocalChanceToBleed1",
+     "local_chance_to_bleed_on_hit_%",
+     25
+    ]
+   ],
+   "coverage": "1",
+   "coverage_before": "0",
+   "decay_dps": "0",
+   "digest": "20b2a10ab699ca65c9f1970ddb64e91ac859f25937d73645d9c1845636aef2da",
+   "dot_dps": "0",
+   "dots": [],
+   "dps": "12597632209706171/667000000000000",
+   "hit_dps": "2986893/416875",
+   "hit_only_digest": "280684f51e14018dd98dd04365211f4bf80c9888c7230f317c86f2b7d7693f06",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [],
+   "status": "scored",
+   "supports": [],
+   "withered": {
+    "basis": "kept up by the hits",
+    "percent": "0",
+    "percent_per_stack": "5",
+    "stacks": "0"
+   }
+  },
+  "axe_attack_crimson_assault": {
+   "ailment_dps": "5178718249597/500000000000",
+   "ailments": {
+    "bleed": {
+     "active": "3169785362519/10000000000000",
+     "chance_per_hit": "27/100",
+     "dps": "329083677189/50000000000",
+     "duration_s": "101/100",
+     "max_stacks": 1
+    },
+    "ignite": {
+     "dps": "0"
+    },
+    "poison": {
+     "active": "7551409024813/10000000000000",
+     "chance_per_hit": "11/50",
+     "dps": "1887881477707/500000000000",
+     "duration_s": "23/5",
+     "max_stacks": 1
+    }
+   },
+   "consumed": [
+    [
+     "declared",
+     "base_chance_to_poison_on_hit_%",
+     20
+    ],
+    [
+     "declared",
+     "bleed_duration_per_12_intelligence_+%",
+     1
+    ],
+    [
+     "declared",
+     "one_handed_attack_ailment_chance_+%",
+     10
+    ],
+    [
+     "declared",
+     "poison_duration_+%_per_power_charge",
+     5
+    ],
+    [
+     "item:Weapon 1:AxeImplicitLocalChanceToBleed1",
+     "local_chance_to_bleed_on_hit_%",
+     25
+    ],
+    [
+     "passive:9085",
+     "keystone_crimson_assault",
+     1
+    ]
+   ],
+   "coverage": "1",
+   "coverage_before": "0",
+   "decay_dps": "0",
+   "digest": "e0048049d61c61c2fdb964002f0ff2178f83d952e38b4efda3c3e928cc796e62",
+   "dot_dps": "0",
+   "dots": [],
+   "dps": "5843719472481199/333500000000000",
+   "hit_dps": "2986893/416875",
+   "hit_only_digest": "ce6a55652a32197b463cf164acf5fab38c9a26ed2ada1ac2aa3ab2efeb899b73",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [],
+   "status": "scored",
+   "supports": [],
+   "withered": {
+    "basis": "kept up by the hits",
+    "percent": "0",
+    "percent_per_stack": "5",
+    "stacks": "0"
+   }
+  },
+  "contagion_alone": {
+   "ailment_dps": null,
+   "ailments": {},
+   "consumed": [],
+   "coverage": "0",
+   "coverage_before": "0",
+   "decay_dps": null,
+   "digest": "",
+   "dot_dps": null,
+   "dots": [],
+   "dps": null,
+   "hit_dps": null,
+   "hit_only_digest": "021792c9b56a3a65f7feb0f9209c4611f91f1b93ab49c34c09bb421797b03f7c",
+   "reasons": [
+    "community score refused",
+    "hit: no direct hit tag"
+   ],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [],
+   "status": "refused",
+   "supports": [],
+   "withered": null
+  },
+  "essence_drain": {
+   "ailment_dps": "0",
+   "ailments": {
+    "bleed": {
+     "dps": "0"
+    },
+    "ignite": {
+     "dps": "0"
+    },
+    "poison": {
+     "chance_per_hit": "0",
+     "dps": "0"
+    }
+   },
+   "consumed": [],
+   "coverage": "1/8",
+   "coverage_before": "1/8",
+   "decay_dps": "0",
+   "digest": "722f80f64aed3ea33420804e08647f238f0d74a05ad22c58893fbf74af0fa7c7",
+   "dot_dps": "2274/5",
+   "dots": [
+    {
+     "dot_multiplier_percent": "0",
+     "dps": "2274/5",
+     "enemy_multiplier": "1",
+     "increased_percent": "0",
+     "more_factor": "1",
+     "per_minute": 27288,
+     "resistance": 0,
+     "skill": [
+      "EssenceDrainPlayer",
+      20,
+      2
+     ],
+     "type": "chaos"
+    }
+   ],
+   "dps": "115033/160",
+   "hit_dps": "8453/32",
+   "hit_only_digest": "90abfa53de537e011aada651f46e690a1563e2d8a453970dada0b9d2e8567deb",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [
+    [
+     "passive:1073",
+     "base_ignite_effect_+%",
+     6,
+     "changed no number here"
+    ],
+    [
+     "passive:1073",
+     "base_poison_effect_+%",
+     6,
+     "changed no number here"
+    ],
+    [
+     "passive:2887",
+     "ailment_chance_+%",
+     40,
+     "changed no number here"
+    ],
+    [
+     "passive:3834",
+     "ailment_chance_+%",
+     10,
+     "changed no number here"
+    ],
+    [
+     "passive:5579",
+     "ailment_chance_+%",
+     40,
+     "changed no number here"
+    ],
+    [
+     "passive:8554",
+     "fire_damage_+%",
+     25,
+     "changed no number here"
+    ],
+    [
+     "passive:8554",
+     "ignite_duration_+%",
+     15,
+     "changed no number here"
+    ],
+    [
+     "passive:9324",
+     "ignite_duration_+%",
+     8,
+     "changed no number here"
+    ]
+   ],
+   "status": "scored",
+   "supports": [],
+   "withered": {
+    "basis": "kept up by the hits",
+    "percent": "0",
+    "percent_per_stack": "5",
+    "stacks": "0"
+   }
+  },
+  "essence_drain_swift_affliction": {
+   "ailment_dps": "0",
+   "ailments": {
+    "bleed": {
+     "dps": "0"
+    },
+    "ignite": {
+     "dps": "0"
+    },
+    "poison": {
+     "chance_per_hit": "0",
+     "dps": "0"
+    }
+   },
+   "consumed": [
+    [
+     "support:SupportSwiftAfflictionPlayer",
+     "support_rapid_decay_damage_over_time_+%_final",
+     30
+    ]
+   ],
+   "coverage": "2/11",
+   "coverage_before": "1/8",
+   "decay_dps": "0",
+   "digest": "3a93dfc890f2d9b72daba708144d64026644845fe4b55fc19586f88bb14dc30b",
+   "dot_dps": "17737/30",
+   "dots": [
+    {
+     "dot_multiplier_percent": "0",
+     "dps": "17737/30",
+     "enemy_multiplier": "1",
+     "increased_percent": "0",
+     "more_factor": "13/10",
+     "per_minute": 27288,
+     "resistance": 0,
+     "skill": [
+      "EssenceDrainPlayer",
+      20,
+      2
+     ],
+     "type": "chaos"
+    }
+   ],
+   "dps": "410587/480",
+   "hit_dps": "8453/32",
+   "hit_only_digest": "90abfa53de537e011aada651f46e690a1563e2d8a453970dada0b9d2e8567deb",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [
+    [
+     "passive:1073",
+     "base_ignite_effect_+%",
+     6,
+     "changed no number here"
+    ],
+    [
+     "passive:1073",
+     "base_poison_effect_+%",
+     6,
+     "changed no number here"
+    ],
+    [
+     "passive:2887",
+     "ailment_chance_+%",
+     40,
+     "changed no number here"
+    ],
+    [
+     "passive:3834",
+     "ailment_chance_+%",
+     10,
+     "changed no number here"
+    ],
+    [
+     "passive:5579",
+     "ailment_chance_+%",
+     40,
+     "changed no number here"
+    ],
+    [
+     "passive:8554",
+     "fire_damage_+%",
+     25,
+     "changed no number here"
+    ],
+    [
+     "passive:8554",
+     "ignite_duration_+%",
+     15,
+     "changed no number here"
+    ],
+    [
+     "passive:9324",
+     "ignite_duration_+%",
+     8,
+     "changed no number here"
+    ],
+    [
+     "support:SupportSwiftAfflictionPlayer",
+     "support_swift_affliction_damaging_ailment_effect_+%_final",
+     30,
+     "changed no number here"
+    ],
+    [
+     "support:SupportSwiftAfflictionPlayer",
+     "support_swift_affliction_skill_effect_and_damaging_ailment_duration_+%_final",
+     -20,
+     "changed no number here"
+    ]
+   ],
+   "status": "scored",
+   "supports": [
+    [
+     "SupportSwiftAfflictionPlayer",
+     1
+    ]
+   ],
+   "withered": {
+    "basis": "kept up by the hits",
+    "percent": "0",
+    "percent_per_stack": "5",
+    "stacks": "0"
+   }
+  },
+  "essence_drain_wand": {
+   "ailment_dps": "0",
+   "ailments": {
+    "bleed": {
+     "dps": "0"
+    },
+    "ignite": {
+     "dps": "0"
+    },
+    "poison": {
+     "chance_per_hit": "0",
+     "dps": "0"
+    }
+   },
+   "consumed": [
+    [
+     "item:Weapon 1:MoreSpellDamageAndManaOnWeapon1",
+     "wand_mod_all_spell_damage_+%_final",
+     10
+    ]
+   ],
+   "coverage": "3/10",
+   "coverage_before": "3/10",
+   "decay_dps": "0",
+   "digest": "10e45d65376538ac181093e7c1689bb1f8338c024ed439ad34b55d8172954ce7",
+   "dot_dps": "30017/60",
+   "dots": [
+    {
+     "dot_multiplier_percent": "0",
+     "dps": "30017/60",
+     "enemy_multiplier": "1",
+     "increased_percent": "0",
+     "more_factor": "11/10",
+     "per_minute": 27288,
+     "resistance": 0,
+     "skill": [
+      "EssenceDrainPlayer",
+      20,
+      2
+     ],
+     "type": "chaos"
+    }
+   ],
+   "dps": "759221/960",
+   "hit_dps": "92983/320",
+   "hit_only_digest": "a7a48827ff62407a4c591b02482a1803d1702d418357331cce470f23c9c10ca9",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [
+    [
+     "passive:1073",
+     "base_ignite_effect_+%",
+     6,
+     "changed no number here"
+    ],
+    [
+     "passive:1073",
+     "base_poison_effect_+%",
+     6,
+     "changed no number here"
+    ],
+    [
+     "passive:2887",
+     "ailment_chance_+%",
+     40,
+     "changed no number here"
+    ],
+    [
+     "passive:3834",
+     "ailment_chance_+%",
+     10,
+     "changed no number here"
+    ],
+    [
+     "passive:5579",
+     "ailment_chance_+%",
+     40,
+     "changed no number here"
+    ],
+    [
+     "passive:8554",
+     "fire_damage_+%",
+     25,
+     "changed no number here"
+    ],
+    [
+     "passive:8554",
+     "ignite_duration_+%",
+     15,
+     "changed no number here"
+    ],
+    [
+     "passive:9324",
+     "ignite_duration_+%",
+     8,
+     "changed no number here"
+    ]
+   ],
+   "status": "scored",
+   "supports": [],
+   "withered": {
+    "basis": "kept up by the hits",
+    "percent": "0",
+    "percent_per_stack": "5",
+    "stacks": "0"
+   }
+  },
+  "essence_drain_withering_touch": {
+   "ailment_dps": "0",
+   "ailments": {
+    "bleed": {
+     "dps": "0"
+    },
+    "ignite": {
+     "dps": "0"
+    },
+    "poison": {
+     "chance_per_hit": "0",
+     "dps": "0"
+    }
+   },
+   "consumed": [
+    [
+     "support:SupportWitheringTouchPlayer",
+     "support_withered_base_duration_ms",
+     4000
+    ],
+    [
+     "support:SupportWitheringTouchPlayer",
+     "wither_on_hit_chance_rollovercapped",
+     1
+    ],
+    [
+     "support:SupportWitheringTouchPlayer",
+     "withered_on_hit_chance_%_for_every_100%_target_ailment_threshold_dealt_as_chaos_damage",
+     175
+    ]
+   ],
+   "coverage": "4/11",
+   "coverage_before": "1/8",
+   "decay_dps": "0",
+   "digest": "ea5a4f75caec2f4fcdd9ab5e069a0038c173aadda48a63d5d68a5f078f000b3b",
+   "dot_dps": "51953044467/114084800",
+   "dots": [
+    {
+     "dot_multiplier_percent": "0",
+     "dps": "51953044467/114084800",
+     "enemy_multiplier": "45693091/45633920",
+     "increased_percent": "0",
+     "more_factor": "1",
+     "per_minute": 27288,
+     "resistance": 0,
+     "skill": [
+      "EssenceDrainPlayer",
+      20,
+      2
+     ],
+     "type": "chaos"
+    }
+   ],
+   "dps": "82089257417/114084800",
+   "hit_dps": "8453/32",
+   "hit_only_digest": "90abfa53de537e011aada651f46e690a1563e2d8a453970dada0b9d2e8567deb",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [
+    [
+     "passive:1073",
+     "base_ignite_effect_+%",
+     6,
+     "changed no number here"
+    ],
+    [
+     "passive:1073",
+     "base_poison_effect_+%",
+     6,
+     "changed no number here"
+    ],
+    [
+     "passive:2887",
+     "ailment_chance_+%",
+     40,
+     "changed no number here"
+    ],
+    [
+     "passive:3834",
+     "ailment_chance_+%",
+     10,
+     "changed no number here"
+    ],
+    [
+     "passive:5579",
+     "ailment_chance_+%",
+     40,
+     "changed no number here"
+    ],
+    [
+     "passive:8554",
+     "fire_damage_+%",
+     25,
+     "changed no number here"
+    ],
+    [
+     "passive:8554",
+     "ignite_duration_+%",
+     15,
+     "changed no number here"
+    ],
+    [
+     "passive:9324",
+     "ignite_duration_+%",
+     8,
+     "changed no number here"
+    ]
+   ],
+   "status": "scored",
+   "supports": [
+    [
+     "SupportWitheringTouchPlayer",
+     1
+    ]
+   ],
+   "withered": {
+    "basis": "kept up by the hits",
+    "percent": "295855/2281696",
+    "percent_per_stack": "5",
+    "stacks": "59171/2281696"
+   }
+  },
+  "fireball": {
+   "ailment_dps": "1870359845757/250000000000",
+   "ailments": {
+    "bleed": {
+     "dps": "0"
+    },
+    "ignite": {
+     "active": "3918440507289/50000000000000",
+     "chance_per_hit": "270389/17112720",
+     "dps": "1870359845757/250000000000",
+     "duration_s": "123/20",
+     "max_stacks": 1
+    },
+    "poison": {
+     "dps": "0"
+    }
+   },
+   "consumed": [
+    [
+     "passive:1073",
+     "base_ignite_effect_+%",
+     6
+    ],
+    [
+     "passive:2887",
+     "ailment_chance_+%",
+     40
+    ],
+    [
+     "passive:3834",
+     "ailment_chance_+%",
+     10
+    ],
+    [
+     "passive:5579",
+     "ailment_chance_+%",
+     40
+    ],
+    [
+     "passive:8554",
+     "ignite_duration_+%",
+     15
+    ],
+    [
+     "passive:9324",
+     "ignite_duration_+%",
+     8
+    ]
+   ],
+   "coverage": "7/8",
+   "coverage_before": "1/8",
+   "decay_dps": "0",
+   "digest": "66fcdabf5ef6c05601042beb38700f0520f33ab615bb94d74ed77f279d5b353c",
+   "dot_dps": "0",
+   "dots": [],
+   "dps": "283560298287271/750000000000",
+   "hit_dps": "71155/192",
+   "hit_only_digest": "33821bd3a8dcec3fffe9290ed6cb5280d2da0ad22b549be4fb4ab4898ff316d2",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [
+    [
+     "passive:1073",
+     "base_poison_effect_+%",
+     6,
+     "changed no number here"
+    ],
+    [
+     "passive:8554",
+     "fire_damage_+%",
+     25,
+     "changed no number here"
+    ]
+   ],
+   "status": "scored",
+   "supports": [],
+   "withered": {
+    "basis": "kept up by the hits",
+    "percent": "0",
+    "percent_per_stack": "5",
+    "stacks": "0"
+   }
+  },
+  "fireball_ignite_supports": {
+   "ailment_dps": "2333329864797/125000000000",
+   "ailments": {
+    "bleed": {
+     "dps": "0"
+    },
+    "ignite": {
+     "active": "1203800570663/10000000000000",
+     "chance_per_hit": "10545171/570424000",
+     "dps": "2333329864797/125000000000",
+     "duration_s": "33/4",
+     "max_stacks": 1
+    },
+    "poison": {
+     "dps": "0"
+    }
+   },
+   "consumed": [
+    [
+     "passive:1073",
+     "base_ignite_effect_+%",
+     6
+    ],
+    [
+     "passive:2887",
+     "ailment_chance_+%",
+     40
+    ],
+    [
+     "passive:3834",
+     "ailment_chance_+%",
+     10
+    ],
+    [
+     "passive:5579",
+     "ailment_chance_+%",
+     40
+    ],
+    [
+     "passive:8554",
+     "ignite_duration_+%",
+     15
+    ],
+    [
+     "passive:9324",
+     "ignite_duration_+%",
+     8
+    ],
+    [
+     "support:SupportDeadlyIgnitesPlayer",
+     "support_stronger_ignites_ignite_effect_+%_final",
+     50
+    ],
+    [
+     "support:SupportIgniteDurationPlayer",
+     "ignite_duration_+%",
+     75
+    ],
+    [
+     "support:SupportIgnitePlayer",
+     "faster_burn_%",
+     20
+    ],
+    [
+     "support:SupportIgnitePlayer",
+     "support_ignition_chance_to_ignite_+%_final",
+     30
+    ]
+   ],
+   "coverage": "11/12",
+   "coverage_before": "2/9",
+   "decay_dps": "0",
+   "digest": "efee9d8c9043afb47cf10ccd1cf60706f4e309c614bec88df997e629efcc4358",
+   "dot_dps": "0",
+   "dots": [],
+   "dps": "44025712677297/125000000000",
+   "hit_dps": "42693/128",
+   "hit_only_digest": "33821bd3a8dcec3fffe9290ed6cb5280d2da0ad22b549be4fb4ab4898ff316d2",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [
+    [
+     "passive:1073",
+     "base_poison_effect_+%",
+     6,
+     "changed no number here"
+    ],
+    [
+     "passive:8554",
+     "fire_damage_+%",
+     25,
+     "changed no number here"
+    ]
+   ],
+   "status": "scored",
+   "supports": [
+    [
+     "SupportIgnitePlayer",
+     1
+    ],
+    [
+     "SupportIgniteDurationPlayer",
+     1
+    ]
+   ],
+   "withered": {
+    "basis": "kept up by the hits",
+    "percent": "0",
+    "percent_per_stack": "5",
+    "stacks": "0"
+   }
+  },
+  "fireball_swift_affliction_with_contagion": {
+   "ailment_dps": "391794859731/50000000000",
+   "ailments": {
+    "bleed": {
+     "dps": "0"
+    },
+    "ignite": {
+     "active": "3160109495681/50000000000000",
+     "chance_per_hit": "270389/17112720",
+     "dps": "391794859731/50000000000",
+     "duration_s": "123/25",
+     "max_stacks": 1
+    },
+    "poison": {
+     "dps": "0"
+    }
+   },
+   "consumed": [
+    [
+     "passive:1073",
+     "base_ignite_effect_+%",
+     6
+    ],
+    [
+     "passive:2887",
+     "ailment_chance_+%",
+     40
+    ],
+    [
+     "passive:3834",
+     "ailment_chance_+%",
+     10
+    ],
+    [
+     "passive:5579",
+     "ailment_chance_+%",
+     40
+    ],
+    [
+     "passive:8554",
+     "ignite_duration_+%",
+     15
+    ],
+    [
+     "passive:9324",
+     "ignite_duration_+%",
+     8
+    ],
+    [
+     "support:SupportSwiftAfflictionPlayer",
+     "support_swift_affliction_damaging_ailment_effect_+%_final",
+     30
+    ],
+    [
+     "support:SupportSwiftAfflictionPlayer",
+     "support_swift_affliction_skill_effect_and_damaging_ailment_duration_+%_final",
+     -20
+    ]
+   ],
+   "coverage": "3/4",
+   "coverage_before": "1/8",
+   "decay_dps": "0",
+   "digest": "67b6b120ae1e086d60b2c29f9de659f93b80fe1c2661b6dd38dc676a16ca35df",
+   "dot_dps": "1127/12",
+   "dots": [
+    {
+     "dot_multiplier_percent": "0",
+     "dps": "1127/12",
+     "enemy_multiplier": "1",
+     "increased_percent": "0",
+     "more_factor": "1",
+     "per_minute": 5635,
+     "resistance": 0,
+     "skill": [
+      "ContagionPlayer",
+      20,
+      1
+     ],
+     "type": "chaos"
+    }
+   ],
+   "dps": "23617576109731/50000000000",
+   "hit_dps": "71155/192",
+   "hit_only_digest": "33821bd3a8dcec3fffe9290ed6cb5280d2da0ad22b549be4fb4ab4898ff316d2",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [
+    [
+     "passive:1073",
+     "base_poison_effect_+%",
+     6,
+     "changed no number here"
+    ],
+    [
+     "passive:8554",
+     "fire_damage_+%",
+     25,
+     "changed no number here"
+    ],
+    [
+     "skill:ContagionPlayer",
+     "contagion_spread_magnitude_+%_final",
+     0,
+     "the skill's own stat, not read: damage of an instance that has spread"
+    ],
+    [
+     "support:SupportSwiftAfflictionPlayer",
+     "support_rapid_decay_damage_over_time_+%_final",
+     30,
+     "changed no number here"
+    ]
+   ],
+   "status": "scored",
+   "supports": [
+    [
+     "SupportSwiftAfflictionPlayer",
+     1
+    ]
+   ],
+   "withered": {
+    "basis": "kept up by the hits",
+    "percent": "0",
+    "percent_per_stack": "5",
+    "stacks": "0"
+   }
+  },
+  "flame_wall": {
+   "ailment_dps": "2388001957019/500000000000",
+   "ailments": {
+    "bleed": {
+     "dps": "0"
+    },
+    "ignite": {
+     "active": "1881952601449/25000000000000",
+     "chance_per_hit": "399/31550",
+     "dps": "2388001957019/500000000000",
+     "duration_s": "123/20",
+     "max_stacks": 1
+    },
+    "poison": {
+     "dps": "0"
+    }
+   },
+   "consumed": [
+    [
+     "passive:1073",
+     "base_ignite_effect_+%",
+     6
+    ],
+    [
+     "passive:2887",
+     "ailment_chance_+%",
+     40
+    ],
+    [
+     "passive:3834",
+     "ailment_chance_+%",
+     10
+    ],
+    [
+     "passive:5579",
+     "ailment_chance_+%",
+     40
+    ],
+    [
+     "passive:8554",
+     "fire_damage_+%",
+     25
+    ],
+    [
+     "passive:8554",
+     "ignite_duration_+%",
+     15
+    ],
+    [
+     "passive:9324",
+     "ignite_duration_+%",
+     8
+    ]
+   ],
+   "coverage": "7/8",
+   "coverage_before": "1/8",
+   "decay_dps": "0",
+   "digest": "65169afbe1d96d2ddd1679a09af305c75a01178d5418a26b7d02d347f809a799",
+   "dot_dps": "4469/60",
+   "dots": [
+    {
+     "dot_multiplier_percent": "0",
+     "dps": "4469/60",
+     "enemy_multiplier": "1",
+     "increased_percent": "25",
+     "more_factor": "1",
+     "per_minute": 3575,
+     "resistance": 0,
+     "skill": [
+      "FlameWallPlayer",
+      20,
+      1
+     ],
+     "type": "fire"
+    }
+   ],
+   "dps": "563826505871057/1500000000000",
+   "hit_dps": "2373/8",
+   "hit_only_digest": "9db0979c47ca36d13424662b0a5cf133bc469037a91c7c906679bb102cf97234",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [
+    [
+     "passive:1073",
+     "base_poison_effect_+%",
+     6,
+     "changed no number here"
+    ]
+   ],
+   "status": "scored",
+   "supports": [],
+   "withered": {
+    "basis": "kept up by the hits",
+    "percent": "0",
+    "percent_per_stack": "5",
+    "stacks": "0"
+   }
+  },
+  "incinerate": {
+   "ailment_dps": null,
+   "ailments": {},
+   "consumed": [],
+   "coverage": "0",
+   "coverage_before": "0",
+   "decay_dps": null,
+   "digest": "",
+   "dot_dps": null,
+   "dots": [],
+   "dps": null,
+   "hit_dps": null,
+   "hit_only_digest": "3f5c4d5996337ba95d92f6152d78f64666fc87fe495ffeb47f36e84170e564b0",
+   "reasons": [
+    "community score refused",
+    "hit: missing payment components"
+   ],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [],
+   "status": "refused",
+   "supports": [],
+   "withered": null
+  },
+  "soul_extraction_alone": {
+   "ailment_dps": null,
+   "ailments": {},
+   "consumed": [],
+   "coverage": "0",
+   "coverage_before": "0",
+   "decay_dps": null,
+   "digest": "",
+   "dot_dps": null,
+   "dots": [],
+   "dps": null,
+   "hit_dps": null,
+   "hit_only_digest": "021792c9b56a3a65f7feb0f9209c4611f91f1b93ab49c34c09bb421797b03f7c",
+   "reasons": [
+    "community score refused",
+    "hit: no direct hit tag"
+   ],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [],
+   "status": "refused",
+   "supports": [],
+   "withered": null
+  },
+  "soulrend_decay": {
+   "ailment_dps": "0",
+   "ailments": {
+    "bleed": {
+     "dps": "0"
+    },
+    "ignite": {
+     "dps": "0"
+    },
+    "poison": {
+     "chance_per_hit": "0",
+     "dps": "0"
+    }
+   },
+   "consumed": [],
+   "coverage": "1/9",
+   "coverage_before": "1/8",
+   "decay_dps": "18980007/711500",
+   "digest": "c5e20b3a086d6a42bb83a2ec09424045ee664f637062ecab288c95cd61ca0f66",
+   "dot_dps": "11699/60",
+   "dots": [
+    {
+     "dot_multiplier_percent": "0",
+     "dps": "1516/15",
+     "enemy_multiplier": "1",
+     "increased_percent": "0",
+     "more_factor": "1",
+     "per_minute": 6064,
+     "resistance": 0,
+     "skill": [
+      "SoulrendPlayer",
+      20,
+      2
+     ],
+     "type": "chaos"
+    },
+    {
+     "dot_multiplier_percent": "0",
+     "dps": "1127/12",
+     "enemy_multiplier": "1",
+     "increased_percent": "0",
+     "more_factor": "1",
+     "per_minute": 5635,
+     "resistance": 0,
+     "skill": [
+      "ContagionPlayer",
+      20,
+      1
+     ],
+     "type": "chaos"
+    }
+   ],
+   "dps": "1345949017/4269000",
+   "hit_dps": "749/8",
+   "hit_only_digest": "4cb8aab28413a3d886c1775057171973aff519c76082601f5e4adc3c7a842d84",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [
+    [
+     "passive:1073",
+     "base_ignite_effect_+%",
+     6,
+     "changed no number here"
+    ],
+    [
+     "passive:1073",
+     "base_poison_effect_+%",
+     6,
+     "changed no number here"
+    ],
+    [
+     "passive:2887",
+     "ailment_chance_+%",
+     40,
+     "changed no number here"
+    ],
+    [
+     "passive:3834",
+     "ailment_chance_+%",
+     10,
+     "changed no number here"
+    ],
+    [
+     "passive:5579",
+     "ailment_chance_+%",
+     40,
+     "changed no number here"
+    ],
+    [
+     "passive:8554",
+     "fire_damage_+%",
+     25,
+     "changed no number here"
+    ],
+    [
+     "passive:8554",
+     "ignite_duration_+%",
+     15,
+     "changed no number here"
+    ],
+    [
+     "passive:9324",
+     "ignite_duration_+%",
+     8,
+     "changed no number here"
+    ],
+    [
+     "skill:ContagionPlayer",
+     "contagion_spread_magnitude_+%_final",
+     0,
+     "the skill's own stat, not read: damage of an instance that has spread"
+    ]
+   ],
+   "status": "scored",
+   "supports": [],
+   "withered": {
+    "basis": "kept up by the hits",
+    "percent": "0",
+    "percent_per_stack": "5",
+    "stacks": "0"
+   }
+  }
+ }
+}

@@ -59,8 +59,3 @@ def test_the_hits_survived():
     assert run(("fire", 100)) == pytest.approx(5)
     with pytest.raises(ValueError):
         inc.max_hit(inc.mitigated(base, bypass=(("fire", 25),)), "fire", rules=cc.RULES)
-
-
-def test_the_claims_name_what_is_missing():
-    for stat, (status, reader, reason) in pools.claims().items():
-        assert status in ("modeled", "modeled_declared", "partial") and bool(reason) == (status == "partial"), stat

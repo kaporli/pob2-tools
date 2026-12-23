@@ -109,7 +109,7 @@ REFUSED = {
     "keystone_ancestral_bond": "no totem model",
     "keystone_elemental_equilibrium": "no elemental infusion remnant model",
     "keystone_hex_master": "no curse model",
-    "keystone_wildsurge_incantation": "no score reads a skill's duration: the 50% more damage would count without the 75% less duration",
+    "keystone_wildsurge_incantation": "no storm or plant spell rule",
     "keystone_alternate_es_recovery": "no recoup, recharge or energy shield recovery model",
     "keystone_pain_attunement": "no low life or recently hit state, incoming crit bonus is not read from the character",
     "keystone_arcane_archery": "weapon pairing and wand bonus rules are not modeled",

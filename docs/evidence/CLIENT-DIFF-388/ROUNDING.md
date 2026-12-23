@@ -1,7 +1,7 @@
 # Rounding (#388)
 
-The 45 scored cases of the default parity check, run once per variant with the rule patched in memory. The accuracy and "more" roundings are applied,
-they move no case. The minimum and maximum per damage type are not: they change the digest.
+The 45 scored cases of the default parity check, run once per variant with the rule patched in memory. None of them is applied:
+they change default scores. The first two move no case of the check, the third changes the digest.
 
 | Variant | Client function | Cases that move | Digest |
 |---|---|---|---|
@@ -9,8 +9,6 @@ they move no case. The minimum and maximum per damage type are not: they change 
 | Each "more" product rounds half away from zero (engine: half up) | 0x26460a0, 0x2648a40 | 0 of 45; the two differ only for negative exact halves | unchanged |
 | Each damage type's minimum and maximum round to whole numbers, half away from zero, before mitigation | 0x2691a10 and siblings | 36 of 45 | `a38a2664b44a2368ce687cbc4678edb500fb5b1d8d67b7aa63ae23ba85693a66` |
 | All three | | the same 36 | the same as above |
-
-Projectile block is read only with the opt-in defence stats, so it cannot move this digest.
 
 Statuses (37 ok) and ranked cases (28 of 45) stay the same in every variant. In the third variant 19 cases rise and 17 fall, the average hit moves by
 0.15 on average and 0.54 at most, 15 cases move their DPS by more than 1%: the cases are small hits, so a fixed step is a large share. "Check" is
@@ -58,8 +56,9 @@ the DPS difference against the parity reference: 34 cases come closer and 2 move
 ## Sheet or hit?
 
 Known: 0x2691a10 and its siblings round the scaled part of each damage type to a whole number, 0x2699570 adds the whole unscalable part and stores
-the result as a stat (`main_hand_minimum_fire_damage` and siblings). That stat feeds the total damage, the average hit (0x275b560), the mitigated
-estimates, the ailment displays, and one stat that is no display: `minimum_unscalable_added_fire_damage_to_add_to_oil_ground_ignite` (0x2707c30),
+the result as a stat per hand and type. That stat feeds the total damage, the average hit (0x275b560), the mitigated
+estimates, the ailment displays, and one stat that is no display, the damage
+added to an ignite on oil ground (0x2707c30),
 which no other function in the executable reads. The stat index holds no reader of the damage stats that rolls a hit.
 
 Inferred: the server rolls a hit between these whole numbers. The client holds the values and an effect built on them, not the roll. Nothing found

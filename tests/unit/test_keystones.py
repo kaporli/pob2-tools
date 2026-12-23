@@ -93,9 +93,6 @@ def test_bucket_flags_accuracy_once_and_never_crit():
     b = modifiers.bucket([], {"Hit", "Attack"}, True, keystones=e)
     assert b.acc_more == [100] and b.never_crit
     assert b.accuracy(1000) == 2000 and b.accuracy_exact(1000) == 2000
-    rounded = modifiers.Bucket(acc_inc=15)  # the client rounds (0x270add0): 126.5 to 127, 124.2 to 124
-    assert rounded.accuracy_exact(110) == 127 and rounded.accuracy_exact(108) == 124
-    assert modifiers.Bucket(acc_inc=-150, acc_more=[-150]).accuracy_exact(1000) == 0  # each factor stops at 0
     assert b.crit_chance(5) == 0
     assert len(b.applied) == 2
     spell = modifiers.bucket([], {"Hit", "Spell"}, False, keystones=e)

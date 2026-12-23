@@ -1,0 +1,4262 @@
+{
+ "schema": "check_minion_score_pob/2",
+ "fields": 668,
+ "mismatches": 0,
+ "known_differences": 26,
+ "rows": [
+  {
+   "scenario": "Raise Zombie L10 companion_damage",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 620.0,
+     "engine": 620.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 26.0,
+     "engine": 26.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 48.0,
+     "engine": 48.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 9.7125,
+     "engine": 9.7125,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Raise Zombie L10 companion_chaos",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 620.0,
+     "engine": 620.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 26.0,
+     "engine": 26.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 48.0,
+     "engine": 48.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 9.7125,
+     "engine": 9.7125,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Raise Zombie L10 companion_cold",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 620.0,
+     "engine": 620.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 26.0,
+     "engine": 26.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 48.0,
+     "engine": 48.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 9.7125,
+     "engine": 9.7125,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Raise Zombie L10 ally_damage",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 620.0,
+     "engine": 620.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 34.0,
+     "engine": 34.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 62.0,
+     "engine": 62.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 12.6,
+     "engine": 12.6,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Raise Zombie L10 ally_speed",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 620.0,
+     "engine": 620.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.88,
+     "engine": 0.8799997184000901,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 26.0,
+     "engine": 26.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 48.0,
+     "engine": 48.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 9.7125,
+     "engine": 9.7125,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Raise Zombie L10 ally_crit",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 620.0,
+     "engine": 620.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 6.5,
+     "engine": 6.5,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 26.0,
+     "engine": 26.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 48.0,
+     "engine": 48.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 9.85125,
+     "engine": 9.85125,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Raise Zombie L10 ally_bonus",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 620.0,
+     "engine": 620.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.25,
+     "engine": 2.25,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 26.0,
+     "engine": 26.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 48.0,
+     "engine": 48.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 9.828125,
+     "engine": 9.828125,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Raise Zombie L10 ally_fire",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 620.0,
+     "engine": 620.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 26.0,
+     "engine": 26.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 48.0,
+     "engine": 48.0,
+     "ok": true
+    },
+    {
+     "field": "fire_min",
+     "pob": 8.0,
+     "engine": 8.0,
+     "ok": true
+    },
+    {
+     "field": "fire_max",
+     "pob": 15.0,
+     "engine": 15.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 15.75,
+     "engine": 15.75,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Raise Zombie L10 ally_resist",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 620.0,
+     "engine": 620.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 26.0,
+     "engine": 26.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 48.0,
+     "engine": 48.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 9.7125,
+     "engine": 9.7125,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Raise Zombie L10 minion_damage",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 620.0,
+     "engine": 620.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 39.0,
+     "engine": 39.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 72.0,
+     "engine": 72.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 14.56875,
+     "engine": 14.56875,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Raise Zombie L10 cast_speed",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 620.0,
+     "engine": 620.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 26.0,
+     "engine": 26.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 48.0,
+     "engine": 48.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 9.7125,
+     "engine": 9.7125,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Raise Zombie L10 both_speeds",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 620.0,
+     "engine": 620.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.96,
+     "engine": 0.9599996928000983,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 26.0,
+     "engine": 26.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 48.0,
+     "engine": 48.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 9.7125,
+     "engine": 9.7125,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Raise Zombie L10 minion_life",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 825.0,
+     "engine": 825.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 26.0,
+     "engine": 26.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 48.0,
+     "engine": 48.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 9.7125,
+     "engine": 9.7125,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Wolf Pack L10 companion_damage",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 974.0,
+     "engine": 974.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 1.25,
+     "engine": 1.25,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 39.0,
+     "engine": 39.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 59.0,
+     "engine": 59.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 12.8625,
+     "engine": 12.8625,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Wolf Pack L10 companion_chaos",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 974.0,
+     "engine": 974.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 1.25,
+     "engine": 1.25,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 28.0,
+     "engine": 28.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 42.0,
+     "engine": 42.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 16.5375,
+     "engine": 16.5375,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Wolf Pack L10 companion_cold",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 974.0,
+     "engine": 974.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 1.25,
+     "engine": 1.25,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 28.0,
+     "engine": 28.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 42.0,
+     "engine": 42.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 11.8125,
+     "engine": 11.8125,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Wolf Pack L10 ally_damage",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 974.0,
+     "engine": 974.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 1.25,
+     "engine": 1.25,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 36.0,
+     "engine": 36.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 55.0,
+     "engine": 55.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 11.94375,
+     "engine": 11.94375,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Wolf Pack L10 ally_speed",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 974.0,
+     "engine": 974.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 1.375,
+     "engine": 1.3749994843751934,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 28.0,
+     "engine": 28.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 42.0,
+     "engine": 42.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 9.1875,
+     "engine": 9.1875,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Wolf Pack L10 ally_crit",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 974.0,
+     "engine": 974.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 1.25,
+     "engine": 1.25,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 6.5,
+     "engine": 6.5,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 28.0,
+     "engine": 28.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 42.0,
+     "engine": 42.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 9.31875,
+     "engine": 9.31875,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Wolf Pack L10 ally_bonus",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 974.0,
+     "engine": 974.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 1.25,
+     "engine": 1.25,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.25,
+     "engine": 2.25,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 28.0,
+     "engine": 28.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 42.0,
+     "engine": 42.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 9.296875,
+     "engine": 9.296875,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Wolf Pack L10 ally_fire",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 974.0,
+     "engine": 974.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 1.25,
+     "engine": 1.25,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 28.0,
+     "engine": 28.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 42.0,
+     "engine": 42.0,
+     "ok": true
+    },
+    {
+     "field": "fire_min",
+     "pob": 7.0,
+     "engine": 7.0,
+     "ok": true
+    },
+    {
+     "field": "fire_max",
+     "pob": 14.0,
+     "engine": 14.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 14.7,
+     "engine": 14.7,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Wolf Pack L10 ally_resist",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 974.0,
+     "engine": 974.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 1.25,
+     "engine": 1.25,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 28.0,
+     "engine": 28.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 42.0,
+     "engine": 42.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 9.1875,
+     "engine": 9.1875,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Wolf Pack L10 minion_damage",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 974.0,
+     "engine": 974.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 1.25,
+     "engine": 1.25,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 42.0,
+     "engine": 42.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 63.0,
+     "engine": 63.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 13.78125,
+     "engine": 13.78125,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Wolf Pack L10 cast_speed",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 974.0,
+     "engine": 974.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 1.25,
+     "engine": 1.25,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 28.0,
+     "engine": 28.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 42.0,
+     "engine": 42.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 9.1875,
+     "engine": 9.1875,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Wolf Pack L10 both_speeds",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 974.0,
+     "engine": 974.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 1.5,
+     "engine": 1.499999250000375,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 28.0,
+     "engine": 28.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 42.0,
+     "engine": 42.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 9.1875,
+     "engine": 9.1875,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Wolf Pack L10 minion_life",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 1295.0,
+     "engine": 1295.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 1.25,
+     "engine": 1.25,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 28.0,
+     "engine": 28.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 42.0,
+     "engine": 42.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 9.1875,
+     "engine": 9.1875,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Wolf Pack L10 companion_damage+minion_damage+ally_damage+ally_fire+companion_chaos",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 974.0,
+     "engine": 974.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 1.25,
+     "engine": 1.25,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 62.0,
+     "engine": 62.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 92.0,
+     "engine": 92.0,
+     "ok": true
+    },
+    {
+     "field": "fire_min",
+     "pob": 15.0,
+     "engine": 15.0,
+     "ok": true
+    },
+    {
+     "field": "fire_max",
+     "pob": 31.0,
+     "engine": 31.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 53.2875,
+     "engine": 53.2875,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Raise Zombie L10 minion_damage+ally_damage+ally_fire+ally_crit+ally_bonus",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 620.0,
+     "engine": 620.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 6.5,
+     "engine": 6.5,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.25,
+     "engine": 2.25,
+     "ok": true
+    },
+    {
+     "field": "physical_min",
+     "pob": 47.0,
+     "engine": 47.0,
+     "ok": true
+    },
+    {
+     "field": "physical_max",
+     "pob": 86.0,
+     "engine": 86.0,
+     "ok": true
+    },
+    {
+     "field": "fire_min",
+     "pob": 14.0,
+     "engine": 14.0,
+     "ok": true
+    },
+    {
+     "field": "fire_max",
+     "pob": 27.0,
+     "engine": 27.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 29.05859375,
+     "engine": 29.05859375,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Skeletal Storm Mage L1 ",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 37.0,
+     "engine": 37.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 6.0,
+     "engine": 5.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "evasion",
+     "pob": 30.0,
+     "engine": 30.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 6.0,
+     "engine": 6.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 50.0,
+     "engine": 50.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 9.0,
+     "engine": 9.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_min",
+     "pob": 1.0,
+     "engine": 1.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_max",
+     "pob": 11.0,
+     "engine": 11.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 3.27,
+     "engine": 3.27,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Skeletal Storm Mage L10 ",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 399.0,
+     "engine": 399.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 70.0,
+     "engine": 70.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 50.0,
+     "engine": 50.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 9.0,
+     "engine": 9.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_min",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_max",
+     "pob": 103.0,
+     "engine": 103.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 29.43,
+     "engine": 29.43,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Skeletal Storm Mage L20 ",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 40.0,
+     "engine": 40.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 1121.0,
+     "engine": 1122.0,
+     "ok": false,
+     "known_difference": "PoB rounds the Energy Shield share of a type; the client drops the fraction (0x282ad80)"
+    },
+    {
+     "field": "armour",
+     "pob": 418.0,
+     "engine": 418.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 347.0,
+     "engine": 345.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 198.0,
+     "engine": 197.0,
+     "ok": false,
+     "known_difference": "PoB rounds the Energy Shield share of a type; the client drops the fraction (0x282ad80)"
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 50.0,
+     "engine": 50.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 9.0,
+     "engine": 9.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_min",
+     "pob": 21.0,
+     "engine": 21.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_max",
+     "pob": 408.0,
+     "engine": 408.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 116.9025,
+     "engine": 116.9025,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Skeletal Storm Mage L10 minion_damage",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 399.0,
+     "engine": 399.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 70.0,
+     "engine": 70.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 50.0,
+     "engine": 50.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 9.0,
+     "engine": 9.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_min",
+     "pob": 8.0,
+     "engine": 8.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_max",
+     "pob": 155.0,
+     "engine": 155.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 44.4175,
+     "engine": 44.4175,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Skeletal Storm Mage L10 cast_speed",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 399.0,
+     "engine": 399.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 70.0,
+     "engine": 70.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 50.0,
+     "engine": 50.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.96,
+     "engine": 0.9599996928000983,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 9.0,
+     "engine": 9.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_min",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_max",
+     "pob": 103.0,
+     "engine": 103.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 29.43,
+     "engine": 29.43,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Skeletal Storm Mage L10 both_speeds",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 399.0,
+     "engine": 399.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 70.0,
+     "engine": 70.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 50.0,
+     "engine": 50.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.96,
+     "engine": 0.9599996928000983,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 9.0,
+     "engine": 9.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_min",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_max",
+     "pob": 103.0,
+     "engine": 103.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 29.43,
+     "engine": 29.43,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Skeletal Storm Mage L10 ally_fire+ally_crit",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 399.0,
+     "engine": 399.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 70.0,
+     "engine": 70.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 50.0,
+     "engine": 50.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 11.7,
+     "engine": 11.7,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_min",
+     "pob": 5.0,
+     "engine": 5.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_max",
+     "pob": 103.0,
+     "engine": 103.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 30.159,
+     "engine": 30.159,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Skeletal Frost Mage L1 ",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 37.0,
+     "engine": 37.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 6.0,
+     "engine": 5.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "evasion",
+     "pob": 30.0,
+     "engine": 30.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 6.0,
+     "engine": 6.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 50.0,
+     "engine": 50.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 11.0,
+     "engine": 11.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "cold_min",
+     "pob": 4.0,
+     "engine": 4.0,
+     "ok": true
+    },
+    {
+     "field": "cold_max",
+     "pob": 6.0,
+     "engine": 6.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 2.775,
+     "engine": 2.775,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Skeletal Frost Mage L10 ",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 399.0,
+     "engine": 399.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 70.0,
+     "engine": 70.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 50.0,
+     "engine": 50.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 11.0,
+     "engine": 11.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "cold_min",
+     "pob": 36.0,
+     "engine": 36.0,
+     "ok": true
+    },
+    {
+     "field": "cold_max",
+     "pob": 54.0,
+     "engine": 54.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 24.975,
+     "engine": 24.975,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Skeletal Frost Mage L20 ",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 40.0,
+     "engine": 40.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 1121.0,
+     "engine": 1122.0,
+     "ok": false,
+     "known_difference": "PoB rounds the Energy Shield share of a type; the client drops the fraction (0x282ad80)"
+    },
+    {
+     "field": "armour",
+     "pob": 418.0,
+     "engine": 418.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 347.0,
+     "engine": 345.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 198.0,
+     "engine": 197.0,
+     "ok": false,
+     "known_difference": "PoB rounds the Energy Shield share of a type; the client drops the fraction (0x282ad80)"
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 50.0,
+     "engine": 50.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 11.0,
+     "engine": 11.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "cold_min",
+     "pob": 132.0,
+     "engine": 132.0,
+     "ok": true
+    },
+    {
+     "field": "cold_max",
+     "pob": 198.0,
+     "engine": 198.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 91.575,
+     "engine": 91.575,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Skeletal Frost Mage L10 minion_damage",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 399.0,
+     "engine": 399.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 70.0,
+     "engine": 70.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 50.0,
+     "engine": 50.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 11.0,
+     "engine": 11.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "cold_min",
+     "pob": 54.0,
+     "engine": 54.0,
+     "ok": true
+    },
+    {
+     "field": "cold_max",
+     "pob": 81.0,
+     "engine": 81.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 37.4625,
+     "engine": 37.4625,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Skeletal Frost Mage L10 cast_speed",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 399.0,
+     "engine": 399.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 70.0,
+     "engine": 70.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 50.0,
+     "engine": 50.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.96,
+     "engine": 0.9599996928000983,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 11.0,
+     "engine": 11.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "cold_min",
+     "pob": 36.0,
+     "engine": 36.0,
+     "ok": true
+    },
+    {
+     "field": "cold_max",
+     "pob": 54.0,
+     "engine": 54.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 24.975,
+     "engine": 24.975,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Skeletal Frost Mage L10 both_speeds",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 399.0,
+     "engine": 399.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 70.0,
+     "engine": 70.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 50.0,
+     "engine": 50.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.96,
+     "engine": 0.9599996928000983,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 11.0,
+     "engine": 11.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "cold_min",
+     "pob": 36.0,
+     "engine": 36.0,
+     "ok": true
+    },
+    {
+     "field": "cold_max",
+     "pob": 54.0,
+     "engine": 54.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 24.975,
+     "engine": 24.975,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Skeletal Frost Mage L10 ally_fire+ally_crit",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 399.0,
+     "engine": 399.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 70.0,
+     "engine": 70.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 50.0,
+     "engine": 50.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.8,
+     "engine": 0.8,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 14.3,
+     "engine": 14.3,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "cold_min",
+     "pob": 36.0,
+     "engine": 36.0,
+     "ok": true
+    },
+    {
+     "field": "cold_max",
+     "pob": 54.0,
+     "engine": 54.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 25.7175,
+     "engine": 25.7175,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Skeletal Storm Mage L10  DeathStormSkeletonStormMageMinion",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 399.0,
+     "engine": 399.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 70.0,
+     "engine": 70.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 50.0,
+     "engine": 50.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.1993620414673,
+     "engine": 0.19936204146730463,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 10.0,
+     "engine": 10.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_min",
+     "pob": 131.0,
+     "engine": 131.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_max",
+     "pob": 740.0,
+     "engine": 740.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 239.525,
+     "engine": 239.525,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "Skeletal Storm Mage L19 minion_damage+both_speeds DeathStormSkeletonStormMageMinion",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 38.0,
+     "engine": 38.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 1029.0,
+     "engine": 1030.0,
+     "ok": false,
+     "known_difference": "PoB rounds the Energy Shield share of a type; the client drops the fraction (0x282ad80)"
+    },
+    {
+     "field": "armour",
+     "pob": 364.0,
+     "engine": 361.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "evasion",
+     "pob": 326.0,
+     "engine": 324.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 182.0,
+     "engine": 181.0,
+     "ok": false,
+     "known_difference": "PoB rounds the Energy Shield share of a type; the client drops the fraction (0x282ad80)"
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 50.0,
+     "engine": 50.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "speed",
+     "pob": 0.1993620414673,
+     "engine": 0.19936204146730463,
+     "ok": true
+    },
+    {
+     "field": "crit_pct",
+     "pob": 10.0,
+     "engine": 10.0,
+     "ok": true
+    },
+    {
+     "field": "crit_multiplier",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_min",
+     "pob": 726.0,
+     "engine": 726.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_max",
+     "pob": 4115.0,
+     "engine": 4115.0,
+     "ok": true
+    },
+    {
+     "field": "average_hit",
+     "pob": 1331.275,
+     "engine": 1331.275,
+     "ok": true
+    }
+   ]
+  }
+ ]
+}

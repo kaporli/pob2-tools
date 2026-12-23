@@ -98,7 +98,9 @@ MANA_ONLY = "Mana recovery reaches the score only through the Mana pool of Mind 
 NO_BLOCK_SOURCE = "block applies only to a hit that declares its source (incoming.SourcedHit); the scorer's profile hit is plain"
 # Stats the model reads that a scoring path consumes only in part. Every other claimed stat reaches the ClientScorer: recovery and
 # charges feed the survival timeline and the flask uptime, effects feed the defence pools, the wordings feed `score_uptime`.
+INSTANT_SHARE = "read and reported; a partly instant recovery averages to the same rate, so the score does not change"
 PARTIAL = {
+    "local_flask_recovery_amount_%_to_recover_instantly": INSTANT_SHARE,
     "local_flask_mana_to_recover_+%": MANA_ONLY, "local_flask_amount_to_recover_+%_when_on_low_mana": MANA_ONLY,
     "charm_recover_X_mana_when_used": MANA_ONLY, "flask_mana_to_recover_+%": MANA_ONLY, "flask_mana_recovery_rate_+%": MANA_ONLY,
     "local_unique_flask_block_%_while_healing": NO_BLOCK_SOURCE}
@@ -222,7 +224,9 @@ def charges_per_kill(index, scenario, share_key):
     return total
 
 
-def _flask(index, item, scenario, g, slot):
+def _flask(index, item, scenario, g, slot, ext=None):
+    """One row of the report. ext: the multipliers and per second charges of `combat.sustain` ({} or None changes nothing)."""
+    ext = ext or {}
     b = index.base(item.base)
     kind = b["kind"]
     loc = _sum([("", s, v) for s, v in item.stats], LOCAL)
@@ -240,7 +244,8 @@ def _flask(index, item, scenario, g, slot):
         used_inc = loc.get("used_inc", 0) + gl("flask_used_inc") + (gl("mana_used_inc") if kind == "mana" else 0)
         free = bool(loc.get("no_charges"))
         free_chance = gl("flask_free_chance")
-    used = 0 if free else max(0, math.floor(b["charges_used"] * (1 + used_inc / 100) + 1e-9))
+    used_more = ext.get("used_more", 1.0) if kind != "charm" else 1.0
+    used = 0 if free else max(0, math.floor(b["charges_used"] * (1 + used_inc / 100) * used_more + 1e-9))
     row["charges_used"] = used
     row["free_chance_percent"] = min(max(free_chance, 0), 100)
     # charges gained per second
@@ -252,7 +257,8 @@ def _flask(index, item, scenario, g, slot):
     per_min = loc.get("per_minute", 0) + gl("flask_per_minute" if kind != "charm" else "charm_per_minute")
     per_min += gl("life_per_minute") if kind == "life" else gl("mana_per_minute") if kind == "mana" else 0
     chance = loc.get("kill_chance", 0) / 100 * scenario.kill_rate
-    gain = from_kills + per_min / 60 + chance
+    from_kills *= ext.get("gained_more", {}).get(kind, 1.0)
+    gain = from_kills + per_min / 60 + chance + ext.get("charges_per_s", {}).get(kind, 0.0)
     row["gain"] = {"kills_per_s": scenario.kill_rate, "charges_per_kill": per_kill, "increase_percent": kills_inc,
                    "from_kills_per_s": from_kills, "per_minute_per_s": per_min / 60, "kill_chance_per_s": chance, "per_s": gain}
     effect_inc = gl("charm_effect_inc" if kind == "charm" else "flask_effect_inc")
@@ -265,8 +271,8 @@ def _flask(index, item, scenario, g, slot):
         low = (LOW_LIFE if kind == "life" else LOW_MANA)
         if low in scenario.states:
             more *= 1 + loc.get(f"{low}_more", 0) / 100
-        amount = b[kind] * max(1 + inc / 100, 0) * more * (1 + item.quality / 100)
-        share = 1.0 if loc.get("instant_flag") else min(max(loc.get("instant_share", 0), 0), 100) / 100
+        amount = b[kind] * max(1 + inc / 100, 0) * more * (1 + item.quality / 100) * ext.get("more", {}).get(kind, 1.0)
+        share = 1.0 if loc.get("instant_flag") else min(max(loc.get("instant_share", 0) + ext.get("instant", {}).get(kind, 0), 0), 100) / 100
         speed = loc.get("speed_inc", 0) + gl(f"{kind}_rate_inc")
         dur_inc = loc.get("duration_inc", 0) + gl("flask_duration_inc")
         duration = base_time * max(1 + dur_inc / 100, 0) * (1 + loc.get("duration_more", 0) / 100) / max(1 + speed / 100, 0.01)
@@ -312,17 +318,20 @@ def _uses(row, scenario):
     return cap2, basis
 
 
-def report(index, items, scenario=Scenario()):
+def report(index, items, scenario=Scenario(), ext=None):
     """The flask model of a loadout: {"schema", "flasks": [row...], "charm_slots", "rates", "uptime", "refused"}.
 
     items: the worn `Item`s (Life and Mana flasks and charms). Every row carries its amounts, duration, charges and the use rate with
     its basis. `rates`: recovery per second by resource (average, gradual and instant parts) and use events per second.
-    `uptime`: the share of time a flask effect (any, life, mana) and a charm effect holds."""
+    `uptime`: the share of time a flask effect (any, life, mana) and a charm effect holds.
+    ext (`combat.sustain`, None changes nothing): multipliers, extra charges per second, "uses" {slot: (per second, basis)} replacing a
+    row's use rate, "extra_uses" {slot: per second} beside it, "effect" {slot: uptime}."""
+    ext = ext or {}
     g = _sum(scenario.stats, GLOBAL)
     rows, refused = [], []
     for i, it in enumerate(items):
         try:
-            rows.append(_flask(index, it, scenario, g, i))
+            rows.append(_flask(index, it, scenario, g, i, ext))
         except ValueError as exc:
             refused.append((i, str(exc)))
     slots = g.get("slots", 0)
@@ -338,9 +347,10 @@ def report(index, items, scenario=Scenario()):
     use_rates = {"flask": 0.0, "life": 0.0, "mana": 0.0, "charm": 0.0}
     up = {"any": [], "life": [], "mana": [], "charm": []}
     for r in rows:
-        u, basis = _uses(r, scenario)
+        u, basis = ext["uses"][r["slot"]] if r["slot"] in ext.get("uses", {}) else _uses(r, scenario)
+        u += ext.get("extra_uses", {}).get(r["slot"], 0.0)
         r["uses_per_s"], r["use_basis"] = u, basis
-        eff = min(1.0, u * r["duration_s"])
+        eff = ext.get("effect", {}).get(r["slot"], min(1.0, u * r["duration_s"]))
         r["effect_uptime"] = eff
         if r["kind"] in ("life", "mana"):
             total = r["amount"] * u
@@ -407,7 +417,7 @@ def condition_words(rep, active=True):
     """The condition strings that hold while the flasks are active (for `defences(conditions=)` and `HitRequest.conditions`)."""
     if not active:
         return frozenset()
-    kinds = {r["kind"] for r in rep["flasks"] if r["kind"] in ("life", "mana", "charm")}
+    kinds = {r["kind"] for r in rep["flasks"] if r["kind"] in ("life", "mana", "charm") and not r.get("unusable")}  # unusable: set by combat.sustain
     out = {"during any Flask Effect"} if kinds & {"life", "mana"} else set()
     if "life" in kinds:
         out.add("during any Life Flask Effect")
@@ -449,7 +459,8 @@ def apply_defences(d, rep, active=True, max_resist=None, block_max=None, referen
     has no cap (#339) and block is not clamped; reference_block_cap uses `defence_taken.BLOCK_CHANCE_CAP` to match a reference result."""
     from dataclasses import fields, replace
     from . import defence_taken, incoming
-    sums = {"ElementalResist": 0.0, "ElementalResistMax": 0.0, "PhysicalDamageReduction": 0.0, "BlockChance": 0.0}
+    sums = {"ElementalResist": 0.0, "ElementalResistMax": 0.0, "PhysicalDamageReduction": 0.0, "BlockChance": 0.0,
+            "ArmourPercent": 0.0}  # the double Armour of a charm (+100, set by combat.sustain)
     res = {t: 0.0 for t in BUFF_RESIST.values()}
     for r in rep["flasks"]:
         share = _share(active, "charm" if r["kind"] == "charm" else "flask")
@@ -469,6 +480,8 @@ def apply_defences(d, rep, active=True, max_resist=None, block_max=None, referen
             cap = top.get(t, 75) + (sums["ElementalResistMax"] if t != "chaos" else 0)
             new[t] = math.trunc(min(new.get(t, 0) + add, cap))
     changes = {"resistances": tuple(sorted(new.items()))}
+    if sums["ArmourPercent"]:
+        changes["armour"] = d.armour * (1 + sums["ArmourPercent"] / 100)
     if sums["PhysicalDamageReduction"] or sums["BlockChance"]:
         base = {f.name: getattr(d, f.name) for f in fields(d)}
         if not isinstance(d, incoming.MitigatedDefences):
@@ -485,12 +498,15 @@ def apply_defences(d, rep, active=True, max_resist=None, block_max=None, referen
     return replace(d, **changes)
 
 
-def survives(pools, hit, rules, window_s, life_per_s=0.0, mana_per_s=0.0):
+def survives(pools, hit, rules, window_s, life_per_s=0.0, mana_per_s=0.0, life_floor=None, energy_shield_per_s=0.0):
     """The hits-to-die search of `incoming.survival` as a timeline with recovery: a hit every 1 / (hit rate x (1 - evade chance)) seconds
     (the first after one interval), each taking its `taken_per_hit` damage after block and deflection, the pools refilling by the declared
     Life and Mana per second between hits (capped at the pool; Mana only for a pool that takes damage first). Returns {"survives",
-    "died_at_s", "life_left"}. With no recovery it gives the same answer as `incoming.survival`."""
-    from . import incoming
+    "died_at_s", "life_left"}. With no recovery it gives the same answer as `incoming.survival`, always with a `window.aligned` window.
+    life_floor, window_s: as in `leech.survives`. energy_shield_per_s: what a buff regenerates (#351)."""
+    from . import incoming, window as win
+    fight = win.of(window_s)
+    window_s = fight.end
     inc = incoming.taken_per_hit(pools, hit, rules=rules)
     taken = {k: v * inc.damage_chance / 100 for k, v in inc.taken.items()}
     taken = {k: v for k, v in taken.items() if v > 0}
@@ -501,15 +517,23 @@ def survives(pools, hit, rules, window_s, life_per_s=0.0, mana_per_s=0.0):
     mana = [float(pools.mana)] if pools.mana_share else None
     t = 0.0
     for _ in range(200_000):
+        step = min(t + dt, window_s) - t
         t += dt
-        if t >= window_s:
-            return {"survives": True, "died_at_s": None, "life_left": life}
-        life = min(pools.life, life + life_per_s * dt)
+        before = life
+        low = -math.inf if life_floor is None else min(life, life_floor)
+        life = min(pools.life, max(life + life_per_s * step, low))
         if mana is not None:
-            mana[0] = min(pools.mana, mana[0] + mana_per_s * dt)
-        life, es, _ = incoming._reduce(life, es, dict(taken), mana, getattr(pools, "bypass", ()))
+            mana[0] = min(pools.mana, mana[0] + mana_per_s * step)
+        if energy_shield_per_s:
+            es = min(pools.energy_shield, es + energy_shield_per_s * step)
+        healed = life
+        life, es, overkill = incoming._reduce(life, es, dict(taken), mana, incoming._opt(pools, "bypass", ()))
+        if life <= 0 and fight.dies(win.death(t, dt, overkill, taken)):
+            return {"survives": False, "died_at_s": fight.shown(t), "life_left": 0.0}
+        if t >= window_s:
+            return {"survives": True, "died_at_s": None, "life_left": before}
         if life <= 0:
-            return {"survives": False, "died_at_s": t, "life_left": 0.0}
+            return {"survives": True, "died_at_s": None, "life_left": healed}
         if any(gain):
             life = min(pools.life, life + gain[0])
             es = min(pools.energy_shield, es + gain[2])

@@ -323,3 +323,13 @@ def test_scope_prefix_names_the_subject_and_attributes_are_all_three():
     r = derive_new("charm_stat")
     assert r["templates"][0]["name"] == "CharmEffect" and r["requires"] == ()
     assert sorted(t["name"] for t in derive_new("attrs_stat")["templates"]) == ["Dex", "Int", "Str"]
+
+
+@pytest.mark.parametrize("stat,text,names", [
+    ("fire_and_lightning_damage_resistance_%", "{0:+d}% to [Resistances|Fire and Lightning Resistances]", ["FireResist", "LightningResist"]),
+    ("cold_and_lightning_damage_resistance_%", "{0:+d}% to [Resistances|Cold and Lightning Resistances]", ["ColdResist", "LightningResist"])])
+def test_the_round_3_lexicon_reads_the_lightning_resistance_pairs(stat, text, names):
+    entry = T.parse_csd(BODY.format(stat=stat, text=text, handlers=""))[stat]
+    got = C.derive(stat, row(stat), entry, C.lexicon(2))
+    assert [(t["name"], t["kind"], t["open"]) for t in got["templates"]] == [(n, "BASE", False) for n in names]
+    assert C.derive(stat, row(stat), entry)["templates"][0]["open"]  # the pinned default lexicon is unchanged

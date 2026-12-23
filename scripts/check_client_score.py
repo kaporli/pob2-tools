@@ -28,6 +28,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import check_defences
+import check_scorer_options
 import check_typed_v4 as v4
 from pob_oracle import POB_DEFAULT_REWARDS
 from pob2opt.combat import enemy_presets, incoming
@@ -230,6 +231,7 @@ def main(argv=None):
     ap.add_argument("--json", type=Path, help="write the rows here")
     args = ap.parse_args(argv)
     hashes = {k: getattr(args, k + "_hash") for k in HASH_KEYS}
+    check_scorer_options.memoize()  # the option check at the end reuses the captures
     scorer = cs.from_client(args.install.resolve(), args.tools.resolve(), hashes, supports=args.supports)
     s = scorer.snapshots
     world = v4.make_world(s["costs"], s["profiles"], s["damage"], s["passives"], s["gear"])
@@ -242,6 +244,8 @@ def main(argv=None):
         r["notes"] = list(r["notes"])
     show(rows)
     print("records", content_hash([[r["set"], r["name"], r["status"], r["fields"]] for r in rows]))
+    option = check_scorer_options.check(args.install.resolve(), args.tools.resolve(), "defence_stats")  # no parity set turns it on (#316)
+    print("defence stats option", option)
     if args.enemy_check:
         enemy_check(scorer, [h for _, h, _ in args.set])
     if args.json:
@@ -249,6 +253,8 @@ def main(argv=None):
     failed = [f"{r['set']}/{r['name']}" for r in rows if r["status"] in ("mismatch", "refused", "unmapped")]
     if failed:
         raise SystemExit(f"whole-build parity failed: {failed}")
+    if option["status"] != "ok":
+        raise SystemExit("the defence stats option does not work")
 
 
 if __name__ == "__main__":

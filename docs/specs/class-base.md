@@ -40,7 +40,7 @@ default), None, or a set of reward ids; their rows add to Life, Mana, Spirit and
 ## Formulas
 
 Level is an integer in 1..100 (bool refused). `rnd` is PoB's `floor(x + 0.5)` (Common.lua 732). Attributes, Life, Mana and the character accuracy use IEEE doubles in PoB's
-order (`base * ((1 + INC / 100) * MORE)`, CalcTools.lua 16-32, 50-57, ModDB.lua 214-252; `(base) * (1 + INC / 100)` for Life and Mana, CalcDefence.lua 74-103; accuracy is `max(0, round(base * (1 + INC / 100) * MORE))` as in the client, 0x270add0, #388),
+order (`base * ((1 + INC / 100) * MORE)`, CalcTools.lua 16-32, 50-57, ModDB.lua 214-252; `(base) * (1 + INC / 100)` for Life and Mana, CalcDefence.lua 74-103; `floor(base * (1 + INC / 100))` for accuracy, CalcOffence.lua 2924),
 so values like 25 * 1.82 round to 45 as in PoB, not 46. Integer arithmetic (the base sums, per-level terms) is exact. An explicit `accuracy` keeps the exact integer floor of typed-hit/4.
 
 * Attribute: `max(rnd(base * (100 + INC) / 100 * MORE), 0)` (CalcPerform.lua 435-438), base = class attribute

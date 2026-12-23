@@ -1,0 +1,676 @@
+{
+ "damage_conversion": "59f5472b192f1205de9c03231d82d930a04b0352e37b7091b2594714142625f4",
+ "rows": {
+  "Brutality I and II": {
+   "dps": null,
+   "of_bare": null,
+   "reasons": [
+    "hit: a skill takes one support of the category Brutality: SupportBrutalityPlayer, SupportBrutalityPlayerTwo"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "refused"
+  },
+  "Fireball at -30%": {
+   "dps": "185003/480",
+   "of_bare": 2.1667,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "Fireball at -30%, Fire Penetration II": {
+   "dps": "14231/48",
+   "of_bare": 1.6667,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "Fireball bare": {
+   "dps": "14231/80",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "Fireball, Armour Break": {
+   "dps": "14231/80",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion+debuffs",
+   "status": "scored"
+  },
+  "Fireball, Armour Break, Fire Penetration II": {
+   "dps": "296479166667/1000000000",
+   "of_bare": 1.6667,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion+debuffs",
+   "status": "scored"
+  },
+  "Fireball, Armour Break, Fire Penetration II, node (296,)": {
+   "dps": "296479166667/1000000000",
+   "of_bare": 1.6667,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion+debuffs",
+   "status": "scored"
+  },
+  "Fireball, Armour Break, node (296,) of penetration": {
+   "dps": "298851/1600",
+   "of_bare": 1.05,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion+debuffs",
+   "status": "scored"
+  },
+  "IceShotPlayer 30% elemental penetration": {
+   "dps": "10930624209/57847250",
+   "of_bare": 1.324,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "IceShotPlayer Immolate": {
+   "dps": "8255949561/57847250",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "IceShotPlayer Immolate, Ignited": {
+   "dps": "10731830823/57847250",
+   "of_bare": 1.2999,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "IceShotPlayer Soul Core of 25% elemental penetration": {
+   "dps": "10484845101/57847250",
+   "of_bare": 1.27,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "IceShotPlayer bare": {
+   "dps": "8255949561/57847250",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "IceShotPlayer infinite lightning penetration": {
+   "dps": "8255949561/57847250",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "IceShotPlayer infinite lightning penetration, Shocked": {
+   "dps": "8255949561/57847250",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "IceShotPlayer physical gained as each element": {
+   "dps": "12267961533/57847250",
+   "of_bare": 1.486,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "LightningArrowPlayer 30% elemental penetration": {
+   "dps": "254200563/1666000",
+   "of_bare": 1.324,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "LightningArrowPlayer Immolate": {
+   "dps": "191998827/1666000",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "LightningArrowPlayer Immolate, Ignited": {
+   "dps": "35653923/238000",
+   "of_bare": 1.2999,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "LightningArrowPlayer Soul Core of 25% elemental penetration": {
+   "dps": "243833607/1666000",
+   "of_bare": 1.27,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "LightningArrowPlayer bare": {
+   "dps": "191998827/1666000",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "LightningArrowPlayer infinite lightning penetration": {
+   "dps": "191998827/1666000",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "LightningArrowPlayer infinite lightning penetration, Shocked": {
+   "dps": "10997379/66640",
+   "of_bare": 1.432,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "LightningArrowPlayer physical gained as each element": {
+   "dps": "285301431/1666000",
+   "of_bare": 1.486,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "bare": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 17260: [('penetrate_elemental_resistance_%_while_shapeshifted', 15)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 17260: [('penetrate_elemental_resistance_%_while_shapeshifted', 15)] with ('while Shapeshifted',)": {
+   "dps": "2289/10",
+   "of_bare": 1.25,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 18081: [('damage_penetrates_x%_of_elemental_resistances_per_glory_skill_used_in_last_6_seconds', 20)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 18081: [('damage_penetrates_x%_of_elemental_resistances_per_glory_skill_used_in_last_6_seconds', 20)] with (\"for each time you've used a Skill that Requires Glory in the past 6 seconds\",)": {
+   "dps": "6104/25",
+   "of_bare": 1.3333,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 20289: [('non_skill_base_all_damage_%_to_gain_as_cold_while_shapeshifted', 8)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 20289: [('non_skill_base_all_damage_%_to_gain_as_cold_while_shapeshifted', 8)] with ('while Shapeshifted',)": {
+   "dps": "123606/625",
+   "of_bare": 1.08,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 2344: [('treat_enemy_resistances_as_negated_on_elemental_damage_hit_%_chance', 15)]": {
+   "dps": "27468/125",
+   "of_bare": 1.2,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 23738: [('non_skill_base_physical_damage_%_to_gain_as_chaos', 8)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 24344: [('non_skill_base_all_damage_%_to_gain_as_lightning_with_skills_that_have_consumed_frenzy_charges', 15)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 24344: [('non_skill_base_all_damage_%_to_gain_as_lightning_with_skills_that_have_consumed_frenzy_charges', 15)] with ('for Skills that have consumed a Frenzy Charge',)": {
+   "dps": "52647/250",
+   "of_bare": 1.15,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 29530: [('non_skill_base_all_damage_%_to_gain_as_fire_with_skills_that_have_consumed_frenzy_charges', 15)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 29530: [('non_skill_base_all_damage_%_to_gain_as_fire_with_skills_that_have_consumed_frenzy_charges', 15)] with ('for Skills that have consumed a Frenzy Charge',)": {
+   "dps": "52647/250",
+   "of_bare": 1.15,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 296: [('base_penetrate_elemental_resistances_%', 3)]": {
+   "dps": "48069/250",
+   "of_bare": 1.05,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 30546: [('non_skill_base_all_damage_%_to_gain_as_lightning_while_shapeshifted', 8)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 30546: [('non_skill_base_all_damage_%_to_gain_as_lightning_while_shapeshifted', 8)] with ('while Shapeshifted',)": {
+   "dps": "123606/625",
+   "of_bare": 1.08,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 336: [('base_reduce_enemy_cold_resistance_%', 15), ('base_reduce_enemy_lightning_resistance_%', 8)]": {
+   "dps": "25942/125",
+   "of_bare": 1.1333,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 36100: [('non_skill_base_all_damage_%_to_gain_as_fire_while_shapeshifted', 8)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 36100: [('non_skill_base_all_damage_%_to_gain_as_fire_while_shapeshifted', 8)] with ('while Shapeshifted',)": {
+   "dps": "123606/625",
+   "of_bare": 1.08,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 3625: [('base_reduce_enemy_fire_resistance_%', 15)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 38570: [('non_skill_base_all_damage_%_to_gain_as_fire_per_different_grenade_type_fired_in_past_8_seconds', 4)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 38570: [('non_skill_base_all_damage_%_to_gain_as_fire_per_different_grenade_type_fired_in_past_8_seconds', 4)] with ('for every different Grenade fired in the past 8 seconds',)": {
+   "dps": "119028/625",
+   "of_bare": 1.04,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 42390: [('physical_damage_%_to_gain_as_fire_vs_heavy_stunned', 25)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 42390: [('physical_damage_%_to_gain_as_fire_vs_heavy_stunned', 25)] with ('against Heavy Stunned Enemies',)": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 43584: [('non_skill_base_all_damage_%_to_gain_as_fire_if_consumed_endurance_charge_in_past_8_seconds', 15)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 43584: [('non_skill_base_all_damage_%_to_gain_as_fire_if_consumed_endurance_charge_in_past_8_seconds', 15)] with (\"if you've consumed an Endurance Charge in the past 8 seconds\",)": {
+   "dps": "52647/250",
+   "of_bare": 1.15,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 47635: [('base_reduce_enemy_lightning_resistance_%', 15), ('lightning_penetration_%_while_on_low_mana', 10)]": {
+   "dps": "2289/10",
+   "of_bare": 1.25,
+   "reasons": [
+    "coverage 0.5000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 47635: [('base_reduce_enemy_lightning_resistance_%', 15), ('lightning_penetration_%_while_on_low_mana', 10)] with ('while on Low Mana',)": {
+   "dps": "12971/50",
+   "of_bare": 1.4167,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 4776: [('base_reduce_enemy_lightning_resistance_%', 6)]": {
+   "dps": "25179/125",
+   "of_bare": 1.1,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 479: [('non_skill_base_all_damage_%_to_gain_as_random_element_while_shapeshifted', 8)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 479: [('non_skill_base_all_damage_%_to_gain_as_random_element_while_shapeshifted', 8)] with ('while Shapeshifted',)": {
+   "dps": "123606/625",
+   "of_bare": 1.08,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 53835: [('non_skill_base_all_damage_%_to_gain_as_cold_with_skills_that_have_consumed_frenzy_charges', 15)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 53835: [('non_skill_base_all_damage_%_to_gain_as_cold_with_skills_that_have_consumed_frenzy_charges', 15)] with ('for Skills that have consumed a Frenzy Charge',)": {
+   "dps": "52647/250",
+   "of_bare": 1.15,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 56767: [('non_skill_base_physical_damage_%_to_gain_as_lightning_vs_dazed_enemies', 15)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 56767: [('non_skill_base_physical_damage_%_to_gain_as_lightning_vs_dazed_enemies', 15)] with ('against Dazed Enemies',)": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 58197: [('non_skill_base_physical_damage_%_to_gain_as_lightning', 18)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 63400: [('non_skill_base_physical_damage_%_to_gain_as_lightning_vs_chilled_enemies', 8), ('non_skill_base_physical_damage_%_to_gain_as_cold_vs_shocked_enemies', 8)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 63400: [('non_skill_base_physical_damage_%_to_gain_as_lightning_vs_chilled_enemies', 8), ('non_skill_base_physical_damage_%_to_gain_as_cold_vs_shocked_enemies', 8)] with ('against Chilled Enemies', 'against Shocked Enemies')": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 63713: [('critical_strikes_ignore_positive_elemental_resistances', 1)]": {
+   "dps": "5082/25",
+   "of_bare": 1.1101,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 64415: [('non_skill_base_physical_damage_%_to_gain_as_cold_vs_dazed_enemies', 15)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 64415: [('non_skill_base_physical_damage_%_to_gain_as_cold_vs_dazed_enemies', 15)] with ('against Dazed Enemies',)": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 6544: [('non_skill_base_physical_damage_%_to_gain_as_fire', 12)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 7128: [('non_skill_base_all_damage_%_to_gain_as_physical', 10)]": {
+   "dps": "763/4",
+   "of_bare": 1.0417,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 7275: [('physical_damage_%_to_gain_as_lightning_vs_electrocuted', 25)]": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "node 7275: [('physical_damage_%_to_gain_as_lightning_vs_electrocuted', 25)] with ('against Electrocuted Enemies',)": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "support SupportAddedColdDamagePlayer": {
+   "dps": "6867/50",
+   "of_bare": 0.75,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "support SupportAddedFireDamagePlayer": {
+   "dps": "6867/50",
+   "of_bare": 0.75,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "support SupportAddedLightningDamagePlayer": {
+   "dps": "2289/10",
+   "of_bare": 1.25,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "support SupportBrutalityPlayer": {
+   "dps": "22127/200",
+   "of_bare": 0.6042,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "support SupportBrutalityPlayerTwo": {
+   "dps": "82731117/722300",
+   "of_bare": 0.6255,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "support SupportColdPenetrationPlayer": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "support SupportElementalPenetrationPlayer": {
+   "dps": "6867/25",
+   "of_bare": 1.5,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "support SupportEmbitterPlayer": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "support SupportEshsRadiancePlayer": {
+   "dps": "36624/125",
+   "of_bare": 1.6,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "support SupportFirePenetrationPlayer": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "support SupportFirePenetrationPlayerTwo": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "support SupportImmolatePlayer": {
+   "dps": null,
+   "of_bare": null,
+   "reasons": [
+    "hit: SupportImmolatePlayer does not support this skill"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "refused"
+  },
+  "support SupportLightningPenetrationPlayer": {
+   "dps": "6867/25",
+   "of_bare": 1.5,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "support SupportRakiatasFlowPlayer": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "support SupportTulsStillnessPlayer": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "support SupportXophsPyrePlayer": {
+   "dps": "4578/25",
+   "of_bare": 1.0,
+   "reasons": [],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "scored"
+  },
+  "three Breach supports": {
+   "dps": null,
+   "of_bare": null,
+   "reasons": [
+    "hit: a skill takes one support of the category BreachLineage: SupportEshsRadiancePlayer, SupportTulsStillnessPlayer, SupportXophsPyrePlayer"
+   ],
+   "rule": "client-score/1+socketables+conversion",
+   "status": "refused"
+  }
+ },
+ "skills": 6002,
+ "supports": [
+  "SupportAddedColdDamagePlayer",
+  "SupportAddedFireDamagePlayer",
+  "SupportAddedLightningDamagePlayer",
+  "SupportBrutalityPlayer",
+  "SupportBrutalityPlayerTwo",
+  "SupportColdPenetrationPlayer",
+  "SupportElementalPenetrationPlayer",
+  "SupportEmbitterPlayer",
+  "SupportEshsRadiancePlayer",
+  "SupportFirePenetrationPlayer",
+  "SupportFirePenetrationPlayerTwo",
+  "SupportImmolatePlayer",
+  "SupportLightningPenetrationPlayer",
+  "SupportRakiatasFlowPlayer",
+  "SupportTulsStillnessPlayer",
+  "SupportXophsPyrePlayer"
+ ]
+}

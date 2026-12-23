@@ -32,7 +32,7 @@ Engine model choices:
   leech over time and regeneration, not to the instant part, on hit or on kill.
 * Regeneration: Life = (flat per minute / 60 + maximum Life x percent per minute / 6000) x (1 + regeneration and recovery increases / 100).
   Mana = (maximum Mana x the client rate / 6000 + flat / 60) x the same. Energy Shield recharge = maximum x the client rate / 6000 x
-  (1 + recharge increases / 100) x (1 + recovery increases / 100), after a delay of (client delay - sooner) / (1 + faster / 100). Nothing is
+  (1 + (recharge increases + recovery increases) / 100), one sum as in the executable (0x2656f70), after a delay of (client delay - sooner) / (1 + faster / 100). Nothing is
   rounded.
 * On hit: a flat amount per landed hit (hit rate). On kill: flat, per character level and percent of the maximum per kill, times a
   declared kill rate (`Scenario.kill_rate`, no client value). Both average rates, not paced.
@@ -190,7 +190,8 @@ def hit_leech(snapshot, inp, after, hit_rate, crit_chance, scope, scenario, flag
     for src in ("life", "mana", "energy_shield"):
         dst = moves.get(src, src)
         shares = _types_of(inp, src, scope)
-        by_type = {t: ((1 - crit_chance) * normal.get(t, 0.0) + crit_chance * crit.get(t, 0.0)) * float(share)
+        crit_part = 0.0 if src in inp.get("no_crit", ()) else crit_chance  # "Cannot Leech Life from Critical Hits" (combat.sustain)
+        by_type = {t: ((1 - crit_chance) * normal.get(t, 0.0) + crit_part * crit.get(t, 0.0)) * float(share)
                    for t, share in shares.items()}
         raw = sum(by_type.values())
         if not shares or raw <= 0 or src in inp["cannot"] or dst in inp["cannot"]:
@@ -244,7 +245,7 @@ def regeneration(snapshot, inp, pools, flags=frozenset()):
     mana_base = pools["mana"] * g["mana_per_minute_percent"] / 6000 + float(inp["regen_flat"]["mana"]) / 60
     mana = 0.0 if "mana" in inp["no_regen"] else mana_base * (1 + mana_inc / 100) * mana_more
     es_base = pools["energy_shield"] * g["es_recharge_per_minute_percent"] / 6000
-    es_rate = es_base * (1 + float(inp["recharge_inc"]) / 100) * (1 + float(inp["recovery_inc"]["energy_shield"]) / 100)
+    es_rate = es_base * max(1 + float(inp["recharge_inc"] + inp["recovery_inc"]["energy_shield"]) / 100, 0)
     sooner = float(inp["delay_sooner"]) / 1000
     delay = max(g["es_recharge_delay_ms"] / 1000 - sooner, 0) / max(1 + float(inp["delay_faster"]) / 100, 0.01)
     return {"life": {"per_second": life, "base": life_base, "increase": life_inc},
@@ -268,12 +269,16 @@ def on_hit_and_kill(inp, pools, hit_rate, scope, level, scenario):
     return hit, kill
 
 
-def report(snapshot, raw, pools, after, hit_rate, crit_chance, scope, level, scenario, flags=frozenset(), hand="Weapon 1", crit_after=None):
+def report(snapshot, raw, pools, after, hit_rate, crit_chance, scope, level, scenario, flags=frozenset(), hand="Weapon 1", crit_after=None,
+           adjust=None):
     """The leech, regeneration, on hit and on kill recovery of one build and skill. pools: maxima of life, mana, energy_shield;
-    after, crit_after: {type: damage of a normal and of a critical hit after mitigation}; hit_rate: landed hits per second; scope: "attack" or "spell"."""
+    after, crit_after: {type: damage of a normal and of a critical hit after mitigation}; hit_rate: landed hits per second; scope: "attack" or "spell".
+    adjust: a function that adds the terms of `combat.sustain` to the inputs `read` returns (None changes nothing)."""
     if scenario.enemy_level is None:
         raise ValueError("the leech scenario needs enemy_level (Leech Resistance depends on it)")
     inp, unread, seen = read(snapshot, raw, hand)
+    if adjust is not None:
+        adjust(inp)
     leech = hit_leech(snapshot, inp, after, hit_rate, crit_chance, scope, scenario, flags, crit_after=crit_after)
     regen = regeneration(snapshot, inp, pools, flags)
     hit, kill = on_hit_and_kill(inp, pools, hit_rate, scope, level, scenario)
@@ -287,13 +292,19 @@ def report(snapshot, raw, pools, after, hit_rate, crit_chance, scope, level, sce
                                                                "kill_rate": scenario.kill_rate}}
 
 
-def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_delay_s=0.0):
+def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_delay_s=0.0, between=None, life_floor=None):
     """The hits-to-die search of `incoming.survival` as a timeline with recovery: a hit every 1 / (hit rate x (1 - evade chance)) seconds
     (the first after one interval), each taking its `taken_per_hit` damage after block and deflection. Between hits Life, Mana (only a pool
     that takes damage first) and Energy Shield gain `rates` ({"life", "mana", "energy_shield"} per second, capped at the pool), and the
     Energy Shield recharge adds `recharge_per_s` once `recharge_delay_s` has passed since the last hit that took Energy Shield or Life.
-    The pools reported are those at the end of the window. Returns {"survives", "died_at_s", "life_left", "energy_shield_left"}."""
-    from . import incoming
+    The pools reported are those at the end of the window. Returns {"survives", "died_at_s", "life_left", "energy_shield_left"}.
+    between (#392): replaces the recovery between two hits: a function (life, energy shield, mana or None, start, end, last hit) that returns
+    the same three pools, the time the recharge delay started and the time of death or None (damage over time, `combat.dot_taken`).
+    life_floor (#316): a negative Life rate stops there (Life spent on a skill). None: no floor (a burn).
+    window_s: seconds, or a `window.Window`, which also decides when a death counts. died_at_s is when the killing hit lands, at most the end."""
+    from . import incoming, window as win
+    fight = win.of(window_s)
+    window_s = fight.end
     inc = incoming.taken_per_hit(pools, hit, rules=rules)
     taken = {k: v * inc.damage_chance / 100 for k, v in inc.taken.items()}
     taken = {k: v for k, v in taken.items() if v > 0}
@@ -308,20 +319,28 @@ def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_de
         t += dt
         end = min(t, window_s)
         step = end - start
-        life = min(pools.life, life + rates["life"] * step)
-        es_gain = rates["energy_shield"] * step
-        if recharge_per_s:
-            ready = max(start, last + recharge_delay_s)
-            es_gain += recharge_per_s * max(end - ready, 0.0)
-        es = min(pools.energy_shield, es + es_gain)
-        if mana is not None:
-            mana[0] = min(pools.mana, mana[0] + rates["mana"] * step)
-        if t >= window_s:
-            return {"survives": True, "died_at_s": None, "life_left": life, "energy_shield_left": es}
+        if between is not None:
+            life, es, left, last, died = between(life, es, None if mana is None else mana[0], start, end, last)
+            if mana is not None:
+                mana[0] = left
+            if died is not None:
+                return {"survives": False, "died_at_s": fight.shown(died), "life_left": 0.0, "energy_shield_left": es}
+        else:
+            low = -float("inf") if life_floor is None else min(life, life_floor)
+            life = min(pools.life, max(life + rates["life"] * step, low))
+            es_gain = rates["energy_shield"] * step
+            if recharge_per_s:
+                ready = max(start, last + recharge_delay_s)
+                es_gain += recharge_per_s * max(end - ready, 0.0)
+            es = min(pools.energy_shield, es + es_gain)
+            if mana is not None:
+                mana[0] = min(pools.mana, mana[0] + rates["mana"] * step)
         before = (life, es)
-        life, es, _ = incoming._reduce(life, es, dict(taken), mana, getattr(pools, "bypass", ()))
-        if life <= 0:
-            return {"survives": False, "died_at_s": t, "life_left": 0.0, "energy_shield_left": es}
+        life, es, overkill = incoming._reduce(life, es, dict(taken), mana, incoming._opt(pools, "bypass", ()))
+        if life <= 0 and fight.dies(win.death(t, dt, overkill, taken)):
+            return {"survives": False, "died_at_s": fight.shown(t), "life_left": 0.0, "energy_shield_left": es}
+        if life <= 0 or t >= window_s:
+            return {"survives": True, "died_at_s": None, "life_left": before[0], "energy_shield_left": before[1]}
         if (life, es) != before:
             last = t
         if any(gain):

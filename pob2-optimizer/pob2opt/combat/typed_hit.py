@@ -103,7 +103,7 @@ def _outcomes(before, enemy, crit, rules, h, c):
 
 
 def resolve_hit(req, ranges, tags, supports, meta, implicit_rows, crit=None, *, increased=(), more=(),
-                character=None, scope=None, rules):
+                character=None, scope=None, rules, lucky=None):
     if not isinstance(req.enemy, Enemy) or not isinstance(req.followups, tuple):
         raise ValueError("unresolved enemy or secondary hit plan")
     if meta["prohibited"] and req.supports:
@@ -119,6 +119,10 @@ def resolve_hit(req, ranges, tags, supports, meta, implicit_rows, crit=None, *, 
                 crit = replace(crit, base_crit_pct=Fraction(0), double_crit_pct=Fraction(0))
     trace = tuple(trace)
     before = {name: (lo + hi) / 20000 for name, (lo, hi) in scaled.items()}
+    for name, rolls in (lucky or {}).items():  # #391, opt-in: the mean of the best of n even rolls is n / (n + 1) of the way up
+        if name in scaled:
+            lo, hi = scaled[name]
+            before[name] = (lo + (hi - lo) * Fraction(rolls, rolls + 1)) / 10000
     after = mitigate(before, for_hit(req.enemy, False), rules)
     effective = Fraction(0)
     if crit is not None:

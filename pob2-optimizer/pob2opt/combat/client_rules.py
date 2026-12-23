@@ -115,15 +115,16 @@ def deflect(rating, accuracy, n=0):
     return int(f32(rolled(min(max(d, 0.0), f32(0.95)), n) * 100))
 
 
-def rolls(got, flags, conditions, deflection=True):
+def rolls(got, flags, conditions, deflection=True, doubled_armour_read=False):
     """(fields of `incoming.MitigatedDefences`, applied rows) of the evade and deflect stats. flags: the keystone flags.
-    deflection: the engine reads deflection rating (opt-in defence stats); without it the deflect stats stay unread."""
+    deflection: the engine reads deflection rating (opt-in defence stats); without it the deflect stats stay unread.
+    doubled_armour_read: the doubled armour of the same passive is scored too (#381, opt-in), so its evade cap is."""
     stealth, low = STEALTH_BROKEN in conditions, bool(LOW_LIFE.intersection(conditions))
     wanted = {EVADE_50, CANNOT_EVADE} | ({EVADE_LUCKY_STEALTH} if stealth else set())
     if deflection:
         wanted |= ({DEFLECT_LUCKY_STEALTH} if stealth else set()) | ({DEFLECT_LUCKY_LOW_LIFE} if low else set())
     # One side of a passive is not scored alone: with doubled armour from the same source the cap stays unread (`DOUBLE_ARMOUR`).
-    sided = {r["source"] for r in got.rows if r["name"] == DOUBLE_ARMOUR}
+    sided = {r["source"] for r in got.rows if r["name"] == DOUBLE_ARMOUR and not doubled_armour_read}
     kept = [r for r in got.rows if r["name"] == EVADE_50 and r["source"] in sided]
     got.rows = [r for r in got.rows if not any(r is k for k in kept)]
     found, rows = take(got, wanted)

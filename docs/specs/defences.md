@@ -39,9 +39,9 @@ rings, amulets and belts apply as global rows. `check_defences.py` fails a field
 
 ## MORE rows
 
-MORE rows of Life, Mana, Spirit, EnergyShield, Armour, Evasion, ArmourAndEvasion and the attributes:
-`round(base * (1 + INC / 100) * MORE)`, MORE the product over the names of the name's own
-product of `max(0, 1 + value / 100)`, rounded to a whole percent, half away from zero on the change (client 0x26460a0, 0x2648a40, #388). MORE on resistances and
+MORE rows of Life, Mana, Spirit, EnergyShield, Armour, Evasion, ArmourAndEvasion and the attributes are summed as PoB does:
+`round(base * (1 + INC / 100) * MORE)`, MORE the product over the names of `round(product of (1 + value / 100), 2)`
+(ModDB.lua 254-290, CalcTools.lua 21-45, CalcDefence.lua 85, 1431-1442, CalcPerform.lua 435-438). MORE on resistances and
 OVERRIDE rows stay listed as `not summed`. FLAG rows such as `gemling_double_basic_attribute_bonuses` stay unapplied.
 
 ## Not modeled, reported

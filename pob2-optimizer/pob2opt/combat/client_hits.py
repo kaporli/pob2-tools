@@ -1,21 +1,21 @@
 """Hit rules read from the client's own functions (#388): critical hits rolled twice, double damage and accuracy at a distance.
 
-Each rule names the function of `PathOfExileSteam.exe`, build 27491293 (static reading). `take` of `client_rules` moves the rows.
+Opt-in (`DamageReplay.hit_rules`, `from_client(hit_rules=True)`): without it these stats stay unread. Each rule names the function of
+`PathOfExileSteam.exe`, build 27491293 (static reading). `take` of `client_rules` moves the rows.
 
-* Bifurcated critical hits (0x2743980 the chance to be critical, 0x2743bd0 the chance to be double critical; off hand 0x2743df0, 0x2744040):
-  with `local_weapon_roll_crits_twice` on the weapon that hits, a hit is critical with 1 - (1 - p)^2 and double critical with p^2, both
-  rounded half away to a hundredth of a percent. `critical_strike_chance_cannot_be_rerolled` turns it off. The client text (KeywordPopups
-  ForksCrit) says the Critical Damage Bonus then applies twice; no function read here applies it, so 1 + 2 x bonus is a model choice.
-* Double damage (0x27bc7b0): the chances add, the total is at most 100 here. trunc(Strength / 500) x
-  `chance_to_deal_double_damage_%_per_500_strength`. Two texts state it without a chance: against enemies on Full Life and, for the weapon that
-  carries it, against Chilled enemies. They count when the caller declares the enemy's state. The hit is doubled before mitigation
-  (model choice: the function gives the chance only).
-* Accuracy at a distance (0x270ba20 the percent, 0x2755970 and siblings its use): the percent at full range is
-  -90 (`accuracy_rating_+%_final_at_max_distance_scaled`, Character.ot) x (100 + `distance_scaled_accuracy_rating_penalty_+%`) / 100, rounded half
-  away, at most 0. Beyond 2 metres the accuracy is multiplied by 1 + percent x (distance - 2 m) / 10 m, rounded half away, at least 0. Off with
-  `deadeye_accuracy_unaffected_by_range` or the weapon's `local_weapon_accuracy_is_unaffected_by_distance`. It needs a declared distance.
-  Model choice: the functions put no limit on the share, it stops at 1 here (12 metres). The client text (KeywordPopups Accuracy) says up to
-  90% less beyond 9 metres; the functions give 63% less at 9 metres.
+* Two critical rolls (0x2743980 the chance to be critical, 0x2743bd0 the chance to be double critical; off hand 0x2743df0, 0x2744040): when the
+  weapon that hits or its base rolls twice, a hit is critical with 1 - (1 - p)^2 and double critical with p^2, both rounded half away to a
+  hundredth of a percent. Off when the chance cannot be rolled again. The client's text says the critical bonus then applies twice; no function
+  read here applies it, so 1 + 2 x bonus is a model choice. A hit that rolls until it is critical (`ascendancy.inevitable`, off by the same stat
+  in 0x27448b0) fails an attempt when both rolls fail; the share of double critical hits is that of one attempt (model choice).
+* Double damage (0x27bc7b0): the chances add, the total is at most 100 here. One stat gives its percent for each whole 500 Strength; two state it
+  without a chance, against enemies on Full Life and, for the weapon that carries it, against Chilled enemies. Those count when the caller
+  declares the enemy's state. The hit is doubled before mitigation (model choice: the function gives the chance only).
+* Accuracy at a distance (0x270ba20 the percent, 0x2755970 and siblings its use): the percent at full range is -90 (Character.ot) x (100 + the
+  increased penalty) / 100, rounded half away, at most 0. Beyond 2 metres the accuracy is multiplied by 1 + percent x (distance - 2 m) / 10 m,
+  rounded half away, at least 0. Two stats turn it off, one of them the weapon's or its base's. It needs a declared distance. Model choice: the
+  functions put no limit on the share, it stops at 1 here (12 metres). The client's text gives 9 metres for the full 90%; the functions
+  give 63% there.
 """
 from __future__ import annotations
 
@@ -49,16 +49,24 @@ def twice(chance):
     return _hundredth((1 - (1 - p) ** 2) * 100), _hundredth(p * p * 100)
 
 
-def rolls_twice(got, slot, implicit=()):
-    """(whether the hit rolls its critical chance twice, applied rows). slot: the weapon slot of an attack's hit, else None. implicit: the
-    (stat id, value) pairs of the weapon base."""
-    if slot is None:
-        return False, []
-    rows = _take_local(got, TWICE, slot) + [(f"item:{slot}:implicit", TWICE, "FLAG", v) for s, v in implicit if s == TWICE and v]
-    if not rows:
-        return False, []
+def read(got, slot, implicit, strength, conditions, distance_dm, inevitable):
+    """({field of `modifiers.Bucket`: value}, applied rows) of one hit; the rows read leave `got`. inevitable: the hit rolls until it is
+    critical (`combat.ascendancy`), which the same stat turns off."""
+    twice_, again, rows = rolls_twice(got, slot, implicit, inevitable)
+    far, far_rows = accuracy_far(got, slot, distance_dm, implicit)
+    double, double_rows = double_damage(got, slot, strength, conditions)
+    return ({"crit_twice": twice_, "crit_reroll": again, "accuracy_far": far, "double_damage_pct": double}, rows + far_rows + double_rows)
+
+
+def rolls_twice(got, slot, implicit=(), inevitable=False):
+    """(whether the hit rolls its critical chance twice, whether it may roll again at all, applied rows). slot: the weapon slot of an
+    attack's hit, else None. implicit: the (stat id, value) pairs of the weapon base."""
+    rows = [] if slot is None else (
+        _take_local(got, TWICE, slot) + [(f"item:{slot}:implicit", TWICE, "FLAG", v) for s, v in implicit if s == TWICE and v])
+    if not rows and not inevitable:
+        return False, True, []
     off, more = take(got, {NO_REROLL})
-    return not off, rows + more
+    return bool(rows) and not off, not off, rows + more
 
 
 def _half_away(x):
@@ -115,7 +123,7 @@ def settle(applied, refused, partial):
 
 def claims():
     return {TWICE: ("modeled", READER, ""),
-            NO_REROLL: ("partial", READER, "read only where a weapon rolls critical hits twice"),
+            NO_REROLL: ("partial", READER, "read only where a weapon rolls critical hits twice or a hit rolls until it is critical"),
             DOUBLE_PER_STR: ("modeled", READER, ""),
             **{s: ("modeled_declared", READER + "; distance declared (Build.distance)", "") for s in (FAR_PENALTY, FAR_NEVER, FAR_NEVER_WEAPON)},
             DOUBLE_FULL_LIFE: ("modeled_declared", READER + "; condition declared: " + FULL_LIFE, ""),
