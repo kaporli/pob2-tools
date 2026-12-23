@@ -1,5 +1,7 @@
 # Triggered skills of items, passives and supports (#329, opt-in)
 
+Heralds, Surges, storms and explosions fed by an amount: `heralds-and-events.md`.
+
 A skill that something other than Energy triggers: a unique's bolt on a Critical Hit, a passive's blade on a Heavy Stun, a support's Blood
 Nova on an Attack Hit. `evaluation.triggered_score.score_triggered` scores it at its trigger rate through the normal hit path and leaves
 `ClientScorer.score` untouched: every default result and pinned digest is the same. Energy gems are `trigger-skills.md`. Code:
@@ -40,7 +42,7 @@ Declared by the caller (`TriggeredScenario.events`, per second), because the bui
 `kill`, `life_flask`, `mana_flask`, `parry`, `power_charge_spent`, `frenzy_charge_spent`, `endurance_charge_spent`, `drench`,
 `ignite_consumed`, `hazard`, `trap`, `leap`, `units_travelled`, `ms_moving`, `stag_wisp`, `armour_break`, `pin_consumed`,
 `ailment_consumed`, `dismember`, `projectile_end`, `grounding_rod_struck`, `footstep`, `stealth`, `elemental_ground_boost`,
-`frenzy_charge_gained`, `endurance_charge_gained`, `curse_removed`, `gas_cloud`, `plant_overgrown`, `witchtoad`, `cursed_ground_held`.
+`frenzy_charge_gained`, `endurance_charge_gained`, `curse_removed`, `gas_cloud`, `plant_overgrown`, `witchtoad`, `cursed_ground_held`, `totem_death`, `charge_spent`, `reload`.
 A kill rate can also be derived from the dps (`derive_kills`). Time spent moving is `moving_share`. States of the target (ignited, bleeding,
 shocked, frozen, pinned) come from the same models, or from `state_uptime` when another skill keeps them up.
 
@@ -163,18 +165,16 @@ Numbers around the trigger:
 * A support or modifier that also grants a skill refused here is `partial`, and the reason names the skill. Fan the Flames, Deadly Current, Explosive Growth and Catalysing
   Elements grant an attack and a spell, and one of the two is refused: the chance of Deadly Current is `partial`; the trigger stats of the other three only name
   the event, so they are flags (below). A skill the client marks as unused does not count.
-* **Flags stay missing**, as in the Energy trigger model: the 9 that switch a trigger on (`SWITCHES`, `LINKED`), and the 36 other trigger stats that only name the event
+* **Flags stay missing**, as in the Energy trigger model: the 9 that switch a trigger on (`SWITCHES`, `LINKED`), and the 43 other trigger stats that only name the event
   (`ON_OFF`: a value above 0 makes the trigger certain, and the number is not read).
 
 ## Refused
 
 `score_triggered` refuses these with the reason in `combat.triggered.REFUSED`. By cause: no hit of its own (34) or damage over time only
-(6); support marked unused by the client (9); damage as a share of a corpse, minion, Totem, Plague, Bleeding or broken Armour (9, plus the gas
-cloud, Thorns and shades); no base damage in the stat sets of the skill or its support (4); base damage by the element of a Ground
-Surface (1); spell damage multiplier other than 100% (3); Surges (3); a rate set by
-the primary skill of the same gem or by the Life an Ice Crystal loses (5); Shocking Rift (2); Lundara's Gale (gain from Ground Surfaces);
-Runeforged Blades (cannot hit its source target). `TriggeredCaltropsPlayer` has a rule but no live score yet: the check has no Spear base whose
-implicit it can read, so it is not claimed.
+(6); support or skill marked unused by the client (10); no base damage in the stat sets of the skill or its support (4); a share of a minion's or slain
+target's Life (2); base damage by the element of a Ground Surface (1); spell damage multiplier other than 100% (3); a rate set by the Wolf attack of the same
+gem or by the Life an Ice Crystal loses (3); Shocking Rift (2); Thorns; shades; Lundara's Gale (gain from Ground Surfaces); Runeforged Blades (cannot hit its
+source target). `TriggeredCaltropsPlayer` has a rule but no live score yet: the check has no Spear base whose implicit it can read, so it is not claimed.
 
 ## Not read
 
@@ -186,6 +186,6 @@ implicit it can read, so it is not claimed.
   `cast_when_damage_taken_trigger_threshold_+%` (function RVA 0x27dc180: threshold x (100 + x) / 100, cut, at least 1),
   `tornado_damage_frequency_+%` (0x27ee7a0: interval / (1 + x / 100), cut), `virtual_total_limit_+` (0x2761a50) and
   `elemental_storm_cooldown_recovery_speed_+%_final` (0x2793f50). `skill_has_double_limit` (0x2761a50) is on one support and is not read.
-* How the server pairs an event with a trigger (order, same-tick events) is not in the client. Of the 75 stats the rules read, the
+* How the server pairs an event with a trigger (order, same-tick events) is not in the client. Of the 75 stats of this spec's own rules (without `combat/event_rules.py`), the
   stat index finds no code that reads 65 by name; of the other 10, 8 are read as on or off switches, one is a limit and one an interval (`scripts/exe_stat_index.py stat <id>`).
   The roll of a trigger chance looks server-side.

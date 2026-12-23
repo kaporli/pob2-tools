@@ -65,8 +65,9 @@ def _part(row, names, levels):
     return {"set": row["Id"], "constants": const, "implicit": sorted(names[s] for s in row["ImplicitStats"]), "levels": out}
 
 
-def project(tables):
-    """(effects, supports, trigger stat ids) of a read."""
+def project(tables, keep=None):
+    """(effects, supports, trigger stat ids) of a read. keep(id, types, ids on its gem rows): the effects to take, also those a gem only
+    adds (`catalog.event_effects`). By default those of the client type Triggered that a gem row leads with or a support adds."""
     names = [r["Id"] for r in tables["Stats"]]
     kinds = [r["Id"] for r in tables["ActiveSkillType"]]
     effects, actives, sets = tables["GrantedEffects"], tables["ActiveSkills"], tables["GrantedEffectStatSets"]
@@ -84,7 +85,15 @@ def project(tables):
     def types(e):
         ref = e["ActiveSkill"]
         return {kinds[t] for t in actives[ref]["ActiveSkillTypes"]} if type(ref) is int and 0 <= ref < len(actives) else set()
-    rows = [i for i, e in enumerate(effects) if not e["IsSupport"] and (i in primary or i in added_by) and TRIGGERED in types(e)]
+    if keep is None:
+        rows = [i for i, e in enumerate(effects) if not e["IsSupport"] and (i in primary or i in added_by) and TRIGGERED in types(e)]
+    else:
+        mates = {}
+        for row in tables["GemEffects"]:
+            on = [x for x in (row["GrantedEffect"], *row["AdditionalGrantedEffects"]) if type(x) is int]
+            for x in on:
+                mates.setdefault(x, set()).update(effects[y]["Id"] for y in on)
+        rows = [i for i in sorted(mates) if not effects[i]["IsSupport"] and keep(effects[i]["Id"], types(effects[i]), mates[i])]
     support_rows = sorted({s for i in rows for s in added_by.get(i, ())})
     need = {s for i in rows for s in [effects[i]["StatSet"], *effects[i]["AdditionalStatSets"]]} | {effects[i]["StatSet"] for i in support_rows}
     levels = {}

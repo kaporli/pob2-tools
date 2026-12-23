@@ -47,14 +47,16 @@ stats count as `modeled_declared`). Added with the triggered skills (#329):
 | Cast on Block | value / 100 per Block | declared `block` per second |
 | Cast on Dodge | value / 100 per metre rolled | declared `dodge_roll_metres` per second |
 | Cast on Charm Use | value / 100 per charge used | declared `charm_charges` per second |
+| Cast on Minion Death | 50 (100 / value) per death, times the Power of the Minion | declared `minion_deaths` per second: Persistent Minions killed, each counted times its Power |
 | Barrier Invocation | 1 per N Energy Shield lost to a Hit | declared `energy_shield_lost` per second |
 
 These do not read Monster Power or the Ailment Threshold. A gain in small steps (metres, seconds, Energy Shield) loses no Energy at a
-trigger; a Block or a charge does (choice 4 below). Refused with a reason, not scored: every other Energy rule.
+trigger; a Block, a charge or a death does (choice 4 below). That the Power multiplies the 50 is inferred: the text says "modified by". The
+penalty for a Minion far under your level is not read: declare fewer deaths. Refused with a reason, not scored: every other Energy rule.
 
 * Curse on Block: the same Energy as Cast on Block, but its hidden support takes only skills that apply a Curse, which are no Spells that hit.
 * Ranged Attack on Shock, Freeze and Ignite, Arcane Archery: they trigger attacks (cost per attack time); the model scores triggered spells only.
-* Cast on Death, Cast on Minion Death (its number is a share of the Minion's defensiveness), Dark Invocation (Darkness gained), Feral Invocation (a clone that uses attacks), Manaforged Invocation (no description text for its Energy stat): the engine has no
+* Cast on Death, Dark Invocation (Darkness gained), Feral Invocation (a clone that uses attacks), Manaforged Invocation (no description text for its Energy stat): the engine has no
   event model for them, or the triggered skill is not a spell the hit model scores.
 * Unit of the Energy stats ("centienergy"). The handlers in `skill_stat_descriptions.csd` divide most families by 100
   (`divide_by_one_hundred_2dp_if_required`: Cast on Critical, the Hit gems, Block, Ignite, Shock, Freeze, the Elemental and Reaper's

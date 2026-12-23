@@ -190,7 +190,7 @@ def test_the_plan_reads_chance_cooldown_uses_and_recovery():
 def test_what_the_plan_refuses():
     for snap, kw, why in ((snapshot(boom=effect()), {}, "no trigger"),
                           (snapshot(boom=effect({CRIT: 1, "cast_when_hit_%": 1})), {}, "several triggers"),
-                          (snapshot(GeminiSurgePlayer=effect({CRIT: 1})), {}, "Surge"),
+                          (snapshot(TriggeredCausticCloudPlayer=effect({CRIT: 1})), {}, "not covered yet"),
                           (snapshot(ElementalStormPlayer=effect(implicit=["is_triggered_elemental_storm"])), {}, "the build has no"),
                           (snapshot(boom=effect({CRIT: 1})), {"level": 9}, "no gem level"),
                           (snapshot(boom=effect({CRIT: 1})), {"recovery_increase": -100}, "recovery")):
