@@ -121,8 +121,10 @@ def score_hit_taken(scorer, build, enemy):
     walked = hit_taken.walk(pools, hit, terms, rules=scorer.rules, max_life=survival["life"], totals=resist)
     # The community's count, hit by hit: its pools without these stats.
     held = probe["pools"]
+    around = dict(getattr(held, "bypass", ()))  # #388, opt-in: per type; the pool order then holds none
+    every = getattr(getattr(held, "order", None), "bypass", 0) + around.get("physical", 0)
     plain = hit_taken.Terms(armour=dict.fromkeys(ascendancy.ELEMENTS, held.armour_elemental), immune=terms.immune,
-                            bypass=getattr(getattr(held, "order", None), "bypass", 0))
+                            bypass=every, bypass_chaos=around.get("chaos", 0) - around.get("physical", 0))
     before = hit_taken.walk(held, hit, plain, rules=scorer.rules, max_life=survival["life"], totals=resist)
     evade = hit_taken.evade_chance(pools, hit, scorer.rules)
     total = walked.hits / (1 - evade / 100)

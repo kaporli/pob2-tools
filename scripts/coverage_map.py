@@ -602,8 +602,8 @@ def gem_claims():
 def client_rule_claims():
     """{stat id: (status, reader, reason)} of the rules read from the client's functions (`combat.client_rules`, #388) and of the Rage
     stats that need a declared input (`combat.rage.DECLARED`)."""
-    from pob2opt.combat import client_rules, rage
-    return {**client_rules.claims(), **{s: ("modeled_declared", rage.READER + "; " + why, "") for s, why in rage.DECLARED.items()}}
+    from pob2opt.combat import client_hits, client_rules, rage
+    return {**client_rules.claims(), **client_hits.claims(), **{s: ("modeled_declared", rage.READER + "; " + why, "") for s, why in rage.DECLARED.items()}}
 
 
 def curse_warcry_claims(skills):

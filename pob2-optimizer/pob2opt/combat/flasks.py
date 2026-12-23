@@ -527,7 +527,7 @@ def survives(pools, hit, rules, window_s, life_per_s=0.0, mana_per_s=0.0, life_f
         if energy_shield_per_s:
             es = min(pools.energy_shield, es + energy_shield_per_s * step)
         healed = life
-        life, es, overkill = incoming._reduce(life, es, dict(taken), mana)
+        life, es, overkill = incoming._reduce(life, es, dict(taken), mana, incoming._opt(pools, "bypass", ()))
         if life <= 0 and fight.dies(win.death(t, dt, overkill, taken)):
             return {"survives": False, "died_at_s": fight.shown(t), "life_left": 0.0}
         if t >= window_s:

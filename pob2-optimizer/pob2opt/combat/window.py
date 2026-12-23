@@ -66,7 +66,7 @@ def plain_death(pools, hit, rules):
     mana = [float(pools.mana)] if pools.mana_share else None
     for _ in range(HITS_MAX):
         t += dt
-        life, es, overkill = incoming._reduce(life, es, dict(taken), mana)
+        life, es, overkill = incoming._reduce(life, es, dict(taken), mana, incoming._opt(pools, "bypass", ()))
         if life <= 0:
             return death(t, dt, overkill, taken)
         if any(gain):

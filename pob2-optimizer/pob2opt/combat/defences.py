@@ -12,10 +12,11 @@ from ..catalog import armour_bases, class_base, keystones
 from ..catalog.item_quality import PER_QUALITY_PCT
 from ..catalog.engine_constants import MAX_RESIST_CAP, RESIST_FLOOR
 from ..catalog.passives import DEFENCE_NAMES
-from . import client_rules, defence_taken, modifiers, round3 as round3_module
+from . import client_pools, client_rules, defence_taken, modifiers, round3 as round3_module
 
 # Resistance penalties and the base maximum (75) come from the client constants on the class index
-# (HideoutResistPenalties, Character.ot). The cap 90 and floor -200 have no client source: catalog.engine_constants.
+# (HideoutResistPenalties, Character.ot). The cap 90 and the floor -200 are the client's:
+# functions 0x271e470 (fire; cold 0x271e5c0, lightning 0x271eb00, chaos 0x271f060) and 0x271f8f0, catalog.engine_constants.
 RESIST_CAP = MAX_RESIST_CAP
 ELEMENTS = ("Fire", "Cold", "Lightning")
 RESISTS = ELEMENTS + ("Chaos",)
@@ -120,7 +121,7 @@ def item_defences(base, rows, quality=0, max_quality=None):
 def defences(index, class_name, level, nodes, items, passives, gear, resistance_penalty=-60, rewards="all",
              weapons=(), armour=None, conditions=frozenset(), counts=None, jewels=(), jewel_index=None,
              keystone_index=None, round3=False, choices=(), ascendancy=None, item_quality=None, defence_stats=False, rules=None,
-             extra_rows=(), asc=None):
+             extra_rows=(), asc=None, hit_rules=False):
     """Life, Mana, EnergyShield, Spirit, Armour, Evasion, attributes and resistances of a character.
 
     index: the class base index (class_base.load). passives, gear: the passive and gear mod indexes.
@@ -161,6 +162,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     `combat.aura_effects.defence_rows`); they count like node rows. Empty: nothing changes.
     asc (opt-in, #381): the `combat.ascendancy.Plan` of the build; its hooks change the slot values, the inherent attribute bonuses, the
     pool bases and the resistances. None: nothing changes.
+    hit_rules (opt-in, #388): the damage that bypasses Energy Shield is read into "rolls" (`combat.client_pools`).
     """
     counts = {} if counts is None else counts
     modifiers.check_inputs(conditions, counts)
@@ -174,7 +176,9 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     flags = ks.flags if ks is not None else frozenset()
     inherent, client_rows = client_rules.inherent(got, client_rules.INHERENT)  # #388
     rolls, roll_rows = client_rules.rolls(got, flags, conditions, defence_stats, **({} if asc is None else {"doubled_armour_read": True}))
-    client_rows += roll_rows
+    past, past_rows = client_pools.bypass(got, conditions) if hit_rules else ({}, [])
+    rolls = {**rolls, **past}
+    client_rows += roll_rows + past_rows
     r3 = round3_module.defence_rows(got.rows, conditions, counts, choices) if round3 else None
     dt = defence_taken.split(got.rows if r3 is None else r3.rest, conditions, counts) if defence_stats else None
     taken, reward_ignored = class_base.reward_rows(index, rewards)

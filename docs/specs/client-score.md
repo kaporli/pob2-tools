@@ -88,6 +88,10 @@ split over damage types (`shares`), crit chance, hit rate, penetration. The two 
 and evasion at level 82 are 8063 and 1175 against the client's natural 5375 and 941), so a scenario with a boss tier is refused
 in the parity run, as `check_incoming` refuses it.
 
+The client does not read a monster's armour and evasion from those columns: it calculates them from the level and the monster type
+(`catalog.monster_base`, functions 0x282b440 and 0x282b0f0, #388). `enemy_presets.calculated(levels, rules, level, base_rules, armour_ratio,
+evasion_ratio)` and `workloads.load_data(..., base)` use the calculated values. Opt-in, because they change every pinned score.
+
 Equivalence with PoB's monster tables was not read from PoB's data files. It is shown by use: the natural armour and evasion equal
 PoB's enemy in 50 scenarios (`--enemy-check`), and `TotalEHP` equals PoB's to 1e-9 on 42 scenarios at the enemy levels of the parity
 README, which uses the client's damage and accuracy of each level.

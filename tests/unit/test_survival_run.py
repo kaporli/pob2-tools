@@ -184,6 +184,14 @@ def test_pob_hits_to_die_replay():
     assert compared == 61
 
 
+def test_damage_past_energy_shield_reaches_life():
+    # 5 hits of 100: half of each past the shield is 250 of 260 Life, the shield holds the rest; all of it past the shield kills at the third
+    d = incoming.Defences(260, 1000)
+    half, whole = (run(incoming.mitigated(d, bypass=(("physical", p),)), [pressure(5)]).to_dict()["survival"] for p in (50, 100))
+    assert half["died_at_us"] is None and half["min_life"] == 10 and whole["died_at_us"] == S
+    assert run(d, [pressure(5)]).to_dict()["survival"]["min_life"] == 260
+
+
 def test_block_and_deflection_scale_the_hits_only_when_the_defences_carry_them():
     # 5 hits of 100 half a second apart against 250 life: dies at the third without block; a 60% block share lets 40 through per hit.
     def spressure(n):

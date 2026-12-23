@@ -7,7 +7,7 @@ tiers (Pinnacle and so on) are not client data: there is no boss preset.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from ..catalog.client_constants import Constants
@@ -58,3 +58,12 @@ def natural(levels, rules, level, resistances=()):
     if level not in levels:
         raise ValueError(f"no monster stats for level {level}")
     return EnemyPreset(f"natural level {level}", levels[level], rules, tuple(resistances))
+
+
+def calculated(levels, rules, level, base_rules, armour_ratio=0, evasion_ratio=0, resistances=()):
+    """`natural` with the armour and evasion the client calculates for a monster (#388), not the columns of DefaultMonsterStats.
+    base_rules: `catalog.monster_base.load()`. The ratios are the monster type's (`MonsterTypes.Armour`, `Evasion`). Its Energy Shield share of
+    the life is not applied. Opt-in: the pinned scores use `natural`."""
+    base = natural(levels, rules, level, resistances)
+    stats = replace(base.stats, armour=base_rules.armour(level, armour_ratio), evasion=base_rules.evasion(level, evasion_ratio))
+    return replace(base, name=f"calculated level {level}", stats=stats)

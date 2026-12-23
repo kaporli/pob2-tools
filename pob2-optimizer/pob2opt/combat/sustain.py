@@ -385,11 +385,11 @@ class Plan:
     recharge_holds_s: float = 0.0
 
 
-def _take(life, es, mana, guard, damage, shares):
-    """One hit on the pools: Guard, Energy Shield, the Mana share, Life, chaos first (as `incoming._reduce`). Returns the pools and
+def _take(life, es, mana, guard, damage, shares, bypass=()):
+    """One hit on the pools: Guard, Energy Shield, the Mana share, Life, chaos first (as `incoming._reduce`, `bypass` too). Returns the pools and
     {type: damage that left Energy Shield, Mana and Life} and the damage no pool could take."""
     from . import incoming
-    reached, overkill = {}, 0.0
+    reached, overkill, past = {}, 0.0, dict(bypass)
     for kind in reversed(incoming.TYPES):
         rest = damage.get(kind)
         if not rest:
@@ -401,7 +401,7 @@ def _take(life, es, mana, guard, damage, shares):
         mult = incoming.CHAOS_ES_MULTIPLIER if kind == "chaos" else 1
         start = rest
         if es > 0:
-            used = min(rest, es / mult)
+            used = min(rest * (1 - past[kind] / 100) if kind in past else rest, es / mult)
             es -= used * mult
             rest -= used
         share = shares.get(kind, 0.0)
@@ -507,7 +507,7 @@ def survives(pools, hit, rules, window_s, plan):
         if plan.missing_life and life < top:
             life += (top - life) * min(plan.missing_life, 1.0)
         before = (life, es)
-        life, es, mana, guard, reached, overkill = _take(life, es, mana, guard, taken, shares)
+        life, es, mana, guard, reached, overkill = _take(life, es, mana, guard, taken, shares, incoming._opt(pools, "bypass", ()))
         if life <= 0 and fight.dies(win.death(t, dt, overkill, taken)):
             return _end(False, fight.shown(t), 0.0, es, mana, recouped)
         if life <= 0 or t >= window_s:

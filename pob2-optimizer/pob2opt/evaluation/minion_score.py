@@ -326,7 +326,8 @@ def player_life(p, hit, rules, share=0, pool=0, revive_s=None):
         buffer -= moved
         if pool and buffer <= 0 and back is None and revive_s:
             back = t + revive_s
-        life, shield, _ = incoming._reduce(life, shield, {k: v * (1 - moved / total) for k, v in taken.items()}, mana)
+        life, shield, _ = incoming._reduce(life, shield, {k: v * (1 - moved / total) for k, v in taken.items()}, mana,
+                                            incoming._opt(p, "bypass", ()))
         if life <= 0:
             return t
     return None
@@ -404,7 +405,8 @@ def _facts(scorer, build):
     d = defences(scorer.index, build.class_name, build.level, tuple(build.nodes), tuple(build.items), scorer.passives, scorer.gear,
                  build.resistance_penalty, build.rewards, scorer.weapons, scorer.armour, build.conditions, dict(build.counts), tuple(build.jewels),
                  scorer.replay.jewel_index, scorer.replay.keystone_index, scorer.replay.round3, tuple(build.choices), build.ascendancy,
-                 item_quality=scorer.replay.item_quality, defence_stats=bool(getattr(scorer.replay, "defence_stats", False)), rules=scorer.rules)
+                 item_quality=scorer.replay.item_quality, defence_stats=bool(getattr(scorer.replay, "defence_stats", False)), rules=scorer.rules,
+                 hit_rules=getattr(scorer.replay, "hit_rules", False))
     a = d["attributes"]
     return d, {"max_life": int(d["Life"]), "strength": int(a["Str"]), "dexterity": int(a["Dex"]), "intelligence": int(a["Int"]),
                "evasion": int(d["Evasion"])}
@@ -556,7 +558,7 @@ def _score(scorer, build, enemy, scenario, data, model, rule):
     if me is None:
         res = tuple((k.lower(), v["capped"]) for k, v in d["resistances"].items() if v["capped"])
         me = incoming.mitigated(incoming.Defences(int(d["Life"]), int(d["EnergyShield"]), int(d["Armour"]), int(d["Evasion"]), res),
-                                **(d["mitigation"]["fields"] if "mitigation" in d else {}))
+                                **{**(d["mitigation"]["fields"] if "mitigation" in d else {}), **d.get("rolls", {})})
     on_me = replace(probe.get("enemy_hit", enemy.hit), hit_rate=enemy_hit.hit_rate)
     alone = player_life(me, replace(on_me, hit_rate=enemy.hit.hit_rate), rules)
     share = m.get("damage_share") if pool is not None and count else 0

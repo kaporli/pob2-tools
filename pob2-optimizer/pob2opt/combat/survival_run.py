@@ -200,7 +200,7 @@ def evaluate(scenario, route, arrivals, kills, end_us, clear_complete, clear_rea
         if mana is not None:
             mana[0] = min(d.mana, mana[0] + rec.mana_per_s * dt)
         before = (life, es)
-        life, es, _ = incoming._reduce(life, es, {k: v for k, v in taken[idx].items() if v > 0}, mana)
+        life, es, _ = incoming._reduce(life, es, {k: v for k, v in taken[idx].items() if v > 0}, mana, getattr(d, "bypass", ()))
         if (life, es) != before:
             since = t
         min_life = min(min_life, life)  # lowest right after the hit, before a block gives anything back

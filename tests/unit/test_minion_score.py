@@ -381,6 +381,29 @@ def test_a_companion_takes_its_share_before_the_player():
     assert score("RaiseZombiePlayer", ZOMBIE, ("companion_takes_%_damage_before_you", 30)).player["companion_share_pct"] == 0
 
 
+def test_the_player_beside_the_minions_dies_when_the_survival_count_says():
+    # 200 a second, half of it past 3000 Energy Shield: 1000 Life lasts 10 s
+    hit, pools = incoming.Hit((("physical", 200.0),), 0, hit_rate=1.0), incoming.Defences(1000, 3000)
+    for bypass, seconds in (((), 20), ((("physical", 50),), 10), ((("physical", 100),), 5)):
+        p = incoming.mitigated(pools, bypass=bypass)
+        assert ms.player_life(p, hit, SCORER.rules) == incoming.survival(p, hit, 60.0, rules=SCORER.rules).time_to_death == seconds
+
+
+def test_the_defences_of_a_player_whose_hit_is_not_scored_keep_the_bypass(monkeypatch):
+    import test_hit_rules_together as together
+    from hand_stat_text import entry
+    extra = {together.P.ALL: entry(together.P.ALL, together.TEXT[together.P.ALL], semantic=4)}
+    seen, real = [], ms.player_life
+    monkeypatch.setattr(ms, "player_life", lambda p, *a, **k: seen.append(p) or real(p, *a, **k))
+    monkeypatch.setattr(tcs, "NODES", (*tcs.NODES, (60, [(together.P.ALL, 30)]), (61, [("base_maximum_energy_shield", 3000)])))
+    monkeypatch.setattr(tcs, "passive_snapshot", lambda *nodes: together.passive_snapshot(*nodes, extra=extra))
+    s = make()
+    s.replay.hit_rules = True
+    monkeypatch.setattr(s, "_score", lambda *a, _real=s._score: dataclasses.replace(_real(*a[:2], {}), status="refused", reasons=("t",)))  # the probe stays empty
+    out = s.score_minions(build(nodes=(60, 61)), ENEMY, ms.Scenario("RaiseZombiePlayer", 10, ZOMBIE, enemy_level=20))
+    assert out.status == "scored" and seen and all(dict(p.bypass) == dict.fromkeys(together.P.TYPES, 30) for p in seen)
+
+
 # ---- shades ---------------------------------------------------------------------------------------------------------------------
 
 FAST = dataclasses.replace(ENEMY, hit=incoming.Hit((("fire", 25.0),), 100, hit_rate=10.0))

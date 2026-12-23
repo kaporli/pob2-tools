@@ -151,7 +151,8 @@ def _fl(x):
 
 def poise_threshold(snapshot, level, rarity="normal", variety=None):
     """The enemy's poise threshold: the level's row of DefaultMonsterStats, times the variety percent, times the rarity modifier
-    (`poise_threshold_+%_final_from_rarity`), rounded down."""
+    (`poise_threshold_+%_final_from_rarity`). As the client: the variety product is truncated (0x282b9b0), then the rarity product is rounded
+    (0x2643be0, #388). The client's flat `base_poise_threshold` has no source."""
     table = snapshot["poise_threshold"]
     if type(level) is not int or not 1 <= level <= len(table):
         raise ValueError(f"enemy level must be 1..{len(table)}")
@@ -165,7 +166,7 @@ def poise_threshold(snapshot, level, rarity="normal", variety=None):
     if rarity != "normal" and rarity not in snapshot["rarity_poise_final"]:
         raise ValueError("rarity is normal, magic, rare or unique")
     more = Fraction(100 + (snapshot["rarity_poise_final"][rarity] if rarity != "normal" else 0), 100)
-    return _fl(Fraction(table[level - 1]) * Fraction(pct, 100) * more)
+    return _fl(_fl(Fraction(table[level - 1] * pct, 100)) * more + Fraction(1, 2))
 
 
 def primed_percent(snapshot, rarity):
