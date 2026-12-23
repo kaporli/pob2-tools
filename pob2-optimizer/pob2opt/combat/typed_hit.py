@@ -104,12 +104,14 @@ def _outcomes(before, enemy, crit, rules, h, c):
 
 
 def resolve_hit(req, ranges, tags, supports, meta, implicit_rows, crit=None, *, increased=(), more=(),
-                character=None, scope=None, rules, lucky=None):
+                character=None, scope=None, rules, lucky=None, whole=None):
     if not isinstance(req.enemy, Enemy) or not isinstance(req.followups, tuple):
         raise ValueError("unresolved enemy or secondary hit plan")
     if meta["prohibited"] and req.supports:
         raise ValueError("active effect cannot be supported")
     scaled = scale(ranges, tags, req.supports, supports, increased=increased, more=more, scope=scope)
+    if whole is not None:  # #388, opt-in: `client_hits.whole`, the minimum and maximum of each type as the client keeps them
+        scaled = whole(scaled)
     trace = []
     for eid, level in req.supports:
         entry = supports[eid, level]
