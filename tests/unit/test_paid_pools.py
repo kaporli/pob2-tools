@@ -14,7 +14,7 @@ from test_chayula_engine import HANDS, two_bows  # noqa: E402
 
 from pob2opt.catalog import action_stats, sustain as sustain_catalog  # noqa: E402
 from pob2opt.catalog.leech import VOCAB as LEECH  # noqa: E402
-from pob2opt.combat import block, flasks, incoming, paid_pools as pp, resource_pace, skill_timing_mods as tm  # noqa: E402
+from pob2opt.combat import block, defence_taken, flasks, incoming, paid_pools as pp, resource_pace, skill_timing_mods as tm  # noqa: E402
 from pob2opt.combat.damage_replay import DamageReplay  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
@@ -67,6 +67,17 @@ def test_no_stat_is_read_by_two_of_the_recovery_and_cost_models():
     assert not set(tm.VOCAB) & (set(resource_pace.FREE_USE) | set(resource_pace.NO_COST))
     assert not set(pp.STATS) & (set(sustain_catalog.VOCAB) | set(LEECH) | set(block.VOCAB))
     assert set(pp.claims()) == set(pp.STATS) and set(action_stats.COST) == {AS_LIFE, PLUS_ES, LIFE_FINAL}
+
+
+def test_the_defence_model_leaves_the_on_block_recovery_to_the_timeline():
+    # the lexicon's names of the on-block stats of `combat.sustain`, and one the defence model does read
+    row = {"source": "passive:1", "stat": "x", "damage_types": None, "tags_required": (), "keywords_required": (), "requires": ("when you Block",), "value": 30}
+    names = (("text:percent:damage_blocked_is_recouped_as_mana", "PERCENT"), ("text:recover:your_armour_as_life_over_1_second", "RECOVER"),
+             ("text:chance:for_energy_shield_recharge_to_start", "CHANCE"), ("text:recover:your_maximum_energy_shield", "RECOVER"),
+             ("text:gain_from:guard_for_4_seconds_from_damage_blocked", "GAIN_FROM"))
+    got = defence_taken.split([{**row, "name": n, "kind": k} for n, k in names])
+    assert got.applied == [] and len(got.rest) == len(names) and got.mitigation == defence_taken.Mitigation()
+    assert defence_taken.split([{**row, "name": "LifeOnBlock", "kind": "BASE", "requires": ()}]).mitigation.gain["Life"] == 30
 
 
 # ---------------------------------------------------------------- the options together
