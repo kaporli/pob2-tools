@@ -472,12 +472,16 @@ def jewel_claims(data, status):
     return unique_jewels.claims(data["jewels"], data["mods"], {s for n in data["nodes"] for s in n["stats"]}, status)
 
 
-def support_effect_claims(refusals, supports, kinds=None):
+def support_effect_claims(refusals, supports, kinds=None, skills=()):
     """(reader, {effect id: {stat: (status, reason)}}) of the supports' stats the opt-in support effects (`combat.support_effects`,
     `ClientScorer.score_supported`, #379) consume. `refusals` is the collection's "support_effects": {effect id: why the plan refuses a build
     with the support, or ""}; a refused support claims nothing. kinds: `skill_kinds.counts` of the stats that name a kind of skill."""
     from pob2opt.combat import support_effects
     refusals = refusals or {}
+    if kinds and skills:
+        recorded = json.loads(SKILL_KINDS.read_text(encoding="utf-8"))["kinds"].values()
+        scored = {k for v in recorded for k in (*v["scored"], *v.get("open", ()))}
+        kinds = {**kinds, **support_effects.supported_kinds({s["id"]: s["types"] for s in skills if s["id"].endswith("Player")}, scored)}
     got = {s["id"]: {x: support_effects.claim(s["id"], x, refusals[s["id"]], s["stats"], kinds) for x in s["stats"]} for s in supports if s["id"] in refusals}
     return support_effects.READER, {k: {x: c for x, c in v.items() if c} for k, v in got.items()}
 
@@ -862,7 +866,7 @@ def analyse(data, lex_version=2):
     held_declared, more = archon_claims(data)
     held_partial = {**held_partial, **more}
     claims_trigger = trigger_claims()
-    support_reader, claims_support = support_effect_claims(data.get("support_effects"), data["supports"], skill_kind_counts())
+    support_reader, claims_support = support_effect_claims(data.get("support_effects"), data["supports"], skill_kind_counts(), data["skills"])
     from pob2opt.combat import ascendancy as ascendancy_rules
     claims_ascendancy = ascendancy_claims()
     from pob2opt.combat import empower_claims, triggered_claims

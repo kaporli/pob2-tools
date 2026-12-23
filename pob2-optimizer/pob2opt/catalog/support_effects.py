@@ -17,7 +17,8 @@ from . import client_stats, hit_supports as hs
 SCHEMA = "catalog.support_effects/1"
 LEVEL_COLUMNS = ("GrantedEffect", "Level", "Cooldown", "StoredUses")
 POPUPS = ("Exposure", "ArcaneSurge", "VampiricBoost", "Mysticism", "Echo", "Aftershock", "Repeat",
-          "Seal", "Recently")
+          "Seal", "Recently", "AncestralBoost")
+WEAPON_TABLES = (("WieldableClasses", ("ItemClass",)), ("ItemClasses", ("Id",)))  # a support's weapon restriction names rows of the first
 
 # ---------------------------------------------------------------------------------------------------------------------
 # The vocabulary: stat id -> (channel, arguments, phrase). phrase: a regex the client's wording of the stat must match (None: the
@@ -37,9 +38,16 @@ POPUPS = ("Exposure", "ArcaneSurge", "VampiricBoost", "Mysticism", "Echo", "Afte
 #   buff     (event, effect, duration stat): a buff the event gives; its share of time weights the effect
 #   seals    (most seals, seal interval, repeat damage): repeats of a sealed skill for each seal a use breaks
 #   states   (rule, other stats): a value that changes from use to use (`evaluation.support_score._states`)
+#   spectral (damage, damage of the skill's own projectile, duration, delay, most): Spectral Projectiles (`combat.support_pace.spectral`).
+#            The two damage stats are not in the vocabulary: the hit rows read them, by the projectile they name
+#   usage    ("stationary" | "move"): the skill can be used only after standing still, or moving, for the stat's number
 #   with     (stat id): a number the named stat's channel uses
 # ---------------------------------------------------------------------------------------------------------------------
 _E = ("fire", "cold", "lightning")
+
+
+# more damage of a spectral projectile, and of the skill's own
+SPECTRAL_DAMAGE = ("support_spectral_arrows_damage_+%_final_with_spectral_projectiles", "support_spectral_arrows_damage_+%_final_with_non_spectral_projectiles")
 
 
 def _row(name, kind, phrase, types=None, requires=(), tags=()):
@@ -242,6 +250,25 @@ VOCAB = {
     "support_charged_shots_applies_every_X_shots": ("with", ("support_charged_shots_%_damage_to_gain_as_lightning",), r"charged shot"),
     "support_vampiric_strikes_empower_after_x_ms": ("buff", ("one_use_each", ("vampiric",), None), r"vampirically boosted"),
     "your_strikes_are_vampirically_boosted": ("buff", ("always", ("vampiric",), None), r"vampirically boosted"),
+    # Ancestral Boost: more damage, or Echoes of a Strike (client 0x2825dd0, 0x2825bf0). The last part names the stat that turns the boost on
+    "ancestral_slam_interval_duration":
+        ("buff", ("one_use_each", ("ancestral", "damage", "support_ancestral_slam_big_hit_max_count"), None), r"ancestrally boosted, no more"),
+    "support_ancestral_slam_big_hit_max_count": ("with", ("ancestral_slam_interval_duration",), None),
+    "double_ancestral_boost_effect": ("with", ("ancestral_slam_interval_duration",), r"double effect"),
+    "ancestral_call_spirit_strike_interval_ms":
+        ("buff", ("one_use_each", ("ancestral", "strike", "support_ancestral_call_strike_is_ancestral_boosted"), None), r"ancestrally boosted once"),
+    "support_ancestral_call_strike_is_ancestral_boosted": ("with", ("ancestral_call_spirit_strike_interval_ms",), None),
+    "support_infernal_ancestors_spells_have_ancestral_boost_when_cast_interval_ms":
+        ("buff", ("one_use_each", ("ancestral", "damage", None), None), r"ancestrally boosted, no more"),
+    "strikes_are_ancestrally_boosted": ("buff", ("always", ("ancestral", "strike", None), None), r"ancestrally boosted"),
+    "skill_has_spectral_arrows": ("spectral", (*SPECTRAL_DAMAGE, "support_spectral_arrows_base_duration_ms",
+                                               "support_spectral_arrows_delay_between_projectiles_ms",
+                                               "support_spectral_arrows_maximum_spectral_arrows"), r"create a spectral projectile"),
+    "support_spectral_arrows_base_duration_ms": ("with", ("skill_has_spectral_arrows",), r"will fire if no spectral"),
+    "support_spectral_arrows_delay_between_projectiles_ms": ("with", ("skill_has_spectral_arrows",), r"spectral projectile fires every"),
+    "support_spectral_arrows_maximum_spectral_arrows": ("with", ("skill_has_spectral_arrows",), r"maximum .* spectral"),
+    "skill_cannot_be_used_unless_stationary_for_X_ms": ("usage", ("stationary",), r"unless you have been stationary"),
+    "skill_unusable_until_moved_X_distance": ("usage", ("move",), r"after you have moved"),
     "support_arcane_surge_gain_buff_on_%_of_maximum_mana_use_threshold":
         ("buff", ("mana_spent", ("arcane_surge",), "support_arcane_surge_base_duration_ms"), r"arcane surge .* spending"),
     "support_arcane_surge_base_duration_ms": ("with", ("support_arcane_surge_gain_buff_on_%_of_maximum_mana_use_threshold",), r"arcane surge for"),
@@ -281,6 +308,7 @@ VOCAB = {
 
 # Added skill types and flags that change how the supported skill is used: the score of the skill used by the player does not hold.
 REFUSED_TYPES = ("Triggered", "UsedByProxy", "UsedByTotem", "HasUsageCondition", "Trap", "Mine", "Meta")
+USAGE_STATS = tuple(s for s, v in VOCAB.items() if v[0] == "usage")  # the usage conditions the score knows: HasUsageCondition is then no refusal
 REFUSED_STATS = ("skill_unusable", "skill_disabled_unless_cloned")
 
 # What a support takes in exchange, where no model of this score counts it: a build with the support is refused.
@@ -305,6 +333,7 @@ DRAWBACKS = {
     "support_melee_damage_+%_final_vs_lower_percent_life_target": "the damage it loses against enemies with less life than the player",
     "support_timerot_stacks_gained_per_500_ms": "the armour and evasion it costs",
     "hazards_trigger_at_end_of_duration_instead": "the delay of its hazards",
+    "support_echoing_cry_warcry_monster_power_+%_final": "the Monster Power it costs",
     "consume_enemy_freeze_to_trigger_morrigan_ward": _CONSUMED, "consume_freeze_on_hit_to_inflict_corrupted_blood_%_damage_dealt": _CONSUMED,
     "support_active_skill_consume_enemy_freeze_to_gain_damage_+%_final": _CONSUMED,
     "consume_ignite_freeze_shock_on_hit_to_trigger_elemental_discharge": _CONSUMED, "consume_all_freeze_on_ignite": _CONSUMED,
@@ -364,7 +393,12 @@ def rules_from_text(popups):
         "repeat_time_pct": _number(r"(\d+)% longer", p["Repeat"], "Repeat"),
         "recently_s": _number(r"past (\d+) seconds", p["Recently"], "Recently"),
         "mysticism_spell_damage_more": _number(r"(\d+)% more spell damage", p["Mysticism"], "Mysticism"),
+        "ancestral_boost_more": _number(r"(\d+)% more damage", p["AncestralBoost"], "Ancestral Boost"),
+        "ancestral_strike_echoes": 2,  # the popup says "two", checked below; the client calculates 2 x the effect (0x2825bf0)
+        "clone_echo_less": _number(r"echo deals (\d+)% less", p["Echo"], "Echo"),
     }
+    if "two ancestral spirits" not in p["AncestralBoost"]:
+        raise ValueError("the Ancestral Boost popup no longer states the spirits of a Strike")
     if "seals are broken" not in p["Seal"]:
         raise ValueError("the Seal popup no longer states when seals are broken")
     if "damage as the initial" not in p["Aftershock"]:
@@ -386,9 +420,10 @@ def _record(tables, er, cooldowns):
             "gems_only": bool(row["SupportsGemsOnly"]) if "SupportsGemsOnly" in row else False, "levels": levels}
 
 
-def build(tables, cooldowns, client, popups):
+def build(tables, cooldowns, client, popups, wieldable=()):
     """The snapshot body. tables: the client tables the support catalog reads; cooldowns: {(effect row, level): (ms, uses)};
-    client: `client_stats.load_support` output; popups: {id: definition}."""
+    client: `client_stats.load_support` output; popups: {id: definition}; wieldable: the item class id of each WieldableClasses row
+    (without them a weapon restriction keeps its row numbers, which no weapon matches)."""
     ids = {s["Id"] for s in tables["Stats"]}
     for stat, (channel, _, phrase) in VOCAB.items():
         if stat not in ids:
@@ -404,6 +439,8 @@ def build(tables, cooldowns, client, popups):
         except ValueError:
             continue  # unreadable levels: not in the snapshot, so a build that carries it is refused
         eid = row["Id"]
+        if wieldable:
+            got["weapons"] = sorted(wieldable[w] for w in got["weapons"])
         supports[eid] = got
         for stat in {s for lv in got["levels"].values() for s, _ in lv["stats"]}:
             if stat in VOCAB or stat in hs._IMPLICIT_NEUTRAL:
@@ -422,7 +459,7 @@ def build(tables, cooldowns, client, popups):
 
 def capture(install, tools):
     build_id, versions, digest, raw = read_tables(install, tools, typed3=True)
-    build2, _, _, files = read_files(install, tools, (), (("GrantedEffectsPerLevel", LEVEL_COLUMNS), ("KeywordPopups", ("Id", "Definition"))))
+    build2, _, _, files = read_files(install, tools, (), (("GrantedEffectsPerLevel", LEVEL_COLUMNS), ("KeywordPopups", ("Id", "Definition")), *WEAPON_TABLES))
     if build2 != build_id:
         raise ValueError("the client changed during capture")
     client = client_stats.load_support(client_stats.capture(install, tools), client_stats.capture_support(install, tools))
@@ -430,7 +467,8 @@ def capture(install, tools):
     if sorted(popups) != sorted(POPUPS):
         raise ValueError("KeywordPopups lacks " + ", ".join(sorted(set(POPUPS) - set(popups))))
     cooldowns = {(r["GrantedEffect"], r["Level"]): (r["Cooldown"], r["StoredUses"]) for r in files["tables"]["GrantedEffectsPerLevel"] if r["Cooldown"]}
-    body = build(raw["tables"], cooldowns, client, popups)
+    classes = files["tables"]["ItemClasses"]
+    body = build(raw["tables"], cooldowns, client, popups, [classes[r["ItemClass"]]["Id"] for r in files["tables"]["WieldableClasses"]])
     return {**body, "sources": {"steam_build": build_id, "tools": versions, "schema_sha256": digest}}
 
 

@@ -10,7 +10,7 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from ..catalog import dot_rules as dot_catalog, elemental_ailments, hit_supports as hs
-from ..catalog.support_effects import DRAWBACKS, REFUSED_STATS, REFUSED_TYPES, SHAPE, SHAPE_UP, VOCAB
+from ..catalog.support_effects import DRAWBACKS, REFUSED_STATS, REFUSED_TYPES, SHAPE, SHAPE_UP, SPECTRAL_DAMAGE, USAGE_STATS, VOCAB
 from . import condition_states, conditions, dot_rules, elemental, skill_kinds, uptime
 from .support_eligibility import matches
 
@@ -64,6 +64,8 @@ class Plan:
     buffs: list = field(default_factory=list)
     hits: dict = field(default_factory=dict)     # rule -> (row, value)
     seals: tuple = ()         # (rows, repeats per seal, most seals, interval percent of the cast time, percent more damage of a repeat)
+    spectral: tuple = ()      # (rows, damage % of the spectral projectile, of the skill's own, duration s, delay s, most)
+    move: tuple = ()          # (row, metres to move before each use)
     states: list = field(default_factory=list)   # (rule, rows, {part: value})
     used: list = field(default_factory=list)     # rows the plan itself reads as numbers (levels, cooldown)
     skipped: list = field(default_factory=list)  # (source, stat, value, reason)
@@ -87,15 +89,15 @@ def _damage_rows(source, stat, name, kind, value, types, requires, tags):
     return [_hit_row(source, stat, name, kind, value, types, requires, tags)]
 
 
-def eligible(snapshot, tags, supports):
+def eligible(snapshot, tags, supports, weapon=None):
     """The skill's types with those its supports add. Raises ValueError naming a support that is unknown, needs a weapon class or cannot
-    support the skill (client type expressions; a type a support adds can allow another)."""
+    support the skill (client type expressions; a type a support adds can allow another). weapon: the item class in the main hand."""
     data = snapshot["supports"]
     for eid, _ in supports:
         if eid not in data:
             raise ValueError(f"{eid}: not a support the client data describes")
-        if data[eid]["weapons"]:
-            raise ValueError(f"{eid}: supports only skills of some weapon classes: not modelled")
+        if data[eid]["weapons"] and weapon not in data[eid]["weapons"]:
+            raise ValueError(f"{eid}: needs a weapon of the class {' or '.join(map(str, data[eid]['weapons']))}, not {weapon}")
         if data[eid]["gems_only"]:
             raise ValueError(f"{eid}: supports gems only: not modelled")
     own, accepted, grew = set(tags), set(), True
@@ -113,6 +115,12 @@ def eligible(snapshot, tags, supports):
     if bad:
         raise ValueError("cannot support this skill: " + ", ".join(sorted(bad)))
     return own
+
+
+def _changes(added, stats):
+    """The types and stats of a support that change who uses the skill or when, in a way the score does not know."""
+    known = {"HasUsageCondition"} if set(stats) & set(USAGE_STATS) else set()
+    return sorted((set(added) & set(REFUSED_TYPES)) - known) + sorted(set(stats) & set(REFUSED_STATS))
 
 
 def _distance(args, value, distance_dm):
@@ -134,16 +142,17 @@ def _need(stats, name, eid):
     return stats[name]
 
 
-def plan(snapshot, tags, supports, catalog=(), distance_dm=None, seconds=None, persistent=(), level_final=False):
+def plan(snapshot, tags, supports, catalog=(), distance_dm=None, seconds=None, persistent=(), level_final=False, weapon=None):
     """The `Plan` of `supports` ((effect id, level), ...) on a skill with the client types `tags`. catalog: the support keys the replay
     applies itself. distance_dm: the declared distance to the target. seconds: declared times ({"channelling": s, "stationary": s}).
     persistent: supports of the persistent skills that are active. level_final: the skill's level already holds what its supports add
-    (`Build.level_final`). Which supports may be together is `combat.gem_levels.socketing`'s to say."""
+    (`Build.level_final`). weapon: the item class in the main hand. Which supports may be together is `combat.gem_levels.socketing`'s to say."""
     data, seconds = snapshot["supports"], seconds or {}
     out = Plan()
-    types = eligible(snapshot, tags, supports)
-    moving = {eid for eid, i in data.items() for lv in i["levels"].values() for s, _ in lv["stats"] if VOCAB.get(s, ("",))[0] == "states"}
-    catalog = {k for k in catalog if k[0] not in moving}  # their rows change from use to use, so they are read here
+    types = eligible(snapshot, tags, supports, weapon)
+    moving = {eid for eid, i in data.items() for lv in i["levels"].values() for s, _ in lv["stats"] if VOCAB.get(s, ("",))[0] in ("states", "usage")}
+    # their rows change from use to use, or the hit catalog waits for a declared condition that the pace of the uses stands for: read here
+    catalog = {k for k in catalog if k[0] not in moving}
     out.catalog = tuple(k for k in supports if k in catalog)
     out.read = tuple(k for k in supports if k not in catalog)
     rows, unread, no, max_more = [], [], [], []
@@ -157,7 +166,7 @@ def plan(snapshot, tags, supports, catalog=(), distance_dm=None, seconds=None, p
         stats = {}
         for stat, value in lv["stats"]:
             stats[stat] = stats.get(stat, 0) + value
-        bad = sorted(set(info["added"]) & set(REFUSED_TYPES)) + sorted(set(stats) & set(REFUSED_STATS))
+        bad = _changes(info["added"], stats)
         if bad:
             raise ValueError(f"{eid}: changes who uses the skill or when ({', '.join(bad)}): not modelled")
         costs = _drawbacks(stats)
@@ -249,6 +258,13 @@ def plan(snapshot, tags, supports, catalog=(), distance_dm=None, seconds=None, p
                 unread.append((source, stat, "read by the " + "/".join(args if channel == "model" else (args[0],)) + " model"))
             elif channel == "buff":
                 event, effect, duration = args
+                gate = effect[2] if effect[0] == "ancestral" else None
+                if gate is not None and stats.get(gate, 0) != 1:
+                    if stats.get(gate, 0) > 1:
+                        raise ValueError(f"{eid}: more than one stored boost is not modelled")
+                    out.skipped.append((*row, f"needs {gate}"))
+                    unread.append((source, stat, f"needs {gate}"))
+                    continue
                 if event == "one_use_each" and value < 1:
                     raise ValueError(f"{eid}: {stat} must be positive")
                 number = stats.get(duration) if duration not in (None, "own") else value if duration == "own" else None
@@ -258,6 +274,8 @@ def plan(snapshot, tags, supports, catalog=(), distance_dm=None, seconds=None, p
                 extra = "support_ice_bite_vs_unique_buff_duration_+%_final"
                 if event == "freeze" and extra in stats:
                     used.append((source, extra, stats[extra]))
+                if effect[0] == "ancestral":
+                    used += [(source, s, stats[s]) for s in (gate, DOUBLE) if s in stats]
                 out.buffs.append(Buff(source, stat, event, effect, value, None if number is None else Fraction(number), tuple(used)))
                 unread.append((source, stat, "a buff or debuff the skill gives"))
             elif channel == "seals":
@@ -266,6 +284,25 @@ def plan(snapshot, tags, supports, catalog=(), distance_dm=None, seconds=None, p
                 numbers = [_need(stats, s, eid) for s in args]
                 out.seals = ([row] + [(source, s, v) for s, v in zip(args, numbers)], value, *numbers)
                 unread.append((source, stat, "seals"))
+            elif channel == "spectral":
+                if out.spectral:
+                    raise ValueError("two supports give the skill Spectral Projectiles")
+                numbers = [_need(stats, s, eid) for s in args]
+                if numbers[1] <= -100:
+                    raise ValueError(f"{eid}: the skill's own projectile deals no damage")
+                rows_ = [row] + [(source, s, v) for s, v in zip(args, numbers) if s != SPECTRAL_DAMAGE[1]]  # the hit counts that one
+                out.spectral = (rows_, *numbers[:2], Fraction(numbers[2], 1000), Fraction(numbers[3], 1000), numbers[4])
+                unread.append((source, stat, "Spectral Projectiles"))
+            elif channel == "usage":
+                if args[0] == "stationary":
+                    if Fraction(str(seconds.get("stationary", 0))) * 1000 < value:
+                        raise ValueError(f"{eid}: needs {float(value) / 1000} seconds stationary before a use (Scenario.seconds)")
+                    out.used.append(row)
+                elif value < 0 or out.move:
+                    raise ValueError(f"{eid}: a distance below zero, or two supports that need one")
+                else:
+                    out.move = (row, Fraction(value, 10))
+                unread.append((source, stat, "what a use needs first"))
             elif channel == "states":
                 for name in args[1:2] if args[0] == "since_crit" and args[2] not in stats else args[1:]:
                     _need(stats, name, eid)  # the growing critical damage is the only optional part
@@ -414,7 +451,8 @@ def best_pace(use_s, window_s, limit, disabled_s, value):
 # Coverage claims: what `score_supported` reads of each support stat (scripts/coverage_map.py imports them).
 # ---------------------------------------------------------------------------------------------------------------------
 # Channels whose number changes a score for every skill the support can support.
-_SCORED = ("row", "fixed", "level", "no", "max_more", "cooldown", "hits", "side", "model", "buff", "with", "global", "seals", "states")
+_SCORED = ("row", "fixed", "level", "no", "max_more", "cooldown", "hits", "side", "model", "buff", "with", "global", "seals", "states", "spectral", "usage")
+DOUBLE = "double_ancestral_boost_effect"
 DELIVERY = "read by the delivery model, only against declared targets and in the use it changes"
 DECLARED = {
     "support_surprise_attack_ambushing_critical_strike_chance_+%_final": "Ambushing",
@@ -424,6 +462,7 @@ DECLARED = {
     "support_lightning_inhibitor_fire_and_cold_damage_+%_final_if_you_have_a_lightning_infusion": "a Lightning Infusion",
     "support_chanelling_damage_+%_final_per_second_channelling": "seconds spent channelling",
     "support_channelling_damage_cap": "seconds spent channelling",
+    "skill_unusable_until_moved_X_distance": "the speed the player moves at between uses",
     "support_unmoving_damage_+%_final_per_250_ms_stationary": "seconds spent stationary",
     "support_unmoving_damage_multiplier_cap": "seconds spent stationary",
 }
@@ -445,6 +484,9 @@ SCOPED = {
     ("SupportDecayPlayer", "support_decay_decay_inflicted_+%_final"): "Decay does damage only when another skill consumes it, which one skill's score does not hold",
     ("SupportUnleashPlayer", "base_maximum_seals_for_skill"): "read as a limit that a skill used without pause does not reach",
     ("SupportWeaverTrapPlayer", "base_cooldown_speed_+%"): "the support takes trap skills only, which the scorer refuses",
+    ("SupportDauntlessPlayer", "skill_cannot_be_used_unless_stationary_for_X_ms"): "checked against the declared time, not a number of the score",
+    **{("SupportSpectralTwinshotPlayer", s): "read, but the one projectile it allows fires before the next use of the skills checked" for s in (
+        "support_spectral_arrows_base_duration_ms", "support_spectral_arrows_delay_between_projectiles_ms", "support_spectral_arrows_maximum_spectral_arrows")},
     ("SupportZarokhsRevoltPlayer", "support_%_of_total_cast_time_as_base_skill_seal_gain_interval"):
         "read, but the 10 second cooldown of the support fills every seal whatever the interval",
 }
@@ -495,7 +537,30 @@ def _kind(stat, entry, kinds):
     return next((names.get(t, t) for t in need if names.get(t, t) in kinds), KIND.get(stat))
 
 
-KIND = {"support_steadfast_stun_threshold_+%_final_while_channelling": "Channel", "spell_daze_on_critical_hit_dealing_physical_damage": "spell"}
+# Kinds of skill the supports of a boost or of Spectral Projectiles can support: types a skill has, types of which it has one, types it lacks.
+SLAM, STRIKE, FIRE_SPELL, SHOT = "supported Slam", "supported Strike", "supported fire Spell", "supported bow or spear projectile"
+_NOT = ("Triggered", "Persistent", "UsedByProxy")
+SUPPORTED = {SLAM: (("Slam",), (), _NOT), STRIKE: (("Strike",), (), (*_NOT, "CannotSpiritStrike", "HasUsageCondition")),
+             FIRE_SPELL: (("Hit", "Spell", "Fire"), (), _NOT), SHOT: (("Attack", "Projectile"), ("Bow", "Spear"), (*_NOT, "Rain", "Channel", "Jumping"))}
+
+
+def supported_kinds(skills, scored):
+    """{kind of `SUPPORTED`: (scored, skills)}. skills: {player skill: its types}; scored: the skills the score takes."""
+    out = {}
+    for kind, (every, one, none) in SUPPORTED.items():
+        ids = [k for k, types in skills.items() if set(every) <= set(types) and (not one or set(one) & set(types)) and not set(none) & set(types)]
+        out[kind] = (sum(k in scored for k in ids), len(ids))
+    return out
+
+
+KIND = {"ancestral_slam_interval_duration": SLAM, "support_ancestral_slam_big_hit_max_count": SLAM, DOUBLE: SLAM,
+        "ancestral_call_spirit_strike_interval_ms": STRIKE, "support_ancestral_call_strike_is_ancestral_boosted": STRIKE,
+        "strikes_are_ancestrally_boosted": STRIKE,
+        "support_infernal_ancestors_spells_have_ancestral_boost_when_cast_interval_ms": FIRE_SPELL,
+        "support_steadfast_stun_threshold_+%_final_while_channelling": "Channel", "spell_daze_on_critical_hit_dealing_physical_damage": "spell"}
+
+
+KIND.update({s: SHOT for s, v in VOCAB.items() if v[0] == "spectral" or v[1][:1] == ("skill_has_spectral_arrows",)})
 
 
 DERIVED = ("enemy Frozen", "enemy Poisoned", "enemy Bleeding")  # conditions `score_supported` weights by their share of time
@@ -518,15 +583,13 @@ def _drawbacks(stats):
     return sorted({DRAWBACKS[s] for s in stats if s in DRAWBACKS})
 
 
-def refusal(added, stats, weapons):
-    """Why a build with this support is refused, or ""."""
-    bad = sorted(set(added) & set(REFUSED_TYPES)) + sorted(set(stats) & set(REFUSED_STATS))
-    if weapons:
-        bad.append("a weapon class restriction")
+def refusal(added, stats):
+    """Why every build with this support is refused, or "" (a weapon class it needs refuses only a build with another weapon)."""
+    bad = _changes(added, stats)
     bad += ["not scored: " + w for w in _drawbacks(stats)]
     return ", ".join(bad)
 
 
 def refusals(snapshot):
     """{support: refusal} of every support of the snapshot."""
-    return {eid: refusal(i["added"], {s for lv in i["levels"].values() for s, _ in lv["stats"]}, i["weapons"]) for eid, i in snapshot["supports"].items()}
+    return {eid: refusal(i["added"], {s for lv in i["levels"].values() for s, _ in lv["stats"]}) for eid, i in snapshot["supports"].items()}

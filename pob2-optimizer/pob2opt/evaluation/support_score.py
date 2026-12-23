@@ -15,6 +15,7 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from ..catalog import dot_rules as dot_catalog
+from ..catalog.support_effects import SPECTRAL_DAMAGE
 from ..combat import dot_rules as dot_module, elemental as elemental_module, gem_levels, stun as stun_module
 from ..combat import action_timing, skill_timing_mods as timing_mods, support_effects as se, support_pace
 from ..domain.identity import content_hash
@@ -33,7 +34,8 @@ class Scenario:
     does not run without one). seconds: ((state, seconds), ...) spent "channelling" or "stationary". persistent: ((support id, level),
     ...) on persistent skills that are active, besides those of `Build.reservations`. uptime: a `combat.uptime.Scenario` that weights
     the conditions of the hit rows (None: the conditions the build declares hold, the others do not). overlap: the share of the Aftershocks
-    and Echoes that hit the target; None takes all of them and reports what the score is without them (`SupportScore.assumptions`)."""
+    and Echoes that hit the target (also those of an Ancestrally Boosted Strike); None takes all of them and reports what the score is without them
+    (`SupportScore.assumptions`). move_speed: metres per second the player moves between two uses of a skill that needs it."""
 
     enemy_level: int
     rarity: str = "normal"
@@ -45,8 +47,11 @@ class Scenario:
     persistent: tuple = ()
     uptime: object = None
     overlap: object = None
+    move_speed: object = None
 
     def __post_init__(self):
+        if self.move_speed is not None and not self.move_speed > 0:
+            raise ValueError("move_speed must be positive")
         if self.overlap is not None and not 0 <= self.overlap <= 1:
             raise ValueError("overlap is a share from 0 to 1")
         if self.rarity not in ("normal", "magic", "rare", "unique"):
@@ -230,6 +235,16 @@ def _buffed(scorer, b, buff, rules, scn):
         return replace(b, support_effects=b.support_effects.plus([se._hit_row(src, stat, "PhysicalDamage", "MORE", rules["vampiric_physical_more"],
                                                                               ("physical",))]),
                        extra_stats=b.extra_stats + ((src, "base_life_leech_from_physical_attack_damage_permyriad", rules["vampiric_life_leech"] * 100),))
+    if first == "ancestral":
+        double = 2 if any(s == se.DOUBLE and v for _, s, v in buff.stats) else 1
+        if buff.effect[1] == "damage":
+            return replace(b, support_effects=b.support_effects.plus([se._hit_row(src, stat, "Damage", "MORE", rules["ancestral_boost_more"] * double)]))
+        if "Strike" not in scorer.replay.skill_tags(b.skill):
+            raise ValueError("the Ancestral Boost of a skill that is no Strike is not modelled")
+        # each Echo is the same use of the Strike with less damage: it counts as a hit of its share of damage
+        echoes = Fraction(rules["ancestral_strike_echoes"] * double * (100 - rules["clone_echo_less"]), 100)
+        return replace(b, support_effects=replace(b.support_effects, hits=b.support_effects.hits * (
+            1 + echoes * Fraction(str(1 if scn.overlap is None else scn.overlap)))))
     if first == "arcane_surge":
         return replace(b, support_effects=b.support_effects.plus([se._hit_row(src, stat, "Speed", "INC", rules["arcane_surge_cast_speed"], None, (), ("Cast",))]))
     if first == "exposure":
@@ -256,6 +271,8 @@ def _buffs(scorer, b, enemy, scn, plan, rules, probe, out, plain, read, skipped)
     """(hit dps, dps beside the hits, report) of the buffs in `plan`. plain: `_scored` without them. A buff is there for its share of time,
     independently of the others (**model choice**), and each joint state is scored whole, so gains of two buffs add up as rows of one hit do."""
     report, held, slower = [], [], Fraction(1)
+    if sum(buff.effect[0] == "ancestral" for buff in plan.buffs) > 1:
+        raise ValueError("a skill has one Ancestral Boost at a time: two sources of it are not modelled")
     for buff in plan.buffs:
         try:
             share, basis = _event(scorer, b, buff, probe, out, scn)
@@ -269,6 +286,8 @@ def _buffs(scorer, b, enemy, scn, plan, rules, probe, out, plain, read, skipped)
         except ValueError as exc:
             raise ValueError(f"{buff.source}: {exc}") from None
         if buff.event == "one_use_each":
+            if plan.spectral:
+                raise ValueError(f"{buff.source}: a boost of one use each interval together with Spectral Projectiles is not modelled")
             if any(x.event == "one_use_each" for _, x in held):
                 raise ValueError(f"{buff.source}: two boosts of one use each interval are not modelled")
             share, slower = support_pace.boost(1 / Fraction(probe["rate"]), Fraction(buff.value, 1000), (hit + over) / (plain[0] + plain[1]))
@@ -339,11 +358,16 @@ def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenari
             raise ValueError("; ".join(problems))
         dm = None if build.distance is None else int(Fraction(build.distance) * 10)
         plan = se.plan(snap, tags, tuple(build.supports), scorer.replay._supports, dm, dict(scenario.seconds), persistent,
-                       build.level_final)
+                       build.level_final, _weapon(scorer, build))
+        if plan.move and scenario.move_speed is None:
+            raise ValueError(f"{plan.move[0][0][8:]}: needs the speed the player moves at between uses (Scenario.move_speed)")
+        if plan.spectral and build.conditions & {OWN_PROJECTILE, SPECTRAL}:  # the caller asks for the hit of one projectile
+            plan.skipped += [(*r, "the build declares which projectile hits") for r in plan.spectral[0] if r[1] not in SPECTRAL_DAMAGE]
+            plan.spectral = ()
     except ValueError as exc:
         return refused("supports: " + str(exc))
-    own_shot = OWN_PROJECTILE not in build.conditions and SPECTRAL not in build.conditions and any(
-        OWN_PROJECTILE in need for *_, need in _losses(snap, plan, build.conditions))
+    own_shot = OWN_PROJECTILE not in build.conditions and SPECTRAL not in build.conditions and (bool(plan.spectral) or any(
+        OWN_PROJECTILE in need for *_, need in _losses(snap, plan, build.conditions)))
     if own_shot:  # a projectile is one or the other: the hit scored is the skill's own
         build = replace(build, conditions=frozenset(build.conditions) | {OWN_PROJECTILE})
     base = replace(build, supports=plan.catalog, support_effects=se.HitEffects())  # scored by the same rules as with the supports
@@ -363,11 +387,14 @@ def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenari
         b = replace(b, rarity=scenario.rarity.capitalize())
     skipped, read = list(plan.skipped), list(plan.used)
     try:
-        b, hits, pct = _timed(scorer, b, enemy, plan, tags, read, skipped, 1 if scenario.overlap is None else scenario.overlap)
+        b, hits, pct, tempo = _timed(scorer, b, enemy, plan, tags, read, skipped, 1 if scenario.overlap is None else scenario.overlap, scenario.move_speed)
+        if (tempo != 1 or plan.spectral) and plan.states:
+            raise ValueError("a support that changes the pace together with one whose value changes from use to use is not modelled")
         probe = {}
         supported = scorer._score(b, enemy, probe)
         if supported.status != "scored":
             return refused(*supported.reasons)
+        probe["rate"] = Fraction(probe["rate"]) * tempo
         out = _models(scorer, b, enemy, scenario, plan)
         plain = supported.dps, out["dot"].over, None
         if plan.states:
@@ -429,14 +456,19 @@ def _control(st, culled, stunned):
 def _assumptions(scorer, build, enemy, scenario, plan, tags, dps, held, own_shot):
     """What the score takes to hold in the build's favour and the caller did not declare, with the dps when it does not."""
     out = []
-    if scenario.overlap is None and se.hit_count(plan, tags, 1)[0] != 1:
+    if plan.spectral:  # `score_supported` declared the skill's own projectile, which would leave the spectral ones out here
+        build = replace(build, conditions=build.conditions - {OWN_PROJECTILE})
+    if scenario.overlap is None and (se.hit_count(plan, tags, 1)[0] != 1 or any(x.effect[:2] == ("ancestral", "strike") for x in plan.buffs)):
         out.append(("every Aftershock and Echo hits the target (Scenario.overlap)",
                     score_supported(scorer, build, enemy, replace(scenario, overlap=0), assume=False).dps))
-    if own_shot:
+    if plan.spectral:
+        out.append(("every Spectral Projectile hits the target", score_supported(
+            scorer, replace(build, conditions=build.conditions | {OWN_PROJECTILE}), enemy, scenario, assume=False).dps))
+    elif own_shot:
         out.append(("the projectile that hits is the skill's own, not a spectral one", score_supported(
             scorer, replace(build, conditions=build.conditions - {OWN_PROJECTILE} | {SPECTRAL}), enemy, scenario, assume=False).dps))
     for src, stat, value, need in _losses(scorer.support_effects, plan, build.conditions):
-        if own_shot and SPECTRAL in need or OWN_PROJECTILE in need:
+        if (own_shot or plan.spectral) and SPECTRAL in need or OWN_PROJECTILE in need:
             continue  # said above, or the build declares a spectral projectile
         counted = any(n.startswith("per ") for n in need)  # a number, not a condition a build can declare
         out.append((f"{src}: {stat} {value} is off: not declared: {', '.join(need)}", None if counted else score_supported(
@@ -531,8 +563,15 @@ def _cooldown(scorer, b, tags, bound, rows=()):
     return timed, pct, [r for r in got["scored"] if r[0] != gem_score.SOURCE]
 
 
-def _timed(scorer, b, enemy, plan, tags, read, skipped, overlap):
-    """(build, hits per use, recovery percent): the cooldown and the hits of one use, once the use time is known."""
+def _weapon(scorer, build):
+    """The item class in the main hand, or None."""
+    held = {i.get("base_id") for i in build.items if i.get("slot") == "Weapon 1"}
+    return next((w["class_id"] for w in scorer.weapons if w["base_id"] in held), None)
+
+
+def _timed(scorer, b, enemy, plan, tags, read, skipped, overlap, move_speed):
+    """(build, hits per use, recovery percent, uses per second against the pace without a pause): the cooldown and the hits of one use, once
+    the use time is known. The hits already count the slower pace."""
     probe = {}
     first = scorer._score(b, enemy, probe)
     if first.status != "scored":
@@ -558,7 +597,18 @@ def _timed(scorer, b, enemy, plan, tags, read, skipped, overlap):
         more, share, slower = se.repeats(plan, Fraction(bound.duration_us, 10 ** 6), Fraction(base_us, 10 ** 6), cooldown, scorer.support_effects["rules"]["repeat_time_pct"])
         hits = (hits + more * share) * slower
         read += plan.seals[0]
+    period, tempo = 1 / Fraction(probe["rate"]), Fraction(1)
+    if plan.move:  # **model choice**: the player does not use the skill while he moves the distance
+        moving = max(Fraction(bound.duration_us, 10 ** 6) + plan.move[1] / Fraction(str(move_speed)), period)
+        tempo, period = period / moving, moving
+        read.append(plan.move[0])
+    if plan.spectral:
+        rows, spectral, own, duration, delay, most = plan.spectral
+        more, slower = support_pace.spectral(period, duration, delay, most, Fraction(100 + spectral, 100 + own))
+        hits, tempo = hits * more, tempo * slower
+        (read if more != 1 else skipped).extend(rows if more != 1 else [(*r, "the player does not pause for them") for r in rows])
+    hits *= tempo
     if hits != 1:
         b = replace(b, support_effects=replace(b.support_effects, hits=hits))
-    return b, hits, pct
+    return b, hits, pct, tempo
 

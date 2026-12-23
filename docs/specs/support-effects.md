@@ -14,7 +14,7 @@ be dropped without a word.
 | `catalog/support_effects.py` | the snapshot: type expressions, stats per level, cost and cooldown of every support; the vocabulary; the popup rules |
 | `combat/support_effects.py` | the plan: which support applies, what goes where; the hit and state formulas; the coverage claims |
 | `combat/support_stats.py` | the support-only stats of the stun score that `combat.crowd_control` does not read |
-| `combat/support_pace.py` | a boost of one use for each interval, in whole uses |
+| `combat/support_pace.py` | a boost of one use for each interval, in whole uses; the uses between pauses for Spectral Projectiles |
 | `evaluation/support_score.py` | runs the models and combines them |
 
 ## Client data
@@ -28,8 +28,10 @@ longer says the phrase, so a changed game text cannot keep an old rule. Numbers 
 | ArcaneSurge | cast speed (its mana regeneration is not applied) |
 | VampiricBoost | more physical damage, physical damage leeched as life |
 | Mysticism | more spell damage |
+| AncestralBoost | more damage; a Strike gets two spirits that Echo it instead |
+| Echo | an Echo by a clone (a spirit) deals less damage and is part of the same use |
 | Aftershock | same damage as the first impact, Attacks only |
-| Echo, Cascadable | an Echo affects the same location again |
+| Cascadable | an Echo of a Cascadable Spell affects the same location again (no loss of damage is stated) |
 | Repeat | a repeat makes the use longer; Seal: a use breaks every seal; Recently: its window |
 
 Types come from `GrantedEffects` (allowed, excluded, added type expressions; a type one support adds can let another support the skill).
@@ -51,6 +53,13 @@ Types come from `GrantedEffects` (allowed, excluded, added type expressions; a t
   pinned, poisons on the target), computed by the model of that event.
 * **Values that change from use to use**: critical hit chance that grows until a critical hit; attack speed for each recent use, then a time
   without the skill.
+* **Ancestral Boost**: more damage for a Slam or a fire Spell, two Echoes for a Strike, on one use each interval or on every use. The double effect
+  doubles the damage or the number of spirits. The area of effect it adds is not read.
+* **Spectral Projectiles**: a second hit of its own damage for each use, when the wait for it is over. The hit rows read the two damage stats.
+* **Conditions of a use**: the seconds to stand still are checked against `Scenario.seconds`; the metres to move are walked at `Scenario.move_speed`
+  before each use. A build that declares neither is refused. The hit catalog lets the gains of the second kind wait for a declared
+  condition; here the pace stands for it, so the support is read by the plan only.
+* **Weapon classes**: a support for some weapon classes needs one of them in the main hand (`WieldableClasses`).
 * **Persistent skills**: `Build.reservations` and `Scenario.persistent` give the character the stats their supports name.
 
 ## The executable (build 27491293, static analysis)
@@ -69,6 +78,11 @@ The rules that the scoring uses, one function address (RVA) for each:
   The base cast time has no cast speed in it, so cast speed lowers the seals a use finds. Repeats of a use: seals broken x repeats per seal (0x1d82f60).
 * **Growing critical damage** (0x27f5d80): per-second value x a whole count, held at the cap. The count is a stat the server sends.
 * **Attack speed for each recent use** (0x1d84330): the count of a tracked effect of the skill x the stat, set when a use starts.
+* **Ancestral Boost** (damage 0x2825dd0, spirits 0x2825bf0, effect 0x2825780): the game constant (or 2 spirits) x the effect, 2 for a double effect,
+  rounded. A Slam gets the damage also when it is a Strike. The boost needs a stored count (0x20bc5d0; every support has one) or a flag (0x1d83e90), and the use
+  that takes it starts the interval. A use is boosted once whatever the number of sources.
+* **Spectral Projectiles** (0x1cf60f0, 0x23d3e40, 0x23d40b0): each use adds one, starts the wait again and sets the count of fired ones to 0. After the wait one fires, and
+  the next after delay x 0.9 ^ (fired before it). Above the most (never more than 10) the oldest is lost.
 * **Echoes** (0x1dafa90): the stat's number is added to the times the area is hit; echoes for each broken seal are added the same way.
 * **Bleeding instead of poison, and the reverse** (0x27b88d0): the base chance of the other ailment replaces the ailment's own base chance; its own
   increased and final chance then apply.
@@ -110,6 +124,11 @@ The rules that the scoring uses, one function address (RVA) for each:
 9. Exposure is not added when the build declares it. It takes the popup's less effect for the enemy's rarity.
 10. A boost of one use for each interval (Vampiric): the player may wait for it. The best of using the skill without pause (one boosted use in a
     whole number of uses) and waiting for the interval counts. Two such boosts on one skill are refused.
+    An Ancestral Boost with another such boost, a second Ancestral Boost or Spectral Projectiles is refused too.
+    The Echo of a spirit counts as a hit of its share of damage, as a repeat does, and `Scenario.overlap` declares the share that hits.
+    Spectral Projectiles: the best of never pausing and pausing after every n uses until all have fired counts; every one hits the target (listed in
+    `assumptions`). A build that declares which projectile hits gets the hit of that one only. The metres to move: the skill is not used on the way.
+    A pace of this kind with a value that changes from use to use is refused.
 11. Fire resistance ignored is 100 penetration (penetration stops at 0).
 12. Increased physical damage taken (bleeding or pinned enemies) is its own multiplier, for the share of time of the state.
 13. The stun threshold bonus "while using" or "while channelling" is taken to hold all the time the skill is used.
@@ -124,13 +143,14 @@ repeats by `support_families`, lineage and single copies, runeforged limits).
 Daze or Shock, and more). A loss of reach, duration or projectile speed (`SHAPE`) keeps the score but not the rank, unless the delivery model read it.
 
 A support that adds the type Triggered, UsedByProxy, UsedByTotem, HasUsageCondition, Trap, Mine or Meta, or makes the skill unusable by the player:
-the score of the skill in the player's hands does not hold. Supports limited to weapon classes, and supports of gems only. Dual wield, a charge
+the score of the skill in the player's hands does not hold. A usage condition is refused unless it is one of the two above. Supports of gems only. Dual wield, a charge
 method and a prepared build are refused too.
 
 ## Coverage
 
 `scripts/coverage_map.py` takes `combat.support_effects.claim` for each stat of a support that is not refused. `modeled`: the number moves a
-score output. `modeled_declared`: it needs a declared input (distance, seconds stationary or channelling, Perfect Timing, Ambushing, an active persistent skill). `partial`:
+score output. `modeled_declared`: it needs a declared input (distance, seconds stationary or channelling, Perfect Timing, Ambushing, the speed between uses, an active persistent skill). A stat of a boost or of
+Spectral Projectiles is `partial` while a skill its supports can support is refused ("scored for n of m"), counted from the recorded skills. `partial`:
 the delivery stats (only against declared targets), mana leech and mana recovery (reported; they move a score only when mana is taken before life), life leech, life regeneration and life flask recovery
 (they move only the timeline with recovery, and only against enemies 4 to 14 times weaker than the natural one), recovery on kill (a declared kill rate)
 and a stat that names a kind of skill the scorer refuses in part ("scored for n of m"). The conditions of hit rows follow the rule of the modifier rows.
@@ -144,5 +164,5 @@ The result is `docs/evidence/SUPPORTS-379/ablation.json`.
 
 Crossbow reload and bolts, grenades, empowered attacks, combo, Glory, Perfect Timing windows, Infusions, remnants, corpses, Guard, Ward costs,
 armour break by supports, Freeze consumed by a skill that cannot freeze, Freeze and Electrocute chances the client states without a buildup rule,
-spectral projectiles, ground effects, cascades and fissures (they need the distance between areas), and effects on kill. Minion, curse, totem
+the area of an Ancestral Boost, passives that name Ancestrally Boosted attacks (a declared condition), ground effects, cascades and fissures (they need the distance between areas), and effects on kill. Minion, curse, totem
 and trigger supports belong to other models. Whether the server averages chances the way choices 3 to 7 do is not in the client.
