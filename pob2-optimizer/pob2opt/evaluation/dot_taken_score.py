@@ -199,15 +199,19 @@ def score_dot_taken(scorer, build, enemy, scenario=None):
     survival = None
     if hit.hit_rate:
         state = start()
+        fight = window_module.aligned(defences, hit, scorer.rules, window,
+                                      incoming.survival(defences, hit, window, rules=scorer.rules).time_to_death)
+        landed = fight.end + 1 / (hit.hit_rate * (1 - incoming.taken_per_hit(defences, hit, rules=scorer.rules).evade_chance / 100))
+        try:  # the sources go on until the last hit has landed
+            longer = model.plan(scenario.sources, defence, inp, facts, landed)["phases"]
+        except ValueError as exc:
+            return DotTakenScore(community, "refused", ("dot taken: " + str(exc),), rule)
 
         def between(life, shield, mana, begin, end, last):
             state.life, state.energy_shield, state.last = life, shield, last
-            if mana is not None:
-                state.mana = mana
-            died = model.advance(state, phases, rec, begin, end)
+            state.mana = float(totals["Mana"]) if mana is None else mana
+            died = model.advance(state, longer, rec, begin, end)
             return state.life, state.energy_shield, state.mana, state.last, died
-        fight = window_module.aligned(defences, hit, scorer.rules, window,
-                                      incoming.survival(defences, hit, window, rules=scorer.rules).time_to_death)
         got = leech.survives(defences, hit, scorer.rules, fight, None, between=between)
         survival = {**got, "community_survives": community.survival["survives"]}
     first = phases[0]

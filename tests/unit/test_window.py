@@ -124,3 +124,82 @@ def test_the_scorer_has_no_step_at_a_rate_of_0(opt):
         assert all(x >= y for x, y in zip(none, plain))
         for more in ({"extra_energy_shield_per_s": 1e-9}, {"extra_life_per_s": 1e-9}, {"extra_life_per_s": -1e-9}):
             assert alive(s, b, **more) == none, (rate, more)
+
+
+def foe(damage, rate=1.0):
+    return incoming.Hit((("fire", damage),), 10 ** 6, hit_rate=rate)
+
+
+def leeching(rate, gap, resource="life", **kw):
+    """A Plan with `rate` leeched per second beside what `kw` holds, gone for `gap` seconds after a hit on a full pool."""
+    return sustain.Plan(**{**kw, resource: kw.get(resource, 0.0) + rate}, leech_gap=((resource, rate, gap),))
+
+
+def test_more_leech_never_kills_when_the_window_ends_between_two_hits():
+    # 300 Life, 260.8 a hit, 0.518 s without leech after a hit on a full pool. The second hit finds 39.2 + 0.482 x 512 = 286 Life, or with 607 per
+    # second the full 300, again without leech after it. The hit that lands at 11 s must not find the Life of 10.669 s
+    pools = incoming.Defences(300, 0, 0, 0, ())
+    for rate in (512.0, 607.0):
+        assert sustain.survives(pools, foe(260.8), RULES, 10.669, leeching(rate, 0.518))["survives"]
+    rng, dead = random.Random(427), 0
+    for _ in range(3000):
+        pools, gap = incoming.Defences(rng.choice((300, 500, 1000)), 0, 0, 0, ()), rng.uniform(0.01, 0.9)
+        hit, seconds, regen = foe(rng.uniform(50, 600)), rng.uniform(3, 30), rng.choice((0, 0, 30, 100))
+        fight = window.aligned(pools, hit, RULES, seconds, incoming.survival(pools, hit, seconds, rules=RULES).time_to_death)
+        rates = sorted(rng.uniform(0, 900) for _ in range(6))
+        got = [sustain.survives(pools, hit, RULES, fight, leeching(r, gap, life=regen))["survives"] for r in rates]
+        assert got == sorted(got), (pools, hit, seconds, regen, gap, rates, got)
+        dead += len(set(got)) == 2
+    assert dead > 300
+
+
+def timelines(rng):
+    """{name: f(window)} of the three timelines with recovery, a cost, leech that a full pool removes, a recharge, recoup and damage over time."""
+    pools = incoming.Defences(rng.randint(200, 900), rng.choice((0, 150, 400)), 0, 0, ())
+    hit = foe(rng.uniform(100, 400), rng.choice((0.4, 1.0, 1.7)))
+    life, shield, burn = rng.uniform(-40, 150), rng.uniform(0, 60), rng.uniform(5, 80)
+    rates = {"life": life, "mana": 0.0, "energy_shield": shield}
+    plan = leeching(rng.uniform(20, 300), rng.uniform(0.05, 0.6), life=life, energy_shield=shield, recharge=rng.uniform(0, 100), delay_s=0.3,
+                    recoup=(("taken", ("fire",), "life", 0.2),), recoup_s={"life": 8.0})
+
+    def burning(life, es, mana, start, end, last):
+        left = life - burn * (end - start)
+        return max(left, 0.0), es, mana, last, start + life / burn if left <= 0 else None
+    return {"leech": lambda w: leech.survives(pools, hit, RULES, w, rates, 50.0, 0.3), "flasks": lambda w: flasks.survives(pools, hit, RULES, w, life),
+            "sustain": lambda w: sustain.survives(pools, hit, RULES, w, plan), "between": lambda w: leech.survives(pools, hit, RULES, w, None, between=burning)}
+
+
+def test_the_time_of_death_does_not_depend_on_where_the_window_ends():
+    rng, switched = random.Random(428), dict.fromkeys(("leech", "flasks", "sustain", "between"), 0)
+    for _ in range(150):
+        for name, lives in timelines(rng).items():
+            long = lives(60.0)
+            seconds = sorted([rng.uniform(0.2, 20) for _ in range(25)] + ([long["died_at_s"] + x for x in (-0.6, -0.3, -0.1, -0.01, 0.01)] if long["died_at_s"] else []))
+            got = [lives(w)["survives"] for w in seconds if w > 0]
+            assert got == sorted(got, reverse=True), (name, seconds, got)
+            switched[name] += len(set(got)) == 2
+    assert min(switched.values()) > 20, switched
+
+
+def test_the_pools_reported_are_those_at_the_end_of_the_window():
+    # 1000 Life, 100 a hit at 1, 2, 3 s, 10 Life per second: 700 + 24.5 at 2.45 s is 1000 - 200 + 14.5
+    pools = incoming.Defences(1000, 0, 0, 0, ())
+    for got in (leech.survives(pools, foe(100.0), RULES, 2.45, {"life": 10.0, "mana": 0.0, "energy_shield": 0.0}),
+                sustain.survives(pools, foe(100.0), RULES, 2.45, sustain.Plan(life=10.0))):
+        assert got["survives"] and got["life_left"] == pytest.approx(814.5)
+
+
+def test_where_a_full_pool_removes_leech_more_of_it_can_kill_by_hand():
+    """The client's rule alone: each number follows from hits and own hits at fixed times, no window and no average. The enemy hits at 1, 2, 3 s,
+    the build half a second after each, and a hit on a full pool meets no leech before the build's own next hit."""
+    # Energy Shield leech, 100 Life behind 100 Energy Shield, 100 a hit. 99 per second: 49.5 at the second hit, 99 at each later one, never full:
+    # 50.5 Life lost, then 1 per hit: the 52nd hit kills. 101: 50.5 at the second hit, full at the third, which removes the leech: 49.5 Life lost at
+    # every second hit, dead at the sixth.
+    pools = incoming.Defences(100, 100, 0, 0, ())
+    died = [sustain.survives(pools, foe(100.0), RULES, 1000.0, leeching(rate, 0.5, "energy_shield"))["died_at_s"] for rate in (99.0, 101.0)]
+    assert died == [pytest.approx(52), pytest.approx(6)]
+    # Life leech beside 40 Life paid per second, 100 Life, 45 a hit. 39: 99, 53, 7 before the hits, the third kills. 41: full at the first hit, then
+    # 55 - 40 + 20.5 = 35.5: the second kills
+    pools = incoming.Defences(100, 0, 0, 0, ())
+    died = [sustain.survives(pools, foe(45.0), RULES, 1000.0, leeching(rate, 0.5, life=-40.0))["died_at_s"] for rate in (39.0, 41.0)]
+    assert died == [pytest.approx(3), pytest.approx(2)]

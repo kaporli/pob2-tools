@@ -517,16 +517,16 @@ def survives(pools, hit, rules, window_s, life_per_s=0.0, mana_per_s=0.0, life_f
     mana = [float(pools.mana)] if pools.mana_share else None
     t = 0.0
     for _ in range(200_000):
-        step = min(t + dt, window_s) - t
+        step, inside = dt, min(t + dt, window_s) - t  # the hit meets the recovery up to its landing, the report ends with the window
         t += dt
         before = life
         low = -math.inf if life_floor is None else min(life, life_floor)
+        healed = min(pools.life, max(life + life_per_s * inside, low))
         life = min(pools.life, max(life + life_per_s * step, low))
         if mana is not None:
             mana[0] = min(pools.mana, mana[0] + mana_per_s * step)
         if energy_shield_per_s:
             es = min(pools.energy_shield, es + energy_shield_per_s * step)
-        healed = life
         life, es, overkill = incoming._reduce(life, es, dict(taken), mana, incoming._opt(pools, "bypass", ()))
         if life <= 0 and fight.dies(win.death(t, dt, overkill, taken)):
             return {"survives": False, "died_at_s": fight.shown(t), "life_left": 0.0}

@@ -528,18 +528,14 @@ def survives(pools, hit, rules, window_s, plan):
             guard_end = now + min(left + seconds * new / old, seconds)
 
     t = last = last_life = 0.0
-    for _ in range(200_000):
-        start = t
-        t += dt
-        end = min(t, window_s)
+
+    def recover(life, es, mana, start, end):
+        """The three pools at `end` and what the streams gave."""
         step = end - start
         got = {r: 0.0 for r in RESOURCES}
         for res, per_s, a, b in streams:
-            part = per_s * max(min(b, end) - max(a, start), 0.0)
-            got[res] += part
-        streams = [s for s in streams if s[3] > end]
-        for r in RESOURCES:
-            recouped[r] += got[r]
+            got[res] += per_s * max(min(b, end) - max(a, start), 0.0)
+        given = dict(got)
         for res, per_s, _ in plan.leech_gap:
             got[res] -= per_s * max(min(end, quiet[res]) - start, 0.0)
         for res, secs, per_s in plan.block_over:
@@ -559,11 +555,21 @@ def survives(pools, hit, rules, window_s, plan):
         es = max(min(es_top, es + es_gain), 0.0)
         if mana_top:
             mana = min(mana_top, max(mana + plan.mana * step + got["mana"], 0.0))
+        return (life, es, mana), given
+
+    for _ in range(200_000):
+        start = t
+        t += dt
+        # the hit meets the recovery up to its landing; the pools reported are those at the end of the window
+        ended, given = recover(life, es, mana, start, min(t, window_s))
+        life, es, mana = ended if t <= window_s else recover(life, es, mana, start, t)[0]
+        for r in RESOURCES:
+            recouped[r] += given[r]
+        streams = [s for s in streams if s[3] > t]
         for p in pulses:
-            while p[0] <= end:
+            while p[0] <= t:
                 buff(p[0], p[2], p[3])
                 p[0] += p[1]
-        ended = (life, es, mana)
         if guard_end <= t:
             guard = 0.0
         if plan.missing_life and life < top:

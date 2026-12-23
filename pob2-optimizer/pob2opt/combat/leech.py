@@ -393,7 +393,8 @@ def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_de
     (the first after one interval), each taking its `taken_per_hit` damage after block and deflection. Between hits Life, Mana (only a pool
     that takes damage first) and Energy Shield gain `rates` ({"life", "mana", "energy_shield"} per second, capped at the pool), and the
     Energy Shield recharge adds `recharge_per_s` once `recharge_delay_s` has passed since the last hit that took Energy Shield or Life.
-    The pools reported are those at the end of the window. Returns {"survives", "died_at_s", "life_left", "energy_shield_left"}.
+    The pools reported are those at the end of the window; a hit that lands after it meets the recovery up to its landing, so that the time of
+    death does not depend on the window (`window.death` can place it before the end). Returns {"survives", "died_at_s", "life_left", "energy_shield_left"}.
     between (#392): replaces the recovery between two hits: a function (life, energy shield, mana or None, start, end, last hit) that returns
     the same three pools, the time the recharge delay started and the time of death or None (damage over time, `combat.dot_taken`).
     life_floor (#316): a negative Life rate stops there (Life spent on a skill). None: no floor (a burn). Energy Shield stops at 0.
@@ -409,34 +410,41 @@ def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_de
     dt = 1 / (hit.hit_rate * (1 - inc.evade_chance / 100))
     life, es = float(pools.life), float(pools.energy_shield)
     mana = [float(pools.mana)] if pools.mana_share else None
-    t, last = 0.0, 0.0
+
+    def recover(life, es, held, start, end, last):
+        """The pools at `end`, the start of the recharge delay and the time of a death before `end`."""
+        if between is not None:
+            return between(life, es, held, start, end, last)
+        step = end - start
+        low = -float("inf") if life_floor is None else min(life, life_floor)
+        es_gain = rates["energy_shield"] * step
+        if recharge_per_s:
+            ready = max(start, last + recharge_delay_s)
+            es_gain += recharge_per_s * max(end - ready, 0.0)
+        return (min(pools.life, max(life + rates["life"] * step, low)), max(min(pools.energy_shield, es + es_gain), 0.0),
+                None if held is None else min(pools.mana, held + rates["mana"] * step), last, None)
+
+    t, last, held = 0.0, 0.0, None  # held: the Mana, None before `between` gave one for a pool that takes no damage
     for _ in range(200_000):
         start = t
         t += dt
-        end = min(t, window_s)
-        step = end - start
-        if between is not None:
-            life, es, left, last, died = between(life, es, None if mana is None else mana[0], start, end, last)
-            if mana is not None:
-                mana[0] = left
-            if died is not None:
-                return {"survives": False, "died_at_s": fight.shown(died), "life_left": 0.0, "energy_shield_left": es}
-        else:
-            low = -float("inf") if life_floor is None else min(life, life_floor)
-            life = min(pools.life, max(life + rates["life"] * step, low))
-            es_gain = rates["energy_shield"] * step
-            if recharge_per_s:
-                ready = max(start, last + recharge_delay_s)
-                es_gain += recharge_per_s * max(end - ready, 0.0)
-            es = max(min(pools.energy_shield, es + es_gain), 0.0)
-            if mana is not None:
-                mana[0] = min(pools.mana, mana[0] + rates["mana"] * step)
+        if mana is not None:
+            held = mana[0]
+        state = (life, es, held, last)
+        life, es, held, last, died = recover(life, es, held, start, t, last)
+        shown = (life, es) if t <= window_s else recover(*state[:3], start, window_s, state[3])[:2]
+        if mana is not None:
+            mana[0] = held
+        if died is not None and died <= window_s:
+            return {"survives": False, "died_at_s": fight.shown(died), "life_left": 0.0, "energy_shield_left": es}
+        if died is not None:
+            return {"survives": True, "died_at_s": None, "life_left": shown[0], "energy_shield_left": shown[1]}
         before = (life, es)
         life, es, overkill = incoming._reduce(life, es, dict(taken), mana, incoming._opt(pools, "bypass", ()))
         if life <= 0 and fight.dies(win.death(t, dt, overkill, taken)):
             return {"survives": False, "died_at_s": fight.shown(t), "life_left": 0.0, "energy_shield_left": es}
         if life <= 0 or t >= window_s:
-            return {"survives": True, "died_at_s": None, "life_left": before[0], "energy_shield_left": before[1]}
+            return {"survives": True, "died_at_s": None, "life_left": shown[0], "energy_shield_left": shown[1]}
         if (life, es) != before:
             last = t
         if any(gain):
