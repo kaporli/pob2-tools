@@ -15,7 +15,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
-from math import ceil
 
 from . import incoming
 from .modifiers import rnd
@@ -30,6 +29,7 @@ READ = {PAIN: (SPEED, DAMAGE), SOUL: (SPELL,), BONE: (GUARD, AFTER, THRESHOLD, L
 SCALED = frozenset({SPEED, DAMAGE, SPELL, GUARD, AFTER})  # what the effect of offerings scales
 # Stats that change who gets the buffs (an ascendancy passive has the first): not modeled, so the offerings are refused with them.
 REDIRECT = ("offerings_only_buff_you", "offerings_also_buff_you")
+BONE_PERIODS = (60, 30, 20, 15, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1)  # seconds
 SHARES = 8  # the uses are searched in this many steps between never and as soon as the spike is gone
 
 
@@ -55,21 +55,26 @@ class Spike:
 
     def periods(self):
         """Seconds from one use to the next worth trying (None: never), the longest first. Pain and Soul gain nothing from a use while the
-        spike stands; Bone's gives a new shield, so its shorter periods are tried too, in whole seconds."""
+        spike stands, so theirs are shares of the time it stands. Bone's gives a new shield, so its periods are the same whatever the spike
+        stands: a longer lasting one then never takes a shorter period away."""
         if self.stands_s <= 0:
             return (None,)
-        full = max(self.stands_s, self.use_s)
-        out = [full * SHARES / k for k in range(1, SHARES + 1)]
         if self.skill == BONE:
-            out += [Fraction(s) for s in range(ceil(full) - 1, 0, -1) if s >= self.use_s]
-        return (None, *out)
+            return (None, *(Fraction(s) for s in BONE_PERIODS if s > self.use_s), self.use_s)
+        return (None, *(self.full() * SHARES / k for k in range(1, SHARES + 1)))
+
+    def full(self):
+        """The period of a use as soon as the spike is gone."""
+        return max(self.stands_s, self.use_s)
 
     def at(self, period):
-        """(share of time the buff is up, share of the player's time, Skeletons of the scored minions away on average) at one use a period."""
+        """(share of time the buff is up, share of the player's time, Skeletons of the scored minions away on average) at one use a period. Bone
+        Offering is charged a Skeleton for its whole period, also after the spike is gone: a longer lasting spike then never costs more."""
         if period is None:
             return Fraction(0), Fraction(0), Fraction(0)
         stands = min(self.stands_s, period)
-        return stands / period, self.use_s / period, Fraction(0) if self.away_s is None else (stands + self.away_s) / period
+        held = period if self.skill == BONE else stands
+        return stands / period, self.use_s / period, Fraction(0) if self.away_s is None else (held + self.away_s) / period
 
 
 def shield_death(plain, guarded, after, hit, rules, limit_s, rates, recoup, bone, period, stands):

@@ -60,7 +60,7 @@ def rites(skills, axes, left, survival_of, axis_of):
         if without["survives"]:
             left.append({"buff": a.name, **a.report, "left_out": "the build survives without it, and using it costs damage"})
         elif not with_it["survives"] and with_it["time_to_death"] <= without["time_to_death"]:
-            left.append({"buff": a.name, **a.report, "left_out": "the build does not last longer with it"})
+            left.append({"buff": a.name, **a.report, "left_out": "the build does not last longer with it (its Life regeneration counts only when it makes the build survive)"})
         else:
             axes, added = [*axes, a], True
     return axes, added

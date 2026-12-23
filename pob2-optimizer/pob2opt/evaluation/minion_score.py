@@ -637,7 +637,7 @@ def _score(scorer, build, enemy, scenario, data, model, rule, state=None):
             enemy_hit = replace(enemy_hit, hit_rate=max(float(enemy_hit.hit_rate * output), 1e-9))
     if variety is not None:
         state.seen.update(pool=pool, mine=mine, hit=minion_own.on_minion(mine, enemy_hit), variety=variety, level=level, resist=resist, data=data,
-                         tankier=stats.get(minion_own.TANKINESS, 0))
+                         tankier=stats.get(minion_own.TANKINESS, 0), rarity=minions.rarity(skill))
         died, survival = lasts(pool, mine, minion_own.on_minion(mine, enemy_hit), rules, facts)
         report = {"variety": variety, "level": level, "survival": survival}
         if hit:

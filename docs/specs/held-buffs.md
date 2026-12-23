@@ -1,6 +1,6 @@
 # Held buffs: Archon, timed, stacking and staged buffs (#351, opt-in)
 
-Buffs whose value depends on how long, how often or how strongly the player holds them: the Archon buffs, 20 buff and persistent skills, and
+Buffs whose value depends on how long, how often or how strongly the player holds them: the Archon buffs, 23 buff and persistent skills, and
 the supports that give the player a buff on an event. Auras that always hold are in `docs/specs/skill-buffs.md` and
 `docs/specs/aura-effects.md`. Parent #351.
 
@@ -106,6 +106,26 @@ Choices:
 20. **Two sources of Withering Presence** count once, the larger.
 
 The client's rules for these are the stat texts and keyword texts. The server applies the debuffs, the Remnants and the Shrouds.
+
+## Buffs that grow
+
+Rules: `combat.gathered_buffs`. Axes: `evaluation.gathered_buffs_score`. The numbers are the skills' own stats; gem level 20 in the table.
+
+| Skill | Rule | Hand example |
+|---|---|---|
+| Sigil of Power | 14 percent more spell damage per Stage; a Stage per 50 percent of the maximum Mana spent, at most 4 | a Stage a second for 10 s: 3 Stages on average |
+| Rite of Restoration (client id SacredGroundPlayer) | 14 percent more Armour, Evasion and Energy Shield and 1300 Life a minute per Stage; a Stage per 35 percent | 3 Stages: 42 percent, 65 Life a second |
+| Virtuous Barrier | a Mote every 1.525 s, a hit takes one; per Mote 2 percent Life, or 5 percent Armour, Evasion and Energy Shield | the steady state of the three counts |
+
+Choices:
+
+21. **A Sigil** starts without a Stage, gains at most one a second (0x27dc830, 0x27cd6a0), and is made again when it ends. The player stands in it, so its stats count as declared.
+    It is a thing on the ground: neither buff duration nor the expiry speed of buffs reaches its duration. It is made only when it raises the damage per second.
+22. **Rite of Restoration** raises no damage. It is made, and its use time paid, only when the build does not survive the fight without it and does so, or takes more hits, with it.
+23. **Virtuous Barrier.** A Mote's type is random; one of a type the build already holds the most of is lost. A hit that is not evaded takes one held Mote at random. The most of
+    a type is `base_maximum_number_of_gemling_barrier_stacks` of the passive (3). The client adds more for attributes of the socketed gems
+    (0x272df10, 0x272dfd0, 0x272e090); no table holds that ratio, so it is left out: a lower bound. The hits are those of the enemy against the build without the Motes.
+24. The Life and Mana regeneration rate of its blue Motes needs the recovery model and is not read.
 
 ## Events
 

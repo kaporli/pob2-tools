@@ -18,6 +18,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 SIGIL, RITE, BARRIER = "SigilOfPowerPlayer", "SacredGroundPlayer", "VirtuousBarrierPlayer"
+PLACED = (SIGIL, RITE)  # without the client's Buff type
 DURATION, STAGES, SPEND = "base_skill_effect_duration", "circle_of_power_max_stages", "base_circle_of_power_mana_%_spend_per_upgrade"
 MOTES = "base_maximum_number_of_gemling_barrier_stacks"  # on the passive that grants the skill: the most Motes of each type
 SKILL_READ = {

@@ -176,3 +176,13 @@ def test_every_claimed_stat_moves_the_score(effect, spent):
         kept, row[st] = row[st], row[st] * 3
         assert seen() != before, st
         row[st] = kept
+
+
+@pytest.mark.parametrize("effect", gb.PLACED)
+def test_a_sigil_is_no_skill_of_the_buff_layer(effect):
+    s = spell_scorer()
+    s.buffs = {**s.buffs, "skills": {k: v for k, v in s.buffs["skills"].items() if k not in gb.PLACED}}
+    got = held(s, spell(effect))
+    assert got.community.dps == held(s, spell()).community.dps and buff_of(got, effect)["mean_stages"] == 3
+    twice = s.score_held_buffs(spell(effect, effect), bare())
+    assert twice.status == "refused" and "twice" in twice.reasons[0]

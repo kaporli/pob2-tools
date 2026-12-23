@@ -494,6 +494,9 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
     scenario = scenario or hb.Scenario()
     if not isinstance(scenario, hb.Scenario):
         raise TypeError("scenario must be a combat.held_buffs.Scenario")
+    placed = tuple(b for b in build.buffs if b.effect in gathered.gb.PLACED)  # no buff skills in the client, so the buff layer has none of them
+    if placed:
+        build = replace(build, buffs=tuple(b for b in build.buffs if b not in placed))
     probe = {}
     community = scorer._score(build, enemy, probe)
 
@@ -506,7 +509,9 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
         return refuse("held buffs: a build with several hands is not modelled")
     if hb.ARCHON_CONDITION in {" ".join(str(c).lower().split()) for c in build.conditions}:
         return refuse("held buffs: the build declares the Archon condition, and this model derives how long an Archon is held")
-    built = [b for b in build.buffs if b.effect in scorer.held_buffs["skills"]]
+    built = [b for b in (*build.buffs, *placed) if b.effect in scorer.held_buffs["skills"]]
+    if len({b.effect for b in placed}) < len(placed):
+        return refuse("held buffs: a Sigil is in Build.buffs twice")
     supports = [k for k in dict.fromkeys((*map(tuple, build.supports), *map(tuple, scenario.supports))) if k[0] in scorer.held_buffs["supports"]]
     unknown = sorted({k[0] for k in map(tuple, scenario.supports)} - {k[0] for k in supports})
     if unknown:

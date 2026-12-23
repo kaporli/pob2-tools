@@ -163,12 +163,21 @@ def test_bone_offering_counts_while_the_minions_are_attacked():
     assert quiet.offerings["dps_attacked"][of.BONE]["uptime"] == 0
 
 
+def test_the_shielded_minion_is_the_same_monster(monkeypatch):
+    """A captured beast has the resistances of a rare monster, with and without the shield."""
+    seen, real = [], ms.pools
+    monkeypatch.setattr(ms, "pools", lambda *a, **kw: seen.append((a[1], kw.get("rarity"))) or real(*a, **kw))
+    offer(of.BONE, skill="SummonBeastPlayer", variety="Metadata/Monsters/GoreCharger/GoreCharger", count=1, other_skeletons=True)
+    beasts = {r for v, r in seen if "GoreCharger" in v}
+    assert len(seen) >= 3 and beasts == {"rare"}
+
+
 # ---- the search ------------------------------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("stat,values", [("offering_spells_effect_+%", range(0, 101, 10)), ("offering_duration_+%", range(0, 101, 10)),
-                                         ("offering_life_+%", range(0, 201, 20)), ("minion_resummon_speed_+%", range(0, 101, 20)),
+                                         ("offering_life_+%", range(0, 401, 20)), ("minion_resummon_speed_+%", range(0, 101, 20)),
                                          ("minion_maximum_life_+%", range(0, 201, 20)), ("minion_damage_+%", range(0, 201, 40))])
-@pytest.mark.parametrize("own,count", [(True, 10), (False, 12), (False, 4)])
+@pytest.mark.parametrize("own,count", [(True, 10), (True, 3), (False, 12), (False, 4)])
 def test_more_of_a_helpful_stat_never_lowers_the_score(stat, values, own, count, monkeypatch):
     spell(monkeypatch)
     last = (0, 0)
@@ -228,3 +237,25 @@ def test_every_claimed_stat_of_the_offerings_is_one_their_skill_has():
         has = {k for k, _ in s.constants} | set(s.implicit) | {k for _, row in s.level_stats for k, _ in row}
         assert set(stats) <= has and {k for k, v in stats.items() if v[0] == "modeled"} == {*of.READ[effect], of.DURATION}
     assert set(offering_score.NAMES) == set(of.READ)
+
+
+def test_bone_offering_keeps_a_skeleton_for_the_whole_period():
+    s = of.Spike(of.BONE, {}, F(8), F(3, 5), F(15, 2))
+    assert s.at(F(20)) == (F(2, 5), F(3, 100), F(55, 40)) and s.at(F(5)) == (1, F(3, 25), F(5, 2)) and s.at(None) == (0, 0, 0)
+    assert s.full() == 8 and dataclasses.replace(s, stands_s=F(30)).periods() == s.periods()
+    assert of.Spike(of.PAIN, {}, F(6), F(3, 5), F(15, 2)).at(F(12)) == (F(1, 2), F(1, 20), F(9, 8))
+
+
+def test_pain_offering_speeds_up_casts():
+    mages = dict(skill="SummonSkeletalFrostMagesPlayer", variety=None, count=4)
+    got, same = offer(of.PAIN, other_skeletons=True, **mages), offer(stats=(("minion_damage_+%", 58), ("minion_cast_speed_+%", 29)), **mages)
+    assert float(got.minion_dps) == pytest.approx(float(same.minion_dps))
+
+
+def test_what_minions_do_with_the_players_skill_waits_for_the_players_time():
+    """The Fire Djinn strikes with the uses of the player's skill, and Supporting Fire on a command: an offering takes time from both."""
+    for skill, free in (("SummonFireDjinnPlayer", F(1, 10)), ("SupportingFirePlayer", F(1, 100))):
+        whole, less = (ms._score(SCORER, build(), ENEMY, ms.Scenario(skill, 10, None, count=1, enemy_level=20), DATA, MODEL, "", ms.Held(free=f)) for f in (F(1), free))
+        assert 0 < less.minion_dps < whole.minion_dps, skill
+        if skill == "SummonFireDjinnPlayer":  # two uses a second of the player, in a tenth of the time
+            assert less.minion["own_effects"][0]["uses_per_s"] == F(1, 5)

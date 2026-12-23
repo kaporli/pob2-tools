@@ -18,15 +18,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "pob2-optimizer")]
 import p09_reference_run as ref  # noqa: E402
-from check_minion_score import EVIDENCE, _with  # noqa: E402
+from check_minion_score import EVIDENCE  # noqa: E402
 
-from pob2opt.catalog import ailments, aura_effects, elemental_ailments, held_buffs as held_catalog, skill_buffs, stun, sustain  # noqa: E402
+from pob2opt.catalog import ailments, elemental_ailments, held_buffs as held_catalog, skill_buffs, stun  # noqa: E402
 from pob2opt.combat import enemy_presets, gathered_buffs as gb, held_buffs as hb, offerings as of  # noqa: E402
 from pob2opt.combat.buffs import BuffSkill  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs, minion_score as ms  # noqa: E402
 
 BARRIER_NODE = 11641  # the ascendancy passive with the most Motes of each type
+OTHER = {of.SPEED: 2, of.DAMAGE: 2, of.SPELL: 2, of.GUARD: -90, of.AFTER: -90, of.THRESHOLD: 100, of.LINGER: 700, of.DURATION: 1500}  # for the claims
 STEPS = (0, 10, 25, 50, 100, 200)
 SWEEPS = ("offering_spells_effect_+%", "offering_duration_+%", "offering_life_+%", "minion_maximum_life_+%", "minion_resummon_speed_+%",
           "minion_damage_+%", "minion_attack_speed_+%")
@@ -35,12 +36,18 @@ GROWN = ("skill_effect_duration_+%", "base_cast_speed_+%", "base_cooldown_speed_
 
 def scorer_of(*where):
     saved = lambda name: content_hash(json.loads((EVIDENCE / name / "snapshot.json").read_text(encoding="utf-8")))  # noqa: E731
-    live = {"ailments": ailments, "elemental": elemental_ailments, "stun": stun, "buffs": skill_buffs, "auras": aura_effects,
-            "held_buffs": held_catalog, "sustain": sustain}
+    live = {"ailments": ailments, "elemental": elemental_ailments, "stun": stun, "buffs": skill_buffs, "held_buffs": held_catalog}
     hashes = {**ref.HASHES, **ref.V4_HASHES, "minions": saved("MINIONS"), "minion_model": saved("MINION-SCORE"), "minion_monsters": saved("MINION-MONSTERS"),
               **{k: content_hash(m.capture(*where)) for k, m in live.items()}}
     hashes.pop("item_quality", None)
     return cs.from_client(*where, hashes, supports="v4", passives="v4", round3=True)
+
+
+def changed(data, effect, stat, value):
+    """The minion data with one stat of one skill changed, wherever the skill holds it."""
+    s = data.skill(effect)
+    own = lambda rows: tuple((k, value if k == stat else v) for k, v in rows)  # noqa: E731
+    return replace(data, skills={**data.skills, effect: replace(s, constants=own(s.constants), level_stats=tuple((lv, own(row)) for lv, row in s.level_stats))})
 
 
 def offering_rows(sc, enemy):
@@ -75,11 +82,12 @@ def offering_rows(sc, enemy):
                 wrong.append(f"sweep {stat}")
     moved, kept = {}, sc.minions
     for effect, stats in of.skill_claims().items():
-        plain = run((effect,), other_skeletons=True)
+        forced = dict(other_skeletons=True, force_offerings=True)  # whatever the player's own damage is worth beside it
+        plain = run((effect,), **forced)
         for stat in [s for s, c in stats.items() if c[0] == "modeled"]:
             try:
-                sc.minions = _with(sc, effect, stat, 100 if stat == of.THRESHOLD else 2 if stat not in (of.GUARD, of.AFTER, of.LINGER, of.DURATION) else 700 if stat in (of.LINGER, of.DURATION) else -90)
-                got = run((effect,), other_skeletons=True)
+                sc.minions = changed(kept, effect, stat, OTHER[stat])
+                got = run((effect,), **forced)
             finally:
                 sc.minions = kept
             pair = [[float(x.dps), float(x.dps_attacked)] for x in (plain, got)]
@@ -106,7 +114,7 @@ def grown_rows(sc, enemy):
     out["arc"] = row(base)
     short = replace(enemy, window_s=base.survival["time_to_death"] * 0.9)
     thick = tuple(hb.row("check", "", n, "BASE", v) for n, v in (("EnergyShield", 3000), ("Evasion", 20000), ("Life", 3000), ("Armour", 10000)))
-    merc = cs.Build("Mercenary", 90, "ArcPlayer", 20, rewards="all", enemy_level=82, rarity="Unique", ascendancy="Gemling Legionnaire", nodes=(BARRIER_NODE,))
+    merc = cs.Build("Mercenary", 90, "ArcPlayer", 20, rewards="all", enemy_level=82, rarity="Unique", nodes=(BARRIER_NODE,))
     cases = {"arc sigil": (arc((gb.SIGIL,)), enemy), "arc rite": (arc((gb.RITE,)), enemy), "arc rite, short fight": (arc((gb.RITE,)), short),
              "arc barrier without the passive": (arc((gb.BARRIER,)), enemy), "gemling": (merc, enemy),
              "gemling barrier": (replace(merc, buffs=(BuffSkill(gb.BARRIER, 20),)), enemy)}

@@ -142,6 +142,36 @@ Base armour, evasion and the Energy Shield a type takes out of its life: `catalo
     makes. Minions that reserve Spirit also need free Spirit in the build, counted without the supports' multipliers. A higher declared count is refused; a default count without the Spirit is scored with a note. Without the `spirit` snapshot
     the pool is unknown, and the timed Azmerian Swarm has no stated limit: there a count above one use is named in the notes as not checked. A count of 0 scores the player alone.
 
+## Offerings
+
+Pain, Soul and Bone Offering in `Build.buffs` (#351) are part of the score: rules in `combat/offerings.py`, the search in `evaluation/offering_score.py`.
+The rule id gains `+offerings`; a build without one gets the same result and digest as before.
+
+| Offering | Buff at gem level 1 / 20 | Goes to |
+|---|---|---|
+| Pain | 20 / 58% increased damage, 20 / 29% increased attack and cast speed | the minion's own increases |
+| Soul | 20 / 77% increased spell damage | the player's spell |
+| Bone | hits deal 15 / 25% less; one above 5% of maximum life is absorbed and takes the shield; then 25% less for 3 s | the minion's damage taken finals (0x276fb00) and its time to death |
+
+The values, durations (6, 6 and 8 s) and cast times (600, 1000 and 600 ms) are the client's skill rows. The spike is a minion (MonsterVarieties OfferingSpike): `offering_life_+%`
+and the parent's minion life reach its life, `offering_duration_+%` its duration, `offering_spells_effect_+%` the percents of the buffs (cut off to whole percents). No client
+function reads the last three; the ids and stat texts say what they do.
+
+Choices:
+
+25. Each offering is used once a period, and the periods are searched: never, or as often as gives the most dps, once for `dps` and once for `dps_attacked`. Bone Offering is
+    therefore not cast in `dps` unless a stat asks for two offerings. `Scenario.force_offerings` uses each as soon as its spike is gone.
+26. A use takes its cast time from the player. The offerings lack the client's Spell type, so cast speed does not shorten it.
+27. The offering impales one of these minions when they are reviving Skeletons. It is out of the fight while the spike stands and for its revive time (at Bone Offering: for the
+    whole period and the revive time), which is a lower bound: the client does not state what becomes of the Skeleton. `Scenario.other_skeletons`: the Skeletons are those of another
+    skill and cost these minions nothing. Without either the offerings are not used, and the notes say so.
+28. The enemy leaves the spikes alone unless `Scenario.offerings_hit` says that its hits reach every spike too (an enemy input). A destroyed spike ends the buff.
+29. The buffs are up independently of each other. The first new shield of Bone Offering comes a whole period after the first hit.
+30. One spike of each offering. All minions are in its area. `offerings_only_buff_you` and `offerings_also_buff_you` refuse the score: who gets the buffs is then not modeled.
+
+`minion`, `factors`, `ailments`, `effects` and `command` in the result are those without the buffs.
+Not modeled: the explosion of Bone Offering, the second duration of Pain and Bone, more than one spike of an offering, the area, and the supports for offerings.
+
 ## Coverage status
 
 `combat/minion_reach.py` computes the status of every minion stat from the snapshots, with the rules the score itself uses
@@ -154,11 +184,11 @@ kinds it reaches is not scored, and becomes `modeled` or `modeled_declared` by i
 | damage, critical hits | its monster is known and the score reads an effect it uses alone, or the command of its own gem; kinds the client gives no damage (Clerics, Pain and Soul Offering) are not reached | 28 of 46 |
 | attack speed; cast speed | one of those effects is an attack; a spell | 25 of 37; 4 of 26 |
 | cooldown recovery; command cooldown | one of those effects has a cooldown; one of its commands is read | 6 of 31; 9 of 26 |
-| life, resistances, defences, recovery, damage taken by a companion first | the own stats of every monster it can be are read, and its damage is scored | 28 of 49 |
+| life, resistances, defences, recovery, damage taken by a companion first | the own stats of every monster it can be are read, and its damage is scored; the spike of an offering through its buff | 31 of 49 |
 | reservation efficiency | always: every kind has its Spirit cost | 48 of 48 |
 
-Survival is read for all 49 kinds, but moves the score through `dps_attacked` only: for the 21 kinds without scored damage it is report-only, and the reason says so.
-Clerics and the Pain and Soul Offering deal no damage in the client, so a survival stat that reaches them stays partial.
+Survival is read for all 49 kinds, but moves the score through `dps_attacked` only: for the 18 kinds without scored damage it is report-only, and the reason says so.
+Clerics deal no damage in the client, so a survival stat that reaches them stays partial.
 A stat that reaches only kinds with a chosen monster (`spectre_*`) is `modeled_declared` at most.
 A stat of fewer kinds is counted over those (zombie stats: 1 of 1, so modeled). A stat of a skill's own row depends on that skill's minion alone, and the index of
 a command skill on the effect it selects. A number of minions is not scored for a kind that only follows commands: one of them follows each. A kind counts
@@ -167,7 +197,7 @@ as scored with its main effects; its death effects and the ones the spec lists a
 ## Not modeled
 
 Spells with an animation for a cast time (Lightless Stalker, Wardbound), effects that use up a minion (beetles, the hound's and the arsonist's command,
-Bone Offering), the raven flock's aura, the damage of chosen monsters (spectres, beasts, undead, ancestral spirits), minions that use the player's gems (below), channelled and secondary
+the explosion of Bone Offering), the raven flock's aura, the damage of chosen monsters (spectres, beasts, undead, ancestral spirits), minions that use the player's gems (below), channelled and secondary
 damage commands, area and several targets, movement, projectiles, accuracy (the client says minions always hit),
 minion deflection, on-death explosions, echoes of attacks by shades, minion charges, auras of minions, the
 player's own share of "you and allies in your presence" stats, and defences while a companion is in presence. The open units with their
@@ -185,6 +215,7 @@ sets, so no stat of them moves before all are scored, together with the damage o
 
 `tests/unit/test_minion_monsters.py`: the snapshot, the allowed monsters, every own stat, kept modifiers, the Squire and a sweep over 33 monsters.
 `tests/unit/test_minion_effects.py`: a hand calculation per new kind, commands, cooldowns, sweeps and edges.
+`tests/unit/test_offerings.py`: the offerings by hand, the shield against the ordinary timeline, sweeps and refusals; `scripts/check_offerings.py` (live) and `scripts/check_offerings_pob.py`.
 `tests/unit/test_minion_score.py`: the rules above, and that every stat claimed modeled or modeled_declared moves a result of some build.
 `scripts/check_minion_score_pob.py`: attack, life and resistances with the companion and ally stats, the two mages' spells and a
 commanded spell, and the pools of four spectres and two beasts against Path of Building 0.26.0.

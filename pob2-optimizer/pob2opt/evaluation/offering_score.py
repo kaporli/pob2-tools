@@ -13,7 +13,7 @@ import itertools
 from dataclasses import replace
 from fractions import Fraction
 
-from ..combat import incoming, minion_mods, offerings
+from ..combat import minion_mods, minions, offerings
 from ..combat.offerings import BONE, PAIN, SOUL
 from . import minion_score as ms
 
@@ -35,7 +35,7 @@ def spike(scorer, b, rows, facts, scenario, data, model, enemy_hit, away, notes)
     if scenario.offerings_hit:
         variety = data.variety_of(b.effect)
         minion_level = ms._level(data, None, stats, level)
-        pool = ms.pools(data, variety, minion_level, m, scorer.rules, model["popups"], facts=facts)
+        pool = ms.pools(data, variety, minion_level, m, scorer.rules, model["popups"], facts=facts, rarity=minions.rarity(skill))
         died, _ = ms.lasts(pool, m, enemy_hit, scorer.rules, facts)
         if died is not None:
             safe = model["popups"]["Recently"]["seconds"] if m.get("offering_safe") else 0
@@ -49,7 +49,8 @@ def _shielded(scorer, seen, s, facts, popups, recoup):
     """period -> the share of the minions alive while the enemy attacks them, with Bone Offering used every period."""
     mine, rules = seen["mine"], scorer.rules
     state = lambda x: ms.pools(seen["data"], seen["variety"], seen["level"], replace(mine, lists={**mine.lists, "taken_final": [  # noqa: E731
-        *mine.lists.get("taken_final", ()), x]}), rules, popups, facts=facts, resist=seen["resist"], tankier=seen["tankier"])
+        *mine.lists.get("taken_final", ()), x]}), rules, popups, facts=facts, resist=seen["resist"], tankier=seen["tankier"],
+                               rarity=seen["rarity"])
     guarded, after = state(s.buff[offerings.GUARD]), state(s.buff[offerings.AFTER])
     regen, recovery, burn = ms.recovery_rates(seen["pool"], mine, facts)
     return lambda period: offerings.shield_death(seen["pool"], guarded, after, seen["hit"], rules, ms.LONG_S, (float(regen * recovery), float(burn)),
@@ -86,7 +87,7 @@ def score(scorer, build, enemy, scenario, data, model, rule):
     names = list(spikes)
     choices = {n: [(p, *spikes[n].at(p)) for p in spikes[n].periods()] for n in names}
     if scenario.force_offerings:
-        choices = {n: [c for c in rows_ if c[0] == max(spikes[n].stands_s, spikes[n].use_s)] or rows_[:1] for n, rows_ in choices.items()}
+        choices = {n: [(s.full(), *s.at(s.full()))] if s.stands_s > 0 else choices[n] for n, s in spikes.items()}
     top_busy = min(sum((max(c[2] for c in choices[n]) for n in names), Fraction(0)), Fraction(1))
     top_away = min(sum((max(c[3] for c in choices[n]) for n in names), Fraction(0)), Fraction(count))
     two = any(st == TWO and v for _, st, v in rows)
