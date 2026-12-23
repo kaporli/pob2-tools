@@ -97,6 +97,7 @@ def test_int_damage_accepted_and_returns_fractions():
         ({"resistances": (("light", 10),)}, ValueError),
         ({"resistances": (("fire", 1), ("fire", 2))}, ValueError),
         ({"resistances": (("fire", -201),)}, ValueError),
+        ({"resistances": (("fire", 201),)}, ValueError),
     ],
 )
 def test_enemy_validation(kwargs, exc):

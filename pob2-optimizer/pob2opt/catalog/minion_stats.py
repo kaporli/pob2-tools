@@ -20,11 +20,9 @@ from fractions import Fraction
 
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
-from . import monster_base
+from . import monster_base, monster_resistances
 
 SCHEMA = "catalog.minion_stats/3"
-ELEMENTS = ("Fire", "Cold", "Lightning", "Chaos")
-TIERS = 5
 # Varieties kept: the rows the client marks as player summoned by their id, and those a skill's art row names.
 VARIETY_MARK = "PlayerSummoned"
 PLACEHOLDER = "[DNT]"  # start of the displayed name of a skill the client marks as unfinished; its art row is not trusted
@@ -50,7 +48,7 @@ TABLES = (
     ("Mods", ("Id",) + tuple(f"Stat{n}" for n in range(1, 7)) + tuple(f"Stat{n}Value" for n in range(1, 7))),
     ("MonsterTypes", ("Id", "IsSummoned", "Armour", "Evasion", "EnergyShieldFromLife", "DamageSpread", "MonsterResistances",
                       "BaseDamageIgnoresAttackSpeed")),
-    ("MonsterResistances", ("Id",) + tuple(f"{e}{i}" for e in ELEMENTS for i in range(1, TIERS + 1))),
+    monster_resistances.TABLE,
     ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AdditionalStatSets", "ActiveSkill", "MinionType")),
     ("ActiveSkills", ("Id", "ActiveSkillTypes", "DisplayedName")),
     ("ActiveSkillType", ("Id",)),
@@ -162,9 +160,7 @@ def capture(install, tools):
                "ignores_attack_speed": bool(t["MonsterTypes"][ti]["BaseDamageIgnoresAttackSpeed"]),
                "summoned": bool(t["MonsterTypes"][ti]["IsSummoned"]), "resistances": list(t["MonsterTypes"][ti]["MonsterResistances"])}
               for ti in type_rows]
-    resistances = [{"row": x, "id": t["MonsterResistances"][x]["Id"],
-                    **{e.lower(): [_one(t["MonsterResistances"][x][f"{e}{i}"]) for i in range(1, TIERS + 1)] for e in ELEMENTS}}
-                   for x in res_rows]
+    resistances = [{"row": x, **monster_resistances.snapshot_row(t["MonsterResistances"][x])} for x in res_rows]
     effect_out = [dict(v, row=k) for k, v in sorted(attack_effects.items())]
 
     # skills with minions: stat sets and spirit reservation per gem level
@@ -225,7 +221,7 @@ class Variety:
     es_from_life: int  # percent of the life that is Energy Shield instead
     damage_spread: int  # percent: a hit ranges from (100 - spread)% to (100 + spread)% of the base damage
     ignores_attack_speed: bool
-    resistances: tuple  # ((element, (five tier values)), ...)
+    resistances: tuple  # ((element, (cell of each resistance row of its type, ...)), ...): `monster_resistances.percent` reads them
     attack_crit: Fraction  # MonsterVarieties.AttackCrit: the base critical chance of its attacks, as a fraction (0.05 is 5%)
     mods: tuple  # ((stat, value), ...) of the variety's own monster mods (Mods, Mods2, Special, Part1, Part2, Endgame); a range is kept as stated
 
@@ -319,22 +315,12 @@ def load(snapshot, digest):
     varieties = {}
     for r in snapshot["varieties"]:
         t = mtypes[r["type"]]
-        res = {e: 0 for e in (x.lower() for x in ELEMENTS)}
-        rows = []
-        for e in res:
-            sums = [0] * TIERS
-            for x in t["resistances"]:
-                values = resist[x][e]
-                if len(values) != TIERS:
-                    raise ValueError("minion stats: invalid resistance row")
-                sums = [a + (b if type(b) is int else b[0]) for a, b in zip(sums, values)]
-            rows.append((e, tuple(sums)))
         for key in ("life_multiplier", "damage_multiplier", "attack_speed"):
             _int(r[key], key)
         varieties[r["id"]] = Variety(r["id"], r["name"], r["life_multiplier"], r["damage_multiplier"], r["attack_speed"],
                                      tuple(r["effects"]), _int(t["armour"], "armour"), _int(t["evasion"], "evasion"),
                                      _int(t["es_from_life"], "es"), _int(t["damage_spread"], "spread"),
-                                     bool(t["ignores_attack_speed"]), tuple(rows),
+                                     bool(t["ignores_attack_speed"]), monster_resistances.cells([resist[x] for x in t["resistances"]]),
                                      Fraction(str(round(r["attack_crit"], 6))),
                                      tuple(sorted((k, tuple(x) if isinstance(x, list) else x) for m in r["mods"] for k, x in m["stats"].items())))
     effects = {e["id"]: Effect(e["id"], tuple(e["types"]), e["base_effectiveness"], tuple(e["implicit"]),

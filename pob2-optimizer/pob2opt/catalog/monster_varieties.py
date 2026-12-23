@@ -3,10 +3,8 @@
 Read as the client stores them (Data/Balance/MonsterVarieties, MonsterTypes and MonsterResistances .datc64, pinned schema).
 A variety carries `LifeMultiplier` and `DamageMultiplier` (percent of the level row of `catalog.monster_stats`) and `AttackSpeed`.
 The files read here do not describe `AttackSpeed`; it reads as milliseconds per attack (1500 on most rows, 1000 on rows whose
-`DamageMultiplier` is 67, about 1000/1500). A type links to resistance rows: five tier columns per element, whose meaning is
-not stated (a major resistance falls 75, 60, 50, 30, 0 over the columns), so the tier is a declared input. Eight cells (the fourth
-and fifth column of the Minor and Major resistance rows of each element) hold four values; the first is read, equal to the scalar
-rows' fourth column (15 and 30), the other three are kept in the snapshot and not read. Variety display names are not kept.
+`DamageMultiplier` is 67, about 1000/1500). A type links to resistance rows, five columns per element: the values of the four
+rarities and the levels of the unique values (`monster_resistances.COLUMNS`, which also reads them). Display names are not kept.
 Rarity life scaling tables (`MagicMonsterLifeScalingPerLevel`, `RareMonsterLifeScalingPerLevel`) are in the pinned schema but not in
 the installed client, so no rarity multiplier is read. See docs/specs/workloads.md.
 """
@@ -16,19 +14,14 @@ from dataclasses import dataclass
 
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
+from . import monster_resistances
 
 SCHEMA = "catalog.monster_varieties/1"
-ELEMENTS = ("Fire", "Cold", "Lightning", "Chaos")
-TIERS = 5
 TABLES = (
     ("MonsterVarieties", ("Id", "MonsterType", "LifeMultiplier", "DamageMultiplier", "AttackSpeed", "BossHealthBar")),
     ("MonsterTypes", ("Id", "Armour", "Evasion", "MonsterResistances")),
-    ("MonsterResistances", ("Id",) + tuple(f"{e}{i}" for e in ELEMENTS for i in range(1, TIERS + 1))),
+    monster_resistances.TABLE,
 )
-
-
-def _one(v):
-    return v[0] if isinstance(v, list) and len(v) == 1 else v
 
 
 def capture(install, tools):
@@ -36,8 +29,7 @@ def capture(install, tools):
     t = raw["tables"]
     types = [{"id": r["Id"], "armour": r["Armour"], "evasion": r["Evasion"], "resistances": list(r["MonsterResistances"])}
              for r in t["MonsterTypes"]]
-    resistances = [{"id": r["Id"], **{e.lower(): [_one(r[f"{e}{i}"]) for i in range(1, TIERS + 1)] for e in ELEMENTS}}
-                   for r in t["MonsterResistances"]]
+    resistances = [monster_resistances.snapshot_row(r) for r in t["MonsterResistances"]]
     varieties = [[r["Id"], r["MonsterType"], r["LifeMultiplier"], r["DamageMultiplier"], r["AttackSpeed"], bool(r["BossHealthBar"])]
                  for r in t["MonsterVarieties"]]
     return {"schema": SCHEMA,
@@ -62,7 +54,7 @@ class Variety:
 class Tables:
     varieties: tuple
     types: tuple  # dicts: id, armour, evasion, resistances (resistance row indices)
-    resistances: tuple  # dicts: id, fire, cold, lightning, chaos (five tier values each)
+    resistances: tuple  # dicts: id, fire, cold, lightning, chaos (`monster_resistances.COLUMNS` each)
 
     def variety(self, index, id):
         """The variety at `index`, refused when its id differs (a stale pin)."""
@@ -70,16 +62,10 @@ class Tables:
             raise ValueError(f"monster variety {index} is not {id!r} in this snapshot")
         return self.varieties[index]
 
-    def resistances_of(self, variety, tier):
-        """{element: percent} of a variety's type at a tier column (1 to 5). Several rows of one element add (model choice)."""
-        if type(tier) is not int or not 1 <= tier <= TIERS:
-            raise ValueError(f"resistance tier is 1 to {TIERS}")
-        first = lambda v: v if type(v) is int else v[0]  # noqa: E731
-        out = {e.lower(): 0 for e in ELEMENTS}
-        for row in self.types[variety.type]["resistances"]:
-            for e in out:
-                out[e] += first(self.resistances[row][e][tier - 1])
-        return {e: v for e, v in out.items()}
+    def resistances_of(self, variety, rarity, level, between=monster_resistances.BETWEEN[0]):
+        """{element: percent} of a variety's type for a monster of `rarity` and `level` (`monster_resistances.percent`)."""
+        cells = monster_resistances.cells([self.resistances[row] for row in self.types[variety.type]["resistances"]])
+        return {e: monster_resistances.percent(row, rarity, level, between) for e, row in cells}
 
 
 def load(snapshot, digest):
@@ -97,10 +83,7 @@ def load(snapshot, digest):
     for t in types:
         if any(type(x) is not int or not 0 <= x < len(res) for x in t["resistances"]):
             raise ValueError("monster types: invalid resistance row")
-    for r in res:
-        if any(len(r[e.lower()]) != TIERS or any(not (type(v) is int or (type(v) is list and v and all(type(x) is int for x in v)))
-                                                   for v in r[e.lower()]) for e in ELEMENTS):
-            raise ValueError("monster resistances: invalid row")
+    monster_resistances.cells(res)  # refuses an invalid row
     return Tables(tuple(out), types, res)
 
 

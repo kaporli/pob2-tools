@@ -56,7 +56,7 @@ W = "Metadata/Monsters/"
 CHOSEN = [(gem, skill, W + monster, level, mods)
           for gem, skill, monsters in (("SkillGemSummonSpectre", "SummonSpectrePlayer", ("Ghouls/Ghoul", "Gargoyle/GargoyleGolemRed", "Skeletons/BoneRabble/BoneRabbleSquire",
                                                                               "VaalHumanoids/VaalHumanoidShieldLegs/VallHumanoidShieldLegs")),
-                                       ("SkillGemSummonBeast", "SummonBeastPlayer", ("Wolves/Wolf1", "GoreCharger/GoreCharger")))
+                                       ("SkillGemSummonBeast", "SummonBeastPlayer", ("Wolves/Wolf1", "GoreCharger/GoreCharger", "ElephantRhino/ElephantRhino")))
           for monster in monsters for level, mods in ((1, ()), (10, ()), (19, ("minion_life", "ally_resist")))]
 
 
@@ -68,19 +68,21 @@ def chosen_side(data, model, monsters, rules, skill_id, monster, level, mods):
     m = minion_mods.read(data, model, skill, [("d", k, v) for x in mods for k, v in MODS[x][1]], (), facts, frozenset({minion_mods.PRESENCE}), {}, stats)
     mine = ms._own(monsters, skill, ms.Scenario(skill_id, level, monster), monster, m, stats, [])
     lvl = mn.minion_level(data, level)
-    pool = ms.pools(monsters.extend(data), monster, lvl, mine, rules, model["popups"], facts=facts)
+    pool = ms.pools(monsters.extend(data), monster, lvl, mine, rules, model["popups"], facts=facts, rarity=mn.rarity(skill))
     return {"level": lvl, "life": pool.life, "energy_shield": pool.energy_shield, "armour": pool.armour, "evasion": pool.evasion, "spirit": 0, "duration": None,
             "limit": None, **{f"{k}_resist": dict(pool.resistances).get(k, 0) for k in ("fire", "cold", "lightning", "chaos")}}
 
 
 def pob_resistances(install, tools):
-    """{monster: PoB's resistances of its type}: PoB exports the first resistance row of a type, the client's table lists them all."""
+    """{(skill id, monster): PoB's resistances of its type}: PoB exports the first resistance row of a type, the client's table lists them all; the
+    normal value of a spectre and the rare one of a companion."""
     elements = ("Fire", "Cold", "Lightning", "Chaos")
     t = read_files(install, tools, (), (("MonsterVarieties", ("Id", "MonsterType")), ("MonsterTypes", ("MonsterResistances",)),
-                                        ("MonsterResistances", tuple(f"{e}1" for e in elements))))[3]["tables"]
-    chosen = {monster for _, _, monster, _, _ in CHOSEN}
-    return {r["Id"]: {e.lower(): t["MonsterResistances"][t["MonsterTypes"][r["MonsterType"]]["MonsterResistances"][0]][f"{e}1"][0] for e in elements}
-            for r in t["MonsterVarieties"] if r["Id"] in chosen}
+                                        ("MonsterResistances", tuple(f"{e}{n}" for e in elements for n in (1, 3)))))[3]["tables"]
+    rows = {r["Id"]: t["MonsterResistances"][t["MonsterTypes"][r["MonsterType"]]["MonsterResistances"][0]] for r in t["MonsterVarieties"]
+            if r["Id"] in {monster for _, _, monster, _, _ in CHOSEN}}
+    return {(skill, monster): {e.lower(): rows[monster][f"{e}{3 if skill == 'SummonBeastPlayer' else 1}"][0] for e in elements}
+            for _, skill, monster, _, _ in CHOSEN}
 
 
 def chosen_known(data, monster, level, mods, first):
@@ -92,7 +94,7 @@ def chosen_known(data, monster, level, mods, first):
     out["life"] = (rnd(Fraction(total * (100 + sum(v for k, v in rows if k == "minion_maximum_life_+%")), 100) * (100 - Fraction(share)) / 100),
                    "PoB takes the Energy Shield share after the increased life; the client splits the base first (0x282ad80)")
     gear = sum(v for k, v in rows if k == P + "resist_all_elements_%")
-    out.update({f"{e}_resist": (x + (gear if e != "chaos" else 0), "PoB reads tier 1 of the first resistance row of a monster type; the type lists more, one per element, and the engine reads tier 4, a choice")
+    out.update({f"{e}_resist": (x + (gear if e != "chaos" else 0), "PoB reads the first resistance row of a monster type; the type lists more, one per element")
                 for e, x in first.items()})
     return out
 
@@ -144,7 +146,7 @@ def main():
         if "error" in pob or pob["type"] != monster:
             raise SystemExit(f"{title}: {pob.get('error') or pob['type']}")
         side = chosen_side(data, model, monsters, rules, skill, monster, level, mods)
-        fields = [f for f in base.compare(pob, side, chosen_known(monsters.extend(data), monster, pob["level"], mods, first[monster])) if f["field"] != "spirit"]
+        fields = [f for f in base.compare(pob, side, chosen_known(monsters.extend(data), monster, pob["level"], mods, first[skill, monster])) if f["field"] != "spirit"]
         bad += sum(not f["ok"] and "known_difference" not in f for f in fields)
         rows.append({"scenario": title, "fields": fields})
     for (name, level, mods, *own), pob in zip(SCENARIOS, results):

@@ -3,7 +3,7 @@ minion's attack through the typed hit and timed models, summon count, duration a
 
 Opt-in: nothing else imports this module, so no default result changes. The data is a `catalog.minion_stats` snapshot.
 Inputs the client does not state stay explicit: the variety a skill summons (`resolve_variety`: the client rules of
-`catalog.minion_links`, else declared), the enemy and the resistance tier. The base critical chance is the variety's `AttackCrit`; its own monster mods (Mods, Mods2, Special, Part1, Part2, Endgame) are read. See docs/specs/minions.md.
+`catalog.minion_links`, else declared) and the enemy. The base critical chance is the variety's `AttackCrit`; its own monster mods (Mods, Mods2, Special, Part1, Part2, Endgame) are read. See docs/specs/minions.md.
 
 A minion modifier is a stat the parent has ("minion_damage_+%"). The client's `MinionStats` table names the stat the minion gets
 for it and, for some rows, the minion types it is limited to; a stat with a virtual namesake ("virtual_minion_damage_+%") is the
@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from math import floor
 
+from ..catalog import monster_resistances
 from ..catalog.hit_supports import scale
 from . import conversion
 from .encounter import Action, Actor, Target, simulate
@@ -27,8 +28,7 @@ from .typed_hit import CritInput, expected
 ELEMENTS = ("fire", "cold", "lightning")
 RESISTANCES = ELEMENTS + ("chaos",)
 TICK_MS = _TICK_US // 1000  # the server tick (33 ms): a skill duration is a whole number of ticks
-RESISTANCE_TIERS = 4  # each element of a MonsterResistances row: four lists of values, each with a list of levels; the snapshot's fifth column is the
-RESISTANCE_TIER = 4   # level list of the fourth (scripts/monster_resistance_tiers.py). No file or function names a tier: 4 is a choice, the enemy's too
+CAPTURED = "monster_no_life_es_scaling_from_rarity"  # a flag of the two skills that capture a rare monster (`rarity`)
 UNIT = 10000  # `scale` ranges are in ten thousandths
 
 # parent stat -> (field, via). via "minion": the client's minion stat map (directly or through the virtual namesake) decides
@@ -182,19 +182,26 @@ def base_pool(data, variety_id, level):
     return data.base.pool(_level_row(data, level).ally_life * v.life_multiplier // 100, v.es_from_life)
 
 
-def defences(data, variety_id, level, rules, collected=None, *, tier=RESISTANCE_TIER):
+def rarity(skill):
+    """The rarity whose resistances the skill's minion has (`catalog.monster_resistances`): rare for a tamed beast and a bound undead,
+    the skills whose text captures a rare monster and which alone carry `CAPTURED`; normal for every other minion, a choice: the client
+    states no rarity for a summoned monster."""
+    return "rare" if CAPTURED in skill.implicit else "normal"
+
+
+def defences(data, variety_id, level, rules, collected=None, *, rarity="normal"):
     """Life, armour, evasion and resistances of a minion. Armour and evasion: `data.base` (the type's ratio adds to the
-    level's value). Life: `base_pool`, plus flat life, times the increased life; the result is rounded down. `tier`: the resistance tier
-    (`RESISTANCE_TIER`; most player summoned varieties hold the same value in all four)."""
+    level's value). Life: `base_pool`, plus flat life, times the increased life; the result is rounded down. `rarity`: whose
+    resistances it has (`rarity(skill)`)."""
     v, c = data.variety(variety_id), collected or Collected((), (), ())
     base, shield = base_pool(data, variety_id, level)
     base += c.get("life_base")
     life = floor(Fraction(base * (100 + c.get("life_inc")), 100))
     cap = rules.monster_max_resist  # Monster.ot base_maximum_all_resistances_%
     res = []
-    for name, tiers in v.resistances:
+    for name, cells in v.resistances:
         extra = (c.get("resist_elemental") if name in ELEMENTS else 0) + c.get(f"resist_{name}")
-        res.append((name, min(tiers[tier - 1] + extra, cap + (c.get("max_resist_elemental") if name in ELEMENTS else 0))))
+        res.append((name, min(monster_resistances.percent(cells, rarity, level) + extra, cap + (c.get("max_resist_elemental") if name in ELEMENTS else 0))))
     return Defences(level, life, shield, data.base.armour(level, v.armour), data.base.evasion(level, v.evasion), tuple(res))
 
 

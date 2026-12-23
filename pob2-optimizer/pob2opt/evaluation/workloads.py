@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
 
-from ..catalog import client_values, client_values_pinned, monster_base, monster_stats, monster_varieties
+from ..catalog import client_values, client_values_pinned, monster_base, monster_resistances, monster_stats, monster_varieties
 from ..combat import geometry, incoming, survival_run
 from ..combat.enemy_presets import calculated, natural
 from ..domain.identity import content_hash
@@ -27,8 +27,9 @@ SCHEMA = "workload/2"
 RESULT_SCHEMA = "workload-result/2"
 SET_SCHEMA = "workload-set/2"
 SET_VERSION = "p09-model-workloads/2"  # the pinned evidence set (WORKLOADS, BY_ID, workload_set() with no argument)
-SET_VERSION_3 = "p09-model-workloads/3"  # client rarity multipliers; the default for new runs (DEFAULT_SET_VERSION)
-DEFAULT_SET_VERSION = SET_VERSION_3
+SET_VERSION_3 = "p09-model-workloads/3"  # client rarity multipliers
+SET_VERSION_4 = "p09-model-workloads/4"  # resistances by rarity and monster level; the default for new runs (DEFAULT_SET_VERSION)
+DEFAULT_SET_VERSION = SET_VERSION_4
 TIER = "G3M"
 VALIDATION = "model_estimate"
 LABEL = "model-tier proxy time; not actual map completion time"
@@ -73,6 +74,8 @@ class WorkloadDef:
             if a["value"] in a["alternatives"]:
                 raise ValueError(f"assumption {key}: an alternative equals the value")
         required = _REQUIRED if self.set_version == SET_VERSION else (_REQUIRED - {"rarity_life_pct"}) | {"rarity"}
+        if self.set_version == SET_VERSION_4:
+            required |= {"resistance_between_levels"}
         missing = required - set(self.assumptions)
         if missing:
             raise ValueError(f"missing assumptions: {sorted(missing)}")
@@ -103,7 +106,7 @@ class WorkloadDef:
     def with_rarity(self, rarity):
         """The same workload with the client's life and damage multipliers of `rarity` (normal, magic, rare, unique) in place of
         the declared `rarity_life_pct`; the damage multiplier scales `attack_multiplier_pct`. A new hash."""
-        if "rarity" in self.assumptions:  # set /3: the rarity is an assumption of its own
+        if "rarity" in self.assumptions:  # sets /3 and /4: the rarity is an assumption of its own
             return self if rarity == self.value("rarity") else self.variant("rarity", rarity)
         life_pct, damage_pct = rarity_percents(rarity)
         attack = self.assumptions["attack_multiplier_pct"]
@@ -128,7 +131,7 @@ class WorkloadDef:
 def rarity_percents(rarity):
     """(life percent, damage percent) of a monster rarity, from the client's rarity mods (`catalog.client_values`).
 
-    Set /3 (`DEFAULT_SET_VERSION`) has the rarity as an assumption of its own (normal, magic, rare, unique) and reads these values.
+    Sets /3 and /4 (`DEFAULT_SET_VERSION`) have the rarity as an assumption of its own (normal, magic, rare, unique) and read these values.
     Set /2 (`WORKLOADS`, kept for its pinned evidence) still lists 100 with 150 and 300; `with_rarity` applies them to it.
 
     `monster_life_+%_final_from_rarity` and `monster_rarity_damage_+%_final` are `+% final` (more) stats: Magic 148 and 0,
@@ -244,13 +247,33 @@ def _definitions_3():
 
 WORKLOADS_3 = _definitions_3()
 BY_ID_3 = {w.id: w for w in WORKLOADS_3}
+BY_RARITY = "rarity"  # the value of `resistance_tier` that follows the workload's rarity
+_B_TIER_4 = ("the client's resistance rows hold four values per element, read as Normal, Magic, Rare, Unique in the order of the client's Rarity "
+             "table; no file or function read here names them, so it is a choice. The baseline follows the workload's rarity; a number is one "
+             "of the four for every rarity (sets /2 and /3 read 4, the unique value, at its first level)")
+_B_BETWEEN = ("a unique value is a list with the monster levels it belongs to (minor 15, 15, 20, 45 at 0, 45, 64, 76); no function of the client that "
+              "reads it was found, so how it goes between two levels is a choice. It matters for the unique value below the last level only")
+
+
+def _definitions_4():
+    out = []
+    for w in WORKLOADS_3:
+        a = {**w.assumptions, "resistance_tier": _a(BY_RARITY, [4, 3, 1], _B_TIER_4),
+             "resistance_between_levels": _a(monster_resistances.BETWEEN[0], list(monster_resistances.BETWEEN[1:]), _B_BETWEEN)}
+        out.append(WorkloadDef(w.id, w.kind, w.layout, a, SET_VERSION_4))
+    return tuple(out)
+
+
+WORKLOADS_4 = _definitions_4()
+BY_ID_4 = {w.id: w for w in WORKLOADS_4}
+SETS = {SET_VERSION: WORKLOADS, SET_VERSION_3: WORKLOADS_3, SET_VERSION_4: WORKLOADS_4}
 
 
 def workload_set(version=SET_VERSION):
-    """The set definition: /2 by default (its pinned evidence), `DEFAULT_SET_VERSION` (/3) for new runs."""
-    if version not in (SET_VERSION, SET_VERSION_3):
+    """The set definition: /2 by default (its pinned evidence), `DEFAULT_SET_VERSION` (/4) for new runs."""
+    if version not in SETS:
         raise ValueError(f"unknown workload set {version!r}")
-    wls = WORKLOADS if version == SET_VERSION else WORKLOADS_3
+    wls = SETS[version]
     return {"schema": SET_SCHEMA, "version": version, "tier": TIER, "gameplay_validated": False,
             "monster_stats_sha256": MONSTER_STATS_SHA256, "monster_varieties_sha256": MONSTER_VARIETIES_SHA256,
             "workloads": [w.to_dict() for w in wls], "hashes": {w.id: w.hash for w in wls},
@@ -292,8 +315,15 @@ def variety(wl, data):
 
 
 def resistances(wl, data):
-    """{element: percent} of the variety's type at the workload's resistance tier (client rows)."""
-    return data.tables.resistances_of(variety(wl, data), wl.value("resistance_tier"))
+    """{element: percent} of the variety's type (client rows): in set /4 those of the workload's rarity at its monster level, in the frozen
+    sets /2 and /3 the value of the declared tier at its first level."""
+    tier, row = wl.value("resistance_tier"), variety(wl, data)
+    if tier != BY_RARITY and tier not in (1, 2, 3, 4):
+        raise ValueError("resistance_tier is 1 to 4" + (f" or {BY_RARITY!r}" if wl.set_version == SET_VERSION_4 else ""))
+    rarity = wl.value("rarity") if tier == BY_RARITY else monster_resistances.RARITIES[tier - 1]
+    if wl.set_version != SET_VERSION_4:
+        return data.tables.resistances_of(row, rarity, 0)
+    return data.tables.resistances_of(row, rarity, wl.value("monster_level"), wl.value("resistance_between_levels"))
 
 
 def interval_us(wl, data):
@@ -302,7 +332,8 @@ def interval_us(wl, data):
 
 
 def preset(wl, data, rules):
-    """The natural client monster of the workload's level with the variety's resistances (`combat.enemy_presets`)."""
+    """The natural client monster of the workload's level with the variety's resistances (`combat.enemy_presets`), before the monster
+    maximum: a major unique value is 90 from level 76, and the hit applies the maximum after exposure (`combat.mitigation`)."""
     res = tuple(sorted((k, v) for k, v in resistances(wl, data).items() if v))
     if data.base is not None:
         kind = data.tables.types[variety(wl, data).type]
@@ -320,7 +351,7 @@ def enemy_profile(wl, data, rules):
 
 
 def _rarity_pcts(wl):
-    """(life percent, damage percent) of the workload's rarity: the client's under set /3, (the declared life percent, 100) under /2."""
+    """(life percent, damage percent) of the workload's rarity: the client's under sets /3 and /4, (the declared life percent, 100) under /2."""
     if "rarity" in wl.assumptions:
         return rarity_percents(wl.value("rarity"))
     return wl.value("rarity_life_pct"), 100
@@ -552,7 +583,7 @@ def main(argv=None):
     import argparse
     parser = argparse.ArgumentParser(description="Write the workload set definitions.")
     parser.add_argument("--write", type=Path, required=True)
-    parser.add_argument("--set", default=DEFAULT_SET_VERSION, choices=(SET_VERSION, SET_VERSION_3))
+    parser.add_argument("--set", default=DEFAULT_SET_VERSION, choices=tuple(SETS))
     args = parser.parse_args(argv)
     args.write.write_text(json.dumps(workload_set(args.set), indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(workload_set(args.set)["set_hash"])
