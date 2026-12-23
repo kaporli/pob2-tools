@@ -67,17 +67,29 @@ The client files and the parts of the executable read here do not settle these.
 14. A recovery over seconds "when you Block" runs once: a new block starts it again. The chance that it runs is the chance that one of the hits of those seconds
    was blocked. The hit has to declare its source to be blocked (`Defences.block`); the stats `block.md` reads (gains on block) are other stats.
 15. Life leeched per spell cast is one more instance of Life leech: over time the larger of it and the hits' leech recovers.
-16. A vampiric boost changes the leech only; its more Physical Damage is not in the hit.
+16. A vampiric boost changes the leech only; its more Physical Damage is not in the hit. The client marks the use of the skill, so a boost covers all its hits.
+   A timer ("once every x seconds") is a buff on the character, one per stat (0x1d77e30, asked at 0x1d7e490), and the check does not ask which hand strikes:
+   it counts the uses of both hands, whichever weapon has the stat. The uses are taken as exactly regular: every n-th is boosted, n = the timer x the use rate
+   rounded up. Each hand gets the same share. With several timers the largest share counts, a floor: the client keeps them apart.
 17. A channelling skill that is scored is channelled the whole time.
 18. The skill's Life and Energy Shield cost comes off the net rates of the timeline, after everything above ([skill timing](skill-timing.md#life-and-energy-shield-paid)).
 
 ## Cases where more is worse
 
-Recovery that arrives on a full pool is lost. Three stats can therefore lower the result:
+Recovery that arrives on a full pool is lost, and a timer waits for a whole use. Four stats can therefore lower the result:
 
 * Leech, because a full pool removes it (choice 13, the client's glossary). 1000 Life, hits of 100 per second, a new hit of the build 0.25 s later on average:
   after 4.5 s 130 Life leeched per second leave 962.5 Life and 140 leave 935, because 140 fills the pool before every hit.
-
+  * The verdict of a build with Life only and other recovery that is constant and not below 0 never turns from "survives" to "dies" by it. After a hit on a full
+    pool the Life that the j-th hit finds is M - j x hit + j x other recovery + leech x (seconds with leech so far), and those seconds are the same for every
+    amount. More leech finds more Life at each j, so it is full again no later and dies no earlier. Tested on 3000 random fights (fixed seed).
+  * Two cases remain that are the client's rule alone, shown with the enemy's hits at 1, 2, 3 s and the build's own half a second after each. Energy Shield leech
+    with Life behind it: 100 Life, 100 Energy Shield, 100 a hit. 99 per second is never full again: 50.5 Life lost at the second hit, then 1 per hit, dead at
+    52 s. 101 fills the pool before every second hit, which removes the leech: 49.5 Life lost at each hit between, dead at 6 s. Life leech beside a net Life cost:
+    100 Life, 45 a hit, 40 Life paid per second. 39 finds 99, 53 and 7 Life, dead at the third hit; 41 is full at the first hit and finds 35.5, dead at the
+    second. The size of the fall depends on when the own hits land, which the timeline takes as the mean. Recoup, Guard and the recharge are not in the proof.
+* Use rate, with a vampiric timer (choice 16): 1.00 use per second boosts every use of a 1000 ms timer, 1.01 every second one, 0.505 per second. It is a step of the
+  client only when the uses come exactly regularly; the count is never above one boost per timer.
 * Damage taken from Mana first. 1000 Life, 400 Mana, a hit of 200 per second: without Life recovery the build dies at 7 s with 25%, 50% and 100%. With 100
   Life regenerated per second it dies at 13 s with 50% and at 11 s with 100%: Mana takes the first hits alone and the regeneration of those seconds is lost.
 * Faster Recoup, by less than 0.1% of Life: 1000 Life, hits of 50, 50% recouped, 50 Life regenerated per second leave 988.3 Life at 50% increased speed and

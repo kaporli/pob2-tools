@@ -43,7 +43,7 @@ Stats row + 1). The Mana cost of a use is computed at 0x27d17a5, the Life cost a
   instead of Mana (0x27ed190) has no mod, passive, skill or support and is not read.
 * skill_cost_base_life_equal_to_base_mana adds the base Mana cost to the base Life cost (0x27cf920).
 * Costs per minute (Mana 0x27d1bc0, Life 0x27d2750, Energy Shield 0x27d30b0): the same percents and modifiers without the truncating steps,
-  one rounding half away at the end. The skills whose attack or cast speed changes that cost are not told apart: speed is not read there.
+  rounded half away at the end; the Life or Energy Shield share of the Mana cost is rounded half away before them too. The skills whose attack or cast speed changes that cost are not told apart: speed is not read there.
 Not traced: that the Instant type removes added_cooldown_count_if_not_instant. That step stays a model choice.
 """
 from __future__ import annotations

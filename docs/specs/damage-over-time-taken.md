@@ -56,7 +56,8 @@ a lethal fire amount is multiplied by 0.63 and a nonlethal one by 1.37.
 2. Duration = declared x (100 + duration on you) / 100 / ((100 + faster expiry) / 100). The client has both sums (expiry: 0x27bc580); the
    division is the engine's reading of "expire faster". Faster expiry shortens every declared source with a duration.
 3. A renewed source is on for its duration after each application, and the pools follow each burst and pause. A new application renews the
-   source and does not add to it. The first is at the start of the window.
+   source and does not add to it. The first is at the start of the window. The pattern goes
+   on until the last hit of the timeline has landed, which can be after the window.
    Each application is avoided on its own with the chance to avoid. The pools then follow the chance that one is there at that moment (one
    application: 1 less the chance; n that overlap: 1 less the chance to the power n). This is an expectation, not a worst case:
    `without_hits["if_none_avoided"]` tells how it ends when nothing is avoided.

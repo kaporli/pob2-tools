@@ -30,7 +30,7 @@ pool). Here the rate is what the pools can pay for over the fight window.
   the spend stops at 1 Life; without one the spend itself starts the timeline of `combat.leech.survives`. A spend near 0 gives the
   community's answer. `survives` shows it; the hits and the time to death stay the community's.
 * A scorer with the mana and leech options takes that Life (and the Energy Shield) in its own timeline. The survival is then run again at the paced
-  rate, with leech and recovery per use at that rate too, and nothing is taken through `Build.extra_life_per_s`: the cost counts once. What other skills
+  rate, with leech and recovery per use at that rate too (also when only Mana paces, down to no use at all), and nothing is taken through `Build.extra_life_per_s`: the cost counts once. What other skills
   pay (`extra_life_per_s`, Blood Sacrifice) adds to it.
 * The cost is one function for the pace, the report and the survival (`mana_score.skill_cost`): the stats of the build, its cores and, with the action
   stats snapshot, of the skill and its supports.

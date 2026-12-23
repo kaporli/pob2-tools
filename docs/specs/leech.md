@@ -63,7 +63,7 @@ with one is refused.
 4. Duration = 1 s / (1 + increased speed); at least 1/100 of the rate. Instances = duration x landed hits per second (expected simultaneous
    instances). Over-time rate = amount / duration x min(instances, 1) x recovery rate; the maximum rate is amount / duration. The expected hit is used whatever the
    number of instances (no "strongest of several" roll).
-5. Instant share: the stat percent, 1 for the weapon's instant stat, plus the crit chance for "instant on critical" (at most 1). Instant leech has no recovery rate
+5. Instant share: the stat percent, 1 for the weapon's instant stat, and for "instant on critical" the part of the rest that critical hits leech. Instant leech has no recovery rate
    factor and is recovered at the hit rate.
 6. Recovery rate (Life, Mana, Energy Shield) multiplies leech over time and regeneration, not instant leech, on hit or on kill. Mind Over Matter halves Mana recovery.
 7. Regeneration: Life = (flat / 60 + maximum x percent per minute / 6000) x (1 + regeneration and recovery increases); Mana = (maximum x client rate / 6000 +
@@ -77,7 +77,8 @@ with one is refused.
     hits-to-die answer stands). With no recovery every timeline (leech, flasks, sustain, damage over time) answers as the search, at any hit
     rate and pool, and so does a rate near 0 (`combat.window`): the part of the killing hit no pool could take comes off the interval before
     it, as in the search, and where the batched search counts another time to death than whole hits do (chaos on Energy Shield, a Mana share),
-    recovery adds only the seconds it moves the timeline's own death. `died_at_s` is when the killing hit lands, at most the end. Flask recovery (#332) is added to the Life and Mana rates when both are on. Leech counts as an average inflow although it
+    recovery adds only the seconds it moves the timeline's own death. The hit that ends the timeline meets the recovery (and the damage over time) up to its
+    landing, also after the window, so the time of death does not depend on the window; the pools reported are those at its end. `died_at_s` is when the killing hit lands, at most the end. Flask recovery (#332) is added to the Life and Mana rates when both are on. Leech counts as an average inflow although it
     needs hits.
 11. Vaal Pact (`keystone_vaal_pact`) from its client text (KeywordPopups `VaalPact`, parsed): Life leech amount x 1.5, Life leech speed x 0.33 (the executable's
     multiplier for "67% less quickly"), Life regeneration, Life on hit and Life on kill are 0 ("Cannot Recover Life other than from Leech"). Not being removed at
