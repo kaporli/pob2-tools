@@ -19,7 +19,7 @@ node or core in the snapshots. The four Lightning Resistance pair stats change t
 
 The case of each stat was scored again with `defence_stats=True` and the ascendancy rules on. The hits are equal except on six carriers
 (`options_differ`). Each of those has another stat that those options read: Adaptations, armour of a Normal body armour, doubled chaos resistance,
-Pain Attunement, Block. The review of #416 turned the options on one by one: each carrier is explained by `defence_stats` alone or the ascendancy rules alone. Flasks, `sustain`, `score_block` and damage over time
+Pain Attunement, Block. The review of #416 found each of the six explained by `defence_stats` alone or by the ascendancy rules alone. Flasks, `sustain`, `score_block` and damage over time
 were not on in this comparison.
 
 `from_client(defence_stats=True)` and all options together build and score on the live client: `scripts/check_scorer_options.py --only defence_stats all`.

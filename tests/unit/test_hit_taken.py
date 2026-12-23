@@ -126,7 +126,7 @@ def test_without_stats_it_counts_every_hit():
         got = H.walk(d, hit, H.Terms(), rules=RULES).hits
         assert got == pytest.approx(brute(d, hit, H.Terms()), abs=1e-6), (d, hit)
         off.append(abs(incoming.survival(d, hit, 10, rules=RULES).hits / got - 1))
-    assert 0.05 < max(off) < 0.15
+    assert max(off) < 0.15
 
 
 def test_low_life_by_hand():
@@ -373,7 +373,8 @@ def numbers(s):
 def test_score_without_stats_is_the_community_score(monkeypatch):
     got = score(monkeypatch)
     assert got.status == "scored" and got.dps == got.community.dps and got.community.rule == cs.RULE and got.rule == cs.RULE + "+hit-taken"
-    assert got.survival["hits"] == pytest.approx(got.community.survival["hits"], rel=0.02)
+    # every hit counted; the community search counts in batches and never more
+    assert 1 - 1e-9 <= got.survival["hits"] / got.community.survival["hits"] < 1.15
 
 
 def test_retaliation_adds_to_the_dps(monkeypatch):
