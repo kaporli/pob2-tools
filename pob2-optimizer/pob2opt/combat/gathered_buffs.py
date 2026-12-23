@@ -94,6 +94,7 @@ def mean_motes(most, every_s, hits_per_s):
 
 # ---------------------------------------------------------------------------------------------------------------- coverage claims
 
+FEWER = "the most Motes of a type leave out what the attributes of the socketed gems add: a lower bound"
 STANDS = "the player stands in the Sigil; scenario input declared"
 LEFT = {
     BARRIER: {**{f"gem_barrier_blue_grants_{p}_regeneration_rate_+%": f"scales the {p} regeneration, which only the leech model holds" for p in ("life", "mana")}},
@@ -104,7 +105,7 @@ LEFT = {
 
 def skill_claims(reader):
     """{effect id: {stat id: (status, reader, reason)}}."""
-    out = {e: {s: ("modeled", reader, "") if e == BARRIER else ("modeled_declared", f"{reader}; {STANDS}", "") for s in names}
+    out = {e: {s: ("partial", reader, FEWER) if e == BARRIER else ("modeled_declared", f"{reader}; {STANDS}", "") for s in names}
            for e, names in SKILL_READ.items()}
     for e, stats in LEFT.items():
         out[e].update({s: ("missing", "", why) for s, why in stats.items()})

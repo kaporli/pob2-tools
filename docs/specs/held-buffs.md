@@ -123,8 +123,9 @@ Choices:
     It is a thing on the ground: neither buff duration nor the expiry speed of buffs reaches its duration. It is made only when it raises the damage per second.
 22. **Rite of Restoration** raises no damage. It is made, and its use time paid, only when the build does not survive the fight without it and does so, or takes more hits, with it.
 23. **Virtuous Barrier.** A Mote's type is random; one of a type the build already holds the most of is lost. A hit that is not evaded takes one held Mote at random. The most of
-    a type is `base_maximum_number_of_gemling_barrier_stacks` of the passive (3). The client adds more for attributes of the socketed gems
-    (0x272df10, 0x272dfd0, 0x272e090); no table holds that ratio, so it is left out: a lower bound. The hits are those of the enemy against the build without the Motes.
+    a type is `base_maximum_number_of_gemling_barrier_stacks` of the passive (3). The client adds more for the attributes of the
+    socketed gems (0x272df10, 0x272dfd0, 0x272e090). SkillGems has the attribute percents of a gem, but how the client turns them into that number was not found, and a build does
+    not list every socketed gem, so it is left out. That is a lower bound, and the skill counts as partial. The hits are those of the enemy against the build without the Motes.
 24. The Life and Mana regeneration rate of its blue Motes needs the recovery model and is not read.
 
 ## Events

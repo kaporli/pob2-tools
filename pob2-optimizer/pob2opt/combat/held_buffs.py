@@ -511,12 +511,12 @@ def skill_claims():
 
 def claims():
     """{stat id: reader} of the mod and passive stats read for every build that holds them."""
-    return {"gain_archon_elemental_after_spending_100%_of_your_maximum_mana": READER, gathered.MOTES: READER}
+    return {"gain_archon_elemental_after_spending_100%_of_your_maximum_mana": READER}
 
 
 def partial_claims():
     """{stat id: (reader, reason)}."""
-    return {EXPIRE_CATEGORY: (READER, TIMER)}
+    return {EXPIRE_CATEGORY: (READER, TIMER), gathered.MOTES: (READER, gathered.FEWER)}
 
 
 MINION_ONLY = ("undeath",)  # kinds that raise no damage of the player

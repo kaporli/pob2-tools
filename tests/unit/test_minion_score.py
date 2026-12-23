@@ -500,7 +500,9 @@ def test_it_needs_its_snapshots_and_changes_no_other_score():
 CASES = [("SummonSkeletalFrostMagesPlayer", {"count": 2}), ("SummonSkeletalBrutesPlayer", {}), ("RaiseZombiePlayer", {}), ("WolfPackPlayer", {"count": 1}), ("SummonSkeletalWarriorsPlayer", {"count": 3}),
          ("SummonSkeletalSnipersPlayer", {"count": 3, "command": "GasShotSkeletonSniperMinion"}),
          ("SummonSpectrePlayer", {"variety": V + "Ghouls/Ghoul"}), ("RagingSpiritsPlayer", {}), ("RaiseZombiePlayer", {"shades": ("CreateShadePlayer", 1, ()), "enemy": FAST}),
-         *(("RaiseZombiePlayer", {"player": build(buffs=(BuffSkill("PainOfferingPlayer", 10),)), "other_skeletons": True, "offerings_hit": hit}) for hit in (False, True))]
+         ("SummonSkeletalWarriorsPlayer", {"count": 6, "player": build(buffs=(BuffSkill("PainOfferingPlayer", 10),))}),
+         ("SummonSkeletalWarriorsPlayer", {"count": 6, "player": build(buffs=(BuffSkill("PainOfferingPlayer", 10),)), "offerings_hit": True})]
+HIT_SPIKES = set(mm.SPIKE_LIFE)  # move the score with the enemy input offerings_hit only
 HELD = {"conditions": mm.CONDITIONS, "counts": {c: 100 for c in mm.COUNTS}, "enemy_level": 20}
 WITH = {"minion_life_recovery_rate_+%": ("minion_life_regeneration_rate_per_minute_%", 600)}  # what a stat needs beside it
 WITH.update({f"minion_base_maximum_{e}_damage_resistance_%": ("minion_elemental_resistance_%", 90) for e in mm.ELEMENTS})
@@ -529,7 +531,7 @@ def result(case, stats, held):
 def moves(stat, held):
     """held: with every state and count, and the cases that declare a command or shades; else only what the build and its summon give."""
     beside = (WITH[stat],) if stat in WITH else ()
-    cases = [c for c, (_, kw) in enumerate(CASES) if held or not {"command", "shades"} & set(kw)]
+    cases = [c for c, (_, kw) in enumerate(CASES) if held or not {"command", "shades", *(() if stat in HIT_SPIKES else ("offerings_hit",))} & set(kw)]
     return any(result(c, beside + ((stat, v),), held) != result(c, beside, held) for v in (30, 200) for c in cases)
 
 
