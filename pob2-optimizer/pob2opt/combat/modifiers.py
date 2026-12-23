@@ -96,6 +96,21 @@ class Collected:
     inactive: list = field(default_factory=list)  # socketed Bonded lines not applied (and cores without a snapshot)
 
 
+def _bonded(passive_index, gear_index, nodes, character, ascendancy):
+    """Whether an allocated node applies the Bonded lines of socketed cores."""
+    soc = getattr(gear_index, "socketables", None)
+    return soc is not None and any(
+        soc.gate["stat"] == st for g in nodes for st, _ in passive_index[passives.resolve_node(passive_index, g, character, ascendancy)]["stats"])
+
+
+def socketed_stats(passive_index, gear_index, weapons, nodes, items, character=None, ascendancy=None):
+    """[(source, stat, value)] of the cores socketed in worn items, scaled and with the Bonded lines that apply, also of the stats the
+    lexicon refuses. Nothing without a `catalog.socketables` snapshot."""
+    if getattr(gear_index, "socketables", None) is None or not any(item.get("soul_cores") for item in items):
+        return []
+    return gear.item_modifiers(list(items), gear_index, weapons, bonded=_bonded(passive_index, gear_index, nodes, character, ascendancy))["socketed"]
+
+
 def collect(passive_index, gear_index, weapons, nodes, items, scope="hit", jewels=(), jewel_index=None,
             character=None, ascendancy=None, tree=""):
     """Rows from allocated nodes and worn items, local blocks and everything refused.
@@ -115,10 +130,7 @@ def collect(passive_index, gear_index, weapons, nodes, items, scope="hit", jewel
     if type(nodes) is not tuple or type(items) is not tuple:
         raise ValueError("nodes and items must be tuples")
     node_out = passives.node_modifiers(passive_index, nodes, character, ascendancy, tree)
-    soc = getattr(gear_index, "socketables", None)
-    bonded = soc is not None and any(
-        soc.gate["stat"] == st for g in nodes for st, _ in passive_index[passives.resolve_node(passive_index, g, character, ascendancy)]["stats"])
-    item_out = gear.item_modifiers(list(items), gear_index, weapons, scope, bonded=bonded)
+    item_out = gear.item_modifiers(list(items), gear_index, weapons, scope, bonded=_bonded(passive_index, gear_index, nodes, character, ascendancy))
     if jewels:
         if jewel_index is None:
             raise ValueError("jewels need a catalog.jewels snapshot")
