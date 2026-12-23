@@ -1,0 +1,535 @@
+{
+ "build": "27491293",
+ "what": "stats recorded in the repo as read, calculated or registered at an executable RVA, collected by hand from each document",
+ "readers": [
+  {
+   "source": "docs/evidence/delivery/README.md",
+   "rva": "0x278e750",
+   "stats": [
+    "chance_to_fire_1_additional_projectile_%_with_rollover"
+   ]
+  },
+  {
+   "source": "docs/evidence/delivery/README.md",
+   "rva": "0x278e810",
+   "stats": [
+    "spell_skills_fire_2_additional_projectiles_final_chance_%",
+    "projectile_attacks_%_chance_to_fire_2_additional_projectiles_while_moving"
+   ]
+  },
+  {
+   "source": "docs/evidence/delivery/README.md",
+   "rva": "0x27ca940",
+   "stats": [
+    "projectile_chance_to_fork_%",
+    "projectiles_fork_chance_%_if_youve_dealt_melee_hit_recently"
+   ]
+  },
+  {
+   "source": "docs/evidence/delivery/README.md",
+   "rva": "0x2826750",
+   "stats": [
+    "chance_to_fork_extra_projectile_%",
+    "chance_to_fork_extra_projectile_%_per_10_tribute"
+   ]
+  },
+  {
+   "source": "docs/evidence/delivery/README.md",
+   "rva": "0x27b6800",
+   "stats": [
+    "always_pierce",
+    "projectiles_pierce_while_phasing"
+   ]
+  },
+  {
+   "source": "docs/evidence/delivery/README.md",
+   "rva": "0x2790750",
+   "stats": [
+    "intermediary_number_of_chains_from_modifiers",
+    "number_of_additional_chains_for_spell_projectiles",
+    "arrow_chains_+",
+    "skill_projectiles_are_arrows"
+   ]
+  },
+  {
+   "source": "docs/evidence/delivery/README.md",
+   "rva": "0x27b6660",
+   "stats": [
+    "virtual_projectiles_cannot_pierce",
+    "projectile_number_of_targets_to_pierce",
+    "unscaled_number_of_additional_projectiles",
+    "combined_projectile_count_+permyriad_final"
+   ]
+  },
+  {
+   "source": "docs/evidence/delivery/README.md",
+   "rva": "0x1cf376c",
+   "stats": [
+    "base_chance_to_pierce_%"
+   ]
+  },
+  {
+   "source": "docs/evidence/delivery/README.md",
+   "rva": "0x1cf395e",
+   "stats": [
+    "virtual_projectile_chance_to_fork_%",
+    "projectile_randomly_fork_chain_or_pierce"
+   ]
+  },
+  {
+   "source": "docs/evidence/delivery/README.md",
+   "rva": "0x1cf8250",
+   "stats": [
+    "projectile_number_of_targets_to_pierce"
+   ]
+  },
+  {
+   "source": "docs/evidence/delivery/README.md",
+   "rva": "0x1d7c05c",
+   "stats": [
+    "virtual_chance_to_fire_1_additional_projectile_%_with_rollover"
+   ]
+  },
+  {
+   "source": "docs/evidence/delivery/README.md",
+   "rva": "0x1d7c0ca",
+   "stats": [
+    "virtual_chance_to_fire_2_additional_projectiles_%"
+   ]
+  },
+  {
+   "source": "docs/evidence/delivery/README.md",
+   "rva": "0x1d7c2a6",
+   "stats": [
+    "additional_chain_chance_%"
+   ]
+  },
+  {
+   "source": "docs/evidence/delivery/README.md",
+   "rva": "0x1d022c0",
+   "stats": [
+    "virtual_chance_to_fork_extra_projectile_%",
+    "forking_angle_+%"
+   ]
+  },
+  {
+   "source": "docs/evidence/delivery/README.md",
+   "rva": "0x1d0d5b0",
+   "stats": [
+    "projectiles_can_shotgun"
+   ]
+  },
+  {
+   "source": "docs/specs/client-executable.md",
+   "rva": "0x27da230",
+   "stats": [
+    "maximum_physical_damage_reduction_is_50%"
+   ]
+  },
+  {
+   "source": "docs/specs/client-executable.md",
+   "rva": "0x2803f1d",
+   "stats": [
+    "virtual_enemy_phys_reduction_%_penalty_vs_hit"
+   ]
+  },
+  {
+   "source": "docs/specs/client-executable.md",
+   "rva": "0x263c9c0",
+   "stats": [
+    "combined_additional_maximum_block_%"
+   ]
+  },
+  {
+   "source": "docs/specs/client-executable.md",
+   "rva": "0x263ca90",
+   "stats": [
+    "maximum_block_chance_override"
+   ]
+  },
+  {
+   "source": "docs/specs/client-executable.md",
+   "rva": "0x2757370",
+   "stats": [
+    "always_deflect",
+    "total_extra_deflect_rolls"
+   ]
+  },
+  {
+   "source": "docs/specs/client-executable.md",
+   "rva": "0x276d310",
+   "stats": [
+    "display_minion_monster_type",
+    "display_minion_monster_level"
+   ]
+  },
+  {
+   "source": "docs/specs/skill-timing.md",
+   "rva": "0x27d17a5",
+   "stats": [
+    "total_base_mana_cost",
+    "mana_cost_+%",
+    "cost_+%",
+    "mana_cost_+%_final",
+    "cost_+%_final",
+    "combined_cost_efficiency_+%",
+    "combined_mana_cost_efficiency_+%",
+    "virtual_skill_total_mana_cost_+"
+   ]
+  },
+  {
+   "source": "docs/specs/skill-timing.md",
+   "rva": "0x2766900",
+   "stats": [
+    "base_mana_cost_efficiency_+%"
+   ]
+  },
+  {
+   "source": "docs/specs/skill-timing.md",
+   "rva": "0xeae50",
+   "stats": [
+    "combined_mana_cost_efficiency_+%"
+   ]
+  },
+  {
+   "source": "docs/specs/skill-timing.md",
+   "rva": "0xeaf00",
+   "stats": [
+    "combined_life_cost_efficiency_+%"
+   ]
+  },
+  {
+   "source": "docs/specs/skill-timing.md",
+   "rva": "0x27ecea6",
+   "stats": [
+    "spells_cost_life_instead_of_mana_%",
+    "base_skill_cost_life_instead_of_mana_%"
+   ]
+  },
+  {
+   "source": "docs/specs/skill-timing.md",
+   "rva": "0x27d2223",
+   "stats": [
+    "total_base_life_cost",
+    "skill_gain_life_cost_%_of_mana_cost",
+    "life_cost_+%",
+    "life_cost_+%_final",
+    "combined_life_cost_efficiency_+%",
+    "virtual_skill_total_life_cost_+"
+   ]
+  },
+  {
+   "source": "docs/specs/skill-timing.md",
+   "rva": "0x114620",
+   "stats": [
+    "skill_gain_life_cost_%_of_mana_cost",
+    "scaled_skill_cost_life_instead_of_mana_%"
+   ]
+  },
+  {
+   "source": "docs/specs/skill-timing.md",
+   "rva": "0x114500",
+   "stats": [
+    "scaled_skill_cost_life_instead_of_mana_%"
+   ]
+  },
+  {
+   "source": "docs/specs/skill-timing.md",
+   "rva": "0x2795bf0",
+   "stats": [
+    "virtual_cooldown_speed_+%",
+    "skill_cooldown_time_ms"
+   ]
+  },
+  {
+   "source": "docs/specs/skill-timing.md",
+   "rva": "0x2795af8",
+   "stats": [
+    "base_cooldown_time_ms",
+    "virtual_cooldown_modifier_ms"
+   ]
+  },
+  {
+   "source": "docs/specs/skill-timing.md",
+   "rva": "0x2793cc0",
+   "stats": [
+    "base_cooldown_count",
+    "virtual_added_cooldown_count",
+    "support_triple_number_of_cooldown_uses",
+    "support_double_number_of_cooldown_uses"
+   ]
+  },
+  {
+   "source": "docs/specs/skill-timing.md",
+   "rva": "0x27cf32e",
+   "stats": [
+    "base_combined_support_cost_multiplier_permyriad"
+   ]
+  },
+  {
+   "source": "docs/specs/spirit-reservation.md",
+   "rva": "0x27d1280",
+   "stats": [
+    "base_spirit_reservation",
+    "additional_base_spirit_reservation",
+    "combined_support_reservation_multiplier_permyriad"
+   ]
+  },
+  {
+   "source": "docs/specs/spirit-reservation.md",
+   "rva": "0x27f4340",
+   "stats": [
+    "keystone_lord_of_the_wilds",
+    "spirit_+%",
+    "spirit_+%_per_equipped_corrupted_item"
+   ]
+  },
+  {
+   "source": "docs/specs/spirit-reservation.md",
+   "rva": "0x27691b0",
+   "stats": [
+    "skill_is_aura_skill",
+    "skill_is_herald_skill",
+    "skill_is_meta",
+    "skill_creates_minions",
+    "skill_creates_companions"
+   ]
+  },
+  {
+   "source": "docs/specs/spirit-reservation.md",
+   "rva": "0x27f47a0",
+   "stats": [
+    "max_life_%_as_spirit"
+   ]
+  },
+  {
+   "source": "docs/evidence/TRIGGERS/exe-stat-loads.json",
+   "rva": "0x27c501b",
+   "stats": [
+    "energy_generated_+%"
+   ]
+  },
+  {
+   "source": "docs/evidence/TRIGGERS/exe-stat-loads.json",
+   "rva": "0x27c4c0f",
+   "stats": [
+    "generic_ongoing_trigger_1_maximum_energy_per_Xms_total_cast_time"
+   ]
+  },
+  {
+   "source": "docs/evidence/TRIGGERS/exe-stat-loads.json",
+   "rva": "0x281690b",
+   "stats": [
+    "generic_ongoing_trigger_maximum_energy"
+   ]
+  },
+  {
+   "source": "docs/evidence/TRIGGERS/exe-stat-loads.json",
+   "rva": "0x28168c5",
+   "stats": [
+    "skill_maximum_energy_+%"
+   ]
+  },
+  {
+   "source": "docs/evidence/TRIGGERS/exe-stat-loads.json",
+   "rva": "0x2816879",
+   "stats": [
+    "invocation_skill_maximum_energy_+%"
+   ]
+  },
+  {
+   "source": "docs/evidence/TRIGGERS/exe-stat-loads.json",
+   "rva": "0x2816800",
+   "stats": [
+    "skill_is_invocation_skill"
+   ]
+  },
+  {
+   "source": "docs/evidence/TRIGGERS/exe-stat-loads.json",
+   "rva": "0x27c4be0",
+   "stats": [
+    "virtual_base_spell_cast_time_ms",
+    "total_cast_time_+_ms"
+   ]
+  },
+  {
+   "source": "docs/specs/elemental-ailments.md",
+   "rva": "0x27883d0",
+   "stats": [
+    "cold_ailment_effect_+%"
+   ]
+  },
+  {
+   "source": "docs/specs/elemental-ailments.md",
+   "rva": "0x27898a0",
+   "stats": [
+    "chill_minimum_slow_%"
+   ]
+  },
+  {
+   "source": "docs/specs/elemental-ailments.md",
+   "rva": "0x277ef50",
+   "stats": [
+    "shock_chance_+%",
+    "virtual_ailment_chance_+%",
+    "virtual_elemental_ailment_chance_+%"
+   ]
+  },
+  {
+   "source": "docs/specs/elemental-ailments.md",
+   "rva": "0x2801960",
+   "stats": [
+    "ailment_chance_+%"
+   ]
+  },
+  {
+   "source": "docs/specs/elemental-ailments.md",
+   "rva": "0x27e86f0",
+   "stats": [
+    "virtual_ailment_threshold_+%"
+   ]
+  },
+  {
+   "source": "docs/specs/elemental-ailments.md",
+   "rva": "0x27e8b40",
+   "stats": [
+    "virtual_ailment_threshold_+%"
+   ]
+  },
+  {
+   "source": "docs/specs/stun.md",
+   "rva": "0x27e1490",
+   "stats": [
+    "virtual_stun_threshold_+%_final"
+   ]
+  },
+  {
+   "source": "docs/specs/stun.md",
+   "rva": "0x27e0948",
+   "stats": [
+    "dazed_stun_threshold_+permyriad_final"
+   ]
+  },
+  {
+   "source": "docs/specs/item-properties.md",
+   "rva": "0x2907d47",
+   "stats": [
+    "local_level_requirement_override"
+   ]
+  },
+  {
+   "source": "docs/specs/dreamers-wrath.md",
+   "rva": "0x27110c0",
+   "stats": [
+    "active_skill_base_attack_time_override",
+    "cast_time_overrides_attack_duration",
+    "main_hand_base_weapon_attack_duration_ms"
+   ]
+  },
+  {
+   "source": "docs/specs/condition-derivations.md",
+   "rva": "0x26d1080",
+   "stats": [
+    "cold_damage_+%_per_cold_resistance_above_75"
+   ]
+  },
+  {
+   "source": "docs/specs/charges-economy.md (engine/charges2)",
+   "rva": "0x27d5fe0",
+   "stats": [
+    "maximum_rage",
+    "maximum_rage_+_while_wielding_axe",
+    "maximum_rage_is_doubled"
+   ]
+  },
+  {
+   "source": "docs/specs/charges-economy.md (engine/charges2)",
+   "rva": "0x27d6f10",
+   "stats": [
+    "virtual_rage_decay_speed_+%",
+    "no_inherent_rage_loss"
+   ]
+  },
+  {
+   "source": "docs/specs/charges-economy.md (engine/charges2)",
+   "rva": "0x27d6b00",
+   "stats": [
+    "rage_loss_delay_ms_+",
+    "rage_loss_delay_recovery_rate_+%"
+   ]
+  },
+  {
+   "source": "docs/specs/charges-economy.md (engine/charges2)",
+   "rva": "0x27bdeb0",
+   "stats": [
+    "rage_effect_+%"
+   ]
+  },
+  {
+   "source": "docs/specs/charges-economy.md (engine/charges2)",
+   "rva": "0x1046f0",
+   "stats": [
+    "attack_damage_+%_final_from_rage"
+   ]
+  },
+  {
+   "source": "docs/specs/charges-economy.md (engine/charges2)",
+   "rva": "0x27be0ea",
+   "stats": [
+    "base_gain_x_rage_on_hit",
+    "gain_x_rage_on_attack_hit",
+    "gain_x_rage_on_melee_hit"
+   ]
+  },
+  {
+   "source": "docs/specs/charges-economy.md (engine/charges2)",
+   "rva": "0x27d6e00",
+   "stats": [
+    "rage_decay_speed_+%_per_10_tribute"
+   ]
+  },
+  {
+   "source": "docs/specs/aura-effects.md (engine/aura-effects)",
+   "rva": "0x27d50e0",
+   "stats": [
+    "skill_reserves_X_life_permyriad_per_spirit_instead_of_spirit"
+   ]
+  },
+  {
+   "source": "docs/specs/aura-effects.md (engine/aura-effects)",
+   "rva": "0x276975c",
+   "stats": [
+    "reservation_efficiency_-2%_per_1"
+   ]
+  },
+  {
+   "source": "docs/specs/aura-effects.md (engine/aura-effects)",
+   "rva": "0x27680c0",
+   "stats": [
+    "tactician_spirit_reservation_+%_final_for_permanent_buffs"
+   ]
+  },
+  {
+   "source": "docs/specs/aura-effects.md (engine/aura-effects)",
+   "rva": "0x2797000",
+   "stats": [
+    "aura_effect_+%",
+    "non_curse_aura_effect_+%"
+   ]
+  },
+  {
+   "source": "docs/specs/aura-effects.md (engine/aura-effects)",
+   "rva": "0x27972e0",
+   "stats": [
+    "enduring_legacy_aura_effect_+%_final"
+   ]
+  },
+  {
+   "source": "docs/specs/curses-warcries.md (engine/curses)",
+   "rva": "0x1d985d0",
+   "stats": [
+    "warcry_monster_power_+%"
+   ]
+  }
+ ]
+}

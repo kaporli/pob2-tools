@@ -141,18 +141,18 @@ def rules_from_text(popups):
     bl, ig, po = popups["Bleeding"], popups["Ignite"], popups["Poison"]
     fl, wi = popups["Flammability"], popups["Withered"]
     out = {
-        "bleed_percent": _int(r"equal to (\d+)% of the \[Premitigation", bl, "bleed percent"),
-        "ignite_percent": _int(r"equal to (\d+)% of the \[Fire\]", ig, "ignite percent"),
-        "poison_percent": _int(r"equal to (\d+)% of the \[Premitigation\|Pre-mitigation\] \[Physical\] and", po, "poison percent"),
-        "bleed_duration_player": _int(r"lasts (\d+) seconds on players", bl, "bleed duration"),
-        "bleed_duration_other": _int(r"and (\d+) seconds on non-players", bl, "bleed duration"),
+        "bleed_percent": _int(r"(\d+)% of the \[Premitigation", bl, "bleed percent"),
+        "ignite_percent": _int(r"(\d+)% of the \[Fire\]", ig, "ignite percent"),
+        "poison_percent": _int(r"(\d+)% of the \[Premitigation", po, "poison percent"),
+        "bleed_duration_player": _int(r"(\d+) seconds on players", bl, "bleed duration"),
+        "bleed_duration_other": _int(r"(\d+) seconds on non-players", bl, "bleed duration"),
         "ignite_duration": _int(r"lasts for (\d+) seconds by default", ig, "ignite duration"),
         "poison_duration": _int(r"lasts (\d+) seconds by default", po, "poison duration"),
         "flammability_duration": _int(r"lasting (\d+) seconds by default", fl, "flammability duration"),
         "flammability_percent_per": _int(r"for every (\d+)% of the target's", fl, "flammability threshold share"),
         "withered_dot_taken_percent": _int(r"applies (\d+)% increased Damage Over Time Taken", wi, "withered percent"),
         "withered_max_stacks": _int(r"inflicted up to (\d+) times", wi, "withered stacks"),
-        "bleed_moving_extra_percent": _int(r"extra (\d+)% damage while the target is moving", bl, "bleed moving"),
+        "bleed_moving_extra_percent": _int(r"extra (\d+)% damage", bl, "bleed moving"),
         "debuffs_strongest_only": ("Unless otherwise stated" in popups["Debuff"] and "do not stack" in popups["Debuff"]
                                    and "strongest effect applies" in popups["Debuff"]),
     }

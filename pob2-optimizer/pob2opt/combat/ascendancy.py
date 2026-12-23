@@ -4,9 +4,9 @@
 and jewels. The plan feeds the existing models and holds no damage or survival model of its own:
 
 * hit: extra rows, an added base critical chance and more multipliers of the hit request (`Plan.rows`, `Plan.run`);
-* defence totals: the hooks `combat.defences.defences(asc=)` calls (`Plan.slot`, `Plan.base`, `Plan.per_life`, `Plan.resistances`);
-* mitigation and pools: a `RuledDefences` that `combat.incoming` reads, and changes to the enemy hit (`Plan.pools`);
-* time to death: damage taken later (`Plan.delayed`).
+* defence totals: the hooks `combat.defences.defences(asc=)` calls (`Plan.slot`, `Plan.base_life`, `Plan.per_life`, `Plan.resistances`);
+* mitigation: the #381 fields of `incoming.MitigatedDefences`, and changes to the enemy hit (`Plan.pools`, `Plan.enemy_hit`);
+* pools and time to death: a `PoolOrder` that `incoming.survival` applies (damage from Mana, bypass, damage taken later).
 
 Every stat the plan used is in `Plan.consumed`; a stat whose rule does not hold (body armour grants without a Normal body armour) stays
 unread. Rules, sources and model choices: docs/specs/ascendancy-rules.md.
@@ -18,7 +18,7 @@ import math
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from . import incoming, modifiers
+from . import client_rules, incoming, modifiers
 
 SUFFIX = "+ascendancy"
 READER = "ascendancy rules (opt-in, ClientScorer.ascendancy)"
@@ -48,7 +48,6 @@ RESERVED_LIFE = "life_reserved_by_stat_only_for_midnight_bargain_and_infernalist
 PER_LIFE = {"ascendancy_beidats_hand_energy_shield_+_per_X_maximum_life": "EnergyShield",
             "ascendancy_beidats_gaze_mana_+_per_X_maximum_life": "Mana"}
 BODY_ES_LIFE = "gain_%_life_from_body_es"
-DOUBLE_INHERENT = "gemling_double_basic_attribute_bonuses"
 DOUBLE_CHAOS = "chaos_damage_resistance_is_doubled"
 FIRE_SHARE = "modifiers_to_fire_resistance_also_apply_to_cold_lightning_resistance_at_%_value"
 FIRE_MAX = "modifiers_to_maximum_fire_resistance_apply_to_maximum_cold_and_lightning_resistance"
@@ -69,7 +68,6 @@ PHYSICAL_EVASION = "evasion_rating_also_reduces_physical_damage"
 SHIELD_ARMOUR = "current_energy_shield_%_as_physical_damage_reduction"
 DOUBLE_ARMOUR = "double_armour_effect"
 CAP_PHYSICAL = "maximum_physical_damage_reduction_is_50%"
-CAP_EVADE = "maximum_chance_to_evade_is_50%"
 FALLOFF = "enemy_hits_against_you_have_distance_based_accuracy_falloff"
 UNLUCKY_DAMAGE = "damage_taken_from_hits_is_unlucky"
 UNLUCKY_CRIT = "critical_chance_vs_self_is_unlucky"
@@ -83,6 +81,8 @@ MANA_WHILE_HIGHER = "hit_damage_remove_from_mana_before_life_while_mana_higher_t
 BYPASS, ETERNAL = "base_all_damage_bypass_energy_shield_%", "your_life_cannot_change_while_you_have_energy_shield"
 LATER_LESS, LATER = "chronomancer_damage_taken_+%_final", "chronomancer_take_%_of_hit_damage_4_seconds_after_being_hit"
 SPREAD = "lose_%_of_life_loss_over_4_seconds_instead"
+# A rule left unread when its node also has a stat no model reads: one side of a node is not scored alone.
+SIDED = {BYPASS: "regenerate_mana_equal_to_x%_of_life_per_minute"}
 LATER_S = 4  # the seconds in the names and the wording of LATER and SPREAD
 NO_CRIT_RED = "no_self_critical_strike_multiplier_if_red_support_count_highest"
 
@@ -98,27 +98,31 @@ LUCKY_PHYSICAL = "physical_damage_is_lucky"
 TAILWIND = "gain_tailwind_stack_on_skill_use"
 ARCANE_SURGE = "base_should_have_arcane_surge_from_stat"
 FOCUS_MORE, FOCUS_LIFE = "witchhunter_up_to_damage_+%_final_against_targets_with_missing_focus", "%_maximum_life_as_focus"
+HITS_TO_KILL, JADE_COUNT = "Hits to Kill", "Jade"  # `Build.counts`
 FOCUS_DRAIN = "drain_focus_%_of_damage_dealt_on_hit"
-GLANCING, PAIN, WILDSURGE = "keystone_glancing_blows", "keystone_pain_attunement", "keystone_wildsurge_incantation"
+PAIN, WILDSURGE = "keystone_pain_attunement", "keystone_wildsurge_incantation"
 
-MODELED = (*GRANTS, *ROWS, *TAKEN_AS, RESERVED_LIFE, "ascendancy_beidats_hand_energy_shield_+_per_X_maximum_life", BODY_ES_LIFE, DOUBLE_INHERENT,
+MODELED = (*GRANTS, *ROWS, *TAKEN_AS, RESERVED_LIFE, "ascendancy_beidats_hand_energy_shield_+_per_X_maximum_life", BODY_ES_LIFE,
            DOUBLE_CHAOS, FIRE_SHARE, FIRE_MAX, PER_AUGMENT, BODY_ARMOUR, EVASION_DOUBLED, EVASION_HALVED, SMALL, JEWELLERY, FOCUS, PHYLACTERY,
-           ELEMENTAL_EVASION, PHYSICAL_EVASION, SHIELD_ARMOUR, DOUBLE_ARMOUR, CAP_PHYSICAL, CAP_EVADE, UNLUCKY_DAMAGE, UNLUCKY_CRIT, JADE,
-           JADE_MAX, ADAPT, ADAPT_MAX, ADAPT_TIME, ADAPT_DOUBLE, ELEMENTAL_TAKEN, MANA_FIRST, MANA_FIRST_ELEMENTAL,
-           MANA_WHILE_HIGHER, BYPASS, ETERNAL, LATER_LESS, LATER, SPREAD, *PER_LINKED, WEAPON_ACCURACY, EXCESS_CRIT, SPELL_CRIT, INEVITABLE,
-           LUCKY_PHYSICAL, FOCUS_MORE, FOCUS_LIFE, FOCUS_DRAIN)
+           ELEMENTAL_EVASION, PHYSICAL_EVASION, SHIELD_ARMOUR, DOUBLE_ARMOUR, CAP_PHYSICAL, UNLUCKY_DAMAGE, UNLUCKY_CRIT,
+           MANA_FIRST, MANA_FIRST_ELEMENTAL, MANA_WHILE_HIGHER, LATER, *PER_LINKED, WEAPON_ACCURACY, EXCESS_CRIT, SPELL_CRIT, INEVITABLE,
+           LUCKY_PHYSICAL)
 DECLARED = {**{s: "the socketed support gems of the other skills are declared (Build.counts '<Colour> Support Gem Socketed')"
                for s in (*MAX_PER_SUPPORT, NO_CRIT_RED)},
             FALLOFF: "the distance to the enemy is declared (Build.distance)",
+            **{s: "the hits that kill the enemy are declared (Build.counts 'Hits to Kill'); without them the stat is not read"
+               for s in (FOCUS_MORE, FOCUS_LIFE, FOCUS_DRAIN)},
+            **{s: "the stacks are declared (Build.counts 'Jade'); without them the maximum is taken and shown in the score" for s in (JADE, JADE_MAX)},
             PAIN: "its more damage needs the Low Life condition declared; the enemy's critical damage bonus is always read"}
 PARTIAL = {
+    **{s: "read for hits; the damage over time it also names is not read with them"
+       for s in (ADAPT, ADAPT_MAX, ADAPT_TIME, ADAPT_DOUBLE, ELEMENTAL_TAKEN, BYPASS, ETERNAL, LATER_LESS, SPREAD)},
     "ascendancy_beidats_gaze_mana_+_per_X_maximum_life": "Mana is in the score only when damage is taken from Mana or with the opt-in mana model",
     NORMAL_ONLY: "a legality check: a build with another body armour is refused, no number uses it",
     ADAPT_GAIN: "only turns the adaptation rule on",
     JADE_TIME: "Jade is taken at its maximum, the time to build it up is not in the score",
     TAILWIND: "skill speed and Evasion are read; movement speed and prevented deflected damage are not",
     ARCANE_SURGE: "the cast speed is read; the Mana regeneration is not",
-    GLANCING: "the unlucky evade is read; the lucky deflect needs the opt-in defence stats",
     WILDSURGE: "read only for the damage of Storm and Plant spells; their duration and cost are not read",
 }
 GATE = "ascendancy_shaman_gain_additional_socketable_mods"  # not read by a plan: `modifiers.collect` reads it with a socketables snapshot
@@ -127,8 +131,8 @@ VOCAB = tuple(dict.fromkeys((*MODELED, *DECLARED, *PARTIAL)))
 
 
 def claims():
-    """{stat id: reader} of the stats that change a score: those a plan reads, and the gate of the Bonded lines."""
-    return {**{s: READER for s in MODELED}, GATE: GATE_READER}
+    """{stat id: reader} of the stats that change a score: those a plan reads."""
+    return {s: READER for s in MODELED}
 
 
 def declared_claims():
@@ -137,27 +141,28 @@ def declared_claims():
 
 
 def partial_claims():
-    return {s: (READER, why) for s, why in PARTIAL.items()}
+    return {**{s: (READER, why) for s, why in PARTIAL.items()}, GATE: (GATE_READER, "needs the opt-in socketables")}
 
 
-@dataclass(frozen=True)
-class RuledDefences(incoming.MitigatedDefences):
-    """`MitigatedDefences` with the rules `incoming.taken_per_hit` reads. Every default changes nothing."""
-
-    ruled: bool = True
-    armour_factor: float = 1      # armour counts this many times in every reduction from armour
-    physical_rating: float = 0    # rating added to the armour against physical damage
-    elemental_rating: float = 0   # rating that reduces fire, cold and lightning as armour does
-    armour_chaos: float = 0       # percent of the armour that also reduces chaos damage
-    physical_cap: float = 100     # maximum physical damage reduction, when below the client's
-    evade_cap: float = 100
-    evade_unlucky: bool = False
-    deflect_lucky: bool = False
+RULED = ("armour_factor", "physical_rating", "elemental_rating", "armour_chaos", "physical_cap", "order")  # fields of `MitigatedDefences`
 
 
 def _ruled(pools, **fields):
     held = {f.name: getattr(pools, f.name) for f in dataclasses.fields(pools)}
-    return RuledDefences(**{**held, **fields})
+    return incoming.MitigatedDefences(**{**held, **fields})
+
+
+def unit_claim(status, reader, reason, mod_id="", stats=()):
+    """The claim of one coverage unit: a stat this module reads, on the mod `mod_id` or on a node with all its `stats`."""
+    if reader != READER or status == "missing":
+        return status, reader, reason
+    if mod_id.startswith("soulcore:"):
+        return "partial", reader, "on an augment it also needs the opt-in socketables"
+    if mod_id.startswith(REFUSED_MODS):
+        return "missing", "", "a radius or Conqueror jewel mod: the scorer refuses the jewel"
+    if any(mine in stats and other in stats for mine, other in SIDED.items()):
+        return "missing", "", "its node also has a stat no model reads: one side is not scored alone"
+    return status, reader, reason
 
 
 def row(stat, name, kind, value):
@@ -180,16 +185,21 @@ def tailwind_stacks(uses_per_s, hits_per_s, maximum):
     return total / span
 
 
-def concentration_factor(more, life_share, drain=100):
-    """Mean damage multiplier over a target's whole life. The multiplier grows with the Concentration already removed, from 1 to
-    1 + more / 100, and Concentration is `life_share` percent of maximum life, removed at `drain` percent of the damage dealt.
-    Solving dx/dn = 1 + m min(x / c, 1) for the hits to deal the life x = 1 gives n = (c / m) ln(1 + m) + (1 - c) / (1 + m)."""
-    m, c = more / 100, life_share / drain
-    if m <= 0 or c <= 0:
-        return 1 + max(m, 0)
-    if c >= 1:
-        return 1 / (c / m * math.log(1 + m / c))
-    return 1 / (c / m * math.log(1 + m) + (1 - c) / (1 + m))
+def concentration_factor(more, life_share, drain=100, hits=1):
+    """Mean damage multiplier of the `hits` equal hits that kill a target. A hit's multiplier grows with the Concentration the hits before it
+    removed, from 1 to 1 + more / 100. Concentration is `life_share` percent of maximum life, removed at `drain` percent of the damage dealt."""
+    m, c = max(more, 0) / 100, life_share / max(drain, 1)
+
+    def dealt(base):
+        total = 0.0
+        for _ in range(hits):
+            total += base * (1 + m * (min(total / c, 1) if c > 0 else 1))
+        return total
+    low, high = 1 / (hits * (1 + m)), 1 / hits  # the share of the target's life one hit deals without the rule
+    for _ in range(60):
+        mid = (low + high) / 2
+        low, high = (mid, high) if dealt(mid) < 1 else (low, mid)
+    return 1 / (hits * high)
 
 
 def inevitable(chance, multiplier, less):
@@ -215,6 +225,64 @@ def later(time, share, seconds, spread):
     return early if early <= seconds else time + share * seconds
 
 
+@dataclass(frozen=True)
+class PoolOrder:
+    """Which pool a hit takes from and when, for the hits-to-die count of `incoming.survival`. A timeline (flasks, leech, recovery, damage over
+    time) runs on the real pools and reads its own stats, so no pool counts twice."""
+
+    mana: int = 0
+    mana_first: int = 0             # percent of the damage to Life taken from Mana first
+    mana_first_elemental: int = 0   # the same for elemental damage, `mana_first` included
+    mana_while_higher: bool = False
+    bypass: int = 0                 # percent that goes around Energy Shield
+    eternal: bool = False           # Life cannot change while there is Energy Shield
+    now: float = 1                  # factor on the damage taken at once
+    after: float = 0                # share of the hit taken LATER_S later
+    spread: float = 0               # share of the Life loss taken evenly over LATER_S
+
+    def counted(self, pools, hit, rules):
+        """The pools an unchanged order would need to last as long."""
+        inc = incoming.taken_per_hit(pools, hit, rules=rules)
+        dealt = {k: v * inc.damage_chance / 100 for k, v in inc.taken.items()}
+        total = sum(dealt.values())
+        life, shield = pools.life, pools.energy_shield
+        if not total:
+            return pools
+        share = self.bypass / 100
+        eternal = self.eternal and shield > 0
+        if share and shield > 0:
+            if eternal:
+                shield = shield / (1 - share) if share < 1 else shield  # what bypasses finds a Life that cannot change
+            else:
+                shield = min(shield, max(life / share - life, 0))  # Life runs out first when the bypassing share exceeds it
+        if eternal:
+            per_hit = total + dealt["chaos"] * (incoming.CHAOS_ES_MULTIPLIER - 1)
+            shield = math.ceil(shield / per_hit - 1e-9) * per_hit  # the rest of the hit that empties it does not reach Life
+        if self.mana_while_higher:
+            life += self.mana  # the higher pool pays, so both are empty at death
+        elif self.mana:
+            part = sum(v * min(max(self.mana_first_elemental if k in ELEMENTS else self.mana_first, 0), 100) / 100
+                       for k, v in dealt.items()) / total
+            life = min(life / (1 - part) if part < 1 else math.inf, life + self.mana)
+        return replace(pools, life=max(math.floor(life + 1e-9), 1), energy_shield=math.floor(shield + 1e-9))
+
+    def survival(self, pools, hit, window_s, rules):
+        """`incoming.survival` of pools without an order, with this one."""
+        pools = self.counted(pools, hit, rules)
+        s = incoming.survival(pools, hit, window_s, rules=rules)
+        time = s.time_to_death
+        if self.after:
+            time = later(time / (self.now + self.after), self.after / (self.now + self.after), LATER_S, False)
+        if self.spread:
+            life = pools.life / (pools.life + pools.energy_shield)  # only the loss of Life is spread, not that of Energy Shield
+            time = time * (1 - life) + later(time * life, self.spread, LATER_S, True) if time != math.inf else time
+        if time == s.time_to_death:
+            return s
+        factor = time / s.time_to_death
+        return replace(s, hits=s.hits * factor, total_hits=s.total_hits * factor, ehp=s.ehp * factor, time_to_death=time,
+                       dies_before=time < window_s)
+
+
 class Plan:
     """The rules of one build. `refused`: reasons the build is not legal under them."""
 
@@ -228,6 +296,7 @@ class Plan:
             if stat in _KNOWN:
                 self.raw.setdefault(stat, []).append((source, value))
         self.consumed, self.report = [], {}
+        self.counts = dict(counts)
         s = scorer
         got = modifiers.collect(s.passives, s.gear, s.weapons, tuple(build.nodes), tuple(build.items), scope="all", jewels=tuple(build.jewels),
                                 jewel_index=s.replay.jewel_index, **modifiers.options_of(s.passives, build.class_name, build.ascendancy))
@@ -239,9 +308,9 @@ class Plan:
                 self.raw.setdefault(r["stat"], []).append((r["source"], r["value"]))  # `raw_stats` does not list socketed augments
             self.names.setdefault(key, set()).add(r["name"])
         self.items = {it["slot"]: it for it in build.items}
-        self.body_es = 0
+        self.body_es = self.focus_es = 0
         self.refused = []
-        self.counts = dict(counts)
+        self._leave(got.rows)
         self.sockets = self._sockets()
         if any(r["source"].endswith(":bonded") for r in got.rows):  # the gate let a Bonded line in: it is read
             self.consumed += [(src, stat, value) for src, stat, value in self.all_raw if stat == GATE]
@@ -249,6 +318,20 @@ class Plan:
             self.refused.append("only a Normal body armour may be worn")
         self.defence_rows = self._defence_rows()
         self.hit_rows = self._hit_rows()
+
+    def _leave(self, rows):
+        """Leave out what another reader applies or what is one side of a node. A row whose condition holds or whose count is known
+        (declared by the build, the equipment counts, the uptime score) is applied by the hit and the defences, so the plan does not add it
+        again."""
+        gone = {(r["source"], r["stat"]) for r in rows if r["stat"] in _KNOWN and r.get("requires")
+                and not modifiers.resolve(r, self.conditions, self.counts)[0]}
+        for source, stat, _ in self.all_raw:
+            if stat in SIDED.values():
+                gone |= {(source, mine) for mine, other in SIDED.items() if other == stat}
+        for stat in list(self.raw):
+            self.raw[stat] = [(src, v) for src, v in self.raw[stat] if (src, stat) not in gone]
+            if not self.raw[stat]:
+                del self.raw[stat]
 
     # reading -----------------------------------------------------------------------------------------------------------
 
@@ -276,7 +359,8 @@ class Plan:
         own = {c: sum(self.snap["support_colours"].get(s) == c for s, _ in self.build.supports) for c in COLOURS}
         self.linked = dict(own)
         for c in COLOURS:
-            own[c] = max(own[c], self.counts.pop(f"{c.capitalize()} Support Gem Socketed", 0))
+            word = f"{c.capitalize()} Support Gem Socketed"  # with "per": the equipment counts' wording, which other rows read too
+            own[c] = max(own[c], self.counts.pop(word, 0), self.counts.get("per " + word, 0))
         return own
 
     def highest(self, colour):
@@ -340,15 +424,10 @@ class Plan:
 
     # defence totals (combat.defences) ----------------------------------------------------------------------------------
 
-    @property
-    def inherent(self):
-        """Factor on the inherent bonuses of Strength, Dexterity and Intelligence."""
-        return 2 if self.has(DOUBLE_INHERENT) and self.total(DOUBLE_INHERENT) else 1
-
     def slot(self, name, slot, value):
         """One defence of one worn armour piece."""
-        if slot == "Weapon 2" and self.has(FOCUS) and self._is_focus():
-            value = value * (100 + self.total(FOCUS)) / 100
+        if name == "EnergyShield" and slot == "Weapon 2" and self.has(FOCUS) and self._is_focus():
+            self.focus_es = value * self.total(FOCUS) / 100
         if name == "EnergyShield" and slot == "Body Armour":
             self.body_es = value
         if name == "Armour" and slot == "Body Armour" and self.has(BODY_ARMOUR):
@@ -358,6 +437,10 @@ class Plan:
         if name == "Evasion" and slot in ("Helmet", "Gloves", "Boots") and self.has(EVASION_DOUBLED) and self.total(EVASION_DOUBLED):
             return value * 2
         return value
+
+    def focus_shield(self):
+        """Energy Shield the effect of the Focus adds: the client sums it with the increases of Energy Shield, on the Focus alone."""
+        return self.focus_es
 
     def _is_focus(self):
         return is_focus(self.items, self.scorer.armour)
@@ -404,10 +487,12 @@ class Plan:
         """The replay result of the request with the rules. `run(request)` replays it; `defence_totals()` gives the defence
         totals of the build with the rules, `defence_totals(None)` those without. Rules that need a number of the hit itself read it from the run before."""
         rows = list(self.hit_rows)
-        if "Attack" in self.tags() and (self.inherent == 2 or any(r["name"] == "Dex" for r in self.defence_rows)):
-            # the replay reads the inherent accuracy of Dexterity from the nodes and items; the rules' part comes on top
-            dex = self.inherent * defence_totals()["attributes"]["Dex"] - defence_totals(None)["attributes"]["Dex"]
-            rows.append(row(DOUBLE_INHERENT, "Accuracy", "BASE", math.floor(self.scorer.index.unsourced["accuracy_per_dexterity"] * dex)))
+        if "Attack" in self.tags() and any(r["name"] in ("Str", "Dex") for r in self.defence_rows):
+            # the replay reads the inherent accuracy of the attributes from the nodes and items; the rules' part comes on top
+            held = {st for _, st, v in self.all_raw if v and st in client_rules.INHERENT}
+            on, off = (client_rules.accuracy_points(defence_totals(*a)["attributes"], held) for a in ((), (None,)))
+            if on != off:
+                rows.append(row("attributes", "Accuracy", "BASE", math.floor(self.scorer.index.unsourced["accuracy_per_dexterity"] * (on - off))))
         request = replace(request, extra_rows=tuple(request.extra_rows) + tuple(rows))
         if self.has(INEVITABLE):
             request = replace(request, crit_reroll_less=-self.total(INEVITABLE))
@@ -438,6 +523,7 @@ class Plan:
         stacks = math.floor(tailwind_stacks(uses, landing, self.numbers["tailwind"]["maximum"]) + 1e-9)
         self.total(TAILWIND)
         self.report["tailwind_stacks"] = stacks
+        self.assume("tailwind", "the mean between two hits taken, whole stacks")
         if stacks:
             self.defence_rows = self.defence_rows + [row(TAILWIND, "Evasion", "INC", stacks * self.numbers["tailwind"]["evasion"])]
         return stacks
@@ -470,8 +556,9 @@ class Plan:
             for name, lo, hi in b.ranges:
                 if name == "physical" and hi:
                     out.append(((Fraction(2, 3) * (lo + 2 * hi) / (lo + hi) - 1) * 100, ("physical",)))
-        if self.has(FOCUS_MORE) and self.has(FOCUS_LIFE) and self.has(FOCUS_DRAIN):
-            factor = concentration_factor(self.total(FOCUS_MORE), self.total(FOCUS_LIFE), self.total(FOCUS_DRAIN))
+        hits = self.counts.get(HITS_TO_KILL)
+        if hits and self.has(FOCUS_MORE) and self.has(FOCUS_LIFE) and self.has(FOCUS_DRAIN):
+            factor = concentration_factor(self.total(FOCUS_MORE), self.total(FOCUS_LIFE), self.total(FOCUS_DRAIN), int(hits))
             self.report["concentration_factor"] = round(factor, 6)
             out.append((Fraction(round(factor * 10 ** 6) - 10 ** 6, 10 ** 4), None))
         if self.has(WILDSURGE) and "Spell" in tags and ("Storm" in tags or "Plant" in tags):
@@ -488,6 +575,8 @@ class Plan:
         if self.has(UNLUCKY_DAMAGE) and self.total(UNLUCKY_DAMAGE):
             # two rolls of a uniform range, the lower used: the mean falls by a third of the half-width
             keep = 1 - self.snap["monster_damage_spread_pct"] / 300
+            self.report["unlucky_damage_factor"] = round(keep, 6)
+            self.assume("unlucky_damage", f"{self.snap['monster_damage_spread_pct']} percent damage spread, the one most monsters have")
             hit = replace(hit, reduced_pct=100 - (100 - hit.reduced_pct) * keep)
         if self.has(UNLUCKY_CRIT) and self.total(UNLUCKY_CRIT):
             hit = replace(hit, crit_chance=hit.crit_chance ** 2 / 100)
@@ -505,8 +594,7 @@ class Plan:
         return hit if bonus == hit.crit_bonus else replace(hit, crit_bonus=bonus)
 
     def pools(self, pools, d, hit, flags):
-        """The pools the enemy hit meets: a `RuledDefences` when a rule changes them."""
-        rules = self.scorer.rules
+        """The pools the enemy hit meets: `MitigatedDefences` when a rule changes them."""
         fields = {}
         read = {(src, name) for src, name, _, _ in d["applied"]}
         shift = {k: dict(v) for k, v in getattr(pools, "taken_as", ())}
@@ -528,30 +616,33 @@ class Plan:
             fields["armour_factor"] = 2
         if self.has(CAP_PHYSICAL) and self.total(CAP_PHYSICAL):
             fields["physical_cap"] = 50
-        if self.has(CAP_EVADE) and self.total(CAP_EVADE):
-            fields["evade_cap"] = 50
-        if self.has(GLANCING) and self.total(GLANCING):
-            fields.update(evade_unlucky=True, deflect_lucky=True)
-        rating = 0
+        rating, order = 0, self.order(d)
         if self.has(PHYSICAL_EVASION) and self.total(PHYSICAL_EVASION):
             rating += pools.evasion
         if self.has(SHIELD_ARMOUR) and pools.energy_shield:
             # current Energy Shield falls from full to 0 while it takes damage and is 0 for the rest of the life pool
-            mean = pools.energy_shield / 2 * pools.energy_shield / (pools.energy_shield + pools.life)
+            # (with the Mana a rule puts before Life).
+            other = pools.life + (0 if order is None else order.mana)
+            mean = pools.energy_shield / 2 * pools.energy_shield / (pools.energy_shield + other)
+            self.report["energy_shield_as_armour"] = incoming.pob_round(mean * self.total(SHIELD_ARMOUR) / 100)
+            self.assume("energy_shield_as_armour", "the mean current Energy Shield until death, no recharge")
             rating += incoming.pob_round(mean * self.total(SHIELD_ARMOUR) / 100)
         if rating:
             fields["physical_rating"] = rating
         if self.has(ELEMENTAL_EVASION):
             fields["elemental_rating"] = incoming.pob_round(pools.evasion * min(max(self.total(ELEMENTAL_EVASION), 0), 100) / 100)
         if self.has(JADE) and self.has(JADE_MAX):
-            stacks = min(self.total(JADE_MAX), self.numbers["jade"]["maximum"])  # one a second, never lost to a hit: at the maximum
+            stacks = min(self.total(JADE_MAX), self.numbers["jade"]["maximum"], self.counts.get(JADE_COUNT, math.inf))
+            self.report["jade_stacks"] = stacks
+            if JADE_COUNT not in self.counts:
+                self.assume("jade", "at its maximum: one stack a second, not lost to a hit")
             fields["reduction"] = min(getattr(pools, "reduction", 0) + self.total(JADE) * stacks, 100)
         out = _ruled(pools, **fields) if fields else pools
         more = self._taken(out, hit)
         if more:
             taken = dict(getattr(out, "taken", ()))
             out = _ruled(out, taken=tuple((k, taken.get(k, 1) * more.get(k, 1)) for k in incoming.TYPES if k in taken or k in more))
-        return self._pool_order(out, d, hit, flags, rules)
+        return out if order is None else _ruled(out, order=order)
 
     def _taken(self, pools, hit):
         """{damage type: factor} of the damage taken rules."""
@@ -565,60 +656,49 @@ class Plan:
                 most = self.total(ADAPT_MAX)
                 if self.has(ADAPT_TIME):
                     landing = (hit.hit_rate or 0) * (1 - incoming.taken_per_hit(pools, hit, rules=self.scorer.rules).evade_chance / 100)
-                    most = min(most, math.floor(landing * self.total(ADAPT_TIME) / 1000 + 1e-9))
+                    most = min(most, landing * self.total(ADAPT_TIME) / 1000)  # the mean count, not whole stacks
                 self.total(ADAPT_GAIN)
                 each = self.total(ADAPT) * (2 if self.has(ADAPT_DOUBLE) and self.total(ADAPT_DOUBLE) else 1)
-                self.report["adaptations"] = {"type": kind, "count": most}
+                self.report["adaptations"] = {"type": kind, "count": round(float(most), 6)}
+                self.assume("adaptations", "at their steady state from the first hit")
                 out[kind] = out.get(kind, 1) * max(1 + each * most / 100, 0)
         return out
 
-    def _pool_order(self, pools, d, hit, flags, rules):
-        """Which pool a hit takes from, as the pools an unchanged order would need to last as long."""
-        inc = incoming.taken_per_hit(pools, hit, rules=rules)
-        dealt = {k: v * inc.damage_chance / 100 for k, v in inc.taken.items()}
-        total = sum(dealt.values())
-        if not total:
-            return pools
-        life, shield = pools.life, pools.energy_shield
-        eternal = self.has(ETERNAL) and self.total(ETERNAL) and shield > 0
-        if self.has(BYPASS) and shield > 0:
-            share = min(max(self.total(BYPASS), 0), 100) / 100
-            if eternal:
-                shield = shield / (1 - share) if share < 1 else shield  # what bypasses finds a Life that cannot change
-            elif share:
-                shield = min(shield, max(life / share - life, 0))  # Life runs out first when the bypassing share exceeds it
-        if eternal:
-            per_hit = total + dealt["chaos"] * (incoming.CHAOS_ES_MULTIPLIER - 1)
-            shield = math.ceil(shield / per_hit - 1e-9) * per_hit  # the rest of the hit that empties it does not reach Life
-        if not pools.mana_share and d["Mana"] > 0:
+    def order(self, d):
+        """The `PoolOrder` of the build, or None. Mind Over Matter already takes all damage from Mana, so no Mana rule joins it."""
+        fields = {}
+        if self.has(ETERNAL) and self.total(ETERNAL):
+            fields["eternal"] = True
+        if self.has(BYPASS):
+            fields["bypass"] = min(max(self.total(BYPASS), 0), 100)
+        if d["Mana"] > 0 and "damage_from_mana_first" not in d.get("keystones", {}).get("flags", ()):
             if self.has(MANA_WHILE_HIGHER) and self.total(MANA_WHILE_HIGHER):
-                life += d["Mana"]  # the higher pool pays, so both are empty at death
+                fields.update(mana=d["Mana"], mana_while_higher=True)
             elif self.has(MANA_FIRST) or self.has(MANA_FIRST_ELEMENTAL):
                 base = self.total(MANA_FIRST) if self.has(MANA_FIRST) else 0
-                elemental = base + (self.total(MANA_FIRST_ELEMENTAL) if self.has(MANA_FIRST_ELEMENTAL) else 0)
-                share = sum(v * min(max(elemental if k in ELEMENTS else base, 0), 100) / 100 for k, v in dealt.items()) / total
-                life = min(life / (1 - share) if share < 1 else math.inf, life + d["Mana"])
-        life, shield = max(math.floor(life + 1e-9), 1), math.floor(shield + 1e-9)
-        if (life, shield) == (pools.life, pools.energy_shield):
-            return pools
-        self.report["effective_pools"] = {"life": life, "energy_shield": shield}
-        return replace(pools, life=life, energy_shield=shield)
-
-    def delayed(self, s, hit, window_s):
-        """The `Survival` with the damage that is taken later."""
-        time = s.time_to_death
+                more = self.total(MANA_FIRST_ELEMENTAL) if self.has(MANA_FIRST_ELEMENTAL) else 0
+                fields.update(mana=d["Mana"], mana_first=base, mana_first_elemental=base + more)
         if self.has(LATER) and self.has(LATER_LESS):
-            # less damage now and the same share of the hit after the delay
-            now, after = 1 + self.total(LATER_LESS) / 100, self.total(LATER) / 100
-            time = later(time / (now + after), after / (now + after), LATER_S, False)
+            fields.update(now=1 + self.total(LATER_LESS) / 100, after=self.total(LATER) / 100)
         if self.has(SPREAD):
-            time = later(time, self.total(SPREAD) / 100, LATER_S, True)
-        if time == s.time_to_death:
-            return s
-        factor = time / s.time_to_death
-        self.report["delayed_damage_factor"] = float(f"{factor:.9g}")
-        return replace(s, hits=s.hits * factor, total_hits=s.total_hits * factor, ehp=s.ehp * factor, time_to_death=time,
-                       dies_before=time < window_s)
+            fields["spread"] = self.total(SPREAD) / 100
+        return PoolOrder(**fields) if fields else None
+
+    def describe(self, pools, hit, s):
+        """Record in the report what the pool order did to the `Survival` s."""
+        if getattr(pools, "order", None) is None:
+            return
+        plain = replace(pools, order=None)
+        counted = pools.order.counted(plain, hit, self.scorer.rules)
+        if (counted.life, counted.energy_shield) != (pools.life, pools.energy_shield):
+            self.report["effective_pools"] = {"life": counted.life, "energy_shield": counted.energy_shield}
+        time = incoming.survival(counted, hit, 1, rules=self.scorer.rules).time_to_death
+        if s.time_to_death != time:
+            self.report["delayed_damage_factor"] = float(f"{s.time_to_death / time:.9g}")
+            self.assume("delayed_damage", "taken as a constant rate, not single hits")
+
+    def assume(self, name, text):
+        self.report.setdefault("assumptions", {})[name] = text
 
     # coverage ----------------------------------------------------------------------------------------------------------
 
@@ -644,6 +724,7 @@ class Plan:
 
 
 FALLOFF_FROM_M, FALLOFF_OVER_M, FALLOFF_PCT = 2, 10, -90  # executable constants (docs/specs/ascendancy-rules.md)
+REFUSED_MODS = ("JewelRadius", "Conqueror")
 LOW_LIFE = frozenset({"while on Low Life", "on Low Life"})
 _KNOWN = frozenset(VOCAB)
 

@@ -1,0 +1,380 @@
+{
+ "build": 27491293,
+ "source": "stat index of the executable (#374): status and the functions that read each stat, RVAs",
+ "stats": {
+  "additional_ballista_totems_allowed": {
+   "functions": [
+    "0x276be50"
+   ],
+   "index": 19436,
+   "status": "read in code"
+  },
+  "ascendency_tactician_totem_skill_speed_+%_final": {
+   "functions": [
+    "0x2802d80"
+   ],
+   "index": 21105,
+   "status": "read in code"
+  },
+  "ballista_attack_speed_+%": {
+   "functions": [
+    "0x270bb70"
+   ],
+   "index": 23099,
+   "status": "read in code"
+  },
+  "ballista_critical_damage_+%": {
+   "functions": [
+    "0x274a030"
+   ],
+   "index": 23101,
+   "status": "read in code"
+  },
+  "ballista_damage_+%": {
+   "functions": [
+    "0x26b0100"
+   ],
+   "index": 23100,
+   "status": "read in code"
+  },
+  "banner_duration_+%": {
+   "functions": [
+    "0x27313e0"
+   ],
+   "index": 19215,
+   "status": "read in code"
+  },
+  "banners_gain_X_glory_per_second": {
+   "functions": [
+    "0x2825220"
+   ],
+   "index": 23150,
+   "status": "read in code"
+  },
+  "base_number_of_additional_traps_to_attempt_to_throw": {
+   "functions": [
+    "0x282f5e0"
+   ],
+   "index": 29224,
+   "status": "read in code"
+  },
+  "base_number_of_traps_allowed": {
+   "functions": [
+    "0x276c580"
+   ],
+   "index": 880,
+   "status": "read in code"
+  },
+  "damage_+%_final_per_totem_in_radius_from_support_greatwood": {
+   "functions": [
+    "0x26b47a0"
+   ],
+   "index": 20799,
+   "status": "read in code"
+  },
+  "display_statset_no_hit_damage": {
+   "functions": [],
+   "index": 19711,
+   "status": "no reference found"
+  },
+  "glory_generated_from_unique_monsters_+%_final": {
+   "functions": [],
+   "index": 29258,
+   "status": "no reference found"
+  },
+  "glory_generation_+%": {
+   "functions": [
+    "0x2823a60"
+   ],
+   "index": 22452,
+   "status": "read in code"
+  },
+  "glory_generation_+%_for_banners": {
+   "functions": [
+    "0x2823a60"
+   ],
+   "index": 22453,
+   "status": "read in code"
+  },
+  "hazard_damage_+%": {
+   "functions": [
+    "0x26b0100"
+   ],
+   "index": 21231,
+   "status": "read in code"
+  },
+  "hazard_rearm_surpassing_%_chance": {
+   "functions": [
+    "0x1ed19e0"
+   ],
+   "index": 21058,
+   "status": "read in code"
+  },
+  "hazards_cant_trigger_x_seconds_after_creation": {
+   "functions": [
+    "0x1ed1980"
+   ],
+   "index": 23352,
+   "status": "read in code"
+  },
+  "number_of_additional_totems_allowed": {
+   "functions": [
+    "0x276be50"
+   ],
+   "index": 952,
+   "status": "read in code"
+  },
+  "number_of_additional_traps_allowed": {
+   "functions": [
+    "0x276c580"
+   ],
+   "index": 950,
+   "status": "read in code"
+  },
+  "number_of_totems_allowed_is_1": {
+   "functions": [
+    "0x276c360"
+   ],
+   "index": 20790,
+   "status": "read in code"
+  },
+  "on_banner_expiry_recover_%_of_required_glory": {
+   "functions": [],
+   "index": 19219,
+   "status": "no reference found"
+  },
+  "placing_traps_cooldown_recovery_+%": {
+   "functions": [
+    "0x2793f50"
+   ],
+   "index": 3531,
+   "status": "read in code"
+  },
+  "skill_detonation_time_+%": {
+   "functions": [
+    "0x28221e0"
+   ],
+   "index": 21665,
+   "status": "read in code"
+  },
+  "summon_totem_cast_speed_+%": {
+   "functions": [
+    "0x2803ae0"
+   ],
+   "index": 1329,
+   "status": "read in code"
+  },
+  "support_glory_required_+%_final": {
+   "functions": [
+    "0x27c0b70"
+   ],
+   "index": 23174,
+   "status": "read in code"
+  },
+  "support_greatwood_maximum_life_+%_final": {
+   "functions": [],
+   "index": 20800,
+   "status": "no reference found"
+  },
+  "support_greatwood_maximum_number_of_active_totems_in_radius_for_effects": {
+   "functions": [],
+   "index": 20795,
+   "status": "no reference found"
+  },
+  "support_splinter_totem_X_times": {
+   "functions": [
+    "0x1c2d710",
+    "0x1c2df20",
+    "0x1c2e110",
+    "0x1c60570"
+   ],
+   "index": 24261,
+   "status": "read in code"
+  },
+  "support_splinter_totem_damage_+%_final_each_splinter": {
+   "functions": [
+    "0x1d79e40"
+   ],
+   "index": 24264,
+   "status": "read in code"
+  },
+  "support_splinter_totem_splinter_after_X_actions": {
+   "functions": [
+    "0x1c2d710"
+   ],
+   "index": 24262,
+   "status": "read in code"
+  },
+  "support_totem_life_+%_final": {
+   "functions": [],
+   "index": 22338,
+   "status": "no reference found"
+  },
+  "totem_additional_physical_damage_reduction_%": {
+   "functions": [],
+   "index": 1811,
+   "status": "no reference found"
+  },
+  "totem_chaos_resistance_%": {
+   "functions": [],
+   "index": 10595,
+   "status": "no reference found"
+  },
+  "totem_damage_+%": {
+   "functions": [
+    "0x26ae760"
+   ],
+   "index": 1771,
+   "status": "read in code"
+  },
+  "totem_duration_+%": {
+   "functions": [
+    "0x2732ff0",
+    "0x276b430"
+   ],
+   "index": 421,
+   "status": "read in code"
+  },
+  "totem_elemental_resistance_%": {
+   "functions": [
+    "0x2783610",
+    "0x27836c0",
+    "0x2783770"
+   ],
+   "index": 1810,
+   "status": "read in code"
+  },
+  "totem_life_+%": {
+   "functions": [
+    "0x22be720",
+    "0x276e0b0"
+   ],
+   "index": 162,
+   "status": "read in code"
+  },
+  "totem_maximum_all_elemental_resistances_%": {
+   "functions": [],
+   "index": 22064,
+   "status": "no reference found"
+  },
+  "totem_skill_attack_speed_+%": {
+   "functions": [
+    "0x270bb70"
+   ],
+   "index": 1813,
+   "status": "read in code"
+  },
+  "totem_skill_cast_speed_+%": {
+   "functions": [
+    "0x2712150"
+   ],
+   "index": 1812,
+   "status": "read in code"
+  },
+  "totem_skill_gem_level_+": {
+   "functions": [],
+   "index": 9811,
+   "status": "no reference found"
+  },
+  "totem_skill_skill_speed_+%_from_totem_current_lifetime_cap": {
+   "functions": [
+    "0x1d86a00"
+   ],
+   "index": 27670,
+   "status": "read in code"
+  },
+  "totem_skill_skill_speed_+%_per_second_of_totem_current_lifetime_up_to_cap": {
+   "functions": [
+    "0x1d86a00"
+   ],
+   "index": 27669,
+   "status": "read in code"
+  },
+  "totems_attack_speed_+%_per_active_totem": {
+   "functions": [
+    "0x270c560"
+   ],
+   "index": 4415,
+   "status": "read in code"
+  },
+  "totems_regenerate_%_life_per_minute": {
+   "functions": [],
+   "index": 11883,
+   "status": "no reference found"
+  },
+  "totems_spells_cast_speed_+%_per_active_totem": {
+   "functions": [
+    "0x2712150"
+   ],
+   "index": 4374,
+   "status": "read in code"
+  },
+  "trap_arming_duration_+%": {
+   "functions": [
+    "0x282e8c0"
+   ],
+   "index": 28112,
+   "status": "read in code"
+  },
+  "trap_critical_strike_chance_+%": {
+   "functions": [
+    "0x273c2e0"
+   ],
+   "index": 2707,
+   "status": "read in code"
+  },
+  "trap_critical_strike_multiplier_+": {
+   "functions": [
+    "0x2749550"
+   ],
+   "index": 2741,
+   "status": "read in code"
+  },
+  "trap_damage_+%": {
+   "functions": [
+    "0x26aec40"
+   ],
+   "index": 1770,
+   "status": "read in code"
+  },
+  "trap_implicit_trap_rearm_time_override_ms": {
+   "functions": [
+    "0x1ed11f0"
+   ],
+   "index": 28887,
+   "status": "read in code"
+  },
+  "trap_rearm_surpassing_%_chance": {
+   "functions": [
+    "0x1ed19e0"
+   ],
+   "index": 28220,
+   "status": "read in code"
+  },
+  "trap_repeat_count": {
+   "functions": [],
+   "index": 9963,
+   "status": "no reference found"
+  },
+  "trap_skill_added_cooldown_count": {
+   "functions": [
+    "0x27d9e80"
+   ],
+   "index": 11046,
+   "status": "read in code"
+  },
+  "trap_skill_gem_level_+": {
+   "functions": [],
+   "index": 17331,
+   "status": "no reference found"
+  },
+  "traps_can_be_manually_triggered": {
+   "functions": [
+    "0x1c7fa30",
+    "0x23e3400"
+   ],
+   "index": 28204,
+   "status": "read in code"
+  }
+ }
+}

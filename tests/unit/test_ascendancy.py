@@ -49,13 +49,14 @@ def test_mean_tailwind_stacks():
     assert A.tailwind_stacks(2, 0, 10) == 10
 
 
-def test_concentration_factor_matches_a_simulation():
-    left, hits, step = 1.0, 0, 1e-5
-    while left > 0:
-        left -= step * (1 + 0.4 * min((1 - left) / 0.3, 1))
-        hits += 1
-    assert A.concentration_factor(40, 30) == pytest.approx(1 / (hits * step), rel=1e-3)
-    assert A.concentration_factor(40, 100) < A.concentration_factor(40, 30) < 1.4
+def test_concentration_factor_is_the_mean_of_the_hits_that_kill():
+    assert A.concentration_factor(40, 30) == 1  # one hit: nothing is missing yet
+    # two hits, 30% of the life as Concentration: x + x (1 + 0.4 min(x / 0.3, 1)) = 1 with x > 0.3 gives x = 1 / 2.4
+    assert A.concentration_factor(40, 30, 100, 2) == pytest.approx(1.2)
+    # as much Concentration as life: x + x (1 + 0.4 x) = 1
+    x = (-2 + math.sqrt(4 + 1.6)) / 0.8
+    assert A.concentration_factor(40, 100, 100, 2) == pytest.approx(1 / (2 * x))
+    assert A.concentration_factor(40, 100, 100, 5) < A.concentration_factor(40, 30, 100, 5) < 1.4
 
 
 def test_inevitable_crits_are_the_reroll_series():
@@ -82,11 +83,16 @@ def test_ruled_defences_without_rules_change_nothing():
     plain = I.Defences(1000, 200, 3000, 2000, (("fire", 40), ("chaos", 10)), 30)
     h = hit(5, 100, physical=300, fire=200, chaos=50)
     assert I.taken_per_hit(A._ruled(plain), h, rules=RULES) == I.taken_per_hit(plain, h, rules=RULES)
+
+
+@pytest.mark.parametrize("field", ({"armour_factor": 2}, {"physical_rating": 1}, {"elemental_rating": 1}, {"armour_chaos": 100}, {"physical_cap": 50},
+                                   {"order": A.PoolOrder(bypass=10)}))
+def test_the_largest_hit_is_refused_with_a_rule_it_does_not_read(field):
     with pytest.raises(ValueError):
-        I.max_hit(A._ruled(plain), "physical", rules=RULES)
+        I.max_hit(A._ruled(I.Defences(1000), **field), "physical", rules=RULES)
 
 
-def test_ruled_armour_ratings_caps_and_evasion():
+def test_ruled_armour_ratings_and_caps():
     plain = I.Defences(1000, 0, 1000, 5000)
     h = hit(physical=100, fire=100, chaos=100)
 
@@ -98,8 +104,6 @@ def test_ruled_armour_ratings_caps_and_evasion():
     same = I.taken_per_hit(plain, h, rules=RULES).taken["physical"]
     assert got(elemental_rating=1000).taken["fire"] == same and got(armour_chaos=100).taken["chaos"] == same
     assert got(physical_rating=10 ** 6, physical_cap=50).taken["physical"] == 50
-    base = got().evade_chance
-    assert base > 50 and got(evade_cap=50).evade_chance == 50 and got(evade_unlucky=True).evade_chance == base * base / 100
 
 
 def test_enemy_hit_rules(monkeypatch):
@@ -136,24 +140,31 @@ def pools(monkeypatch, stats, defences, h, mana=0, flags=()):
     return p, p.pools(defences, {"applied": [], "Mana": mana}, h, flags)
 
 
+def counted(monkeypatch, stats, defences, h, mana=0):
+    """The pools the hits-to-die count uses; the pools other models see stay the real ones."""
+    out = pools(monkeypatch, stats, defences, h, mana)[1]
+    assert (out.life, out.energy_shield) == (defences.life, defences.energy_shield)
+    return out.order.counted(I.Defences(*(getattr(defences, k) for k in ("life", "energy_shield"))), h, RULES)
+
+
 def test_damage_taken_from_mana_before_life(monkeypatch):
     h = hit(physical=100, fire=100)
     d = I.Defences(1000)
-    assert pools(monkeypatch, {A.MANA_FIRST: 20}, d, h, 2000)[1].life == 1250  # 1000 / 0.8, Mana is not used up
-    assert pools(monkeypatch, {A.MANA_FIRST: 20}, d, h, 100)[1].life == 1100  # Mana is used up
+    assert counted(monkeypatch, {A.MANA_FIRST: 20}, d, h, 2000).life == 1250  # 1000 / 0.8, Mana is not used up
+    assert counted(monkeypatch, {A.MANA_FIRST: 20}, d, h, 100).life == 1100  # Mana is used up
     # all fire damage from Mana: half of this hit
-    assert pools(monkeypatch, {A.MANA_FIRST_ELEMENTAL: 100}, d, h, 5000)[1].life == 2000
-    assert pools(monkeypatch, {A.MANA_WHILE_HIGHER: 1}, d, h, 700)[1].life == 1700
+    assert counted(monkeypatch, {A.MANA_FIRST_ELEMENTAL: 100}, d, h, 5000).life == 2000
+    assert counted(monkeypatch, {A.MANA_WHILE_HIGHER: 1}, d, h, 700).life == 1700
 
 
 def test_energy_shield_order_rules(monkeypatch):
     h = hit(physical=100)
     d = I.Defences(100, 1950)
-    assert pools(monkeypatch, {A.ETERNAL: 1}, d, h)[1].energy_shield == 2000  # the 20th hit's rest is lost
+    assert counted(monkeypatch, {A.ETERNAL: 1}, d, h).energy_shield == 2000  # the 20th hit's rest is lost
     # 10% bypasses: 100 Life lasts 1000 damage, 900 of it from Energy Shield
-    assert pools(monkeypatch, {A.BYPASS: 10}, d, h)[1].energy_shield == 900
-    assert pools(monkeypatch, {A.BYPASS: 10}, I.Defences(1000, 500), h)[1].energy_shield == 500
-    assert pools(monkeypatch, {A.BYPASS: 10, A.ETERNAL: 1}, I.Defences(100, 1800), h)[1].energy_shield == 2000
+    assert counted(monkeypatch, {A.BYPASS: 10}, d, h).energy_shield == 900
+    assert counted(monkeypatch, {A.BYPASS: 10}, I.Defences(1000, 500), h).energy_shield == 500
+    assert counted(monkeypatch, {A.BYPASS: 10, A.ETERNAL: 1}, I.Defences(100, 1800), h).energy_shield == 2000
 
 
 def test_energy_shield_counts_as_armour_at_its_mean(monkeypatch):
@@ -167,19 +178,49 @@ def test_adaptations_and_jade(monkeypatch):
     _, out = pools(monkeypatch, base, I.Defences(1000), h)
     assert dict(out.taken) == pytest.approx({"cold": 0.9 * 0.7, "fire": 0.9, "lightning": 0.9})
     _, out = pools(monkeypatch, {**base, A.ADAPT_DOUBLE: 1, A.ADAPT_TIME: 5000}, I.Defences(1000), hit(rate=0.45, cold=200))
-    assert dict(out.taken)["cold"] == pytest.approx(0.9 * 0.6)  # two hits in 5 s, 20% each
-    _, out = pools(monkeypatch, {A.JADE: 1, A.JADE_MAX: 10}, I.Defences(1000), hit(physical=100))
-    assert out.reduction == 10
+    assert dict(out.taken)["cold"] == pytest.approx(0.9 * (1 - 0.2 * 2.25))  # 0.45 hits a second for 5 s, 20% each
 
 
-def test_delayed_damage_moves_the_time_to_death(monkeypatch):
-    s = I.Survival(10, 10, 1000, 10.0, True)
-    p = plan(monkeypatch, {A.LATER_LESS: -30, A.LATER: 30})
-    out = p.delayed(s, None, 11)
-    assert out.time_to_death == pytest.approx(11.2) and not out.dies_before and out.ehp == pytest.approx(1120)
-    assert plan(monkeypatch, {A.SPREAD: 25}).delayed(s, None, 10).time_to_death == pytest.approx(10.5)
-    assert plan(monkeypatch, {}).delayed(s, None, 10) is s
-    assert plan(monkeypatch, {A.SPREAD: 25}).delayed(I.Survival(1, 1, 1, math.inf, False), None, 10).time_to_death == math.inf
+def test_jade_is_declared_or_assumed_at_its_maximum(monkeypatch):
+    stats = {A.JADE: 1, A.JADE_MAX: 10}
+    for counts, stacks in (({}, 10), ({"Jade": 4}, 4), ({"Jade": 0}, 0), ({"Jade": 50}, 10)):
+        p = plan(monkeypatch, stats, counts=counts)
+        out = p.pools(I.Defences(1000), {"applied": [], "Mana": 0}, hit(physical=100), ())
+        assert out.reduction == stacks == p.report["jade_stacks"]
+        assert ("jade" in p.report.get("assumptions", {})) == (not counts)
+
+
+def test_delayed_damage_moves_the_time_to_death():
+    h, d = hit(physical=100), I.Defences(1000)
+    base = I.survival(d, h, 100, rules=RULES)
+    t = base.time_to_death
+
+    def got(d=d, window=100, **order):
+        return A.PoolOrder(**order).survival(d, h, window, RULES)
+    assert got() == base
+    out = got(now=0.7, after=0.3)  # 30% later: the same total, 4 s x 30% more time
+    assert out.time_to_death == pytest.approx(t + 1.2) and out.ehp == pytest.approx(base.ehp * (t + 1.2) / t)
+    assert got(spread=0.25).time_to_death == pytest.approx(t + 0.5)
+    assert not got(window=t + 0.4, spread=0.25).dies_before and got(window=t + 0.6, spread=0.25).dies_before
+    # half of the pool is Energy Shield: only the loss of Life is spread
+    both = I.Defences(1000, 1000)
+    assert got(both, spread=0.25).time_to_death == pytest.approx(I.survival(both, h, 100, rules=RULES).time_to_death + 0.5)
+
+
+def test_one_side_of_a_node_is_not_scored(monkeypatch):
+    raw = [("passive:1", A.BYPASS, 10), ("passive:1", A.SIDED[A.BYPASS], 5), ("passive:2", A.BYPASS, 20)]
+    p = plan(monkeypatch, raw)
+    assert p.order({"Mana": 0}).bypass == 20 and p.consumed == [("passive:2", A.BYPASS, 20)]
+
+
+def test_a_row_the_score_applies_is_not_added_again(monkeypatch):
+    stat = "body_armour_grants_x_maximum_life_+%"
+
+    def rows(requires, **kw):
+        lex = [{"source": "passive:1", "stat": stat, "name": "Life", "kind": "INC", "value": 15, "requires": requires}]
+        return [r["value"] for r in plan(monkeypatch, {stat: 15}, items=(BODY,), rows=lex, **kw).defence_rows]
+    assert rows(("for Body Armour",)) == [15] and rows(("for Body Armour",), conditions=frozenset({"for Body Armour"})) == []
+    assert rows(("per Thing",)) == [15] and rows(("per Thing",), counts={"per Thing": 1}) == []
 
 
 def test_reserved_life(monkeypatch):
@@ -194,6 +235,7 @@ def test_slot_rules(monkeypatch):
     assert p.slot("Armour", "Body Armour", 101) == 151.5 and p.slot("Armour", "Helmet", 100) == 100
     assert p.slot("Evasion", "Body Armour", 100) == 50 and p.slot("Evasion", "Gloves", 100) == 200
     p.slot("EnergyShield", "Body Armour", 300)
+    assert p.focus_shield() == 0
     assert p.base_life() == 300
 
 
@@ -276,9 +318,11 @@ def test_weapon_accuracy_becomes_flat_physical(monkeypatch):
 
 def test_inevitable_and_concentration_multiply_the_hit(monkeypatch):
     stats = {A.FOCUS_MORE: 40, A.FOCUS_LIFE: 30, A.FOCUS_DRAIN: 100}
+    declared = {"counts": {"Hits to Kill": 4}}
     monkeypatch.setattr(tcs, "profile", lambda window=10.0, real=tcs.profile: tcs.cs.EnemyProfile("bare", tcs.Enemy(), real().hit, window))
-    off, on = (scored(monkeypatch, stats, on=x) for x in (False, True))
-    assert float(on.dps / off.dps) == pytest.approx(A.concentration_factor(40, 30), rel=1e-5)
+    off, on, silent = (scored(monkeypatch, stats, on=x, **kw) for x, kw in ((False, declared), (True, declared), (True, {})))
+    assert float(on.dps / off.dps) == pytest.approx(A.concentration_factor(40, 30, 100, 4), rel=1e-5)
+    assert silent.dps == off.dps and silent.coverage == off.coverage < on.coverage  # not declared, not read
     off, on = (scored(monkeypatch, {A.INEVITABLE: -50}, on=x) for x in (False, True))
     assert on.dps > off.dps
 
@@ -288,7 +332,15 @@ def test_inevitable_and_concentration_multiply_the_hit(monkeypatch):
 def test_claims_are_disjoint_and_known():
     m, d, p = set(A.claims()), set(A.declared_claims()), set(A.partial_claims())
     assert not m & d and not (m | d) & p and (m | d | p) - {A.GATE} == set(A.VOCAB) == A._KNOWN
-    assert A.GATE in m and A.GATE not in A._KNOWN  # read by `modifiers.collect`, not by a plan
+    assert A.GATE in p and A.GATE not in A._KNOWN  # read by `modifiers.collect`, not by a plan
+
+
+def test_the_claim_of_a_unit():
+    own, other = ("modeled", A.READER, ""), ("modeled", "another reader", "")
+    assert A.unit_claim(*own, "item:x", (A.BYPASS,)) == own
+    assert A.unit_claim(*own, "soulcore:x")[0] == "partial" and A.unit_claim(*other, "soulcore:x") == other
+    assert all(A.unit_claim(*own, m + "x")[0] == "missing" for m in A.REFUSED_MODS)
+    assert A.unit_claim(*own, "", (A.BYPASS, A.SIDED[A.BYPASS]))[0] == "missing"
 
 
 def popups():

@@ -1,0 +1,203 @@
+{
+ "rules": {
+  "uncapped_block_%": {
+   "stats": {
+    "combined_base_block_%": true,
+    "block_chance_+%": true,
+    "block_chance_+%_final": true,
+    "block_chance_+%_while_surrounded": true,
+    "block_chance_+%_while_sprinting": true,
+    "max_chance_to_block_attacks_if_not_blocked_recently": true
+   },
+   "constants": {
+    "100.0": true,
+    "0.5": true,
+    "-0.5": true
+   }
+  },
+  "uncapped_projectile_block_%": {
+   "stats": {
+    "combined_base_block_%": true,
+    "additional_block_chance_against_projectiles_%": true,
+    "block_chance_+%": true,
+    "block_chance_+%_against_projectiles": true
+   },
+   "constants": {
+    "100.0": true,
+    "0.5": true
+   }
+  },
+  "combined_base_block_%": {
+   "stats": {
+    "base_block_chance_%_from_shield": true,
+    "block_chance_from_equipped_shield_is_%": true,
+    "shield_block_%": true,
+    "block_while_dual_wielding_%": true,
+    "additional_staff_block_%": true,
+    "additional_block_chance_%_while_holding_focus": true,
+    "additional_block_%": true
+   },
+   "constants": {}
+  },
+  "display_effective_block_%": {
+   "stats": {
+    "always_block": true
+   },
+   "constants": {
+    "1.0": true,
+    "100.0": true
+   }
+  },
+  "virtual_cannot_block": {
+   "stats": {
+    "cannot_block": true
+   },
+   "constants": {}
+  },
+  "virtual_block_%_damage_taken": {
+   "stats": {
+    "base_block_%_damage_taken": true,
+    "block_%_damage_taken_while_active_blocking": true
+   },
+   "constants": {}
+  },
+  "deflection_rating": {
+   "stats": {
+    "base_deflection_rating_%_of_evasion_rating": true,
+    "base_deflection_rating_%_of_armour": true,
+    "additional_deflection_rating": true,
+    "amount_of_missing_50_energy_shield_chunks": true,
+    "deflection_rating_+%": true,
+    "deflection_rating_+%_while_moving": true,
+    "deflection_rating_+%_if_used_life_flask_in_past_8_seconds": true
+   },
+   "constants": {
+    "100.0": true,
+    "0.5": true
+   }
+  },
+  "chance to deflect from accuracy and rating": {
+   "stats": {},
+   "constants": {
+    "0.12": true,
+    "1.5": true,
+    "1.0": true
+   }
+  },
+  "chance to hit from accuracy and evasion": {
+   "stats": {},
+   "constants": {
+    "0.95": true,
+    "4.0": true,
+    "1.0": true
+   }
+  },
+  "total_extra_deflect_rolls": {
+   "stats": {
+    "keystone_glancing_blows": true,
+    "base_deflect_chance_luck": true
+   },
+   "constants": {}
+  },
+  "damage_%_deflected": {
+   "stats": {
+    "base_damage_%_deflected": true,
+    "base_damage_%_deflected_if_you_have_not_deflected_recently": true
+   },
+   "constants": {}
+  },
+  "maximum_chance_to_evade_%": {
+   "stats": {
+    "maximum_chance_to_evade_is_50%": true
+   },
+   "constants": {}
+  },
+  "cannot_evade": {
+   "stats": {
+    "base_cannot_evade": true
+   },
+   "constants": {}
+  },
+  "Parried magnitude": {
+   "stats": {
+    "parried_magnitude_+%": true
+   },
+   "constants": {
+    "100.0": true,
+    "0.5": true
+   }
+  },
+  "virtual_parry_effect_duration_+%": {
+   "stats": {
+    "virtual_skill_effect_duration_+%": true,
+    "parry_skill_effect_duration_+%": true
+   },
+   "constants": {}
+  },
+  "virtual_parry_duration_ms": {
+   "stats": {
+    "additional_parry_duration_seconds": true,
+    "parry_duration_ms_+": true
+   },
+   "constants": {
+    "100.0": true,
+    "0.5": true
+   }
+  },
+  "player poise threshold": {
+   "stats": {
+    "is_player": true,
+    "post_intermediary_maximum_life_for_thresholds": true
+   },
+   "constants": {
+    "100.0": true,
+    "0.5": true
+   }
+  },
+  "virtual_heavy_stun_threshold_+%": {
+   "stats": {
+    "heavy_stun_threshold_+%": true,
+    "virtual_stun_threshold_+%": true
+   },
+   "constants": {}
+  }
+ },
+ "no_reader": {
+  "virtual_block_recovery_+%": {
+   "index": 16499,
+   "loads": 1,
+   "registration": 1
+  },
+  "parry_stun_threshold_+%_during_parry": {
+   "index": 21526,
+   "loads": 0,
+   "registration": 0
+  },
+  "block_%_damage_taken_from_elemental": {
+   "index": 20444,
+   "loads": 0,
+   "registration": 0
+  },
+  "base_damage_%_deflected_vs_crit": {
+   "index": 23547,
+   "loads": 0,
+   "registration": 0
+  },
+  "additional_block_chance_%_when_in_off_hand": {
+   "index": 4377,
+   "loads": 0,
+   "registration": 0
+  },
+  "energy_shield_gained_on_block": {
+   "index": 13949,
+   "loads": 0,
+   "registration": 0
+  },
+  "active_block_light_stun_threshold_+%_final": {
+   "index": 18021,
+   "loads": 0,
+   "registration": 0
+  }
+ },
+ "failed": []
+}

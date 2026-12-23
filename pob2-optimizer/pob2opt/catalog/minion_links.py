@@ -1,7 +1,7 @@
-"""Which monster variety a player summon skill creates, as far as the client files say (#356).
+"""Which monster variety a player summon skill creates, as far as the client files say (#356, #330).
 
-The client holds no table from a minion skill to the variety it spawns: the server spawns the minion and the client only receives its
-stats (the executable has a packet check for that). What the client does hold, each read here and recorded as a rule:
+The server spawns the minion and the client receives its stats, but the client names the minion of most summon skills in its art tables.
+The rules, in the order they are tried:
 
 * `variety_hash`: the stat `spectre_monster_variety_hash` of a skill is the `MonsterVarieties.HASH16` of its variety. The executable
   looks it up that way (16 bit value, table `Data/Balance/MonsterVarieties.dat`, function 0x21b11a0). 5 skills.
@@ -12,9 +12,13 @@ stats (the executable has a packet check for that). What the client does hold, e
   column for the player's class. The class is declared.
 * `spectre_override`: a spectre of a declared monster is the `SpectreOverrides.Spectre` of that monster when it has a row, else the
   monster itself. The monster is declared.
+* `art_variation`: `SkillArtVariations` holds the art of a skill's minions as rows of `MonsterVarietiesArtVariations`, and the first
+  variety of the base row is the minion without a cosmetic (`minion_stats.linked_varieties`). The executable finds the row by the skill's
+  `skill_art_variation` (0 without a cosmetic; functions 0x1c0f5a0, 0x1c22e50, 0x22fb020, 0x21c7a60). Skills whose displayed name is
+  marked `[DNT]` are left out: their art row is a placeholder.
 
-Every other skill is unresolved and its variety stays declared. Tables read but not wired, with the reason, are in `NOT_WIRED`.
-Snapshot `catalog.minion_links/1`. See docs/specs/minions.md.
+Every other skill (any monster, or no art row) is unresolved and its variety stays declared. Tables read but not wired, with the reason, are in `NOT_WIRED`.
+Snapshot `catalog.minion_links/2`. See docs/specs/minions.md.
 """
 from __future__ import annotations
 
@@ -22,17 +26,17 @@ from dataclasses import dataclass
 
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
-from .minion_stats import MINION_TYPES
+from .minion_stats import ART_TABLES, CLASS_TYPES, MINION_TYPES, linked_varieties
 
-SCHEMA = "catalog.minion_links/1"
-CHARACTER_COLUMNS = ("Mirage", "CloneImmobile", "ReplicateClone", "LightningClone", "Clone", "MirageWarrior", "DoubleTwo", "DarkExile",
-                     "DeadRinger", "Reflection")
+SCHEMA = "catalog.minion_links/2"
+CHARACTER_COLUMNS = tuple(sorted(CLASS_TYPES))
 SUMMON_TYPES = frozenset({"CreatesMinion", "Companion", "CreatesShades"})
 TABLES = (
     ("Stats", ("Id",)),
     ("MinionType", ("Id",)),
     ("ActiveSkillType", ("Id",)),
-    ("ActiveSkills", ("Id", "ActiveSkillTypes", "SkillTotemId")),
+    ("ActiveSkills", ("Id", "ActiveSkillTypes", "SkillTotemId", "DisplayedName")),
+    *ART_TABLES,
     ("SkillGems", ("GemEffects",)),
     ("GemEffects", ("Id", "GrantedEffect")),
     ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AdditionalStatSets", "ActiveSkill", "MinionType")),
@@ -68,7 +72,7 @@ def capture(install, tools):
         by_hash.setdefault(r["HASH16"], []).append(r["Id"])
 
     gems = {t["GemEffects"][e]["GrantedEffect"] for r in t["SkillGems"] for e in r["GemEffects"]}
-    skills = []
+    skills, linked = [], linked_varieties(t)
     for k, g in enumerate(t["GrantedEffects"]):
         if g["IsSupport"] or g["ActiveSkill"] is None:
             continue
@@ -85,7 +89,7 @@ def capture(install, tools):
                        "summon": k in gems and bool(set(types) & SUMMON_TYPES),
                        "display_type": constants.get("display_minion_monster_type"),
                        "variety_hash": h, "hash_varieties": by_hash.get(h, []) if h is not None else [],
-                       "totem_id": active["SkillTotemId"]})
+                       "totem_id": active["SkillTotemId"], "art_variety": vid(linked.get(k))})
     classes = {col: {r["Name"]: vid(r[col]) for r in t["Characters"]} for col in CHARACTER_COLUMNS}
     totems = {}
     for r in t["SkillTotemVariations"]:
@@ -104,7 +108,7 @@ def capture(install, tools):
 @dataclass(frozen=True)
 class Link:
     variety: str
-    rule: str  # declared, variety_hash, display_type, character_class or spectre_override
+    rule: str  # declared, variety_hash, display_type, character_class, spectre_override or art_variation
 
 
 @dataclass(frozen=True)
@@ -115,6 +119,7 @@ class SkillLink:
     display_type: int | None
     variety_hash: int | None
     hash_varieties: tuple
+    art_variety: str | None
 
 
 @dataclass(frozen=True)
@@ -141,7 +146,7 @@ class Links:
             return "character_class"
         if s.minion_type in ("SpectreMinion", "DominatedSpectre"):
             return "spectre_override"
-        return None
+        return "art_variation" if s.art_variety is not None else None
 
     def resolve(self, skill_id, *, declared=None, character_class=None, monster=None):
         """The variety a skill creates. `declared` is the override and wins. Raises ValueError when the client holds no rule and nothing
@@ -167,6 +172,8 @@ class Links:
             if monster is None:
                 raise ValueError(f"{skill_id}: a spectre is the declared monster, declare it")
             return Link(self.spectre_overrides.get(monster, monster), rule)
+        if rule == "art_variation":
+            return Link(s.art_variety, rule)
         raise ValueError(f"{skill_id}: the client has no skill to variety link, declare the variety")
 
     def unresolved(self):
@@ -178,7 +185,7 @@ def load(snapshot, digest):
     if not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA or content_hash(snapshot) != digest:
         raise ValueError("invalid or stale minion links snapshot")
     skills = {s["id"]: SkillLink(s["id"], s["minion_type"], bool(s["summon"]), s["display_type"], s["variety_hash"],
-                                 tuple(s["hash_varieties"])) for s in snapshot["skills"]}
+                                 tuple(s["hash_varieties"]), s["art_variety"]) for s in snapshot["skills"]}
     return Links(skills, {k: v for k, v in snapshot["display_types"]},
                  {c: {n: v for n, v in m.items() if v is not None} for c, m in snapshot["classes"].items()},
                  {m: s for m, s in snapshot["spectre_overrides"] if s is not None})

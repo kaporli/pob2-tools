@@ -31,23 +31,23 @@ COLOURS = {1: ("red", "StrengthRequirementPercent"), 2: ("green", "DexterityRequ
 
 def numbers(popups):
     """The numbers of the keyword texts."""
-    tail = _once(_text(popups, "Tailwind"), r"(\d+)% increased movement speed, (\d+)% increased \[SkillSpeed\|Skill Speed\], (\d+)% increased "
-                 r"\[Evasion\] Rating and prevents (\d+)% of Damage from .*? per stack\. Maximum (\d+) stacks\. .*?Lose all Tailwind stacks when \[Hit\]",
+    tail = _once(_text(popups, "Tailwind"), r"(\d+)% increased movement\D+(\d+)% increased \[SkillSpeed\D+(\d+)% increased "
+                 r"\[Evasion\D+(\d+)% of \D+ per stack\D+(\d+) stacks\..*?Lose all \S+ stacks",
                  "Tailwind").groups()
-    surge = _once(_text(popups, "ArcaneSurge"), r"grants (\d+)% increased Cast Speed and (\d+)% more Mana Regeneration Rate", "ArcaneSurge").groups()
-    jade = _once(_text(popups, "Jade"), r"grants (\d+)% additional Physical Damage Reduction per stack\. Maximum of (\d+) Jade stacks", "Jade").groups()
+    surge = _once(_text(popups, "ArcaneSurge"), r"(\d+)% increased Cast\D+(\d+)% more Mana Reg", "ArcaneSurge").groups()
+    jade = _once(_text(popups, "Jade"), r"(\d+)% additional Phys\D+per stack\D+(\d+) Jade", "Jade").groups()
     pain = _text(popups, "PainAttunement")
-    adapt = _once(_text(popups, "Adaptation"), r"you can have (\d+) Adaptations at a time, and Adaptations do not have a duration", "Adaptation")
-    fail = _once(_text(popups, "InevitableCriticalHits"), r"(\d+)% less \[CriticalDamageBonus\|Critical Damage Bonus\] for each time", "InevitableCriticalHits")
-    wild = _once(_text(popups, "KeystoneWildsurgeIncantation"), r"^\[Storm\|Storm\] and \[Plant\|Plant\] \[Spell\|Spells\] deal (\d+)% more damage",
+    adapt = _once(_text(popups, "Adaptation"), r"(\d+) Adaptations at a time\D+do not have a duration", "Adaptation")
+    fail = _once(_text(popups, "InevitableCriticalHits"), r"(\d+)% less \[CriticalDamageBonus\D+for each", "InevitableCriticalHits")
+    wild = _once(_text(popups, "KeystoneWildsurgeIncantation"), r"^\[Storm\D+\[Plant\D+\[Spell\D+(\d+)% more damage",
                  "KeystoneWildsurgeIncantation")
     for row, word in (("Lucky", "better"), ("Unlucky", "worse")):
         _once(_text(popups, row), rf"rolled twice and the {word} result used", row)
     return {"tailwind": dict(zip(("movement_speed", "skill_speed", "evasion", "deflect", "maximum"), map(int, tail))),
             "arcane_surge": {"cast_speed": int(surge[0]), "mana_regeneration": int(surge[1])},
             "jade": {"reduction": int(jade[0]), "maximum": int(jade[1])},
-            "pain_attunement": {"damage": int(_once(pain, r"Deal (\d+)% more Damage for \d+ seconds when you are", "PainAttunement").group(1)),
-                                "enemy_crit_bonus": int(_once(pain, r"Hits against you have (\d+)% more \[CriticalDamageBonus", "PainAttunement").group(1))},
+            "pain_attunement": {"damage": int(_once(pain, r"(\d+)% more Damage for \d+ sec", "PainAttunement").group(1)),
+                                "enemy_crit_bonus": int(_once(pain, r"(\d+)% more \[CriticalDamageBonus", "PainAttunement").group(1))},
             "adaptations": int(adapt.group(1)), "inevitable_less_per_roll": int(fail.group(1)), "wildsurge_damage": int(wild.group(1))}
 
 

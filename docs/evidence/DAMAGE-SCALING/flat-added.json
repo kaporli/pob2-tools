@@ -1,0 +1,103 @@
+{
+ "checks": {
+  "condition off": 31,
+  "condition on": 31,
+  "core": 16,
+  "hands": 17,
+  "mod": 1042,
+  "passive": 6,
+  "skill": 2576,
+  "type": 12,
+  "uptime": 31
+ },
+ "skills": {
+  "attacks": 108,
+  "spells": 53
+ },
+ "carriers_per_stat": {
+  "attack_maximum_added_chaos_damage": 8,
+  "attack_maximum_added_cold_damage": 17,
+  "attack_maximum_added_fire_damage": 17,
+  "attack_maximum_added_lightning_damage": 21,
+  "attack_maximum_added_physical_damage": 39,
+  "attack_minimum_added_chaos_damage": 8,
+  "attack_minimum_added_cold_damage": 17,
+  "attack_minimum_added_fire_damage": 17,
+  "attack_minimum_added_lightning_damage": 21,
+  "attack_minimum_added_physical_damage": 39,
+  "global_maximum_added_chaos_damage": 9,
+  "global_maximum_added_cold_damage": 4,
+  "global_maximum_added_fire_damage": 4,
+  "global_maximum_added_lightning_damage": 4,
+  "global_maximum_added_physical_damage": 3,
+  "global_minimum_added_chaos_damage": 9,
+  "global_minimum_added_cold_damage": 4,
+  "global_minimum_added_fire_damage": 4,
+  "global_minimum_added_lightning_damage": 4,
+  "global_minimum_added_physical_damage": 3,
+  "spell_and_attack_maximum_added_cold_damage": 3,
+  "spell_and_attack_minimum_added_cold_damage": 3,
+  "spell_maximum_added_chaos_damage": 3,
+  "spell_maximum_added_cold_damage": 28,
+  "spell_maximum_added_fire_damage": 26,
+  "spell_maximum_added_lightning_damage": 29,
+  "spell_maximum_added_physical_damage": 1,
+  "spell_minimum_added_chaos_damage": 3,
+  "spell_minimum_added_cold_damage": 28,
+  "spell_minimum_added_fire_damage": 26,
+  "spell_minimum_added_lightning_damage": 29,
+  "spell_minimum_added_physical_damage": 1
+ },
+ "refused": [
+  [
+   "jewel",
+   "AddedLightningDamagePerDexInRadiusUniqueJewel53",
+   "hit: jewel refused: jewels[0] (node 344): unique jewel: its stats and any radius or conversion effect are out of scope"
+  ]
+ ],
+ "conditions": {
+  "against Chilled Enemies": [
+   "attack x0.9976",
+   "spell x1"
+  ],
+  "against Ignited Enemies": [
+   "attack x0.1615"
+  ],
+  "against Shocked Enemies": [
+   "attack x0.4408",
+   "spell x1"
+  ],
+  "if you've Blocked Recently": [
+   "attack x0.6321",
+   "spell x0.6321"
+  ],
+  "per 20 Dexterity": [
+   "attack x2"
+  ],
+  "per 20 Intelligence": [
+   "attack x2"
+  ],
+  "per 25 Dexterity": [
+   "attack x2"
+  ],
+  "per 25 Strength": [
+   "attack x1"
+  ],
+  "per Endurance Charge": [
+   "attack x2",
+   "spell x2"
+  ],
+  "per Frenzy Charge": [
+   "attack x2",
+   "spell x2"
+  ],
+  "per Power Charge": [
+   "attack x2",
+   "spell x2"
+  ],
+  "while holding a Shield": [
+   "attack x1"
+  ]
+ },
+ "failed": []
+}
