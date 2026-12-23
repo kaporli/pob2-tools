@@ -1,0 +1,2220 @@
+{
+ "changed": {
+  "added_thorns_cold_base_damage_%_of_maximum_mana": {
+   "mod": {
+    "dps": [
+     313.45,
+     394.85
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "UniqueFreezeDamageMaximumMana1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "all_damage_taken_%_as_fire_damage": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.28185296744
+    ],
+    "id": "UniqueAllDamageTakenAsFire1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "armour_%_also_applies_to_chaos_damage_while_at_full_es": {
+   "core": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.39620084839
+    ],
+    "id": "Metadata/Items/SoulCores/ThesisOfExperiments",
+    "skill": "ArcPlayer"
+   }
+  },
+  "armour_%_applies_to_fire_cold_lightning_damage": {
+   "core": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     11.5743133055
+    ],
+    "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBlackbraid",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     10.221274053
+    ],
+    "id": "ArmourAppliesToElementalDamage1",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.52678634446
+    ],
+    "id": 10824,
+    "skill": "ArcPlayer"
+   }
+  },
+  "attack_mana_cost_+%": {
+   "mod": {
+    "dps": [
+     36.68450788412254,
+     43.15824456956254
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "HandWrapsUniqueMutatedVaalManaCostEfficiency",
+    "skill": "WaveOfFrostPlayer"
+   },
+   "node": {
+    "dps": [
+     36.68450788412254,
+     38.615271456988836
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": 2069,
+    "skill": "WaveOfFrostPlayer"
+   }
+  },
+  "attacks_do_not_cost_mana": {
+   "mod": {
+    "dps": [
+     36.68450788412254,
+     112.38131459280694
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "AttacksCostNoManaUniqueTwoHandAxe9",
+    "skill": "WaveOfFrostPlayer"
+   }
+  },
+  "base_additional_physical_damage_reduction_%": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.41726096697
+    ],
+    "id": "AdditionalPhysicalDamageReduction1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_all_damage_bypass_energy_shield_%": {
+   "core": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.28433502863
+    ],
+    "id": "Metadata/Items/SoulCores/IdolStoat",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.30316392898
+    ],
+    "id": "NonChaosDamageBypassEnergyShieldPercentUnique__1",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     10.2243228195,
+     10.246474467
+    ],
+    "id": 27491,
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_armour_%_applies_to_chaos_damage": {
+   "core": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.48904360607
+    ],
+    "id": "Metadata/Items/SoulCores/IdolPanther",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.64589324136
+    ],
+    "id": "UniqueArmourAppliesToChaosDamage1",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.3857274297,
+     9.73721325438
+    ],
+    "id": 51850,
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_armour_%_applies_to_cold_damage": {
+   "core": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.92998295921
+    ],
+    "id": "Metadata/Items/SoulCores/SoulCoreSpecial1",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.34189273194,
+     9.55603353954
+    ],
+    "id": 19820,
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_armour_%_applies_to_fire_damage": {
+   "core": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.81104851318
+    ],
+    "id": "Metadata/Items/SoulCores/SoulCoreSpecial3",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.90470510696
+    ],
+    "id": "UniqueArmourAppliesToFireDamage1",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.34189273194,
+     9.53067562242
+    ],
+    "id": 14655,
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_armour_%_applies_to_lightning_damage": {
+   "core": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.73738892059
+    ],
+    "id": "Metadata/Items/SoulCores/SoulCoreSpecial2",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.34189273194,
+     9.49578602282
+    ],
+    "id": 23797,
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_armour_applies_to_lightning_damage": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     10.1369474325
+    ],
+    "id": "UniqueArmourAppliesToLightningDamage1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_attack_skill_cost_efficiency_+%": {
+   "node": {
+    "dps": [
+     36.68450788412254,
+     40.312646026582385
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": 49869,
+    "skill": "WaveOfFrostPlayer"
+   }
+  },
+  "base_chaos_damage_bypass_energy_shield_%": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.37737194804
+    ],
+    "id": "ChaosDamageDoesNotBypassEnergyShieldPercentUnique__1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_chaos_damage_does_not_damage_energy_shield_extra_hard": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.5999960052
+    ],
+    "id": "ChaosTakenOnES",
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_damage_taken_+%": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     8.40218342881
+    ],
+    "id": "AxeImplicitDamageTaken1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_fire_hit_damage_taken_%_as_physical": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.2493620987
+    ],
+    "id": "FireDamageTakenConvertedToPhysicalUnique__1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_fire_hit_damage_taken_%_as_physical_value_negated": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.2824612076,
+     9.2769282484
+    ],
+    "id": "FireDamageTakenConvertedToPhysicalUniqueBodyStrDex5",
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_life_cost_+%": {
+   "node": {
+    "dps": [
+     183.12980113817835,
+     121.10196526886088
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": 11160,
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_life_cost_efficiency_+%": {
+   "core": {
+    "dps": [
+     151.3469430894036,
+     188.0371111110772
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "Metadata/Items/SoulCores/TecrodsGaze",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     151.3469430894036,
+     172.3673518519988
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "UniqueMutatedVaalLifeCostEfficiency",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     151.3469430894036,
+     167.708774774926
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": 21858,
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_mana_cost_-%": {
+   "mod": {
+    "dps": [
+     96.7647275718984,
+     120.5837374357644
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "UniqueManaCostReduction1",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     96.76472757210824,
+     84.27895627246996
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": 10295,
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_mana_cost_efficiency_+%": {
+   "bonded": {
+    "dps": [
+     67.641362963076,
+     47.232331034588
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "Metadata/Items/SoulCores/IdolCorrupted3",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     96.7647275718984,
+     124.411792592528
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "AlloyManaCostEfficiency1",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     107.0104046091276,
+     127.4682760784972
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": 16790,
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_mana_cost_efficiency_+%_of_channelling_skills": {
+   "node": {
+    "dps": [
+     33.3598492627056,
+     38.0335516810956
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": 15435,
+    "skill": "VolcanoPlayer"
+   }
+  },
+  "base_maximum_mana": {
+   "bonded": {
+    "dps": [
+     96.7647275718984,
+     101.4620444443088
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.83876750532
+    ],
+    "id": "Metadata/Items/SoulCores/RuneAccuracy",
+    "skill": "ArcPlayer"
+   },
+   "core": {
+    "dps": [
+     96.7647275718984,
+     103.810702880514
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "Metadata/Items/SoulCores/RuneMana",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     96.7647275718984,
+     102.636373662564
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "CorruptionIncreasedMana1",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     96.7647275718984,
+     103.810702880514
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": 27049,
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_self_critical_strike_multiplier_-%": {
+   "bonded": {
+    "dps": [
+     355.6,
+     355.6
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.40552027874
+    ],
+    "id": "Metadata/Items/SoulCores/RuneOfTheAncients23",
+    "skill": "ArcPlayer"
+   },
+   "core": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.54733282715
+    ],
+    "id": "Metadata/Items/SoulCores/SoulCoreCrit",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.40552027874
+    ],
+    "id": "BodyArmourImplicitReducedCriticalStrikeDamageTaken1",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.33337476114
+    ],
+    "id": 25092,
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_skill_cost_life_instead_of_mana_%": {
+   "bonded": {
+    "dps": [
+     96.7647275718984,
+     110.3935624413776
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "Metadata/Items/SoulCores/RuneManaRecovery",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     96.7647275718984,
+     130.6323822221544
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "AmuletImplicitLifeCost1",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     96.7647275718984,
+     103.1308280702504
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": 16090,
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_spell_mana_cost_efficiency_+%": {
+   "mod": {
+    "dps": [
+     96.7647275718984,
+     105.918147747734
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "SpellCostEfficiency1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_thorns_critical_strike_chance": {
+   "bonded": {
+    "dps": [
+     313.45,
+     313.825
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTheBloodThorn",
+    "skill": "ArcPlayer"
+   },
+   "core": {
+    "dps": [
+     313.45,
+     314.575
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBriarpatch",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     313.45,
+     313.4575
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "CorruptionUpgradeThornsCriticalStrikeChance",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     313.45,
+     313.9
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": 43711,
+    "skill": "ArcPlayer"
+   }
+  },
+  "base_thorns_critical_strike_multiplier_+": {
+   "bonded": {
+    "dps": [
+     314.575,
+     314.85625
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyBriarpatch",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     313.45,
+     313.7125
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "HandWrapsUniqueCriticalsCannotConsumeImpale1",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     313.45,
+     313.675
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": 14459,
+    "skill": "ArcPlayer"
+   }
+  },
+  "body_armour_grants_thorns_damage_+%": {
+   "node": {
+    "dps": [
+     313.45,
+     321.7
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": 20195,
+    "skill": "ArcPlayer"
+   }
+  },
+  "chaos_damage_does_not_damage_energy_shield_extra_hard_while_not_low_life": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.5999960052
+    ],
+    "id": "ChaosDamageDoesNotBypassESNotLowLifeOrManaUnique__1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "chaos_damage_from_hits_%_taken_as_random_element": {
+   "core": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.32533669876
+    ],
+    "id": "Metadata/Items/SoulCores/EmergentPossibility",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.33302601788
+    ],
+    "id": "UniqueDomhanXesht3",
+    "skill": "ArcPlayer"
+   }
+  },
+  "chaos_damage_taken_+": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     10.7957097934
+    ],
+    "id": "ChaosDamageTakenUniqueBodyStr4",
+    "skill": "ArcPlayer"
+   }
+  },
+  "chaos_damage_to_return_to_melee_attacker": {
+   "mod": {
+    "dps": [
+     305.2,
+     335.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "AttackerTakesChaosDamageUniqueBodyStrInt4",
+    "skill": "ArcPlayer"
+   }
+  },
+  "cold_and_lightning_damage_resistance_%": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     10.101856312
+    ],
+    "id": "RingImplicitColdLightningResistance",
+    "skill": "ArcPlayer"
+   }
+  },
+  "cold_damage_to_return_to_melee_attacker": {
+   "mod": {
+    "dps": [
+     305.2,
+     405.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "AttackerTakesColdDamageGlovesDex1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "cold_hit_and_dot_damage_%_taken_as_fire": {
+   "node": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.15326012041,
+     9.20378077552
+    ],
+    "id": 18348,
+    "skill": "ArcPlayer"
+   }
+  },
+  "damage_taken_+%_if_not_hit_recently_final": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.6564866761
+    ],
+    "id": "ReducedDamageIfNotHitRecentlyUnique__1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "damage_taken_+%_if_you_have_taken_a_savage_hit_recently": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 150",
+    "hits": [
+     3.48053203959,
+     3.34593821781
+    ],
+    "id": "ReducedDamageIfTakenASavageHitRecentlyUnique_1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "damage_taken_+%_while_es_full": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.10110755741
+    ],
+    "id": "DamageTakenOnFullESUnique__1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "deal_thorns_damage_on_melee_crit": {
+   "mod": {
+    "dps": [
+     120.63131459280694,
+     121.1855208763952
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "HandWrapsUniqueImpaleOnCriticalHit1",
+    "skill": "WaveOfFrostPlayer"
+   }
+  },
+  "elemental_damage_taken_%_as_chaos": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     8.92910741395
+    ],
+    "id": "ElementalDamageTakenAsChaosUniqueBodyStrInt5",
+    "skill": "ArcPlayer"
+   }
+  },
+  "elemental_hit_damage_taken_%_as_physical": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.19616715399
+    ],
+    "id": "UniqueElementalDamageTakenAsPhysical1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "fire_and_lightning_damage_resistance_%": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.96388815071
+    ],
+    "id": "RingImplicitFireLightningResistance",
+    "skill": "ArcPlayer"
+   }
+  },
+  "fire_damage_resistance_%_when_on_low_life": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.38612779328
+    ],
+    "id": "FireResistOnLowLifeUniqueShieldStrInt5",
+    "skill": "ArcPlayer"
+   }
+  },
+  "fire_damage_taken_+": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     11.2834170793
+    ],
+    "id": "ReducedFireDamageTakenUnique__1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "fire_damage_taken_+%": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     8.94802220663
+    ],
+    "id": "IncreasedFireDamageTakenUniqueBodyStrDex5",
+    "skill": "ArcPlayer"
+   }
+  },
+  "fire_damage_to_return_to_melee_attacker": {
+   "mod": {
+    "dps": [
+     305.2,
+     405.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "AttackerTakesFireDamageUniqueBodyInt2",
+    "skill": "ArcPlayer"
+   }
+  },
+  "fire_hit_and_dot_damage_%_taken_as_cold": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.23107549905
+    ],
+    "id": "UniqueFireDamageTakenAsCold1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "gain_maximum_physical_thorns_damage_equal_to_x%_of_maximum_life": {
+   "mod": {
+    "dps": [
+     325.6875,
+     346.6289658328249
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "UniqueGainPercentLifeAsThorns1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "gain_minimum_physical_thorns_damage_equal_to_x%_of_maximum_life": {
+   "mod": {
+    "dps": [
+     332.01161019849417,
+     346.6289658328249
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "UniqueGainPercentLifeAsThorns1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "gain_physical_thorns_damage_equal_to_x%_of_maximum_life_while_shapeshifted": {
+   "node": {
+    "dps": [
+     313.45,
+     339.2791908446164
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": 57002,
+    "skill": "ArcPlayer"
+   }
+  },
+  "hand_wraps_damage_taken_+%_final_on_low_life": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.38707504528
+    ],
+    "id": "HandWrapsIncreasedLife1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "has_alternating_damage_taken_+%_final": {
+   "core": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     12.356961724
+    ],
+    "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyKeeperoftheArc",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     12.356961724
+    ],
+    "id": "UniqueKeeperAlternatingDamageTaken1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "hit_damage_bypass_energy_shield_%_when_below_half_energy_shield": {
+   "core": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.2898729405
+    ],
+    "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyTheUnleashed",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.29541085236
+    ],
+    "id": "UniqueHitDamageBypassesEnergyShieldWhileBelowHalfEnergyShield1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "lightning_damage_taken_+%": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     8.64964428941
+    ],
+    "id": "IncreasedLightningDamageTakenUnique__1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "lightning_hit_and_dot_damage_%_taken_as_cold": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.15864650338
+    ],
+    "id": "UniqueLightningDamageTakenAsCold1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "lightning_hit_and_dot_damage_%_taken_as_fire": {
+   "node": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.2695612218,
+     9.20378077552
+    ],
+    "id": 18348,
+    "skill": "ArcPlayer"
+   }
+  },
+  "maximum_lightning_damage_to_return_to_melee_attacker": {
+   "mod": {
+    "dps": [
+     305.7,
+     430.7
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "AttackerTakesLightningDamageUniqueBodyInt1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "maximum_mana_+%": {
+   "bonded": {
+    "dps": [
+     96.7647275718984,
+     101.696910288204
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "Metadata/Items/SoulCores/RuneMana",
+    "skill": "ArcPlayer"
+   },
+   "core": {
+    "dps": [
+     96.7647275718984,
+     67.641362963076
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "Metadata/Items/SoulCores/IdolCorrupted3",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     96.7647275718984,
+     102.636373662564
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "EssenceIncreasedManaPercent1",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     96.7647275718984,
+     99.5831176955888
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": 20772,
+    "skill": "ArcPlayer"
+   }
+  },
+  "maximum_physical_damage_to_return_to_melee_attacker": {
+   "mod": {
+    "dps": [
+     317.7,
+     336.45
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "AttackerTakesDamageUniqueHelmetDexInt6",
+    "skill": "ArcPlayer"
+   }
+  },
+  "melee_attack_deal_thorns_damage_chance_%_on_hit": {
+   "mod": {
+    "dps": [
+     120.63131459280694,
+     121.88517496291614
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "UniqueChanceToDealThornsDamageOnHit1",
+    "skill": "WaveOfFrostPlayer"
+   }
+  },
+  "melee_attacks_usable_without_mana_cost": {
+   "mod": {
+    "dps": [
+     36.68450788412254,
+     112.38131459280694
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "MeleeAttacksUsableWithoutManaUniqueOneHandAxe1",
+    "skill": "WaveOfFrostPlayer"
+   }
+  },
+  "melee_damage_taken_+%": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     5.77848102846
+    ],
+    "id": "MeleeDamageTakenUniqueAmulet12",
+    "skill": "ArcPlayer"
+   }
+  },
+  "minimum_lightning_damage_to_return_to_melee_attacker": {
+   "mod": {
+    "dps": [
+     430.2,
+     430.7
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "AttackerTakesLightningDamageUniqueBodyInt1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "minimum_physical_damage_to_return_to_melee_attacker": {
+   "mod": {
+    "dps": [
+     323.95,
+     336.45
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "AttackerTakesDamageUniqueHelmetDexInt6",
+    "skill": "ArcPlayer"
+   }
+  },
+  "movement_skills_cost_no_mana": {
+   "mod": {
+    "dps": [
+     36.68450788412254,
+     112.38131459280694
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "MovementSkillsCostNoManaUnique__1",
+    "skill": "WaveOfFrostPlayer"
+   }
+  },
+  "movement_skills_mana_cost_+%": {
+   "mod": {
+    "dps": [
+     36.68450788412254,
+     29.34760630736546
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "IncreasedCostOfMovementSkillsUnique_1",
+    "skill": "WaveOfFrostPlayer"
+   }
+  },
+  "physical_attack_damage_taken_+": {
+   "core": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.88471217322
+    ],
+    "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyAshrend",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.50503814135
+    ],
+    "id": "PhysicalAttackDamageReducedUniqueAmulet8",
+    "skill": "ArcPlayer"
+   }
+  },
+  "physical_damage_from_hits_%_taken_as_random_element": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.24862924376
+    ],
+    "id": "CorruptionUpgradePhysicalDamageTakenAsRandomElement",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.25792066243
+    ],
+    "id": 31433,
+    "skill": "ArcPlayer"
+   }
+  },
+  "physical_damage_reduction_rating_%_while_not_moving": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.65084329769
+    ],
+    "id": "PhysicalDamageReductionWhileNotMovingUnique__1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "physical_damage_taken_%_as_chaos": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.17213689636
+    ],
+    "id": "CorruptionUpgradePhysicalDamageTakenAsChaos",
+    "skill": "ArcPlayer"
+   }
+  },
+  "physical_damage_taken_%_as_cold": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.22305228236
+    ],
+    "id": "CorruptionUpgradePhysicalDamageTakenAsCold",
+    "skill": "ArcPlayer"
+   }
+  },
+  "physical_damage_taken_%_as_fire": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.2449667104
+    ],
+    "id": "CorruptionUpgradePhysicalDamageTakenAsFirePercent",
+    "skill": "ArcPlayer"
+   }
+  },
+  "physical_damage_taken_%_as_lightning": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.2780343125
+    ],
+    "id": "CorruptionUpgradePhysicalDamageTakenAsLightningPercent",
+    "skill": "ArcPlayer"
+   }
+  },
+  "physical_damage_taken_+": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     10.5897135978
+    ],
+    "id": "UniqueDomhanHartlin5",
+    "skill": "ArcPlayer"
+   }
+  },
+  "physical_damage_taken_+%": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     8.81956552214
+    ],
+    "id": "IncreasedPhysicalDamageTakenUniqueBootsDex8",
+    "skill": "ArcPlayer"
+   }
+  },
+  "physical_damage_to_return_to_melee_attacker": {
+   "mod": {
+    "dps": [
+     305.2,
+     330.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "AttackerTakesDamageEssence5",
+    "skill": "ArcPlayer"
+   }
+  },
+  "physical_hit_and_dot_damage_%_taken_as_chaos": {
+   "node": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.0223137812
+    ],
+    "id": 59759,
+    "skill": "ArcPlayer"
+   }
+  },
+  "physical_hit_and_dot_damage_%_taken_as_cold": {
+   "node": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26588209451,
+     9.22742685261
+    ],
+    "id": 61983,
+    "skill": "ArcPlayer"
+   }
+  },
+  "physical_hit_and_dot_damage_%_taken_as_fire": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.08734524605
+    ],
+    "id": "UniquePhysicalDamageTakenAsFire1",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     320.46,
+     320.46
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.25486221491
+    ],
+    "id": 11392,
+    "skill": "ArcPlayer"
+   }
+  },
+  "physical_hit_and_dot_damage_%_taken_as_lightning": {
+   "node": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.22013820581,
+     9.22742685261
+    ],
+    "id": 61983,
+    "skill": "ArcPlayer"
+   }
+  },
+  "physical_ranged_attack_damage_taken_+": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "projectile 60",
+    "hits": [
+     9.26772129302,
+     10.9813206872
+    ],
+    "id": "RangedAttackDamageReducedUniqueShieldStr1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "projectile_damage_taken_+%": {
+   "bonded": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "projectile 60",
+    "hits": [
+     9.26772129302,
+     10.3343875158
+    ],
+    "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyLegionstride",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "projectile 60",
+    "hits": [
+     9.26772129302,
+     11.6641574349
+    ],
+    "id": "ReducedProjectileDamageTakenUniqueAmulet12",
+    "skill": "ArcPlayer"
+   }
+  },
+  "skill_cost_base_life_equal_to_base_mana": {
+   "node": {
+    "dps": [
+     96.7647275718984,
+     76.6077119342556
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": 8415,
+    "skill": "ArcPlayer"
+   }
+  },
+  "spells_cost_life_instead_of_mana_%": {
+   "mod": {
+    "dps": [
+     96.7647275718984,
+     151.3469430894036
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": "UniqueMutatedVaalSpellLifeCostPercent",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     96.7647275718984,
+     108.860318518462
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     8.71393010604,
+     8.71393010604
+    ],
+    "id": 11533,
+    "skill": "ArcPlayer"
+   }
+  },
+  "thorns_damage_+%": {
+   "bonded": {
+    "dps": [
+     313.45,
+     315.925
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "Metadata/Items/SoulCores/EmergentInstinct",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     313.45,
+     317.575
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "CorruptionThornsDamageIncrease1",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     313.45,
+     314.275
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": 12565,
+    "skill": "ArcPlayer"
+   }
+  },
+  "thorns_damage_+%_if_consumed_endurance_charge_recently": {
+   "mod": {
+    "dps": [
+     313.45,
+     321.7
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "PassageUniqueAmanamuThornsFromConsumingEndurance",
+    "skill": "ArcPlayer"
+   }
+  },
+  "thorns_damage_has_%_chance_to_ignore_armour": {
+   "node": {
+    "dps": [
+     313.45,
+     319.6375
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": 21089,
+    "skill": "ArcPlayer"
+   }
+  },
+  "thorns_maximum_base_cold_damage": {
+   "mod": {
+    "dps": [
+     332.7,
+     364.05
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "HandWrapsUniqueAttackerTakesDamage8",
+    "skill": "ArcPlayer"
+   }
+  },
+  "thorns_maximum_base_fire_damage": {
+   "mod": {
+    "dps": [
+     327.2,
+     346.45
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "UniqueAttackerTakesFireDamage1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "thorns_maximum_base_lightning_damage": {
+   "core": {
+    "dps": [
+     314.0,
+     369.0
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "Metadata/Items/SoulCores/RuneSpecial2",
+    "skill": "ArcPlayer"
+   }
+  },
+  "thorns_maximum_base_physical_damage": {
+   "bonded": {
+    "dps": [
+     315.7875,
+     319.3625
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyCrownofThorns",
+    "skill": "ArcPlayer"
+   },
+   "core": {
+    "dps": [
+     329.9656794425087,
+     356.6237891737892
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyEdyrnsTusks",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     313.725,
+     314.275
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "AttackerTakesDamage1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "thorns_minimum_base_cold_damage": {
+   "mod": {
+    "dps": [
+     344.8,
+     364.05
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "HandWrapsUniqueAttackerTakesDamage8",
+    "skill": "ArcPlayer"
+   }
+  },
+  "thorns_minimum_base_fire_damage": {
+   "mod": {
+    "dps": [
+     332.7,
+     346.45
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "UniqueAttackerTakesFireDamage1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "thorns_minimum_base_lightning_damage": {
+   "core": {
+    "dps": [
+     368.45,
+     369.0
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "Metadata/Items/SoulCores/RuneSpecial2",
+    "skill": "ArcPlayer"
+   }
+  },
+  "thorns_minimum_base_physical_damage": {
+   "bonded": {
+    "dps": [
+     317.025,
+     319.3625
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyCrownofThorns",
+    "skill": "ArcPlayer"
+   },
+   "core": {
+    "dps": [
+     336.3394389438944,
+     356.6237891737892
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "Metadata/Items/SoulCores/RuneOlrothsLegacyEdyrnsTusks",
+    "skill": "ArcPlayer"
+   },
+   "mod": {
+    "dps": [
+     314.0,
+     314.275
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "AttackerTakesDamage1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "thorns_proc_off_any_hit": {
+   "mod": {
+    "dps": [
+     305.2,
+     313.45
+    ],
+    "enemy": "projectile 60",
+    "hits": [
+     9.26772129302,
+     9.26772129302
+    ],
+    "id": "UniqueThornsOnAnyHit1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "unique_body_armour_shavronnes_wrappings_damage_cannot_bypass_energy_shield": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.33132594795,
+     9.26772129302
+    ],
+    "id": "UniqueDamageCannotBypassEnergyShield1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "x%_of_armour_applies_to_elemental_damage_while_shapeshifted": {
+   "bonded": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     10.2933818065
+    ],
+    "id": "Metadata/Items/SoulCores/TalismanOx",
+    "skill": "ArcPlayer"
+   },
+   "node": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.6888939353
+    ],
+    "id": 41338,
+    "skill": "ArcPlayer"
+   }
+  },
+  "x%_of_armour_applies_to_elemental_damage_while_totem_active": {
+   "node": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     10.5041124576
+    ],
+    "id": 25823,
+    "skill": "ArcPlayer"
+   }
+  },
+  "your_elemental_resistances_do_not_exist": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     8.58602057268
+    ],
+    "id": "SetElementalResistancesUniqueHelmetStrInt4",
+    "skill": "ArcPlayer"
+   }
+  },
+  "your_lightning_resistance_does_not_exist": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     8.74686771716
+    ],
+    "id": "UniqueLightningResistanceDoesNotExist1",
+    "skill": "ArcPlayer"
+   }
+  },
+  "zero_chaos_resistance": {
+   "mod": {
+    "dps": [
+     305.2,
+     305.2
+    ],
+    "enemy": "strike 60",
+    "hits": [
+     9.26772129302,
+     9.16629525083
+    ],
+    "id": "UniqueChaosResistanceIsZero1",
+    "skill": "ArcPlayer"
+   }
+  }
+ },
+ "no_carrier": [
+  "all_damage_taken_%_as_chaos_damage",
+  "base_armour_applies_to_chaos_damage",
+  "base_deal_thorns_damage_chance_%_on_hit",
+  "base_spell_damage_taken_+%",
+  "chaos_damage_taken_+%",
+  "cold_damage_taken_%_as_fire",
+  "cold_damage_taken_%_as_lightning",
+  "cold_damage_taken_+%",
+  "cold_damage_taken_+%_if_have_been_hit_recently",
+  "cold_hit_and_dot_damage_%_taken_as_lightning",
+  "damage_taken_+%_if_have_not_been_hit_recently",
+  "damage_taken_+%_on_low_life",
+  "elemental_damage_taken_+%",
+  "elemental_damage_taken_+%_if_been_hit_recently",
+  "elemental_damage_taken_+%_if_not_hit_recently",
+  "fire_damage_taken_%_as_cold",
+  "fire_damage_taken_%_as_lightning",
+  "fire_hit_and_dot_damage_%_taken_as_lightning",
+  "lightning_damage_taken_%_as_cold",
+  "lightning_damage_taken_%_as_fire",
+  "max_mana_%_as_lightning_thorns_damage",
+  "no_mana_cost",
+  "spells_usable_without_mana_cost",
+  "thorns_critical_strike_chance_+%",
+  "thorns_maximum_base_chaos_damage",
+  "thorns_minimum_base_chaos_damage"
+ ],
+ "refused": [],
+ "same": []
+}
