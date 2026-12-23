@@ -3,6 +3,7 @@ docs/evidence/OPEN-SKILLS/README.md."""
 import copy
 import json
 import sys
+from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -21,7 +22,8 @@ from pob2opt.catalog import open_skills as catalog  # noqa: E402
 from pob2opt.catalog.implicits import weapon_ranges  # noqa: E402
 from pob2opt.combat import modifiers  # noqa: E402
 from pob2opt.combat.damage_replay import DamageReplay  # noqa: E402
-from pob2opt.combat.open_skills import BASE_STATS, UNSETTLED, Open  # noqa: E402
+from pob2opt.combat.charges import ChargeMethod  # noqa: E402
+from pob2opt.combat.open_skills import BASE_STATS, FRENZY, NOT_COUNTED, NOT_DAMAGE, OWN_SPEED, REPEATS, STATES, UNSETTLED, Open, claims, reload_ms  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
@@ -29,9 +31,10 @@ DISPLAY, DEFLECT, LUCKY = "SpearDisplay", "base_damage_%_deflected", "physical_d
 FIRE = "local_weapon_implicit_hidden_%_base_damage_is_fire"
 
 
-def snapshot(stats=("some_skill_stat",), own=(), ignored=()):
+def snapshot(stats=("some_skill_stat",), own=(), ignored=(), **more):
     return {"schema": catalog.SCHEMA, "sources": {}, "display_only": [DISPLAY], "lucky_rolls": 2,
-            "skills": {"fire": [["s", sorted(stats), []], ["s2", sorted(own), sorted(ignored)]]}}
+            "skills": {"fire": [["s", sorted(stats), []], ["s2", sorted(own), sorted(ignored)]]},
+            "values": {}, "ammo": {}, "reload_ms": {}, "free": [], "forms": {}, "talisman_forms": ["Wolf"], **more}
 
 
 def scorer(implicits=((DISPLAY,),), opened=None, **weapon):
@@ -42,6 +45,9 @@ def scorer(implicits=((DISPLAY,),), opened=None, **weapon):
         d["implicits"] = [{"mod_row": i, "mod_id": m, "granted": False, "stats": [{"stat_id": s, "min": v, "max": v} for s, v in st]}
                           for i, (m, *st) in enumerate(implicits)]
         d["weapons"] = [{**BOW, "implicit_rows": list(range(len(implicits))), **weapon}]
+        if "class_id" in weapon:
+            d["requirements"][0].update(requirement_id=weapon["class_id"], allowed=[
+                {"wield_row": 0, "class_row": weapon["class_row"], "class_id": weapon["class_id"], "two_slots": True}])
     args = sets(attack=True, mut=conv)
     pas, gears = passive_snapshot(*NODES), gear2()
     engine = DamageReplay(*args, passives=(pas, content_hash(pas)), gear=(gears, content_hash(gears)), conversions=conversions2(), class_base=class_with(camp.SNAPSHOT))
@@ -120,10 +126,10 @@ def test_a_base_stat_that_adds_hits_stays_refused(stat):
 
 
 def test_an_attack_whose_weapons_the_tables_do_not_settle_is_refused():
-    assert Open.check("MeleeSpearPlayer") is None
+    assert Open(snapshot()).check("MeleeSpearPlayer") is None
     for skill in UNSETTLED:
         with pytest.raises(ValueError, match="do not say which weapons"):
-            Open.check(skill)
+            Open(snapshot()).check(skill)
 
 
 def test_gaps_name_the_stats_of_the_skill_the_hit_does_not_read():
@@ -132,6 +138,248 @@ def test_gaps_name_the_stats_of_the_skill_the_hit_does_not_read():
     o = Open(snapshot(("a_stat", "b_stat"), own=("c_stat",), ignored=("a_stat",)))
     assert o.gaps("fire", 2)["unread"] == ["b_stat", "c_stat"]
     assert o.gaps("unknown", 1)["note"]
+
+
+# --- skills the default refuses ---------------------------------------------------------------------------------------------------
+
+KEY = ("fire", 1)
+
+
+def values(**stats):
+    """`values` of the snapshot for the first stat set of the skill, each a constant."""
+    return {"fire": {"1": {k: {"base": v, "levels": {}} for k, v in stats.items()}}}
+
+
+def opened(tags=(), cost=None, group=None, conversions=(), manual=True, weapon=None, implicits=(), **snap):
+    """A scorer whose skill has more client types, another cost row, cooldown group, refused conversion stats or weapon class."""
+    s = scorer(implicits=implicits, opened=snapshot(**snap), **({"class_id": weapon, "class_row": 9} if weapon else {}))
+    engine, timed = s.replay, s.replay._timed
+    engine._tags["fire"] |= set(tags)
+    timed._profiles = {"fire": (manual, timed._profiles["fire"][1] | set(tags))}
+    if cost:
+        timed._costs = {KEY: cost}
+    if group:
+        timed._timing = {KEY: {**timed._timing[KEY], "cooldown_group_raw": group}}
+    if conversions:
+        engine._conv, engine._conv_mods = {("fire", 1, 1): True}, {("fire", 1, 1): ([], [(c, "why") for c in conversions])}
+    return s
+
+
+def off(s):
+    s.open_skills = s.replay.open_skills = None
+    return s
+
+
+PLAIN = score(scorer(implicits=()))  # 0.5 s per attack
+
+
+def test_a_skill_whose_cost_list_is_empty_is_free_only_when_the_snapshot_says_so():
+    s = score(opened(cost="missing payment components", free=["fire"]))
+    assert s.status == "scored" and s.dps == PLAIN.dps
+    assert "missing payment" in score(opened(cost="missing payment components")).reasons[0]
+    assert "missing payment" in score(off(opened(cost="missing payment components", free=["fire"]))).reasons[0]
+    assert "unsupported cost" in score(opened(cost="unsupported cost type, unit or amount", free=["fire"])).reasons[0]
+
+
+def test_a_shared_cooldown_group_changes_nothing_for_one_skill():
+    assert score(opened(group=52)).dps == PLAIN.dps
+    assert "cooldown profile" in score(off(opened(group=52))).reasons[0]
+
+
+def test_a_minimum_use_time_holds_after_speed_and_a_leap_takes_its_longest_distance():
+    # 500 ms of the weapon and 300 ms for the distance; the shortest use is 700 ms, then 900 ms.
+    for shortest, time in ((700, 800), (900, 900)):
+        s = score(opened(values=values(skill_minimum_use_time_ms=shortest, skill_added_attack_time_by_distance_ms=300)))
+        assert s.rate == F(1000, time) and s.average_hit == PLAIN.average_hit
+
+
+def test_a_bear_attack_takes_the_slower_stance():
+    o = Open(snapshot(values=values(bear_skills_additional_base_attack_time_when_performing_from_default_stance=400)))
+    assert o.base_time_us("fire", 1) == (0, 400_000)
+    o = Open(snapshot(values=values(bear_skills_additional_base_attack_time_when_performing_from_standing_stance=-333)))
+    assert o.base_time_us("fire", 1) == (0, 0)
+
+
+def test_the_added_time_of_the_level_counts_beside_a_time_that_replaces_the_weapon():
+    s = opened(values=values(active_skill_base_attack_time_override=300))
+    s.replay._meta["fire", 1] = {**s.replay._meta["fire", 1], "offset_ms": 650}
+    assert score(s).rate == F(1000, 950)
+
+
+@pytest.mark.parametrize("pct", [15, -40])
+def test_the_own_attack_speed_of_a_stat_set_multiplies_the_speed_and_marks_no_combo(pct):
+    s = score(opened(stats=(OWN_SPEED,), values=values(**{OWN_SPEED: pct})))
+    assert float(s.rate) == pytest.approx(float(PLAIN.rate) * (100 + pct) / 100, rel=1e-5) and s.average_hit == PLAIN.average_hit
+
+
+def test_unearth_hits_without_a_corpse():
+    tags = frozenset({"TargetsDestructibleCorpses"})
+    o = Open(snapshot())
+    assert o.needs("UnearthPlayer", 1, tags, None, None) == []
+    assert o.needs("DetonateDeadPlayer", 1, tags, None, None) == ["it needs a corpse"]
+
+
+@pytest.mark.parametrize("stat, repeats", [
+    ("thunderstorm_storm_base_hit_interval_ms", True), ("ball_lightning_base_hit_frequency_ms", True),
+    ("orb_of_storms_base_bolt_frequency_ms", True), ("solar_orb_base_pulse_frequency_ms", True),
+    ("overcharged_spear_base_frequency_ms", False), ("ball_lightning_infused_burning_ground_interval_ms", False)])
+def test_a_hit_that_comes_again_while_the_use_lasts_is_refused(stat, repeats):
+    assert bool(REPEATS.search(stat)) == repeats
+    assert (score(opened(stats=(stat,))).status == "scored") != repeats
+
+
+def test_crystals_that_need_a_push_are_refused():
+    assert "damaged or pushed" in score(opened(stats=("is_ice_crystal_explosion",))).reasons[0]
+
+
+def test_a_talisman_attack_hits_with_the_talisman_in_a_form_it_gives():
+    s = score(opened(weapon="Talisman", forms={"fire": "Wolf"}))
+    assert s.status == "scored" and s.dps == PLAIN.dps
+    assert "missing weapon" in score(opened(weapon="Talisman", forms={"fire": "PrimalAvatar"})).reasons[0]
+    assert "missing weapon" in score(opened(weapon="TrapTool", forms={"fire": "Wolf"})).reasons[0]
+    assert "missing weapon" in score(off(opened(weapon="Talisman", forms={"fire": "Wolf"}))).reasons[0]
+
+
+def crossbow(bolts=4, more=0, reload=800, **kw):
+    ammo = {"load": {"1": {"base_number_of_crossbow_bolts": {"base": bolts, "levels": {}}, "active_skill_reload_speed_+%_final": {"base": more, "levels": {}}}}}
+    return opened(weapon="Crossbow", manual=False, values=ammo, ammo={"fire": "load"}, reload_ms={"bow1": reload}, **kw)
+
+
+def test_a_crossbow_shot_carries_its_share_of_the_reload():
+    # Each shot takes 500 ms; 800 ms of reload over 4 bolts add 200 ms, over 5 bolts 160 ms.
+    assert score(crossbow()).rate == F(1000, 700) and score(crossbow()).average_hit == PLAIN.average_hit
+    assert score(crossbow(implicits=(("More", ("base_number_of_crossbow_bolts", 1)),))).rate == F(1000, 660)
+    assert score(crossbow(more=-20)).rate == F(1000, 750)
+    assert "no bolts" in score(crossbow(bolts=0)).reasons[0]
+    assert "missing weapon" in score(off(crossbow())).reasons[0]
+
+
+def test_the_reload_time_follows_attack_speed_and_rounds_like_the_client():
+    assert reload_ms(800, F(1)) == 800 and reload_ms(800, F(5, 4)) == 640 and reload_ms(800, F(1), -30) == 1143
+    times = [reload_ms(850, F(100 + n, 100), -20) for n in range(0, 200, 7)]
+    assert times == sorted(times, reverse=True)  # more attack speed never makes the reload longer
+    assert reload_ms(800, F(0)) == 80_000  # at least -99%
+
+
+def test_more_bolts_and_more_attack_speed_never_lower_the_score():
+    by_bolts = [score(crossbow(bolts=n)).dps for n in (1, 2, 5, 20)]
+    assert by_bolts == sorted(by_bolts) and by_bolts[-1] < PLAIN.dps
+    b = build(items=(wear("Weapon 1", "bow1"),))
+    by_speed = [crossbow().score(replace(b, speed_pct=p), bare()).dps for p in (100, 110, 150)]
+    assert by_speed == sorted(set(by_speed))
+
+
+FRENZY_TYPES = ("ConsumesCharges", FRENZY)
+
+
+def charged(n, need=0, maxima=True, tags=(), counts=None, **kw):
+    s = opened(tags=(*FRENZY_TYPES, *tags), values=values(active_skill_requires_X_frenzy_charges=need), **kw)
+    if maxima:
+        s.replay._timed._charges = {"character_maxima": {"max_frenzy_charges": 3}, "effects": {}}
+    return s.score(build(items=(wear("Weapon 1", "bow1"),), charges=None if n is None else ChargeMethod("test", n), counts=counts or {}), bare())
+
+
+def test_frenzy_charges_are_the_callers_and_never_free():
+    assert "pass an explicit charge method" in charged(None).reasons[0]
+    assert "needs 2 Frenzy Charge(s)" in charged(1, need=2).reasons[0]
+    assert "snapshot" in charged(0, maxima=False).reasons[0]
+    none, two = charged(0), charged(2, need=2)
+    assert none.dps == two.dps == PLAIN.dps and two.charges["charge_type"] == "Frenzy" and two.charges["charges"] == 2
+
+
+def test_the_charges_of_a_frenzy_skill_count_under_their_own_wording():
+    assert charged(2, counts={"per Frenzy Charge": 2, "per Power Charge": 1}).status == "scored"
+    assert "count of Frenzy Charges differs" in charged(2, counts={"per Frenzy Charge": 1}).reasons[0]
+    asked = []
+    s = opened(tags=FRENZY_TYPES)
+    s.replay._timed._charges = {"character_maxima": {"max_frenzy_charges": 3}, "effects": {}}
+    run = s.replay.run
+    s.replay.run = lambda *a, **k: (asked.extend(dict(r.counts) for r in a[2]), run(*a, **k))[1]
+    assert s.score(build(items=(wear("Weapon 1", "bow1"),), charges=ChargeMethod("test", 2)), bare()).status == "scored"
+    assert asked and all(c == {"per Frenzy Charge": 2} for c in asked)
+
+
+def test_more_charges_than_the_client_base_maximum_are_taken_and_named():
+    assert "above the client base maximum" not in charged(3).charges["note"]
+    many = charged(30)
+    assert many.dps == PLAIN.dps and "above the client base maximum" in many.charges["note"]
+
+
+def test_a_use_condition_is_met_only_by_the_charges_the_client_asks_for():
+    condition = {"tags": ("HasUsageCondition",)}
+    assert charged(2, need=2, **condition).status == "scored"
+    for s in (charged(2, **condition), score(opened(**condition))):
+        assert "state that is not declared" in s.reasons[0]
+    assert score(off(opened(**condition))).dps == PLAIN.dps
+
+
+def test_a_conversion_stat_that_is_no_damage_is_skipped_and_an_uncounted_gain_is_an_unread_unit():
+    stun, gain = sorted(NOT_DAMAGE)[0], sorted(NOT_COUNTED)[0]
+    s = score(opened(conversions=(stun,)))
+    assert s.dps == PLAIN.dps and s.coverage == PLAIN.coverage
+    s = score(opened(conversions=(stun, gain)))
+    assert s.dps == PLAIN.dps and s.coverage < PLAIN.coverage and ("skill:fire", gain, NOT_COUNTED[gain]) in [tuple(r) for r in s.refused]
+    assert "some_gain" in score(opened(conversions=(stun, "some_gain"))).reasons[0]
+    assert "conversion refused" in score(off(opened(conversions=(stun,)))).reasons[0]
+
+
+@pytest.mark.parametrize("kw, why", [
+    ({"tags": ("Channel",)}, "channelled"), ({"stats": ("x_hit_interval_ms",)}, "hits again"),
+    ({"stats": ("action_attack_or_cast_time_uses_animation_length",)}, "animation"), ({"stats": ("active_skill_requires_X_glory",)}, "Glory"),
+    ({"stats": ("statset_index_for_final_animation_combo_index",)}, "combo"), ({"stats": ("shield_charge_base_movement_speed",)}, "travels")])
+def test_a_skill_whose_hits_or_time_are_open_is_refused(kw, why):
+    s = score(opened(group=52, **kw))
+    assert s.status == "refused" and "not settled" in s.reasons[0] and why in s.reasons[0]
+    if "stats" in kw:  # also one the default takes, whose own weapon base is the only thing opened
+        for implicits in ((), ((DISPLAY,),)):
+            assert why in score(opened(implicits=implicits, **kw)).reasons[0]
+        assert score(off(opened(**kw))).dps == PLAIN.dps
+
+
+@pytest.mark.parametrize("tag, why", [("TargetsDestructibleCorpses", "corpse"), ("RequiresReadiedStance", "Ready Stance"), ("ActiveBlock", "answer to an enemy"),
+                                      ("DualWieldOnly", "two weapons")])
+def test_what_a_use_needs_and_no_input_declares_refuses_it(tag, why):
+    s = opened(tags=(tag,))
+    assert why in score(s).reasons[0] and score(off(s)).dps == PLAIN.dps
+
+
+def test_a_state_only_the_text_names_and_a_channel_of_the_default():
+    o = Open(snapshot())
+    for skill in STATES:
+        with pytest.raises(ValueError, match="not settled"):
+            o.settled(skill, 1, 1, frozenset(), None, None)
+    o.settled("fire", 1, 1, frozenset({"Channel"}), None, "Weapon 1", opened=False)  # the default has rules for both
+
+
+def test_a_later_stat_set_of_an_opened_skill_needs_to_be_known():
+    o = Open(snapshot())
+    with pytest.raises(ValueError, match="do not say when stat set 2 hits"):
+        o.settled("fire", 1, 2, frozenset(), None, None)
+    with pytest.raises(ValueError, match="needs 1 Frenzy"):
+        o.settled("SpearThrowPlayer", 1, 2, frozenset(), ChargeMethod("test", 0), None)
+    o.settled("SpearThrowPlayer", 1, 2, frozenset(), ChargeMethod("test", 1), None)
+    o.settled("RollingSlamPlayer", 1, 2, frozenset(), None, None)  # the first slam of every use
+    with pytest.raises(ValueError, match="stat set 3"):
+        o.settled("RollingSlamPlayer", 1, 3, frozenset(), None, None)
+    with pytest.raises(ValueError, match="two weapons"):
+        o.settled("fire", 1, 1, frozenset(), None, "Weapon 1")
+
+
+def test_a_stat_set_that_shows_no_hit_damage_is_refused_only_when_opened():
+    s = opened(stats=("display_statset_no_hit_damage",))
+    assert "no hit damage" in score(s).reasons[0] and score(off(s)).dps == PLAIN.dps
+
+
+def test_the_claims_follow_from_the_census():
+    row = {"before": {"1": {"scored": []}}, "after": "as before"}
+    no = {"before": {"1": {"hit: x": []}}, "after": "as before"}
+    got = claims({"a": {**row, "use": ["skill_minimum_use_time_ms", "active_skill_reload_speed_+%_final"]}, "b": {**no, "use": ["skill_minimum_use_time_ms"]},
+                  "load": {**no, "use": ["base_number_of_crossbow_bolts"], "loads": ["a"]}, "c": {**no, "use": ["active_skill_base_attack_time_override"]}})
+    assert got["base_number_of_crossbow_bolts"][0] == got["active_skill_reload_speed_+%_final"][0] == "modeled"
+    assert got["skill_minimum_use_time_ms"][0] == "partial" and "1 of 2" in got["skill_minimum_use_time_ms"][2]
+    assert "active_skill_base_attack_time_override" not in got
+    got = claims({"a": {**row, "use": ["base_number_of_crossbow_bolts"]}, "b": {**no, "use": ["base_number_of_crossbow_bolts"], "out": "unused"}})
+    assert got["base_number_of_crossbow_bolts"][0] == "modeled"
 
 
 def mod(mid, family, stat=None, granted=()):
@@ -149,6 +397,24 @@ def tables(**over):
                                    {"Id": "two", "ImplicitStats": [], "ConstantStats": [2], "IgnoredStats": [0]}],
          "GrantedEffectStatSetsPerLevel": [{"StatSet": 0, "FloatStats": [1], "AdditionalStats": [], "AdditionalFlags": []}]}
     return {**t, **over}
+
+
+def test_the_catalog_reads_costs_ammunition_forms_and_use_values():
+    kinds = ["Attack", catalog.AMMO, catalog.SHOT]
+    effect = {"IsSupport": False, "AdditionalStatSets": []}
+    t = {"Stats": [{"Id": "base_number_of_crossbow_bolts"}, {"Id": "other"}], "ActiveSkillType": [{"Id": k} for k in kinds],
+         "ShapeShiftForms": [{"Id": "Human"}, {"Id": "Wolf"}], "CharacterShapeShiftBasicSkills": [{"ShapeShiftForm": 1}],
+         "ActiveSkills": [{"ActiveSkillTypes": [1], "ShapeShiftForm": None, "Description": ""}, {"ActiveSkillTypes": [2], "ShapeShiftForm": None, "Description": ""},
+                          {"ActiveSkillTypes": [0], "ShapeShiftForm": 1, "Description": "[DNT-UNUSED] x"}],
+         "GrantedEffects": [{**effect, "Id": "Load", "StatSet": 0, "ActiveSkill": 0, "CostTypes": []}, {**effect, "Id": "Shot", "StatSet": 1, "ActiveSkill": 1, "CostTypes": [0]},
+                            {**effect, "Id": "Old", "StatSet": 1, "ActiveSkill": 2, "CostTypes": []}],
+         "GrantedEffectsPerLevel": [{"GrantedEffect": 0, "CostAmounts": []}, {"GrantedEffect": 1, "CostAmounts": [5]}],
+         "GemEffects": [{"GrantedEffect": 0, "AdditionalGrantedEffects": [1]}, {"GrantedEffect": 2, "AdditionalGrantedEffects": []}],
+         "GrantedEffectStatSets": [{"ConstantStats": [0, 1], "ConstantStatsValues": [2, 9]}, {"ConstantStats": [], "ConstantStatsValues": []}],
+         "GrantedEffectStatSetsPerLevel": [{"StatSet": 0, "GemLevel": 3, "AdditionalStats": [0], "AdditionalStatsValues": [4]}],
+         "BaseItemTypes": [{"Id": "xbow"}, {"Id": "axe"}], "WeaponTypes": [{"BaseItemType": 0, "ReloadTime": 800}, {"BaseItemType": 1, "ReloadTime": 0}]}
+    assert catalog.use_values(t) == {"Load": {"1": {"base_number_of_crossbow_bolts": {"base": 2, "levels": {"3": 4}}}}}
+    assert catalog.use_facts(t) == {"talisman_forms": ["Wolf"], "ammo": {"Shot": "Load"}, "reload_ms": {"xbow": 800}, "free": ["Load"], "forms": {"Old": "Wolf"}}
 
 
 def test_the_catalog_lists_display_implicits_and_stat_sets():
@@ -181,7 +447,7 @@ def test_the_census_summary_follows_from_its_rows():
     assert json.loads(json.dumps(census.summary(data))) == data["summary"]
     for when in ("before", "after"):
         s = data["summary"][when]
-        assert s["skills_scored"] + sum(g["count"] for g in s["skills"].values()) == data["summary"]["total_skills"] == len(data["skills"])
+        assert s["skills_scored"] + sum(g["count"] for g in s["skills"].values()) == data["summary"]["total_skills"] == len(data["skills"]) - data["summary"]["left_out"]["skills"]
         assert s["bases_scored"] + sum(s["bases"].values()) == data["summary"]["total_bases"] == len(data["bases"])
     spears = [r for r in data["bases"].values() if r["class"] == "Spear"]
     assert spears and all(r["before"] != "scored" for r in spears)

@@ -80,7 +80,7 @@ the list that pairs functions with stats and the output stay outside the reposit
 | While a blink is active (`dodge_roll_is_replaced_by_blink`) the dodge key is given the blink instead of the roll. What the key does while the blink recovers was not traced | 0x1ae580 |
 | Base time of an attack with both weapons at once = the mean of the hands; else that of the hand in use | 0x1d85970, 0x1d864c0 |
 | The start of a charge lasts one use: (base time + added time) x time factor. Overrides exist, and none of the three charges has one | 0x1d7b0a0, 0x1d858a0, 0x1d79a30, 0x1c20330 |
-| Base time of an attack: `active_skill_base_attack_time_override`, which the level's `AttackTime` also fills, else the weapon's; plus the bear's added time | 0x1d85970, 0x27110c0, 0x2711390, 0x229efd0 |
+| Base time of an attack: `active_skill_base_attack_time_override`, which the level's `AttackTime` also fills, else the weapon's; plus the additional attack time of the level (Leap Slam and Molten Crash 650 ms, Thunderous Leap 1100, Vaulting Impact 1000, Wolf Pounce 350, the charges 0) and the bear's added time | 0x1d85970, 0x27110c0, 0x2711390, 0x229efd0 |
 | Time factor of an attack = 1 / attack speed; `attack_speed_cannot_be_modified` leaves it at 1 | 0x1d860a0, 0x2710510, 0x2710d70 |
 | The charge moves from its start event or the end of its start animation, with no acceleration time in the player skills | 0x200cda0, 0x200da90, 0x200cf40, 0x1e81e30, 0x1f25860 |
 | Charge speed = the skill's own base speed x (1 + total / 100) x (1 + action speed / 100), same cap (Shield Charge 90, Stampede 70, Rampage 55) | 0x200e760, 0x200c8b0, 0x1f26895 |
@@ -114,7 +114,10 @@ cannot be modified, Rampage the weapon's time plus 500 ms at 30% less attack spe
   ([delivery-model.md](delivery-model.md)).
 * `leap` (effect id, level): Leap Slam, Molten Crash, Wolf Pounce, Thunderous Leap and Vaulting Impact, the number of leaps
   that makes the leg fastest. The rest goes the fastest way on foot (run, roll or sprint), before or after the leaps; between leaps with a
-  cooldown (Wolf Pounce) the player walks. `charge_hits` land after the last leap. Other leaps are refused by name.
+  cooldown (Wolf Pounce) the player walks. `charge_hits` land after the last leap, so the walk comes before it.
+  The route takes only the damage of a use from the hit model. Its own time for the leap follows the same rule
+  (`DamageReplay.attack_base_us`), and at full reach both give the same time: 833 + 650 + 500 = 1983 ms for Leap Slam with a plain mace. That is
+  33 units per second, slower than walking, so most legs take no leap unless a hit is asked for. Each further hit is one more use, which waits for the cooldown. Other leaps are refused by name.
 * `form="werewolf"`: 30% increased movement speed on the leg while not sprinting (Werewolf popup). It neither rolls nor sprints here.
 * Every blink, leap and charge is refused without a weapon or shield of the classes its `WeaponRequirements` names, in either hand: a mace for Leap
   Slam and Stampede, a Targe, Tower Shield or Crest Shield for Shield Charge (no Buckler).
@@ -175,8 +178,9 @@ cannot be modified, Rampage the weapon's time plus 500 ms at 30% less attack spe
 
 ## Not modeled
 
-* Hits of a charge or a leap on the real client: the hit model refuses all eight skills (`docs/evidence/OPEN-SKILLS/census.json`), so a
-  scenario with `charge_hits` or `charge_delivery` is refused for them. Their travel is scored.
+* Hits of a charge on the real client: the hit model refuses Shield Charge, Stampede and Rampage (`docs/evidence/OPEN-SKILLS/census.json`), so a
+  scenario with `charge_hits` or `charge_delivery` is refused for them. Their travel is scored. The hits of the five leaps score with `open_skills`
+  and one weapon ([open-skills.md](open-skills.md)), and are refused without it.
 * Wyvern Devour, Righteous Descent, Disengage, Escape Shot, Wave of Frost, Rake, Rending Dash and other dashes: their time or distance has
   rules of its own that were not traced.
 * Dodge rolls of the bear, wolf, demon and wyvern forms and of mounts: they have their own animations. Movement speed of mounts.

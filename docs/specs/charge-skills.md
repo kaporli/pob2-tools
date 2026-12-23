@@ -26,6 +26,9 @@ the caller's (the accepted method sets the build's maximum, from the build's own
 protocol the caller follows (for P09 `pob-community-v2`, `docs/decisions/D07-flicker-strike-objective.md`); the engine records it
 and does not interpret it.
 
+Skills that consume Frenzy Charges score with `open_skills` and the same `ChargeMethod` (docs/specs/open-skills.md): one hit per use, without what
+the charges add to the skill.
+
 ## Opt-in
 
 ```python

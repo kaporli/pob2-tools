@@ -1,7 +1,7 @@
 """Kinds of skill a stat names, and what the coverage map says of such a stat: partial while the score refuses skills of the kind (#345, #353).
 
 The counts come from `docs/evidence/action-rules/real-score.json` ("kinds": the player skills of each kind and the ones the community score
-takes on the live client), so a claim moves to its full status by itself once every skill of the kind scores.
+takes on the live client, by default or with the open skills snapshot of #391), so a claim moves to its full status by itself once every skill of the kind scores.
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def holds(kind, tags, attack):
 
 def counts(evidence):
     """{kind: (scored, skills)} of the recorded "kinds"."""
-    return {k: (len(v["scored"]), v["skills"]) for k, v in evidence["kinds"].items()}
+    return {k: (len(v["scored"]) + len(v.get("open", ())), v["skills"]) for k, v in evidence["kinds"].items()}
 
 
 def claim(kind, kinds, status="modeled", why=""):

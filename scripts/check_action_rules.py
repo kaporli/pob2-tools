@@ -4,7 +4,7 @@
 
 Scores level 20 skills of a level 90 character without items against a level 82 enemy three ways, each beside the first model of the same method:
 delivery (`projectile_flight`), timing (`action_timing`) and stun (`crowd_control`); the first model is what the method runs without the action stats. Per kind of skill the stats name
-("kinds"): how many of its skills the community score takes with some weapon. A refused skill is recorded with its reason. The snapshots of the current client are captured first and pinned to their own hashes.
+("kinds"): how many of its skills the community score takes with some weapon, and how many more ("open") with the open skills snapshot (#391). A refused skill is recorded with its reason. The snapshots of the current client are captured first and pinned to their own hashes.
 """
 import argparse
 import json
@@ -15,10 +15,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import p09_reference_run as ref  # noqa: E402
+import refused_skills  # noqa: E402
 
-from pob2opt.catalog import action_stats, delivery as delivery_catalog, skill_durations, skill_geometry, stun as stun_catalog  # noqa: E402
+from pob2opt.catalog import action_stats, delivery as delivery_catalog, open_skills as open_catalog, skill_durations, skill_geometry, stun as stun_catalog  # noqa: E402
 from pob2opt.combat import action_timing, crowd_control, delivery, enemy_presets, geometry, projectile_flight, skill_kinds  # noqa: E402
-from pob2opt.combat import skill_timing_mods, stun  # noqa: E402
+from pob2opt.combat import charges, open_skills, skill_timing_mods, stun  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
@@ -37,6 +38,21 @@ CAPTURES = {"actions": action_stats.capture, "stun": stun_catalog.capture, "deli
 
 KINDS = tuple(sorted({k for table in (action_timing.RECOVERY, action_timing.ADDED, action_timing.DURATION, action_timing.MODIFIER_MS, crowd_control.KIND)
                       for k in table.values() if k}))
+
+
+def opens(sc, enemy, weapons, skill):
+    """Whether the open skills snapshot makes the community score take the skill with some weapon, with the Frenzy Charges it needs."""
+    need = None
+    if open_skills.FRENZY in sc.replay.skill_tags(skill):
+        need = charges.ChargeMethod("needed", sc.open_skills.value(skill, "active_skill_requires_X_frenzy_charges", 20))
+    for base in (None, *weapons):
+        items = () if base is None else ({"slot": "Weapon 1", "base_id": base, "mods": []},)
+        try:
+            if sc.score(cs.Build("Warrior", 90, skill, 20, items=items, rewards=None, charges=need), enemy).status == "scored":
+                return True
+        except (KeyError, ValueError):
+            return False
+    return False
 
 
 def scored(sc, enemy, weapons, skill):
@@ -76,15 +92,23 @@ def main(argv=None):
     for w in sc.weapons:
         by_class.setdefault(w["class_id"], w["base_id"])
     weapons = tuple(by_class.values())
-    kinds, got = {}, {}
+    kinds, got, opened = {}, {}, {}
+    snap = open_catalog.capture(install, tools)
+    extra = open_skills.Open(open_catalog.load(snap, content_hash(snap)))
+    unused = refused_skills.out_of_reach(install, tools, refused_skills.grants(install, tools))  # gems no player can get are not opened
     for kind in KINDS:
         ids = sorted(k for k in sc.replay._tags if k.endswith("Player") and skill_kinds.holds(kind, sc.replay.skill_tags(k), "Attack" in sc.replay.skill_tags(k)))
         for k in ids:
             if k not in got:
                 got[k] = scored(sc, enemy, weapons, k)
         takes = [k for k in ids if got[k][0] is not None]
-        kinds[kind] = {"skills": len(ids), "scored": takes, "refusals": dict(Counter(got[k][1] for k in ids if got[k][0] is None).most_common(3))}
-        print(kind, len(ids), "skills,", len(takes), "scored", takes[:3])
+        sc.open_skills = sc.replay.open_skills = extra
+        for k in ids:
+            if got[k][0] is None and k not in opened and k not in unused:
+                opened[k] = opens(sc, enemy, weapons, k)
+        sc.open_skills = sc.replay.open_skills = None
+        kinds[kind] = {"skills": len(ids), "scored": takes, "open": [k for k in ids if opened.get(k)], "refusals": dict(Counter(got[k][1] for k in ids if got[k][0] is None).most_common(3))}
+        print(kind, len(ids), "skills,", len(takes), "scored,", len(kinds[kind]["open"]), "more opened")
     for skill in SKILLS:
         build, plain = scored(sc, enemy, weapons, skill)
         if build is None:

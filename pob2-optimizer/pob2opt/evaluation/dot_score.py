@@ -15,7 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from ..catalog import dot_rules as cat, gear
+from ..catalog import dot_rules as cat, gear, no_damage
 from ..catalog.hit_supports import _matches
 from ..combat import dot_damage, dot_rules as rules, modifiers, support_families
 from ..combat.ailments import ROW_NAMES as AILMENT_ROW_NAMES, HitInput
@@ -223,6 +223,12 @@ def score_dot(scorer, build, enemy, scenario):
     missing = [k for k in others if k not in snap["skills"]]
     if missing:
         return DotScore(community, "refused", tuple(f"no damage over time stats for {k[0]} level {k[1]} part {k[2]}" for k in missing), rule)
+    # The client's no damage flag stops damage over time too (0x2705030); a set that only gives Decay to other hits deals none of its own.
+    flags = scorer.replay.no_damage or {}
+    dead = [k for k in [main, *others] if any(snap["skills"].get(k, {}).get(s) for s in (*cat.SKILL_DOT, cat.DECAY_DAMAGE))
+            and no_damage.flagged(flags, k[0], k[2])]
+    if dead:
+        return DotScore(community, "refused", tuple(f"{k[0]} stat set {k[2]} deals no damage ({no_damage.FLAG})" for k in dead), rule)
     skills, hands = [], []
     for key in [main, *others]:
         stats = snap["skills"].get(key, {})

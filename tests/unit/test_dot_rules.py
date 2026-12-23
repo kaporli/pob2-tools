@@ -511,6 +511,20 @@ def test_the_score_is_the_hit_plus_the_parts_and_leaves_the_community_score_alon
     assert ("declared", "base_ignite_effect_+%", 5, "changed no number here") in out.skipped
 
 
+def test_a_stat_set_that_deals_no_damage_has_no_damage_over_time_either():
+    sc = scorer()
+    listed = dr.Scenario(dot_skills=(("ContagionPlayer", 20),))
+    sc.replay.no_damage = {"ContagionPlayer": [False, True]}
+    assert sc.score_dot(build(), bare(), listed).dot_dps == 100
+    sc.replay.no_damage = {"ContagionPlayer": [True, False]}
+    out = sc.score_dot(build(), bare(), listed)
+    assert out.status == "refused" and "ContagionPlayer stat set 1 deals no damage" in out.reasons[0]
+    decay = [{"effect_id": "ContagionPlayer", "level": 20, "part": 1, "stats": {"base_decay_inflicted_on_hit": 10}}]
+    sc = scorer(skills=decay)
+    sc.replay.no_damage = {"ContagionPlayer": [True]}  # it only gives Decay to other hits
+    assert sc.score_dot(build(), bare(), listed).status == "scored"
+
+
 def test_a_support_with_only_ailment_stats_is_read_here_and_refused_when_it_cannot_support_the_skill():
     sc = scorer()
     assert sc.score(build(supports=(("Ignite", 1),)), bare()).status == "refused"
