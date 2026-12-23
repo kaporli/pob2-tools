@@ -113,7 +113,7 @@ kinds it reaches is not scored, and becomes `modeled` or `modeled_declared` by i
 | attack speed; cast speed | one of those effects is an attack; a spell | 25 of 37; 4 of 26 |
 | cooldown recovery; command cooldown | one of those effects has a cooldown; one of its commands is read | 8 of 31; 9 of 26 |
 | life, resistances, defences, recovery | its monster is known and its life is life (not the Squire) | 43 of 49 |
-| reservation efficiency | always: every kind has its Spirit cost | 49 of 49 |
+| reservation efficiency | always: every kind has its Spirit cost | 48 of 48 |
 
 A stat of fewer kinds is counted over those (zombie stats: 1 of 1, so modeled). A stat of a skill's own row depends on that skill's minion alone, and the index of
 a command skill on the effect it selects. A number of minions is not scored for a kind that only follows commands: one of them follows each. A kind counts
