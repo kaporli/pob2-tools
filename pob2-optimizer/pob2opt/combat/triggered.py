@@ -21,37 +21,24 @@ import re
 from dataclasses import dataclass
 from fractions import Fraction
 
-from . import curses
+from . import curses, event_rules as ev
 from .triggers import TICK_US, TRIGGERED_WORDS
 
 RECENT_WORDS = "if you've Triggered a Skill Recently"
 READER = "triggered skill model (opt-in, score_triggered)"
 
 
-@dataclass(frozen=True)
-class Rule:
-    """event: a name of `EVENTS` or of a declared event. percent: the stat's value is the chance in percent (else a stat above 0 is
-    certain). needs: client skill types the skill that causes the event must have (all of them). state: a state the target must be in.
-    rarity: the enemy rarities the trigger works on (() for all). other: the support that grants the skill supports a skill other than
-    the scored source (a Curse, a Plant, a gas cloud), so the event is declared."""
-
-    event: str
-    percent: bool = False
-    needs: tuple = ()
-    state: str | None = None
-    rarity: tuple = ()
-    other: bool = False
-
+Rule = ev.Rule
 
 # Events the scored source skill, the enemy profile and the stun, elemental and ailment models give.
 DERIVED = ("use", "hit", "crit", "melee_crit", "heavy_stun", "pin", "hit_taken", "lightning_taken", "interval",
-           "poison", "bleed", "shock")
-STATES = ("ignited", "bleeding", "shocked", "frozen", "pinned")
+           "poison", "bleed", "shock", "surge")
+STATES = ("ignited", "bleeding", "shocked", "frozen", "pinned", *ev.STATES)
 # A kill rate is declared or derived from the dps; the rest are player actions the build does not state.
 DECLARED = ("kill", "life_flask", "mana_flask", "parry", "power_charge_spent", "frenzy_charge_spent", "endurance_charge_spent", "drench",
             "ignite_consumed", "hazard", "trap", "leap", "units_travelled", "ms_moving", "stag_wisp", "armour_break", "pin_consumed", "ailment_consumed", "dismember",
             "projectile_end", "grounding_rod_struck", "footstep", "stealth", "elemental_ground_boost", "frenzy_charge_gained",
-            "endurance_charge_gained", "curse_removed", "gas_cloud", "plant_overgrown", "witchtoad", "cursed_ground_held")
+            "endurance_charge_gained", "curse_removed", "gas_cloud", "plant_overgrown", "witchtoad", "cursed_ground_held", *ev.DECLARED)
 
 RULES = {
     # the triggered skill's own stats
@@ -124,6 +111,7 @@ RULES = {
     "trigger_from_hayhoxis_binding_after_x_ms": Rule("cursed_ground_held", other=True),
     "support_stomping_ground": Rule("footstep", other=True),
     "dangerous_resolve_explosion_cooldown_ms": Rule("hit_taken", needs=("Channel",)),
+    **ev.RULES,
 }
 # The value counts the later uses of a skill that each trigger once, per event.
 COUNTS = ("support_on_frenzy_charge_gain_next_X_attacks_trigger_empowered_moonbeam_on_use",
@@ -150,20 +138,22 @@ PER_STRENGTH = {"local_%_chance_to_trigger_molten_shower_on_hit_with_this_weapon
 MIN_INTERVAL = {"support_trigger_buried_blade_on_hit_%": "support_trigger_buried_blade_on_hit_base_minimum_interval_ms",
                 "dangerous_resolve_explosion_cooldown_ms": "dangerous_resolve_explosion_cooldown_ms"}
 RECOVERY_SCALES_INTERVAL = {"support_lundaras_gale_base_repeat_interval_ms":
-                            "support_lundaras_gale_cooldown_recovery_modifiers_also_apply_to_repeat_interval"}
+                            "support_lundaras_gale_cooldown_recovery_modifiers_also_apply_to_repeat_interval",
+                            ev.PRIMARY_INTERVAL: ev.PRIMARY_RECOVERY}
 RECOVERY_SCALES_FLOOR = ("support_trigger_buried_blade_on_hit_base_minimum_interval_ms",)
 DAMAGE_THRESHOLD = "cast_on_damage_taken_threshold"
 ONLY_LIGHTNING = "cast_on_damage_taken_only_tracks_lightning"
 DURATION, SECONDARY_DURATION = "base_skill_effect_duration", "base_secondary_skill_effect_duration"
 # Stats that make one trigger hit repeatedly: the time between hits and the stat that says how long it lasts ("pin": while Pinned).
 TICKS = {"tornado_base_damage_interval_ms": DURATION, "solar_orb_base_pulse_frequency_ms": DURATION,
-         "sand_disk_hit_frequency_ms": DURATION, "grounding_shocks_pulse_delay_ms": DURATION, "active_skill_damage_tick_interval_ms": "pin"}
+         "sand_disk_hit_frequency_ms": DURATION, "grounding_shocks_pulse_delay_ms": DURATION, "active_skill_damage_tick_interval_ms": "pin",
+         ev.STORM_TICK: DURATION}
 # How many can exist. Read only for a skill that deals its damage over or at the end of its duration: a skill that hits as it appears (a
 # blade pillar) has dealt its hit before a later one replaces it.
 LIMITS = ("number_of_tornados_allowed", "geyser_base_limit", "base_number_of_runic_aftershocks_allowed")
 # Trigger stats that only name the event: a value above 0 makes the trigger certain, and no number is read.
 ON_OFF = frozenset(s for s, r in RULES.items() if not r.percent and r.event not in ("interval", "ms_moving")
-                   and s not in (*COUNTS, *MIN_INTERVAL, *LIMITS))
+                   and s not in (*COUNTS, *MIN_INTERVAL, *LIMITS, ev.THUNDER, ev.ASH, ev.PER_UNITS))
 ONE_PER_TARGET = ("grounding_shocks_pulse_delay_ms",)  # the skill's description: at most one on a target
 FINAL_DAMAGE = "active_skill_damage_+%_final"
 FINAL_VS_UNIQUE = "active_skill_damage_+%_final_vs_unique_enemies"
@@ -172,40 +162,28 @@ ALWAYS_HIT = "global_always_hit"
 NO_DAMAGE = "base_deal_no_damage"
 # Base damage equal to a percent of what is left of a pool, which the trigger consumes (client text).
 POOL_DAMAGE = {"support_blood_nova_%_of_current_life_consumed": ("Life", "physical"),
-               "support_mana_flare_%_of_current_mana_consumed": ("Mana", "fire")}
+               "support_mana_flare_%_of_current_mana_consumed": ("Mana", "fire"), **ev.SCALED}
 _WEAPON_DAMAGE = re.compile(r"^main_hand_weapon_(minimum|maximum)_(physical|fire|cold|lightning|chaos)_damage$")
 # Later stat sets that hold the damage. "element": by the highest elemental type of the hit that triggered it (client text);
 # "attribute": by the share of Strength, Intelligence and Dexterity (client text); a number: that stat set.
 PARTS = {"ElementalStormPlayer": ("element", {"fire": 2, "lightning": 3, "cold": 4}),
          "ElementalExpressionTriggeredPlayer": ("attribute", {"Strength": 2, "Intelligence": 3, "Dexterity": 4}),
-         "ValakosChargePlayer": ("part", 2)}
+         "ValakosChargePlayer": ("part", 2), **ev.PARTS}
 
 # Triggered skills with no delivery here, and why. They are refused by `score_triggered`.
-SURGE = ("a Surge: it rides the projectiles of a later attack and needs the charges or reloads that fill it, whose supply and use are "
-         "not modelled")
-MONSTER_LIFE = "its damage is a share of the life of a corpse or minion, which the build does not state"
-CLOUD = "a gas cloud: its explosion needs a Detonator skill and its poison is no hit"
+MONSTER_LIFE = "not covered yet: its damage over time is a share of the life of a minion, which the build does not state"
+NO_SHARE = "not covered yet: the percent of the slain target's Life it deals is not in its stat sets"
 THORNS = "it deals Thorns damage"
 DOT = "it leaves damage over time and deals no hit"
-POOL = "its base damage is a share of an amount the build does not state: "
 NO_BASE = "a non-weapon attack whose stat sets and support give no base damage"
 SURFACE = "its damage is that of the element of the Ground Surface that boosts the supported skill, which is not declared here"
 SPELL_MULTIPLIER = "its spell damage multiplier is not 100%, which the hit model refuses"
 UNUSED = "the client marks its support as unused"
 REFUSED = {
-    "AmazonTriggerElementalSurgePlayer": SURGE, "ChaosSpearTriggerChaosSurgePlayer": SURGE, "GeminiSurgePlayer": SURGE,
-    "CorpsewadeCorpseCloudPlayer": MONSTER_LIFE, "TriggeredCausticCloudPlayer": MONSTER_LIFE,
-    "ReleaseToxinsPlayer": CLOUD,
+    "TriggeredCausticCloudPlayer": MONSTER_LIFE,
     "EngulfedInDarknessFromHitWithChaosSkillsPlayer": "it leaves a Darkness remnant and deals no hit of its own",
     "RedQueenVisagePlayer": NO_BASE,
-    "ByrnabasTornadoColdPlayer": "triggered by the primary skill of its own gem at a rate the client does not state",
-    "ByrnabasTornadoLightningPlayer": "triggered by the primary skill of its own gem at a rate the client does not state",
-    "TriggeredFieryDeathPlayer": MONSTER_LIFE, "TriggeredBoneShrapnelPlayer": MONSTER_LIFE, "TriggeredFrozenVortexPlayer": MONSTER_LIFE,
-    "TriggeredSplinterExplosionHardyTotems": POOL + "the Life of a Totem",
-    "TriggeredHaemocrystalsPlayer": POOL + "the Bleeding damage left on the target",
-    "TriggeredBloodMoonCrystalPlayer": POOL + "the Bleeding damage left on the target",
-    "PlagueBurstPlayer": POOL + "the Plague stored on the target",
-    "TriggeredBattershoutExplosionPlayer": POOL + "the Armour broken",
+    "TriggeredBoneShrapnelPlayer": NO_SHARE, "TriggeredFrozenVortexPlayer": UNUSED,
     "TriggeredSupportSplinteringIceIceFragmentAttackPlayer": "triggered by the Life an Ice Crystal loses, which the build does not state",
     "TriggeredSupportSplinteringIceIceFragmentSpellPlayer": "triggered by the Life an Ice Crystal loses, which the build does not state",
     "TriggeredBurningRunesPlayer": DOT, "TriggeredChargedMarkPlayer": DOT, "TriggeredCreepingChillPlayer": DOT,
@@ -218,7 +196,7 @@ REFUSED = {
     "SupportTriggeredSavageSnare": UNUSED, "TriggeredDreamersKnellPlayer": UNUSED, "TriggeredTitanicArrowsPlayer": UNUSED,
     "TriggeredAtzirisCallPlayer": UNUSED, "TriggeredSupportTotemicAegisPlayer": UNUSED, "TriggeredViridisFangPlayer": UNUSED,
     "TriggeredSupportFromTheGraveIceFragmentPlayer": UNUSED, "TriggeredManaFlareTwoPlayer": UNUSED, "TriggeredManaFlareTwoAttackPlayer": UNUSED,
-    "IceFragmentsPlayer": "triggered by the primary skill of its own gem, at a rate the gem states",
+    "IceFragmentsPlayer": "not covered yet: triggered by the hits of the shapeshift attack of its own gem on a Frozen target",
     "BallisticFleshChunkPlayer": "the client gives it no trigger",
     "TriggeredSupportFrozenSpiteIceFragmentPlayer": SPELL_MULTIPLIER, "TriggeredFanTheFlamesSpellPlayer": SPELL_MULTIPLIER,
     "TriggeredFanTheFlamesSpellPlayerTwo": SPELL_MULTIPLIER,
@@ -279,6 +257,11 @@ def stat_value(parts, stat, level):
     return None
 
 
+def stat_keys(entry):
+    """Every stat id in the stat sets of a skill."""
+    return {s for p in entry["parts"] for s in (*p["constants"], *p["implicit"], *p["levels"])}
+
+
 def quality_value(entry, stat, quality):
     """What `quality` percent gives of a quality stat: the client's permille value x quality / 1000, rounded down."""
     return entry["quality"].get(stat, 0) * quality // 1000
@@ -326,6 +309,8 @@ def plan(snapshot, effect, level, *, quality=0, stats=(), support=None, support_
         if sup is None or not any(g["kind"] == "support" and g["id"] == support for g in entry["grants"]):
             raise ValueError(f"{support}: does not grant {effect}")
         found = [(s, v, support, (sup,), support_level) for s in RULES for v in [stat_value((sup,), s, support_level)] if v is not None]
+    if not found:
+        found = ev.by_primary(snapshot, entry, level)
     if not found:
         raise ValueError(f"{effect}: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule)")
     if len(found) > 1:
@@ -507,7 +492,8 @@ def own_damage(entry, level, part=1, pools=None):
         percent = stat_value((p,), stat, level)
         if percent and pools:
             amount = int(Fraction(pools[pool]) * percent / 100)
-            return ((kind, amount, amount),) if amount else ()
+            low, high = (stat_value((p,), f"secondary_{end}_base_{kind}_damage", level) or 0 for end in ("minimum", "maximum"))
+            return ((kind, amount + low, amount + high),) if amount + high else ()
     for stat in [*p["constants"], *p["levels"]]:
         m = _WEAPON_DAMAGE.match(stat)
         if m:

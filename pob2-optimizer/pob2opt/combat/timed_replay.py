@@ -123,6 +123,7 @@ _SPECIAL = {"Triggered", "InbuiltTrigger", "Instant", "NoAttackOrCastTime", "Dyn
 
 
 # #333: a deployed child (the skill a totem or a trap uses) carries these types because its deployer triggers it.
+TRIGGERS = frozenset({"Triggered", "Herald"})  # client types of a skill an event releases (a herald: its explosion)
 _DEPLOYED = {"Triggered", "InbuiltTrigger", "TriggersOtherSkill", "TotemCastsAlone"}
 
 
@@ -263,7 +264,7 @@ class TimedReplay:
         a = request.action
         if not _isint(request.triggered_us, 1):
             raise ValueError("triggered_us must be a positive whole number of microseconds")
-        if "Triggered" not in self._profiles[a.skill][1]:
+        if not TRIGGERS & self._profiles[a.skill][1]:
             raise ValueError("a trigger period needs a skill of the client type Triggered")
         if request.charges is not None or a.secondary:
             raise ValueError("a triggered skill with a charge method or secondary hits is not modelled")

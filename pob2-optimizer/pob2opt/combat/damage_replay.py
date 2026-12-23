@@ -18,7 +18,7 @@ from ..catalog import damage_conversion as conversion_vocab
 from . import ascendancy as ascendancy_module, buffs as buffs_module, client_hits, client_rules, conversion, damage_matrix, modifiers, open_skills as open_module
 from . import round3 as round3_module
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
-from .timed_replay import TimedReplay, TimedRequest, TimedReport
+from .timed_replay import TRIGGERS, TimedReplay, TimedRequest, TimedReport
 
 
 @dataclass(frozen=True)
@@ -835,7 +835,7 @@ class DamageReplay:
             self._settle(opened, req)
         # #329: a triggered attack (opt-in by its trigger period) hits with the worn weapon; its requirement is its list of weapon classes,
         # and a skill without a requirement row takes any (model choice, docs/specs/triggered-skills.md).
-        triggered = req.triggered_us is not None and "Triggered" in self._tags[req.skill]
+        triggered = req.triggered_us is not None and bool(TRIGGERS & self._tags[req.skill])
         if req.base_damage:
             # A triggered spell may carry its base damage too (a share of Life or Mana).
             if (not self._typed or not self._v4

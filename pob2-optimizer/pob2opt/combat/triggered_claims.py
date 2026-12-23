@@ -9,7 +9,7 @@ number in the snapshot and checks that the dps moves.
 """
 from __future__ import annotations
 
-from . import triggered as trd
+from . import event_rules as ev, triggered as trd
 
 VERIFIED = frozenset({
     "AnchorDropPlayer", "BlazingGlarePlayer", "ChaosFrogExplosionPlayer", "CloudOfVipersAttackPlayer", "CloudOfVipersSpellPlayer",
@@ -33,11 +33,21 @@ VERIFIED = frozenset({
     "TriggeredToxicPustuleOnPoisonPlayer", "TriggeredVolcanicEruptionPlayer", "UniqueBreachLightningBoltPlayer",
     "UniqueDuskVigilTriggeredBlazingClusterPlayer", "UniqueEarthboundTriggeredSparkPlayer", "ValakosChargePlayer",
     "VividStampedePlayer", "WeaponmasterTriggeredBladePillarPlayer",
+    # heralds, Surges, storms and explosions fed by an amount (`combat.event_rules`)
+    "AmazonTriggerElementalSurgePlayer", "ByrnabasTornadoColdPlayer", "ByrnabasTornadoLightningPlayer",
+    "ChaosSpearTriggerChaosSurgePlayer", "CorpsewadeCorpseCloudPlayer", "GeminiSurgePlayer", "HeraldOfAshPlayer", "HeraldOfBloodPlayer", "HeraldOfIcePlayer",
+    "HeraldOfThunderPlayer", "PlagueBurstPlayer", "ReleaseToxinsPlayer", "TriggeredBattershoutExplosionPlayer",
+    "TriggeredBloodMoonCrystalPlayer", "TriggeredFieryDeathPlayer", "TriggeredHaemocrystalsPlayer",
+    "TriggeredSplinterExplosionHardyTotems", "UniqueAtziriHeraldPlayer", "UniqueHeraldOfAshPlayer", "UniqueHeraldOfIcePlayer",
+    "UniqueHeraldOfThunderPlayer",
 })
 # Scored, but the delivery model has no radius for the stat set that deals the damage: its geometry stats are not claimed.
 NO_GEOMETRY = frozenset({
-    "CloudOfVipersAttackPlayer", "CloudOfVipersSpellPlayer", "ElementalStormPlayer", "EternalScreamsPlayer",
-    "TriggeredCatalysingDischargePlayer", "ValakosChargePlayer"})
+    "AmazonTriggerElementalSurgePlayer", "CloudOfVipersAttackPlayer", "CloudOfVipersSpellPlayer", "CorpsewadeCorpseCloudPlayer",
+    "ElementalStormPlayer",
+    "EternalScreamsPlayer", "GeminiSurgePlayer", "ReleaseToxinsPlayer", "TriggeredCatalysingDischargePlayer", "ValakosChargePlayer"})
+# Scored without the hit path: no layout, so no geometry stat is claimed either.
+NO_LAYOUT = frozenset({*ev.ONLY_UNSCALED, "HeraldOfAshPlayer", "UniqueHeraldOfAshPlayer"})
 MANA_WHY = "the Mana left at a trigger is declared: what each trigger takes is not paid from the pool"
 
 
@@ -46,8 +56,13 @@ FLAGS = trd.ON_OFF | frozenset(trd.SWITCHES.values()) | frozenset(trd.LINKED.val
 FLAG_WHY = "rule flag: the triggered skill model recognises the trigger by it and consumes no number"
 
 
-def verdict(rule):
-    """(status, reason) of what one rule's rate rests on."""
+def verdict(rule, keys=()):
+    """(status, reason) of what one rule's rate rests on, and the damage of a skill with the stats `keys`."""
+    if rule.event == "surge":
+        return "modeled_declared", "the rate of the charges spent or the reloads that fill it is declared"
+    amounts = sorted({row[0] for table in (ev.SCALED, ev.UNSCALED) for s, row in table.items() if s in keys} | ({"overkill"} if ev.IGNITES in keys else set()))
+    if amounts and rule.event not in trd.DECLARED:
+        return "modeled_declared", f"the amount its damage is a share of ({', '.join(amounts)}) is declared"
     if rule.event in trd.DECLARED or rule.other:
         return "modeled_declared", f"the rate of the event ({rule.event}) is declared"
     return "modeled", ""
@@ -74,7 +89,10 @@ def _numbers(entry, granting):
     2 to 4). A limit the cooldown keeps out of reach changes nothing and is left out."""
     keys = set().union(*(_keys(p) for p in entry["parts"]))
     out = {s for s in keys if trd._WEAPON_DAMAGE.match(s)} | keys & {
-        *trd.POOL_DAMAGE, *trd.TICKS, trd.FINAL_VS_UNIQUE, trd.ALWAYS_HIT, trd.DAMAGE_THRESHOLD, trd.FINAL_PER_ARMOUR}
+        *trd.POOL_DAMAGE, *trd.TICKS, trd.FINAL_VS_UNIQUE, trd.ALWAYS_HIT, trd.DAMAGE_THRESHOLD, trd.FINAL_PER_ARMOUR,
+        *ev.UNSCALED, ev.IGNITES, ev.ALWAYS_IGNITE, ev.ONE_PROJECTILE}
+    if keys & set(ev.UNSCALED) and not any(trd._WEAPON_DAMAGE.match(s) for s in keys):
+        out.discard(trd.ALWAYS_HIT)  # damage without the hit path: taken to hit in any case
     level = entry["levels"][-1]
     ms, _ = entry["cooldown"].get(str(level), (0, 0))
     lasts = trd.stat_value(entry["parts"], trd.DURATION, level)
@@ -105,7 +123,8 @@ def modeled(snapshot):
         for support in [g["id"] for g in entry["grants"] if g["kind"] == "support"] or [None]:
             part = (snapshot["supports"][support],) if support else ()
             own, given = _rule_stats(snapshot, effect, support)
-            got = verdict(trd.RULES[min(own or given)])
+            got = verdict(trd.RULES[min(own or given or {ev.PRIMARY_INTERVAL})], keys)
+            given |= set(ev.SURGE_SETS.get(effect, ()))  # what fills a Surge
             if any(pool == "Mana" for s, (pool, _) in trd.POOL_DAMAGE.items() if s in keys):
                 got = ("partial", MANA_WHY)
             verdicts.append(got)
@@ -118,7 +137,7 @@ def modeled(snapshot):
         for switch in (trd.SWITCHES.get(effect), trd.LINKED.get(effect)):
             if switch:
                 add(mods, switch, (status, why))
-        skills[effect] = {"status": status, "reason": why, "geometry": effect not in NO_GEOMETRY, "stats": sorted(stats - FLAGS),
+        skills[effect] = {"status": status, "reason": why, "geometry": effect not in NO_GEOMETRY | NO_LAYOUT, "hit": effect not in NO_LAYOUT, "stats": sorted(stats - FLAGS),
                           "flags": sorted(stats & FLAGS)}
     # A support or modifier that also grants a skill the model refuses: its stats are read for some of their cases only.
     for effect, entry in sorted(snapshot["effects"].items()):
@@ -143,7 +162,7 @@ def skill_stat(claim, stat, hit, delivered):
         return "missing", "", FLAG_WHY
     geometry = stat in skill_geometry.STATS_4 + skill_geometry.FLAGS
     damage = stat in damage_levels._STAT or stat in skill_conversions.STAT_MAP or stat == skill_conversions.AREA_STAT
-    if stat in hit and (damage or (geometry and claim["geometry"])):
+    if stat in hit and claim.get("hit", True) and (damage or (geometry and claim["geometry"])):
         return claim["status"], f"{READER}: {hit[stat]}", claim["reason"]
     if stat in delivered and claim["geometry"]:
         return "partial", *delivered[stat]
