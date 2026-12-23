@@ -138,7 +138,7 @@ def score_hit_taken(scorer, build, enemy):
     got = thorns.read(raw, life=totals["Life"], mana=totals["Mana"], crit_bonus=scorer.rules.player_crit_bonus,
                       body_armour=any(i["slot"] == "Body Armour" for i in build.items), conditions=build.conditions)
     tags = scorer.replay.skill_tags(build.skill)
-    dealt = float(community.rate) * probe["strikes"] * (community.hit_pct or 0) / 100
+    dealt = float(community.rate) * probe["strikes"] * scorer._hits(build) * (community.hit_pct or 0) / 100
     rates = thorns.rates(got, source=source, hits_taken=Fraction(repr(hit.hit_rate)) * (100 - evade) / 100,
                          melee_attack="Attack" in tags and "Melee" in tags, hits_dealt=Fraction(repr(_sig(dealt))),
                          crit_pct=Fraction(repr(_sig(crit_pct))))

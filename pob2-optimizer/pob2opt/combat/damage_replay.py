@@ -91,6 +91,7 @@ class HitRequest:
     always_hit: bool = False  # #329, opt-in: the skill's stat set says `global_always_hit`: no accuracy roll
     # #329, opt-in: conversion and gain rows ((row name, whole percent), ...) another skill gives this use (`combat.empower`, `combat.warcries`).
     extra_gain: tuple = ()
+    support_effects: object = None  # #379, opt-in: a `combat.support_effects.HitEffects` (needs round3). None changes nothing
     # #351, opt-in: the only damage types the hit deals, as a buff that forbids the others says (`combat.held_buffs`). () is every type.
     only_types: tuple = ()
     level_final: bool = False  # #373, opt-in: `level` already holds the gem level stats (`combat.gem_levels`); round 3 adds none
@@ -710,6 +711,11 @@ class DamageReplay:
                 ks = keystones_catalog.read(self._keystones, char.rows, self._defence_stats)
                 char.rows = ks.rows
                 char.partial = list(char.partial) + ks.partial
+            if req.support_effects is not None:
+                if not self._round3 or self._rule not in _V5:
+                    raise ValueError("support effects need round3 and the typed-hit/8 snapshots")
+                char.rows = list(char.rows) + [dict(r) for r in req.support_effects.rows]
+                char.refused = list(char.refused) + list(req.support_effects.unread)
             inherent = frozenset()
             if self.conversion is not None:
                 rest, own_supports = damage_matrix.split_supports(self.conversion.supports, self._supports, req.supports, self._tags[req.skill],
@@ -839,6 +845,9 @@ class DamageReplay:
         if matrix is not None:
             req = replace(req, enemy=matrix.enemy(req.enemy))
         support_rows = support_rows + [dict(r) for r in req.extra_rows]
+        effects = req.support_effects
+        if effects is not None:
+            cost_pct = cost_pct * Fraction(effects.cost_pct) / 100
         if self._typed:
             key = req.skill, req.level
             meta = self._meta[key]
@@ -867,7 +876,7 @@ class DamageReplay:
                 mods = modifiers.bucket(char.rows + support_rows, scope if scope is not None else self._tags[req.skill], attack,
                                         modifiers.local_accuracy_row(block) if local else (),
                                         tuple(char.local), self.weapon_flags(weapon, attack), req.conditions, req.counts,
-                                        ks, self._v4_supports)
+                                        ks, self._v4_supports or effects is not None, effects is not None)
                 mods.crit_bonus = crit_bonus
                 mods.applied += client_rows
                 if r3 is not None:
@@ -935,6 +944,13 @@ class DamageReplay:
                     if not ranges:
                         raise ValueError("no fire damage after Avatar of Fire")
                 character["conversion"] = tuple(conv_mods) if matrix is None else matrix.rows()
+            if effects is not None and (effects.no_damage or effects.max_more):
+                ranges = {t: r for t, r in ranges.items() if t not in effects.no_damage}
+                if not ranges:
+                    raise ValueError("a support leaves the skill no damage")
+                for t, more in effects.max_more:
+                    if t in ranges:
+                        ranges[t] = (ranges[t][0], ranges[t][1] * Fraction(100 + more, 100))
             if req.only_types:
                 ranges = {t: r if t in req.only_types else (0, 0) for t, r in ranges.items()}
             # A base damage hit always hits (client stat global_always_hit): the crit input is the spell one, which has no accuracy.
@@ -970,12 +986,13 @@ class DamageReplay:
         speed = req.speed_pct
         if mods is not None and (mods.speed_inc or mods.speed_more):
             factor = mods.speed_factor_pct()
-            if factor <= 0 or type(speed) is not int or speed * factor % 100:
+            if factor <= 0 or type(speed) is not int or speed <= 0 or effects is None and speed * factor % 100:
                 raise ValueError("speed must stay a positive whole percent")
-            speed = speed * factor // 100
+            speed = Fraction(speed * factor, 100)  # a support's multiplier may leave a part of a percent (#379)
+            speed = speed.numerator if speed.denominator == 1 else speed
         timed = TimedRequest(action, req.level, "attack" if attack else "cast", weapon_us,
                              speed, req.recovery_pct, req.drain_during_action, cost_mult, req.charges, cost_pct, req.stored_add,
-                             req.triggered_us, req.action_timing)
+                             req.triggered_us, req.action_timing, effects.cooldown if effects is not None else ())
         return timed, hit
 
     def weapon_implicit_stats(self, weapon_id):

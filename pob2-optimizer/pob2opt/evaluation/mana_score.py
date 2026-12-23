@@ -82,7 +82,7 @@ def _mana_gain(scorer, build, probe, paid, raw, attack):
     b, bound = probe["breakdown"], probe["bound"]
     out = mana_model.report(scorer.rules, probe["totals"]["Mana"], got.rows, raw, probe["flags"], paid=bound.amount,
                             cost={**paid, "mana_increase": 0, "mana_efficiency": 0}, drain_per_minute=bound.rate_per_minute or 0,
-                            rate=rate * bound.strikes, attack=attack, physical_per_use=dict(b.after).get("physical", Fraction(0)), hit_pct=b.hit_pct or 0,
+                            rate=rate * bound.strikes * scorer._hits(build), attack=attack, physical_per_use=dict(b.after).get("physical", Fraction(0)), hit_pct=b.hit_pct or 0,
                             conditions=build.conditions, counts=dict(build.counts))
     reg = mana_model.regeneration(scorer.rules, probe["totals"]["Mana"], got.rows, probe["flags"], build.conditions, dict(build.counts))
     # `regeneration` rounds to 0.1 for the report; the pace uses the rate itself

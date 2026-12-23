@@ -33,16 +33,16 @@ lookups by row (0x28380a0, 0x28386d0, 0x2838780) and a flag set (0x14ebb0); the 
 
 ## Coverage
 
-`modeled` units on one collection, main a420fc12 against this branch: 11857 to 12214 of 28867 (41.07% to 42.31%).
-`modeled_declared` 850 to 866, `partial` 4210 to 4174, `missing` 11190 to 10878.
+`modeled` units on one collection, main af467e27 against this branch: 11997 to 12354 of 28867 (41.56% to 42.80%).
+`modeled_declared` 866 to 882, `partial` 4198 to 4162, `missing` 11072 to 10760.
 
 | Family | Before | After | Units |
 |---|---|---|---|
 | Damage taken, reflect and Thorns | 445 | 644 | 760 |
-| Life, Mana and Energy Shield pools | 1097 | 1203 | 1597 |
-| Critical strikes | 356 | 381 | 450 |
+| Life, Mana and Energy Shield pools | 1101 | 1207 | 1597 |
+| Critical strikes | 359 | 384 | 450 |
 | Armour break and enemy debuffs | 252 | 275 | 351 |
-| Penetration and conversion | 403 | 407 | 615 |
+| Penetration and conversion | 409 | 413 | 615 |
 
 The Mana and cost stats are `partial`, "scored for n of m skills": `score_mana` paces the skills the community score takes (152 of the 514 player
 skills that are not persistent) and no deployed skill. The claims leave out radius and unique jewels, which the scorer refuses. The live check ran
