@@ -1410,7 +1410,7 @@ class ClientScorer:
         if sh.get("applies"):
             out["shock"] = {"chance": min(1.0, float(sh["chance_per_hit"])), "duration_s": float(sh["duration_s"]), "basis": basis}
             if sh.get("consuming_share"):   # the skill's own hits remove it before it ends
-                out["shock"] = {"uptime": float(sh["uptime"]), "duration_s": float(sh["duration_s"]), "basis": basis + ": share of time shocked"}
+                out["shock"].update(uptime=float(sh["uptime"]), basis=basis + ": share of time shocked")
         if ch.get("applies"):
             crit = float(hit.crit)
             share = (1 - crit) * (ch["magnitude_on_hit"] > 0) + crit * (ch["magnitude_on_crit"] > 0)  # a chill below the minimum is ignored

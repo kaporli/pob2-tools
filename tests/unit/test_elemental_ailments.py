@@ -495,7 +495,7 @@ def test_the_uptime_score_sees_a_shock_its_own_hits_consume_for_its_share_of_the
     eat = stats(("base_consume_enemy_shock_on_hit", 1))
     kept, eaten = (sc._enemy_states(b, bare(), base, probe, list(r), {})["shock"] for r in (rows, rows + eat))
     assert kept["chance"] == 1.0 and "uptime" not in kept
-    assert "chance" not in eaten and 0 < eaten["uptime"] < 1
+    assert eaten["chance"] == 1.0 and 0 < eaten["uptime"] < 1   # the time in the state counts before the chance (`conditions._hit_state`)
 
 
 def test_the_scorer_without_the_snapshot_refuses_and_a_missing_level_is_a_refusal():
