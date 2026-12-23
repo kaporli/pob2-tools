@@ -532,6 +532,15 @@ def test_a_limited_row_of_the_full_vocabulary_is_skipped_with_the_reason():
     assert inp.skipped == [("amulet", "faster_burn_from_attacks_%", 20, "read by score_dot only")] and not inp.consumed
 
 
+def test_skill_damage_over_time_and_decay_take_the_multiplier_and_the_more_factors():
+    """#388: 100 base, 50 percent increased, 30 percent more: 195."""
+    row = {**ROW, "dot_per_minute": {"chaos": 6000}}
+    inc = ("damage_over_time_+%", 50)
+    for more in ("support_deliberation_damage_+%_final", "wand_mod_all_spell_damage_+%_final", "chaos_dot_multiplier_+"):
+        assert dot(read(inc, (more, 30)), row=row)[0]["dps"] == 195
+    assert dot(read(inc, ("wand_mod_all_spell_damage_+%_final", 30), spell=False), spell=False, row=row)[0]["dps"] == 150
+
+
 def test_the_stats_of_supports_are_named_and_those_of_jewels_are_read(monkeypatch):
     sup = {**v3_entry("SupVenom", ("support_x_damage_+%_final", "Damage", "MORE", 30, None, (), (), None)), "ignored": ["base_poison_effect_+%", "art"]}
     engine, costs = attack_engine((*ALL_V3, sup), "v3")
