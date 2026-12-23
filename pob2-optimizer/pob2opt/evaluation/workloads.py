@@ -318,6 +318,8 @@ def resistances(wl, data):
     """{element: percent} of the variety's type (client rows): in set /4 those of the workload's rarity at its monster level, in the frozen
     sets /2 and /3 the value of the declared tier at its first level."""
     tier, row = wl.value("resistance_tier"), variety(wl, data)
+    if tier != BY_RARITY and tier not in (1, 2, 3, 4):
+        raise ValueError("resistance_tier is 1 to 4" + (f" or {BY_RARITY!r}" if wl.set_version == SET_VERSION_4 else ""))
     rarity = wl.value("rarity") if tier == BY_RARITY else monster_resistances.RARITIES[tier - 1]
     if wl.set_version != SET_VERSION_4:
         return data.tables.resistances_of(row, rarity, 0)
@@ -330,9 +332,9 @@ def interval_us(wl, data):
 
 
 def preset(wl, data, rules):
-    """The natural client monster of the workload's level with the variety's resistances (`combat.enemy_presets`), each at most the monster
-    maximum: a major unique value is 90 from level 76, and an `Enemy` holds no more than the maximum (so exposure lowers the capped value)."""
-    res = tuple(sorted((k, min(v, rules.monster_max_resist)) for k, v in resistances(wl, data).items() if v))
+    """The natural client monster of the workload's level with the variety's resistances (`combat.enemy_presets`), before the monster
+    maximum: a major unique value is 90 from level 76, and the hit applies the maximum after exposure (`combat.mitigation`)."""
+    res = tuple(sorted((k, v) for k, v in resistances(wl, data).items() if v))
     if data.base is not None:
         kind = data.tables.types[variety(wl, data).type]
         return calculated(data.levels, rules, wl.value("monster_level"), data.base, kind["armour"], kind["evasion"], res)

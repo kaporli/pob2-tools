@@ -41,7 +41,7 @@ Still assumptions, because the client files read do not state them:
   included: their varieties are boss rows, but no file states a rarity for one. `with_rarity("unique")` gives a unique boss its life, damage and resistances. Sets /2 and /3 are frozen: tier 4 at its first value.
 * How a unique value goes between two of its levels (/4 only): `resistance_between_levels` is `linear`, with `step` as the alternative. It matters for a unique monster below level 76 (chaos 50), so for no baseline, only for
   `with_rarity("unique")` or tier 4 at level 75: minor 43 against 20, major 87 against 50.
-* A unique major resistance is 90 from level 76; the enemy holds at most the monster maximum, 75.
+* A unique major resistance is 90 from level 76. Exposure is subtracted from the 90, then the monster maximum of 75 applies: exposure of 15 or less changes nothing.
 * Damage effectiveness of the monster's attack (attack percent, baseline 100), the type split of one hit, the attack time scale (Mods not traced), the boss's second (slam) stream, invulnerability windows (relative to arrival, turned into absolute
   route-clock windows), layout counts and spacing, route length and speed (`Pathfinding.base_speed` 37 has no stated unit), the hit horizon and the thresholds. The choice of monster level is an assumption; its stats are client values.
 * Not applied: the type's `Armour`, `Evasion` and `DamageSpread` (units not stated), variety `Mods`.

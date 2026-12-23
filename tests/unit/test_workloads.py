@@ -10,7 +10,9 @@ from client_constants_fixture import RULES
 from workload_fixtures import MID, MONSTERS, NOVA, STRONG, VARIETIES, WEAK, client_data, for_workload, monsters, strong_results, varieties
 
 from pob2opt.catalog import monster_stats, monster_varieties
-from pob2opt.combat import geometry, incoming
+from pob2opt.combat import ailments, geometry, incoming
+from pob2opt.combat.buffs import apply_enemy
+from pob2opt.combat.mitigation import mitigate
 from pob2opt.domain.identity import content_hash
 from pob2opt.evaluation import workloads as w
 
@@ -456,9 +458,20 @@ def test_set_4_reads_the_resistances_of_the_rarity_at_the_monster_level():
     assert _res(low) == {"fire": 43} and _res(low.variant("resistance_between_levels", "step")) == {"fire": 20}
 
 
-def test_a_resistance_above_the_monster_maximum_is_capped_in_the_enemy():
+def test_the_monster_maximum_applies_after_exposure():
     enemy = w.preset(PHASED_4.with_rarity("unique"), DATA, RULES).enemy
-    assert dict(enemy.resistances) == {"cold": RULES.monster_max_resist, "lightning": -15}
+    assert dict(enemy.resistances) == {"cold": 90, "lightning": -15}
+    for exposure, through in ((0, 25), (15, 25), (30, 40)):
+        exposed = apply_enemy(enemy, (("cold", exposure),))
+        assert mitigate({"cold": F(100)}, exposed, RULES) == {"cold": through}, exposure
+        assert ailments.enemy_multiplier("cold", exposed, RULES, 0)[0] == F(through, 100), exposure
+
+
+@pytest.mark.parametrize("tier", [0, -1, 5, "unique"])
+@pytest.mark.parametrize("wl", [w.BY_ID["p09-model-boss-phased"], PHASED_4], ids=["set 2", "set 4"])
+def test_an_unknown_resistance_tier_is_refused(wl, tier):
+    with pytest.raises(ValueError, match="resistance_tier"):
+        _res(wl.variant("resistance_tier", tier))
 
 
 def test_every_set_4_workload_and_its_sensitivity_runs():
