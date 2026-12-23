@@ -183,6 +183,30 @@ def test_the_paced_uses_recover_by_the_same_part(monkeypatch):
     assert 0 < got.share < 1 and paced == pytest.approx(full * float(got.share))
 
 
+@pytest.mark.parametrize("on", ["leech", "sustain"])
+@pytest.mark.parametrize("pool", [2000, 0])
+def test_a_skill_paced_by_mana_alone_recovers_at_the_paced_rate(monkeypatch, on, pool):
+    # no Life or Energy Shield is paid: 50 Life per hit and 600 Life per minute; only the first follows the pace. No Mana: no use, no hit
+    s = scorer(monkeypatch, ("base_mana_cost_efficiency_+%", -99), **({"sustain": None, "leech": TSU.LEECH} if on == "leech" else {}))
+    b = TS.build(enemy_level=30, extra_stats=(("passive:9", "base_life_gain_per_target", 50), ("passive:9", REGEN, 600)))
+    real = cs.defences
+    monkeypatch.setattr(cs, "defences", lambda *a, **k: {**real(*a, **k), "Mana": pool})
+    got = s.score_mana(b, foe(400.0, 10.0))
+    share, full, paced = float(got.share), got.community.survival["recovery"], got.survival["recovery"]
+    assert (share == 0 if not pool else 0 < share < 1) and full["on_hit"]["life"] > 0
+    assert paced["on_hit"]["life"] == pytest.approx(full["on_hit"]["life"] * share)
+    assert paced["life_per_s"] == pytest.approx(10 + full["on_hit"]["life"] * share) and "life_spent_per_s" not in got.survival
+    assert paced["timeline"]["life_left"] <= full["timeline"]["life_left"]
+
+
+def test_the_pace_reaches_the_recovery_of_a_scorer_without_the_mana_option(monkeypatch):
+    # 3 Life per use of 31 Life go through `extra_life_per_s`; the 1 Life per hit follows the pace all the same, and is reported before the cost
+    s = scorer(monkeypatch, (AS_LIFE, 100), life=31, block=0, mana=False, sustain=None, leech=TSU.LEECH)
+    got = s.score_mana(TS.build(enemy_level=30, extra_stats=(("passive:9", "base_life_gain_per_target", 1),)), foe(1.0, 10.0))
+    full, paced = got.community.survival["recovery"], got.survival["recovery"]
+    assert 0 < got.share < 1 and full["on_hit"]["life"] > 0 and got.survival["life_spent_per_s"] > 0 and paced["life_per_s"] == pytest.approx(paced["on_hit"]["life"]) == pytest.approx(full["on_hit"]["life"] * float(got.share))
+
+
 def test_another_life_payment_adds_to_the_cost(monkeypatch):
     # `Build.extra_life_per_s` is what other skills pay or recover (Blood Sacrifice): beside the cost of the scored skill, not instead of it
     s = scorer(monkeypatch, (AS_LIFE, 100))

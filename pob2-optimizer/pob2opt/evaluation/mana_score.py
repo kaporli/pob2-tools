@@ -101,15 +101,18 @@ def _life_gain(survival):
 
 
 def _survival(scorer, build, enemy, survival, spent_per_s, share):
-    """The community's survival with what the skill pays taken out once. A scorer whose timeline takes the Life and Energy Shield paid itself
-    (`combat.paid_pools`) runs it again at the paced rate; for any other the Life spent lowers `Build.extra_life_per_s`."""
-    if {"life_sustain", "energy_shield_sustain"} & set(survival.get("recovery", ())):
-        again = survival if share == 1 else scorer._score(build, enemy, {"pace": share}).survival
-        return {**again, "life_spent_per_s": _sig(spent_per_s)}
-    if not spent_per_s:
-        return survival
-    again = scorer._score(replace(build, extra_life_per_s=build.extra_life_per_s - spent_per_s), enemy).survival
-    return {**survival, "survives": survival["survives"] and again["survives"], "life_spent_per_s": _sig(spent_per_s)}
+    """The community's survival with what the skill pays taken out once. A scorer with recovery per use (the leech option) runs it again at the
+    paced rate, whichever pool paces. Its timeline takes the Life and Energy Shield paid itself with the mana option (`combat.paid_pools`); for
+    any other scorer the Life spent lowers `Build.extra_life_per_s`."""
+    recovers = "recovery" in survival
+    taken = 0.0 if recovers and scorer.mana else spent_per_s
+    if recovers and share != 1:
+        survival = scorer._score(build, enemy, {"pace": share}).survival
+    if taken:
+        less = replace(build, extra_life_per_s=build.extra_life_per_s - taken)
+        survival = {**survival, "survives": survival["survives"] and scorer._score(less, enemy, {"pace": share}).survival["survives"]}
+    pays = spent_per_s or {"life_sustain", "energy_shield_sustain"} & set(survival.get("recovery", ()))
+    return {**survival, "life_spent_per_s": _sig(spent_per_s)} if pays else survival
 
 
 def raw_rows(scorer, build):
