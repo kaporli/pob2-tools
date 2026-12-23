@@ -20,7 +20,7 @@ of m gems", with both numbers read from the record.
 
 | Snapshot | SHA-256 |
 |---|---|
-| `catalog.gem_levels/1` (1442 gems: 659 active, 727 support, 56 meta) | `b7a8c88fd33026ab2760383911e31bf1e362fcac82c8ecb51c8bbf9249c9497a` |
+| `catalog.gem_levels/1` (1442 gems: 659 active, 727 support, 56 meta) | `eb522d7e866ca9565a9aeaebe1ee18de3b442ed6cf0fe3538048630ed99a8a4b` |
 
 ## What the client run shows
 
@@ -54,7 +54,11 @@ By stat id in the stat index of the executable (#374; `exe_stat_index.py stat <i
 | `local_socketed_*` | 50 without a reference; 2 with one, about runes |
 | `local_gem_level_+`, `local_item_additional_skill_slots` | no reference |
 
-This shows no code that names them. It does not show that they do nothing, so their units stay missing.
+Which skill a base item with several `ItemInherentSkills` entries (three amulets) grants: the table name has one reference in the executable
+(0xb3a660) and that function three callers (0x187d500, 0x21cba80, 0xb19530); none picks an entry. No row of `Stats`, `Mods`, `ClientStrings`,
+`FlavourText`, `KeywordPopups` or `ItemClasses` found by the item's name or id says it.
+
+For the stats in the table: this shows no code that names them. It does not show that they do nothing, so their units stay missing.
 
 ## For other families
 

@@ -40,7 +40,8 @@ def tables(top=24):
             "spell": S["spell_all"], "fire": S["fire_all"], "curse": S["curse_all"]}.get(t),
             "GlobalSpellLevelStat": S["supported_fire_skill_gem_level_+"] if t == "fire" else None} for t in TAGS],
         "SkillGems": gems,
-        "GemEffects": [{"Id": e, "GrantedEffect": i, "AdditionalGrantedEffects": [E["Boom"]] if e == "Slam" else [], "GemTags": tags.get(e, [])}
+        "GemEffects": [{"Id": e, "GrantedEffect": i, "AdditionalGrantedEffects": [E["Boom"]] if e == "Slam" else [], "GemTags": tags.get(e, []),
+                        catalog.INSIDE_COLUMN: 2 if e == "Meta" else -1}
                        for i, e in enumerate(EFFECTS)],
         "ActiveSkillType": [{"Id": t} for t in ("Fire", "SingleLevel")],
         "GrantedEffects": [{"Id": e, "IsSupport": e.startswith("Sup"), "StatSet": i, "AdditionalStatSets": [],
@@ -349,6 +350,8 @@ def test_the_place_of_a_skill_inside_a_meta_gem_is_checked():
     skills = [(f"s{i}", ()) for i in range(7)] + [("m", (("x", 1),))]
     assert gl.misplaced(snap, skills, [(f"s{i}", "m") for i in range(5)]) == []
     assert "6 support positions" in gl.misplaced(snap, skills, [(f"s{i}", "m") for i in range(6)])[0]
+    one = {"gems": {**snap["gems"], "m": {"type": "meta", "inside": 1}}}
+    assert not gl.misplaced(one, skills, [("s0", "m")]) and gl.misplaced(one, skills, [("s0", "m"), ("s1", "m")]) == ["m: 2 skills, it takes 1"]
     assert gl.misplaced(snap, skills, [("s0", "s1")]) == ["s0 cannot sit in s1"]
     assert gl.misplaced(snap, skills, [("s9", "m")]) == ["s9 is not in the build"]
     assert gl.misplaced(snap, skills, [("s0", "m2")]) == ["m2 is not in the build"]
@@ -367,6 +370,7 @@ def test_a_support_listed_twice_refuses():
 def test_the_cap_is_the_lowest_of_the_gem_and_what_it_carries():
     assert catalog.cap_of({1, 2, 3, 5}, 2) == 3 and catalog.cap_of({1}, 1) == 1
     assert catalog.cap_of({1}, 20) == 19  # no level at the natural maximum
+    assert {v["cap"] for v in SNAP["gems"].values() if v["type"] == "support"} == {1} and SNAP["gems"]["Meta"]["inside"] == 2
     changed = tables()
     changed["GrantedEffectsPerLevel"] = [r for r in changed["GrantedEffectsPerLevel"] if r["GrantedEffect"] != E["Boom"] or r["Level"] < 22]
     assert SNAP["gems"]["Slam"]["cap"] == 22 and catalog.build(changed)["gems"]["Slam"]["cap"] == 21

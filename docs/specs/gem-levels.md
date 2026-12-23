@@ -16,12 +16,13 @@ Own words; RVAs are functions. Stat indices are `Stats` data row + 1.
 | Support bonus: over the different supports that apply to the gem or to an effect it carries, `supported_active_skill_gem_level_+` always; a tag's `supported_*` stat when the gem has the tag; the three `_if_no_other`, `_if_one_other`, `_if_two_other` stats when exactly 1, 2, 3 supports that are not meta gems apply. Support quality stats count the same way | 0x290c760 |
 | Level = clamp(clamp(gem level + support bonus) + build bonus), each clamp to 1 .. cap. The client never refuses a level | 0x290a980, 0x290adc0, 0x290c710 |
 | A second reader adds the gem level and both bonuses in one sum and clamps once. It differs only when the inner clamp binds; the score uses the row above, which picks the effect's level row | 0x290c650 |
-| Cap = last level of the unbroken run of `GrantedEffectsPerLevel` levels upward from the natural maximum (40 for most gems), one below the natural maximum when that level has no row. A gem that carries more effects takes the lowest cap of all of them (`SummonMetaTotemBallistaPlayer`: 40 itself, its carried support 1, so 1) | 0x290a270, called in 0x29097d0 |
+| Cap = last level of the unbroken run of `GrantedEffectsPerLevel` levels upward from the natural maximum (40 for most gems), one below the natural maximum when that level has no row. A gem that carries more effects takes the lowest cap of all of them (`SummonMetaTotemBallistaPlayer`: 40 itself, its carried support 1, so 1). A support gem: 1 | 0x290a270, called in 0x29097d0 |
 | An effect whose unnamed `GrantedEffects` column 37 is above 1 (86 effects, all 40) runs at min(40, final level of the gem it is socketed with) | 0x290ab70 |
 | Quality = the gem's + `all_skill_gem_quality_+` (not for a support) + the supports' `supported_active_skill_gem_quality_%`. A stat is worth trunc(permille x quality / 1000) | 0x290b7b0, 0x290b1d0 |
 | The alternate quality stats count when `ascendancy_gemling_enable_thaumaturgy_quality_stats` is set | 0x290b1d0 |
 | Copies of one lineage support over all skills: at most 1 + max(0, `lineage_support_gem_limit_+`); six support positions per gem | 0x213dc10 (stat at 0x213e6e1) |
 | Skill gem slots: nine, and one more per `num_additional_skill_slots`, clamped to 0 .. 3 | slot test 0x22a49a0, stat read in 0x22a35b0 |
+| A skill gem inside a meta gem takes one of its six positions; a meta gem takes no other meta gem. At most `GemEffects` `_col14` skill gems (offset 0x8a; below zero: no limit of its own) | 0x213dc10 |
 | Coloured supports: at least 5 for the maximum resistance stats, at least 10 for Life | 0x271dc4a, 0x2645c49 |
 | Level of a gem with no level of its own: the highest level up to the natural maximum whose player level requirement (`ItemExperiencePerLevel`) is met. At or below the gem's own requirement: the level for that requirement (`HeraldOfChayulaPlayer` at character level 11 or lower: 4) | 0x290bbe0, the fallback level is set in 0x29097d0; used for the inherent skills of a base item in 0xb19530 |
 
@@ -51,8 +52,8 @@ sits in (`inside`), the skill a worn item grants when its base lists several (`g
 | A node's grant follows the player level like a base item's | the function that does it for base items is client code; its use for nodes was not found, so this is an inference |
 | A quality stat with an empty stat set list applies to every set | the lists name set positions; an empty list has no other reading, not traced in the code |
 | The main skill, every buff skill and every reservation of the build record takes one skill slot, unless a worn item or an allocated node grants it | the nine slots and the clamp are code; what fills a slot is read from the build record |
-| A meta gem takes one skill slot, and each skill inside it one of its six support positions | the slot test does not look at the gem type; that a socketed skill uses a support position was not traced |
-| A base item that lists several skills (`FourAmuletB1a` 42, `FourAmuletB1b` 9, `FourAmuletB1c` 7) grants the one the caller names, and frees no slot while none is named | the client does not say how many a real item has: its own readers of `ItemInherentSkills` walk the whole list (0x21cba80 to load it, 0xb19530 for an item it shows without an instance), a real item brings its skills with it |
+| A meta gem takes one skill slot | the slot test does not look at the gem type |
+| A base item that lists several skills (`FourAmuletB1a` 42, `FourAmuletB1b` 9, `FourAmuletB1c` 7) grants the one the caller names, and frees no slot while none is named | not determined from the client. Three functions reach `ItemInherentSkills` (0x187d500, 0x21cba80, 0xb19530); the last two walk the whole list and none picks one. No stat or text id about it was found |
 | `skill_level` of the build is the gem's level with its own +1 (`local_gem_level_+`) included | the client adds an item field of the gem there; which stat fills it was not traced |
 
 ## Difference with the other level readers

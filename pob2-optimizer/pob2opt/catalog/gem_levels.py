@@ -24,17 +24,18 @@ from ..domain.identity import content_hash
 from .granted_skills import requirements
 
 SCHEMA = "catalog.gem_levels/1"
-PINNED_HASH = "b7a8c88fd33026ab2760383911e31bf1e362fcac82c8ecb51c8bbf9249c9497a"  # Steam build 27491293
+PINNED_HASH = "eb522d7e866ca9565a9aeaebe1ee18de3b442ed6cf0fe3538048630ed99a8a4b"  # Steam build 27491293
 GEM_TYPES = ("active", "support", "meta")  # the order of the client's GemTypes enum
 COLOURS = {1: "red", 2: "green", 3: "blue", 4: "white"}
 PARENT_COLUMN = "_col37"  # GrantedEffects: the level scale of an effect that copies its parent gem's level
+INSIDE_COLUMN = "_col14"  # GemEffects: how many skill gems a meta gem takes, below zero for no limit of its own
 SUPPORT_STAT = re.compile(r"^supported_.*skill_gem_(level_\+.*|quality_%)$")
 # `GemTags` columns by what they hold (see the module text), schema name first.
 TAG_COLUMNS = (("LocalLevelStat", "spell"), ("LocalQualityStat", "all"), ("GlobalSpellLevelStat", "supported"))
 TABLES = (
     ("Stats", ("Id",)), ("GemTags", ("Id",) + tuple(c for c, _ in TAG_COLUMNS)),
     ("SkillGems", ("GemType", "GemColour", "GlobalSkillLevelStat", "ItemExperienceType", "MinLevelReq", "GemEffects")),
-    ("GemEffects", ("Id", "GrantedEffect", "AdditionalGrantedEffects", "GemTags")),
+    ("GemEffects", ("Id", "GrantedEffect", "AdditionalGrantedEffects", "GemTags", INSIDE_COLUMN)),
     ("ActiveSkillType", ("Id",)),
     ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AdditionalStatSets", "AllowedActiveSkillTypes", "ExcludedActiveSkillTypes",
                         PARENT_COLUMN)),
@@ -105,15 +106,18 @@ def build(tables):
             if not 0 <= g["GemType"] < len(GEM_TYPES):
                 raise ValueError(f"SkillGems[{gi}]: gem type {g['GemType']}")
             exp = str(g["ItemExperienceType"])
-            natural = max((int(k) for k in reqs.get(exp, {})), default=1)
+            support = GEM_TYPES[g["GemType"]] == "support"  # the client gives every support gem level 1 as its first, last and cap
+            natural = 1 if support else max((int(k) for k in reqs.get(exp, {})), default=1)
             have = levels.get(row, set())
             entry = {"type": GEM_TYPES[g["GemType"]], "colour": COLOURS.get(g["GemColour"], str(g["GemColour"])),
                      "tags": sorted(tag_ids[t] for t in ge["GemTags"]), "exp_type": exp, "min_level_req": g["MinLevelReq"],
                      "natural_max": natural,
-                     "cap": min(cap_of(levels.get(x, ()), natural) for x in (row, *ge["AdditionalGrantedEffects"])),
+                     "cap": 1 if support else min(cap_of(levels.get(x, ()), natural) for x in (row, *ge["AdditionalGrantedEffects"])),
                      "levels": [min(have), max(have)] if have else None,
                      "own_stat": None if g["GlobalSkillLevelStat"] is None else ids[g["GlobalSkillLevelStat"]],
                      "carries": [effects[a]["Id"] for a in ge["AdditionalGrantedEffects"]]}
+            if GEM_TYPES[g["GemType"]] == "meta" and ge[INSIDE_COLUMN] >= 0:
+                entry["inside"] = ge[INSIDE_COLUMN]
             if e[PARENT_COLUMN] > 1:
                 entry["parent_level"] = e[PARENT_COLUMN]
             if row in quality:

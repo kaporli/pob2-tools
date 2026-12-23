@@ -295,7 +295,7 @@ def slots(snapshot, gems, raw, inside=()):
 
 def misplaced(snapshot, skills, inside):
     """What is wrong with the declared places of skills inside meta gems: a list of reasons. A socketed skill takes one of the meta gem's
-    support positions."""
+    six positions, and some meta gems take fewer skills."""
     held, out = dict(skills), []
     for effect, meta in inside:
         if effect not in held or meta not in held:
@@ -303,7 +303,11 @@ def misplaced(snapshot, skills, inside):
         elif snapshot["gems"].get(meta, {}).get("type") != "meta" or snapshot["gems"].get(effect, {}).get("type") != "active":
             out.append(f"{effect} cannot sit in {meta}")
     for meta in sorted({m for _, m in inside if m in held}):
-        n = len(held[meta]) + sum(m == meta for _, m in inside)
+        skills_in = sum(m == meta for _, m in inside)
+        most = snapshot["gems"].get(meta, {}).get("inside")
+        if most is not None and skills_in > most:
+            out.append(f"{meta}: {skills_in} skills, it takes {most}")
+        n = len(held[meta]) + skills_in
         if n > POSITIONS:
             out.append(f"{meta}: {n} supports and skills, a gem has {POSITIONS} support positions")
     return out
