@@ -123,6 +123,19 @@ class Inputs:
                 and any(t in (r.rule.target if isinstance(r.rule.target, tuple) else (r.rule.target,)) for t in targets)]
 
 
+def asked(stats, facts):
+    """The conditions and counts the rows ask for, as wordings for `modifiers.note_requires` (`score_uptime`). A row for another kind of
+    skill asks for nothing."""
+    out = set()
+    for source, stat, value in stats:
+        rule = cat.VOCAB.get(stat)
+        if rule is None or not value or rule.scope and rule.scope not in ROW_SCOPES and not facts.scope(rule.scope, source):
+            continue
+        out |= {rule.when} if rule.when else set()
+        out |= {f"per {rule.per[0]}"} if rule.per and rule.per[0] in DECLARED_COUNTS and rule.per[0] != "Tribute" else set()  # Tribute is the build's
+    return out
+
+
 def read(stats, facts):
     """`Inputs` of raw rows [(source, stat id, value)]."""
     out = Inputs([])

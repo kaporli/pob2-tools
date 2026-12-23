@@ -233,6 +233,7 @@ def score_dot(scorer, build, enemy, scenario):
         for slot, side, _ in sides if key == main else sides[:1]:
             facts = _facts(scorer, build, side, scenario, key[0], slot)
             inp = rules.read(rows, facts)
+            modifiers.note_requires(rules.asked(rows, facts))
             if any(stats.get(s) for s in (*cat.SKILL_DOT, cat.DECAY_DAMAGE)):  # the damage rows change nothing else here
                 side_rows = hit_rows if side is probe else scorer.replay.modifier_rows(side["request"])[0]
                 inp.lines = _lines(scorer, side_rows, side["request"], facts, key[0], key[0] == build.skill, common)

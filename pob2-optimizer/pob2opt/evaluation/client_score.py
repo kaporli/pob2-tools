@@ -1144,6 +1144,7 @@ class ClientScorer:
             if info is not None:
                 known[w] = (info, up.evaluate_condition(w, info, states, rates, scenario, hit_rate, enemy.window_s, recently, facts))
         held = frozenset(w for w in build.conditions if w not in known)  # conditions the model does not read keep the declared value
+        kept = {w: n for w, n in dict(build.counts).items() if w not in known}  # and so do counts
         # The inherent Rage effect (more Attack damage per Rage) applies to an Attack with a Rage source.
         rage_effect = rage_state is not None and attack and not rage_state.druidic and rage_state.basis in ("sources", "declared")
         if rage_effect and scored != self._score:  # Rage is more damage of the hits only, and it moves ailment chance too
@@ -1152,7 +1153,7 @@ class ClientScorer:
         unscored = []
 
         def evaluate(conditions, counts):
-            counts = dict(counts)
+            counts = {**kept, **dict(counts)}
             effective = counts.pop(RAGE_KEY, None)
             out = scored(replace(build, conditions=conditions, counts=counts, flask_active=False), enemy)
             if out.status != "scored":

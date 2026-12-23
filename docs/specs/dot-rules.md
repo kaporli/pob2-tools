@@ -45,12 +45,14 @@ damaging ailments (0x2786760), the ailment's own with Crimson Assault (0x2787260
 
 **Uptime.** `ClientScorer.score_dot_uptime` weights `score_dot` by the states of `score_uptime`, so one state moves the hit, its ailments and the
 damage over time together. The conditions and counts that only a damage over time row asks for are asked for too. Refused: a charge method,
-skill buffs, and the inherent effect of Rage.
+skill buffs, the inherent effect of Rage, and a build whose community score is refused, so also one with a support only this model reads.
+A condition or count the uptime model does not read keeps the declared value and is named in `not_modelled`.
 
 **Two hands.** Strikes that alternate (`Build.hands`): each hand has its own hit, chance, magnitude, duration and weapon stats, and strikes for its
 share of the cycle. All instances are on one target, so the hands share the limit: the strongest of both count (`ailments.strongest_of`, one steady
-stream per hand, checked against a simulation of strict alternation). A weapon whose hits ignore the Poison limit adds its Poisons to the limited
-ones of the other hand. Refused when the skill's own damage over time differs between the hands.
+stream per hand). The hands strike equally often and half a cycle apart, so when one has just struck the other has not: with fractions of a hit in
+a duration their counts are linked, not independent. Checked against a simulation of strict alternation, fractions included. A weapon whose hits
+ignore the Poison limit adds its Poisons to the limited ones of the other hand. Refused when the skill's own damage over time differs between the hands.
 
 **Runes, soul cores and idols.** Their stats are read from the items (`Build.items` with sockets), scaled by the item's effect as in the hit model.
 

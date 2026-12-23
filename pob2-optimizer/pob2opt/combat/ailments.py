@@ -382,9 +382,22 @@ def strongest(limit, hits, kinds):
     return strongest_of(limit, [(hits, kinds)])
 
 
+def _ages(parts):
+    """[(chance, one more hit or not for each stream)] at a random moment. parts: for each stream the fraction of a hit beyond the whole ones
+    its instances last. The streams strike in turn, 1 / len(parts) of a cycle apart, so their last hits are not independent."""
+    n = len(parts)
+    cuts = sorted({0.0, 1.0, *((x - i / n) % 1 for i, part in enumerate(parts) for x in (0.0, part))})
+    out = {}
+    for a, b in zip(cuts, cuts[1:]):
+        key = tuple(((a + b) / 2 + i / n) % 1 < part for i, part in enumerate(parts))
+        out[key] = out.get(key, 0.0) + b - a
+    return sorted((w, key) for key, w in out.items())
+
+
 def strongest_of(limit, streams):
     """(instances active, sum of their values) expected at a random moment. streams: ((hits, kinds), ...), one for each hand that strikes in turn.
-    An instance lasts for `hits` hits of its stream, which come at a steady pace, and of those that last the `limit` strongest of all streams deal
+    The hands strike equally often, each one as far from the other's strikes on both sides (`_ages`). An instance lasts for `hits` hits of its
+    stream, which come at a steady pace, and of those that last the `limit` strongest of all streams deal
     damage (None: all). kinds: ((share of the hits, chance, low, high), ...) for the kinds of hit; a value is uniform between low and high; a
     chance above 1 gives more than one instance with the value of the hit.
 
@@ -397,9 +410,10 @@ def strongest_of(limit, streams):
         return count, value
     rolls = [(int(hits), float(hits - int(hits)), m, [(float(p), int(c), float(c - int(c)), float(lo), float(hi)) for p, c, lo, hi in kinds])
              for (hits, kinds), m in zip(streams, most)]
+    ages = _ages([part for _, part, _, _ in rolls])
 
     def least(v):
-        total = [1.0]
+        held = []
         for whole, part, top, kinds in rolls:
             per_hit = [0.0] * (top + 1)
             for p, sure, extra, lo, hi in kinds:
@@ -408,12 +422,14 @@ def strongest_of(limit, streams):
                 if extra:
                     per_hit[sure + 1] += above * extra
             per_hit[0] += max(0.0, 1.0 - sum(per_hit))
-            one = _least(limit, whole, per_hit)
-            if part:
-                more = _least(limit, whole + 1, per_hit)
-                one = [(one[i] if i < len(one) else 0.0) * (1 - part) + x * part for i, x in enumerate(more)]
-            total = _join(limit, total, one)
-        return sum(i * x for i, x in enumerate(total))
+            held.append((_least(limit, whole, per_hit), _least(limit, whole + 1, per_hit) if part else None))
+        mean = 0.0
+        for chance, longer in ages:
+            total = [1.0]
+            for (plain, more), one in zip(held, longer):
+                total = _join(limit, total, more if one else plain)
+            mean += chance * sum(i * x for i, x in enumerate(total))
+        return mean
     edges, total = sorted({0.0, *(x for *_, kinds in rolls for r in kinds for x in r[3:])}), 0.0
     for a, b in zip(edges, edges[1:]):
         total += (b - a) * sum(w * least(a + (b - a) * x) for x, w in _gauss())

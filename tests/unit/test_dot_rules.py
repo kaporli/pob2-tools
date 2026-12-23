@@ -2,6 +2,7 @@
 import math
 import random
 import sys
+from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
 from types import SimpleNamespace
@@ -202,9 +203,10 @@ def alternate(limit, window, kinds, n=40000):
 
 
 @pytest.mark.parametrize("limit, window, kinds", [
-    (1, 8, [(0.5, 100, 200), (0.2, 300, 400)]), (2, 12, [(0.5, 100, 200), (0.2, 150, 400)]), (1, 6, [(1, 100, 100), (0.5, 50, 300)])])
+    (1, 8, [(0.5, 100, 200), (0.2, 300, 400)]), (2, 12, [(0.5, 100, 200), (0.2, 150, 400)]), (1, 6, [(1, 100, 100), (0.5, 50, 300)]),
+    (3, 3, [(1, 100, 100), (1, 100, 100)]), (1, 1, [(1, 100, 100), (1, 100, 100)]), (2, 2.6, [(0.9, 100, 200), (0.6, 150, 400)]), (2, 4.4, [(0.7, 50, 90), (1, 60, 300)])])
 def test_hands_that_strike_in_turn_agree_with_a_simulation(limit, window, kinds):
-    active, value = am.strongest_of(limit, [(F(window, 2), [(F(1), *(F(str(x)) for x in k))]) for k in kinds])
+    active, value = am.strongest_of(limit, [(F(str(window)) / 2, [(F(1), *(F(str(x)) for x in k))]) for k in kinds])
     held, total = alternate(limit, window, kinds)
     assert float(active) == pytest.approx(held, rel=0.01) and float(value) == pytest.approx(total, rel=0.01)
 
@@ -229,7 +231,7 @@ def test_each_hand_inflicts_with_its_own_weapon_and_both_share_the_limit():
 def test_a_weapon_that_ignores_the_poison_limit_adds_its_poisons_to_the_limited_ones():
     sure, free = ("chance_to_poison_on_hit_%", 100), ("local_hits_with_this_weapon_ignore_poison_limit", 1)
     limited, mixed, free_both = (two_hands("poison", [sure], *x) for x in (([], []), ([free], []), ([free], [free])))
-    assert (limited["active"], mixed["active"], free_both["active"]) == (1, 2, 4) or limited["active"] == 1 < mixed["active"] < free_both["active"]
+    assert (limited["active"], mixed["active"], free_both["active"]) == (1, 3, 4)
 
 
 def dps(name, base, stat, values, h, facts=SPELL):
@@ -682,3 +684,39 @@ def test_a_keystone_flag_counts_in_the_coverage_of_the_score():
     from pob2opt.catalog.dot_rules import VOCAB
     from pob2opt.evaluation.dot_score import ROW_NAMES
     assert all(s in ROW_NAMES[s] for s in VOCAB if s.startswith("keystone_"))
+
+
+def test_uptime_weights_the_whole_score_and_keeps_what_it_does_not_read():
+    from pob2opt.combat import uptime
+    from pob2opt.combat.charges import ChargeMethod
+    from test_charge_generators import snap
+    sc = scorer()
+    sc.uptime = snap()
+    stats = dr.Scenario(enemy_level=82, stats=declared(("base_chance_to_poison_on_hit_%", 100), ("faster_poison_%_per_current_rage", 10)))
+    plain, raging = (sc.score_dot(build(counts=c), bare(), stats) for c in ({}, {"per Rage": 10}))
+    assert raging.dps > plain.dps
+    for score, counts in ((plain, {}), (raging, {"per Rage": 10})):
+        got = sc.score_dot_uptime(build(counts=counts), bare(), stats, uptime.Scenario(10))
+        assert got.weighted_dps == pytest.approx(float(score.dps)) and got.not_modelled == ("per Rage",)
+    frenzy = dr.Scenario(enemy_level=82, stats=declared(("base_chance_to_poison_on_hit_%", 100), ("poison_effect_+%_per_frenzy_charge", 20)))
+    none, three = (float(sc.score_dot(build(counts={"per Frenzy Charge": n}), bare(), frenzy).dps) for n in (0, 3))
+    got = sc.score_dot_uptime(build(), bare(), frenzy, uptime.Scenario(10, charges={"frenzy": 3}))
+    assert none < three == pytest.approx(got.weighted_dps)
+    refused = sc.score_dot_uptime(build(charges=ChargeMethod("pob-community-v2", 3)), bare(), frenzy, uptime.Scenario(10))
+    assert refused.weighted_dps is None and "charge method" in refused.reasons[0]
+
+
+def test_two_bows_strike_in_turn_in_the_whole_score():
+    """Each hand has its own weapon, rate and share of the time; the ailment damage lies between the two bows alone."""
+    from test_chayula_engine import HANDS, two_bows
+    sc, sure = scorer(), dr.Scenario(enemy_level=82, stats=declared(("base_chance_to_poison_on_hit_%", 40)))
+    both = two_bows()
+    turned = replace(both, items=tuple({**i, "slot": {"Weapon 1": "Weapon 2", "Weapon 2": "Weapon 1"}.get(i["slot"], i["slot"])} for i in both.items))
+    first, second, dual, swapped = (sc.score_dot(b, bare(), sure) for b in (
+        replace(both, items=both.items[:1]), replace(turned, items=turned.items[1:]), replace(both, hands=HANDS), replace(turned, hands=HANDS)))
+    assert {x.status for x in (first, second, dual, swapped)} == {"scored"} and first.hit_dps != second.hit_dps
+    low, high = sorted((first.ailment_dps, second.ailment_dps))
+    assert low < dual.ailment_dps < high and dual.dps == pytest.approx(float(swapped.dps))
+    rates = [F(x.community.rate) for x in (first, second)]
+    held = [x.ailments["poison"]["chance_per_hit"] for x in (first, second, dual)]
+    assert held[0] == held[1] == held[2] and F(dual.community.rate) == pytest.approx(float(2 / sum(1 / r for r in rates)))
