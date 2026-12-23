@@ -1,7 +1,7 @@
 # Movement and travel (#370)
 
-Opt-in: `ClientScorer.score_movement(build, enemy, scenario)`. `score()` and every digest are unchanged. Snapshot `catalog.movement/1`,
-model `combat/movement.py`, score `evaluation/movement_score.py`. `from_client(hashes={"movement": ..., "uptime": ..., "conditions": ...})`.
+Opt-in: `ClientScorer.score_movement(build, enemy, scenario)`. `score()` and every digest are unchanged. Snapshot `catalog.movement/2`,
+model `combat/movement.py`, slows `combat/action_speed.py`, score `evaluation/movement_score.py`. `from_client(hashes={"movement": ..., "uptime": ..., "conditions": ...})`.
 
 ## The score
 
@@ -10,7 +10,7 @@ A route: the target of a stop dies, the next one is `leg_units` away.
 `route dps = life / (leg time + fight time + time moving apart)`
 
 * Leg time: the leg travelled as declared (below).
-* Fight time: life / community dps. A charge that lands hits takes their damage off the life first; each hit after the first adds one
+* Fight time: life / community dps, times the damage rate the slows leave. A charge or leap that lands hits takes their damage off the life first; each hit after the first adds one
   attack time to the leg.
 * Time moving apart: `fight_units` is a distance that has to be covered during the fight (to dodge, to follow). What the player covers
   while using the skill counts; the rest is walked and deals no damage. Default 0.
@@ -18,9 +18,10 @@ A route: the target of a stop dies, the next one is `leg_units` away.
 The penalty multipliers of the Mobility and Deliberation supports are read from `Build.supports` and, as the hit model refuses those two,
 from the scenario's declared supports.
 
-Declared: `leg_units`, `fight_units`, `life` (or the monster life of `Build.enemy_level`), the way to travel, and the
-`combat.uptime.Scenario` of the conditions. The report has the walking speed in units and metres per second, the seconds of each part
-and `contact_share`, the share of the time spent attacking.
+Declared: `leg_units`, `fight_units`, `life` (or the monster life of `Build.enemy_level`), the way to travel, `slows` on the player, a
+`form`, `buffs`, and the `combat.uptime.Scenario` of the conditions. The report has the walking speed in units and metres per second, the seconds of each part
+`contact_share`, the share of the time spent attacking, and `enemy_hits_per_stop`, the hits the enemy profile lands on
+the player during a stop. That last number is report only.
 
 A stat counts as read when the route without that stat has another score. Others are listed as skipped.
 
@@ -62,6 +63,19 @@ Executable, Steam build 27491293, static analysis. `scripts/exe_movement_scan.py
 | P = 100 x (1 + sum of penalty increases / 100) x (1 + final / 100) - 100, rounded half away from zero | 0x2641f70, 0x26424a0 |
 | The multiplier moves toward its target at the ramp stat / 100 per second; with no ramp it jumps | 0x1c21d20, 0x2213390 |
 | The slow ends when the elapsed time reaches the locked share of the action | 0x2214974 |
+| At the contact point of an attack the multiplier is set to its goal at once: the full slow before the release, 1 after it. `movement_speed_while_performing_is_not_slowed_on_contact` prevents that; no player skill has it | 0x1d7be90, 0x1d7ca50 |
+| The multiplier has two consumers, the start and the release of an action, and both write the walking multiplier of the mover only. The three skill stats change the distance covered while acting, nothing else | 0x2212690, 0x22127f0 |
+| Slows of the action speed multiply; the product is one whole percent S | 0x2793450 |
+| Slowing Potency P = (100 + sum) x its final multipliers - 100, at least -100. "Unaffected by Slows" gives -100, in its own case while sprinting | 0x27929c0, 0x2792930 |
+| Change of the action speed = trunc((100 + P) x S / 100), at least -75; with "cannot be slowed" at least 0 | 0x2793040, 0x2792f10 |
+| Slows of the movement speed only (Hinder: 30%) use the same P and the same floor, as one of the final multipliers | 0x2640f50 |
+| Action speed sets the play rate of the current animation, so attacks, casts, rolls, blinks and channel starts each take 1 / (1 + action speed) as long. The minimum channel time is divided by it. The cooldown functions do not read it | 0x222edd0, 0x27f8fc0 |
+| Unwavering Stance: the sprint bonus is halved and cut to a whole percent | 0x263d370 |
+| Use time of a leap = max(minimum use time, (base time + added time x distance / reach) / attack speed) | 0x1d858a0, 0x1d85fa0 |
+| Reach of Leap Slam and Molten Crash = 60 x (1 + `base_leap_slam_maximum_distance_+%` / 100) + step, Wolf Pounce 60 + step. No player source of that stat | 0x1d5eee0, 0x1ebba30 |
+| Reach of Thunderous Leap and Vaulting Impact = the reach of the weapon (`WeaponTypes.RangeMax`) + `attack_maximum_action_distance_+` + step | 0x1d812f0 |
+| Step = `melee_conditional_step_distance`, divided by the attack speed when that is above 1 | 0x1d853e0 |
+| Travel cooldown: when a skill of a `CooldownGroup` other than 66 starts its cooldown, every entry of that group gets the same one. Only skills with a cooldown have an entry. The travel skills are group 52 | 0x22a13f0, 0x22a1890, 0x22a1790 |
 | Blink distance = `blink_travel_distance` units | 0x1cc4bf0 |
 | The start of a charge lasts one use: (base time + added time) x time factor. Overrides exist, and none of the three charges has one | 0x1d7b0a0, 0x1d858a0, 0x1d79a30, 0x1c20330 |
 | Base time of an attack: `active_skill_base_attack_time_override`, which the level's `AttackTime` also fills, else the weapon's; plus the bear's added time | 0x1d85970, 0x27110c0, 0x2711390, 0x229efd0 |
@@ -81,16 +95,22 @@ cannot be modified, Rampage the weapon's time plus 500 ms at 30% less attack spe
 
 ## Ways to travel
 
+* `best`, the default: the fastest of `run`, `roll` and `sprint`.
 * `run`: walking speed.
-* `sprint`: the sprint bonus joins the increases. Refused with "You cannot Sprint".
+* `sprint`: one dodge roll (Tips row 72: holding the dodge roll key sprints), then the sprint bonus joins the increases. Refused with "You
+  cannot Sprint".
 * `roll`: one roll after another. The last one is cut when the leg ends, but lasts at least until its lock ends; the rest of the leg is
   walked when that is faster.
 * `blink` (effect id, level): used when ready if faster than walking the distance it covers, walking in between. Cooldown recovery and
   added uses as in [skill-timing.md](skill-timing.md).
 * `charge` (effect id, level): one attack time to start, then the leg at the charge's speed; at least its minimum channel time together.
   `charge_hits` uses of the skill land on the target, scored for this build without supports: the first on arrival, each further one
-  after another attack time. With `charge_delivery`, a `combat.delivery.Scenario`, the hits of one use on its primary target count instead
+  after another attack time. The start takes the attack speed of the build and the weapon's local attack speed. With `charge_delivery`, a `combat.delivery.Scenario`, the hits of one use on its primary target count instead
   ([delivery-model.md](delivery-model.md)).
+* `leap` (effect id, level): Leap Slam, Molten Crash, Wolf Pounce, Thunderous Leap and Vaulting Impact, used like a blink. Refused with a
+  weapon the skill cannot be used with. `charge_hits` land after the last leap. Other leaps are refused by name.
+* `form="werewolf"`: 30% increased movement speed on the leg while not sprinting (Werewolf popup). It neither rolls nor sprints here.
+* `buffs`: (effect id, level, uptime) of the skills with `base_skill_buff_movement_speed_+%_to_apply` (Bastion of Light 30, Bloodstalker 10).
 
 ## Engine choices
 
@@ -114,29 +134,40 @@ cannot be modified, Rampage the weapon's time plus 500 ms at 30% less attack spe
 10. The end of a charge is not counted, so a charge leg comes out too short by up to that much. Shield Charge slows down over 0.47 s and
     Rampage over 0.51 s, at natural speed; Stampede's slam lasts one attack time (0x1d7b0a0, virtual slots +0x188, +0x190 and +0x870).
 11. How often one use of a charge can hit one target was not traced, so a leg gives one hit and more cost more uses.
-12. Attack speed modifiers shorten the start of a charge where the hit model can time the skill; the report says when they were not read.
-    A Rampage takes the base attack time of whatever weapon is in the first slot, without the weapon's local attack speed, and always
-    adds the 500 ms. What a shapeshifted character's weapon time is was not traced.
-13. Rolls before the last one run their full length. The moving variant of the roll has no lock event of its own in the timeline; the
+12. Attack speed is read for charges and leaps whose damage the hit model refuses too. The report says when the modifiers could not be
+    read. Rampage always adds the 500 ms.
+13. Slows are declared with an uptime and are independent of each other. Each state counts for its share of the time.
+14. The contact point is put at 50% of a use (`contact_percent`), where the lock of most skills ends. The `contact` event of each skill's
+    timeline is not mapped to its share of the use.
+15. A roll goes farther when none was made in the last four seconds. The player may walk until then, so killing faster never costs score.
+16. The buff of a skill counts at its own value, without the effect of buffs on the player.
+17. A leap covers its full reach, except the last one. The rest of a leg is walked when that is faster. The step makes a leap reach up to
+    five units less at high attack speed; this is the client's rule.
+18. Rolls before the last one run their full length. The moving variant of the roll has no lock event of its own in the timeline; the
     standing one's is used.
 
 ## Coverage
 
 * `modeled`: increased movement speed, on Low Life, on Full Life, Killed Recently, with Energy Shield, on Full Energy Shield, Dual Wielding,
-  per Evasion, the two single modifiers, "less Movement Speed", the armour and base value flags.
-* `modeled_declared`: speed per charge (the count is `Build.counts`), and speed in a state the scenario declares (Surrounded, Stealth,
-  Bleeding, Cursed, an Ailment, a Mark or Warcry used, Parried, flask or charm effect).
-* `partial`: the three skill stats and the penalty stats for moving while using a skill (they need `fight_units`), blink and charge
-  numbers, sprint and dodge roll stats (they need that way to travel), while Ignited (needs the elemental ailments snapshot).
+  per Evasion, the two single modifiers, "less Movement Speed", the armour and base value flags, sprint and dodge roll stats, "You cannot
+  Sprint". Slowing Potency, "unaffected by Slows" and "Cannot be Slowed": the slows on the player are an input (`Scenario.slows`).
+* `modeled_declared`: speed per charge (the count is `Build.counts`), speed in a state the scenario declares (Surrounded, Stealth,
+  Bleeding, Cursed, an Ailment, a Mark or Warcry used, Parried, flask or charm effect, an enemy with an Open Weakness), and Slowing Potency
+  while you have a Totem.
+* `partial`: the three skill stats and the penalty stats for moving while using a skill, until the hit model scores every skill that has
+  them. The count comes from the census of refused skills when that is in the repository. Blink, charge, leap and buff numbers (they need that
+  way to travel or that buff), Unwavering Stance (its stun part is not read), while Ignited (needs the elemental ailments snapshot).
 
 ## Not modeled
 
-* Charge hits on the real client: the hit model refuses Shield Charge, Stampede and Rampage, so a scenario with `charge_hits` or
-  `charge_delivery` is refused for them. Their travel is scored. The rule for hits is covered by tests on the synthetic engine only.
-* Dodge rolls of the bear, demon and wyvern forms and of mounts: they have their own animations.
-* Slows on the player, action speed, rage, poison and chest terms, movement speed of buffs, forms, mounts and minions.
-* Unwavering Stance's halved sprint bonus, and the roll that starts a sprint.
-* Penalties while a shield is raised or a weapon is readied (0x26424a0 reads them).
-* Leap Slam, Rake, Rending Dash and the other leaps and dashes: their time and distance rules were not traced.
-* The cooldown travel skills share: one travel skill per route.
+* Charge hits on the real client: the hit model refuses Shield Charge, Stampede and Rampage (#391), so a scenario with `charge_hits` or
+  `charge_delivery` is refused for them. Their travel is scored.
+* Wyvern Devour, Righteous Descent, Disengage, Escape Shot, Wave of Frost, Rake, Rending Dash and other dashes: their time or distance has
+  rules of its own that were not traced.
+* Dodge rolls of the bear, wolf, demon and wyvern forms and of mounts: they have their own animations. Movement speed of mounts.
+* Movement speed per 5 Rage, per chest and while poisoned; sprint speed per persistent minion; roll distance while Surrounded; the green
+  support gem penalty; penalties while a shield is raised or a weapon is readied (0x26424a0 reads them); Agility.
+* Slows from the enemy profile: they are declared, not derived. The Chill of PR #400 is not fed in.
+* `support_tangmazu_sprint_speed_+%`: no reference in the executable.
+* Two travel skills in one route, where the shared cooldown would matter.
 * Socketed stats whose scaled value is a fraction, as in the hit model.

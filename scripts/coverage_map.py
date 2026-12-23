@@ -317,11 +317,22 @@ def timing_claims():
     return modeled, partial, {s: (reader, why) for s in tm.DURATION_STATS}
 
 
-def movement_claims():
+def scored_skills():
+    """The effect ids the hit model scores, from the committed census of refused skills (#391); None without one."""
+    path = Path(__file__).resolve().parents[1] / "docs/evidence/OPEN-SKILLS/census.json"
+    if not path.is_file():
+        return None
+    skills = json.loads(path.read_text(encoding="utf-8"))["skills"]
+    return {i for i, s in skills.items() for side in (s["before"], s["after"]) if isinstance(side, dict) and any("scored" in p for p in side.values())}
+
+
+def movement_claims(skills=()):
     """({mod stat id: (status, reader, reason)}, {skill stat id: (reader, reason)}, {support stat id: (reader, reason)}, {stat id of a
-    travel skill, which may deal no damage: (reader, reason)}) of the opt-in movement score (`combat.movement`, `score_movement`, #370)."""
+    travel skill, which may deal no damage: (reader, reason)}, {effect id of a leap: {stat id: (reader, reason)}}) of the opt-in movement
+    score (`combat.movement`, `score_movement`, #370). skills: the skills of the collection."""
     from pob2opt.combat import movement
-    return movement.claims(), movement.skill_claims(), movement.support_claims(), movement.travel_claims()
+    moving = movement.moving_skills([(s["id"], s["stats"]) for s in skills], scored_skills())
+    return movement.claims(moving), movement.skill_claims(moving), movement.support_claims(), movement.travel_claims(), movement.leap_claims()
 
 
 def spirit_claims():
@@ -617,7 +628,7 @@ def analyse(data, lex_version=2):
     claims_aura_mod, claims_aura_partial = aura_mod_claims()
     claims_spirit = {**claims_spirit, **claims_aura_mod}  # mods and passives: the aura effects' magnitude and effect on self
     claims_timing_mod, claims_timing_partial, claims_timing_skill = timing_claims()
-    claims_movement, movement_skill, movement_support, movement_travel = movement_claims()
+    claims_movement, movement_skill, movement_support, movement_travel, movement_leap = movement_claims(data["skills"])
     claims_timing_skill = {**movement_skill, **claims_timing_skill}  # stats of hit skills that are read only in a case: partial
     claims_delivery_support = {**movement_support, **claims_delivery_support}
     claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial = curse_warcry_claims()
@@ -715,6 +726,9 @@ def analyse(data, lex_version=2):
             elif s["id"] in dep["deployers"] and stat in dep["stats"]:
                 st, rd, why = dep["stats"][stat]
                 ufam = fam
+            elif stat in movement_leap.get(s["id"], {}) and stat not in claims_skill:
+                st, (rd, why) = "partial", movement_leap[s["id"]][stat]
+                ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit" and stat in claims_timing_skill and stat not in claims_skill:
                 st, (rd, why) = "partial", claims_timing_skill[stat]
                 ufam = family_of(stat, words.get(stat, ""))[0]

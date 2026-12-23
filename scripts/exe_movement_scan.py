@@ -1,12 +1,12 @@
 """Static check of the movement rules against the game executable (#370): each function listed in docs/specs/movement.md loads the
 stats the rule names.
 
-    python scripts/exe_movement_scan.py --exe <PathOfExileSteam.exe> --stats <client dump>/tables/Stats.jsonl [--json out.json]
+    python scripts/exe_movement_scan.py --exe <PathOfExileSteam.exe> --stats <client dump>/tables/Stats.jsonl [--json out.json] [--full DIR]
 
 A stat is loaded as a 32-bit immediate, its `Stats` data row + 1 (docs/specs/client-executable.md). For each function (start RVA and
 length, with the parts its exception table lists after it, Steam build 27491293) the scan looks for the index of each stat inside it as the immediate of a register move (opcodes
 0xB8 to 0xBF) and reports the RVA of the first one. Read only: the file is opened for reading, nothing is run or written but the
-optional JSON of RVAs. The virtual functions of the travel actions are read from their vtables. Exit code 1 when a stat or a slot is not
+optional JSON: --json the functions with the number of stats found, --full the RVA of each load, for a folder outside the repository. The virtual functions of the travel actions are read from their vtables. Exit code 1 when a stat or a slot is not
 found, as after a client update.
 """
 import argparse
@@ -18,6 +18,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from exe_stat_loads import stat_indices, text_section  # noqa: E402
 
+from pob2opt.catalog import movement  # noqa: E402
+
 # rule: (function RVA, length in bytes, stats it loads)
 RULES = {
     "walking speed": (0x1C90130, 0x1BE, ("movement_velocity_+permyriad", "virtual_action_speed_+%", "movement_velocity_cap")),
@@ -26,19 +28,22 @@ RULES = {
                                                      "intermediary_total_movement_velocity_+%_including_final")),
     "total change": (0x2641CD0, 0x284, ("combined_movement_speed_+%", "combined_movement_velocity_+%_final")),
     "sum of increases": (0x263DC90, 0x32B9, (
-        "base_movement_velocity_+%", "movement_velocity_+%_when_on_low_life", "movement_velocity_+%_when_on_full_life",
-        "movement_speed_+%_if_enemy_killed_recently", "movement_speed_+%_while_you_have_energy_shield",
-        "movement_velocity_+%_on_full_energy_shield", "movement_speed_+%_while_dual_wielding", "movement_speed_+%_while_surrounded",
-        "movement_velocity_+%_while_ignited", "movement_speed_+%_while_bleeding", "movement_speed_+%_while_in_stealth",
-        "parry_movement_speed_+%_if_youve_parried_recently", "movement_velocity_+%_while_cursed", "movement_speed_+%_while_affected_by_ailment",
-        "movement_speed_+%_if_used_a_warcry_recently", "movement_speed_+%_if_used_a_mark_recently", "movement_speed_+%_during_flask_effect",
-        "movement_speed_+%_while_using_charm", "movement_velocity_+%_per_frenzy_charge", "movement_speed_+%_per_power_charge",
-        "movement_speed_+%_per_endurance_charge", "movement_velocity_+1%_per_X_evasion_rating", "virtual_effective_sprint_movement_speed_+%")),
+        *(s for s, (role, _, _) in movement.VOCAB.items() if role in movement.SPEED_ROLES or role == "evasion_step"),
+        "virtual_effective_sprint_movement_speed_+%")),
     "final multipliers": (0x2640F50, 0xD7F, ("from_armour_movement_speed_+permyriad_final", "virtual_ignore_armour_movement_penalties",
                                              "vivisection_movement_speed_+%_final")),
     "armour penalties ignored": (0x263DBA0, 0xF0, ("ignore_armour_movement_penalties",)),
     "single modifier": (0x263D4E0, 0x219, ("movement_speed_is_only_base_+1%_per_x_evasion_rating",
                                            "abyss_socketable_movement_speed_is_only_base_+%_per_15_spirit_up_to_+40%")),
+    "slows on the action speed": (0x2793040, 0x405, ("action_speed_cannot_be_reduced_below_base", "combined_action_speed_+%_final_from_slows")),
+    "Slowing Potency": (0x27929C0, 0x54A, ("base_slow_potency_+%", "slow_potency_+%_while_totem_active", "virtual_slows_have_no_potency_on_you")),
+    "no Slowing Potency": (0x2792930, 0x90, ("slows_have_no_potency_on_you", "slows_have_no_potency_on_you_while_sprinting")),
+    "sprint bonus, halved": (0x263D370, 0xC3, ("keystone_unwavering_stance",)),
+    "play rate of an action": (0x222EDD0, 0x10E, ("virtual_action_speed_+%",)),
+    "reach of a leap": (0x1D5EEE0, 0x91, ("base_leap_slam_maximum_distance_+%",)),
+    "step of a leap": (0x1D853E0, 0x113, ("melee_conditional_step_distance",)),
+    "reach from the weapon": (0x1D812F0, 0x163, ("main_hand_maximum_attack_distance", "attack_maximum_action_distance_+")),
+    "time added by the distance": (0x1D85FA0, 0xF1, ("skill_added_attack_time_by_distance_ms",)),
     "sprint": (0x263D280, 0xEE, ("sprint_movement_speed_+%",)),
     "dodge roll distance": (0x2822E80, 0x14E, ("dodge_roll_base_travel_distance", "dodge_roll_travel_distance_+_if_dodge_rolled_recently",
                                                "dodge_roll_travel_distance_+_if_not_dodge_rolled_recently")),
@@ -112,25 +117,29 @@ def main(argv=None):
     ap.add_argument("--exe", type=Path, required=True)
     ap.add_argument("--stats", type=Path, required=True)
     ap.add_argument("--json", type=Path)
+    ap.add_argument("--full", type=Path)
     args = ap.parse_args(argv)
     data = args.exe.read_bytes()
     va, text = text_section(data)
-    index, out, missing = stat_indices(args.stats), {}, []
+    index, out, short, missing = stat_indices(args.stats), {}, {}, []
     for rule, (start, length, stats) in RULES.items():
         found = {s: find(va, text, start, length, index[s]) for s in stats}
         missing += [f"{rule}: {s}" for s, at in found.items() if at is None]
         out[rule] = {"function": hex(start), "loads": {s: at and hex(at) for s, at in found.items()}}
+        short[rule] = {"function": hex(start), "stats": len(found), "found": sum(at is not None for at in found.values())}
         print(rule, hex(start), f"{sum(at is not None for at in found.values())} of {len(found)} stats")
     for action, (table, slots) in SLOTS.items():
         bad = [k for k, f in slots.items() if pointer(data, table + k) != f]
         missing += [f"{action}: virtual slot {k:#x}" for k in bad]
         out["slots of " + action] = {"vtable": hex(table), "slots": {hex(k): hex(f) for k, f in slots.items() if k not in bad}}
+        short["slots of " + action] = {"vtable": hex(table), "slots": len(slots), "found": len(slots) - len(bad)}
         print("slots of", action, hex(table), f"{len(slots) - len(bad)} of {len(slots)}")
     for m in missing:
         print("NOT FOUND", m)
-    if args.json:
-        args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    for path, body in ((args.json, short), (args.full and args.full / "movement-scan.json", out)):
+        if path:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(body, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return 1 if missing else 0
 
 

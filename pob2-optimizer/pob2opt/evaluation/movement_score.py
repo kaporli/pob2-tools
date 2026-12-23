@@ -10,16 +10,13 @@ from fractions import Fraction
 
 from ..catalog import armour_bases
 from ..catalog import movement as catalog
-from ..combat import charges as charges_module
+from ..combat import action_speed
 from ..combat import movement as model
 from ..combat import skill_timing_mods as timing
 from ..domain.identity import content_hash
 
-NOT_MODELLED = ("slows, Hinder and Chill on the player: not read", "action speed: not read",
-                "acceleration to and from standing still, and the turn time: not read",
-                "movement speed of buffs, forms and mounts: declare the stats (Scenario.uptime.stats)",
-                "the way into a sprint (a dodge roll) and Unwavering Stance's halved sprint bonus: not modelled",
-                "cooldowns the travel skills share: one travel skill per route",
+NOT_MODELLED = ("slows on the player: only those the scenario declares", "acceleration to and from standing still, and the turn time: not read",
+                "the form a mount or a shapeshift other than the werewolf gives: not read", "Agility, which grants the sprint bonus on foot: not read",
                 "the end of a charge (slowing down, its end animation): not counted")
 
 
@@ -27,7 +24,7 @@ NOT_MODELLED = ("slows, Hinder and Chill on the player: not read", "action speed
 class MovementScore:
     """community: the `Score` as before. dps: the damage per second over the route. speed: the walking speed (units and metres per
     second) and how it is made up. travel: how the leg is covered. route: the seconds of a stop. action: moving while using the skill.
-    conditions: the uptimes used. consumed, skipped, moved, coverage: as in `DeliveryScore`."""
+    conditions: the uptimes used. consumed, skipped, moved, coverage: as in `DeliveryScore`. slows: the action speed and what it does to the damage."""
 
     community: object
     status: str = "scored"
@@ -36,6 +33,7 @@ class MovementScore:
     travel: dict = field(default_factory=dict)
     route: dict = field(default_factory=dict)
     action: dict = field(default_factory=dict)
+    slows: dict = field(default_factory=dict)
     conditions: tuple = ()
     consumed: tuple = ()
     skipped: tuple = ()
@@ -152,53 +150,71 @@ def uptimes(scorer, build, enemy, scenario, base, probe, phrases):
     return weights, report
 
 
-def charge_use(scorer, build, enemy, sc):
-    """(seconds, report) of one use of the charge skill: its start lasts that long, before it moves. The client's base time (the skill's
-    override, its AttackTime or the worn weapon's, plus the skill's added time) over the attack speed. Attack speed modifiers are read
-    where the hit model can time the skill and reported as not read otherwise."""
+def attack_use(scorer, build, enemy, sc):
+    """(base seconds, attack speed, report) of one use of a charge or leap skill. The client's base time (the skill's override, its
+    AttackTime or the worn weapon's, plus the skill's added time) and the attack speed: the modifiers of the build, times the skill's own."""
     effect, level = sc.skill
-    attack = scorer.movement["effects"].get(effect, {}).get("attack")
-    if attack is None or str(level) not in attack["levels"]:
-        raise ValueError(f"{effect} at level {level} is no charge skill of the snapshot")
+    entry = scorer.movement["effects"].get(effect, {})
+    attack = entry.get("attack")
+    if attack is None or str(level) not in attack["levels"] or ("leap" in entry) != (sc.mode == "leap"):
+        raise ValueError(f"{effect} at level {level} is no {sc.mode} skill of the snapshot")
     own, more = attack["levels"][str(level)]
     base, source = (attack["override_ms"], "skill override") if attack["override_ms"] else (own, "skill AttackTime")
+    worn = {i.get("base_id") for i in build.items if i.get("slot") == "Weapon 1"}
+    weapon = next((w for w in scorer.weapons if w["base_id"] in worn), None)
     if not base:
-        worn = {i.get("base_id") for i in build.items if i.get("slot") == "Weapon 1"}
-        weapon = next((w for w in scorer.weapons if w["base_id"] in worn), None)
         if weapon is None:
-            raise ValueError(f"the start of {effect} lasts the attack time of the weapon, and no weapon is worn")
-        base, source = weapon["speed_us"] / 1000, "weapon base"
-    speed, basis = 100, "cannot be modified"
+            raise ValueError(f"a use of {effect} lasts the attack time of the weapon, and no weapon is worn")
+        allowed = scorer.replay.weapon_classes(effect)
+        if allowed and weapon["class_id"] not in allowed:
+            raise ValueError(f"{effect} cannot be used with a {weapon['class_id']}")
+    speed, basis, local = 100, "cannot be modified", None
     if not attack["fixed_speed"]:
         speed = 100 + more
-        other = replace(build, skill=effect, skill_level=level, supports=(), part=1, charges=None)
+        other = replace(build, skill=effect, skill_level=level, supports=(), part=1, charges=None, hands=())
         try:
-            request = replace(scorer._request(other, enemy, dict(build.counts)), base_damage=(("physical", 1),))
-            speed, basis = Fraction(speed * scorer.replay.unweighted_hit(request)[1], 100), "modifiers"
-        except ValueError:  # the hit model does not read this skill: its own attack speed only, and the report says so
-            basis = "not read"
+            local, percent = scorer.replay.attack_speed(scorer._request(other, enemy, dict(build.counts)))
+            speed, basis = Fraction(speed * percent, 100), "modifiers"
+        except ValueError as exc:  # its own attack speed only, and the report says so
+            basis = f"not read: {exc}"
+    if not base:
+        base, source = (local / 1000, "weapon") if local else (weapon["speed_us"] / 1000, "weapon base")
     if speed <= 0:
         raise ValueError(f"{effect}: no attack speed")
-    seconds = float((base + attack["added_ms"]) / speed / 10)
-    return seconds, {"start_s": seconds, "base_time_ms": base + attack["added_ms"], "base_time_source": source, "attack_speed_percent": speed,
-                     "attack_speed_basis": basis}
+    base = float(base + attack["added_ms"])
+    return base / 1000, float(speed / 100), {"base_time_ms": base, "base_time_source": source, "attack_speed_percent": speed,
+                                             "attack_speed_basis": basis}
+
+
+def leap_of(scorer, build, sc, base_s, speed):
+    """(reach in units, seconds of a leap over a distance as a function) at action speed 1."""
+    leap = scorer.movement["effects"][sc.skill[0]]["leap"]
+    if leap["flat"] is not None:
+        reach = leap["flat"]
+    else:
+        weapon = next(w for w in scorer.weapons if any(i.get("slot") == "Weapon 1" and i.get("base_id") == w["base_id"] for i in build.items))
+        if weapon["class_id"] not in scorer.movement["weapon_range"]:
+            raise ValueError(f"no reach for a {weapon['class_id']}")
+        reach = scorer.movement["weapon_range"][weapon["class_id"]] + leap["reach"]
+    reach += int(leap["step"] / max(1.0, speed) + 0.5)
+    return reach, lambda distance: max(leap["least_ms"] / 1000, (base_s + leap["added_ms"] / 1000 * int(distance) / reach) / speed)
 
 
 def _travel_damage(scorer, build, enemy, sc, use_s):
-    """(damage the charge deals on the target, seconds after the arrival, report). A use of the charge skill by this build, without
-    supports. A leg is one use: each hit after the first takes another one."""
+    """(damage the charge or leap deals on the target, seconds after the arrival, report). A use of the skill by this build, without
+    supports. The last use of a leg lands one: each hit after the first takes another one."""
     if not sc.charge_hits and sc.charge_delivery is None:
         return Fraction(0), 0.0, {"charge_hits": 0}
     other = replace(build, skill=sc.skill[0], skill_level=sc.skill[1], supports=(), part=1)
     if sc.charge_delivery is not None:
         got = scorer.score_delivery(other, enemy, sc.charge_delivery)
         if got.status != "scored":
-            raise ValueError("the charge skill is not scored: " + "; ".join(got.reasons))
+            raise ValueError(f"{sc.skill[0]} is not scored: " + "; ".join(got.reasons))
         hits, one, after = got.hits["primary"], got.community, 0.0  # the hits of one use
     else:
         hits, one = sc.charge_hits, scorer._score(other, enemy)
         if one.status != "scored":
-            raise ValueError("the charge skill is not scored: " + "; ".join(one.reasons))
+            raise ValueError(f"{sc.skill[0]} is not scored: " + "; ".join(one.reasons))
         after = (hits - 1) * use_s
     return one.damage * hits, after, {"charge_hits": hits, "damage_per_hit": one.damage, "charge_digest": one.digest, "further_hits_s": after}
 
@@ -206,87 +222,160 @@ def _travel_damage(scorer, build, enemy, sc, use_s):
 class _Run:
     """The inputs of one scored route that do not depend on the build's speed stats, and the route computed from a set of rows."""
 
-    def __init__(self, scorer, build, sc, community, probe, life, worn, weights, by_leg, damage=Fraction(0), before=0.0, after=0.0,
-                 landed=()):
+    def __init__(self, scorer, build, enemy, sc, community, probe, life, worn, weights, by_leg, damage=Fraction(0), before=0.0, after=0.0,
+                 landed=(), leap=None):
         self.snap, self.build, self.sc, self.community, self.probe, self.life = scorer.movement, build, sc, community, probe, life
         self.penalty, self.weights, self.by_leg = sum(v for _, _, v in worn), weights, by_leg
         self.damage, self.before, self.after, self.landed = damage, before, after, dict(landed)
+        self.leap, self.hit_rate, self.extras = leap, float(enemy.hit.hit_rate), tuple(self._extras())
         self.recently = float(scorer.uptime["recently_seconds"])
         self.window = self.recently if by_leg else 0.0
         self.tags = scorer.replay.skill_tags(build.skill)
         self.travel_tags = scorer.replay.skill_tags(sc.skill[0]) if sc.skill else frozenset()
 
-    def total(self, got, kill, sprint=False):
+    def _extras(self):
+        """(increase, uptime) of the buff skills and the form."""
+        for effect, level, on in self.sc.buffs:
+            value = catalog.stats_at(self.snap, effect, level)[0].get(catalog.BUFF, 0)
+            if not value:
+                raise ValueError(f"{effect} at level {level} grants no movement speed")
+            yield value, on
+
+    def slows(self, got, sprint=False):
+        """({percent: share} of the action speed, the same of the movement speed) under the declared slows."""
+        pot = action_speed.potency(model.scoped(got), self.weights, sprint)
+        return (action_speed.states(self.sc.slows, "action", pot, model.final_percent, bool(got.get("action_floor"))),
+                action_speed.states(self.sc.slows, "movement", pot, model.final_percent))
+
+    def rate(self, got, sprint=False):
+        return float(action_speed.mean(self.slows(got, sprint)[0]))
+
+    def total(self, got, kill, sprint=False, leg=True):
         weights = {**self.weights, model.KILLED: kill} if self.by_leg else self.weights
-        return model.total_percent(got, weights, self.probe["totals"], self.penalty, self.snap["sprint_pct"] if sprint else None)
+        form = ((self.snap["forms"][self.sc.form], 1),) if self.sc.form and leg and not sprint else ()
+        return model.total_percent(got, weights, self.probe["totals"], self.penalty, self.snap["sprint_pct"] if sprint else None,
+                                   (*self.extras, *form), self.slows(got, sprint)[1])
 
     def pace(self, got, base, sprint=False):
-        fast, slow = (float(base * (1 + self.total(got, k, sprint)[0] / 100)) for k in (1, 0))
+        rate = self.rate(got, sprint)
+        fast, slow = (float(base * (1 + self.total(got, k, sprint)[0] / 100)) * rate for k in (1, 0))
         return model.Pace(fast, slow, self.window)
 
     def action(self, got):
-        """Moving while using the skill: the average speed multiplier over a use."""
+        """Using the skill under the slows: its rate against the unslowed one, and the average speed multiplier while moving. The action
+        plays at the action speed, its cooldown does not."""
         build, snap = self.build, self.snap
         own, moves = catalog.stats_at(snap, build.skill, build.skill_level, build.part)
-        if not moves:
-            return {"usable_while_moving": False, "average_multiplier": 0.0}
         period = 1 / float(self.community.rate)
         bound = self.probe.get("bound")
         action_s = min(period, bound.duration_us / 1e6) if bound is not None else period
+        uses = []  # (share of the time, action speed, action seconds, seconds between two uses)
+        for percent, part in self.slows(got)[0].items():
+            speed = 1 + percent / 100
+            lasts = action_s / speed
+            uses.append((float(part), speed, lasts, max(period, lasts) if period > action_s * (1 + 1e-9) else period / speed))
+        out = {"rate_factor": sum(part * period / every for part, _, _, every in uses), "use_s": action_s, "period_s": period}
+        if not moves:
+            return {**out, "usable_while_moving": False, "average_multiplier": 0.0}
         declared = [(e, 1) for e in self.sc.uptime.supports if e not in {e for e, _ in build.supports}]
         support = [v for _, v in sorted((catalog.SUPPORT_PENALTY.index(s), v) for effect, level in (*build.supports, *declared)
                                         for s, v in catalog.stats_at(snap, effect, level)[0].items() if s in catalog.SUPPORT_PENALTY)]
         target, pct = model.action_multiplier(own.get(catalog.ACTION, 0), got, support, self.tags)
-        return {"usable_while_moving": True, "skill_percent": own.get(catalog.ACTION, 0), "penalty_change_percent": pct,
-                "target_multiplier": target, "use_s": action_s, "period_s": period,
-                "average_multiplier": model.average_multiplier(target, own.get(catalog.RAMP), own.get(catalog.LOCK), action_s, period)}
+        average = sum(part * speed * model.average_multiplier(target, own.get(catalog.RAMP), own.get(catalog.LOCK), lasts, every,
+                                                              self.sc.contact_percent) for part, speed, lasts, every in uses)
+        return {**out, "usable_while_moving": True, "skill_percent": own.get(catalog.ACTION, 0), "penalty_change_percent": pct,
+                "target_multiplier": target, "average_multiplier": average}
+
+    def rolls(self, got, fight_s, leg, most=None):
+        """`model.roll_time` for the build. The first roll goes farther when none was made in the last four seconds: the player also may
+        walk until then."""
+        snap = self.snap
+        units = snap["effects"][catalog.DODGE_ROLL]["parts"]["1"]["constants"][catalog.ROLL]
+        args = units, snap["dodge_roll"], self.pace(got, snap["base_speed"]), self.total(got, 1)[0]
+        slow = self.total(got, 0)[0] if self.by_leg else None
+        wait = max(0.0, self.recently - fight_s)
+        tries = [model.roll_time(leg, got, *args, not wait, slow, self.rate(got), 0.0, most)]
+        if wait and got.get("roll_distance_fresh"):
+            tries.append(model.roll_time(leg, got, *args, True, slow, self.rate(got), wait, most))
+        return [(t, {**more, "base_units": units, **snap["dodge_roll"]}) for t, more in tries]
+
+    def way(self, mode, got, fight_s):
+        """(seconds, report) of a leg on foot, by rolls, or by a sprint, which one dodge roll starts."""
+        leg = self.sc.leg_units
+        if mode == "run":
+            return self.pace(got, self.snap["base_speed"]).time(0.0, leg), {}
+        if mode == "roll":
+            return min(self.rolls(got, fight_s, leg), key=lambda x: x[0])
+        if got.get("no_sprint"):
+            raise ValueError("the build cannot sprint")
+        fast = self.pace(got, self.snap["base_speed"], True)
+        found = [(t + fast.time(t, more["left"]) if more["left"] else t, {**more, "sprint_units": more["left"]})
+                 for t, more in self.rolls(got, fight_s, leg, 1)]
+        return min(found, key=lambda x: x[0])
 
     def leg(self, rows, got, fight_s):
         """(seconds, report) of the leg."""
         sc, snap = self.sc, self.snap
         base = snap["base_speed"]
-        if sc.mode in ("run", "sprint"):
-            return self.pace(got, base, sc.mode == "sprint").time(0.0, sc.leg_units), {}
-        if sc.mode == "roll":
-            units = snap["effects"][catalog.DODGE_ROLL]["parts"]["1"]["constants"][catalog.ROLL]
-            leg, more = model.roll_time(sc.leg_units, got, units, snap["dodge_roll"], self.pace(got, base), self.total(got, 1)[0],
-                                        fight_s >= self.recently, self.total(got, 0)[0] if self.by_leg else None)
-            return leg, {**more, "base_units": units, **snap["dodge_roll"]}
+        if sc.mode == "best":
+            ways = ["run"] if sc.form else ["run", "roll"] + ([] if got.get("no_sprint") else ["sprint"])
+            seconds, more, name = min(((*self.way(m, got, fight_s), m) for m in ways), key=lambda x: x[0])
+            return seconds, {"by": name, **more}
+        if sc.mode in ("run", "sprint", "roll"):
+            return self.way(sc.mode, got, fight_s)
         effect, level = sc.skill
-        entry, stats = snap["effects"].get(effect), catalog.stats_at(snap, effect, level)[0]
-        key = next((s for s in ((catalog.BLINK,) if sc.mode == "blink" else catalog.CHARGE) if stats.get(s)), None)
-        if entry is None or key is None or str(level) not in entry["uses"]:
+        entry, stats, rate = snap["effects"].get(effect), catalog.stats_at(snap, effect, level)[0], self.rate(got)
+        key = None if sc.mode == "leap" else next((s for s in ((catalog.BLINK,) if sc.mode == "blink" else catalog.CHARGE) if stats.get(s)), None)
+        if entry is None or (key is None and sc.mode != "leap") or str(level) not in entry["uses"]:
             raise ValueError(f"{effect} at level {level} is no {sc.mode} skill of the snapshot")
         if sc.mode == "charge":
-            least = stats.get(catalog.CHANNEL, 0) / 1000
-            moving = self.pace(got, stats[key]).time(self.before, sc.leg_units)
-            return max(least, self.before + moving) + self.after, {"base_units_per_s": stats[key], "minimum_channel_s": least}
+            least = stats.get(catalog.CHANNEL, 0) / 1000 / rate
+            start = self.before / rate
+            moving = self.pace(got, stats[key]).time(start, sc.leg_units)
+            return max(least, start + moving) + self.after / rate, {"base_units_per_s": stats[key], "minimum_channel_s": least}
         cooldown, stored = entry["uses"][str(level)]
         mods = timing.read(rows, self.travel_tags, "Attack" in self.travel_tags, self.probe.get("flags", ()))
         cd = cooldown / 1000 / (timing.recovery_pct(mods) / 100)
-        stored, cast = max(1, stored) + mods["uses_added"], entry["cast_ms"] / 1000
-        leg, uses = model.blink_time(sc.leg_units, self.pace(got, base), stats[key], cast, cd, stored, fight_s / cd if cd else stored,
+        stored = max(1, stored) + mods["uses_added"]
+        if sc.mode == "leap":
+            units, lasts = self.leap
+
+            def cast(distance):
+                return lasts(distance) / rate
+            report = {"leap_units": units, "leap_s": cast(units)}
+        else:
+            units, cast = stats[key], entry["cast_ms"] / 1000 / rate
+            report = {"blink_units": units, "cast_s": cast}
+        leg, uses = model.blink_time(sc.leg_units, self.pace(got, base), units, cast, cd, stored, fight_s / cd if cd else stored,
                                      entry["cooldown_while_active"])
-        return leg, {"blink_units": stats[key], "cast_s": cast, "cooldown_s": cd, "stored_uses": stored, "uses_per_leg": uses}
+        if self.landed.get("charge_hits") and not uses:  # the declared hits need one, faster than walking or not
+            span = min(units, sc.leg_units)
+            uses, walked = 1, sc.leg_units - span
+            leg = cast(span) + (self.pace(got, base).time(0.0, walked) if walked else 0.0)
+        return leg + self.after / rate, {**report, "cooldown_s": cd, "stored_uses": stored, "uses_per_leg": uses}
 
     def __call__(self, rows):
         got = model.collect(rows)
-        pct, parts = self.total(got, 0)
-        base = self.snap["base_speed"]
-        walk = float(base * (1 + pct / 100))
+        pct, parts = self.total(got, 0, leg=False)
+        base, rate = self.snap["base_speed"], self.rate(got)
+        walk = float(base * (1 + pct / 100)) * rate
         action = self.action(got)
-        fight_s = model.route(self.life, self.community.dps, 0.0, 0, 0.0, 1.0, self.damage)["fight_s"]
+        dps = float(self.community.dps) * action["rate_factor"]
+        fight_s = model.route(self.life, dps, 0.0, 0, 0.0, 1.0, self.damage)["fight_s"]
         leg, travel = self.leg(rows, got, fight_s)
         if leg == float("inf"):
             raise ValueError("the build cannot move")
-        during = walk * action["average_multiplier"]
-        numbers = model.route(self.life, self.community.dps, leg, self.sc.fight_units, during, walk, self.damage)
+        during = float(base * (1 + pct / 100)) * action["average_multiplier"]
+        numbers = model.route(self.life, dps, leg, self.sc.fight_units, during, walk, self.damage)
         speed = {"units_per_s": walk, "metres_per_s": walk / self.snap["units_per_metre"], "total_percent": pct, "base_units_per_s": base, **parts}
         if self.by_leg:
             speed["after_a_kill_units_per_s"] = self.pace(got, base).fast
         travel = {"mode": self.sc.mode, "leg_units": self.sc.leg_units, "average_units_per_s": self.sc.leg_units / leg if leg else None,
                   **travel, **self.landed}
-        return {**numbers, "life": self.life}, speed, travel, {**action, "units_per_s": during}
+        slows = {"action_speed": rate, "damage_rate_factor": action["rate_factor"], "action_percent": self.slows(got)[0],
+                 "movement_percent": self.slows(got)[1]} if self.sc.slows else {}
+        return ({**numbers, "life": self.life, "enemy_hits_per_stop": numbers["stop_s"] * self.hit_rate}, speed, travel,
+                {**action, "units_per_s": during}, slows)
 
 
 def score_movement(scorer, build, enemy, sc) -> MovementScore:
@@ -313,20 +402,20 @@ def score_movement(scorer, build, enemy, sc) -> MovementScore:
             return refuse("movement: no life declared and no monster of Build.enemy_level")
         life = int(scorer.monsters[build.enemy_level].life)
     rows = list(scorer.raw_stats(build)) + socketed_rows(scorer, build) + [(f"declared:{label}", st, v) for st, v, label in sc.uptime.stats]
-    if sc.mode == "sprint" and any(st == "cannot_sprint" and v for _, st, v in rows):
-        return refuse("movement: the build cannot sprint")
     worn = armour_permyriad(scorer, build)
     phrases = model.conditions(model.collect(rows))
     try:
         weights, report = uptimes(scorer, build, enemy, sc.uptime, community, probe, phrases)
         by_leg = model.KILLED in phrases and model.KILLED not in weights
         own = ()
-        if sc.mode == "charge":
-            use_s, start = charge_use(scorer, build, enemy, sc)
+        if sc.mode in ("charge", "leap"):
+            base_s, attack, start = attack_use(scorer, build, enemy, sc)
+            leap = leap_of(scorer, build, sc, base_s, attack) if sc.mode == "leap" else None
+            use_s = leap[1](0) if leap else base_s / attack
             damage, after, landed = _travel_damage(scorer, build, enemy, sc, use_s)
-            own = damage, use_s, after, {**start, **landed}
-        run = _Run(scorer, build, sc, community, probe, life, worn, weights, by_leg, *own)
-        numbers, speed, travel, action = run(rows)
+            own = damage, use_s, after, {**start, **({} if leap else {"start_s": use_s}), **landed}, leap
+        run = _Run(scorer, build, enemy, sc, community, probe, life, worn, weights, by_leg, *own)
+        numbers, speed, travel, action, slows = run(rows)
     except ValueError as exc:
         return refuse("movement: " + str(exc))
 
@@ -343,6 +432,6 @@ def score_movement(scorer, build, enemy, sc) -> MovementScore:
         elif stat in catalog.VOCAB:
             skipped += [(*r, "changes nothing in this scenario") for r in found]
     cov, moved = scorer._count_consumed(community, consumed, {**timing.ROW_NAMES, **model.ROW_NAMES})
-    out = MovementScore(community, "scored", numbers["route_dps"], {**speed, "armour": worn}, travel, numbers, action, tuple(report),
+    out = MovementScore(community, "scored", numbers["route_dps"], {**speed, "armour": worn}, travel, numbers, action, slows, tuple(report),
                         tuple(consumed), tuple(skipped), moved, cov, cov >= scorer.threshold, NOT_MODELLED, (), rule)
     return replace(out, digest=content_hash(out.as_dict()))

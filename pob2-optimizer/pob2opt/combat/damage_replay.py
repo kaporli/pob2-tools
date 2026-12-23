@@ -908,6 +908,35 @@ class DamageReplay:
         timed, hit = self._resolve(request, None)
         return hit, timed.speed_pct
 
+    def attack_speed(self, request):
+        """Opt-in (movement score): (the worn weapon's attack time in microseconds with its local attack speed, or None without a
+        weapon; the attack speed percent of the request's modifiers) for an attack whose damage the hit model may refuse. Raises
+        ValueError when the modifiers cannot be read. The weapon is the hand of the request, else the first one."""
+        tags = self._tags.get(request.skill, ())
+        if not self._v4 or "Attack" not in tags:
+            raise ValueError("the attack speed of this skill is not read")
+        modifiers.check_inputs(request.conditions, request.counts)
+        char = modifiers.collect(self._passives, self._gear, self._weapon_rows, request.nodes, request.items, jewels=request.jewels,
+                                 jewel_index=self._jewels, **self._options(request))
+        rows, ks = char.rows, None
+        if self._keystones is not None:
+            ks = keystones_catalog.read(self._keystones, rows)
+            rows = ks.rows
+        if self._round3:
+            rows = round3_module.take(rows, tags, True, request.conditions, request.counts, request.choices, request.enemy_states).rest
+        block = char.local.get(request.hand or min(char.local, default=None))
+        weapon = self._weapons.get((block["base_id"],)) if block else None
+        area = self._area.get((request.skill, request.level, request.part)) if self._rule in _V5 else None
+        scope = tags if area is None else (tags - {"Area"}) | ({"Area"} if area else set())
+        rows = list(rows) + (list(request.buffs.rows) if request.buffs else [])
+        mods = modifiers.bucket(rows, scope, True, (), tuple(char.local), self.weapon_flags(weapon, True), request.conditions,
+                                request.counts, ks, self._v4_supports)
+        return (modifiers.local_rate_us(_number(weapon["speed_us"]), block) if weapon else None), mods.speed_factor_pct()
+
+    def weapon_classes(self, skill):
+        """The item classes the skill can be used with; empty when it names none."""
+        return frozenset(c["class_id"] for c in self._reqs.get((skill,), {}).get("allowed", ()))
+
     def use_time_us(self, skill, level, kind, weapon_us=0, speed_pct=100, recovery_pct=100):
         """(duration_us, cooldown_us, stored uses) of a use from the client timing row (`TimedReplay.use_time_us`)."""
         return self._timed.use_time_us(skill, level, kind, weapon_us, speed_pct, recovery_pct)

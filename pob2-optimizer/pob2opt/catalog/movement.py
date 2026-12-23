@@ -12,7 +12,8 @@ What the client holds, and where:
   the attack time numbers of the charges (their start lasts one use).
 * The dodge roll: the length of its animations (`OneRig.amd`, milliseconds) and the end of its `lock_cancelling` event
   (`base_dodge_roll.atl`), the earliest moment another action can replace it.
-* `Data/StatDescriptions/stat_descriptions.csd`: the wording of each stat in `VOCAB`. A wording that no longer matches refuses the
+* `WeaponTypes.RangeMax`: the reach of the leaps that go as far as the weapon. The Werewolf popup: the movement speed of that form.
+* `Data/StatDescriptions/stat_descriptions.csd`, then the passive skill and monster files: the wording of each stat in `VOCAB`. A wording that no longer matches refuses the
   capture.
 The executable's rules are listed in docs/specs/movement.md with their RVAs.
 """
@@ -26,14 +27,16 @@ from ..chayula.client import read_files
 from ..domain.identity import content_hash
 from .delivery import unlink, wording
 
-SCHEMA = "catalog.movement/1"
+SCHEMA = "catalog.movement/2"
 CHARACTER = "Metadata/Characters/Character.ot"
 CSD = "Data/StatDescriptions/stat_descriptions.csd"
+# read after it, for the stats it does not word
+MORE_CSD = tuple(f"Data/StatDescriptions/{n}_stat_descriptions.csd" for n in ("passive_skill", "monster"))
 ROLL_TIMELINE = "Metadata/Characters/Timelines/base_dodge_roll/base_dodge_roll.atl"
 ROLL_MOTION = "Art/Models/CharactersFour/Animations/BaseDodgeRoll/OneRig.amd"
-POPUPS = ("ArmourPenalties", "Sprint", "Presence")
-TABLES = (("Stats", ("Id",)), ("KeywordPopups", ("Id", "Definition")), ("BaseItemTypes", ("Id",)),
-          ("ArmourTypes", ("BaseItemType", "IncreasedMovementSpeed")),
+POPUPS = ("ArmourPenalties", "Sprint", "Presence", "Werewolf")
+TABLES = (("Stats", ("Id",)), ("KeywordPopups", ("Id", "Definition")), ("BaseItemTypes", ("Id", "ItemClass")), ("ItemClasses", ("Id",)),
+          ("ArmourTypes", ("BaseItemType", "IncreasedMovementSpeed")), ("WeaponTypes", ("BaseItemType", "RangeMax")),
           ("GrantedEffects", ("Id", "StatSet", "AdditionalStatSets", "CastTime", "CooldownNotRecoverDuringActive")),
           ("GrantedEffectsPerLevel", ("GrantedEffect", "Level", "StoredUses", "Cooldown", "AttackTime", "AttackSpeedMultiplier")),
           ("GrantedEffectStatSets", ("ImplicitStats", "ConstantStats", "ConstantStatsValues")),
@@ -58,59 +61,79 @@ TRAVEL_STATS = (*CHARGE, BLINK, ROLL)
 # Support stats that multiply the penalty for moving while using a skill.
 SUPPORT_PENALTY = ("support_mobility_movement_speed_penalty_+%_final_while_performing_action",
                    "support_deliberation_movement_speed_penalty_+%_final_while_performing_action")
-EFFECT_STATS = (ACTION, RAMP, LOCK, CHANNEL, *TRAVEL_STATS, *SUPPORT_PENALTY)
 
-# stat: (role, condition or scope, wording pattern).
+# The leaps the model travels with. "flat": the reach in units; None: the reach of the worn weapon plus the skill's own.
+LEAPS = {"LeapSlamPlayer": 60, "MoltenCrashPlayer": 60, "WolfPouncePlayer": 60, "ThunderousLeapPlayer": None, "VaultingImpactPlayer": None}
+LEAP_LEAST = "skill_minimum_use_time_ms"
+LEAP_ADDED = "skill_added_attack_time_by_distance_ms"
+LEAP_STEP = "melee_conditional_step_distance"
+LEAP_REACH = "attack_maximum_action_distance_+"
+BUFF = "base_skill_buff_movement_speed_+%_to_apply"
+EFFECT_STATS = (ACTION, RAMP, LOCK, CHANNEL, *TRAVEL_STATS, *SUPPORT_PENALTY, BUFF)
+FORMS = {"werewolf": "Werewolf"}  # form: the popup that gives its movement speed
+
+# stat: (role, condition or scope, key fragment of the wording; None: the wording ends with the scope).
 # increased: a term of the sum of increases; with a condition phrase it counts for that phrase's uptime. count: a term times a count
 # (the phrase names it). declared: a term whose condition only the scenario gives. evasion_step: 1% per value Evasion, up to 75%.
 # only_base, spirit_only: the two "other modifiers do not apply" stats. more: a final multiplier. ignore_armour, base_floor: flags.
-# sprint: a term of the sprint bonus. penalty: increases the penalty for moving while using a skill (scope: a skill type).
-# penalty_more: multiplies it. roll_*: dodge roll distance in units, and its speed.
-_MS = r"\{0\}% increased Movement Speed "
+# sprint: a term of the sprint bonus. sprint_half: halves it. no_sprint: a flag. penalty: increases the penalty for moving while using a
+# skill (scope: a skill type). penalty_more: multiplies it. roll_*: dodge roll distance in units, and its speed. slow_potency: a term of
+# the Slowing Potency on the player. slow_immune: slows do nothing (scope: only then). action_floor: the action speed is never slowed.
+SPEED_ROLES = ("increased", "declared", "count")
 VOCAB = {
-    "base_movement_velocity_+%": ("increased", "", r"^\{0\}% increased Movement Speed$"),
-    "movement_velocity_+%_when_on_low_life": ("increased", "when on Low Life", _MS + "when on Low Life$"),
-    "movement_velocity_+%_when_on_full_life": ("increased", "when on Full Life", _MS + "when on Full Life$"),
-    "movement_speed_+%_if_enemy_killed_recently": ("increased", "if you've Killed Recently", _MS + ".*Killed.* Recently$"),
-    "movement_speed_+%_while_you_have_energy_shield": ("increased", "while you have Energy Shield", _MS + "while you have Energy Shield$"),
-    "movement_velocity_+%_on_full_energy_shield": ("increased", "while on Full Energy Shield", _MS + "while on Full Energy Shield$"),
-    "movement_speed_+%_while_dual_wielding": ("increased", "while Dual Wielding", _MS + "while Dual Wielding$"),
-    "movement_speed_+%_while_surrounded": ("increased", "while Surrounded", _MS + "while Surrounded$"),
-    "movement_velocity_+%_while_ignited": ("increased", "while Ignited", _MS + "while Ignited$"),
-    "movement_speed_+%_while_bleeding": ("increased", "while Bleeding", _MS + "while Bleeding$"),
-    "parry_movement_speed_+%_if_youve_parried_recently": ("increased", "if you've successfully Parried Recently",
-                                                          _MS + "if you've successfully Parried Recently$"),
-    "movement_speed_+%_while_in_stealth": ("declared", "while in Stealth", _MS + "while in Stealth$"),
-    "movement_velocity_+%_while_cursed": ("declared", "while Cursed", _MS + "while Cursed$"),
-    "movement_speed_+%_while_affected_by_ailment": ("declared", "while affected by an Ailment", _MS + "while affected by an Ailment$"),
-    "movement_speed_+%_if_used_a_warcry_recently": ("declared", "if you've used a Warcry Recently", _MS + "if you've used a Warcry Recently$"),
-    "movement_speed_+%_if_used_a_mark_recently": ("declared", "if you've used a Mark Recently", _MS + "if you've used a Mark Recently$"),
-    "movement_speed_+%_during_flask_effect": ("declared", "during any Flask Effect", _MS + "during any Flask Effect$"),
-    "movement_speed_+%_while_using_charm": ("declared", "while you have an active Charm", _MS + "while you have an active Charm$"),
-    "movement_velocity_+%_per_frenzy_charge": ("count", "per Frenzy Charge", _MS + "per Frenzy Charge$"),
-    "movement_speed_+%_per_power_charge": ("count", "per Power Charge", _MS + "per Power Charge$"),
-    "movement_speed_+%_per_endurance_charge": ("count", "per Endurance Charge", _MS + "per Endurance Charge$"),
-    "movement_velocity_+1%_per_X_evasion_rating": ("evasion_step", "", r"^1% increased Movement Speed per \{0\} Evasion Rating, up to 75%$"),
-    "movement_speed_is_only_base_+1%_per_x_evasion_rating": (
-        "only_base", "", r"^Increases Movement Speed by 25%, plus 1% per \{0\} Evasion Rating, up to a maximum of 75%"),
-    "abyss_socketable_movement_speed_is_only_base_+%_per_15_spirit_up_to_+40%": (
-        "spirit_only", "", _MS + "per 15 Spirit, up to a maximum of 40%"),
-    "vivisection_movement_speed_+%_final": ("more", "", r"\{0\}% (less|more) Movement Speed$"),
-    "ignore_armour_movement_penalties": ("ignore_armour", "", r"^Ignore all Movement Penalties from Armour$"),
-    "movement_speed_cannot_be_reduced_below_base": ("base_floor", "", r"^Movement Speed cannot be modified to below base value$"),
-    "sprint_movement_speed_+%": ("sprint", "", _MS + "while Sprinting$"),
-    "movement_speed_penalty_+%_while_performing_action": ("penalty", "", r"increased Movement Speed Penalty from using Skills while moving$"),
-    "movement_speed_penalty_+%_while_performing_fire_skills": (
-        "penalty", "Fire", r"increased Movement Speed Penalty from using Fire Skills while moving$"),
-    "movement_speed_penalty_+%_while_performing_cold_skills": (
-        "penalty", "Cold", r"increased Movement Speed Penalty from using Cold Skills while moving$"),
-    "deadeye_movement_speed_penalty_+%_final_while_performing_action": (
-        "penalty_more", "", r"(less|more) Movement Speed Penalty from using Skills while moving$"),
+    "base_movement_velocity_+%": ("increased", "", r"Speed$"),
+    "movement_velocity_+%_when_on_low_life": ("increased", "when on Low Life", None),
+    "movement_velocity_+%_when_on_full_life": ("increased", "when on Full Life", None),
+    "movement_speed_+%_if_enemy_killed_recently": ("increased", "if you've Killed Recently", r"Killed.* Recently$"),
+    "movement_speed_+%_while_you_have_energy_shield": ("increased", "while you have Energy Shield", None),
+    "movement_velocity_+%_on_full_energy_shield": ("increased", "while on Full Energy Shield", None),
+    "movement_speed_+%_while_dual_wielding": ("increased", "while Dual Wielding", None),
+    "movement_speed_+%_while_surrounded": ("increased", "while Surrounded", None),
+    "movement_velocity_+%_while_ignited": ("increased", "while Ignited", None),
+    "movement_speed_+%_while_bleeding": ("increased", "while Bleeding", None),
+    "movement_speed_+%_against_bloodlusting_enemies": ("increased", "while an enemy with an Open Weakness is in your Presence", None),
+    "parry_movement_speed_+%_if_youve_parried_recently": ("increased", "if you've successfully Parried Recently", None),
+    "movement_speed_+%_while_in_stealth": ("declared", "while in Stealth", None),
+    "movement_velocity_+%_while_cursed": ("declared", "while Cursed", None),
+    "movement_speed_+%_while_affected_by_ailment": ("declared", "while affected by an Ailment", None),
+    "movement_speed_+%_if_used_a_warcry_recently": ("declared", "if you've used a Warcry Recently", None),
+    "movement_speed_+%_if_used_a_mark_recently": ("declared", "if you've used a Mark Recently", None),
+    "movement_speed_+%_during_flask_effect": ("declared", "during any Flask Effect", None),
+    "movement_speed_+%_while_using_charm": ("declared", "while you have an active Charm", None),
+    "movement_velocity_+%_per_frenzy_charge": ("count", "per Frenzy Charge", None),
+    "movement_speed_+%_per_power_charge": ("count", "per Power Charge", None),
+    "movement_speed_+%_per_endurance_charge": ("count", "per Endurance Charge", None),
+    "movement_velocity_+1%_per_X_evasion_rating": ("evasion_step", "", r"^1% .* Evasion Rating, up to 75%"),
+    "movement_speed_is_only_base_+1%_per_x_evasion_rating": ("only_base", "", r" 25%, plus 1% per .* 75%"),
+    "abyss_socketable_movement_speed_is_only_base_+%_per_15_spirit_up_to_+40%": ("spirit_only", "", r"per 15 Spirit, .* 40%"),
+    "vivisection_movement_speed_+%_final": ("more", "", r"(less|more) Movement Speed$"),
+    "ignore_armour_movement_penalties": ("ignore_armour", "", r"^Ignore .* from Armour$"),
+    "movement_speed_cannot_be_reduced_below_base": ("base_floor", "", r"below base value$"),
+    "sprint_movement_speed_+%": ("sprint", "", r"while Sprinting$"),
+    "keystone_unwavering_stance": ("sprint_half", "", r"Unwavering"),
+    "cannot_sprint": ("no_sprint", "", r"cannot Sprint$"),
+    "movement_speed_penalty_+%_while_performing_action": ("penalty", "", r"using Skills while moving$"),
+    "movement_speed_penalty_+%_while_performing_fire_skills": ("penalty", "Fire", r"using Fire Skills while moving$"),
+    "movement_speed_penalty_+%_while_performing_cold_skills": ("penalty", "Cold", r"using Cold Skills while moving$"),
+    "deadeye_movement_speed_penalty_+%_final_while_performing_action": ("penalty_more", "", r"(less|more) .*using Skills while moving$"),
     "dodge_roll_base_travel_distance": ("roll_distance", "", r"metres? to Dodge Roll distance$"),
-    "dodge_roll_travel_distance_+_if_dodge_rolled_recently": ("roll_distance_recent", "", r"distance if you've Dodge Rolled Recently$"),
-    "dodge_roll_travel_distance_+_if_not_dodge_rolled_recently": ("roll_distance_fresh", "", r"distance if you haven't Dodge Rolled Recently$"),
-    "dodge_roll_speed_+%": ("roll_speed", "", r"^\{0\}% faster Dodge Roll$"),
+    "dodge_roll_travel_distance_+_if_dodge_rolled_recently": ("roll_distance_recent", "", r"distance if you've .* Recently$"),
+    "dodge_roll_travel_distance_+_if_not_dodge_rolled_recently": ("roll_distance_fresh", "", r"distance if you haven't .* Recently$"),
+    "dodge_roll_speed_+%": ("roll_speed", "", r"faster Dodge Roll$"),
+    "base_slow_potency_+%": ("slow_potency", "", r"Slowing Potency .* on You$"),
+    "slow_potency_+%_while_totem_active": ("slow_potency", "while you have a Totem", r"Slowing Potency .* while you have a Totem$"),
+    "slows_have_no_potency_on_you": ("slow_immune", "", r"unaffected by Slows$"),
+    "slows_have_no_potency_on_you_while_sprinting": ("slow_immune", "while Sprinting", r"unaffected by Slows while Sprinting$"),
+    "action_speed_cannot_be_reduced_below_base": ("action_floor", "", r"^Cannot be Slowed$"),
 }
+
+
+def fits(stat, text):
+    """True when a client wording still says what the role of the stat rests on."""
+    role, scope, key = VOCAB[stat]
+    if role in SPEED_ROLES and "increased Movement Speed" not in text:
+        return False
+    return bool(re.search(key or re.escape(scope) + "$", text))
 
 
 def character(text):
@@ -128,7 +151,7 @@ def character(text):
 
 def check_popups(popups, char):
     """The popup statements the model rests on; raises when one changed."""
-    armour, sprint, presence = (unlink(popups[k]).replace("\r", "") for k in POPUPS)
+    armour, sprint, presence, *_ = (unlink(popups[k]).replace("\r", "") for k in POPUPS)
     if "less Movement Speed" not in armour:
         raise ValueError("the ArmourPenalties popup does not say less Movement Speed")
     if f"{char['sprint_pct']}% increased" not in sprint:
@@ -136,6 +159,26 @@ def check_popups(popups, char):
     m = re.search(r"(\d+) metre", presence)
     if not m or int(m.group(1)) * UNITS_PER_METRE != char["presence_units"]:
         raise ValueError("the Presence popup and base_presence_radius do not give ten units per metre")
+
+
+def forms(popups):
+    """{form: percent increased movement speed while not sprinting} from the popups."""
+    out = {}
+    for form, popup in FORMS.items():
+        found = re.findall(r"(\d+)% increased movement speed", unlink(popups[popup]), re.I)
+        if len(found) != 1:
+            raise ValueError(f"the {popup} popup does not give one movement speed")
+        out[form] = int(found[0])
+    return out
+
+
+def weapon_range(tables):
+    """{item class: reach in units} of the weapon classes whose bases share one."""
+    seen = {}
+    for row in tables["WeaponTypes"]:
+        base = tables["BaseItemTypes"][row["BaseItemType"]]
+        seen.setdefault(tables["ItemClasses"][base["ItemClass"]]["Id"], set()).add(row["RangeMax"])
+    return {c: v.pop() for c, v in sorted(seen.items()) if len(v) == 1}
 
 
 def dodge_roll(timeline, motion):
@@ -154,7 +197,7 @@ def dodge_roll(timeline, motion):
 
 def project_effects(tables):
     """{effect id: {"parts": {part: {"constants", "levels", "flags"}}, travel effects also "cast_ms", "cooldown_while_active" and
-    "uses": {level: [cooldown ms, stored uses]}, charges also "attack": {"override_ms", "added_ms", "fixed_speed", "levels": {level:
+    "uses": {level: [cooldown ms, stored uses]}, leaps also "leap": {"flat", "reach", "step", "least_ms", "added_ms"}, charges and leaps also "attack": {"override_ms", "added_ms", "fixed_speed", "levels": {level:
     [AttackTime ms, AttackSpeedMultiplier percent]}}}} for each effect with a stat of `EFFECT_STATS` or the flag that it can be used
     while moving."""
     ids = [r["Id"] for r in tables["Stats"]]
@@ -177,18 +220,22 @@ def project_effects(tables):
             moves = flag in sets[ref]["ImplicitStats"]
             if const or levels or moves:
                 parts[str(k)] = {"constants": const, "levels": levels, "flags": [MOVES] if moves else []}
-        if not parts:
+        leap = effect["Id"] in LEAPS
+        if not parts and not leap:
             continue
         out[effect["Id"]] = {"parts": parts}
-        if any(s in TRAVEL_STATS for p in parts.values() for s in (*p["constants"], *(x for v in p["levels"].values() for x in v))):
+        if leap or any(s in TRAVEL_STATS for p in parts.values() for s in (*p["constants"], *(x for v in p["levels"].values() for x in v))):
             out[effect["Id"]].update(cast_ms=effect["CastTime"], uses={},
                                      cooldown_while_active=not effect["CooldownNotRecoverDuringActive"])
             travel[i] = effect["Id"]
-        if any(s in CHARGE for p in parts.values() for s in p["constants"]):
+        if leap or any(s in CHARGE for p in parts.values() for s in p["constants"]):
             main = sets[effect["StatSet"]]
             const = {ids[s]: v for s, v in zip(main["ConstantStats"], main["ConstantStatsValues"])}
             out[effect["Id"]]["attack"] = {"override_ms": const.get(TIME_OVERRIDE, 0), "added_ms": const.get(TIME_ADDED, 0),
                                            "fixed_speed": ids.index(FIXED_SPEED) in main["ImplicitStats"], "levels": {}}
+            if leap:
+                out[effect["Id"]]["leap"] = {"flat": LEAPS[effect["Id"]], "reach": const.get(LEAP_REACH, 0), "step": const.get(LEAP_STEP, 0),
+                                             "least_ms": const.get(LEAP_LEAST, 0), "added_ms": const.get(LEAP_ADDED, 0)}
     for row in tables["GrantedEffectsPerLevel"]:
         if row["GrantedEffect"] in travel:
             entry = out[travel[row["GrantedEffect"]]]
@@ -201,7 +248,7 @@ def project_effects(tables):
 def build(tables, character_text, csd_text, timeline, motion):
     """The snapshot body (pure)."""
     ids = {r["Id"] for r in tables["Stats"]}
-    missing = [s for s in (*VOCAB, *EFFECT_STATS, MOVES, TIME_OVERRIDE, TIME_ADDED, FIXED_SPEED) if s not in ids]
+    missing = [s for s in (*VOCAB, *EFFECT_STATS, MOVES, TIME_OVERRIDE, TIME_ADDED, FIXED_SPEED, LEAP_LEAST, LEAP_ADDED, LEAP_STEP, LEAP_REACH) if s not in ids]
     if missing:
         raise ValueError("stats missing from the client: " + ", ".join(missing))
     char = character(character_text)
@@ -210,24 +257,26 @@ def build(tables, character_text, csd_text, timeline, motion):
         raise ValueError("KeywordPopups lacks one of " + ", ".join(POPUPS))
     check_popups(popups, char)
     stats = {}
-    for stat, (role, scope, pattern) in VOCAB.items():
+    for stat, (role, scope, _) in VOCAB.items():
         text = wording(csd_text, stat)
-        if not re.search(pattern, text):
+        if not fits(stat, text):
             raise ValueError(f"{stat}: client wording {text!r} does not match its role {role}")
         stats[stat] = {"role": role, "scope": scope, "wording": text}
     bases = tables["BaseItemTypes"]
     penalty = {bases[r["BaseItemType"]]["Id"]: r["IncreasedMovementSpeed"] for r in tables["ArmourTypes"] if r["IncreasedMovementSpeed"]}
     return {"schema": SCHEMA, **char, "units_per_metre": UNITS_PER_METRE, "popups": popups, "stats": stats,
-            "dodge_roll": dodge_roll(timeline, motion), "armour_permyriad": dict(sorted(penalty.items())), "effects": project_effects(tables)}
+            "dodge_roll": dodge_roll(timeline, motion), "armour_permyriad": dict(sorted(penalty.items())), "effects": project_effects(tables),
+            "forms": forms(popups), "weapon_range": weapon_range(tables)}
 
 
 def capture(install, tools):
-    build_id, versions, digest, raw = read_files(install, tools, (CHARACTER, CSD, ROLL_TIMELINE, "bin:" + ROLL_MOTION), TABLES)
-    for path in (CHARACTER, CSD, ROLL_TIMELINE):
+    build_id, versions, digest, raw = read_files(install, tools, (CHARACTER, CSD, *MORE_CSD, ROLL_TIMELINE, "bin:" + ROLL_MOTION), TABLES)
+    for path in (CHARACTER, CSD, *MORE_CSD, ROLL_TIMELINE):
         if raw["contents"].get(path) is None:
             raise ValueError(f"{path} not found in the client")
     motion = base64.b64decode(raw["binary"][ROLL_MOTION]).decode("utf-16-le").removeprefix("\ufeff")
-    return {**build(raw["tables"], raw["contents"][CHARACTER], raw["contents"][CSD], raw["contents"][ROLL_TIMELINE], motion),
+    words = "\n".join(raw["contents"][p] for p in (CSD, *MORE_CSD))
+    return {**build(raw["tables"], raw["contents"][CHARACTER], words, raw["contents"][ROLL_TIMELINE], motion),
             "sources": {"steam_build": build_id, "tools": versions, "schema_sha256": digest, "files": raw["files"],
                         "bundles": raw["bundles"]}}
 
