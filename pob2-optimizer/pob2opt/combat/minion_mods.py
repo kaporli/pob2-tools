@@ -37,7 +37,7 @@ COUNTS = frozenset({"tribute", "devotion", "rage", "recent_attack_crits", "maxim
 
 @dataclass(frozen=True)
 class Read:
-    """field: the sum the value adds to. scope: "map" (the client's MinionStats row, with its minion types), "companion", "zombie", "spectre", "any"
+    """field: the sum the value adds to. scope: "map" (the client's MinionStats row, with its minion types), "companion", "zombie", "spectre", "offering", "any"
     (the client text names every minion), "shade". per: (fact, divisor): the value counts once for every whole `divisor` of the fact.
     need: the declared state it asks for."""
 
@@ -117,6 +117,11 @@ READS = {
     "minion_base_maximum_fire_damage_resistance_%": _r("max_resist_fire"),
     "minion_base_maximum_cold_damage_resistance_%": _r("max_resist_cold"),
     "minion_base_maximum_lightning_damage_resistance_%": _r("max_resist_lightning"),
+    # the spike of an offering (`combat.offerings`): its life and duration, and the effect of its buff
+    "offering_life_+%": _r("life_inc", "offering"),
+    "offering_duration_+%": _r("duration_inc", "offering"),
+    "offering_spells_effect_+%": _r("offering_effect", "offering"),
+    "offerings_cannot_be_damaged_if_created_recently": _r("offering_safe", "offering"),
     "zombie_chaos_elemental_damage_resistance_%": _r("resist_all"),
     "allies_in_presence_resist_all_elements_%": _r("resist_elemental", "any", need=PRESENCE),
     "you_and_allies_in_presence_attack_speed_+%": _r("attack_speed_inc", "any", need=PRESENCE),
@@ -251,12 +256,14 @@ PARTIAL = {k: YOU_TOO for k in ("you_and_allies_in_presence_attack_speed_+%", "y
 GOLEM = ("golem_damage_+%_per_active_golem_type", "golem_damage_+%_if_summoned_in_past_8_seconds", "golem_maximum_life_+%",
          "golem_life_regeneration_per_minute_%", "golem_attack_and_cast_speed_+%", "golem_physical_damage_reduction_rating",
          "golem_cooldown_recovery_+%", "golems_larger_aggro_radius")
+SPIKE_LIFE = ("offering_life_+%", "offerings_cannot_be_damaged_if_created_recently")  # move the score when the enemy's hits reach the spikes
 # Stats this score does not read, with the reason (coverage map: missing).
 NOT_READ = {
     **{k: ALWAYS_HIT for k in ("minion_accuracy_rating_+%", "allies_in_presence_accuracy_rating", "minion_accuracy_rating_per_10_devotion",
                                "you_and_allies_in_presence_accuracy_rating_+%")},
     **{k: AREA for k in ("minion_skill_area_of_effect_+%", "companion_area_of_effect_+%", "minion_1%_area_of_effect_+%_per_X_player_dexterity",
                          "minion_melee_splash")},
+    "offering_area_of_effect_+%": "every minion is taken to be in the area of an offering",
     **{k: MOVEMENT for k in ("minion_movement_speed_+%", "companion_movement_speed_%", "skeleton_movement_speed_+%", "allies_in_presence_movement_speed_+%",
                              "minion_movement_speed_+%_per_50_dex", "minion_movement_speed_+%_if_crit_recently",
                              "active_skill_minion_movement_velocity_+%_final")},
@@ -299,7 +306,7 @@ class Mods:
 
 
 _LISTS = frozenset({"damage_final", "group", "taken_final", "life_final", "basic_final", "command_final", "physical_final", "shade_life_final"})
-_FLAGS = frozenset({"unholy_might", "gigantic", "onslaught", "cannot_die", "resist_yours", "no_damage", "cannot_be_damaged", "shade_no_expiry"})
+_FLAGS = frozenset({"unholy_might", "gigantic", "onslaught", "cannot_die", "resist_yours", "no_damage", "cannot_be_damaged", "shade_no_expiry", "offering_safe"})
 _MAX = frozenset({"last_gasp_ms", "ignite_life_pct"})
 
 
@@ -319,6 +326,8 @@ def _applies(scope, stat, data, rows, minion_type, skill):
         return companion
     if scope == "undead":
         return undead(skill)
+    if scope == "offering":
+        return "Offering" in skill.types
     if scope == "zombie":
         return minion_type == "ZombieMinion"
     if scope == "spectre":
@@ -486,7 +495,8 @@ def claims():
         return ("modeled_declared", "the scenario declares the state, the count, the command or the shades it depends on") if declared else ("modeled", "")
 
     unread = {k: ("missing", why) for k, why in NOT_READ.items()}
-    mods = {**unread, **{k: row(r.declared) for k, r in READS.items()}, **{k: ("modeled", "") for k in PASSED},
+    mods = {**unread, **{k: row(r.declared) for k, r in READS.items()},
+            **{k: ("modeled", "with the enemy input Scenario.offerings_hit") for k in SPIKE_LIFE}, **{k: ("modeled", "") for k in PASSED},
             **{k: ("modeled_declared", "needs Scenario.enemy_level: the ailment, stun or freeze it scales depends on the monster level")
                for k in LEVEL_BOUND},
             **{k: row(need is not None or per is not None) for k, (_, need, per) in PLAYER.items()},

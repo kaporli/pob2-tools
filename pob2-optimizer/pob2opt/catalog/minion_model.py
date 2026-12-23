@@ -7,7 +7,7 @@ Sources, all read from the installed client:
   itself is not kept.
 * GameConstants BaseShadeLifetimeMs, BaseMaximumNumberOfShadesLimit.
 * GrantedEffects.CastTime, GrantedEffectsPerLevel Cooldown, StoredUses, AttackSpeedMultiplier of the effects of the varieties of
-  `catalog.minion_stats` and of the command skills.
+  `catalog.minion_stats`, of the command skills and of the player's offerings.
 * `catalog.minion_effects`: spell base damage, commands and varieties without an AI.
 * GrantedEffectStatSets of the supports that carry one of `SUPPORT_STATS`, and the ids of all supports.
 """
@@ -112,10 +112,12 @@ def build(t, ot_text):
     for i, g in enumerate(effects):
         if g["ActiveSkill"] is not None and "CommandsMinions" in {kinds[x] for x in t["ActiveSkills"][g["ActiveSkill"]]["ActiveSkillTypes"]}:
             wanted.add(i)
+    offerings = {i for i, g in enumerate(effects) if g["ActiveSkill"] is not None and g["Id"].endswith("OfferingPlayer")
+                 and "Offering" in {kinds[x] for x in t["ActiveSkills"][g["ActiveSkill"]]["ActiveSkillTypes"]}}
     first = {}
     for r in t["GrantedEffectsPerLevel"]:
         e = r["GrantedEffect"]
-        if e in wanted and (e not in first or r["Level"] < first[e]["Level"]):
+        if e in wanted | offerings and (e not in first or r["Level"] < first[e]["Level"]):
             first[e] = r
     timing = {effects[e]["Id"]: {"cast_ms": effects[e]["CastTime"], "cooldown_ms": r["Cooldown"], "stored_uses": r["StoredUses"],
                                  "attack_speed_multiplier": r["AttackSpeedMultiplier"]} for e, r in first.items()}
