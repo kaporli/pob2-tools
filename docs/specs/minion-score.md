@@ -93,7 +93,7 @@ Base armour, evasion and the Energy Shield a type takes out of its life: `catalo
     the dps, the strongest per second first. Real minions may do less. An attack whose use time depends on the distance or the stance (the wolves' leap,
     the bear's slam) is left out: the score has neither.
 13. A monster with the file NoAi.ais does nothing on its own. The djinn, the archers of Supporting Fire and the raven flock are such: they act on commands. When none is
-    named the command of the summon's own gem is used, at its best rate. The Fire Djinn also strikes "whenever you use a damaging Skill" (client text):
+    named the command of the summon's own gem is used, at its best rate. The Fire Djinn also strikes when the player uses a damaging skill (client text of its summon skill):
     once per cooldown, at most as often as the player's scored skill is used.
 14. Every use hits the target once: twenty projectiles, twelve knives, six volleys or a second stat set count as one hit, so these are lower bounds.
     Damage against burning or immobilised enemies and per teleport in a row is left out.
