@@ -62,9 +62,16 @@ Marked **client**, **model choice** or **declared**.
 * Score: `dps` = community dps x expected hits on the primary target per use; `total_dps` = community dps x expected hits on all targets.
   The community dps is one hit per use on one target.
 
+* Grenades. A skill with both flags `projectiles_crossbow_barrage` and `crossbow_barrage_uses_manual_cooldown_each_time` (the player's grenades) fires its
+  projectiles one after the other, and the next one only while a use of its cooldown is free (**client**, 0x1cf5410, 0x222e940). That holds for every
+  projectile whatever adds it: the loop runs to the skill's whole number of projectiles (0x1cf7aa0, with the added ones from 0x1cf7880), at most the uses
+  the cooldown stores (0x2762630). That a shot takes the use it asks for is inferred: the code that takes it was not found. So a use has at most
+  `recovered uses per second / attacks per second` projectiles, and extra ones add nothing while the cooldown sets the pace; they are then listed as
+  skipped. The primary target counts one hit per use, a lower bound. A skill without the second flag pays nothing for more projectiles.
+
 ## Coverage
 
-Every vocabulary stat, the two skill flags (`SKILL_STATS`) and the support stats read through `skill_geometry(supports=)`
+Every vocabulary stat, the skill flags (`SKILL_STATS`) and the support stats read through `skill_geometry(supports=)`
 (`SUPPORT_STATS`) are `partial` (`combat.delivery.partial_claims`, with the case as the reason): each is read only in a case (a skill kind,
 the Projectile type, a skill that can chain, an area or a contact use, a support that can support the skill), as the leech model counts
 its scoped stats. `claims()` (modeled) is empty.
@@ -73,7 +80,7 @@ they only recognise a skill.
 
 ## Not modelled
 
-Return, Split, terrain chains; projectile speed and travel time; projectile range; the final multipliers of the counts
+The time between the grenades of one attack; Return, Split, terrain chains; projectile speed and travel time; projectile range; the final multipliers of the counts
 (`combined_projectile_count_+permyriad_final`, `combined_chain_count_+%_final`); local weapon delivery stats; conditional delivery stats
 (phasing, melee hit recently, while moving); per-skill delivery stats (Tornado Shot, Rain of Arrows, Volcano and others); melee range and
 strike distance; jewel radius stats; support stats outside the geometry snapshot (for example the pierce chance of a support).

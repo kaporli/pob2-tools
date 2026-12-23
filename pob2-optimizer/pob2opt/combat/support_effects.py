@@ -483,8 +483,8 @@ PARTIAL = {
 }
 # Stats a support carries that cannot move a score because of another stat of the same support, or of what the scorer can score.
 SCOPED = {
-    ("SupportPayloadPlayer", "base_cooldown_speed_+%"): "the support takes grenade skills only, which the scorer refuses",
-    ("SupportPlannedFusePlayer", "support_long_fuse_detonation_damage_+%_final"): "the support takes grenade skills only, which the scorer refuses",
+    ("SupportPayloadPlayer", "base_cooldown_speed_+%"): "the support takes grenade skills only: only with open_skills on",
+    ("SupportPlannedFusePlayer", "support_long_fuse_detonation_damage_+%_final"): "the support takes grenade skills only: only with open_skills on",
     ("SupportFrostfirePlayer", "ignite_effect_+%_final_against_frozen_enemies"): "the same support stops the skill's Freeze; Freeze of another skill is not read",
     ("SupportDecayPlayer", "support_decay_decay_inflicted_+%_final"): "Decay does damage only when another skill consumes it, which one skill's score does not hold",
     ("SupportUnleashPlayer", "base_maximum_seals_for_skill"): "read as a limit that a skill used without pause does not reach",

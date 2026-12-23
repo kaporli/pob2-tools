@@ -23,6 +23,11 @@
     "always_pierce"
    ]
   },
+  "ArmourPiercingBoltsPlayer": {
+   "1": [
+    "projectiles_crossbow_barrage"
+   ]
+  },
   "ArohonguiBloodMoonFragmentsPlayer": {
    "1": [
     "projectiles_can_shotgun"
@@ -61,6 +66,12 @@
     "projectiles_can_shotgun"
    ]
   },
+  "ClusterGrenadePlayer": {
+   "1": [
+    "crossbow_barrage_uses_manual_cooldown_each_time",
+    "projectiles_crossbow_barrage"
+   ]
+  },
   "ComboKnifeThrowPlayer": {
    "1": [
     "projectiles_can_shotgun"
@@ -79,6 +90,11 @@
   "CourtesanBloodSpear3": {
    "1": [
     "always_pierce"
+   ]
+  },
+  "CrossbowRequiemPlayer": {
+   "1": [
+    "projectiles_crossbow_barrage"
    ]
   },
   "DeathBlastPlayer": {
@@ -141,6 +157,28 @@
     "projectiles_can_shotgun"
    ]
   },
+  "ExplosiveGrenadePlayer": {
+   "1": [
+    "crossbow_barrage_uses_manual_cooldown_each_time",
+    "projectiles_crossbow_barrage"
+   ]
+  },
+  "ExplosiveGrenadeRogueExileMercenary1": {
+   "1": [
+    "crossbow_barrage_uses_manual_cooldown_each_time",
+    "projectiles_crossbow_barrage"
+   ]
+  },
+  "ExplosiveShotPlayer": {
+   "1": [
+    "projectiles_crossbow_barrage"
+   ]
+  },
+  "ExplosiveShotRogueExileMercenary1": {
+   "1": [
+    "projectiles_crossbow_barrage"
+   ]
+  },
   "ExplosiveSpearPlayer": {
    "1": [
     "always_pierce"
@@ -159,6 +197,18 @@
   "FireRuneFireDjinn": {
    "1": [
     "always_pierce"
+   ]
+  },
+  "FlashGrenadePlayer": {
+   "1": [
+    "crossbow_barrage_uses_manual_cooldown_each_time",
+    "projectiles_crossbow_barrage"
+   ]
+  },
+  "FlashGrenadeRogueExileMercenary1": {
+   "1": [
+    "crossbow_barrage_uses_manual_cooldown_each_time",
+    "projectiles_crossbow_barrage"
    ]
   },
   "FragmentationRoundsPlayer": {
@@ -211,6 +261,16 @@
     "always_pierce"
    ]
   },
+  "GalvanicRoundsPlayer": {
+   "1": [
+    "projectiles_crossbow_barrage"
+   ]
+  },
+  "GlacialBoltPlayer": {
+   "1": [
+    "projectiles_crossbow_barrage"
+   ]
+  },
   "GlacialLancePlayer": {
    "1": [
     "always_pierce"
@@ -231,6 +291,11 @@
     "always_pierce"
    ]
   },
+  "HighVelocityRoundsPlayer": {
+   "1": [
+    "projectiles_crossbow_barrage"
+   ]
+  },
   "HusbandMonsterBlazingLance": {
    "1": [
     "always_pierce"
@@ -247,6 +312,11 @@
   "IceFragmentsPlayer": {
    "1": [
     "projectiles_can_shotgun"
+   ]
+  },
+  "IceShardsPlayer": {
+   "1": [
+    "projectiles_crossbow_barrage"
    ]
   },
   "IncendiaryShotPlayer": {
@@ -649,9 +719,37 @@
     "always_pierce"
    ]
   },
+  "MeleeCrossbowPlayer": {
+   "1": [
+    "projectiles_crossbow_barrage"
+   ]
+  },
+  "MeleeCrossbowRogueExile": {
+   "1": [
+    "projectiles_crossbow_barrage"
+   ]
+  },
+  "MeleeGrenadeLauncherPlayer": {
+   "1": [
+    "crossbow_barrage_uses_manual_cooldown_each_time",
+    "projectiles_crossbow_barrage"
+   ]
+  },
   "MonsterFreezingPulseWhirlwindExpedition": {
    "1": [
     "always_pierce"
+   ]
+  },
+  "OilGrenadePlayer": {
+   "1": [
+    "crossbow_barrage_uses_manual_cooldown_each_time",
+    "projectiles_crossbow_barrage"
+   ]
+  },
+  "OilGrenadeRogueExileMercenary1": {
+   "1": [
+    "crossbow_barrage_uses_manual_cooldown_each_time",
+    "projectiles_crossbow_barrage"
    ]
   },
   "PerfectSquallPlayer": {
@@ -674,12 +772,28 @@
   },
   "PlasmaBlastRogueExileMercenary2": {
    "1": [
-    "always_pierce"
+    "always_pierce",
+    "projectiles_crossbow_barrage"
    ]
   },
   "QuillCrabSpikeShrapnelAudio": {
    "1": [
     "always_pierce"
+   ]
+  },
+  "RapidShotIncendiaryBoltMonster": {
+   "1": [
+    "projectiles_crossbow_barrage"
+   ]
+  },
+  "RapidShotPlayer": {
+   "1": [
+    "projectiles_crossbow_barrage"
+   ]
+  },
+  "RapidShotRogueExileMercenary1": {
+   "1": [
+    "projectiles_crossbow_barrage"
    ]
   },
   "RustKingHurricaneProjectile": {
@@ -700,6 +814,12 @@
   "ShieldThrowPlayer": {
    "1": [
     "always_pierce"
+   ]
+  },
+  "ShockGrenadePlayer": {
+   "1": [
+    "crossbow_barrage_uses_manual_cooldown_each_time",
+    "projectiles_crossbow_barrage"
    ]
   },
   "ShockburstShardsPlayer": {
@@ -737,6 +857,12 @@
     "always_pierce"
    ]
   },
+  "SulphiteGrenadePlayer": {
+   "1": [
+    "crossbow_barrage_uses_manual_cooldown_each_time",
+    "projectiles_crossbow_barrage"
+   ]
+  },
   "SupportPiercePlayerThree": {
    "1": [
     "always_pierce"
@@ -745,6 +871,12 @@
   "SupportRicochetPlayerThree": {
    "1": [
     "always_pierce"
+   ]
+  },
+  "ToxicGrenadePlayer": {
+   "1": [
+    "crossbow_barrage_uses_manual_cooldown_each_time",
+    "projectiles_crossbow_barrage"
    ]
   },
   "TriggeredHaemocrystalsPlayer": {

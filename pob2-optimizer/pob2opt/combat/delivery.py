@@ -13,6 +13,7 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from itertools import product
 
+from ..catalog.delivery import SHOTS
 from . import geometry, geometry_model
 
 READER = "delivery model (opt-in, score_delivery)"
@@ -150,13 +151,13 @@ class Delivered(geometry.SkillGeometry):
         return self.projectiles * (1 + (1 + self.forks) * (1 + self.pierce + self.chains))
 
 
-def outcomes(geom, inp, flags, fork_blocked, n_targets):
+def outcomes(geom, inp, flags, fork_blocked, n_targets, single=False):
     """[(probability, Delivered)]: each combination of the chance rolls, with the counts of the skill and the mods added (**model
     choice**; a count is floored at 1 projectile and 0 pierce, chains and forks). Executable: the additional projectile chances (0x1d7c05c,
     0x1d7c0ca), the chain chance (0x1d7c2a6), the pierce chance (0x1cf376c) and the fork chance (0x1cf395e) are rolled once per use on
     the skill's action object, a roll of 0 to 99 against the chance (a Surpassing chance adds floor(p / 100) first). The extra projectile
     when forking is rolled at each fork event (0x1d023f0); here it is rolled once per use (**model choice**), which is exact for one
-    projectile."""
+    projectile. single: one projectile whatever adds more (`shot_cap`)."""
     s = inp.sums
     always = "always_pierce" in flags or s["always_pierce"] > 0
     forked = geom.forks > 0 or s["fork"] > 0
@@ -175,7 +176,7 @@ def outcomes(geom, inp, flags, fork_blocked, n_targets):
             forks = base + (s["forks"] if base else 0)
         extra = _capped(s["fork_extra_chance"]) if forks else [(Fraction(1), 0)]
         for p2, k2 in extra:
-            g = Delivered(**{**vars(geom), "projectiles": max(1, geom.projectiles + s["projectiles"] + extra_proj + two),
+            g = Delivered(**{**vars(geom), "projectiles": 1 if single else max(1, geom.projectiles + s["projectiles"] + extra_proj + two),
                              "pierce": n_targets if always else max(0, geom.pierce + s["pierce"] + extra_pierce),
                              "chains": max(0, geom.chains + s["chains"] + extra_chain), "forks": max(0, forks + k2)})
             out.append((prob * p2, g))
@@ -204,10 +205,32 @@ def resolve(places, outcome_list, scenario, mode, shotgun):
     return exp
 
 
-def evaluate(snapshot, geo_snapshot, effect_id, level, part, supports, rows, types, scenario):
+def shot_cap(snapshot, skill, part, rate, bound):
+    """The projectiles per use the cooldown pays for, at `rate` uses per second, or None when each projectile is free. A skill with both `SHOTS` flags
+    fires them one after the other, for as long as a use of the cooldown is free (0x1cf5410), and no more than the uses it stores (0x2762630). That
+    a shot takes the use it asks for is inferred. bound: the bound action, with the cooldown and the stored uses."""
+    if bound is None or bound.cooldown_us <= 0 or not set(SHOTS) <= set(snapshot["skill_flags"].get(skill, {}).get(str(part), ())):
+        return None
+    return min(Fraction(10 ** 6, bound.cooldown_us) / rate, Fraction(max(bound.stored_uses, 1)))
+
+
+def held_back(got, one, cap, vocab):
+    """`evaluate`'s result when the cooldown pays for `cap` projectiles per use. one: the result of a use with one projectile. A target is hit no
+    more than by one use of all projectiles or by `cap` uses of one."""
+    out = {**got, "hits": {k: min(v, cap * one["hits"][k]) for k, v in got["hits"].items()}}
+    if cap <= 1 and got["mode"] == "contact":  # more projectiles change nothing
+        idle = [r for r in got["consumed"] if vocab.get(r[1], {}).get("role") in PROJECTILE_ROLES]
+        out.update(consumed=tuple(r for r in got["consumed"] if r not in idle), skipped=(*got["skipped"], *((*r, HELD) for r in idle)))
+    return out
+
+
+HELD = "each projectile needs a free use of the cooldown, which one projectile per use takes already"
+
+
+def evaluate(snapshot, geo_snapshot, effect_id, level, part, supports, rows, types, scenario, single=False):
     """The delivery of one skill use against `scenario`. rows: raw (source, stat, value) of the build; types: the skill's client
     types (joined with the skill's ActiveSkillTypes from the /4 snapshot). Returns a dict with the counts, the expected hits and the
-    consumed and skipped stats. Raises ValueError on what the geometry refuses."""
+    consumed and skipped stats. Raises ValueError on what the geometry refuses. single: as `outcomes`."""
     types = set(types) | set((geo_snapshot.get("skill_types") or {}).get("active", {}).get(effect_id, ()))
     mode = scenario.mode or ("contact" if "Projectile" in types else "area")
     inp = read_stats(snapshot, list(rows), types)  # for the area rows, which do not depend on the part's flags
@@ -224,7 +247,7 @@ def evaluate(snapshot, geo_snapshot, effect_id, level, part, supports, rows, typ
     inp = read_stats(snapshot, list(rows), types, geo_flags)
     shotgun = "projectiles_can_shotgun" in flags
     if mode == "contact":
-        outs = outcomes(geom, inp, flags, "projectiles_cannot_fork" in geo_flags, len(scenario.places))
+        outs = outcomes(geom, inp, flags, "projectiles_cannot_fork" in geo_flags, len(scenario.places), single)
         if scenario.paths is not None and any(g.forks and g.pierce for _, g in outs):
             raise ValueError("the path model pierces before it forks; the Fork popup says a forking projectile does not pierce "
                              "that target: use the ceiling model (no paths) for a skill that forks and pierces")
@@ -275,8 +298,9 @@ def partial_claims():
     return {s: (READER, _reason(role, scope)) for s, (role, scope, _) in sorted(VOCAB.items())}
 
 
-# Skill stats `score_delivery` reads besides the ones `catalog.skill_geometry` already claims: partial (SKILL_ONLY).
-SKILL_STATS = ("projectiles_can_shotgun", "always_pierce")
+# Skill stats `score_delivery` reads besides the ones `catalog.skill_geometry` already claims: partial (SKILL_ONLY). The first of
+# `SHOTS` is not claimed: without the second, as on a crossbow shot, it changes nothing here.
+SKILL_STATS = ("projectiles_can_shotgun", "always_pierce", SHOTS[1])
 # Support stats `score_delivery` consumes through `geometry.skill_geometry(supports=)`: partial (SUPPORT_ONLY).
 SUPPORT_STATS = ("number_of_additional_projectiles", "number_of_chains", "projectile_base_number_of_targets_to_pierce",
                  "number_of_additional_forks_base", "projectiles_fork", "support_area_of_effect_+%_final",

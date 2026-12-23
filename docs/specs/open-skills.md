@@ -2,7 +2,7 @@
 
 The opt-in has the rule suffix `+open`. Census: `scripts/refused_skills.py`, result and counts in `docs/evidence/OPEN-SKILLS/`.
 
-`from_client(hashes={..., "open_skills": <hash>})` loads `catalog.open_skills/3`. Without it every score, rule id and digest is as before, except for
+`from_client(hashes={..., "open_skills": <hash>})` loads `catalog.open_skills/4`. Without it every score, rule id and digest is as before, except for
 the next section.
 
 ## Default: a stat set that deals no damage
@@ -27,6 +27,7 @@ the hit took the weapon damage for it.
 | `values` | the stat set tables | The constant and the value per level of the stats the use time, the bolts and the needs are read from |
 | `ammo` | `GemEffects` | {crossbow shot: the ammunition skill of the same gem effect} |
 | `reload_ms` | `WeaponTypes.ReloadTime` | The reload time of each crossbow base |
+| `values` of the delayed blasts | the stat set tables | The detonation time of every skill that has one, and the limit of Earthquake, Explosive Spear and Frost Bomb (`FUSES`) |
 | `free` | `GrantedEffects.CostTypes`, `GrantedEffectsPerLevel.CostAmounts` | Effects with no cost type and no cost amount. Skills whose text starts with the `[DNT` mark are left out |
 | `grenades` | `ActiveSkillTypes` | Effects of the type Grenade that are neither ammunition nor its shot |
 | `combos` | `GrantedEffects.Animation`, the animation controllers of the player (on foot, werewolf), the `statset_index_for_*` stats | {skill: the stat set number of each step} |
@@ -125,6 +126,48 @@ waits for the last hit of that one: one use every `hits x interval / limit`, or 
 - A support that repeats the use is refused: its objects count toward the limit.
 - A totem is refused: when it uses the skill again, which replaces the object, is not traced. Of the two skills only Solar Orb fits one (Spell Totem).
 
+### Delayed blasts
+
+Some skills leave something that detonates later: Earthquake, Explosive Spear, Pestilent Volley, Frost Bomb and every grenade
+(`base_skill_detonation_time`). `combat/blasts.py` has the rules, `evaluation/blast_score.py` the score.
+
+| Rule | Client source |
+|---|---|
+| The time is the base x (100 + increases) / 100 x (100 + the support's final value) / 100, no factor below 0, rounded half away from zero. Increases: `skill_detonation_time_+%` for all, the `melee_` and `fragment_` ones for those types. Duration modifiers do not change it | 0x2822330, 0x28221e0, the keyword text |
+| A grenade also adds `grenade_fuse_duration_+%`, and its increases stop at -99 | 0x2816d70 |
+| How many wait at once: the skill's own number plus the limit stats of its kinds, doubled by `skill_has_double_limit`. Frost Bomb also takes the orb stats | 0x2761f10, 0x27614b0, 0x27fbc60, 0x275d7c0 |
+| Earthquake at its limit: the slam hits and leaves no new Jagged Ground | 0x1f07830, 0x1f08060 |
+| Frost Bomb at its limit: a new bomb removes the oldest, which does not go off | 0x1cec6d0, 0x1cecef0 |
+| Explosive Spear at its limit: no reader was found, so the player never throws past it when the explosion is wanted (lower bound) | not found |
+| Explosive Spear with a Frenzy Charge explodes at once in place of the delayed blast (stat set 3) | the text of the skill |
+| Earthquake with two weapons: the slam and the aftershock each hit with both weapons (a target is handled twice), at the skill's 30% less damage | 0x1f07fd0, 0x15f5140, 0x1d864c0, 0x26b47a0. The aftershock is the slam's own action with the next stat set: 0x1c26160, 0x1c1ee40 |
+| The patches that wait are on one list per actor, so both weapons share one limit | 0x1f07830 |
+| Pestilent Volley: the knife takes the second stat set as it lands, and the explosion hits with it. No hit of the landing knife was found | 0x1f9ad20, 0x1f9b000 |
+
+A use of Earthquake or Explosive Spear is its own hit and one blast, both on one target, from whichever of the stat sets the build names. A use of
+Pestilent Volley is its explosion alone (**inferred**, the lower reading; `open` names the hit of the landing knife as not covered yet). The delay lowers a rate only where a limit binds. The player then takes the better of two ways:
+
+- go on: every use hits, and only `limit / ((n + 1) x use time)` blasts a second go off, n = the whole uses that fit in the delay (for Earthquake;
+  none for the others);
+- wait: the uses fit in the delay, and `limit / delay` blasts a second go off.
+
+Frost Bomb is only its blast: one use every `delay / limit`, or its cooldown when that is longer. With the client's own numbers the cooldown (6 s) is
+longer than the delay (4 s), so the delay counts once cooldown recovery passes 50%.
+
+- A longer delay lowers the score where the limit binds and never raises it. More speed, a shorter delay and a higher limit never lower it (swept).
+- `Score.gaps["blast"]`: the delay, the limit, uses and blasts per second, the rows read, and `changes`: whether a limit can make the delay change
+  the rate. Grenades and Toxic Growth report the delay with `changes` false.
+- Reports that read one hit (Ailments, stun, leech) take the use's own hit at the pace the player keeps: a lower bound.
+- A support that repeats the hit (Aftershock, Echo, seals) repeats the use's own hit; the use still counts one blast, and `open` says so. Whether a
+  repeat leaves a blast of its own is not covered yet.
+- Two weapons (`Build.hands`): the use time is the mean of the two (**model choice**). Earthquake hits with both each time; a skill that alternates counts
+  the mean hit of the two. Without the snapshot Earthquake still alternates and reads no 30% less. About 40 other skills have the same two stats and still
+  alternate: not covered yet.
+- `score_deployed` adds the aftershocks of Earthquake in a totem (`deployed["blast"]`). For another skill that leaves a blast it keeps the
+  use's own hit and names the gap. The slam and the
+  aftershock do not ask who acts (0x1f07830, 0x1f08060). Whose limit counts was not found, so all totems of the character share one (**model choice**, the
+  lower reading). A totem does not wait: `limit / (delay + time between two uses)` blasts a second, a lower bound that more speed never lowers.
+
 ### What refuses a use (`skill is not settled`)
 
 What the use needs and no input declares:
@@ -138,7 +181,7 @@ What the use needs and no input declares:
 
 What the tables leave open: hits again after an interval, a use as long as an animation or a charge, the steps of a combo when their number is not known,
 Bloodstone Lances, a reload bolt by bolt, a shot only while another skill lasts, ice crystals that explode only when damaged or pushed
-(`is_ice_crystal_explosion`: Frost Wall, Frozen Locus), and a later stat set, as no table says when it hits. Two later sets are known: the second of
+(`is_ice_crystal_explosion`: Frost Wall, Frozen Locus), and a later stat set, as no table says when it hits. Known are the sets of the delayed blasts (above), the second of
 Spear Throw, which takes one Frenzy Charge, and the second of Rolling Slam, the first slam of every use. Its first set deals no damage. The second
 slam is refused by its own damage stat against Heavy Stunned enemies, so the score is one slam of the two.
 
@@ -175,12 +218,17 @@ A later stat set has the stats of the primary set without its `IgnoredStats`, an
 - The reload is a share of every shot, as in a long fight. A short fight that ends before the last bolt is faster.
 - Both storms of Batwing Brume hit the target.
 - The player uses a placed object again right after its last hit.
+- A target stays in the area until the delayed blast goes off.
 - One use of a shot, a grenade, a step of a combo or a thrown spear is one hit on one target. More projectiles, splits, explosions of later stat sets and grounds are left out.
 - The time to take a form is left out: it is spent once.
 - Extra damage in a state (Twister on elemental ground, Electrocuting Arrow on a target with its debuff) is left out and is an unread `skill:<id>` unit.
 
 ## Not modeled
 
+- The time the grenades of one attack take (0x1cfc820, 0x1cf4e70) is not in the use time. How `score_delivery` counts them: `delivery-model.md`.
+- How many of the 18 small grenades of Cluster Grenade hit one target, the pustules of Toxic Growth, and clouds that explode when something burns or
+  detonates in them.
+- `score_delivery` counts the targets of one radius for both hits of a use with a delayed blast.
 - Channels: the time between two hits is a percent of the attack or cast time (`main_channelling_action_sustains_every_ms`, 0x27f95f0, read in 0x1d7f480),
   but what ends a use differs per skill.
 - Costs in Life, Ward or Rage: the default score does not take the drawback, so the skill stays refused.

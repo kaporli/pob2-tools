@@ -779,6 +779,22 @@ def test_every_modeled_claim_moved_a_score_in_the_real_client_ablation():
             and se.VOCAB.get(b, ("",))[0] != "side"] == []  # a buildup claim also needs the support's other stats
 
 
+def test_a_fuse_support_changes_the_blasts_of_a_use_and_a_repeat_adds_none(make, monkeypatch):
+    from test_blasts import DELAY, blasting
+    sc = make(A=support((DELAY, 100)), B=support(("slam_aftershock_chance_%", 50)))
+    held = lambda fuse: blasting(monkeypatch, fuse=fuse, most=1, part=1, keeps=False, parts=()).open_skills  # noqa: E731
+    without = score(sc, "A")
+    assert not without.ranked and any(DELAY in r for r in without.reasons)
+    sc.open_skills = sc.replay.open_skills = held(4000)
+    plain, slow = score(sc), score(sc, "A")
+    assert plain.status == slow.status == "scored" and slow.supported.rate == plain.supported.rate / 2
+    assert ("support:A", DELAY, 100) in slow.consumed and not any(DELAY in r for r in slow.reasons)
+    for fuse in (300, 4000):  # a repeat is one more blast that takes a place: the use counts one, and the row says so
+        sc.open_skills = sc.replay.open_skills = held(fuse)
+        again = score(sc, "B")
+        assert again.hit_dps == again.supported.dps == score(sc).supported.dps and any("not covered yet" in r[-1] for r in again.skipped)
+
+
 def test_a_duration_support_changes_the_hits_of_a_placed_object_and_a_repeat_is_refused(make, monkeypatch):
     import test_open_skills as tos
     from pob2opt.catalog import open_skills

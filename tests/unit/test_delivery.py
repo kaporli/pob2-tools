@@ -6,6 +6,7 @@ import json
 import sys
 from fractions import Fraction as F
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -57,6 +58,8 @@ def test_the_snapshot_holds_the_popup_rules_the_roles_and_the_skill_flags():
     assert SNAP["skill_flags"]["IncendiaryShotPlayer"] == {"1": ["projectiles_can_shotgun"]}
     assert "always_pierce" in SNAP["skill_flags"]["GlacialLancePlayer"]["1"]
     assert all(k.isdigit() for v in SNAP["skill_flags"].values() for k in v)
+    shots = {k for k, v in SNAP["skill_flags"].items() if k.endswith("Player") and set(catalog.SHOTS) <= set(v.get("1", ()))}
+    assert {"ExplosiveGrenadePlayer", "ClusterGrenadePlayer"} <= shots and all("Grenade" in k for k in shots) and "RapidShotPlayer" not in shots
 
 
 def test_a_snapshot_with_another_digest_or_a_changed_popup_or_wording_is_refused():
@@ -199,6 +202,52 @@ def test_a_scored_delivery_multiplies_the_community_dps_by_the_hits():
     assert again.digest == out.digest
 
 
+def grenade(cooldown_us, stored=3, flags=catalog.SHOTS, **kw):
+    """The scorer whose skill fires its projectiles one after the other, each for a use of a cooldown."""
+    snap = {**SNAP, "skill_flags": {"fire": {"1": sorted(flags)}}}
+    s = scorer(snap)
+    timing = s.replay._timed._timing
+    s.replay._timed._timing = {k: {**v, "cooldown_us": cooldown_us, "stored_uses": stored} for k, v in timing.items()}
+    return s
+
+
+def thrown(s, extra, **kw):
+    more = rows(("number_of_additional_projectiles", extra)) if extra else ()
+    out = s.score_delivery(build(**kw), profile(), model.Scenario(line(5), stats=more))
+    assert out.status == "scored", out.reasons
+    return out
+
+
+def test_each_grenade_needs_a_use_of_the_cooldown():
+    s = grenade(5_000_000)
+    one, three = thrown(s, 0), thrown(s, 2)
+    assert (one.total_dps, one.dps) == (three.total_dps, three.dps) == (one.community.dps,) * 2 and three.consumed == ()
+    assert three.skipped[-1][-1] == model.HELD and any("one attack" in x for x in three.not_modelled)
+    for flags in ((), catalog.SHOTS[:1], catalog.SHOTS[1:]):  # a skill without both flags fires them for one use
+        free = thrown(grenade(5_000_000, flags=flags), 2)
+        assert free.total_dps == 3 * free.community.dps and free.consumed
+
+
+def test_grenades_the_cooldown_has_to_spare_count():
+    use = 1 / thrown(grenade(1), 0).community.rate  # the use time, with a cooldown that never binds
+    ready = lambda ratio, stored=9: grenade(int(use * 10 ** 6 / F(ratio)), stored)  # noqa: E731
+    worth = lambda s, extra: float(thrown(s, extra).total_dps / thrown(s, 0).total_dps)  # noqa: E731
+    assert worth(ready(2), 4) == pytest.approx(2, rel=1e-3) and worth(ready(2), 1) == pytest.approx(2, rel=1e-3) and worth(ready(8), 2) == 3
+    assert worth(ready(8, stored=2), 4) == 2 and thrown(ready(2), 4).consumed  # no more than the uses it stores
+    assert thrown(ready(2), 4).dps == thrown(ready(2), 0).dps
+
+
+def test_the_cap_of_the_grenades_never_falls_with_more_recovery_or_speed():
+    held = {"skill_flags": {"g": {"1": list(catalog.SHOTS)}}}
+    total = lambda use, cd, stored=3: (lambda rate: rate * model.shot_cap(held, "g", 1, rate, SimpleNamespace(  # noqa: E731
+        cooldown_us=cd, stored_uses=stored)))(F(10 ** 6, max(use, cd)))
+    for got in ([total(700_000, cd) for cd in range(4_000_000, 10_000, -37_000)], [total(us, 900_000) for us in range(3_000_000, 100_000, -37_000)],
+                [total(700_000, 90_000, n) for n in range(6)]):
+        assert got == sorted(got)
+    assert model.shot_cap(held, "g", 2, F(1), SimpleNamespace(cooldown_us=5, stored_uses=1)) is None
+    assert model.shot_cap(held, "g", 1, F(1), SimpleNamespace(cooldown_us=0, stored_uses=1)) is None and model.shot_cap(held, "g", 1, F(1), None) is None
+
+
 def test_a_refused_geometry_refuses_the_delivery_score():
     s = scorer(g=geo({"base_number_of_projectiles": 1}, effect="other"))
     out = s.score_delivery(build(), profile(), model.Scenario(line(1)))
@@ -224,7 +273,7 @@ def test_every_vocabulary_stat_is_partial_with_the_case_it_is_read_in():
     assert full == {} and set(part) == set(catalog.VOCAB)
     assert part["attack_area_of_effect_+%"][1] == model.SCOPED and part["base_skill_area_of_effect_+%"][1] == model.AREA_ONLY
     assert part["number_of_chains"][1] == model.CHAIN_ONLY and part["base_chance_to_pierce_%"][1] == model.PROJECTILE_ONLY
-    assert set(model.SKILL_STATS) == set(catalog.SKILL_FLAGS)
+    assert set(model.SKILL_STATS) == set(catalog.SKILL_FLAGS) - {catalog.SHOTS[0]}
 
 
 def test_a_copy_of_the_snapshot_with_another_schema_is_refused():

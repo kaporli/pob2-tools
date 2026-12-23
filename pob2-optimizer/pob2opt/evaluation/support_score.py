@@ -18,9 +18,9 @@ from ..catalog import dot_rules as dot_catalog
 from ..catalog import open_skills
 from ..catalog.support_effects import SPECTRAL_DAMAGE
 from ..combat import dot_rules as dot_module, elemental as elemental_module, gem_levels, stun as stun_module
-from ..combat import action_timing, skill_timing_mods as timing_mods, support_effects as se, support_pace
+from ..combat import action_timing, blasts, skill_timing_mods as timing_mods, support_effects as se, support_pace
 from ..domain.identity import content_hash
-from . import gem_score
+from . import blast_score, gem_score
 from .client_score import Build, EnemyProfile, Score, _sig
 
 NEEDS = ("gems", "ailments", "dot_rules", "elemental", "stun", "actions", "leech")  # what the stats of supports reach
@@ -586,6 +586,11 @@ def _recovery_read(supported, plan, recovery, scorer):
 def _object_rows(scorer, build, plan, tags):
     """The duration rows of the supports that decide how long the object of a skill of `open_skills.PULSES` lasts (#391, opt-in): the hit request
     gets them. None for any other skill, whose duration no score reads."""
+    if scorer.open_skills is not None and build.skill in open_skills.FUSES:  # what sets the delay and the limit of a blast (#333)
+        found = blasts.of(scorer.open_skills, build.skill, build.skill_level, [tuple(r) for r in plan.raw], tags, build.charges)
+        rows = list(found.read) if found is not None and found.most is not None else []
+        plan.hit = replace(plan.hit, duration=tuple(rows))
+        return rows
     if scorer.open_skills is None or build.skill not in open_skills.PULSES:
         return []
     rows = scorer.open_skills.lasts(build.skill, build.skill_level, [tuple(r) for r in plan.raw], tags)[1]
@@ -636,7 +641,8 @@ def _timed(scorer, b, enemy, plan, tags, read, skipped, overlap, move_speed):
         if first.status != "scored":
             raise ValueError("; ".join(first.reasons))
     bound = probe["bound"]
-    if bound.wait_us and (plan.hits or plan.seals):
+    blast = blast_score.blast_of(scorer, b)
+    if bound.wait_us and (plan.hits or plan.seals) and blast is None:
         raise ValueError("a support that repeats the use places more objects than last at once: their hits are not modelled")
     hits, used = se.hit_count(plan, tags, Fraction(bound.duration_us, 10 ** 6), overlap)
     read += used
@@ -656,6 +662,11 @@ def _timed(scorer, b, enemy, plan, tags, read, skipped, overlap, move_speed):
         more, slower = support_pace.spectral(period, duration, delay, most, Fraction(100 + spectral, 100 + own))
         hits, pace = hits * more, pace * slower
         (read if more != 1 else skipped).extend(rows if more != 1 else [(*r, "the player does not pause for them") for r in rows])
+    if hits != 1 and blast is not None and blast.part == 1:  # each repeat is one more blast that takes a place
+        repeats = [r for r in (*used, *(plan.seals[0] if plan.seals else ()), *(plan.spectral[0] if plan.spectral else ())) if r in read]
+        read[:] = [r for r in read if r not in repeats]
+        skipped.extend((*r, blast_score.REPEATS) for r in repeats)
+        hits = Fraction(1)
     if hits != 1 or pace != 1:
         b = replace(b, support_effects=replace(b.support_effects, hits=hits, pace=pace))
     return b, hits, pct, pace

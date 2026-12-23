@@ -157,6 +157,12 @@ def test_a_plain_delivery_scenario_becomes_a_flight_for_a_contact_use_of_a_proje
     assert pf.of(delivery.Scenario(line(2), chain_range_units=60), {"Projectile"}) is None
 
 
+def test_a_use_of_one_projectile_leaves_the_others_out():
+    more = rows(("number_of_additional_projectiles", 2))
+    got = [pf.evaluate(SNAP, geo({}), "fire", 1, 1, (), more, (), pf.Scenario(line(6)), single=one) for one in (False, True)]
+    assert [g["expected"]["projectiles"] for g in got] == [3, 1] and [g["hits"]["total"] for g in got] == [3, 1]
+
+
 # ---- the scorer ----------------------------------------------------------------------------------------------------------------
 
 def actions(skill=None, support=None):

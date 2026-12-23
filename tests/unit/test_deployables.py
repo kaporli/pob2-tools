@@ -621,6 +621,27 @@ def meta_build(skill="MetaPlayer", weapon=(), supports=()):
     return cs.Build("Witch", 50, skill, 1, (), weapon, supports, None)
 
 
+def test_the_blasts_a_totem_leaves_behind_count_and_a_blast_that_cannot_be_scored_is_named(snap, monkeypatch):
+    from pob2opt.evaluation import blast_score, deployed_score as ds
+    scorer, bolt = MetaScorer(with_meta(snap, SPELL_TOTEM)), dep.Socketed("Bolt", 7, part=2)
+    paid = dep.Scenario(charges_per_s={"power": 100, "endurance": 100})
+    plain, seen = ds.score_deployed(scorer, meta_build(), None, paid, bolt), []
+    assert "blast" not in plain.deployed and scorer.scored.part == 2
+    monkeypatch.setattr(blast_score, "in_totem", lambda s, b: (dataclasses.replace(b, part=1), "blast"))
+    monkeypatch.setattr(blast_score, "deployed", lambda s, b, enemy, blast, rate, totems: seen.append((b.part, blast, rate, totems)) or (
+        {"open": "not covered yet: x"}, Fraction(5), None))
+    got = ds.score_deployed(scorer, meta_build(), None, paid, bolt)
+    totems = got.deployed["totems"]
+    assert seen[-1] == (1, "blast", got.rate, totems) and got.deployed["blast"] == {"open": "not covered yet: x"}
+    assert scorer.scored.part == 1 and got.dps == plain.dps + 5 * totems and got.dps_per_unit == plain.dps_per_unit + 5
+    after = dataclasses.replace(scorer._score_one(scorer.scored, None), coverage=Fraction(1, 2), unapplied=(("a", "b", "c", 1, "d"),))
+    scorer.threshold, scorer._finish = 0, lambda s: s
+    monkeypatch.setattr(blast_score, "deployed", lambda *a: ({}, Fraction(5), after))
+    got = ds.score_deployed(scorer, meta_build(), None, paid, bolt)
+    assert got.damage * got.rate == got.dps_per_unit == plain.dps_per_unit + 5  # a use counts its blasts
+    assert got.coverage == Fraction(1, 2) and got.unapplied
+
+
 def test_score_deployed_scores_the_socketed_skill_with_the_best_charges(snap):
     from pob2opt.evaluation import deployed_score as ds
     scorer = MetaScorer(with_meta(snap, SPELL_TOTEM))
