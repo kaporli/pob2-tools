@@ -1,0 +1,1511 @@
+{
+ "enemy_level": 82,
+ "hashes": {
+  "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
+  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
+  "buffs": "635f993d59f4eff61b729397ee4a521e2b8c1ea50c53a88ce0acb73a7f7d62d8",
+  "charges": "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a",
+  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
+  "conditions": "19b5090ca82f21d4b37c4233ec79114c228f6d47c6bc9034cd19ce144e9cc9f5",
+  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
+  "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
+  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
+  "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
+  "darkness": "a5de946bc3d6b71db6a2d3ee851a2e83f6bb7cb588c3f600ee60ec20605a2360",
+  "durations": "6b9afab3b4e75339853d8df3ebf4dc25a4f4940c69b6c148511660536aae613b",
+  "elemental": "afe95fe06b41b4a56049f3361fa6819e1f391cc0fe85d0a42a72e580ba1af57b",
+  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
+  "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
+  "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
+  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
+  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
+  "resources": "36fb232b70e511620087474d40968f0b2e2317e1407abd36de20e026242c49e6",
+  "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
+  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895",
+  "uptime": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f"
+ },
+ "rows": {
+  "banner DefianceBannerPlayer": {
+   "consumed": [
+    "active_skill_can_generate_glory_even_if_an_instance_of_this_skill_is_active",
+    "active_skill_generates_mp_%_glory_per_attack_hit",
+    "active_skill_requires_X_glory",
+    "glory_generated_from_unique_monsters_+%_final"
+   ],
+   "reasons": [],
+   "status": "rate",
+   "uses_per_s": 0.029735
+  },
+  "banner DreadBannerPlayer": {
+   "consumed": [
+    "active_skill_can_generate_glory_even_if_an_instance_of_this_skill_is_active",
+    "active_skill_generates_mp_%_glory_per_attack_hit",
+    "active_skill_requires_X_glory",
+    "glory_generated_from_unique_monsters_+%_final"
+   ],
+   "reasons": [],
+   "status": "rate",
+   "uses_per_s": 0.029735
+  },
+  "banner WarBannerPlayer": {
+   "consumed": [
+    "active_skill_can_generate_glory_even_if_an_instance_of_this_skill_is_active",
+    "active_skill_generates_mp_%_glory_per_attack_hit",
+    "active_skill_requires_X_glory",
+    "glory_generated_from_unique_monsters_+%_final"
+   ],
+   "reasons": [],
+   "status": "rate",
+   "uses_per_s": 0.029735
+  },
+  "cannot consume cold": {
+   "consumed": [
+    "active_skill_consumes_a_cold_infusion",
+    "active_skill_consumes_a_fire_infusion",
+    "active_skill_consumes_a_lightning_infusion",
+    "cannot_consume_cold_infusions",
+    "firestorm_damage_+%_final_if_consumed_fire_infusion",
+    "support_cold_inhibitor_fire_and_lightning_damage_+%_final_if_you_have_a_cold_infusion"
+   ],
+   "dps": 83.4147,
+   "main_dps": 63.6268,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 72.5345
+  },
+  "cannot consume fire": {
+   "consumed": [
+    "active_skill_consumes_a_cold_infusion",
+    "active_skill_consumes_a_fire_infusion",
+    "active_skill_consumes_a_lightning_infusion",
+    "cannot_consume_fire_infusions",
+    "firestorm_damage_+%_final_if_consumed_fire_infusion",
+    "support_fire_inhibitor_cold_and_lightning_damage_+%_final_if_you_have_a_fire_infusion"
+   ],
+   "dps": 63.6268,
+   "main_dps": 63.6268,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 72.5345
+  },
+  "cannot consume lightning": {
+   "consumed": [
+    "active_skill_consumes_a_cold_infusion",
+    "active_skill_consumes_a_fire_infusion",
+    "active_skill_consumes_a_lightning_infusion",
+    "cannot_consume_lightning_infusions",
+    "firestorm_damage_+%_final_if_consumed_fire_infusion",
+    "support_lightning_inhibitor_fire_and_cold_damage_+%_final_if_you_have_a_lightning_infusion"
+   ],
+   "dps": 83.4147,
+   "main_dps": 63.6268,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 72.5345
+  },
+  "consumer ArcPlayer": {
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption"
+   ],
+   "dps": 166.5883,
+   "main_dps": 152.6,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored"
+  },
+  "consumer ArohonguiBloodMoonPlayer": {
+   "consumed": [
+    "active_skill_consumes_a_cold_infusion"
+   ],
+   "dps": 1666.75,
+   "main_dps": 1666.75,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored"
+  },
+  "consumer BallLightningPlayer": {
+   "consumed": [],
+   "dps": null,
+   "main_dps": null,
+   "ranked": false,
+   "reasons": [
+    "BallLightningPlayer part 2: hit: stat set part ignores damage stats"
+   ],
+   "status": "refused"
+  },
+  "consumer CandlemakersIncineratePlayer": {
+   "consumed": [
+    "active_skill_consumes_a_fire_infusion"
+   ],
+   "dps": 1330.3,
+   "main_dps": 1330.3,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored"
+  },
+  "consumer CometPlayer": {
+   "consumed": [],
+   "dps": null,
+   "main_dps": null,
+   "ranked": false,
+   "reasons": [
+    "CometPlayer part 2: hit: stat set part: invalid damage stats"
+   ],
+   "status": "refused"
+  },
+  "consumer EmberFusilladePlayer": {
+   "consumed": [],
+   "dps": null,
+   "main_dps": null,
+   "ranked": false,
+   "reasons": [
+    "EmberFusilladePlayer part 3: hit: stat set part ignores damage stats"
+   ],
+   "status": "refused"
+  },
+  "consumer FireballPlayer": {
+   "consumed": [
+    "active_skill_consumes_a_fire_infusion"
+   ],
+   "dps": 148.2396,
+   "main_dps": 148.2396,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored"
+  },
+  "consumer FirestormPlayer": {
+   "consumed": [
+    "active_skill_consumes_a_cold_infusion",
+    "active_skill_consumes_a_fire_infusion",
+    "active_skill_consumes_a_lightning_infusion",
+    "firestorm_damage_+%_final_if_consumed_fire_infusion"
+   ],
+   "dps": 72.5345,
+   "main_dps": 63.6268,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored"
+  },
+  "consumer FlameWallPlayer": {
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion"
+   ],
+   "dps": 118.65,
+   "main_dps": 118.65,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored"
+  },
+  "consumer FrostDartsPlayer": {
+   "consumed": [],
+   "dps": null,
+   "main_dps": null,
+   "ranked": false,
+   "reasons": [
+    "FrostDartsPlayer part 2: hit: stat set part: invalid damage stats"
+   ],
+   "status": "refused"
+  },
+  "consumer FrostWallPlayer": {
+   "consumed": [],
+   "dps": null,
+   "main_dps": null,
+   "ranked": false,
+   "reasons": [
+    "FrostWallPlayer part 2: hit: stat set part ignores damage stats"
+   ],
+   "status": "refused"
+  },
+  "consumer IceNovaPlayer": {
+   "consumed": [
+    "active_skill_consumes_a_cold_infusion"
+   ],
+   "dps": 91.56,
+   "main_dps": 91.56,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored"
+  },
+  "consumer IncineratePlayer": {
+   "consumed": [],
+   "dps": null,
+   "main_dps": null,
+   "ranked": false,
+   "reasons": [
+    "community score refused",
+    "hit: missing payment components"
+   ],
+   "status": "refused"
+  },
+  "consumer LightningTendrilsPlayer": {
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption"
+   ],
+   "dps": 756.0058,
+   "main_dps": 737.5667,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored"
+  },
+  "consumer ShardOfWinterPlayer": {
+   "consumed": [
+    "active_skill_consumes_a_cold_infusion"
+   ],
+   "dps": 326.35,
+   "main_dps": 326.35,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored"
+  },
+  "consumer SkyfallPlayer": {
+   "consumed": [],
+   "dps": null,
+   "main_dps": null,
+   "ranked": false,
+   "reasons": [
+    "community score refused",
+    "hit: unsupported cost type, unit or amount"
+   ],
+   "status": "refused"
+  },
+  "consumer SparkPlayer": {
+   "consumed": [],
+   "dps": null,
+   "main_dps": null,
+   "ranked": false,
+   "reasons": [
+    "SparkPlayer part 2: hit: stat set part: invalid damage stats"
+   ],
+   "status": "refused"
+  },
+  "event attack_hit WarBannerPlayer": {
+   "consumed": [
+    "active_skill_can_generate_glory_even_if_an_instance_of_this_skill_is_active",
+    "active_skill_generates_mp_%_glory_per_attack_hit",
+    "active_skill_requires_X_glory",
+    "glory_generated_from_unique_monsters_+%_final"
+   ],
+   "reasons": [],
+   "status": "rate",
+   "uses_per_s": 0.029735,
+   "without": 0.0
+  },
+  "event chaos_hit ArchonOfChayulaPlayer": {
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_chaos_hit",
+    "active_skill_requires_X_glory"
+   ],
+   "dps": 9.0018,
+   "main_dps": 9.5712,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.059501,
+   "without": 9.5712
+  },
+  "event elemental_hit ApocalypsePlayer": {
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_elemental_hit",
+    "active_skill_requires_X_glory"
+   ],
+   "dps": 147.4826,
+   "main_dps": 152.6,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.033535,
+   "without": 152.6
+  },
+  "event heavy_stun HammerOfTheGodsPlayer": {
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_heavy_stun",
+    "active_skill_requires_X_glory"
+   ],
+   "dps": 12.3718,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.049832,
+   "without": 10.7867
+  },
+  "event ignite AncestralCryPlayer": {
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_ignite",
+    "active_skill_requires_X_glory"
+   ],
+   "dps": 10.45,
+   "main_dps": 10.7867,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.039022,
+   "without": 10.7867
+  },
+  "event shock ShockAndAwePlayer": {
+   "consumed": [
+    "active_skill_hundred_times_generates_glory_per_shock",
+    "active_skill_requires_X_glory"
+   ],
+   "dps": 150.0375,
+   "main_dps": 152.6,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.022389,
+   "without": 152.6
+  },
+  "skill GrimBargain": {
+   "consumed": [
+    "skill_buff_grants_base_darkness_regeneration_per_minute_if_have_crit_recently",
+    "skill_buff_grants_skills_count_as_consuming_darkness_amount_+%"
+   ],
+   "dps": 9.9094,
+   "main_dps": 9.5712,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 9.7079
+  },
+  "skill PoweredByVerisium": {
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption",
+    "verisium_infusion_skill_number_of_verisium_infusion_to_grant"
+   ],
+   "dps": 239.0308,
+   "main_dps": 152.6,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 166.5883
+  },
+  "skill SiphonElements": {
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption",
+    "infusion_remnants_%_chance_to_spawn_cold_infusion_on_freezing_an_enemy",
+    "infusion_remnants_%_chance_to_spawn_fire_infusion_on_igniting_an_enemy",
+    "infusion_remnants_%_chance_to_spawn_lightning_infusion_on_shocking_an_enemy"
+   ],
+   "dps": 183.2021,
+   "main_dps": 152.6,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 166.5883
+  },
+  "spender AncestralCryPlayer": {
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_ignite",
+    "active_skill_requires_X_glory",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 10.4873,
+   "main_dps": 10.7867,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.034688
+  },
+  "spender ApocalypsePlayer": {
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_elemental_hit",
+    "active_skill_requires_X_glory",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 143.8764,
+   "main_dps": 152.6,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.057166
+  },
+  "spender ArchonOfChayulaPlayer": {
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_chaos_hit",
+    "active_skill_requires_X_glory",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 9.0929,
+   "main_dps": 9.5712,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.049977
+  },
+  "spender EclipsePlayer": {
+   "consumed": [
+    "active_skill_generates_%_of_darkness_gained_as_glory",
+    "active_skill_requires_X_glory",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 9.2125,
+   "main_dps": 9.5712,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.049977
+  },
+  "spender HammerOfTheGodsPlayer": {
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_heavy_stun",
+    "active_skill_requires_X_glory",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 18.4885,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.242128
+  },
+  "spender MountedChargePlayer": {
+   "consumed": [],
+   "dps": null,
+   "main_dps": null,
+   "ranked": false,
+   "reasons": [
+    "community score refused",
+    "hit: mod[1993]: no stats"
+   ],
+   "status": "refused"
+  },
+  "spender NightmarePlayer": {
+   "consumed": [],
+   "dps": null,
+   "main_dps": null,
+   "ranked": false,
+   "reasons": [
+    "NightmarePlayer: stat set 1 deals no damage"
+   ],
+   "status": "refused"
+  },
+  "spender RainOfSteelPlayer": {
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_heavy_stun",
+    "active_skill_requires_X_glory",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 0.7573,
+   "main_dps": 0.8297,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.124893
+  },
+  "spender SandblastPlayer": {
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_attack_hit",
+    "active_skill_requires_X_glory",
+    "glory_generated_from_unique_monsters_+%_final",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 1.0919,
+   "main_dps": 0.8297,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.057332
+  },
+  "spender ShockAndAwePlayer": {
+   "consumed": [
+    "active_skill_hundred_times_generates_glory_per_shock",
+    "active_skill_requires_X_glory",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 147.0939,
+   "main_dps": 152.6,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.048109
+  },
+  "spender SkyfallPlayer": {
+   "consumed": [],
+   "dps": null,
+   "main_dps": null,
+   "ranked": false,
+   "reasons": [
+    "SkyfallPlayer part 1: hit: unsupported cost type, unit or amount"
+   ],
+   "status": "refused"
+  },
+  "spender SpearOfSolarisPlayer": {
+   "consumed": [],
+   "dps": null,
+   "main_dps": null,
+   "ranked": false,
+   "reasons": [
+    "community score refused",
+    "hit: mod[1993]: no stats"
+   ],
+   "status": "refused"
+  },
+  "spender StarbornOnslaughtPlayer": {
+   "consumed": [],
+   "dps": null,
+   "main_dps": null,
+   "ranked": false,
+   "reasons": [
+    "community score refused",
+    "hit: mod[1993]: no stats"
+   ],
+   "status": "refused"
+  },
+  "spender TempestBellPlayer": {
+   "consumed": [
+    "active_skill_required_number_of_combo_stacks"
+   ],
+   "dps": 10.3909,
+   "main_dps": 9.5712,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored"
+  },
+  "spender WalkingCalamityPlayer": {
+   "consumed": [
+    "active_skill_generates_%_of_excess_rage_gained_as_glory",
+    "active_skill_requires_X_glory",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 10.2739,
+   "main_dps": 10.7867,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.047537
+  },
+  "stat %_attack_damage_per_glory_consumed_for_6_seconds_up_to_100": {
+   "carrier": 15606,
+   "consumed": [
+    "%_attack_damage_per_glory_consumed_for_6_seconds_up_to_100",
+    "active_skill_generates_mp_%_glory_per_heavy_stun",
+    "active_skill_requires_X_glory",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 14.1538,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.04995,
+   "without": 12.3755
+  },
+  "stat active_skill_generates_X_glory_per_boosted_skill_use": {
+   "carrier": 47490,
+   "consumed": [
+    "active_skill_generates_X_glory_per_boosted_skill_use",
+    "active_skill_generates_mp_%_glory_per_heavy_stun",
+    "active_skill_requires_X_glory",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 12.6562,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.058775,
+   "without": 12.3755
+  },
+  "stat additional_combo_gain_chance_%": {
+   "carrier": 7888,
+   "consumed": [
+    "additional_combo_gain_chance_%",
+    "support_combo_finisher_damage_+%_final",
+    "support_combo_finisher_required_number_of_combo_stacks"
+   ],
+   "dps": 12.2636,
+   "main_dps": 10.7867,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 12.1732
+  },
+  "stat additional_combo_gain_on_hit": {
+   "carrier": 41751,
+   "consumed": [
+    "additional_combo_gain_on_hit",
+    "support_combo_finisher_damage_+%_final",
+    "support_combo_finisher_required_number_of_combo_stacks"
+   ],
+   "dps": 13.0845,
+   "main_dps": 10.7867,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 12.1732
+  },
+  "stat additional_infusion_gain_chance_%": {
+   "carrier": 12324,
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "additional_infusion_gain_chance_%",
+    "arc_damage_+%_final_from_infusion_consumption"
+   ],
+   "dps": 180.4914,
+   "main_dps": 152.6,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 166.5883
+  },
+  "stat additional_maximum_infusion_stacks": {
+   "carrier": 38965,
+   "consumed": [
+    "active_skill_consumes_a_cold_infusion",
+    "active_skill_consumes_a_fire_infusion",
+    "active_skill_consumes_a_lightning_infusion",
+    "additional_maximum_infusion_stacks",
+    "firestorm_damage_+%_final_if_consumed_fire_infusion",
+    "infusion_remnants_%_chance_to_spawn_cold_infusion_on_freezing_an_enemy",
+    "infusion_remnants_%_chance_to_spawn_fire_infusion_on_igniting_an_enemy",
+    "infusion_remnants_%_chance_to_spawn_lightning_infusion_on_shocking_an_enemy"
+   ],
+   "dps": 124.7164,
+   "main_dps": 63.6268,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 123.3581
+  },
+  "stat banners_gain_X_glory_per_second": {
+   "carrier": 10371,
+   "consumed": [
+    "active_skill_can_generate_glory_even_if_an_instance_of_this_skill_is_active",
+    "active_skill_generates_mp_%_glory_per_attack_hit",
+    "active_skill_requires_X_glory",
+    "banners_gain_X_glory_per_second",
+    "glory_generated_from_unique_monsters_+%_final",
+    "skills_maximum_glory_is_double_required_glory"
+   ],
+   "reasons": [],
+   "status": "rate",
+   "uses_per_s": 0.079974,
+   "without": 0.029735
+  },
+  "stat base_darkness_regeneration_per_minute": {
+   "carrier": 63282,
+   "consumed": [
+    "base_darkness_regeneration_per_minute"
+   ],
+   "dps": 10.118,
+   "main_dps": 9.5712,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 9.7079
+  },
+  "stat body_armour_grants_glory_generation_+%": {
+   "carrier": 16276,
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_heavy_stun",
+    "active_skill_requires_X_glory",
+    "body_armour_grants_glory_generation_+%",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 13.0579,
+   "main_dps": 10.7867,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.071401,
+   "without": 12.3755
+  },
+  "stat can_gain_combo_from_any_attack_hit": {
+   "carrier": 61586,
+   "consumed": [
+    "can_gain_combo_from_any_attack_hit",
+    "support_combo_finisher_damage_+%_final",
+    "support_combo_finisher_required_number_of_combo_stacks"
+   ],
+   "dps": 5.6631,
+   "main_dps": 4.2735,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": null
+  },
+  "stat chance_%_for_extra_infusion_on_infused_remnant_pickup": {
+   "carrier": 42522,
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption",
+    "chance_%_for_extra_infusion_on_infused_remnant_pickup"
+   ],
+   "dps": 169.386,
+   "main_dps": 152.6,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 152.6
+  },
+  "stat chance_%_to_create_additional_remnant": {
+   "carrier": 42339,
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption",
+    "chance_%_to_create_additional_remnant"
+   ],
+   "dps": 180.4914,
+   "main_dps": 152.6,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 166.5883
+  },
+  "stat chance_to_not_consume_glory_%": {
+   "carrier": 13524,
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_heavy_stun",
+    "active_skill_requires_X_glory",
+    "chance_to_not_consume_glory_%",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 12.6289,
+   "main_dps": 10.7867,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.057914,
+   "without": 12.3755
+  },
+  "stat chance_to_not_consume_infusion_%": {
+   "carrier": 10641,
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption",
+    "chance_to_not_consume_infusion_%"
+   ],
+   "dps": 167.2778,
+   "main_dps": 152.6,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 166.5883
+  },
+  "stat chance_to_not_consume_infusion_%_if_lost_archon_in_past_6_seconds": {
+   "carrier": "GenesisTreeBeltChanceToNotConsumeInfusionIfLostArchonPast6SecondsCrafted",
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption",
+    "chance_to_not_consume_infusion_%_if_lost_archon_in_past_6_seconds"
+   ],
+   "dps": 170.8739,
+   "main_dps": 152.6,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 166.5883
+  },
+  "stat chance_to_retain_40%_of_glory_on_use_%": {
+   "carrier": "AlloyRetainGlory1",
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_heavy_stun",
+    "active_skill_requires_X_glory",
+    "chance_to_retain_40%_of_glory_on_use_%",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 13.0563,
+   "main_dps": 10.7867,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.071351,
+   "without": 12.3755
+  },
+  "stat chaos_damage_+%_per_darkness_spent_in_the_past_8_seconds_up_to_30%": {
+   "carrier": 49819,
+   "consumed": [
+    "chaos_damage_+%_per_darkness_spent_in_the_past_8_seconds_up_to_30%"
+   ],
+   "dps": 13.2234,
+   "main_dps": 12.029,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 12.3211
+  },
+  "stat cold_damage_+%_cold_infusion_collected_last_8_seconds": {
+   "carrier": "GenesisTreeBeltColdDamageIfColdInfusionCollectedLast8SecondsCrafted",
+   "consumed": [
+    "active_skill_consumes_a_cold_infusion",
+    "cold_damage_+%_cold_infusion_collected_last_8_seconds"
+   ],
+   "dps": 145.5804,
+   "main_dps": 91.56,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 91.56
+  },
+  "stat combo_falloff_speed_+%": {
+   "carrier": 44573,
+   "consumed": [
+    "combo_falloff_speed_+%",
+    "skill_effect_duration_+%",
+    "support_combo_finisher_damage_+%_final",
+    "support_combo_finisher_required_number_of_combo_stacks"
+   ],
+   "dps": 8.5216,
+   "main_dps": 7.0034,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 8.52
+  },
+  "stat combo_finisher_damage_+%_up_to_40%": {
+   "carrier": 25362,
+   "consumed": [
+    "combo_finisher_damage_+%_up_to_40%",
+    "support_combo_finisher_damage_+%_final",
+    "support_combo_finisher_required_number_of_combo_stacks"
+   ],
+   "dps": 16.4908,
+   "main_dps": 12.944,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 12.1732
+  },
+  "stat created_remnants_have_%_chance_to_duplicate_pick_up_results": {
+   "carrier": 40985,
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption",
+    "created_remnants_have_%_chance_to_duplicate_pick_up_results"
+   ],
+   "dps": 180.4914,
+   "main_dps": 152.6,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 166.5883
+  },
+  "stat damage_+%_per_combo_consumed": {
+   "carrier": "UniqueDomhanMonk5",
+   "consumed": [
+    "damage_+%_per_combo_consumed",
+    "support_combo_finisher_damage_+%_final",
+    "support_combo_finisher_required_number_of_combo_stacks"
+   ],
+   "dps": 14.7796,
+   "main_dps": 10.7867,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 12.1732
+  },
+  "stat damage_penetrates_x%_of_elemental_resistances_per_glory_skill_used_in_last_6_seconds": {
+   "carrier": 18081,
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_elemental_hit",
+    "active_skill_requires_X_glory",
+    "damage_penetrates_x%_of_elemental_resistances_per_glory_skill_used_in_last_6_seconds",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 163.3343,
+   "main_dps": 152.6,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.055531,
+   "without": 152.6
+  },
+  "stat fire_damage_+%_if_fire_infusion_collected_last_8_seconds": {
+   "carrier": "GenesisTreeBeltFireDamageIfFireInfusionCollectedLast8SecondsCrafted",
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "fire_damage_+%_if_fire_infusion_collected_last_8_seconds"
+   ],
+   "dps": 174.6528,
+   "main_dps": 118.65,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 118.65
+  },
+  "stat gain_1_verisium_infusion_every_X_seconds": {
+   "carrier": "KeeperOfTheArcVerisiumImplicitVerisiumCharges1",
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption",
+    "gain_1_verisium_infusion_every_X_seconds"
+   ],
+   "dps": 199.9211,
+   "main_dps": 152.6,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 166.5883
+  },
+  "stat gain_X_glory_every_2_seconds_per_rare_unique_monster_in_presence": {
+   "carrier": 63031,
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_heavy_stun",
+    "active_skill_requires_X_glory",
+    "gain_X_glory_every_2_seconds_per_rare_unique_monster_in_presence",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 13.1333,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.07377,
+   "without": 12.3755
+  },
+  "stat gain_X_glory_when_an_enemy_is_killed": {
+   "carrier": 32805,
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_heavy_stun",
+    "active_skill_requires_X_glory",
+    "gain_X_glory_when_an_enemy_is_killed",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 13.1333,
+   "main_dps": 10.7867,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.07377,
+   "without": 12.3755
+  },
+  "stat gain_X_glory_when_hit_by_an_enemy": {
+   "carrier": "BodyArmourImplicitGloryWhenHit1",
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_heavy_stun",
+    "active_skill_requires_X_glory",
+    "gain_X_glory_when_hit_by_an_enemy",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 14.6099,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.120191,
+   "without": 12.3755
+  },
+  "stat gain_random_infusion_on_mana_flask_use_%_chance": {
+   "carrier": 15740,
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption",
+    "gain_random_infusion_on_mana_flask_use_%_chance"
+   ],
+   "dps": 169.9243,
+   "main_dps": 152.6,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 166.5883
+  },
+  "stat glory_generation_+%": {
+   "carrier": 8107,
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_heavy_stun",
+    "active_skill_requires_X_glory",
+    "glory_generation_+%",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 12.5528,
+   "main_dps": 10.7867,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.055523,
+   "without": 12.3755
+  },
+  "stat glory_generation_+%_for_banners": {
+   "carrier": 12821,
+   "consumed": [
+    "active_skill_can_generate_glory_even_if_an_instance_of_this_skill_is_active",
+    "active_skill_generates_mp_%_glory_per_attack_hit",
+    "active_skill_requires_X_glory",
+    "glory_generated_from_unique_monsters_+%_final",
+    "glory_generation_+%_for_banners"
+   ],
+   "reasons": [],
+   "status": "rate",
+   "uses_per_s": 0.033244,
+   "without": 0.029735
+  },
+  "stat glory_skills_generate_X_glory_when_you_warcry": {
+   "carrier": "BodyArmourImplicitGloryOnWarcry1",
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_heavy_stun",
+    "active_skill_requires_X_glory",
+    "glory_skills_generate_X_glory_when_you_warcry",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 13.0579,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.071403,
+   "without": 12.3755
+  },
+  "stat glory_skills_generate_x_glory_per_second_if_you_have_used_a_life_flask_recently": {
+   "carrier": "UniqueGenerateGloryIfLifeFlaskUsed1",
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_heavy_stun",
+    "active_skill_requires_X_glory",
+    "glory_skills_generate_x_glory_per_second_if_you_have_used_a_life_flask_recently",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 19.9711,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.288737,
+   "without": 12.3755
+  },
+  "stat infusion_duration_+%": {
+   "carrier": 11284,
+   "consumed": [
+    "active_skill_consumes_a_cold_infusion",
+    "active_skill_consumes_a_fire_infusion",
+    "active_skill_consumes_a_lightning_infusion",
+    "firestorm_damage_+%_final_if_consumed_fire_infusion",
+    "infusion_duration_+%",
+    "infusion_remnants_%_chance_to_spawn_cold_infusion_on_freezing_an_enemy",
+    "infusion_remnants_%_chance_to_spawn_fire_infusion_on_igniting_an_enemy",
+    "infusion_remnants_%_chance_to_spawn_lightning_infusion_on_shocking_an_enemy"
+   ],
+   "dps": 123.4736,
+   "main_dps": 63.6268,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 123.3581
+  },
+  "stat lightning_damage_+%_if_lightning_infusion_collected_last_8_seconds": {
+   "carrier": "GenesisTreeBeltLightningDamageIfLightningInfusionCollectedLast8SecondsCrafted",
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption",
+    "lightning_damage_+%_if_lightning_infusion_collected_last_8_seconds"
+   ],
+   "dps": 232.1131,
+   "main_dps": 152.6,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 166.5883
+  },
+  "stat maximum_cold_infusion_stacks": {
+   "carrier": 50715,
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption",
+    "maximum_cold_infusion_stacks",
+    "verisium_infusion_skill_number_of_verisium_infusion_to_grant"
+   ],
+   "dps": 251.9655,
+   "main_dps": 152.6,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 239.0308
+  },
+  "stat maximum_darkness": {
+   "carrier": 20445,
+   "consumed": [
+    "maximum_darkness"
+   ],
+   "dps": 15.8883,
+   "main_dps": 9.5712,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 15.314
+  },
+  "stat maximum_fire_infusion_stacks": {
+   "carrier": 61354,
+   "consumed": [
+    "active_skill_consumes_a_cold_infusion",
+    "active_skill_consumes_a_fire_infusion",
+    "active_skill_consumes_a_lightning_infusion",
+    "firestorm_damage_+%_final_if_consumed_fire_infusion",
+    "infusion_remnants_%_chance_to_spawn_cold_infusion_on_freezing_an_enemy",
+    "infusion_remnants_%_chance_to_spawn_fire_infusion_on_igniting_an_enemy",
+    "infusion_remnants_%_chance_to_spawn_lightning_infusion_on_shocking_an_enemy",
+    "maximum_fire_infusion_stacks"
+   ],
+   "dps": 124.7164,
+   "main_dps": 63.6268,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 123.3581
+  },
+  "stat maximum_lightning_infusion_stacks": {
+   "carrier": 29800,
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption",
+    "maximum_lightning_infusion_stacks",
+    "verisium_infusion_skill_number_of_verisium_infusion_to_grant"
+   ],
+   "dps": 251.9655,
+   "main_dps": 152.6,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 239.0308
+  },
+  "stat on_banner_expiry_recover_%_of_required_glory": {
+   "carrier": 43791,
+   "consumed": [
+    "active_skill_can_generate_glory_even_if_an_instance_of_this_skill_is_active",
+    "active_skill_generates_mp_%_glory_per_attack_hit",
+    "active_skill_requires_X_glory",
+    "glory_generated_from_unique_monsters_+%_final",
+    "on_banner_expiry_recover_%_of_required_glory"
+   ],
+   "reasons": [],
+   "status": "rate",
+   "uses_per_s": 0.033189,
+   "without": 0.029735
+  },
+  "stat remnants_you_create_reappear_X_ms_after_being_collected": {
+   "carrier": 49189,
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption",
+    "remnants_you_create_reappear_X_ms_after_being_collected"
+   ],
+   "dps": 180.4914,
+   "main_dps": 152.6,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 166.5883
+  },
+  "stat share_combo_across_weapon_sets_and_weapon_types": {
+   "carrier": 61586,
+   "consumed": [
+    "share_combo_across_weapon_sets_and_weapon_types",
+    "support_combo_finisher_damage_+%_final",
+    "support_combo_finisher_required_number_of_combo_stacks"
+   ],
+   "dps": 12.1732,
+   "main_dps": 10.7867,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": null
+  },
+  "stat skill_glory_gain_per_2_seconds": {
+   "carrier": 52121,
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_heavy_stun",
+    "active_skill_requires_X_glory",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 14.7591,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.124883,
+   "without": 12.3755
+  },
+  "stat skills_count_as_consuming_darkness_amount_+%": {
+   "carrier": 10414,
+   "consumed": [
+    "skills_count_as_consuming_darkness_amount_+%"
+   ],
+   "dps": 9.7189,
+   "main_dps": 9.5712,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 9.7079
+  },
+  "stat skills_maximum_glory_is_double_required_glory": {
+   "carrier": 10371,
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_heavy_stun",
+    "active_skill_requires_X_glory",
+    "skill_glory_gain_per_2_seconds",
+    "skills_maximum_glory_is_double_required_glory"
+   ],
+   "dps": 14.9057,
+   "main_dps": 10.7867,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.129491,
+   "without": 14.0413
+  },
+  "stat spell_damage_+%_if_have_consumed_infusion_recently": {
+   "carrier": 533,
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption",
+    "spell_damage_+%_if_have_consumed_infusion_recently"
+   ],
+   "dps": 173.9419,
+   "main_dps": 152.6,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 166.5883
+  },
+  "stat support_enter_shadow_gain_darkness_on_entering_stealth": {
+   "carrier": "UniqueDomhanBodach6",
+   "consumed": [
+    "support_enter_shadow_gain_darkness_on_entering_stealth"
+   ],
+   "dps": 9.9129,
+   "main_dps": 9.5712,
+   "ranked": false,
+   "reasons": [],
+   "status": "scored",
+   "without": 9.7079
+  },
+  "support AdditionalRemnant": {
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption",
+    "chance_%_to_create_additional_remnant"
+   ],
+   "dps": 180.4914,
+   "main_dps": 152.6,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 166.5883
+  },
+  "support ColdInhibition": {
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption",
+    "support_cold_inhibitor_fire_and_lightning_damage_+%_final_if_you_have_a_cold_infusion"
+   ],
+   "dps": 175.49,
+   "main_dps": 152.6,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 152.6
+  },
+  "support ComboFinisher": {
+   "consumed": [
+    "support_combo_finisher_damage_+%_final",
+    "support_combo_finisher_required_number_of_combo_stacks"
+   ],
+   "dps": 12.1732,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": null
+  },
+  "support ComboFinisherTwo": {
+   "consumed": [
+    "support_combo_finisher_damage_+%_final",
+    "support_combo_finisher_required_number_of_combo_stacks"
+   ],
+   "dps": 12.1022,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": null
+  },
+  "support Culmination": {
+   "consumed": [
+    "skill_maximum_number_of_combo_stacks",
+    "support_culmination_damage_+%_final_per_combo_stack"
+   ],
+   "dps": 11.9144,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": null
+  },
+  "support CulminationTwo": {
+   "consumed": [
+    "skill_maximum_number_of_combo_stacks",
+    "support_culmination_damage_+%_final_per_combo_stack"
+   ],
+   "dps": 11.9892,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": null
+  },
+  "support DaressosPassion": {
+   "consumed": [
+    "active_skill_can_generate_glory_even_if_an_instance_of_this_skill_is_active",
+    "active_skill_generates_mp_%_glory_per_attack_hit",
+    "active_skill_requires_X_glory",
+    "glory_generated_from_unique_monsters_+%_final",
+    "support_glory_required_+%_final"
+   ],
+   "reasons": [],
+   "status": "rate",
+   "uses_per_s": 0.057776,
+   "without": 0.029735
+  },
+  "support DarkTorture": {
+   "consumed": [
+    "skill_count_as_consuming_darkness_amount_+%_final"
+   ],
+   "dps": 9.6669,
+   "main_dps": 9.5712,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 9.7079
+  },
+  "support DelayedGratification": {
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_heavy_stun",
+    "active_skill_requires_X_glory",
+    "difficulty_of_meeting_conditional_requirement_+%",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 11.4221,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.019976,
+   "without": 12.3755
+  },
+  "support FireInhibition": {
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption",
+    "support_fire_inhibitor_cold_and_lightning_damage_+%_final_if_you_have_a_fire_infusion"
+   ],
+   "dps": 175.49,
+   "main_dps": 152.6,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 152.6
+  },
+  "support Flow": {
+   "consumed": [
+    "active_skill_required_number_of_combo_stacks",
+    "combo_falloff_speed_+%"
+   ],
+   "dps": 2.3363,
+   "main_dps": 1.6126,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 2.3136
+  },
+  "support GarukhansResolve": {
+   "consumed": [
+    "support_combo_finisher_required_number_of_combo_stacks"
+   ],
+   "dps": 10.9574,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": null
+  },
+  "support GloryOnKill": {
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_heavy_stun",
+    "active_skill_requires_X_glory",
+    "gain_X_glory_when_an_enemy_is_killed",
+    "skill_glory_gain_per_2_seconds"
+   ],
+   "dps": 13.1333,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.07377,
+   "without": 12.3755
+  },
+  "support InfusionInhibition": {
+   "consumed": [
+    "active_skill_consumes_a_lightning_infusion",
+    "arc_damage_+%_final_from_infusion_consumption",
+    "cannot_consume_infusions",
+    "support_infusion_inhibitor_damage_+%_final_if_you_have_infusion"
+   ],
+   "dps": 175.49,
+   "main_dps": 152.6,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 166.5883
+  },
+  "support LightningInhibition": {
+   "consumed": [
+    "active_skill_consumes_a_fire_infusion",
+    "support_lightning_inhibitor_fire_and_cold_damage_+%_final_if_you_have_a_lightning_infusion"
+   ],
+   "dps": 170.4755,
+   "main_dps": 148.2396,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 148.2396
+  },
+  "support MeginordsPride": {
+   "consumed": [
+    "active_skill_generates_mp_%_glory_per_attack_hit",
+    "active_skill_requires_X_glory",
+    "skill_glory_gain_per_2_seconds",
+    "support_meginord_damage_+%_final"
+   ],
+   "dps": 12.2076,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.22867,
+   "without": null
+  },
+  "support PracticedCombo": {
+   "consumed": [
+    "additional_combo_gain_chance_%",
+    "support_combo_finisher_damage_+%_final",
+    "support_combo_finisher_required_number_of_combo_stacks"
+   ],
+   "dps": 12.6003,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "without": 12.1732
+  },
+  "support ZerphisLegacy": {
+   "consumed": [
+    "active_skill_generates_%_of_life_spent_as_glory",
+    "active_skill_requires_X_glory",
+    "skill_glory_gain_per_2_seconds",
+    "support_zerphis_legacy_damage_+%_final"
+   ],
+   "dps": 12.2158,
+   "main_dps": 10.7867,
+   "ranked": true,
+   "reasons": [],
+   "status": "scored",
+   "uses_per_s": 0.115901,
+   "without": null
+  }
+ }
+}

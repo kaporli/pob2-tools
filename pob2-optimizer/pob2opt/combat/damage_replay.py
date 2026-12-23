@@ -80,6 +80,8 @@ class HitRequest:
     # tags_required, keywords_required) judged with the character's rows. The deployables model gives the totem and trap damage rows.
     extra_rows: tuple = ()
     stored_add: int = 0  # #353, opt-in: cooldown uses added (`combat.skill_timing_mods`)
+    # #378, opt-in: the cost multiplier, as a percent, of supports another model reads (they are not in `supports`). 100 changes nothing.
+    cost_pct: object = 100
 
 
 @dataclass(frozen=True)
@@ -728,7 +730,7 @@ class DamageReplay:
             weapon_us = 0
         details = before = None
         support_rows = []
-        cost_pct = 100
+        cost_pct = req.cost_pct
         if self._v3:
             dm = None if req.distance is None else Fraction(req.distance) * 10
             if dm is not None and (isinstance(req.distance, bool) or req.distance < 0 or dm.denominator != 1):
@@ -892,6 +894,24 @@ class DamageReplay:
         return round3_module.take(rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions, req.counts,
                                   req.choices, req.enemy_states).intimidated_pct
 
+    def modifier_rows(self, req):
+        """(rows, skill level) of a request that `run` scored: the modifier rows its hit was bucketed from (nodes, items, jewels, supports, buffs
+        and `extra_rows`) and the level the skill has with the gem level rows."""
+        req = self._releveled(req)
+        rows = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items, jewels=req.jewels,
+                                 jewel_index=self._jewels, **self._options(req)).rows
+        if self._keystones is not None:
+            rows = keystones_catalog.read(self._keystones, rows).rows
+        if self._round3:
+            rows = round3_module.take(rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions, req.counts,
+                                      req.choices, req.enemy_states).rest
+        distance = None if req.distance is None else int(Fraction(req.distance) * 10)
+        rows = list(rows)
+        for key in req.supports:
+            if key in self._supports and is_v3(self._supports[key]):
+                rows += v3_rows(key, self._supports[key], self.support_wording, distance)
+        return rows + (list(req.buffs.rows) if req.buffs else []) + [dict(r) for r in req.extra_rows], req.level
+
     def _releveled(self, req):
         """Round 3: the request at the skill level plus the gem level rows that apply (`+1 to Level of all Melee Skills`). A request
         the level prepass cannot read is returned as it is: `_resolve` refuses it with its own reason."""
@@ -917,6 +937,10 @@ class DamageReplay:
         timed, hit = self._resolve(request, None)
         return hit, timed.speed_pct
 
+    def takes_supports(self, skill, level):
+        """False for a skill no support can support (the client's CannotBeSupported)."""
+        return not (self._typed and self._meta[skill, level]["prohibited"])
+
     def use_time_us(self, skill, level, kind, weapon_us=0, speed_pct=100, recovery_pct=100):
         """(duration_us, cooldown_us, stored uses) of a use from the client timing row (`TimedReplay.use_time_us`)."""
         return self._timed.use_time_us(skill, level, kind, weapon_us, speed_pct, recovery_pct)
@@ -924,6 +948,16 @@ class DamageReplay:
     def skill_tags(self, skill):
         """The client skill types of an effect id (empty when unknown)."""
         return self._tags.get(skill, frozenset())
+
+    def has_support(self, effect_id, level):
+        """Whether the support catalog of the hit holds this support (it refuses the others)."""
+        return (effect_id, level) in self._supports
+
+    def support_stats(self, effect_id, level):
+        """The stat ids the support catalog lists for a support: those the hit applies and those it leaves out. Empty when unknown."""
+        entry = self._supports.get((effect_id, level)) or {}
+        mods = [m["stat"] for m in entry.get("mods") or () if isinstance(m, dict) and "stat" in m]
+        return tuple(sorted({*mods, *entry.get("neutral", ()), *entry.get("ignored", ())}))
 
     def run(self, actor, targets, requests, limit_us, *, weapon_id=None, max_events=DEFAULT_MAX_EVENTS):
         if not _number(max_events):

@@ -22,7 +22,7 @@ INC_NAMES = {
     "chaos": ("Damage", "ChaosDamage"),
 }
 _DAMAGE_NAMES = frozenset(n for names in INC_NAMES.values() for n in names)
-# Flat added damage is read as <Type>Min and <Type>Max BASE and joins the base before the base multiplier.
+# Flat added damage is read as <Type>Min and <Type>Max BASE (PhysicalMin, PhysicalMax, ...) and joins the base before the base multiplier.
 _FLAT = {f"{t.capitalize()}{end}": (t, i) for t in TYPES for i, end in enumerate(("Min", "Max"))}
 _ATTRIBUTES = frozenset({"Str", "Dex", "Int"})
 _KINDS = {"CritChance": ("INC", "BASE"), "CritMultiplier": ("BASE", "INC", "MORE"),
