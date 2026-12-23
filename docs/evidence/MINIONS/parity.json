@@ -1,5 +1,5 @@
 {
- "fields": 502,
+ "fields": 512,
  "known_differences": 18,
  "mismatches": 0,
  "rows": [
@@ -629,6 +629,72 @@
    ],
    "scenario": "Rhoa Mount L10 base",
    "type": "SummonedRhoa"
+  },
+  {
+   "fields": [
+    {
+     "engine": 20.0,
+     "field": "level",
+     "ok": true,
+     "pob": 20.0
+    },
+    {
+     "engine": 399.0,
+     "field": "life",
+     "ok": true,
+     "pob": 399.0
+    },
+    {
+     "engine": 89.0,
+     "field": "armour",
+     "ok": true,
+     "pob": 89.0
+    },
+    {
+     "engine": 160.0,
+     "field": "evasion",
+     "ok": true,
+     "pob": 160.0
+    },
+    {
+     "engine": 70.0,
+     "field": "energy_shield",
+     "ok": true,
+     "pob": 70.0
+    },
+    {
+     "engine": 43.0,
+     "field": "spirit",
+     "ok": true,
+     "pob": 43.0
+    },
+    {
+     "engine": 0.0,
+     "field": "fire_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 50.0,
+     "field": "cold_resist",
+     "ok": true,
+     "pob": 50.0
+    },
+    {
+     "engine": 0.0,
+     "field": "lightning_resist",
+     "ok": true,
+     "pob": 0.0
+    },
+    {
+     "engine": 0.0,
+     "field": "chaos_resist",
+     "ok": true,
+     "pob": 0.0
+    }
+   ],
+   "scenario": "Skeletal Frost Mage L10 base",
+   "type": "RaisedSkeletonFrostMage"
   },
   {
    "fields": [

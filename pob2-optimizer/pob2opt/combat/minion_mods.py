@@ -85,6 +85,10 @@ READS = {
     "minion_attack_and_cast_speed_+%_per_active_skeleton": _r("attack_speed_inc", "any", ("active_skeletons", 1)),
     "minion_attack_and_cast_speed_+%_while_affected_by_a_herald": _r("attack_speed_inc", "any", need=HERALD),
     "allies_in_presence_attack_speed_+%": _r("attack_speed_inc", "any", need=PRESENCE),
+    "minion_cast_speed_+%": _r("cast_speed_inc"),
+    "skeleton_cast_speed_+%": _r("cast_speed_inc"),
+    "allies_in_presence_cast_speed_+%": _r("cast_speed_inc", "any", need=PRESENCE),
+    "you_and_allies_in_presence_cast_speed_+%": _r("cast_speed_inc", "any", need=PRESENCE),
     "minion_critical_strike_chance_+%_per_100_max_life": _r("crit_chance_inc", "any", ("max_life", 100)),
     "minion_critical_strike_chance_+%_per_maximum_power_charge": _r("crit_chance_inc", "any", ("maximum_power_charges", 1)),
     "minion_critical_strike_multiplier_+_per_stackable_unique_jewel": _r("crit_bonus_inc", "any", ("unique_jewels", 1)),
@@ -115,7 +119,7 @@ READS = {
     "zombie_chaos_elemental_damage_resistance_%": _r("resist_all"),
     "allies_in_presence_resist_all_elements_%": _r("resist_elemental", "any", need=PRESENCE),
     "you_and_allies_in_presence_attack_speed_+%": _r("attack_speed_inc", "any", need=PRESENCE),
-    "you_and_allies_in_presence_cooldown_speed_+%": _r("command_cdr", "any", need=PRESENCE),
+    "you_and_allies_in_presence_cooldown_speed_+%": _r("cooldown", "any", need=PRESENCE),
     "you_and_allies_in_presence_chaos_damage_resistance_%": _r("resist_chaos", "any", need=PRESENCE),
     "companions_in_presence_base_resist_all_elements_%": _r("resist_elemental", "companion_text", need=PRESENCE),
     "companions_in_presence_base_chaos_damage_resistance_%": _r("resist_chaos", "companion_text", need=PRESENCE),
@@ -134,7 +138,7 @@ READS = {
     "temporary_minion_limit_+": _r("temporary_limit", "any"),
     "number_of_zombies_allowed_+%": _r("limit_inc", "zombie"),
     "minion_command_skill_cooldown_speed_+%": _r("command_cdr"),
-    "minion_cooldown_recovery_+%": _r("command_cdr"),
+    "minion_cooldown_recovery_+%": _r("cooldown"),
     # buffs with client numbers
     "minions_have_unholy_might": _r("unholy_might", "any"),
     "allies_in_presence_have_unholy_might_while_you_not_on_low_mana": _r("unholy_might", "any", need=(PRESENCE, NOT_LOW_MANA)),
@@ -231,7 +235,6 @@ SKILL = {
     "minion_elemental_resistance_30%": ("resist_elemental", 30),
     "skill_shade_base_maximum_life": ("shade_base_life", None),
 }
-SPELL_ONLY = "the minion score covers weapon attacks; a cast speed needs the minions' own spells, which are not modeled"
 ALWAYS_HIT = "not read: the client's intrinsic minion stats say minions always hit, so accuracy changes no result"
 AREA = "not read: the minion score has one target, so the area of a minion's hit changes no result"
 MOVEMENT = "not read: the minions are always in range in the minion score, so their movement changes no result"
@@ -239,7 +242,8 @@ YOU_TOO = "read for the minions in your presence (declared); the same bonus on y
 FLAG = "a flag the minion score recognises the skill by; it holds no number"
 DISPLAY = "a display or animation stat; no score reads it"
 COMMAND_FLAG = "a rule of how the command is carried out (targeting, interruption); the command's damage and cooldown are read without it"
-PARTIAL = {k: YOU_TOO for k in ("you_and_allies_in_presence_attack_speed_+%", "you_and_allies_in_presence_cooldown_speed_+%",
+PARTIAL = {k: YOU_TOO for k in ("you_and_allies_in_presence_attack_speed_+%", "you_and_allies_in_presence_cast_speed_+%",
+                                "you_and_allies_in_presence_cooldown_speed_+%",
                                 "you_and_allies_in_presence_chaos_damage_resistance_%")}
 SPECTRE = "read into the life factor; a spectre is any monster of the client and the minion snapshot holds only player summoned varieties"
 PARTIAL.update({k: SPECTRE for k in ("spectre_maximum_life_+%", "spectre_maximum_life_+")})
@@ -255,8 +259,6 @@ NOT_READ = {
     **{k: MOVEMENT for k in ("minion_movement_speed_+%", "companion_movement_speed_%", "skeleton_movement_speed_+%", "allies_in_presence_movement_speed_+%",
                              "minion_movement_speed_+%_per_50_dex", "minion_movement_speed_+%_if_crit_recently",
                              "active_skill_minion_movement_velocity_+%_final")},
-    **{k: SPELL_ONLY for k in ("minion_cast_speed_+%", "skeleton_cast_speed_+%", "allies_in_presence_cast_speed_+%",
-                               "you_and_allies_in_presence_cast_speed_+%")},
     "harvester_minion_resummon_speed_+%_final": "applies to the minion Sacrifice kills, which another skill makes; the score has one minion skill",
     "base_spectre_maximum_life_+%": "a spectre is any monster of the client; the minion snapshot holds only player summoned varieties",
     **{k: "no skill of the client summons a golem (no skill has the GolemMinion type)" for k in GOLEM},
@@ -265,12 +267,19 @@ NOT_READ = {
     **{k: DISPLAY for k in ("display_minion_monster_type", "skill_specific_stat_description_mode", "display_statset_hide_usage_stats",
                             "hide_minion_frame", "command_skill_no_command_marker")},
     **{k: COMMAND_FLAG for k in ("command_does_not_interrupt_commanded_skill_if_interrupted", "minions_do_not_move_to_skill_target")},
-    "command_minion_skill_index_offset": "selects which of the minion's own effects a command uses; every skill that sets it commands a "
-                                         "spell or an effect with its own base damage, which the minion score refuses",
     **{k: "movement of the player while it uses the skill; no score reads it"
        for k in ("can_perform_skill_while_moving", "movement_speed_+%_final_while_performing_action",
                  "movement_speed_acceleration_+%_per_second_while_performing_action", "movement_speed_while_performing_action_locked_duration_%")},
 }
+
+# Stats of a command skill: which of the minion's own effects it makes the minion use (`combat.minion_effects.command_effect`).
+COMMAND_SKILL = {"command_minion_skill_index_offset": "Scenario.commands names the command skill"}
+
+
+def both_speeds(stat):
+    """Whether a skill speed stat is for attacks and casts: it counts once for each use, whichever of the two the use is."""
+    return "_attack_and_cast_speed_" in stat
+
 
 def undead(skill):
     return "CreatesUndeadMinion" in skill.types
@@ -347,6 +356,11 @@ def read(data, model, skill, rows, supports=(), facts=None, conditions=frozenset
         else:
             sums[field] = sums.get(field, 0) + value
 
+    def add_stat(stat, field, value):
+        add(field, value)
+        if field == "attack_speed_inc" and both_speeds(stat):
+            add("cast_speed_inc", value)
+
     def take(source, stat, value, field, scope, per, need):
         """Adds one stat when its scope, state and count hold; records why not otherwise."""
         if not _applies(scope, stat, data, table, skill.minion_type, skill):
@@ -359,9 +373,9 @@ def read(data, model, skill, rows, supports=(), facts=None, conditions=frozenset
                 return skipped.append((source, stat, value, f"needs the declared count {per[0]!r}"))
             if field not in ("puppet_effect", "puppet_max"):  # those two scale the declared stacks, once
                 # the steps add up before a final multiplies: the text says "for each", and no client function compounds one
-                add(field, value * (known[per[0]] // per[1]))
+                add_stat(stat, field, value * (known[per[0]] // per[1]))
                 return consumed.append((source, stat, value))
-        add(field, value)
+        add_stat(stat, field, value)
         consumed.append((source, stat, value))
 
     # 1. the stats `combat.minions` reads, through its own rules
@@ -377,6 +391,8 @@ def read(data, model, skill, rows, supports=(), facts=None, conditions=frozenset
             skipped.append((*row, "does not reach this minion (its type or skill)"))
         else:
             consumed.append(row)
+            if minions.FIELDS.get(row[1], ("",))[0] == "attack_speed_inc" and both_speeds(row[1]):
+                add("cast_speed_inc", row[2])
     # 2. the rest of the build's stats, then the supports'
     support_rows = [(f"support:{e}", st, v) for e in supports for st, v in sorted(model["supports"].get(e, {}).items()) if st not in old]
     everything = [r for r in rows if r[1] not in old] + support_rows
@@ -472,4 +488,5 @@ def claims():
             **{k: ("partial", why) for k, why in PARTIAL.items()}}
     read_supports = {*SUPPORT, *SUPPORT_DECLARED, *SUPPORT_SHARED, *(k for pair in CAPPED for k in pair[:2])}
     supports = {**unread, **{k: ("partial", DECLARED_SUPPORT) for k in read_supports}}
-    return mods, supports, {**unread, **{k: row(field.startswith("shade")) for k, (field, _) in SKILL.items()}}
+    return mods, supports, {**unread, **{k: row(field.startswith("shade")) for k, (field, _) in SKILL.items()},
+                            **{k: ("modeled_declared", why) for k, why in COMMAND_SKILL.items()}}

@@ -1,6 +1,6 @@
 -- Dev-only PoB 0.26.0 oracle runner for minions (#330). Runs each variant of MINION_IN (a JSON file) in the headless engine and
 -- writes MINION_OUT: the minion actor's life and attack outputs. A variant: {name, class, level, skill, skill_level, supports?,
--- mods?}. `mods` is the text of custom modifiers (one per line). Derived from pob_keystone_runner.lua.
+-- mods?, minion_skill?}. `minion_skill`: the number of the minion's own skill. `mods` is the text of custom modifiers (one per line). Derived from pob_keystone_runner.lua.
 local dkjson = require("dkjson")
 local function rc() build.buildFlag = true runCallback("OnFrame") end
 local function readAll(p) local f = assert(io.open(p, "rb")) local s = f:read("*a") f:close() return s end
@@ -10,7 +10,10 @@ local function classId(name)
 end
 local KEEP = { "Life", "Armour", "Evasion", "EnergyShield", "FireResist", "ColdResist", "LightningResist", "ChaosResist",
 	"Accuracy", "TotalDPS", "AverageDamage", "AverageHit", "Speed", "HitSpeed", "CritChance", "CritMultiplier", "HitChance",
-	"PhysicalMinBase", "PhysicalMaxBase" }
+	"PhysicalMinBase", "PhysicalMaxBase",
+	-- a spell has no hand: its hit is on the output itself
+	"PhysicalMin", "PhysicalMax", "FireMin", "FireMax", "ColdMin", "ColdMax", "LightningMin", "LightningMax", "ChaosMin", "ChaosMax",
+	"PhysicalEffMult", "FireEffMult", "ColdEffMult", "LightningEffMult", "ChaosEffMult" }
 local HIT = { "PhysicalMin", "PhysicalMax", "PhysicalHitAverage", "AverageHit", "AverageDamage", "HitChance", "CritChance", "CritMultiplier",
 	"PhysicalMinBase", "PhysicalMaxBase", "FireMinBase", "FireMaxBase", "PhysicalEffMult", "FireEffMult", "FireMin", "FireMax", "ColdMin", "ColdMax", "LightningMin", "LightningMax", "ChaosMin", "ChaosMax", "Accuracy", "Speed" }
 local function pick(o)
@@ -42,7 +45,8 @@ function RunVariant(sc)
 	build.configTab:UpdateLevel()
 	local gid
 	for id, g in pairs(data.gems) do if g.name == sc.skill then gid = id end end
-	local gems = { { nameSpec = sc.skill, gemId = gid, level = sc.skill_level or 1, quality = 0, enabled = true, count = 1, enableGlobal1 = true } }
+	local gems = { { nameSpec = sc.skill, gemId = gid, level = sc.skill_level or 1, quality = 0, enabled = true, count = 1, enableGlobal1 = true,
+		skillMinionSkill = sc.minion_skill, skillMinionSkillCalcs = sc.minion_skill } }
 	for _, s in ipairs(sc.supports or {}) do
 		gems[#gems + 1] = { nameSpec = s, level = 1, quality = 0, enabled = true, count = 1, enableGlobal1 = true }
 	end

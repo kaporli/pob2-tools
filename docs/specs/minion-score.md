@@ -8,13 +8,13 @@ other opt-in are unchanged. `combat/minions.py` (docs/specs/minions.md) keeps th
 ## Scenario
 
 The summon skill and gem level, its supports, the variety when the client names none, the number of minions (default: the limit, else what a
-use summons; a count above the limit is refused), the states and counts that hold (`minion_mods.CONDITIONS`, `COUNTS`), an optional command effect, the enemy level and an
+use summons; a count above the limit is refused), the states and counts that hold (`minion_mods.CONDITIONS`, `COUNTS`), the command skills, the enemy level and an
 optional shade skill. A stat that names an undeclared state or count is skipped with that reason. A support the client does not have, or one
 listed twice, is refused; one with no stat the score reads is named in `notes`. A state of the player (a companion or ally in presence) that
 `Build.conditions` also declares counts once, in the ordinary score.
 
-The client names the variety of 46 of the 62 summon skills (docs/specs/minions.md). 20 of those minions have a weapon attack this score can use.
-The other 26 (casters, djinn, offerings, swarms) get life, survival, limit and times but no dps.
+The client names the variety of 46 of the 62 summon skills (docs/specs/minions.md). 28 of the 49 kinds a player can get deal damage the score
+reads with nothing declared, and the Water Djinn does with a declared command. The others get life, survival, limit and times but no dps.
 Without a variety (spectres, tamed beasts) the result still holds the damage, attack speed and life factors, the revive time, the limit, the duration, the shades and
 the player's part.
 
@@ -22,7 +22,7 @@ the player's part.
 
 | Number | Meaning |
 |---|---|
-| `dps` | the player's hit, the attacks of every minion, the strongest ignite, bleed and poison of their hits and one commanded minion's command, with the shock and electrocution the hits cause |
+| `dps` | the player's hit, what every minion does alone, the strongest ignite, bleed and poison of their hits and the commands, with the shock and electrocution the hits cause |
 | `minion.survival` | hits and seconds one minion lasts when the enemy's hits all go to it, with regeneration, recoup and self inflicted burn |
 | `dps_attacked` | `dps` while the enemy kills the minions one after the other |
 | `player.time_to_death` | with the share a companion takes first, and with shades |
@@ -30,9 +30,9 @@ the player's part.
 
 ## Snapshot
 
-`catalog.minion_model/2` (`catalog/minion_model.py`, `docs/evidence/MINION-SCORE/snapshot.json`, build 27491293), digest
-`5722f27e00a7e11dd82c0a4a34d7b7907de8e5a7b58633defe9a20b5852acf62`: Character.ot revive times and presence radius, the numbers of eight
-popups, the shade constants, the timing rows of the minions' own effects and of the command skills, and the minion and duration stats of 40 supports and the ids of all supports.
+`catalog.minion_model/3` (`catalog/minion_model.py`, `docs/evidence/MINION-SCORE/snapshot.json`, build 27491293), digest
+`114e8a8cd3e27e51773709c8ffad759b49a94ec5113021b9290487f72887617f`: Character.ot revive times and presence radius, the numbers of eight
+popups, the shade constants, the base damage of the minions' spells, the command skills of each summon gem, the minions without an AI, the timing rows of the minions' own effects and of the command skills, and the minion and duration stats of 40 supports and the ids of all supports.
 
 ## Rules read from the executable
 
@@ -44,6 +44,11 @@ RVAs of the registered formulas; `scripts/exe_minion_formulas.py` lists the stat
 | minion damage final 0x27c5690 | the finals of the summon skill, Meat Shield and Feeding Frenzy (and others) are multiplied, then rounded once to a whole percent |
 | minion attack speed 0x27963d0, critical chance 0x27d8a20, critical bonus 0x27d8cf0 | additive; the "per recent attack critical hit" bonus stops at its cap stat |
 | added attack damage 0x282a8f0, 0x26aceb0 | flat added attack damage times the variety's `DamageMultiplier` (zombie 75%, wolf 70%), as for the base damage; the loader 0x21f4d20 sets both from one column. Not for a monster with `disable_default_attacker_monster_stats` (Squire and Chayula clone .ot files), whose attacks are not scored. The formula also takes `minion_added_damage_+%_final_from_skill`, which no skill, support, mod or passive of the dump grants: not read |
+| base spell damage 0x2b493b0, row choice 0x2b48c00 (skill loader 0x229ed00, monster creation 0x21f4d20 and 0x2b4a050) | value x 3.885209 x effectiveness x (1 + incremental x (L - 1)) x (1 + damage incremental)^(L - 1), rounded half away from zero, at least 1; L is the minion's level, the row is the last one it reaches. `scripts/check_spell_base.py` compares every value of the client that scales so with the client's own resolved value: 24410 of 24411 are equal |
+| spell damage total 0x266dab0 | reads neither the variety's damage percent (only 0x28297a0, 0x2829c60 and 0x282a8f0 do) nor added attack damage; the critical chance is the stat set's |
+| minion cast speed 0x27968d0 | additive, with every "attack and cast speed" stat; a stat for both counts once per use |
+| cooldown recovery (stat map) | `minion_cooldown_recovery_+%` for every effect of the minion, `minion_command_skill_cooldown_speed_+%` for commands only |
+| command index 0x1c7daa0, 0x1c7dfd0 | a command skill uses the n-th effect with `is_commandable_skill` of the minion, n from `command_minion_skill_index_offset` |
 | minion life 0x276d610 | (base + flat) x increased x finals, the finals rounded together to a whole percent, the result rounded half up |
 | resummon speed 0x27b2e60 | the plain stat plus the "all active minions are companions" one |
 | elemental resistance 0x2783350 | the plain stat plus 30 for the skill flag `minion_elemental_resistance_30%` |
@@ -61,12 +66,14 @@ Base armour, evasion and the Energy Shield a type takes out of its life: `catalo
    decides. The score uses the .ot values and the popup's rule: the nth death since the timer started adds 1/n of the time, all minions
    return together when it ends. Revive speed divides the time ("revive x% faster").
 2. While attacked, the enemy hits one minion until it dies, then the next. A minion that does not revive is lost until its duration ends.
-3. A command makes one minion use the effect whenever its cooldown allows (popup Command: one of your minions). It does not attack meanwhile, and
-   the use time of the command skill, when given, is taken from the player's dps. Only weapon attacks are scored: the client gives them a
-   damage multiplier. Effects with their own base damage are refused.
-   The multiplier scales base and added damage alike: 0x229ed00 writes it to `active_skill_attack_damage_+permyriad_final_from_gem`.
-   The command is used at the rate, from never to every cooldown, that gives the most dps; `force_command` uses it at every cooldown. The
-   ailments, shock, freeze and stun come from the basic attacks that are left; the command's own hit adds none (not modeled).
+3. A command makes one minion use its effect whenever the cooldown allows (popup Command: one of your minions); the server picks the minion, the
+   client code only names the effect. The minion does nothing else meanwhile, and the use time of the command skill, when it is named, is taken
+   from the player's dps. Several commands (`Scenario.commands`) share one player and the minions' time. Each is used at the rate, from never
+   to every cooldown, that gives the most dps, set in the order of damage per second of the minion's time, of the player's time and of the whole gain; the
+   best of the three counts. `force_command` uses them at every cooldown. Living Bomb also stops at three bombs per 3 s, its limit and its fuse.
+   Command skills have no cooldown of their own, and the effects they use share no cooldown group (`GrantedEffectsPerLevel.CooldownGroup` 66, none;
+   the raven's dive has one to itself).
+   A weapon attack's multiplier scales base and added damage alike: 0x229ed00 writes it to `active_skill_attack_damage_+permyriad_final_from_gem`.
 4. Immobilisation buildup (popup Immobilised: frozen, pinned, heavy stunned, electrocuted) feeds the freeze, electrocute and stun models.
    The time the enemy is stopped lowers its hit rate.
 5. Unholy Might, Onslaught, Soul Eater, Gigantic and Puppet Master use the popup numbers. The effect of Puppet Master is scaled per stack and
@@ -80,31 +87,61 @@ Base armour, evasion and the Energy Shield a type takes out of its life: `catalo
 10. "Per different X" finals (Muster, the companion idol) add up per type and then multiply once: 7% with 10 types is 70% more. No client function
     loads either stat (executable index: no reference), and the text says "for each".
 11. Conversion to cold after a revive (Crazed Minions) converts what the skill's own conversion leaves.
+12. Which effect a minion uses is decided by the server: the client's monster table names an AI file for each, and none of the 40 files is in the
+    client (`scripts/minion_ai_files.py`). A search of the executable's strings for a skill priority, weight, selection or use chance finds none. So: the default effect is the first
+    of the monster's list without a cooldown that the score reads; a weapon attack of its own with a cooldown is used at the rate that gives the most
+    dps, at most once per cooldown (choice 18). Real minions may do less. An attack whose use time depends on the distance or the stance (the wolves' leap,
+    the bear's slam) is left out: the score has neither.
+13. A monster with the file NoAi.ais does nothing on its own. The djinn, the archers of Supporting Fire and the raven flock are such: they act on commands. When none is
+    named the command of the summon's own gem is used, at its best rate, unless the monster has other damage the score does not read (the raven flock's aura): then
+    the command has to be named, and the coverage claims do not count the kind. The Fire Djinn also strikes when the player uses a damaging skill (client text of its summon skill):
+    at most once per cooldown and as often as the player's scored skill is used in the time the commands leave. The strike takes the djinn's time.
+14. Every use hits the target once: twenty projectiles, twelve knives, six volleys or a second stat set count as one hit, so these are lower bounds.
+    Damage against burning or immobilised enemies and per teleport in a row is left out.
+15. Different kinds of hits (attack, cooldown attack, command) each cause ailments, shock, freeze and stun at their own rate. The strongest of each
+    counts; the buildup of different kinds does not add up, a lower bound.
+16. A cast time marked as the length of an animation is refused: the tables do not hold it. Attacks with that mark use the monster's attack time.
+    The Fire Djinn has none (0), so its strike lasts its animation over the attack speed (0x1d7b0a0). The length itself is in a binary skeleton file. The last timed
+    event of the animation ends at 1733 ms (`scripts/minion_animation_ends.py`), a lower bound of the length; the score uses it and notes the assumption.
+    Two of the djinn's other animations end their events at 2333 and 666 ms, where the tables give cast times of 2300 and 600 ms.
+17. The Squire turns increased life into the monster difficulty's lower damage taken (0x2644f50, 0x28278f0) and takes its level from the player. That is
+    not modeled, so its survival is no longer scored; before, it was given a life and level it does not have.
+18. The minions' time is shared by the commands, their own cooldown attacks and the djinn's strike; the default effect gets the rest. The rates are those with the most dps
+    within each effect's own limit, the minions' time and the player's time: every corner of these limits is tried, and with ailments or debuffs the best
+    corners are improved further. So more cooldown recovery or speed never lowers the dps. With `force_command` each command is used as often as the ones before
+    it allow, in the best order; a command that gets no time is named in the notes.
 
 ## Coverage status
 
-`combat/minion_reach.py` computes the status of every minion stat from the snapshots. A kind is a player summon skill that makes a minion: 53 of
-the 62 (the other 9 make shades). A stat is `partial`, with "scored for n of m minion kinds", while one of the kinds it reaches is not scored,
-and becomes `modeled` or `modeled_declared` by itself when the last one is.
+`combat/minion_reach.py` computes the status of every minion stat from the snapshots, with the rules the score itself uses
+(`combat/minion_effects.py`). A kind is a skill with the client's CreatesMinion type that a player can get: 49 of the 62 summon skills (9 make shades,
+2 are debuffs, 2 are left out by docs/evidence/GEM-LEVELS/reach.json). A stat is `partial`, with "scored for n of m minion kinds", while one of the
+kinds it reaches is not scored, and becomes `modeled` or `modeled_declared` by itself when the last one is.
 
 | Stat | A kind is scored when | Now |
 |---|---|---|
-| damage, speed, crit, gem level, limit, count, duration, revive | it gets a dps: its monster is known and has a weapon attack the score reads | 20 of 53 |
-| life, resistances, defences, recovery | its monster is known | 45 of 53 |
-| reservation efficiency | always: every kind has its Spirit cost | 53 of 53 |
+| damage, critical hits | its monster is known and the score reads an effect it uses alone, or the command of its own gem; kinds the client gives no damage (Clerics, Pain and Soul Offering) are not reached | 28 of 46 |
+| attack speed; cast speed | one of those effects is an attack; a spell | 25 of 37; 4 of 26 |
+| cooldown recovery; command cooldown | one of those effects has a cooldown; one of its commands is read | 6 of 31; 9 of 26 |
+| life, resistances, defences, recovery | its monster is known and its life is life (not the Squire) | 43 of 49 |
+| reservation efficiency | always: every kind has its Spirit cost | 48 of 48 |
 
-A stat of fewer kinds is counted over those (zombie stats: 1 of 1, so modeled). An attack stat does not reach a kind that only casts. A stat of a
-skill's own row depends on that skill's minion alone. Command cooldown is partial while commands that cast are refused. A kind counts as scored
-with its basic attack; its other attacks and its death effects are listed below as not modeled.
+A stat of fewer kinds is counted over those (zombie stats: 1 of 1, so modeled). A stat of a skill's own row depends on that skill's minion alone, and the index of
+a command skill on the effect it selects. A number of minions is not scored for a kind that only follows commands: one of them follows each. A kind counts
+as scored with its main effects; its death effects and the ones the spec lists as refused are not modeled.
 
 ## Not modeled
 
-Minion spells (own base damage, cast speed), area and several targets, movement, projectiles, accuracy (the client says minions always hit),
+Spells with an animation for a cast time (Lightless Stalker, Wardbound), effects that use up a minion (beetles, the hound's and the arsonist's command,
+Bone Offering), the raven flock's aura, minions that use the player's gems (Hydra, Demon Magus, Spirit Vessel, the clone, Squire), channelled and secondary
+damage commands, area and several targets, movement, projectiles, accuracy (the client says minions always hit),
 spectre varieties, minion block and deflection, on-death explosions, echoes of attacks by shades, minion charges, auras of minions, the
 player's own share of "you and allies in your presence" stats, and defences while a companion is in presence. The open units with their
 reasons are in `docs/evidence/MINION-SCORE/open-units.json`.
 
 ## Tests
 
+`tests/unit/test_minion_effects.py`: a hand calculation per new kind, commands, cooldowns, sweeps and edges.
 `tests/unit/test_minion_score.py`: the rules above, and that every stat claimed modeled or modeled_declared moves a result of some build.
-`scripts/check_minion_score_pob.py`: attack, life and resistances with the companion and ally stats against Path of Building 0.26.0.
+`scripts/check_minion_score_pob.py`: attack, life and resistances with the companion and ally stats, the two mages' spells and a
+commanded spell against Path of Building 0.26.0.
