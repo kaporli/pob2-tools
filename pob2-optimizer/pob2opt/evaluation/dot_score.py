@@ -29,6 +29,7 @@ NOT_MODELLED = (
     "Ailments spread, consumed, refreshed or reapplied, and ailments on the player, are not modelled.",
     "Damage modifiers of the build that reach damage over time in the client but are not read are in `unread`, with the reason.",
 )
+NO_HIT = "the skill does not hit"
 EXTRA = ("extra_increased", "extra_more")  # Build fields: percents without a stat
 # Names the hit model's lexicon gives stats read here: a row of the community score with the name, source and value is the same unit.
 _NAMES = {
@@ -82,7 +83,7 @@ class DotScore:
         return {"schema": SCHEMA, **out, "community_digest": self.community.digest}
 
 
-def _facts(scorer, build, probe, scenario, skill):
+def _facts(scorer, build, probe, scenario, skill, hand="Weapon 1"):
     totals, request = probe["totals"], probe.get("request")
     conditions, held = (build.conditions, build.counts) if request is None else (request.conditions, request.counts)
     classes = {w["base_id"]: w["class_id"] for w in scorer.weapons}
@@ -97,17 +98,25 @@ def _facts(scorer, build, probe, scenario, skill):
     counts = {name[4:]: n for name, n in dict(held).items() if name.startswith("per ")}
     counts.update({"Tribute": n for name, n in build.spirit_inputs if name == "tribute"})
     counts.update(scenario.counts)
-    return rules.Facts(scorer.replay.skill_tags(skill), weapons, shield, {k: totals[k] for k in ("Str", "Dex", "Int") if k in totals},
+    return rules.Facts(scorer.replay.skill_tags(skill), weapons, hand, shield, {k: totals[k] for k in ("Str", "Dex", "Int") if k in totals},
                        totals.get("Life", 0), build.rarity, counts, frozenset(conditions) | frozenset(scenario.conditions))
 
 
+def _hit(probe, share):
+    """The `HitInput` of one hand's strikes, which take `share` of the time."""
+    ranges, crit_mult, crit_pct, hit_pct, rate = probe["ailment_hit"]
+    # A skill without a hit has no ranges: its uses are not hits, so nothing "on hit" happens.
+    return HitInput(tuple(ranges), Fraction(crit_mult), Fraction(crit_pct) / 100, Fraction(hit_pct, 100) if ranges else Fraction(0), Fraction(rate) * share)
+
+
 def _lines(scorer, rows, request, facts, skill, main, raw):
-    """`dot_damage.Lines` of one skill."""
+    """`dot_damage.Lines` of one skill, and the wordings its rows ask for (recorded for `score_uptime`)."""
     flags = frozenset()
     if "Attack" in facts.types:
-        flags = frozenset(modifiers.WEAPON_CLASS_FLAGS[c][0] for s, c in facts.weapons if s == "Weapon 1" and c in modifiers.WEAPON_CLASS_FLAGS)
+        flags = frozenset(modifiers.WEAPON_CLASS_FLAGS[c][0] for s, c in facts.weapons if s == facts.hand and c in modifiers.WEAPON_CLASS_FLAGS)
     if not main:
         rows = [r for r in rows if not r["source"].startswith("support:")]
+    modifiers.note_requires(dot_damage.asked(rows, cat.VOCAB, facts.types))
     lines = dot_damage.read(rows, cat.VOCAB, facts.types, flags, request.conditions, request.counts, main)
     seen = {(x.source, x.stat) for x in lines.held} | {x[:2] for x in lines.skipped}
     extra = [("build", stat, x[0], "a modifier another model added to the hit: not read here") for stat in EXTRA for x in getattr(request, stat)]
@@ -142,6 +151,16 @@ def _split(scorer, snap, build):
             own.append(key)
         rows += [(f"support:{key[0]}", stat, value) for stat, value in sorted((stats or {}).items())]
     return tuple(keep), tuple(own), rows, bad
+
+
+def _socketed(rows, left):
+    """[(source, stat, value)] of the runes and cores in the items (the `socketables` pin), scaled by the item's effect: as the hit model's rows hold
+    them, and those it has no row for (left)."""
+    out = {(s, stat): v for s, stat, v in left if ":socket" in s}
+    for row in rows:
+        if ":socket" in row["source"] and type(row["value"]) is int:
+            out.setdefault((row["source"], row["stat"]), row["value"])
+    return [(*k, v) for k, v in out.items()]
 
 
 def _is_unread(stat, why):
@@ -185,15 +204,16 @@ def score_dot(scorer, build, enemy, scenario):
     reasons = tuple(bad)
     if community.status != "scored":
         reasons = ("community score refused",) + tuple(community.reasons) + reasons
-    elif "ailment_hit" not in probe:
-        reasons += ("dual wield strikes (Build.hands) are not read here",)
     if reasons:
         return DotScore(community, "refused", reasons, rule)
-    ranges, crit_mult, crit_pct, hit_pct, rate = probe["ailment_hit"]
-    hit = HitInput(tuple(ranges), Fraction(crit_mult), Fraction(crit_pct) / 100, Fraction(hit_pct, 100), Fraction(rate))
+    # Strikes that alternate between the hands (`Build.hands`): each hand hits with its own numbers, for its share of the time.
+    sides = probe.get("hands") or [("Weapon 1", probe, Fraction(1))]
+    hits = [_hit(p, share) for _, p, share in sides]
+    ranges, probe = hits[0].ranges, sides[0][1]
     common = scorer.raw_stats(build) + [tuple(r) for r in scenario.stats]
     request = probe["request"]
-    hit_rows, level = scorer.replay.modifier_rows(request)
+    hit_rows, level, left = scorer.replay.modifier_rows(request)
+    common += _socketed(hit_rows, left)
     main = (build.skill, level, build.part)
     if main not in snap["skills"] and (build.skill, build.skill_level, build.part) in snap["skills"]:
         return DotScore(community, "refused", (f"no damage over time stats for {build.skill} at its level with the gem levels, {level}",), rule)
@@ -209,28 +229,42 @@ def score_dot(scorer, build, enemy, scenario):
             and no_damage.flagged(flags, k[0], k[2])]
     if dead:
         return DotScore(community, "refused", tuple(f"{k[0]} stat set {k[2]} deals no damage ({no_damage.FLAG})" for k in dead), rule)
-    skills = []
+    skills, hands = [], []
     for key in [main, *others]:
         stats = snap["skills"].get(key, {})
         if any(k[:2] == key[:2] for k, *_ in skills):  # another part of the skill counts already, with what the parts share
             stats = rules.own_part(stats, snap["skills"].get((*key[:2], 1), {}))
         rows = common + [(f"skill:{key[0]}", s, v) for s, v in sorted(stats.items())] + (support_rows if key[0] == build.skill else [])
-        facts = _facts(scorer, build, probe, scenario, key[0])
-        inp = rules.read(rows, facts)
-        if any(stats.get(s) for s in (*cat.SKILL_DOT, cat.DECAY_DAMAGE)):  # the damage rows change nothing else here
-            inp.lines = _lines(scorer, hit_rows, request, facts, key[0], key[0] == build.skill, common)
-            inp.skipped += inp.lines.skipped
-        skills.append((key, stats, inp, key == main))
+        read = []
+        for slot, side, _ in sides if key == main else sides[:1]:
+            facts = _facts(scorer, build, side, scenario, key[0], slot)
+            inp = rules.read(rows, facts)
+            modifiers.note_requires(rules.asked(rows, facts))
+            if any(stats.get(s) for s in (*cat.SKILL_DOT, cat.DECAY_DAMAGE)):  # the damage rows change nothing else here
+                side_rows = hit_rows if side is probe else scorer.replay.modifier_rows(side["request"])[0]
+                inp.lines = _lines(scorer, side_rows, side["request"], facts, key[0], key[0] == build.skill, common)
+                inp.skipped += inp.lines.skipped
+            read.append(inp)
+        if key == main:
+            hands = list(zip(read, hits))
+        skills.append((key, stats, read[0], key == main))
     inp = skills[0][2]
+    rate = sum((h.rate for h in hits), Fraction(0))
+    hit = replace(hits[0], hit=sum((h.hit * h.rate for h in hits), Fraction(0)) / rate if rate else hits[0].hit, rate=rate)
     r = ails["rules"]
     try:
         aura, aura_read = withering(scorer, build, common)
-        wither, wither_rows = rules.withered(ails, r, inp, hit, scenario, aura)
+        wither, wither_rows = rules.withered(ails, r, hands, scenario, aura)
         if aura:
             wither["aura"] = {"stacks": aura, "read": aura_read}
         taken = sum((Fraction(v) for _, v in scenario.dot_taken), Fraction(0)) + wither["percent"]
-        res = {n: rules.ailment(n, snap["rules"], ails, inp, hit, scenario, enemy.enemy, scorer.rules, taken) for n in rules.AILMENTS}
+        res = {n: rules.ailment(n, snap["rules"], ails, hands, scenario, enemy.enemy, scorer.rules, taken) for n in rules.AILMENTS}
         dots = [d for key, stats, i, _ in skills for d in rules.skill_dot(key, stats, i, enemy.enemy, scorer.rules, taken)]
+        for other, _ in hands[1:]:
+            key, stats = skills[0][:2]
+            again = rules.skill_dot(key, stats, other, enemy.enemy, scorer.rules, taken)
+            if [d["dps"] for d in again] != [d["dps"] for d in dots[:len(again)]]:
+                return DotScore(community, "refused", ("the skill's own damage over time differs between the hands",), rule)
         dec = rules.decay(skills, hit, enemy.enemy, scorer.rules, taken)
     except ValueError as exc:
         return DotScore(community, "refused", (str(exc),), rule)
@@ -238,11 +272,12 @@ def score_dot(scorer, build, enemy, scenario):
     dot_dps, decay_dps = sum((d["dps"] for d in dots), Fraction(0)), dec["dps"] if dec else Fraction(0)
     if ailment_dps + dot_dps + decay_dps > 0:
         inp.used.update(wither_rows)
-    consumed = sorted({(x.source, x.stat, x.value) for _, _, i, _ in skills for x in i.used})
+    every = [i for _, _, i, _ in skills] + [i for i, _ in hands[1:]]
+    consumed = sorted({(x.source, x.stat, x.value) for i in every for x in i.used})
     done = set(consumed)
     skipped = {}
-    for _, _, i, _ in skills:
-        for source, stat, value, why in [*i.skipped, *((x.source, x.stat, x.value, "changed no number here") for x in i.rows),
+    for i in every:
+        for source, stat, value, why in [*i.skipped, *((x.source, x.stat, x.value, "changed no number here" if ranges else NO_HIT) for x in i.rows),
                                          *((x.source, x.stat, x.value, dot_damage.OTHER_TERM + x.term) for x in i.lines.held)]:
             if (source, stat, value) not in done:
                 skipped.setdefault((source, stat, value), why)

@@ -40,6 +40,24 @@ not read. A support that holds one of the 19 changes the hit: it is never taken 
 Each of those client functions returns a whole percent, rounded half away from zero, and passes it on: the group of kinds of skill
 (0x26b47a0) into all damage (0x26b76a0), spell and projectile into the skill's own factor (0x26c8c60). The damage per minute is a whole number
 too (0x26d6d30, 0x26d8780, 0x26e0be0). Both scores round the same way (`combat.dot_damage.more`): 13 and 13 percent more give 28 percent.
+The more families of the ailments are whole percents too: ignite chance with the doubled Flammability (0x277e530), the magnitude shared by the
+damaging ailments (0x2786760), the ailment's own with Crimson Assault (0x2787260 for Bleeding), and each duration (0x2784650, 0x2789e80, 0x278ab90).
+
+**Uptime.** `ClientScorer.score_dot_uptime` weights `score_dot` by the states of `score_uptime`, so one state moves the hit, its ailments and the
+damage over time together. The conditions and counts that only a damage over time row asks for are asked for too. Refused: a charge method,
+skill buffs, the inherent effect of Rage, and a build whose community score is refused, so also one with a support only this model reads.
+A condition or count the uptime model does not read keeps the declared value and is named in `not_modelled`.
+
+**Two hands.** Strikes that alternate (`Build.hands`): each hand has its own hit, chance, magnitude, duration and weapon stats, and strikes for its
+share of the cycle. All instances are on one target, so the hands share the limit: the strongest of both count (`ailments.strongest_of`, one steady
+stream per hand). The hands strike equally often and half a cycle apart, so when one has just struck the other has not: with fractions of a hit in
+a duration their counts are linked, not independent. Checked against a simulation of strict alternation, fractions included. A weapon whose hits
+ignore the Poison limit adds its Poisons to the limited ones of the other hand. Refused when the skill's own damage over time differs between the hands.
+
+**Runes, soul cores and idols.** Their stats are read from the items (`Build.items` with sockets), scaled by the item's effect as in the hit model.
+
+**A skill without a hit** is scored when the hit model admits it with 0 damage per second: no ailment applies, and a stat that needs a hit
+is in `skipped` with "the skill does not hit". Its own damage over time and Decay count.
 
 **Damage with a condition or count.** `combat.dot_damage` takes these rows from the hit model (nodes, items, jewels, supports), so one declared
 condition or count (`Build.conditions`, `Build.counts`) moves the hit and the damage over time together: on low Life, per charge, per Combo,
@@ -58,7 +76,8 @@ magnitude.
 ## What a stat needs
 
 * Kind of skill (attack, spell, projectile, melee, bow, one handed, damage type) or the weapon that carries it: the skill's client types and
-  the main hand weapon. Counted `partial` in the coverage map, except on the skill's own stat set, where the type is fixed.
+  weapon of the hand that strikes. Counted `partial` in the coverage map while the hit model refuses
+  skills of that kind, except on the skill's own stat set, where the type is fixed.
 * A stat that reaches Shock, Chill, Freeze or Electrocute too (`combat.dot_rules.ALSO_ELEMENTAL`: all or elemental ailments) is `partial` here. It
   counts as modeled when the elemental model (`combat.elemental`) claims it as well. The elemental model reads no support
   stats, so on a support it stays partial.
@@ -114,11 +133,12 @@ not searched for: unverified.
 
 ## Open
 
-* Ailments on the player (duration, magnitude, avoidance, threshold), spread, refresh, consume, reflect, and effects on kill.
-* A skill without a hit as the main skill: the hit model refuses it, so it is only read through `dot_skills` (`modeled_declared`).
+* Ailments on the player (duration, magnitude, avoidance, threshold), spread, refresh, consume, reflect, and effects on kill. A spread, a
+  refresh or an explosion needs a second target or a kill: `score_dot` has one target that does not die.
+* A skill without a hit as the main skill: this score takes it, the hit model still refuses most of them, so they are read through
+  `dot_skills` (`modeled_declared`).
 * `poison_effect_+%_vs_non_poisoned_enemies` and its chance form, `non_necrotic_poison_%_chance_to_reapply_on_expiry`, Aggravate of older
   Bleeding, against Heavy Stunned, pinned or jagged ground targets, Incision, corrupted blood, impale.
-* Runes, soul cores and idols: `raw_stats` reads the mods of items and jewels only, so their stats are not claimed.
 * Poison chance with a beast minion and during a flask effect, and bleeding chance with a beast minion (terms of 0x27977e0 and 0x27b6cd0).
   `your_ailments_deal_damage_faster_%_while_affected_by_malevolence` (one mod).
 * `poison_chance_+%` reaches a build only through `Scenario.stats`: the two mods that hold it are Abyss mods (domain UNVEILED), which the gear
@@ -126,6 +146,6 @@ not searched for: unverified.
 * Skill damage over time: the rows of `DotScore.unread` (above). `score_ailments` reads no row with a condition for it and names those it has.
 * `score_ailments` does not read the stats of supports; it names them.
 * A main or listed stat set with damage over time of its own and the no-damage flag is refused: the flag stops damage over time too (0x2705030).
-* Strikes that alternate hands (`Build.hands`) are refused. Area damage does not reach skill damage over time.
+* A skill that hits with both hands at once: the hit model has no rule for it. Area damage does not reach skill damage over time.
 * The caps of counted rows: the hit model uses whole steps under the cap, the client the smaller of the cap and the product (4 percent each up to 50:
   48 or 50). Damage over time follows the client; the hit model is unchanged.

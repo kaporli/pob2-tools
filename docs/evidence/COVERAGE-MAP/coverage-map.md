@@ -11,21 +11,21 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | non_scoring | server_side | Units |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 43.44% | 12539 | 967 | 4141 | 179 | 23 | 46 | 2 | 10139 | 770 | 61 | 28867 |
-| skills | 14.42% | 1094 | 173 | 754 | 7 | 0 | 0 | 0 | 5046 | 507 | 4 | 7585 |
+| overall (pooled) | 43.53% | 12565 | 967 | 4102 | 179 | 23 | 46 | 2 | 10152 | 770 | 61 | 28867 |
+| skills | 14.42% | 1094 | 173 | 714 | 7 | 0 | 0 | 0 | 5086 | 507 | 4 | 7585 |
 | supports | 25.13% | 389 | 36 | 191 | 1 | 23 | 46 | 2 | 854 | 6 | 0 | 1548 |
-| mods | 55.00% | 7270 | 147 | 2120 | 97 | 0 | 0 | 0 | 3270 | 256 | 57 | 13217 |
+| mods | 55.20% | 7296 | 147 | 2121 | 97 | 0 | 0 | 0 | 3243 | 256 | 57 | 13217 |
 | passives | 58.09% | 3786 | 611 | 1076 | 74 | 0 | 0 | 0 | 969 | 1 | 0 | 6517 |
-| balanced (mean of the four) | 38.16% | | | | | | | | | | | |
-| mechanic families (mean) | 41.31% | | | | | | | | | | | |
+| balanced (mean of the four) | 38.21% | | | | | | | | | | | |
+| mechanic families (mean) | 41.47% | | | | | | | | | | | |
 
-Discovered (modeled, non_scoring or server_side): 46.32%, 13370 of 28867 units. skills 21.16%, supports 25.52%, mods 57.37%, passives 58.11%.
+Discovered (modeled, non_scoring or server_side): 46.41%, 13396 of 28867 units. skills 21.16%, supports 25.52%, mods 57.57%, passives 58.11%.
 
 ## Entities
 
 | Category | Modeled | Partial | Missing | Total |
 |---|---|---|---|---|
-| skills | 3 | 442 | 274 | 719 |
+| skills | 3 | 423 | 293 | 719 |
 | supports | 122 | 256 | 407 | 785 |
 
 ## Groups
@@ -62,8 +62,8 @@ Discovered (modeled, non_scoring or server_side): 46.32%, 13370 of 28867 units. 
 | mods | flask prefix | 61.73% | 81 |
 | mods | flask suffix | 72.50% | 40 |
 | mods | flask unique | 35.82% | 67 |
-| mods | idol bonded | 50.00% | 82 |
-| mods | idol socketed | 27.59% | 87 |
+| mods | idol bonded | 51.22% | 82 |
+| mods | idol socketed | 31.03% | 87 |
 | mods | item corrupted | 68.97% | 116 |
 | mods | item implicit | 38.83% | 376 |
 | mods | item prefix | 75.80% | 2041 |
@@ -76,9 +76,9 @@ Discovered (modeled, non_scoring or server_side): 46.32%, 13370 of 28867 units. 
 | mods | jewel unique | 43.89% | 622 |
 | mods | reforged prefix | 0.00% | 21 |
 | mods | reforged suffix | 0.00% | 21 |
-| mods | rune bonded | 62.81% | 441 |
-| mods | rune socketed | 55.58% | 394 |
-| mods | soulcore socketed | 53.85% | 91 |
+| mods | rune bonded | 65.76% | 441 |
+| mods | rune socketed | 56.85% | 394 |
+| mods | soulcore socketed | 58.24% | 91 |
 | passives | ascendancy notable | 29.95% | 434 |
 | passives | ascendancy small | 69.23% | 234 |
 | passives | keystone | 34.21% | 38 |
@@ -108,7 +108,7 @@ Discovered (modeled, non_scoring or server_side): 46.32%, 13370 of 28867 units. 
 | flasks and charms | 61.13% | 453 | 741 | 61.13% |
 | curses, marks and warcries | 25.52% | 172 | 674 | 28.04% |
 | totems, ballistae and banners | 11.00% | 74 | 673 | 15.75% |
-| bleeding and poison | 48.03% | 317 | 660 | 48.03% |
+| bleeding and poison | 49.70% | 328 | 660 | 49.70% |
 | traps and mines | 1.73% | 11 | 635 | 5.51% |
 | penetration and conversion | 67.15% | 413 | 615 | 67.15% |
 | movement and travel | 23.09% | 133 | 576 | 23.26% |
@@ -118,8 +118,8 @@ Discovered (modeled, non_scoring or server_side): 46.32%, 13370 of 28867 units. 
 | critical strikes | 84.89% | 382 | 450 | 84.89% |
 | granted skills and slots | 3.67% | 16 | 436 | 3.67% |
 | attributes and requirements | 96.74% | 416 | 430 | 96.74% |
-| damage over time | 43.13% | 160 | 371 | 43.67% |
-| ignite and burning | 63.78% | 236 | 370 | 63.78% |
+| damage over time | 43.67% | 162 | 371 | 44.20% |
+| ignite and burning | 67.30% | 249 | 370 | 67.30% |
 | other | 8.72% | 32 | 367 | 16.62% |
 | armour break and enemy debuffs | 78.35% | 275 | 351 | 78.35% |
 | skill-specific parameters | 10.39% | 32 | 308 | 12.34% |
@@ -141,8 +141,8 @@ Discovered (modeled, non_scoring or server_side): 46.32%, 13370 of 28867 units. 
 | 9 | traps and mines | 219 | 600 | 500 / 18 / 38 / 44 | traps and mines: the engine has no delivery model |
 | 10 | curses, marks and warcries | 200 | 485 | 241 / 39 / 121 / 84 | curses, marks and warcries: not read by the opt-in curse, mark and warcry models |
 | 11 | stun, pin and crowd control | 191 | 345 | 86 / 48 / 119 / 92 | no engine reader for this skill stat |
-| 12 | bleeding and poison | 187 | 343 | 65 / 25 / 176 / 77 | open subject |
-| 13 | flasks and charms | 181 | 288 | 9 / 21 / 193 / 65 | item-local stat |
+| 12 | flasks and charms | 181 | 288 | 9 / 21 / 193 / 65 | item-local stat |
+| 13 | bleeding and poison | 180 | 332 | 65 / 25 / 165 / 77 | open subject |
 | 14 | item properties | 175 | 244 | 1 / 34 / 169 / 40 | item-local stat |
 | 15 | area, range and geometry | 168 | 625 | 299 / 42 / 149 / 135 | no engine reader for this skill stat |
 | 16 | light, visuals and other utility | 166 | 1012 | 143 / 9 / 534 / 326 | no reason |
@@ -151,11 +151,11 @@ Discovered (modeled, non_scoring or server_side): 46.32%, 13370 of 28867 units. 
 | 19 | skill-specific parameters | 126 | 270 | 108 / 27 / 119 / 16 | no engine reader for this skill stat |
 | 20 | accuracy, hit chance and weapon rules | 119 | 315 | 112 / 7 / 154 / 42 | no engine reader for this skill stat |
 | 21 | damage scaling and elemental rules | 119 | 243 | 60 / 12 / 90 / 81 | no reason |
-| 22 | damage over time | 111 | 209 | 103 / 15 / 72 / 19 | damage over time: the engine has no effect model |
+| 22 | damage over time | 109 | 207 | 103 / 15 / 70 / 19 | damage over time: the engine has no effect model |
 | 23 | block, parry and active defence | 108 | 173 | 36 / 19 / 99 / 19 | score_block reads nodes, item mods and jewels; the stats of socketed augments only as declared rows |
 | 24 | map, atlas and league content | 103 | 196 | 9 / 12 / 156 / 19 | open subject |
 | 25 | other | 98 | 306 | 165 / 26 / 71 / 44 | no engine reader for this skill stat |
-| 26 | ignite and burning | 96 | 134 | 28 / 13 / 83 / 10 | open subject |
+| 26 | ignite and burning | 92 | 121 | 28 / 13 / 70 / 10 | open subject |
 | 27 | penetration and conversion | 89 | 202 | 67 / 17 / 76 / 42 | no engine reader for this skill stat |
 | 28 | life, mana and energy shield pools | 72 | 390 | 2 / 9 / 326 / 53 | scored for N of N skills that are not persistent |
 | 29 | conditions and enemy states | 72 | 227 | 139 / 4 / 67 / 17 | no engine reader for this skill stat |
