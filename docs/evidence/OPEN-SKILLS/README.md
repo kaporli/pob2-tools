@@ -67,8 +67,8 @@ raises another: the special timing and "not settled" rows were behind the cost a
 | the client tables do not say which weapons this attack needs and hits with | 0 | 2 |
 | the stat set deals no hit damage | 0 | 5 |
 
-Opened: the weapon (15 crossbow and 10 Talisman skills score), the cost of skills the client lists without one, the base without stats, the shared cooldown
-group, Frenzy Charges, and the stats that only look like conversions. `summary.after.skills` groups the skills by their first reason.
+The 46 skills of the second part by the first reason that refused their scored stat set in #410: the weapon 25 (15 crossbow, 10 Talisman), charges 12, no
+cost 4, cooldown group 3, a stat that only looks like a conversion 2. `summary.after.skills` groups the skills by their first reason.
 
 The 154 without a weapon the hit takes: 87 have no weapon requirement in the client (most are triggered), the others need a shield, no weapon, a trap or two
 weapons, or are ammunition skills. An ammunition skill has no damage of its own: its shot carries the bolts.
@@ -83,8 +83,8 @@ the same dps for each.
 
 | Skill | Reason opened | Time of one use | dps |
 |---|---|---|---|
-| Leap Slam | no cost | 833 + 650 + 500 (distance) = 1983 ms | 30.907 |
-| Thunderous Leap | no cost | 625 + 1100 = 1725 ms | 19.131 |
+| Leap Slam | looks like a conversion | 833 + 650 + 500 (distance) = 1983 ms | 30.907 |
+| Thunderous Leap | cooldown group | 625 + 1100 = 1725 ms | 19.131 |
 | Tasalio's Charge | no cost | weapon time | 25.796 |
 | Disengage | cooldown group | the cooldown of 1500 ms, 1518 ms in server ticks | 14.913 |
 | Bear Maul | Talisman | weapon time | 41.108 |
@@ -93,7 +93,7 @@ the same dps for each.
 | Basic crossbow attack | crossbow | 625 + 800 / 7 bolts = 739.286 ms | 43.702 |
 | Armour Piercing Bolts | crossbow | + 800 / 21 bolts | 43.865 |
 | Siege Cascade | crossbow | + 1143 ms (one bolt, 30% less reload speed) | 6.548 |
-| Spear Throw, no charge | no cost | weapon time | 32.105 |
+| Spear Throw, no charge | Frenzy Charges | weapon time | 32.105 |
 | Spear Throw, second set, 1 charge | Frenzy Charges | weapon time | 59.600 |
 | Viridi's Wrath, 3 charges | Frenzy Charges | weapon time | 72.274 |
 | Electrocuting Arrow | looks like a conversion | weapon time | 25.998 |
