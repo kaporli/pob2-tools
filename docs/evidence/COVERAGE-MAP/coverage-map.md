@@ -11,15 +11,15 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | non_scoring | server_side | Units |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 43.53% | 12565 | 967 | 4142 | 179 | 23 | 46 | 2 | 10112 | 770 | 61 | 28867 |
-| skills | 14.42% | 1094 | 173 | 754 | 7 | 0 | 0 | 0 | 5046 | 507 | 4 | 7585 |
-| supports | 25.13% | 389 | 36 | 191 | 1 | 23 | 46 | 2 | 854 | 6 | 0 | 1548 |
-| mods | 55.20% | 7296 | 147 | 2121 | 97 | 0 | 0 | 0 | 3243 | 256 | 57 | 13217 |
-| passives | 58.09% | 3786 | 611 | 1076 | 74 | 0 | 0 | 0 | 969 | 1 | 0 | 6517 |
-| balanced (mean of the four) | 38.21% | | | | | | | | | | | |
-| mechanic families (mean) | 41.47% | | | | | | | | | | | |
+| overall (pooled) | 43.57% | 12577 | 1001 | 4148 | 139 | 23 | 46 | 2 | 10100 | 770 | 61 | 28867 |
+| skills | 14.42% | 1094 | 180 | 754 | 0 | 0 | 0 | 0 | 5046 | 507 | 4 | 7585 |
+| supports | 25.13% | 389 | 37 | 191 | 0 | 23 | 46 | 2 | 854 | 6 | 0 | 1548 |
+| mods | 55.28% | 7307 | 159 | 2127 | 78 | 0 | 0 | 0 | 3233 | 256 | 57 | 13217 |
+| passives | 58.11% | 3787 | 625 | 1076 | 61 | 0 | 0 | 0 | 967 | 1 | 0 | 6517 |
+| balanced (mean of the four) | 38.24% | | | | | | | | | | | |
+| mechanic families (mean) | 41.99% | | | | | | | | | | | |
 
-Discovered (modeled, non_scoring or server_side): 46.41%, 13396 of 28867 units. skills 21.16%, supports 25.52%, mods 57.57%, passives 58.11%.
+Discovered (modeled, non_scoring or server_side): 46.45%, 13408 of 28867 units. skills 21.16%, supports 25.52%, mods 57.65%, passives 58.12%.
 
 ## Entities
 
@@ -65,10 +65,10 @@ Discovered (modeled, non_scoring or server_side): 46.41%, 13396 of 28867 units. 
 | mods | idol bonded | 51.22% | 82 |
 | mods | idol socketed | 31.03% | 87 |
 | mods | item corrupted | 68.97% | 116 |
-| mods | item implicit | 38.83% | 376 |
-| mods | item prefix | 75.80% | 2041 |
+| mods | item implicit | 39.10% | 376 |
+| mods | item prefix | 76.19% | 2041 |
 | mods | item suffix | 52.29% | 1287 |
-| mods | item unique | 51.42% | 6865 |
+| mods | item unique | 51.45% | 6865 |
 | mods | jewel corrupted | 63.64% | 11 |
 | mods | jewel implicit | 0.00% | 1 |
 | mods | jewel prefix | 62.78% | 180 |
@@ -82,7 +82,7 @@ Discovered (modeled, non_scoring or server_side): 46.41%, 13396 of 28867 units. 
 | passives | ascendancy notable | 29.95% | 434 |
 | passives | ascendancy small | 69.23% | 234 |
 | passives | keystone | 34.21% | 38 |
-| passives | notable | 53.46% | 1951 |
+| passives | notable | 53.51% | 1951 |
 | passives | small | 63.18% | 3859 |
 | passives | socket | 0.00% | 1 |
 
@@ -90,78 +90,78 @@ Discovered (modeled, non_scoring or server_side): 46.41%, 13396 of 28867 units. 
 
 | Family | Coverage | Modeled | Units | Discovered |
 |---|---|---|---|---|
-| damage scaling and elemental rules | 86.72% | 2201 | 2538 | 90.43% |
+| damage scaling and elemental rules | 86.35% | 2201 | 2549 | 90.04% |
 | minions and companions | 5.34% | 100 | 1873 | 7.31% |
-| life, mana and energy shield pools | 75.58% | 1207 | 1597 | 75.58% |
-| auras, buffs and reservation | 18.97% | 265 | 1397 | 26.77% |
-| light, visuals and other utility | 0.95% | 12 | 1266 | 20.06% |
-| skill timing: cooldown, duration, speed, cost | 42.62% | 531 | 1246 | 43.26% |
-| accuracy, hit chance and weapon rules | 73.48% | 873 | 1188 | 73.48% |
-| triggers and meta skills | 15.17% | 177 | 1167 | 21.42% |
-| projectiles, chain and fork | 14.02% | 156 | 1113 | 15.99% |
+| life, mana and energy shield pools | 74.14% | 1207 | 1628 | 74.14% |
+| auras, buffs and reservation | 18.96% | 265 | 1398 | 26.75% |
+| skill timing: cooldown, duration, speed, cost | 40.08% | 533 | 1330 | 40.68% |
+| light, visuals and other utility | 0.94% | 12 | 1275 | 19.92% |
+| accuracy, hit chance and weapon rules | 73.30% | 873 | 1191 | 73.30% |
+| triggers and meta skills | 15.23% | 177 | 1162 | 21.51% |
+| projectiles, chain and fork | 13.92% | 157 | 1128 | 15.87% |
 | leech, regeneration and recovery | 56.17% | 619 | 1102 | 56.17% |
-| shock, freeze, chill and electrocute | 56.26% | 593 | 1054 | 56.26% |
-| area, range and geometry | 39.56% | 409 | 1034 | 39.56% |
-| charges and resource economy | 32.88% | 335 | 1019 | 32.88% |
+| shock, freeze, chill and electrocute | 56.14% | 594 | 1058 | 56.14% |
+| area, range and geometry | 39.44% | 409 | 1037 | 39.44% |
+| charges and resource economy | 32.75% | 335 | 1023 | 32.75% |
 | stun, pin and crowd control | 60.21% | 522 | 867 | 60.21% |
-| damage taken, reflect and thorns | 85.13% | 647 | 760 | 85.13% |
+| damage taken, reflect and thorns | 84.88% | 651 | 767 | 84.88% |
 | flasks and charms | 61.13% | 453 | 741 | 61.13% |
 | curses, marks and warcries | 25.52% | 172 | 674 | 28.04% |
 | totems, ballistae and banners | 11.00% | 74 | 673 | 15.75% |
 | bleeding and poison | 49.70% | 328 | 660 | 49.70% |
 | traps and mines | 1.73% | 11 | 635 | 5.51% |
-| penetration and conversion | 67.15% | 413 | 615 | 67.15% |
-| movement and travel | 23.09% | 133 | 576 | 23.26% |
-| item properties | 56.04% | 311 | 555 | 56.04% |
+| movement and travel | 23.05% | 133 | 577 | 23.22% |
+| item properties | 56.14% | 311 | 554 | 56.14% |
 | map, atlas and league content | 32.45% | 159 | 490 | 60.00% |
-| block, parry and active defence | 62.55% | 289 | 462 | 62.55% |
-| critical strikes | 84.89% | 382 | 450 | 84.89% |
-| granted skills and slots | 3.67% | 16 | 436 | 3.67% |
-| attributes and requirements | 96.74% | 416 | 430 | 96.74% |
+| critical strikes | 83.12% | 394 | 474 | 83.12% |
+| block, parry and active defence | 63.48% | 299 | 471 | 63.48% |
+| granted skills and slots | 3.64% | 16 | 439 | 3.64% |
+| attributes and requirements | 96.98% | 417 | 430 | 96.98% |
+| penetration and conversion | 92.06% | 394 | 428 | 92.06% |
 | damage over time | 43.67% | 162 | 371 | 44.20% |
-| ignite and burning | 67.30% | 249 | 370 | 67.30% |
+| ignite and burning | 67.12% | 249 | 371 | 67.12% |
 | other | 8.72% | 32 | 367 | 16.62% |
-| armour break and enemy debuffs | 78.35% | 275 | 351 | 78.35% |
+| armour break and enemy debuffs | 77.68% | 275 | 354 | 77.68% |
 | skill-specific parameters | 10.39% | 32 | 308 | 12.34% |
 | skill gem levels and support slots | 4.31% | 11 | 255 | 4.31% |
-| conditions and enemy states | 0.00% | 0 | 227 | 0.00% |
+| conditions and enemy states | 0.00% | 0 | 207 | 0.00% |
 
 ## Backlog (top 40 work packages by distinct stats unlocked)
 
 | Rank | Work package | Stats | Units | Skills / supports / mods / passives | Most common reason |
 |---|---|---|---|---|---|
 | 1 | minions and companions | 634 | 1736 | 582 / 126 / 633 / 395 | minions and companions: the minion model does not read this stat |
-| 2 | auras, buffs and reservation | 535 | 1023 | 670 / 31 / 192 / 130 | auras, buffs and reservation: the engine has no effect model |
-| 3 | triggers and meta skills | 434 | 917 | 659 / 213 / 23 / 22 | triggers and meta skills: the engine has no delivery model |
-| 4 | charges and resource economy | 357 | 684 | 161 / 95 / 260 / 168 | no engine reader for this skill stat |
-| 5 | totems, ballistae and banners | 245 | 567 | 296 / 54 / 55 / 162 | totems, ballistae and banners: the engine has no delivery model |
-| 6 | skill timing: cooldown, duration, speed, cost | 235 | 707 | 420 / 41 / 128 / 118 | reported by the timing score, no score number uses it |
-| 7 | projectiles, chain and fork | 227 | 935 | 495 / 85 / 235 / 120 | no engine reader for this skill stat |
-| 8 | shock, freeze, chill and electrocute | 225 | 461 | 69 / 52 / 172 / 168 | open subject |
+| 2 | auras, buffs and reservation | 536 | 1024 | 670 / 31 / 193 / 130 | auras, buffs and reservation: the engine has no effect model |
+| 3 | triggers and meta skills | 432 | 912 | 659 / 213 / 22 / 18 | triggers and meta skills: the engine has no delivery model |
+| 4 | charges and resource economy | 361 | 688 | 161 / 96 / 262 / 169 | no engine reader for this skill stat |
+| 5 | skill timing: cooldown, duration, speed, cost | 247 | 789 | 460 / 47 / 143 / 139 | reported by the timing score, no score number uses it |
+| 6 | totems, ballistae and banners | 245 | 567 | 296 / 54 / 55 / 162 | totems, ballistae and banners: the engine has no delivery model |
+| 7 | projectiles, chain and fork | 234 | 949 | 509 / 85 / 235 / 120 | no engine reader for this skill stat |
+| 8 | shock, freeze, chill and electrocute | 228 | 464 | 69 / 52 / 173 / 170 | open subject |
 | 9 | traps and mines | 219 | 600 | 500 / 18 / 38 / 44 | traps and mines: the engine has no delivery model |
 | 10 | curses, marks and warcries | 200 | 485 | 241 / 39 / 121 / 84 | curses, marks and warcries: not read by the opt-in curse, mark and warcry models |
 | 11 | stun, pin and crowd control | 191 | 345 | 86 / 48 / 119 / 92 | no engine reader for this skill stat |
 | 12 | flasks and charms | 181 | 288 | 9 / 21 / 193 / 65 | item-local stat |
 | 13 | bleeding and poison | 180 | 332 | 65 / 25 / 165 / 77 | open subject |
-| 14 | item properties | 175 | 244 | 1 / 34 / 169 / 40 | item-local stat |
-| 15 | area, range and geometry | 168 | 625 | 299 / 42 / 149 / 135 | no engine reader for this skill stat |
-| 16 | light, visuals and other utility | 166 | 1012 | 143 / 9 / 534 / 326 | no reason |
+| 14 | item properties | 174 | 243 | 1 / 34 / 167 / 41 | item-local stat |
+| 15 | area, range and geometry | 171 | 628 | 299 / 45 / 149 / 135 | no engine reader for this skill stat |
+| 16 | light, visuals and other utility | 169 | 1021 | 143 / 10 / 542 / 326 | no reason |
 | 17 | leech, regeneration and recovery | 158 | 483 | 7 / 21 / 377 / 78 | needs a declared kill rate (Scenario.kill_rate) or derive_kills |
-| 18 | granted skills and slots | 139 | 420 | 4 / 2 / 338 / 76 | item-local stat |
+| 18 | granted skills and slots | 142 | 423 | 4 / 2 / 338 / 79 | item-local stat |
 | 19 | skill-specific parameters | 126 | 270 | 108 / 27 / 119 / 16 | no engine reader for this skill stat |
-| 20 | accuracy, hit chance and weapon rules | 119 | 315 | 112 / 7 / 154 / 42 | no engine reader for this skill stat |
-| 21 | damage scaling and elemental rules | 119 | 243 | 60 / 12 / 90 / 81 | no reason |
+| 20 | damage scaling and elemental rules | 125 | 254 | 65 / 12 / 90 / 87 | no reason |
+| 21 | accuracy, hit chance and weapon rules | 120 | 318 | 112 / 7 / 156 / 43 | no engine reader for this skill stat |
 | 22 | damage over time | 109 | 207 | 103 / 15 / 70 / 19 | damage over time: the engine has no effect model |
-| 23 | block, parry and active defence | 108 | 173 | 36 / 19 / 99 / 19 | score_block reads nodes, item mods and jewels; the stats of socketed augments only as declared rows |
+| 23 | block, parry and active defence | 108 | 172 | 36 / 19 / 98 / 19 | score_block reads nodes, item mods and jewels; the stats of socketed augments only as declared rows |
 | 24 | map, atlas and league content | 103 | 196 | 9 / 12 / 156 / 19 | open subject |
 | 25 | other | 98 | 306 | 165 / 26 / 71 / 44 | no engine reader for this skill stat |
-| 26 | ignite and burning | 92 | 121 | 28 / 13 / 70 / 10 | open subject |
-| 27 | penetration and conversion | 89 | 202 | 67 / 17 / 76 / 42 | no engine reader for this skill stat |
-| 28 | life, mana and energy shield pools | 72 | 390 | 2 / 9 / 326 / 53 | scored for N of N skills that are not persistent |
-| 29 | conditions and enemy states | 72 | 227 | 139 / 4 / 67 / 17 | no engine reader for this skill stat |
-| 30 | damage taken, reflect and thorns | 71 | 113 | 47 / 11 / 46 / 9 | no engine reader for this skill stat |
-| 31 | armour break and enemy debuffs | 49 | 76 | 21 / 12 / 36 / 7 | no engine reader for this skill stat |
-| 32 | movement and travel | 42 | 442 | 375 / 6 / 21 / 40 | every part scored for N of the N skills with these stats; changes the score only when the scenario declares a distance to cover during the fight and the skill can be used while moving |
-| 33 | critical strikes | 35 | 68 | 0 / 7 / 52 / 9 | open subject |
+| 26 | ignite and burning | 93 | 122 | 28 / 13 / 70 / 11 | open subject |
+| 27 | life, mana and energy shield pools | 86 | 421 | 2 / 9 / 354 / 56 | scored for N of N skills that are not persistent |
+| 28 | damage taken, reflect and thorns | 73 | 116 | 47 / 12 / 47 / 10 | no engine reader for this skill stat |
+| 29 | conditions and enemy states | 56 | 207 | 139 / 4 / 55 / 9 | no engine reader for this skill stat |
+| 30 | armour break and enemy debuffs | 52 | 79 | 22 / 12 / 38 / 7 | no engine reader for this skill stat |
+| 31 | movement and travel | 43 | 443 | 375 / 6 / 22 / 40 | every part scored for N of the N skills with these stats; changes the score only when the scenario declares a distance to cover during the fight and the skill can be used while moving |
+| 32 | critical strikes | 42 | 80 | 0 / 7 / 59 / 14 | open subject |
+| 33 | penetration and conversion | 28 | 34 | 7 / 5 / 14 / 8 | no reason |
 | 34 | skill gem levels and support slots | 26 | 244 | 0 / 0 / 242 / 2 | scored for N of N gems |
-| 35 | attributes and requirements | 10 | 14 | 1 / 0 / 12 / 1 | item-local stat |
+| 35 | attributes and requirements | 9 | 13 | 1 / 0 / 11 / 1 | item-local stat |

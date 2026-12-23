@@ -1420,8 +1420,8 @@ class ClientScorer:
                              "basis": basis + ": share of time frozen"}
         if el.get("applies"):
             out["electrocute"] = {"uptime": float(el["downtime"]), "duration_s": float(el["duration_s"]), "basis": basis + ": share of time electrocuted"}
-        for name in ("shock", "chill", "freeze", "electrocute"):
-            out.setdefault(name, {"chance": None, "reason": "no chance to inflict it from the build's damage"})
+        for name, res in (("shock", sh), ("chill", ch), ("freeze", fr), ("electrocute", el)):
+            out.setdefault(name, {"chance": None, "reason": res.get("reason") or "no chance to inflict it from the build's damage"})
         return out
 
     def _elemental(self, build, enemy, rows, probe, hit, scenario):

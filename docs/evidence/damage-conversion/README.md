@@ -9,7 +9,7 @@ Spec: `docs/specs/damage-conversion.md`.
 |---|---|
 | `scripts/check_damage_conversion_exe.py` | 217 stats: 186 loaded by the client's conversion, gain or penetration functions (6 through the main hand twin), 16 only tested for presence, 15 by none of them. The stat index of #374 agreed on the 215 of #403 |
 | `scripts/check_damage_conversion_formulas.py` | 159 stats equal the client's translated formulas, 5 expected differences (see the spec), 26 read by no formula; 3000 random builds of 66 unconditional stats: 0 differ |
-| `scripts/check_damage_conversion_score.py` | `real-score.json`, snapshot `8546274d...`, 6002 skill rows, 16 supports, 10 support categories |
+| `scripts/check_damage_conversion_score.py` | `real-score.json`, snapshot `59f5472b...`, 6002 skill rows, 16 supports, 10 support categories |
 
 `real-score.json`: a Witch (level 90, Arc 20, lightning damage only) against a level 82 enemy with 40% elemental and 10% chaos resistance. `of_bare` is the dps over the
 bare one.
@@ -125,9 +125,28 @@ stat whose condition is now answered leaves "conditions and enemy states" for th
 | skill timing: cooldown, duration, speed, cost | #353 | 529 of 1244 (42.5%) | 529 of 1328 (39.8%) |
 | triggers and meta skills | #329 | 74 of 1160 (6.4%) | 74 of 1155 (6.4%) |
 
+On main d555512f, with everything merged since: overall modeled 12565 to 12577 of 28867, declared 967 to 1001, partial 4142 to 4148, conditional 179 to 139, missing
+10112 to 10100. The family goes from 413 of 615 to 394 of 428; the units that moved count for critical strikes (394 of 474), block (299 of 471), skill timing (533 of
+1330), damage taken (651 of 767) and the other owners named above.
+
 ### Live check of the conditions
 
-`scripts/check_conversion_states.py`, result `states-score.json`: LIVE_ROWS
+`scripts/check_conversion_states.py`, result `states-score.json`: ratio of the dps with the
+stat to the dps without it, natural level 82 enemy unless named.
+
+| Case | Ratio | Condition as derived |
+|---|---|---|
+| 1% per 1% Chill magnitude, Ice Shot | 1.0 | the hit's Chill is below the minimum at level 82 and is ignored |
+| the same, level 10 enemy | 1.3276 | Chill of 50%, always up |
+| the same, Arc | 1.0 | no cold damage |
+| 24% while missing Runic Ward, no Ward | 1.0 | never missing |
+| the same, 200 maximum Ward (declared) | 1.091 | missing for 0.333 of the time |
+| 1% per 3 Life cost, Arc | 1.0 | costs no Life |
+| the same with Blood Magic | 1.27 | 81 Life a use, 27 counts |
+| against Electrocuted enemies, Lightning Arrow | 1.0 | its lightning damage does not build Electrocution |
+| skills used while Readied: not declared, half the uses | 1.0, 1.0071 | the scenario declares it |
+
+The uptime score has no refusal in any case. `community_reasons` holds the static score's low coverage: it answers no condition.
 
 ## Not computed by the client
 
@@ -136,16 +155,8 @@ Searched by stat id and index in the executable (scan and stat index) and in the
 
 ## Open
 
-181 units of the family are still missing. Most are no conversion or penetration of damage (the family's search words catch them): turn duration, animation, range and spread
-overrides, seal gain, experience. The rest:
-* Life in place of Mana costs (26, 2 more with a share of the cost)
-* maximum Life, Mana, Evasion or body armour converted to or gained as another defence (about 22)
-* damage from hits taken as a random element (4): no reader in the executable
-* `override_maximum_damage_resistance_%` (2)
-* supports with other unread stats (Extraction, Uul-Netol, Atalui, Sandstorm and others): not admitted
-* penetration from the highest uncapped resistance (0x27a9c70), per 15 Ascendance, per abyss jewel; Holy Flame and devotion conversion
-* 44 conditional units: nothing evaluates the condition yet (Runic Ward, Totem, consumed Frenzy Charge, ground effects, Glory)
-* no client function gives the order of negation and penetration (0x272ddb0 only adds the chance up)
+As measured for the second part; on main d555512f 34 units of the family are not modeled.
+
 Missing in the family (8 units):
 * supports kept out by another unread stat (#379): Extraction, Uul-Netol's Embrace, Atalui's Bloodletting, Sandstorm, Fist of Kalguur, Sharpened Blades, Blazing Critical
 * `chayulas_teachings_%_damage_to_gain_as_chaos` (#381): no text and no reader

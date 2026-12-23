@@ -24,12 +24,13 @@ from pob2opt.evaluation import client_score as cs  # noqa: E402
 
 BLOOD = "keystone_blood_magic"
 WARD = ("base_maximum_ward", 200, "declared")
-# name: (class, skill, mod on the bow, value, stat of a node, Scenario arguments; "nodes": stats of nodes the dps without the stat has too)
+# name: (class, skill, mod on the bow, value, stat of a node, Scenario arguments; "nodes": stats of nodes the dps without the stat has too; "enemy_level")
 CASES = {
     "chill magnitude": ("Ranger", "IceShotPlayer", "UniqueColdAddedAsFireChilledEnemy1", 1, None, {}),
+    "chill magnitude, level 10 enemy": ("Ranger", "IceShotPlayer", "UniqueColdAddedAsFireChilledEnemy1", 1, None, {"enemy_level": 10}),
     "chill magnitude, no cold damage": ("Witch", "ArcPlayer", "UniqueColdAddedAsFireChilledEnemy1", 1, None, {}),
-    "missing Ward, no Ward": ("Ranger", "IceShotPlayer", "AlloyDamageAsExtraFireWhileMissingRunicWard1", 20, None, {}),
-    "missing Ward": ("Ranger", "IceShotPlayer", "AlloyDamageAsExtraFireWhileMissingRunicWard1", 20, None, {"stats": (WARD,)}),
+    "missing Ward, no Ward": ("Ranger", "IceShotPlayer", "AlloyDamageAsExtraFireWhileMissingRunicWard1", 24, None, {}),
+    "missing Ward": ("Ranger", "IceShotPlayer", "AlloyDamageAsExtraFireWhileMissingRunicWard1", 24, None, {"stats": (WARD,)}),
     "per 3 Life cost": ("Witch", "ArcPlayer", "UniqueDamageGainedAsChaosPerCost1", 1, None, {}),
     "per 3 Life cost, Spells cost Life": ("Witch", "ArcPlayer", "UniqueDamageGainedAsChaosPerCost1", 1, None, {"nodes": (BLOOD,)}),
     "electrocuted": ("Ranger", "LightningArrowPlayer", None, 0, "physical_damage_%_to_gain_as_lightning_vs_electrocuted", {}),
@@ -45,22 +46,24 @@ def node_of(passives, stat):
 
 
 def run(sc):
-    enemy = cs.profile(enemy_presets.natural(sc.monsters, sc.rules, 82), {"physical": 1}, F(1, 2), crit_chance=5, hit_rate=1)
     out = {}
     for name, (klass, skill, mod, value, stat, extra) in CASES.items():
         extra = dict(extra)
         base = tuple(node_of(sc.passives, x) for x in extra.pop("nodes", ()))
+        level = extra.pop("enemy_level", 82)
+        enemy = cs.profile(enemy_presets.natural(sc.monsters, sc.rules, level), {"physical": 1}, F(1, 2), crit_chance=5, hit_rate=1)
 
         def weighted(mods=(), nodes=()):
             bow = {"slot": "Weapon 1", "base_id": BOW, "mods": list(mods)}
-            build = cs.Build(klass, 90, skill, 20, enemy_level=82, items=(bow,), nodes=base + nodes)
+            build = cs.Build(klass, 90, skill, 20, enemy_level=level, items=(bow,), nodes=base + nodes)
             return sc.score_uptime(build, enemy, up.Scenario(10, **extra))
         off = weighted()
         on = weighted([{"mod_id": mod, "values": [value]}] if mod else (), (node_of(sc.passives, stat),) if stat else ())
         out[name] = {"ratio": round(on.weighted_dps / off.weighted_dps, 4) if on.weighted_dps and off.weighted_dps else None,
-                     "reasons": [r for x in (on, off) for r in x.reasons + x.community.reasons],
+                     "reasons": [r for x in (on, off) for r in x.reasons],
+                     "community_reasons": [r for x in (on, off) for r in x.community.reasons],
                      "conditions": [{k: v for k, v in c.items() if k in KEPT} for c in on.conditions]}
-        print(name, "|", out[name]["ratio"], "|", out[name]["conditions"], out[name]["reasons"])
+        print(name, "|", out[name]["ratio"], "|", out[name]["conditions"], out[name]["reasons"], out[name]["community_reasons"])
     return out
 
 
