@@ -302,10 +302,18 @@ def resolve(row, conditions, counts):
         n = counts[counted[0]]
         cap, value = CAP.search(counted[0]), row.get("value")
         if cap and type(value) is int and value > 0:  # "per Combo consumed, up to 40%": the row's total stops at the cap
-            n = min(n, int(cap.group(1)) // value)
-        first = MULTIPLY_FIRST.match(counted[0])
+            top = Fraction(int(cap.group(1)), value)
+            if n > top:
+                n = top.numerator if top.denominator == 1 else top
+        first = MULTIPLY_FIRST.match(counted[0])  # such a wording has no cap
         return "", Share(n, int(first.group(1))) if first else n
     return "", 1
+
+
+def times(value, factor):
+    """The row's value times the factor of `resolve`: an int whenever it is whole (a capped factor can be a fraction)."""
+    out = value * factor
+    return out.numerator if isinstance(out, Fraction) and out.denominator == 1 else out
 
 
 _RECORD = contextvars.ContextVar("requires_record", default=None)
@@ -377,7 +385,7 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, con
             continue
         if type(value) is not int:
             raise ValueError(f"{src}: modifier value must be an int")
-        value *= factor
+        value = times(value, factor)
         miss = _scope(row, flags, keywords)
         if (not miss and not attack and name in _WEAPON_CONDITION and not row["tags_required"]
                 and set(row["keywords_required"]) <= {"Attack"}

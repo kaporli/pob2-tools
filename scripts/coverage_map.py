@@ -627,6 +627,32 @@ def curse_warcry_skill_claims(types, stats):
     return {**cm, **wm}, {**cp, **wp}
 
 
+# Stat ids the words of "penetration and conversion" match by accident (`gain ... as` also matches "again", "increased" and "phasing"; `override`
+# is any override): the family that owns them instead, whatever their status. First match wins; the comment names the owner issue. Units moved: #376.
+CONVERSION = "penetration and conversion"
+REFILED = tuple((re.compile(rx), family) for rx, family in (
+    (r"cost_(base_)?life_(instead|equal)|_cost_%_of_mana_cost$", "skill timing: cooldown, duration, speed, cost"),  # #353
+    (r"turn_duration|animation_duration|queue_time|base_attack_time|_delay_ms_|seal_gain|_duration_per_timerot",
+     "skill timing: cooldown, duration, speed, cost"),  # #353, seals #379
+    (r"^support_blazing_crits_base_duration_ms$", "skill timing: cooldown, duration, speed, cost"),  # #379
+    (r"_taken_as_random_element$|thorns_damage$|_to_attacker_while_channelling$", "damage taken, reflect and thorns"),  # #316
+    (r"^(maximum_life|mana|evasion_rating)_%_to_(convert|gain)|^converts?_.*(armour|energy_shield)|energy_shield_cannot_be_converted|"
+     r"energy_shield_override|^armour_|^gain_armour|life_to_gain_as_es|^override_maximum_damage_resistance",
+     "life, mana and energy shield pools"),  # #316
+    (r"^(total_)?projectile_|^number_of_projectiles|^barrage_", "projectiles, chain and fork"),  # #361
+    (r"area_of_effect", "area, range and geometry"),  # #361
+    (r"accuracy_falloff$", "accuracy, hit chance and weapon rules"),  # #381
+    (r"crit_chance|critical_(strike|damage)_(?!.*(penetrat|resist))", "critical strikes"),  # #402
+    (r"^(damage_against_|damage_[+]%_against_|gain_spell_damage_|witchhunter_)|^attack_is_(not_)?melee_", "damage scaling and elemental rules"),  # #402
+    (r"darkness_consumed_as_rage|owl_feather|grant_x_(volatility|rage)$", "charges and resource economy"),  # #363, #375
+    (r"^gain_phasing|^gain_arcane_surge|stealth|grant_you_onslaught", "conditions and enemy states"),  # #343
+    (r"^exploit_debuff_", "armour break and enemy debuffs"),  # #378
+    (r"^experience_gain|animation_name", "light, visuals and other utility"),  # no combat number (#377)
+    (r"random_movement_velocity", "movement and travel"),  # #370
+    (r"weapon_set$", "item properties"),  # #352
+))
+
+
 def family_of(stat, text=""):
     """(family, package text) of a stat id and its English description."""
     hay = stat + " | " + text
@@ -636,6 +662,8 @@ def family_of(stat, text=""):
         if rx.search(hay):
             if name == SHOCK_FAMILY:
                 name = next((owner for moved, owner in NOT_SHOCK if moved.search(hay)), name)
+            elif name == CONVERSION:
+                name = next((owner for moved, owner in REFILED if moved.search(stat)), name)
             return name, FAMILY_PACKAGE[name]
     return OTHER
 

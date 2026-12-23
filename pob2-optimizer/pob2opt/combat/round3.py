@@ -204,7 +204,7 @@ def take(rows, tags, attack, conditions=frozenset(), counts=None, choices=(), st
             "weapon class: needs " + "+".join(r["weapon_class"]) if r.get("weapon_class") else "")
         if r["name"] in STATE_EFFECTS and not why and STATE_EFFECTS[r["name"]] not in states:
             why = NEEDS_STATE
-        value = r["value"] * factor
+        value = modifiers.times(r["value"], factor)
         if not why and type(value) is not int:
             raise ValueError(f"{r['source']}: modifier value must be an int")
         if why:
@@ -320,7 +320,7 @@ def defence_rows(rows, conditions=frozenset(), counts=None, choices=()):
         if why or r["tags_required"] or r["keywords_required"] or r.get("weapon_class"):
             out.ignored.append((r["source"], r["name"], "conditional row"))
             continue
-        value = r["value"] * factor
+        value = modifiers.times(r["value"], factor)
         out.applied.append(_key(r, r["value"]))
         if override:
             if out.max_resist.get(r["name"], value) != value:
