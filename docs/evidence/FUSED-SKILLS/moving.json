@@ -7,6 +7,7 @@
     "active_skill_base_physical_damage_%_to_convert_to_fire",
     "is_area_damage"
    ],
+   "default_only": [],
    "delivery": [
     "active_skill_base_area_of_effect_radius",
     "active_skill_base_secondary_area_of_effect_radius",
@@ -31,6 +32,7 @@
     "spell_maximum_base_fire_damage",
     "spell_minimum_base_fire_damage"
    ],
+   "default_only": [],
    "delivery": [
     "active_skill_base_area_of_effect_radius"
    ],
@@ -47,15 +49,18 @@
   "EarthquakePlayer": {
    "opened": false,
    "hit": [
+    "active_skill_damage_+%_final_while_dual_wielding",
     "base_number_of_earthquakes_allowed",
     "base_skill_detonation_time",
     "is_area_damage"
    ],
+   "default_only": [],
    "delivery": [
     "active_skill_base_area_of_effect_radius",
     "active_skill_base_tertiary_area_of_effect_radius"
    ],
    "tried_hit": [
+    "active_skill_damage_+%_final_while_dual_wielding",
     "base_number_of_earthquakes_allowed",
     "base_skill_detonation_time",
     "is_area_damage"
@@ -71,9 +76,9 @@
     "active_skill_base_physical_damage_%_to_convert_to_fire",
     "is_area_damage"
    ],
+   "default_only": [],
    "delivery": [
     "active_skill_base_area_of_effect_radius",
-    "base_number_of_projectiles",
     "projectiles_cannot_fork"
    ],
    "tried_hit": [
@@ -95,6 +100,7 @@
     "base_skill_detonation_time",
     "is_area_damage"
    ],
+   "default_only": [],
    "delivery": [
     "active_skill_base_area_of_effect_radius",
     "active_skill_base_secondary_area_of_effect_radius",
@@ -118,6 +124,7 @@
    "hit": [
     "is_area_damage"
    ],
+   "default_only": [],
    "delivery": [
     "active_skill_base_area_of_effect_radius",
     "projectiles_cannot_fork"
@@ -140,6 +147,7 @@
     "spell_maximum_base_cold_damage",
     "spell_minimum_base_cold_damage"
    ],
+   "default_only": [],
    "delivery": [],
    "tried_hit": [
     "base_maximum_number_of_frost_bombs",
@@ -155,6 +163,7 @@
    "hit": [
     "is_area_damage"
    ],
+   "default_only": [],
    "delivery": [
     "active_skill_base_area_of_effect_radius",
     "projectiles_cannot_fork"
@@ -173,6 +182,7 @@
    "hit": [
     "is_area_damage"
    ],
+   "default_only": [],
    "delivery": [
     "active_skill_base_area_of_effect_radius",
     "projectiles_cannot_fork"
@@ -190,8 +200,10 @@
   "PestilentVolleyPlayer": {
    "opened": false,
    "hit": [
-    "active_skill_base_physical_damage_%_to_convert_to_fire",
     "is_area_damage"
+   ],
+   "default_only": [
+    "active_skill_base_physical_damage_%_to_convert_to_fire"
    ],
    "delivery": [
     "active_skill_base_area_of_effect_radius",
@@ -215,6 +227,7 @@
     "active_skill_base_physical_damage_%_to_convert_to_fire",
     "is_area_damage"
    ],
+   "default_only": [],
    "delivery": [
     "active_skill_base_area_of_effect_radius",
     "number_of_chains"
@@ -234,6 +247,7 @@
     "active_skill_base_physical_damage_%_to_convert_to_lightning",
     "is_area_damage"
    ],
+   "default_only": [],
    "delivery": [
     "active_skill_base_area_of_effect_radius",
     "projectiles_cannot_fork"
@@ -254,6 +268,7 @@
     "active_skill_base_physical_damage_%_to_convert_to_lightning",
     "is_area_damage"
    ],
+   "default_only": [],
    "delivery": [
     "active_skill_base_area_of_effect_radius",
     "projectiles_cannot_fork"
@@ -274,6 +289,7 @@
     "active_skill_base_physical_damage_%_to_convert_to_lightning",
     "is_area_damage"
    ],
+   "default_only": [],
    "delivery": [
     "active_skill_base_area_of_effect_radius"
    ],
@@ -290,6 +306,7 @@
    "hit": [
     "is_area_damage"
    ],
+   "default_only": [],
    "delivery": [
     "active_skill_base_area_of_effect_radius",
     "projectiles_cannot_fork"
@@ -309,6 +326,7 @@
    "hit": [
     "is_area_damage"
    ],
+   "default_only": [],
    "delivery": [
     "active_skill_base_area_of_effect_radius",
     "active_skill_base_secondary_area_of_effect_radius",

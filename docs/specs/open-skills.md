@@ -140,9 +140,12 @@ Some skills leave something that detonates later: Earthquake, Explosive Spear, P
 | Frost Bomb at its limit: a new bomb removes the oldest, which does not go off | 0x1cec6d0, 0x1cecef0 |
 | Explosive Spear at its limit: no reader was found, so the player never throws past it when the explosion is wanted (lower bound) | not found |
 | Explosive Spear with a Frenzy Charge explodes at once in place of the delayed blast (stat set 3) | the text of the skill |
+| Earthquake with two weapons: the slam and the aftershock each hit with both weapons (a target is handled twice), at the skill's 30% less damage | 0x1f07fd0, 0x15f5140, 0x1d864c0, 0x26b47a0. The aftershock is the slam's own action with the next stat set: 0x1c26160, 0x1c1ee40 |
+| The patches that wait are on one list per actor, so both weapons share one limit | 0x1f07830 |
+| Pestilent Volley: the knife takes the second stat set as it lands, and the explosion hits with it. No hit of the landing knife was found | 0x1f9ad20, 0x1f9b000 |
 
-A use of Earthquake, Explosive Spear or Pestilent Volley is its own hit and one blast, both on one target, from whichever of the stat sets the build
-names. The delay lowers a rate only where a limit binds. The player then takes the better of two ways:
+A use of Earthquake or Explosive Spear is its own hit and one blast, both on one target, from whichever of the stat sets the build names. A use of
+Pestilent Volley is its explosion alone (**inferred**, the lower reading; `open` names the hit of the landing knife as not covered yet). The delay lowers a rate only where a limit binds. The player then takes the better of two ways:
 
 - go on: every use hits, and only `limit / ((n + 1) x use time)` blasts a second go off, n = the whole uses that fit in the delay (for Earthquake;
   none for the others);
@@ -157,7 +160,12 @@ longer than the delay (4 s), so the delay counts once cooldown recovery passes 5
 - Reports that read one hit (Ailments, stun, leech) take the use's own hit at the pace the player keeps: a lower bound.
 - A support that repeats the hit (Aftershock, Echo, seals) repeats the use's own hit; the use still counts one blast, and `open` says so. Whether a
   repeat leaves a blast of its own is not covered yet.
-- Two weapons score the named stat set alone, and a totem's uses are not held back by the limit: which hand detonates and whose limit counts were not traced.
+- Two weapons (`Build.hands`): the use time is the mean of the two (**model choice**). Earthquake hits with both each time; a skill that alternates counts
+  the mean hit of the two. Without the snapshot Earthquake still alternates and reads no 30% less. About 40 other skills have the same two stats and still
+  alternate: not covered yet.
+- `score_deployed` adds the aftershocks of Earthquake in a totem (`deployed["blast"]`), the only such skill a totem can use. The slam and the
+  aftershock do not ask who acts (0x1f07830, 0x1f08060). Whose limit counts was not found, so all totems of the character share one (**model choice**, the
+  lower reading). A totem does not wait: `limit / (delay + time between two uses)` blasts a second, a lower bound that more speed never lowers.
 
 ### What refuses a use (`skill is not settled`)
 
@@ -216,9 +224,7 @@ A later stat set has the stats of the primary set without its `IgnoredStats`, an
 
 ## Not modeled
 
-- Grenades with more than one projectile: with `crossbow_barrage_uses_manual_cooldown_each_time` each extra grenade spends another use of the
-  cooldown (0x1cf7aa0, 0x2762630, 0x1cf5410), so extra projectiles do not raise the steady rate while the cooldown binds. `score_delivery` counts
-  them as free. The time a barrage takes (0x1cfc820, 0x1cf4e70) is not in the use time.
+- The time the grenades of one attack take (0x1cfc820, 0x1cf4e70) is not in the use time. How `score_delivery` counts them: `delivery-model.md`.
 - How many of the 18 small grenades of Cluster Grenade hit one target, the pustules of Toxic Growth, and clouds that explode when something burns or
   detonates in them.
 - `score_delivery` counts the targets of one radius for both hits of a use with a delayed blast.

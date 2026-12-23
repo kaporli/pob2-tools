@@ -211,7 +211,7 @@ def shot_cap(snapshot, skill, part, rate, bound):
     a shot takes the use it asks for is inferred. bound: the bound action, with the cooldown and the stored uses."""
     if bound is None or bound.cooldown_us <= 0 or not set(SHOTS) <= set(snapshot["skill_flags"].get(skill, {}).get(str(part), ())):
         return None
-    return min(max(Fraction(10 ** 6, bound.cooldown_us) / rate, Fraction(1)), Fraction(max(bound.stored_uses, 1)))
+    return min(Fraction(10 ** 6, bound.cooldown_us) / rate, Fraction(max(bound.stored_uses, 1)))
 
 
 def held_back(got, one, cap, vocab):
