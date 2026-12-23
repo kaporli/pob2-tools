@@ -91,7 +91,7 @@ def engine():
                         class_base=TS.class_with(TS.camp.SNAPSHOT), round3=True, defence_stats=True), args[0]
 
 
-def scorer(monkeypatch, *stats, support=(), life=10_000, shield=0, block=50, **kw):
+def scorer(monkeypatch, *stats, support=(), life=10_000, shield=0, block=50, bypass=(), **kw):
     """Mana, leech, flasks, sustain, defence and support cost stats on. The character has the pools given, 1000 Armour, no resistance, no
     evasion and `block` percent block chance."""
     replay, costs = engine()
@@ -102,7 +102,7 @@ def scorer(monkeypatch, *stats, support=(), life=10_000, shield=0, block=50, **k
         d = real(*a, **k)
         return {**d, "Life": life, "Mana": 5000, "EnergyShield": shield, "Armour": 1000, "Evasion": 0,
                 "resistances": {n: {**v, "capped": 0} for n, v in d["resistances"].items()},
-                "mitigation": {**d["mitigation"], "fields": {"block": (("strike", block),)}}}
+                "mitigation": {**d["mitigation"], "fields": {"block": (("strike", block),), **({"bypass": bypass} if bypass else {})}}}
     monkeypatch.setattr(cs, "defences", patched)
     monkeypatch.setattr(s, "raw_stats", lambda b: rows(b) + TSU.rows(*stats))
     s.actions = {"schema": action_stats.SCHEMA, "rules": {}, "stats": [], "effects": {"SupMore": {"parts": {"1": {"constants": dict(support), "levels": {}}}}}}
@@ -145,6 +145,16 @@ def test_energy_shield_paid_and_its_recharge_by_hand(monkeypatch):
     assert got["recovery"]["energy_shield_sustain"]["gain_per_s"] == 0 and got["recovery"]["timeline"]["energy_shield_left"] == 0
     free = scorer(monkeypatch, shield=100)._score(TS.build(enemy_level=30), foe(1.0)).survival
     assert free["recovery"]["timeline"]["energy_shield_left"] > 90 and got["survives"] and free["survives"]
+
+
+@pytest.mark.parametrize("on", ["leech", "sustain"])
+def test_damage_that_bypasses_energy_shield_beside_a_cost_by_hand(monkeypatch, on):
+    # 200 Fire per hit after the block, half of it past Energy Shield (#423): 100 from each pool at 1..10 s, and 3 Life per use
+    s = scorer(monkeypatch, (AS_LIFE, 100), shield=2000, bypass=(("fire", 50),), **({"sustain": None, "leech": TSU.LEECH} if on == "leech" else {}))
+    got = s._score(TS.build(enemy_level=30), foe())
+    left = got.survival["recovery"]["timeline"]
+    assert left["energy_shield_left"] == pytest.approx(2000 - 10 * 100)
+    assert left["life_left"] == pytest.approx(10_000 - 10 * 100 - 10.5 * 3 * float(got.rate))
 
 
 @pytest.mark.parametrize("on", ["leech", "sustain"])
