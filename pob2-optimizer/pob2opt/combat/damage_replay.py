@@ -81,6 +81,7 @@ class HitRequest:
     # tags_required, keywords_required) judged with the character's rows. The deployables model gives the totem and trap damage rows.
     extra_rows: tuple = ()
     stored_add: int = 0  # #353, opt-in: cooldown uses added (`combat.skill_timing_mods`)
+    level_final: bool = False  # #373, opt-in: `level` already holds the gem level stats (`combat.gem_levels`); round 3 adds none
     action_timing: object = None  # #353, opt-in: a `combat.action_timing.Rules`
     # #378, opt-in: the cost multiplier, as a percent, of supports another model reads (they are not in `supports`). 100 changes nothing.
     cost_pct: object = 100
@@ -970,7 +971,7 @@ class DamageReplay:
     def _releveled(self, req):
         """Round 3: the request at the skill level plus the gem level rows that apply (`+1 to Level of all Melee Skills`). A request
         the level prepass cannot read is returned as it is: `_resolve` refuses it with its own reason."""
-        if (not self._round3 or not isinstance(req, HitRequest) or not self._v4 or req.skill not in self._tags
+        if (not self._round3 or not isinstance(req, HitRequest) or req.level_final or not self._v4 or req.skill not in self._tags
                 or not (req.nodes or req.items)):
             return req
         try:

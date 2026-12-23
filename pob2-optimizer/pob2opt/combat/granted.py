@@ -68,7 +68,7 @@ class GrantedSkill:
     def scored_build(self, build, supports=None):
         """`build` with this skill as the main skill at its level (and the supports given, default none: the build's supports
         belong to its own main skill)."""
-        return replace(build, skill=self.effect_id, skill_level=self.level,
+        return replace(build, skill=self.effect_id, skill_level=self.level, level_granted=True,
                        supports=tuple(supports) if supports is not None else ())
 
 

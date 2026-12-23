@@ -383,9 +383,10 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, con
                 t, end = _FLAT[name]
                 b.flat.setdefault(t, [0, 0])[end] += value
         elif name in ("Speed", "Accuracy") and kind == "MORE" and (support_more and src.startswith("support:")
-                                                                   or src.startswith("deployed:")):
+                                                                   or src.startswith("deployed:") or src == "gem quality"):
             # Catalog v4: the supports' MORE Speed and MORE Accuracy rows (other sources keep the listed-not-guessed refusal below).
             # "deployed:" rows are the ones the deployables model (#333) gives the skill a totem uses.
+            # "gem quality" rows are the gem's own quality stats (#373).
             if name == "Accuracy" and not attack:
                 why = why or "spell hits cannot miss"
             if not why:

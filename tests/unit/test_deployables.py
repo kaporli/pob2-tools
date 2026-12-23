@@ -1,4 +1,5 @@
 """Deployed skills (#333): the catalog reader on synthetic client tables, the plan and the deployed count, the coverage claims."""
+import dataclasses
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -399,3 +400,14 @@ def test_from_client_with_deployables_needs_its_hash_and_uses_the_promoted_input
     with pytest.raises(RuntimeError, match="stop"):
         cs.from_client(None, None, {**keys, "deployables": "0" * 64}, deployables=True)
     assert calls == ["v3"]
+
+
+def test_a_resolved_level_gets_no_totem_level_a_second_time(snap, monkeypatch):
+    from pob2opt.evaluation import client_score as cs, deployed_score as ds
+    asked = []
+    monkeypatch.setattr(ds.deployables, "level_bonus", lambda *a: asked.append(a) or (0, ()))
+    build = cs.Build("Witch", 50, "TotemPlayer", 1, (), (), (), None, level_final=True)
+    scorer = FakeScorer(snap)
+    assert ds.score_deployed(scorer, build, None).status == "scored" and not asked and scorer.scored.level_final
+    ds.score_deployed(scorer, dataclasses.replace(build, level_final=False), None)
+    assert len(asked) == 1

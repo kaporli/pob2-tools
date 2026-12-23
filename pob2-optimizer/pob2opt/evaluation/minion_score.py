@@ -407,6 +407,9 @@ def score_minions(scorer, build, enemy, scenario):
     if not isinstance(scenario, Scenario):
         raise TypeError("scenario must be a minion_score.Scenario")
     rule = scorer.rule + SUFFIX
+    if build.level_final:  # the level stats of the build and the supports are read here, on `Scenario.gem_level`
+        return MinionScore("refused", ("the build comes from score_gems: give the build before it, the minion score adds the gem levels itself",),
+                           rule=rule)
     try:
         out = _score(scorer, build, enemy, scenario, data, model, rule)
     except ValueError as exc:

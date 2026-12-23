@@ -499,6 +499,14 @@ def delivery_claims():
     return delivery.claims(), {**projectile_flight.partial_claims(), **delivery.partial_claims()}, skill, support
 
 
+def gem_claims():
+    """({stat id: (status, reader, reason)}, {support: {stat id: ...}}, {grant source: ...}) of the opt-in gem level model
+    (`combat.gem_levels`, `ClientScorer.score_gems`, #373), from its recorded client run (`evaluation.gem_claims`)."""
+    from pob2opt.evaluation import gem_claims as gc
+    rec = gc.load()
+    return gc.stat_claims(rec), gc.support_claims(rec), gc.grant_claims(rec)
+
+
 def client_rule_claims():
     """{stat id: (status, reader, reason)} of the rules read from the client's functions (`combat.client_rules`, #388) and of the Rage
     stats that need a declared input (`combat.rage.DECLARED`)."""
@@ -758,6 +766,7 @@ def analyse(data, lex_version=2):
     stun_modeled, stun_declared, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
+    claims_gem, claims_gem_support, claims_grant = gem_claims()
     from pob2opt.combat import dot_taken  # #392, opt-in (`ClientScorer.score_dot_taken`): damage over time taken by the player
     claims_dot_taken, claims_dot_taken_skill = dot_taken.claims(), dot_taken.skill_claims()
     claims_conversion = conversion_claims()
@@ -786,6 +795,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_trigger:
                 memo[stat] = ("modeled", claims_trigger[stat], "")
+            elif stat in claims_gem:
+                memo[stat] = claims_gem[stat]
             elif stat in claims_resource:
                 memo[stat] = ("modeled", claims_resource[stat], "")
             elif stat in claims_resource_partial:
@@ -1015,8 +1026,11 @@ def analyse(data, lex_version=2):
             by_minions = minion_support.get(stat) if st == "missing" else None  # the opt-in minion score reads the supports of a minion skill
             if by_minions:
                 st = by_minions[0]
+            levels = claims_gem_support.get(s["id"], {}).get(stat) if st == "missing" else None  # the opt-in gem levels (#373)
+            if levels:
+                st = levels[0]
             per.append(st)
-            reader = (dot[1] if dot else by_minions[1] if by_minions else dep["support_stats"][stat][0] if deployed
+            reader = (dot[1] if dot else by_minions[1] if by_minions else levels[1] if levels else dep["support_stats"][stat][0] if deployed
                       else debuffed[1] if debuffed
                       else (claims_cw_support.get(stat) or claims_cw_support_partial[stat][0]) if cursed
                       else (claims_charge.get(stat) or claims_charge_partial[stat][0]) if charged
@@ -1026,7 +1040,7 @@ def analyse(data, lex_version=2):
                       else TRIGGER_READER if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if converted or st in dot_rules.RANK else "",
-                          "reason": dot[2] if dot else (trig_why if converted else "") if st == "modeled" else by_minions[2] if by_minions else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
+                          "reason": dot[2] if dot else (trig_why if converted else "") if st == "modeled" else by_minions[2] if by_minions else levels[2] if levels else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
                                                                 else dep["support_stats"][stat][1] if deployed
                                                                 else claims_cw_support_partial[stat][1] if cursed
                                                                 else (claims_charge_partial[stat][1] if stat in claims_charge_partial
@@ -1081,8 +1095,9 @@ def analyse(data, lex_version=2):
                 st, rd, why = dot_taken.better((st, rd, why), claims_dot_taken.get(stat))
             unit("mods", m["id"], group, stat, st, rd, why)
         if m["granted"]:
-            units.append({"category": "mods", "entity": m["id"], "group": group, "stat": "<grants a skill>", "status": "missing",
-                          "reader": "", "reason": "mod grants a skill: gear refuses it", "family": "granted skills and slots"})
+            st, rd, why = claims_grant.get("mod/" + m["id"], ("missing", "", "mod grants a skill: no gem in the client snapshot"))
+            units.append({"category": "mods", "entity": m["id"], "group": group, "stat": "<grants a skill>", "status": st,
+                          "reader": rd, "reason": why, "family": "granted skills and slots"})
 
     # passives
     for n in data["nodes"]:
@@ -1118,15 +1133,16 @@ def analyse(data, lex_version=2):
             st, rd, why = dot_rules.better((st, rd, why), claims_dot.get(stat))
             unit("passives", n["id"], group, stat, st, rd, why)
         if n["granted_skill"]:
-            units.append({"category": "passives", "entity": n["id"], "group": group, "stat": "<grants a skill>",
-                          "status": "missing", "reader": "", "reason": "node grants a skill",
-                          "family": "granted skills and slots"})
+            st, rd, why = claims_grant.get(f"node/{n['graph_id']}", ("missing", "", "node grants a skill: no gem in the client snapshot"))
+            units.append({"category": "passives", "entity": n["id"], "group": group, "stat": "<grants a skill>", "status": st,
+                          "reader": rd, "reason": why, "family": "granted skills and slots"})
     claimed = [claims_client,
                claims_skill, claims_gear, claims_leech_partial, claims_leech, claims_delivery, claims_delivery_partial,
                claims_delivery_skill, claims_delivery_support, claims_timing_mod, claims_timing_partial, claims_timing_skill,
                claims_elemental, claims_trigger, claims_minion_skill, claims_minion_mod, claims_timing_declared, stun_modeled, stun_declared, stun_partial, flask_own,
                flask_global, flask_part_own, flask_part_global, dep["stats"], dep["mod_stats"], dep["support_stats"],
                claims_ailment, claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_spirit, claims_aura_mod, claims_aura_partial, claims_charge, claims_charge_partial,
+               claims_gem, *claims_gem_support.values(),
                claims_block, claims_block_partial, claims_block_skill,
                *claims_aura_skill.values(),
                {s for t in (claims_itemprops, claims_sustain, claims_sustain_own) for s, v in t.items() if v[0] in stat_status.READ},
