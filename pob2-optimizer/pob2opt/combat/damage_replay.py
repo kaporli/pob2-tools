@@ -394,12 +394,15 @@ class DamageReplay:
             if self._rule not in _V5:
                 raise ValueError("class base needs typed-hit/5")
             self._class = class_catalog.load(*class_base)
-        # Client constants (Character.ot, Monster.ot) as (snapshot, hash); a class base carries its own copy.
+        # Client constants (Character.ot, Monster.ot) as (snapshot, hash); a class base carries its own copy. The given ones may be a later
+        # schema with more fields (/3 for the defence stats): every field the class base has must be equal, and the given ones are used.
         self._rules = client_constants.load(*constants) if constants is not None else None
         if self._class is not None:
-            if self._rules is not None and self._rules != self._class.constants:
+            own = self._class.constants
+            if self._rules is None:
+                self._rules = own
+            elif any(v is not None and v != getattr(self._rules, k) for k, v in vars(own).items()):
                 raise ValueError("client constants differ from the class base constants")
-            self._rules = self._class.constants
         if self._typed and self._rules is None:
             raise ValueError("typed hits need client constants")
         if self._typed:
