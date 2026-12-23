@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from ..combat import dot_taken as model, leech
+from ..combat import dot_taken as model, incoming, leech, window as window_module
 from ..domain.identity import content_hash
 
 SCHEMA = "evaluation.dot_taken_score/1"
@@ -180,6 +180,8 @@ def score_dot_taken(scorer, build, enemy, scenario=None):
     # The pools before an opt-in stretched them for what goes around Energy Shield or to Mana (#381): both are counted here.
     life, shield = probe["raw_pools"]
     defences = replace(defences, life=life, energy_shield=shield)
+    if getattr(defences, "order", None) is not None:
+        defences = replace(defences, order=None)  # the hits-to-die search would count the order of the pools a second time
     rec, known = _recovery(community.survival, shield)
 
     def alone(phases):
@@ -203,7 +205,9 @@ def score_dot_taken(scorer, build, enemy, scenario=None):
                 state.mana = mana
             died = model.advance(state, phases, rec, begin, end)
             return state.life, state.energy_shield, state.mana, state.last, died
-        got = leech.survives(defences, hit, scorer.rules, window, None, between=between)
+        fight = window_module.aligned(defences, hit, scorer.rules, window,
+                                      incoming.survival(defences, hit, window, rules=scorer.rules).time_to_death)
+        got = leech.survives(defences, hit, scorer.rules, fight, None, between=between)
         survival = {**got, "community_survives": community.survival["survives"]}
     first = phases[0]
     shown = phases if plan["period_s"] is None else plan["cycle"]

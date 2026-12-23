@@ -4,9 +4,11 @@
 
 Scores a Witch (level 90, Arc) and a Monk with a quarterstaff (Tempest Flurry) against a level 82 enemy that hits with every damage type:
 each buff skill of the model at its highest common level, each kind of Archon, each event support, and a sweep of every stat that scales an
-Archon or a held buff. Fails when a refused case is not expected or when a helpful stat lowers the damage per second.
+Archon or a held buff. Every stat `combat.standing_buffs` claims is changed in the snapshot and has to move the score. Fails when a refused case
+is not expected, when a helpful stat lowers the damage per second or when a claimed stat moves nothing.
 """
 import argparse
+import copy
 import json
 import sys
 from dataclasses import replace
@@ -16,8 +18,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import p09_reference_run as ref  # noqa: E402
 
-from pob2opt.catalog import ailments as ailment_catalog, aura_effects as aura_catalog, elemental_ailments, held_buffs as held_catalog, skill_buffs, stun as stun_catalog, sustain as sustain_catalog  # noqa: E402
-from pob2opt.combat import buffs, enemy_presets, held_buffs as hb  # noqa: E402
+from pob2opt.catalog import ailments as ailment_catalog, aura_effects as aura_catalog, debuffs as debuff_catalog, dot_rules as dot_catalog, elemental_ailments, held_buffs as held_catalog, skill_buffs, stun as stun_catalog, sustain as sustain_catalog  # noqa: E402
+from pob2opt.combat import buffs, dot_rules, enemy_presets, held_buffs as hb, standing_buffs as sb  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
@@ -34,7 +36,7 @@ SWEEPS = {hb.ARCHON_DURATION: "archon", hb.ARCHON_EFFECT: "archon", hb.ARCHON_EF
 
 def scorer_of(install, tools):
     snaps = {"buffs": skill_buffs, "sustain": sustain_catalog, "auras": aura_catalog, "held_buffs": held_catalog, "elemental": elemental_ailments, "stun": stun_catalog,
-             "ailments": ailment_catalog}
+             "ailments": ailment_catalog, "debuffs": debuff_catalog, "dot_rules": dot_catalog}
     hashes = {k: content_hash(v.capture(install, tools)) for k, v in snaps.items()}
     base = {**ref.HASHES, **ref.V4_HASHES, **hashes}
     base.pop("item_quality", None)
@@ -49,6 +51,73 @@ def summary(out):
             "buffs": d["buffs"], "mana": d["mana"], "minion_dps": d["minion_dps"], "ehp": d["survival"]["ehp"],
             **{k: d["survival"].get(k) for k in ("armour", "evasion", "survives", "resistances")},
             "life_per_s": (d["survival"].get("recovery") or {}).get("life_per_s"), "states": len(out.states)}
+
+
+def claimed_stats(sc, enemy, arc, strike):
+    """{"skill stat": [score before, after]} with each stat `combat.standing_buffs` claims (and the repeat flag of Time of Need) changed in the
+    snapshot, and the ones that moved nothing. A score is the dps, the armour and the least enemy hit (in sixteenths of the preset's) that kills:
+    never the buff's own report. The build has 3000 Energy Shield and 20000 Evasion."""
+    out, still = {}, []
+    scenario = hb.Scenario(events=(("armour_broken", F(1, 10)),), stats=(("sweep", "base_cooldown_speed_+%", 50),))
+    pools = tuple(hb.row("check", "", n, "BASE", v) for n, v in (("EnergyShield", 3000), ("Evasion", 20000), ("Life", 3000), ("Armour", 1000)))
+    preset = enemy_presets.natural(sc.monsters, sc.rules, 82)
+    foes = [cs.profile(preset, {"physical": 1}, F(n, 16), crit_chance=0, hit_rate=1, window_s=30) for n in range(1, 129)]
+
+    def read(effect, snap):
+        kept, sc.held_buffs = sc.held_buffs, snap
+        try:
+            low, high = 0, len(foes)
+            while low < high:  # the first enemy hit the build does not survive
+                mid = (low + high) // 2
+                got = sc.score_held_buffs(arc((effect,), extra_defence_rows=pools), foes[mid], scenario)
+                low, high = (mid + 1, high) if got.survival["survives"] else (low, mid)
+            got = sc.score_held_buffs(arc((effect,), extra_defence_rows=pools), foes[0], scenario)
+        finally:
+            sc.held_buffs = kept
+        return [float(got.dps), got.survival["armour"], low + 1]
+
+    for effect, stats in {**sb.SKILL_READ, "TimeOfNeedPlayer": (sb.REPEAT_RECOVERY,)}.items():
+        plain = read(effect, sc.held_buffs)
+        for stat in stats:
+            snap = copy.deepcopy(sc.held_buffs)
+            own = snap["skills"][effect]["levels"]["20"]["stats"]
+            # Off for a flag; a rate so low that it binds for Corrupted Blood; else a tenth, or ten times an interval or what the skill takes.
+            up = stat in (sb.REPEAT, "critical_chance_against_aura_apply_brittle_every_x_ms", "life_remnants_spawn_remnant_on_hit_vs_enemy_every_X_ms")
+            own[stat] = (0 if stat == sb.REPEAT_RECOVERY else 5 if stat.endswith("corrupted_blood_per_second") else own[stat] * 10 if up
+                         else max(own[stat] // 10, 1))
+            pair = [plain, read(effect, snap)]
+            out[f"{effect} {stat}"] = pair
+            if pair[0] == pair[1]:
+                still.append(f"claim {effect} {stat}")
+    contagion = dot_rules.Scenario(enemy_level=82, dot_skills=(("ContagionPlayer", 20),))
+    for effect in sb.WITHERING:
+        plain = sc.score_dot(arc(), enemy, contagion)
+        base = sc.score_dot(arc((effect,)), enemy, contagion)
+        out[f"{effect} dot"] = [str(plain.reasons or float(plain.dps)), str(base.reasons or float(base.dps)), float((base.withered or {}).get("stacks", 0))]
+        if base.status != "scored" or plain.status != "scored" or not base.dps > plain.dps:
+            still.append(f"claim {effect}")
+            continue
+        for stat in (sb.DURATION, sb.WITHER_EVERY):
+            kept, sc.buffs = sc.buffs, copy.deepcopy(sc.buffs)
+            for part in sc.buffs["skills"][effect]["sets"]:
+                for own in (part["constants"], *part["levels"].values()):
+                    if stat in own:
+                        own[stat] *= 3 if stat == sb.WITHER_EVERY else 1
+                        own[stat] //= 1 if stat == sb.WITHER_EVERY else 3
+            moved = sc.score_dot(arc((effect,)), enemy, contagion).dps != base.dps
+            sc.buffs = kept
+            out[f"{effect} {stat}"] = moved
+            if not moved:
+                still.append(f"claim {effect} {stat}")
+    near, far = (sc.score_held_buffs(arc(("MalicePlayer",), distance=5), enemy, hb.Scenario(stats=x)).dps for x in ((("t", "presence_area_+%", 60),), ()))
+    twice = sc.score_held_buffs(arc(("MalicePlayer",), distance=5), enemy, hb.Scenario(stats=(("t", "unique_double_presence_radius", 1),))).dps
+    out["presence area, doubled radius"] = [near > far, twice > far]
+    still += [] if near > far and twice > far else ["claim Presence radius"]
+    for stat, event in hb.PLAYER_GAINS["undeath"].items():
+        got = sc.score_held_buffs(arc(), enemy, hb.Scenario(minion_dps=1000, stats=(("t", stat, 40),), events=((event, F(1, 2)),)))
+        out[f"undeath {event}"] = float(got.minion_dps)
+        still += [] if got.minion_dps > 1000 else [f"claim {stat}"]
+    return out, still
 
 
 def rows_of(sc):
@@ -125,7 +194,8 @@ def rows_of(sc):
             out[f"sweep {stat}: {base}"] = values
             if None in values or any(b < a - 1e-9 for a, b in zip(values, values[1:])):
                 wrong.append(f"sweep {stat}: {base}")
-    return out, wrong
+    out["claims"], still = claimed_stats(sc, enemy, arc, strike)
+    return out, wrong + still
 
 
 def main(argv=None):
@@ -137,7 +207,7 @@ def main(argv=None):
     sc, hashes = scorer_of(args.install.resolve(), args.tools.resolve())
     rows, wrong = rows_of(sc)
     for name, r in rows.items():
-        print(name, r if isinstance(r, list) else {k: r.get(k) for k in ("status", "dps", "ehp", "reasons") if k in r})
+        print(name, r if isinstance(r, list) or name == "claims" else {k: r.get(k) for k in ("status", "dps", "ehp", "reasons") if k in r})
     print("wrong:", wrong)
     if args.json:
         args.json.write_text(json.dumps({"rule": sc.rule + hb.SUFFIX, "snapshots": hashes, "rows": rows}, indent=1, sort_keys=True,

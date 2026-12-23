@@ -300,8 +300,11 @@ def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_de
     The pools reported are those at the end of the window. Returns {"survives", "died_at_s", "life_left", "energy_shield_left"}.
     between (#392): replaces the recovery between two hits: a function (life, energy shield, mana or None, start, end, last hit) that returns
     the same three pools, the time the recharge delay started and the time of death or None (damage over time, `combat.dot_taken`).
-    life_floor (#316): a negative Life rate stops there (Life spent on a skill). None: no floor (a burn)."""
-    from . import incoming
+    life_floor (#316): a negative Life rate stops there (Life spent on a skill). None: no floor (a burn).
+    window_s: seconds, or a `window.Window`, which also decides when a death counts. died_at_s is when the killing hit lands, at most the end."""
+    from . import incoming, window as win
+    fight = win.of(window_s)
+    window_s = fight.end
     inc = incoming.taken_per_hit(pools, hit, rules=rules)
     taken = {k: v * inc.damage_chance / 100 for k, v in inc.taken.items()}
     taken = {k: v for k, v in taken.items() if v > 0}
@@ -321,7 +324,7 @@ def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_de
             if mana is not None:
                 mana[0] = left
             if died is not None:
-                return {"survives": False, "died_at_s": died, "life_left": 0.0, "energy_shield_left": es}
+                return {"survives": False, "died_at_s": fight.shown(died), "life_left": 0.0, "energy_shield_left": es}
         else:
             low = -float("inf") if life_floor is None else min(life, life_floor)
             life = min(pools.life, max(life + rates["life"] * step, low))
@@ -332,12 +335,12 @@ def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_de
             es = min(pools.energy_shield, es + es_gain)
             if mana is not None:
                 mana[0] = min(pools.mana, mana[0] + rates["mana"] * step)
-        if t >= window_s:
-            return {"survives": True, "died_at_s": None, "life_left": life, "energy_shield_left": es}
         before = (life, es)
-        life, es, _ = incoming._reduce(life, es, dict(taken), mana)
-        if life <= 0:
-            return {"survives": False, "died_at_s": t, "life_left": 0.0, "energy_shield_left": es}
+        life, es, overkill = incoming._reduce(life, es, dict(taken), mana)
+        if life <= 0 and fight.dies(win.death(t, dt, overkill, taken)):
+            return {"survives": False, "died_at_s": fight.shown(t), "life_left": 0.0, "energy_shield_left": es}
+        if life <= 0 or t >= window_s:
+            return {"survives": True, "died_at_s": None, "life_left": before[0], "energy_shield_left": before[1]}
         if (life, es) != before:
             last = t
         if any(gain):

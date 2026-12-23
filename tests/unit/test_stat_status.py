@@ -147,7 +147,7 @@ def test_every_committed_entry_has_evidence_and_no_engine_code_names_the_stat():
     stats = set(stats) | {r["stat"] for r in ss.load_rules()}
     # the engine reads a stat by its quoted id: none of the classified ids may appear in it
     source = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "pob2-optimizer" / "pob2opt").rglob("*.py"))
-    assert not [s for s in stats - NAMED_NOT_READ if f'"{s}"' in source or f"'{s}'" in source]
+    assert not [s for s in stats - NAMED_NOT_READ - set(ss.HONOURED) if f'"{s}"' in source or f"'{s}'" in source]
 
 
 def test_a_table_is_evidence_only_when_it_maps_art_or_lays_out_the_panel():
@@ -162,7 +162,15 @@ def test_no_coverage_claim_names_a_classified_stat():
     claims = [cm.skill_claims(), cm.gear_claims(), *cm.flask_claims(), *cm.stun_claims(), *cm.elemental_claims(),
               *cm.timing_claims(), cm.spirit_claims(), *cm.leech_claims(), *cm.delivery_claims(), cm.trigger_claims(),
               *cm.minion_claims(), *cm.wrath_claims().values()]
-    assert not set(ss.load()) & set().union(*claims)
+    assert set(ss.load()) & set().union(*claims) <= set(ss.HONOURED)
+
+
+def test_a_flag_the_engine_honours_keeps_the_claimed_units_and_settles_the_rest():
+    flag = "base_deal_no_damage"
+    assert set(ss.HONOURED) <= set(ss.load()) and flag in ss.HONOURED
+    units = [{"stat": flag, "entity": str(i), "status": s, "reader": "", "reason": "x"} for i, s in enumerate(("modeled", "partial", *ss.OPEN))]
+    got = [u["status"] for u in ss.apply(units, claimed={flag})]
+    assert got == ["modeled", "partial"] + ["non_scoring"] * len(ss.OPEN)
 
 
 def test_a_record_counts_discovered_apart_from_modeled():
