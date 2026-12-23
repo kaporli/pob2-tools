@@ -72,7 +72,7 @@ the reference uses one of the four.
 
 ## No stat read twice
 
-`--stats` scores three bare builds (attack, cold spell, lightning spell) with each of 4504 mods and nodes alone, and leaves out each option in turn. 550 move a
+`--stats` scores three bare builds (attack, cold spell, lightning spell) with each of 4504 mods and nodes alone, and leaves out each option in turn. 551 move a
 value. A stat read by two layers would move the same value in two ways. 14 rows do, from three carriers, and each carrier has two effects that both count:
 
 | Carrier | Two effects |
