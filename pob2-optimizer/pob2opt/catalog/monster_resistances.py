@@ -7,7 +7,7 @@ level lists hold 0 only, on every row (`scripts/monster_resistance_tiers.py`).
 Choices, not client facts (no function of the client reads a cell, only the loader 0x2990da0 names the table):
 
 * The four pairs are the rarities in the client's own order, Normal, Magic, Rare, Unique: the order of its `Rarity` table and of the stat
-  `monster_rarity` (0 to 3), which picks one of four in 0x2820b10. As a check only: Path of Building names the columns the same way.
+  `monster_rarity` (0 to 3), which picks one of four in 0x2820b10.
 * Between two levels of a list the value is on the straight line between them (`BETWEEN`): minor and major resistances hold the same value at
   levels 0 and 45, which would say nothing if a value held until the next level. "step" is the other reading. Above the last level it is
   the last value. Only the unique lists have more than one level.
