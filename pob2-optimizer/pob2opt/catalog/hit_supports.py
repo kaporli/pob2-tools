@@ -701,7 +701,7 @@ def _typed(entries, name):
         if not isinstance(e, tuple) or len(e) != 2 or not (
                 e[1] is None or (isinstance(e[1], tuple) and all(isinstance(t, str) for t in e[1]))):
             raise ValueError(f"{name}[{n}]: expected (value, types)")
-        out.append((_int_exact(e[0], f"{name}[{n}]"), e[1]))
+        out.append((e[0] if isinstance(e[0], Fraction) else _int_exact(e[0], f"{name}[{n}]"), e[1]))
     return out
 
 

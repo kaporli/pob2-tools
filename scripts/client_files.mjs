@@ -2,7 +2,7 @@
 // Usage: node client_files.mjs <install root> <tools dir> <file path>... (paths inside the bundle index).
 // Prints JSON {bundles, files, contents} with contents as {path: utf-8 text}, or {path: null} if absent.
 // Arguments of the form table:<Name>:<Column>,<Column> read Data/Balance/<Name>.datc64 into tables[Name] rows
-// (pinned schema, same column decoding as chayula_dat.mjs).
+// (pinned schema, same column decoding as chayula_dat.mjs). A column the schema does not name is _col<index>.
 // Arguments of the form bin:<path> read a bundle file as raw bytes into binary[path] (base64); `binary` is printed only then.
 import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
@@ -51,8 +51,8 @@ for (const path of paths.filter(p => p.startsWith('table:'))) {
   const dat = readDatFile('.datc64', data)
   const spec = schema.tables.find(t => t.name === name && (t.validFor & 2))
   let offset = 0
-  const headers = spec.columns.map(c => {
-    const h = {name: c.name, offset, type: descriptor(c)}
+  const headers = spec.columns.map((c, i) => {
+    const h = {name: c.name ?? '_col' + i, offset, type: descriptor(c)}
     offset += getHeaderLength(h, dat)
     return h
   })

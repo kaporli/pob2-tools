@@ -137,8 +137,11 @@ def project_tree(raw: dict) -> dict:
 
 
 class TreeIndex:
-    """The on-tree set and its connections. `nodes`: frozenset of graph ids; `adj`: {id: set of linked ids}; `start`:
+    """The on-tree set and its connections. #380: a jewel may set `loose` (nodes allowed without a connection) and
+    `extra_starts` (other class roots a path may begin at) on a copy. `nodes`: frozenset of graph ids; `adj`: {id: set of linked ids}; `start`:
     {character name: its root}; `ascendancy_start`: {ascendancy id: its start node}; `roots`: every class root."""
+
+    loose, extra_starts = frozenset(), ()
 
     def __init__(self, nodes, adj, start, ascendancy_start, roots, owner=None, member=None):
         self.nodes, self.adj, self.start = nodes, adj, start
@@ -248,7 +251,7 @@ def check(tree: TreeIndex, allocated, mode, character=None, ascendancy=None) -> 
         return reasons
     free = {tree.start[character]} | ({tree.ascendancy_start[ascendancy]} if ascendancy is not None else set())
     mine = set(allocated)
-    seen, stack = set(), [tree.start[character]]
+    seen, stack = set(), [tree.start[character], *tree.extra_starts]
     while stack:
         node = stack.pop()
         if node in seen:
@@ -256,4 +259,4 @@ def check(tree: TreeIndex, allocated, mode, character=None, ascendancy=None) -> 
         seen.add(node)
         stack += [n for n in tree.adj.get(node, ()) if n not in seen and (n in free or (n in mine and n not in tree.roots))]
     return [f"passive node {g} is not connected to the {character} start" for g in sorted(mine - seen)
-            if g not in free and not tree.detached(g)]
+            if g not in free and g not in tree.loose and not tree.detached(g)]

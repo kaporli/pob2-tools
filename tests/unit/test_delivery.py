@@ -125,6 +125,12 @@ def test_pierce_chain_and_fork_raise_the_targets_up_to_the_layout():
     assert blocked["expected"]["forks"] == 0 and blocked["consumed"] == () and "cannot fork" in blocked["skipped"][0][-1]
 
 
+def test_the_arrow_pierce_counts_of_a_build_add_one_target_in_all():
+    inp = model.read_stats(SNAP, rows(("arrow_base_number_of_targets_to_pierce", 1), ("arrow_base_number_of_targets_to_pierce", 2),
+                                      ("projectile_base_number_of_targets_to_pierce", 2)), ("Attack", "Bow", "Projectile"))
+    assert inp.sums["pierce"] == 3 and len(inp.feeds) == 3
+
+
 def test_a_cannot_chain_flag_stops_the_mod_chains_too():
     g = geo({"base_number_of_projectiles": 1}, flags=("base_projectiles_cannot_chain",))
     out = run(g, ("number_of_chains", 2), ("base_additional_chain_chance_%", 50))

@@ -1,0 +1,67 @@
+{
+ "claimed_numbers": {
+  "BarragePlayer empower_barrage_base_number_of_barrage_repeats": true,
+  "BarragePlayer empower_barrage_cooldown_%_of_attack_time": true,
+  "BarragePlayer empower_barrage_damage_-%_final_with_repeated_projectiles": true,
+  "EternalManaTempestPlayer non_skill_base_all_damage_%_to_gain_as_lightning_with_spells_from_buff": true,
+  "IceTippedArrowsPlayer shearing_bolts_non_skill_base_physical_damage_%_to_convert_to_cold": true,
+  "IceTippedArrowsPlayer shearing_bolts_number_of_empowered_attacks": true,
+  "ManaTempestPlayer non_skill_base_all_damage_%_to_gain_as_lightning_with_spells_from_buff": true,
+  "MantraOfDestructionPlayer active_skill_required_number_of_combo_stacks": true,
+  "MantraOfDestructionPlayer mantra_of_destruction_grant_all_damage_%_to_gain_as_chaos_with_attacks": true,
+  "MantraOfDestructionPlayer skill_empowers_next_x_melee_attacks": true,
+  "UnleashPlayer staff_unleash_cooldown_%_of_cast_time": true,
+  "UnleashPlayer staff_unleash_number_of_seals_for_next_skill": true
+ },
+ "rules": {
+  "BarragePlayer": {
+   "community_dps": 20.089285714285715,
+   "declared": false,
+   "dps": 20.272653482880756,
+   "empowered_share": 0.1786901774030933,
+   "source": "LightningArrowPlayer",
+   "worth_a_use": true
+  },
+  "EternalManaTempestPlayer": {
+   "community_dps": 176.7357142857143,
+   "declared": true,
+   "dps": 245.66264285714286,
+   "empowered_share": 0.5,
+   "source": "SparkPlayer",
+   "worth_a_use": true
+  },
+  "IceTippedArrowsPlayer": {
+   "community_dps": 20.089285714285715,
+   "declared": false,
+   "dps": 19.901973026973028,
+   "empowered_share": 0.29455445544554454,
+   "source": "LightningArrowPlayer",
+   "worth_a_use": false
+  },
+  "ManaTempestPlayer": {
+   "community_dps": 176.7357142857143,
+   "declared": true,
+   "dps": 245.66264285714286,
+   "empowered_share": 0.5,
+   "source": "SparkPlayer",
+   "worth_a_use": true
+  },
+  "MantraOfDestructionPlayer": {
+   "community_dps": 32.56916666666667,
+   "declared": false,
+   "dps": 31.27475106837607,
+   "empowered_share": 0.125,
+   "source": "IceStrikePlayer",
+   "worth_a_use": false
+  },
+  "UnleashPlayer": {
+   "community_dps": 176.7357142857143,
+   "declared": false,
+   "dps": 189.41434313985334,
+   "empowered_share": 0.09635237439779766,
+   "source": "SparkPlayer",
+   "worth_a_use": true
+  }
+ },
+ "snapshot": "2f06f96b230e37e7c87e621e9054810959ddd207049ce07cb898f7a7e1283a53"
+}

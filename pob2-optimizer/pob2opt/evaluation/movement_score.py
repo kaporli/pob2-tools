@@ -10,7 +10,7 @@ from fractions import Fraction
 
 from ..catalog import armour_bases
 from ..catalog import movement as catalog
-from ..combat import action_speed
+from ..combat import action_speed, action_timing
 from ..combat import movement as model
 from ..combat import skill_timing_mods as timing
 from ..domain.identity import content_hash
@@ -205,7 +205,7 @@ def _travel_damage(scorer, build, enemy, sc, use_s):
     supports. The last use of a leg lands one: each hit after the first takes another one."""
     if not sc.charge_hits and sc.charge_delivery is None:
         return Fraction(0), 0.0, {"charge_hits": 0}
-    other = replace(build, skill=sc.skill[0], skill_level=sc.skill[1], supports=(), part=1)
+    other = replace(build, skill=sc.skill[0], skill_level=sc.skill[1], supports=(), part=1, level_final=False)
     if sc.charge_delivery is not None:
         got = scorer.score_delivery(other, enemy, sc.charge_delivery)
         if got.status != "scored":
@@ -232,6 +232,9 @@ class _Run:
         self.window = self.recently if by_leg else 0.0
         self.tags = scorer.replay.skill_tags(build.skill)
         self.travel_tags = scorer.replay.skill_tags(sc.skill[0]) if sc.skill else frozenset()
+        self.own_rows = ()  # the travel skill's own timing stats, with the action stats snapshot
+        if scorer.actions is not None and sc.skill:
+            self.own_rows = tuple(scorer._action_rows(replace(build, skill=sc.skill[0], skill_level=sc.skill[1], supports=(), part=1), ()))
 
     def _extras(self):
         """(increase, uptime) of the buff skills and the form."""
@@ -334,9 +337,12 @@ class _Run:
             moving = self.pace(got, stats[key]).time(start, sc.leg_units)
             return max(least, start + moving) + self.after / rate, {"base_units_per_s": stats[key], "minimum_channel_s": least}
         cooldown, stored = entry["uses"][str(level)]
-        mods = timing.read(rows, self.travel_tags, "Attack" in self.travel_tags, self.probe.get("flags", ()))
-        cd = cooldown / 1000 / (timing.recovery_pct(mods) / 100)
-        stored = max(1, stored) + mods["uses_added"]
+        mods = action_timing.read((*rows, *self.own_rows), self.travel_tags, "Attack" in self.travel_tags, action_timing.Scenario())
+        if mods["recovery_percent"] <= 0:
+            raise ValueError("cooldown recovery leaves no positive percent")
+        timed = action_timing.Rules(mods["add_ms"], mods["unique_ms"], mods["added"], mods["multiply"]).row(
+            {"cooldown_us": cooldown * 1000, "stored_uses": stored})
+        cd, stored = timed["cooldown_us"] / 1e4 / mods["recovery_percent"], max(1, timed["stored_uses"])
         if sc.mode == "leap":
             units, lasts = self.leap
 
@@ -421,7 +427,7 @@ def score_movement(scorer, build, enemy, sc) -> MovementScore:
 
     # a stat counts as read when the route without it has another score
     consumed, skipped = [], []
-    for stat in dict.fromkeys(st for _, st, v in rows if v and (st in catalog.VOCAB or timing.VOCAB.get(st) in timing.SCORED_KINDS)):
+    for stat in dict.fromkeys(st for _, st, v in rows if v and (st in catalog.VOCAB or st in action_timing.SCORED)):
         try:
             changed = run([r for r in rows if r[1] != stat])[0]["route_dps"] != numbers["route_dps"]
         except ValueError:  # without it the build cannot move

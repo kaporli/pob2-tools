@@ -75,12 +75,16 @@ class Inputs:
     skipped: list = field(default_factory=list)
 
 
+ARROW_PIERCE = frozenset({"arrow_base_number_of_targets_to_pierce"})
+
+
 def read_stats(snapshot, rows, types, flags=frozenset()):
     """Inputs of raw rows [(source, stat id, value)] for a skill with the client types `types` and the geometry flags `flags` of its
     part. A stat out of its scope, on a skill that is not a projectile (projectile roles), whose projectile count is not modified,
     that cannot chain (type or flag) or cannot fork is skipped with why."""
     vocab = snapshot["stats"]
     inp = Inputs()
+    arrows = 0
     for source, stat, value in rows:
         entry = vocab.get(stat)
         if entry is None:
@@ -103,8 +107,13 @@ def read_stats(snapshot, rows, types, flags=frozenset()):
         elif type(value) is not int:
             inp.skipped.append((*row, "value is not an integer"))
         else:
-            inp.sums[role] += value
+            if stat in ARROW_PIERCE:
+                arrows += value
+            else:
+                inp.sums[role] += value
             inp.feeds[row] = role
+    if arrows:
+        inp.sums["pierce"] += 1  # the arrow pierce counts of a build give one target in all (0x27b61b0)
     return inp
 
 

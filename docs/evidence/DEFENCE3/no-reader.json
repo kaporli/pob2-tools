@@ -1,0 +1,218 @@
+{
+ "functions_scanned": 162671,
+ "stats": {
+  "chaos_damage_from_hits_%_taken_as_random_element": {
+   "code": 0,
+   "constants": 0,
+   "index": 25113,
+   "name_in_exe": false,
+   "tables": {
+    "Affinities": 1,
+    "ModType": 1,
+    "Mods": 1,
+    "SoulCoreStats": 1
+   }
+  },
+  "chaos_damage_taken_+": {
+   "code": 0,
+   "constants": 0,
+   "index": 1991,
+   "name_in_exe": false,
+   "tables": {
+    "ModType": 1,
+    "Mods": 1
+   }
+  },
+  "chaos_damage_to_return_to_melee_attacker": {
+   "code": 0,
+   "constants": 0,
+   "index": 3372,
+   "name_in_exe": false,
+   "tables": {
+    "ModType": 1,
+    "Mods": 2
+   }
+  },
+  "cold_damage_to_return_to_melee_attacker": {
+   "code": 0,
+   "constants": 0,
+   "index": 3369,
+   "name_in_exe": false,
+   "tables": {
+    "ModType": 1,
+    "Mods": 3
+   }
+  },
+  "deal_thorns_damage_on_melee_crit": {
+   "code": 0,
+   "constants": 0,
+   "index": 26107,
+   "name_in_exe": false,
+   "tables": {
+    "ModType": 1,
+    "Mods": 1
+   }
+  },
+  "fire_damage_taken_+": {
+   "code": 3,
+   "constants": 3,
+   "index": 1163,
+   "name_in_exe": false,
+   "tables": {
+    "BuffDefinitions": 1,
+    "ModType": 1,
+    "Mods": 1
+   }
+  },
+  "fire_damage_to_return_to_melee_attacker": {
+   "code": 7,
+   "constants": 2,
+   "index": 3370,
+   "name_in_exe": false,
+   "tables": {
+    "ModType": 1,
+    "Mods": 1
+   }
+  },
+  "has_alternating_damage_taken_+%_final": {
+   "code": 0,
+   "constants": 0,
+   "index": 28503,
+   "name_in_exe": false,
+   "tables": {
+    "ModType": 1,
+    "Mods": 1,
+    "PreloadFromStats": 1,
+    "SoulCoreStats": 1
+   }
+  },
+  "maximum_lightning_damage_to_return_to_melee_attacker": {
+   "code": 5,
+   "constants": 0,
+   "index": 788,
+   "name_in_exe": false,
+   "tables": {
+    "ModType": 1,
+    "Mods": 3
+   }
+  },
+  "maximum_physical_damage_to_return_to_melee_attacker": {
+   "code": 2,
+   "constants": 0,
+   "index": 785,
+   "name_in_exe": false,
+   "tables": {
+    "ModType": 1,
+    "Mods": 1
+   }
+  },
+  "melee_damage_taken_+%": {
+   "code": 1,
+   "constants": 1,
+   "index": 1348,
+   "name_in_exe": false,
+   "tables": {
+    "BuffDefinitions": 1,
+    "CharacterPanelStats": 1,
+    "ModType": 1,
+    "Mods": 3
+   }
+  },
+  "minimum_lightning_damage_to_return_to_melee_attacker": {
+   "code": 2,
+   "constants": 0,
+   "index": 793,
+   "name_in_exe": false,
+   "tables": {
+    "ModType": 1,
+    "Mods": 3
+   }
+  },
+  "minimum_physical_damage_to_return_to_melee_attacker": {
+   "code": 3,
+   "constants": 0,
+   "index": 790,
+   "name_in_exe": false,
+   "tables": {
+    "ModType": 1,
+    "Mods": 1
+   }
+  },
+  "physical_attack_damage_taken_+": {
+   "code": 3,
+   "constants": 0,
+   "index": 857,
+   "name_in_exe": false,
+   "tables": {
+    "ModType": 2,
+    "Mods": 12,
+    "SoulCoreStats": 1
+   }
+  },
+  "physical_damage_from_hits_%_taken_as_random_element": {
+   "code": 0,
+   "constants": 0,
+   "index": 7839,
+   "name_in_exe": false,
+   "tables": {
+    "Affinities": 1,
+    "CharacterPanelStats": 1,
+    "ModType": 1,
+    "Mods": 1,
+    "PassiveSkills": 1
+   }
+  },
+  "physical_damage_to_return_to_melee_attacker": {
+   "code": 0,
+   "constants": 1,
+   "index": 3368,
+   "name_in_exe": false,
+   "tables": {
+    "ModType": 1,
+    "Mods": 20
+   }
+  },
+  "physical_ranged_attack_damage_taken_+": {
+   "code": 3,
+   "constants": 0,
+   "index": 858,
+   "name_in_exe": false,
+   "tables": {
+    "ModType": 1,
+    "Mods": 3
+   }
+  },
+  "projectile_damage_taken_+%": {
+   "code": 3,
+   "constants": 0,
+   "index": 757,
+   "name_in_exe": false,
+   "tables": {
+    "CharacterPanelStats": 1,
+    "ModType": 1,
+    "Mods": 1,
+    "SoulCoreStats": 1
+   }
+  },
+  "thorns_damage_has_%_chance_to_ignore_armour": {
+   "code": 0,
+   "constants": 0,
+   "index": 20514,
+   "name_in_exe": false,
+   "tables": {
+    "PassiveSkills": 3
+   }
+  },
+  "thorns_proc_off_any_hit": {
+   "code": 0,
+   "constants": 0,
+   "index": 19772,
+   "name_in_exe": false,
+   "tables": {
+    "CharacterPanelStats": 1,
+    "ModType": 1,
+    "Mods": 1
+   }
+  }
+ }
+}

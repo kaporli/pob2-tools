@@ -36,12 +36,12 @@
  },
  "rows": {
   "all_ailments_dot_withered": {
-   "ailment_dps": "177921137379117068362391/606075500000000000000",
+   "ailment_dps": "1459628432085177/6250000000000",
    "ailments": {
     "bleed": {
      "chance_per_hit": "19/100",
      "concurrent": "19/15",
-     "dps": "28321239005409861/170000000000000",
+     "dps": "32296287639717/250000000000",
      "duration_s": "8",
      "enemy_multiplier": "6/5",
      "max_stacks": 1,
@@ -55,7 +55,7 @@
     "ignite": {
      "chance_per_hit": "270389/17112720",
      "concurrent": "11085949/136901760",
-     "dps": "168656314808219/18253568000000",
+     "dps": "11222159074539/1250000000000",
      "duration_s": "123/20",
      "enemy_multiplier": "6/5",
      "max_stacks": 1,
@@ -66,7 +66,7 @@
     "poison": {
      "chance_per_hit": "19/50",
      "concurrent": "19/15",
-     "dps": "500341889095574211/4250000000000000",
+     "dps": "596110445719557/6250000000000",
      "duration_s": "4",
      "enemy_multiplier": "6/5",
      "max_stacks": 1,
@@ -172,7 +172,7 @@
     "stock_growth_per_second": "939/20"
    },
    "decay_dps": "0",
-   "digest": "b83c5a0297e20ee5e13c0ba992c4781690eb4b69986cc61485f82bdba46866fb",
+   "digest": "10945e55a2dae327bd33dfc031194ca9d777d99da8478f592aaf52be49ea27d2",
    "dot_dps": "3381/25",
    "dots": [
     {
@@ -183,7 +183,7 @@
      "type": "chaos"
     }
    ],
-   "dps": "1453493210911413705087173/1818226500000000000000",
+   "dps": "13863365765005531/18750000000000",
    "hit_dps": "71155/192",
    "moved": [
     [
@@ -238,12 +238,12 @@
    "status": "scored"
   },
   "decay": {
-   "ailment_dps": "168656314808219/21904281600000",
+   "ailment_dps": "3740719691513/500000000000",
    "ailments": {
     "ignite": {
      "chance_per_hit": "270389/17112720",
      "concurrent": "11085949/136901760",
-     "dps": "168656314808219/21904281600000",
+     "dps": "3740719691513/500000000000",
      "duration_s": "123/20",
      "enemy_multiplier": "1",
      "max_stacks": 1,
@@ -331,7 +331,7 @@
     "stock_growth_per_second": "0"
    },
    "decay_dps": "18980007/711500",
-   "digest": "95f4377040e8f21dd6931db5d5833691f8dcc892703869fe1f6738c3aef2bfe5",
+   "digest": "e3cf3be464af038e37f3d93aa8d32ea6bc54460978d9b3ef4488316800b674c2",
    "dot_dps": "11699/60",
    "dots": [
     {
@@ -349,7 +349,7 @@
      "type": "chaos"
     }
    ],
-   "dps": "6233522522570252679/10389930905600000",
+   "dps": "1280144554925568997/2134500000000000",
    "hit_dps": "71155/192",
    "moved": [
     [
@@ -413,12 +413,12 @@
    "dps": "71155/192"
   },
   "ignite_from_nodes": {
-   "ailment_dps": "168656314808219/21904281600000",
+   "ailment_dps": "3740719691513/500000000000",
    "ailments": {
     "ignite": {
      "chance_per_hit": "270389/17112720",
      "concurrent": "11085949/136901760",
-     "dps": "168656314808219/21904281600000",
+     "dps": "3740719691513/500000000000",
      "duration_s": "123/20",
      "enemy_multiplier": "1",
      "max_stacks": 1,
@@ -463,10 +463,10 @@
    "coverage_before": "1/8",
    "decay": null,
    "decay_dps": "0",
-   "digest": "592703fdee869dbb3694cdc9d7dfd402f609844f26db79184c3ccd9a70c31eea",
+   "digest": "aa228b46dc2976b232c35a7b59ff008649b29aaed05d77f07e8e7f3bd3bd90b7",
    "dot_dps": "0",
    "dots": [],
-   "dps": "8286360258808219/21904281600000",
+   "dps": "567120596574539/1500000000000",
    "hit_dps": "71155/192",
    "moved": [
     [

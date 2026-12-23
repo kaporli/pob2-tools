@@ -286,31 +286,13 @@ def _self_ailment(name, facts, rates, window_s):
     snap = facts.elemental
     if snap is None or not facts.taken or not (facts.survival or {}).get("life") or not kw or "player_durations" not in kw:
         return 0.0, "no source", {"note": "needs the elemental ailments snapshot, the enemy hit and the player's life"}
-    from fractions import Fraction
-    from . import ailments, elemental
-    life = facts.survival["life"]
-    thr = Fraction(life * kw["player_threshold_life_share"] * max(0.0, 1 + facts.stat_totals.get("ailment_threshold_+%", 0) / 100))
-    n = len(snap["ailment_threshold"])
-    c = dict(snap["constants"])
-    c["BaseChillDuration"] = kw["player_durations"]["chill"]
-    c["FreezeDuration"] = kw["player_durations"]["freeze"]
-    mine = {**snap, "ailment_threshold": [thr] * n, "poise_threshold": [thr] * n, "constants": c}
-    ranges = tuple((t, Fraction(v), Fraction(v)) for t, v in facts.taken.items())
-    hit = ailments.HitInput(ranges, Fraction(1), Fraction(0), Fraction(1), Fraction(hit_rate))
-    inp = elemental.read_stats([])
-    esc = elemental.Scenario(enemy_level=1)
-    try:
-        if name == "chill":
-            r = elemental.chill(mine, inp, hit, esc)
-            u = float(r["uptime"]) if r.get("applies") else 0.0
-        else:
-            r = elemental.freeze(mine, inp, hit, esc, Fraction(0))
-            u = float(r["downtime"]) if r.get("applies") else 0.0
-    except ValueError as exc:
-        return 0.0, "no source", {"note": str(exc)}
-    avoid = min(100, facts.stat_totals.get(f"base_avoid_{name}_%", 0))
-    return u * (1 - avoid / 100), "sources", {"threshold": float(thr), "duration_s": kw["player_durations"][name],
-                                              "note": "elemental model (combat.elemental) with the player's Ailment Threshold and durations"}
+    from . import elemental_taken
+    surv = facts.survival
+    inp = elemental_taken.read_stats([("build", stat, value) for stat, value in facts.stat_totals.items()])
+    got = elemental_taken.taken(snap, inp, surv["life"], surv.get("energy_shield") or 0, facts.taken, hit_rate)[name]
+    u = float(got.get("uptime" if name == "chill" else "share", 0)) if got["applies"] else 0.0
+    return u, "sources", {"duration_s": float(got["duration_s"]), **({"reason": got["reason"]} if got["reason"] else {}),
+                          "note": "elemental model (combat.elemental_taken): the player's thresholds, durations and avoidance"}
 
 
 def _es_recharge(info, facts, scenario):
