@@ -25,24 +25,25 @@ of m gems", with both numbers read from the record.
 ## What the client run shows
 
 - Gems: 715 active and meta gems, 64 of them left out because a player cannot get them (`left_out`; rule in `scripts/gem_reach_facts.py`).
-  A level moves the score of 169 of the other 651 (150 as the main skill, 13 deployed, 6 as a buff skill). The rest is mostly refused by the
+  A level moves the score of 168 of the other 651 (150 as the main skill, 12 deployed, 6 as a buff skill). The rest is mostly refused by the
   hit model (`why`). Only stat sets that deal damage are scored.
 - Level and support count stats: 37 of 60 move the score from a real source. For the others `sources` says why: no source in the snapshots, or no
   gem they reach is scored as a main skill.
 - Level supports: all 10 that only carry level and quality stats move the score of a gem they fit.
 - Grants (skill per source): nodes 1 modeled, 98 not scored; base items 18 modeled, 1 deployed, 94 not scored; item mods 1 modeled, 17 declared, 1 deployed, 153 not scored. "declared" needs the level
   the item states.
-- Quality: the score reads 6 of 259 quality stats.
+- Quality: the score reads 6 of 258 quality stats, on 9 of the 521 gem and stat pairs. The rest has no reader, or its gem is not scored.
 
 ## Coverage
 
-Both sides from one cached collection. "Before" is `scripts/coverage_map.py` of main a8e3c37; it gives main's recorded number.
+Both sides from one cached collection. "Before" is `scripts/coverage_map.py` of the base with #404 and the PRs before it (d3b09af3). The support
+limits decide whether a build is accepted, so they add no units. The collection has no conversion support list (#403): those units count as missing on both sides.
 
 | | Units | Before | After |
 |---|---|---|---|
-| overall | 28867 | 10277 modeled + 660 declared (35.60%, 37.89% with declared) | 10289 + 674 (35.64%, 37.98%) |
-| skill gem levels and support slots | 255 | 1 (0.39%) | 1, 253 partial, 1 missing (0.39%) |
-| granted skills and slots | 439 | 15 (3.42%) | 16 + 14 declared, 1 partial, 408 missing (3.64%, 6.83%) |
+| overall | 28867 | 11533 modeled + 816 declared (39.95%, 42.78% with declared) | the same |
+| skill gem levels and support slots | 255 | 1 modeled, 253 partial, 1 missing (0.39%) | the same |
+| granted skills and slots | 436 | 16 modeled + 14 declared, 1 partial, 405 missing (3.67%, 6.88%) | the same |
 
 ## Searches without a result
 
