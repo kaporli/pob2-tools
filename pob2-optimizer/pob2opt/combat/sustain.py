@@ -186,8 +186,8 @@ def terms(raw, weight):
 def vampiric_share(rows, strike, uses_per_s):
     """The share of a skill's uses that are vampirically boosted (client function 0x1d7e490): only a Strike skill is; every use with the plain
     stat, else one use once the milliseconds of the stat have passed since the last one. The client marks the use, so all its hits are
-    boosted. A timer is a buff on the character (0x1d77e30) and nothing there asks which hand strikes: `uses_per_s` counts the uses of both.
-    Several timers: the largest share, a floor (the client keeps one timer per stat, they are not added here)."""
+    boosted. A timer is a buff on the character (0x1d77e30): `uses_per_s` counts the uses of both hands. **Model choices**: a weapon's stat
+    counts for both hands, and of several timers the largest share, a floor (the client keeps one timer per stat)."""
     share = 0.0
     for stat, _, value in rows if strike else ():
         if "once_every" not in stat:

@@ -68,8 +68,9 @@ The client files and the parts of the executable read here do not settle these.
    was blocked. The hit has to declare its source to be blocked (`Defences.block`); the stats `block.md` reads (gains on block) are other stats.
 15. Life leeched per spell cast is one more instance of Life leech: over time the larger of it and the hits' leech recovers.
 16. A vampiric boost changes the leech only; its more Physical Damage is not in the hit. The client marks the use of the skill, so a boost covers all its hits.
-   A timer ("once every x seconds") is a buff on the character, one per stat (0x1d77e30, asked at 0x1d7e490), and the check does not ask which hand strikes:
-   it counts the uses of both hands, whichever weapon has the stat. The uses are taken as exactly regular: every n-th is boosted, n = the timer x the use rate
+   A timer ("once every x seconds") is a buff on the character, one per stat (0x1d77e30, asked at 0x1d7e490), so it counts
+   the uses of both hands. Whichever weapon has the stat, it counts for both: the check compares no hand, but whether the stats it reads (0x1c175b0) are already
+   those of the striking hand is not settled. The uses are taken as exactly regular: every n-th is boosted, n = the timer x the use rate
    rounded up. Each hand gets the same share. With several timers the largest share counts, a floor: the client keeps them apart.
 17. A channelling skill that is scored is channelled the whole time.
 18. The skill's Life and Energy Shield cost comes off the net rates of the timeline, after everything above ([skill timing](skill-timing.md#life-and-energy-shield-paid)).
@@ -83,11 +84,13 @@ Recovery that arrives on a full pool is lost, and a timer waits for a whole use.
   * The verdict of a build with Life only and other recovery that is constant and not below 0 never turns from "survives" to "dies" by it. After a hit on a full
     pool the Life that the j-th hit finds is M - j x hit + j x other recovery + leech x (seconds with leech so far), and those seconds are the same for every
     amount. More leech finds more Life at each j, so it is full again no later and dies no earlier. Tested on 3000 random fights (fixed seed).
-  * Two cases remain that are the client's rule alone, shown with the enemy's hits at 1, 2, 3 s and the build's own half a second after each. Energy Shield leech
-    with Life behind it: 100 Life, 100 Energy Shield, 100 a hit. 99 per second is never full again: 50.5 Life lost at the second hit, then 1 per hit, dead at
-    52 s. 101 fills the pool before every second hit, which removes the leech: 49.5 Life lost at each hit between, dead at 6 s. Life leech beside a net Life cost:
-    100 Life, 45 a hit, 40 Life paid per second. 39 finds 99, 53 and 7 Life, dead at the third hit; 41 is full at the first hit and finds 35.5, dead at the
-    second. The size of the fall depends on when the own hits land, which the timeline takes as the mean. Recoup, Guard and the recharge are not in the proof.
+  * Two cases remain, by the client's rule alone. By hand, with the enemy's hits at 1, 2, 3 s, the build's own at 0.5, 1.5, 2.5 s and leech from an own hit
+    until the pool is full. Energy Shield leech with Life behind it: 100 Life, 100 Energy Shield, 100 a hit. 99 per second is never full again: 50.5 Life lost at
+    the second hit, then 1 per hit, dead at the 52nd. 101 fills the pool before every second hit: 49.5 Life lost at each hit between, dead at the sixth. Life
+    leech beside a Life cost: 100 Life, 45 a hit, 40 Life paid per second. 79 finds 99.5 Life at the first hit and 6 less at each later one, dead at the 11th.
+    81 is full just before the first hit and has no leech for half a second after it: it finds 99.5, 55, 51, 47 and 43, dead at the fifth.
+  * The timeline has the same rule with the mean time to the next own hit and with leech running at the start, so its falls lie at other amounts (that cost: 39
+    dies at the third hit, 41 at the second). Recoup, Guard and the recharge are not in the proof.
 * Use rate, with a vampiric timer (choice 16): 1.00 use per second boosts every use of a 1000 ms timer, 1.01 every second one, 0.505 per second. It is a step of the
   client only when the uses come exactly regularly; the count is never above one boost per timer.
 * Damage taken from Mana first. 1000 Life, 400 Mana, a hit of 200 per second: without Life recovery the build dies at 7 s with 25%, 50% and 100%. With 100

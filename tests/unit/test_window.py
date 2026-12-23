@@ -189,12 +189,37 @@ def test_the_pools_reported_are_those_at_the_end_of_the_window():
         assert got["survives"] and got["life_left"] == pytest.approx(814.5)
 
 
-def test_where_a_full_pool_removes_leech_more_of_it_can_kill_by_hand():
-    """The client's rule alone: each number follows from hits and own hits at fixed times, no window and no average. The enemy hits at 1, 2, 3 s,
-    the build half a second after each, and a hit on a full pool meets no leech before the build's own next hit."""
+def by_events(leeched, damage, life, shield=0.0, paid=0.0):
+    """The second of death with the client's rule and nothing averaged: the build hits at 0.5, 1.5, .. s and the enemy at 1, 2, .. s; leech runs
+    from an own hit on a pool that is not full until the pool is full. The pool is the Energy Shield, else Life, which pays `paid` per second."""
+    top = pool = shield or life
+    runs = False
+    for second in range(1, 1000):
+        for own_hit in (False, True):
+            runs = runs or own_hit and pool < top
+            grown = pool + 0.5 * ((leeched if runs else 0.0) - paid)
+            if runs and grown >= top:  # full after `filled` seconds, then only the cost
+                filled = (top - pool) / (leeched - paid)
+                grown, runs = top - paid * (0.5 - filled), False
+            pool = grown
+        pool -= damage
+        if shield and pool < 0:
+            life, pool = life + pool, 0.0
+        if (life if shield else pool) <= 0:
+            return second
+
+
+def test_where_a_full_pool_removes_leech_more_of_it_can_kill_by_the_rule_alone():
     # Energy Shield leech, 100 Life behind 100 Energy Shield, 100 a hit. 99 per second: 49.5 at the second hit, 99 at each later one, never full:
-    # 50.5 Life lost, then 1 per hit: the 52nd hit kills. 101: 50.5 at the second hit, full at the third, which removes the leech: 49.5 Life lost at
-    # every second hit, dead at the sixth.
+    # 50.5 Life lost, then 1 per hit: the 52nd hit kills. 101: 50.5 at the second hit, full at the third: 49.5 Life lost at every second hit
+    assert [by_events(x, 100.0, 100.0, 100.0) for x in (99.0, 101.0)] == [52, 6]
+    # Life leech beside 40 Life paid per second, 100 Life, 45 a hit. 79 finds 99.5 at the first hit and 6 less at each later one. 81 is full just
+    # before the first hit, so half a second without leech follows it: 99.5, 55, 51, 47 and 43
+    assert [by_events(x, 45.0, 100.0, paid=40.0) for x in (79.0, 81.0)] == [11, 5]
+
+
+def test_the_timeline_keeps_that_rule_with_the_mean_time_to_the_next_own_hit():
+    """Leech runs from the start, and a hit on a full pool meets none for half an interval of the build."""
     pools = incoming.Defences(100, 100, 0, 0, ())
     died = [sustain.survives(pools, foe(100.0), RULES, 1000.0, leeching(rate, 0.5, "energy_shield"))["died_at_s"] for rate in (99.0, 101.0)]
     assert died == [pytest.approx(52), pytest.approx(6)]
