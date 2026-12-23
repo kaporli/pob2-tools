@@ -1,4 +1,4 @@
-"""What the client says about the tiers of a MonsterResistances row (#330). Static and read only.
+"""What the client says about the four values of a MonsterResistances cell and the rarity of a monster (#330, #388). Static and read only.
 
     python scripts/monster_resistance_tiers.py --dump <client dump>/tables [--exe <PathOfExileSteam.exe>] [--json FILE]
 
@@ -6,7 +6,13 @@ A row holds per element four pairs of lists: values, and one level per value (`p
 levels is the column the schema calls Fire5, so there are four tiers, not five. The rest is the search for what selects a tier: columns of any
 table that name the table or a resistance tier, stat ids that do, strings of the executable, and the functions that load a base resistance
 stat (`exe_stat_loads`; read by hand: 0x22d1960 and 0x2ac1af0 set one, 0x271f1b0 adds them up, and none was seen to take a cell of the table).
-None names a tier (Steam build 27491293), so `combat.minions.RESISTANCE_TIER` is a choice. `differ` counts the monsters whose tiers hold different values.
+None names a tier (Steam build 27491293). `differ` counts the monsters whose tiers hold different values.
+
+Of the decompiled functions that use the row size 0x208 only the loader 0x2990da0 concerns this table, and no function was seen to read a
+value with a list of levels. So two things in `catalog.monster_resistances` are choices: the tiers are the rarities, and a value between two
+levels is on a line. What speaks for the first: the client's Rarity table has the same four, in the order of the stat `monster_rarity`
+(`rarity_mods`), and 0x2820b10 picks one of four stats by it. For a monster no table states a rarity: `varieties_with_a_rarity` lists those
+whose modifiers do (none).
 """
 from __future__ import annotations
 
@@ -17,11 +23,14 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1] / "pob2-optimizer")]
 import exe_stat_loads  # noqa: E402
 
+from pob2opt.catalog import monster_resistances  # noqa: E402
+
 BASE_STAT = "base_chaos_damage_resistance_%"  # the elemental ones have an index too small to tell a load from another constant
-ELEMENTS, TIERS, WIDTH = ("Fire", "Cold", "Lightning", "Chaos"), 4, 8  # columns of an element after Id: four pairs
+ELEMENTS, TIERS, WIDTH = monster_resistances.ELEMENTS, len(monster_resistances.RARITIES), 8  # columns of an element after Id: four pairs
+RARITY_STATS = ("monster_rarity", "summoned_monster_rarity")
 
 
 def rows(path):
@@ -45,6 +54,23 @@ def first_values(table, wanted):
     return [(e, [sum((pairs(table[i])[e][k][0] or [0])[0] for i in wanted) for k in range(TIERS)]) for e in ELEMENTS]
 
 
+def rarity_mods(names, mods):
+    """{mod id: {rarity stat: value}} of the modifiers that state a rarity."""
+    out = {}
+    for r in mods:
+        cell = dict(zip(names, r))
+        found = {cell[f"Stat{n}"]["id"]: cell[f"Stat{n}Value"][0] for n in range(1, 9) if (cell[f"Stat{n}"] or {}).get("id") in RARITY_STATS}
+        if found:
+            out[cell["Id"]] = found
+    return out
+
+
+def carriers(names, varieties, mods):
+    """The varieties that refer to one of `mods` in any column."""
+    refers = lambda v: any(map(refers, v)) if isinstance(v, list) else isinstance(v, dict) and v.get("id") in mods  # noqa: E731
+    return [r[names.index("Id")] for r in varieties if refers(r)]
+
+
 def search(dump, exe=None):
     names, table = rows(dump / "MonsterResistances.jsonl")
     th, types = rows(dump / "MonsterTypes.jsonl")
@@ -64,6 +90,10 @@ def search(dump, exe=None):
     out = {"rows": len(table), "columns": len(names), "pairs_hold": pairs_hold(table),
            "levels": sorted({tuple(lv) for r in table for e in pairs(r).values() for _, lv in e if len(lv) > 1}), "monsters": len(varieties), "differ": dict(differ),
            "resistance_columns": columns, "tier_stats": [s for s in (r[sh.index("Id")] for r in stats) if "resist" in s and re.search("tier|rarity|rank", s)]}
+    mh, mods = rows(dump / "Mods.jsonl")
+    out["rarities"] = [r[0] for r in rows(dump / "Rarity.jsonl")[1]]
+    out["rarity_mods"] = rarity_mods(mh, mods)
+    out["varieties_with_a_rarity"] = carriers(vh, varieties, out["rarity_mods"])
     if exe is not None:
         data = exe.read_bytes()
         out["exe_strings"] = dict(Counter(m.decode() for m in re.findall(rb"[\w:]*(?:MonsterResist|ResistanceTier|resistance_tier)[\w:]*", data)))

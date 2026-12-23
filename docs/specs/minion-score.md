@@ -36,8 +36,8 @@ the player's part.
 `114e8a8cd3e27e51773709c8ffad759b49a94ec5113021b9290487f72887617f`: Character.ot revive times and presence radius, the numbers of eight
 popups, the shade constants, the base damage of the minions' spells, the command skills of each summon gem, the minions without an AI, the timing rows of the minions' own effects and of the command skills, and the minion and duration stats of 40 supports and the ids of all supports.
 
-`catalog.minion_monsters/1` (`catalog/minion_monsters.py`, `docs/evidence/MINION-MONSTERS/snapshot.json`), digest
-`76a3e7d418650782ffacfa17184ed281159ca5af659f22d36453f4b3e677e06f`: the monsters above with their life, defences and own stats, the modifiers a captured monster can keep.
+`catalog.minion_monsters/2` (`catalog/minion_monsters.py`, `docs/evidence/MINION-MONSTERS/snapshot.json`), digest
+`002e41474b8460c8a671ad50cd16d7a5bfa6b1a9046e6ad774c136b738b24911`: the monsters above with their life, defences and own stats, the modifiers a captured monster can keep.
 
 ## Rules read from the executable
 
@@ -130,10 +130,13 @@ Base armour, evasion and the Energy Shield a type takes out of its life: `catalo
 21. The client's text gives totem life modifiers to the ancestral spirits. No function reads the stat that says so, so the modifiers join the minion's life pool, as
     `combat/deployables.py` reads them for a totem. Which of the four spirits comes is drawn with the weights of `TotemDefenderVarieties`: the monster is declared.
 22. Left out of a monster's survival and named in the notes: life leech of its attacks (11 monsters) and chaos damage that does not count double against Energy Shield (4).
-    Energy Shield recharge is not modeled for any minion, so a shield that starts empty stays empty. A resistance row holds four tiers, each a list of values with a list of levels; the snapshots' fifth column is the level list of the
-    fourth. No table, stat or executable string says what selects a tier (`scripts/monster_resistance_tiers.py`). Tier 4 is read, at its first value: the baseline of the enemy
-    workloads (docs/specs/client-values.md). The tiers of 730 of the 1668 monsters that can be chosen differ, and of three player summoned ones
-    (Skyfall, Werewolf Pack, Hatching Elementals): the notes list the four values of each.
+    Energy Shield recharge is not modeled for any minion, so a shield that starts empty stays empty.
+    Resistances are those of the minion's rarity (`minions.rarity`, `catalog.monster_resistances`; that the four values of a row are Normal, Magic, Rare and Unique is a choice too, docs/specs/client-values.md).
+    Rare: a tamed beast and a bound undead. The client's text lets their skills capture a rare monster, and these two skills alone carry `monster_no_life_es_scaling_from_rarity`, which 0x26460a0 reads to
+    leave out the life of a rarity. Normal: every other minion, spectres, the mercenary and the other companions included. No table, modifier or object file states a rarity for a summoned monster
+    (`scripts/monster_resistance_tiers.py`: no variety has a rarity modifier, and `summoned_monster_rarity` is on chest and monster skills). 730 of the 1668 monsters that can be chosen differ over the four
+    values, 109 between normal and rare, and three player summoned ones (Skyfall, Werewolf Pack, Hatching Elementals): the notes list the values of each and which is read.
+    `tame_beast_can_target_unique_beasts` is not read: a unique beast would have the unique values, and the notes say so.
 23. The Dead Ringer's file gives 1000 of each attribute. What its class would add (`starting_attribute_*`) is not in the monster's data: at most about 30 life of more than 2000.
 24. The highest count is the client's limit stat, else what the skill allows (Dead Ringer 1, Demon Magus 1, Skyfall 12, Hatching Elementals 12), else the number one use
     makes. Minions that reserve Spirit also need free Spirit in the build, counted without the supports' multipliers. A higher declared count is refused; a default count without the Spirit is scored with a note. Without the `spirit` snapshot

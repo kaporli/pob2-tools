@@ -23,4 +23,4 @@ No table holds the length of an animation. The Fire Djinn's strike lasts its ani
 The check against Path of Building compares 830 fields of 62 scenarios (weapon attacks, the storm and frost mages' spells, the storm mage's commanded spell, and the
 pools of four spectres and two beasts): 758 are equal, 72 are known
 differences (the armour and evasion ratios of docs/specs/minions.md, and the rounding of the Energy Shield share, where the client drops the fraction, 0x282ad80;
-for the chosen monsters also the resistances: PoB reads tier 1 of the first resistance row of a type; the client's table lists one per element, and the score reads tier 4, a choice).
+for the chosen monsters also the resistances: PoB reads the first resistance row of a type, the client's table lists one per element; both read the normal value of a spectre and the rare one of a beast).

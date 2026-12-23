@@ -140,7 +140,7 @@ def test_archon_passives_are_captured():
 
 
 def test_workload_set_3_uses_the_client_rarity_and_set_2_is_kept():
-    assert w.DEFAULT_SET_VERSION == w.SET_VERSION_3 == "p09-model-workloads/3"
+    assert w.SET_VERSION_3 == "p09-model-workloads/3"
     s2, s3 = w.workload_set(), w.workload_set(w.SET_VERSION_3)
     assert s2["version"] == "p09-model-workloads/2" and s2["set_hash"] != s3["set_hash"]
     assert set(s3["hashes"]) == set(s2["hashes"]) and all(s3["hashes"][k] != s2["hashes"][k] for k in s2["hashes"])

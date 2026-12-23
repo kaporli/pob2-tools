@@ -131,14 +131,16 @@ def test_life_armour_evasion_and_hit_damage_come_from_the_client_tables():
     assert dict(w._hits(OPEN, DATA, bpre, route_of(OPEN, DATA, bpre))[0].hit.damage) == {"physical": float(brow.damage * F(5, 2))}
 
 
-def test_resistances_come_from_the_variety_type_rows_at_the_stated_tier():
+def test_resistances_of_the_frozen_sets_are_the_first_value_of_the_stated_tier():
     pre = w.preset(SPREAD, DATA, RULES)  # a fire resist 5 row, tier 4
     assert dict(pre.enemy.resistances) == {"fire": 15} and w.resistances(SPREAD, DATA)["fire"] == 15
     assert w.resistances(SPREAD.variant("resistance_tier", 1), DATA)["fire"] == 30
     assert dict(w.preset(PHASED, DATA, RULES).enemy.resistances) == {"cold": 30, "lightning": -15}  # a major cold resist and a minor lightning vulnerability
     assert dict(w.preset(OPEN, DATA, RULES).enemy.resistances) == {}
-    with pytest.raises(ValueError, match="tier"):
-        DATA.tables.resistances_of(w.variety(SPREAD, DATA), 6)
+    for wl in w.WORKLOADS_3:  # the unique value at level 0, not at the level of the monster
+        assert w.resistances(wl, DATA) == w.resistances(wl.with_rarity("unique"), DATA) == w.resistances(w.BY_ID[wl.id], DATA)
+    with pytest.raises(ValueError, match="rarity"):
+        DATA.tables.resistances_of(w.variety(SPREAD, DATA), 6, 0)
 
 
 def _select(tables, life, damage, speed, boss, resist, prefix="Metadata/Monsters/"):
@@ -415,3 +417,50 @@ def test_set_3_hashes_are_pinned_and_rarity_changes_life_and_damage():
     assert w.life(normal.with_rarity("rare"), DATA) == w.life(normal, DATA) * 8
     assert w.life(normal.with_rarity("unique"), DATA) == w.life(normal, DATA) * 29
     assert w._multiplier(normal.with_rarity("unique"), DATA) == w._multiplier(normal, DATA) * F(65, 100)
+
+
+HASHES_4 = {
+    "p09-model-clear-dense": "09e752a9a1a5feb5d9bc56008b5d4ad258b725bcad9f820fb38063dff4af50c2",
+    "p09-model-clear-spread": "3c03e82217568c8f64ac9adb10492f3c6ae7e5737fa3e938e3f93d3cb702cd42",
+    "p09-model-boss-open": "f9fb4a7d6c27a668f6d8ef886c6279d118d15c0079ccf53bbc5f056dcff2a470",
+    "p09-model-boss-phased": "554349552b8a5dc7e7fe167a96ebbcdbdd888cde3ce1558218e469c6577e1ec8",
+}
+SPREAD_4, PHASED_4 = w.BY_ID_4["p09-model-clear-spread"], w.BY_ID_4["p09-model-boss-phased"]
+
+
+def _res(wl):
+    return {e: v for e, v in w.resistances(wl, DATA).items() if v}
+
+
+def test_set_4_hashes_are_pinned_and_only_the_resistances_differ_from_set_3():
+    s = w.workload_set(w.SET_VERSION_4)
+    assert s["version"] == w.DEFAULT_SET_VERSION == "p09-model-workloads/4" and s["hashes"] == HASHES_4
+    for wl in w.WORKLOADS_4:
+        new = {"resistance_tier", "resistance_between_levels"}
+        assert {k: v for k, v in wl.assumptions.items() if k not in new} == {k: v for k, v in w.BY_ID_3[wl.id].assumptions.items() if k not in new}
+        assert wl.value("rarity") == "normal" and wl.assumptions["resistance_tier"]["alternatives"] == [4, 3, 1]
+    with pytest.raises(ValueError, match="resistance_between_levels"):
+        w.WorkloadDef("x", "clear", "dense", w.WORKLOADS_3[0].assumptions, w.SET_VERSION_4)
+
+
+def test_set_4_reads_the_resistances_of_the_rarity_at_the_monster_level():
+    assert _res(SPREAD_4) == {"fire": 30} and _res(PHASED_4) == {"cold": 75, "lightning": -30}
+    assert [_res(PHASED_4.with_rarity(r))["cold"] for r in ("magic", "rare", "unique")] == [60, 50, 90]
+    assert _res(PHASED_4.variant("resistance_tier", 3))["cold"] == 50 and _res(PHASED_4.variant("resistance_tier", 4))["cold"] == 90
+    unique = SPREAD_4.with_rarity("unique")
+    assert _res(unique) == _res(unique.variant("resistance_between_levels", "step")) == {"fire": 45}
+    low = unique.variant("monster_level", 75)  # between the levels 64 (20) and 76 (45)
+    assert _res(low) == {"fire": 43} and _res(low.variant("resistance_between_levels", "step")) == {"fire": 20}
+
+
+def test_a_resistance_above_the_monster_maximum_is_capped_in_the_enemy():
+    enemy = w.preset(PHASED_4.with_rarity("unique"), DATA, RULES).enemy
+    assert dict(enemy.resistances) == {"cold": RULES.monster_max_resist, "lightning": -15}
+
+
+def test_every_set_4_workload_and_its_sensitivity_runs():
+    for wl in w.WORKLOADS_4:
+        build = for_workload(wl)
+        assert w.run(wl, build, DATA, RULES)["workload"]["set_version"] == w.SET_VERSION_4
+        rows = w.sensitivity(wl, build, DATA, RULES)
+        assert {"resistance_tier", "resistance_between_levels"} <= {r["key"] for r in rows}

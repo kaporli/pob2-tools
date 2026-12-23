@@ -23,9 +23,10 @@ from dataclasses import dataclass, replace
 
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
-from .minion_stats import ART_TABLES, ELEMENTS, TIERS, VARIETY_MARK, Variety, _one, linked_varieties
+from . import monster_resistances
+from .minion_stats import ART_TABLES, VARIETY_MARK, Variety, _one, linked_varieties
 
-SCHEMA = "catalog.minion_monsters/1"
+SCHEMA = "catalog.minion_monsters/2"  # 2: the resistance rows whole, not the first value of a sum
 ROOT_ID = "Metadata/Monsters/"
 BASE = "metadata/monsters/monster.ot"
 CATEGORIES = ("Beast", "Undead")
@@ -41,7 +42,7 @@ TABLES = (
     ("MonsterVarieties", ("Id", "MonsterType", "LifeMultiplier", "DamageMultiplier", "AttackSpeed", "AttackCrit", "BaseMonsterTypeIndex", "NotSpectre",
                           "MonsterCategory", "Mods", STANCES, "Special_Mods", *EMPTY_COLUMNS)),
     ("MonsterTypes", ("Id", "Armour", "Evasion", "EnergyShieldFromLife", "DamageSpread", "MonsterResistances", "BaseDamageIgnoresAttackSpeed")),
-    ("MonsterResistances", ("Id",) + tuple(f"{e}{i}" for e in ELEMENTS for i in range(1, TIERS + 1))),
+    monster_resistances.TABLE,
     ("MonsterCategories", ("Name",)),
     ("Mods", ("Id", *(f"Stat{n}" for n in range(1, STAT_SLOTS + 1)), *(f"Stat{n}Value" for n in range(1, STAT_SLOTS + 1)))),
     ("SpectreOverrides", ("Monster", "Spectre")),
@@ -181,11 +182,9 @@ def _object(row, files):
 
 
 def _type(t, row):
-    """[armour, evasion, Energy Shield from life, damage spread, damage ignores attack speed, resistances] of a MonsterTypes row."""
+    """[armour, evasion, Energy Shield from life, damage spread, damage ignores attack speed, resistance rows] of a MonsterTypes row."""
     m = t["MonsterTypes"][row]
-    rows = [t["MonsterResistances"][x] for x in m["MonsterResistances"]]  # a cell can hold a range: its first end, as `minion_stats.load`
-    sums = [[sum(c if isinstance(c, int) else c[0] for c in (r[f"{e}{n}"] for r in rows)) for n in range(1, TIERS + 1)] for e in ELEMENTS]
-    return [m["Armour"], m["Evasion"], m["EnergyShieldFromLife"], m["DamageSpread"], int(m["BaseDamageIgnoresAttackSpeed"]), sums]
+    return [m["Armour"], m["Evasion"], m["EnergyShieldFromLife"], m["DamageSpread"], int(m["BaseDamageIgnoresAttackSpeed"]), list(m["MonsterResistances"])]
 
 
 def build(t, files):
@@ -230,7 +229,9 @@ def build(t, files):
     vid = lambda i: rows[i]["Id"].removeprefix(ROOT_ID)  # noqa: E731
     free = {i for i, r in enumerate(rows) if not r["NotSpectre"]}
     mods = {m["Id"]: [[k, v] for k, v in _mod_stats(m, stats)] for m in t["Mods"] if m["Id"].startswith(MOD_PREFIX)}
-    return {"schema": SCHEMA, "types": [json.loads(k) for k in types], "no_object_file": missing, "stances": stances, "own": [kept for _, kept in owns.values()], "monsters": monsters,
+    return {"schema": SCHEMA, "types": [json.loads(k) for k in types],
+            "resistance_columns": list(monster_resistances.COLUMNS), "resistances": [monster_resistances.snapshot_row(r) for r in t["MonsterResistances"]],
+            "no_object_file": missing, "stances": stances, "own": [kept for _, kept in owns.values()], "monsters": monsters,
             "spectre_overrides": [[vid(r["Monster"]), vid(r["Spectre"])] for r in t["SpectreOverrides"]
                                   if r["Spectre"] in free and r["Monster"] is not None and r["Spectre"] != r["Monster"]],
             "totem_defenders": [[vid(r["Monster"]), r["_col1"]] for r in t["TotemDefenderVarieties"]],
@@ -303,11 +304,11 @@ def load(snapshot, digest):
     if not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA or content_hash(snapshot) != digest:
         raise ValueError("invalid or stale minion monsters snapshot")
     varieties, own, categories, free = {}, {}, {}, set()
+    resistances = [monster_resistances.cells([snapshot["resistances"][x] for x in kind[5]]) for kind in snapshot["types"]]
     for tail, ti, life, damage, ms, crit, category, o, usable in snapshot["monsters"]:
-        armour, evasion, shield, spread, ignores, sums = snapshot["types"][ti]
+        armour, evasion, shield, spread, ignores, _ = snapshot["types"][ti]
         key = ROOT_ID + tail if not tail.startswith("Metadata/") else tail
-        res = tuple((e.lower(), tuple(row)) for e, row in zip(ELEMENTS, sums))
-        varieties[key] = Variety(key, tail.rsplit("/", 1)[-1], life, damage, ms, (), armour, evasion, shield, spread, bool(ignores), res, crit, ())
+        varieties[key] = Variety(key, tail.rsplit("/", 1)[-1], life, damage, ms, (), armour, evasion, shield, spread, bool(ignores), resistances[ti], crit, ())
         own[key] = tuple((k, tuple(v) if isinstance(v, list) else v) for k, v in snapshot["own"][o])
         categories[key] = None if category is None else CATEGORIES[category]
         if usable:

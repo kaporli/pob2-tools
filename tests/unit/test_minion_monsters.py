@@ -15,7 +15,7 @@ import test_minion_score as t  # noqa: E402
 from test_client_score import build  # noqa: E402
 from test_minions import DATA, V  # noqa: E402
 
-from pob2opt.catalog import minion_monsters as mo  # noqa: E402
+from pob2opt.catalog import minion_monsters as mo, monster_resistances as mr  # noqa: E402
 from pob2opt.combat import incoming, minion_mods as mm, minion_own as own, minions as mn  # noqa: E402
 from pob2opt.combat.minion_reach import Reach  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
@@ -55,7 +55,7 @@ def life(out):
 # ---- snapshot -------------------------------------------------------------------------------------------------------------------
 
 def test_the_snapshot_is_the_captured_one():
-    assert content_hash(RAW) == "76a3e7d418650782ffacfa17184ed281159ca5af659f22d36453f4b3e677e06f"
+    assert content_hash(RAW) == "002e41474b8460c8a671ad50cd16d7a5bfa6b1a9046e6ad774c136b738b24911"
     assert (len(M.own), len(M.free), len(M.kept_mods)) == (1725, 1656, 113)
     assert RAW["no_object_file"] == []
     with pytest.raises(ValueError, match="stale"):
@@ -110,7 +110,8 @@ def test_the_tables_give_the_monsters_and_their_own_stats():
         "MonsterVarieties": [variety("A", mods=(0,), special=(1,), stances=(4, 4)), variety("Gone"), variety("Closed", closed=True), variety("B", kind=None, mods=(2,)),
                              {**variety("Totem", closed=True), "BaseMonsterTypeIndex": "Metadata/Monsters/B"}, {**variety("Ring", closed=True), "BaseMonsterTypeIndex": "Metadata/Monsters/Lost"}],
         "MonsterTypes": [{"Armour": 10, "Evasion": 20, "EnergyShieldFromLife": 0, "DamageSpread": 30, "MonsterResistances": [0, 0], "BaseDamageIgnoresAttackSpeed": True}],
-        "MonsterResistances": [{f"{e}{n}": [n, n + 1] if e == "Cold" else n for e in mo.ELEMENTS for n in range(1, mo.TIERS + 1)}],
+        "MonsterResistances": [{"Id": "R", **{f"{e}{n}": [n] for e in ("Fire", "Cold", "Lightning", "Chaos") for n in range(1, 5)},
+                                **{f"{e}5": [0] for e in ("Fire", "Cold", "Lightning", "Chaos")}, "Cold4": [4, 9], "Cold5": [0, 10]}],
         "Mods": [mod("M1", base_maximum_life=5), mod("M2", base_maximum_life=2, monster_no_drops=1), mod("M3", additional_life_scaling_index=6),
                  mod("PlayerMonsterX", cannot_die=1), mod("Praying", cannot_die=1, monster_no_drops=1)],
         "SpectreOverrides": [{"Monster": 1, "Spectre": 0}, {"Monster": 0, "Spectre": 0}, {"Monster": 0, "Spectre": 2}],
@@ -131,7 +132,8 @@ def test_the_tables_give_the_monsters_and_their_own_stats():
     assert got.own[V + "Ring"] == (("base_maximum_life", 4),)  # its base file is not in the client: the one of its own id
     v = got.varieties[a]
     assert (v.life_multiplier, v.damage_multiplier, v.attack_speed, v.armour, v.evasion, v.damage_spread) == (100, 90, 1500, 10, 20, 30)
-    assert v.ignores_attack_speed and dict(v.resistances)["cold"][:2] == (2, 4)
+    cold = dict(v.resistances)["cold"]  # two rows, which add
+    assert v.ignores_attack_speed and [mr.percent(cold, r, 5) for r in mr.RARITIES] == [2, 4, 6, 13] and mr.percent(cold, "unique", 10) == 18
     assert got.spectre_overrides == {V + "Gone": a} and got.totem_defenders == {V + "Totem": 50} and got.dead_ringers == {"Witch": V + "Ring"}
     assert got.kept_mods == {"PlayerMonsterX": (("cannot_die", 1),)}
     tables["MonsterVarieties"][0]["Part2_Mods"] = [0]
@@ -272,25 +274,40 @@ def test_a_monster_with_stances_is_scored_without_one():
     assert any("without a stance" in n and "base_damage_taken_+%" in n for n in minion("SummonSpectrePlayer", praying).notes)
 
 
-def test_resistances_that_differ_per_tier_are_named_and_read_at_the_stated_tier():
-    from pob2opt.evaluation import workloads
-    assert {mn.RESISTANCE_TIER} == {w.value("resistance_tier") for w in workloads.BY_ID.values()}  # one choice for minions and enemies
-    for skill, monster in (("SummonBeastPlayer", V + "GreatWhiteOne/GreatWhiteOneCampaignSTANDALONE"), ("WerewolfPackPlayer", None)):
+def percents(name, level):
+    rows = (M.varieties.get(name) or DATA.varieties[name]).resistances
+    return {r: {e: x for e, c in rows if (x := mr.percent(c, r, level))} for r in mr.RARITIES}
+
+
+def test_a_minion_has_the_resistances_of_its_rarity():
+    great = V + "GreatWhiteOne/GreatWhiteOneCampaignSTANDALONE"  # a major resistance: 75, 60, 50 and 30 to 90
+    for skill, monster, rarity in (("SummonBeastPlayer", great, "rare"), ("SummonSpectrePlayer", great, "normal"), ("WerewolfPackPlayer", None, "normal")):
         out = minion(skill, monster)
         name = monster or out.minion["variety"]
-        rows = (M.varieties.get(name) or DATA.varieties[name]).resistances
-        assert any(n.startswith(name) and "differ per tier" in n and "tier 4 is read, a choice" in n for n in out.notes)
-        assert dict(out.minion["survival"]["resistances"]) == {e: min(x[3], 75) for e, x in rows if x[3]}
-        assert any(x[3] != x[0] for _, x in rows)
-    allowed = {v for s in t.REACH.kinds for v in M.choices(s)}
-    differ = {v for v in allowed if any(len(set(x[:4])) > 1 for _, x in M.varieties[v].resistances)}
-    assert (len(differ), sum(any(len(set(x[:3])) > 1 for _, x in M.varieties[v].resistances) for v in allowed)) == (730, 109)
-    only = next(v for v in sorted(differ & M.free) if all(len(set(x[:3])) == 1 for _, x in M.varieties[v].resistances))
-    assert any("differ per tier" in n for n in minion("SummonSpectrePlayer", only).notes)
-    # the fifth column holds the levels of the fourth tier's values, the first of which is 0: not a tier that differs
-    assert all(x[4] == 0 for v in M.varieties.values() for _, x in v.resistances)
+        want = percents(name, out.minion["level"])
+        assert mn.rarity(DATA.skill(skill)) == rarity and want["normal"] != want["unique"]
+        assert dict(out.minion["survival"]["resistances"]) == {e: min(x, 75) for e, x in want[rarity].items()}
+        assert any(n.startswith(name) and f"{rarity} is read" in n and ("captures a rare monster" if rarity == "rare" else "a choice") in n for n in out.notes)
+    assert percents(great, 80)["rare"] != percents(great, 80)["normal"]
     for skill in ("SummonBeastPlayer", "SummonSkeletalStormMagesPlayer"):
-        assert not any("differ per tier" in n for n in minion(skill, WOLF if skill == "SummonBeastPlayer" else None).notes)
+        assert not any("differ per rarity" in n for n in minion(skill, WOLF if skill == "SummonBeastPlayer" else None).notes)
+
+
+def test_only_the_two_skills_that_capture_a_rare_monster_have_a_rare_minion():
+    assert {s for s in DATA.skills if mn.rarity(DATA.skill(s)) == "rare"} == {"SummonBeastPlayer", "SoulCrystalPlayer"}
+
+
+def test_how_many_monsters_depend_on_their_rarity():
+    allowed = {v for s in t.REACH.kinds for v in M.choices(s)}
+    read = {v: percents(v, 0) for v in allowed}
+    assert sum(any(x != p["normal"] for x in p.values()) for p in read.values()) == 730
+    assert sum(p["rare"] != p["normal"] for p in read.values()) == 109
+
+
+def test_a_unique_beast_is_named_as_not_read():
+    unique = ("tame_beast_can_target_unique_beasts", 1)
+    assert any("a unique beast would have" in n for n in minion("SummonBeastPlayer", WOLF, unique).notes)
+    assert not any("a unique beast would have" in n for n in minion("SummonSpectrePlayer", WOLF, unique).notes)
 
 
 def test_the_tier_search_reads_a_row_as_four_pairs():
@@ -442,3 +459,12 @@ def test_the_mercenary_companion_has_the_level_and_strength_of_its_skill():
     base, _ = mn.base_pool(M.extend(DATA), out.minion["variety"], out.minion["level"])
     more = minion("SummonMercenaryCompanionPlayer", None, equipment=(("base_strength", 50),))
     assert life(more) == life(out) + 100 and life(out) == base + 2 * stats["base_strength"]
+
+
+def test_the_search_finds_the_modifiers_that_state_a_rarity_and_their_monsters():
+    sys.path.insert(0, str(t.ROOT / "scripts"))
+    import monster_resistance_tiers as mt
+    names = ["Id"] + [f"Stat{n}{x}" for n in range(1, 9) for x in ("", "Value")]
+    mods = [["Rare", {"r": 1, "id": "monster_rarity"}, [2, 2]] + [None, [0, 0]] * 7, ["Other", {"r": 2, "id": "x"}, [1, 1]] + [None, [0, 0]] * 7]
+    assert mt.rarity_mods(names, mods) == {"Rare": {"monster_rarity": 2}}
+    assert mt.carriers(["Id", "Mods"], [["A", [{"r": 0, "id": "Rare"}]], ["B", [{"r": 1, "id": "Other"}]]], {"Rare"}) == ["A"]
