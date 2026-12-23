@@ -14,20 +14,20 @@ Client data, from two pinned captures (Steam build 27491293, evidence in `docs/e
 
 * `catalog.monster_stats/1` (`896307cb...e723`): the level row's life, armour, evasion, accuracy and damage.
 * `catalog.monster_varieties/1` (`ae7841af...229d`, new, `catalog/monster_varieties.py`): `MonsterVarieties` `LifeMultiplier`, `DamageMultiplier`, `AttackSpeed`
-  and `BossHealthBar`, and through `MonsterTypes.MonsterResistances` the `MonsterResistances` rows (four elements, four tiers and the level list of the fourth). Variety display names are not kept.
+  and `BossHealthBar`, and through `MonsterTypes.MonsterResistances` the `MonsterResistances` rows (per element the values of four rarities and the levels of the unique values). Variety display names are not kept.
 * The crit bonus of monsters from `Monster.ot` (`catalog.client_constants`) through `enemy_presets`; the radius unit (ten units a metre) from the geometry spec.
 
 Each workload pins one client variety row (index and id) and carries the rule that selects it. Target life = level life x variety `LifeMultiplier` x the stated rarity percent. One hit = level damage
 x variety `DamageMultiplier` x the stated attack percent x the type split. The attack interval is the variety `AttackSpeed` read as milliseconds (the files read do not describe the unit;
-1500 is the common value and rows at 1000 have `DamageMultiplier` 67, about 1000/1500, which fits it). Resistances are the type rows at a stated tier column; several rows of one element add (model choice).
+1500 is the common value and rows at 1000 have `DamageMultiplier` 67, about 1000/1500, which fits it). Resistances are the type rows at the rarity and level of the workload; several rows of one element add (model choice).
 The rows are an input, not an encounter model: no encounter name is a prerequisite and the ids only identify the client row.
 
 | Workload | Id | Variety row (selection rule) | Main assumptions (baseline) |
 |---|---|---|---|
 | Clear, dense | `p09-model-clear-dense` | `Any` (life 100, damage 100, attack 830, no resistances) | level 80, 24 targets on a grid 12 units apart, 2 stops, 300 units a leg at 100 units/s |
-| Clear, spread | `p09-model-clear-spread` | first row with life 100, damage 100, attack 1500, not a boss, resistance rows [5] (a fire resist: 15 at tier 4) | level 80, 12 targets on a line 60 units apart, 3 stops |
+| Clear, spread | `p09-model-clear-spread` | first row with life 100, damage 100, attack 1500, not a boss, resistance rows [5] (a fire resist: 30; 15 in /2 and /3) | level 80, 12 targets on a line 60 units apart, 3 stops |
 | Boss, open | `p09-model-boss-open` | first boss row (BossHealthBar) with life 250, damage 250, attack 1500, no resistances | level 80, one target, always targetable |
-| Boss, phased | `p09-model-boss-phased` | first boss row with life 288, damage 283, attack 1500, resistance rows [2, 11] (cold 30, lightning -15 at tier 4) | level 83, one target, targetable 0 to 20, 30 to 50 and 60 to 300 s after arrival, a 6 s slam stream (400%, fire) |
+| Boss, phased | `p09-model-boss-phased` | first boss row with life 288, damage 283, attack 1500, resistance rows [2, 11] (cold 75, lightning -30; 30 and -15 in /2 and /3) | level 83, one target, targetable 0 to 20, 30 to 50 and 60 to 300 s after arrival, a 6 s slam stream (400%, fire) |
 
 Alternatives for sensitivity: the variety is switched to two other client rows per workload (listed in the definition); every other assumption lists at least one alternative.
 
@@ -36,7 +36,12 @@ Still assumptions, because the client files read do not state them:
 * Rarity (superseded for new runs by #318, see client-values.md: the client's rarity multipliers are Mods rows and `WorkloadDef.with_rarity` applies them; this set keeps its pinned text): no rarity life or damage multiplier is read. The pinned schema lists `MagicMonsterLifeScalingPerLevel`, `RareMonsterLifeScalingPerLevel` and `AtlasUberMonsterLifeScalingPerLevel`, but those files are not in the installed
   client (the read fails). `MonsterVarieties` has no rarity column, `DefaultMonsterStats` none, and `Rarity` is the item table. Rarity may come through `Mods` rows, which were not traced.
   So `rarity_life_pct` is 100 (the variety's own multiplier) with 150 and 300 as alternatives.
-* The resistance tier column (the files give four tiers and no meaning, and a fifth column that is the level list of the fourth; baseline the fourth, which is 15 and 30 for minor and major, alternatives 3 and 1). Eight cells (fourth and fifth column of the Minor and Major rows) hold four values; the first is read.
+* Which of the four resistance values a monster has. Set /4 (`p09-model-workloads/4`, the default for new runs) reads them as Normal, Magic, Rare, Unique (`catalog.monster_resistances`) and
+  follows the workload's rarity: `resistance_tier` is `"rarity"`, with 4, 3 and 1 as alternatives (1 is the normal value, so it changes a baseline only with another rarity). All four workloads are normal monsters, the two bosses
+  included: their varieties are boss rows, but no file states a rarity for one. `with_rarity("unique")` gives a unique boss its life, damage and resistances. Sets /2 and /3 are frozen: tier 4 at its first value.
+* How a unique value goes between two of its levels (/4 only): `resistance_between_levels` is `linear`, with `step` as the alternative. It matters for a unique monster below level 76 (chaos 50), so for no baseline, only for
+  `with_rarity("unique")` or tier 4 at level 75: minor 43 against 20, major 87 against 50.
+* A unique major resistance is 90 from level 76. Exposure is subtracted from the 90, then the monster maximum of 75 applies: exposure of 15 or less changes nothing.
 * Damage effectiveness of the monster's attack (attack percent, baseline 100), the type split of one hit, the attack time scale (Mods not traced), the boss's second (slam) stream, invulnerability windows (relative to arrival, turned into absolute
   route-clock windows), layout counts and spacing, route length and speed (`Pathfinding.base_speed` 37 has no stated unit), the hit horizon and the thresholds. The choice of monster level is an assumption; its stats are client values.
 * Not applied: the type's `Armour`, `Evasion` and `DamageSpread` (units not stated), variety `Mods`.

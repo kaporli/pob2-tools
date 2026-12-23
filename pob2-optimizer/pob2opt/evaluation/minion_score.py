@@ -20,7 +20,7 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from math import floor, inf
 
-from ..catalog import jewels
+from ..catalog import jewels, monster_resistances
 from ..catalog.hit_supports import scale
 from ..catalog.minion_effects import spell_base
 from ..catalog.minion_monsters import KEPT
@@ -33,6 +33,7 @@ from ..combat.typed_hit import CritInput, expected
 from ..domain.identity import content_hash
 
 SUFFIX = "+minions"
+UNIQUE_BEASTS = "tame_beast_can_target_unique_beasts"
 LONG_S = 600.0  # a minion that lasts this long against the enemy's hits is reported as not dying
 UNIT = minions.UNIT
 
@@ -223,10 +224,10 @@ def most_uses(data, hit, m):
     return (min(most, Fraction(held[0] * 1000, held[1])) if held else most), cd
 
 
-def pools(data, variety, level, m, rules, popups, *, facts, resist=None, tankier=0):
+def pools(data, variety, level, m, rules, popups, *, facts, resist=None, tankier=0, rarity="normal"):
     """`incoming.Defences` of one minion and its finals. Life: rnd((base + flat) x (100 + increased) / 100 x finals) (0x276d610); its finals
     are rounded together to a whole percent. m: with the monster's own stats (`minion_own.add`). tankier: percent of the increased life that
-    lowers the damage taken instead."""
+    lowers the damage taken instead. rarity: whose resistances the monster has (`minions.rarity`)."""
     v = data.variety(variety)
     finals = list(m.lists.get("life_final", ())) + ([popups["Gigantic"]["more_life"]] if m.get("gigantic") else [])
     base, shield = minions.base_pool(data, variety, level)
@@ -240,10 +241,10 @@ def pools(data, variety, level, m, rules, popups, *, facts, resist=None, tankier
     evasion = int(rnd(evasion * max(100 + m.get("evasion_inc"), 0) / 100))
     shield, armour, evasion = 0 if m.get("no_es") else shield, 0 if m.get("no_armour") else armour, 0 if m.get("no_evasion") else evasion
     res = []
-    for name, tiers in v.resistances:
+    for name, cells in v.resistances:
         el = name in minion_mods.ELEMENTS
         cap = rules.monster_max_resist + (m.get("max_resist_elemental") if el else 0) + m.get(f"max_resist_{name}")
-        total = tiers[minions.RESISTANCE_TIER - 1] + m.get("resist_all") + m.get(f"resist_{name}") + (m.get("resist_elemental") if el else 0)
+        total = monster_resistances.percent(cells, rarity, level) + m.get("resist_all") + m.get(f"resist_{name}") + (m.get("resist_elemental") if el else 0)
         value = min(resist[name] if m.get("resist_yours") and resist else min(total, cap), incoming.MAX_RESIST)
         if value:
             res.append((name, int(value)))
@@ -570,7 +571,10 @@ def _score(scorer, build, enemy, scenario, data, model, rule):
         common = dict(skill=skill, facts=facts, popups=popups)
         resist = {k.lower(): v["capped"] for k, v in d["resistances"].items()}
         mine = _own(scorer.minion_monsters, skill, scenario, variety, m, stats, notes)
-        pool = pools(data, variety, level, mine, rules, popups, facts=facts, resist=resist, tankier=stats.get(minion_own.TANKINESS, 0))
+        pool = pools(data, variety, level, mine, rules, popups, facts=facts, resist=resist, tankier=stats.get(minion_own.TANKINESS, 0), rarity=minions.rarity(skill))
+        notes += _rarity_note(data.variety(variety), skill, level)
+        if skill.minion_type == "BeastCompanion" and any(st == UNIQUE_BEASTS for _, st, _ in rows):
+            notes.append(f"{UNIQUE_BEASTS}: not read: a unique beast would have the resistances of a unique monster, not of a rare one")
     if not count:
         notes.append("no minion is active: only the player is scored")
         variety = pool = None
@@ -693,6 +697,15 @@ def _declared(monsters, skill, scenario):
             raise ValueError("equipment: not read: " + ", ".join(unknown))
 
 
+def _rarity_note(v, skill, level):
+    """A note when the resistances of the monster depend on its rarity: which one is read and why."""
+    read = minions.rarity(skill)
+    rows = [(name, [monster_resistances.percent(cells, r, level) for r in monster_resistances.RARITIES]) for name, cells in v.resistances]
+    differ = [f"{name} {'/'.join(map(str, x))}" for name, x in rows if len(set(x)) > 1]
+    why = "the skill captures a rare monster" if read == "rare" else "a choice: the client states no rarity for a summoned monster"
+    return [f"{v.id}: its resistances differ per rarity ({', '.join(differ)} as {'/'.join(monster_resistances.RARITIES)}); {read} is read, {why}"] if differ else []
+
+
 def _own(monsters, skill, scenario, variety, m, stats, notes):
     """`m` with the stats the minion has of its own: its monster's, the modifiers it kept, its equipment, and those the skill gives it."""
     own = monsters.own.get(variety)
@@ -702,15 +715,10 @@ def _own(monsters, skill, scenario, variety, m, stats, notes):
     out = list(own) + [(st, stats[st]) for st in ("base_strength", "additional_all_attributes") if st in stats]
     left = {minion_own.LEFT_OUT[st] for st, _ in own if st in minion_own.LEFT_OUT}
     notes += [f"{variety}: not read, so it lasts longer than this: {what}" for what in sorted(left)]
-    tiers = [f"{name} {'/'.join(map(str, x[:minions.RESISTANCE_TIERS]))}" for name, x in monsters.varieties[variety].resistances
-             if len(set(x[:minions.RESISTANCE_TIERS])) > 1]
-    if tiers:
-        notes.append(f"{variety}: its resistances differ per tier ({', '.join(tiers)}), whose meaning the client does not state; tier "
-                     f"{minions.RESISTANCE_TIER} is read, a choice, at its first value")
     if variety in monsters.stances:
         notes.append(f"{variety}: scored without a stance; one changes " + ", ".join(monsters.stances[variety]))
     if monsters.keeps_mods(skill) and not scenario.kept_mods:
-        notes.append("no kept_mods are declared: the monster is scored as one that was not rare")
+        notes.append("no kept_mods are declared: the rare monster is scored without the modifiers it kept")
     for name in scenario.kept_mods:
         rest = [st for st, _ in monsters.kept_mods[name] if st not in minion_own.READS]
         out += [(st, v) for st, v in monsters.kept_mods[name] if st in minion_own.READS]
