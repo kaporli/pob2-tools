@@ -98,8 +98,9 @@ def _elemental(scorer, source, enemy, scenario, plan):
     landing = Fraction(hit_pct, 100) * Fraction(rate)
     got["shock"] = (landing * sh["chance_per_hit"] if sh.get("applies") else Fraction(0),
                     "landed hits per second x chance to Shock per hit (elemental ailment model)")
-    got["freeze"] = (1 / fr["cycle_s"] if fr.get("applies") else Fraction(0),
-                     "one Freeze per freeze cycle: time to fill the bar, held, immunity (elemental ailment model)")
+    got["freeze"] = (fr["events_per_s"],
+                     "Freezes per second in the steady state of the freeze bar: rarity, the harder bar after each Freeze (elemental "
+                     "ailment model)")
     return got
 
 

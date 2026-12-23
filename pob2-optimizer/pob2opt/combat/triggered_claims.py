@@ -38,7 +38,6 @@ VERIFIED = frozenset({
 NO_GEOMETRY = frozenset({
     "CloudOfVipersAttackPlayer", "CloudOfVipersSpellPlayer", "ElementalStormPlayer", "EternalScreamsPlayer",
     "TriggeredCatalysingDischargePlayer", "ValakosChargePlayer"})
-FREEZE_WHY = "the Freeze rate is not settled: the client does not state what a Freeze adds to the Freeze threshold"
 MANA_WHY = "the Mana left at a trigger is declared: what each trigger takes is not paid from the pool"
 
 
@@ -51,8 +50,6 @@ def verdict(rule):
     """(status, reason) of what one rule's rate rests on."""
     if rule.event in trd.DECLARED or rule.other:
         return "modeled_declared", f"the rate of the event ({rule.event}) is declared"
-    if rule.state == "frozen":
-        return "partial", FREEZE_WHY
     return "modeled", ""
 
 

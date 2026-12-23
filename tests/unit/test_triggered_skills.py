@@ -456,7 +456,7 @@ def test_a_skill_shorter_than_its_first_hit_deals_nothing():
 def test_claims_follow_what_the_rate_rests_on():
     assert claims.verdict(trd.Rule("crit"))[0] == "modeled"
     assert claims.verdict(trd.Rule("life_flask"))[0] == claims.verdict(trd.Rule("hit", other=True))[0] == "modeled_declared"
-    assert claims.verdict(trd.Rule("hit", state="frozen"))[0] == "partial"
+    assert claims.verdict(trd.Rule("hit", state="frozen"))[0] == "modeled"  # the shared Freeze bar (#344)
 
 
 def test_only_a_verified_skill_is_claimed_and_only_the_stats_read(monkeypatch):

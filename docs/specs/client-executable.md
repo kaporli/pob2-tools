@@ -18,8 +18,9 @@ kept in the repo.
 * Reading a stat is `mov edx, <index>` then a call to one getter. Derived stats are registered with `mov edx, <index>` and a call
   to one registrar, with the calculating function as `r8` and the stat ids it reads as an array. Finding a stat's registrar gives its
   formula; finding the immediate for a dependency gives its readers.
-* `GameConstants` rows are loaded by name in one function (0x2b150c0 on) into globals. `DefaultMaxEvadeChancePercent` and
-  `BasePercentDamageDeflected` have no reader through a rip-relative load (searched .text); the client does not use them there.
+* `GameConstants` rows are loaded by name in one function (0x2b12d40) into one struct (0x4d61d30). Readers call an accessor (0x2b19330) and use a field
+  offset, so a search for rip-relative references to a field finds none. `scripts/exe_formula_scan.py --constant` lists the readers.
+  `DefaultMaxEvadeChancePercent` (+0x198) and `BasePercentDamageDeflected` (+0x19c, 0x27f8520) do have readers.
 
 ### Stat index (#374)
 
