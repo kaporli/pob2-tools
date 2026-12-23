@@ -120,11 +120,23 @@ def test_the_hit_of_a_weapon_effect(skill, effect, ranges):
 
 
 def test_the_fire_djinn_strikes_with_the_player_and_its_bombs_go_off():
-    """450% of 50 x 140% with 60% as fire, once per 4 s cooldown; three bombs may lie for 3 s each: one a second."""
+    """Three bombs may lie for 3 s each: one a second, 0.6 s each. The slash (450% of 50 x 140%, 60% as fire) takes 1.733 s of what is left."""
     out = score("SummonFireDjinnPlayer")
     (slash,) = out.minion["own_effects"]
-    assert slash["effect"] == "FlameSliceFireDjinn" and slash["uses_per_s"] == 1 / tick(4000)
     assert out.command["most_uses_per_s"] == 1 and out.command["uses_per_s"] == 1
+    assert slash["effect"] == "FlameSliceFireDjinn" and slash["use_s"] == F(1733, 1000) and slash["uses_per_s"] == F(400, 1733) < 1 / tick(4000)
+    assert out.minion_dps == out.command["per_hit"] + slash["per_hit"] * F(400, 1733)
+    assert any("FlameSliceFireDjinn: its use time is a lower bound (assumption): 1733 ms" in n for n in out.notes)
+
+
+def test_the_slash_gets_the_time_the_commands_leave():
+    """Forced commands fill the djinn's second: no slash. With time left it is used with the player's skill, 2/s, in the 60% the bombs leave."""
+    full = score("SummonFireDjinnPlayer", commands=FIRE, force_command=True)
+    assert sum(u["uses_per_s"] * u["use_s"] for u in full.command["uses"]) == 1 and "own_effects" not in full.minion
+    fast = score("SummonFireDjinnPlayer", ("minion_cooldown_recovery_+%", 2000), ("minion_attack_speed_+%", 2000), commands=FIRE[:1],
+                 force_command=True)
+    assert SCORER._score(build(), ENEMY, {}).rate == 2 and fast.command["player_share"] == F(2, 5)
+    assert fast.minion["own_effects"][0]["uses_per_s"] == 2 * F(3, 5)
 
 
 # ---- attacks of its own with a cooldown ------------------------------------------------------------------------------------------
@@ -141,10 +153,27 @@ def test_a_cooldown_attack_is_used_once_per_cooldown_when_it_helps():
         assert "own_effects" not in got.minion and any("depends on the distance or the stance" in n for n in got.notes)
 
 
-def test_a_minion_without_time_left_uses_the_strongest_attack_first():
-    out = score("SummonAzmerianWolfPlayer", ("minion_cooldown_recovery_+%", 2000))
+WOLF = "SummonAzmerianWolfPlayer"
+
+
+def test_a_minion_without_time_left_uses_an_attack_at_a_lower_rate():
+    """550%: the dash (1 s) comes back in 1.155 s, the bite fills the rest though its cooldown allows more."""
+    out = score(WOLF, ("minion_cooldown_recovery_+%", 550))
     used = {r["effect"]: r["uses_per_s"] for r in out.minion["own_effects"]}
-    assert used == {"WolfPackleaderDashAttack": 1}
+    assert used == {"WolfPackleaderDashAttack": 1 / F(1155, 1000), "WolfPackleaderLungeBite": 1 - 1 / F(1155, 1000)}
+
+
+@pytest.mark.parametrize("commands", [(), ("CommandPackleaderPlayer",)])
+@pytest.mark.parametrize("level", [None, 20])
+def test_more_cooldown_recovery_never_lowers_the_wolfs_dps(commands, level):
+    got = [score(WOLF, ("minion_cooldown_recovery_+%", v), commands=commands, enemy_level=level).dps for v in (0, 100, 300, 400, 500, 550, 600, 650, 800, 2000)]
+    assert all(b >= a * (1 - F(1, 10 ** 6)) for a, b in zip(got, got[1:])) and got[7] > got[5]
+
+
+def test_the_corners_of_the_limits():
+    """x <= 3, y <= 3, x + y <= 4, 2x + y <= 6: (2, 2) is where both limits are reached."""
+    got = ms._corners([F(3), F(3)], [([F(1), F(1)], F(4)), ([F(2), F(1)], F(6))])
+    assert got == {(0, 0), (3, 0), (0, 3), (1, 3), (2, 2)}
 
 
 # ---- commands --------------------------------------------------------------------------------------------------------------------
@@ -165,6 +194,13 @@ def test_several_commands_share_the_minions_and_the_players_time():
     assert out.dps >= max(score("SummonFireDjinnPlayer", commands=(c,)).dps for c in FIRE)
     many = score("SummonFireDjinnPlayer", commands=FIRE, force_command=True)
     assert many.command["player_share"] <= 1 and many.dps <= out.dps
+
+
+def test_a_forced_command_without_time_is_named():
+    out = score("SummonFireDjinnPlayer", ("minion_cooldown_recovery_+%", 100), commands=FIRE, force_command=True)
+    idle = [u["effect"] for u in out.command["uses"] if not u["uses_per_s"]]
+    assert idle and [n for n in out.notes if n.startswith("forced, but not used")][0].endswith(": " + ", ".join(idle))
+    assert not any("forced, but" in n for n in score("SummonFireDjinnPlayer", commands=FIRE[:1], force_command=True).notes)
 
 
 @pytest.mark.parametrize("kw, why", [
@@ -209,8 +245,8 @@ def test_added_attack_damage_does_not_reach_a_spell():
 @pytest.mark.parametrize("level", [None, 20])
 @pytest.mark.parametrize("skill, commands, stat", [
     ("SummonSkeletalFrostMagesPlayer", (), "minion_cast_speed_+%"), ("SummonSkeletalStormMagesPlayer", ("CommandSkeletalStormMagePlayer",), "minion_cast_speed_+%"),
-    ("SummonFireDjinnPlayer", FIRE, "minion_cast_speed_+%"), ("SummonFireDjinnPlayer", FIRE, "minion_cooldown_recovery_+%"),
-    ("SummonFireDjinnPlayer", FIRE, "minion_command_skill_cooldown_speed_+%"), ("SummonFireDjinnPlayer", FIRE, "minion_damage_+%"),
+    ("SummonFireDjinnPlayer", FIRE, "minion_cast_speed_+%"), ("SummonFireDjinnPlayer", FIRE[1:], "minion_cooldown_recovery_+%"),
+    ("SummonFireDjinnPlayer", FIRE, "minion_attack_speed_+%"), ("SummonFireDjinnPlayer", FIRE[1:], "minion_command_skill_cooldown_speed_+%"), ("SummonFireDjinnPlayer", FIRE, "minion_damage_+%"),
     ("SummonAzmerianWolfPlayer", ("CommandPackleaderPlayer",), "minion_cooldown_recovery_+%"),
     ("SummonAzmerianWolfPlayer", ("CommandPackleaderPlayer",), "minion_attack_speed_+%"),
     ("SummonSkeletalBrutesPlayer", (), "minion_cooldown_recovery_+%")])
@@ -249,8 +285,14 @@ def test_the_kinds_the_claims_count_get_a_number():
     """Every kind counted as scored gives a dps with nothing declared, every other kind gives none."""
     for skill in REACH.kinds:
         if DATA.variety_of(skill.id):
-            assert (score(skill.id).minion_dps > 0) == REACH.has_dps(skill) or skill.id == "SummonSpiralingConspiracyPlayer", skill.id
-    assert not REACH.has_dps(DATA.skill("SummonSpiralingConspiracyPlayer"))  # its command is read, its aura is not
+            assert (score(skill.id).minion_dps > 0) == REACH.has_dps(skill), skill.id
+
+
+def test_a_command_is_not_used_unasked_when_other_damage_is_not_read():
+    """The raven flock's aura is not read, so the claims do not count the kind and the score uses its command only when it is named."""
+    flock = "SummonSpiralingConspiracyPlayer"
+    assert not REACH.has_dps(DATA.skill(flock)) and score(flock).minion_dps == 0 and any("ApplyTangmazuSwarmAuraPlayer" in n for n in score(flock).notes)
+    assert score(flock, commands=("CommandMadFlightPlayer",)).minion_dps > 0
 
 
 def test_the_status_of_speeds_cooldowns_and_the_command_index():

@@ -17,5 +17,8 @@ Reviving popup says 8 seconds, the file 7500 ms: the score uses the file.
 The AI files the monster table names for the minions are not in the client's files (`scripts/minion_ai_files.py`: 85 varieties, 40 files, 0 found), and
 no stat id of the client holds a skill priority or a use chance. The order in which a minion uses its effects is therefore a model choice.
 
+No table holds the length of an animation. The Fire Djinn's strike lasts its animation, whose last timed event ends at 1733 ms
+(`scripts/minion_animation_ends.py` reads it from the monster's .act and .ao files): the score takes that as a lower bound.
+
 The check against Path of Building compares 668 fields of 44 scenarios (weapon attacks, the storm and frost mages' spells, the storm mage's commanded spell): 642 are equal, 26 are known
 differences (the armour and evasion ratios of docs/specs/minions.md, and the rounding of the Energy Shield share, where the client drops the fraction, 0x282ad80).

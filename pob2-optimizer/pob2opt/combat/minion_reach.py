@@ -63,12 +63,7 @@ class Reach:
             return ()
         if uses.default:
             return uses.alone
-        variety = self.data.variety_of(skill.id)
-        alone = [e for e in self.data.variety(variety).effects if e in self.data.effects and e not in uses.commands]
-        if any(me.refusal(self.data, self.model, e) not in ("", me.NO_DAMAGE) for e in alone) or variety not in self.model["effects"]["no_ai"]:
-            return ()  # part of its damage is not read
-        gem = [me.command_effect(self.data, self.model, c, variety) for c in me.gem_commands(self.data, self.model, skill.id)]
-        return uses.with_player + tuple(e for e in gem if self._read(e))
+        return uses.with_player + tuple(e for e, _ in me.unasked(self.data, self.model, skill.id, self.data.variety_of(skill.id)))
 
     def has_dps(self, skill):
         return bool(self._used(skill))

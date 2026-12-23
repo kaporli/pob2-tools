@@ -4,7 +4,7 @@
 The client names an AI file per monster but does not ship the files (`scripts/minion_ai_files.py`), so the choice between effects is a model
 choice (docs/specs/minion-score.md):
 * the default effect is the first of the monster's list without a cooldown that the score reads and no command triggers;
-* an attack of its own with a cooldown is used once per cooldown, when that raises the dps;
+* an attack of its own with a cooldown is used at the rate that gives the most dps, at most once per cooldown;
 * a monster with the client's NoAi file does nothing on its own: it only follows commands. The Fire Djinn also strikes when the player
   uses a damaging skill (client text of the summon skill).
 """
@@ -18,6 +18,9 @@ COMMANDABLE, OFFSET, ANIMATION = "is_commandable_skill", "command_minion_skill_i
 TANKINESS = "combined_life_+%_instead_applies_%_to_monster_difficulty_tankiness_+%"
 # Used once per use of a damaging skill of the player, at most once per cooldown (client text of SummonFireDjinnPlayer).
 WITH_PLAYER = frozenset({"FlameSliceFireDjinn"})
+# ms: the end of the last event of the animation, a lower bound of its length (scripts/minion_animation_ends.py). An attack with ANIMATION lasts as
+# long as its animation, over the attack speed (0x1d7b0a0); this monster has no attack time of its own.
+ANIMATION_MS = {"FlameSliceFireDjinn": 1733}
 USES_UP = {**{k: "the minion dies with it" for k in (
     "BeetleSwarmExplode", "CorpseBeetleExplode", "GSPlayerHellHoundSuicideExplode", "GSBoneOfferingExplosionMinion", "GSBaronWolfSummonDeathExplodeMinion")},
     "DestructiveLinkSkeletonBombadierMinion": "it kills another minion"}
@@ -129,6 +132,15 @@ def summons(data, model, command_skill):
 def gem_commands(data, model, skill_id):
     """The command skills that come with the summon skill's own gem."""
     return tuple(k for k, v in model["effects"]["commands"].items() if skill_id in v)
+
+
+def unasked(data, model, skill_id, variety):
+    """[(effect, command skill)] the score uses when no command is named: those of the summon's own gem, for a monster that does nothing on its own
+    and has no other damage the score cannot read."""
+    if variety not in model["effects"]["no_ai"] or left_out(data, model, variety):
+        return ()
+    found = [(command_effect(data, model, c, variety), c) for c in gem_commands(data, model, skill_id)]
+    return tuple((e, c) for e, c in found if not refusal(data, model, e))
 
 
 def most_per_second(data, effect):

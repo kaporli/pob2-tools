@@ -15,6 +15,7 @@ are any monster) the factors, times, limits and the player's part are still scor
 """
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from math import floor, inf
@@ -198,7 +199,7 @@ def attack(data, model, variety, level, m, enemy, rules, *, skill, facts, popups
     if speed <= 0:
         raise ValueError(f"the minion's {'cast' if spell else 'attack'} speed is not positive")
     use_us = (-(-Fraction(timing["cast_ms"] * 1000 * 100) // speed) if spell else
-              -(-Fraction(v.attack_speed * 1000 * 100 * 100) // (speed * (100 + timing["attack_speed_multiplier"]))))
+              -(-Fraction((v.attack_speed or minion_effects.ANIMATION_MS.get(effect, 0)) * 1000 * 100 * 100) // (speed * (100 + timing["attack_speed_multiplier"]))))
     if not use_us and not timing["cooldown_ms"]:
         raise ValueError(f"{effect}: neither a cooldown nor a use time bounds its use")
     return {"effect": effect, "commanded": commanded, "spell": spell, "ranges": tuple(sorted((t, a, b) for t, (a, b) in ranges.items())),
@@ -613,11 +614,13 @@ def _tags(scorer, build):
 
 
 class Plan:
-    """What the minions do: the default effect all the time, their own cooldown attacks when those raise the dps, and the commands."""
+    """What the minions do. Their time goes to the commands, their own cooldown attacks and the strikes with the player's skill, each at the rate
+    that gives the most dps, and the rest to the default effect. A rate is the uses a second of all the minions together."""
 
     def __init__(self, scorer, enemy, scenario, m, data, model, variety, level, rules, common, count, own, player_rate, notes):
         self.scorer, self.enemy, self.scenario, self.m, self.count, self.own, self.notes = scorer, enemy, scenario, m, count, own, notes
-        self.data, self.model, self.variety, self.ignite, self.commands, self.rates, self.woven = data, model, variety, None, [], [], 0
+        self.data, self.model, self.variety, self.ignite, self.player_rate = data, model, variety, None, player_rate
+        self.commands, self.alone, self.rates, self._seen = [], [], [], {}
         self._hit = lambda effect=None: attack(data, model, variety, level, m, enemy.enemy, rules, effect=effect, **common)
         used = minion_effects.uses(data, model, variety)
         self.default = None
@@ -628,42 +631,51 @@ class Plan:
         rest = minion_effects.left_out(data, model, variety)
         if rest and (self.default or variety in model["effects"]["no_ai"]):
             notes.append("damage of the minion that is not read: " + "; ".join(rest))
-        self.cooldown, self.with_player = [], []
         for effect in used.own if self.default else ():
-            h = self._hit(effect)
-            self.cooldown.append((h, most_uses(data, h, m)[0]))
-        self.cooldown.sort(key=lambda x: (-x[0]["per_hit"] / x[0]["use_us"], x[0]["effect"]))
+            self._add(effect, False)
         for effect in used.with_player:
             if own is None or not player_rate:
                 notes.append(f"{effect}: used with the player's damaging skill, which is not scored")
-                continue
-            h = self._hit(effect)
-            self.with_player.append((h, min(most_uses(data, h, m)[0], player_rate)))
+            else:
+                self._add(effect, True)
+        self.rates = [Fraction(0)] * len(self.alone)
+
+    def _add(self, effect, with_player):
+        h = self._hit(effect)
+        self.alone.append({"hit": h, "most": most_uses(self.data, h, self.m)[0] * self.count, "use_s": Fraction(h["use_us"], 10 ** 6),
+                           "cast_s": Fraction(0), "with_player": with_player})
+        if effect in minion_effects.ANIMATION_MS:
+            self.notes.append(f"{effect}: its use time is a lower bound (assumption): {minion_effects.ANIMATION_MS[effect]} ms before attack speed, the last "
+                              "event of its animation; the tables do not hold the animation's length")
+
+    @property
+    def _all(self):
+        return self.commands + self.alone
 
     def _kinds(self, rates):
         """[(hit, uses a second of all the minions)]."""
-        busy = sum((r * c["use_s"] for r, c in zip(rates, self.commands)), Fraction(0))
-        free, left, out = max(self.count - busy, Fraction(0)), Fraction(1), []
-        for h, most in self.cooldown[:self.woven]:
-            part = min(most * h["use_us"] / 10 ** 6, left)
-            left -= part
-            out.append((h, free * part * 10 ** 6 / h["use_us"]))
+        out = [(a["hit"], r) for a, r in zip(self._all, rates)]
         if self.default:
-            out.insert(0, (self.default, free * left * 10 ** 6 / self.default["use_us"]))
-        out += [(h, self.count * r) for h, r in self.with_player]
-        return out + [(c["hit"], r) for r, c in zip(rates, self.commands)]
+            free = self.count - sum((r * a["use_s"] for a, r in zip(self._all, rates)), Fraction(0))
+            out.append((self.default, max(free, 0) * 10 ** 6 / self.default["use_us"]))
+        return out
+
+    def _effect(self, hit, rate):
+        key = hit["effect"], rate
+        if key not in self._seen:
+            self._seen[key] = _on_enemy(self.scorer, self.enemy, self.scenario, self.m, hit, rate)
+        return self._seen[key]
 
     def at(self, rates):
-        """The dps parts with the commands at `rates` a second: the commanded minion does nothing else meanwhile."""
+        """The dps parts with the commands, then the minion's other effects, at `rates` a second."""
         kinds = [(h, r) for h, r in self._kinds(rates) if r > 0]
         hits = sum((h["per_hit"] * r for h, r in kinds), Fraction(0))
-        found = _together([_on_enemy(self.scorer, self.enemy, self.scenario, self.m, h, r) for h, r in kinds if h["per_hit"] > 0]
-                          or [({}, None, Fraction(1), Fraction(1))])
+        found = _together([self._effect(h, r) for h, r in kinds if h["per_hit"] > 0] or [({}, None, Fraction(1), Fraction(1))])
         got = dict(found[0])
         if self.ignite and self.ignite > got.get("ignite", 0):
             got["ignite"] = self.ignite
         burning = sum(got.values(), Fraction(0))
-        busy = min(sum((r * c["cast_s"] for r, c in zip(rates, self.commands)), Fraction(0)), Fraction(1))
+        busy = min(sum((r * a["cast_s"] for a, r in zip(self._all, rates)), Fraction(0)), Fraction(1))
         return (hits + (self.own or 0) * (1 - busy)) * found[2] + burning, hits, burning, busy, got, found[1:]
 
     def _named(self, skill):
@@ -685,78 +697,155 @@ class Plan:
         return out
 
     def choose(self, skill):
-        """Sets the own cooldown attacks and the commands' rates that give the most dps."""
+        """Sets the rates that give the most dps."""
         named = self._named(skill)
-        if not named and self.default is None:  # a minion that acts on a command only
-            for name in minion_effects.gem_commands(self.data, self.model, skill.id):
-                effect = minion_effects.command_effect(self.data, self.model, name, self.variety)
-                if self.variety in self.model["effects"]["no_ai"] and not minion_effects.refusal(self.data, self.model, effect):
-                    named.append((effect, name))
-                    self.notes.append(f"no command is declared: {name}, the command of its own gem, is used")
+        if not named and self.default is None:
+            named = list(minion_effects.unasked(self.data, self.model, skill.id, self.variety))
+            self.notes += [f"no command is declared: {name}, the command of its own gem, is used" for _, name in named]
         for effect, name in named:
             h = self._hit(effect)
             if not h["commanded"]:
                 raise ValueError(f"{effect} is not an effect a command uses")
             most, cd = most_uses(self.data, h, self.m)
-            self.commands.append({"hit": h, "skill": name, "most": most, "cd": cd, "use_s": Fraction(h["use_us"], 10 ** 6),
+            self.commands.append({"hit": h, "skill": name, "most": most, "cd": cd, "use_s": Fraction(h["use_us"], 10 ** 6), "with_player": False,
                                   "cast_s": Fraction(_effect_rows(self.model, name)["cast_ms"], 1000) if name else Fraction(0)})
-        self.rates = [Fraction(0)] * len(self.commands)
-        totals = []
-        for k in range(len(self.cooldown) + 1):
-            self.woven = k
-            totals.append(self.at(self.rates)[0])
-        self.woven = totals.index(max(totals))
-        self._set_rates()
-        used = sum(1 for r in self.rates if r)
-        s = self.scenario
-        if self.commands and not used:
-            self.notes.append(("the command is" if len(self.commands) == 1 else "the commands are") + " not used: " + (
-                "it adds" if len(self.commands) == 1 else "they add") + " no dps" + (
+        n, s = len(self.commands), self.scenario
+        if n and s.force_command:
+            self.rates = max((self._best(held) for held in self._forced()), key=lambda x: self.at(x)[0])
+            idle = [c["hit"]["effect"] for c, r in zip(self.commands, self.rates) if not r]
+            if idle:
+                self.notes.append("forced, but not used, as the other commands leave no time of the minions or the player: " + ", ".join(idle))
+            return
+        self.rates = self._best()
+        if n and not any(self.rates[:n]):
+            self.notes.append(("the command is" if n == 1 else "the commands are") + " not used: " + (
+                "it adds" if n == 1 else "they add") + " no dps" + (
                 ", though the scenario declares a state only commands give" if minion_mods.COMMANDED in s.conditions or s.counts.get("puppet_master", 0)
                 or s.counts.get("command_skills_used") else ""))
 
-    def _room(self, rates, i):
-        """The highest rate of command i with the others at `rates`: its own limit, one minion's time and the player's time."""
-        c, most = self.commands[i], self.commands[i]["most"]
-        for key, total in (("use_s", self.count), ("cast_s", 1)):
-            if c[key]:
-                most = min(most, max(total - sum((r * x[key] for j, (r, x) in enumerate(zip(rates, self.commands)) if j != i), Fraction(0)), 0) / c[key])
-        return most
+    def _limits(self):
+        """[(a share per use of each effect, their sum at most)]: the minions' time, the player's time, and for each effect used with the player's skill
+        the uses of that skill in the time the commands leave."""
+        every = self._all
+        out = [([a["use_s"] for a in every], Fraction(self.count)), ([a["cast_s"] for a in every], Fraction(1))]
+        for i, a in enumerate(every):
+            if a["with_player"]:
+                out.append(([Fraction(1) if i == j else b["cast_s"] * self.player_rate * self.count for j, b in enumerate(every)],
+                            self.player_rate * self.count))
+        return out
 
-    def _set_rates(self):
-        """Commands share the minions' and the player's time. Each is set to its best rate in turn, in the order of its damage per second of
-        the minion's time, of the player's time, and of its whole gain; the best of the three orders counts."""
-        n = len(self.commands)
-        if not n:
-            return
-        keys = [lambda c: c["hit"]["per_hit"] / (c["use_s"] or 1), lambda c: c["hit"]["per_hit"] / (c["cast_s"] or 1),
-                lambda c: c["hit"]["per_hit"] * c["most"]]
-        orders = {tuple(sorted(range(n), key=lambda i: (-key(self.commands[i]), i))) for key in keys}
-        best = None
-        for order in sorted(orders):
+    def _forced(self):
+        """The commands' rates when each is used as often as the ones before it allow, for every order."""
+        found, n = set(), len(self.commands)
+        for order in itertools.permutations(range(n)):
             rates = [Fraction(0)] * n
             for i in order:
-                room = self._room(rates, i)
-                rates[i] = room if self.scenario.force_command else _best_rate(lambda x: self.at(rates[:i] + [x] + rates[i + 1:])[0], room) if room else room
-            total = self.at(rates)[0]
-            if best is None or total > best[0]:
-                best = (total, rates)
-        self.rates = best[1]
+                room = [(total - sum(x * r for x, r in zip(row, rates))) / row[i] for row, total in self._limits()[:2] if row[i]]
+                rates[i] = max(min([self.commands[i]["most"], *room]), Fraction(0))
+            found.add(tuple(rates))
+        return sorted(found)
+
+    def _best(self, held=()):
+        """The rates with the most dps, the first len(held) of them fixed. Hits alone make the dps a plane over the rates, so a corner of what the
+        limits allow is the best; ailments and debuffs bend it, so the best corners are then improved along lines."""
+        held, every = list(held), self._all
+        limits = [(row[len(held):], total - sum((x * r for x, r in zip(row, held)), Fraction(0))) for row, total in self._limits()]
+        most = [a["most"] for a in every[len(held):]]
+        dps = lambda x: self.at(held + list(x))[0]  # noqa: E731
+        n = len(self.commands) - len(held)
+        corners = sorted(((dps(x), x) for x in _corners(most, limits)), key=lambda c: (-c[0], sum(c[1][:max(n, 0)]), c[1]))
+        best = corners[0]
+        if any(ail or taken != 1 for ail, _, taken, _ in self._seen.values()):
+            for start in corners[:STARTS]:
+                got = _climb(dps, start, most, limits)
+                if got[0] > best[0]:
+                    best = got
+        return held + list(best[1])
 
     def report(self, total):
         def one(c, r):
             return {"effect": c["hit"]["effect"], "per_hit": c["hit"]["per_hit"], "use_s": c["use_s"], "cooldown_s": c["cd"] / 10 ** 6, "uses_per_s": r,
                     "most_uses_per_s": c["most"]}
         share = min(sum((r * c["cast_s"] for r, c in zip(self.rates, self.commands)), Fraction(0)), Fraction(1))
-        rest = {"dps_gain": total - self.at([Fraction(0)] * len(self.rates))[0], "player_share": share}
+        rest = {"dps_gain": total - self.at(self._best([Fraction(0)] * len(self.commands)))[0], "player_share": share}
         rows = [one(c, r) for c, r in zip(self.commands, self.rates)]
         return {**rows[0], **rest} if len(rows) == 1 else {"uses": rows, **rest}
 
     def others(self):
         """The minion's own effects besides the default one and the commands: their rate for one minion."""
-        rows = self._kinds([Fraction(0)] * len(self.commands))
-        return [{"effect": h["effect"], "per_hit": h["per_hit"], "uses_per_s": r / self.count} for h, r in rows
-                if h is not self.default and not h["commanded"] and r] if self.count else []
+        return [{"effect": a["hit"]["effect"], "per_hit": a["hit"]["per_hit"], "use_s": a["use_s"], "uses_per_s": r / self.count}
+                for a, r in zip(self.alone, self.rates[len(self.commands):]) if r]
+
+
+STARTS = 3  # corners that are improved
+
+
+def _corners(most, limits):
+    """The corners of {0 <= x <= most, row . x <= total for each limit}: as many limits are reached as rates lie strictly inside their range."""
+    n, out = len(most), set()
+    for k in range(min(n, len(limits)) + 1):
+        for free in itertools.combinations(range(n), k):
+            fixed = [i for i in range(n) if i not in free]
+            for ends in itertools.product(*({Fraction(0), Fraction(most[i])} for i in fixed)):
+                x = [Fraction(0)] * n
+                for i, v in zip(fixed, ends):
+                    x[i] = v
+                left = [total - sum((a * b for a, b in zip(row, x)), Fraction(0)) for row, total in limits]
+                for tight in itertools.combinations(range(len(limits)), k):
+                    got = _solve([[limits[t][0][i] for i in free] + [left[t]] for t in tight])
+                    if got is None or any(not 0 <= v <= most[i] for i, v in zip(free, got)):
+                        continue
+                    if all(sum((row[i] * v for i, v in zip(free, got)), Fraction(0)) <= room for (row, _), room in zip(limits, left)):
+                        point = list(x)
+                        for i, v in zip(free, got):
+                            point[i] = v
+                        out.add(tuple(point))
+    return out
+
+
+def _solve(rows):
+    """The solution of a square system of augmented rows; None when it has not exactly one."""
+    rows, n = [list(r) for r in rows], len(rows)
+    for i in range(n):
+        p = next((j for j in range(i, n) if rows[j][i]), None)
+        if p is None:
+            return None
+        rows[i], rows[p] = rows[p], rows[i]
+        rows[i] = [v / rows[i][i] for v in rows[i]]
+        for j in range(n):
+            if j != i and rows[j][i]:
+                rows[j] = [a - rows[j][i] * b for a, b in zip(rows[j], rows[i])]
+    return [r[-1] for r in rows]
+
+
+def _climb(dps, start, most, limits):
+    """Improves a point along each rate, and along each pair of rates that trades one limit between them, until no line helps."""
+    n, (value, x) = len(most), start
+    ways = [[Fraction(i == j) for j in range(n)] for i in range(n)]
+    for row, _ in limits:
+        ways += [[Fraction(k == i) - (row[i] / row[j] if k == j else 0) for k in range(n)] for i in range(n) for j in range(i) if row[i] and row[j]]
+    for _ in range(6):
+        before = value
+        for way in ways:
+            low, high = [], []  # how far the line stays inside
+            for at, step, room in [(v, w, m) for v, w, m in zip(x, way, most)] + [
+                    (sum((a * b for a, b in zip(row, x)), Fraction(0)), sum((a * b for a, b in zip(row, way)), Fraction(0)), total) for row, total in limits]:
+                if step:
+                    (high if step > 0 else low).append((room - at) / step)
+            for v, w in zip(x, way):
+                if w:
+                    (low if w > 0 else high).append(-v / w)
+            a, b = max(low), min(high)
+            if b <= a:
+                continue
+            on = lambda t: tuple(v + (a + t) * w for v, w in zip(x, way))  # noqa: E731, B023
+            t = _best_rate(lambda t: dps(on(t)), b - a)  # noqa: B023
+            got = dps(on(t))
+            if got > value:
+                value, x = got, on(t)
+        if value <= before * (1 + Fraction(1, 10 ** 9)):
+            break
+    return value, x
 
 
 def _best_rate(dps, most):

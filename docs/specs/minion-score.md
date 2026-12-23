@@ -89,19 +89,27 @@ Base armour, evasion and the Energy Shield a type takes out of its life: `catalo
 11. Conversion to cold after a revive (Crazed Minions) converts what the skill's own conversion leaves.
 12. Which effect a minion uses is decided by the server: the client's monster table names an AI file for each, and none of the 40 files is in the
     client (`scripts/minion_ai_files.py`). A search of the executable's strings for a skill priority, weight, selection or use chance finds none. So: the default effect is the first
-    of the monster's list without a cooldown that the score reads; a weapon attack of its own with a cooldown is used once per cooldown when that raises
-    the dps, the strongest per second first. Real minions may do less. An attack whose use time depends on the distance or the stance (the wolves' leap,
+    of the monster's list without a cooldown that the score reads; a weapon attack of its own with a cooldown is used at the rate that gives the most
+    dps, at most once per cooldown (choice 18). Real minions may do less. An attack whose use time depends on the distance or the stance (the wolves' leap,
     the bear's slam) is left out: the score has neither.
 13. A monster with the file NoAi.ais does nothing on its own. The djinn, the archers of Supporting Fire and the raven flock are such: they act on commands. When none is
-    named the command of the summon's own gem is used, at its best rate. The Fire Djinn also strikes when the player uses a damaging skill (client text of its summon skill):
-    once per cooldown, at most as often as the player's scored skill is used.
+    named the command of the summon's own gem is used, at its best rate, unless the monster has other damage the score does not read (the raven flock's aura): then
+    the command has to be named, and the coverage claims do not count the kind. The Fire Djinn also strikes when the player uses a damaging skill (client text of its summon skill):
+    at most once per cooldown and as often as the player's scored skill is used in the time the commands leave. The strike takes the djinn's time.
 14. Every use hits the target once: twenty projectiles, twelve knives, six volleys or a second stat set count as one hit, so these are lower bounds.
     Damage against burning or immobilised enemies and per teleport in a row is left out.
 15. Different kinds of hits (attack, cooldown attack, command) each cause ailments, shock, freeze and stun at their own rate. The strongest of each
     counts; the buildup of different kinds does not add up, a lower bound.
 16. A cast time marked as the length of an animation is refused: the tables do not hold it. Attacks with that mark use the monster's attack time.
+    The Fire Djinn has none (0), so its strike lasts its animation over the attack speed (0x1d7b0a0). The length itself is in a binary skeleton file. The last timed
+    event of the animation ends at 1733 ms (`scripts/minion_animation_ends.py`), a lower bound of the length; the score uses it and notes the assumption.
+    Two of the djinn's other animations end their events at 2333 and 666 ms, where the tables give cast times of 2300 and 600 ms.
 17. The Squire turns increased life into the monster difficulty's lower damage taken (0x2644f50, 0x28278f0) and takes its level from the player. That is
     not modeled, so its survival is no longer scored; before, it was given a life and level it does not have.
+18. The minions' time is shared by the commands, their own cooldown attacks and the djinn's strike; the default effect gets the rest. The rates are those with the most dps
+    within each effect's own limit, the minions' time and the player's time: every corner of these limits is tried, and with ailments or debuffs the best
+    corners are improved further. So more cooldown recovery or speed never lowers the dps. With `force_command` each command is used as often as the ones before
+    it allow, in the best order; a command that gets no time is named in the notes.
 
 ## Coverage status
 
