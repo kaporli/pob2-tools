@@ -7,14 +7,14 @@ Client build 27491293. Spec: `docs/specs/support-effects.md`. Snapshot `catalog.
 claimed (support, stat) the skill that showed a change, how the stat was changed (left out, zero, no limit, halved, doubled) and the
 outputs that moved. A change is a relative difference above 1e-8 in dps, kill dps, delivered dps, hits survived or time to death; a changed report does not
 count. The check adds the partner a stat needs (a chance to poison or bleed, damage of each element, an Aftershock chance) and, for recovery, enemies that hit
-4 to 14 times weaker. 7 pairs (Life Leech, Vitality, Herbalism) move only `died_at_s`, the time of death in the timeline with recovery
-(`survival["recovery"]["timeline"]`): the headline `time_to_death` and `total_hits` have no recovery in them and do not move. Stats the hit support catalog applies itself are not in the file.
+4 to 14 times weaker. 7 pairs (Life Leech, Vitality, Herbalism) are `partial`: they move only the timeline with recovery
+(`survival["recovery"]["timeline"]`), and only against those weaker enemies. Stats the hit support catalog applies itself are not in the file.
 
 | | pairs | move an output |
 |---|---|---|
-| `modeled` | 211 | 211 |
-| `modeled_declared` | 26 | 26 |
-| `partial` | 28 | 9 |
+| `modeled` | 208 | 208 |
+| `modeled_declared` | 22 | 22 |
+| `partial` | 35 | 16 |
 
 The check shows that a stat reaches the score. It does not show that the size of the change is right: that rests on the rules and model
 choices of the spec. 99 supports are refused: 58 for triggers, proxies, usage conditions and weapon classes, 41 for a drawback that no model counts.
@@ -23,10 +23,10 @@ Coverage on one collection, this branch without and with `support_effects`, 1548
 
 | | modeled | declared | partial | missing |
 |---|---|---|---|---|
-| before | 241 (15.57%) | 14 | 193 | 996 |
-| after | 384 (24.81%) | 34 | 190 | 862 |
+| before | 241 (15.57%) | 14 | 217 | 972 |
+| after | 381 (24.61%) | 30 | 205 | 854 |
 
-Overall 11786 to 11929 of 28867 (40.83% to 41.32%). The code before this branch is `engine/refused-skills` (#410) and `engine/gems-supports` (#414).
+Overall 11857 to 11997 of 28867 (41.07% to 41.56%). The numbers before are those of main a420fc12.
 
 ## Growing each stat (`--sweep`)
 
@@ -37,6 +37,14 @@ No helpful stat lowers the dps when it grows (left out, half, as it is, double, 
 * Lightning Inhibition: the time to death dips by 0.7% before it rises, because Heavy Stun and Freeze need whole hits.
 
 The outputs that fall belong to stats that cost something: less damage, speed or duration, "cannot", more uses between two boosts, a longer seal interval.
+
+## Drawbacks alone (`--drawbacks`)
+
+7089 scores of a support with nothing but one drawback, against the same build without it, over the build's own cooldown recovery, speed, damage, critical
+hits, Poison and Bleeding chance and Shock stats: none is above the score without the support. Bunkerbuster at 0, 50 and 288% increased cooldown recovery:
+44.35, 66.53, 172.08 dps without a support, 57.66, 79.83, 185.39 with Cooldown Recovery I (30%), 26.61, 39.92, 103.34 with Second Wind II (40% less).
+
+## Other checks
 
 Real client, level 20 skills, Withering Touch on Essence Drain (level 20 enemy, damage over time part declared), chance per 100% of the threshold 0, 87, 175,
 350: 650.8, 726.8, 803.7, 878.2 dps. Cadence on Killing Palm at 100, 110, 130, 150% speed: 5.64 dps each (paced under the limit), without it 4.74, 5.21,
