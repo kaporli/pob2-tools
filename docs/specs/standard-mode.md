@@ -40,6 +40,7 @@ A test compares the mode with the options and the snapshots `scripts/check_score
 |---|---|---|
 | `leech` and no enemy level | every build was refused, because Leech Resistance depends on the level | the level of the enemy profile; without one the highest of the client table, which gives the least leech (`scenario.enemy_level_assumed`) |
 | `item_properties` and a base outside its tables | an error for the whole build | the item is reported in `gaps["unchecked"]`, its requirements are not checked |
+| `item_properties` and `keystones` | Giant's Blood on an item tripled the requirements, but no longer halved the Life of Strength, and nothing said so | the row goes to both |
 | `mana` and a charge method | refused | one cost a use, one hit for every strike |
 | `coverage="defence-read"` and two weapons | refused | `coverage="settled"` |
 | `damage_conversion` and conditions | an error for a conversion per character level when the build declares any condition | the level is a count like the others |

@@ -73,7 +73,12 @@ value. A stat read by two layers would move the same value in two ways. 14 rows 
 | node 30904 | mana lost before life, and maximum life and mana |
 | node 58646 | adaptation, and elemental damage taken |
 
-This covers one carrier at a time on a bare build. Pairs of carriers and builds with full equipment are not covered by this check.
+The same probe on two equipped builds (attack and spell, conditions of the stat declared, requirements ignored; not part of the script) took the 5235 stat sets that move a value only there. Four more
+carriers move EHP in two ways, each with two effects: nodes 60913 (Life, and armour), 49340 (Strength, and armour), 59759 (chaos resistance, and physical damage taken as chaos) and
+65173 (less Evasion, and evasion against physical damage). Without `support_wording` nearly every damage stat moves by another factor, because the supports then share
+its additive sum. That option reads the texts of supports only, no worn stat. The probe found one stat that a second option lost: Giant's Blood on an item, now fixed.
+Not covered: two carriers together, and a stat that moves nothing in the mode but would without one option (checked only for the options that take a stat off an item
+before the others see it: item properties, socketables, Mage's Legacy).
 
 ## Checks of the single models, with the standard scorer in place of their own
 
