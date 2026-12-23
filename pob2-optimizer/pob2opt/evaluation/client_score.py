@@ -101,7 +101,7 @@ class Build:
     extra_stats: tuple = ()  # #379, opt-in: (source, stat, value) rows the character has beside its nodes, items and jewels (persistent supports)
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
     extra_defence_rows: tuple = ()  # #351 (`score_held_buffs`): extra modifier rows for the defences (`defences(extra_rows=)`)
-    extra_life_per_s: float = 0.0  # #351 (`score_held_buffs`): Life a held buff recovers per second, added to the survival timeline
+    extra_life_per_s: float = 0.0  # #351 (`score_held_buffs`): Life a held buff recovers per second, added to the survival timeline. Below 0: Life spent (#316)
     only_types: tuple = ()  # #351 (`score_held_buffs`): `HitRequest.only_types`, the only damage types the hit deals
     sustain: object = None  # #354: the `combat.sustain.Context` `score_uptime` sets for its averaged survival; None reads `conditions`
     cost_pct: object = 100  # #378 (`score_debuffs`): cost multiplier (percent) of supports another model reads; 100 changes nothing
@@ -611,6 +611,18 @@ class ClientScorer:
         effect id. See `evaluation.deployed_score`."""
         from . import deployed_score
         return deployed_score.score_deployed(self, build, enemy, scenario)
+
+    def score_mana(self, build: Build, enemy: EnemyProfile):
+        """The dps the build's Mana (and Life, for a skill that costs Life) can pay for over the fight window (#316, opt-in). See
+        `evaluation.mana_score`."""
+        from . import mana_score
+        return mana_score.score_mana(self, build, enemy)
+
+    def score_hit_taken(self, build: Build, enemy: EnemyProfile):
+        """The hits to die counted hit by hit with the defence stats that depend on the hit or the state, and the Thorns damage (#316, opt-in).
+        An `incoming.SourcedHit` in the enemy profile declares the kind of hit. See `evaluation.hit_taken_score`."""
+        from . import hit_taken_score
+        return hit_taken_score.score_hit_taken(self, build, enemy)
 
     support_effects = None  # #379 (opt-in): the catalog.support_effects/1 snapshot, set by `from_client` for a "support_effects" hash
 
@@ -2103,16 +2115,20 @@ class ClientScorer:
         s = incoming.survival(pools, hit, enemy.window_s, rules=self.rules)
         if asc is not None:
             asc.describe(pools, hit, s)
+        lasts, floor = not s.dies_before, 1.0 if build.extra_life_per_s < 0 else None
+        if build.extra_life_per_s < 0 and lasts:  # #316: without a timeline, the Life spent over the window is gone from the start
+            spent = int(-build.extra_life_per_s * enemy.window_s)  # whole points
+            lasts = not incoming.survival(replace(pools, life=max(pools.life - spent, 1)), hit, enemy.window_s, rules=self.rules).dies_before
         survival = {"life": d["Life"], "energy_shield": d["EnergyShield"], "armour": d["Armour"],
                     "evasion": d["Evasion"], "resistances": resistances, "ehp": _sig(s.ehp), "hits": _sig(s.hits),
-                    "total_hits": _sig(s.total_hits), "time_to_death": _sig(s.time_to_death), "survives": not s.dies_before,
+                    "total_hits": _sig(s.total_hits), "time_to_death": _sig(s.time_to_death), "survives": lasts,
                     "window_s": enemy.window_s}
         if d.get("rolls"):  # #388: the evade cap and extra rolls, so a replay of these pools (evaluation.workloads) meets the same chance
             survival["rolls"] = dict(d["rolls"])
         if flask_rep is not None:
             # #332: the hits-to-die search becomes a timeline with the average flask recovery (the same answer with none).
             rates = flask_rep["rates"]
-            tl = flask_module.survives(pools, hit, self.rules, enemy.window_s, rates["life_per_s"] + build.extra_life_per_s, rates["mana_per_s"])
+            tl = flask_module.survives(pools, hit, self.rules, enemy.window_s, rates["life_per_s"] + build.extra_life_per_s, rates["mana_per_s"], floor)
             survival["survives"] = tl["survives"]
             survival["flasks"] = self._flask_summary(flask_rep, tl)
         if defence:
@@ -2123,7 +2139,7 @@ class ClientScorer:
                                       "damage_chance": inc_hit.damage_chance,
                                       "recoup": (defence_taken.recoup_report(d["mitigation"]["sums"], s, self.rules.recoup_seconds)
                                                    if d["mitigation"]["sums"].recoup else {})}
-        if build.extra_life_per_s and self.leech is None and flask_rep is None and hit.hit_rate:
+        if build.extra_life_per_s > 0 and self.leech is None and flask_rep is None and hit.hit_rate:
             survival["survives"] = leech_module.survives(pools, hit, self.rules, enemy.window_s,
                                                          {"life": build.extra_life_per_s, "mana": 0.0, "energy_shield": 0.0})["survives"]
         if self.leech is not None:
@@ -2135,6 +2151,7 @@ class ClientScorer:
                 return self._finish(self._refused(["leech: " + str(exc)]))
             if flask_rep is not None:  # the flask recovery of #332 keeps counting beside it
                 rates = {**rates, "life": rates["life"] + flask_rep["rates"]["life_per_s"], "mana": rates["mana"] + flask_rep["rates"]["mana_per_s"]}
+            moving = any(rates.values()) or build.extra_life_per_s > 0  # Life spent alone does not turn the search into a timeline
             if build.extra_life_per_s:
                 rates = {**rates, "life": rates["life"] + build.extra_life_per_s}
             recharge = rep["recharge_per_second"] if d["EnergyShield"] else 0.0
@@ -2145,8 +2162,8 @@ class ClientScorer:
                 recharge, rep["recharge_delay_s"] = sustain_report["recharge_per_s"], sustain_report["recharge_delay_s"]
                 if tl is not None:
                     survival["survives"] = tl["survives"]
-            elif hit.hit_rate and (any(rates.values()) or recharge):
-                tl = leech_module.survives(pools, hit, self.rules, enemy.window_s, rates, recharge, rep["recharge_delay_s"])
+            elif hit.hit_rate and (moving or recharge):
+                tl = leech_module.survives(pools, hit, self.rules, enemy.window_s, rates, recharge, rep["recharge_delay_s"], life_floor=floor)
                 survival["survives"] = tl["survives"]
             survival["recovery"] = {k: (_sig(v) if isinstance(v, float) else v) for k, v in
                                     {"life_per_s": rates["life"], "mana_per_s": rates["mana"], "energy_shield_per_s": rates["energy_shield"],
@@ -2171,7 +2188,7 @@ class ClientScorer:
                                                         "ratio": None if not cost else _sig(gain / cost), "sustains": gain >= cost}
         if asc is not None:
             # A recovery timeline does not know the delayed damage: a build that lasts the window without recovery lasts it with it.
-            survival["survives"] = survival["survives"] or not s.dies_before
+            survival["survives"] = survival["survives"] or lasts
             survival["ascendancy"] = {"stats": sorted({st for _, st, _ in asc.consumed}), **asc.report}
             cov, applied, unapplied, refused, partial = asc.count(applied, unapplied, refused, partial)
         if probe is not None:
@@ -2181,7 +2198,8 @@ class ClientScorer:
                          survival=survival,
                          ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes * self._hits(build)),
                          pools=pools, enemy_hit=hit, spirit=free_spirit, taken_sums=d["mitigation"]["sums"] if defence else None,
-                         raw_pools=(life_pool, d["EnergyShield"]))
+                         raw_pools=(life_pool, d["EnergyShield"]), ascendancy=asc, defence_applied=d["applied"],
+                         mitigation=d["mitigation"]["fields"] if defence else {})
         ranked = cov >= self.threshold
         reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)
         return self._finish(Score(

@@ -292,14 +292,15 @@ def report(snapshot, raw, pools, after, hit_rate, crit_chance, scope, level, sce
                                                                "kill_rate": scenario.kill_rate}}
 
 
-def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_delay_s=0.0, between=None):
+def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_delay_s=0.0, between=None, life_floor=None):
     """The hits-to-die search of `incoming.survival` as a timeline with recovery: a hit every 1 / (hit rate x (1 - evade chance)) seconds
     (the first after one interval), each taking its `taken_per_hit` damage after block and deflection. Between hits Life, Mana (only a pool
     that takes damage first) and Energy Shield gain `rates` ({"life", "mana", "energy_shield"} per second, capped at the pool), and the
     Energy Shield recharge adds `recharge_per_s` once `recharge_delay_s` has passed since the last hit that took Energy Shield or Life.
     The pools reported are those at the end of the window. Returns {"survives", "died_at_s", "life_left", "energy_shield_left"}.
     between (#392): replaces the recovery between two hits: a function (life, energy shield, mana or None, start, end, last hit) that returns
-    the same three pools, the time the recharge delay started and the time of death or None (damage over time, `combat.dot_taken`)."""
+    the same three pools, the time the recharge delay started and the time of death or None (damage over time, `combat.dot_taken`).
+    life_floor (#316): a negative Life rate stops there (Life spent on a skill). None: no floor (a burn)."""
     from . import incoming
     inc = incoming.taken_per_hit(pools, hit, rules=rules)
     taken = {k: v * inc.damage_chance / 100 for k, v in inc.taken.items()}
@@ -322,7 +323,8 @@ def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_de
             if died is not None:
                 return {"survives": False, "died_at_s": died, "life_left": 0.0, "energy_shield_left": es}
         else:
-            life = min(pools.life, life + rates["life"] * step)
+            low = -float("inf") if life_floor is None else min(life, life_floor)
+            life = min(pools.life, max(life + rates["life"] * step, low))
             es_gain = rates["energy_shield"] * step
             if recharge_per_s:
                 ready = max(start, last + recharge_delay_s)
