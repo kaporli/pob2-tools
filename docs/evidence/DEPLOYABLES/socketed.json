@@ -1,0 +1,580 @@
+{
+ "level": 10,
+ "totems": {
+  "AncestralWarriorTotemPlayer": {
+   "admitted": 37,
+   "refused": {
+    "ArmourPiercingBoltsPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "AscendancyConductiveRunesPlayer": {
+     "reasons": [
+      "stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+     ],
+     "refused_by": "skill model"
+    },
+    "AscendancyFragmentsOfThePastPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "BearLandslidePlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "ConductiveRunesPlayer": {
+     "reasons": [
+      "stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+     ],
+     "refused_by": "skill model"
+    },
+    "ExplosiveShotPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "FragmentationRoundsPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "FragmentsOfThePastPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "GalvanicRoundsPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "GlacialBoltPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "HailstormRoundsPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "HighVelocityRoundsPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "IceShardsPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "IncendiaryShotPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "LeapSlamPlayer": {
+     "reasons": [
+      "skill damage conversion refused: active_skill_consume_enemy_fully_broken_armour_to_gain_hit_damage_stun_multiplier_+% (no unconditional engine stat mapping)"
+     ],
+     "refused_by": "skill model"
+    },
+    "MeleeCrossbowPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "MoltenCrashPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "PermafrostBoltsPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "RapidShotPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "RollingSlamPlayer": {
+     "reasons": [
+      "stat set 1 deals no damage (base_deal_no_damage); without that flag: 2, 3 (each can still be refused for its own reason)"
+     ],
+     "refused_by": "skill model"
+    },
+    "ShockburstShardsPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "SiegeCascadePlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "SpiralVolleyPlayer": {
+     "reasons": [
+      "hit: the skill consumes charges: pass an explicit charge method (charges=ChargeMethod(...))"
+     ],
+     "refused_by": "skill model"
+    },
+    "StampedePlayer": {
+     "reasons": [
+      "hit: unsupported cooldown profile"
+     ],
+     "refused_by": "skill model"
+    },
+    "StormblastBoltsPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "VoltaicBarrierPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    }
+   },
+   "refused by the skill model": 26,
+   "scored": 11
+  },
+  "IzarosPrototypePlayer": {
+   "admitted": 9,
+   "refused": {
+    "PoisonTrapThrowPlayer": {
+     "reasons": [
+      "PoisonTrapThrowPlayer deploys no skill with a direct hit (its effect is not damage)"
+     ],
+     "refused_by": "skill model"
+    },
+    "WeaverTrapThrowPlayer": {
+     "reasons": [
+      "WeaverTrapThrowPlayer deploys no skill with a direct hit (its effect is not damage)"
+     ],
+     "refused_by": "skill model"
+    }
+   },
+   "refused by the skill model": 2,
+   "scored": 7
+  },
+  "MetaMortarCannonPlayer": {
+   "admitted": 8,
+   "refused": {
+    "SulphiteGrenadePlayer": {
+     "reasons": [
+      "skill damage conversion refused: sulphite_grenade_spire_mined_buff_non_skill_base_all_damage_%_to_gain_as_lightning (no unconditional engine stat mapping)"
+     ],
+     "refused_by": "skill model"
+    }
+   },
+   "refused by the skill model": 1,
+   "scored": 7
+  },
+  "SummonMetaTotemBallistaPlayer": {
+   "admitted": 58,
+   "refused": {
+    "ArmourPiercingBoltsPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "CrossbowRequiemPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "DetonatingArrowPlayer": {
+     "reasons": [
+      "skill damage conversion refused: detonating_arrow_all_damage_%_to_gain_as_fire_per_stage (no unconditional engine stat mapping)"
+     ],
+     "refused_by": "skill model"
+    },
+    "ElectrocutingArrowPlayer": {
+     "reasons": [
+      "skill damage conversion refused: electrocuting_arrow_%_damage_gained_as_extra_lightning_on_debuffed_target (no unconditional engine stat mapping)"
+     ],
+     "refused_by": "skill model"
+    },
+    "ExplosiveShotPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "ExplosiveSpearPlayer": {
+     "reasons": [
+      "mod[1993]: no stats"
+     ],
+     "refused_by": "skill model"
+    },
+    "FallingThunderPlayer": {
+     "reasons": [
+      "hit: the skill consumes charges: pass an explicit charge method (charges=ChargeMethod(...))"
+     ],
+     "refused_by": "skill model"
+    },
+    "FragmentationRoundsPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "GalvanicRoundsPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "GlacialBoltPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "GlacialLancePlayer": {
+     "reasons": [
+      "mod[1993]: no stats"
+     ],
+     "refused_by": "skill model"
+    },
+    "GravenStakesPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "HailstormRoundsPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "HighVelocityRoundsPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "IceShardsPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "IncendiaryShotPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "LightningSpearPlayer": {
+     "reasons": [
+      "mod[1993]: no stats"
+     ],
+     "refused_by": "skill model"
+    },
+    "MeleeCrossbowPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "OilBarragePlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "PerfectSquallPlayer": {
+     "reasons": [
+      "hit: missing payment components"
+     ],
+     "refused_by": "skill model"
+    },
+    "PermafrostBoltsPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "PlasmaBlastPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "RainOfArrowsPlayer": {
+     "reasons": [
+      "hit: the skill consumes charges: pass an explicit charge method (charges=ChargeMethod(...))"
+     ],
+     "refused_by": "skill model"
+    },
+    "RapidShotPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "RollingMagmaPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "ShieldThrowPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "ShockburstShardsPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "SiegeCascadePlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "SpearThrowPlayer": {
+     "reasons": [
+      "mod[1993]: no stats"
+     ],
+     "refused_by": "skill model"
+    },
+    "SpiralVolleyPlayer": {
+     "reasons": [
+      "hit: the skill consumes charges: pass an explicit charge method (charges=ChargeMethod(...))"
+     ],
+     "refused_by": "skill model"
+    },
+    "StaggeringPalmProjectilePlayer": {
+     "reasons": [
+      "hit: missing payment components"
+     ],
+     "refused_by": "skill model"
+    },
+    "StormLancePlayer": {
+     "reasons": [
+      "mod[1993]: no stats"
+     ],
+     "refused_by": "skill model"
+    },
+    "StormblastBoltsPlayer": {
+     "reasons": [
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "TwisterPlayer": {
+     "reasons": [
+      "skill damage conversion refused: twister_gain_%_elemental_damage_of_corresponding_type (no unconditional engine stat mapping)"
+     ],
+     "refused_by": "skill model"
+    },
+    "WhirlwindLancePlayer": {
+     "reasons": [
+      "mod[1993]: no stats"
+     ],
+     "refused_by": "skill model"
+    }
+   },
+   "refused by the skill model": 35,
+   "scored": 23
+  },
+  "SummonMetaTotemSpellTotemPlayer": {
+   "admitted": 71,
+   "refused": {
+    "BitterDeadPlayer": {
+     "reasons": [
+      "no resolved spell damage"
+     ],
+     "refused_by": "skill model"
+    },
+    "BonestormPlayer": {
+     "reasons": [
+      "hit: the skill consumes charges: pass an explicit charge method (charges=ChargeMethod(...))"
+     ],
+     "refused_by": "skill model"
+    },
+    "ConductivityPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "ContagionPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "CorpseCloudPlayer": {
+     "reasons": [
+      "no resolved spell damage"
+     ],
+     "refused_by": "skill model"
+    },
+    "CurseOfRepulsionPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "DeathBlastPlayer": {
+     "reasons": [
+      "hit: channel duration is unresolved"
+     ],
+     "refused_by": "skill model"
+    },
+    "DespairPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "DetonateLivingPlayer": {
+     "reasons": [
+      "hit: unsupported cost type, unit or amount"
+     ],
+     "refused_by": "skill model"
+    },
+    "DominatePlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "ElementalWeaknessPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "EnfeeblePlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "ExsanguinatePlayer": {
+     "reasons": [
+      "hit: unsupported cost type, unit or amount"
+     ],
+     "refused_by": "skill model"
+    },
+    "EyeOfWinterPlayer": {
+     "reasons": [
+      "skill damage conversion refused: eye_of_winter_damage_%_to_gain_as_element_per_ground_effect_type (no unconditional engine stat mapping)"
+     ],
+     "refused_by": "skill model"
+    },
+    "FlammabilityPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "FrostflameNovaPlayer": {
+     "reasons": [
+      "stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+     ],
+     "refused_by": "skill model"
+    },
+    "GrimPillarsPlayer": {
+     "reasons": [
+      "hit: unsupported cost type, unit or amount"
+     ],
+     "refused_by": "skill model"
+    },
+    "HypothermiaPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "IncineratePlayer": {
+     "reasons": [
+      "hit: missing payment components"
+     ],
+     "refused_by": "skill model"
+    },
+    "ManaDrainPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "SoulExtractionPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "TemporalChainsPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "TornadoPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "VolatileDeadPlayer": {
+     "reasons": [
+      "no resolved spell damage"
+     ],
+     "refused_by": "skill model"
+    },
+    "VulnerabilityPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "WitherPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    }
+   },
+   "refused by the skill model": 26,
+   "scored": 45
+  }
+ }
+}

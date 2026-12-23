@@ -94,7 +94,7 @@ Static analysis of build 27491293, RVAs, no code kept. The functions that read e
   per Strength, Intelligence, Tribute, charge or Frozen enemy without their count in `Scenario.counts`, and those that need a state
   (`effect_duration.NOT_READ`). A support that admits only the deployed skill does not change its deployer's limit or duration.
 * Totem damage per 10 Devotion uses the Devotion of the build; per Rage and per curse on the character needs its count in `Scenario.counts`
-  (`rage`, `curses_on_self`) and is listed in `unapplied` without it. `totem_damage_+%_if_havent_summoned_totem_in_past_2_seconds` is read by
+  (`rage`, `curses_on_self`) and is listed in `unapplied` without it. The effect of the Rage is `combat.rage.effective`, as for the Attack damage of Rage. `totem_damage_+%_if_havent_summoned_totem_in_past_2_seconds` is read by
   the client too, but no mod, passive or skill gives it.
 * Speed of a totem's skill: INC rows judged with the build's own increases, the attack stats for a child that is an Attack and the cast
   stats for one that is not; the per active totem stats count the whole totems kept up; the multipliers are MORE rows.
@@ -157,6 +157,7 @@ less than not placing the totem (`deployed["placed"]`).
 * The spacing of 0.2 s between the traps of one player holds here too: at most 5 per second.
 * More cooldown recovery can lower the rate, and this is the client's rule: a trap that needs 4.4 s to be armed again goes off with every second
   pulse, 5 s at the base interval of 2.5 s and 6.6 s at an interval of 2.2 s. It concerns the Lead and Heavy Trap (4 s to rearm).
+* The trap that a pulse sets off is still the character's own trap skill (0x23e2f80), so totem damage does not apply to it.
 * The other hazards the pulse sets off are not scored.
 
 ## Declared inputs and model choices (#135)
@@ -198,7 +199,7 @@ War, Defiance and Dread Banner cost 100 Glory and stand 10 s. The Banner popup: 
 ## Oracle
 
 `scripts/check_deployables_pob.py` runs PoB 0.26.0 headless (`Pob2Engine` on `runs/p12-dev`) as a check: 15 deployers at levels 1, 10 and 20 with mod and
-support variants, 225 scenarios. 123 have an oracle row: 684 compared fields, 0 differences. Compared: the child's average damage, speed
+support variants, 279 scenarios. 159 have an oracle row: 900 compared fields, 0 differences. Compared: the child's average damage, speed
 and DPS, totem limit, life and duration, trap throw cooldown, +1 to the level of trap skills, and the effect of placement speed as a ratio
 to the base variant. Damage is compared within half a point (PoB rounds each end of a damage range to a whole number; `typed-hit-4.md`).
 
@@ -208,7 +209,10 @@ Not compared, with the reason:
   gives a cast time per skill and `TrapBaseLimit`. The client value is used.
 * Trap Damage on the deployed trap: PoB does not apply it to the child. No oracle row; the engine applies it.
 * Shrapnel Trap damage: PoB gives 6.6 at every level where its own data scales the multiplier; cause unverified, no oracle row.
-* Flame Effigy: no PoB skill with this id.
+* Flame Effigy: no PoB skill with this id. Firebolt under Spell Totem and the traps under Izaro's Prototype: PoB lists no such skill.
+* Ancestral Warrior Totem: PoB has no pause between two warriors, so the rate is compared without it. Mortar Cannon: PoB gives it 100% of the ally life
+  where the client's monster row says 65%; at level 1 PoB's damage is 7% lower on a range of a few points (cause unverified).
+* Totem duration: PoB rounds up to 33 ms, the client to a millisecond (0x276b430); compared after PoB's rounding.
 * Cooldown recovery of throwing traps: PoB does not apply it to the throw. Speed per summoned totem: PoB does not read the line.
 * Null Trap: only the base variant agrees; with an amulet changed in the same process PoB gives a fraction of the damage (cause unverified).
 
@@ -230,6 +234,11 @@ Not compared, with the reason:
 scored. The claims count them from the client's deployers: 10 of 10 totems, 4 of them ballistae, and 7 of 9 traps. A new totem in a later build
 that nothing scores turns the totem stats partial again.
 
+Which gems the totems with a socketed skill score (`scripts/deployables_socketed_survey.py`, `docs/evidence/DEPLOYABLES/socketed.json`, level 10): Spell
+Totem 45 of 71 spells, Ancestral Warrior Totem 11 of 37 attacks, Mortar Cannon 7 of 8 grenades, the unused bow totem 23 of 58 attacks, Izaro's Prototype
+7 of 9 traps. Every gem left is refused by the score of the skill itself, in or out of a totem: curses and other spells without a hit, crossbow
+and spear attacks, skills that consume charges or have a cost or conversion the hit model does not read. No refusal comes from the totem.
+
 * Modeled: the totem and ballista stats, and the deployers' own stats that change the default score. The 65 units that went partial in #394 are
   modeled again.
 * `modeled_declared` (not in the coverage number): what needs a declared input. Life, resistances and regeneration of a totem (hits on it),
@@ -243,14 +252,14 @@ Numbers: `docs/evidence/DEPLOYABLES/README.md`.
 
 * Splintering Totem: after its number of actions a totem with splinters left places 2 more (a loop of two, 0x1c2e1b0) with one splinter
   less. How long the pieces stand and whether the first one stays was not traced, so a totem with this support is refused.
+* `score_gems` has no input for a socketed skill, so it refuses the totems that need one.
 * Read by the client and not modelled: the final multipliers of skill speed on the placement of totems and banners (0x2802d80), and the skill speed
   increases that need a state.
 * Which targets monsters choose was not searched; the hits on a totem are declared. `trap_repeat_count` has no text, no source and no
   load and is not read.
 * Not modeled: Poison Trap (its first stat set deals no hit damage, `display_statset_no_hit_damage`: the gas poisons without a hit; refused);
   hazards that are not traps, also under Izaro's Prototype; Weaver Trap, whose skill is a socketed gem; the stored uses of the grenade in a
-  Mortar Cannon as its opening burst; the second skill a
-  Freezing or Null Trap sets off; offerings; the banner made permanent by Enduring Legacy; the areas of totems, traps and banners;
+  Mortar Cannon as its opening burst; the second skill a Freezing or Null Trap sets off; offerings; the banner made permanent by Enduring Legacy; the areas of totems, traps and banners;
   `trap_skill_added_cooldown_count` as an opening burst; the defences the character gains while it has a totem.
 * No totem or trap skill of a player gem reserves Spirit; the banners' reservation effects are `combat.spirit`'s.
 * Mines: no player gem (above). Trap throwing speed: the client has two such stats, `flamethrower_tower_trap_throwing_speed_+%` and

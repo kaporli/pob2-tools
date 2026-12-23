@@ -3,51 +3,99 @@
  "rows": [
   {
    "default": {
+    "AncestralWarriorTotemPlayer": "1199999/1000000",
     "ShockwaveTotemPlayer": "1199999/1000000",
-    "SiegeBallistaPlayer": "6/5"
+    "SiegeBallistaPlayer": "6/5",
+    "SummonMetaTotemBallistaPlayer": "1199999/1000000"
    },
    "in": "mods",
-   "stat": "totem_skill_attack_speed_+%"
-  },
-  {
-   "default": {
-    "DarkEffigyPlayer": "1199999/1000000"
-   },
-   "in": "mods",
-   "stat": "totem_skill_cast_speed_+%"
-  },
-  {
-   "default": {
-    "ShockwaveTotemPlayer": "1199999/1000000",
-    "SiegeBallistaPlayer": "6/5"
-   },
-   "in": "mods",
-   "stat": "totems_attack_speed_+%_per_active_totem"
-  },
-  {
-   "default": {
-    "DarkEffigyPlayer": "1199999/1000000"
-   },
-   "in": "mods",
-   "stat": "totems_spells_cast_speed_+%_per_active_totem"
+   "stat": "totem_skill_attack_speed_+%",
+   "still": {
+    "DarkEffigyPlayer": "its skill is a spell",
+    "IzarosPrototypePlayer": "it has no hit and no skill of its own",
+    "MetaMortarCannonPlayer": "the cooldown of the grenade is longer than the attack time",
+    "SummonMetaTotemSpellTotemPlayer": "its skill is a spell"
+   }
   },
   {
    "default": {
     "DarkEffigyPlayer": "1199999/1000000",
-    "ShockwaveTotemPlayer": "1199999/1000000",
-    "SiegeBallistaPlayer": "6/5"
+    "SummonMetaTotemSpellTotemPlayer": "6/5"
    },
    "in": "mods",
-   "stat": "ascendency_tactician_totem_skill_speed_+%_final"
+   "stat": "totem_skill_cast_speed_+%",
+   "still": {
+    "AncestralWarriorTotemPlayer": "its skill is an attack",
+    "IzarosPrototypePlayer": "it has no hit and no skill of its own",
+    "MetaMortarCannonPlayer": "the cooldown of the grenade is longer than the attack time",
+    "ShockwaveTotemPlayer": "its skill is an attack",
+    "SiegeBallistaPlayer": "its skill is an attack",
+    "SummonMetaTotemBallistaPlayer": "its skill is an attack"
+   }
+  },
+  {
+   "default": {
+    "AncestralWarriorTotemPlayer": "1499997/500000",
+    "ShockwaveTotemPlayer": "1199999/1000000",
+    "SiegeBallistaPlayer": "6/5",
+    "SummonMetaTotemBallistaPlayer": "1199999/1000000"
+   },
+   "in": "mods",
+   "stat": "totems_attack_speed_+%_per_active_totem",
+   "still": {
+    "DarkEffigyPlayer": "its skill is a spell",
+    "IzarosPrototypePlayer": "it has no hit and no skill of its own",
+    "MetaMortarCannonPlayer": "the cooldown of the grenade is longer than the attack time",
+    "SummonMetaTotemSpellTotemPlayer": "its skill is a spell"
+   }
+  },
+  {
+   "default": {
+    "DarkEffigyPlayer": "1199999/1000000",
+    "SummonMetaTotemSpellTotemPlayer": "6/5"
+   },
+   "in": "mods",
+   "stat": "totems_spells_cast_speed_+%_per_active_totem",
+   "still": {
+    "AncestralWarriorTotemPlayer": "its skill is an attack",
+    "IzarosPrototypePlayer": "it has no hit and no skill of its own",
+    "MetaMortarCannonPlayer": "the cooldown of the grenade is longer than the attack time",
+    "ShockwaveTotemPlayer": "its skill is an attack",
+    "SiegeBallistaPlayer": "its skill is an attack",
+    "SummonMetaTotemBallistaPlayer": "its skill is an attack"
+   }
+  },
+  {
+   "default": {
+    "AncestralWarriorTotemPlayer": "1199999/1000000",
+    "DarkEffigyPlayer": "1199999/1000000",
+    "ShockwaveTotemPlayer": "1199999/1000000",
+    "SiegeBallistaPlayer": "6/5",
+    "SummonMetaTotemBallistaPlayer": "1199999/1000000",
+    "SummonMetaTotemSpellTotemPlayer": "6/5"
+   },
+   "in": "mods",
+   "stat": "ascendency_tactician_totem_skill_speed_+%_final",
+   "still": {
+    "IzarosPrototypePlayer": "it has no hit and no skill of its own",
+    "MetaMortarCannonPlayer": "the cooldown of the grenade is longer than the attack time"
+   }
   },
   {
    "default": {
     "DarkEffigyPlayer": "2",
+    "IzarosPrototypePlayer": "2",
+    "MetaMortarCannonPlayer": "999001/500000",
     "ShockwaveTotemPlayer": "2",
-    "SiegeBallistaPlayer": "2"
+    "SiegeBallistaPlayer": "2",
+    "SummonMetaTotemBallistaPlayer": "2",
+    "SummonMetaTotemSpellTotemPlayer": "2"
    },
    "in": "mods",
-   "stat": "number_of_additional_totems_allowed"
+   "stat": "number_of_additional_totems_allowed",
+   "still": {
+    "AncestralWarriorTotemPlayer": "the client fixes its limit"
+   }
   },
   {
    "default": {
@@ -56,41 +104,268 @@
     "SiegeBallistaPlayer": "64693/62500"
    },
    "in": "mods",
-   "stat": "totem_skill_gem_level_+"
+   "stat": "totem_skill_gem_level_+",
+   "still": {
+    "AncestralWarriorTotemPlayer": "raises the totem gem, not the socketed one: only its limit at some levels and its life",
+    "IzarosPrototypePlayer": "it has no hit and no skill of its own",
+    "MetaMortarCannonPlayer": "raises the totem gem, not the socketed one: only its limit at some levels and its life",
+    "SummonMetaTotemBallistaPlayer": "raises the totem gem, not the socketed one: only its limit at some levels and its life",
+    "SummonMetaTotemSpellTotemPlayer": "raises the totem gem, not the socketed one: only its limit at some levels and its life"
+   }
   },
   {
-   "default": {
-    "DarkEffigyPlayer": "6/5",
+   "in": "mods",
+   "placements bind": {
+    "AncestralWarriorTotemPlayer": "1199999/1000000",
+    "DarkEffigyPlayer": "1199999/1000000",
+    "IzarosPrototypePlayer": "6/5",
     "ShockwaveTotemPlayer": "6/5",
-    "SiegeBallistaPlayer": "6/5"
+    "SiegeBallistaPlayer": "1199999/1000000",
+    "SummonMetaTotemBallistaPlayer": "1199999/1000000",
+    "SummonMetaTotemSpellTotemPlayer": "1199999/1000000"
    },
+   "stat": "summon_totem_cast_speed_+%",
+   "still": {
+    "MetaMortarCannonPlayer": "its cooldown is longer than the placement"
+   }
+  },
+  {
    "in": "mods",
-   "stat": "totem_damage_+%"
+   "placements bind": {
+    "AncestralWarriorTotemPlayer": "3",
+    "DarkEffigyPlayer": "3",
+    "IzarosPrototypePlayer": "3/2",
+    "MetaMortarCannonPlayer": "3",
+    "ShockwaveTotemPlayer": "3",
+    "SiegeBallistaPlayer": "3",
+    "SummonMetaTotemBallistaPlayer": "3",
+    "SummonMetaTotemSpellTotemPlayer": "3"
+   },
+   "stat": "totem_duration_+%"
   },
   {
    "default": {
-    "SiegeBallistaPlayer": "6/5"
+    "ShockwaveTotemPlayer": "2"
    },
    "in": "mods",
-   "stat": "ballista_attack_speed_+%"
+   "stat": "additional_melee_attacking_totems_allowed",
+   "still": {
+    "AncestralWarriorTotemPlayer": "another kind of totem",
+    "DarkEffigyPlayer": "another kind of totem",
+    "IzarosPrototypePlayer": "another kind of totem",
+    "MetaMortarCannonPlayer": "another kind of totem",
+    "SiegeBallistaPlayer": "another kind of totem",
+    "SummonMetaTotemBallistaPlayer": "another kind of totem",
+    "SummonMetaTotemSpellTotemPlayer": "another kind of totem"
+   }
   },
   {
    "default": {
-    "SiegeBallistaPlayer": "2"
+    "MetaMortarCannonPlayer": "999001/500000",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2",
+    "SummonMetaTotemBallistaPlayer": "2"
+   },
+   "in": "mods",
+   "stat": "additional_attacking_totems_allowed",
+   "still": {
+    "AncestralWarriorTotemPlayer": "the client fixes its limit",
+    "DarkEffigyPlayer": "another kind of totem",
+    "IzarosPrototypePlayer": "another kind of totem",
+    "SummonMetaTotemSpellTotemPlayer": "another kind of totem"
+   }
+  },
+  {
+   "default": {
+    "AncestralWarriorTotemPlayer": "6/5",
+    "DarkEffigyPlayer": "6/5",
+    "MetaMortarCannonPlayer": "6/5",
+    "ShockwaveTotemPlayer": "6/5",
+    "SiegeBallistaPlayer": "6/5",
+    "SummonMetaTotemBallistaPlayer": "6/5",
+    "SummonMetaTotemSpellTotemPlayer": "6/5"
+   },
+   "in": "mods",
+   "stat": "totem_damage_+%",
+   "still": {
+    "IzarosPrototypePlayer": "it has no hit and no skill of its own"
+   }
+  },
+  {
+   "default": {
+    "AncestralWarriorTotemPlayer": "2",
+    "DarkEffigyPlayer": "2",
+    "MetaMortarCannonPlayer": "2",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2",
+    "SummonMetaTotemBallistaPlayer": "2",
+    "SummonMetaTotemSpellTotemPlayer": "2"
+   },
+   "in": "mods",
+   "stat": "totem_damage_+%_per_10_devotion",
+   "still": {
+    "IzarosPrototypePlayer": "it has no hit and no skill of its own"
+   }
+  },
+  {
+   "declared": {
+    "AncestralWarriorTotemPlayer": "5",
+    "DarkEffigyPlayer": "5",
+    "MetaMortarCannonPlayer": "5",
+    "ShockwaveTotemPlayer": "5",
+    "SiegeBallistaPlayer": "5",
+    "SummonMetaTotemBallistaPlayer": "5",
+    "SummonMetaTotemSpellTotemPlayer": "5"
+   },
+   "declares": "the Rage of the character",
+   "default": {},
+   "in": "mods",
+   "stat": "totem_damage_+%_per_rage",
+   "still": {
+    "IzarosPrototypePlayer": "it has no hit and no skill of its own"
+   }
+  },
+  {
+   "declared": {
+    "AncestralWarriorTotemPlayer": "7/5",
+    "DarkEffigyPlayer": "7/5",
+    "MetaMortarCannonPlayer": "7/5",
+    "ShockwaveTotemPlayer": "7/5",
+    "SiegeBallistaPlayer": "7/5",
+    "SummonMetaTotemBallistaPlayer": "7/5",
+    "SummonMetaTotemSpellTotemPlayer": "7/5"
+   },
+   "declares": "the curses on the character",
+   "default": {},
+   "in": "mods",
+   "stat": "totem_damage_+%_per_active_curse_on_self",
+   "still": {
+    "IzarosPrototypePlayer": "it has no hit and no skill of its own"
+   }
+  },
+  {
+   "declared": {
+    "AncestralWarriorTotemPlayer": "150047/125000",
+    "DarkEffigyPlayer": "599887/500000",
+    "IzarosPrototypePlayer": "136809/125000",
+    "MetaMortarCannonPlayer": "6/5",
+    "ShockwaveTotemPlayer": "599887/500000",
+    "SiegeBallistaPlayer": "6/5",
+    "SummonMetaTotemBallistaPlayer": "599887/500000",
+    "SummonMetaTotemSpellTotemPlayer": "150047/125000"
+   },
+   "declares": "how often a totem is hit",
+   "default": {},
+   "in": "mods",
+   "stat": "totem_life_+%"
+  },
+  {
+   "declared": {
+    "AncestralWarriorTotemPlayer": "862069/1000000",
+    "DarkEffigyPlayer": "862069/1000000",
+    "IzarosPrototypePlayer": "934773/1000000",
+    "MetaMortarCannonPlayer": "862069/1000000",
+    "ShockwaveTotemPlayer": "862069/1000000",
+    "SiegeBallistaPlayer": "862069/1000000",
+    "SummonMetaTotemBallistaPlayer": "862069/1000000",
+    "SummonMetaTotemSpellTotemPlayer": "862069/1000000"
+   },
+   "declares": "how often a totem is hit",
+   "default": {},
+   "in": "mods",
+   "stat": "totem_elemental_resistance_%"
+  },
+  {
+   "declared": {
+    "AncestralWarriorTotemPlayer": "1666667/1000000",
+    "DarkEffigyPlayer": "1666667/1000000",
+    "IzarosPrototypePlayer": "45659/31250",
+    "MetaMortarCannonPlayer": "1666667/1000000",
+    "ShockwaveTotemPlayer": "1666667/1000000",
+    "SiegeBallistaPlayer": "1666667/1000000",
+    "SummonMetaTotemBallistaPlayer": "1666667/1000000",
+    "SummonMetaTotemSpellTotemPlayer": "1666667/1000000"
+   },
+   "declares": "how often a totem is hit",
+   "default": {},
+   "in": "mods",
+   "stat": "totem_maximum_all_elemental_resistances_%"
+  },
+  {
+   "declared": {
+    "AncestralWarriorTotemPlayer": "127551/125000",
+    "DarkEffigyPlayer": "127551/125000",
+    "IzarosPrototypePlayer": "1009651/1000000",
+    "MetaMortarCannonPlayer": "127551/125000",
+    "ShockwaveTotemPlayer": "127551/125000",
+    "SiegeBallistaPlayer": "127551/125000",
+    "SummonMetaTotemBallistaPlayer": "127551/125000",
+    "SummonMetaTotemSpellTotemPlayer": "127551/125000"
+   },
+   "declares": "how often a totem is hit",
+   "default": {},
+   "in": "mods",
+   "stat": "totem_additional_physical_damage_reduction_%"
+  },
+  {
+   "declared": {
+    "AncestralWarriorTotemPlayer": "1004383/1000000",
+    "DarkEffigyPlayer": "20073/20000",
+    "IzarosPrototypePlayer": "500863/500000",
+    "MetaMortarCannonPlayer": "501183/500000",
+    "ShockwaveTotemPlayer": "20073/20000",
+    "SiegeBallistaPlayer": "501183/500000",
+    "SummonMetaTotemBallistaPlayer": "20073/20000",
+    "SummonMetaTotemSpellTotemPlayer": "1004981/1000000"
+   },
+   "declares": "how often a totem is hit",
+   "default": {},
+   "in": "mods",
+   "stat": "totems_regenerate_%_life_per_minute"
+  },
+  {
+   "default": {
+    "SiegeBallistaPlayer": "6/5",
+    "SummonMetaTotemBallistaPlayer": "1199999/1000000"
+   },
+   "in": "mods",
+   "stat": "ballista_attack_speed_+%",
+   "still": {
+    "MetaMortarCannonPlayer": "the cooldown of the grenade is longer than the attack time"
+   }
+  },
+  {
+   "default": {
+    "MetaMortarCannonPlayer": "999001/500000",
+    "SiegeBallistaPlayer": "2",
+    "SummonMetaTotemBallistaPlayer": "2"
    },
    "in": "mods",
    "stat": "additional_ballista_totems_allowed"
   },
   {
+   "in": "mods",
+   "placements bind": {
+    "MetaMortarCannonPlayer": "41",
+    "SiegeBallistaPlayer": "34166667/1000000",
+    "SummonMetaTotemBallistaPlayer": "17083333/1000000"
+   },
+   "stat": "when_placing_a_ballista_totem_place_totems_equal_to_your_max_totem_count"
+  },
+  {
    "default": {
-    "SiegeBallistaPlayer": "6/5"
+    "MetaMortarCannonPlayer": "6/5",
+    "SiegeBallistaPlayer": "6/5",
+    "SummonMetaTotemBallistaPlayer": "6/5"
    },
    "in": "mods",
    "stat": "ballista_damage_+%"
   },
   {
    "default": {
-    "SiegeBallistaPlayer": "252381/250000"
+    "MetaMortarCannonPlayer": "252381/250000",
+    "SiegeBallistaPlayer": "252381/250000",
+    "SummonMetaTotemBallistaPlayer": "252381/250000"
    },
    "in": "mods",
    "stat": "ballista_critical_damage_+%"
@@ -104,7 +379,8 @@
   },
   {
    "default": {
-    "FireTrapThrowPlayer": "264977/250000"
+    "FireTrapThrowPlayer": "264977/250000",
+    "IzarosPrototypePlayer": "264977/250000"
    },
    "in": "mods",
    "stat": "trap_skill_gem_level_+"
@@ -118,87 +394,87 @@
   },
   {
    "default": {
-    "FireTrapThrowPlayer": "6/5"
+    "FireTrapThrowPlayer": "6/5",
+    "IzarosPrototypePlayer": "6/5"
    },
    "in": "mods",
    "stat": "trap_damage_+%"
   },
   {
    "default": {
-    "FireTrapThrowPlayer": "509091/500000"
+    "FireTrapThrowPlayer": "509091/500000",
+    "IzarosPrototypePlayer": "509091/500000"
    },
    "in": "mods",
    "stat": "trap_critical_strike_chance_+%"
   },
   {
    "default": {
-    "FireTrapThrowPlayer": "509091/500000"
+    "FireTrapThrowPlayer": "509091/500000",
+    "IzarosPrototypePlayer": "509091/500000"
    },
    "in": "mods",
    "stat": "trap_critical_strike_multiplier_+"
   },
   {
    "default": {
-    "DarkEffigyPlayer": "2",
-    "ShockwaveTotemPlayer": "2",
-    "SiegeBallistaPlayer": "2"
+    "IzarosPrototypePlayer": "6/5"
    },
    "in": "mods",
-   "stat": "base_limit_+"
+   "stat": "base_number_of_traps_allowed",
+   "still": {
+    "FireTrapThrowPlayer": "traps set off at once leave the limit free: it binds once they wait for an enemy"
+   },
+   "waiting": {
+    "FireTrapThrowPlayer": "1013333/1000000",
+    "IzarosPrototypePlayer": "6/5"
+   }
   },
   {
    "default": {
-    "FlameEffigyPlayer": "2"
+    "IzarosPrototypePlayer": "1/2"
    },
    "in": "mods",
-   "stat": "elemental_skill_limit_+"
+   "stat": "trap_implicit_trap_rearm_time_override_ms",
+   "still": {
+    "FireTrapThrowPlayer": "traps set off at once leave the limit free: it binds once they wait for an enemy"
+   },
+   "waiting": {
+    "FireTrapThrowPlayer": "475549/500000",
+    "IzarosPrototypePlayer": "1/2"
+   }
+  },
+  {
+   "default": {},
+   "in": "mods",
+   "reason": "reported: stored uses do not change the steady rate",
+   "stat": "trap_skill_added_cooldown_count"
   },
   {
    "default": {
-    "ShockwaveTotemPlayer": "2"
+    "FireTrapThrowPlayer": "6/5",
+    "IzarosPrototypePlayer": "6/5"
    },
    "in": "mods",
-   "stat": "additional_melee_attacking_totems_allowed"
-  },
-  {
-   "default": {
-    "ShockwaveTotemPlayer": "2",
-    "SiegeBallistaPlayer": "2"
-   },
-   "in": "mods",
-   "stat": "additional_attacking_totems_allowed"
-  },
-  {
-   "default": {
-    "FireTrapThrowPlayer": "6/5"
-   },
-   "in": "mods",
-   "limited_case": {
-    "FireTrapThrowPlayer": "6/5"
-   },
-   "reason": "read for traps only: no scoring path has the other hazards, and Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused",
+   "reason": "read for traps only: no scoring path has the other hazards",
    "stat": "hazard_damage_+%"
   },
   {
    "default": {
-    "FireTrapThrowPlayer": "509091/500000"
+    "FireTrapThrowPlayer": "509091/500000",
+    "IzarosPrototypePlayer": "509091/500000"
    },
    "in": "mods",
-   "limited_case": {
-    "FireTrapThrowPlayer": "509091/500000"
-   },
-   "reason": "read for traps only: no scoring path has the other hazards, and Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused",
+   "reason": "read for traps only: no scoring path has the other hazards",
    "stat": "hazard_critical_strike_chance_+%"
   },
   {
    "default": {
-    "FireTrapThrowPlayer": "509091/500000"
+    "FireTrapThrowPlayer": "509091/500000",
+    "IzarosPrototypePlayer": "509091/500000"
    },
    "in": "mods",
-   "limited_case": {
-    "FireTrapThrowPlayer": "509091/500000"
-   },
-   "reason": "read for traps only: no scoring path has the other hazards, and Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused",
+   "reason": "read for traps only: no scoring path has the other hazards",
    "stat": "hazard_critical_strike_multiplier_+"
   },
   {
@@ -206,635 +482,729 @@
     "FireTrapThrowPlayer": "6/5"
    },
    "in": "mods",
-   "limited_case": {
-    "FireTrapThrowPlayer": "6/5"
-   },
-   "reason": "read for traps only: no scoring path has the other hazards, and Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused",
+   "reason": "read for traps only: no scoring path has the other hazards",
    "stat": "hazard_rearm_surpassing_%_chance"
   },
   {
    "default": {
-    "FireTrapThrowPlayer": "264977/250000"
+    "FireTrapThrowPlayer": "264977/250000",
+    "IzarosPrototypePlayer": "264977/250000"
    },
    "in": "mods",
-   "limited_case": {
-    "FireTrapThrowPlayer": "264977/250000"
-   },
-   "reason": "read for traps only: no scoring path has the other hazards, and Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused",
+   "reason": "read for traps only: no scoring path has the other hazards",
    "stat": "hazard_skill_gem_level_+"
   },
   {
-   "default": {},
-   "in": "mods",
-   "limited_case": {
-    "DarkEffigyPlayer": "1199999/1000000",
-    "ShockwaveTotemPlayer": "6/5",
-    "SiegeBallistaPlayer": "1199999/1000000"
+   "default": {
+    "DarkEffigyPlayer": "2",
+    "IzarosPrototypePlayer": "12/5",
+    "MetaMortarCannonPlayer": "999001/500000",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2",
+    "SummonMetaTotemBallistaPlayer": "2",
+    "SummonMetaTotemSpellTotemPlayer": "2"
    },
-   "reason": "the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
-   "stat": "summon_totem_cast_speed_+%"
-  },
-  {
-   "default": {},
    "in": "mods",
-   "limited_case": {
-    "DarkEffigyPlayer": "174897/250000",
-    "ShockwaveTotemPlayer": "700549/1000000",
-    "SiegeBallistaPlayer": "700549/1000000"
+   "reason": "read for the limit of totems and traps, not for the other skills with a limit",
+   "stat": "base_limit_+",
+   "still": {
+    "AncestralWarriorTotemPlayer": "the client fixes its limit",
+    "FireTrapThrowPlayer": "traps set off at once leave the limit free: it binds once they wait for an enemy"
    },
-   "reason": "the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
-   "stat": "totem_duration_+%"
-  },
-  {
-   "default": {},
-   "in": "mods",
-   "limited_case": {
-    "SiegeBallistaPlayer": "3413253/1000000"
-   },
-   "reason": "Mortar Cannon, a ballista with a socketed skill, is refused",
-   "stat": "when_placing_a_ballista_totem_place_totems_equal_to_your_max_totem_count"
-  },
-  {
-   "default": {},
-   "in": "mods",
-   "limited_case": {
-    "DarkEffigyPlayer": "599887/500000",
-    "ShockwaveTotemPlayer": "599887/500000",
-    "SiegeBallistaPlayer": "6/5"
-   },
-   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
-   "stat": "totem_life_+%"
-  },
-  {
-   "default": {},
-   "in": "mods",
-   "limited_case": {
-    "DarkEffigyPlayer": "849057/1000000",
-    "ShockwaveTotemPlayer": "849057/1000000",
-    "SiegeBallistaPlayer": "849057/1000000"
-   },
-   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
-   "stat": "totem_elemental_resistance_%"
-  },
-  {
-   "default": {},
-   "in": "mods",
-   "limited_case": {
-    "DarkEffigyPlayer": "687359/500000",
-    "SiegeBallistaPlayer": "2118261/1000000"
-   },
-   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
-   "stat": "totem_maximum_all_elemental_resistances_%"
-  },
-  {
-   "default": {},
-   "in": "mods",
-   "limited_case": {
-    "DarkEffigyPlayer": "1022727/1000000",
-    "ShockwaveTotemPlayer": "1022727/1000000",
-    "SiegeBallistaPlayer": "1022727/1000000"
-   },
-   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
-   "stat": "totem_additional_physical_damage_reduction_%"
-  },
-  {
-   "default": {},
-   "in": "mods",
-   "limited_case": {
-    "DarkEffigyPlayer": "63267/62500",
-    "ShockwaveTotemPlayer": "63267/62500",
-    "SiegeBallistaPlayer": "100793/100000"
-   },
-   "reason": "changes the score only with a declared rate of hits on a totem, and the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
-   "stat": "totems_regenerate_%_life_per_minute"
-  },
-  {
-   "default": {},
-   "in": "mods",
-   "limited_case": {
-    "FireTrapThrowPlayer": "1013333/1000000"
-   },
-   "reason": "changes the score only when the declared wait makes the trap limit bind, and Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused",
-   "stat": "base_number_of_traps_allowed"
-  },
-  {
-   "default": {},
-   "in": "mods",
-   "limited_case": {
-    "FireTrapThrowPlayer": "475549/500000"
-   },
-   "reason": "changes the score only when the declared wait makes the trap limit bind, and Weaver Trap (a socketed skill) and Poison Trap (no hit damage) are refused",
-   "stat": "trap_implicit_trap_rearm_time_override_ms"
-  },
-  {
-   "default": {},
-   "in": "mods",
-   "limited_case": {},
-   "reason": "reported: stored uses do not change the steady rate",
-   "stat": "trap_skill_added_cooldown_count"
+   "waiting": {
+    "DarkEffigyPlayer": "2",
+    "FireTrapThrowPlayer": "1013333/1000000",
+    "IzarosPrototypePlayer": "12/5",
+    "MetaMortarCannonPlayer": "999001/500000",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2",
+    "SummonMetaTotemBallistaPlayer": "2",
+    "SummonMetaTotemSpellTotemPlayer": "2"
+   }
   },
   {
    "default": {
+    "FlameEffigyPlayer": "2",
+    "IzarosPrototypePlayer": "6/5"
+   },
+   "in": "mods",
+   "reason": "read for the limit of totems and traps, not for the other skills with a limit",
+   "stat": "elemental_skill_limit_+"
+  },
+  {
+   "default": {
+    "AncestralWarriorTotemPlayer": "1039999/1000000",
     "ShockwaveTotemPlayer": "1039999/1000000",
-    "SiegeBallistaPlayer": "26/25"
+    "SiegeBallistaPlayer": "26/25",
+    "SummonMetaTotemBallistaPlayer": "1039999/1000000"
    },
    "in": "nodes",
    "reason": "read for the skill of a totem only, not for the character's own attacks",
-   "stat": "attack_speed_+%_while_totem_active"
+   "stat": "attack_speed_+%_while_totem_active",
+   "still": {
+    "DarkEffigyPlayer": "its skill is a spell",
+    "IzarosPrototypePlayer": "it has no hit and no skill of its own",
+    "MetaMortarCannonPlayer": "the cooldown of the grenade is longer than the attack time",
+    "SummonMetaTotemSpellTotemPlayer": "its skill is a spell"
+   }
   },
   {
    "default": {},
-   "hits_on_totem": {},
    "in": "supports",
+   "limit 3": {
+    "MetaMortarCannonPlayer": "7/10"
+   },
+   "placements bind": {
+    "AncestralWarriorTotemPlayer": "7/10",
+    "DarkEffigyPlayer": "7/10",
+    "IzarosPrototypePlayer": "7/10",
+    "MetaMortarCannonPlayer": "7/10",
+    "ShockwaveTotemPlayer": "7/10",
+    "SiegeBallistaPlayer": "7/10",
+    "SummonMetaTotemBallistaPlayer": "7/10",
+    "SummonMetaTotemSpellTotemPlayer": "7/10"
+   },
    "stats": [
     "support_reduced_duration_skill_effect_duration_+%_final"
    ],
-   "support": "CompressedDurationSupportPlayer",
-   "two_totems_near": {},
-   "waiting_traps": {},
-   "with_40_more_totems": {
-    "DarkEffigyPlayer": "174897/250000",
-    "ShockwaveTotemPlayer": "700549/1000000",
-    "SiegeBallistaPlayer": "700549/1000000"
-   }
+   "support": "CompressedDurationSupportPlayer"
   },
   {
    "default": {},
-   "hits_on_totem": {},
    "in": "supports",
+   "limit 3": {
+    "MetaMortarCannonPlayer": "13/20"
+   },
+   "placements bind": {
+    "AncestralWarriorTotemPlayer": "13/20",
+    "DarkEffigyPlayer": "13/20",
+    "IzarosPrototypePlayer": "13/20",
+    "MetaMortarCannonPlayer": "13/20",
+    "ShockwaveTotemPlayer": "13/20",
+    "SiegeBallistaPlayer": "13/20",
+    "SummonMetaTotemBallistaPlayer": "13/20",
+    "SummonMetaTotemSpellTotemPlayer": "13/20"
+   },
    "stats": [
     "support_reduced_duration_skill_effect_duration_+%_final"
    ],
-   "support": "CompressedDurationSupportPlayerTwo",
-   "two_totems_near": {},
-   "waiting_traps": {},
-   "with_40_more_totems": {
-    "DarkEffigyPlayer": "325103/500000",
-    "ShockwaveTotemPlayer": "651099/1000000",
-    "SiegeBallistaPlayer": "651099/1000000"
-   }
+   "support": "CompressedDurationSupportPlayerTwo"
   },
   {
    "default": {},
-   "hits_on_totem": {},
    "in": "supports",
+   "limit 3": {
+    "MetaMortarCannonPlayer": "13/10"
+   },
+   "placements bind": {
+    "AncestralWarriorTotemPlayer": "13/10",
+    "DarkEffigyPlayer": "13/10",
+    "IzarosPrototypePlayer": "13/10",
+    "MetaMortarCannonPlayer": "13/10",
+    "ShockwaveTotemPlayer": "13/10",
+    "SiegeBallistaPlayer": "13/10",
+    "SummonMetaTotemBallistaPlayer": "13/10",
+    "SummonMetaTotemSpellTotemPlayer": "13/10"
+   },
    "stats": [
     "support_more_duration_skill_effect_duration_+%_final"
    ],
-   "support": "ProlongedDurationSupportPlayer",
-   "two_totems_near": {},
-   "waiting_traps": {},
-   "with_40_more_totems": {
-    "DarkEffigyPlayer": "325103/250000",
-    "ShockwaveTotemPlayer": "1299451/1000000",
-    "SiegeBallistaPlayer": "1299451/1000000"
-   }
+   "support": "ProlongedDurationSupportPlayer"
   },
   {
    "default": {},
-   "hits_on_totem": {},
    "in": "supports",
+   "limit 3": {},
+   "placements bind": {
+    "AncestralWarriorTotemPlayer": "8/5",
+    "DarkEffigyPlayer": "8/5",
+    "IzarosPrototypePlayer": "3/2",
+    "ShockwaveTotemPlayer": "8/5",
+    "SiegeBallistaPlayer": "8/5",
+    "SummonMetaTotemBallistaPlayer": "8/5",
+    "SummonMetaTotemSpellTotemPlayer": "8/5"
+   },
    "stats": [
     "support_more_duration_skill_effect_duration_+%_final"
    ],
-   "support": "ProlongedDurationSupportPlayerThree",
-   "two_totems_near": {},
-   "waiting_traps": {},
-   "with_40_more_totems": {
-    "DarkEffigyPlayer": "399177/250000",
-    "ShockwaveTotemPlayer": "1598901/1000000",
-    "SiegeBallistaPlayer": "1598901/1000000"
-   }
+   "support": "ProlongedDurationSupportPlayerThree"
   },
   {
    "default": {},
-   "hits_on_totem": {},
    "in": "supports",
+   "limit 3": {
+    "MetaMortarCannonPlayer": "27/20"
+   },
+   "placements bind": {
+    "AncestralWarriorTotemPlayer": "27/20",
+    "DarkEffigyPlayer": "27/20",
+    "IzarosPrototypePlayer": "27/20",
+    "MetaMortarCannonPlayer": "27/20",
+    "ShockwaveTotemPlayer": "27/20",
+    "SiegeBallistaPlayer": "27/20",
+    "SummonMetaTotemBallistaPlayer": "27/20",
+    "SummonMetaTotemSpellTotemPlayer": "27/20"
+   },
    "stats": [
     "support_more_duration_skill_effect_duration_+%_final"
    ],
-   "support": "ProlongedDurationSupportPlayerTwo",
-   "two_totems_near": {},
-   "waiting_traps": {},
-   "with_40_more_totems": {
-    "DarkEffigyPlayer": "674897/500000",
-    "ShockwaveTotemPlayer": "1348901/1000000",
-    "SiegeBallistaPlayer": "1348901/1000000"
-   }
+   "support": "ProlongedDurationSupportPlayerTwo"
   },
   {
    "default": {
     "FireTrapThrowPlayer": "23/20"
    },
-   "hits_on_totem": {
+   "in": "supports",
+   "limit 3": {
     "FireTrapThrowPlayer": "23/20"
    },
-   "in": "supports",
+   "placements bind": {
+    "FireTrapThrowPlayer": "23/20"
+   },
    "stats": [
     "support_trap_damage_+%_final"
    ],
-   "support": "SupportCalculatedTrapsPlayer",
-   "two_totems_near": {
-    "FireTrapThrowPlayer": "23/20"
-   },
-   "waiting_traps": {
-    "FireTrapThrowPlayer": "23/20"
-   },
-   "with_40_more_totems": {
-    "FireTrapThrowPlayer": "23/20"
-   }
+   "support": "SupportCalculatedTrapsPlayer"
   },
   {
    "default": {},
-   "hits_on_totem": {},
+   "how many totems stand near the supported one": {
+    "AncestralWarriorTotemPlayer": "6/5",
+    "DarkEffigyPlayer": "6/5",
+    "MetaMortarCannonPlayer": "6/5",
+    "ShockwaveTotemPlayer": "6/5",
+    "SiegeBallistaPlayer": "6/5",
+    "SummonMetaTotemBallistaPlayer": "6/5",
+    "SummonMetaTotemSpellTotemPlayer": "6/5"
+   },
    "in": "supports",
+   "limit 3": {
+    "DarkEffigyPlayer": "333333/1000000",
+    "IzarosPrototypePlayer": "2/5",
+    "MetaMortarCannonPlayer": "1001/2000",
+    "ShockwaveTotemPlayer": "333333/1000000",
+    "SiegeBallistaPlayer": "333333/1000000",
+    "SummonMetaTotemBallistaPlayer": "333333/1000000",
+    "SummonMetaTotemSpellTotemPlayer": "333333/1000000"
+   },
+   "placements bind": {
+    "IzarosPrototypePlayer": "3/5",
+    "ShockwaveTotemPlayer": "1/2",
+    "SiegeBallistaPlayer": "833333/1000000",
+    "SummonMetaTotemBallistaPlayer": "416667/1000000",
+    "SummonMetaTotemSpellTotemPlayer": "297619/500000"
+   },
    "stats": [
     "damage_+%_final_per_totem_in_radius_from_support_greatwood",
     "number_of_totems_allowed_is_1",
     "support_greatwood_maximum_number_of_active_totems_in_radius_for_effects"
    ],
-   "support": "SupportCirelsCultivationPlayer",
-   "two_totems_near": {
-    "DarkEffigyPlayer": "6/5",
-    "ShockwaveTotemPlayer": "6/5",
-    "SiegeBallistaPlayer": "6/5"
-   },
-   "waiting_traps": {},
-   "with_40_more_totems": {
-    "DarkEffigyPlayer": "3897/31250",
-    "ShockwaveTotemPlayer": "999/20000",
-    "SiegeBallistaPlayer": "333/4000"
-   }
+   "support": "SupportCirelsCultivationPlayer"
   },
   {
    "default": {},
-   "hits_on_totem": {},
+   "how long a trap waits for an enemy": {
+    "FireTrapThrowPlayer": "45509/50000"
+   },
    "in": "supports",
+   "limit 3": {},
+   "placements bind": {},
    "stats": [
     "hazards_cant_trigger_x_seconds_after_creation"
    ],
-   "support": "SupportControlledHazardPlayer",
-   "two_totems_near": {},
-   "waiting_traps": {
-    "FireTrapThrowPlayer": "45509/50000"
-   },
-   "with_40_more_totems": {}
+   "support": "SupportControlledHazardPlayer"
   },
   {
    "default": {
+    "AncestralWarriorTotemPlayer": "23/20",
     "DarkEffigyPlayer": "1149999/1000000",
     "ShockwaveTotemPlayer": "117/100",
-    "SiegeBallistaPlayer": "117/100"
+    "SiegeBallistaPlayer": "117/100",
+    "SummonMetaTotemBallistaPlayer": "117/100",
+    "SummonMetaTotemSpellTotemPlayer": "573333/500000"
    },
-   "hits_on_totem": {},
    "in": "supports",
+   "limit 3": {
+    "AncestralWarriorTotemPlayer": "23/20",
+    "DarkEffigyPlayer": "1149999/1000000",
+    "MetaMortarCannonPlayer": "13/10",
+    "ShockwaveTotemPlayer": "117/100",
+    "SiegeBallistaPlayer": "117/100",
+    "SummonMetaTotemBallistaPlayer": "117/100",
+    "SummonMetaTotemSpellTotemPlayer": "573333/500000"
+   },
+   "placements bind": {
+    "AncestralWarriorTotemPlayer": "2139999/500000",
+    "DarkEffigyPlayer": "4279997/1000000",
+    "IzarosPrototypePlayer": "3/2",
+    "MetaMortarCannonPlayer": "4",
+    "ShockwaveTotemPlayer": "111/25",
+    "SiegeBallistaPlayer": "4439999/1000000",
+    "SummonMetaTotemBallistaPlayer": "4439997/1000000",
+    "SummonMetaTotemSpellTotemPlayer": "553333/125000"
+   },
    "stats": [
     "totem_duration_+%",
     "totem_skill_skill_speed_+%_from_totem_current_lifetime_cap",
     "totem_skill_skill_speed_+%_per_second_of_totem_current_lifetime_up_to_cap"
    ],
-   "support": "SupportEscalatingTotemsPlayer",
-   "two_totems_near": {
-    "DarkEffigyPlayer": "1149999/1000000",
-    "ShockwaveTotemPlayer": "117/100",
-    "SiegeBallistaPlayer": "117/100"
-   },
-   "waiting_traps": {
-    "DarkEffigyPlayer": "1149999/1000000",
-    "ShockwaveTotemPlayer": "117/100",
-    "SiegeBallistaPlayer": "117/100"
-   },
-   "with_40_more_totems": {
-    "DarkEffigyPlayer": "93467/62500",
-    "ShockwaveTotemPlayer": "1520357/1000000",
-    "SiegeBallistaPlayer": "1520357/1000000"
-   }
+   "support": "SupportEscalatingTotemsPlayer"
   },
   {
    "default": {},
-   "hits_on_totem": {
+   "how many totems stand near the supported one": {
+    "AncestralWarriorTotemPlayer": "28/25",
+    "DarkEffigyPlayer": "28/25",
+    "MetaMortarCannonPlayer": "28/25",
+    "ShockwaveTotemPlayer": "28/25",
+    "SiegeBallistaPlayer": "28/25",
+    "SummonMetaTotemBallistaPlayer": "28/25",
+    "SummonMetaTotemSpellTotemPlayer": "28/25"
+   },
+   "how often a totem is hit": {
+    "AncestralWarriorTotemPlayer": "650047/500000",
     "DarkEffigyPlayer": "650113/500000",
+    "IzarosPrototypePlayer": "45679/40000",
+    "MetaMortarCannonPlayer": "130087/100000",
     "ShockwaveTotemPlayer": "650113/500000",
-    "SiegeBallistaPlayer": "130087/100000"
+    "SiegeBallistaPlayer": "130087/100000",
+    "SummonMetaTotemBallistaPlayer": "650113/500000",
+    "SummonMetaTotemSpellTotemPlayer": "162579/125000"
    },
    "in": "supports",
+   "limit 3": {
+    "DarkEffigyPlayer": "333333/1000000",
+    "IzarosPrototypePlayer": "2/5",
+    "MetaMortarCannonPlayer": "1001/2000",
+    "ShockwaveTotemPlayer": "333333/1000000",
+    "SiegeBallistaPlayer": "333333/1000000",
+    "SummonMetaTotemBallistaPlayer": "333333/1000000",
+    "SummonMetaTotemSpellTotemPlayer": "333333/1000000"
+   },
+   "placements bind": {
+    "IzarosPrototypePlayer": "3/5",
+    "ShockwaveTotemPlayer": "1/2",
+    "SiegeBallistaPlayer": "833333/1000000",
+    "SummonMetaTotemBallistaPlayer": "416667/1000000",
+    "SummonMetaTotemSpellTotemPlayer": "297619/500000"
+   },
    "stats": [
     "damage_+%_final_per_totem_in_radius_from_support_greatwood",
     "number_of_totems_allowed_is_1",
     "support_greatwood_maximum_life_+%_final",
     "support_greatwood_maximum_number_of_active_totems_in_radius_for_effects"
    ],
-   "support": "SupportGreatwoodPlayerTwo",
-   "two_totems_near": {
-    "DarkEffigyPlayer": "28/25",
-    "ShockwaveTotemPlayer": "28/25",
-    "SiegeBallistaPlayer": "28/25"
-   },
-   "waiting_traps": {},
-   "with_40_more_totems": {
-    "DarkEffigyPlayer": "3897/31250",
-    "ShockwaveTotemPlayer": "999/20000",
-    "SiegeBallistaPlayer": "333/4000"
-   }
+   "support": "SupportGreatwoodPlayerTwo"
   },
   {
    "default": {},
-   "hits_on_totem": {
+   "how often a totem is hit": {
+    "AncestralWarriorTotemPlayer": "349953/250000",
     "DarkEffigyPlayer": "1399549/1000000",
+    "IzarosPrototypePlayer": "74309/62500",
+    "MetaMortarCannonPlayer": "7/5",
     "ShockwaveTotemPlayer": "1399549/1000000",
-    "SiegeBallistaPlayer": "7/5"
+    "SiegeBallistaPlayer": "7/5",
+    "SummonMetaTotemBallistaPlayer": "1399549/1000000",
+    "SummonMetaTotemSpellTotemPlayer": "700309/500000"
    },
    "in": "supports",
+   "limit 3": {},
+   "placements bind": {},
    "stats": [
     "support_totem_life_+%_final"
    ],
-   "support": "SupportHardyTotemsPlayer",
-   "two_totems_near": {},
-   "waiting_traps": {},
-   "with_40_more_totems": {}
+   "support": "SupportHardyTotemsPlayer"
   },
   {
    "default": {},
-   "hits_on_totem": {
+   "how often a totem is hit": {
+    "AncestralWarriorTotemPlayer": "250047/200000",
     "DarkEffigyPlayer": "312641/250000",
+    "IzarosPrototypePlayer": "1118491/1000000",
+    "MetaMortarCannonPlayer": "250087/200000",
     "ShockwaveTotemPlayer": "312641/250000",
-    "SiegeBallistaPlayer": "250087/200000"
+    "SiegeBallistaPlayer": "250087/200000",
+    "SummonMetaTotemBallistaPlayer": "312641/250000",
+    "SummonMetaTotemSpellTotemPlayer": "625319/500000"
    },
    "in": "supports",
+   "limit 3": {},
+   "placements bind": {},
    "stats": [
     "support_totem_life_+%_final"
    ],
-   "support": "SupportHardyTotemsPlayerThree",
-   "two_totems_near": {},
-   "waiting_traps": {},
-   "with_40_more_totems": {}
+   "support": "SupportHardyTotemsPlayerThree"
   },
   {
    "default": {},
-   "hits_on_totem": {
+   "how often a totem is hit": {
+    "AncestralWarriorTotemPlayer": "150047/100000",
     "DarkEffigyPlayer": "3/2",
+    "IzarosPrototypePlayer": "1236447/1000000",
+    "MetaMortarCannonPlayer": "150087/100000",
     "ShockwaveTotemPlayer": "3/2",
-    "SiegeBallistaPlayer": "150087/100000"
+    "SiegeBallistaPlayer": "150087/100000",
+    "SummonMetaTotemBallistaPlayer": "3/2",
+    "SummonMetaTotemSpellTotemPlayer": "300121/200000"
    },
    "in": "supports",
+   "limit 3": {},
+   "placements bind": {},
    "stats": [
     "support_totem_life_+%_final"
    ],
-   "support": "SupportHardyTotemsPlayerTwo",
-   "two_totems_near": {},
-   "waiting_traps": {},
-   "with_40_more_totems": {}
+   "support": "SupportHardyTotemsPlayerTwo"
   },
   {
    "default": {
     "DarkEffigyPlayer": "2",
+    "IzarosPrototypePlayer": "2",
+    "MetaMortarCannonPlayer": "999001/1000000",
     "ShockwaveTotemPlayer": "2",
-    "SiegeBallistaPlayer": "2"
+    "SiegeBallistaPlayer": "2",
+    "SummonMetaTotemBallistaPlayer": "2",
+    "SummonMetaTotemSpellTotemPlayer": "2"
    },
-   "hits_on_totem": {},
    "in": "supports",
+   "limit 3": {
+    "DarkEffigyPlayer": "1333333/1000000",
+    "MetaMortarCannonPlayer": "1/2",
+    "ShockwaveTotemPlayer": "1333333/1000000",
+    "SiegeBallistaPlayer": "1333333/1000000",
+    "SummonMetaTotemBallistaPlayer": "1333333/1000000",
+    "SummonMetaTotemSpellTotemPlayer": "1333333/1000000"
+   },
+   "placements bind": {
+    "DarkEffigyPlayer": "1/2",
+    "IzarosPrototypePlayer": "102381/200000",
+    "MetaMortarCannonPlayer": "1/2",
+    "ShockwaveTotemPlayer": "1/2",
+    "SiegeBallistaPlayer": "1/2",
+    "SummonMetaTotemBallistaPlayer": "1/2",
+    "SummonMetaTotemSpellTotemPlayer": "1/2"
+   },
    "stats": [
     "base_limit_+",
     "support_limit_skill_effect_duration_+%_final"
    ],
-   "support": "SupportIncreaseLimitPlayer",
-   "two_totems_near": {
-    "DarkEffigyPlayer": "2",
-    "ShockwaveTotemPlayer": "2",
-    "SiegeBallistaPlayer": "2"
-   },
-   "waiting_traps": {
-    "DarkEffigyPlayer": "2",
-    "FireTrapThrowPlayer": "1013333/1000000",
-    "ShockwaveTotemPlayer": "2",
-    "SiegeBallistaPlayer": "2"
-   },
-   "with_40_more_totems": {
-    "DarkEffigyPlayer": "251029/500000",
-    "ShockwaveTotemPlayer": "1/2",
-    "SiegeBallistaPlayer": "1/2"
-   }
+   "support": "SupportIncreaseLimitPlayer"
   },
   {
    "default": {
     "DarkEffigyPlayer": "2",
+    "IzarosPrototypePlayer": "2",
+    "MetaMortarCannonPlayer": "999001/500000",
     "ShockwaveTotemPlayer": "2",
-    "SiegeBallistaPlayer": "2"
+    "SiegeBallistaPlayer": "2",
+    "SummonMetaTotemBallistaPlayer": "2",
+    "SummonMetaTotemSpellTotemPlayer": "2"
    },
-   "hits_on_totem": {},
    "in": "supports",
+   "limit 3": {
+    "DarkEffigyPlayer": "2",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2",
+    "SummonMetaTotemBallistaPlayer": "2",
+    "SummonMetaTotemSpellTotemPlayer": "2"
+   },
+   "placements bind": {},
    "stats": [
     "skill_has_double_limit"
    ],
-   "support": "SupportIncreaseLimitPlayerThree",
-   "two_totems_near": {
-    "DarkEffigyPlayer": "2",
-    "ShockwaveTotemPlayer": "2",
-    "SiegeBallistaPlayer": "2"
-   },
-   "waiting_traps": {
-    "DarkEffigyPlayer": "2",
-    "FireTrapThrowPlayer": "1013333/1000000",
-    "ShockwaveTotemPlayer": "2",
-    "SiegeBallistaPlayer": "2"
-   },
-   "with_40_more_totems": {}
+   "support": "SupportIncreaseLimitPlayerThree"
   },
   {
    "default": {
     "DarkEffigyPlayer": "2",
+    "IzarosPrototypePlayer": "2",
+    "MetaMortarCannonPlayer": "1198801/1000000",
     "ShockwaveTotemPlayer": "2",
-    "SiegeBallistaPlayer": "2"
+    "SiegeBallistaPlayer": "2",
+    "SummonMetaTotemBallistaPlayer": "2",
+    "SummonMetaTotemSpellTotemPlayer": "2"
    },
-   "hits_on_totem": {},
    "in": "supports",
+   "limit 3": {
+    "DarkEffigyPlayer": "1333333/1000000",
+    "MetaMortarCannonPlayer": "3/5",
+    "ShockwaveTotemPlayer": "1333333/1000000",
+    "SiegeBallistaPlayer": "1333333/1000000",
+    "SummonMetaTotemBallistaPlayer": "1333333/1000000",
+    "SummonMetaTotemSpellTotemPlayer": "1333333/1000000"
+   },
+   "placements bind": {
+    "DarkEffigyPlayer": "3/5",
+    "IzarosPrototypePlayer": "3/5",
+    "MetaMortarCannonPlayer": "3/5",
+    "ShockwaveTotemPlayer": "3/5",
+    "SiegeBallistaPlayer": "3/5",
+    "SummonMetaTotemBallistaPlayer": "3/5",
+    "SummonMetaTotemSpellTotemPlayer": "3/5"
+   },
    "stats": [
     "base_limit_+",
     "support_limit_skill_effect_duration_+%_final"
    ],
-   "support": "SupportIncreaseLimitPlayerTwo",
-   "two_totems_near": {
-    "DarkEffigyPlayer": "2",
-    "ShockwaveTotemPlayer": "2",
-    "SiegeBallistaPlayer": "2"
-   },
-   "waiting_traps": {
-    "DarkEffigyPlayer": "2",
-    "FireTrapThrowPlayer": "1013333/1000000",
-    "ShockwaveTotemPlayer": "2",
-    "SiegeBallistaPlayer": "2"
-   },
-   "with_40_more_totems": {
-    "DarkEffigyPlayer": "600823/1000000",
-    "ShockwaveTotemPlayer": "37603/62500",
-    "SiegeBallistaPlayer": "37603/62500"
-   }
+   "support": "SupportIncreaseLimitPlayerTwo"
   },
   {
    "default": {
     "FireTrapThrowPlayer": "7/10"
    },
-   "hits_on_totem": {
+   "in": "supports",
+   "limit 3": {
     "FireTrapThrowPlayer": "7/10"
    },
-   "in": "supports",
+   "placements bind": {
+    "FireTrapThrowPlayer": "7/10"
+   },
    "stats": [
     "base_number_of_additional_traps_to_attempt_to_throw",
     "support_clustertrap_damage_+%_final"
    ],
-   "support": "SupportMultiTrapPlayer",
-   "two_totems_near": {
-    "FireTrapThrowPlayer": "7/10"
-   },
-   "waiting_traps": {
-    "FireTrapThrowPlayer": "7/10"
-   },
-   "with_40_more_totems": {
-    "FireTrapThrowPlayer": "7/10"
-   }
+   "support": "SupportMultiTrapPlayer"
   },
   {
    "default": {
     "FireTrapThrowPlayer": "5/4"
    },
-   "hits_on_totem": {
+   "in": "supports",
+   "limit 3": {
     "FireTrapThrowPlayer": "5/4"
    },
-   "in": "supports",
+   "placements bind": {
+    "FireTrapThrowPlayer": "5/4"
+   },
    "stats": [
     "hazard_rearm_surpassing_%_chance"
    ],
-   "support": "SupportRearmPlayer",
-   "two_totems_near": {
-    "FireTrapThrowPlayer": "5/4"
-   },
-   "waiting_traps": {},
-   "with_40_more_totems": {
-    "FireTrapThrowPlayer": "5/4"
-   }
+   "support": "SupportRearmPlayer"
   },
   {
    "default": {
     "FireTrapThrowPlayer": "27/20"
    },
-   "hits_on_totem": {
+   "in": "supports",
+   "limit 3": {
     "FireTrapThrowPlayer": "27/20"
    },
-   "in": "supports",
+   "placements bind": {
+    "FireTrapThrowPlayer": "27/20"
+   },
    "stats": [
     "hazard_rearm_surpassing_%_chance"
    ],
-   "support": "SupportRearmPlayerTwo",
-   "two_totems_near": {
-    "FireTrapThrowPlayer": "27/20"
-   },
-   "waiting_traps": {},
-   "with_40_more_totems": {
-    "FireTrapThrowPlayer": "27/20"
-   }
+   "support": "SupportRearmPlayerTwo"
   },
   {
    "default": {},
-   "hits_on_totem": {},
    "in": "supports",
+   "limit 3": {},
+   "placements bind": {},
+   "refused": "the scorer refuses a totem with this support: how long the pieces stand is not traced",
    "stats": [
     "number_of_totems_allowed_is_1"
    ],
-   "support": "SupportSplinteringTotemPlayer",
-   "two_totems_near": {},
-   "waiting_traps": {},
-   "with_40_more_totems": {}
+   "support": "SupportSplinteringTotemPlayer"
   },
   {
    "default": {},
-   "hits_on_totem": {},
    "in": "supports",
+   "limit 3": {},
+   "placements bind": {},
+   "refused": "the scorer refuses a totem with this support: how long the pieces stand is not traced",
    "stats": [
     "number_of_totems_allowed_is_1"
    ],
-   "support": "SupportSplinteringTotemPlayerTwo",
-   "two_totems_near": {},
-   "waiting_traps": {},
-   "with_40_more_totems": {}
+   "support": "SupportSplinteringTotemPlayerTwo"
   },
   {
    "default": {},
-   "hits_on_totem": {
+   "in": "supports",
+   "limit 3": {},
+   "placements bind": {
+    "AncestralWarriorTotemPlayer": "1799999/1000000",
     "DarkEffigyPlayer": "1799999/1000000",
+    "IzarosPrototypePlayer": "3/2",
     "ShockwaveTotemPlayer": "449999/250000",
-    "SiegeBallistaPlayer": "1799999/1000000"
+    "SiegeBallistaPlayer": "1799999/1000000",
+    "SummonMetaTotemBallistaPlayer": "1799999/1000000",
+    "SummonMetaTotemSpellTotemPlayer": "1799999/1000000"
    },
-   "in": "supports",
    "stats": [
     "summon_totem_cast_speed_+%"
    ],
-   "support": "SupportUrgentTotemsPlayer",
-   "two_totems_near": {},
-   "waiting_traps": {},
-   "with_40_more_totems": {
-    "DarkEffigyPlayer": "1799999/1000000",
-    "ShockwaveTotemPlayer": "449999/250000",
-    "SiegeBallistaPlayer": "1799999/1000000"
-   }
+   "support": "SupportUrgentTotemsPlayer"
   },
   {
    "default": {
+    "AncestralWarriorTotemPlayer": "1199999/1000000",
     "DarkEffigyPlayer": "1199999/1000000",
     "ShockwaveTotemPlayer": "1199999/1000000",
-    "SiegeBallistaPlayer": "6/5"
-   },
-   "hits_on_totem": {
-    "DarkEffigyPlayer": "1199999/500000",
-    "ShockwaveTotemPlayer": "2399999/1000000",
-    "SiegeBallistaPlayer": "2399999/1000000"
+    "SiegeBallistaPlayer": "6/5",
+    "SummonMetaTotemBallistaPlayer": "1199999/1000000",
+    "SummonMetaTotemSpellTotemPlayer": "6/5"
    },
    "in": "supports",
+   "limit 3": {
+    "AncestralWarriorTotemPlayer": "1199999/1000000",
+    "DarkEffigyPlayer": "1199999/1000000",
+    "ShockwaveTotemPlayer": "1199999/1000000",
+    "SiegeBallistaPlayer": "6/5",
+    "SummonMetaTotemBallistaPlayer": "1199999/1000000",
+    "SummonMetaTotemSpellTotemPlayer": "6/5"
+   },
+   "placements bind": {
+    "AncestralWarriorTotemPlayer": "1199999/500000",
+    "DarkEffigyPlayer": "1199999/500000",
+    "IzarosPrototypePlayer": "3/2",
+    "ShockwaveTotemPlayer": "2399999/1000000",
+    "SiegeBallistaPlayer": "2399999/1000000",
+    "SummonMetaTotemBallistaPlayer": "2399999/1000000",
+    "SummonMetaTotemSpellTotemPlayer": "12/5"
+   },
    "stats": [
     "summon_totem_cast_speed_+%",
     "totem_skill_attack_speed_+%",
     "totem_skill_cast_speed_+%"
    ],
-   "support": "SupportUrgentTotemsPlayerThree",
-   "two_totems_near": {
-    "DarkEffigyPlayer": "1199999/1000000",
-    "ShockwaveTotemPlayer": "1199999/1000000",
-    "SiegeBallistaPlayer": "6/5"
-   },
-   "waiting_traps": {
-    "DarkEffigyPlayer": "1199999/1000000",
-    "ShockwaveTotemPlayer": "1199999/1000000",
-    "SiegeBallistaPlayer": "6/5"
-   },
-   "with_40_more_totems": {
-    "DarkEffigyPlayer": "1199999/500000",
-    "ShockwaveTotemPlayer": "2399999/1000000",
-    "SiegeBallistaPlayer": "2399999/1000000"
-   }
+   "support": "SupportUrgentTotemsPlayerThree"
   },
   {
    "default": {},
-   "hits_on_totem": {
-    "DarkEffigyPlayer": "2",
-    "ShockwaveTotemPlayer": "2",
-    "SiegeBallistaPlayer": "2"
-   },
    "in": "supports",
+   "limit 3": {},
+   "placements bind": {
+    "AncestralWarriorTotemPlayer": "2",
+    "DarkEffigyPlayer": "2",
+    "IzarosPrototypePlayer": "3/2",
+    "ShockwaveTotemPlayer": "2",
+    "SiegeBallistaPlayer": "2",
+    "SummonMetaTotemBallistaPlayer": "2",
+    "SummonMetaTotemSpellTotemPlayer": "2"
+   },
    "stats": [
     "summon_totem_cast_speed_+%"
    ],
-   "support": "SupportUrgentTotemsPlayerTwo",
-   "two_totems_near": {},
-   "waiting_traps": {},
-   "with_40_more_totems": {
+   "support": "SupportUrgentTotemsPlayerTwo"
+  },
+  {
+   "default": {
     "DarkEffigyPlayer": "2",
+    "IzarosPrototypePlayer": "2",
+    "MetaMortarCannonPlayer": "999001/500000",
     "ShockwaveTotemPlayer": "2",
-    "SiegeBallistaPlayer": "2"
-   }
+    "SiegeBallistaPlayer": "2",
+    "SummonMetaTotemBallistaPlayer": "2",
+    "SummonMetaTotemSpellTotemPlayer": "2"
+   },
+   "in": "deployer",
+   "stat": "base_number_of_totems_allowed"
+  },
+  {
+   "in": "deployer",
+   "placements bind": {
+    "AncestralWarriorTotemPlayer": "6/5",
+    "DarkEffigyPlayer": "6/5",
+    "IzarosPrototypePlayer": "6/5",
+    "MetaMortarCannonPlayer": "6/5",
+    "ShockwaveTotemPlayer": "6/5",
+    "SiegeBallistaPlayer": "6/5",
+    "SummonMetaTotemBallistaPlayer": "6/5",
+    "SummonMetaTotemSpellTotemPlayer": "6/5"
+   },
+   "stat": "base_totem_duration"
+  },
+  {
+   "default": {
+    "AncestralWarriorTotemPlayer": "4/5"
+   },
+   "in": "deployer",
+   "stat": "non_modifiable_totem_limit"
+  },
+  {
+   "default": {
+    "AncestralWarriorTotemPlayer": "3/4"
+   },
+   "in": "deployer",
+   "stat": "ancestral_warrior_totem_total_use_time_%_as_idle_after_animation"
+  },
+  {
+   "default": {
+    "SummonMetaTotemSpellTotemPlayer": "9/8"
+   },
+   "in": "deployer",
+   "stat": "active_skill_requires_X_power_or_endurance_charges"
+  },
+  {
+   "in": "deployer",
+   "placements bind": {
+    "SummonMetaTotemSpellTotemPlayer": "327381/250000"
+   },
+   "stat": "spell_totem_totem_duration_+%_final_per_endurance_charge_consumed"
+  },
+  {
+   "default": {
+    "SummonMetaTotemSpellTotemPlayer": "11/8"
+   },
+   "in": "deployer",
+   "stat": "spell_totem_damage_+%_final_per_power_charge_consumed"
+  },
+  {
+   "declared": {
+    "AncestralWarriorTotemPlayer": "3/4"
+   },
+   "declares": "the charges per second",
+   "default": {},
+   "in": "deployer",
+   "stat": "active_skill_requires_X_endurance_charges"
+  },
+  {
+   "declared": {
+    "AncestralWarriorTotemPlayer": "1315789/1000000",
+    "DarkEffigyPlayer": "1315789/1000000",
+    "IzarosPrototypePlayer": "229867/200000",
+    "MetaMortarCannonPlayer": "1315789/1000000",
+    "ShockwaveTotemPlayer": "1315789/1000000",
+    "SiegeBallistaPlayer": "1315789/1000000",
+    "SummonMetaTotemBallistaPlayer": "1315789/1000000",
+    "SummonMetaTotemSpellTotemPlayer": "1315789/1000000"
+   },
+   "declares": "how often a totem is hit",
+   "default": {},
+   "in": "deployer",
+   "stat": "totem_elemental_resistance_%"
+  },
+  {
+   "declared": {
+    "AncestralWarriorTotemPlayer": "64433/62500",
+    "DarkEffigyPlayer": "64433/62500",
+    "IzarosPrototypePlayer": "507313/500000",
+    "MetaMortarCannonPlayer": "64433/62500",
+    "ShockwaveTotemPlayer": "64433/62500",
+    "SiegeBallistaPlayer": "64433/62500",
+    "SummonMetaTotemBallistaPlayer": "64433/62500",
+    "SummonMetaTotemSpellTotemPlayer": "64433/62500"
+   },
+   "declares": "how often a totem is hit",
+   "default": {},
+   "in": "deployer",
+   "stat": "totem_chaos_resistance_%"
+  },
+  {
+   "declared": {
+    "SummonMetaTotemSpellTotemPlayer": "327409/250000"
+   },
+   "declares": "how often a totem is hit",
+   "default": {},
+   "in": "deployer",
+   "stat": "spell_totem_maximum_life_+%_final_per_endurance_charge_consumed"
   },
   {
    "banner": "WarBannerPlayer",
    "dps_over_without": "32831/31250",
-   "glory_per_second_without": "1000/1033",
+   "glory_per_second_without": "0.968054211036",
    "off_s": "454/5",
    "rarity": "Normal",
    "uptime": "98717/1000000",
@@ -843,7 +1213,7 @@
   {
    "banner": "WarBannerPlayer",
    "dps_over_without": "1103223/1000000",
-   "glory_per_second_without": "2000/1033",
+   "glory_per_second_without": "1.93610842207",
    "off_s": "783/20",
    "rarity": "Magic",
    "uptime": "20141/100000",
@@ -851,74 +1221,74 @@
   },
   {
    "banner": "WarBannerPlayer",
-   "dps_over_without": "318663/250000",
-   "glory_per_second_without": "5000/1033",
-   "off_s": "204/25",
+   "dps_over_without": "1274263/1000000",
+   "glory_per_second_without": "4.84027105518",
+   "off_s": "4093/500",
    "rarity": "Rare",
-   "uptime": "267953/500000",
+   "uptime": "267573/500000",
    "with_over_without": "25/16"
   },
   {
    "banner": "WarBannerPlayer",
-   "dps_over_without": "297619/200000",
-   "glory_per_second_without": "10000/1033",
-   "off_s": "0",
+   "dps_over_without": "1463489/1000000",
+   "glory_per_second_without": "9.68054211036",
+   "off_s": "557/1000",
    "rarity": "Unique",
-   "uptime": "952381/1000000",
+   "uptime": "904369/1000000",
    "with_over_without": "25/16"
   },
   {
    "default": {
-    "EarthquakePlayer": "524379/500000"
-   },
-   "in": "banner",
-   "stat": "glory_generation_+%"
-  },
-  {
-   "default": {
-    "EarthquakePlayer": "524379/500000"
-   },
-   "in": "banner",
-   "stat": "glory_generation_+%_for_banners"
-  },
-  {
-   "default": {
-    "EarthquakePlayer": "291863/250000"
-   },
-   "in": "banner",
-   "stat": "banners_gain_X_glory_per_second"
-  },
-  {
-   "default": {
-    "EarthquakePlayer": "265321/250000"
-   },
-   "in": "banner",
-   "stat": "on_banner_expiry_recover_%_of_required_glory"
-  },
-  {
-   "default": {
-    "EarthquakePlayer": "527267/500000"
+    "EarthquakePlayer": "26311/25000"
    },
    "in": "banner",
    "stat": "banner_duration_+%"
   },
   {
    "default": {
-    "EarthquakePlayer": "1061013/1000000"
+    "EarthquakePlayer": "530363/500000"
    },
    "in": "banner",
    "stat": "banner_aura_effect_+%"
   },
   {
    "default": {
-    "EarthquakePlayer": "1061013/1000000"
+    "EarthquakePlayer": "530363/500000"
    },
    "in": "banner",
    "stat": "war_banner_aura_effect_+%"
   },
   {
    "default": {
-    "EarthquakePlayer": "291863/250000"
+    "EarthquakePlayer": "1040589/1000000"
+   },
+   "in": "banner",
+   "stat": "glory_generation_+%"
+  },
+  {
+   "default": {
+    "EarthquakePlayer": "1040589/1000000"
+   },
+   "in": "banner",
+   "stat": "glory_generation_+%_for_banners"
+  },
+  {
+   "default": {
+    "EarthquakePlayer": "291941/250000"
+   },
+   "in": "banner",
+   "stat": "banners_gain_X_glory_per_second"
+  },
+  {
+   "default": {
+    "EarthquakePlayer": "1056537/1000000"
+   },
+   "in": "banner",
+   "stat": "on_banner_expiry_recover_%_of_required_glory"
+  },
+  {
+   "default": {
+    "EarthquakePlayer": "1148499/1000000"
    },
    "in": "banner",
    "stat": "support_glory_required_+%_final"
