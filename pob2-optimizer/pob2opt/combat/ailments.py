@@ -17,6 +17,8 @@ import math
 from dataclasses import dataclass
 from fractions import Fraction
 
+from . import dot_damage
+
 AILMENTS = ("ignite", "bleed", "poison")
 TYPES = ("physical", "fire", "cold", "lightning", "chaos")
 DAMAGE_TYPE = {"ignite": "fire", "bleed": "physical", "poison": "chaos"}
@@ -107,6 +109,8 @@ class Inputs:
         self.dot_inc = {t: 0 for t in (*TYPES, "all")}
         self.hit_inc = {t: 0 for t in (*TYPES, "all")}
         self.spell_inc = 0
+        self.dot_mult = {t: 0 for t in (*TYPES, "all")}               # damage over time multiplier
+        self.dot_more = {}  # {term of `dot_damage.more`: [percent, ...]}
         self.no_moving = False  # Bleeding deals no extra damage while the target moves
         self.consumed = []  # (source, stat, value)
         self.feeds = {}     # (source, stat, value) -> the ailments (or "dot") the stat changes
@@ -119,10 +123,12 @@ def whole_factor(percent):
     return int(max(Fraction(100) + percent, Fraction(0)) / 100 + Fraction(1, 2))
 
 
-_SHARED = ("chance_inc", "chance_more", "chance_double", "chance_whole", "magnitude_inc", "magnitude_more", "duration_inc", "duration_more", "faster")
+_ELEMENTAL = ("fire", "cold", "lightning")
+_DOT = ("dot_inc", "dot_mult", "dot_more")
+_SHARED = (*_DOT, "chance_inc", "chance_more", "chance_double", "chance_whole", "magnitude_inc", "magnitude_more", "duration_inc", "duration_more", "faster")
 
 
-def _read_shared(out, source, stat, value):
+def _read_shared(out, source, stat, value, spell):
     """A stat only the vocabulary of `catalog.dot_rules` holds: read when it plays one of the `_SHARED` parts without a limit (kind of
     skill, condition, count). Increases add to the stats above, "more" multiplies them, as in 0x28136b0, 0x2813f00 and 0x28147d0."""
     from ..catalog.dot_rules import VOCAB
@@ -134,10 +140,22 @@ def _read_shared(out, source, stat, value):
         return
     if rule is None or rule.role not in _SHARED:
         return
-    if rule.scope or rule.when or rule.need or rule.per or rule.each:
+    spell_more = rule.role == "dot_more" and rule.scope == "spell modifiers" and spell
+    if rule.scope and not spell_more or rule.when or rule.need or rule.per or rule.each:
         out.skipped.append((source, stat, value, "read by score_dot only"))
         return
     more = max(Fraction(100 + value, 100), Fraction(0))
+    if rule.role in _DOT:
+        names = rule.target if isinstance(rule.target, tuple) else (rule.target,)
+        if rule.role == "dot_more":
+            for t in ("spell",) if spell_more else ("dot",) if "_damage_over_time_" in stat else names:
+                out.dot_more.setdefault(t, []).append(Fraction(value))
+        else:
+            for t in _ELEMENTAL if rule.target == "elemental" else names:
+                getattr(out, rule.role)[t] += value
+        out.consumed.append((source, stat, value))
+        out.feeds[(source, stat, value)] = ("dot",)
+        return
     for a in rule.target:
         if rule.role == "chance_inc":
             out.chance_inc_own[a] += value
@@ -163,7 +181,7 @@ def read_stats(snapshot, stats, attack, spell, conditions=frozenset(), melee=Fal
     for source, stat, value in stats:
         entry = vocab.get(stat)
         if entry is None:
-            _read_shared(out, source, stat, value)
+            _read_shared(out, source, stat, value, spell)
             continue
         role, target, local = entry
         if local and not (attack and source.startswith("item:Weapon")):
@@ -447,6 +465,18 @@ def ailment(name, snapshot, inp, hit, scenario, enemy, rules):
     return out
 
 
+def _dot_mods(inp, damage_type, spell):
+    """(multiplier percent, more factor) of skill damage over time of a type; spell: spell modifiers reach it."""
+    names = {"dot", "all", "spell", damage_type} | ({"elemental"} if damage_type in _ELEMENTAL else set())
+    more = dot_damage.more({t: v for t, v in inp.dot_more.items() if t in names}, {"spell": spell})
+    return inp.dot_mult[damage_type] + inp.dot_mult["all"], more
+
+
+def nearest(x):
+    """The client holds damage per minute as a whole number, rounded half up."""
+    return int(Fraction(x) + Fraction(1, 2))
+
+
 def skill_dot(row, inp, scenario, enemy, rules, spell, snapshot):
     """Damage per second of a skill's own damage over time (`catalog.skill_dot` row): the per-minute value over 60, times the
     increases that name damage over time of its type, the damage increases of its type, and spell damage when the row says
@@ -457,10 +487,12 @@ def skill_dot(row, inp, scenario, enemy, rules, spell, snapshot):
         inc = inp.dot_inc[t] + inp.dot_inc["all"] + inp.hit_inc[t] + inp.hit_inc["all"]
         spell_inc = inp.spell_inc if row["spell_modifiers_apply"] and spell else 0
         eff, res = enemy_multiplier(t, enemy, rules, taken)
-        dps = Fraction(per_minute, 60) * Fraction(100 + inc + spell_inc, 100) * eff
+        mult, more = _dot_mods(inp, t, row["spell_modifiers_apply"] and spell)
+        dps = Fraction(nearest(per_minute * max(Fraction(100 + inc + spell_inc, 100), Fraction(0)) * max(Fraction(100 + mult, 100), Fraction(0)) * more), 60) * eff
         items.append({"effect_id": row["effect_id"], "level": row["level"], "part": row["part"], "type": t,
                       "per_minute": per_minute, "increased_percent": inc, "spell_increased_percent": spell_inc,
-                      "resistance": res, "damage_taken_percent": taken, "enemy_multiplier": eff, "dps": dps})
+                      "resistance": res, "damage_taken_percent": taken, "enemy_multiplier": eff, "dps": dps,
+                      **({"dot_multiplier_percent": mult} if mult else {}), **({"more_factor": more} if more != 1 else {})})
     return items
 
 
@@ -517,9 +549,11 @@ def decay(rows, inp, scenario, hit, enemy, rules, snapshot, attack, spell):
     inc = inp.dot_inc["chaos"] + inp.dot_inc["all"] + inp.hit_inc["chaos"] + inp.hit_inc["all"]
     spell_flag = any(r["spell_modifiers_apply"] for r in rows if r["consume_per_minute"])
     inc += inp.spell_inc if spell_flag and spell else 0
+    dot_mult, dot_more = _dot_mods(inp, "chaos", spell_flag and spell)
+    inc_factor = Fraction(100 + inc, 100) * max(Fraction(100 + dot_mult, 100), Fraction(0)) * dot_more
     for c in consumers:
         c["consumed_per_second"] = consumed * c["capacity_per_second"] / capacity if capacity else Fraction(0)
-        c["dps"] = c["consumed_per_second"] * c["damage_per_decay"] * Fraction(100 + inc, 100) * eff
+        c["dps"] = c["consumed_per_second"] * c["damage_per_decay"] * inc_factor * eff
         dps += c["dps"]
     notes.append("not modelled: Decay transferred from killed targets (`inflict_%_of_killed_targets_decay_to_another_target`: needs a kill "
                  "rate), Decay per 100 maximum Life, Decay lost with no consumer (the client states none)")

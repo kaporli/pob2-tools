@@ -213,8 +213,8 @@ def test_a_banner_has_a_glory_rate_and_no_dps_here(banner):
     scenario = res.Scenario("glory", res.Use("flag", 1))
     assert "glory_rate" in banner.score_resources(build(), bare(), scenario).reasons[0]
     got = glory_rate(banner, build(), bare(), scenario)
-    assert (got["required"], got["use_s"], got["active_s"], got["every_s"]) == (40, 0.5, 10.032, 10.532)  # the duration ends on a server tick
-    assert 0 < got["uses_per_s"] <= 1 / 10.532 and got["glory_per_s"] > 0 and "dps" not in got
+    assert (got["required"], got["use_s"], got["active_s"], got["every_s"]) == (40, 0.5, 10, 10.5)  # rounded to a millisecond, no tick
+    assert 0 < got["uses_per_s"] <= 1 / 10.5 and got["glory_per_s"] > 0 and "dps" not in got
     slow = replace(scenario, events={"attack_hit": 0.1})
     rates = [glory_rate(banner, build(), bare(), replace(slow, stats=stats))["uses_per_s"] for stats in
              ((), (("n", res.GENERATION_BANNER, 50),), (("n", res.EXPIRY_GLORY, 50),), (("n", res.PER_S_BANNER, 2),), (("n", res.KEEP_GLORY, 50),))]

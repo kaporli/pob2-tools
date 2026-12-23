@@ -237,9 +237,108 @@ def test_no_requirements_and_conversion():
     assert out == {"Str": 3, "Dex": 6, "Int": 3}
 
 
-def test_a_rule_the_engine_does_not_evaluate_is_refused_not_judged():
-    with pytest.raises(ValueError, match="not evaluated"):
-        need(worn("Weapon 1", BOW, [("Ignore", [1])]))
+MACE = "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace4"
+CLASSES = {BODY: [5], BOOTS: [5], GLOVES: [5], BOW: [0], MACE: [0, 1, 2]}
+FLAGGED = ip.ItemProperties({**SNAP, "schema": ip.SCHEMA, "class_flags": CLASSES, "gem_colours": {"r1": 1, "r2": 1, "g": 2, "b": 3, "w": 4},
+                             "resist_mods": {"fire": ["AllRes"], "cold": ["AllRes"], "lightning": ["AllRes", "LightRes", "LightChaosRes"]},
+                             "requirements": {**SNAP["requirements"], MACE: [31, 13, 7]}})
+STR_FOR_ALL = "strength_can_satisfy_dexterity_and_intelligence_requirements_of_melee_weapons_and_skills"
+DEX_FOR_ALL = "dexterity_can_satisfy_strength_and_intelligence_requirements_of_melee_weapons_and_skills"
+
+
+def test_a_weapon_class_rule_needs_the_class_flags():
+    with pytest.raises(ValueError, match="class flags"):
+        need(worn("Weapon 1", BOW), [(ip.REQ_IGNORE_MELEE_STR, 1)])
+    assert need(worn("Amulet", "Metadata/Items/Amulets/FourAmulet1"), [(ip.REQ_IGNORE_MELEE_STR, 1)]) == {"Str": 0, "Dex": 0, "Int": 0}
+
+
+def flagged(base, *globals_, slot="Weapon 1"):
+    return item_requirements.requirements(FLAGGED, index(), SOC, worn(slot, base), list(globals_))
+
+
+def test_strength_requirements_of_melee_weapons_only_are_ignored():
+    assert flagged(MACE, (ip.REQ_IGNORE_MELEE_STR, 1)) == {"Str": 0, "Dex": 13, "Int": 7}
+    assert flagged(BODY, (ip.REQ_IGNORE_MELEE_STR, 1), slot="Body Armour")["Str"] == 34
+    assert flagged(BOW, (ip.REQ_IGNORE_MELEE_STR, 1))["Dex"] == 31
+
+
+def test_the_martial_weapon_increase_adds_to_the_global_one_and_rounds_to_the_nearest():
+    assert flagged(MACE, (ip.REQ_GLOBAL_WEAPON_INC, 50)) == {"Str": 47, "Dex": 20, "Int": 11}  # 46.5, 19.5, 10.5
+    assert flagged(BOW, (ip.REQ_GLOBAL_WEAPON_INC, 10), (ip.REQ_GLOBAL_INC, 10))["Dex"] == 37  # 37.2
+    assert flagged(BODY, (ip.REQ_GLOBAL_WEAPON_INC, 50), slot="Body Armour")["Str"] == 34
+    assert flagged(MACE, (ip.REQ_GLOBAL_WEAPON_INC, -150)) == {"Str": 0, "Dex": 0, "Int": 0}
+
+
+def test_the_global_increase_is_calculated_in_single_precision():
+    props = ip.ItemProperties({**FLAGGED.body, "requirements": {BODY: [90, 0, 0]}})
+    got = item_requirements.requirements(props, index(), SOC, worn("Body Armour", BODY), [(ip.REQ_GLOBAL_INC, -35)])
+    assert got["Str"] == 58  # 58.5 exactly; 0.65 as a 32 bit float is a little less
+
+
+def test_the_counts_over_every_skill_are_partial():
+    from pob2opt.combat import equipment_counts as ec
+    got = ec.claims()
+    assert sorted(s for s, c in got.items() if c[0] == "partial") == sorted(ec.MORE_THAN_ONE_SKILL) and len(ec.MORE_THAN_ONE_SKILL) == 8
+
+
+def test_giants_blood_triples_what_a_martial_weapon_asks():
+    assert flagged(MACE, (ip.REQ_GIANTS_BLOOD, 1)) == {"Str": 93, "Dex": 39, "Int": 21}
+    assert flagged(MACE, (ip.REQ_GIANTS_BLOOD, 1), (ip.REQ_GLOBAL_WEAPON_INC, 50))["Str"] == 140  # 31 x 1.5 x 3 = 139.5
+    assert flagged(BODY, (ip.REQ_GIANTS_BLOOD, 1), slot="Body Armour")["Str"] == 34
+
+
+def test_one_attribute_can_meet_the_others_on_a_melee_weapon():
+    def short(attrs, *globals_, items=(worn("Weapon 1", MACE), worn("Boots", BOOTS))):
+        return [(x["slot"], x["attribute"]) for x in item_requirements.unmet(FLAGGED, index(), SOC, list(items), list(globals_), attrs)[0]]
+    attrs = {"Str": 31, "Dex": 0, "Int": 0}
+    assert short(attrs) == [("Weapon 1", "Dex"), ("Weapon 1", "Int"), ("Boots", "Dex")]
+    assert short(attrs, (STR_FOR_ALL, 1)) == [("Boots", "Dex")]  # the boots are no melee weapon
+    assert short({"Str": 0, "Dex": 14, "Int": 0}, (DEX_FOR_ALL, 1)) == [("Weapon 1", "Str"), ("Boots", "Str")]  # 14 meets 7 and not 31
+
+
+# counts the gear and gems fix
+
+def test_equipment_counts_come_from_the_build():
+    from types import SimpleNamespace as Obj
+    from pob2opt.combat import equipment_counts as ec
+    idx = index()
+    idx.itemprops = FLAGGED
+    idx["LightRes"] = {"id": "LightRes", "level": 1, "granted": False, "stats": [["base_lightning_damage_resistance_%", [1, 50]]]}
+    idx["AllRes"] = {"id": "AllRes", "level": 1, "granted": False, "stats": [["base_resist_all_elements_%", [1, 50]]]}
+    idx["LightPen"] = {"id": "LightPen", "level": 1, "granted": False, "stats": [["base_reduce_enemy_lightning_resistance_%", [1, 50]]]}
+    idx["LightChaosRes"] = {"id": "LightChaosRes", "level": 1, "granted": False, "stats": [["lightning_and_chaos_damage_resistance_%", [1, 50]]]}
+    b = Obj(supports=(("r1", 1), ("r2", 1), ("b", 1), ("w", 1)), buffs=(Obj(supports=("r1", "r2", "g")),), reservations=(Obj(supports=(("r1", 1),)),),
+            items=(worn("Body Armour", BODY, [("LightRes", [5])], unique=True), worn("Boots", BOOTS, [("AllRes", [5])]),
+                   worn("Gloves", GLOVES, [("LightPen", [5])]), worn("Helmet", BOOTS, [("LightChaosRes", [5]), ("LightRes", [5])])))
+    held, counts = ec.extend(b, idx, frozenset({"x"}), {"per Connected Blue Support Gem": 9})
+    assert held == {"x", "for Body Armour", "if you have at least 5 Red Support Gems Socketed"}
+    assert (counts["per Connected Red Support Gem"], counts["per Connected Blue Support Gem"], counts["per Red Support Gem Socketed"]) == (2, 9, 5)
+    assert counts["for each Unique Item Equipped"] == 1
+    # the client's own mod tags: penetration is no resistance modifier, all Elemental Resistances and Lightning with Chaos are; an item counts once
+    assert [counts[f"per Equipped Item with a {e} Resistance Modifier"] for e in ("Fire", "Cold", "Lightning")] == [1, 1, 3]
+    assert set(counts) | (held - {"x"}) <= ec.WORDS
+    assert ec.extend(b, index(props=False), frozenset(), {"a": 1}) == (frozenset(), {"a": 1})
+    assert ec.extend(b, index(), frozenset(), {"a": 1}) == (frozenset(), {"a": 1})  # a /1 snapshot has no gem colours
+
+
+def test_soul_cores_of_an_item_also_benefit_as_the_class_the_stat_names():
+    stat = "local_soul_core_gain_benefits_from_helmet_as_well"
+    props = ip.ItemProperties(SNAP)
+    props.vocab = props.vocab | {stat}
+
+    def got(core, *mods):
+        idx = index()
+        idx.itemprops = props
+        idx["AsHelmet"] = {"id": "AsHelmet", "level": 1, "granted": False, "stats": [[stat, [1, 1]]]}
+        idx.derived = {}
+        return item_modifiers([worn("Body Armour", SOCKETED_BODY, mods, [core])], idx, [{"base_id": BOW}])
+    core = "SoulCoreChaos"
+    helmet = [s for r in SOC.rows_for(P + core, ["Helmet"]) for s, _ in r["stats"]]
+    body = [s for r in SOC.rows_for(P + core, [SOC.bases[SOCKETED_BODY]]) for s, _ in r["stats"]]
+    read = lambda out: sorted([r["stat"] for r in out["rows"]] + [r["stat"] for r in out["refusals"]])  # noqa: E731
+    assert len(read(got(core, ("AsHelmet", [1])))) >= len(read(got(core)))
+    assert set(read(got(core, ("AsHelmet", [1])))) == set(helmet) | set(body)
+    assert read(got("RuneStrength", ("AsHelmet", [1]))) == read(got("RuneStrength"))  # Soul Cores only
 
 
 def test_unmet_lists_the_item_the_attribute_and_the_shortfall():

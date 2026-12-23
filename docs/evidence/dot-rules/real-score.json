@@ -8,7 +8,7 @@
   "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
   "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
   "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
-  "dot_rules": "7c6139a6e555a9fdea2e35d9a91a1b4416fd4dfb53de8667813347d4c1b99dcd",
+  "dot_rules": "52eb6a8398cd240d7fd1c7442135bf7163b8c3330726b25a3ce2eccc0961cc95",
   "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
   "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
   "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
@@ -71,12 +71,12 @@
    "coverage": "1",
    "coverage_before": "0",
    "decay_dps": "0",
-   "digest": "3e2598af8b9dace29db29317450da0c4c3f794272e0bbe8297eba6881ffb2219",
+   "digest": "20b2a10ab699ca65c9f1970ddb64e91ac859f25937d73645d9c1845636aef2da",
    "dot_dps": "0",
    "dots": [],
    "dps": "12597632209706171/667000000000000",
    "hit_dps": "2986893/416875",
-   "hit_only_digest": "ea72c9e1c10f15df36039ade492ee8fd581911fcf92c95ca41bc93f45978c670",
+   "hit_only_digest": "280684f51e14018dd98dd04365211f4bf80c9888c7230f317c86f2b7d7693f06",
    "reasons": [],
    "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
    "skipped": [],
@@ -145,12 +145,12 @@
    "coverage": "1",
    "coverage_before": "0",
    "decay_dps": "0",
-   "digest": "ea0f16f677a92ef4272ad06b37784ca1efa8ada1952a19d35050e4a591031984",
+   "digest": "e0048049d61c61c2fdb964002f0ff2178f83d952e38b4efda3c3e928cc796e62",
    "dot_dps": "0",
    "dots": [],
    "dps": "5843719472481199/333500000000000",
    "hit_dps": "2986893/416875",
-   "hit_only_digest": "5a1e9f5ca16699162e86e0f608bb82b53cb6688019f6ddd14bad52ca52041276",
+   "hit_only_digest": "ce6a55652a32197b463cf164acf5fab38c9a26ed2ada1ac2aa3ab2efeb899b73",
    "reasons": [],
    "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
    "skipped": [],
@@ -175,7 +175,7 @@
    "dots": [],
    "dps": null,
    "hit_dps": null,
-   "hit_only_digest": "da51c72dd7349a95cfec0015cd1f5c664dd5438215044ff40aae1702a40dafb1",
+   "hit_only_digest": "021792c9b56a3a65f7feb0f9209c4611f91f1b93ab49c34c09bb421797b03f7c",
    "reasons": [
     "community score refused",
     "hit: no direct hit tag"
@@ -204,7 +204,7 @@
    "coverage": "1/8",
    "coverage_before": "1/8",
    "decay_dps": "0",
-   "digest": "e4dd37faceb7d828b1e14399815eb5e76304ac1e60ea8d7b325bbeb37463b6d6",
+   "digest": "722f80f64aed3ea33420804e08647f238f0d74a05ad22c58893fbf74af0fa7c7",
    "dot_dps": "2274/5",
    "dots": [
     {
@@ -225,7 +225,7 @@
    ],
    "dps": "115033/160",
    "hit_dps": "8453/32",
-   "hit_only_digest": "31e1ccb65b95286ddf51212f9734e8fbda064802ad13459ec128af7d31f1074e",
+   "hit_only_digest": "90abfa53de537e011aada651f46e690a1563e2d8a453970dada0b9d2e8567deb",
    "reasons": [],
    "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
    "skipped": [
@@ -311,12 +311,12 @@
    "coverage": "2/11",
    "coverage_before": "1/8",
    "decay_dps": "0",
-   "digest": "331de6b1c5c257585150c3b1a47a453256538a1b9b34011dc20e3c0a39ad7d53",
-   "dot_dps": "14781/25",
+   "digest": "3a93dfc890f2d9b72daba708144d64026644845fe4b55fc19586f88bb14dc30b",
+   "dot_dps": "17737/30",
    "dots": [
     {
      "dot_multiplier_percent": "0",
-     "dps": "14781/25",
+     "dps": "17737/30",
      "enemy_multiplier": "1",
      "increased_percent": "0",
      "more_factor": "13/10",
@@ -330,9 +330,9 @@
      "type": "chaos"
     }
    ],
-   "dps": "684317/800",
+   "dps": "410587/480",
    "hit_dps": "8453/32",
-   "hit_only_digest": "31e1ccb65b95286ddf51212f9734e8fbda064802ad13459ec128af7d31f1074e",
+   "hit_only_digest": "90abfa53de537e011aada651f46e690a1563e2d8a453970dada0b9d2e8567deb",
    "reasons": [],
    "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
    "skipped": [
@@ -411,6 +411,113 @@
     "stacks": "0"
    }
   },
+  "essence_drain_wand": {
+   "ailment_dps": "0",
+   "ailments": {
+    "bleed": {
+     "dps": "0"
+    },
+    "ignite": {
+     "dps": "0"
+    },
+    "poison": {
+     "chance_per_hit": "0",
+     "dps": "0"
+    }
+   },
+   "consumed": [
+    [
+     "item:Weapon 1:MoreSpellDamageAndManaOnWeapon1",
+     "wand_mod_all_spell_damage_+%_final",
+     10
+    ]
+   ],
+   "coverage": "3/10",
+   "coverage_before": "3/10",
+   "decay_dps": "0",
+   "digest": "10e45d65376538ac181093e7c1689bb1f8338c024ed439ad34b55d8172954ce7",
+   "dot_dps": "30017/60",
+   "dots": [
+    {
+     "dot_multiplier_percent": "0",
+     "dps": "30017/60",
+     "enemy_multiplier": "1",
+     "increased_percent": "0",
+     "more_factor": "11/10",
+     "per_minute": 27288,
+     "resistance": 0,
+     "skill": [
+      "EssenceDrainPlayer",
+      20,
+      2
+     ],
+     "type": "chaos"
+    }
+   ],
+   "dps": "759221/960",
+   "hit_dps": "92983/320",
+   "hit_only_digest": "a7a48827ff62407a4c591b02482a1803d1702d418357331cce470f23c9c10ca9",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [
+    [
+     "passive:1073",
+     "base_ignite_effect_+%",
+     6,
+     "changed no number here"
+    ],
+    [
+     "passive:1073",
+     "base_poison_effect_+%",
+     6,
+     "changed no number here"
+    ],
+    [
+     "passive:2887",
+     "ailment_chance_+%",
+     40,
+     "changed no number here"
+    ],
+    [
+     "passive:3834",
+     "ailment_chance_+%",
+     10,
+     "changed no number here"
+    ],
+    [
+     "passive:5579",
+     "ailment_chance_+%",
+     40,
+     "changed no number here"
+    ],
+    [
+     "passive:8554",
+     "fire_damage_+%",
+     25,
+     "changed no number here"
+    ],
+    [
+     "passive:8554",
+     "ignite_duration_+%",
+     15,
+     "changed no number here"
+    ],
+    [
+     "passive:9324",
+     "ignite_duration_+%",
+     8,
+     "changed no number here"
+    ]
+   ],
+   "status": "scored",
+   "supports": [],
+   "withered": {
+    "basis": "kept up by the hits",
+    "percent": "0",
+    "percent_per_stack": "5",
+    "stacks": "0"
+   }
+  },
   "essence_drain_withering_touch": {
    "ailment_dps": "0",
    "ailments": {
@@ -445,7 +552,7 @@
    "coverage": "4/11",
    "coverage_before": "1/8",
    "decay_dps": "0",
-   "digest": "ebb0addc1eb341baaea965a050e1727ac20ce4382ab7ae5b29cc55a500feb2a1",
+   "digest": "ea5a4f75caec2f4fcdd9ab5e069a0038c173aadda48a63d5d68a5f078f000b3b",
    "dot_dps": "51953044467/114084800",
    "dots": [
     {
@@ -466,7 +573,7 @@
    ],
    "dps": "82089257417/114084800",
    "hit_dps": "8453/32",
-   "hit_only_digest": "31e1ccb65b95286ddf51212f9734e8fbda064802ad13459ec128af7d31f1074e",
+   "hit_only_digest": "90abfa53de537e011aada651f46e690a1563e2d8a453970dada0b9d2e8567deb",
    "reasons": [],
    "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
    "skipped": [
@@ -585,12 +692,12 @@
    "coverage": "7/8",
    "coverage_before": "1/8",
    "decay_dps": "0",
-   "digest": "7a0f5d5e51ec165b04438cf2a5a70c42a2db68f97bbbefb40328a0baecec8be6",
+   "digest": "66fcdabf5ef6c05601042beb38700f0520f33ab615bb94d74ed77f279d5b353c",
    "dot_dps": "0",
    "dots": [],
    "dps": "283560298287271/750000000000",
    "hit_dps": "71155/192",
-   "hit_only_digest": "6d889ad370a1c57aaf40e10c0046fda0b8faa882b9116ef1035c2e2775ea4656",
+   "hit_only_digest": "33821bd3a8dcec3fffe9290ed6cb5280d2da0ad22b549be4fb4ab4898ff316d2",
    "reasons": [],
    "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
    "skipped": [
@@ -688,12 +795,12 @@
    "coverage": "11/12",
    "coverage_before": "2/9",
    "decay_dps": "0",
-   "digest": "ca7aa365349b515ad29874a13e056ded8c6215769326873f0643508c35ea0913",
+   "digest": "efee9d8c9043afb47cf10ccd1cf60706f4e309c614bec88df997e629efcc4358",
    "dot_dps": "0",
    "dots": [],
    "dps": "44025712677297/125000000000",
    "hit_dps": "42693/128",
-   "hit_only_digest": "6d889ad370a1c57aaf40e10c0046fda0b8faa882b9116ef1035c2e2775ea4656",
+   "hit_only_digest": "33821bd3a8dcec3fffe9290ed6cb5280d2da0ad22b549be4fb4ab4898ff316d2",
    "reasons": [],
    "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
    "skipped": [
@@ -787,10 +894,10 @@
      -20
     ]
    ],
-   "coverage": "9/11",
+   "coverage": "3/4",
    "coverage_before": "1/8",
    "decay_dps": "0",
-   "digest": "b650d3c3b1455801d9cc1b3d6f1f7183f64b8d535e450e6c790cd7d342304d46",
+   "digest": "67b6b120ae1e086d60b2c29f9de659f93b80fe1c2661b6dd38dc676a16ca35df",
    "dot_dps": "1127/12",
    "dots": [
     {
@@ -811,7 +918,7 @@
    ],
    "dps": "23617576109731/50000000000",
    "hit_dps": "71155/192",
-   "hit_only_digest": "6d889ad370a1c57aaf40e10c0046fda0b8faa882b9116ef1035c2e2775ea4656",
+   "hit_only_digest": "33821bd3a8dcec3fffe9290ed6cb5280d2da0ad22b549be4fb4ab4898ff316d2",
    "reasons": [],
    "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
    "skipped": [
@@ -826,6 +933,12 @@
      "fire_damage_+%",
      25,
      "changed no number here"
+    ],
+    [
+     "skill:ContagionPlayer",
+     "contagion_spread_magnitude_+%_final",
+     0,
+     "the skill's own stat, not read: damage of an instance that has spread"
     ],
     [
      "support:SupportSwiftAfflictionPlayer",
@@ -905,12 +1018,12 @@
    "coverage": "7/8",
    "coverage_before": "1/8",
    "decay_dps": "0",
-   "digest": "f03222923a282c9ef5930b2cbd203d21919a5d88ba0cb023e2c93ea71d1bfc78",
-   "dot_dps": "3575/48",
+   "digest": "65169afbe1d96d2ddd1679a09af305c75a01178d5418a26b7d02d347f809a799",
+   "dot_dps": "4469/60",
    "dots": [
     {
      "dot_multiplier_percent": "0",
-     "dps": "3575/48",
+     "dps": "4469/60",
      "enemy_multiplier": "1",
      "increased_percent": "25",
      "more_factor": "1",
@@ -924,9 +1037,9 @@
      "type": "fire"
     }
    ],
-   "dps": "563820255871057/1500000000000",
+   "dps": "563826505871057/1500000000000",
    "hit_dps": "2373/8",
-   "hit_only_digest": "6eb1f80692557b522d53c7fd088146eaa446e552b1e7af80b06c98838de9fa68",
+   "hit_only_digest": "9db0979c47ca36d13424662b0a5cf133bc469037a91c7c906679bb102cf97234",
    "reasons": [],
    "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
    "skipped": [
@@ -958,7 +1071,7 @@
    "dots": [],
    "dps": null,
    "hit_dps": null,
-   "hit_only_digest": "51a03bf19c7adf9c1464980c272848b22a17845bf18513361f4962ca63683617",
+   "hit_only_digest": "3f5c4d5996337ba95d92f6152d78f64666fc87fe495ffeb47f36e84170e564b0",
    "reasons": [
     "community score refused",
     "hit: missing payment components"
@@ -981,7 +1094,7 @@
    "dots": [],
    "dps": null,
    "hit_dps": null,
-   "hit_only_digest": "da51c72dd7349a95cfec0015cd1f5c664dd5438215044ff40aae1702a40dafb1",
+   "hit_only_digest": "021792c9b56a3a65f7feb0f9209c4611f91f1b93ab49c34c09bb421797b03f7c",
    "reasons": [
     "community score refused",
     "hit: no direct hit tag"
@@ -1007,10 +1120,10 @@
     }
    },
    "consumed": [],
-   "coverage": "1/8",
+   "coverage": "1/9",
    "coverage_before": "1/8",
    "decay_dps": "18980007/711500",
-   "digest": "c6b8ee706071f3b5d3423902c1cb435e16149c3fc510ef6f9772b26ecf0910e3",
+   "digest": "c5e20b3a086d6a42bb83a2ec09424045ee664f637062ecab288c95cd61ca0f66",
    "dot_dps": "11699/60",
    "dots": [
     {
@@ -1046,7 +1159,7 @@
    ],
    "dps": "1345949017/4269000",
    "hit_dps": "749/8",
-   "hit_only_digest": "2a3e741fe9a74e570b8784f35cd943aa578f6576d66cb6a5639715476e2d6784",
+   "hit_only_digest": "4cb8aab28413a3d886c1775057171973aff519c76082601f5e4adc3c7a842d84",
    "reasons": [],
    "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
    "skipped": [
@@ -1097,6 +1210,12 @@
      "ignite_duration_+%",
      8,
      "changed no number here"
+    ],
+    [
+     "skill:ContagionPlayer",
+     "contagion_spread_magnitude_+%_final",
+     0,
+     "the skill's own stat, not read: damage of an instance that has spread"
     ]
    ],
    "status": "scored",
