@@ -66,7 +66,8 @@ Difficulty, Constants, Stat, Power, Resist, AttackSpeed, AttackTime. The client 
 
 ## Moved digests
 
-None. Old paths kept where a digest would have moved:
+One: `catalog.minion_monsters` is `/2`, digest `002e4147...` (`/1` was `76a3e7d4...`, no old path kept: it held only the first value of a resistance list).
+Old paths kept where a digest would have moved:
 
 * Workload set `p09-model-workloads/2` (set hash `fd80e081...`) is kept unchanged for its pinned evidence (`docs/evidence/P09-MODEL`, the
   protocol suites): `WORKLOADS`, `BY_ID` and `workload_set()` are still /2. It lists `rarity_life_pct` 100 with 150 and 300.

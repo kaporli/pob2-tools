@@ -349,7 +349,7 @@ def enemy_profile(wl, data, rules):
 
 
 def _rarity_pcts(wl):
-    """(life percent, damage percent) of the workload's rarity: the client's under set /3, (the declared life percent, 100) under /2."""
+    """(life percent, damage percent) of the workload's rarity: the client's under sets /3 and /4, (the declared life percent, 100) under /2."""
     if "rarity" in wl.assumptions:
         return rarity_percents(wl.value("rarity"))
     return wl.value("rarity_life_pct"), 100

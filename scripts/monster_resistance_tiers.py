@@ -12,7 +12,8 @@ Of the decompiled functions that use the row size 0x208 only the loader 0x2990da
 value with a list of levels. So two things in `catalog.monster_resistances` are choices: the tiers are the rarities, and a value between two
 levels is on a line. What speaks for the first: the client's Rarity table has the same four, in the order of the stat `monster_rarity`
 (`rarity_mods`), and 0x2820b10 picks one of four stats by it. For a monster no table states a rarity: `varieties_with_a_rarity` lists those
-whose modifiers do (none).
+whose modifiers do (none), `skills_that_state_a_rarity` the skills that give the summoned monster one (monster and chest skills). Read by hand: the object
+files of the monsters, which state none.
 """
 from __future__ import annotations
 
@@ -65,10 +66,10 @@ def rarity_mods(names, mods):
     return out
 
 
-def carriers(names, varieties, mods):
-    """The varieties that refer to one of `mods` in any column."""
-    refers = lambda v: any(map(refers, v)) if isinstance(v, list) else isinstance(v, dict) and v.get("id") in mods  # noqa: E731
-    return [r[names.index("Id")] for r in varieties if refers(r)]
+def carriers(names, table, wanted):
+    """The Id of each row that refers to one of `wanted` (ids) in any column."""
+    refers = lambda v: any(map(refers, v)) if isinstance(v, list) else isinstance(v, dict) and v.get("id") in wanted  # noqa: E731
+    return [r[names.index("Id")] for r in table if refers(r)]
 
 
 def search(dump, exe=None):
@@ -94,6 +95,7 @@ def search(dump, exe=None):
     out["rarities"] = [r[0] for r in rows(dump / "Rarity.jsonl")[1]]
     out["rarity_mods"] = rarity_mods(mh, mods)
     out["varieties_with_a_rarity"] = carriers(vh, varieties, out["rarity_mods"])
+    out["skills_that_state_a_rarity"] = carriers(*rows(dump / "GrantedEffectStatSets.jsonl"), RARITY_STATS)
     if exe is not None:
         data = exe.read_bytes()
         out["exe_strings"] = dict(Counter(m.decode() for m in re.findall(rb"[\w:]*(?:MonsterResist|ResistanceTier|resistance_tier)[\w:]*", data)))

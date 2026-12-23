@@ -133,8 +133,8 @@ Base armour, evasion and the Energy Shield a type takes out of its life: `catalo
     Energy Shield recharge is not modeled for any minion, so a shield that starts empty stays empty.
     Resistances are those of the minion's rarity (`minions.rarity`, `catalog.monster_resistances`; that the four values of a row are Normal, Magic, Rare and Unique is a choice too, docs/specs/client-values.md).
     Rare: a tamed beast and a bound undead. The client's text lets their skills capture a rare monster, and these two skills alone carry `monster_no_life_es_scaling_from_rarity`, which 0x26460a0 reads to
-    leave out the life of a rarity. Normal: every other minion, spectres, the mercenary and the other companions included. No table, modifier or object file states a rarity for a summoned monster
-    (`scripts/monster_resistance_tiers.py`: no variety has a rarity modifier, and `summoned_monster_rarity` is on chest and monster skills). 730 of the 1668 monsters that can be chosen differ over the four
+    leave out the life of a rarity. Normal: every other minion, spectres, the mercenary and the other companions included. The client states no rarity for them
+    (`scripts/monster_resistance_tiers.py`: no variety has a rarity modifier, and `summoned_monster_rarity` is on monster and chest skills and modifiers only; the object files were read by hand). 730 of the 1668 monsters that can be chosen differ over the four
     values, 109 between normal and rare, and three player summoned ones (Skyfall, Werewolf Pack, Hatching Elementals): the notes list the values of each and which is read.
     `tame_beast_can_target_unique_beasts` is not read: a unique beast would have the unique values, and the notes say so.
 23. The Dead Ringer's file gives 1000 of each attribute. What its class would add (`starting_attribute_*`) is not in the monster's data: at most about 30 life of more than 2000.
