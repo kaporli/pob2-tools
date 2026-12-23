@@ -31,7 +31,7 @@ HASHES = {**ref.HASHES, **{k: v for k, v in ref.V4_HASHES.items() if k in ("pass
           "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
           "skill_dot": "77afac2b047e941eaa2f714f694bcd639ca87d4cf4efbd0884b9cd9be7838094",
           "dreamers_wrath": "2317fb7d6dee5a16b0c29c5500d710b26449492be25a7058415cde059b8c7212",
-          "granted": "8a926262bd1e8795ffbc9ff187c0719c137cddd44a95a0a00786df40aa3a555c"}
+          "granted": "e6696a551809ae83a245d23aba9367c90673e15bc02a951dee9003ed9986640a"}
 NODES = (32771, 34817)
 CHAOS_MASTERY = (("SupportChaosMasteryPlayer", 1),)
 ENEMY_LEVEL = 82
