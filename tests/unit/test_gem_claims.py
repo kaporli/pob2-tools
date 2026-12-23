@@ -29,7 +29,7 @@ def test_stats_count_by_how_their_gems_are_scored():
     assert gc.stat_claims(REC)["sword"] == ("partial", gc.READER, "no real source of it moves the score (node/9: no score number moves)")
     assert got[gl.LINEAGE] == got[gl.SLOTS] == "partial"
     assert got[gl.JEWEL_LEVEL] == got[gl.JEWEL_SKILL] == "partial"  # unique jewels are refused by the jewel reader
-    assert got[gl.QUALITY] == "partial" and "2 scored gems (of 12" in gc.stat_claims(REC)[gl.QUALITY][2]
+    assert got[gl.QUALITY] == "partial" and "reads 1 of 2 quality stats, on 2 of the 12" in gc.stat_claims(REC)[gl.QUALITY][2]
 
 
 def test_supports_and_grants():

@@ -45,10 +45,7 @@ import struct
 from dataclasses import dataclass
 from fractions import Fraction
 
-from .timing import _TICK_US
-
 SCHEMA = "timing-mods/1"
-TICK_MS = _TICK_US // 1000
 
 # stat id: required skill property (None: every skill; "attack" or "spell": the kind; or a client skill type)
 RECOVERY = {"base_cooldown_speed_+%": None, "base_spell_cooldown_speed_+%": "spell"}
@@ -60,10 +57,12 @@ LIFE_INCREASE = {"base_life_cost_+%": (1, None)}
 MANA_EFFICIENCY = {"base_mana_cost_efficiency_+%": None, "base_spell_mana_cost_efficiency_+%": "spell",
                    "base_mana_cost_efficiency_+%_of_channelling_skills": "Channel"}
 LIFE_EFFICIENCY = {"base_life_cost_efficiency_+%": None}
-ALL_EFFICIENCY = {"base_attack_skill_cost_efficiency_+%": "attack"}  # applies to every resource the skill costs
+# applies to every resource the skill costs (0x2767000)
+ALL_EFFICIENCY = {"base_attack_skill_cost_efficiency_+%": "attack", "base_skill_cost_efficiency_+%": None}
 CONVERT = {"spells_cost_life_instead_of_mana_%": "spell"}  # percent of the Mana cost paid as Life
 BASE_LIFE = "skill_cost_base_life_equal_to_base_mana"
 NO_ATTACK_MANA = "attacks_do_not_cost_mana"
+DOUBLED = "mana_cost_doubled"  # the Eldritch Battery flag: a final multiplier of the Mana cost (0x2765e00)
 BLOOD_MAGIC = "no_mana"  # the keystone flag `combat.mana_model` also reads
 DURATION_STATS = ("base_skill_effect_duration", "base_secondary_skill_effect_duration")
 
@@ -83,7 +82,7 @@ ROW_NAMES = {
     "base_mana_cost_efficiency_+%": ("ManaCostEfficiency",), "base_spell_mana_cost_efficiency_+%": ("SpellManaCostEfficiency",),
     "base_mana_cost_efficiency_+%_of_channelling_skills": ("text:mana_cost_efficiency_of_channelling_skills",),
     "base_life_cost_efficiency_+%": ("text:life_cost_efficiency",),
-    "base_attack_skill_cost_efficiency_+%": ("text:cost_efficiency_of_attacks",),
+    "base_attack_skill_cost_efficiency_+%": ("text:cost_efficiency_of_attacks",), "base_skill_cost_efficiency_+%": ("text:cost_efficiency",),
     "spells_cost_life_instead_of_mana_%": ("text:percent:spell_mana_cost_converted_to_life_cost",),
     BASE_LIFE: (BASE_LIFE,), NO_ATTACK_MANA: (NO_ATTACK_MANA,),
 }
@@ -100,7 +99,7 @@ def _applies(need, tags, attack):
     if need == "attack":
         return attack
     if need == "spell":
-        return not attack
+        return "Spell" in tags and not attack  # a warcry is neither spell nor attack
     return need in tags
 
 
@@ -139,7 +138,7 @@ def read(raw, tags, attack, flags=()):
     blood = BLOOD_MAGIC in flags
     return {"recovery_increase": rec, "uses_added": uses, "duration_increase": dur, "mana_increase": mana_inc,
             "life_increase": life_inc, "mana_efficiency": eff_m, "life_efficiency": eff_l, "cost_efficiency": eff_all,
-            "converted_pct": 100 if blood else min(100, max(0, conv)), "base_life_cost": base_life, "no_mana_cost": no_mana,
+            "converted_pct": 100 if blood else min(100, max(0, conv)), "base_life_cost": base_life, "no_mana_cost": no_mana, "doubled": DOUBLED in flags,
             "blood_magic": blood, "consumed": tuple(sorted(set(used))), "skipped": tuple(skipped)}
 
 
@@ -174,25 +173,26 @@ def _efficient(value, divisor):
 
 
 def duration_ms(base, increase):
-    """The effective skill effect duration in milliseconds: base x (100 + increase) / 100, rounded up to the tick."""
+    """The effective skill effect duration in milliseconds: base x (100 + increase) / 100, rounded half away from zero (0x272e9a0, no tick).
+    The added time and the final multipliers are read by `combat.action_timing`."""
     factor = 100 + increase
     if factor < 0:
         raise ValueError("duration increase leaves a negative duration")
-    ms = Fraction(base) * factor / 100
-    return int(-(-ms // TICK_MS) * TICK_MS) if ms else 0
+    return int(Fraction(base) * factor / 100 + Fraction(1, 2))
 
 
 def cost(paid, mods):
     """The whole amounts of one use, in the order the client computes them (see the module text): {"mana", "life"}. `paid` is the
-    base Mana cost of the replay. A skill with no Mana cost pays no Mana, and no Life unless a Life cost is added."""
-    paid = int(paid)
+    Mana cost of the replay, which holds the doubling of Eldritch Battery: it is taken out and applied after the increases. A skill with no Mana cost pays no Mana, and no Life unless a Life cost is added."""
+    doubled = mods.get("doubled", False)
+    paid = int(paid) // 2 if doubled else int(paid)
     cost_eff = mods["cost_efficiency"]
     share = mods["converted_pct"]
     # Mana
     if mods["no_mana_cost"] or not paid:
         mana = 0
     else:
-        b1 = paid + _tdiv(mods["mana_increase"] * paid, 100)
+        b1 = (paid + _tdiv(mods["mana_increase"] * paid, 100)) * (2 if doubled else 1)
         x = _efficient(b1, 100 + cost_eff + mods["mana_efficiency"])
         mana = max(0, _tdiv((100 - share) * x, 100))
     # Life: the share (and a base Life cost equal to the base Mana cost) of the BASE Mana cost, then the Life modifiers

@@ -1,5 +1,5 @@
 {
-  "doc": "Lexicon version 2 (coverage round 3). Subjects are client wording phrases, tags as in stat_lexicon.json. stat_rows lists the rows of a stat id whose client text equals `text` or `texts` (all shown variants, in order; the sentence has no shape the grammar reads).",
+  "doc": "Lexicon version 2 (coverage round 3). Subjects are client wording phrases, tags as in stat_lexicon.json. stat_rows lists the rows of a stat id whose client text equals `text` or `texts` (all shown variants, in order; the sentence has no shape the grammar reads). `sha256` replaces the text by the hash of the shown variants joined by newlines.",
   "subjects": {
     "melee attack speed": [
       [
@@ -194,6 +194,74 @@
         "{0}% reduced Withered Magnitude"
       ],
       "signed": true
+    },
+    "spell_and_attack_minimum_added_cold_damage": {
+      "sha256": "4eae983122b4be5dc1284c68ed7a47ce5d47fb32b7774cad6feff62f29e08a38",
+      "rows": [
+        [
+          "ColdMin",
+          "BASE",
+          [
+            "Attack"
+          ]
+        ],
+        [
+          "ColdMin",
+          "BASE",
+          [
+            "Spell"
+          ]
+        ]
+      ]
+    },
+    "spell_minimum_added_cold_damage_per_power_charge": {
+      "sha256": "8ff80f1eda1b03440d4fd24c2d361808dd8b81e17d3ff6385b39c1659386c6e6",
+      "rows": [
+        [
+          "ColdMin",
+          "BASE",
+          [
+            "Spell"
+          ]
+        ]
+      ],
+      "requires": [
+        "per Power Charge"
+      ]
+    },
+    "spell_and_attack_maximum_added_cold_damage": {
+      "sha256": "4eae983122b4be5dc1284c68ed7a47ce5d47fb32b7774cad6feff62f29e08a38",
+      "rows": [
+        [
+          "ColdMax",
+          "BASE",
+          [
+            "Attack"
+          ]
+        ],
+        [
+          "ColdMax",
+          "BASE",
+          [
+            "Spell"
+          ]
+        ]
+      ]
+    },
+    "spell_maximum_added_cold_damage_per_power_charge": {
+      "sha256": "8ff80f1eda1b03440d4fd24c2d361808dd8b81e17d3ff6385b39c1659386c6e6",
+      "rows": [
+        [
+          "ColdMax",
+          "BASE",
+          [
+            "Spell"
+          ]
+        ]
+      ],
+      "requires": [
+        "per Power Charge"
+      ]
     }
   }
 }

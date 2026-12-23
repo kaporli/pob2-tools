@@ -134,7 +134,7 @@ def tables(**over):
          "GrantedEffectStatSetsPerLevel": [{"StatSet": 0, "GemLevel": 17, "AdditionalStats": [2], "AdditionalStatsValues": [456]}],
          "GrantedEffectsPerLevel": [{"GrantedEffect": 3, "Level": 1, "Cooldown": 9000}, {"GrantedEffect": 3, "Level": 2, "Cooldown": 0}],
          "GameConstants": [{"Id": g, "Value": v, "Divisor": 1} for g, v in GAME],
-         "ActiveSkills": [{"Id": "engulfed_in_darkness", "Description": "leaves a [Remnant] that grants 3 [Darkness] when collected."}]}
+         "ActiveSkills": [{"Id": "engulfed_in_darkness", "Description": "worth 3 [Darkness]"}]}
     t.update(over)
     return t
 

@@ -67,15 +67,23 @@ class Inputs:
     """What the build record does not hold. quality: ((effect id, percent), ...) of the gems themselves; corrupted: effect ids of
     corrupted gems; granted: the source of the main skill when a node or an item grants it ("node/<graph id>", "base/<base item
     id>", "mod/<mod id>"); granted_level: the level an item states (needed for a mod the client gives no level); other_supports:
-    (("Red" | "Green" | "Blue", count), ...) support gems socketed in skills the build record does not list."""
+    (("Red" | "Green" | "Blue", count), ...) support gems socketed in skills the build record does not list; inside: ((effect id, effect id
+    of the meta gem it sits in), ...); granted_effects: ((source, effect id), ...) the skill a worn item grants when its base lists
+    several (the client does not say which one an item has)."""
 
     quality: tuple = ()
     corrupted: frozenset = frozenset()
     granted: str | None = None
     granted_level: int | None = None
     other_supports: tuple = ()
+    inside: tuple = ()
+    granted_effects: tuple = ()
 
     def __post_init__(self):
+        for name in ("inside", "granted_effects"):
+            pairs = getattr(self, name)
+            if any(len(p) != 2 for p in pairs) or len({p[0] for p in pairs}) != len(pairs):
+                raise ValueError(f"{name} must be pairs, each first id once")
         for pair in self.quality:
             if len(pair) != 2 or type(pair[1]) is not int or pair[1] < 0:
                 raise ValueError("quality must be (effect id, whole percent of at least 0) pairs")
@@ -173,6 +181,9 @@ def support_stats(snapshot, support, level):
 def support_rows(snapshot, effect, supports):
     """[(source, stat id, value)] of the level stats of the supports on a gem that reach it. supports: ((effect id, level), ...)."""
     gem = _gem(snapshot, effect)
+    twice = support_families.repeated(s for s, _ in supports)
+    if twice:
+        raise ValueError(f"{effect}: {', '.join(twice)} is listed twice, a skill takes each support once")
     if gem["type"] == "support":
         return []
     tagged = {snapshot["tags"][t]["supported"] for t in gem["tags"] if "supported" in snapshot["tags"][t]}
@@ -241,12 +252,12 @@ def resolve(snapshot, effect, level, raw=(), supports=(), *, corrupted=False, qu
 
 def granted_level(snapshot, effect, character_level):
     """The gem level the client gives a gem that has no level of its own: the highest level up to the natural maximum whose player level
-    requirement the character meets, and the lowest one when the character is below the gem's own requirement."""
+    requirement the character meets. A character below the gem's own requirement gets the level for that requirement. Only for the
+    grant of a node or a base item: a gem the build holds has a stated level."""
     gem = _gem(snapshot, effect)
     row = snapshot["requirements"][gem["exp_type"]]
-    if character_level <= gem["min_level_req"]:
-        return 1
-    return max([int(k) for k, need in row.items() if need <= character_level], default=1)
+    reached = max(character_level, gem["min_level_req"])
+    return max([int(k) for k, need in row.items() if need <= reached], default=1)
 
 
 def colours(snapshot, supports, other=()):
@@ -269,13 +280,32 @@ def colour_words(snapshot, skills, main, other=()):
             {w: own[c] for w, c in CONNECTED_STATS.values()})
 
 
-def slots(snapshot, gems, raw):
-    """What stops the build from holding these skill gems (effect ids of gems no item or node grants): a list of reasons. A build with a
-    meta gem is not judged: skills socketed in it take no slot of their own, and the build record does not say which."""
+def slots(snapshot, gems, raw, inside=()):
+    """What stops the build from holding these skill gems (effect ids of gems no item or node grants): a list of reasons. A meta gem takes
+    a slot like a skill gem. inside: the skills declared to sit in a meta gem (`Inputs.inside`); they take no slot of their own."""
     limit = BASE_SLOTS + min(MORE_SLOTS, max(0, sum(v for _, st, v in raw if st == SLOTS)))
-    kinds = {g: snapshot["gems"].get(g, {}).get("type") for g in gems}
-    n = 0 if "meta" in kinds.values() else sum(k == "active" for k in kinds.values())
-    return [f"{n} skill gems, the build has {limit} skill slots"] if n > limit else []
+    n = sum(snapshot["gems"].get(g, {}).get("type") in ("active", "meta") for g in set(gems) - set(inside))
+    return [f"{n} skill gems, the build has {limit} skill slots (declare the skills inside a meta gem)"] if n > limit else []
+
+
+def misplaced(snapshot, skills, inside):
+    """What is wrong with the declared places of skills inside meta gems: a list of reasons. A socketed skill takes one of the meta gem's
+    six positions, and some meta gems take fewer skills."""
+    held, out = dict(skills), []
+    for effect, meta in inside:
+        if effect not in held or meta not in held:
+            out.append(f"{effect if effect not in held else meta} is not in the build")
+        elif snapshot["gems"].get(meta, {}).get("type") != "meta" or snapshot["gems"].get(effect, {}).get("type") != "active":
+            out.append(f"{effect} cannot sit in {meta}")
+    for meta in sorted({m for _, m in inside if m in held}):
+        skills_in = sum(m == meta for _, m in inside)
+        most = snapshot["gems"].get(meta, {}).get("inside")
+        if most is not None and skills_in > most:
+            out.append(f"{meta}: {skills_in} skills, it takes {most}")
+        n = len(held[meta]) + skills_in
+        if n > POSITIONS:
+            out.append(f"{meta}: {n} supports and skills, a gem has {POSITIONS} support positions")
+    return out
 
 
 def socketing(snapshot, skills, raw, character_level):
@@ -288,7 +318,7 @@ def socketing(snapshot, skills, raw, character_level):
     families = {s: g.get("family", ()) for s, g in snapshot["gems"].items()}
     for effect, supports in skills:
         names = [s for s, _ in supports]
-        out += [f"{effect}: {a} twice" if family is None else f"{effect}: {a} and {b} are both of the support family {family}"
+        out += [f"{effect}: {a} is listed twice" if family is None else f"{effect}: {a} and {b} are both of the support family {family}"
                 for a, b, family in support_families.conflicts(families, names)]
         if len(names) > POSITIONS:
             out.append(f"{effect}: {len(names)} supports, a gem has {POSITIONS} support positions")

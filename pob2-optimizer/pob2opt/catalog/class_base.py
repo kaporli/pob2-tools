@@ -171,10 +171,16 @@ def attributes(index, class_name, rows=()):
     return {a: max(_rnd(base[a] * ((1 + inc[a] / 100) * more[a])), 0) for a in ATTRIBUTES}
 
 
-def accuracy(index, class_name, level, rows=()):
-    """Base accuracy before skill and gear modifiers: accuracy per level * (level - 1) + 6 * Dex."""
+def accuracy(index, class_name, level, rows=(), inherent=frozenset()):
+    """Base accuracy before skill and gear modifiers: accuracy per level * (level - 1) + 6 * Dex.
+    inherent: the stats that change the attributes' own bonuses (`combat.client_rules.INHERENT`)."""
+    attrs = attributes(index, class_name, rows)
+    points = attrs["Dex"]
+    if inherent:
+        from ..combat import client_rules
+        points = client_rules.accuracy_points(attrs, inherent)
     return index.constants.accuracy_rating_per_level * (_level(level, index) - 1) \
-        + index.unsourced["accuracy_per_dexterity"] * attributes(index, class_name, rows)["Dex"]
+        + index.unsourced["accuracy_per_dexterity"] * points
 
 
 _ATTRIBUTE_WORDS = ("strength", "dexterity", "intelligence", "attribute")

@@ -92,10 +92,10 @@ def test_energy_shield_recharge_rate_and_delay():
             row("x", "EnergyShieldRecharge", "MORE", 40, requires=("while on Low Energy Shield",))]
     stats = [raw("energy_shield_recharge_starts_X_ms_sooner", 1000), raw("energy_shield_delay_-%", 50)]
     r = RM.energy_shield_recharge(RULES2, 800, rows, stats)
-    assert r["per_second"] == 137.5 and len(r["left_out"]) == 1  # 100 x 1.25 x 1.1
+    assert r["per_second"] == 135 and len(r["left_out"]) == 1  # 100 x (1 + 0.25 + 0.1)
     assert r["delay_s"] == pytest.approx(2.0)  # (4 - 1) / 1.5
     held = RM.energy_shield_recharge(RULES2, 800, rows, stats, frozenset({"while on Low Energy Shield"}))
-    assert held["per_second"] == 192.5 and held["left_out"] == []
+    assert held["per_second"] == 189 and held["left_out"] == []
     assert RM.energy_shield_recharge(RULES2, 800, [], [raw("energy_shield_recharge_starts_X_ms_sooner", 9000)])["delay_s"] == 0
 
 

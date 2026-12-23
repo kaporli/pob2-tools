@@ -40,7 +40,8 @@ def tables(top=24):
             "spell": S["spell_all"], "fire": S["fire_all"], "curse": S["curse_all"]}.get(t),
             "GlobalSpellLevelStat": S["supported_fire_skill_gem_level_+"] if t == "fire" else None} for t in TAGS],
         "SkillGems": gems,
-        "GemEffects": [{"Id": e, "GrantedEffect": i, "AdditionalGrantedEffects": [E["Boom"]] if e == "Slam" else [], "GemTags": tags.get(e, [])}
+        "GemEffects": [{"Id": e, "GrantedEffect": i, "AdditionalGrantedEffects": [E["Boom"]] if e == "Slam" else [], "GemTags": tags.get(e, []),
+                        catalog.INSIDE_COLUMN: 2 if e == "Meta" else -1}
                        for i, e in enumerate(EFFECTS)],
         "ActiveSkillType": [{"Id": t} for t in ("Fire", "SingleLevel")],
         "GrantedEffects": [{"Id": e, "IsSupport": e.startswith("Sup"), "StatSet": i, "AdditionalStatSets": [],
@@ -163,7 +164,10 @@ def test_the_alternate_quality_needs_its_node():
 
 def test_a_granted_gem_follows_the_character_level():
     assert [gl.granted_level(SNAP, "Fireball", n) for n in (1, 8, 11, 12, 90)] == [1, 2, 2, 3, 20]
-    assert gl.granted_level(SNAP, "Despair", 30) == 1  # not above the gem's own requirement
+    need = {int(k): v for k, v in SNAP["requirements"][SNAP["gems"]["Despair"]["exp_type"]].items()}
+    own = SNAP["gems"]["Despair"]["min_level_req"]
+    at_own = max(k for k, v in need.items() if v <= own)
+    assert gl.granted_level(SNAP, "Despair", 1) == gl.granted_level(SNAP, "Despair", own) == at_own  # the level for the gem's own requirement
 
 
 def test_lineage_supports_are_limited():
@@ -176,7 +180,7 @@ def test_lineage_supports_are_limited():
 def test_two_supports_of_one_family_are_refused():
     snap = {"gems": {"A": {"family": ["Area"]}, "B": {"family": ["Area", "Seal"]}, "C": {"family": []}}}
     assert gl.socketing(snap, [("Slam", [("A", 1), ("C", 1), ("B", 1)])], [], 90) == ["Slam: A and B are both of the support family Area"]
-    assert gl.socketing(snap, [("Slam", [("C", 1), ("C", 1)])], [], 90) == ["Slam: C twice"]
+    assert gl.socketing(snap, [("Slam", [("C", 1), ("C", 1)])], [], 90) == ["Slam: C is listed twice"]
     assert gl.socketing(snap, [("Slam", [("A", 1)]), ("Fireball", [("B", 1)])], [], 90) == []
 
 
@@ -327,9 +331,9 @@ def test_the_colour_words_are_the_ones_the_lexicon_gives():
     from pob2opt.combat import modifiers
     assert all(modifiers.is_counted(w) for w, _ in gl.CONNECTED_STATS.values())
     assert not any(modifiers.is_counted(w) for w, _ in gl.COLOUR_STATS.values())
-    text = {"stats": ["maximum_life_+%_if_10_red_supports_socketed"], "variants": [{"conds": [[None, None, None]], "modes": [], "handlers": {},
-            "text": "{0}% increased Maximum Life if you have at least 10 Red [SupportGem|Support Gems] Socketed"}]}
     stat = "maximum_life_+%_if_10_red_supports_socketed"
+    words = gl.COLOUR_STATS[stat][0].replace("Support Gems", "[SupportGem|Support Gems]")
+    text = {"stats": [stat], "variants": [{"conds": [[None, None, None]], "modes": [], "handlers": {}, "text": "{0}% increased Damage " + words}]}
     row, = client_stats.rows(stat, 1, "x", client_stats.derive(stat, {"IsLocal": False, "IsWeaponLocal": False, "Semantic": 1, "IsVirtual": False}, text, client_stats.lexicon(2)))
     assert row["requires"] == (gl.COLOUR_STATS[stat][0],)
 
@@ -353,6 +357,90 @@ def test_socketed_runes_and_cores_are_read(monkeypatch):
 def test_skill_slots_are_nine_and_up_to_three_more():
     snap = {"gems": {**{f"s{i}": {"type": "active"} for i in range(13)}, "m": {"type": "meta"}, "sup": {"type": "support"}}}
     ten, all13 = [f"s{i}" for i in range(10)], [f"s{i}" for i in range(13)]
-    assert gl.slots(snap, ten, []) == ["10 skill gems, the build has 9 skill slots"]
-    assert gl.slots(snap, ten[:9] + ["sup"], []) == [] == gl.slots(snap, ten, [("n", gl.SLOTS, 1)]) == gl.slots(snap, [*ten, "m"], [])
+    assert gl.slots(snap, ten, [])[0].startswith("10 skill gems, the build has 9 skill slots")
+    assert gl.slots(snap, ten[:9] + ["sup"], []) == [] == gl.slots(snap, ten, [("n", gl.SLOTS, 1)])
+    # a meta gem takes a slot and does not lift the limit; the skills declared inside it take none
+    assert gl.slots(snap, [*all13, "m"], [])[0].startswith("14 skill gems")
+    assert gl.slots(snap, [*ten, "m"], [], {"s0"}) and not gl.slots(snap, [*ten, "m"], [], {"s0", "s1"})
     assert gl.slots(snap, ten, [("n", gl.SLOTS, -2)]) and "12 skill slots" in gl.slots(snap, all13, [("n", gl.SLOTS, 9)])[0]
+
+
+def test_more_speed_from_quality_reaches_the_hit():
+    from pob2opt.combat import modifiers
+    lv = gl.Level("A", 1, 1, 0, 0, 20, 20, quality_stats=(("active_skill_cast_speed_+%_final", 20),))
+    rows, _, unread = gem_score.quality_rows(lv)
+    got = modifiers.bucket(list(rows), {"Spell"}, False)
+    assert got.speed_more == [20] and not got.unapplied and not unread
+
+
+def test_the_place_of_a_skill_inside_a_meta_gem_is_checked():
+    snap = {"gems": {**{f"s{i}": {"type": "active"} for i in range(7)}, "m": {"type": "meta"}}}
+    skills = [(f"s{i}", ()) for i in range(7)] + [("m", (("x", 1),))]
+    assert gl.misplaced(snap, skills, [(f"s{i}", "m") for i in range(5)]) == []
+    assert "6 support positions" in gl.misplaced(snap, skills, [(f"s{i}", "m") for i in range(6)])[0]
+    one = {"gems": {**snap["gems"], "m": {"type": "meta", "inside": 1}}}
+    assert not gl.misplaced(one, skills, [("s0", "m")]) and gl.misplaced(one, skills, [("s0", "m"), ("s1", "m")]) == ["m: 2 skills, it takes 1"]
+    assert gl.misplaced(snap, skills, [("s0", "s1")]) == ["s0 cannot sit in s1"]
+    assert gl.misplaced(snap, skills, [("s9", "m")]) == ["s9 is not in the build"]
+    assert gl.misplaced(snap, skills, [("s0", "m2")]) == ["m2 is not in the build"]
+    with pytest.raises(ValueError):
+        gl.Inputs(inside=(("s0", "m"), ("s0", "m2")))
+
+
+def test_a_support_listed_twice_refuses():
+    assert run(supports=(("SupFire", 1),))[1].dps == 11
+    for kw in ({"supports": (("SupFire", 1), ("SupFire", 1))}, {"buffs": (BuffSkill("Despair", 5, supports=(("SupMixed", 1), ("SupMixed", 1))),)}):
+        assert "listed twice" in run(**kw)[1].reasons[0]
+    with pytest.raises(ValueError, match="listed twice"):
+        gl.resolve(SNAP, "Fireball", 10, (), (("SupFire", 1), ("SupFire", 1)))
+
+
+def test_the_cap_is_the_lowest_of_the_gem_and_what_it_carries():
+    assert catalog.cap_of({1, 2, 3, 5}, 2) == 3 and catalog.cap_of({1}, 1) == 1
+    assert catalog.cap_of({1}, 20) == 19  # no level at the natural maximum
+    assert {v["cap"] for v in SNAP["gems"].values() if v["type"] == "support"} == {1} and SNAP["gems"]["Meta"]["inside"] == 2
+    changed = tables()
+    changed["GrantedEffectsPerLevel"] = [r for r in changed["GrantedEffectsPerLevel"] if r["GrantedEffect"] != E["Boom"] or r["Level"] < 22]
+    assert SNAP["gems"]["Slam"]["cap"] == 22 and catalog.build(changed)["gems"]["Slam"]["cap"] == 21
+
+
+def test_a_level_that_already_holds_the_bonuses_refuses():
+    from pob2opt.combat.granted import GrantedSkill
+    skill = object.__new__(GrantedSkill)
+    object.__setattr__(skill, "effect_id", "Fireball")
+    object.__setattr__(skill, "level", 12)
+    built = skill.scored_build(BUILD)
+    assert built.skill_level == 12
+    for build in (built, replace(BUILD, level_final=True)):
+        assert "already holds" in gem_score.score_gems(Fake([("n", gl.ALL, 2)]), build, None).reasons[0]
+
+
+def test_a_source_that_lists_several_skills_grants_the_named_one():
+    def effects(*groups):
+        return [{"effect_id": e, "role": "additional" if i else "primary"} for g in groups for i, e in enumerate(g)]
+    sc = Fake()
+    sc.granted = {"grants": [{"source": "base/b", "effects": effects(("Fireball", "Boom"), ("Despair",))},
+                             {"source": "node/5", "effects": effects(("Slam",))}]}
+    build = replace(BUILD, nodes=(5,), items=({"slot": "Amulet", "base_id": "b", "mods": ()},))
+
+    def free(**kw):
+        return gem_score._free(sc, build, gl.Inputs(**kw))
+    assert free() == {"Slam"}  # nothing of the amulet is free while its skill is not named
+    assert free(granted_effects=(("base/b", "Despair"),)) == {"Slam", "Despair"}
+    assert free(granted="base/b") == {"Slam", "Fireball", "Boom"}  # the main skill names it
+    for kw, why in (({"granted_effects": (("base/b", "Slam"),)}, "does not grant"), ({"granted_effects": (("base/c", "Slam"),)}, "not in the build"),
+                    ({"granted": "base/b", "granted_effects": (("base/b", "Despair"),)}, "grants one skill")):
+        with pytest.raises(ValueError, match=why):
+            free(**kw)
+
+
+def test_the_hit_request_keeps_the_final_level():
+    """The damage over time score sends the same build through `_request`."""
+    import sys
+    from pathlib import Path
+    sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
+    import test_client_score as tcs
+    engine, costs = tcs.attack_engine()
+    scorer = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD)
+    for final in (False, True):
+        assert scorer._request(replace(tcs.build(), level_final=final), tcs.profile(), {}).level_final is final

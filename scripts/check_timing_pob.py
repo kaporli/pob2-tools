@@ -57,9 +57,12 @@ ROWS = {
     "cost_convert_50_tie": (ARC, [("spells_cost_life_instead_of_mana_%", 50, "50% of Spell Mana Cost Converted to Life Cost")], ("mana", "life")),
     "cost_base_life": (ARC, [("skill_cost_base_life_equal_to_base_mana", 1, "Skills gain a Base Life Cost equal to Base Mana Cost")], ("mana", "life")),
 }
-# Rows where the client states a rule PoB does not follow, or PoB has no row for the client wording.
+# {row: {field: reason}}: where the client states a rule PoB does not follow, or PoB has no row for the client wording. Another field of the row that
+# disagrees is a mismatch.
+TICK = "the oracle rounds a duration up to its tick, the client function to a millisecond"
 DIFFERS = {
-    "cost_spell_efficiency": "PoB does not read the wording 'Mana Cost Efficiency of Spells'; the client text (base_spell_mana_cost_efficiency_+%) states it, so the engine applies it",
+    **{row: {"duration_s": TICK} for row in ("duration_secondary_25", "duration_secondary_base", "duration_primary_25", "recovery_and_duration")},
+    "cost_spell_efficiency": {"mana": "PoB does not read the wording 'Mana Cost Efficiency of Spells'; the client text (base_spell_mana_cost_efficiency_+%) states it, so the engine applies it"},
 }
 KEYS = ("Speed", "Cooldown", "ManaCost", "LifeCost", "Duration", "DurationSecondary")
 
@@ -93,7 +96,7 @@ def engine_side(sc, enemy, pob):
         out = sc.score_timing(cs.Build("Witch", 90, skill[1], 20, rewards=None), enemy,
                               tm.Scenario(tuple(("declared", s, v) for s, v, _ in stats)))
         if out.status != "scored":
-            rows.append({"row": name, "agree": False, "differs": "engine refused: " + "; ".join(out.reasons), "engine": {}, "pob": {}})
+            rows.append({"row": name, "agree": False, "differs": None, "mismatch": ["engine refused: " + "; ".join(out.reasons)], "engine": {}, "pob": {}})
             continue
         t = out.timing
         ours, theirs = {}, {}
@@ -111,8 +114,10 @@ def engine_side(sc, enemy, pob):
         if "mana" in keys:
             ours.update(mana=t["cost"]["mana"], life=t["cost"]["life"])
             theirs.update(mana=p["ManaCost"], life=p["LifeCost"])
-        agree = all(abs(ours[k] - theirs[k]) <= 1e-6 * max(1, abs(theirs[k])) for k in ours)
-        rows.append({"row": name, "agree": agree, "differs": DIFFERS.get(name) if not agree else None, "engine": ours, "pob": theirs})
+        apart = [k for k in ours if abs(ours[k] - theirs[k]) > 1e-6 * max(1, abs(theirs[k]))]
+        why = DIFFERS.get(name, {})
+        rows.append({"row": name, "agree": not apart, "differs": {k: why[k] for k in apart if k in why} or None,
+                     "mismatch": [k for k in apart if k not in why], "engine": ours, "pob": theirs})
     return rows
 
 
@@ -142,8 +147,8 @@ def main(argv=None):
     rows = engine_side(sc, enemy, pob)
     unexplained = 0
     for r in rows:
-        unexplained += (not r["agree"]) and not r["differs"]
-        tag = "ok       " if r["agree"] else ("differs  " if r["differs"] else "MISMATCH ")
+        unexplained += bool(r["mismatch"])
+        tag = "ok       " if r["agree"] else ("MISMATCH " if r["mismatch"] else "differs  ")
         print(tag, r["row"], {k: round(v, 6) for k, v in r["engine"].items()}, {k: round(v, 6) for k, v in r["pob"].items()})
     print(f"{sum(r['agree'] for r in rows)} of {len(rows)} rows agree, {sum(1 for r in rows if r['differs'])} differ")
     if args.json:

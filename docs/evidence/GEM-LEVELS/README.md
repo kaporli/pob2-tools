@@ -20,7 +20,7 @@ of m gems", with both numbers read from the record.
 
 | Snapshot | SHA-256 |
 |---|---|
-| `catalog.gem_levels/1` (1442 gems: 659 active, 727 support, 56 meta) | `d639eaa1bd2effb3bd754a083642459b3a828e778110c2bac9db09928b2da9b9` |
+| `catalog.gem_levels/1` (1442 gems: 659 active, 727 support, 56 meta) | `7f210b9de7f3402b5a4e3870db0040e77b1e09c563556d9ad9ea1a51ad6b6081` |
 
 ## What the client run shows
 
@@ -36,11 +36,11 @@ of m gems", with both numbers read from the record.
 
 ## Coverage
 
-Both sides from one cached collection. "Before" is `scripts/coverage_map.py` of main 712356e; it gives main's recorded number.
+Both sides from one cached collection. "Before" is `scripts/coverage_map.py` of main a8e3c37; it gives main's recorded number.
 
 | | Units | Before | After |
 |---|---|---|---|
-| overall | 28867 | 9273 modeled + 256 declared (32.12%, 33.01% with declared) | 9285 + 270 (32.16%, 33.10%) |
+| overall | 28867 | 10277 modeled + 660 declared (35.60%, 37.89% with declared) | 10289 + 674 (35.64%, 37.98%) |
 | skill gem levels and support slots | 255 | 1 (0.39%) | 1, 253 partial, 1 missing (0.39%) |
 | granted skills and slots | 439 | 15 (3.42%) | 16 + 14 declared, 1 partial, 408 missing (3.64%, 6.83%) |
 
@@ -55,7 +55,11 @@ By stat id in the stat index of the executable (#374; `exe_stat_index.py stat <i
 | `local_socketed_*` | 50 without a reference; 2 with one, about runes |
 | `local_gem_level_+`, `local_item_additional_skill_slots` | no reference |
 
-This shows no code that names them. It does not show that they do nothing, so their units stay missing.
+Which skill a base item with several `ItemInherentSkills` entries (three amulets) grants: the table name has one reference in the executable
+(0xb3a660) and that function three callers (0x187d500, 0x21cba80, 0xb19530); none picks an entry. No row of `Stats`, `Mods`, `ClientStrings`,
+`FlavourText`, `KeywordPopups` or `ItemClasses` found by the item's name or id says it.
+
+For the stats in the table: this shows no code that names them. It does not show that they do nothing, so their units stay missing.
 
 ## For other families
 

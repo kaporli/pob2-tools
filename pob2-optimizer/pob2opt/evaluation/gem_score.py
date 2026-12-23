@@ -73,6 +73,31 @@ def _worn(build):
             | {f"mod/{m['mod_id']}" for i in build.items for m in i["mods"]})
 
 
+def _free(scorer, build, inputs):
+    """The effects the worn items and allocated nodes grant: they take no slot. A source that lists several skills grants the one the
+    caller names (`Inputs.granted_effects`, or `Inputs.granted` for the main skill); nothing is free while it is not named."""
+    worn, named, groups = _worn(build), dict(inputs.granted_effects), {}
+    for g in (getattr(scorer, "granted", None) or {"grants": ()})["grants"]:
+        if g["source"] in worn:
+            for e in g["effects"]:
+                if e["role"] == "primary":
+                    group = groups.setdefault(g["source"], {}).setdefault(e["effect_id"], {e["effect_id"]})
+                else:
+                    group.add(e["effect_id"])
+    if inputs.granted in groups:
+        main = next((p for p, group in groups[inputs.granted].items() if build.skill in group), None)
+        if main is not None and named.setdefault(inputs.granted, main) != main:
+            raise ValueError(f"{inputs.granted} grants one skill: {main} and {named[inputs.granted]} are named")
+    for source, effect in named.items():
+        if effect not in groups.get(source, ()):
+            raise ValueError(f"{source} is not in the build" if source not in worn else f"{source} does not grant {effect}")
+    free = set()
+    for source, group in groups.items():
+        if len(group) == 1 or source in named:
+            free |= group[named[source]] if source in named else next(iter(group.values()))
+    return free
+
+
 def _granted(scorer, build, inputs, snapshot, gem):
     """The level of the main skill from what grants it (needs the granted skills snapshot)."""
     granted = getattr(scorer, "granted", None)
@@ -129,14 +154,15 @@ def resolve(scorer, build, inputs=None):
     snap = getattr(scorer, "gems", None)
     if snap is None:
         raise ValueError("the scorer has no gem levels snapshot (hashes={'gems': ...}, catalog.gem_levels)")
+    if build.level_final or build.level_granted:
+        raise ValueError("the skill level already holds the level stats of the build; give the gem's own level (or `Inputs.granted`)")
     inputs = inputs if inputs is not None else gl.Inputs()
     raw, quality = list(scorer.raw_stats(build)) + socket_stats(scorer, build), dict(inputs.quality)
     gem = carrier(snap, build.skill)
     skills = [(gem, build.supports)] + [(b.effect, b.supports) for b in build.buffs]
     skills += [(r.effect, r.supports) for r in build.reservations if r.effect not in {b.effect for b in build.buffs}]
-    worn = _worn(build)
-    free = {e["effect_id"] for g in (getattr(scorer, "granted", None) or {"grants": ()})["grants"] if g["source"] in worn for e in g["effects"]}
-    problems = gl.socketing(snap, skills, raw, build.level) + gl.slots(snap, {effect for effect, _ in skills} - free, raw)
+    held, inside = {effect for effect, _ in skills} - _free(scorer, build, inputs), {effect for effect, _ in inputs.inside}
+    problems = gl.socketing(snap, skills, raw, build.level) + gl.misplaced(snap, skills, inputs.inside) + gl.slots(snap, held, raw, inside)
     problems += [f"{s} cannot support {effect}" for effect, supports in skills
                  for s in gl.misfits(snap, supports, [set(scorer.replay.skill_tags(e)) for e in
                                                 (effect, *snap["gems"].get(effect, {}).get("carries", ()))])]
@@ -177,7 +203,7 @@ def resolve(scorer, build, inputs=None):
                 copies[s] = copies.get(s, 0) + 1
     if any(n > 1 for n in copies.values()):
         read |= {r for r in raw if r[1] == gl.LINEAGE}
-    if gl.slots(snap, {effect for effect, _ in skills} - free, []):
+    if gl.slots(snap, held, [], inside):
         read |= {r for r in raw if r[1] == gl.SLOTS}
     mine = gl.level_stats(snap) | {gl.QUALITY, gl.ALT_QUALITY, gl.LINEAGE, gl.SLOTS, *gl.COLOUR_STATS, *gl.CONNECTED_STATS}
     given = [r for r in raw if r[1] in mine] + [(f"support:{s}", st, v) for _, supports in skills for s, n in supports

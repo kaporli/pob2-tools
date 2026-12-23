@@ -8,6 +8,23 @@ Limits over the whole character (lineage copies and others) are not part of this
 """
 
 
+def repeated(supports):
+    """The support ids that one skill lists more than once, sorted. The client reads each support of a skill once."""
+    supports = list(supports)
+    return sorted({s for s in supports if supports.count(s) > 1})
+
+
+def refuse(categories, supports):
+    """Raise for the supports of one skill the client does not let share it. categories: {category: support ids} (`catalog.debuffs.families`)."""
+    families = {}
+    for category, members in categories.items():
+        for s in members:
+            families.setdefault(s, []).append(category)
+    for a, b, category in conflicts(families, supports):
+        raise ValueError(f"support {a}: listed twice, a skill takes each support once" if category is None
+                         else f"a skill takes one support of the category {category}: {', '.join(sorted((a, b)))}")
+
+
 def conflicts(families, supports):
     """[(first support, second support, family)] for every pair of `supports` (the support effect ids of one skill) that the client
     refuses. families: {support effect id: [family id, ...]}. The family is None for the same support twice; a pair that shares
