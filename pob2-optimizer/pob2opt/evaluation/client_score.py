@@ -2569,10 +2569,12 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         from ..catalog import minion_stats
         scorer.minions = minion_stats.load(minion_stats.capture(install, tools), hashes["minions"])
     if "minion_model" in hashes:  # #330, opt-in: the score of the minions (`score_minions`)
-        from ..catalog import minion_model, minion_monsters
+        from ..catalog import minion_model
         if any(k not in hashes for k in ("minions", "minion_monsters", "ailments", "elemental", "stun")):
             raise ValueError("the minion score also needs the minions, minion_monsters, ailments, elemental and stun hashes")
         scorer.minion_model = minion_model.load(minion_model.capture(install, tools), hashes["minion_model"])
+    if "minion_monsters" in hashes:
+        from ..catalog import minion_monsters
         scorer.minion_monsters = minion_monsters.load(minion_monsters.capture(install, tools), hashes["minion_monsters"])
     if "spirit" in hashes:  # #351, opt-in: the Spirit pool, reservation and legality (`Build.reservations`, persistent buffs)
         from ..catalog import spirit_reservation
