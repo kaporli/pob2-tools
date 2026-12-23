@@ -180,6 +180,8 @@ def score_dot_taken(scorer, build, enemy, scenario=None):
     # The pools before an opt-in stretched them for what goes around Energy Shield or to Mana (#381): both are counted here.
     life, shield = probe["raw_pools"]
     defences = replace(defences, life=life, energy_shield=shield)
+    if getattr(defences, "order", None) is not None:
+        defences = replace(defences, order=None)  # the hits-to-die search would count the order of the pools a second time
     rec, known = _recovery(community.survival, shield)
 
     def alone(phases):

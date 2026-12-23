@@ -228,8 +228,8 @@ def later(time, share, seconds, spread):
 
 @dataclass(frozen=True)
 class PoolOrder:
-    """Which pool a hit takes from and when, for the hits-to-die count of `incoming.survival`. A timeline (flasks, leech, recovery, damage over
-    time) runs on the real pools and reads its own stats, so no pool counts twice."""
+    """Which pool a hit takes from and when, for the hits-to-die count of `incoming.survival`. A timeline of flasks, leech or recovery runs on
+    the real pools and is aligned with that count (`combat.window`); the one of damage over time reads the stats itself, without this."""
 
     mana: int = 0
     mana_first: int = 0             # percent of the damage to Life taken from Mana first
