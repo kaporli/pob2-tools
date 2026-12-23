@@ -13,7 +13,7 @@
   "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
   "darkness": "a5de946bc3d6b71db6a2d3ee851a2e83f6bb7cb588c3f600ee60ec20605a2360",
   "durations": "6b9afab3b4e75339853d8df3ebf4dc25a4f4940c69b6c148511660536aae613b",
-  "elemental": "afe95fe06b41b4a56049f3361fa6819e1f391cc0fe85d0a42a72e580ba1af57b",
+  "elemental": "bc25ae4f59390f9e0a8a786a3c054da976bb7e876f775fd2f4b6153803b1eca3",
   "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
   "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
   "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
@@ -314,12 +314,12 @@
     "active_skill_generates_mp_%_glory_per_elemental_hit",
     "active_skill_requires_X_glory"
    ],
-   "dps": 147.4826,
+   "dps": 147.4805,
    "main_dps": 152.6,
    "ranked": false,
    "reasons": [],
    "status": "scored",
-   "uses_per_s": 0.033535,
+   "uses_per_s": 0.033548,
    "without": 152.6
   },
   "event heavy_stun HammerOfTheGodsPlayer": {
@@ -340,12 +340,12 @@
     "active_skill_generates_mp_%_glory_per_ignite",
     "active_skill_requires_X_glory"
    ],
-   "dps": 10.45,
+   "dps": 10.4497,
    "main_dps": 10.7867,
    "ranked": false,
    "reasons": [],
    "status": "scored",
-   "uses_per_s": 0.039022,
+   "uses_per_s": 0.03905,
    "without": 10.7867
   },
   "event shock ShockAndAwePlayer": {
@@ -353,12 +353,12 @@
     "active_skill_hundred_times_generates_glory_per_shock",
     "active_skill_requires_X_glory"
    ],
-   "dps": 150.0375,
+   "dps": 150.0357,
    "main_dps": 152.6,
    "ranked": false,
    "reasons": [],
    "status": "scored",
-   "uses_per_s": 0.022389,
+   "uses_per_s": 0.022405,
    "without": 152.6
   },
   "skill GrimBargain": {
@@ -407,12 +407,12 @@
     "active_skill_requires_X_glory",
     "skill_glory_gain_per_2_seconds"
    ],
-   "dps": 10.4873,
+   "dps": 10.4872,
    "main_dps": 10.7867,
    "ranked": false,
    "reasons": [],
    "status": "scored",
-   "uses_per_s": 0.034688
+   "uses_per_s": 0.034711
   },
   "spender ApocalypsePlayer": {
    "consumed": [
@@ -420,12 +420,12 @@
     "active_skill_requires_X_glory",
     "skill_glory_gain_per_2_seconds"
    ],
-   "dps": 143.8764,
+   "dps": 143.8704,
    "main_dps": 152.6,
    "ranked": false,
    "reasons": [],
    "status": "scored",
-   "uses_per_s": 0.057166
+   "uses_per_s": 0.057206
   },
   "spender ArchonOfChayulaPlayer": {
    "consumed": [
@@ -507,12 +507,12 @@
     "glory_generated_from_unique_monsters_+%_final",
     "skill_glory_gain_per_2_seconds"
    ],
-   "dps": 1.0919,
+   "dps": 1.0924,
    "main_dps": 0.8297,
    "ranked": true,
    "reasons": [],
    "status": "scored",
-   "uses_per_s": 0.057332
+   "uses_per_s": 0.057438
   },
   "spender ShockAndAwePlayer": {
    "consumed": [
@@ -520,12 +520,12 @@
     "active_skill_requires_X_glory",
     "skill_glory_gain_per_2_seconds"
    ],
-   "dps": 147.0939,
+   "dps": 147.0855,
    "main_dps": 152.6,
    "ranked": false,
    "reasons": [],
    "status": "scored",
-   "uses_per_s": 0.048109
+   "uses_per_s": 0.048183
   },
   "spender SkyfallPlayer": {
    "consumed": [],
@@ -575,12 +575,12 @@
     "active_skill_requires_X_glory",
     "skill_glory_gain_per_2_seconds"
    ],
-   "dps": 10.2739,
+   "dps": 10.2731,
    "main_dps": 10.7867,
    "ranked": false,
    "reasons": [],
    "status": "scored",
-   "uses_per_s": 0.047537
+   "uses_per_s": 0.047609
   },
   "stat %_attack_damage_per_glory_consumed_for_6_seconds_up_to_100": {
    "carrier": 15606,
@@ -687,7 +687,7 @@
    ],
    "reasons": [],
    "status": "rate",
-   "uses_per_s": 0.079974,
+   "uses_per_s": 0.079977,
    "without": 0.029735
   },
   "stat base_darkness_regeneration_per_minute": {
@@ -910,12 +910,12 @@
     "damage_penetrates_x%_of_elemental_resistances_per_glory_skill_used_in_last_6_seconds",
     "skill_glory_gain_per_2_seconds"
    ],
-   "dps": 163.3343,
+   "dps": 163.3407,
    "main_dps": 152.6,
    "ranked": false,
    "reasons": [],
    "status": "scored",
-   "uses_per_s": 0.055531,
+   "uses_per_s": 0.055568,
    "without": 152.6
   },
   "stat fire_damage_+%_if_fire_infusion_collected_last_8_seconds": {
@@ -1358,7 +1358,7 @@
    ],
    "reasons": [],
    "status": "rate",
-   "uses_per_s": 0.057776,
+   "uses_per_s": 0.057798,
    "without": 0.029735
   },
   "support DarkTorture": {
