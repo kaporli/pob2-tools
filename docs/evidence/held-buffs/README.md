@@ -26,4 +26,7 @@ Rows named `node` allocate a real passive, with no scenario stat: each one is re
 named `armour` wear one armour and evasion body armour (230 armour, 215 evasion): Wind Dancer gives 221 evasion, Arctic Tomb 239 armour, Charge
 Regulation 276 and 258. Time of Need gives 77.5 Life per second, too little to survive this enemy; the unit test holds a case it does survive.
 
+The defence rows are the same with the sustain and aura opt-ins on, off, or one of them on (checked by hand on this build). Rows named `wears`
+put an event support on the skill itself: the hit model refuses each one.
+
 The four `mana` rows add maximum Mana or lower the cost. They fall: both effects count the Mana spent against the maximum.

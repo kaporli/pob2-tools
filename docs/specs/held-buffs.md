@@ -40,8 +40,13 @@ Static analysis of the client at build 27491293; the RVAs are function starts. T
 ## Model choices (for #135)
 
 1. **Archon cycle.** Gained, held for its duration, then the recovery period, then the wait for the next gaining event. Uptime is duration /
-   (duration + recovery + wait). The wait is 1 / rate for a chance per hit, half a period for an event with a fixed period, and 0 for a
-   declared Archon without a source rate. A buff that needs Glory gathers it during the recovery.
+   (duration + recovery + wait). The wait is 1 / rate for a chance per hit and 0 for a declared Archon without a source rate. Several sources:
+   the mean time to the first of them, so one more source never lowers the uptime (tested over all combinations). A buff that needs Glory
+   gathers it during the recovery.
+   **Mana spent.** The wait is the whole time to spend the maximum, counted from the end of the recovery. The client has no code for this
+   counter: the three gain stats of this kind have no reference in the stat index of the executable, and the Mana trackers it does hold
+   (`total_mana_spent_recently`, `mana_spent_per_minute`) are read by other stats. A counter that runs all the time would give more. The lower
+   reading is used.
 2. **Refreshed buffs.** A chance per hit holds the buff with `1 - (1 - chance) ^ (hits in its duration)`; a periodic event for
    `min(1, duration / period)`.
 3. **Use.** A buff the player uses is used again when it has ended and is ready. Its use time is taken off the main skill. A use that lowers
@@ -50,18 +55,26 @@ Static analysis of the client at build 27491293; the RVAs are function starts. T
    the largest of independent uniform rolls. The three counts are taken as independent. The unit test compares the chain with a simulation
    (mean count within 1 of 100, mean step within 0.15 of 10).
 5. **Stages** are read at the moment of an enemy hit. Hits are a Poisson stream: stage n is held with `exp(-hit rate x n x interval)`.
-6. **Charges** are held at their maximum unless `Scenario.charges` says otherwise. Consumed charges are back in time unless
+6. **Charges** are held at their maximum unless `Scenario.charges` says otherwise; more than the maximum is refused. Pinnacle of Power is not
+   used below maximum Power Charges (its skill text). Consumed charges are back in time unless
    `Scenario.charge_rates` gives their rate.
 7. **States are independent.** The dps is the expectation over the joint states. What a buff gives the defences enters at its expected value.
 8. **An attack removes** a flame, ice, lightning or elemental Archon at once (keyword text), so an attack build gets nothing from it.
 9. **Archon of Undeath** raises the minion damage the caller declares (`Scenario.minion_dps`).
-10. **Damage the Archon forbids** is a multiplier of -100 percent. The hit model refused exactly -100 before; it now accepts it.
-
+10. **Damage the Archon forbids** is dropped after conversion (`HitRequest.only_types`, set by this score only). The hit model still refuses a
+    multiplier of -100 percent.
 11. **Refused.** A build that declares the condition "for Archon Buffs" (the granted crit and resistance would apply twice), a declared
     uptime, rate or count of a buff this model derives, and the same support twice, two tiers of one support included.
 
 Choices 1, 6, 8 and 10 follow the client's texts. The no-stacking of Archon buffs and choices 2 to 5, 7 and 9 are assumptions about play or
 simplifications: the client states no rule for them. Where a client number enters, it is under Executable rules.
+
+12. **Spells gain too.** The buffs of Ice Bite, Innervate and Thrill of the Kill grant `non_skill_base_all_damage_%_to_gain_as_<type>`
+    (`BuffDefinitions`), and the gain sum adds it for every hit (cold: 0x2660b20). The supports' own stat ids say attack damage, but no code
+    reads them, their skill type rules admit any Hit, and the client has separate stats for Attacks only. Combustion's buff holds such ones and
+    raises Attacks only.
+13. **Whose hits.** The build's own hits feed an event support only when its skill type rules admit the skill. Otherwise another skill of the
+    player carries it, and the event's rate is declared.
 
 ## Events
 
@@ -71,7 +84,12 @@ listed with the reason and adds nothing.
 
 ## Limits
 
-* The hit model reads none of the event supports, so they reach the score only through `Scenario.supports`. Their stats count as partial.
+* The hit model refuses a build that wears one of the event supports, so they reach the score only through `Scenario.supports`. Their stats
+  count as partial.
+* Counted as declared, not modeled: Pyromantic Pact (current Mana), Charge Regulation, Charged Staff and Pinnacle of Power (held charges),
+  Attrition (enemy rarity). Counted as partial: Shock and Awe and Unbound Avatar (they need the elemental ailment snapshot or a declared
+  rate), and the seven stats that change every Archon, since five of the seven kinds are only declared.
+* Life from Time of Need goes into the scorer's own survival timeline, whichever recovery model is loaded.
 * The extra Mana cost of Archmage and Pyromantic Pact is reported (`mana`) and raises the rate of a buff gained by spending Mana. The score
   has no Mana limit. These two stats count as partial.
 * More maximum Mana, or a lower Mana cost, can lower this score. Arcane Surge and one Elemental Archon count the Mana spent against the
