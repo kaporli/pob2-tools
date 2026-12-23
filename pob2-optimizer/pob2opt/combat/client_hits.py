@@ -1,4 +1,4 @@
-"""Hit rules read from the client's own functions (#388): critical hits rolled twice, double damage and accuracy at a distance.
+"""Hit rules read from the client's own functions (#388): critical hits rolled twice, double damage, whole damage and accuracy at a distance.
 
 Opt-in (`DamageReplay.hit_rules`, `from_client(hit_rules=True)`): without it these stats stay unread. Each rule names the function of
 `PathOfExileSteam.exe`, build 27491293 (static reading). `take` of `client_rules` moves the rows.
@@ -11,6 +11,9 @@ Opt-in (`DamageReplay.hit_rules`, `from_client(hit_rules=True)`): without it the
 * Double damage (0x27bc7b0): the chances add, the total is at most 100 here. One stat gives its percent for each whole 500 Strength; two state it
   without a chance, against enemies on Full Life and, for the weapon that carries it, against Chilled enemies. Those count when the caller
   declares the enemy's state. The hit is doubled before mitigation (model choice: the function gives the chance only).
+* Whole damage (0x2691a10 and siblings): after every increase and multiplier, the minimum and the maximum of each damage type round to a whole
+  number, half away from zero, at least 0. Critical hits, luck, double damage and mitigation work on those. That the server rolls between the
+  whole numbers is inferred: the client holds no roll (docs/evidence/CLIENT-DIFF-388/ROUNDING.md).
 * Accuracy at a distance (0x270ba20 the percent, 0x2755970 and siblings its use): the percent at full range is -90 (Character.ot) x (100 + the
   increased penalty) / 100, rounded half away, at most 0. Beyond 2 metres the accuracy is multiplied by 1 + percent x (distance - 2 m) / 10 m,
   rounded half away, at least 0. Two stats turn it off, one of them the weapon's or its base's. It needs a declared distance. The combat function
@@ -40,6 +43,11 @@ IMPLICIT = frozenset({TWICE, FAR_NEVER_WEAPON})  # read from a weapon base's imp
 def _hundredth(x):
     """Percent rounded half away to a hundredth (the client's permyriad)."""
     return Fraction(int(x * 100 + Fraction(1, 2)), 100)
+
+
+def whole(ranges, unit=10_000):
+    """{type: (minimum, maximum)} in 1/`unit` of a damage point, each rounded to a whole point, half away from zero and at least 0."""
+    return {t: tuple(Fraction(max(int(Fraction(x) / unit + Fraction(1, 2)), 0) * unit) for x in r) for t, r in ranges.items()}
 
 
 def twice(chance):

@@ -351,7 +351,8 @@ def test_an_ancestral_boost_is_more_damage_or_echoes_of_a_strike_once(make, monk
     uses = 5 * none.supported.rate
     assert uses.denominator == 1 and none.assumptions == ()
     for one, gain in (("A", F(3, 10)), ("B", F(6, 10)), ("C", 1)):  # two Echoes with half the damage
-        assert score(sc, one).dps == pytest.approx(float(none.dps * (1 + gain / uses)), rel=1e-3), one
+        # the boost of one use is spread over all of them, and whole damage rounds that mean: a step of this small hit
+        assert score(sc, one).dps == pytest.approx(float(none.dps * (1 + gain / uses)), rel=0.03 if hit_rules else 1e-3), one
     always = score(sc, "D")
     assert any("counts as 50% of a full hit" in text for text, _ in always.assumptions)
     assert always.dps == pytest.approx(float(2 * none.dps)) and always.assumptions[0][1] == pytest.approx(float(none.dps))
