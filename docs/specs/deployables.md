@@ -247,17 +247,18 @@ Not compared, with the reason:
 scored. The claims count them from the client's deployers: 9 of 9 totems, 3 of them ballistae, and 7 of 9 traps. A gem the client marks as unused is
 not counted (the bow totem). A new totem in a later build that nothing scores turns the totem stats partial again.
 
-A gem inside a totem that the hit model refuses is a gap of the hit model and leaves the totem stats alone. The reason of each claim names the counts,
+A skill inside a totem that the hit model refuses is a gap of the hit model and leaves the totem stats alone. The reason of each claim names the counts,
 read from the survey (`scripts/deployables_socketed_survey.py`, `docs/evidence/DEPLOYABLES/socketed.json`, level 10, one client build): Spell Totem 45 of
-71 spells, Ancestral Warrior Totem 7 of 15 attacks, Mortar Cannon 7 of 8 grenades. Izaro's Prototype sets off 7 of 9 traps. A stat that names the kind
-of gem in a totem (attack speed, cast speed, ballista attack speed) is partial while some of those gems are refused.
+71 spells, Ancestral Warrior Totem 7 of 15 attacks, Mortar Cannon 7 of 8 grenades. Izaro's Prototype sets off 7 of 9 traps. The counts are
+player skills, with a few that only an ascendancy grants. A stat that names the kind of gem in a totem (attack speed, cast speed, ballista attack speed) is partial while some of those gems are refused.
 
-Every refused gem is refused outside the totem too: curses and other spells without a hit, skills that consume charges or have a cost, a cooldown, a
+Every refused skill is refused outside the totem too: curses and other spells without a hit, skills that consume charges or have a cost, a cooldown, a
 conversion or a weapon requirement the hit model does not read.
 
 * Modeled: the totem and ballista stats that name no kind of gem, and the deployers' own stats that change the default score.
 * `modeled_declared` (not in the coverage number): what needs a declared input. Life, resistances and regeneration of a totem (hits on it),
-  Greatwood (totems near), the damage per Rage and per curse, the charge stats of Spell Totem and Ancestral Warrior Totem (charges per second).
+  Greatwood (totems near), the damage per Rage and per curse, the charge stats of Spell Totem, and the charges,
+  the fixed limit and the pause of Ancestral Warrior Totem (charges per second).
 * Partial: the stats of the attack, cast and ballista attack speed of a totem's skill; trap stats (Weaver Trap and Poison Trap are refused); hazard
   stats, also for the hazards that are not traps; limit and duration stats of every skill, read for totems and traps only;
   `attack_speed_+%_while_totem_active`, read for the totem's skill only; the banner stats.

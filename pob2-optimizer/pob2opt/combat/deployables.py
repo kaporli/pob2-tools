@@ -197,8 +197,9 @@ SUPPORT_CLAIMS = {
 NAMES_GEM = {**dict.fromkeys((*TOTEM_ATTACK_SPEED, *ATTACK_SPEED_PER_TOTEM, *BALLISTA_ATTACK_SPEED), "Attack"),
              **dict.fromkeys((*TOTEM_CAST_SPEED, *CAST_SPEED_PER_TOTEM), "Spell")}
 # A deployer's own stats.
-DEPLOYER_CLAIMS = {**dict.fromkeys(("base_number_of_totems_allowed", "base_totem_duration", FIXED_LIMIT, IDLE), ""),
-                   **dict.fromkeys((CHARGES_ANY, CHARGES_ENDURANCE, CHARGE_DURATION, CHARGE_DAMAGE), CHARGES), **dict.fromkeys((*TOTEM_RESIST, *TOTEM_CHAOS_RESIST, CHARGE_LIFE), HITS)}
+DEPLOYER_CLAIMS = {**dict.fromkeys(("base_number_of_totems_allowed", "base_totem_duration"), ""),
+                   # the fixed limit and the pause are Ancestral Warrior Totem's, which stands only with charges
+                   **dict.fromkeys((FIXED_LIMIT, IDLE, CHARGES_ANY, CHARGES_ENDURANCE, CHARGE_DURATION, CHARGE_DAMAGE), CHARGES), **dict.fromkeys((*TOTEM_RESIST, *TOTEM_CHAOS_RESIST, CHARGE_LIFE), HITS)}
 
 
 def _claim(kinds, why, needs, of_kind, inside=None, names_gem=""):
@@ -221,12 +222,12 @@ def _claim(kinds, why, needs, of_kind, inside=None, names_gem=""):
 
 
 def gems_inside(inside, deployers, kind=None):
-    """"gems inside: <totem> n of m scored, ..." of the totems that take a socketed skill, from the survey (`inside`)."""
+    """"socketed skills scored: <totem> n of m, ..." of the totems that take a socketed skill, from the survey (`inside`)."""
     if inside is None:
-        return "gems inside not counted for this client"
+        return "socketed skills not counted for this client"
     rows = [(d, inside[d][kind] if kind else {k: sum(v[k] for v in inside[d].values()) for k in ("scored", "admitted")}) for d in sorted(deployers)
             if d in inside and (kind is None or kind in inside[d])]
-    return "gems inside scored: " + ", ".join(f"{d} {n['scored']} of {n['admitted']}" for d, n in rows) if rows else ""
+    return "socketed skills scored: " + ", ".join(f"{d} {n['scored']} of {n['admitted']}" for d, n in rows) if rows else ""
 
 
 def claims(info):
@@ -236,7 +237,9 @@ def claims(info):
     only the scored child of these deployers counts. None gives no claims."""
     if not info:
         return {"deployers": set(), "children": set(), "stats": {}, "mod_stats": {}, "support_stats": {}, "refused_supports": {}}
-    unused, inside = set(info.get("unused", ())), info.get("inside")
+    if "unused" not in info:
+        raise ValueError("the collection predates catalog.deployables/3 (no list of unused gems): collect again")
+    unused, inside = set(info["unused"]), info.get("inside")
     deployers = set(SCORED_DEPLOYERS) & set(info["deployers"]) - unused
     of_kind = {}
     for d in sorted(set(info["deployers"]) - unused):

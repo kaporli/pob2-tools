@@ -68,11 +68,11 @@ One collection of the live client, scored with main at f2c5ba31 (equal to its co
 
 | | Before | After |
 |---|---|---|
-| overall modeled | 12354 / 28867 (42.80%) | 12449 (43.13%) |
-| overall modeled, input declared | 882 | 947 |
+| overall modeled | 12354 / 28867 (42.80%) | 12447 (43.12%) |
+| overall modeled, input declared | 882 | 949 |
 | overall partial | 4162 | 4027 |
 | overall missing | 10760 | 10735 |
-| totems, ballistae and banners: modeled, declared, partial, missing of 673 | 16, 2, 164, 465 | 76, 59, 72, 440 |
+| totems, ballistae and banners: modeled, declared, partial, missing of 673 | 16, 2, 164, 465 | 74, 61, 72, 440 |
 | traps and mines: modeled, declared, partial, missing of 637 | 11, 4, 50, 562 | the same |
 
 The scorer reads all 9 totems a player can have, 3 of them ballistae (the bow totem is marked unused), so the 65 units #394 made partial are modeled again: `totem_damage_+%` 29,

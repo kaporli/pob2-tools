@@ -1056,16 +1056,20 @@
    "stat": "base_totem_duration"
   },
   {
-   "default": {
+   "declared": {
     "AncestralWarriorTotemPlayer": "4/5"
    },
+   "declares": "the charges per second (or the charge sources snapshot)",
+   "default": {},
    "in": "deployer",
    "stat": "non_modifiable_totem_limit"
   },
   {
-   "default": {
+   "declared": {
     "AncestralWarriorTotemPlayer": "3/4"
    },
+   "declares": "the charges per second (or the charge sources snapshot)",
+   "default": {},
    "in": "deployer",
    "stat": "ancestral_warrior_totem_total_use_time_%_as_idle_after_animation"
   },

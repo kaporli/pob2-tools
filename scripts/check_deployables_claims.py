@@ -197,7 +197,8 @@ def main(argv=None):
             if d["kind"] == "trap" or stat not in {**d["constants"], **d["levels"][str(LEVEL)]["stats"]}:
                 continue
             has.append(subject[0])
-            for out, scenario in ((got, dep.Scenario(charges_per_s={}) if needs == dep.CHARGES else dep.Scenario()), *(((later, declared[needs]),) if needs else ())):
+            with_it = dep.Scenario(charges_per_s={"endurance": 10}) if stat == dep.FIXED_LIMIT else declared.get(needs)  # enough to reach the limit
+            for out, scenario in ((got, dep.Scenario(charges_per_s={}) if needs == dep.CHARGES else dep.Scenario()), *(((later, with_it),) if needs else ())):
                 raised = copy.deepcopy(d)
                 held = raised["constants"] if stat in d["constants"] else raised["levels"][str(LEVEL)]["stats"]
                 held[stat] += (30 if "resistance" in stat else 1 if held[stat] < 10 else -2 if stat == dep.FIXED_LIMIT else

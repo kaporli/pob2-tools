@@ -166,13 +166,13 @@
    "by_category": {
     "mods": 55,
     "passives": 162,
-    "skills": 323,
+    "skills": 325,
     "supports": 54
    },
    "by_status": {
     "conditional": 23,
     "missing": 440,
-    "modeled_declared": 59,
+    "modeled_declared": 61,
     "partial": 72
    },
    "examples": [
@@ -190,7 +190,7 @@
      286
     ],
     [
-     "scenario input declared: how often a totem is hit; gems inside scored: AncestralWarriorTotemPlayer N of N, MetaMortarCannonPlayer N of N, SummonMetaTotemSpellTotemPlayer N of N",
+     "scenario input declared: how often a totem is hit; socketed skills scored: AncestralWarriorTotemPlayer N of N, MetaMortarCannonPlayer N of N, SummonMetaTotemSpellTotemPlayer N of N",
      49
     ],
     [
@@ -198,8 +198,8 @@
      41
     ]
    ],
-   "unlocks_stats": 245,
-   "unlocks_units": 594,
+   "unlocks_stats": 247,
+   "unlocks_units": 596,
    "work": "totem, ballista and banner entities placed in the world"
   },
   {
@@ -1994,16 +1994,16 @@
     "gate": 0,
     "ignored": 0,
     "missing": 5516,
-    "modeled": 1082,
-    "modeled_declared": 164,
+    "modeled": 1080,
+    "modeled_declared": 166,
     "neutral": 0,
     "non_scoring": 118,
     "partial": 694,
     "server_side": 4
    },
-   "coverage": 0.14265,
-   "discovered": 0.158734,
-   "discovered_units": 1204,
+   "coverage": 0.142386,
+   "discovered": 0.158471,
+   "discovered_units": 1202,
    "distinct_stats": 1872,
    "entities": {
     "coverage": 0.004172,
@@ -2104,15 +2104,15 @@
       "gate": 0,
       "ignored": 0,
       "missing": 1088,
-      "modeled": 34,
-      "modeled_declared": 25,
+      "modeled": 32,
+      "modeled_declared": 27,
       "neutral": 0,
       "non_scoring": 14,
       "partial": 21,
       "server_side": 0
      },
-     "coverage": 0.028765,
-     "modeled": 34,
+     "coverage": 0.027073,
+     "modeled": 32,
      "units": 1182
     },
     "gem effect": {
@@ -2337,7 +2337,7 @@
      "units": 26
     }
    },
-   "modeled": 1082,
+   "modeled": 1080,
    "units": 7585
   },
   "supports": {
@@ -2642,10 +2642,10 @@
    "units": 867
   },
   "totems, ballistae and banners": {
-   "coverage": 0.112927,
-   "discovered": 0.117385,
-   "discovered_units": 79,
-   "modeled": 76,
+   "coverage": 0.109955,
+   "discovered": 0.114413,
+   "discovered_units": 77,
+   "modeled": 74,
    "units": 673
   },
   "traps and mines": {
@@ -2664,24 +2664,24 @@
   }
  },
  "overall": {
-  "balanced": 0.379661,
+  "balanced": 0.379595,
   "by_status": {
    "conditional": 196,
    "gate": 2,
    "ignored": 46,
    "missing": 10735,
-   "modeled": 12449,
-   "modeled_declared": 947,
+   "modeled": 12447,
+   "modeled_declared": 949,
    "neutral": 23,
    "non_scoring": 381,
    "partial": 4027,
    "server_side": 61
   },
-  "coverage": 0.431254,
-  "discovered": 0.446565,
-  "discovered_units": 12891,
-  "families_mean": 0.410294,
-  "modeled": 12449,
+  "coverage": 0.431184,
+  "discovered": 0.446496,
+  "discovered_units": 12889,
+  "families_mean": 0.410209,
+  "modeled": 12447,
   "units": 28867
  },
  "pins": {

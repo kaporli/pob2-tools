@@ -681,6 +681,20 @@ def test_batches_of_charges_against_a_simulation():
     assert rates == sorted(rates)
 
 
+def test_a_stat_the_charge_model_cannot_read_gives_no_charges_and_no_error(snap):
+    from pob2opt.evaluation import deployed_score as ds
+    scorer = MetaScorer(with_meta(snap, SPELL_TOTEM))
+    scorer.uptime = {}
+    build = dataclasses.replace(meta_build(), extra_stats=(("tree", "x", Fraction(1, 2)),))
+    r = ds.score_deployed(scorer, build, None, None, dep.Socketed("Bolt", 1))
+    assert r.dps == 0 and "charge model refuses" in r.deployed["charge_supply"]["basis"]
+
+
+def test_a_collection_without_the_unused_gems_is_refused():
+    with pytest.raises(ValueError, match="collect again"):
+        cm.deployed_claims({"deployers": [], "scored": {}})
+
+
 def test_a_rate_of_charges_that_is_no_rate_is_refused():
     for bad in ({"power": -1}, {"power": float("nan")}, {"power": float("inf")}, {"power": True}, {"power": "1"}, {"frenzy": 1}):
         with pytest.raises(ValueError, match="charges_per_s"):

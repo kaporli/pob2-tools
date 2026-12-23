@@ -96,8 +96,11 @@ def _supply(scorer, build, enemy, scenario):
     snap = scorer.uptime
     if snap is None:
         return "none: not declared, and the scorer has no charge sources snapshot", lambda mix: {c: 0 for c, _ in mix}
-    given = uptime.Scenario(enemy_hits=False, stats=tuple((st, v, src) for src, st, v in build.extra_stats))
-    stats, missing = scorer._uptime_stats(build, given, snap)
+    try:
+        given = uptime.Scenario(enemy_hits=False, stats=tuple((st, v, src) for src, st, v in build.extra_stats))
+        stats, missing = scorer._uptime_stats(build, given, snap)
+    except ValueError as exc:
+        missing = [str(exc)]
     if missing:
         return "none: the charge model refuses: " + missing[0], lambda mix: {c: 0 for c, _ in mix}
     rates = uptime.trigger_rates(0.0, 0, 0, False, given, enemy.hit.hit_rate, False, uptime.enabled_triggers(stats, snap))
