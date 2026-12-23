@@ -23,6 +23,7 @@ from pob2opt.evaluation import client_score as cs, triggered_score as ts
 
 W = "Metadata/Items/Weapons/"
 STAFF, CLUB = W + "TwoHandWeapons/Staves/FourQuarterstaff1", W + "OneHandWeapons/OneHandMaces/FourOneHandMace1"
+BETTER_CLUB = CLUB[:-1] + "4"
 SWORD, BOW = W + "TwoHandWeapons/TwoHandSwords/FourTwoHandSword1", W + "TwoHandWeapons/Bows/FourBow1"
 EVENT_ORACLE = Path("docs/evidence/TRIGGERED/event-oracle.json")
 EVASION = 2000  # of the sweep's enemy, so that a skill that always hits shows
@@ -262,20 +263,45 @@ def helpful(scorer, snapshot, found):
             s in trd.stat_keys(snapshot["effects"][e]) for s in (*ev.RULES, *ev.SCALED, *ev.UNSCALED))}):
         _, src, spec, sc = found[effect]
 
-        def dps(factor=1, extra=(), quality=0, amounts=1, states=1, speed=100, more=0):
+        def dps(factor=1, extra=(), quality=0, amounts=1, states=1, speed=100, more=0, projectiles=None):
             events = replace(sc.events, kill_rate=sc.events.kill_rate * factor, events={n: v * factor for n, v in sc.events.events.items()},
                              stats=sc.events.stats)
             out = ts.score_triggered(scorer, snapshot, replace(
                 src, extra_stats=(*src.extra_stats, *extra), speed_pct=speed, extra_more=((more, None),) if more else ()), (replace(spec, quality=quality),), enemy(EVASION), replace(
-                sc, events=events, amounts={n: v if n == ev.MONSTER_LIFE else v * amounts for n, v in sc.amounts.items()},
+                sc, events=events, amounts={n: v if n == ev.MONSTER_LIFE else v * amounts for n, v in sc.amounts.items()} | (
+                    {"projectiles": projectiles} if projectiles else {}),
                 state_uptime={n: v * states for n, v in sc.state_uptime.items()}))
             return out.triggered_dps if out.status == "scored" else None
+        if effect in ev.SURGE_SETS:  # each projectile takes a Surge (0x1d07710), so with few Surges more projectiles do lower the dps; with plenty they may not
+            row = [dps(100000, projectiles=n) for n in (1, 2, 5)]
+            bad += [f"{effect}: more projectiles with Surges to spare gives {row}"] if None in row or row != sorted(row) else []
         base = dps()
         steps = {"events": [dps(f) for f in (0.5, 1, 2, 20)], "amounts": [dps(amounts=a) for a in (0.5, 1, 2)], "states": [dps(states=a) for a in (0.5, 1)],
                  "quality": [base, dps(quality=20)], "speed": [base, *(dps(speed=x) for x in (110, 150, 300))], "damage": [base, dps(more=20), dps(more=100)], **{n: [base, *(dps(extra=(("sweep", s, v),)) for v in (10, 40, 90))] for n, s in stats.items()
                     if n != "faster Ignite" or ev.IGNITES in trd.stat_keys(snapshot["effects"][effect])}}  # an enemy that burns faster is Ignited for less time
         bad += [f"{effect}: more {n} gives {[x if x is None else round(float(x), 3) for x in row]}" for n, row in steps.items()
                 if None in row or any(b < a * (1 - 1e-9) for a, b in zip(map(float, row), map(float, row[1:])))]
+    return bad
+
+
+def loadouts(scorer, snapshot):
+    """What is wrong with the skills on another weapon, on two weapons and with a totem as the source. A `Build` holds one weapon set, so a
+    weapon swap is two builds: the skills that use the weapon follow it, a Spell does not."""
+    sc = ts.TriggeredScenario("rare", 80, assume_granted=True, state_uptime={s: 1 for s in trd.STATES}, amounts=AMOUNTS, events=up.Scenario(kill_rate=1))
+    names = ("HeraldOfIcePlayer", "ByrnabasTornadoColdPlayer")
+
+    def run(skill, weapons, **kw):
+        src = replace(source("Warrior", skill, None), items=tuple({"slot": f"Weapon {n}", "base_id": w, "mods": [], "quality": 0} for n, w in enumerate(weapons, 1)), **kw)
+        return ts.score_triggered(scorer, snapshot, src, tuple(ts.TriggeredSkill(n, 20) for n in names), enemy(), sc)
+    weak, strong = run("SunderPlayer", (CLUB,)), run("SunderPlayer", (BETTER_CLUB,))
+    pair, totem = run("SunderPlayer", (CLUB, CLUB), hands=("Weapon 1", "Weapon 2")), run("AncestralWarriorTotemPlayer", (CLUB,))
+    bad = []
+    if not weak.status == strong.status == "scored" or not (strong.skills[0].damage > weak.skills[0].damage and strong.skills[1].damage == weak.skills[1].damage):
+        bad.append(f"another weapon: {weak.reasons} {strong.reasons} {[(float(a.damage), float(b.damage)) for a, b in zip(weak.skills, strong.skills)]}")
+    if pair.community.status != "scored" or not pair.reasons[0].startswith("not covered yet"):
+        bad.append(f"two weapons: {pair.community.status} {pair.reasons}")
+    if not totem.reasons[0].startswith("not covered yet"):
+        bad.append(f"totem: {totem.reasons}")
     return bad
 
 
@@ -356,7 +382,7 @@ def report(scorer, snapshot, oracle, path=None):
     if scored != claims_module.VERIFIED:
         bad.append(f"VERIFIED differs from the sweep: {sorted(scored ^ claims_module.VERIFIED)}")
     moved, dead = sensitivity(scorer, snapshot, claims_module.modeled(snapshot), found)
-    bad += dead + layout(scorer, snapshot, found) + helpful(scorer, snapshot, found)
+    bad += dead + layout(scorer, snapshot, found) + helpful(scorer, snapshot, found) + loadouts(scorer, snapshot)
     print(f"{len(rows)} oracle rows, {sum(r['status'] == 'ok' for r in rows)} ok; {len(events)} of one explosion, {sum(r['status'] == 'ok' for r in events)} ok; {len(scored)} of {len(swept)} triggered skills scored; "
           f"{len(moved)} claimed numbers, {len(dead)} that move nothing")
     for line in bad:

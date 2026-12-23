@@ -10,13 +10,19 @@ Specs: `docs/specs/triggered-skills.md`, `docs/specs/heralds-and-events.md`. Ste
 
 * Parity: trigger rate, damage per trigger and source rate agree on 8 of 9 rows. `crater-sunder` has no trigger on either side: Sunder does not
   leap, which the support needs.
-* @@SCORED. The spec gives the cause of each refusal.
+* 92 of the 169 skills score. The spec gives the cause of each refusal.
 * Damage of one explosion: 11 of 12 agree (whole-number rounding of a hit's range aside). Herald of Ash is not compared: PoB gives no damage without an Overkill amount.
 * What should help never lowers the dps of the new skills (`helpful`): events, amounts, state shares, quality, use speed, damage, recovery, duration, the chance to keep Surges,
   faster Ignites for Herald of Ash. Faster Ignites do lower Fiery Death: the enemy is Ignited for less time when it dies.
-* Executable, first part: of the 75 stats the rules read, 65 have no reference in the code and 10 are read: 8 as on or off switches,
+  More projectiles lower a Surge's dps while Surges are scarce, because each projectile takes one (0x1d07710); with Surges to spare they do not.
+* Loadouts (`loadouts`): a better mace raises Herald of Ice and leaves the Spell of Byrnaba's tornado alone (a `Build` holds one weapon set, so a weapon swap is two builds); two
+  weapons and a totem as the source are refused as not covered yet, and the two-weapon source keeps its own score.
+* Executable, heralds and events: `chance_to_not_consume_instilling_%` is read at 0x1d07f00 in 0x1d07710 and the limit of one Surge a use at 0x1d101c6 in 0x1d10000. No reference
+  found (`scripts/exe_stat_index.py stat <id>`): the kill and Overkill stats of the heralds, the `gain_X_instilling_*` stats, `corpse_explosion_monster_life_%`,
+  `trigger_bone_shrapnel_explosion_on_killing_pinned_enemy` and the Energy per dead Minion.
+* Executable, first part: of the 75 stats of `triggered-skills.md` the rules read, 65 have no reference in the code and 10 are read: 8 as on or off switches,
   `base_number_of_runic_aftershocks_allowed` as a limit and the interval of Lundara's Gale as a number. "No reference found" means the static index finds no code that names the stat, not proof that the client never uses it.
-* @@CLAIMED claimed numbers, every one moves the dps. The 43 flags (a stat that only switches a trigger on or names its event) are not claimed.
+* 116 claimed numbers, every one moves the dps. The 52 flags (a stat that only switches a trigger on or names its event) are not claimed.
 
 ## Repeat
 

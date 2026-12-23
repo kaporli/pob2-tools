@@ -185,6 +185,12 @@ def test_a_cloud_explodes_only_with_a_declared_detonator():
 
 # ---------------------------------------------------------------- results and claims
 
+@pytest.mark.parametrize("kind", ["SummonsTotem", "UsedByTotem"])
+def test_a_totem_is_no_source_of_events_yet(kind):
+    out = one(snapshot(boom=effect({"triggered_on_critical_strike_%": 100})), sc=with_types(scorer("boom"), kind))
+    assert out.status == "refused" and out.reasons == ("not covered yet: the hits and kills of a totem as events",) and out.community.status == "scored"
+
+
 def test_a_skill_without_a_number_leaves_the_others_and_the_source():
     snap = snapshot(boom=effect({"triggered_on_critical_strike_%": 100}), other=effect({"triggered_on_drench": 1}))
     sc = scorer("boom", "other")

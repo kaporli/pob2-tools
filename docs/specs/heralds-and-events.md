@@ -35,6 +35,7 @@ A missing input leaves that skill out: `TriggeredScore.reasons` names it, and th
 ## Model choices
 
 1. The scored target stands near the enemy that dies, so the explosion hits it. Which kills are Frozen, Shocked, Ignited or Poisoned is the uptime on the scored target.
+   A Unique is rarely Frozen, so declare `state_uptime` for a fight with weaker enemies around it.
 2. Herald of Thunder: a new kill readies N hits again and does not add to those left (**inferred**: nothing in the client shows a stack). With k kills and h landed
    hits per second the rate is h x (1 - exp(-k x N / h)): never more than the hits.
 3. "Unscalable" damage takes no modifier of the build and does not crit (**inferred**). The target's armour applies to it on its own, not on the sum with the rest of the
@@ -47,10 +48,12 @@ A missing input leaves that skill out: `TriggeredScore.reasons` names it, and th
 
 ## Not covered yet
 
-* Two weapons (`Build.hands`) or a charge method on the source: the whole triggered score is refused, the source's own score stays.
+* Two weapons (`Build.hands`), a charge method or a totem as the source: the whole triggered score is refused, the source's own score stays.
+* Modifiers of a herald by name (`herald_of_ice_damage_+%` and the like, crit and area passives of heralds) and herald buffs. The index finds no reader for the damage ones;
+  `herald_of_ash_burning_damage_+%_final` has one (0x26d0c10) and is on no skill of this dump.
 * Named in the notes of a scored skill: the Bleeding bonus of Herald of Blood, the Poison of both clouds, the base crit chance of Plague Burst and Battershout, Plague Burst's cap and
   growing area, more than one crystal on the target, the Royal Queen's quality.
 * Delivery to a layout: skills with only unscalable damage and Herald of Ash hit the primary target only; Elemental and Gemini Surge and the two clouds have no radius
   in the delivery model for the stat set that deals the damage.
-* Herald of Plague (spreads Poison) and Herald of Chayula have no event model. Bone Shrapnel: the percent of Life is not in its stat sets. Ice Fragments of the Wolf attack.
+* Herald of Plague (spreads Poison) and Herald of Chayula have no event model. Bone Shrapnel: the percent of the slain enemy's Life was not found in its stat sets, its support or the dump's stat names (searched: shrapnel, pinned enemy). Ice Fragments of the Wolf attack.
 * Energy gems with an unsettled unit (Melee Kill, Melee Stun, Damage Taken, When Stunned), Cast on Death, Feral and Dark Invocation: `trigger-skills.md`.

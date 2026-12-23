@@ -165,7 +165,7 @@ Numbers around the trigger:
 * A support or modifier that also grants a skill refused here is `partial`, and the reason names the skill. Fan the Flames, Deadly Current, Explosive Growth and Catalysing
   Elements grant an attack and a spell, and one of the two is refused: the chance of Deadly Current is `partial`; the trigger stats of the other three only name
   the event, so they are flags (below). A skill the client marks as unused does not count.
-* **Flags stay missing**, as in the Energy trigger model: the 9 that switch a trigger on (`SWITCHES`, `LINKED`), and the 36 other trigger stats that only name the event
+* **Flags stay missing**, as in the Energy trigger model: the 9 that switch a trigger on (`SWITCHES`, `LINKED`), and the 43 other trigger stats that only name the event
   (`ON_OFF`: a value above 0 makes the trigger certain, and the number is not read).
 
 ## Refused
@@ -186,6 +186,6 @@ source target). `TriggeredCaltropsPlayer` has a rule but no live score yet: the 
   `cast_when_damage_taken_trigger_threshold_+%` (function RVA 0x27dc180: threshold x (100 + x) / 100, cut, at least 1),
   `tornado_damage_frequency_+%` (0x27ee7a0: interval / (1 + x / 100), cut), `virtual_total_limit_+` (0x2761a50) and
   `elemental_storm_cooldown_recovery_speed_+%_final` (0x2793f50). `skill_has_double_limit` (0x2761a50) is on one support and is not read.
-* How the server pairs an event with a trigger (order, same-tick events) is not in the client. Of the 75 stats the rules read, the
+* How the server pairs an event with a trigger (order, same-tick events) is not in the client. Of the 75 stats of this spec's own rules (without `combat/event_rules.py`), the
   stat index finds no code that reads 65 by name; of the other 10, 8 are read as on or off switches, one is a limit and one an interval (`scripts/exe_stat_index.py stat <id>`).
   The roll of a trigger chance looks server-side.

@@ -20,6 +20,7 @@ from . import event_score
 from .client_score import Build, EnemyProfile
 
 ELEMENTS = ("fire", "lightning", "cold")
+BY_TOTEM = frozenset({"SummonsTotem", "UsedByTotem"})  # client types: the totem hits and kills, not the player
 _ATTRIBUTES = {"Strength": "Str", "Intelligence": "Int", "Dexterity": "Dex"}
 
 
@@ -447,6 +448,8 @@ def score_triggered(scorer, snapshot, source: Build, skills, enemy: EnemyProfile
     base = scorer._score(source, enemy, probe) if community.status == "scored" else community
     if community.status == "scored" and (source.charges is not None or source.hands):
         return TriggeredScore(community, "refused", reasons=("not covered yet: a source with a charge method or two weapons",))
+    if BY_TOTEM & set(scorer.replay.skill_tags(source.skill)):
+        return TriggeredScore(community, "refused", reasons=("not covered yet: the hits and kills of a totem as events",))
     if base.status != "scored" or "breakdown" not in probe:
         return TriggeredScore(community, "refused", reasons=("community score refused",) + tuple(community.reasons))
     twice = sorted({s.effect for s in skills if sum(x.effect == s.effect for x in skills) > 1})

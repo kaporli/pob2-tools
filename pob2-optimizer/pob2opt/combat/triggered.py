@@ -172,7 +172,7 @@ PARTS = {"ElementalStormPlayer": ("element", {"fire": 2, "lightning": 3, "cold":
 
 # Triggered skills with no delivery here, and why. They are refused by `score_triggered`.
 MONSTER_LIFE = "not covered yet: its damage over time is a share of the life of a minion, which the build does not state"
-NO_SHARE = "not covered yet: the percent of the slain target's Life it deals is not in its stat sets"
+NO_SHARE = "not covered yet: the percent of the slain target's Life it deals was not found (its stat sets, its support and the dump's stat names)"
 THORNS = "it deals Thorns damage"
 DOT = "it leaves damage over time and deals no hit"
 NO_BASE = "a non-weapon attack whose stat sets and support give no base damage"
