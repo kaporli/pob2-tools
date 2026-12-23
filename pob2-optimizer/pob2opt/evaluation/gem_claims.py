@@ -23,8 +23,9 @@ def load(path=RECORD):
 
 
 def _level(stat, row):
-    """A level stat is modeled when a level moves the score of every gem it reaches (n of m in the record), else partial."""
-    main, (n, m) = row["by"].get("main skill", 0), (row["scored"], row["gems"])
+    """A level stat is modeled when a level moves the score of every gem it reaches (n of m in the record), else partial. A "flat" gem is
+    scored and has the same client rows at every level, so it counts as covered; gems a player cannot get are not in the record."""
+    main, (n, m) = row["by"].get("main skill", 0) + row["by"].get("flat", 0), (row["scored"], row["gems"])
     if stat in MINION:
         return "partial", f"this model scores {main} of the {row['gems']} gems it reaches, as a main skill, and no minion"
     if main == m:
@@ -45,8 +46,9 @@ def stat_claims(rec):
             "the pair is resolved, but only unique jewels carry it and the jewel reader refuses unique jewels")
     read = sum(r["scored"] for r in rec["quality"].values() if r["read"])
     total = sum(r["gems"] for r in rec["quality"].values())
+    kinds = sum(1 for r in rec["quality"].values() if r["read"] and r["scored"])
     out[gl.QUALITY] = out[gl.ALT_QUALITY] = "partial", (
-        f"the quality is resolved; the score reads the quality stat of {read} scored gems (of {total} quality stats)")
+        f"the quality is resolved; the score reads {kinds} of {len(rec['quality'])} quality stats, on {read} of the {total} gem and stat pairs")
     out[gl.LINEAGE] = out[gl.SLOTS] = "partial", "a limit: it decides whether the build is accepted, it is not a number in the score"
     out.update({s: ("modeled", "") for s in (*gl.COLOUR_STATS, *gl.CONNECTED_STATS)})
     out["maximum_mana_+%_if_10_blue_supports_socketed"] = "partial", "Mana is scored only in an opt-in model"

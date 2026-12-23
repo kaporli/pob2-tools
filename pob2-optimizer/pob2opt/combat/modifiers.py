@@ -454,13 +454,14 @@ def _keystones(b, effects, attack, tags):
             b.unapplied.append((r["source"], r["name"], r["kind"], r["value"], f"keystone {rule.name}: {why}"))
 
 
-def local_ranges(ranges, block):
+def local_ranges(ranges, block, zero_min=False):
     """Weapon ranges after the local block. ranges: post-implicit {type: (min, max)}.
 
     Physical is the base after any implicit conversion, so a converted weapon's remaining physical
     takes the local physical increase and the converted element does not. A type is kept only when
     both ends are positive. A block may carry "quality" (opt-in, `DamageReplay.item_quality`): a multiplier on the physical range
-    after the local increase (engine model choice, see docs/specs/client-score.md).
+    after the local increase (engine model choice, see docs/specs/client-score.md). zero_min (#391, opt-in): a type that starts at 0
+    is kept (a client base deals 0 to 133 Lightning).
     """
     out = {}
     for t in TYPES:
@@ -470,7 +471,7 @@ def local_ranges(ranges, block):
         if t == "physical":
             f = Fraction(100 + block["physical_increase"], 100) * Fraction(100 + block.get("quality", 0) * PER_QUALITY_PCT, 100)
             lo, hi = int(rnd(lo * f)), int(rnd(hi * f))
-        if lo > 0 and hi > 0:
+        if hi > 0 and (lo > 0 or zero_min and lo == 0):
             out[t] = (lo, hi)
     return out
 

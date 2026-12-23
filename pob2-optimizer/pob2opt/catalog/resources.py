@@ -13,6 +13,7 @@ import re
 
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
+from . import no_damage as no_damage_catalog
 
 SCHEMA = "catalog.resources/1"
 GAME = ("BaseMaximumInfusionCount", "BaseInfusionDurationMs", "InfusionRemnantBaseDuration", "BaseMaximumDarkness",
@@ -32,7 +33,6 @@ GENERATES = "GeneratesInfusion"  # the skill type of the skills that give Infusi
 CONSUMES = "ConsumesInfusion"
 # kept beside the vocabulary: how long a use of the skill lasts, and how often its later stat sets hit
 KEEP = ("base_skill_effect_duration", "sand_disk_hit_frequency_ms", "bell_hit_limit", "bell_shockwave_cooldown_ms")
-NO_DAMAGE = "base_deal_no_damage"  # read by `deal_no_damage` (0x2703bc0)
 # {effect: {infusion type: (stat set id, how)}}. how, from the skill's description: "replaces" the hit, or "adds" one to it.
 INFUSED_SETS = {
     "CometPlayer": {"fire": ("CometFireInfusionPlayer", "replaces")},
@@ -82,27 +82,10 @@ def _agree(rules, game):
 
 
 def no_damage(tables):
-    """{player effect id: {"none": the parts that deal no damage, "sets": how many it has}} of the skills with such a stat set (pure). A later
-    set has the stats of the first one that it does not ignore. Only the sets' implicit stats hold the flag; a client that puts it on a
-    gem level, a quality or a support is refused, to be read again."""
-    flag = [r["Id"] for r in tables["Stats"]].index(NO_DAMAGE)
-    sets, effects = tables["GrantedEffectStatSets"], tables["GrantedEffects"]
-    held = [flag in (*s["ImplicitStats"], *s["ConstantStats"]) for s in sets]
-    elsewhere = ([sets[r["StatSet"]]["Id"] for r in tables["GrantedEffectStatSetsPerLevel"] if flag in (*r["AdditionalStats"], *r["AdditionalFlags"])]
-                 + [effects[r["GrantedEffect"]]["Id"] for r in tables["GrantedEffectQualityStats"] if flag in (*r["Stats"], *r["AltStats"])])
-    out = {}
-    for e in effects:
-        if e["StatSet"] is None:
-            continue
-        own = [e["StatSet"], *(e["AdditionalStatSets"] or ())]
-        none = [n for n, s in enumerate(own, 1) if held[s] or (held[own[0]] and flag not in sets[s]["IgnoredStats"])]
-        if none and e["IsSupport"]:
-            elsewhere.append(e["Id"])
-        elif none and "Player" in e["Id"]:
-            out[e["Id"]] = {"none": none, "sets": len(own)}
-    if elsewhere:
-        raise ValueError(f"{NO_DAMAGE} on a gem level, a quality or a support: {sorted(set(elsewhere))[:5]}")
-    return out
+    """{player effect id: {"none": the parts that deal no damage, "sets": how many it has}}, by the one rule of `catalog.no_damage`. The hit
+    model refuses these parts itself; the field stays in the snapshot because its pin covers it."""
+    return {e: {"none": [n for n, no in enumerate(flags, 1) if no], "sets": len(flags)}
+            for e, flags in no_damage_catalog.project(tables).items() if "Player" in e}
 
 
 def build(tables, vocab, duration=(), digests=None):

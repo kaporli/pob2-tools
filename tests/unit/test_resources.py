@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts")]
-from pob2opt.catalog import resources as cat  # noqa: E402
+from pob2opt.catalog import no_damage, resources as cat  # noqa: E402
 from pob2opt.combat import resources as res, uptime  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 
@@ -318,7 +318,7 @@ def tables(**change):
         sets += [{"Id": i, "ConstantStats": [], "ConstantStatsValues": [], "ImplicitStats": [], "IgnoredStats": []} for i in ids]
         effects.append({"Id": name, "IsSupport": False, "StatSet": first, "AdditionalStatSets": list(range(first + 1, len(sets))),
                         "ActiveSkill": 1, "CastTime": 1000, "AllowedActiveSkillTypes": [], "ExcludedActiveSkillTypes": []})
-    out = {"Stats": [{"Id": s} for s in ("need", "chance", "other", "base_skill_effect_duration", cat.NO_DAMAGE)],
+    out = {"Stats": [{"Id": s} for s in ("need", "chance", "other", "base_skill_effect_duration", no_damage.FLAG)],
            "ActiveSkillType": [{"Id": "Strike"}, {"Id": cat.CONSUMES}],
            "ActiveSkills": [{"Id": "bell", "ActiveSkillTypes": [0]}, {"Id": "spell", "ActiveSkillTypes": [1]}],
            "GrantedEffects": effects, "GrantedEffectStatSets": sets,

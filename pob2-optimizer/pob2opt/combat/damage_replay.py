@@ -5,7 +5,7 @@ from fractions import Fraction
 
 from ..domain.identity import content_hash
 from ..catalog import enemy_states as enemy_states_catalog
-from ..catalog import class_base as class_catalog, client_constants, gear as gear_catalog, jewels as jewels_catalog, keystones as keystones_catalog, passives as passives_catalog, skill_conversions
+from ..catalog import class_base as class_catalog, client_constants, gear as gear_catalog, jewels as jewels_catalog, keystones as keystones_catalog, no_damage, passives as passives_catalog, skill_conversions
 from ..catalog.implicits import weapon_ranges
 from ..catalog.hit_supports import is_v3, v3_rows
 from ..catalog.stat_sets import DAMAGE_STATS, STATUSES
@@ -14,7 +14,7 @@ from .mitigation import Enemy
 from .typed_hit import Breakdown, CritInput, FollowUp, resolve_hit
 from ..catalog import item_quality as item_quality_catalog
 from ..catalog import damage_conversion as conversion_vocab
-from . import buffs as buffs_module, client_rules, conversion, damage_matrix, modifiers, round3 as round3_module
+from . import ascendancy as ascendancy_module, buffs as buffs_module, client_rules, conversion, damage_matrix, modifiers, round3 as round3_module
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TimedReplay, TimedRequest, TimedReport
 
@@ -83,6 +83,8 @@ class HitRequest:
     # tags_required, keywords_required) judged with the character's rows. The deployables model gives the totem and trap damage rows.
     extra_rows: tuple = ()
     stored_add: int = 0  # #353, opt-in: cooldown uses added (`combat.skill_timing_mods`)
+    crit_add: Fraction = Fraction(0)  # #381, opt-in: percent points added to the base critical chance (`combat.ascendancy`)
+    crit_reroll_less: int = 0  # #381, opt-in: Inevitable Critical Hits, percent less critical damage bonus per failed roll
     # #329, opt-in: the microseconds between two uses of a skill of the client type Triggered (`combat.triggered`), in place of its
     # cast time and cooldown. Default None keeps the refusal of triggered skills.
     triggered_us: int | None = None
@@ -259,6 +261,8 @@ class DamageReplay:
         self.marks = None
         # #333, opt-in: weapon classes whose damage the hit model reads (the default refuses Crossbow, Talisman and TrapTool). Set by the deployables path.
         self.open_weapon_classes = frozenset()
+        self.no_damage = None  # #391: the stat sets that deal no damage (catalog.no_damage), set by `from_client`; None checks nothing
+        self.open_skills = None  # #391, opt-in: a combat.open_skills.Open; weapon bases refused by default are read
         self.open_requirements = frozenset()  # #333, opt-in: weapon requirement names beyond `_SIMPLE` (Trap, Crossbow, Any Martial Weapon)
         if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1",
                                                                 "catalog.typed_damage/2", "catalog.typed_damage/3", "catalog.typed_damage/4")
@@ -538,7 +542,14 @@ class DamageReplay:
         if mods is None:
             return CritInput(hit, Fraction(min(raw, 10000), 100), Fraction(100 + self._rules.player_crit_bonus, 100))
         base = weapon_crit if attack and own is None and weapon_crit is not None else Fraction(raw, 100)
-        return CritInput(hit, mods.crit_chance(base), mods.multiplier(self._rules.player_crit_bonus))
+        chance, multiplier = mods.crit_chance(base + req.crit_add), mods.multiplier(self._rules.player_crit_bonus)
+        if req.crit_reroll_less:
+            chance, multiplier = ascendancy_module.inevitable(chance, multiplier, req.crit_reroll_less)
+        return CritInput(hit, chance, multiplier)
+
+    def base_crit_raw(self, skill, level, part=1):
+        """The base critical chance of a stat set in hundredths of a percent, None when it has none of its own (a weapon attack)."""
+        return self._crits[skill, level, part]["crit_raw"]
 
     def enable_charges(self, snapshot):
         """Opt-in charge-consuming skills (#298): the skill charges snapshot (validated by the caller). Used by `ClientScorer`."""
@@ -756,6 +767,10 @@ class DamageReplay:
         if "Hit" not in self._tags[req.skill]:
             raise ValueError("no direct hit tag")
         attack = "Attack" in self._tags[req.skill]
+        if self.no_damage and not req.base_damage:  # a base damage has its own source, not the stat set's weapon or spell damage
+            no_damage.check(self.no_damage, req.skill, req.part)
+        if self.open_skills is not None:
+            self.open_skills.check(req.skill)
         # #329: a triggered attack (opt-in by its trigger period) hits with the worn weapon; its requirement is its list of weapon classes,
         # and a skill without a requirement row takes any (model choice, docs/specs/triggered-skills.md).
         triggered = req.triggered_us is not None and "Triggered" in self._tags[req.skill]
@@ -790,7 +805,7 @@ class DamageReplay:
             weapon_us = _number(weapon["speed_us"])
             if block is not None:
                 weapon_us = modifiers.local_rate_us(weapon_us, block)
-            if not weapon_us or not lo or lo > hi:
+            if not weapon_us or not (hi if self.open_skills else lo) or lo > hi:  # a client base can start at 0 (0 to 133)
                 raise ValueError("invalid base weapon")
         else:
             if multiplier != 10000:
@@ -831,12 +846,14 @@ class DamageReplay:
             if req.base_damage:
                 raw = _base_damage(req.base_damage)
             else:
-                raw = weapon_ranges(weapon, self._mods, req.neutral_weapon_stats) if attack else spell
-            mods = character = weapon_crit = None
+                opened = self.open_skills
+                raw = spell if not attack else weapon_ranges(weapon, self._mods, req.neutral_weapon_stats) if opened is None else (
+                    weapon_ranges(weapon, self._mods, req.neutral_weapon_stats | opened.neutral, opened.display))
+            mods = character = weapon_crit = lucky = None
             if self._v4:
                 local = block is not None and attack
                 if attack and not req.base_damage:
-                    raw = modifiers.local_ranges(raw, block or modifiers.NO_LOCAL)
+                    raw = modifiers.local_ranges(raw, block or modifiers.NO_LOCAL, self.open_skills is not None)
                 if local:
                     weapon_crit = modifiers.local_crit(weapon["crit_raw"], block)
                 # #388: the stats whose rule is a client function (`client_rules`)
@@ -874,6 +891,12 @@ class DamageReplay:
                     character["conditions"] = tuple(sorted({c for e in mods.enabled for c in e[4]}))
                     character["counts"] = tuple(sorted({(c, req.counts[c]) for e in mods.enabled for c in e[4]
                                                         if modifiers.is_counted(c)}))
+                if self.open_skills is not None:
+                    worn = [self._weapons[(b["base_id"],)] for b in char.local.values()]
+                    read, unread = self.open_skills.base_rows(worn, self._mods)
+                    lucky = self.open_skills.lucky(worn, self._mods)
+                    character["applied"] = tuple(character["applied"]) + tuple(read)
+                    character["refused"] += tuple(unread)
             if mods is not None and mods.flat and (not req.base_damage or _ranged(req.base_damage)):
                 # Flat added damage joins the base before the skill multiplier.
                 raw = dict(raw)
@@ -924,7 +947,8 @@ class DamageReplay:
                                   weapon["implicit_rows"] if attack and not req.base_damage else (), crit,
                                   increased=(tuple(mods.inc) if mods else ()) + tuple(req.extra_increased),
                                   more=(tuple(mods.more) if mods else ()) + tuple(req.extra_more), character=character, scope=scope,
-                                  rules=self._rules)
+                                  rules=self._rules,
+                                  lucky=lucky)
             before = int(sum(dict(details.before).values()))
             # typed-hit/3 judges positivity on the unscaled range, before supports, hit chance and crit.
             # Earlier rules keep their floored expected value so their results do not change.

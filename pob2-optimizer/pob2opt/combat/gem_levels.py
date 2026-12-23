@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from . import support_families
 from .support_eligibility import matches
 
 RULE = "gem-levels/1"
@@ -177,16 +178,10 @@ def support_stats(snapshot, support, level):
     return sorted(_own(snapshot, support, level).items())
 
 
-def repeated(supports):
-    """The supports listed more than once on one skill. The client reads each support of a skill once."""
-    names = [s for s, _ in supports]
-    return {s for s in names if names.count(s) > 1}
-
-
 def support_rows(snapshot, effect, supports):
     """[(source, stat id, value)] of the level stats of the supports on a gem that reach it. supports: ((effect id, level), ...)."""
     gem = _gem(snapshot, effect)
-    twice = sorted(repeated(supports))
+    twice = support_families.repeated(s for s, _ in supports)
     if twice:
         raise ValueError(f"{effect}: {', '.join(twice)} is listed twice, a skill takes each support once")
     if gem["type"] == "support":
@@ -313,18 +308,34 @@ def misplaced(snapshot, skills, inside):
     return out
 
 
-def socketing(snapshot, skills, raw):
+def socketing(snapshot, skills, raw, character_level):
     """What stops the build from socketing its supports: a list of reasons (empty when nothing does). skills: [(effect id, supports)]
-    of every skill the build holds. Rules: six support positions, and copies of a lineage support over all skills within
-    1 + `lineage_support_gem_limit_+`."""
+    of every skill the build holds. Rules: six support positions, no two supports of one family in a skill (support_families), copies
+    of a lineage support over all skills within 1 + `lineage_support_gem_limit_+`, one copy of a support the client marks as single,
+    and runeforged supports within the limit of the character level. The client counts the lineage ones too, but does not test the limit when
+    one is socketed: socketed last, it is never refused, so it is left out here."""
     extra = max(0, sum(v for _, st, v in raw if st == LINEAGE))
-    out, copies = [], {}
+    out, copies, runeforged = [], {}, 0
+    families = {s: g.get("family", ()) for s, g in snapshot["gems"].items()}
     for effect, supports in skills:
         names = [s for s, _ in supports]
+        out += [f"{effect}: {a} is listed twice" if family is None else f"{effect}: {a} and {b} are both of the support family {family}"
+                for a, b, family in support_families.conflicts(families, names)]
         if len(names) > POSITIONS:
             out.append(f"{effect}: {len(names)} supports, a gem has {POSITIONS} support positions")
         for s in sorted(set(names)):
-            if snapshot["gems"].get(s, {}).get("lineage"):
+            gem = snapshot["gems"].get(s, {})
+            if gem.get("lineage") or gem.get("single"):
                 copies[s] = copies.get(s, 0) + names.count(s)
-    out += [f"{s}: {n} copies of a lineage support, the limit is {1 + extra}" for s, n in sorted(copies.items()) if n > 1 + extra]
+            elif gem.get("runeforged"):
+                runeforged += names.count(s)
+    for s, n in sorted(copies.items()):
+        lineage = snapshot["gems"][s].get("lineage")
+        limit = 1 + extra if lineage else 1
+        if n > limit:
+            out.append(f"{s}: {n} copies of a {'lineage' if lineage else 'single-copy'} support, the limit is {limit}")
+    if runeforged:
+        limit = max((n for lv, n in snapshot["runeforged_limits"] if lv <= character_level), default=1)
+        if runeforged > limit:
+            out.append(f"{runeforged} runeforged supports, the limit at level {character_level} is {limit}")
     return out

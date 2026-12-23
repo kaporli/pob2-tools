@@ -29,8 +29,8 @@ agree with the numbers read from it.
 
 ## The hits of a use
 
-A stat set with `base_deal_no_damage` is never scored: not of the main skill, a spender or an infused use. The flag is read from the
-client's stat sets (`no_damage` of the snapshot); a later set has it when the first one has and it does not ignore it. No gem level, quality or
+A stat set with `base_deal_no_damage` is never scored: not of the main skill, a spender or an infused use. The hit model refuses it
+(`catalog.no_damage`, docs/specs/open-skills.md); a later set has it when the first one has and it does not ignore it. No gem level, quality or
 support holds it in this build, and the capture refuses a client where one does. A skill whose first set has the flag needs the caller to name
 the set (`Use.part`), except where the client's text says which sets a use triggers (`USE_SETS`):
 
