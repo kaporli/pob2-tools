@@ -23,7 +23,7 @@
   "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
   "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
   "minion_model": "114e8a8cd3e27e51773709c8ffad759b49a94ec5113021b9290487f72887617f",
-  "minion_monsters": "66bb8d60854c6e879af9f4f47c78b1f5a49114a0fb5390e80ad58a10f9f8bf10",
+  "minion_monsters": "76a3e7d418650782ffacfa17184ed281159ca5af659f22d36453f4b3e677e06f",
   "minions": "b6deba277d25270b639425d230c0938e483cdb45e5e4d22ad94217968b6b4ffa",
   "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
   "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
@@ -219,7 +219,7 @@
     "status": "scored"
    },
    "default": {
-    "digest": "a869f7f85635a6fec3820bfc1222420eec9447ae0dd45c4a27dbfe5a7731a5c0",
+    "digest": "8cb7e8b055117088aa34000dd1be40e044957253278c9b9dcff28762ff2459d2",
     "dps": "14231/48"
    },
    "fire_djinn": {
@@ -799,7 +799,7 @@
     ],
     "count": 1,
     "damage_per_summon": null,
-    "digest": "27fae6343f16798c2840a4948809a14ed33b7e2ad0b58a622e9da60f7bc402b5",
+    "digest": "46ad9e82582b54f96afc5d390eedb8bd9a24602234faca95f22fdb9d7a7b4c2a",
     "dps": "14231/48",
     "dps_attacked": null,
     "duration_s": null,
@@ -813,7 +813,7 @@
     "minion": null,
     "minion_dps": null,
     "notes": [
-     "SummonSpectrePlayer: its monster is one of 1654 the client allows",
+     "SummonSpectrePlayer: its monster is one of 1656 the client allows",
      "SummonSpectrePlayer: the client names no variety for it; declare Scenario.variety for the minions' damage and survival",
      "dps is the player's own part only",
      "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
@@ -1969,7 +1969,7 @@
     "status": "scored"
    },
    "default": {
-    "digest": "bcd54e904d57217ac077e19351da27e566540736b66a3684eda0fae201c94e29",
+    "digest": "c1f1dda14c1715539b9c0a0ffcf6016082928ce000133c7e164849aa5225eca4",
     "dps": "14231/48"
    },
    "fire_djinn": {
@@ -2909,7 +2909,7 @@
     ],
     "count": 1,
     "damage_per_summon": null,
-    "digest": "614b273fa0cbbfc2f8594d6bf1b34675a16684b48fb1af8459d7e2b18601b003",
+    "digest": "46b8345286715a7da42b917dc1f2b08634a7aab23167b3222295202a9c368a07",
     "dps": "156541/480",
     "dps_attacked": null,
     "duration_s": null,
@@ -2923,7 +2923,7 @@
     "minion": null,
     "minion_dps": null,
     "notes": [
-     "SummonSpectrePlayer: its monster is one of 1654 the client allows",
+     "SummonSpectrePlayer: its monster is one of 1656 the client allows",
      "SummonSpectrePlayer: the client names no variety for it; declare Scenario.variety for the minions' damage and survival",
      "dps is the player's own part only",
      "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
