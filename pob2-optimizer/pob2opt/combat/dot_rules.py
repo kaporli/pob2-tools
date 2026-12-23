@@ -14,7 +14,8 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from ..catalog import dot_rules as cat
-from .ailments import DAMAGE_TYPE, DURATION_CONSTANT, PERCENT_CONSTANT, SOURCE, TYPES, enemy_multiplier, strongest, whole_chance, whole_factor
+from . import dot_damage
+from .ailments import DAMAGE_TYPE, DURATION_CONSTANT, PERCENT_CONSTANT, SOURCE, TYPES, enemy_multiplier, nearest, strongest, whole_chance, whole_factor
 
 AILMENTS = ("ignite", "bleed", "poison")
 ELEMENTAL = ("fire", "cold", "lightning")
@@ -114,6 +115,7 @@ class Inputs:
 
     def __init__(self, rows):
         self.rows, self.used, self.skipped = rows, set(), []
+        self.lines = dot_damage.Lines()  # the hit model's conditional damage rows that reach skill damage over time
 
     def find(self, role, *targets):
         return [r for r in self.rows if r.rule.role == role
@@ -365,13 +367,28 @@ def ailment(name, rules, snapshot, inp, hit, scenario, enemy, limits, taken):
     return out
 
 
+def _term(rule, damage_type):
+    """The client function that multiplies a more damage stat of the vocabulary (`dot_damage.more`)."""
+    if rule.scope in ROW_SCOPES:
+        return rule.scope.split(" ")[0]
+    return rule.target if isinstance(rule.target, str) else damage_type
+
+
 def _dot_factor(damage_type, stats, inp):
     """(increased percent, multiplier percent, more factor, rows) of one skill's damage over time of a type."""
     names = ("all", damage_type) + (("elemental",) if damage_type in ELEMENTAL else ())
-    flags = {"spell modifiers": bool(stats.get(cat.SPELL_FLAG)), "projectile modifiers": bool(stats.get(cat.PROJECTILE_FLAG))}
-    inc = [r for r in inp.find("dot_inc", *names) if flags.get(r.rule.scope, True)]
-    mult, more = inp.find("dot_mult", *names), inp.find("dot_more", *names)
-    return _sum(inc), _sum(mult), _more(more), inc + mult + more
+    flags = {"spell": bool(stats.get(cat.SPELL_FLAG)), "projectile": bool(stats.get(cat.PROJECTILE_FLAG))}
+    fits = {"spell modifiers": flags["spell"], "projectile modifiers": flags["projectile"]}
+    inc = [r for r in inp.find("dot_inc", *names) if fits.get(r.rule.scope, True)]
+    mult, more = inp.find("dot_mult", *names), [r for r in inp.find("dot_more", *names) if fits.get(r.rule.scope, True)]
+    lines, parts = inp.lines.find(damage_type, flags), {}
+    for row in more:
+        parts.setdefault("dot" if "_damage_over_time_" in row.stat else _term(row.rule, damage_type), []).append(row.amount)
+    for line in lines:
+        if line.kind == "MORE":
+            parts.setdefault(line.term, []).append(line.amount)
+    total = _sum(inc) + sum((x.amount for x in lines if x.kind == "INC"), Fraction(0))
+    return total, _sum(mult), dot_damage.more(parts, flags), inc + mult + more + lines
 
 
 def own_part(stats, first):
@@ -381,7 +398,7 @@ def own_part(stats, first):
 
 
 def skill_dot(key, stats, inp, enemy, limits, taken):
-    """The damage over time a skill's own stat set deals, by type: per minute / 60 x increases x multiplier x more x the enemy."""
+    """The damage over time a skill's own stat set deals, by type: per minute x increases x multiplier x more, as a whole number, / 60 x the enemy."""
     out = []
     blocked = inp.find("no_dot", *AILMENTS)
     for stat, damage_type in cat.SKILL_DOT.items():
@@ -396,7 +413,7 @@ def skill_dot(key, stats, inp, enemy, limits, taken):
         inp.used.update(rows)
         out.append({"skill": list(key), "type": damage_type, "per_minute": per_minute, "increased_percent": inc,
                     "dot_multiplier_percent": mult, "more_factor": more, "resistance": resistance, "enemy_multiplier": multiplier,
-                    "dps": Fraction(per_minute, 60) * max(100 + inc, Fraction(0)) / 100 * max(100 + mult, Fraction(0)) / 100 * more * multiplier})
+                    "dps": Fraction(nearest(per_minute * max(100 + inc, Fraction(0)) / 100 * max(100 + mult, Fraction(0)) / 100 * more), 60) * multiplier})
     return out
 
 
@@ -448,6 +465,9 @@ def support_route(record):
     added = [t for t in record["added"] if t not in ("Duration", "Cooldown") and not t.startswith("SupportedBy")]
     if added:
         return "refused", "added skill types: " + ", ".join(added)
+    hits = sorted({s for stats in record["levels"].values() for s in stats if s in cat.HIT_MORE})
+    if hits:
+        return "refused", "changes the hit too: " + ", ".join(hits)
     unread = sorted({s for stats in record["levels"].values() for s in stats if s not in cat.VOCAB and s not in cat.NEUTRAL})
     if unread:
         return "refused", "stats not read: " + ", ".join(unread)
