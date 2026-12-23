@@ -5,7 +5,7 @@ timeline and motion files, and the executable (static analysis only).
 
 | File | What |
 |---|---|
-| `real-score.json` | `scripts/check_movement_score.py`: route scores of a level 90 Witch on the live client snapshots, and `each_stat`: the route dps without and with each stat of the vocabulary alone. All 43 change it |
+| `real-score.json` | `scripts/check_movement_score.py`: route scores of a level 90 Witch on the live client snapshots, and `each_stat`: the route dps without and with each stat of the vocabulary alone. All 44 change it |
 | `oracle-rows.json` | `scripts/check_movement_pob.py` (check only): the walking speed total against PoB 0.26.0, 9 of 9 rows; PoB rounds to a tenth of a percent, the client rule to a whole one |
 
 `catalog.movement/2` SHA-256: `ec4c986e58122b1963516e589832f5ff9bd7c215ea5d89fb30722afe78f09ffa`. Reproduce:
@@ -76,7 +76,7 @@ Nothing here is recorded as server-side.
 
 ## Coverage
 
-The record on main 3c36a0b1 against this branch, both collected from the live client.
+The record on main 1dc56f83 against this branch, both collected from the live client.
 
 | | Before | After |
 |---|---|---|

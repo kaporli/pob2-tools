@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import p09_reference_run as ref  # noqa: E402
 
-from pob2opt.combat import delivery, enemy_presets, flasks, geometry, incoming, leech  # noqa: E402
+from pob2opt.combat import delivery, enemy_presets, flasks, geometry, incoming, leech, movement  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
@@ -92,6 +92,12 @@ def delivered(sc, enemy):
     return sc.score_delivery(build(), enemy, delivery.Scenario(places)).status == "scored"
 
 
+def travelled(sc, enemy):
+    """A route has a score, and a slow on the player lowers it."""
+    free, slowed = (sc.score_movement(build(), enemy, movement.Scenario(60, life=1000, slows=slows)) for slows in ((), (movement.action_speed.Slow(30),)))
+    return free.status == slowed.status == "scored" and slowed.dps < free.dps
+
+
 def worded(sc, enemy):
     return "+support-wording" in sc.score(build(), enemy).rule
 
@@ -115,9 +121,10 @@ OPTIONS = {
     "links2": ({**ROUND3, "links2": True}, (), None),
     "deployables": ({**V3, "deployables": True}, ("deployables",), None),
     "defence_stats": ({**ROUND3, "defence_stats": True}, (), mitigation),
-    **{k: (ROUND3, (k,), None) for k in SNAPSHOTS if k not in ("deployables", "delivery", "skill_geometry", "flasks", "support_effects", "unique_jewels")},
+    **{k: (ROUND3, (k,), None) for k in SNAPSHOTS if k not in ("deployables", "delivery", "skill_geometry", "flasks", "support_effects", "unique_jewels", "movement")},
     "unique_jewels": (ROUND3, ("jewels", "unique_jewels"), None),
     "flasks": (ROUND3, ("flasks",), flask),
+    "movement": (ROUND3, ("uptime", "conditions", "movement"), travelled),
     "delivery": (ROUND3, ("delivery", "skill_geometry"), delivered),
     "support_effects": (ROUND3, ("gems", "ailments", "dot_rules", "elemental", "stun", "leech", "support_effects"), None),
     # everything that can be on together
