@@ -24,7 +24,7 @@ of m gems", with both numbers read from the record.
 
 ## What the client run shows
 
-- Gems: 715 active and meta gems; a level moves the score of 170 (151 as the main skill, 13 deployed, 6 as a buff skill). The
+- Gems: 715 active and meta gems; a level moves the score of 169 (151 as the main skill, 12 deployed, 6 as a buff skill). The
   rest is mostly refused by the hit model, most often because the gem has no direct hit (`why`).
 - Level and support count stats: 37 of 60 move the score from a real source. For the others `sources` says why: no source in the snapshots, or no
   gem they reach is scored as a main skill.
