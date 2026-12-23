@@ -358,6 +358,21 @@ def test_every_minion_claim_names_a_stat_the_minion_module_applies():
     assert "minion_damage_+%" in mod and "minion_maximum_life_+%" in mod
 
 
+@pytest.mark.parametrize("stat, want", [
+    ("display_passive_attribute_text", "attributes and requirements"),
+    ("local_display_trigger_level_x_storm_cascade_on_attack", "triggers and meta skills"),
+    ("local_display_nearby_enemies_cannot_crit", "auras, buffs and reservation"),
+    ("local_weapon_implicit_hidden_%_base_damage_is_cold", "penetration and conversion"),
+    ("base_physical_damage_reduction_rating_no_display", "life, mana and energy shield pools"),
+    ("display_skill_hits_with_both_weapons_when_dual_wielding", "accuracy, hit chance and weapon rules"),
+    ("local_display_summon_harbinger_x_on_equip", "granted skills and slots"),
+    ("display_statset_hide_usage_stats", cm.LIGHT_FAMILY), ("light_radius_+%", cm.LIGHT_FAMILY), ("dummy_stat_display_nothing", cm.LIGHT_FAMILY),
+])
+def test_a_display_word_does_not_hold_a_combat_stat_in_the_light_family(stat, want):
+    assert cm.family_of(stat)[0] == want
+    assert {f for _, f in cm.NOT_LIGHT} <= set(cm.FAMILY_PACKAGE)
+
+
 def test_scope_wordings_take_the_family_of_their_entity_and_states_stay_conditions():
     pre = cm.OPEN_PREFIX
     assert cm.scope_family(pre + "for Minions") == "minions and companions"

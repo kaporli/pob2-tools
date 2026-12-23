@@ -23,25 +23,35 @@ import stat_status_build as build  # noqa: E402
 
 LINK = 1242292  # the calculation that returns 0
 # The walk stops at these derived stats: a yes or no that the engine applies itself. What they feed is not followed.
-STOPS = ("deal_no_damage",)  # no hit at all (catalog/no_damage.py)
+# `actor_scale_+%`: the classified stats reach it only in a town, hideout or heist hub.
+STOPS = ("deal_no_damage", "actor_scale_+%")  # the first: no hit at all (catalog/no_damage.py)
 
 VERDICTS = {
     # skill panel damage lines, item and area property text
-    "display": "0xbfac00 0x6c83e0 0x2ac1af0 0x275c4c0 0x275c6c0 0x275c770 0xba8850 0xbfd120",
+    "display": "0xbfac00 0x6c83e0 0x2ac1af0 0x275c4c0 0x275c6c0 0x275c770 0xba8850 0xbfd120 0x9ae5f0 "
+               # minion frames, skill indicators and their fill, command marker, enemy life bar and label
+               "0x296ba0 0x2b0700 0x1a833a0 0x1a86570 0x1a88be0 0x2718ca0 0x282d450 0x1775ee0 0x1776cb0 0x1776f30 0x434c60 0x4802f0 "
+               "0x483df0",
     # inventory window and placing items in it
     "inventory": "0xa42920 0xa45a90 0xa48be0 0xa54670 0xa54950 0x198aed0 0x22caf40",
     # which modifiers an item may take and how many
-    "crafting": "0x212c5e0 0x22e79d0 0x2b600b0 0x55ab60",
+    "crafting": "0x212c5e0 0x22e79d0 0x2b600b0 0x55ab60 0x1a44e70 0x2132e40 0x2ab99e0 0x212a8a0 0x21413d0 0x2916b20",
     # whether a stat set deals damage at all: no number
     "no hit": "0x2703bc0 deal_no_damage",
+    # model size, added only in a town, hideout or heist hub
+    "town": "0x2781250 actor_scale_+%",
+    "experience": "0x2827e00 virtual_experience_gain_+%",
     # sound paths and events, talking item voice
-    "sound": "0x192060 0x193860 0x194f30",
+    # 0x19b50f0 (hit and death handling) only at the four places that test a classified stat: sound, screen shake, hit effect
+    "sound": "0x192060 0x193860 0x194f30 0x19ba920 0x19b50f0",
     # effect, model, animation, footprint and glow selection, and asset preload
+    # 0x229efd0 copies a stat set's values, the hit effect among them, into the skill's stats: the source, no use of it
     "art": "0x162ee60 0x16464a0 0x16c2f80 0x16f6670 0x16f6e70 0x18a4b70 0x18ce810 0x18fdc10 0x1908c00 0x1a61680 0x1b4b440 "
            "0x1c29270 0x1d004a0 0x1d4a7b0 0x1eb8ad0 0x1eee030 0x1fcfba0 0x1ff4cb0 0x1ff6c00 0x200fde0 0x203d6d0 0x21f4d20 "
            "0x230ca50 0x2315e90 0x276dfd0 0x27dd3f0 0x27dd570 0x27de390 0x27de660 0x27f2f50 0x27f3010 0x27f30d0 0x27f3190 "
            "0x2822920 0x2822c60 0x2822d10 0x2827f70 0x2828010 0x28280b0 0x2828bf0 0x282cb30 0x282d780 0x282da80 0x282dee0 "
-           "0x2b86dd0",
+           "0x2b86dd0 0x27dd7c0 0x1cfbd70 0x27ddae0 0x2828260 0x21c98d0 0x21c9ef0 0x229efd0 0x27f21c0 0x27f2390 0x27f2490 0x17268b0 "
+           "0x1c69a80 0x276df60 0x276dee0 0x1d09080 0x1d09bf0 0x2b873e0 0x16350d0",
 }
 # derived stats: each is an art variation or visual override id
 DERIVED_ART = """parry_skill_art_variation skill_art_variation_charged_strike_thunderfist
@@ -52,10 +62,13 @@ virtual_blind_art_variation virtual_broken_armour_consume_art_variation virtual_
 virtual_endurance_charge_art_variation virtual_frenzy_charge_art_variation virtual_ice_fragment_art_variation
 virtual_ignite_visual_override virtual_impale_art_variation virtual_pinned_art_variation virtual_power_charge_art_variation
 virtual_power_siphon_skill_art_variation virtual_raise_zombie_skill_art_variation virtual_werewolf_skill_art_variation
-werebear_art_variation werewolf_art_variation"""
+werebear_art_variation werewolf_art_variation virtual_shock_art_variation virtual_stealth_art_variation shade_duplicant_art_variation
+mace_fire_skill_art_variation belmunds_bandolier_art_variation virtual_damage_hit_effect_index virtual_main_hand_damage_hit_effect_index
+virtual_off_hand_damage_hit_effect_index"""
 
-# derived stats only the skill panel's damage lines read
-DERIVED_DISPLAY = """skill_show_average_damage_instead_of_dps display_hundred_times_damage_per_skill_use hundred_times_damage_per_second"""
+# derived stats only the skill panel's damage lines, or the marker over enemies, read
+DERIVED_DISPLAY = """skill_show_average_damage_instead_of_dps display_hundred_times_damage_per_skill_use hundred_times_damage_per_second
+virtual_show_cull_range virtual_enable_decay_indicator"""
 
 
 def verdicts():
@@ -104,6 +117,7 @@ def closure(db, data):
                 "index": index, "derived": derived, "readers": readers, "feeds": feeds}
     known = verdicts()
     flagged = {x for w in out["stats"].values() for x in w["derived"] + w["readers"]}
+    flagged |= {r for s in build.CARRIED for r in build.index_readers(s)}  # rules per unit
     if flagged - set(known) or set(known) - flagged:
         raise ValueError(f"unread: {sorted(flagged - set(known))}; verdicts nothing uses: {sorted(set(known) - flagged)}")
     out["verdicts"] = known

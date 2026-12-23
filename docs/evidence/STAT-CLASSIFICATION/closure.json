@@ -22,9 +22,6 @@
   "display_generic_ongoing_trigger_hide_energy_stats": {
    "feeds": []
   },
-  "display_statset_hide_usage_stats": {
-   "feeds": []
-  },
   "extra_gore": {
    "feeds": []
   },
@@ -146,10 +143,69 @@
   }
  },
  "stats": {
+  "active_skill_disable_impact_audio": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
   "active_skill_on_start_gain_pushiness_+": {
    "derived": [],
    "feeds": [],
    "read": false
+  },
+  "active_skill_show_assassins_mark_freeze_range": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "active_skill_show_assassins_mark_overload_range": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "active_skill_show_assassins_mark_pin_range": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "active_skill_show_crush_range": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "active_skill_show_cull_range": {
+   "derived": [
+    "virtual_show_cull_range"
+   ],
+   "feeds": [],
+   "read": true
+  },
+  "active_skill_show_freeze_range": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "active_skill_show_overload_range": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "active_skill_show_primed_for_vipers_bite": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "active_skill_show_stars_aligned": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "actor_scale_+%_in_town_hideout": {
+   "derived": [
+    "actor_scale_+%"
+   ],
+   "feeds": [],
+   "read": true
   },
   "additional_scroll_of_wisdom_drop_chance_%": {
    "derived": [],
@@ -170,12 +226,24 @@
    "feeds": [],
    "read": true
   },
+  "base_skill_shade_duplicant_art_variation": {
+   "derived": [
+    "shade_duplicant_art_variation"
+   ],
+   "feeds": [],
+   "read": true
+  },
   "base_skill_show_average_damage_instead_of_dps": {
    "derived": [
     "display_hundred_times_damage_per_skill_use",
     "hundred_times_damage_per_second",
     "skill_show_average_damage_instead_of_dps"
    ],
+   "feeds": [],
+   "read": true
+  },
+  "blood_footprints_from_item": {
+   "derived": [],
    "feeds": [],
    "read": true
   },
@@ -188,6 +256,11 @@
    "derived": [
     "virtual_broken_armour_consume_art_variation"
    ],
+   "feeds": [],
+   "read": true
+  },
+  "can_see_monster_categories": {
+   "derived": [],
    "feeds": [],
    "read": true
   },
@@ -220,6 +293,82 @@
    "feeds": [],
    "read": false
   },
+  "command_skill_no_command_marker": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
+  "connected_notables_grant_armour_display": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "corrupted_gem_experience_gain_+%": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "damage_does_not_screenshake_on_crit": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
+  "damage_hit_effect_index": {
+   "derived": [
+    "virtual_damage_hit_effect_index",
+    "virtual_main_hand_damage_hit_effect_index",
+    "virtual_off_hand_damage_hit_effect_index"
+   ],
+   "feeds": [],
+   "read": true
+  },
+  "demigods_duty": {
+   "derived": [
+    "actor_scale_+%"
+   ],
+   "feeds": [],
+   "read": true
+  },
+  "demigods_fortitude": {
+   "derived": [
+    "actor_scale_+%"
+   ],
+   "feeds": [],
+   "read": true
+  },
+  "demigods_judgement": {
+   "derived": [
+    "actor_scale_+%"
+   ],
+   "feeds": [],
+   "read": true
+  },
+  "demigods_loyalty": {
+   "derived": [
+    "actor_scale_+%"
+   ],
+   "feeds": [],
+   "read": true
+  },
+  "demigods_valor": {
+   "derived": [
+    "actor_scale_+%"
+   ],
+   "feeds": [],
+   "read": true
+  },
+  "demigods_virtue": {
+   "derived": [
+    "actor_scale_+%"
+   ],
+   "feeds": [],
+   "read": true
+  },
+  "disable_all_skill_indicators": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
   "disable_visual_hit_effect": {
    "derived": [],
    "feeds": [],
@@ -250,10 +399,30 @@
    "feeds": [],
    "read": false
   },
+  "display_statset_hide_usage_stats": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "display_statset_no_hit_damage": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
   "dps_display_statset_index": {
    "derived": [],
    "feeds": [],
    "read": true
+  },
+  "dummy_description_black_venom_impales": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "dummy_display_cadigans_forge": {
+   "derived": [],
+   "feeds": [],
+   "read": false
   },
   "dummy_display_stat_rune_chaos_convert": {
    "derived": [],
@@ -290,10 +459,46 @@
    "feeds": [],
    "read": false
   },
+  "dummy_master_at_arms_warband_required": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "electrocute_art_variation": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
+  "enable_grand_design_clip_handling": {
+   "derived": [
+    "belmunds_bandolier_art_variation"
+   ],
+   "feeds": [],
+   "read": true
+  },
+  "enable_lioneyes_glow_task": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
   "essence_abyss_guaranteed_pick": {
    "derived": [],
    "feeds": [],
    "read": false
+  },
+  "experience_gain_+%": {
+   "derived": [
+    "virtual_experience_gain_+%"
+   ],
+   "feeds": [],
+   "read": true
+  },
+  "experience_gain_+%_per_5_levels": {
+   "derived": [
+    "virtual_experience_gain_+%"
+   ],
+   "feeds": [],
+   "read": true
   },
   "exposure_art_variation": {
    "derived": [],
@@ -304,6 +509,11 @@
    "derived": [],
    "feeds": [],
    "read": false
+  },
+  "firewall_attached_projectile_effect_mtx": {
+   "derived": [],
+   "feeds": [],
+   "read": true
   },
   "fish_quantity_+%": {
    "derived": [],
@@ -379,6 +589,11 @@
    "feeds": [],
    "read": true
   },
+  "ground_caustic_art_variation": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
   "ground_oil_art_variation": {
    "derived": [],
    "feeds": [],
@@ -393,6 +608,16 @@
    "read": true
   },
   "heist_contract_lockdown_timer_+%": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
+  "hide_minion_frame": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
+  "ignore_muzzle_flash_animation_name_override": {
    "derived": [],
    "feeds": [],
    "read": true
@@ -426,6 +651,26 @@
    "feeds": [],
    "read": true
   },
+  "item_generation_cannot_change_prefixes": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
+  "item_generation_cannot_change_suffixes": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
+  "item_generation_cannot_roll_attack_affixes": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "item_generation_cannot_roll_caster_affixes": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
   "killed_monster_dropped_item_quantity_+%_when_frozen": {
    "derived": [],
    "feeds": [],
@@ -446,6 +691,11 @@
    "feeds": [],
    "read": false
   },
+  "lightning_coil_replace_damage_hit_effect_index": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
   "local_can_have_additional_crafted_mods": {
    "derived": [],
    "feeds": [],
@@ -455,6 +705,16 @@
    "derived": [],
    "feeds": [],
    "read": false
+  },
+  "local_force_corruption_outcome_two_enchants": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "local_item_allow_modification_while_corrupted": {
+   "derived": [],
+   "feeds": [],
+   "read": true
   },
   "local_item_can_be_instilled": {
    "derived": [],
@@ -471,12 +731,34 @@
    "feeds": [],
    "read": true
   },
+  "local_sheath_displays_as_if_one_handed": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
+  "local_socketed_gems_in_blue_sockets_experience_gained_+%": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "mace_fire_skills_are_blue": {
+   "derived": [
+    "mace_fire_skill_art_variation"
+   ],
+   "feeds": [],
+   "read": true
+  },
   "magic_items_drop_identified": {
    "derived": [],
    "feeds": [],
    "read": false
   },
   "magic_monster_dropped_item_rarity_+%": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "mana_globe_is_lava": {
    "derived": [],
    "feeds": [],
    "read": false
@@ -668,6 +950,11 @@
    "feeds": [],
    "read": true
   },
+  "play_makoto_chaos_slash_effects_on_strikes": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
   "play_tempestuous_steel_sounds": {
    "derived": [],
    "feeds": [],
@@ -847,10 +1134,46 @@
    "feeds": [],
    "read": false
   },
+  "shock_art_variation": {
+   "derived": [
+    "virtual_shock_art_variation"
+   ],
+   "feeds": [],
+   "read": true
+  },
   "silver_footprints_from_item": {
    "derived": [],
    "feeds": [],
    "read": true
+  },
+  "skill_can_see_monster_categories": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "skill_does_not_play_block_sound": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
+  "skill_show_decay_indicator_when_enemies_have_X_decay": {
+   "derived": [
+    "virtual_enable_decay_indicator"
+   ],
+   "feeds": [],
+   "read": true
+  },
+  "skill_stealth_art_variation": {
+   "derived": [
+    "virtual_stealth_art_variation"
+   ],
+   "feeds": [],
+   "read": true
+  },
+  "soul_core_cannot_roll_no_outcome_with_corruption": {
+   "derived": [],
+   "feeds": [],
+   "read": false
   },
   "sound_on_kill_wolf_call": {
    "derived": [],
@@ -873,6 +1196,11 @@
    "derived": [
     "virtual_ignite_visual_override"
    ],
+   "feeds": [],
+   "read": true
+  },
+  "terrain_arrow_attachment_chance_reduction_+%": {
+   "derived": [],
    "feeds": [],
    "read": true
   },
@@ -907,6 +1235,16 @@
    "feeds": [],
    "read": true
   },
+  "unique_rat_cage_chance_to_squeak_when_hit_by_fire_damage": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
+  "unique_reveal_weakness_art_variation": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
   "unique_vaal_werewolf_effects_visuals": {
    "derived": [],
    "feeds": [],
@@ -930,7 +1268,31 @@
    "feeds": [],
    "read": true
   },
+  "use_unique_blackflame_ignite_effect": {
+   "derived": [
+    "virtual_ignite_visual_override"
+   ],
+   "feeds": [],
+   "read": true
+  },
+  "use_unique_purple_shock_effect": {
+   "derived": [
+    "virtual_shock_art_variation"
+   ],
+   "feeds": [],
+   "read": true
+  },
+  "visual_flaming_arrows": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
   "visual_hit_effect_physical_is_blood": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
+  "visual_hit_effect_physical_is_green": {
    "derived": [],
    "feeds": [],
    "read": true

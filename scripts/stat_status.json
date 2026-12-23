@@ -58,20 +58,6 @@
     "index": 17661
    }
   },
-  "display_statset_hide_usage_stats": {
-   "evidence": [
-    {
-     "kind": "description",
-     "ref": [
-      "specific_skill_stat_descriptions/vine_arrow/statset_1.csd:203"
-     ]
-    }
-   ],
-   "reason": "no reference in the stat index and no load of its index in the scan; one description entry, covering 133 units of one skill, does not show it is panel-only",
-   "search": {
-    "index": 20053
-   }
-  },
   "extra_gore": {
    "evidence": [
     {
@@ -316,6 +302,24 @@
   }
  },
  "stats": {
+  "active_skill_disable_impact_audio": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "where the reader tests it, it only plays or skips a sound or a screen shake",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "sound or camera",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 28174
+   },
+   "status": "non_scoring"
+  },
   "active_skill_on_start_gain_pushiness_+": {
    "evidence": [
     {
@@ -357,6 +361,178 @@
     }
    },
    "status": "server_side"
+  },
+  "active_skill_show_assassins_mark_freeze_range": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "GenericSkillIndicator.Stat"
+     ]
+    }
+   ],
+   "reason": "enemy marker: the dump table of skill indicators maps the stat to a marker model over enemies that meet a condition; the condition's own rule is not on this stat",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 29784
+   },
+   "status": "non_scoring"
+  },
+  "active_skill_show_assassins_mark_overload_range": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "GenericSkillIndicator.Stat"
+     ]
+    }
+   ],
+   "reason": "enemy marker: the dump table of skill indicators maps the stat to a marker model over enemies that meet a condition; the condition's own rule is not on this stat",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 29783
+   },
+   "status": "non_scoring"
+  },
+  "active_skill_show_assassins_mark_pin_range": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "GenericSkillIndicator.Stat"
+     ]
+    }
+   ],
+   "reason": "enemy marker: the dump table of skill indicators maps the stat to a marker model over enemies that meet a condition; the condition's own rule is not on this stat",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 29785
+   },
+   "status": "non_scoring"
+  },
+  "active_skill_show_crush_range": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "GenericSkillIndicator.Stat"
+     ]
+    }
+   ],
+   "reason": "enemy marker: the dump table of skill indicators maps the stat to a marker model over enemies that meet a condition; the condition's own rule is not on this stat",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 18034
+   },
+   "status": "non_scoring"
+  },
+  "active_skill_show_cull_range": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the calculation of a flag that the dump table of skill indicators (GenericSkillIndicator) maps to a marker model; nothing else reads the flag than the fill of that marker",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "enemy marker",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 17294
+   },
+   "status": "non_scoring"
+  },
+  "active_skill_show_freeze_range": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "GenericSkillIndicator.Stat"
+     ]
+    }
+   ],
+   "reason": "enemy marker: the dump table of skill indicators maps the stat to a marker model over enemies that meet a condition; the condition's own rule is not on this stat",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 23503
+   },
+   "status": "non_scoring"
+  },
+  "active_skill_show_overload_range": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "GenericSkillIndicator.Stat"
+     ]
+    }
+   ],
+   "reason": "enemy marker: the dump table of skill indicators maps the stat to a marker model over enemies that meet a condition; the condition's own rule is not on this stat",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 18095
+   },
+   "status": "non_scoring"
+  },
+  "active_skill_show_primed_for_vipers_bite": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "GenericSkillIndicator.Stat"
+     ]
+    }
+   ],
+   "reason": "enemy marker: the dump table of skill indicators maps the stat to a marker model over enemies that meet a condition; the condition's own rule is not on this stat",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 29850
+   },
+   "status": "non_scoring"
+  },
+  "active_skill_show_stars_aligned": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "GenericSkillIndicator.Stat"
+     ]
+    }
+   ],
+   "reason": "enemy marker: the dump table of skill indicators maps the stat to a marker model over enemies that meet a condition; the condition's own rule is not on this stat",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 20917
+   },
+   "status": "non_scoring"
+  },
+  "actor_scale_+%_in_town_hideout": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the calculation of actor_scale_+%, which adds it only when the area is a town, hideout or heist hub",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "size in town: it changes the character's model size only in a town, hideout or heist hub, where no combat happens",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 21205
+   },
+   "status": "non_scoring"
   },
   "additional_scroll_of_wisdom_drop_chance_%": {
    "evidence": [
@@ -411,6 +587,24 @@
    },
    "status": "non_scoring"
   },
+  "base_skill_shade_duplicant_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers pick an art variation or a cosmetic override of a skill, ailment, ground effect or minion",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 29123
+   },
+   "status": "non_scoring"
+  },
   "base_skill_show_average_damage_instead_of_dps": {
    "evidence": [
     {
@@ -426,6 +620,31 @@
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 3,
     "index": 1966
+   },
+   "status": "non_scoring"
+  },
+  "blood_footprints_from_item": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:467552"
+     ]
+    },
+    {
+     "kind": "executable",
+     "note": "the reader picks the footprint effect",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "cosmetic line: the text names footprints and nothing else",
+   "search": {
+    "exe_mov_edx_functions": 11,
+    "exe_other_immediates": 118,
+    "index": 1624
    },
    "status": "non_scoring"
   },
@@ -462,6 +681,24 @@
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 17826
+   },
+   "status": "non_scoring"
+  },
+  "can_see_monster_categories": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers draw the minion frames, the skill indicators, the command marker, the enemy life bar or its category label",
+     "ref": [
+      "2 functions of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "interface",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 0,
+    "index": 20918
    },
    "status": "non_scoring"
   },
@@ -574,6 +811,229 @@
    },
    "status": "server_side"
   },
+  "command_skill_no_command_marker": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers draw the minion frames, the skill indicators, the command marker, the enemy life bar or its category label",
+     "ref": [
+      "3 functions of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "interface",
+   "search": {
+    "exe_mov_edx_functions": 3,
+    "exe_other_immediates": 0,
+    "index": 24500
+   },
+   "status": "non_scoring"
+  },
+  "connected_notables_grant_armour_display": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:251188"
+     ]
+    }
+   ],
+   "reason": "wording: the line totals a value that the twelve connected nodes carry as base_physical_damage_reduction_rating_no_display (check_totals)",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 24305
+   },
+   "status": "non_scoring"
+  },
+  "corrupted_gem_experience_gain_+%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:127457"
+     ]
+    }
+   ],
+   "reason": "experience of gems: it changes how fast a gem level is reached, not a number at a level",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 2839
+   },
+   "status": "non_scoring"
+  },
+  "damage_does_not_screenshake_on_crit": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "where the reader tests it, it only plays or skips a sound or a screen shake",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "sound or camera",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 28685
+   },
+   "status": "non_scoring"
+  },
+  "damage_hit_effect_index": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers pick or preload the effect shown on a hit (ItemisedVisualEffect, material colour)",
+     "ref": [
+      "2 functions of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "hit effect look",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 0,
+    "index": 11021
+   },
+   "status": "non_scoring"
+  },
+  "demigods_duty": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the calculation of actor_scale_+%, which adds it only when the area is a town, hideout or heist hub",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "size in town: it changes the character's model size only in a town, hideout or heist hub, where no combat happens",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 21225
+   },
+   "status": "non_scoring"
+  },
+  "demigods_fortitude": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the calculation of actor_scale_+%, which adds it only when the area is a town, hideout or heist hub",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "size in town: it changes the character's model size only in a town, hideout or heist hub, where no combat happens",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 21228
+   },
+   "status": "non_scoring"
+  },
+  "demigods_judgement": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the calculation of actor_scale_+%, which adds it only when the area is a town, hideout or heist hub",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "size in town: it changes the character's model size only in a town, hideout or heist hub, where no combat happens",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 21229
+   },
+   "status": "non_scoring"
+  },
+  "demigods_loyalty": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the calculation of actor_scale_+%, which adds it only when the area is a town, hideout or heist hub",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "size in town: it changes the character's model size only in a town, hideout or heist hub, where no combat happens",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 21226
+   },
+   "status": "non_scoring"
+  },
+  "demigods_valor": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the calculation of actor_scale_+%, which adds it only when the area is a town, hideout or heist hub",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "size in town: it changes the character's model size only in a town, hideout or heist hub, where no combat happens",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 21227
+   },
+   "status": "non_scoring"
+  },
+  "demigods_virtue": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:464395"
+     ]
+    },
+    {
+     "kind": "executable",
+     "note": "the calculation of actor_scale_+%, which adds it only when the area is a town, hideout or heist hub",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "size in town: it changes the character's model size only in a town, hideout or heist hub, where no combat happens",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 21224
+   },
+   "status": "non_scoring"
+  },
+  "disable_all_skill_indicators": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers draw the minion frames, the skill indicators, the command marker, the enemy life bar or its category label",
+     "ref": [
+      "2 functions of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "interface",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 0,
+    "index": 25932
+   },
+   "status": "non_scoring"
+  },
   "disable_visual_hit_effect": {
    "evidence": [
     {
@@ -680,6 +1140,58 @@
    },
    "status": "non_scoring"
   },
+  "display_statset_hide_usage_stats": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/vine_arrow/statset_1.csd:203"
+     ]
+    },
+    {
+     "kind": "table",
+     "ref": [
+      "CharacterPanelStats.StatsKeys2",
+      "CharacterPanelStats.StatsKeys3"
+     ]
+    }
+   ],
+   "reason": "skill panel flag: the character panel table lists it only as a condition that hides rows (use time, cooldown, reload). The stats behind the rows are units of their own",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 20053
+   },
+   "status": "non_scoring"
+  },
+  "display_statset_no_hit_damage": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/refutation.csd:3"
+     ]
+    },
+    {
+     "kind": "table",
+     "ref": [
+      "CharacterPanelStats.StatsKeys3"
+     ]
+    }
+   ],
+   "except": {
+    "RefutationPlayer": "its own description of the stat states a mechanic (an automatic block and what it applies)"
+   },
+   "reason": "no-hit flag: a yes or no without a number. The character panel table hides the hit rows for it, and the engine gives the stat set no hit (combat/open_skills.py, catalog/deployables.py)",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 19711
+   },
+   "status": "non_scoring"
+  },
   "dps_display_statset_index": {
    "evidence": [
     {
@@ -702,6 +1214,42 @@
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 18328
+   },
+   "status": "non_scoring"
+  },
+  "dummy_description_black_venom_impales": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "passive_skill_stat_descriptions.csd:4476"
+     ]
+    }
+   ],
+   "reason": "wording: a heading above the node's other stats, or a note on a blank node that another choice comes first",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 29211
+   },
+   "status": "non_scoring"
+  },
+  "dummy_display_cadigans_forge": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "passive_skill_stat_descriptions.csd:2443"
+     ]
+    }
+   ],
+   "reason": "wording: a heading above the node's other stats, or a note on a blank node that another choice comes first",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 29248
    },
    "status": "non_scoring"
   },
@@ -831,6 +1379,78 @@
    },
    "status": "non_scoring"
   },
+  "dummy_master_at_arms_warband_required": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:274662"
+     ]
+    }
+   ],
+   "reason": "wording: a heading above the node's other stats, or a note on a blank node that another choice comes first",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 29863
+   },
+   "status": "non_scoring"
+  },
+  "electrocute_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers pick an art variation or a cosmetic override of a skill, ailment, ground effect or minion",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 21019
+   },
+   "status": "non_scoring"
+  },
+  "enable_grand_design_clip_handling": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers pick an art variation or a cosmetic override of a skill, ailment, ground effect or minion",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 22270
+   },
+   "status": "non_scoring"
+  },
+  "enable_lioneyes_glow_task": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers preload or attach an effect, a model or an animation name",
+     "ref": [
+      "2 functions of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "visual effect",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 1,
+    "index": 22289
+   },
+   "status": "non_scoring"
+  },
   "essence_abyss_guaranteed_pick": {
    "evidence": [
     {
@@ -846,6 +1466,56 @@
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 22559
+   },
+   "status": "non_scoring"
+  },
+  "experience_gain_+%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:69432"
+     ]
+    },
+    {
+     "kind": "executable",
+     "note": "the calculation of virtual_experience_gain_+%, which no other function reads",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "experience: it changes how fast a level is reached, not a number at a level",
+   "search": {
+    "exe_mov_edx_functions": 6,
+    "exe_other_immediates": 27,
+    "index": 153
+   },
+   "status": "non_scoring"
+  },
+  "experience_gain_+%_per_5_levels": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:69482"
+     ]
+    },
+    {
+     "kind": "executable",
+     "note": "the calculation of virtual_experience_gain_+%, which no other function reads",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "experience: it changes how fast a level is reached, not a number at a level",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 27544
    },
    "status": "non_scoring"
   },
@@ -901,6 +1571,24 @@
     }
    },
    "status": "server_side"
+  },
+  "firewall_attached_projectile_effect_mtx": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers preload or attach an effect, a model or an animation name",
+     "ref": [
+      "2 functions of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "visual effect",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 0,
+    "index": 14843
+   },
+   "status": "non_scoring"
   },
   "fish_quantity_+%": {
    "evidence": [
@@ -1156,6 +1844,24 @@
    },
    "status": "non_scoring"
   },
+  "ground_caustic_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers pick an art variation or a cosmetic override of a skill, ailment, ground effect or minion",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 4348
+   },
+   "status": "non_scoring"
+  },
   "ground_oil_art_variation": {
    "evidence": [
     {
@@ -1207,6 +1913,42 @@
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 11368
+   },
+   "status": "non_scoring"
+  },
+  "hide_minion_frame": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers draw the minion frames, the skill indicators, the command marker, the enemy life bar or its category label",
+     "ref": [
+      "2 functions of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "interface",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 0,
+    "index": 18439
+   },
+   "status": "non_scoring"
+  },
+  "ignore_muzzle_flash_animation_name_override": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers preload or attach an effect, a model or an animation name",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "visual effect",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 23623
    },
    "status": "non_scoring"
   },
@@ -1326,6 +2068,92 @@
    },
    "status": "non_scoring"
   },
+  "item_generation_cannot_change_prefixes": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:1260"
+     ]
+    },
+    {
+     "kind": "executable",
+     "note": "the readers refuse a crafting action with an error code, or show the refusal in the item popup",
+     "ref": [
+      "3 functions of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "item crafting: which changes an item accepts; the modifiers it then has carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 3,
+    "exe_other_immediates": 1,
+    "index": 2389
+   },
+   "status": "non_scoring"
+  },
+  "item_generation_cannot_change_suffixes": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:1333"
+     ]
+    },
+    {
+     "kind": "executable",
+     "note": "the readers refuse a crafting action with an error code, or show the refusal in the item popup",
+     "ref": [
+      "3 functions of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "item crafting: which changes an item accepts; the modifiers it then has carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 3,
+    "exe_other_immediates": 0,
+    "index": 2390
+   },
+   "status": "non_scoring"
+  },
+  "item_generation_cannot_roll_attack_affixes": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:1409"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers or corruption outcomes an item may take; the modifiers it then has carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 26,
+    "index": 2392
+   },
+   "status": "non_scoring"
+  },
+  "item_generation_cannot_roll_caster_affixes": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:1371"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers or corruption outcomes an item may take; the modifiers it then has carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 2391
+   },
+   "status": "non_scoring"
+  },
   "killed_monster_dropped_item_quantity_+%_when_frozen": {
    "evidence": [
     {
@@ -1398,6 +2226,24 @@
    },
    "status": "non_scoring"
   },
+  "lightning_coil_replace_damage_hit_effect_index": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers pick or preload the effect shown on a hit (ItemisedVisualEffect, material colour)",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "hit effect look",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 22878
+   },
+   "status": "non_scoring"
+  },
   "local_can_have_additional_crafted_mods": {
    "evidence": [
     {
@@ -1439,6 +2285,49 @@
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 2,
     "index": 2835
+   },
+   "status": "non_scoring"
+  },
+  "local_force_corruption_outcome_two_enchants": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:338652"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers or corruption outcomes an item may take; the modifiers it then has carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21424
+   },
+   "status": "non_scoring"
+  },
+  "local_item_allow_modification_while_corrupted": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:762"
+     ]
+    },
+    {
+     "kind": "executable",
+     "note": "the readers refuse a crafting action with an error code, or show the refusal in the item popup",
+     "ref": [
+      "3 functions of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "item crafting: which changes an item accepts; the modifiers it then has carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 4,
+    "exe_other_immediates": 0,
+    "index": 9720
    },
    "status": "non_scoring"
   },
@@ -1510,6 +2399,60 @@
    },
    "status": "non_scoring"
   },
+  "local_sheath_displays_as_if_one_handed": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers preload or attach an effect, a model or an animation name",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "visual effect",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 29031
+   },
+   "status": "non_scoring"
+  },
+  "local_socketed_gems_in_blue_sockets_experience_gained_+%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:5615"
+     ]
+    }
+   ],
+   "reason": "experience of gems: it changes how fast a gem level is reached, not a number at a level",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 6064
+   },
+   "status": "non_scoring"
+  },
+  "mace_fire_skills_are_blue": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers pick an art variation or a cosmetic override of a skill, ailment, ground effect or minion",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 25605
+   },
+   "status": "non_scoring"
+  },
   "magic_items_drop_identified": {
    "evidence": [
     {
@@ -1543,6 +2486,24 @@
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 4709
+   },
+   "status": "non_scoring"
+  },
+  "mana_globe_is_lava": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "HudVisualsFromStat.Stat",
+      "ItemVisualsReplacedWithStat.Stat"
+     ]
+    }
+   ],
+   "reason": "art choice: a dump table maps the stat to the look of the mana globe, an item model or a weapon trail",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 27922
    },
    "status": "non_scoring"
   },
@@ -2263,6 +3224,23 @@
    },
    "status": "non_scoring"
   },
+  "play_makoto_chaos_slash_effects_on_strikes": {
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "MeleeTrailsAdditive.Stat"
+     ]
+    }
+   ],
+   "reason": "art choice: a dump table maps the stat to the look of the mana globe, an item model or a weapon trail",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 28373
+   },
+   "status": "non_scoring"
+  },
   "play_tempestuous_steel_sounds": {
    "evidence": [
     {
@@ -2924,6 +3902,24 @@
    },
    "status": "non_scoring"
   },
+  "shock_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers pick an art variation or a cosmetic override of a skill, ailment, ground effect or minion",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 2,
+    "index": 1716
+   },
+   "status": "non_scoring"
+  },
   "silver_footprints_from_item": {
    "evidence": [
     {
@@ -2939,6 +3935,96 @@
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 1626
+   },
+   "status": "non_scoring"
+  },
+  "skill_can_see_monster_categories": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:431223"
+     ]
+    }
+   ],
+   "reason": "interface: it shows the categories of monsters, information without a number; it grants can_see_monster_categories, which only the enemy life bar and label read",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 20920
+   },
+   "status": "non_scoring"
+  },
+  "skill_does_not_play_block_sound": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "where the reader tests it, it only plays or skips a sound or a screen shake",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "sound or camera",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 29143
+   },
+   "status": "non_scoring"
+  },
+  "skill_show_decay_indicator_when_enemies_have_X_decay": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the calculation of a flag that the dump table of skill indicators (GenericSkillIndicator) maps to a marker model; nothing else reads the flag than the fill of that marker",
+     "ref": [
+      "2 functions of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "enemy marker",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 1,
+    "index": 28128
+   },
+   "status": "non_scoring"
+  },
+  "skill_stealth_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers pick an art variation or a cosmetic override of a skill, ailment, ground effect or minion",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 29482
+   },
+   "status": "non_scoring"
+  },
+  "soul_core_cannot_roll_no_outcome_with_corruption": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:462689"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers or corruption outcomes an item may take; the modifiers it then has carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 27725
    },
    "status": "non_scoring"
   },
@@ -3011,6 +4097,24 @@
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
     "index": 26305
+   },
+   "status": "non_scoring"
+  },
+  "terrain_arrow_attachment_chance_reduction_+%": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers preload or attach an effect, a model or an animation name",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "visual effect",
+   "search": {
+    "exe_mov_edx_functions": 5,
+    "exe_other_immediates": 0,
+    "index": 9838
    },
    "status": "non_scoring"
   },
@@ -3115,6 +4219,42 @@
    },
    "status": "non_scoring"
   },
+  "unique_rat_cage_chance_to_squeak_when_hit_by_fire_damage": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "where the reader tests it, it only plays or skips a sound or a screen shake",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "sound or camera",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 5505
+   },
+   "status": "non_scoring"
+  },
+  "unique_reveal_weakness_art_variation": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers draw the minion frames, the skill indicators, the command marker, the enemy life bar or its category label",
+     "ref": [
+      "2 functions of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "interface",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 0,
+    "index": 27208
+   },
+   "status": "non_scoring"
+  },
   "unique_vaal_werewolf_effects_visuals": {
    "evidence": [
     {
@@ -3170,6 +4310,60 @@
    },
    "status": "non_scoring"
   },
+  "use_unique_blackflame_ignite_effect": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers pick an art variation or a cosmetic override of a skill, ailment, ground effect or minion",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 12318
+   },
+   "status": "non_scoring"
+  },
+  "use_unique_purple_shock_effect": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers pick an art variation or a cosmetic override of a skill, ailment, ground effect or minion",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "art choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 15181
+   },
+   "status": "non_scoring"
+  },
+  "visual_flaming_arrows": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers preload or attach an effect, a model or an animation name",
+     "ref": [
+      "2 functions of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "visual effect",
+   "search": {
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 0,
+    "index": 29899
+   },
+   "status": "non_scoring"
+  },
   "visual_hit_effect_physical_is_blood": {
    "evidence": [
     {
@@ -3185,6 +4379,24 @@
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 0,
     "index": 23892
+   },
+   "status": "non_scoring"
+  },
+  "visual_hit_effect_physical_is_green": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers pick or preload the effect shown on a hit (ItemisedVisualEffect, material colour)",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "hit effect look",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 18148
    },
    "status": "non_scoring"
   },
@@ -3555,6 +4767,369 @@
    },
    "stat": "dummy_stat_display_nothing",
    "status": "server_side"
+  },
+  {
+   "entities": [
+    "ConquerorsBootsDecompose1"
+   ],
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:273824"
+     ]
+    },
+    {
+     "kind": "table",
+     "ref": [
+      "ModGrantedSkills.Mod"
+     ]
+    }
+   ],
+   "needs_unit": "<grants a skill>",
+   "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
+   "search": {
+    "index": 30138
+   },
+   "stat": "dummy_display_conquerors_decompose",
+   "status": "non_scoring"
+  },
+  {
+   "entities": [
+    "ConquerorsBodyArmourHeartOfIce1"
+   ],
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:273844"
+     ]
+    },
+    {
+     "kind": "table",
+     "ref": [
+      "ModGrantedSkills.Mod"
+     ]
+    }
+   ],
+   "needs_unit": "<grants a skill>",
+   "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
+   "search": {
+    "index": 30140
+   },
+   "stat": "dummy_display_conquerors_heart_of_ice",
+   "status": "non_scoring"
+  },
+  {
+   "entities": [
+    "ConquerorsAmuletImpurty1"
+   ],
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:273864"
+     ]
+    },
+    {
+     "kind": "table",
+     "ref": [
+      "ModGrantedSkills.Mod"
+     ]
+    }
+   ],
+   "needs_unit": "<grants a skill>",
+   "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
+   "search": {
+    "index": 30135
+   },
+   "stat": "dummy_display_conquerors_impurity",
+   "status": "non_scoring"
+  },
+  {
+   "entities": [
+    "ConquerorsBeltPurityOfFire1"
+   ],
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:273884"
+     ]
+    },
+    {
+     "kind": "table",
+     "ref": [
+      "ModGrantedSkills.Mod"
+     ]
+    }
+   ],
+   "needs_unit": "<grants a skill>",
+   "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
+   "search": {
+    "index": 30141
+   },
+   "stat": "dummy_display_conquerors_purity_of_fire",
+   "status": "non_scoring"
+  },
+  {
+   "entities": [
+    "ConquerorsBeltPurityOfIce1"
+   ],
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:273904"
+     ]
+    },
+    {
+     "kind": "table",
+     "ref": [
+      "ModGrantedSkills.Mod"
+     ]
+    }
+   ],
+   "needs_unit": "<grants a skill>",
+   "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
+   "search": {
+    "index": 30142
+   },
+   "stat": "dummy_display_conquerors_purity_of_ice",
+   "status": "non_scoring"
+  },
+  {
+   "entities": [
+    "ConquerorsBeltPurityOfLightning1"
+   ],
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:273924"
+     ]
+    },
+    {
+     "kind": "table",
+     "ref": [
+      "ModGrantedSkills.Mod"
+     ]
+    }
+   ],
+   "needs_unit": "<grants a skill>",
+   "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
+   "search": {
+    "index": 30143
+   },
+   "stat": "dummy_display_conquerors_purity_of_lightning",
+   "status": "non_scoring"
+  },
+  {
+   "entities": [
+    "ConquerorsAmuletSigilOfPower1"
+   ],
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:273944"
+     ]
+    },
+    {
+     "kind": "table",
+     "ref": [
+      "ModGrantedSkills.Mod"
+     ]
+    }
+   ],
+   "needs_unit": "<grants a skill>",
+   "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
+   "search": {
+    "index": 30137
+   },
+   "stat": "dummy_display_conquerors_sigil_of_power",
+   "status": "non_scoring"
+  },
+  {
+   "entities": [
+    "ConquerorsAmuletSpellslinger1"
+   ],
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:273964"
+     ]
+    },
+    {
+     "kind": "table",
+     "ref": [
+      "ModGrantedSkills.Mod"
+     ]
+    }
+   ],
+   "needs_unit": "<grants a skill>",
+   "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
+   "search": {
+    "index": 30136
+   },
+   "stat": "dummy_display_conquerors_spellslinger",
+   "status": "non_scoring"
+  },
+  {
+   "entities": [
+    "ConquerorsAmuletUnleash1"
+   ],
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:273984"
+     ]
+    },
+    {
+     "kind": "table",
+     "ref": [
+      "ModGrantedSkills.Mod"
+     ]
+    }
+   ],
+   "needs_unit": "<grants a skill>",
+   "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
+   "search": {
+    "index": 30134
+   },
+   "stat": "dummy_display_conquerors_unleash",
+   "status": "non_scoring"
+  },
+  {
+   "entities": [
+    "ConquerorsBodyArmourWitheringPresence1"
+   ],
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:274004"
+     ]
+    },
+    {
+     "kind": "table",
+     "ref": [
+      "ModGrantedSkills.Mod"
+     ]
+    }
+   ],
+   "needs_unit": "<grants a skill>",
+   "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
+   "search": {
+    "index": 30139
+   },
+   "stat": "dummy_display_conquerors_withering_presence",
+   "status": "non_scoring"
+  },
+  {
+   "entities": [
+    "AcidicConcoctionPlayer",
+    "GasArrowPlayer",
+    "PestilentVolleyPlayer",
+    "ReleaseToxinsPlayer",
+    "ToxicGrenadePlayer"
+   ],
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "CharacterPanelStats.StatsKeys4"
+     ]
+    }
+   ],
+   "needs_unit": "display_fake_attack_hit_gas_poison",
+   "reason": "skill panel flag: it shows the poison rows of a skill without a hit; display_fake_attack_hit_gas_poison on the same entity states the rule",
+   "search": {
+    "index": 20421
+   },
+   "stat": "display_skill_poisons_without_hit",
+   "status": "non_scoring"
+  },
+  {
+   "entities": [
+    "PoisonBurstArrowPlayer"
+   ],
+   "evidence": [
+    {
+     "kind": "table",
+     "ref": [
+      "CharacterPanelStats.StatsKeys4"
+     ]
+    }
+   ],
+   "needs_unit": "display_fake_attack_hit_poison",
+   "reason": "skill panel flag: it shows the poison rows of a skill without a hit; display_fake_attack_hit_poison on the same entity states the rule",
+   "search": {
+    "index": 20421
+   },
+   "stat": "display_skill_poisons_without_hit",
+   "status": "non_scoring"
+  },
+  {
+   "entities": [
+    "CraftedJewelRadiusExtraLargeSize",
+    "JewelRadiusLargeSize",
+    "JewelRadiusMediumSize"
+   ],
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:341033"
+     ]
+    },
+    {
+     "kind": "executable",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "needs_unit": "local_jewel_effect_base_radius",
+   "reason": "wording: the line says to which size the jewel's radius goes; local_jewel_effect_base_radius on the same entity states the rule",
+   "search": {
+    "index": 19778
+   },
+   "stat": "local_jewel_display_radius_change",
+   "status": "non_scoring"
+  },
+  {
+   "entities": [
+    "soulcore:235:socketed"
+   ],
+   "evidence": [
+    {
+     "kind": "executable",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "needs_unit": "local_non_fox_idols_gain_additional_socketable_mods",
+   "reason": "interface: only the function that writes an item's property lines reads it; local_non_fox_idols_gain_additional_socketable_mods on the same entity states the rule",
+   "search": {
+    "index": 26368
+   },
+   "stat": "display_additional_socketable_mods_for_idols",
+   "status": "non_scoring"
   }
  ]
 }
