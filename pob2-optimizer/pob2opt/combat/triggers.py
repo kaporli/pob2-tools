@@ -44,6 +44,8 @@ EVENTS = {
     "cast_on_block_gain_X_centienergy_on_block": ("block", False, "flat"),
     "cast_on_dodge_roll_gain_X_centienergy_per_unit_travelled_while_dodge_rolling": ("dodge_roll_metres", False, "steady"),
     "cast_on_using_charm_gain_X_centienergy_per_charm_charge_used_on_using_charm": ("charm_charges", False, "flat"),
+    # The declared deaths are of Persistent Minions, each counted times its Power (inferred: "modified by" the Power is a product).
+    "cast_on_minion_death_gain_1_energy_per_X_minion_relative_defensiveness_%": ("minion_deaths", False, "flat"),
     "cast_while_channelling_gain_X_energy_per_second_while_channelling": ("channelling", False, "steady"),
     "spellslinger_invocation_gain_X_centienergy_per_10ms_base_cast_time": ("cast", False, "flat"),
     "barrier_invocation_gain_1_energy_per_X_energy_shield_damage_taken_when_hit": ("energy_shield_lost", False, "steady"),
@@ -55,6 +57,7 @@ FLAT = {
     "cast_on_block_gain_X_centienergy_on_block": ("when you [Block", 100, lambda v: Fraction(v, 100)),
     "cast_on_dodge_roll_gain_X_centienergy_per_unit_travelled_while_dodge_rolling": ("per metre travelled", 100, lambda v: Fraction(v, 100)),
     "cast_on_using_charm_gain_X_centienergy_per_charm_charge_used_on_using_charm": ("per Charge used", 100, lambda v: Fraction(v, 100)),
+    "cast_on_minion_death_gain_1_energy_per_X_minion_relative_defensiveness_%": ("Gains 50 base [Energy]", 1, lambda v: Fraction(100, v)),
     "cast_while_channelling_gain_X_energy_per_second_while_channelling": ("per second while you are Channelling", 1, lambda v: Fraction(v)),
     "spellslinger_invocation_gain_X_centienergy_per_10ms_base_cast_time": ("per 0.1 seconds of base", 1, lambda v: Fraction(v, 100)),
     "barrier_invocation_gain_1_energy_per_X_energy_shield_damage_taken_when_hit": ("gain 1 [Energy] for each {0}", 1, lambda v: Fraction(1, v)),
@@ -62,7 +65,7 @@ FLAT = {
 # Meta gems whose Energy rule is read but whose socketed skills this model cannot score.
 REFUSED_GEMS = {"MetaCastCurseOnBlockPlayer": "it takes only Skills that apply a Curse (its hidden support); the model scores Spells that hit"}
 # Events no model of the build gives: their rate per second is declared (`TriggerScenario.events`, a `combat.uptime.Scenario`).
-DECLARED_EVENTS = ("block", "dodge_roll_metres", "charm_charges", "energy_shield_lost")
+DECLARED_EVENTS = ("block", "dodge_roll_metres", "charm_charges", "energy_shield_lost", "minion_deaths")
 # Events whose rate the engine derives from the build (the source's timed replay, the elemental and ailment models). A kill needs
 # a declared kill rate or one derived from the build's dps and a monster's life (`combat.uptime.Scenario`).
 DERIVED_EVENTS = {"crit", "hit", "shock", "freeze", "ignite", "cast", "channelling"}

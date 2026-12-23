@@ -9,13 +9,14 @@ What the mode does beyond turning the options on:
 
 * a skill the minimal scorer gives a number keeps one when the open skills rules do not settle it; `Score.gaps["not_covered"]` names what is missing;
 * a refusal says which kind it is (`Score.refusals`, `evaluation.refusals`);
+* `score_triggered` takes None for its snapshot: the mode holds the triggered skills, the heralds and the skills an event sets off;
 * the enemy level is the profile's when the build declares none (Leech Resistance, curse levels).
 
 See docs/specs/standard-mode.md.
 """
 from __future__ import annotations
 
-from ..catalog import kept, repeats
+from ..catalog import event_effects, kept, repeats, triggered_effects
 from . import client_score
 
 MODE = "standard/1"
@@ -58,6 +59,7 @@ HASHES = {
     "durations": "6b9afab3b4e75339853d8df3ebf4dc25a4f4940c69b6c148511660536aae613b",
     "elemental": "bc25ae4f59390f9e0a8a786a3c054da976bb7e876f775fd2f4b6153803b1eca3",
     "enemy_states": "5da83f2bea608240d5dc2422c757c911ae558fe5f911dfe8ce9ce8ecedfa4ce9",
+    "event_effects": "3e9b9e9b23be736c09975869029a9f8877ad46562f7fe61be92cf52035bf9da5",
     "flasks": "ff125346e01afc05d3b2eedd53f7cbd811c29a035d21447e0e147a01a0912d25",
     "gems": "7f210b9de7f3402b5a4e3870db0040e77b1e09c563556d9ad9ea1a51ad6b6081",
     "granted": "e6696a551809ae83a245d23aba9367c90673e15bc02a951dee9003ed9986640a",
@@ -83,9 +85,11 @@ HASHES = {
     "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
     "support_effects": "0c6b1b5919380441b52890089cff6d7507fe822dcfb374d2ccfbe4be85062080",
     "sustain": "8ce9de2130d15f6ef99e501f5ec17b4db08405f17406b6af48b5b624455cab81",
+    "triggered_effects": "8c7f1435523e8fd1c1aa193ade191770c1de1e394aed1994d6f02d278a32f2e8",
     "unique_jewels": "447f62bff4927eadb20c9d0ae11c032f41968143d60b68c6df5e34a717803b77",
     "uptime": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f",
 }
+OWN = {"repeats": repeats, "triggered_effects": triggered_effects, "event_effects": event_effects}  # snapshots the mode adds to those of `from_client`
 # Read on the way to a pinned value, kept beside the others: the stat texts the support wording is built from.
 TEXTS = ("0d1b66c89225b62f58f91bb30a200bf3145125942ff4613b7f8323b239f0ab9c", "428821e76b8c9b534aeffbd597984659d17453810b6b19f5cb41eeca5d4c838d")
 # The minimal scorer: no option, the snapshots of the records of 2e216b1 (`scripts/check_client_score.py`, records digest cdcf7014...).
@@ -108,7 +112,9 @@ def standard(install, tools, threshold=client_score.THRESHOLD, *, tree=OPTIONS["
     """The `ClientScorer` with every finished model on; its scores carry the pin ("mode", MODE)."""
     reader = reader or kept.Reader(install, (*HASHES.values(), *TEXTS), fresh=fresh)
     scorer = client_score.from_client(install, tools, HASHES, threshold, read=reader, **{**OPTIONS, "tree": tree})
-    return set_mode(scorer, repeats.load(reader(repeats.capture, install, tools), HASHES["repeats"]), {"repeats": HASHES["repeats"]})
+    own = {k: m.load(reader(m.capture, install, tools), HASHES[k]) for k, m in OWN.items()}  # read by no option of `from_client`
+    scorer.triggered = event_effects.joined(own["triggered_effects"], own["event_effects"])
+    return set_mode(scorer, own["repeats"], {k: HASHES[k] for k in own})
 
 
 def set_mode(scorer, bounds=None, pins=None):

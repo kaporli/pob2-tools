@@ -32,7 +32,7 @@ INTERVAL = ("orb_of_storms_base_bolt_frequency_ms",)  # a stat that leaves the h
 
 def test_the_mode_holds_every_option_and_every_snapshot():
     """An option or snapshot added to `from_client` and to scripts/check_scorer_options.py has to be added to the mode."""
-    assert set(modes.HASHES) == set(cs.PIN_KEYS) | set(live.SNAPSHOTS) | {"actions", "repeats"}
+    assert set(modes.HASHES) == set(cs.PIN_KEYS) | set(live.SNAPSHOTS) | {"actions"} | set(modes.OWN)
     assert set(modes.OPTIONS) == {k for keywords, _, _ in live.OPTIONS.values() for k in keywords}
     assert set(modes.MINIMAL_HASHES) == set(cs.PIN_KEYS)
     assert all(len(h) == 64 and int(h, 16) for h in (*modes.HASHES.values(), *modes.MINIMAL_HASHES.values(), *modes.TEXTS))
@@ -51,15 +51,27 @@ def started(monkeypatch):
 
 
 def test_standard_and_minimal_name_their_hashes_and_the_score_names_the_mode(started, monkeypatch):
-    monkeypatch.setattr(modes.repeats, "load", lambda snap, pin: BOUND)
+    events = {"effects": {"herald": {}}, "primary": {}, "secondary": {}}
+    for module, snap in ((modes.repeats, BOUND), (modes.triggered_effects, {"effects": {"boom": {}}}), (modes.event_effects, events)):
+        monkeypatch.setattr(module, "load", lambda _, pin, snap=snap: snap)
     s = modes.standard("game", "tools", reader=lambda capture, *a, **k: {})
     hashes, _, options = started[-1]
     assert hashes == modes.HASHES and {k: v for k, v in options.items() if k != "read"} == modes.OPTIONS
     assert s.mode == modes.MODE and dict(s.pins)["mode"] == modes.MODE and dict(s.pins)["repeats"] == modes.HASHES["repeats"]
     assert s.open_skills.keep_default and s.open_skills.repeats == BOUND
+    assert set(s.triggered["effects"]) == {"boom", "herald"} and set(modes.OWN) <= set(dict(s.pins))
     s = modes.minimal("game", "tools", {"cost": "x"}, mana=True)
     hashes, _, options = started[-1]
     assert hashes == {**modes.MINIMAL_HASHES, "cost": "x"} and options == {"mana": True} and s.mode == ""
+
+
+@pytest.mark.parametrize("name", sorted(modes.OWN))
+def test_a_snapshot_the_mode_reads_itself_is_refused_when_the_client_gives_another(started, monkeypatch, name):
+    for other in set(modes.OWN) - {name}:
+        monkeypatch.setattr(modes.OWN[other], "load", lambda snap, pin: {"effects": {}, "primary": {}, "secondary": {}})
+    snap = {"schema": modes.OWN[name].SCHEMA, "effects": {}, "skills": {}, "primary": {}, "secondary": {}}
+    with pytest.raises(ValueError, match="stale"):
+        modes.standard("game", "tools", reader=lambda capture, *a, **k: snap)
 
 
 def arguments(*argv):
@@ -266,3 +278,20 @@ def test_a_blast_that_is_not_counted_is_a_gap_that_errs_low():
     both = refusals.with_open(high, blast_score.REPEATS)
     assert both["hits_err"] == "unknown" and both["missing"][0] == "it needs a corpse" and len(both["missing"]) == 2
     assert refusals.with_open(high, None) is high
+
+
+@pytest.mark.parametrize("kind, scored", [("Triggered", True), ("Herald", True), ("Spell", False)])
+def test_a_triggered_skill_with_a_weapon_requirement_is_judged_by_its_trigger(kind, scored):
+    """The open skills rules ask when a later stat set hits; for a skill an event releases the triggered score has the answer."""
+    s = opens.opened(tags=(kind,))
+    s.open_skills.keep_default = True
+    replay = s.replay
+    replay._reqs = {k: {**v, "requirement_id": opens.MARTIAL} for k, v in replay._reqs.items()}
+    req = replace(cs.HitRequest(0, "fire", 1, "target", part=2), triggered_us=1000)
+    if scored:
+        replay._settle(s.open_skills, req)
+    else:
+        with pytest.raises(ValueError, match="when stat set 2 hits"):
+            replay._settle(s.open_skills, req)
+    with pytest.raises(ValueError, match="when stat set 2 hits"):  # used by the player
+        replay._settle(s.open_skills, replace(req, triggered_us=None))
