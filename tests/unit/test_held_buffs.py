@@ -17,7 +17,7 @@ from hit4_fixtures import NODES, conversions2, passive_snapshot  # noqa: E402
 from test_client_score import bare, build, class_with  # noqa: E402
 from test_typed_hit6 import gear2  # noqa: E402
 
-from pob2opt.catalog import held_buffs as cat  # noqa: E402
+from pob2opt.catalog import held_buffs as cat, hit_supports  # noqa: E402
 from pob2opt.combat import buffs as B, conversion, held_buffs as hb  # noqa: E402
 from pob2opt.combat.damage_replay import DamageReplay  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
@@ -307,6 +307,24 @@ def test_archon_resistance_reaches_the_defences_at_its_uptime():
     assert {t: after[t] - before[t] for t in ("fire", "cold", "lightning")} == dict.fromkeys(("fire", "cold", "lightning"), 80)  # 30 x 8 x 1/3
 
 
+def test_a_declared_archon_condition_is_refused():
+    """It would apply the granted crit and resistance at full strength next to their expected value."""
+    s = spell_scorer()
+    for words in ("for Archon Buffs", "FOR archon  buffs"):
+        got = s.score_held_buffs(spell(conditions=frozenset({words})), bare(), hb.Scenario(archon="elemental"))
+        assert got.status == "refused" and "Archon condition" in got.reasons[0]
+
+
+def test_time_of_need_can_turn_a_death_into_survival():
+    s, seen = attack_scorer(), set()
+    preset = tcs.enemy_presets.natural(tcs.monster_stats.load(*tcs.monsters()), tcs.cc.RULES, 50)
+    for n in range(1, 41):
+        enemy = cs.profile(preset, {"physical": 1}, F(n, 40), crit_chance=0, hit_rate=1)
+        got = held(s, attack("TimeOfNeedPlayer"), enemy=enemy)
+        seen.add((got.community.survival["survives"], got.survival["survives"]))
+    assert (False, True) in seen and (True, False) not in seen
+
+
 def test_the_archon_of_undeath_raises_the_declared_minion_damage():
     s = spell_scorer()
     got = held(s, spell(), hb.Scenario(archon="undeath", minion_dps=300))
@@ -443,6 +461,8 @@ def test_refusals():
     for b, scenario, why in ((spell(buffs=(B.BuffSkill("TrinityPlayer", 20, uptime=0.5),)), None, "derives"),
                              (spell(), hb.Scenario(supports=(("Nope", 1),)), "not an event support"),
                              (spell(), hb.Scenario(supports=(("SupportIceBitePlayer", 1), ("SupportIceBitePlayer", 2))), "twice"),
+                             (spell(), hb.Scenario(supports=(("SupportIceBitePlayer", 1),) * 2), "twice"),
+                             (spell(), hb.Scenario(supports=(("SupportIceBitePlayer", 1), ("SupportIceBitePlayerTwo", 1))), "twice"),
                              (spell(), hb.Scenario(supports=(("SupportIceBitePlayer", 9),)), "level 9")):
         got = s.score_held_buffs(b, bare(), scenario)
         assert got.status == "refused" and why in got.reasons[0] and got.dps is None
@@ -458,6 +478,13 @@ def test_the_result_does_not_depend_on_the_order_of_the_buffs():
     s = spell_scorer()
     names = ("TrinityPlayer", "ArchmagePlayer", "PinnacleOfPowerPlayer")
     assert held(s, spell(*names)).dps == held(s, spell(*reversed(names))).dps
+
+
+def test_a_multiplier_of_minus_100_removes_a_damage_type_and_less_is_refused():
+    ranges = {"fire": (10, 20), "cold": (3, 5)}
+    assert hit_supports.scale(ranges, set(), (), {}, more=((-100, ("fire",)),)) == {"fire": (0, 0), "cold": (3, 5)}
+    with pytest.raises(ValueError, match="invalid more multiplier"):
+        hit_supports.scale(ranges, set(), (), {}, more=((-101, ("fire",)),))
 
 
 def test_claims_are_read_by_the_model():

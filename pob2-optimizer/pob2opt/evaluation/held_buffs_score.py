@@ -8,6 +8,7 @@ buff gives the defences enters at its expected value and the survival is run onc
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
@@ -228,7 +229,7 @@ def _skill_axis(m, effect, level):
         pact = effect == "PyromanticPactPlayer"
         mana = m.max_mana * m.scenario.mana_percent // 100 if pact else m.max_mana
         double = 2 if pact and m.scenario.mana_percent >= m.snap["rules"]["high_mana_percent"] else 1
-        cost = curses._half_away(double * m.max_mana * v[1] / 10000)
+        cost = curses.half_away(double * m.max_mana * v[1] / 10000)
         m.extra_cost += cost
         gain = m.mag(double * v[0] * (mana // 100))
         return hb.Axis(effect, [(Fraction(1), [], [("DamageGainAsFire" if pact else "DamageGainAsLightning", gain)])] if gain else [],
@@ -249,7 +250,7 @@ def _skill_axis(m, effect, level):
     if effect == "TimeOfNeedPlayer":
         mods = tm.read(m.raw, frozenset(skill["types"]), False, ())
         m.consumed += [r for r in mods["consumed"] if r[1] in tm.RECOVERY]
-        every = Fraction(curses._half_away(v[0] * 100 / tm.recovery_pct(mods)), 1000)
+        every = Fraction(curses.half_away(v[0] * 100 / tm.recovery_pct(mods)), 1000)
         if every <= 0:
             raise ValueError(f"{effect}: the client states no interval")
         return hb.Axis(effect, life_per_s=v[1] / every, report={"every_s": every, "life": v[1], "life_per_s": v[1] / every})
@@ -454,12 +455,15 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
         return refuse("community score refused", *community.reasons)
     if "pools" not in probe:
         return refuse("held buffs: a build with several hands is not modelled")
+    if hb.ARCHON_CONDITION in {" ".join(str(c).lower().split()) for c in build.conditions}:
+        return refuse("held buffs: the build declares the Archon condition, and this model derives how long an Archon is held")
     built = [b for b in build.buffs if b.effect in scorer.held_buffs["skills"]]
     supports = [k for k in dict.fromkeys((*map(tuple, build.supports), *map(tuple, scenario.supports))) if k[0] in scorer.held_buffs["supports"]]
     unknown = sorted({k[0] for k in map(tuple, scenario.supports)} - {k[0] for k in supports})
     if unknown:
         return refuse(f"held buffs: not an event support of the snapshot: {unknown}")
-    if len({k[0] for k in supports}) != len(supports):
+    tiers = [re.sub(r"(Two|Three|Four|Five)$", "", k[0]) for k in supports]  # tiers of one support give the same buff
+    if len({k[0] for k in map(tuple, scenario.supports)}) != len(scenario.supports) or len(set(tiers)) != len(tiers):
         return refuse("held buffs: the same support twice")
     cache = {}
 

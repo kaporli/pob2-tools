@@ -32,8 +32,8 @@ MCP server; absolute paths; the script restarts the engine every 12 builds).
 
 The oracle checks the ailment layer on PoB's own hit: PoB gets the ailment mods on an amulet, and the engine gets PoB's pre-mitigation per-type minimum
 and maximum, crit multiplier, crit chance, hit chance and speed, the same enemy and the client snapshots. The hit itself is not compared. Per row:
-chance per hit, duration, stacks allowed, stack potential, damage per second, enemy multiplier (DoT rows: damage per second and Decay inflicted), to
-1e-9 relative.
+chance per hit, duration, stacks allowed, stack potential, the damage per second of one instance, enemy multiplier (DoT rows: damage per second and Decay inflicted), to
+1e-9 relative. 33 of 33 rows agree. The ailment's whole damage per second is recorded (`dps`, `share` = engine / PoB, 0.73 to 1.0) but need not agree.
 
 * ignite: base, magnitude, duration, chance increase, faster, fire resistance, all together; at enemy level 10 with and without an additional ignite
 * bleed: 10 percent chance, with magnitude and duration, damaging-ailment magnitude, all-ailment duration; 30 percent chance (2 instances in 8 s)
@@ -43,20 +43,21 @@ chance per hit, duration, stacks allowed, stack potential, damage per second, en
   spell damage, 25 percent chaos resistance, 20 percent increased Decay inflicted, all increases with 10 percent resistance
 * the engine's Ailment Threshold at level 82 (71303) equals PoB's
 
-Rows with more than one instance (`overlap`) agree because both sides use the same estimate of the strongest of several (spec, choice 3).
+The 4 rows with more than one instance (`overlap`) compare chance, duration and limit only: PoB counts the expected number of instances up to the
+limit, the engine the strongest of those that last (spec, choice 3), which is at most as much.
 No PoB row for bleeding "up to X times", necrotic poison, Decay consumption, Withered or damage taken over time: unit tests state those values.
 
 ## Real client run (`real-score.json`)
 
 A Witch level 90 with Fireball level 20, six allocated nodes that carry ailment stats, against the natural level 82 monster. Hit 370.6 a second (coverage 1 of 8 units).
 
-* `ignite_from_nodes`: ignite 7.70 a second added (1.58 percent chance per hit), 378.3 in all; coverage 7 of 8 (the poison magnitude node feeds an ailment
+* `ignite_from_nodes`: ignite 7.48 a second added (1.58 percent chance per hit), 378.1 in all; coverage 7 of 8 (the poison magnitude node feeds an ailment
   that is not inflicted, so it is listed in `skipped`).
 * `decay`: Contagion level 20 (DoT 93.9 and 46.95 Decay a second), Soulrend level 20 part 2 as the consumer (1778 Decay a second of capacity, 0.568 chaos
   per Decay, declared used all the time), Herald of Chayula level 18 (indicator 845, Dreamer's Wrath 1 chaos per Decay, amount consumed per hit not
   stated). Decay inflow is far below the capacity, so the consumer is busy 2.6 percent of the time and deals 26.7 a second.
 * `all_ailments_dot_withered`: declared bleed and poison chances, types that contribute and 20 percent increased damage over time, Contagion level 20, 4 Withered stacks:
-  ignite, bleed and poison all apply, DoT 135.24, 799.4 in all; coverage 8 of 8.
+  ignite, bleed and poison all apply, DoT 135.24, 739.4 in all; coverage 8 of 8.
 
 ## Decay and stacking sources (`decay-sources.json`)
 

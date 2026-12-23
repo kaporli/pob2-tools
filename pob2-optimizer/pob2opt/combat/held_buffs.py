@@ -61,6 +61,7 @@ ARCHON_EFFECT_MORE = "archon_effect_on_you_+%_final_from_passive"
 ARCHON_NO_RECOVERY = "archon_no_recovery_period"
 ARCHON_CRIT = "archon_grants_base_critical_strike_multiplier_+"
 ARCHON_RESIST = "archon_grants_all_elemental_resistance_+%"
+ARCHON_CONDITION = "for archon buffs"  # the condition the statement parser gives the crit and resistance an Archon grants
 ARCHON_BUFF = {"flame": "archon_fire", "ice": "archon_cold", "lightning": "archon_lightning", "elemental": "archon_elemental",
                "nature": "archon_nature", "undeath": "archon_undeath", "chayula": "archon_of_chayula"}
 # What gives Elemental Archon: stat -> event. The value is the chance, or 1 for a flag.

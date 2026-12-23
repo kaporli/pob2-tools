@@ -57,6 +57,12 @@ Static analysis of the client at build 27491293; the RVAs are function starts. T
 9. **Archon of Undeath** raises the minion damage the caller declares (`Scenario.minion_dps`).
 10. **Damage the Archon forbids** is a multiplier of -100 percent. The hit model refused exactly -100 before; it now accepts it.
 
+11. **Refused.** A build that declares the condition "for Archon Buffs" (the granted crit and resistance would apply twice), a declared
+    uptime, rate or count of a buff this model derives, and the same support twice, two tiers of one support included.
+
+Choices 1, 6, 8 and 10 follow the client's texts. The no-stacking of Archon buffs and choices 2 to 5, 7 and 9 are assumptions about play or
+simplifications: the client states no rule for them. Where a client number enters, it is under Executable rules.
+
 ## Events
 
 Shock, Chill, Ignite, Freeze, Electrocute and Heavy Stun come from the build's own elemental, stun and ailment scores when those snapshots are
@@ -68,6 +74,9 @@ listed with the reason and adds nothing.
 * The hit model reads none of the event supports, so they reach the score only through `Scenario.supports`. Their stats count as partial.
 * The extra Mana cost of Archmage and Pyromantic Pact is reported (`mana`) and raises the rate of a buff gained by spending Mana. The score
   has no Mana limit. These two stats count as partial.
+* More maximum Mana, or a lower Mana cost, can lower this score. Arcane Surge and one Elemental Archon count the Mana spent against the
+  maximum, so both then come later (`mana` rows in the evidence). No other helpful stat of the sweeps lowers it.
+* Only Elemental Archon and the Archon of Chayula have a source this model derives. The other kinds are declared (`Scenario.archon`).
 * `HeldBuffScore.not_modelled` lists the parts that are not read: ailment bonuses of the Archon buffs, Pinnacle of Power and the Unbound buff,
   the tornado of the Archon of Chayula, Culling Strike of Attrition, the skills Wind Dancer and Arctic Tomb trigger.
 * `buff_time_passed_+%_only_buff_category` is not read for Onslaught, flasks and other timed buffs: partial.

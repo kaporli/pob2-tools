@@ -9,6 +9,7 @@ Archon or a held buff. Fails when a refused case is not expected or when a helpf
 import argparse
 import json
 import sys
+from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -21,6 +22,10 @@ from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
 STAFF = "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaff3Endgame"
+ARMOUR = "Metadata/Items/Armours/BodyArmours/FourBodyStrDex9"
+# Passives (graph ids) that hold an Archon stat, and the Mana one that gives Elemental Archon.
+NODES = {"duration": 5695, "recovery": 17061, "effect": 50535, "no recovery": 26214, "crit": 11428, "resistance": 41394}
+MANA_NODE = 27434
 STEPS = (0, 10, 25, 50, 100, 200, 400)
 SWEEPS = {hb.ARCHON_DURATION: "archon", hb.ARCHON_EFFECT: "archon", hb.ARCHON_EFFECT_MORE: "archon", hb.EXPIRE_DELAY: "archon",
           hb.ARCHON_CRIT: "archon", "skill_effect_duration_+%": "used", "buff_duration_+%": "used", "base_cooldown_speed_+%": "used",
@@ -42,6 +47,7 @@ def summary(out):
     d = out.as_dict()
     return {"status": out.status, "dps": float(out.dps), "community_dps": float(out.community.dps), "using_share": float(out.using_share),
             "buffs": d["buffs"], "mana": d["mana"], "minion_dps": d["minion_dps"], "ehp": d["survival"]["ehp"],
+            **{k: d["survival"].get(k) for k in ("armour", "evasion", "survives", "resistances")},
             "held_buffs": d["survival"].get("held_buffs"), "states": len(out.states)}
 
 
@@ -80,6 +86,27 @@ def rows_of(sc):
         case(f"arc archon {kind}", arc(), hb.Scenario(archon=kind, minion_dps=1000))
     for sid in held_catalog.SUPPORTS + ("SupportArbitersIgnitionPlayer",):
         case(f"arc {sid}", arc(), hb.Scenario(supports=((sid, 1),), events=(("kill_ignited", F(1, 2)), ("cull_shocked", F(1, 10)))))
+    elemental = hb.Scenario(archon="elemental")
+    for name, node in NODES.items():  # allocated passives, not scenario rows: the stat has to be read from the build and move something
+        got = case(f"arc archon node {name}", arc(nodes=(node,)), elemental)
+        plain = sc.score_held_buffs(arc(), enemy, elemental)
+        if got.status == "scored" and (not any(str(r[0]) == f"passive:{node}" for r in got.consumed)
+                                       or (got.dps, got.survival["resistances"]) == (plain.dps, plain.survival["resistances"])):
+            wrong.append(f"arc archon node {name}")
+    case("arc mana node", arc(nodes=(MANA_NODE,)))
+    worn = ({"slot": "Body Armour", "base_id": ARMOUR, "mods": [], "quality": 0},)
+    bare = case("arc armour", arc(items=worn))
+    for effect in ("WindDancerPlayer", "ArcticTombPlayer", "ChargeRegulationPlayer", "TimeOfNeedPlayer"):
+        got = case(f"arc armour {effect}", arc((effect,), items=worn))
+        if got.status == "scored" and got.survival == bare.survival:
+            wrong.append(f"arc armour {effect}")
+    # More Mana or a lower cost gains these later: the client counts Mana spent against the maximum. Reported, not judged.
+    for name, build in (("mana node", arc(nodes=(MANA_NODE,))), ("arcane surge", arc())):
+        surge = () if build.nodes else ((hb.SURGE, 1),)
+        out[f"mana maximum: {name}"] = [float(sc.score_held_buffs(replace(build, extra_defence_rows=(
+            hb.row("sweep", "", "Mana", "BASE", n),) if n else ()), enemy, hb.Scenario(supports=surge)).dps) for n in (0, 200, 1000, 5000)]
+        out[f"mana cost: {name}"] = [float(sc.score_held_buffs(build, enemy, hb.Scenario(supports=surge, stats=(
+            ("sweep", "base_mana_cost_-%", n),) if n else ())).dps) for n in (0, 25, 50, 90)]
     for stat, group in SWEEPS.items():
         for base, build, extra in ((("elemental archon", arc(), {"archon": "elemental", "minion_dps": 0}),) if group == "archon" else
                                    ((e, arc((e,)), {}) for e in ("PinnacleOfPowerPlayer", "BlessingOfLunarisPlayer", "UnboundAvatarPlayer"))):

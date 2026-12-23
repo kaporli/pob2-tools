@@ -21,3 +21,9 @@ The builds have no gear or passives besides the quarterstaff, so read the number
 | Unbound Avatar | 305.2 | the bare build almost never gives an ailment |
 
 Tempest Flurry deals 121.3 alone and 195.7 with Charged Staff.
+
+Rows named `node` allocate a real passive, with no scenario stat: each one is read from the build and moves the damage or the resistances. Rows
+named `armour` wear one armour and evasion body armour (230 armour, 215 evasion): Wind Dancer gives 221 evasion, Arctic Tomb 239 armour, Charge
+Regulation 276 and 258. Time of Need gives 77.5 Life per second, too little to survive this enemy; the unit test holds a case it does survive.
+
+The four `mana` rows add maximum Mana or lower the cost. They fall: both effects count the Mana spent against the maximum.

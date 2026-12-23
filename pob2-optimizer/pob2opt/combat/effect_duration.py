@@ -24,12 +24,12 @@ def terms(rows, types=(), counts=None, extra=()):
     player's attributes, tribute and charges (`curses.COUNTS`); a term whose count is missing is left to `unread`. extra: the increases of
     the skill's own kind."""
     counts = counts or {}
-    added, used = curses._per(rows, "B", counts)
+    added, used = curses.per_count(rows, "B", counts)
     inc, got = curses.total(rows, (*INC, *extra, *((CHAOS,) if "Chaos" in types else ())))
     used += got
-    more, got = curses._per(rows, "V", counts)
+    more, got = curses.per_count(rows, "V", counts)
     used += got
-    final = curses._product(rows, FINAL, used)
+    final = curses.product(rows, FINAL, used)
     return added, max(inc + more, curses.V_FLOOR), final, used
 
 
@@ -49,7 +49,7 @@ def unread(rows, types=(), counts=None):
 
 def milliseconds(base, added, increased, *finals):
     """(base + added) x (100 + increased) / 100 x each (100 + final) / 100 in single precision, rounded half away from zero."""
-    x = curses._f32(base + added) * curses._factor(increased)
+    x = curses.f32(base + added) * curses.factor(increased)
     for f in finals:
-        x = curses._f32(x) * curses._factor(f)
-    return curses._half_away(x)
+        x = curses.f32(x) * curses.factor(f)
+    return curses.half_away(x)

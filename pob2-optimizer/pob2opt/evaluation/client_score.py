@@ -17,7 +17,9 @@ from fractions import Fraction
 from ..catalog import armour_bases, class_base, client_constants, gear, implicits, monster_stats
 from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
+from ..catalog import dot_rules as dot_rules_catalog
 from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers
+from ..combat import client_rules, dot_damage
 from ..combat import flasks as flask_module, item_requirements
 from ..combat import stun as stun_module
 from ..combat.damage_replay import DamageReplay, HitRequest
@@ -89,6 +91,7 @@ class Build:
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
     extra_gain: tuple = ()  # #368 (`score_warcry`): ((conversion row name, percent), ...) gain-as rows of the hit, as a buff's gain joins it
     extra_defence_rows: tuple = ()  # #351 (`score_held_buffs`): extra modifier rows for the defences (`defences(extra_rows=)`)
+    cost_pct: object = 100  # #378 (`score_debuffs`): cost multiplier (percent) of supports another model reads; 100 changes nothing
 
 
 @dataclass(frozen=True)
@@ -427,6 +430,7 @@ def coverage_of(hit_lists, defence_lists, reward_ignored, defence_read=False):
     unapplied += [(s, st, "", 0, why) for s, st, why in sorted(reward_ignored)]
     all_refused = sorted({tuple(r) for r in list(refused) + list(d_refused)})
     all_partial = sorted({(s, tuple(st)) for s, st in list(partial) + list(d_partial)})
+    all_refused, all_partial = client_rules.settle(applied, all_refused, all_partial)  # #388: read by the other consumer
     unread = _unread(all_refused, all_partial)
     if defence_read:
         unread = {(src, st) for src, st in unread if not (
@@ -542,11 +546,34 @@ class ClientScorer:
     skill_geometry = None  # #361 (opt-in): the catalog.skill_geometry/4 snapshot, set with it (hash "skill_geometry")
     movement = None  # #370 (opt-in): the catalog.movement/1 snapshot, set by `from_client` for a "movement" hash
 
+    minion_model = None  # #330 (opt-in): the catalog.minion_model/2 snapshot, set by `from_client` for a "minion_model" hash
+
+    def score_minions(self, build: Build, enemy: EnemyProfile, scenario):
+        """The score of the build's minions with its own hit (#330, opt-in; needs the minions, minion_model, ailments, elemental and stun
+        snapshots). `scenario` is an `evaluation.minion_score.Scenario`. See `evaluation.minion_score`."""
+        from . import minion_score
+        return minion_score.score_minions(self, build, enemy, scenario)
+
     def score_dreamers_wrath(self, build: Build, enemy: EnemyProfile, scenario):
         """The rotation of the build's main attack and Dreamer's Wrath, with the explosion of the Herald of Chayula (#338, opt-in; needs the
         Dreamer's Wrath, granted skills, ailments and skill_dot snapshots and a links2 scorer). See `evaluation.dreamers_wrath_score`."""
         from . import dreamers_wrath_score
         return dreamers_wrath_score.score_dreamers_wrath(self, build, enemy, scenario)
+
+    dot_rules = None  # #315 (opt-in): the catalog.dot_rules/1 snapshot, set by `from_client` for a "dot_rules" hash
+
+    def score_dot(self, build: Build, enemy: EnemyProfile, scenario):
+        """The hit, its ailments, Withered, Decay and damage over time with the full stat vocabulary (#315). See `evaluation.dot_score`."""
+        from . import dot_score
+        return dot_score.score_dot(self, build, enemy, scenario)
+
+    debuffs = None  # #378 (opt-in): the catalog.debuffs/1 snapshot, set by `from_client` for a "debuffs" hash
+
+    def score_debuffs(self, build: Build, enemy: EnemyProfile, scenario=None):
+        """The score of `build` with the Armour Break, Exposure and other debuffs its hits put on the enemy (#378, opt-in; needs the
+        debuffs snapshot). See `evaluation.debuff_score`."""
+        from . import debuff_score
+        return debuff_score.score_debuffs(self, build, enemy, scenario)
 
     def score_deployed(self, build: Build, enemy: EnemyProfile, scenario=None):
         """The score of a totem, ballista or trap skill (#333, opt-in; needs the deployables snapshot): `build.skill` is the deployer's
@@ -560,7 +587,7 @@ class ClientScorer:
         from . import banner_score
         return banner_score.score_banner(self, build, enemy, banner, scenario)
 
-    curse_warcry = None  # #368 (opt-in): the catalog.curse_warcry/1 snapshot, set by `from_client` for a "curse_warcry" hash
+    curse_warcry = None  # #368 (opt-in): the catalog.curse_warcry/3 snapshot, set by `from_client` for a "curse_warcry" hash
 
     def score_curses(self, build: Build, enemy: EnemyProfile, scenario=None):
         """The score of `build` with the duration, activation delay, casting time and uptime of its curses and their enemy effects (#368, opt-in;
@@ -582,10 +609,28 @@ class ClientScorer:
         from . import held_buffs_score
         return held_buffs_score.score_held_buffs(self, build, enemy, scenario)
 
+    def score_mark(self, build: Build, enemy: EnemyProfile, scenario):
+        """The score of `build` with a mark it keeps on the target (#368, opt-in; needs the curse and warcry snapshot). See `evaluation.mark_score`."""
+        from . import mark_score
+        return mark_score.score_mark(self, build, enemy, scenario)
+
+    def score_cursed(self, build: Build, enemy: EnemyProfile, scenario):
+        """The score of `build` under curses on the player (#368, opt-in; needs the curse and warcry snapshot). See `evaluation.self_curse_score`."""
+        from . import self_curse_score
+        return self_curse_score.score_cursed(self, build, enemy, scenario)
+
     def score_eclipse(self, build: Build, enemy: EnemyProfile, scenario):
         """The score of `build` weighted by its Eclipse uptime (#311, opt-in; needs the darkness snapshot). See `evaluation.eclipse_score`."""
         from . import eclipse_score
         return eclipse_score.score_eclipse(self, build, enemy, scenario)
+
+    resources = None  # #375 (opt-in): the catalog.resources/1 snapshot, set by `from_client` for a "resources" hash
+
+    def score_resources(self, build: Build, enemy: EnemyProfile, scenario):
+        """The score of `build` with Glory, Combo, Infusions or Darkness modelled (#375, opt-in; needs the resources snapshot; a skill
+        that is a buff also the buffs one). See `evaluation.resource_score`."""
+        from . import resource_score
+        return resource_score.score_resources(self, build, enemy, scenario)
 
     def score_movement(self, build: Build, enemy: EnemyProfile, scenario):
         """The damage of `build` over a declared route, with the time it takes to move (#370, opt-in; needs the movement, uptime and
@@ -884,8 +929,13 @@ class ClientScorer:
             attack = "Attack" in self.replay.skill_tags(build.skill)
             landed = sum(p * o.charges["strikes"] * float(o.hit_pct) / 100 for p, o in zip(used, scored)) / cycle
             declared = scenario.counts.get("rage")
+            rage_facts = rage_module.facts_of(self.replay, self.weapons, build, scenario, stats, 1.0 / cycle)
+            refused = rage_module.refusal(stats, rage_facts)
+            if refused:
+                return UptimeScore(community, None, (), {}, (), (refused,), 0)
             rs = rage_module.state(stats, snap, landed, float(enemy.hit.hit_rate or 0) if scenario.enemy_hits else 0.0, attack,
-                                   probe["melee"], axe, None if declared is None else declared[0])
+                                   probe["melee"], axe, None if declared is None else declared[0],
+                                   rage_facts)
             effect = attack and not rs.druidic and rs.basis in ("sources", "declared")
             if effect:
                 weighted *= rs.expected_multiplier()
@@ -975,8 +1025,13 @@ class ClientScorer:
             from ..combat import rage as rage_module
             axe = weapon is not None and weapon["class_id"] in ("One Hand Axe", "Two Hand Axe")
             declared = scenario.counts.get("rage")
+            rage_facts = rage_module.facts_of(self.replay, self.weapons, build, scenario, stats, float(base.rate))
+            refused = rage_module.refusal(stats, rage_facts)
+            if refused:
+                return UptimeScore(community, None, (), {}, (), (refused,), 0)
             rage_state = rage_module.state(stats, snap, rates["hit"].events, rates.get("hit_taken", up.NONE).events, attack,
-                                           probe["melee"], axe, None if declared is None else declared[0])
+                                           probe["melee"], axe, None if declared is None else declared[0],
+                                           rage_facts)
             states["rage"] = rage_state
         known = {}
         # Matching is verbatim: a counted row asks for the game's wording ("per Frenzy Charge") or, from a v3 support, its stat id words.
@@ -1310,8 +1365,8 @@ class ClientScorer:
     def score_ailments(self, build: Build, enemy: EnemyProfile, scenario) -> "AilmentScore":
         """The community score of `build` with its ailments and damage over time added (#315, opt-in; needs the ailments snapshot).
 
-        Ignite, bleed and poison come from the hit of the skill and the ailment stats of the build's nodes and items
-        (`combat.ailments`); `scenario.dot_skills` adds the own damage over time of skills (needs the skill_dot snapshot). The sum is
+        Ignite, bleed and poison come from the hit of the skill and the ailment stats of the build's nodes, items and jewels
+        (`combat.ailments`); those of its supports are not read, and `skipped` and `not_modelled` name them; `scenario.dot_skills` adds the own damage over time of skills (needs the skill_dot snapshot). The sum is
         reported as `dps`; `community.dps` stays the hit alone, and `score()` and every digest are unchanged. A refused community score
         refuses this one."""
         snap = self.ailments
@@ -1327,8 +1382,7 @@ class ClientScorer:
         ranges, crit_mult, crit_pct, hit_pct, rate = probe["ailment_hit"]
         hit = ailments_module.HitInput(tuple(ranges), Fraction(crit_mult), Fraction(crit_pct) / 100, Fraction(hit_pct, 100), Fraction(rate))
         tags = self.replay.skill_tags(build.skill)
-        opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
-        raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
+        raw = self.raw_stats(build)
         own = self.skill_dot.get((build.skill, build.skill_level, build.part)) if self.skill_dot else None
         rows = list(raw) + [tuple(r) for r in scenario.stats]
         if own:  # the ailment stats of the skill's own stat set
@@ -1363,6 +1417,16 @@ class ClientScorer:
         consumed, skipped = ailments_module.used(inp, applied, bool(dots))
         cov, moved = self._coverage_with_ailments(community, consumed)
         not_modelled = tuple(dec["notes"]) if dec else ()
+        given = {(r[0], r[1]) for r in rows}
+        # Damage modifiers of hits reach the damage over time of a skill too, which only `scenario.dot_skills` adds.
+        known = set(dot_rules_catalog.VOCAB) | set(dot_damage.TERM) if dots else set(dot_rules_catalog.VOCAB) - set(dot_rules_catalog.HIT_MORE)
+        unread = [(f"support:{eid}", stat, None, "a support's stat: read by score_dot only") for eid, level in build.supports
+                  for stat in self.replay.support_stats(eid, level) if stat in known and (f"support:{eid}", stat) not in given]
+        if dots:
+            skipped += [(*r, "a damage modifier with a condition: read by score_dot only") for r in rows if r[1] in dot_damage.TERM and r[2]]
+        if unread:
+            skipped += unread
+            not_modelled += ("Ailment and damage over time stats of supports are not read here: " + ", ".join(f"{s[8:]} {st}" for s, st, *_ in unread),)
         out = AilmentScore(community, "scored", community.dps + ailment_dps + dot_dps + decay_dps, community.dps, ailment_dps, dot_dps,
                            res, tuple(dots), tuple(consumed), tuple(skipped), moved, cov, cov >= self.threshold, not_modelled, (), rule,
                            decay=dec, decay_dps=decay_dps)
@@ -1764,7 +1828,7 @@ class ClientScorer:
                              enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
                              distance=build.distance, hand=hand, buffs=buffs, extra_increased=build.extra_increased, extra_more=build.extra_more,
                              speed_pct=build.speed_pct, extra_rows=build.extra_rows,
-                             recovery_pct=build.recovery_pct, stored_add=build.stored_add,
+                             recovery_pct=build.recovery_pct, stored_add=build.stored_add, cost_pct=build.cost_pct,
                              neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
                                                     if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
 
@@ -1895,7 +1959,7 @@ class ClientScorer:
         flags = d.get("keystones", {}).get("flags", ())
         # Mind Over Matter (#280, engine model choice): all damage left after energy shield is taken from Mana before Life.
         mom = "damage_from_mana_first" in flags
-        extra = d["mitigation"]["fields"] if defence else {}
+        extra = {**(d["mitigation"]["fields"] if defence else {}), **d.get("rolls", {})}
         pools = incoming.mitigated(
             incoming.Defences(life_pool, d["EnergyShield"], d["Armour"], d["Evasion"], resistances,
                               d.get("armour_elemental", 0), mana=d["Mana"] if mom else 0, mana_share=100 if mom else 0), **extra)
@@ -1920,6 +1984,8 @@ class ClientScorer:
                     "evasion": d["Evasion"], "resistances": resistances, "ehp": _sig(s.ehp), "hits": _sig(s.hits),
                     "total_hits": _sig(s.total_hits), "time_to_death": _sig(s.time_to_death), "survives": not s.dies_before,
                     "window_s": enemy.window_s}
+        if d.get("rolls"):  # #388: the evade cap and extra rolls, so a replay of these pools (evaluation.workloads) meets the same chance
+            survival["rolls"] = dict(d["rolls"])
         if flask_rep is not None:
             # #332: the hits-to-die search becomes a timeline with the average flask recovery (the same answer with none).
             rates = flask_rep["rates"]
@@ -1967,9 +2033,9 @@ class ClientScorer:
                 survival["recovery"]["mana_sustain"] = {"gain_per_s": _sig(gain), "cost_per_s": cost,
                                                         "ratio": None if not cost else _sig(gain / cost), "sustains": gain >= cost}
         if probe is not None:
-            probe.update(crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill), breakdown=b, strikes=bound.strikes, bound=bound, flags=flags, rate=rate,
+            probe.update(request=request, crit_pct=float(b.crit_pct), melee="Melee" in self.replay.skill_tags(build.skill), breakdown=b, strikes=bound.strikes, bound=bound, flags=flags, rate=rate,
                          totals={**{k: d[k] for k in ("Life", "Mana", "EnergyShield", "Spirit", "Armour", "Evasion")}, **d["attributes"]},
-                         resist={name: v["capped"] for name, v in d["resistances"].items()},
+                         resist={name: v["capped"] for name, v in d["resistances"].items()}, resistances=d["resistances"],
                          survival=survival,
                          ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes),
                          pools=pools, enemy_hit=hit, spirit=free_spirit)
@@ -2175,9 +2241,12 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("socketables",) if "socketables" in hashes else ()) + (("item_properties",) if "item_properties" in hashes else ())
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()))
-    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras") if k in hashes)  # #338, #351, #361, opt-in pins
+    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras", "dot_rules") if k in hashes)  # #315, #338, #351, #361, opt-in pins
+    extra += (("minion_model",) if "minion_model" in hashes else ())  # #330, opt-in
+    extra += ("resources",) if "resources" in hashes else ()  # #375, opt-in pin
     extra += ("curse_warcry",) if "curse_warcry" in hashes else ()  # #368, opt-in pin
     extra += ("held_buffs",) if "held_buffs" in hashes else ()  # #351, opt-in pin
+    extra += ("debuffs",) if "debuffs" in hashes else ()  # #378, opt-in pin
     extra += ("movement",) if "movement" in hashes else ()  # #370, opt-in pin
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
@@ -2196,6 +2265,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "dreamers_wrath" in hashes:  # #338, opt-in: the explosion of the Herald of Chayula and the rules of Consume (`score_dreamers_wrath`)
         from ..catalog import dreamers_wrath as dw_catalog
         scorer.dreamers_wrath = dw_catalog.load(dw_catalog.capture(install, tools), hashes["dreamers_wrath"])
+    if "dot_rules" in hashes:  # #315, opt-in: the full ailment and damage over time vocabulary (`score_dot`)
+        from ..catalog import dot_rules
+        scorer.dot_rules = dot_rules.load(dot_rules.capture(install, tools), hashes["dot_rules"])
     if "granted" in hashes:
         from ..catalog import granted_skills
         scorer.granted = granted_skills.load(granted_skills.capture(install, tools), hashes["granted"])
@@ -2206,6 +2278,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
             raise ValueError("the delivery model also needs the skill geometry /4 hash (hashes['skill_geometry'])")
         scorer.delivery = delivery_catalog.load(delivery_catalog.capture(install, tools), hashes["delivery"])
         scorer.skill_geometry = skill_geometry.load(skill_geometry.capture(install, tools, 4), hashes["skill_geometry"])
+    if "resources" in hashes:  # #375, opt-in: Glory, Combo, Infusions and Darkness (`score_resources`)
+        from ..catalog import resources as resources_catalog
+        scorer.resources = resources_catalog.load(resources_catalog.capture(install, tools), hashes["resources"])
     if "movement" in hashes:  # #370, opt-in: movement speed and travel over a declared route (`score_movement`)
         from ..catalog import movement as movement_catalog
         if not {"uptime", "conditions"} <= set(hashes):
@@ -2217,6 +2292,11 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "minions" in hashes:  # #351, opt-in: the minion model's count of minions for minion skills that reserve Spirit
         from ..catalog import minion_stats
         scorer.minions = minion_stats.load(minion_stats.capture(install, tools), hashes["minions"])
+    if "minion_model" in hashes:  # #330, opt-in: the score of the minions (`score_minions`)
+        from ..catalog import minion_model
+        if any(k not in hashes for k in ("minions", "ailments", "elemental", "stun")):
+            raise ValueError("the minion score also needs the minions, ailments, elemental and stun hashes")
+        scorer.minion_model = minion_model.load(minion_model.capture(install, tools), hashes["minion_model"])
     if "spirit" in hashes:  # #351, opt-in: the Spirit pool, reservation and legality (`Build.reservations`, persistent buffs)
         from ..catalog import spirit_reservation
         scorer.spirit = spirit_reservation.load(spirit_reservation.capture(install, tools), hashes["spirit"])
@@ -2232,6 +2312,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "held_buffs" in hashes:  # #351, opt-in: Archon buffs, timed and staged buffs (`score_held_buffs`)
         from ..catalog import held_buffs
         scorer.held_buffs = held_buffs.load(held_buffs.capture(install, tools), hashes["held_buffs"])
+    if "debuffs" in hashes:  # #378, opt-in: Armour Break, Exposure and other debuffs on the enemy (`score_debuffs`)
+        from ..catalog import debuffs as debuffs_catalog
+        scorer.debuffs = debuffs_catalog.load(debuffs_catalog.capture(install, tools), hashes["debuffs"])
     if "elemental" in hashes:  # #344, opt-in: shock, chill, freeze and electrocute (`score_elemental`)
         from ..catalog import elemental_ailments
         scorer.elemental = elemental_ailments.load(elemental_ailments.capture(install, tools), hashes["elemental"])

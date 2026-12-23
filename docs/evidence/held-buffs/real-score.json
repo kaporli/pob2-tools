@@ -1,18 +1,36 @@
 {
  "rows": {
   "arc": {
+   "armour": 0,
    "buffs": [],
    "community_dps": 305.2,
    "dps": 305.2,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc ArchmagePlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "ArchmagePlayer",
@@ -24,6 +42,7 @@
    "community_dps": 305.2,
    "dps": 354.032,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {
     "cost_per_second": "1080/11",
@@ -31,11 +50,27 @@
     "extra_base_cost": 27
    },
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc ArchonOfChayulaPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "ArchonOfChayulaPlayer",
@@ -45,14 +80,31 @@
    "community_dps": 305.2,
    "dps": 305.2,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc ArcticTombPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "ArcticTombPlayer",
@@ -63,14 +115,31 @@
    "community_dps": 305.2,
    "dps": 305.2,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc AttritionPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "AttritionPlayer",
@@ -80,14 +149,31 @@
    "community_dps": 305.2,
    "dps": 311.304,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc BlessingOfLunarisPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "BlessingOfLunarisPlayer",
@@ -100,14 +186,31 @@
    "community_dps": 305.2,
    "dps": 366.7741,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.05
   },
   "arc ChargeRegulationPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "ChargeRegulationPlayer",
@@ -122,14 +225,31 @@
    "community_dps": 305.2,
    "dps": 372.18429849519134,
    "ehp": 879.485680888,
+   "evasion": 8,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc ChargedStaffPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "ChargedStaffPlayer",
@@ -143,14 +263,31 @@
    "community_dps": 305.2,
    "dps": 305.2,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc ElementalConfluxPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "ElementalConfluxPlayer",
@@ -161,14 +298,31 @@
    "community_dps": 305.2,
    "dps": 365.22266666666667,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 3,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc PinnacleOfPowerPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "PinnacleOfPowerPlayer",
@@ -181,14 +335,31 @@
    "community_dps": 305.2,
    "dps": 442.54,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc PyromanticPactPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "PyromanticPactPlayer",
@@ -200,6 +371,7 @@
    "community_dps": 305.2,
    "dps": 402.864,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {
     "cost_per_second": "1350/11",
@@ -207,11 +379,27 @@
     "extra_base_cost": 54
    },
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc ShockAndAwePlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "ShockAndAwePlayer",
@@ -225,14 +413,31 @@
    "community_dps": 305.2,
    "dps": 305.2,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc SupportArbitersIgnitionPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "archon:elemental",
@@ -242,14 +447,31 @@
    "community_dps": 305.2,
    "dps": 305.2,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc SupportArcaneSurgePlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "SupportArcaneSurgePlayer",
@@ -260,14 +482,31 @@
    "community_dps": 305.2,
    "dps": 350.9799042782079,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc SupportCombustionPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "basis": "declared",
@@ -281,14 +520,31 @@
    "community_dps": 305.2,
    "dps": 305.2,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc SupportIceBitePlayer": {
+   "armour": 0,
    "buffs": [
     {
      "basis": "",
@@ -303,14 +559,31 @@
    "community_dps": 305.2,
    "dps": 305.2,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc SupportIceBitePlayerTwo": {
+   "armour": 0,
    "buffs": [
     {
      "basis": "",
@@ -325,14 +598,31 @@
    "community_dps": 305.2,
    "dps": 305.2,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc SupportInnervatePlayer": {
+   "armour": 0,
    "buffs": [
     {
      "basis": "elemental ailment model",
@@ -346,14 +636,31 @@
    "community_dps": 305.2,
    "dps": 305.607384980247,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc SupportOverpoweringFuryPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "basis": "stun model",
@@ -367,14 +674,31 @@
    "community_dps": 305.2,
    "dps": 305.2118566111317,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc SupportPracticalMagicPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "basis": "stun model",
@@ -388,14 +712,31 @@
    "community_dps": 305.2,
    "dps": 305.24552938674566,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc SupportPracticalMagicPlayerTwo": {
+   "armour": 0,
    "buffs": [
     {
      "basis": "stun model",
@@ -409,14 +750,31 @@
    "community_dps": 305.2,
    "dps": 305.3214116979884,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc SupportThrillOfTheKillPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "basis": "declared",
@@ -430,14 +788,31 @@
    "community_dps": 305.2,
    "dps": 366.24,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc SupportThrillOfTheKillPlayerTwo": {
+   "armour": 0,
    "buffs": [
     {
      "basis": "declared",
@@ -451,14 +826,31 @@
    "community_dps": 305.2,
    "dps": 366.24,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc TimeOfNeedPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "TimeOfNeedPlayer",
@@ -470,6 +862,7 @@
    "community_dps": 305.2,
    "dps": 305.2,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": {
     "died_at_s": 1.4,
     "life_left": 0.0,
@@ -477,11 +870,27 @@
    },
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc TrinityPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "TrinityPlayer",
@@ -495,14 +904,31 @@
    "community_dps": 305.2,
    "dps": 360.136,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc UnboundAvatarPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "UnboundAvatarPlayer",
@@ -515,14 +941,31 @@
    "community_dps": 305.2,
    "dps": 305.2161644323342,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc WindDancerPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "WindDancerPlayer",
@@ -533,14 +976,31 @@
    "community_dps": 305.2,
    "dps": 305.2,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc archon elemental": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "archon:elemental",
@@ -555,14 +1015,31 @@
    "community_dps": 305.2,
    "dps": 330.6333333333333,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": "1000",
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc archon flame": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "archon:flame",
@@ -577,14 +1054,31 @@
    "community_dps": 305.2,
    "dps": 330.6333333333333,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": "1000",
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc archon ice": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "archon:ice",
@@ -599,14 +1093,31 @@
    "community_dps": 305.2,
    "dps": 330.6333333333333,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": "1000",
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc archon lightning": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "archon:lightning",
@@ -621,14 +1132,31 @@
    "community_dps": 305.2,
    "dps": 330.6333333333333,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": "1000",
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc archon nature": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "archon:nature",
@@ -643,14 +1171,265 @@
    "community_dps": 305.2,
    "dps": 305.2,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": "1000",
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
+  "arc archon node crit": {
+   "armour": 0,
+   "buffs": [
+    {
+     "buff": "archon:elemental",
+     "duration_s": "10",
+     "percent": 29,
+     "recovery_s": "200/7",
+     "source": "declared",
+     "uptime": "7/27",
+     "wait_s": "0"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 331.0963185185185,
+   "ehp": 879.485680888,
+   "evasion": 7,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 2,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
+  "arc archon node duration": {
+   "armour": 0,
+   "buffs": [
+    {
+     "buff": "archon:elemental",
+     "duration_s": "23/2",
+     "percent": 25,
+     "recovery_s": "20",
+     "source": "declared",
+     "uptime": "23/63",
+     "wait_s": "0"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 333.05555555555554,
+   "ehp": 879.485680888,
+   "evasion": 7,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 2,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
+  "arc archon node effect": {
+   "armour": 0,
+   "buffs": [
+    {
+     "buff": "archon:elemental",
+     "duration_s": "10",
+     "percent": 29,
+     "recovery_s": "20",
+     "source": "declared",
+     "uptime": "1/3",
+     "wait_s": "0"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 334.7026666666667,
+   "ehp": 879.485680888,
+   "evasion": 7,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 2,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
+  "arc archon node no recovery": {
+   "armour": 0,
+   "buffs": [
+    {
+     "buff": "archon:elemental",
+     "duration_s": "10",
+     "percent": 9,
+     "recovery_s": "0",
+     "source": "declared",
+     "uptime": "1",
+     "wait_s": "0"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 332.668,
+   "ehp": 879.485680888,
+   "evasion": 7,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 1,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
+  "arc archon node recovery": {
+   "armour": 0,
+   "buffs": [
+    {
+     "buff": "archon:elemental",
+     "duration_s": "10",
+     "percent": 25,
+     "recovery_s": "200/11",
+     "source": "declared",
+     "uptime": "11/31",
+     "wait_s": "0"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 332.2741935483871,
+   "ehp": 879.485680888,
+   "evasion": 7,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 2,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
+  "arc archon node resistance": {
+   "armour": 0,
+   "buffs": [
+    {
+     "buff": "archon:elemental",
+     "duration_s": "10",
+     "percent": 25,
+     "recovery_s": "20",
+     "source": "declared",
+     "uptime": "1/3",
+     "wait_s": "0"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 330.6333333333333,
+   "ehp": 911.944730622,
+   "evasion": 7,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -43
+    ],
+    [
+     "cold",
+     -43
+    ],
+    [
+     "lightning",
+     -43
+    ]
+   ],
+   "states": 2,
+   "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "arc archon undeath": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "archon:undeath",
@@ -665,26 +1444,301 @@
    "community_dps": 305.2,
    "dps": 305.2,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": "3250/3",
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
+  "arc armour": {
+   "armour": 230,
+   "buffs": [],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 914.754442048,
+   "evasion": 215,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 1,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
+  "arc armour ArcticTombPlayer": {
+   "armour": 239,
+   "buffs": [
+    {
+     "buff": "ArcticTombPlayer",
+     "mean_stages": "420091754457/1000000000000",
+     "more": 4
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 916.33706219,
+   "evasion": 215,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 1,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
+  "arc armour ChargeRegulationPlayer": {
+   "armour": 276,
+   "buffs": [
+    {
+     "buff": "ChargeRegulationPlayer",
+     "charges": {
+      "endurance": 3,
+      "frenzy": 3,
+      "power": 3
+     },
+     "uptime": 1
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 372.18429849519134,
+   "ehp": 927.525427329,
+   "evasion": 258,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 1,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
+  "arc armour TimeOfNeedPlayer": {
+   "armour": 230,
+   "buffs": [
+    {
+     "buff": "TimeOfNeedPlayer",
+     "every_s": "81/10",
+     "life": 628,
+     "life_per_s": "6280/81"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 914.754442048,
+   "evasion": 215,
+   "held_buffs": {
+    "died_at_s": 1.42857142857,
+    "life_left": 0.0,
+    "life_per_s": 77.5308641975
+   },
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 1,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
+  "arc armour WindDancerPlayer": {
+   "armour": 230,
+   "buffs": [
+    {
+     "buff": "WindDancerPlayer",
+     "mean_stages": "130488466783/500000000000",
+     "more": 3
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 914.754442048,
+   "evasion": 221,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 1,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
+  "arc mana node": {
+   "armour": 0,
+   "buffs": [
+    {
+     "buff": "archon:elemental",
+     "duration_s": "10",
+     "percent": 25,
+     "recovery_s": "20",
+     "source": "Mana cost of the skill",
+     "uptime": "1800/5939",
+     "wait_s": "539/180"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 328.3251052365718,
+   "ehp": 879.485680888,
+   "evasion": 7,
+   "held_buffs": null,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 2,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
+  "mana cost: arcane surge": [
+   350.9799042782079,
+   350.9799042782079,
+   350.9799042782079,
+   322.1869774687228
+  ],
+  "mana cost: mana node": [
+   328.3251052365718,
+   327.65687679428726,
+   326.4441003701063,
+   318.59771729587357
+  ],
+  "mana maximum: arcane surge": [
+   350.9799042782079,
+   350.9799042782079,
+   350.4188555153325,
+   317.04700642652625
+  ],
+  "mana maximum: mana node": [
+   328.3251052365718,
+   327.3671060418572,
+   324.21601513822867,
+   316.31554752205466
+  ],
   "staff": {
+   "armour": 0,
    "buffs": [],
    "community_dps": 121.25440662969746,
    "dps": 121.25440662969746,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff ArchmagePlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "ArchmagePlayer",
@@ -694,14 +1748,31 @@
    "community_dps": 121.25440662969746,
    "dps": 121.25440662969746,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff ArchonOfChayulaPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "ArchonOfChayulaPlayer",
@@ -711,14 +1782,31 @@
    "community_dps": 121.25440662969746,
    "dps": 121.25440662969746,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff ArcticTombPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "ArcticTombPlayer",
@@ -729,14 +1817,31 @@
    "community_dps": 121.25440662969746,
    "dps": 121.25440662969746,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff AttritionPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "AttritionPlayer",
@@ -746,14 +1851,31 @@
    "community_dps": 121.25440662969746,
    "dps": 123.67949476229141,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff BlessingOfLunarisPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "BlessingOfLunarisPlayer",
@@ -767,14 +1889,31 @@
    "community_dps": 121.25440662969746,
    "dps": 121.25440662969746,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff ChargeRegulationPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "ChargeRegulationPlayer",
@@ -789,14 +1928,31 @@
    "community_dps": 121.25440662969746,
    "dps": 148.60004636199184,
    "ehp": 879.485680888,
+   "evasion": 8,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff ChargedStaffPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "ChargedStaffPlayer",
@@ -809,14 +1965,31 @@
    "community_dps": 121.25440662969746,
    "dps": 195.74527102001508,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.041666666666666664
   },
   "staff ElementalConfluxPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "ElementalConfluxPlayer",
@@ -827,14 +2000,31 @@
    "community_dps": 121.25440662969746,
    "dps": 141.69443517584645,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 3,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff PinnacleOfPowerPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "PinnacleOfPowerPlayer",
@@ -847,14 +2037,31 @@
    "community_dps": 121.25440662969746,
    "dps": 168.02396347258076,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff PyromanticPactPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "PyromanticPactPlayer",
@@ -864,14 +2071,31 @@
    "community_dps": 121.25440662969746,
    "dps": 121.25440662969746,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff ShockAndAwePlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "ShockAndAwePlayer",
@@ -884,14 +2108,31 @@
    "community_dps": 121.25440662969746,
    "dps": 145.0737401542639,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0375
   },
   "staff SupportArcaneSurgePlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "SupportArcaneSurgePlayer",
@@ -901,14 +2142,31 @@
    "community_dps": 121.25440662969746,
    "dps": 121.25440662969746,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff SupportCombustionPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "basis": "declared",
@@ -922,14 +2180,31 @@
    "community_dps": 121.25440662969746,
    "dps": 126.06608943246323,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff SupportIceBitePlayer": {
+   "armour": 0,
    "buffs": [
     {
      "basis": "declared",
@@ -943,14 +2218,31 @@
    "community_dps": 121.25440662969746,
    "dps": 160.2290373321002,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff SupportIceBitePlayerTwo": {
+   "armour": 0,
    "buffs": [
     {
      "basis": "declared",
@@ -964,14 +2256,31 @@
    "community_dps": 121.25440662969746,
    "dps": 168.02396347258076,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff SupportInnervatePlayer": {
+   "armour": 0,
    "buffs": [
     {
      "basis": "declared",
@@ -985,14 +2294,31 @@
    "community_dps": 121.25440662969746,
    "dps": 142.90697924214345,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff SupportOverpoweringFuryPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "basis": "declared",
@@ -1006,14 +2332,31 @@
    "community_dps": 121.25440662969746,
    "dps": 126.66754978280896,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff SupportPracticalMagicPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "basis": "declared",
@@ -1027,14 +2370,31 @@
    "community_dps": 121.25440662969746,
    "dps": 121.25440662969746,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff SupportPracticalMagicPlayerTwo": {
+   "armour": 0,
    "buffs": [
     {
      "basis": "declared",
@@ -1048,14 +2408,31 @@
    "community_dps": 121.25440662969746,
    "dps": 121.25440662969746,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff SupportThrillOfTheKillPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "basis": "declared",
@@ -1069,14 +2446,31 @@
    "community_dps": 121.25440662969746,
    "dps": 155.89852280961102,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff SupportThrillOfTheKillPlayerTwo": {
+   "armour": 0,
    "buffs": [
     {
      "basis": "declared",
@@ -1090,14 +2484,31 @@
    "community_dps": 121.25440662969746,
    "dps": 155.89852280961102,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff TimeOfNeedPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "TimeOfNeedPlayer",
@@ -1109,6 +2520,7 @@
    "community_dps": 121.25440662969746,
    "dps": 121.25440662969746,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": {
     "died_at_s": 1.4,
     "life_left": 0.0,
@@ -1116,11 +2528,27 @@
    },
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff TrinityPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "TrinityPlayer",
@@ -1134,14 +2562,31 @@
    "community_dps": 121.25440662969746,
    "dps": 139.96222936685078,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff UnboundAvatarPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "UnboundAvatarPlayer",
@@ -1154,14 +2599,31 @@
    "community_dps": 121.25440662969746,
    "dps": 125.93561796065029,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 2,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "staff WindDancerPlayer": {
+   "armour": 0,
    "buffs": [
     {
      "buff": "WindDancerPlayer",
@@ -1172,11 +2634,27 @@
    "community_dps": 121.25440662969746,
    "dps": 121.25440662969746,
    "ehp": 879.485680888,
+   "evasion": 7,
    "held_buffs": null,
    "mana": {},
    "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
    "states": 1,
    "status": "scored",
+   "survives": false,
    "using_share": 0.0
   },
   "sweep archon_delay_expires_x%_faster: elemental archon": [
