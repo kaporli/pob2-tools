@@ -1,0 +1,486 @@
+{
+ "average": {
+  "life_per_s": 44.0233326829,
+  "nodes": [
+   26499,
+   16615,
+   30392,
+   16330
+  ],
+  "reasons": [],
+  "weights": {
+   "if you've used a Life Flask in the past 8 seconds": {
+    "basis": "sources",
+    "weight": 0.329679953964
+   },
+   "while moving": {
+    "basis": "declared",
+    "weight": 0.5
+   },
+   "while stationary": {
+    "basis": "declared",
+    "weight": 0.5
+   }
+  }
+ },
+ "equipment_counts": {
+  "changed": [
+   [
+    "fire_and_cold_resist_+_per_equipped_item_with_a_lightning_resistance_mod",
+    "mod",
+    "UniqueFireAndColdResPerLightningResItem1"
+   ],
+   [
+    "skills_gain_critical_strike_chance_+%_per_sockted_or_adjacent_blue_support_gem",
+    "mod",
+    "UniqueDomhanSiro6"
+   ],
+   [
+    "skills_gain_damage_+%_per_sockted_or_adjacent_red_support_gem",
+    "mod",
+    "UniqueDomhanSiro4"
+   ],
+   [
+    "skills_gain_skill_speed_+%_per_sockted_or_adjacent_green_support_gem",
+    "mod",
+    "UniqueDomhanSiro5"
+   ],
+   [
+    "body_armour_grants_x_base_fire_damage_resistance_%",
+    "node",
+    61039
+   ],
+   [
+    "body_armour_grants_x_maximum_life_+%",
+    "node",
+    60913
+   ],
+   [
+    "body_armour_grants_x_strength_+%",
+    "node",
+    49340
+   ],
+   [
+    "intelligence_+%_per_equipped_unique",
+    "mod",
+    "IncreasedIntelligencePerUniqueUniqueRing14"
+   ]
+  ],
+  "no_carrier": [],
+  "refused": [],
+  "same": []
+ },
+ "no_carrier": [
+  "energy_shield_recharge_starts_after_spending_2000_mana_every_2_seconds"
+ ],
+ "pins": {
+  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
+  "charges": "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a",
+  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
+  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
+  "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
+  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
+  "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
+  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
+  "item_properties": "333d9660643119633942726e138c945b68221c91f64ddec4d011e0be9b7d68e6",
+  "item_quality": "d16f4c0a307adaabb9a692df90069871aa20705ee3084243938b31889fb57d82",
+  "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
+  "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
+  "mages_legacy": "ee8775608e520e345f97bf39d8503db2f0cc277700f84f6c57038bebbf31d653",
+  "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
+  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
+  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
+  "socketables": "fee1659d0e927ef96c1c3c73fac02c7535576ff3b1023cc5eac40aedfea363c0",
+  "sustain": "84c9a6371f3e27583bcfaf5fc49cd0395675904a1352bcf855cdffcbcae75638",
+  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895",
+  "uptime": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f"
+ },
+ "refused": [],
+ "report": [],
+ "rule": "client-score/1+round3+mages-legacy+quality+socketables+item-properties+options+sustain",
+ "same": [],
+ "timeline": [
+  [
+   "additional_physical_damage_reduction_%_during_flask_effect",
+   "mod",
+   "AdditionalPhysicalDamageReductionDuringFlaskEffectEssence1"
+  ],
+  [
+   "additive_modifiers_to_mana_regeneration_also_apply_to_energy_shield_recharge_rate",
+   "mod",
+   "UniqueManaRegenAppliesToRecharge1"
+  ],
+  [
+   "base_damage_removed_from_mana_before_life_%",
+   "mod",
+   "BodyArmourImplicitDamageRemovedFromManaBeforeLife1"
+  ],
+  [
+   "base_life_flasks_do_not_recover_life",
+   "mod",
+   "UniqueLifeFlaskNoRecovery1"
+  ],
+  [
+   "base_life_recharges_like_energy_shield",
+   "mod",
+   "UniqueLifeRecharge1"
+  ],
+  [
+   "cannot_leech_when_on_low_life",
+   "mod",
+   "CannotLeechOnLowLife"
+  ],
+  [
+   "cannot_use_charms",
+   "mod",
+   "UniqueCannotUseCharms1"
+  ],
+  [
+   "chance_%_for_life_mana_recoup_speed_+%_from_stat",
+   "mod",
+   "UniqueLifeManaRecoupSpeedChance1"
+  ],
+  [
+   "charm_charges_used_%_granted_to_life_flasks",
+   "mod",
+   "UniqueCharmChargesToLifeFlasks1"
+  ],
+  [
+   "charm_effect_+%_per_empty_charm_slot",
+   "node",
+   39568
+  ],
+  [
+   "charms_%_chance_on_use_to_use_another_charm_without_consuming_charges",
+   "node",
+   21111
+  ],
+  [
+   "cold_damage_taken_goes_to_life_over_4_seconds_%",
+   "mod",
+   "EssenceColdRecoupLife1"
+  ],
+  [
+   "damage_removed_from_mana_before_life_%_if_used_mana_flask_in_past_8_seconds",
+   "node",
+   29875
+  ],
+  [
+   "damage_taken_goes_to_life_mana_es_over_4_seconds_%",
+   "mod",
+   "CorruptionUpgradeDamageTakenGoesToLifeManaESPercent"
+  ],
+  [
+   "damage_taken_goes_to_life_over_4_seconds_%",
+   "mod",
+   "BodyArmourImplicitLifeRecoupForJewel1"
+  ],
+  [
+   "elemental_damage_removed_from_mana_before_life_%",
+   "node",
+   2810
+  ],
+  [
+   "elemental_damage_taken_%_recouped_as_life",
+   "node",
+   13542
+  ],
+  [
+   "energy_shield_delay_-%_when_not_on_full_life",
+   "node",
+   32664
+  ],
+  [
+   "energy_shield_delay_-%_while_shapeshifted",
+   "node",
+   27216
+  ],
+  [
+   "energy_shield_delay_during_flask_effect_-%",
+   "mod",
+   "EnergyShieldDelayDuringFlaskEffect__1"
+  ],
+  [
+   "energy_shield_recharge_delay_override_ms",
+   "mod",
+   "UniqueEnergyShieldRechargeOverride1"
+  ],
+  [
+   "energy_shield_recharge_is_not_interrupted_if_recharge_begaen_recently",
+   "mod",
+   "UniqueRechargeNotInterruptedRecently1"
+  ],
+  [
+   "energy_shield_recharge_rate_+%_per_4_strength",
+   "mod",
+   "UniqueMutatedVaalEnergyShieldRechargeRatePer4Strength"
+  ],
+  [
+   "energy_shield_recharge_rate_+%_while_shapeshifted",
+   "node",
+   41609
+  ],
+  [
+   "energy_shield_recharge_rate_during_flask_effect_+%",
+   "mod",
+   "ESRechargeRateDuringFlaskEffect__1"
+  ],
+  [
+   "energy_shield_recharge_rate_per_minute_with_all_corrupted_equipped_items",
+   "mod",
+   "EnergyShieldRegenerationPerMinuteWhileAllCorruptedItemsUnique__1"
+  ],
+  [
+   "fire_damage_prevented_recouped_as_life_%",
+   "mod",
+   "UniqueFireDamagePreventedRecouped1"
+  ],
+  [
+   "fire_damage_taken_goes_to_life_over_4_seconds_%",
+   "mod",
+   "EssenceFireRecoupLife1"
+  ],
+  [
+   "flask_life_and_mana_recovery_+%_while_using_charm",
+   "node",
+   46692
+  ],
+  [
+   "gain_%_of_total_life_recovery_as_guard_for_4_seconds_on_life_flask_use",
+   "node",
+   15617
+  ],
+  [
+   "gain_X_life_flask_charges_on_using_corpse",
+   "mod",
+   "UniqueLifeFlaskChargeOnCorpseConsume1"
+  ],
+  [
+   "husk_of_dreams_flask_charges_used_-%_final",
+   "mod",
+   "UniqueFlaskChanceToNotConsume1"
+  ],
+  [
+   "keystone_alternate_es_recovery",
+   "node",
+   49547
+  ],
+  [
+   "keystone_eternal_youth",
+   "mod",
+   "HandWrapsUniqueVaalPact1"
+  ],
+  [
+   "keystone_oasis",
+   "node",
+   25100
+  ],
+  [
+   "keystone_zealots_oath",
+   "mod",
+   "UniqueZealotsOath1"
+  ],
+  [
+   "leech_amount_+%_if_used_life_flask_in_past_8_seconds",
+   "node",
+   6475
+  ],
+  [
+   "life_flask_charges_used_%_granted_to_charms",
+   "mod",
+   "UniqueLifeFlaskChargesToCharms1"
+  ],
+  [
+   "life_flask_recovery_can_overcap_life",
+   "mod",
+   "UniqueLifeFlasksOvercapLife1"
+  ],
+  [
+   "life_leech_amount_+%_while_shapeshifted",
+   "node",
+   33408
+  ],
+  [
+   "life_leech_can_overcap_life",
+   "mod",
+   "HandWrapsAbyssModGlovesAmanamuSuffixPercentOfLifeLeechInstant"
+  ],
+  [
+   "life_leech_excess_goes_to_energy_shield",
+   "mod",
+   "UniqueLifeLeechExcessToEnergyShield1"
+  ],
+  [
+   "life_mana_flasks_restore_mana_life",
+   "node",
+   47312
+  ],
+  [
+   "life_mana_recoup_speed_+%_from_chance",
+   "mod",
+   "UniqueLifeManaRecoupSpeedChance1"
+  ],
+  [
+   "life_recoup_also_applies_to_energy_shield",
+   "mod",
+   "UniqueLifeRecoupAppliesToEnergyShield1"
+  ],
+  [
+   "life_recovery_+%_from_flasks_while_on_low_life",
+   "node",
+   13562
+  ],
+  [
+   "life_recovery_from_flasks_also_recovers_energy_shield",
+   "mod",
+   "UniqueFlaskLifeRecoveryEnergyShield1"
+  ],
+  [
+   "life_recovery_from_regeneration_is_not_applied",
+   "mod",
+   "UniqueLifeRegenerationNotApplied1"
+  ],
+  [
+   "life_regeneration_can_overcap_life",
+   "mod",
+   "UniqueLifeRegenOverflowLife1"
+  ],
+  [
+   "life_regeneration_per_minute_with_no_corrupted_equipped_items",
+   "mod",
+   "LifeRegenerationPerMinuteWhileNoCorruptedItemsUnique__1"
+  ],
+  [
+   "life_regeneration_rate_+%_final_from_zerips_serape",
+   "mod",
+   "UniqueZerphisSerapeFinalLifeRegen1"
+  ],
+  [
+   "life_regeneration_rate_+%_if_used_life_flask_in_past_8_seconds",
+   "node",
+   30392
+  ],
+  [
+   "life_regeneration_rate_+%_while_moving",
+   "node",
+   26499
+  ],
+  [
+   "life_regeneration_rate_+%_while_on_low_life",
+   "node",
+   23650
+  ],
+  [
+   "life_regeneration_rate_+%_while_shapeshifted",
+   "node",
+   36250
+  ],
+  [
+   "life_regeneration_rate_+%_while_stationary",
+   "node",
+   16615
+  ],
+  [
+   "life_regeneration_rate_+%_while_surrounded",
+   "mod",
+   "PassageUniqueUlamanLifeRegenWhileSurrounded"
+  ],
+  [
+   "life_regeneration_rate_per_minute_%_if_used_life_flask_in_past_10_seconds",
+   "node",
+   35809
+  ],
+  [
+   "lightning_damage_%_taken_from_mana_before_life",
+   "mod",
+   "PercentLightningDamageTakenFromManaBeforeLifeUnique__1"
+  ],
+  [
+   "lightning_damage_taken_goes_to_life_over_4_seconds_%",
+   "mod",
+   "EssenceLightningRecoupLife1"
+  ],
+  [
+   "local_base_life_regeneration_rate_per_minute_+_per_rune_or_soul_core",
+   "mod",
+   "UniqueLifeRegenerationPerSocketable1"
+  ],
+  [
+   "mana_recovery_from_flasks_also_recovers_life_%",
+   "node",
+   2021
+  ],
+  [
+   "missing_life_%_gained_as_life_before_hit",
+   "mod",
+   "UniqueGainMissingLifeBeforeHit1"
+  ],
+  [
+   "non_instant_mana_recovery_from_flasks_also_recovers_life",
+   "mod",
+   "NonInstantManaRecoveryAlsoAffectsLifeUnique__1"
+  ],
+  [
+   "physical_damage_prevented_recouped_as_life_%",
+   "mod",
+   "UniqueDomhanPrisoner6"
+  ],
+  [
+   "physical_damage_taken_recouped_as_life_%",
+   "node",
+   15443
+  ],
+  [
+   "primalist_charm_charges_gained_+%_final",
+   "node",
+   4891
+  ],
+  [
+   "recoup_%_elemental_damage_as_energy_shield",
+   "node",
+   1603
+  ],
+  [
+   "recoup_speed_+%",
+   "mod",
+   "UniqueRecoupSpeed1"
+  ],
+  [
+   "recover_%_maximum_life_on_mana_flask_use",
+   "mod",
+   "RecoverLifeInstantlyOnManaFlaskUnique__1"
+  ],
+  [
+   "recover_%_maximum_life_over_10_seconds_on_reaching_low_life_once_per_30_seconds",
+   "mod",
+   "UniqueDomhanPrisonerEndgame6"
+  ],
+  [
+   "regenerate_energy_shield_instead_of_life",
+   "mod",
+   "UniqueEnergyShieldRegenerationFromLife1"
+  ],
+  [
+   "start_energy_shield_recharge_when_you_use_a_mana_flask",
+   "mod",
+   "UniqueRechargeOnManaFlask1"
+  ],
+  [
+   "unique_body_armour_life_flask_life_recovery_+%_final",
+   "mod",
+   "UniqueLifeFlaskRecoveryAmount1"
+  ],
+  [
+   "using_mana_flask_grants_%_recovery_amount_as_guard_for_4s",
+   "mod",
+   "UniqueGuardFromManaFlask1"
+  ],
+  [
+   "x%_damage_taken_recouped_as_life_per_5_rage",
+   "mod",
+   "UniqueLifeRecoupPerRage1"
+  ]
+ ],
+ "uptime": []
+}

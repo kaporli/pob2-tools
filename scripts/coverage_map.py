@@ -447,6 +447,13 @@ def leech_claims():
     return leech.claims(), leech.partial_claims()
 
 
+def sustain_claims():
+    """({stat id: (status, reader, reason)} of the rest of the build, the same of a flask's or charm's own lines): the opt-in recovery model
+    (`combat.sustain`, #332, #354) and the counts a build's gear and gems fix (`combat.equipment_counts`, #352)."""
+    from pob2opt.combat import equipment_counts, sustain
+    return {**sustain.claims(), **equipment_counts.claims()}, sustain.claims(own=True)
+
+
 def conversion_claims():
     """{stat: (status, reader, reason)} of the opt-in conversion and penetration model and of damage taken as another type (#376)."""
     from pob2opt.catalog import damage_conversion
@@ -713,6 +720,7 @@ def analyse(data, lex_version=2):
     claims_ailment = ailment_claims()
     claims_itemprops = itemprop_claims(data["stats"])
     claims_leech, claims_leech_partial = leech_claims()
+    claims_sustain, claims_sustain_own = sustain_claims()
     claims_charge, claims_charge_partial = charge_claims()
     claims_spirit = spirit_claims()
     claims_aura_skill = aura_skill_claims(data.get("auras"))
@@ -759,6 +767,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = claims_client[stat]
             elif stat in claims_minion_mod:
                 memo[stat] = minion_row(reach.status, stat, "modeled", claims_minion_mod[stat], "")
+            elif stat in claims_sustain:
+                memo[stat] = claims_sustain[stat]
             elif stat in claims_ailment:
                 memo[stat] = ("modeled", claims_ailment[stat], "")
             elif stat in claims_elemental:
@@ -1028,6 +1038,8 @@ def analyse(data, lex_version=2):
             elif stat in (flask_part_own if m["domain"] == "flask" else flask_part_global):
                 rd, why = (flask_part_own if m["domain"] == "flask" else flask_part_global)[stat]
                 st = "partial"
+            elif stat in claims_sustain_own and m["domain"] in ("flask", "item"):
+                st, rd, why = claims_sustain_own[stat]
             elif stat in stun_modeled:
                 st, rd, why = "modeled", stun_modeled[stat], ""
             elif stat in stun_declared:
@@ -1049,7 +1061,7 @@ def analyse(data, lex_version=2):
     for n in data["nodes"]:
         group = n["kind"]
         for stat in n["stats"]:
-            if n["kind"] == "keystone" and stat in keystone:
+            if n["kind"] == "keystone" and stat in keystone and stat not in claims_sustain:
                 k = keystone[stat]
                 st = {"modeled": "modeled", "partial": "partial"}.get(k["status"], "missing")
                 st, rd, why = dot_rules.better((st, "keystone rules" if st != "missing" else "", k["reason"]), claims_dot.get(stat))
@@ -1084,7 +1096,8 @@ def analyse(data, lex_version=2):
                flask_global, flask_part_own, flask_part_global, dep["stats"], dep["mod_stats"], dep["support_stats"],
                claims_ailment, claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_spirit, claims_aura_mod, claims_aura_partial, claims_charge, claims_charge_partial,
                *claims_aura_skill.values(),
-               {s for s, v in claims_itemprops.items() if v[0] in stat_status.READ}, *claims_wrath.values()]
+               {s for t in (claims_itemprops, claims_sustain, claims_sustain_own) for s, v in t.items() if v[0] in stat_status.READ},
+               *claims_wrath.values()]
     stat_status.apply(units, claimed=set().union(*claimed))
     return {"units": units, "entities": entities}
 

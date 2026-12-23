@@ -219,7 +219,7 @@ def test_regeneration_and_recharge_use_the_client_constants_and_the_increases():
     out = lm.regeneration(SNAP, lm.read(SNAP, rows)[0], POOLS)
     assert out["life"]["per_second"] == pytest.approx((5 + 10) * 1.6)               # 5 flat + 1% of 1000, 20 + 30 + 10 percent
     assert out["mana"]["per_second"] == pytest.approx((400 * 0.08 + 2) * 1.5)       # 8 percent a second from the client constant
-    assert out["energy_shield"]["per_second"] == pytest.approx(300 * 0.125 * 1.2 * 1.5)
+    assert out["energy_shield"]["per_second"] == pytest.approx(300 * 0.125 * 1.7)  # 20% and 50% add
     assert out["energy_shield"]["delay_s"] == pytest.approx(3 / 1.25)
     base = lm.regeneration(SNAP, lm.read(SNAP, [])[0], POOLS)
     assert base["life"]["per_second"] == 0 and base["mana"]["per_second"] == pytest.approx(32)

@@ -1,8 +1,11 @@
 """Item properties read from the client (#352). Opt-in: the gear index only reads them when a `catalog.item_properties/1` snapshot is
-attached (`GearIndex.itemprops`); without it nothing changes.
+attached (`GearIndex.itemprops`); without it nothing changes. /2 adds the class flags of every base
+and the colour of every support gem.
 
 What the client holds, and where:
 * base attribute requirements: `AttributeRequirements` (base item, ReqStr, ReqInt, ReqDex), by `BaseItemTypes.Id`;
+* the class flags of a base (`ItemClasses.ItemClassFlags`): 0 marks a martial weapon (the classes the MartialWeapon glossary text lists)
+  and 2 a melee class; the executable's melee weapon test asks for both (0x2b56e70 with the mask 5);
 * the stat texts (`stat_descriptions.csd`) of every stat this module reads. A stat that scales with the sockets filled or with the
   corrupted items worn is read from its own client text: the text ends with the count it scales with ("per Socket filled", "for each
   Corrupted Item [Equipped]", "if no [Equipped] Items are Corrupted", "if all [Equipped] items are Corrupted"), and the text before
@@ -20,8 +23,13 @@ import re
 from ..chayula.client import read_files, read_tables
 from ..domain.identity import content_hash
 
-SCHEMA = "catalog.item_properties/1"
-TABLES = (("AttributeRequirements", ("BaseItemType", "ReqStr", "ReqInt", "ReqDex")), ("BaseItemTypes", ("Id", "DropLevel")))
+SCHEMA = "catalog.item_properties/2"
+SCHEMAS = ("catalog.item_properties/1", SCHEMA)  # /1 has no class flags: the rules of martial and melee weapons are then refused
+MARTIAL, MELEE = 0, 2  # ItemClassFlags
+TABLES = (("AttributeRequirements", ("BaseItemType", "ReqStr", "ReqInt", "ReqDex")), ("BaseItemTypes", ("Id", "DropLevel", "ItemClass")),
+          ("ItemClasses", ("Id", "ItemClassFlags")), ("SkillGems", ("GemColour", "GemEffects")), ("GemEffects", ("GrantedEffect",)),
+          ("GrantedEffects", ("Id", "IsSupport")), ("Mods", ("Id", "ImplicitTags")), ("Tags", ("Id",)))
+RESIST_TAGS = {"fire": "fire_resistance", "cold": "cold_resistance", "lightning": "lightning_resistance"}  # Tags.Id of a mod
 ATTRIBUTES = ("Str", "Dex", "Int")
 
 # Text ending -> what the stat scales with. "sockets": runes and soul cores socketed in the item (the stat id says
@@ -80,6 +88,10 @@ QUALITY_NO_TARGET = {
 NO_DAMAGE, NO_DEFENCES = "local_quality_does_not_increase_damage", "local_quality_does_not_increase_defences"
 SOCKETED_EFFECT = "local_socketed_items_effect_+%"  # "increased effect of Socketed [Augment] Items"
 
+# Stats that let the item's Soul Cores (no other type) also count as in another item class.
+SOUL_CORE_ALSO = {"local_soul_core_gain_benefits_from_helmet_as_well": "Helmet", "local_soul_core_gain_benefits_from_gloves_as_well": "Gloves",
+                  "local_soul_core_gain_benefits_from_boots_as_well": "Boots", "local_soul_core_gain_benefits_from_sceptre_as_well": "Sceptre"}
+
 # Requirements: the stats that change an item's attribute requirements.
 REQ_ADD = {"local_strength_requirement_+": ("Str",), "local_dexterity_requirement_+": ("Dex",),
            "local_intelligence_requirement_+": ("Int",), "local_strength_and_intelligence_requirement_+": ("Str", "Int")}
@@ -93,12 +105,13 @@ REQ_GLOBAL_WEAPON_INC = "global_weapon_attribute_requirements_+%"  # martial wea
 REQ_GLOBAL_NONE = "global_equipment_no_attribute_requirements"
 REQ_IGNORE_GLOVES = "ignore_attribute_requirements_for_gloves"
 REQ_IGNORE_MAIN_STR = "ignore_strength_requirements_of_weapons_equipped_in_main_hand"
-# Requirement rules the engine does not evaluate. An item carrying one is not judged (the check refuses with the reason).
-REQ_UNJUDGED = {
-    "ignore_strength_requirements_of_melee_weapons_and_skills": "depends on the skill being a melee skill and on skill gem requirements, which are not checked",
-    "strength_can_satisfy_dexterity_and_intelligence_requirements_of_melee_weapons_and_skills": "an attribute that satisfies another one is not evaluated",
-    "dexterity_can_satisfy_strength_and_intelligence_requirements_of_melee_weapons_and_skills": "an attribute that satisfies another one is not evaluated",
-}
+# Rules of melee weapons (the executable's requirement check, 0x210c9d0): Strength ignored, or every other attribute also met by the named one.
+# The skill gem half of the texts is not read: the scorer checks no gem requirement.
+REQ_IGNORE_MELEE_STR = "ignore_strength_requirements_of_melee_weapons_and_skills"
+REQ_SATISFY = {"strength_can_satisfy_dexterity_and_intelligence_requirements_of_melee_weapons_and_skills": "Str",
+               "dexterity_can_satisfy_strength_and_intelligence_requirements_of_melee_weapons_and_skills": "Dex"}
+REQ_GIANTS_BLOOD, REQ_GIANTS_BLOOD_FACTOR = "keystone_giants_blood", 3  # martial weapons ask three times as much (executable 0x29186a0)
+REQ_CLASS_RULES = {REQ_GLOBAL_WEAPON_INC, REQ_IGNORE_MELEE_STR, REQ_GIANTS_BLOOD, *REQ_SATISFY}  # need the class flags of the base
 # Level requirement stats (read by the requirement check): `+` adds, `-` is a reduction (text "{0:+d} reduced Level Requirement"), the override sets it.
 LEVEL_ADD, LEVEL_REDUCE, LEVEL_OVERRIDE = "local_level_requirement_+", "local_level_requirement_-", "local_level_requirement_override"
 # Stats the check reads that give no requirement of their own: `take_physical_...` is the damage taken for unmet Strength, which is zero because an unmet
@@ -106,7 +119,7 @@ LEVEL_ADD, LEVEL_REDUCE, LEVEL_OVERRIDE = "local_level_requirement_+", "local_le
 REQ_ZERO = "take_physical_damage_equal_to_%_total_unmet_strength_requirements_on_attack"
 REQ_TABULA = "local_unique_tabula_rasa_no_requirement_or_energy_shield"
 REQ_STATS = (set(REQ_ADD) | set(REQ_INC) | set(REQ_CONVERT)
-             | {REQ_NONE, REQ_GLOBAL_INC, REQ_GLOBAL_WEAPON_INC, REQ_GLOBAL_NONE, REQ_IGNORE_GLOVES, REQ_IGNORE_MAIN_STR, *REQ_UNJUDGED,
+             | {REQ_NONE, REQ_GLOBAL_INC, REQ_GLOBAL_WEAPON_INC, REQ_GLOBAL_NONE, REQ_IGNORE_GLOVES, REQ_IGNORE_MAIN_STR, *REQ_CLASS_RULES,
                 LEVEL_ADD, LEVEL_REDUCE, LEVEL_OVERRIDE, REQ_ZERO, REQ_TABULA})
 
 # Stats the client names that no scoring path of the scorer reads, with the reason.
@@ -133,6 +146,7 @@ REFUSED = {
     "all_skill_gem_quality_+": "gem quality is not modeled: a skill gem's quality effect has no reader",
     "supported_active_skill_gem_quality_%": "gem quality is not modeled: a skill gem's quality effect has no reader",
     "corrupted_gem_experience_gain_+%": "gems are not levelled in the score",
+    "local_soul_core_gain_benefits_from_shield_as_well": "the client names no one item class for this (a shield is several classes)",
     "local_can_only_socket_runes": "which augments an item takes is checked by `catalog.socketables`, not by this stat",
     "local_can_only_socket_soul_cores": "which augments an item takes is checked by `catalog.socketables`, not by this stat",
 }
@@ -141,7 +155,7 @@ for _g in ("active_skill", "aura", "curse", "elemental", "herald", "movement", "
 del _g
 
 VOCAB = tuple(sorted(set(SCALED) | set(QUALITY_LOCAL) | set(QUALITY_NO_TARGET) | {NO_DAMAGE, NO_DEFENCES, SOCKETED_EFFECT}
-                     | set(REFUSED) | REQ_STATS))
+                     | set(REFUSED) | set(SOUL_CORE_ALSO) | REQ_STATS))
 
 
 def ending_of(text):
@@ -198,6 +212,19 @@ def capture(install, tools):
         req[base] = [r["ReqStr"], r["ReqDex"], r["ReqInt"]]
     jewellery = ("/Rings/", "/Amulets/", "/Belts/")
     levels = {r["Id"]: r["DropLevel"] for r in t["BaseItemTypes"] if r["Id"] in req or any(j in r["Id"] for j in jewellery)}
+    classes = t["ItemClasses"]
+    flags = {r["Id"]: sorted(classes[r["ItemClass"]]["ItemClassFlags"] or []) for r in t["BaseItemTypes"] if r["Id"] in levels}
+    colours = {}
+    for gem in t["SkillGems"]:
+        for e in gem["GemEffects"] or []:
+            granted = t["GemEffects"][e]["GrantedEffect"]
+            if granted is not None and t["GrantedEffects"][granted]["IsSupport"]:
+                colours[t["GrantedEffects"][granted]["Id"]] = gem["GemColour"]
+    tags = [r["Id"] for r in t["Tags"]]
+    if not set(RESIST_TAGS.values()) <= set(tags):
+        raise ValueError("a resistance tag is missing from the client")
+    tagged = [(r["Id"], {tags[i] for i in r["ImplicitTags"] or []}) for r in t["Mods"]]
+    resist = {e: sorted(m for m, held in tagged if tag in held) for e, tag in RESIST_TAGS.items()}
     wide = read_tables(install, tools, stats=True)[3]
     data = client_stats.project(wide)
     stat_text = {}
@@ -209,7 +236,9 @@ def capture(install, tools):
     if missing:
         raise ValueError("stats missing from the client: " + ", ".join(missing))
     check_texts(stat_text)
-    return {"schema": SCHEMA, "requirements": dict(sorted(req.items())), "drop_levels": dict(sorted(levels.items())), "stat_text": stat_text,
+    return {"schema": SCHEMA, "requirements": dict(sorted(req.items())), "drop_levels": dict(sorted(levels.items())),
+            "class_flags": dict(sorted(flags.items())), "gem_colours": dict(sorted(colours.items())), "resist_mods": resist,
+            "stat_text": stat_text,
             "sources": {"steam_build": build, "tools": versions, "schema_sha256": digest, "files": raw["files"],
                         "bundles": raw["bundles"]}}
 
@@ -222,6 +251,9 @@ class ItemProperties:
         self.body = body
         self.requirements = {k: tuple(v) for k, v in body["requirements"].items()}
         self.drop_levels = dict(body.get("drop_levels", {}))
+        self.class_flags = {k: frozenset(v) for k, v in body["class_flags"].items()} if "class_flags" in body else None
+        self.gem_colours = dict(body["gem_colours"]) if "gem_colours" in body else None
+        self.resist_mods = {e: frozenset(body.get("resist_mods", {}).get(e, ())) for e in RESIST_TAGS}
         text = body["stat_text"]
         check_texts(text, strict)
         from . import client_stats
@@ -308,10 +340,6 @@ def claims(stat_text):
             out[stat] = ("modeled", READER, "")
         elif stat in QUALITY_NO_TARGET or stat in REFUSED:
             out[stat] = ("missing", "", props.reason(stat))
-        elif stat in REQ_UNJUDGED:
-            out[stat] = ("missing", "", "the requirement check refuses a build that has it: " + REQ_UNJUDGED[stat])
-        elif stat == REQ_GLOBAL_WEAPON_INC:
-            out[stat] = ("missing", "", "applies to martial weapons, a class group the requirement check does not resolve")
         else:  # requirements, the effect of socketed items, quality that does not increase damage or defences
             out[stat] = ("modeled", READER, "")
     for stat in SOCKET_STATS:
@@ -322,8 +350,9 @@ def claims(stat_text):
 
 
 def load(snapshot, digest):
-    if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA or content_hash(snapshot) != digest
-            or not isinstance(snapshot.get("requirements"), dict) or not isinstance(snapshot.get("drop_levels"), dict) or not isinstance(snapshot.get("stat_text"), dict)):
+    if (not isinstance(snapshot, dict) or snapshot.get("schema") not in SCHEMAS or content_hash(snapshot) != digest
+            or not isinstance(snapshot.get("requirements"), dict) or not isinstance(snapshot.get("drop_levels"), dict) or not isinstance(snapshot.get("stat_text"), dict)
+            or (snapshot["schema"] == SCHEMA and not all(isinstance(snapshot.get(k), dict) for k in ("class_flags", "gem_colours", "resist_mods")))):
         raise ValueError("invalid or stale item properties snapshot")
     return ItemProperties(snapshot)
 

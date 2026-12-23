@@ -258,6 +258,8 @@ def _socketed(soc, item, ctx, slot, base_id, index, block, is_armour, scope, bon
             unlock_source.add(n)
     props = getattr(index, "itemprops", None)
     extra = sum(v for st, v in stats if st == item_properties.SOCKETED_EFFECT) if props is not None else 0
+    # Soul Cores of an item with a `SOUL_CORE_ALSO` stat read the rows of that class too (item properties).
+    also = [c for st, v in stats if props is not None and st in props.vocab and v and (c := item_properties.SOUL_CORE_ALSO.get(st)) and c not in classes]
     scale = {typ: 100 + extra + sum(v for st, v in stats if st == soc.effect.get(typ)) for typ in soc.body["types"]}
     for n, core_id in enumerate(cores):
         if core_id not in soc.cores:
@@ -272,7 +274,7 @@ def _socketed(soc, item, ctx, slot, base_id, index, block, is_armour, scope, bon
             key, limit = found
             limits[key] = (limits.get(key, (0, limit))[0] + 1, limit)
         percent = scale.get(core["type"], 100)
-        matching = soc.rows_for(core_id, classes)
+        matching = soc.rows_for(core_id, classes + also if core["type"] == "SoulCore" else classes)
         if not matching:
             raise ValueError(f"{ctx}: {core['name']} has no stats for the item class {cls} (the client: this core cannot be socketed in this item class)")
         # Bonded lines: the node gate (Runes and Idols), and per item the Idol unlock of another core (an Idol other than its source).
