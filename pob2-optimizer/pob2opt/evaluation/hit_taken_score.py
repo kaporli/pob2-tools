@@ -70,13 +70,6 @@ def _pools(probe, raw, terms):
     for source, name, _, value in probe["defence_applied"]:
         if value and source not in held and not source.startswith(ascendancy.MARK) and (name in _READ_ROWS or "_taken_as_" in name):
             raise ValueError(f"{name} of {source}: a damage taken row that no stat of the build gives is not read")
-    if not isinstance(pools, incoming.MitigatedDefences):
-        return pools, terms
-    mine, change = dict(own.get("taken", ())), {"taken_as": ()}
-    if mine:
-        change["taken"] = tuple((k, v / mine[k] if mine.get(k) else 1.0 if k in mine else v) for k, v in pools.taken)
-    if own.get("reduction"):
-        change["reduction"] = max(pools.reduction - own["reduction"], 0)
     if asc is not None:
         if asc.elemental_taken(probe["defence_applied"]):
             hit_taken.drop(terms, hit_taken.SHAMAN)  # in the pools
@@ -87,6 +80,13 @@ def _pools(probe, raw, terms):
         granted = asc.grant(ascendancy.GRANT_CRIT)
         if 0 < granted < 100:  # the hit's bonus has the granted part already
             terms.crit /= 1 - granted / 100
+    if not isinstance(pools, incoming.MitigatedDefences):
+        return pools, terms
+    mine, change = dict(own.get("taken", ())), {"taken_as": ()}
+    if mine:
+        change["taken"] = tuple((k, v / mine[k] if mine.get(k) else 1.0 if k in mine else v) for k, v in pools.taken)
+    if own.get("reduction"):
+        change["reduction"] = max(pools.reduction - own["reduction"], 0)
     return replace(pools, **change), terms
 
 
@@ -117,8 +117,13 @@ def score_hit_taken(scorer, build, enemy):
         pools, terms = _pools(probe, raw, terms)
     except ValueError as exc:
         return refused(str(exc))
-    walked = hit_taken.walk(pools, hit, terms, rules=scorer.rules, max_life=survival["life"],
-                            totals={k.lower(): (v["total"], v["max"]) for k, v in probe["resistances"].items()})
+    resist = {k.lower(): (v["total"], v["max"]) for k, v in probe["resistances"].items()}
+    walked = hit_taken.walk(pools, hit, terms, rules=scorer.rules, max_life=survival["life"], totals=resist)
+    # The community's count, hit by hit: its pools without these stats.
+    held = probe["pools"]
+    plain = hit_taken.Terms(armour=dict.fromkeys(ascendancy.ELEMENTS, held.armour_elemental), immune=terms.immune,
+                            bypass=getattr(getattr(held, "order", None), "bypass", 0))
+    before = hit_taken.walk(held, hit, plain, rules=scorer.rules, max_life=survival["life"], totals=resist)
     evade = hit_taken.evade_chance(pools, hit, scorer.rules)
     total = walked.hits / (1 - evade / 100)
     time = total / hit.hit_rate
@@ -126,7 +131,7 @@ def score_hit_taken(scorer, build, enemy):
     if getattr(pools, "order", None) is not None:
         counted = pools.order.delayed(counted, pools.life / (pools.life + pools.energy_shield), enemy.window_s)
     # The community's timeline knows the recovery but not these stats: its answer stands when a hit does no more than there.
-    lasts = not counted.dies_before or (survival["survives"] and counted.hits >= survival["hits"])
+    lasts = not counted.dies_before or (survival["survives"] and walked.hits >= before.hits - 1e-9)
     new = {**survival, "hits": _sig(counted.hits), "total_hits": _sig(counted.total_hits), "ehp": _sig(counted.ehp),
            "time_to_death": _sig(counted.time_to_death), "survives": lasts}
     # thorns

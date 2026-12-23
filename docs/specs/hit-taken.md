@@ -49,7 +49,7 @@ The dps is the community's plus: enemy hits that land per second x one Thorns hi
   more evasion lowers the Thorns dps while it raises the hits survived.
 * Flat damage returned to melee attackers is not scaled and has no critical strikes.
 * The hits are counted without recovery between them. `survives` keeps the community's answer, which knows the recovery, only when the build takes at
-  least as many hits as there.
+  least as many hits as without these stats.
 
 ## With the other defence models
 

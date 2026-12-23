@@ -252,6 +252,29 @@ def test_a_more_stat_the_ascendancy_rules_put_in_the_pools_is_not_read_again():
         assert got["fire"] == pytest.approx(72)  # 0.8 x 0.9, whoever reads the first
 
 
+def test_the_critical_grant_adds_on_plain_pools_too():
+    raw = rows((H.CRIT, 25))
+    probe = {"pools": Defences(1000), "mitigation": {}, "ascendancy": Grants(**{A.GRANT_CRIT: 50}), "defence_applied": []}
+    pools, terms = HS._pools(probe, raw, H.read(raw))
+    assert pools == Defences(1000) and terms.crit == pytest.approx(-50)
+
+
+def test_the_recovery_answer_stands_unless_the_build_takes_fewer_hits(monkeypatch):
+    real = cs.ClientScorer._score
+
+    def lasting(self, build, enemy, probe=None):
+        got = real(self, build, enemy, probe)
+        probe["survival"] = {**probe["survival"], "survives": True}  # as a recovery timeline says
+        return got
+    with monkeypatch.context() as m:
+        m.setattr(cs.ClientScorer, "_score", lasting)
+        for es in (0, 137, 300, 3000):
+            assert score(monkeypatch, es=es, hit_rate=5.0).survival["survives"] is True
+            assert score(monkeypatch, ("base_damage_taken_+%", -10), es=es, hit_rate=5.0).survival["survives"] is True
+            assert score(monkeypatch, ("base_damage_taken_+%", 10), es=es, hit_rate=5.0).survival["survives"] is False
+    assert score(monkeypatch, hit_rate=5.0).survival["survives"] is False
+
+
 def test_declared_counts():
     d, strike = Defences(1000), one("physical", 100.0)
     row = ("damage_taken_+%_per_frenzy_charge", 5)
