@@ -683,13 +683,14 @@ def darkness_more(expended, per_darkness, count_inc=0, count_final=()):
 _DECLARED = "read as a number, at a rate the scenario declares: {}"
 # What is still missing for the whole of a resource. A stat goes to modeled when the last skill named here is scored.
 _GLORY = ("read for the Glory skills whose own hit is scored; missing: Skyfall, Spear of Solaris, Starborn Onslaught, Mounted Charge and Nightmare "
-          "(refused by the hit model), what the banners do (score_banner), and what Eclipse, Ancestral Cry, Apocalypse, Archon of Chayula, "
+          "(refused by the hit model), what Defiance and Dread Banner do, and what Eclipse, Ancestral Cry, Apocalypse, Archon of Chayula, "
           "Shock and Awe and Walking Calamity do")
 _COMBO = "read for the finishers and Tempest Bell; missing: Mantra of Destruction, which spends Combo for a buff"
 _INFUSION = ("read for the skills that consume Infusions and are scored; missing: Comet, Spark, Ball Lightning, Frost Wall, Frost Darts, Ember "
              "Fusillade, Incinerate and Skyfall (refused by the hit model)")
 _DARKNESS = "read for the Darkness Ambushing attacks expend; missing: the other skills that spend Darkness (Cloak of Darkness, Nightmare)"
-_BANNER = "read for how often a banner can be placed (glory_rate), not in a dps: missing until the banner score calls it"
+_BANNER = ("read for how often a banner can be placed (glory_rate, score_banner): changes the dps with 1 of 3 banners (War Banner), the buffs of "
+           "Defiance and Dread Banner hold no dps")
 _TIME_ONLY = "the score holds the time of its uses when the scenario asks for them, not what the skill does"
 _CONSUMES_ONLY = "the consumption is scored for the bonuses that ask for it, not what the Infusion does to this skill"
 _REMNANTS = "read for the Remnants that give Infusions only (Life, Mana and Ward Remnants are not modelled here)"

@@ -27,7 +27,7 @@ pool). Here the rate is what the pools can pay for over the fight window.
 * passive: regeneration, flasks, declared kills.
 * The dps and the rate are the community's times the smallest share of Mana and Life. The Life pool is the maximum less 1.
 * Life spent on the skill is taken from the community's own survival: a timeline (flasks, leech, `sustain`) gets that much less Life per second and
-  the spend stops at 1 Life; without a timeline the Life spent over the window, in whole points, is gone from the start. A spend near 0 gives the
+  the spend stops at 1 Life; without one the spend itself starts the timeline of `combat.leech.survives`. A spend near 0 gives the
   community's answer. `survives` shows it; the hits and the time to death stay the community's.
 
 ## Model choices

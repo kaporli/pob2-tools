@@ -46,10 +46,11 @@ Model choices (also in docs/specs/held-buffs.md):
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from . import curses
+from . import curses, standing_buffs as standing
 from .modifiers import rnd
 
 SCHEMA = "combat.held_buffs/1"
@@ -72,6 +73,10 @@ ARCHON_BUFF = {"flame": "archon_fire", "ice": "archon_cold", "lightning": "archo
 GAINS = {"gain_archon_elemental_when_you_ignite_enemy_chance_%": "ignite", "gain_archon_elemental_after_spending_100%_of_your_maximum_mana": "mana",
          "gain_archon_elemental_when_energy_shield_recharge_starts": "recharge"}
 PLANT_GAIN = "chance_%_to_gain_archon_of_nature_on_overgrowing_plant"
+# What gives the Archons whose event is something the player or its minions do: kind -> {stat: event}. The value is the chance.
+PLAYER_GAINS = {"nature": {PLANT_GAIN: "overgrow"},
+                "undeath": {"chance_%_to_gain_archon_of_undeath_on_using_command_skill": "command",
+                            "chance_%_to_gain_archon_of_undeath_when_you_create_an_offering": "offering"}}
 WARCRY_EFFECT = "warcry_buff_effect_+%"
 CURSE_ONLY = frozenset({"curse_skill_effect_duration_+%", "base_curse_duration_+%", "curse_duration_+%_per_10_tribute",
                         "curse_duration_+%_if_you_have_at_least_100_tribute", *curses.CURSE_FINAL, curses.CONSUME, curses.CONSUMED,
@@ -80,7 +85,8 @@ BUFF_INC = frozenset({"buff_duration_+%", "buff_effect_duration_+%_per_removable
                       "buff_effect_duration_+%_per_removable_endurance_charge_limited_to_5"})
 CHARGES = ("power", "frenzy", "endurance")
 MAX_CHARGES = {t: f"max_{t}_charges" for t in CHARGES}
-EVENTS = ("shock", "chill", "ignite", "freeze", "electrocute", "heavy_stun", "kill_ignited", "cull_shocked", "recharge", "overgrow", "archon")
+EVENTS = ("shock", "chill", "ignite", "freeze", "electrocute", "heavy_stun", "kill_ignited", "cull_shocked", "recharge", "overgrow", "command",
+          "offering", "armour_broken", "archon")
 STATES_MAX = 256
 # The supports: magnitude stats, duration stat, event, what the magnitude does, and the text of a case that is not every use of the support.
 SUPPORT_RULES = {
@@ -114,7 +120,7 @@ class Scenario:
     not "chayula", which is a skill of `Build.buffs`). events: ((event of EVENTS, times per second), ...); an event not given is derived from
     the build's hits where a model gives it, and "archon" is the rate of the declared kind's source. charges: ((type, held), ...), else the
     maximum. charge_rates: ((type, gained per second), ...). mana_percent: current Mana as a percent of the maximum. minion_dps: damage per
-    second of the build's Undead minions, which the Archon of Undeath raises. supports: ((effect id, level), ...) event supports that are not in
+    second of the build's Undead minions, which the Archon of Undeath raises. remnants: share of the Life Remnants picked up. supports: ((effect id, level), ...) event supports that are not in
     `Build.supports`. stats: extra (source, stat id, value) rows."""
 
     archon: str | None = None
@@ -123,6 +129,7 @@ class Scenario:
     charge_rates: tuple = ()
     mana_percent: int = 100
     minion_dps: object = 0
+    remnants: object = 1
     supports: tuple = ()
     stats: tuple = ()
 
@@ -141,6 +148,8 @@ class Scenario:
             raise ValueError("mana_percent must be a whole percent, 0..100")
         if isinstance(self.minion_dps, bool) or not self.minion_dps >= 0:
             raise ValueError("minion_dps must be a nonnegative number")
+        if isinstance(self.remnants, bool) or not isinstance(self.remnants, (int, float, Fraction)) or not 0 <= self.remnants <= 1:
+            raise ValueError("remnants must be a share, 0..1")
 
 
 @dataclass(frozen=True)
@@ -160,7 +169,8 @@ class Event:
 @dataclass
 class Axis:
     """One buff. states: [(probability, hit rows, gain rows)], the rest of the time nothing. defence: rows of the defences at their expected
-    value. use_share: share of time spent using it. optional: the player can leave it out. report: what it did."""
+    value. use_share: share of time spent using it. optional: the player can leave it out. crit_points: percent added to the total crit chance.
+    blood_per_s: Corrupted Blood the enemy gains per second while the buff is up. report: what it did."""
 
     name: str
     states: list = field(default_factory=list)
@@ -169,7 +179,10 @@ class Axis:
     optional: bool = False
     only: tuple = ()  # the only damage types the hit deals while the buff is up; () is every type
     life_per_s: Fraction = Fraction(0)
+    energy_shield_per_s: Fraction = Fraction(0)
     minion_more: Fraction = Fraction(0)
+    crit_points: Fraction = Fraction(0)
+    blood_per_s: Fraction = Fraction(0)
     report: dict = field(default_factory=dict)
 
 
@@ -202,6 +215,15 @@ def duration_s(base_ms, raw, types=(), counts=None, category=1, buff_increases=T
     if used is not None:
         used += read
     return max(Fraction(ms, 1000), Fraction(0)) / expiry_speed(raw, category, used=used)
+
+
+def debuff_s(base_ms, raw, types=(), counts=None, used=None):
+    """Seconds a debuff of a skill lasts on the enemy: `duration_s` without the buff duration increases and the player's expiry speed."""
+    rows = [r for r in raw if r[1] not in CURSE_ONLY and r[1] not in BUFF_INC]
+    ms, read = curses.duration_ms(base_ms, rows, types=types, counts=counts)
+    if used is not None:
+        used += read
+    return max(Fraction(ms, 1000), Fraction(0))
 
 
 def event_uptime(duration, event):
@@ -435,7 +457,6 @@ def conversion_to(mods, target):
 READER = "held buffs model (opt-in, score_held_buffs)"
 TIMER = "read for the Archon buffs, the timed buff skills and the event supports of this model; not for Onslaught, flasks and other timed buffs"
 DECLARED = "the rate of the event is declared (Scenario.events)"
-KINDS_DECLARED = "scored for 2 of the 7 Archon kinds from the build (Elemental, Chayula); the others only when declared (Scenario.archon)"
 _CHARGES = "the charges held are declared, by default the maximum"
 DECLARED_SKILLS = {"PyromanticPactPlayer": "current Mana is declared, by default full", "ChargeRegulationPlayer": _CHARGES,
                    "ChargedStaffPlayer": _CHARGES, "PinnacleOfPowerPlayer": _CHARGES, "AttritionPlayer": "scores only against a declared Rare or Unique enemy"}
@@ -463,12 +484,13 @@ SKILL_READ = {
                              "pyromantic_pact_max_mana_permyriad_to_add_to_non_channelled_spell_mana_cost"),
     "ShockAndAwePlayer": ("base_skill_effect_duration", "active_skill_requires_X_glory", "active_skill_hundred_times_generates_glory_per_shock",
                           "skill_buff_minimum_added_attack_lightning_damage_to_grant", "skill_buff_maximum_added_attack_lightning_damage_to_grant"),
-    "TimeOfNeedPlayer": ("base_cooldown_modifiable_repeat_interval_ms", "skill_time_of_need_gain_x_life"),
+    "TimeOfNeedPlayer": (standing.REPEAT, "skill_time_of_need_gain_x_life", standing.REPEAT_RECOVERY),
     "TrinityPlayer": ("trinity_resonance_to_grant", "trinity_loss_per_hit", "trinity_damage_+%_final_to_grant_per_50_resonance",
                       "trinity_resonance_decay_delay_ms", "trinity_resonance_loss_per_second"),
     "UnboundAvatarPlayer": ("base_skill_effect_duration", "ailment_bearer_elemental_damage_+%_final", "ailment_bearer_required_stacks_to_use"),
     "WindDancerPlayer": ("wind_dancer_maximum_number_of_stages", "wind_dancer_evasion_rating_+%_final_per_stage",
-                         "wind_dancer_stages_gained_every_x_ms")}
+                         "wind_dancer_stages_gained_every_x_ms"),
+    **standing.SKILL_READ}
 
 
 def skill_claims():
@@ -484,7 +506,7 @@ def skill_claims():
         elif effect == "TimeOfNeedPlayer":
             reader = f"{READER}: Life per second in the survival timeline (survives)"
         out[effect] = {s: ("partial", READER, COST_ONLY) if s.endswith("_spell_mana_cost") else (status, reader, why) for s in stats}
-    return out
+    return {**out, **standing.skill_claims(READER)}
 
 
 def claims():
@@ -494,10 +516,41 @@ def claims():
 
 def partial_claims():
     """{stat id: (reader, reason)}."""
-    return {**{s: (READER, KINDS_DECLARED) for s in (ARCHON_DURATION, ARCHON_EFFECT, ARCHON_EFFECT_MORE, ARCHON_NO_RECOVERY, EXPIRE_DELAY,
-                                                     ARCHON_CRIT, ARCHON_RESIST)},
-            EXPIRE_CATEGORY: (READER, TIMER), "gain_archon_elemental_when_energy_shield_recharge_starts": (READER, DECLARED),
-            PLANT_GAIN: (READER, DECLARED)}
+    return {EXPIRE_CATEGORY: (READER, TIMER)}
+
+
+MINION_ONLY = ("undeath",)  # kinds that raise no damage of the player
+MINION_WHY = "scales the declared minion_dps only: neither the dps nor score_minions takes it"
+ARCHON_WIDE = (ARCHON_DURATION, ARCHON_EFFECT, ARCHON_EFFECT_MORE, ARCHON_NO_RECOVERY, EXPIRE_DELAY, ARCHON_CRIT, ARCHON_RESIST)
+GAIN_STAT = re.compile(r"^(?:chance_%_to_)?gain_(?:archon_of_|archon_|)(fire|cold|lightning|elemental|nature|undeath)(?:_archon)?_")
+GAIN_KIND = {"fire": "flame", "cold": "ice"}
+
+
+def archon_kinds(stats):
+    """({kind the stat ids can give: whether the score reads every one of its gain stats}). stats: every stat id a mod, passive, skill or
+    support of the client holds. The Archon of Chayula is a skill. A kind of `MINION_ONLY` does not reach the score."""
+    read = {*GAINS, *(s for own in PLAYER_GAINS.values() for s in own)}
+    out = {"chayula": True} if SKILL_READ["ArchonOfChayulaPlayer"][0] in stats else {}
+    for s in sorted(stats):
+        m = GAIN_STAT.match(s)
+        if m and "archon" in s:
+            kind = GAIN_KIND.get(m[1], m[1])
+            out[kind] = out.get(kind, True) and s in read and kind not in MINION_ONLY
+    return out
+
+
+def declared_claims(stats):
+    """({stat id: (reader, reason)} scored with a declared rate, {stat id: (reader, reason)} partial) of the stats of every Archon and of the
+    gain stats whose event the caller states. The stats of every Archon are partial while a kind the build can gain does not reach the score."""
+    kinds = archon_kinds(stats)
+    done = sum(kinds.values())
+    out = {s: (f"{READER}; {DECLARED}; scenario input declared", "") for s in
+           ("gain_archon_elemental_when_energy_shield_recharge_starts", *(s for k, own in PLAYER_GAINS.items() if k not in MINION_ONLY for s in own))}
+    short = {s: (READER, MINION_WHY) for k in MINION_ONLY for s in PLAYER_GAINS[k]}
+    if done == len(kinds):
+        why = f"{READER}: all {done} Archon kinds the client's stats can give; {DECLARED} for {' and '.join(sorted(set(PLAYER_GAINS) - set(MINION_ONLY)))}; scenario input declared"
+        return {**out, **{s: (why, "") for s in ARCHON_WIDE}}, short
+    return out, {**short, **{s: (READER, f"scored for {done} of the {len(kinds)} Archon kinds the client's stats can give") for s in ARCHON_WIDE}}
 
 
 def support_claims():

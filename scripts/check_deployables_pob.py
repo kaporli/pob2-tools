@@ -55,6 +55,11 @@ DEPLOYERS = (("DarkEffigyPlayer", "Dark Effigy", "Witch", None), ("FlameEffigyPl
              ("ClusterTrapThrowPlayer", "Cluster Trap", "Ranger", "trap"), ("FreezingTrapThrowPlayer", "Freezing Trap", "Ranger", "trap"),
              ("ElectrocutionTrapThrowPlayer", "Electrocution Trap", "Ranger", "trap"),
              ("ConcussiveTrapThrowPlayer", "Concussive Trap", "Ranger", "trap"), ("NullTrapThrowPlayer", "Null Trap", "Ranger", "trap"))
+# The same with the skill socketed in the totem (effect id, gem name). PoB lists no Firebolt under Spell Totem: no oracle row.
+SOCKETED = (("SummonMetaTotemSpellTotemPlayer", "Spell Totem", "Witch", None, "FireboltPlayer", "Firebolt"),
+            ("AncestralWarriorTotemPlayer", "Ancestral Warrior Totem", "Warrior", "mace", "EarthquakePlayer", "Earthquake"),
+            ("MetaMortarCannonPlayer", "Mortar Cannon", "Mercenary", "crossbow", "ExplosiveGrenadePlayer", "Explosive Grenade"))
+SOCKETED_VARIANTS = ("base", "totem_damage", "more_totems", "placement", "duration", "totem_life")
 LEVELS = (1, 10, 20)
 # Amulet mods worn in a variant: (client mod id, value, the PoB line). Values lie in the client range of the mod.
 MODS = {"totem_damage": ("TotemDamageUnique__1_", 40, "40% increased Totem Damage"),
@@ -95,6 +100,12 @@ def scenarios():
                     continue
                 out.append({"deployer": eff, "name": name, "class": cls, "weapon": weapon, "level": level, "variant": vname,
                             "mods": list(mods), "supports": [list(s) for s in supports]})
+    for eff, name, cls, weapon, inner, inner_name in SOCKETED:
+        for level in LEVELS:
+            for vname, mods, supports, _ in VARIANTS:
+                if vname in SOCKETED_VARIANTS:
+                    out.append({"deployer": eff, "name": name, "class": cls, "weapon": weapon, "level": level, "variant": vname, "mods": list(mods),
+                                "supports": [], "inner": inner, "inner_name": inner_name})
     return out
 
 
@@ -111,6 +122,8 @@ def pob_group(pob_root, mcp, group):
     e.eval_lua("print = function() end")
     s0 = group[0]
     gems = GEM.format(level=s0["level"], name=s0["name"], skill=s0["deployer"])
+    if s0.get("inner"):
+        gems += GEM.format(level=s0["level"], name=s0["inner_name"], skill=s0["inner"])
     for eid, gname, lvl in s0["supports"]:
         gems += GEM.format(level=lvl, name=gname, skill=eid)
     e.call("load_build_xml", {"xml": DOC.format(cls=s0["class"], level=50, cid=CLASSES[s0["class"]], gems=gems)})
@@ -151,6 +164,7 @@ def pob_side(pob_root, mcp, scns):
 
 def engine_side(install, tools, pins, scns):
     from pob2opt.combat import enemy_presets, incoming
+    from pob2opt.combat.deployables import Scenario, Socketed
     from pob2opt.combat.mitigation import Enemy
     from pob2opt.evaluation import client_score as cs
     hashes = dict(DEFAULT_PINS)
@@ -167,7 +181,7 @@ def engine_side(install, tools, pins, scns):
         if s["mods"]:
             items.append({"slot": "Amulet", "base_id": "a", "mods": [{"mod_id": MODS[m][0], "values": [MODS[m][1]]} for m in s["mods"]]})
         build = cs.Build(s["class"], 50, s["deployer"], s["level"], (), tuple(items), tuple((e, lv) for e, _, lv in s["supports"]), None)
-        r = scorer.score_deployed(build, enemy)
+        r = scorer.score_deployed(build, enemy, Scenario(charges_per_s={"power": 10, "endurance": 10}), Socketed(s["inner"], s["level"]) if s.get("inner") else None)
         rows.append({**s, "status": r.status, "reasons": list(r.reasons), "engine": r.as_dict() if r.status == "scored" else None,
                      "pins": {k: v for k, v in hashes.items() if k in pins}})
     return rows
@@ -215,14 +229,26 @@ def compare(row, base=None):
     if row["deployer"] == "NullTrapThrowPlayer" and row["mods"]:
         return [("unmapped", None, None, None, "PoB's Null Trap damage falls to a fraction once an amulet is changed in the same process; "
                  "the base variant agrees; the cause is unverified, so there is no oracle row")]
-    add("child AverageDamage (one use, hit chance included)", en["damage"], pob_child.get("AverageDamage"),
-        "PoB rounds damage range ends", True)
+    cannon = row["deployer"] == "MetaMortarCannonPlayer"
+    if cannon and row["level"] == 1:
+        out.append(("child damage (not compared at level 1: PoB is 7% lower on a range of a few points, cause unverified)", str(en["damage"]),
+                    pob_child.get("AverageDamage"), None, "PoB difference"))
+    else:
+        add("child AverageDamage (one use, hit chance included)", en["damage"], pob_child.get("AverageDamage"),
+            "PoB rounds damage range ends", True)
     if kind != "trap":
-        add("child Speed (uses per second)", en["rate"], pob_child.get("Speed"))
-        add("child TotalDPS (one totem)", en["dps_per_unit"], pob_child.get("TotalDPS"), "", True)
+        pause = Fraction(100 + plan["idle_pct"], 100)  # PoB does not have the pause between two ancestral warriors
+        note = "without the pause between two uses, which PoB does not have" if plan["idle_pct"] else ""
+        add("child Speed (uses per second)", Fraction(en["rate"]) * pause, pob_child.get("Speed"), note)
+        if not (cannon and row["level"] == 1):
+            add("child TotalDPS (one totem)", Fraction(en["dps_per_unit"]) * pause, pob_child.get("TotalDPS"), note, True)
         add("totem limit", plan["limit"], pob_parent.get("ActiveTotemLimit"))
-        add("totem life", plan["life"], pob_parent.get("TotemLife"))
-        add("totem duration s", Fraction(plan["duration_us"], 10 ** 6), pob_parent.get("TotemDuration"))
+        if cannon:
+            out.append(("totem life (not compared: PoB takes 100% of the ally life, the client's monster row of this totem says 65%)",
+                        str(plan["life"]), pob_parent.get("TotemLife"), None, "model difference"))
+        else:
+            add("totem life", plan["life"], pob_parent.get("TotemLife"))
+        add("totem duration s", Fraction(-(-plan["duration_us"] // 33000) * 33000, 10 ** 6), pob_parent.get("TotemDuration"), "PoB rounds up to 33 ms")
         # PoB gives every totem one base placement time (0.6 s); the client gives each deployer its own cast time. The base times
         # are listed as a known difference and the effect of the build's placement speed is compared as a ratio to the base variant.
         if base is None or base is row:

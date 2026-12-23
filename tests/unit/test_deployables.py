@@ -1,5 +1,8 @@
 """Deployed skills (#333): the catalog reader on synthetic client tables, the plan and the deployed count, the coverage claims."""
+import contextlib
+import copy
 import dataclasses
+import json
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -20,7 +23,7 @@ TYPES = ["SummonsTotem", "ThrowsTrap", "Attack", "Hit", "TotemsAreBallistae"]
 def effect(eid, stat_set, active, cast, support=False, allowed=()):
     return {"Id": eid, "IsSupport": support, "StatSet": stat_set, "ActiveSkill": active, "CastTime": cast,
             "AllowedActiveSkillTypes": list(allowed), "AddedActiveSkillTypes": [], "ExcludedActiveSkillTypes": [],
-            "CannotBeSupported": False}
+            "CannotBeSupported": False, "SupportWeaponRestrictions": [1] if support else []}
 
 
 def tables():
@@ -39,6 +42,9 @@ def tables():
         "ActiveSkillType": [{"Id": t} for t in TYPES],
         "ActiveSkills": [active([0]), active([1, 2]), active([3]), active([3], "smoke_mine", 1), active([3], "cold_projectile_mine", 5),
                          active([3], "plain", 8), active([3], "plain2", 8)],
+        "WieldableClasses": [{"ItemClass": 1}, {"ItemClass": 0}], "ItemClasses": [{"Id": "Mace"}, {"Id": "Bow"}],
+        "SkillGems": [{"BaseItemType": 0, "GemEffects": [0]}, {"BaseItemType": 1, "GemEffects": [1]}],
+        "BaseItemTypes": [{"Name": "Totem"}, {"Name": "[DNT-UNUSED] Trap"}],
         "SkillGemInfo": [{"Id": "StormblastMine1"}, {"Id": "Firebolt"}],
         "GrantedEffects": [effect("TotemPlayer", 0, 0, 600), effect("TrapThrowPlayer", 1, 1, 1000),
                            effect("ChildPlayer", 2, 2, 1000), effect("SupportUrgentPlayer", 3, None, 0, True, [0]),
@@ -98,10 +104,10 @@ def test_mine_search_reports_mine_rows_and_that_no_gem_registers_them(snap):
     assert m["player_mine_skills"] == [] and m["skill_gem_info_ids"] == ["StormblastMine1"]
 
 
-def test_totem_plan_uses_cast_time_limit_and_tick_rounded_duration(snap):
+def test_totem_plan_uses_cast_time_limit_and_duration(snap):
     p = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0)
     assert (p.place_us, p.limit, p.kind, p.child) == (600000, 1, "totem", "ChildPlayer")
-    assert p.duration_us == 12012000  # 12 s rounded up to a whole 33 ms tick
+    assert p.duration_us == 12000000  # 12 s to the millisecond, no tick
     assert dep.deployed(p)["totems"] == 1
 
 
@@ -110,13 +116,13 @@ def test_stats_of_the_build_and_supports_change_the_plan(snap):
              ("amulet", "totem_duration_+%", 50), ("amulet", "totem_damage_+%", 40)]
     p = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0, stats, (("SupportUrgentPlayer", 1),))
     assert p.place_us == -(-600000 * 100 // 205)  # 25% and the support's 80%, summed
-    assert p.limit == 2 and p.duration_us == 18018000
+    assert p.limit == 2 and p.duration_us == 18000000
     assert p.rows[0]["stat"] == "totem_damage_+%" and p.rows[0]["kind"] == "INC" and p.rows[0]["value"] == 40
 
 
 def test_totem_count_is_capped_by_duration_over_placement(snap):
     p = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0, [("x", "number_of_additional_totems_allowed", 99)])
-    assert dep.deployed(p)["totems"] == Fraction(12012000, 600000)
+    assert dep.deployed(p)["totems"] == Fraction(12000000, 600000)
     assert dep.deployed(p, dep.Scenario(totems=3))["totems"] == 3
     with pytest.raises(ValueError):
         dep.deployed(p, dep.Scenario(totems=500))
@@ -196,12 +202,12 @@ def test_totem_duration_takes_the_general_duration_terms(snap):
     def ms(stats, counts=None):
         p = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0, stats, counts=counts)
         return p.duration_us, {u[1] for u in p.unapplied}
-    assert ms([("n", "totem_duration_+%", 20), ("n", "skill_effect_duration_+%", 30)]) == (18018000, set())
+    assert ms([("n", "totem_duration_+%", 20), ("n", "skill_effect_duration_+%", 30)]) == (18000000, set())
     more = [("s", "support_more_duration_skill_effect_duration_+%_final", 50)]
-    assert ms(more + [("n", "skill_effect_duration_+%", 50)])[0] == 27027000
-    assert ms([("n", "skill_effect_duration_+%", -300), ("n", "totem_duration_+%", 49)])[0] == 6006000  # -99 at least, then the totem's own
+    assert ms(more + [("n", "skill_effect_duration_+%", 50)])[0] == 27000000
+    assert ms([("n", "skill_effect_duration_+%", -300), ("n", "totem_duration_+%", 49)])[0] == 6000000  # -99 at least, then the totem's own
     per = [("n", "skill_effect_duration_+%_per_10_strength", 1)]
-    assert ms(per) == (12012000, {per[0][1]}) and ms(per, {"strength": 509}) == (18018000, set())
+    assert ms(per) == (12000000, {per[0][1]}) and ms(per, {"strength": 509}) == (18000000, set())
 
 
 def test_a_splintering_totem_is_refused(snap):
@@ -315,20 +321,61 @@ def test_unknown_deployer_and_level_refuse(snap):
         dep.plan(snap, "TotemPlayer", 9, timing(cast_us=600000), 0)
 
 
-def test_coverage_claims_name_the_refused_skills_of_the_kind():
-    info = {"deployers": ["DarkEffigyPlayer", "FreezingTrapThrowPlayer", "MetaMortarCannonPlayer"],
-            "scored": {"DarkEffigyPlayer": "DarkEffigyProjectilePlayer", "FreezingTrapThrowPlayer": "FreezingTrapPlayer",
-                       "MetaMortarCannonPlayer": None}}
-    c = cm.deployed_claims(info)
-    assert c["deployers"] == {"DarkEffigyPlayer", "FreezingTrapThrowPlayer"}
+KINDS = {"DarkEffigyPlayer": "totem", "SummonMetaTotemSpellTotemPlayer": "totem", "MetaMortarCannonPlayer": "ballista",
+         "FreezingTrapThrowPlayer": "trap", "WeaverTrapThrowPlayer": "trap"}
+
+
+def claims(steam_build="27491293", unused=(), **more):
+    kinds = {**KINDS, **more}
+    scored = {**dict.fromkeys(kinds), "DarkEffigyPlayer": "DarkEffigyProjectilePlayer", "FreezingTrapThrowPlayer": "FreezingTrapPlayer"}
+    own = {"totem": (["SummonsTotem"], []), "ballista": (["SummonsTotem"], [cat.BALLISTA_FLAG]), "trap": (["ThrowsTrap"], [])}
+    skills = [{"id": k, "types": own[v][0], "stats": own[v][1]} for k, v in kinds.items()]
+    return cm.deployed_claims({"deployers": sorted(kinds), "scored": scored, "unused": unused}, skills, steam_build)
+
+
+def test_a_stat_is_modeled_only_when_every_skill_of_its_kind_is_scored():
+    c = claims()
+    assert c["deployers"] == set(KINDS) - {"WeaverTrapThrowPlayer"}
     assert c["children"] == {"DarkEffigyProjectilePlayer", "FreezingTrapPlayer"}  # not the other skills a trap sets off
-    assert c["stats"]["base_number_of_totems_allowed"][0] == "modeled" and c["stats"]["base_totem_duration"][0] == "modeled"
-    for stat, names in (("totem_damage_+%", ("Spell Totem", "Mortar Cannon", "Ancestral Warrior", "Izaro")),
-                        ("totem_duration_+%", ("Spell Totem",)), ("summon_totem_cast_speed_+%", ("Spell Totem",)),
-                        ("ballista_damage_+%", ("Mortar Cannon",)), ("trap_damage_+%", ("Weaver Trap", "Poison Trap"))):
-        assert all(n in c["mod_stats"][stat][1] for n in names), stat
+    for stat in ("totem_damage_+%", "summon_totem_cast_speed_+%", "totem_duration_+%", "number_of_additional_totems_allowed",
+                 "ballista_damage_+%"):
+        status, reader, why = c["mod_stats"][stat]
+        assert (status, reader) == ("modeled", dep.READER) and "MetaMortarCannonPlayer 7 of 8" in why, stat
+        assert ("SummonMetaTotemSpellTotemPlayer" in why) == (stat != "ballista_damage_+%")
+    status, _, why = c["mod_stats"]["trap_damage_+%"]
+    assert status == "partial" and "1 of 2" in why and "WeaverTrapThrowPlayer" in why
+    # a new totem of the client that nothing scores takes the totem stats back, and leaves the ballista stats alone
+    new = claims(NewTotemPlayer="totem")
+    status, _, why = new["mod_stats"]["totem_damage_+%"]
+    assert status == "partial" and "3 of 4" in why and "NewTotemPlayer" in why
+    assert claims(NewTotemPlayer="totem", unused=("NewTotemPlayer",))["mod_stats"]["totem_damage_+%"][0] == "modeled"  # nobody can have it
+    assert new["stats"]["base_totem_duration"][0] == "partial" and new["mod_stats"]["ballista_damage_+%"][0] == "modeled"
+
+
+def test_a_stat_that_names_the_gems_in_a_totem_is_partial_while_some_are_refused(monkeypatch, tmp_path):
+    names = ("totem_skill_attack_speed_+%", "totem_skill_cast_speed_+%", "ballista_attack_speed_+%")
+    c = claims()
+    assert all(c["mod_stats"][s][0] == "partial" and "skills in a totem" in c["mod_stats"][s][2] for s in names)
+    assert c["support_stats"][names[0]][0] == "partial"
+    other = claims(steam_build="1")  # the recorded counts are of another client
+    assert other["mod_stats"][names[0]][0] == "partial" and "not counted" in other["mod_stats"]["totem_damage_+%"][2]
+    survey = {"steam_build": "2", "totems": {"MetaMortarCannonPlayer": {"kinds": {"Attack": {"admitted": 8, "scored": 8}}}}}
+    monkeypatch.setattr(cm, "SOCKETED", tmp_path / "s.json")
+    cm.SOCKETED.write_text(json.dumps(survey), encoding="utf-8")
+    assert claims(steam_build="2")["mod_stats"][names[0]][0] == "modeled"
+
+
+def test_a_claim_that_needs_an_input_says_so_and_what_is_read_for_some_skills_stays_partial():
+    c = claims()
+    for table, stat in (("mod_stats", "totem_damage_+%_per_rage"), ("mod_stats", "totem_life_+%"), ("stats", dep.CHARGE_LIFE),
+                        ("stats", dep.CHARGE_DAMAGE), ("stats", dep.CHARGE_DURATION), ("stats", dep.CHARGES_ANY),
+                        ("support_stats", dep.NEAR_DAMAGE)):
+        status, _, why = c[table][stat]
+        assert status == "modeled_declared" and why.startswith("scenario input declared"), stat
+    for table, stat in (("mod_stats", "base_limit_+"), ("mod_stats", dep.TOTEM_ACTIVE_SPEED), ("mod_stats", "hazard_damage_+%"),
+                        ("support_stats", "skill_has_double_limit")):
+        assert c[table][stat][0] == "partial" and c[table][stat][2], stat
     assert not set(dep.KIND_FLAGS) & (set(c["stats"]) | set(c["mod_stats"]) | set(c["support_stats"]))
-    assert all(why for _, why in [*c["mod_stats"].values(), *c["support_stats"].values()])
     assert cm.deployed_claims(None)["deployers"] == set()
 
 
@@ -340,6 +387,18 @@ class FakeReplay:
 
     _timed = _Timed()
 
+    def required_classes(self, skill):
+        return {"MacePlayer": ("Any Mace", frozenset({"Mace"})), "Slam": ("Any Mace", frozenset({"Mace"})),
+                "Shot": ("Bow", frozenset({"Bow"}))}.get(skill)
+
+    def weapon_class(self, base):
+        return {"mace": "Mace", "bow": "Bow"}.get(base)
+
+    @contextlib.contextmanager
+    def deploying(self, skill, types, weapon=False):
+        self.during = (skill, types, weapon)
+        yield
+
     def weapon_implicit_stats(self, base):
         return ([("trap_rearm_surpassing_%_chance", 100), ("trap_implicit_trap_rearm_time_override_ms", 4000)]
                 if base == "trap" else [])
@@ -350,7 +409,7 @@ class FakeReplay:
 
 class FakeScorer:
     def __init__(self, snap):
-        self.deployables, self.replay = snap, FakeReplay()
+        self.deployables, self.replay, self.uptime = snap, FakeReplay(), None
         self.scored = None
         self.rules = type("R", (), {"monster_max_resist": 75})()
 
@@ -411,3 +470,346 @@ def test_a_resolved_level_gets_no_totem_level_a_second_time(snap, monkeypatch):
     assert ds.score_deployed(scorer, build, None).status == "scored" and not asked and scorer.scored.level_final
     ds.score_deployed(scorer, dataclasses.replace(build, level_final=False), None)
     assert len(asked) == 1
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Totems with a socketed skill, the charge detonator, damage per count, placement speed
+# ---------------------------------------------------------------------------------------------------------------------
+
+
+def with_meta(snap, constants=None, implicit=(), taken=("Spell",), support=()):
+    """The synthetic snapshot with a totem that takes a skill of the types `taken`, no channelled one."""
+    s = copy.deepcopy(snap)
+    base = s["deployers"]["TotemPlayer"]
+    s["deployers"]["MetaPlayer"] = {**base, "effect": "MetaPlayer", "types": ["SummonsTotem", "Meta"], "implicit": list(implicit),
+                                    "constants": {**base["constants"], **(constants or {})},
+                                    "children": [{"effect": "SupportMeta", "support": True, "types": [], "implicit": []}]}
+    s["supports"]["SupportMeta"] = {"allowed": list(taken), "excluded": ["Channel"], "added": ["UsedByTotem"], "implicit": list(support),
+                                    "constants": {}, "levels": {}, "weapons": []}
+    return s
+
+
+SPELL_TOTEM = {dep.CHARGES_ANY: 3, dep.CHARGE_DAMAGE: 20, dep.CHARGE_DURATION: 20, dep.CHARGE_LIFE: 20}
+BOLT = {"skill": "Bolt", "types": frozenset({"Spell", "UsedByTotem"}), "cooldown_us": 0}
+
+
+def meta_plan(s, stats=(), socketed=BOLT, charges=(), counts=None, cd=0):
+    return dep.plan(s, "MetaPlayer", 1, timing(cast_us=600000, cd=cd, stored=1 if cd else 0), 0, list(stats), socketed=socketed,
+                    charges=charges, counts=counts)
+
+
+def test_the_client_types_decide_which_skill_a_totem_takes(snap):
+    s = with_meta(snap)
+    assert dep.meta_support(s, "MetaPlayer") == "SupportMeta" and dep.meta_support(s, "TotemPlayer") is None
+    assert dep.refused_socketed(s, "MetaPlayer", "Bolt", {"Spell"}) == []
+    assert "do not admit" in dep.refused_socketed(s, "MetaPlayer", "Beam", {"Spell", "Channel"})[0]
+    assert "do not admit" in dep.refused_socketed(s, "MetaPlayer", "Slam", {"Attack"})[0]
+    assert "not a skill" in dep.refused_socketed(s, "MetaPlayer", "Nope", frozenset())[0]
+    assert dep.socketed_types(s, "MetaPlayer", {"Spell"}) == {"Spell", "UsedByTotem"}
+
+
+def test_each_charge_mix_gives_its_own_damage_duration_and_life(snap):
+    s = with_meta(snap, SPELL_TOTEM)
+    mixes = dep.charge_mixes(s, "MetaPlayer")
+    assert [dict(m) for m in mixes] == [{"power": 3 - e, "endurance": e} for e in range(4)]
+    assert dep.charge_mixes(s, "MetaPlayer", [("node", "keystone_ancestral_bond", 1)]) == [()]  # it asks none, so none are consumed
+    assert dep.charge_mixes(s, "TotemPlayer") == [()]
+    plain, power, both = (meta_plan(s, charges=c) for c in ((), mixes[0], mixes[2]))
+    assert plain.duration_us == power.duration_us == 12000000 and plain.life == power.life and not plain.rows
+    assert [(r["kind"], r["value"]) for r in power.rows] == [("MORE", 60)]
+    assert both.duration_us == 16800000 and both.life == Fraction(plain.life * 14, 10)  # 12 s x 1.4
+    assert [r["value"] for r in both.rows] == [20]
+
+
+def test_charges_per_second_cap_the_totems(snap):
+    s = with_meta(snap, SPELL_TOTEM)
+    p = meta_plan(s, [("x", "number_of_additional_totems_allowed", 9)], charges=(("power", 3), ("endurance", 0)))
+    assert dep.deployed(p)["totems"] == 0  # no charges are assumed
+    free = dep.deployed(p, dep.Scenario(charges_per_s={"power": 100}))
+    assert free["totems"] == 10 and free["charges_per_s"]["power"] == Fraction(30 * 10 ** 6, 12000000)
+    capped = dep.deployed(p, dep.Scenario(charges_per_s={"power": 0.5}))
+    assert capped["totems"] == Fraction(12000000, 6 * 10 ** 6) and capped["limited_by"] == "charges"
+    assert capped["charges_per_s"]["power"] == Fraction(1, 2)
+    assert dep.deployed(p, dep.Scenario(charges_per_s={"endurance": 5}))["totems"] == 0
+    counts = [dep.deployed(p, dep.Scenario(charges_per_s={"power": c}))["totems"] for c in (0, 0.1, 0.5, 1, 3, 50)]
+    assert counts == sorted(counts) and counts[-1] == 10
+
+
+def test_a_fixed_limit_takes_no_limit_modifier_and_the_pause_is_reported(snap):
+    s = with_meta(snap, {dep.FIXED_LIMIT: 10, dep.IDLE: 50, dep.CHARGES_ENDURANCE: 3})
+    del s["deployers"]["MetaPlayer"]["constants"]["base_number_of_totems_allowed"]
+    p = meta_plan(s, [("x", "number_of_additional_totems_allowed", 2), ("x", "base_limit_+", 1), ("x", "keystone_ancestral_bond", 1)])
+    assert p.limit == 10 and p.idle_pct == 50
+    assert {st for _, st, _ in p.unapplied} >= {"number_of_additional_totems_allowed", "base_limit_+", "keystone_ancestral_bond"}
+    assert [dict(m) for m in dep.charge_mixes(s, "MetaPlayer")] == [{"power": 0, "endurance": 3}]
+
+
+def test_the_cooldown_of_the_socketed_grenade_joins_the_totems_own(snap):
+    s = with_meta(snap, {}, (cat.BALLISTA_FLAG,), ("Grenade",), (dep.ADDS_COOLDOWN,))
+    nade = {"skill": "Nade", "types": frozenset({"Attack", "Grenade"}), "cooldown_us": 3000000}
+    p = meta_plan(s, socketed=nade, cd=1000000)
+    assert p.kind == "ballista" and p.cooldown_us == 4026000  # 1 s and 3 s, on the next tick
+    faster = meta_plan(s, [("x", "grenade_skill_cooldown_speed_+%", 100)], socketed=nade, cd=1000000)
+    assert faster.cooldown_us == 2013000 and faster.child_recovery_pct == p.child_recovery_pct + 100
+    many = meta_plan(s, [("x", "number_of_additional_totems_allowed", 9)], socketed=nade, cd=1000000)
+    out = dep.deployed(many)
+    assert out["totems"] == Fraction(12000000, 4026000) and out["limited_by"] == "cooldown"
+
+
+def test_totem_damage_per_count_needs_the_count_except_devotion(snap):
+    stats = [("x", "totem_damage_+%_per_rage", 1), ("x", "totem_damage_+%_per_active_curse_on_self", 10),
+             ("x", "totem_damage_+%_per_10_devotion", 4), ("x", "base_devotion", 25)]
+
+    def rows(more=(), counts=None):
+        p = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0, stats + list(more), counts=counts)
+        return {r["stat"]: r["value"] for r in p.rows}, {st for _, st, _ in p.unapplied}
+    got, left = rows()
+    assert got == {"totem_damage_+%_per_10_devotion": 8}  # 25 Devotion are two whole tens
+    assert left == {"totem_damage_+%_per_rage", "totem_damage_+%_per_active_curse_on_self"}
+    got, left = rows([("x", "rage_effect_+%", 50)], {"rage": 15, "curses_on_self": 2})
+    assert got["totem_damage_+%_per_rage"] == 22 and got["totem_damage_+%_per_active_curse_on_self"] == 20 and not left
+    assert "totem_damage_+%_per_rage" not in rows([("x", "keystone_druidic_rage", 1)], {"rage": 15})[0]
+    assert "totem_damage_+%_per_rage" not in rows([("x", "rage_effect_+%", -150)], {"rage": 15})[0]
+
+
+def test_skill_speed_joins_the_placement_speed_of_a_totem_only_without_a_state(snap):
+    p = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0,
+                 [("x", "skill_speed_+%", 20), ("x", "summon_totem_cast_speed_+%", 30), ("x", "skill_speed_+%_while_shapeshifted", 40)])
+    assert p.place_us == 400000 and [st for _, st, _ in p.unapplied] == ["skill_speed_+%_while_shapeshifted"]
+    with pytest.raises(ValueError):
+        dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0, [("x", "skill_speed_+%", -100)])
+
+
+def test_pulses_set_off_a_full_limit_of_traps_and_one_more_totem_never_sets_off_fewer(snap):
+    trap = dep.plan(snap, "TrapThrowPlayer", 1, timing(cd=3000000, stored=4), 556000)
+    # armed again after 0.67 s: every pulse of 2.5 s finds all five traps ready
+    assert dep.pulsed(trap, Fraction(5, 2), 1) == 2
+    rates = [dep.pulsed(trap, Fraction(5, 2), n) for n in (1, Fraction(3, 2), 2, 3, 4, 5, 20)]
+    assert rates == sorted(rates) and rates[1] == 3 and rates[-1] == 5  # traps of one player go off 0.2 s apart
+    slow = dep.plan(snap, "TrapThrowPlayer", 1, timing(cd=3000000, stored=4), 556000,
+                    [("x", "trap_implicit_trap_rearm_time_override_ms", 4000)])
+    assert dep.pulsed(slow, Fraction(5, 2), 1) == 1  # 4.4 s to arm: every second pulse
+    # known case where a faster pulse is worse: 2.2 s falls just short of the arming, 2.5 s does not wait longer than 5 s
+    assert dep.pulsed(slow, Fraction(22, 10), 1) < dep.pulsed(slow, Fraction(25, 10), 1)
+
+
+class MetaScorer(FakeScorer):
+    """Damage follows the rows and the rate the speed rows, so the best charge mix is the client's rule and not the order of the mixes."""
+
+    stats = ()
+
+    def __init__(self, snap):
+        super().__init__(snap)
+        self.replay.skill_tags = lambda skill: {"Bolt": frozenset({"Spell"}), "Slam": frozenset({"Attack"})}.get(skill, frozenset())
+        self.replay._timed = type("T", (), {"timing_row": staticmethod(
+            lambda skill, level: None if level > 20 else timing(cast_us=600000) if skill != "TrapThrowPlayer" else timing(cd=3000000, stored=4))})()
+
+    def raw_stats(self, build):
+        return list(self.stats)
+
+    def _score_one(self, build, enemy):
+        from pob2opt.evaluation import client_score as cs
+        self.scored, damage = build, Fraction(10)
+        for r in build.extra_rows:
+            if r["name"] == "Damage":
+                damage *= Fraction(100 + r["value"], 100)
+        return cs.Score("scored", (), True, Fraction(0), damage, None, Fraction(3), 100, None, Fraction(1), cs.THRESHOLD)
+
+
+def meta_build(skill="MetaPlayer", weapon=(), supports=()):
+    from pob2opt.evaluation import client_score as cs
+    return cs.Build("Witch", 50, skill, 1, (), weapon, supports, None)
+
+
+def test_score_deployed_scores_the_socketed_skill_with_the_best_charges(snap):
+    from pob2opt.evaluation import deployed_score as ds
+    scorer = MetaScorer(with_meta(snap, SPELL_TOTEM))
+    bolt = dep.Socketed("Bolt", 7)
+    paid = dep.Scenario(charges_per_s={"power": 100, "endurance": 100})
+    r = ds.score_deployed(scorer, meta_build(), None, paid, bolt)
+    assert r.status == "scored" and r.child == "Bolt" and scorer.scored.skill_level == 7
+    assert scorer.replay.during == ("Bolt", {"Spell", "UsedByTotem"}, False) and r.deployed["charge_supply"]["basis"] == "declared"
+    assert r.plan["charges"] == {"power": 3, "endurance": 0} and r.dps == 48  # 10 x 1.6 x 3, one totem at the limit
+    scorer.stats = (("x", "number_of_additional_totems_allowed", 99),)
+    r = ds.score_deployed(scorer, meta_build(), None, paid, bolt)
+    assert r.plan["charges"]["endurance"] > 0  # the duration binds, so it is worth charges
+    last = 0
+    for n in range(0, 60, 3):
+        scorer.stats = (("x", "number_of_additional_totems_allowed", n),)
+        dps = ds.score_deployed(scorer, meta_build(), None, paid, bolt).dps
+        assert dps >= last
+        last = dps
+    scorer.stats = ()
+    r = ds.score_deployed(scorer, meta_build(), None, None, bolt)
+    assert r.dps == 0 and "no charges" in r.reasons[0] and r.deployed["charge_supply"]["basis"].startswith("none")
+    scorer.stats = (("tree", "keystone_ancestral_bond", 1),)
+    for scenario in (None, paid):  # two totems, no charges and no bonus
+        r = ds.score_deployed(scorer, meta_build(), None, scenario, bolt)
+        assert r.dps == 60 and r.plan["charges"] == {}
+
+
+def test_charges_come_from_the_charge_model_when_none_are_declared(snap, monkeypatch):
+    from pob2opt.combat import uptime
+    from pob2opt.evaluation import deployed_score as ds
+    scorer = MetaScorer(with_meta(snap, SPELL_TOTEM))
+    scorer.uptime = {"enablers": {}, "generators": {}, "random": {}, "more": {}, "duration": {}, "character_maxima": dict.fromkeys(uptime.TYPES, 3),
+                     "base_duration": {"seconds": 15}, "periodic": {"power_every_ms": {"charge": "power"}}}
+    scorer._uptime_stats = lambda build, scenario, s: ([("tree", "power_every_ms", 8000)], [])
+    enemy = type("E", (), {"hit": type("H", (), {"hit_rate": 1.0, "damage": ()})()})()
+    r = ds.score_deployed(scorer, meta_build(), enemy, None, dep.Socketed("Bolt", 1))
+    # a Power Charge every 8 s is a totem every 24 s, which stands 12 s
+    assert r.plan["charges"] == {"power": 3, "endurance": 0} and r.deployed["totems"] == Fraction(1, 2) and r.dps == 24
+    assert r.deployed["charge_supply"]["basis"].startswith("charge model")
+    assert ds.score_deployed(scorer, meta_build(), enemy, dep.Scenario(charges_per_s={}), dep.Socketed("Bolt", 1)).dps == 0  # declared: none
+
+
+def test_batches_of_charges_against_a_simulation():
+    import random
+    assert dep.batches_per_s(3, 0.125, 0, 15, 3, True) == 0.125
+    assert dep.batches_per_s(3, 0.05, 0, 15, 3, True) == 0  # each charge is gone before the next
+    assert dep.batches_per_s(3, 0.125, 100, 15, 3, True) == 3 / 16 and dep.batches_per_s(3, 1, 0, 15, 2) == 0 == dep.batches_per_s(3, 0, 0, 15, 3)
+    for rate, more in ((0.05, 0), (0.1, 50), (0.3, 130)):
+        rng, t, have, made = random.Random(7), 0.0, 0, 0
+        for _ in range(200000):
+            gap = rng.expovariate(rate)
+            t += gap
+            have = (have if gap <= 15 else 0) + 1 + more // 100 + (rng.random() < more % 100 / 100)
+            if have >= 3:
+                have, made = 0, made + 3
+        assert dep.batches_per_s(3, rate, more, 15, 3) == pytest.approx(made / t, rel=0.02)
+    rates = [dep.batches_per_s(3, r / 50, 0, 15, 3) for r in range(1, 200)]
+    assert rates == sorted(rates)
+
+
+def test_a_stat_the_charge_model_cannot_read_gives_no_charges_and_no_error(snap):
+    from pob2opt.evaluation import deployed_score as ds
+    scorer = MetaScorer(with_meta(snap, SPELL_TOTEM))
+    scorer.uptime = {}
+    build = dataclasses.replace(meta_build(), extra_stats=(("tree", "x", Fraction(1, 2)),))
+    r = ds.score_deployed(scorer, build, None, None, dep.Socketed("Bolt", 1))
+    assert r.dps == 0 and "charge model refuses" in r.deployed["charge_supply"]["basis"]
+
+
+def test_a_collection_without_the_unused_gems_is_refused():
+    with pytest.raises(ValueError, match="collect again"):
+        cm.deployed_claims({"deployers": [], "scored": {}})
+
+
+def test_a_rate_of_charges_that_is_no_rate_is_refused():
+    for bad in ({"power": -1}, {"power": float("nan")}, {"power": float("inf")}, {"power": True}, {"power": "1"}, {"frenzy": 1}):
+        with pytest.raises(ValueError, match="charges_per_s"):
+            dep.Scenario(charges_per_s=bad)
+
+
+def test_the_weapon_of_the_totem_and_of_its_support(snap):
+    from pob2opt.evaluation import deployed_score as ds
+    s = with_meta(snap, taken=("Attack",))
+    s["supports"]["SupportMeta"]["weapons"] = ["Mace"]
+    s["deployers"]["MacePlayer"] = {**s["deployers"]["MetaPlayer"], "effect": "MacePlayer"}
+    scorer = MetaScorer(s)
+    tags = scorer.replay.skill_tags
+    scorer.replay.skill_tags = lambda skill: frozenset({"Attack"}) if skill in ("Shot", "Any") else tags(skill)
+
+    def score(skill, weapon):
+        items = ({"slot": "Weapon 1", "base_id": weapon, "mods": []},) if weapon else ()
+        return ds.score_deployed(scorer, meta_build("MacePlayer", items), None, None, dep.Socketed(skill, 1))
+    assert score("Slam", "mace").status == score("Any", "mace").status == "scored"  # a skill without a weapon requirement is let in
+    assert "takes skills for Mace" in score("Shot", "mace").reasons[0]
+    for weapon in ("bow", None):
+        assert "needs another weapon (Any Mace)" in score("Slam", weapon).reasons[0]
+
+
+def test_declared_cooldown_recovery_joins_the_builds(snap):
+    trap = [dep.plan(snap, "TrapThrowPlayer", 1, timing(cd=3000000, stored=4), 556000, [("x", "placing_traps_cooldown_recovery_+%", 50)],
+                     recovery_pct=r).cooldown_us for r in (100, 200)]
+    assert trap == [2000000, 1200000]  # 3 s at 150% and at 250%
+    s = with_meta(snap, {}, (cat.BALLISTA_FLAG,), ("Grenade",), (dep.ADDS_COOLDOWN,))
+    nade = {"skill": "Nade", "types": frozenset({"Attack", "Grenade"}), "cooldown_us": 3000000}
+    p = dep.plan(s, "MetaPlayer", 1, timing(cast_us=600000, cd=1000000, stored=1), 0, [], socketed=nade, recovery_pct=200)
+    assert p.cooldown_us == 2013000 and p.child_recovery_pct == 200
+    with pytest.raises(ValueError, match="recovery"):
+        dep.plan(s, "MetaPlayer", 1, timing(cast_us=600000, cd=1000000, stored=1), 0, [], socketed=nade, recovery_pct=0)
+
+
+def test_a_support_that_excludes_the_types_a_totem_adds_is_refused_in_the_totem():
+    from pob2opt.catalog import hit_supports
+    from pob2opt.combat.damage_replay import DamageReplay
+    replay = DamageReplay.__new__(DamageReplay)
+    replay.deployed_skills, replay._tags = frozenset(), {"Bolt": frozenset({"Spell"})}
+    mod = {"stat": "x", "name": "Damage", "kind": "MORE", "value": 20, "types": None, "tags": [], "requires": []}
+    index = {("SupportX", 1): {"effect_id": "SupportX", "level": 1, "allowed": ["Spell"], "excluded": ["UsedByProxy"], "required": [], "mods": [mod]}}
+
+    def scaled():
+        return hit_supports.scale({"fire": (10, 10)}, replay._tags["Bolt"], (("SupportX", 1),), index)
+    alone = scaled()
+    with replay.deploying("Bolt", {"Spell", "UsedByTotem", "UsedByProxy"}):
+        with pytest.raises(ValueError, match="does not support this skill"):
+            scaled()
+    assert scaled() == alone and not replay.deployed_skills
+
+
+def test_only_the_cannon_opens_the_weapon_of_a_grenade(snap):
+    from pob2opt.combat.damage_replay import DamageReplay
+    from pob2opt.evaluation import deployed_score as ds
+    replay = DamageReplay.__new__(DamageReplay)
+    replay.deployed_skills, replay._tags = frozenset({"ChildPlayer"}), {}
+    scorer, during = MetaScorer(with_meta(snap, taken=("Grenade", "Spell"))), []
+    tags = scorer.replay.skill_tags
+    scorer.replay.skill_tags = lambda skill: frozenset({"Attack", "Grenade"}) if skill == "Nade" else tags(skill)
+    scorer.replay.deploying = replay.deploying
+    score = scorer._score_one
+    scorer._score_one = lambda build, enemy: during.append(replay.deployed_skills) or score(build, enemy)
+    for skill in ("Nade", "Bolt"):
+        assert ds.score_deployed(scorer, meta_build(), None, None, dep.Socketed(skill, 1)).status == "scored"
+    assert during == [{"ChildPlayer", "Nade"}, {"ChildPlayer"}]
+    with pytest.raises(ValueError):
+        with replay.deploying("Nade", {"Attack"}, True):
+            assert replay._tags == {"Nade": {"Attack"}}
+            raise ValueError
+    assert replay.deployed_skills == {"ChildPlayer"} and not replay._tags
+
+
+def test_score_deployed_refuses_a_missing_wrong_or_unknown_socketed_skill(snap):
+    from pob2opt.evaluation import deployed_score as ds
+    scorer = MetaScorer(with_meta(snap))
+    for build, socketed, why in ((meta_build(), None, "name it"), (meta_build(), dep.Socketed("Slam", 1), "do not admit"),
+                                 (meta_build(), dep.Socketed("Nope", 1), "not a skill"), (meta_build(), dep.Socketed("Bolt", 99), "no level 99"),
+                                 (meta_build("TotemPlayer"), dep.Socketed("Bolt", 1), "of its own"),
+                                 (meta_build(), dep.Socketed("Bolt", 1, 1, (("SupportUrgentPlayer", 1),)), "build.supports")):
+        r = ds.score_deployed(scorer, build, None, None, socketed)
+        assert r.status == "refused" and why in r.reasons[0], why
+
+
+def with_detonator(snap):
+    s = copy.deepcopy(snap)
+    s["deployers"]["PulsePlayer"] = {
+        **s["deployers"]["TotemPlayer"], "effect": "PulsePlayer", "implicit": [dep.DETONATOR],
+        "children": [{"effect": "Pulse", "support": False, "types": ["Area"], "implicit": [], "levels": {"1": {"stats": {}}},
+                      "constants": {dep.PULSE_EVERY: 2500, dep.PULSE_DAMAGE: -30}}]}
+    return s
+
+
+def test_the_detonator_scores_the_traps_it_sets_off_and_is_not_placed_when_it_costs_dps(snap):
+    from types import SimpleNamespace
+    from pob2opt.evaluation import deployed_score as ds
+    enemy = SimpleNamespace(hit=SimpleNamespace(damage=(), crit_chance=0, crit_bonus=0))
+    scorer = MetaScorer(with_detonator(snap))
+    trap = dep.Socketed("TrapThrowPlayer", 1)
+    r = ds.score_deployed(scorer, meta_build("PulsePlayer"), enemy, None, trap)
+    assert r.status == "scored" and r.deployed["placed"]
+    assert r.deployed["dps_without"] == Fraction(10, 3) and r.dps == 14  # two triggers a second at 7 damage
+    last = 0
+    for n in range(5):
+        scorer.stats = (("x", "number_of_additional_totems_allowed", n),)
+        dps = ds.score_deployed(scorer, meta_build("PulsePlayer"), enemy, None, trap).dps
+        assert dps >= last
+        last = dps
+    scorer.stats = ()
+    s = scorer.deployables["deployers"]["PulsePlayer"]["children"][0]["constants"]
+    s[dep.PULSE_EVERY] = 60000
+    r = ds.score_deployed(scorer, meta_build("PulsePlayer"), enemy, None, trap)
+    assert not r.deployed["placed"] and r.dps == r.deployed["dps_without"] == Fraction(10, 3)
+    for wrong in (None, dep.Socketed("TotemPlayer", 1), dep.Socketed("Nope", 1)):
+        assert "name the trap" in ds.score_deployed(scorer, meta_build("PulsePlayer"), enemy, None, wrong).reasons[0]
+    r = ds.score_deployed(scorer, meta_build("PulsePlayer", supports=(("Unknown", 1),)), enemy, None, trap)
+    assert r.status == "refused" and "Unknown" in r.reasons[0]

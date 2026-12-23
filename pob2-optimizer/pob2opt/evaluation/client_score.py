@@ -19,7 +19,7 @@ from ..catalog import armour_bases, class_base, client_constants, gear, implicit
 from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
 from ..catalog import dot_rules as dot_rules_catalog
-from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, elemental_taken as elemental_taken_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers
+from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, elemental_taken as elemental_taken_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers, window as window_module
 from . import sustain_score
 from ..combat import ascendancy as ascendancy_module, client_rules, dot_damage
 from ..combat import damage_matrix, equipment_counts, flasks as flask_module, item_requirements
@@ -102,6 +102,7 @@ class Build:
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
     extra_defence_rows: tuple = ()  # #351 (`score_held_buffs`): extra modifier rows for the defences (`defences(extra_rows=)`)
     extra_life_per_s: float = 0.0  # #351 (`score_held_buffs`): Life a held buff recovers per second, added to the survival timeline. Below 0: Life spent (#316)
+    extra_energy_shield_per_s: float = 0.0  # #351 (`score_held_buffs`): Energy Shield a held buff regenerates per second, in the same timeline
     only_types: tuple = ()  # #351 (`score_held_buffs`): `HitRequest.only_types`, the only damage types the hit deals
     sustain: object = None  # #354: the `combat.sustain.Context` `score_uptime` sets for its averaged survival; None reads `conditions`
     cost_pct: object = 100  # #378 (`score_debuffs`): cost multiplier (percent) of supports another model reads; 100 changes nothing
@@ -579,7 +580,7 @@ class ClientScorer:
     skill_geometry = None  # #361 (opt-in): the catalog.skill_geometry/4 snapshot, set with it (hash "skill_geometry")
     movement = None  # #370 (opt-in): the catalog.movement/2 snapshot, set by `from_client` for a "movement" hash
 
-    minion_model = None  # #330 (opt-in): the catalog.minion_model/2 snapshot, set by `from_client` for a "minion_model" hash
+    minion_model = None  # #330 (opt-in): the catalog.minion_model/3 snapshot, set by `from_client` for a "minion_model" hash
 
     def score_minions(self, build: Build, enemy: EnemyProfile, scenario):
         """The score of the build's minions with its own hit (#330, opt-in; needs the minions, minion_model, ailments, elemental and stun
@@ -608,11 +609,11 @@ class ClientScorer:
         from . import debuff_score
         return debuff_score.score_debuffs(self, build, enemy, scenario)
 
-    def score_deployed(self, build: Build, enemy: EnemyProfile, scenario=None):
+    def score_deployed(self, build: Build, enemy: EnemyProfile, scenario=None, socketed=None):
         """The score of a totem, ballista or trap skill (#333, opt-in; needs the deployables snapshot): `build.skill` is the deployer's
         effect id. See `evaluation.deployed_score`."""
         from . import deployed_score
-        return deployed_score.score_deployed(self, build, enemy, scenario)
+        return deployed_score.score_deployed(self, build, enemy, scenario, socketed)
 
     def score_mana(self, build: Build, enemy: EnemyProfile):
         """The dps the build's Mana (and Life, for a skill that costs Life) can pay for over the fight window (#316, opt-in). See
@@ -884,7 +885,7 @@ class ClientScorer:
         """#351 (opt-in): what the buff skills changed beyond the hit, and the Presence radius of the build."""
         from ..combat import aura_effects
         raw = self.raw_stats(build)
-        out = {"schema": aura_effects.SCHEMA, "presence": aura_effects.presence(self.auras, raw),
+        out = {"schema": aura_effects.SCHEMA, "presence": aura_effects.presence(self.auras, raw, dict(build.spirit_inputs).get("tribute", 0)),
                "effect_on_self_increase": aura_effects.effect_on_self(raw)[1], "routes": [], "total_energy_shield": 0}
         if aura is not None:
             routes = [dict(r) for r in aura.report]
@@ -1229,7 +1230,7 @@ class ClientScorer:
         if kw and self.auras is not None:
             # #351 (opt-in): the Presence radius of the build (KeywordPopups Presence, scaled by Presence area) in place of the base radius.
             from ..combat import aura_effects
-            kw = {**kw, "presence_metres": aura_effects.presence(self.auras, stats)["metres"]}
+            kw = {**kw, "presence_metres": aura_effects.presence(self.auras, stats, dict(build.spirit_inputs).get("tribute", 0))["metres"]}
         classes = {w["base_id"]: w["class_id"] for w in self.weapons}
         weapons, shield, offhand = [], False, True
         for item in build.items:
@@ -2120,7 +2121,7 @@ class ClientScorer:
         if asc is not None:
             asc.describe(pools, hit, s)
         lasts, floor = not s.dies_before, 1.0 if build.extra_life_per_s < 0 else None
-        if build.extra_life_per_s < 0 and lasts:  # #316: without a timeline, the Life spent over the window is gone from the start
+        if build.extra_life_per_s < 0 and lasts:  # #316: the Life spent over the window gone from the start; read below only beside the ascendancy rules
             spent = int(-build.extra_life_per_s * enemy.window_s)  # whole points
             lasts = not incoming.survival(replace(pools, life=max(pools.life - spent, 1)), hit, enemy.window_s, rules=self.rules).dies_before
         survival = {"life": d["Life"], "energy_shield": d["EnergyShield"], "armour": d["Armour"],
@@ -2129,10 +2130,14 @@ class ClientScorer:
                     "window_s": enemy.window_s}
         if d.get("rolls"):  # #388: the evade cap and extra rolls, so a replay of these pools (evaluation.workloads) meets the same chance
             survival["rolls"] = dict(d["rolls"])
+        # Every timeline below counts from the same time to death, so none answers otherwise than the search when nothing recovers.
+        opted = flask_rep is not None or self.leech is not None or build.extra_life_per_s or build.extra_energy_shield_per_s
+        fight = window_module.aligned(pools, hit, self.rules, enemy.window_s, s.time_to_death) if opted and hit.hit_rate else enemy.window_s
         if flask_rep is not None:
             # #332: the hits-to-die search becomes a timeline with the average flask recovery (the same answer with none).
             rates = flask_rep["rates"]
-            tl = flask_module.survives(pools, hit, self.rules, enemy.window_s, rates["life_per_s"] + build.extra_life_per_s, rates["mana_per_s"], floor)
+            tl = flask_module.survives(pools, hit, self.rules, fight, rates["life_per_s"] + build.extra_life_per_s, rates["mana_per_s"], floor,
+                                       build.extra_energy_shield_per_s)
             survival["survives"] = tl["survives"]
             survival["flasks"] = self._flask_summary(flask_rep, tl)
         if defence:
@@ -2143,9 +2148,10 @@ class ClientScorer:
                                       "damage_chance": inc_hit.damage_chance,
                                       "recoup": (defence_taken.recoup_report(d["mitigation"]["sums"], s, self.rules.recoup_seconds)
                                                    if d["mitigation"]["sums"].recoup else {})}
-        if build.extra_life_per_s > 0 and self.leech is None and flask_rep is None and hit.hit_rate:
-            survival["survives"] = leech_module.survives(pools, hit, self.rules, enemy.window_s,
-                                                         {"life": build.extra_life_per_s, "mana": 0.0, "energy_shield": 0.0})["survives"]
+        if (build.extra_life_per_s or build.extra_energy_shield_per_s) and self.leech is None and flask_rep is None and hit.hit_rate:
+            survival["survives"] = leech_module.survives(pools, hit, self.rules, fight,
+                                                         {"life": build.extra_life_per_s, "mana": 0.0,
+                                                          "energy_shield": build.extra_energy_shield_per_s}, life_floor=floor)["survives"]
         if self.leech is not None:
             # Opt-in (#354): leech, regeneration, recovery on hit and on kill. The hits-to-die search becomes a timeline with them.
             sustained = None if self.sustain is None else sustain_score.Run(self, build, d["attributes"], flask_rep, conditions)
@@ -2155,19 +2161,21 @@ class ClientScorer:
                 return self._finish(self._refused(["leech: " + str(exc)]))
             if flask_rep is not None:  # the flask recovery of #332 keeps counting beside it
                 rates = {**rates, "life": rates["life"] + flask_rep["rates"]["life_per_s"], "mana": rates["mana"] + flask_rep["rates"]["mana_per_s"]}
-            moving = any(rates.values()) or build.extra_life_per_s > 0  # Life spent alone does not turn the search into a timeline
+            if build.extra_energy_shield_per_s:
+                rates = {**rates, "energy_shield": rates["energy_shield"] + build.extra_energy_shield_per_s}
+            moving = any(rates.values()) or build.extra_life_per_s
             if build.extra_life_per_s:
                 rates = {**rates, "life": rates["life"] + build.extra_life_per_s}
             recharge = rep["recharge_per_second"] if d["EnergyShield"] else 0.0
             tl = sustain_report = None
             if sustained is not None:  # opt-in (`combat.sustain`): one timeline with recoup, conditional recovery, Guard and the rest
-                tl, sustain_report = sustained.finish(rep, rates, d, pools, hit, enemy.window_s, rate, bound, b.crit_pct,
+                tl, sustain_report = sustained.finish(rep, rates, d, pools, hit, fight, rate, bound, b.crit_pct,
                                                       self.replay.skill_tags(build.skill), flags)
                 recharge, rep["recharge_delay_s"] = sustain_report["recharge_per_s"], sustain_report["recharge_delay_s"]
                 if tl is not None:
                     survival["survives"] = tl["survives"]
             elif hit.hit_rate and (moving or recharge):
-                tl = leech_module.survives(pools, hit, self.rules, enemy.window_s, rates, recharge, rep["recharge_delay_s"], life_floor=floor)
+                tl = leech_module.survives(pools, hit, self.rules, fight, rates, recharge, rep["recharge_delay_s"], life_floor=floor)
                 survival["survives"] = tl["survives"]
             survival["recovery"] = {k: (_sig(v) if isinstance(v, float) else v) for k, v in
                                     {"life_per_s": rates["life"], "mana_per_s": rates["mana"], "energy_shield_per_s": rates["energy_shield"],

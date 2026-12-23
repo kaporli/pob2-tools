@@ -6,6 +6,8 @@ The snapshot keeps:
 * the skills of `SKILLS`: client types, cast time, and per gem level the stats of every stat set (added damage as the client resolved it for
   the level, `BaseResolvedValues`), the cooldown and the stored uses;
 * the supports of `SUPPORTS`, whose supported hits give the player a buff on an event, with their stats per level;
+* the stacks of Scavenged Plating by the enemy's rarity (the skill's description), the Critical Weakness of one stack and its limit
+  (CriticalWeakness), the seconds of "Recently", and that Corrupted Blood doubles Life lost (CorruptedBlood: the wording is checked);
 * the category of each buff (`BuffDefinitions.BuffCategory`), which decides whether "Buffs on you expire faster" reaches it;
 * the base maximum of each charge type (Character.ot), monster Power by rarity and the Glory interval (keyword texts Power and Glory), the
   Unbound Fury an Elemental Ailment gives (UnboundFury), the most Affinity of one type (Affinity), Arcane Surge (ArcaneSurge) and High Mana
@@ -26,9 +28,11 @@ SCHEMA = "catalog.held_buffs/1"
 KINDS = {"flame": "FlameArchon", "ice": "IceArchon", "lightning": "LightningArchon", "elemental": "ElementalArchon", "nature": "NatureArchon",
          "undeath": "UndeadArchon"}
 TYPE_OF = {"flame": "fire", "ice": "cold", "lightning": "lightning"}
-POPUPS = ("Archon", *KINDS.values(), "Power", "Glory", "UnboundFury", "Affinity", "ArcaneSurge", "HighMana")
-SKILLS = ("ArchmagePlayer", "ArchonOfChayulaPlayer", "ArcticTombPlayer", "AttritionPlayer", "BlessingOfLunarisPlayer", "ChargeRegulationPlayer",
-          "ChargedStaffPlayer", "ElementalConfluxPlayer", "PinnacleOfPowerPlayer", "PyromanticPactPlayer", "ShockAndAwePlayer", "TimeOfNeedPlayer",
+POPUPS = ("Archon", *KINDS.values(), "Power", "Glory", "UnboundFury", "Affinity", "ArcaneSurge", "HighMana", "CriticalWeakness",
+          "CorruptedBlood", "Recently")
+SKILLS = ("ArchmagePlayer", "ArchonOfChayulaPlayer", "ArcticTombPlayer", "AttritionPlayer", "BlessingOfLunarisPlayer", "BloodSacrificePlayer", "ChargeRegulationPlayer",
+          "ChargedStaffPlayer", "ElementalConfluxPlayer", "GhostDancePlayer", "LifeRemnantsPlayer", "MalicePlayer", "PinnacleOfPowerPlayer",
+          "PyromanticPactPlayer", "ScavengedPlatingPlayer", "ShockAndAwePlayer", "TimeOfNeedPlayer",
           "TrinityPlayer", "UnboundAvatarPlayer", "WindDancerPlayer")
 SUPPORTS = ("SupportArcaneSurgePlayer", "SupportCombustionPlayer", "SupportIceBitePlayer", "SupportIceBitePlayerTwo", "SupportInnervatePlayer",
             "SupportOverpoweringFuryPlayer", "SupportPracticalMagicPlayer", "SupportPracticalMagicPlayerTwo", "SupportThrillOfTheKillPlayer",
@@ -37,7 +41,8 @@ SUPPORTS = ("SupportArcaneSurgePlayer", "SupportCombustionPlayer", "SupportIceBi
 GAIN = re.compile(r"^gain_archon_elemental_when_you_ignite_enemy_chance_%$")
 BUFFS = ("archon_fire", "archon_cold", "archon_lightning", "archon_elemental", "archon_undeath", "archon_nature", "archon_delay",
          "archon_of_chayula", "ice_bite", "innervate_support", "fury", "stunning_magic_buff", "support_thrill_of_the_kill_buff", "fiery_demise",
-         "elemental_power", "charged_staff_stack", "fulgurating_strikes", "blessing_of_lunaris", "ailment_bearer_buff")
+         "elemental_power", "charged_staff_stack", "fulgurating_strikes", "blessing_of_lunaris", "ailment_bearer_buff",
+         "scavenged_plating_stack", "blood_sacrament")
 TABLES = (("Stats", ("Id",)),
           ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AdditionalStatSets", "ActiveSkill", "CastTime",
                               "AllowedActiveSkillTypes", "ExcludedActiveSkillTypes")),
@@ -45,7 +50,7 @@ TABLES = (("Stats", ("Id",)),
           ("GrantedEffectStatSets", ("Id", "ImplicitStats", "ConstantStats", "ConstantStatsValues")),
           ("GrantedEffectStatSetsPerLevel", ("StatSet", "GemLevel", "AdditionalStats", "AdditionalStatsValues", "FloatStats",
                                               "BaseResolvedValues")),
-          ("ActiveSkills", ("Id", "DisplayedName", "ActiveSkillTypes")),
+          ("ActiveSkills", ("Id", "DisplayedName", "Description", "ActiveSkillTypes")),
           ("ActiveSkillType", ("Id",)),
           ("BuffDefinitions", ("Id", "BuffCategory")),
           ("KeywordPopups", ("Id", "Definition")))
@@ -86,14 +91,26 @@ def archon(popups):
     return out
 
 
+def plating_stacks(text):
+    """{rarity: stacks of Scavenged Plating a Fully Broken Armour gives} from the skill's description."""
+    out = {r: re.search(rf"{r} enemies grant (\d+) stack", text, re.I) for r in ("normal", "magic", "rare", "unique")}
+    if not all(out.values()):
+        raise ValueError("the Scavenged Plating description is not the recorded wording")
+    return {r: int(m[1]) for r, m in out.items()}
+
+
 def rules(popups):
     """The other numbers of the keyword texts."""
     fury = _find(popups, "UnboundFury", r"Igniting .*?(\d+) Unbound Fury.*Electrocuting .*?(\d+) Unbound Fury")
+    weak = _find(popups, "CriticalWeakness", r"\+(\d+)% to .*?up to (\d+) times")
+    _find(popups, "CorruptedBlood", r"equal amount .*double")  # Life lost is doubled while there is Corrupted Blood to remove
     surge = _find(popups, "ArcaneSurge", r"(\d+)% increased Cast Speed .*?(\d+) seconds")
     return {"power": curse_warcry.power(popups),
             "glory_interval_ms": int(1000 * float(_find(popups, "Glory", r"every ([\d.]+) seconds per monster")[1])),
             "unbound_fury": {"chill": int(fury[1]), "shock": int(fury[1]), "ignite": int(fury[1]), "freeze": int(fury[2]),
                              "electrocute": int(fury[2])},
+            "critical_weakness": {"percent": int(weak[1]), "stacks": int(weak[2])},
+            "recently_s": int(_find(popups, "Recently", r"past (\d+) seconds")[1]),
             "affinity_maximum": int(_find(popups, "Affinity", r"maximum of (\d+)")[1]),
             "arcane_surge": {"cast_speed": int(surge[1]), "duration_ms": 1000 * int(surge[2])},
             "high_mana_percent": int(_find(popups, "HighMana", r"(\d+)% of your Maximum Mana")[1])}
@@ -128,7 +145,7 @@ def build(t, popups, charges):
                             "stored_uses": row["StoredUses"] if row else 0}
         return out
 
-    skills, supports = {}, {}
+    skills, supports, more = {}, {}, {}
     for i, effect in enumerate(t["GrantedEffects"]):
         if effect["IsSupport"]:
             got = levels(i, effect)
@@ -137,6 +154,8 @@ def build(t, popups, charges):
                                           "excluded": _name(effect["ExcludedActiveSkillTypes"], types), "levels": {lv: v["stats"] for lv, v in got.items()}}
         elif effect["Id"] in SKILLS:
             active = t["ActiveSkills"][effect["ActiveSkill"]]
+            if effect["Id"] == "ScavengedPlatingPlayer":
+                more["plating_stacks"] = plating_stacks(_plain(active["Description"]))
             skills[effect["Id"]] = {"name": active["DisplayedName"] or effect["Id"], "cast_ms": effect["CastTime"],
                                     "types": [types[k] for k in active["ActiveSkillTypes"] or ()], "levels": levels(i, effect)}
     missing = sorted((set(SKILLS) - set(skills)) | (set(SUPPORTS) - set(supports)))
@@ -145,7 +164,7 @@ def build(t, popups, charges):
     category = {r["Id"]: r["BuffCategory"] for r in t["BuffDefinitions"] if r["Id"] in BUFFS}
     if set(category) != set(BUFFS):
         raise ValueError(f"buffs not in the client: {sorted(set(BUFFS) - set(category))}")
-    return {"schema": SCHEMA, "archon": archon(popups), "rules": rules(popups), "charges": dict(charges),
+    return {"schema": SCHEMA, "archon": archon(popups), "rules": {**rules(popups), **more}, "charges": dict(charges),
             "skills": dict(sorted(skills.items())), "supports": dict(sorted(supports.items())), "buff_category": dict(sorted(category.items()))}
 
 

@@ -53,8 +53,11 @@ the nodes and worn items and does not use the stat lexicon.
 8. On hit: a flat amount per landed hit. On kill: flat, per level and percent of maximum, times `Scenario.kill_rate` (declared; no client value). Average rates, not paced.
 9. Convert: life leech converted to energy shield leech moves its amount, speed and instants to Energy Shield (recovery rate of Energy Shield applies).
 10. Timeline (`combat.leech.survives`): the hit loop of the flask timeline with Life, Mana (when Mind Over Matter takes damage first) and Energy Shield inflow as
-    constant rates, and the recharge starting `delay` after the last hit that took Energy Shield or Life. Used only when some rate is above 0 (with none the
-    hits-to-die answer stands). Flask recovery (#332) is added to the Life and Mana rates when both are on. Leech counts as an average inflow although it
+    constant rates, and the recharge starting `delay` after the last hit that took Energy Shield or Life. Used only when some rate is not 0 (with none the
+    hits-to-die answer stands). With no recovery every timeline (leech, flasks, sustain, damage over time) answers as the search, at any hit
+    rate and pool, and so does a rate near 0 (`combat.window`): the part of the killing hit no pool could take comes off the interval before
+    it, as in the search, and where the batched search counts another time to death than whole hits do (chaos on Energy Shield, a Mana share),
+    recovery adds only the seconds it moves the timeline's own death. `died_at_s` is when the killing hit lands, at most the end. Flask recovery (#332) is added to the Life and Mana rates when both are on. Leech counts as an average inflow although it
     needs hits.
 11. Vaal Pact (`keystone_vaal_pact`) from its client text (KeywordPopups `VaalPact`, parsed): Life leech amount x 1.5, Life leech speed x 0.33 (the executable's
     multiplier for "67% less quickly"), Life regeneration, Life on hit and Life on kill are 0 ("Cannot Recover Life other than from Leech"). Not being removed at

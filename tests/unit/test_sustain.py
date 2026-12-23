@@ -297,7 +297,7 @@ def test_every_claimed_recovery_stat_changes_the_timeline(stat):
     others = tuple(c for c in COMPANIONS if c[0] != stat)
     seen = []
     for h, window in ((small, 10.0), (hit, 13.0), (small, 4.5),
-                      (incoming.Hit(accuracy=100, damage=(("physical", 330),), hit_rate=1.0), 5.5)):
+                      *((incoming.Hit(accuracy=100, damage=(("physical", 330),), hit_rate=1.0), w) for w in (4.5, 5.5))):
         a = run(*others, conditions=WORDS, counts=counts, hit=h, window=window)[0]
         b = run(*others, (stat, VALUE.get(stat, 25)), conditions=WORDS, counts=counts, hit=h, window=window)[0]
         seen.append(any(a[k] != pytest.approx(b[k], rel=1e-9) if a[k] is not None and b[k] is not None else a[k] is not b[k]
@@ -347,8 +347,8 @@ def test_the_rule_id_names_the_opt_in_and_the_default_scorer_is_unchanged():
 
 def test_the_scorer_takes_recoup_and_the_declared_conditions_into_the_survival(monkeypatch):
     b = build(enemy_level=30)
-    base = scorer().score(b, bare(1.3)).survival["recovery"]  # the window ends before the second hit
-    got = scorer(monkeypatch, (("damage_taken_goes_to_life_over_4_seconds_%", 40),)).score(b, bare(1.3)).survival["recovery"]
+    base = scorer().score(b, bare(1.0)).survival["recovery"]  # the window ends before the second hit
+    got = scorer(monkeypatch, (("damage_taken_goes_to_life_over_4_seconds_%", 40),)).score(b, bare(1.0)).survival["recovery"]
     assert got["sustain"]["recouped"]["life"] > 0 and got["timeline"] != base["timeline"]
     stats = (("base_life_regeneration_rate_per_minute", 600), ("life_regeneration_rate_+%_while_shapeshifted", 100))
     assert scorer(monkeypatch, stats).score(b, bare()).survival["recovery"]["life_per_s"] == 10
