@@ -1035,7 +1035,11 @@
    "ArcPlayer, first build",
    "ehp, life"
   ],
-  "MaximumMinionCountUniqueJewel1 | skeleton_attack_speed_+%": [],
+  "MaximumMinionCountUniqueJewel1 | skeleton_attack_speed_+%": [
+   "score_minions, skeletons",
+   "ArcPlayer",
+   "dps, minion_dps"
+  ],
   "MeleeCritMultiplier | melee_weapon_critical_strike_multiplier_+": [
    "score",
    "Two Hand Sword",
@@ -1211,7 +1215,11 @@
    "ArcPlayer",
    "survival.time_to_death, survival.total_hits"
   ],
-  "SkeletonAttackSpeedUniqueJewel1 | skeleton_attack_speed_+%": [],
+  "SkeletonAttackSpeedUniqueJewel1 | skeleton_attack_speed_+%": [
+   "score_minions, skeletons",
+   "ArcPlayer",
+   "dps, minion_dps"
+  ],
   "SpellCritChanceJewel | spell_critical_strike_chance_+%": [
    "score",
    "ArcPlayer, first build",
@@ -1302,9 +1310,21 @@
    "ArcPlayer",
    "survival.ehp, survival.hits, survival.resistances, survival.time_to_death"
   ],
-  "TotemLifeJewel | totem_life_+%": [],
-  "TotemLifePerStrengthUniqueJewel15 | local_jewel_effect_base_radius": [],
-  "TotemLifePerStrengthUniqueJewel15 | local_unique_jewel_totem_life_+X%_per_10_str_in_radius": [],
+  "TotemLifeJewel | totem_life_+%": [
+   "score_deployed, 20 hits a second on a totem",
+   "ShockwaveTotemPlayer",
+   "dps"
+  ],
+  "TotemLifePerStrengthUniqueJewel15 | local_jewel_effect_base_radius": [
+   "score_deployed, 20 hits a second on a totem",
+   "ShockwaveTotemPlayer",
+   "dps"
+  ],
+  "TotemLifePerStrengthUniqueJewel15 | local_unique_jewel_totem_life_+X%_per_10_str_in_radius": [
+   "score_deployed, 20 hits a second on a totem",
+   "ShockwaveTotemPlayer",
+   "dps"
+  ],
   "TwoHandCritMultiplierJewel | two_handed_melee_critical_strike_multiplier_+": [
    "score",
    "Two Hand Sword",
