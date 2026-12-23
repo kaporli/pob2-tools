@@ -1090,8 +1090,9 @@ class DamageReplay:
         return (modifiers.local_rate_us(_number(weapon["speed_us"]), block) if weapon else None), mods.speed_factor_pct()
 
     def weapon_classes(self, skill):
-        """The item classes the skill can be used with; empty when it names none."""
-        return frozenset(c["class_id"] for c in self._reqs.get((skill,), {}).get("allowed", ()))
+        """The item classes the skill can be used with, in either hand; empty when it names none, None for a skill the snapshot lacks."""
+        found = self._reqs.get((skill,))
+        return None if found is None else frozenset(c["class_id"] for c in found["allowed"])
 
     def takes_supports(self, skill, level):
         """False for a skill no support can support (the client's CannotBeSupported)."""

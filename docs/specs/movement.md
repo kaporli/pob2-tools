@@ -42,12 +42,12 @@ Presence popup's 4 metres.
 ## Client rules
 
 Executable, Steam build 27491293, static analysis. `scripts/exe_movement_scan.py` checks that each function loads the stats named here;
-its output stays outside the repository.
+the list that pairs functions with stats and the output stay outside the repository.
 
 | Rule | RVA |
 |---|---|
 | Speed = base_speed x (1 + `movement_velocity_+permyriad` / 10000) x (1 + action speed / 100) x action multiplier, capped by `movement_velocity_cap` when set | 0x1c90130, 0x2200380 |
-| The permyriad is the total percent x 100. No movement speed gives -10000. A single modifier replaces the total. "Cannot be modified to below base value" floors at 0 | 0x263d700 |
+| The permyriad is the total percent x 100. No movement speed gives -10000. A single modifier replaces the total, final multipliers included. "Cannot be modified to below base value" floors at 0 | 0x263d700 |
 | Total = (100 + sum of increases) x (1 + final / 100) - 100, rounded half away from zero. This and the final are 32-bit floats at every step: 70% increased with 35% less gives 10, not 11 | 0x2641cd0 |
 | Sum of increases: every "increased Movement Speed" term with its state, per charge, 1% per X Evasion (floor, at most 75), and the sprint bonus | 0x263dc90 |
 | Final: product of (100 + x) / 100, the armour penalties as one factor (10000 + sum) / 10000, minus 100, rounded half away from zero | 0x2640f50 |
@@ -74,9 +74,11 @@ its output stays outside the repository.
 | Use time of a leap = max(minimum use time, (base time + added time x distance / reach) / attack speed) | 0x1d858a0, 0x1d85fa0 |
 | Reach of Leap Slam and Molten Crash = 60 x (1 + `base_leap_slam_maximum_distance_+%` / 100) + step, Wolf Pounce 60 + step. No player source of that stat | 0x1d5eee0, 0x1ebba30 |
 | Reach of Thunderous Leap and Vaulting Impact = the reach of the weapon (`WeaponTypes.RangeMax`) + `attack_maximum_action_distance_+` + step | 0x1d812f0 |
-| Step = `melee_conditional_step_distance`, divided by the attack speed when that is above 1 | 0x1d853e0 |
+| Step = `melee_conditional_step_distance`, divided by the attack speed when that is above 1, rounded to a whole unit | 0x1d853e0 |
 | Travel cooldown: when a skill of a `CooldownGroup` other than 66 starts its cooldown, every entry of that group gets the same one. Only skills with a cooldown have an entry. The travel skills are group 52 | 0x22a13f0, 0x22a1890, 0x22a1790 |
 | Blink distance = `blink_travel_distance` units | 0x1cc4bf0 |
+| While a blink is active (`dodge_roll_is_replaced_by_blink`) the dodge key uses the blink and no roll; its cooldown is not read there | 0x1ae580 |
+| Base time of an attack with both weapons at once = the mean of the hands; else that of the hand in use | 0x1d85970, 0x1d864c0 |
 | The start of a charge lasts one use: (base time + added time) x time factor. Overrides exist, and none of the three charges has one | 0x1d7b0a0, 0x1d858a0, 0x1d79a30, 0x1c20330 |
 | Base time of an attack: `active_skill_base_attack_time_override`, which the level's `AttackTime` also fills, else the weapon's; plus the bear's added time | 0x1d85970, 0x27110c0, 0x2711390, 0x229efd0 |
 | Time factor of an attack = 1 / attack speed; `attack_speed_cannot_be_modified` leaves it at 1 | 0x1d860a0, 0x2710510, 0x2710d70 |
@@ -101,15 +103,21 @@ cannot be modified, Rampage the weapon's time plus 500 ms at 30% less attack spe
   cannot Sprint".
 * `roll`: one roll after another. The last one is cut when the leg ends, but lasts at least until its lock ends; the rest of the leg is
   walked when that is faster.
-* `blink` (effect id, level): used when ready if faster than walking the distance it covers, walking in between. Cooldown and stored
+* `blink` (effect id, level): the number of blinks that makes the leg fastest, none included. An active blink takes the place of the dodge
+  roll (0x1ae580) and starts a sprint as the roll does (`Animation` links TeleportForward to TeleportSprintStart). So the player walks to the
+  first blink, sprints after it, and never rolls. With "You cannot Sprint" the rest is walked. `best` is a build without an active blink:
+  it can win when no blink is ready at the start of the leg. Cooldown and stored
   uses by the client rules of [action-rules.md](action-rules.md), with the skill's own stats when the action stats snapshot is loaded.
 * `charge` (effect id, level): one attack time to start, then the leg at the charge's speed; at least its minimum channel time together.
   `charge_hits` uses of the skill land on the target, scored for this build without supports: the first on arrival, each further one
   after another attack time. The start takes the attack speed of the build and the weapon's local attack speed. With `charge_delivery`, a `combat.delivery.Scenario`, the hits of one use on its primary target count instead
   ([delivery-model.md](delivery-model.md)).
-* `leap` (effect id, level): Leap Slam, Molten Crash, Wolf Pounce, Thunderous Leap and Vaulting Impact, used like a blink. Refused with a
-  weapon the skill cannot be used with. `charge_hits` land after the last leap. Other leaps are refused by name.
+* `leap` (effect id, level): Leap Slam, Molten Crash, Wolf Pounce, Thunderous Leap and Vaulting Impact, the number of leaps
+  that makes the leg fastest. The rest goes the fastest way on foot (run, roll or sprint), before or after the leaps; between leaps with a
+  cooldown (Wolf Pounce) the player walks. `charge_hits` land after the last leap. Other leaps are refused by name.
 * `form="werewolf"`: 30% increased movement speed on the leg while not sprinting (Werewolf popup). It neither rolls nor sprints here.
+* Every blink, leap and charge is refused without a weapon or shield of the classes its `WeaponRequirements` names, in either hand: a mace for Leap
+  Slam and Stampede, a Targe, Tower Shield or Crest Shield for Shield Charge (no Buckler).
 * `buffs`: (effect id, level, uptime) of the skills with `base_skill_buff_movement_speed_+%_to_apply` (Bastion of Light 30, Bloodstalker 10).
 
 ## Engine choices
@@ -127,8 +135,8 @@ cannot be modified, Rampage the weapon's time plus 500 ms at 30% less attack spe
 6. The average multiplier is taken once the use cycle repeats, starting from full speed. The ramp runs in real time.
 7. A part takes the primary stat set's action movement stats, overlaid by its own.
 8. A blink takes its table cast time, with no cast speed. Uses regained in the fight are ready when the leg starts; those left over from
-   the leg before are not counted. Between blinks the player walks at the average speed of walking the whole leg, so a recent kill counts
-   for no more than it does on foot.
+   the leg before are not counted. The player picks the moment of the first blink. The seconds of all blinks count against the four of a
+   recent kill.
 9. A charge covers at least its minimum channel time, counted from the start of the use. Rampage's extra 650 ms when it also
    shapeshifts, and the damage bonus over distance, are not added.
 10. The end of a charge is not counted, so a charge leg comes out too short by up to that much. Shield Charge slows down over 0.47 s and
@@ -141,21 +149,27 @@ cannot be modified, Rampage the weapon's time plus 500 ms at 30% less attack spe
     timeline is not mapped to its share of the use.
 15. A roll goes farther when none was made in the last four seconds. The player may walk until then, so killing faster never costs score.
 16. The buff of a skill counts at its own value, without the effect of buffs on the player.
-17. A leap covers its full reach, except the last one. The rest of a leg is walked when that is faster. The step makes a leap reach up to
-    five units less at high attack speed; this is the client's rule.
+17. A leap covers its full reach, except the last one. More attack speed can cost time in single steps, because the client divides the step by
+    it and rounds (0x1d853e0): 195 units are three leaps of 65 at 111% attack speed, and three of 64 and 3 units on foot at 112%.
 18. Rolls before the last one run their full length. The moving variant of the roll has no lock event of its own in the timeline; the
     standing one's is used.
+
+19. A cycle of two weapons is one use of each hand. A slow lengthens the use of each hand, and only the part of a cooldown that is left after
+    the longer use is free. The use time of a charge or leap is the mean of the hands that can use it.
+20. Under a single modifier (speed from Evasion or Spirit only) slows of the movement speed (Hinder), buffs and forms change nothing, as the
+    client's total leaves them out (0x263d700). Slows of the action speed still slow the walk (0x1c90130).
 
 ## Coverage
 
 * `modeled`: increased movement speed, on Low Life, on Full Life, Killed Recently, with Energy Shield, on Full Energy Shield, Dual Wielding,
-  per Evasion, the two single modifiers, "less Movement Speed", the armour and base value flags, sprint and dodge roll stats, "You cannot
+  per Evasion, the two single modifiers, "less Movement Speed", the armour and base value flags, sprint speed, "You cannot
   Sprint". Slowing Potency, "unaffected by Slows" and "Cannot be Slowed": the slows on the player are an input (`Scenario.slows`).
 * `modeled_declared`: speed per charge (the count is `Build.counts`), speed in a state the scenario declares (Surrounded, Stealth,
   Bleeding, Cursed, an Ailment, a Mark or Warcry used, Parried, flask or charm effect, an enemy with an Open Weakness), and Slowing Potency
   while you have a Totem.
-* `partial`: the three skill stats and the penalty stats for moving while using a skill, until the hit model scores every skill that has
-  them. The count comes from the census of refused skills when that is in the repository. Blink, charge, leap and buff numbers (they need that
+* `partial`: the three skill stats and the penalty stats for moving while using a skill, until the hit model scores every part of every skill
+  that has them. The count comes from the census of refused skills when that is in the repository. The four dodge roll stats: the roll of the forms and mounts is the
+  same skill (DodgeRollPlayer, enabled while mounted and with a talisman), so it reads them, and it is not scored. Blink, charge, leap and buff numbers (they need that
   way to travel or that buff), Unwavering Stance (its stun part is not read), while Ignited (needs the elemental ailments snapshot).
 
 ## Not modeled

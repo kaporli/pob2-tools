@@ -877,7 +877,7 @@
   },
   {
    "by_category": {
-    "mods": 92,
+    "mods": 99,
     "passives": 19,
     "skills": 36,
     "supports": 19
@@ -885,7 +885,7 @@
    "by_status": {
     "missing": 94,
     "modeled_declared": 5,
-    "partial": 67
+    "partial": 74
    },
    "examples": [
     "+_deflection_rating_per_10_maximum_ward",
@@ -910,8 +910,8 @@
      18
     ]
    ],
-   "unlocks_stats": 104,
-   "unlocks_units": 166,
+   "unlocks_stats": 108,
+   "unlocks_units": 173,
    "work": "block, parry, deflection, dodge roll, ward and similar active defences"
   },
   {
@@ -1257,7 +1257,7 @@
    "rank": 32,
    "top_reasons": [
     [
-     "scored for N of the N skills with these stats; changes the score only when the scenario declares a distance to cover during the fight and the skill can be used while moving",
+     "every part scored for N of the N skills with these stats; changes the score only when the scenario declares a distance to cover during the fight and the skill can be used while moving",
      383
     ],
     [
@@ -1391,16 +1391,16 @@
     "gate": 0,
     "ignored": 0,
     "missing": 3275,
-    "modeled": 7250,
+    "modeled": 7243,
     "modeled_declared": 133,
     "neutral": 0,
     "non_scoring": 256,
-    "partial": 2137,
+    "partial": 2144,
     "server_side": 57
    },
-   "coverage": 0.548536,
-   "discovered": 0.572218,
-   "discovered_units": 7563,
+   "coverage": 0.548006,
+   "discovered": 0.571688,
+   "discovered_units": 7556,
    "distinct_stats": 3681,
    "groups": {
     "abyssaleye socketed": {
@@ -1647,15 +1647,15 @@
       "gate": 0,
       "ignored": 0,
       "missing": 109,
-      "modeled": 1549,
+      "modeled": 1547,
       "modeled_declared": 0,
       "neutral": 0,
       "non_scoring": 6,
-      "partial": 354,
+      "partial": 356,
       "server_side": 1
      },
-     "coverage": 0.758942,
-     "modeled": 1549,
+     "coverage": 0.757962,
+     "modeled": 1547,
      "units": 2041
     },
     "item suffix": {
@@ -1681,15 +1681,15 @@
       "gate": 0,
       "ignored": 0,
       "missing": 2155,
-      "modeled": 3522,
+      "modeled": 3518,
       "modeled_declared": 101,
       "neutral": 0,
       "non_scoring": 213,
-      "partial": 758,
+      "partial": 762,
       "server_side": 56
      },
-     "coverage": 0.513037,
-     "modeled": 3522,
+     "coverage": 0.512454,
+     "modeled": 3518,
      "units": 6865
     },
     "jewel corrupted": {
@@ -1834,15 +1834,15 @@
       "gate": 0,
       "ignored": 0,
       "missing": 68,
-      "modeled": 220,
+      "modeled": 219,
       "modeled_declared": 3,
       "neutral": 0,
       "non_scoring": 14,
-      "partial": 87,
+      "partial": 88,
       "server_side": 0
      },
-     "coverage": 0.558376,
-     "modeled": 220,
+     "coverage": 0.555838,
+     "modeled": 219,
      "units": 394
     },
     "soulcore socketed": {
@@ -1863,7 +1863,7 @@
      "units": 91
     }
    },
-   "modeled": 7250,
+   "modeled": 7243,
    "units": 13217
   },
   "passives": {
@@ -2462,10 +2462,10 @@
    "units": 660
   },
   "block, parry and active defence": {
-   "coverage": 0.640693,
-   "discovered": 0.640693,
-   "discovered_units": 296,
-   "modeled": 296,
+   "coverage": 0.625541,
+   "discovered": 0.625541,
+   "discovered_units": 289,
+   "modeled": 289,
    "units": 462
   },
   "charges and resource economy": {
@@ -2666,24 +2666,24 @@
   }
  },
  "overall": {
-  "balanced": 0.377233,
+  "balanced": 0.377101,
   "by_status": {
    "conditional": 194,
    "gate": 2,
    "ignored": 46,
    "missing": 10627,
-   "modeled": 12437,
+   "modeled": 12430,
    "modeled_declared": 888,
    "neutral": 23,
    "non_scoring": 381,
-   "partial": 4208,
+   "partial": 4215,
    "server_side": 61
   },
-  "coverage": 0.430838,
-  "discovered": 0.44615,
-  "discovered_units": 12879,
-  "families_mean": 0.410287,
-  "modeled": 12437,
+  "coverage": 0.430595,
+  "discovered": 0.445907,
+  "discovered_units": 12872,
+  "families_mean": 0.409854,
+  "modeled": 12430,
   "units": 28867
  },
  "pins": {

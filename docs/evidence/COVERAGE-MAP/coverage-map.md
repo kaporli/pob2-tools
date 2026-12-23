@@ -11,15 +11,15 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | non_scoring | server_side | Units |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 43.08% | 12437 | 888 | 4208 | 194 | 23 | 46 | 2 | 10627 | 381 | 61 | 28867 |
+| overall (pooled) | 43.06% | 12430 | 888 | 4215 | 194 | 23 | 46 | 2 | 10627 | 381 | 61 | 28867 |
 | skills | 14.15% | 1073 | 141 | 715 | 7 | 0 | 0 | 0 | 5527 | 118 | 4 | 7585 |
 | supports | 24.61% | 381 | 30 | 205 | 1 | 23 | 46 | 2 | 854 | 6 | 0 | 1548 |
-| mods | 54.85% | 7250 | 133 | 2137 | 109 | 0 | 0 | 0 | 3275 | 256 | 57 | 13217 |
+| mods | 54.80% | 7243 | 133 | 2144 | 109 | 0 | 0 | 0 | 3275 | 256 | 57 | 13217 |
 | passives | 57.28% | 3733 | 584 | 1151 | 77 | 0 | 0 | 0 | 971 | 1 | 0 | 6517 |
-| balanced (mean of the four) | 37.72% | | | | | | | | | | | |
-| mechanic families (mean) | 41.03% | | | | | | | | | | | |
+| balanced (mean of the four) | 37.71% | | | | | | | | | | | |
+| mechanic families (mean) | 40.99% | | | | | | | | | | | |
 
-Discovered (modeled, non_scoring or server_side): 44.62%, 12879 of 28867 units. skills 15.75%, supports 25.00%, mods 57.22%, passives 57.30%.
+Discovered (modeled, non_scoring or server_side): 44.59%, 12872 of 28867 units. skills 15.75%, supports 25.00%, mods 57.17%, passives 57.30%.
 
 ## Entities
 
@@ -66,9 +66,9 @@ Discovered (modeled, non_scoring or server_side): 44.62%, 12879 of 28867 units. 
 | mods | idol socketed | 27.59% | 87 |
 | mods | item corrupted | 68.97% | 116 |
 | mods | item implicit | 38.56% | 376 |
-| mods | item prefix | 75.89% | 2041 |
+| mods | item prefix | 75.80% | 2041 |
 | mods | item suffix | 51.83% | 1287 |
-| mods | item unique | 51.30% | 6865 |
+| mods | item unique | 51.25% | 6865 |
 | mods | jewel corrupted | 63.64% | 11 |
 | mods | jewel implicit | 0.00% | 1 |
 | mods | jewel prefix | 61.67% | 180 |
@@ -77,7 +77,7 @@ Discovered (modeled, non_scoring or server_side): 44.62%, 12879 of 28867 units. 
 | mods | reforged prefix | 0.00% | 21 |
 | mods | reforged suffix | 0.00% | 21 |
 | mods | rune bonded | 62.81% | 441 |
-| mods | rune socketed | 55.84% | 394 |
+| mods | rune socketed | 55.58% | 394 |
 | mods | soulcore socketed | 53.85% | 91 |
 | passives | ascendancy notable | 29.03% | 434 |
 | passives | ascendancy small | 68.38% | 234 |
@@ -114,7 +114,7 @@ Discovered (modeled, non_scoring or server_side): 44.62%, 12879 of 28867 units. 
 | movement and travel | 23.09% | 133 | 576 | 23.09% |
 | item properties | 56.04% | 311 | 555 | 56.04% |
 | map, atlas and league content | 32.45% | 159 | 490 | 60.00% |
-| block, parry and active defence | 64.07% | 296 | 462 | 64.07% |
+| block, parry and active defence | 62.55% | 289 | 462 | 62.55% |
 | critical strikes | 84.89% | 382 | 450 | 84.89% |
 | granted skills and slots | 3.67% | 16 | 436 | 3.67% |
 | attributes and requirements | 96.74% | 416 | 430 | 96.74% |
@@ -152,7 +152,7 @@ Discovered (modeled, non_scoring or server_side): 44.62%, 12879 of 28867 units. 
 | 20 | damage scaling and elemental rules | 121 | 337 | 154 / 12 / 90 / 81 | no engine reader for this skill stat |
 | 21 | accuracy, hit chance and weapon rules | 119 | 315 | 112 / 7 / 154 / 42 | no engine reader for this skill stat |
 | 22 | damage over time | 113 | 211 | 105 / 15 / 72 / 19 | damage over time: the engine has no effect model |
-| 23 | block, parry and active defence | 104 | 166 | 36 / 19 / 92 / 19 | score_block reads nodes, item mods and jewels; the stats of socketed augments only as declared rows |
+| 23 | block, parry and active defence | 108 | 173 | 36 / 19 / 99 / 19 | score_block reads nodes, item mods and jewels; the stats of socketed augments only as declared rows |
 | 24 | map, atlas and league content | 103 | 196 | 9 / 12 / 156 / 19 | open subject |
 | 25 | other | 98 | 306 | 165 / 26 / 71 / 44 | no engine reader for this skill stat |
 | 26 | ignite and burning | 96 | 134 | 28 / 13 / 83 / 10 | open subject |
@@ -161,7 +161,7 @@ Discovered (modeled, non_scoring or server_side): 44.62%, 12879 of 28867 units. 
 | 29 | conditions and enemy states | 72 | 227 | 139 / 4 / 67 / 17 | no engine reader for this skill stat |
 | 30 | damage taken, reflect and thorns | 71 | 113 | 47 / 11 / 46 / 9 | no engine reader for this skill stat |
 | 31 | armour break and enemy debuffs | 49 | 76 | 21 / 12 / 36 / 7 | no engine reader for this skill stat |
-| 32 | movement and travel | 43 | 443 | 376 / 6 / 21 / 40 | scored for N of the N skills with these stats; changes the score only when the scenario declares a distance to cover during the fight and the skill can be used while moving |
+| 32 | movement and travel | 43 | 443 | 376 / 6 / 21 / 40 | every part scored for N of the N skills with these stats; changes the score only when the scenario declares a distance to cover during the fight and the skill can be used while moving |
 | 33 | critical strikes | 35 | 68 | 0 / 7 / 52 / 9 | open subject |
 | 34 | skill gem levels and support slots | 26 | 244 | 0 / 0 / 242 / 2 | scored for N of N gems |
 | 35 | attributes and requirements | 10 | 14 | 1 / 0 / 12 / 1 | item-local stat |

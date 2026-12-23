@@ -99,11 +99,22 @@ def main(argv=None):
                           for c in ("Two Hand Mace", "Spear", "Warstaff"))
     armed = {n: replace(build, items=(body, w)) for n, w in (("mace", mace), ("spear", spear), ("staff", staff), ("talisman", talisman))}
 
+    hammers = sorted((w for w in sc.weapons if w["class_id"] == "One Hand Mace" and not w["implicit_rows"]), key=lambda w: (w["speed_us"], w["base_id"]))
+    light = {"slot": "Weapon 1", "base_id": hammers[0]["base_id"], "mods": []}
+    shield, buckler = ({"slot": "Weapon 2", "base_id": min(r["id"] for r in sc.armour.values() if r["item_class"] == c), "mods": []}
+                       for c in ("Targe", "Buckler"))
+
+    def two(first, second, percent):
+        items = tuple({"slot": f"Weapon {n}", "base_id": hammers[i]["base_id"], "mods": []} for n, i in ((1, first), (2, second)))
+        pair = replace(build, items=items, skill="Melee1HMacePlayer", hands=("Weapon 1", "Weapon 2"))
+        return pair, replace(route, slows=(Slow(percent),) if percent else ())
+
     def leap(skill, weapon, **kw):
         return armed[weapon], replace(route, leg_units=200, mode="leap", skill=(skill, 20), **kw)
 
     haste = uptime.Scenario(stats=(("base_movement_velocity_+%", 30, "boots"),))
     single = uptime.Scenario(stats=(("movement_speed_is_only_base_+1%_per_x_evasion_rating", 600, "unique"),))
+    barred = uptime.Scenario(stats=(("cannot_sprint", 1, "unique"),))
     ignore = uptime.Scenario(stats=(("ignore_armour_movement_penalties", 1, "node"),))
     runs = {"no_nodes": (replace(build, nodes=(), items=()), route), "body_armour": (replace(build, nodes=()), route),
             "body_armour_ignored": (replace(build, nodes=()), replace(route, uptime=ignore)),
@@ -111,8 +122,14 @@ def main(argv=None):
             "sprint": (build, replace(route, mode="sprint")), "roll": (build, replace(route, mode="roll")),
             "blink": (build, replace(route, mode="blink", skill=("BlinkPlayer", 20))),
             "blink_sand": (build, replace(route, leg_units=200, mode="blink", skill=("BlinkSandPlayer", 20))),
-            "charge": (build, replace(route, mode="charge", skill=("StampedePlayer", 20))),
-            "charge_shield": (build, replace(route, mode="charge", skill=("ShieldChargePlayer", 20))),
+            "blink_far": (build, Scenario(300, mode="blink", skill=("BlinkPlayer", 20))),
+            "blink_far_slowed": (build, Scenario(300, mode="blink", skill=("BlinkPlayer", 20), slows=(Slow(30),))),
+            "best_far_all_slowed": (build, Scenario(300, slows=(Slow(30),))),
+            "charge": (armed["mace"], replace(route, mode="charge", skill=("StampedePlayer", 20))),
+            "charge_no_mace": (build, replace(route, mode="charge", skill=("StampedePlayer", 20))),
+            "charge_shield": (replace(build, items=(body, light, shield)), replace(route, mode="charge", skill=("ShieldChargePlayer", 20))),
+            "charge_shield_no_shield": (replace(build, items=(body, light)), replace(route, mode="charge", skill=("ShieldChargePlayer", 20))),
+            "charge_shield_buckler": (replace(build, items=(body, light, buckler)), replace(route, mode="charge", skill=("ShieldChargePlayer", 20))),
             "charge_rampage": (replace(build, items=(body, talisman)), replace(route, mode="charge", skill=("BearRampagePlayer", 20))),
             "charge_no_weapon": (build, replace(route, mode="charge", skill=("BearRampagePlayer", 20))),
             "fight": (build, replace(route, fight_units=6000)), "fight_arc": (replace(build, skill="ArcPlayer"), replace(route, fight_units=6000)),
@@ -122,10 +139,13 @@ def main(argv=None):
             "slowed": (build, replace(route, slows=chilled)), "slowed_potency": (build, replace(route, slows=chilled, uptime=potency)),
             "hinder": (build, replace(route, slows=(Slow(30, 0.5, "movement"),))), "fight_slowed": (build, replace(route, fight_units=6000, slows=chilled)),
             "fight_no_contact": (build, replace(route, fight_units=6000, contact_percent=None)),
-            "leap_slam": leap("LeapSlamPlayer", "mace"), "leap_slam_hit": leap("LeapSlamPlayer", "mace", charge_hits=1),
+            "leap_slam": leap("LeapSlamPlayer", "mace"), "leap_slam_no_sprint": leap("LeapSlamPlayer", "mace", uptime=barred),
+            "leap_slam_hit": leap("LeapSlamPlayer", "mace", charge_hits=1),
             "leap_molten_crash": leap("MoltenCrashPlayer", "talisman"), "leap_wolf_pounce": leap("WolfPouncePlayer", "talisman", form="werewolf"),
             "leap_thunderous": leap("ThunderousLeapPlayer", "spear"), "leap_vaulting": leap("VaultingImpactPlayer", "staff"),
             "leap_wrong_weapon": leap("LeapSlamPlayer", "spear"), "werewolf": (build, Scenario(60, form="werewolf")),
+            "single_modifier_hindered": (build, replace(route, uptime=single, slows=(Slow(30, 1, "movement"),))),
+            **{f"two_maces_{order}_{p}": two(*pair, p) for order, pair in (("fast_slow", (0, -1)), ("slow_fast", (-1, 0))) for p in (0, 10, 30, 75)},
             "buff": (build, replace(route, buffs=(("BastionOfLightPlayer", 20, 0.5),)))}
     # the attack speed read for travel skills against the rate the hit model times a default mace attack at
     strike = replace(armed["mace"], skill="Melee2HMacePlayer")

@@ -370,12 +370,14 @@ def timing_claims():
 
 
 def scored_skills():
-    """The effect ids the hit model scores, from the committed census of refused skills (#391); None without one."""
+    """The effect ids of the skills the hit model scores in every part, each with at least one kind of weapon, from the committed census of
+    refused skills (#391); None without one."""
     path = Path(__file__).resolve().parents[1] / "docs/evidence/OPEN-SKILLS/census.json"
     if not path.is_file():
         return None
     skills = json.loads(path.read_text(encoding="utf-8"))["skills"]
-    return {i for i, s in skills.items() for side in (s["before"], s["after"]) if isinstance(side, dict) and any("scored" in p for p in side.values())}
+    now = {i: s["after"] if isinstance(s["after"], dict) else s["before"] for i, s in skills.items()}
+    return {i for i, parts in now.items() if parts and all("scored" in p for p in parts.values())}
 
 
 def movement_claims(skills=()):
