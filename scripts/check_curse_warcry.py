@@ -8,6 +8,7 @@ coverage map claims for these models as modeled must change the result: from a p
 that carries it, when there is one, else as a declared row. A claimed stat that changes nothing fails the script. Takes a few minutes.
 """
 import argparse
+import copy
 import json
 import sys
 from dataclasses import replace
@@ -26,6 +27,7 @@ from pob2opt.evaluation import client_score as cs, curse_warcry_score  # noqa: E
 CURSES = ("FlammabilityPlayer", "ElementalWeaknessPlayer", "VulnerabilityPlayer", "EnfeeblePlayer", "TemporalChainsPlayer", "DespairPlayer")
 WARCRIES = ("InfernalCryPlayer", "WhispersOfTheDamnedPlayer", "IntimidatePlayer", "FerociousRoarMetaPlayer", "WolfArcticHowlPlayer", "SeismicCryPlayer",
             "AncestralCryPlayer", "FortifyingCryPlayer")
+REFUSED = ("AncestralCryPlayer", "FortifyingCryPlayer")  # no `warcry_empowers_per_X_monster_power`
 MARKS = ("SnipersMarkPlayer", "FreezingMarkPlayer", "VoltaicMarkPlayer", "AssassinsMarkPlayer", "BloodhoundsMarkPlayer")
 VALUE = {"number_of_additional_curses_allowed": 1, "warcry_empowers_next_x_melee_attacks": 1, "curse_delay_+%": -50, "base_curse_delay_+%": -50,
          "curse_on_hit_level_flammability": 10, curses.CURSED_CHAOS: -20, self_curses.DURATION: -50, marks.ACCURACY: -50}
@@ -105,16 +107,53 @@ def main(argv=None):
     layout = geometry.Layout(tuple(geometry.Place(f"e{i}", 5 * i + 5, 0, 1) for i in range(4)))
     rare = {f"e{i}": "rare" for i in range(4)}
 
-    def cry(eff="InfernalCryPlayer", nodes=(), stats=(), rarities=rare, mod=None):
-        where = layout if rarities else None  # no rarities: no enemy in range
-        return sc.score_warcry(fighter(nodes, items=armed(mod)), enemy, warcries.Scenario((eff, 20), where, rarities, stats=stats))
+    def cry(eff="InfernalCryPlayer", nodes=(), stats=(), rarities=rare, mod=None, quality=0, forced=True, where=layout):
+        """Forced: a number changes the rotation also when the warcry is not worth its use. Seismic Cry empowers a Slam."""
+        where = where if rarities else None  # no rarities: no enemy in range
+        build = fighter(nodes, items=armed(mod))
+        return sc.score_warcry(replace(build, skill="SunderPlayer") if eff == "SeismicCryPlayer" else build, enemy,
+                               warcries.Scenario((eff, 20, quality), where, rarities, stats=stats, heavy_stunned=True, forced=forced))
 
     for eff in WARCRIES:
         got = cry(eff)
         d = got.as_dict()
         out["warcries"][eff] = {"status": got.status, "reasons": d["reasons"], "plain": str(got.community.dps), "empowered": d["empowered_dps"],
-                                "dps": d["dps"], "warcry": d["warcry"], "digest": d["digest"]}
+                                "dps": d["dps"], "worth_a_use": cry(eff, forced=False).used, "quality_20": str(cry(eff, quality=20).dps), "warcry": d["warcry"], "digest": d["digest"]}
         print(eff, got.status, *got.reasons, float(got.community.dps), float(got.empowered_dps or 0), float(got.dps or 0))
+        if (got.status != "scored") != (eff in REFUSED):
+            failed.append(eff)
+        if got.status != "scored":
+            continue
+        own, lone = snap["skills"][eff]["levels"]["20"]["stats"], geometry.Layout((geometry.Place("e0", 45, 0, 1),))
+        cases = ({}, {"rarities": {e: "unique" for e in rare}}, {"rarities": {"e0": "normal"}}, {"rarities": {"e0": "unique"}, "where": lone})
+        for stat, (_, why) in warcries.skill_claims(snap["skills"][eff]["types"], own)[1].items():
+            if why not in warcries.DECLARED_REASONS:
+                continue
+            moved = []
+            for new in (0, own[stat] // 2, own[stat] * 2, own[stat] + 30):  # each number of the skill changed in a copy of the snapshot
+                other = copy.deepcopy(snap)
+                other["skills"][eff]["levels"]["20"]["stats"][stat] = new
+                plain_dps = [cry(eff, **c).dps for c in cases]
+                sc.curse_warcry = other
+                try:
+                    moved.append(sum(a != b for a, b in zip(plain_dps, [cry(eff, **c).dps for c in cases])))
+                finally:
+                    sc.curse_warcry = snap
+            out["warcries"][eff].setdefault("claimed_numbers", {})[stat] = moved
+            if not any(moved):
+                failed.append(f"{eff} {stat}")
+
+    # What the snapshot adds for #329: the final aftershock damage of slams, quality, and the two warcries whose text empowers any Attack.
+    if not snap["aftershock_final"] or [e for e in WARCRIES if snap["skills"][e]["any_attack"]] != ["WhispersOfTheDamnedPlayer", "FerociousRoarMetaPlayer"]:
+        failed.append(f"aftershock_final or any_attack: {snap['aftershock_final']}")
+    if not any(w.get("quality_20") not in (None, w["dps"]) for w in out["warcries"].values()):
+        failed.append("no warcry gains from quality")
+    bow = cs.Build("Ranger", 90, "LightningArrowPlayer", 20, rewards=None, enemy_level=82, items=({"slot": "Weapon 1", "base_id": bases["Bow"], "mods": []},))
+    for eff, want in (("WhispersOfTheDamnedPlayer", "scored"), ("InfernalCryPlayer", "refused")):
+        got = sc.score_warcry(bow, enemy, warcries.Scenario((eff, 20), layout, rare, forced=True))
+        out["warcries"][f"{eff} on a bow attack"] = {"status": got.status, "reasons": list(got.reasons), "plain": str(got.community.dps), "dps": str(got.dps)}
+        if got.status != want or got.community.status != "scored":
+            failed.append(f"{eff} on a bow attack")
 
     def key(o):
         d = o.as_dict()
@@ -143,7 +182,7 @@ def main(argv=None):
         before = sc.score_curses(caster(effects), foe)
         after = sc.score_curses(caster(effects, (node,)), foe) if node else sc.score_curses(caster(effects), foe, curses.Scenario(stats=row))
         out["sensitivity"][stat] = {"node": node, "declared": None if node else row[0][2], "before": key(before), "after": key(after)}
-    for stat in sorted(set(warcries.partial_claims()) - {"warcry_skill_area_of_effect_+%"}):
+    for stat in sorted(set(warcries.claims(())[1]) - {"warcry_skill_area_of_effect_+%"}):
         node, row = node_of(sc, stat), (("declared", stat, VALUE.get(stat, 1 if stat in FLAGS else 50)),)
         # 28 Power is one step below three empowered attacks; the minimum Power is seen with no enemy in range.
         weak = ({} if stat == "warcries_have_minimum_10_power" else

@@ -1,0 +1,737 @@
+{
+ "steam_build": "27491293",
+ "cost_multipliers": [
+  100,
+  110,
+  115,
+  120
+ ],
+ "sweep": {
+  "combinations": {
+   "use": 39932,
+   "minute": 4000
+  },
+  "client": {
+   "use": 0,
+   "minute": 1352
+  },
+  "half-away": {
+   "use": 13966,
+   "minute": 1352
+  }
+ },
+ "recorded": [
+  {
+   "file": "docs/evidence/P07/pob-scenarios-2e216b1/pob_hits.json",
+   "row": "mace_strike_aspd_crit_acc",
+   "skill": "Melee1HMacePlayer",
+   "level": 12,
+   "supports": [
+    "SupportDeepCutsPlayer"
+   ],
+   "cost_percent": "100",
+   "base": [
+    0,
+    null
+   ],
+   "replay": [
+    0,
+    null
+   ],
+   "client": [
+    0,
+    null
+   ],
+   "half-away": [
+    0,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P07/pob-scenarios-2e216b1/pob_hits.json",
+   "row": "boneshatter_heavy_swing",
+   "skill": "BoneshatterPlayer",
+   "level": 1,
+   "supports": [
+    "SupportMeleePhysicalDamagePlayer"
+   ],
+   "cost_percent": "100",
+   "base": [
+    9,
+    null
+   ],
+   "replay": [
+    9,
+    null
+   ],
+   "client": [
+    9,
+    null
+   ],
+   "half-away": [
+    9,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P07/pob-scenarios-2e216b1/pob_hits.json",
+   "row": "lightning_arrow_conc_area",
+   "skill": "LightningArrowPlayer",
+   "level": 1,
+   "supports": [
+    "SupportConcentratedAreaPlayer"
+   ],
+   "cost_percent": "100",
+   "base": [
+    6,
+    null
+   ],
+   "replay": [
+    6,
+    null
+   ],
+   "client": [
+    6,
+    null
+   ],
+   "half-away": [
+    6,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P07/pob-scenarios-2e216b1/pob_hits.json",
+   "row": "tornado_shot_deadly_poison_pct_acc",
+   "skill": "TornadoShotPlayer",
+   "level": 1,
+   "supports": [
+    "SupportDeadlyPoisonPlayer"
+   ],
+   "cost_percent": "100",
+   "base": [
+    13,
+    null
+   ],
+   "replay": [
+    13,
+    null
+   ],
+   "client": [
+    13,
+    null
+   ],
+   "half-away": [
+    13,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P07/pob-scenarios-2e216b1/pob_hits.json",
+   "row": "fireball_controlled_destruction",
+   "skill": "FireballPlayer",
+   "level": 1,
+   "supports": [
+    "SupportControlledDestructionPlayer"
+   ],
+   "cost_percent": "100",
+   "base": [
+    10,
+    null
+   ],
+   "replay": [
+    10,
+    null
+   ],
+   "client": [
+    10,
+    null
+   ],
+   "half-away": [
+    10,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P07/pob-scenarios-2e216b1/pob_hits.json",
+   "row": "firebolt_elemental_focus",
+   "skill": "FireboltPlayer",
+   "level": 1,
+   "supports": [
+    "SupportElementalFocusPlayer"
+   ],
+   "cost_percent": "100",
+   "base": [
+    0,
+    null
+   ],
+   "replay": [
+    0,
+    null
+   ],
+   "client": [
+    0,
+    null
+   ],
+   "half-away": [
+    0,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P07/pob-scenarios-2e216b1/pob_hits.json",
+   "row": "freezing_shards_controlled_destruction",
+   "skill": "FreezingShardsPlayer",
+   "level": 1,
+   "supports": [
+    "SupportControlledDestructionPlayer"
+   ],
+   "cost_percent": "100",
+   "base": [
+    0,
+    null
+   ],
+   "replay": [
+    0,
+    null
+   ],
+   "client": [
+    0,
+    null
+   ],
+   "half-away": [
+    0,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P09-SUP/pob_support_conditions.json",
+   "row": "cc2_d10",
+   "skill": "Melee1HMacePlayer",
+   "level": 1,
+   "supports": [
+    "SupportCloseCombatPlayerTwo"
+   ],
+   "cost_percent": "120",
+   "base": [
+    0,
+    null
+   ],
+   "replay": [
+    0,
+    null
+   ],
+   "client": [
+    0,
+    null
+   ],
+   "half-away": [
+    0,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P09-SUP/pob_support_conditions.json",
+   "row": "cc2_d12",
+   "skill": "Melee1HMacePlayer",
+   "level": 1,
+   "supports": [
+    "SupportCloseCombatPlayerTwo"
+   ],
+   "cost_percent": "120",
+   "base": [
+    0,
+    null
+   ],
+   "replay": [
+    0,
+    null
+   ],
+   "client": [
+    0,
+    null
+   ],
+   "half-away": [
+    0,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P09-SUP/pob_support_conditions.json",
+   "row": "cc2_d15",
+   "skill": "Melee1HMacePlayer",
+   "level": 1,
+   "supports": [
+    "SupportCloseCombatPlayerTwo"
+   ],
+   "cost_percent": "120",
+   "base": [
+    0,
+    null
+   ],
+   "replay": [
+    0,
+    null
+   ],
+   "client": [
+    0,
+    null
+   ],
+   "half-away": [
+    0,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P09-SUP/pob_support_conditions.json",
+   "row": "cc2_d20",
+   "skill": "Melee1HMacePlayer",
+   "level": 1,
+   "supports": [
+    "SupportCloseCombatPlayerTwo"
+   ],
+   "cost_percent": "120",
+   "base": [
+    0,
+    null
+   ],
+   "replay": [
+    0,
+    null
+   ],
+   "client": [
+    0,
+    null
+   ],
+   "half-away": [
+    0,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P09-SUP/pob_support_conditions.json",
+   "row": "hit_and_run",
+   "skill": "Melee1HMacePlayer",
+   "level": 1,
+   "supports": [
+    "SupportHitAndRunPlayer"
+   ],
+   "cost_percent": "100",
+   "base": [
+    0,
+    null
+   ],
+   "replay": [
+    0,
+    null
+   ],
+   "client": [
+    0,
+    null
+   ],
+   "half-away": [
+    0,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P09-SUP/pob_support_conditions.json",
+   "row": "hit_and_run_undeclared",
+   "skill": "Melee1HMacePlayer",
+   "level": 1,
+   "supports": [
+    "SupportHitAndRunPlayer"
+   ],
+   "cost_percent": "100",
+   "base": [
+    0,
+    null
+   ],
+   "replay": [
+    0,
+    null
+   ],
+   "client": [
+    0,
+    null
+   ],
+   "half-away": [
+    0,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P09-SUP/pob_support_conditions.json",
+   "row": "cc2_and_hit_and_run",
+   "skill": "Melee1HMacePlayer",
+   "level": 1,
+   "supports": [
+    "SupportCloseCombatPlayerTwo",
+    "SupportHitAndRunPlayer"
+   ],
+   "cost_percent": "120",
+   "base": [
+    0,
+    null
+   ],
+   "replay": [
+    0,
+    null
+   ],
+   "client": [
+    0,
+    null
+   ],
+   "half-away": [
+    0,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P09-SUP/pob_support_conditions.json",
+   "row": "cc1_d20",
+   "skill": "Melee1HMacePlayer",
+   "level": 1,
+   "supports": [
+    "SupportCloseCombatPlayer"
+   ],
+   "cost_percent": "120",
+   "base": [
+    0,
+    null
+   ],
+   "replay": [
+    0,
+    null
+   ],
+   "client": [
+    0,
+    null
+   ],
+   "half-away": [
+    0,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P09-SUP/pob_support_conditions.json",
+   "row": "eva_heightened_accuracy",
+   "skill": "Melee1HMacePlayer",
+   "level": 1,
+   "supports": [
+    "SupportHeightenedAccuracyPlayer"
+   ],
+   "cost_percent": "110",
+   "base": [
+    0,
+    null
+   ],
+   "replay": [
+    0,
+    null
+   ],
+   "client": [
+    0,
+    null
+   ],
+   "half-away": [
+    0,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P09-SUP/pob_support_conditions.json",
+   "row": "cost_cc2",
+   "skill": "BoneshatterPlayer",
+   "level": 1,
+   "supports": [
+    "SupportCloseCombatPlayerTwo"
+   ],
+   "cost_percent": "120",
+   "base": [
+    9,
+    null
+   ],
+   "replay": [
+    10,
+    null
+   ],
+   "client": [
+    10,
+    null
+   ],
+   "half-away": [
+    11,
+    null
+   ],
+   "status": "half-away moves"
+  },
+  {
+   "file": "docs/evidence/P09-SUP/pob_support_conditions.json",
+   "row": "cost_cc2_lvl5",
+   "skill": "BoneshatterPlayer",
+   "level": 5,
+   "supports": [
+    "SupportCloseCombatPlayerTwo"
+   ],
+   "cost_percent": "120",
+   "base": [
+    15,
+    null
+   ],
+   "replay": [
+    18,
+    null
+   ],
+   "client": [
+    18,
+    null
+   ],
+   "half-away": [
+    18,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P09-SUP/pob_support_conditions.json",
+   "row": "cost_cc2_lvl10",
+   "skill": "BoneshatterPlayer",
+   "level": 10,
+   "supports": [
+    "SupportCloseCombatPlayerTwo"
+   ],
+   "cost_percent": "120",
+   "base": [
+    26,
+    null
+   ],
+   "replay": [
+    31,
+    null
+   ],
+   "client": [
+    31,
+    null
+   ],
+   "half-away": [
+    31,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P09-SUP/pob_support_conditions.json",
+   "row": "cost_cc2_lvl15",
+   "skill": "BoneshatterPlayer",
+   "level": 15,
+   "supports": [
+    "SupportCloseCombatPlayerTwo"
+   ],
+   "cost_percent": "120",
+   "base": [
+    40,
+    null
+   ],
+   "replay": [
+    48,
+    null
+   ],
+   "client": [
+    48,
+    null
+   ],
+   "half-away": [
+    48,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P09-SUP/pob_support_conditions.json",
+   "row": "cost_cc1",
+   "skill": "BoneshatterPlayer",
+   "level": 1,
+   "supports": [
+    "SupportCloseCombatPlayer"
+   ],
+   "cost_percent": "120",
+   "base": [
+    9,
+    null
+   ],
+   "replay": [
+    10,
+    null
+   ],
+   "client": [
+    10,
+    null
+   ],
+   "half-away": [
+    11,
+    null
+   ],
+   "status": "half-away moves"
+  },
+  {
+   "file": "docs/evidence/P09-SUP/pob_support_conditions.json",
+   "row": "cost_two_supports",
+   "skill": "BoneshatterPlayer",
+   "level": 1,
+   "supports": [
+    "SupportCloseCombatPlayerTwo",
+    "SupportHeightenedAccuracyPlayer"
+   ],
+   "cost_percent": "132",
+   "base": [
+    9,
+    null
+   ],
+   "replay": [
+    11,
+    null
+   ],
+   "client": [
+    11,
+    null
+   ],
+   "half-away": [
+    12,
+    null
+   ],
+   "status": "half-away moves"
+  },
+  {
+   "file": "docs/evidence/P09-REF/reference.json",
+   "row": "set_a",
+   "skill": "FlickerStrikePlayer",
+   "level": 20,
+   "supports": [
+    "SupportHitAndRunPlayer",
+    "SupportConcentratedAreaPlayer",
+    "SupportCloseCombatPlayerTwo"
+   ],
+   "cost_percent": "120",
+   "base": [
+    85,
+    null
+   ],
+   "replay": [
+    102,
+    null
+   ],
+   "client": [
+    102,
+    null
+   ],
+   "half-away": [
+    102,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P09-REF/reference.json",
+   "row": "set_a_tree_clean",
+   "skill": "FlickerStrikePlayer",
+   "level": 20,
+   "supports": [
+    "SupportHitAndRunPlayer",
+    "SupportConcentratedAreaPlayer",
+    "SupportCloseCombatPlayerTwo"
+   ],
+   "cost_percent": "120",
+   "base": [
+    85,
+    null
+   ],
+   "replay": [
+    102,
+    null
+   ],
+   "client": [
+    102,
+    null
+   ],
+   "half-away": [
+    102,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P09-REF/reference.json",
+   "row": "set_b",
+   "skill": "FlickerStrikePlayer",
+   "level": 20,
+   "supports": [
+    "SupportHitAndRunPlayer",
+    "SupportConcentratedAreaPlayer",
+    "SupportCloseCombatPlayerTwo"
+   ],
+   "cost_percent": "120",
+   "base": [
+    85,
+    null
+   ],
+   "replay": [
+    102,
+    null
+   ],
+   "client": [
+    102,
+    null
+   ],
+   "half-away": [
+    102,
+    null
+   ],
+   "status": "no change"
+  },
+  {
+   "file": "docs/evidence/P09-REF/reference.json",
+   "row": "set_b_tree_clean",
+   "skill": "FlickerStrikePlayer",
+   "level": 20,
+   "supports": [
+    "SupportHitAndRunPlayer",
+    "SupportConcentratedAreaPlayer",
+    "SupportCloseCombatPlayerTwo"
+   ],
+   "cost_percent": "120",
+   "base": [
+    85,
+    null
+   ],
+   "replay": [
+    102,
+    null
+   ],
+   "client": [
+    102,
+    null
+   ],
+   "half-away": [
+    102,
+    null
+   ],
+   "status": "no change"
+  }
+ ]
+}

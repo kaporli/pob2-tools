@@ -39,10 +39,33 @@ EVENTS = {
     "elemental_invocation_gain_X_centienergy_per_monster_power_on_freeze": ("freeze", False, "power"),
     "elemental_invocation_gain_X_centienergy_per_monster_power_on_ignite": ("ignite", False, "threshold"),
     "melee_kill_invocation_gain_X_centienergy_per_monster_power_on_melee_kill": ("kill", True, "power"),
+    # rule "flat": the gain is per unit of the event (a Block, a Charm charge, 10 ms of cast time), whatever the enemy.
+    # rule "steady": the same for an amount that comes in small steps (a metre, a second, a point of Energy Shield): no step is lost.
+    "cast_on_block_gain_X_centienergy_on_block": ("block", False, "flat"),
+    "cast_on_dodge_roll_gain_X_centienergy_per_unit_travelled_while_dodge_rolling": ("dodge_roll_metres", False, "steady"),
+    "cast_on_using_charm_gain_X_centienergy_per_charm_charge_used_on_using_charm": ("charm_charges", False, "flat"),
+    "cast_while_channelling_gain_X_energy_per_second_while_channelling": ("channelling", False, "steady"),
+    "spellslinger_invocation_gain_X_centienergy_per_10ms_base_cast_time": ("cast", False, "flat"),
+    "barrier_invocation_gain_1_energy_per_X_energy_shield_damage_taken_when_hit": ("energy_shield_lost", False, "steady"),
 }
+# How a "flat" or "steady" stat states its number: (words its text must hold, divisor of the text, Energy per unit from the value). Spellslinger's
+# text divides by ten and is per 0.1 seconds: the same Energy as its id, value / 100 per 10 ms. Cast while Channelling is in
+# whole Energy (id and text). A Barrier Invocation's number is the Energy Shield per Energy.
+FLAT = {
+    "cast_on_block_gain_X_centienergy_on_block": ("when you [Block", 100, lambda v: Fraction(v, 100)),
+    "cast_on_dodge_roll_gain_X_centienergy_per_unit_travelled_while_dodge_rolling": ("per metre travelled", 100, lambda v: Fraction(v, 100)),
+    "cast_on_using_charm_gain_X_centienergy_per_charm_charge_used_on_using_charm": ("per Charge used", 100, lambda v: Fraction(v, 100)),
+    "cast_while_channelling_gain_X_energy_per_second_while_channelling": ("per second while you are Channelling", 1, lambda v: Fraction(v)),
+    "spellslinger_invocation_gain_X_centienergy_per_10ms_base_cast_time": ("per 0.1 seconds of base", 1, lambda v: Fraction(v, 100)),
+    "barrier_invocation_gain_1_energy_per_X_energy_shield_damage_taken_when_hit": ("gain 1 [Energy] for each {0}", 1, lambda v: Fraction(1, v)),
+}
+# Meta gems whose Energy rule is read but whose socketed skills this model cannot score.
+REFUSED_GEMS = {"MetaCastCurseOnBlockPlayer": "it takes only Skills that apply a Curse (its hidden support); the model scores Spells that hit"}
+# Events no model of the build gives: their rate per second is declared (`TriggerScenario.events`, a `combat.uptime.Scenario`).
+DECLARED_EVENTS = ("block", "dodge_roll_metres", "charm_charges", "energy_shield_lost")
 # Events whose rate the engine derives from the build (the source's timed replay, the elemental and ailment models). A kill needs
 # a declared kill rate or one derived from the build's dps and a monster's life (`combat.uptime.Scenario`).
-DERIVED_EVENTS = {"crit", "hit", "shock", "freeze", "ignite"}
+DERIVED_EVENTS = {"crit", "hit", "shock", "freeze", "ignite", "cast", "channelling"}
 COST_STAT = "generic_ongoing_trigger_1_maximum_energy_per_Xms_total_cast_time"
 MAX_STAT = "generic_ongoing_trigger_maximum_energy"  # an Invocation's own maximum Energy
 GEN_STAT = "energy_generated_+%"
@@ -92,7 +115,7 @@ class Gain:
     stat: str
     event: str
     melee_only: bool
-    rule: str  # "threshold" or "power"
+    rule: str  # "threshold", "power", "flat" or "steady"
     per_power: Fraction  # Energy per Monster Power from the client constant and its text divisor
 
 
@@ -200,6 +223,11 @@ def cooldown_us(entry, level, recovery_pct):
 def _gain(snapshot, stat, value):
     event, melee, rule = EVENTS[stat]
     text = snapshot["stat_text"].get(stat)
+    if stat in FLAT:
+        words, divisor, per = FLAT[stat]
+        if text is None or words not in text["text"] or text["divisor"] != divisor or value <= 0:
+            raise ValueError(f"{stat}: the client text does not state the {rule} rule")
+        return Gain(stat, event, melee, rule, per(value))
     if text is None or text["divisor"] != CENTI:
         raise ValueError(f"{stat}: the client text does not state the unit divisor {CENTI}")
     words = text["text"]
@@ -235,6 +263,8 @@ def plan(snapshot, meta, meta_level, spells, supports=(), recovery_pct=100, stat
     entry = effects.get(meta)
     if entry is None or entry["support"] or "Meta" not in entry["types"]:
         raise ValueError(f"{meta}: not a meta gem in the trigger skills snapshot")
+    if meta in REFUSED_GEMS:
+        raise ValueError(f"{meta}: {REFUSED_GEMS[meta]}")
     stats_of = [s for s in entry["constants"] if s in EVENTS]
     unknown = [s for s in entry["constants"] if "_gain_" in s and s not in EVENTS]
     if not stats_of or unknown:
@@ -323,17 +353,22 @@ def stored_energy(base, increased_pct):
 
 def energy_per_event(p, pw, ail_threshold, damage, source_more_pct=0, gain=None):
     """Energy gained per event of `gain` (the plan's first by default), in Energy, whole centienergy: the base of the rule (the
-    Ailment Threshold rule capped at Power), then the modifiers. `damage` is not read by the per Power rule."""
+    Ailment Threshold rule capped at Power), then the modifiers. `damage` is not read by the per Power rule; for a "flat" or "steady"
+    rule it is the units of one event."""
     g = gain or p.gains[0]
     if g.rule == "threshold":
         if ail_threshold <= 0:
             raise ValueError("Ailment Threshold must be positive")
         base = min(g.per_power * pw * Fraction(damage) / ail_threshold, pw)
+    elif g.rule in ("flat", "steady"):
+        base = g.per_power * Fraction(damage)
     else:
         base = g.per_power * pw
     gain_ = base * Fraction(100 + p.generated_pct, 100) * Fraction(100 + source_more_pct, 100)
     for m in p.more:
         gain_ *= m
+    if g.rule == "steady":
+        return gain_
     return Fraction(floor(gain_ * CENTI), CENTI)
 
 
@@ -358,7 +393,7 @@ def events_per_trigger(p, energy):
     of events; an Invocation keeps it, so a trigger takes the mean Energy paid over the Energy of one event."""
     if energy <= 0:
         return None
-    if p.invocation:
+    if p.invocation or all(g.rule == "steady" for g in p.gains):
         return mean_cost(p) / energy
     return sum(chance * ceil((p.max_energy - refund) / energy) for refund, chance in _spent(p).items())
 
@@ -406,9 +441,11 @@ def spell_rate(spell, rate):
 # What `score_trigger` consumes as a number that changes the triggered damage per second, for every build that uses the gem.
 # A kill-fed gain is consumed too, but its event rate is not settled by the build alone (`PARTIAL`).
 KILL_WHY = "the event rate is declared (a kill rate), not derived from the build"
+DECLARED_WHY = "the event rate is declared, not derived from the build"
+DECLARED_REASONS = (KILL_WHY, DECLARED_WHY)
 CAPACITOR_WHY = ("read for Invocations only: refused on a gem whose maximum Energy is the total of its socketed skills (the client does "
                  "not state how they combine)")
-EVENT_WHY = {"kill": KILL_WHY}
+EVENT_WHY = {"kill": KILL_WHY, **{e: DECLARED_WHY for e in DECLARED_EVENTS}}
 SKILL_STATS = frozenset(s for s, (e, _, _) in EVENTS.items() if e not in EVENT_WHY) | {GEN_STAT, MAX_STAT}
 SUPPORT_NUMBERS = frozenset({COST_STAT, DAMAGE_STAT, INCREASED} | SUPPORT_STATS) - {MAX_INC_STAT}
 PARTIAL = {**{s: EVENT_WHY[e] for s, (e, _, _) in EVENTS.items() if e in EVENT_WHY}, MAX_INC_STAT: CAPACITOR_WHY}

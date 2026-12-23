@@ -1,0 +1,590 @@
+{
+ "actions": {
+  "parry": {
+   "action_ms": 750,
+   "active_skill_heavy_stun_decay_after_action_delay_ms": 2000,
+   "effect": "ParryPlayer",
+   "stun_threshold_+%_final_while_performing_action": -40
+  },
+  "parry_swords": {
+   "action_ms": 750,
+   "active_skill_heavy_stun_decay_after_action_delay_ms": 2000,
+   "effect": "ParrySwordPlayer",
+   "stun_threshold_+%_final_while_performing_action": -20
+  },
+  "raise": {
+   "action_ms": 550,
+   "active_skill_heavy_stun_decay_after_action_delay_ms": 2000,
+   "effect": "ShieldBlockPlayer",
+   "stun_threshold_+%_final_while_performing_action": 0
+  }
+ },
+ "constants": {
+  "BasePercentDamageDeflected": 40,
+  "ParryBaseDamageTakenPluspercentFinalMagnitude": 50,
+  "ParryBaseDurationMS": 2000
+ },
+ "offhand": {
+  "Metadata/Items/Armours/Focii/FourFocus1": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus10": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus10Endgame": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus10EndgameVerisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus10Verisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus11": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus11Verisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus12": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus12Verisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus13": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus13Verisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus1Verisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus1VerisiumUnique1": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus2": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus2Cruel": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus2Verisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus2VerisiumUnique1": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus3": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus3Cruel": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus3Endgame": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus3EndgameVerisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus3Verisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus3VerisiumUnique1": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus4": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus4Verisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus4VerisiumUnique1": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus5": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus5Cruel": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus5Verisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus5VerisiumUnique1": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus6": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus6Cruel": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus6CruelVerisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus6Endgame": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus6EndgameVerisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus6Verisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus6VerisiumUnique1": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus7": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus7Cruel": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus7CruelVerisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus7Verisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus7VerisiumUnique1": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus8": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus8Cruel": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus8CruelVerisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus8Endgame": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus8EndgameVerisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus8Verisium": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus8VerisiumUnique1": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus9": "Focus",
+  "Metadata/Items/Armours/Focii/FourFocus9Verisium": "Focus",
+  "Metadata/Items/Armours/Shields/FourShieldDemigod": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldDex1": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex10": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex10Verisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex11": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex11Verisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex11VerisiumUnique1": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex12": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex12Verisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex12VerisiumUnique1": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex13": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex13Verisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex1Verisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex1VerisiumUnique1": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex2": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex2Cruel": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex2Verisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex2VerisiumUnique1": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex3": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex3Cruel": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex3Endgame": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex3EndgameVerisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex3Verisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex3VerisiumUnique1": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex4": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex4Verisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex4VerisiumUnique1": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex5": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex5Cruel": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex5Verisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex5VerisiumUnique1": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex6": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex6Cruel": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex6CruelVerisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex6Endgame": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex6EndgameVerisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex6Verisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex6VerisiumUnique1": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex7": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex7Cruel": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex7CruelVerisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex7Verisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex8": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex8Cruel": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex8CruelVerisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex8Endgame": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex8EndgameVerisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex8Verisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex9": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex9Endgame": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex9EndgameVerisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldDex9Verisium": "Buckler",
+  "Metadata/Items/Armours/Shields/FourShieldStr1": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr10": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr10Endgame": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr10EndgameVerisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr10Verisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr11": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr11Verisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr12": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr12Verisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr13": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr13Verisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr13VerisiumUnique1": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr1Verisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr1VerisiumUnique1": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr2": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr2Cruel": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr2Verisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr2VerisiumUnique1": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr3": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr3Cruel": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr3Endgame": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr3EndgameVerisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr3Verisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr3VerisiumUnique1": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr4": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr4Verisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr4VerisiumUnique1": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr5": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr5Cruel": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr5Verisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr5VerisiumUnique1": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr6": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr6Cruel": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr6CruelVerisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr6Endgame": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr6EndgameVerisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr6Verisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr6VerisiumUnique1": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr7": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr7Cruel": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr7CruelVerisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr7Verisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr7VerisiumUnique1": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr8": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr8Cruel": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr8CruelVerisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr8Endgame": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr8EndgameVerisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr8EndgameVerisiumUnique1": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr8Verisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr9": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr9Verisium": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr9VerisiumUnique1": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr9VerisiumUnique2": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr9VerisiumUnique3": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStr9VerisiumUnique4": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex1": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex10": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex10Endgame": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex10EndgameVerisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex10Verisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex11": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex11Verisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex1Cruel": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex1Verisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex1VerisiumUnique1": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex2": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex2Cruel": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex2Endgame": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex2EndgameVerisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex2Verisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex3": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex3Cruel": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex3Verisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex4": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex4Cruel": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex4CruelVerisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex4Endgame": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex4EndgameVerisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex4Verisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex4VerisiumUnique1": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex5": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex5Cruel": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex5CruelVerisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex5Verisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex6": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex6Cruel": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex6CruelVerisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex6Endgame": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex6EndgameVerisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex6Verisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex7": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex7Verisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex8": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex8Verisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex9": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDex9Verisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDexUnique1": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDexUnique1Verisium": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDexUnique1VerisiumUnique1": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDexUnique1VerisiumUnique2": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDexUnique1VerisiumUnique3": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrDexUnique1VerisiumUnique4": "Targe",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt1": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt10": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt10Verisium": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt11": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt11Verisium": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt1Cruel": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt1Verisium": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt1VerisiumUnique1": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt2": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt2Cruel": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt2Endgame": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt2EndgameVerisium": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt2EndgameVerisiumUnique1": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt2Verisium": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt2VerisiumUnique1": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt3": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt3Cruel": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt3Verisium": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt3VerisiumUnique1": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt4": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt4Cruel": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt4CruelVerisium": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt4Endgame": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt4EndgameVerisium": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt4Verisium": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt4VerisiumUnique1": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt5": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt5Cruel": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt5CruelVerisium": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt5Verisium": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt6": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt6Cruel": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt6CruelVerisium": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt6Endgame": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt6EndgameVerisium": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt6Verisium": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt6VerisiumUnique1": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt7": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt7Endgame": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt7EndgameVerisium": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt7Verisium": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt8": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt8Verisium": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt9": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrInt9Verisium": "CrestShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrUnique1": "TowerShield",
+  "Metadata/Items/Armours/Shields/FourShieldStrUnique1VerisiumUnique1": "TowerShield",
+  "Metadata/Items/Armours/Shields/ShieldDemigods": "TowerShield"
+ },
+ "schema": "catalog.block/1",
+ "skills": {
+  "consume_parried_on_hit": [
+   [
+    "ChannelledBloodDashRogueExileDuelist1",
+    1
+   ],
+   [
+    "ChannelledBloodiedBladePlayer",
+    1
+   ],
+   [
+    "ChannelledBloodiedBladeRogueExile",
+    1
+   ],
+   [
+    "FangsOfFrostPlayer",
+    1
+   ],
+   [
+    "GladiatorsProwessPlayer",
+    1
+   ]
+  ],
+  "global_always_hit": [
+   [
+    "AnchorDropPlayer",
+    1
+   ],
+   [
+    "BloodstalkerProjectilePlayer",
+    1
+   ],
+   [
+    "CrushingFearPlayer",
+    1
+   ],
+   [
+    "CullTheWeakPlayer",
+    1
+   ],
+   [
+    "GABaronBossHumanImpalingSword",
+    1
+   ],
+   [
+    "GAMudBurrowerDivePush",
+    1
+   ],
+   [
+    "GASilentSpiresApparitionDeathTouch",
+    1
+   ],
+   [
+    "GuillotineDropPlayer",
+    1
+   ],
+   [
+    "HammerOfNgamahu",
+    3
+   ],
+   [
+    "HammerOfTheGodsPlayer",
+    1
+   ],
+   [
+    "HammerOfTheGodsRogueExileWarrior1",
+    1
+   ],
+   [
+    "HandOfChayulaPlayer",
+    1
+   ],
+   [
+    "HandOfChayulaRogueExileWitch2",
+    1
+   ],
+   [
+    "HeraldOfBloodPlayer",
+    2
+   ],
+   [
+    "HeraldOfChayulaPlayer",
+    2
+   ],
+   [
+    "HeraldOfIcePlayer",
+    2
+   ],
+   [
+    "HeraldOfThunderPlayer",
+    2
+   ],
+   [
+    "KillingPalmPlayer",
+    1
+   ],
+   [
+    "KineticOverloadPlayer",
+    1
+   ],
+   [
+    "LbRetractableTrap",
+    1
+   ],
+   [
+    "ParryDaggerPlayer",
+    1
+   ],
+   [
+    "ParryPlayer",
+    1
+   ],
+   [
+    "ParryQuarterstaffPlayer",
+    1
+   ],
+   [
+    "ParrySwordPlayer",
+    1
+   ],
+   [
+    "ParrySwordTwoHandPlayer",
+    1
+   ],
+   [
+    "RedirectionPlayer",
+    1
+   ],
+   [
+    "ShatteringPalmPlayer",
+    1
+   ],
+   [
+    "ShatteringPalmRogueExileMonk2",
+    1
+   ],
+   [
+    "ShieldBlockPlayer",
+    1
+   ],
+   [
+    "ShieldBlockRogueExileWarrior2",
+    1
+   ],
+   [
+    "ShroudPlayer",
+    1
+   ],
+   [
+    "SpearOfSolarisPlayer",
+    1
+   ],
+   [
+    "SpearOfSolarisRogueExileHuntress2",
+    1
+   ],
+   [
+    "StaggeringPalmPlayer",
+    1
+   ],
+   [
+    "TemperWeaponCombustionPlayer",
+    1
+   ],
+   [
+    "TriggeredBloodNovaFromLifeFlaskPlayer",
+    1
+   ],
+   [
+    "TriggeredBloodNovaPlayer",
+    1
+   ],
+   [
+    "TriggeredChargedflamePlayer",
+    1
+   ],
+   [
+    "TumourSpiderGooAttach",
+    1
+   ],
+   [
+    "UniqueAtziriHeraldPlayer",
+    2
+   ],
+   [
+    "UniqueHeraldOfIcePlayer",
+    2
+   ],
+   [
+    "UniqueHeraldOfThunderPlayer",
+    2
+   ],
+   [
+    "ViridisWrathPlayer",
+    1
+   ]
+  ]
+ },
+ "sources": {
+  "bundles": {
+   "Folders/data/28/balance.datc64.bundle.bin": "f36eeff2fda59a2f65c42e0d54ca652eac7e98e3e0b333b4891269e145b917f9",
+   "Folders/data/32/balance.datc64.bundle.bin": "5214094f9fcfb6e04c1f0db28ea4bf7582c5b943feb4dfd61df396cb2911800d",
+   "Folders/data/38/balance.datc64.bundle.bin": "2e117616681735c48dd680d52f7c35fc063e9eccf213f1d85496e42f71d7cb85",
+   "Folders/data/5D/balance.datc64.bundle.bin": "3a61290cfd8fac5f17068c8453c6cc56f7169bbccf6196d649be52d7172b7129",
+   "Folders/data/73/balance.datc64.bundle.bin": "8968c735454f8107395e8cf53f442d9e4bf69bef6c397d64fe771ef4b3f605d3",
+   "Folders/data/8D/balance.datc64.bundle.bin": "8c2bfcbdca52021b1cb5f6e3b79ea6e94718d66b85278de22cfeb3fb253b1594",
+   "Folders/data/A1/statdescriptions.bundle.bin": "bf61319f503b3909c00e8d02609a08ae25dea185a42056354f149acd2a5994fa",
+   "Folders/data/D0/balance.datc64.bundle.bin": "51eafc53f6928d9db45daef713e5f3dd996fa535b24aa62f10223a009afdfc5a",
+   "Folders/data/F5/statdescriptions.bundle.bin": "b2bc08bfc46a866dbb6047bb689d4cc377b52be9eac465ff12018e4c42d4f1d7",
+   "_.index.bin": "9602bed98e9179312edc077a0920d33fc4bb345caf34ca7cfb77f8a6d275f983"
+  },
+  "files": {
+   "Data/Balance/BaseItemTypes.datc64": "337b191557a8be6e67de7689d766a6f716d82329bf0657d50fda2b6e37c299e2",
+   "Data/Balance/GameConstants.datc64": "e739efb87e4da9b6e9819d804ac18e258f6c8ec51b383ffcecfab890a7384577",
+   "Data/Balance/GrantedEffectStatSets.datc64": "eef245d0f393ed4f9c7e1881923f7d670f1f8b477c11a728ca94e0c8c2abca29",
+   "Data/Balance/GrantedEffects.datc64": "52e21159f520c95c43254bb711b2c531daebd048b6b388120517ff6c8640ad3f",
+   "Data/Balance/GrantedEffectsPerLevel.datc64": "7c1c8dcf2add4206b4fb27dcc5492cde367e642a048ab64f83386e5f255f2930",
+   "Data/Balance/ItemClasses.datc64": "87cd719f63272ac07c4924da93a3f1a39aec791f015f301277ad50c9be8d6f05",
+   "Data/Balance/KeywordPopups.datc64": "37a4916835214a09dbbec4568c62bdbfc367a571ce0520b9461a1e126ea29f2c",
+   "Data/Balance/Stats.datc64": "2b4fa19b6a51eb1f2d4611fb33e295c07810be9a64fe1a1edd211cd0b5705091",
+   "Data/StatDescriptions/stat_descriptions.csd": "343c97b6f3a1deb658b66b627711dd594d9306d70c6947367d40465d927974f4"
+  },
+  "schema_sha256": "b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549ee0fbad80e0006c",
+  "steam_build": "27491293",
+  "tools": {
+   "node-win-x64": "22.16.0",
+   "ooz-wasm": "2.0.0",
+   "pathofexile-dat": "16.1.1",
+   "pathofexile-dat-schema": "8.0.0"
+  }
+ },
+ "stats": {
+  "+_deflection_rating_per_10_maximum_ward": "5377b9caf85c765f",
+  "+_deflection_rating_per_50_missing_maximum_energy_shield": "2ce5e9320c604cc8",
+  "additional_attack_block_%_per_endurance_charge": "5f633f5cbee4ec83",
+  "additional_attack_block_%_per_frenzy_charge": "eab620bd7748fb9f",
+  "additional_attack_block_%_per_power_charge": "113b010017057ea8",
+  "additional_block_%": "3d786908748f9e42",
+  "additional_block_%_per_10%_current_mana": "5efd5be666838794",
+  "additional_block_%_while_not_cursed": "5603ce9921dca26f",
+  "additional_block_chance_%_when_in_off_hand": "a4e4d611f35cf6bb",
+  "additional_block_chance_%_while_holding_focus": "b55d653bbd937156",
+  "additional_block_chance_against_projectiles_%": "644cb81f01ba3ebf",
+  "additional_deflection_rating": "aefac648f9084baf",
+  "additional_maximum_block_%": "35da506814cbf06e",
+  "additional_maximum_block_%_if_blocked_with_active_block_recently": "249d3ed1c52cfbc8",
+  "additional_parry_duration_seconds": "b11bed03b2144a8c",
+  "additional_staff_block_%": "ae9ac494547302ce",
+  "always_deflect_if_you_have_endurance_charges": "e676d2dd9d19642f",
+  "base_block_%_damage_taken": "ea95c4991c9263ec",
+  "base_block_chance_luck": "24a71f7e6a10a227",
+  "base_cannot_evade": "394de673d091c8a8",
+  "base_damage_%_deflected": "e7a9e53f3b7a8868",
+  "base_damage_%_deflected_if_you_have_magic_barrier": "8611749ae97eaa53",
+  "base_damage_%_deflected_if_you_have_not_deflected_recently": "8c98e8009583ed64",
+  "base_damage_%_deflected_vs_crit": "cee618efb195f869",
+  "base_deflect_chance_luck": "a312e0fab9741bc0",
+  "base_deflection_rating_%_of_armour": "ea90b69819f4bce1",
+  "base_deflection_rating_%_of_evasion_rating": "ea0bc6ea31d3204f",
+  "block_%_damage_taken_from_elemental": "85a99c58f5209a01",
+  "block_chance_%_while_holding_shield": "c373480f85706156",
+  "block_chance_+%": "d833bc89b0eb59ff",
+  "block_chance_+%_against_projectiles": "9159464c5a027efb",
+  "block_chance_+%_final": "6f49cdbd80e1b95d",
+  "block_chance_+%_if_blocked_with_active_block_recently": "1ffcf29260cf94aa",
+  "block_chance_+%_while_companion_in_presence": "2d26f4dc537863ce",
+  "block_chance_+%_while_sprinting": "b555ac95b0d17922",
+  "block_chance_+%_while_surrounded": "4161bba116bf4132",
+  "block_chance_from_equipped_shield_is_%": "1b165a660857460f",
+  "block_while_dual_wielding_%": "366dbf80434f906e",
+  "block_while_dual_wielding_claws_%": "90faaaade432f286",
+  "cannot_block": "ee8e457e0340796b",
+  "cannot_block_while_no_energy_shield": "23a6d3a6d06431d6",
+  "deflect_chance_is_lucky_if_stealth_has_broken_recently": "a574ff66de0a9258",
+  "deflect_chance_is_lucky_while_on_low_life": "08af101c983aa789",
+  "deflection_rating_+%": "082a294cda688e04",
+  "deflection_rating_+%_if_used_life_flask_in_past_8_seconds": "b070c3f0f0fec34a",
+  "deflection_rating_+%_while_moving": "c658359936f6e530",
+  "deflection_rating_+%_while_surrounded": "e5d006ac8ac1f1b2",
+  "energy_shield_%_of_armour_rating_gained_on_block": "22c3af0354162a1a",
+  "energy_shield_gained_on_block": "1116638510751ad9",
+  "keystone_glancing_blows": "4526df205ae4b051",
+  "life_gained_on_block": "f95b5a25f51acb93",
+  "local_additional_block_chance_%": "917c9c80f1ee91e9",
+  "local_block_chance_+%": "d833bc89b0eb59ff",
+  "local_no_block_chance": "6f49cdbd80e1b95d",
+  "mana_%_gained_on_block": "547a0762096139b9",
+  "mana_gained_on_block": "5e3e4a41513fb258",
+  "max_chance_to_block_attacks_if_not_blocked_recently": "67f143af2d4f2f9d",
+  "maximum_block_chance_override": "6f49cdbd80e1b95d",
+  "maximum_block_modifiers_apply_to_maximum_resistances_instead": "2f31491cf5ea1dfc",
+  "maximum_chance_to_evade_is_50%": "d1871f14da1b7ba7",
+  "override_block_%_from_bulwark_link": "6f49cdbd80e1b95d",
+  "override_maximum_block_%_from_bulwark_link": "6f49cdbd80e1b95d",
+  "parried_magnitude_+%": "d3a08b4fad2ddc81",
+  "parry_applies_spell_damage_debuff_instead": "7f93eb3f532fc57f",
+  "parry_duration_ms_+": "d3770a96a4e8b9ae",
+  "parry_heavy_stun_poise_decay_rate_+%_if_youve_successfully_parried_recently": "fd7f7fd741a77d93",
+  "parry_skill_effect_duration_+%": "f6d970f8812c112c",
+  "parry_stun_threshold_+%_during_parry": "80e3e1d9d82c1b0d",
+  "recover_%_of_maximum_life_on_block": "318ffc67d705c135",
+  "recover_X_life_on_block": "ff291b268ee83a2b",
+  "shield_block_%": "c373480f85706156",
+  "skill_effect_duration_+%": "73eca29492d73a93",
+  "unique_merit_of_service_block_%_override": "6f49cdbd80e1b95d"
+ }
+}
