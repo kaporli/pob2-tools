@@ -475,13 +475,15 @@ def jewel_claims(data, status):
 def support_effect_claims(refusals, supports, kinds=None, skills=()):
     """(reader, {effect id: {stat: (status, reason)}}) of the supports' stats the opt-in support effects (`combat.support_effects`,
     `ClientScorer.score_supported`, #379) consume. `refusals` is the collection's "support_effects": {effect id: why the plan refuses a build
-    with the support, or ""}; a refused support claims nothing. kinds: `skill_kinds.counts` of the stats that name a kind of skill."""
+    with the support, or ""}; a refused support claims nothing. kinds: `skill_kinds.counts` of the stats that name a kind of skill. The
+    skills that score only with the open skills snapshot are counted apart: they are named in the reason and never make a stat modeled."""
     from pob2opt.combat import support_effects
     refusals = refusals or {}
     if kinds and skills:
-        recorded = json.loads(SKILL_KINDS.read_text(encoding="utf-8"))["kinds"].values()
-        scored = {k for v in recorded for k in (*v["scored"], *v.get("open", ()))}
-        kinds = {**kinds, **support_effects.supported_kinds({s["id"]: s["types"] for s in skills if s["id"].endswith("Player")}, scored)}
+        recorded = json.loads(SKILL_KINDS.read_text(encoding="utf-8"))["kinds"]
+        scored, opened = ({k for v in recorded.values() for k in v.get(by, ())} for by in ("scored", "open"))
+        kinds = {**{k: (*v[:2], len(recorded.get(k, {}).get("open", ()))) for k, v in kinds.items()},
+                 **support_effects.supported_kinds({s["id"]: s["types"] for s in skills if s["id"].endswith("Player")}, scored, opened)}
     got = {s["id"]: {x: support_effects.claim(s["id"], x, refusals[s["id"]], s["stats"], kinds) for x in s["stats"]} for s in supports if s["id"] in refusals}
     return support_effects.READER, {k: {x: c for x, c in v.items() if c} for k, v in got.items()}
 

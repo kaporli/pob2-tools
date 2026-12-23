@@ -3,7 +3,7 @@
 What the supports of a skill do beyond the hit support catalog (`catalog.hit_supports`, v4): stats that belong to the ailment, elemental
 ailment, stun, leech, recovery and delivery models, gem levels, cooldown, extra hits of a use, and buffs an event of the skill gives.
 
-Opt-in: `from_client(..., hashes={..., "support_effects": DIGEST}, round3=True)` (snapshot `catalog.support_effects/1`), then
+Opt-in: `from_client(..., hashes={..., "support_effects": DIGEST}, round3=True)` (snapshot `catalog.support_effects/2`), then
 `ClientScorer.score_supported(build, enemy, Scenario(enemy_level=...))`. `score` and every digest are unchanged; the snapshot adds only its pin.
 The result has rule suffix `+supports`. A support the plan cannot read refuses the score and is named. The scorer also needs the hashes "gems",
 "ailments", "dot_rules", "elemental", "stun" and "leech" (`from_client` refuses "support_effects" without them): a stat whose reader is missing would
@@ -57,7 +57,8 @@ Types come from `GrantedEffects` (allowed, excluded, added type expressions; a t
   doubles the damage or the number of spirits. The area of effect it adds is not read.
 * **Spectral Projectiles**: a second hit of its own damage for each use, when the wait for it is over. The hit rows read the two damage stats.
 * **Conditions of a use**: the seconds to stand still are checked against `Scenario.seconds`; the metres to move are walked at `Scenario.move_speed`
-  before each use. A build that declares neither is refused. The hit catalog lets the gains of the second kind wait for a declared
+  before each use. A build that declares neither is refused, and so is a channelled skill that has to move first: Hit and Run's types allow one, but
+  the client data does not tell whether a use is the channel or each of its hits. The hit catalog lets the gains of the second kind wait for a declared
   condition; here the pace stands for it, so the support is read by the plan only.
 * **Weapon classes**: a support for some weapon classes needs one of them in the main hand (`WieldableClasses`).
 * **Persistent skills**: `Build.reservations` and `Scenario.persistent` give the character the stats their supports name.
@@ -111,7 +112,8 @@ The rules that the scoring uses, one function address (RVA) for each:
    support that needs a condition the build does not declare ("in weapon set one"): it is off, and listed with the dps when it holds. A projectile
    is spectral or it is not: with neither declared the hit scored is the skill's own projectile, with the loss it takes, and that is listed.
    The chances of one, two and three additional Aftershocks are separate rolls.
-   An Aftershock counts as a full hit for ailments, stun and leech, but a repeat counts as a hit of its share of damage.
+   An Aftershock counts as a full hit for ailments, stun and leech. A repeat, a spirit's Echo and a Spectral Projectile count by their share of the
+   damage of a full hit: the ailment, stun and recovery models take one size of hit. That is listed in `assumptions` when the sizes differ.
 5. Seals: the interval is a percent of the base cast time (below) and runs on through the uses. A use finds use time / interval seals on average, up to
    the most the skill holds. Partial progress is not lost when a use breaks the seals (listed in `assumptions`).
 6. Critical hit chance that grows "each second" is counted in whole seconds since the last critical hit. The shares of uses in each state are a
@@ -129,6 +131,9 @@ The rules that the scoring uses, one function address (RVA) for each:
     Spectral Projectiles: the best of never pausing and pausing after every n uses until all have fired counts; every one hits the target (listed in
     `assumptions`). A build that declares which projectile hits gets the hit of that one only. The metres to move: the skill is not used on the way.
     A pace of this kind with a value that changes from use to use is refused.
+    `SupportScore.pace` is the uses per second against the pace without a pause; `hits_per_use` does not hold it. The rate of the hit score takes the
+    pace, so the mana cost per second and the recovery on hit follow it. The pauses of choice 7 do not reach the mana cost (listed).
+    For a channelled skill one hit counts as one use for a boost (listed).
 11. Fire resistance ignored is 100 penetration (penetration stops at 0).
 12. Increased physical damage taken (bleeding or pinned enemies) is its own multiplier, for the share of time of the state.
 13. The stun threshold bonus "while using" or "while channelling" is taken to hold all the time the skill is used.
@@ -149,8 +154,9 @@ method and a prepared build are refused too.
 ## Coverage
 
 `scripts/coverage_map.py` takes `combat.support_effects.claim` for each stat of a support that is not refused. `modeled`: the number moves a
-score output. `modeled_declared`: it needs a declared input (distance, seconds stationary or channelling, Perfect Timing, Ambushing, the speed between uses, an active persistent skill). A stat of a boost or of
-Spectral Projectiles is `partial` while a skill its supports can support is refused ("scored for n of m"), counted from the recorded skills. `partial`:
+score output. `modeled_declared`: it needs a declared input (distance, seconds stationary or channelling, Perfect Timing, Ambushing, an active persistent skill). A stat of a boost or of
+Spectral Projectiles is `partial` while a skill its supports can support is refused ("scored for n of m"), counted from the recorded skills. The reason names how many of them score only with the open skills snapshot
+(`open_skills`, #391); with one such skill the stat stays partial. The stats of a support that needs a move first are `partial`: channelled skills are refused. `partial`:
 the delivery stats (only against declared targets), mana leech and mana recovery (reported; they move a score only when mana is taken before life), life leech, life regeneration and life flask recovery
 (they move only the timeline with recovery, and only against enemies 4 to 14 times weaker than the natural one), recovery on kill (a declared kill rate)
 and a stat that names a kind of skill the scorer refuses in part ("scored for n of m"). The conditions of hit rows follow the rule of the modifier rows.

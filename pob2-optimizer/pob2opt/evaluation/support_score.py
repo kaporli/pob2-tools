@@ -78,14 +78,15 @@ class SupportScore:
     survival: dict | None = None
     skill_level: int | None = None
     recovery_pct: int = 100
-    hits_per_use: Fraction = Fraction(1)
+    hits_per_use: Fraction = Fraction(1)  # a hit with less damage counts by its share; the Echoes of an Ancestral Boost are in `buffs`
+    pace: Fraction = Fraction(1)  # uses per second against the pace without the pauses a support makes the player take
     buffs: tuple = ()
     ailments: dict = field(default_factory=dict)
     elemental: dict = field(default_factory=dict)
     stun: dict = field(default_factory=dict)
     consumed: tuple = ()
     skipped: tuple = ()
-    assumptions: tuple = ()  # ((what is taken to hold in the build's favour, dps when it does not or None), ...)
+    assumptions: tuple = ()  # ((what is taken to hold in the build's favour or is simplified, dps when it does not hold or None), ...)
     coverage: Fraction = Fraction(0)
     ranked: bool = False
     reasons: tuple = ()
@@ -102,7 +103,7 @@ class SupportScore:
                 return [plain_value(v) for v in x]
             return x
         out = {k: plain_value(v) for k, v in self.__dict__.items() if k not in ("without", "supported", "digest")}
-        return {"schema": "evaluation.support_score/1", "without_digest": self.without.digest if self.without else None,
+        return {"schema": "evaluation.support_score/2", "without_digest": self.without.digest if self.without else None,
                 "supported_digest": self.supported.digest if self.supported else None, **out}
 
 
@@ -268,7 +269,7 @@ def _scored(scorer, b, enemy, scn, plan, rules):
 
 
 def _buffs(scorer, b, enemy, scn, plan, rules, probe, out, plain, read, skipped):
-    """(hit dps, dps beside the hits, report) of the buffs in `plan`. plain: `_scored` without them. A buff is there for its share of time,
+    """(hit dps, dps beside the hits, report, how much slower the uses are) of the buffs in `plan`. plain: `_scored` without them. A buff is there for its share of time,
     independently of the others (**model choice**), and each joint state is scored whole, so gains of two buffs add up as rows of one hit do."""
     report, held, slower = [], [], Fraction(1)
     if sum(buff.effect[0] == "ancestral" for buff in plan.buffs) > 1:
@@ -303,9 +304,9 @@ def _buffs(scorer, b, enemy, scn, plan, rules, probe, out, plain, read, skipped)
     for share, buff in held:
         states = [(w * p, (_buffed(scorer, on, buff, rules, scn) or on) if up else on) for w, on in states for p, up in ((1 - share, False), (share, True)) if p]
     if len(states) == 1 and states[0][1] is b:
-        return plain[0], plain[1], report
+        return plain[0], plain[1], report, slower
     got = [(w, _scored(scorer, on, enemy, scn, plan, rules)) for w, on in states]
-    return _f(slower * sum(w * g[0] for w, g in got)), _f(slower * sum(w * g[1] for w, g in got)), report
+    return _f(slower * sum(w * g[0] for w, g in got)), _f(slower * sum(w * g[1] for w, g in got)), report, slower
 
 
 def _socketing(scorer, build, scenario):
@@ -387,14 +388,13 @@ def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenari
         b = replace(b, rarity=scenario.rarity.capitalize())
     skipped, read = list(plan.skipped), list(plan.used)
     try:
-        b, hits, pct, tempo = _timed(scorer, b, enemy, plan, tags, read, skipped, 1 if scenario.overlap is None else scenario.overlap, scenario.move_speed)
-        if (tempo != 1 or plan.spectral) and plan.states:
+        b, hits, pct, pace = _timed(scorer, b, enemy, plan, tags, read, skipped, 1 if scenario.overlap is None else scenario.overlap, scenario.move_speed)
+        if (plan.move or plan.spectral) and plan.states:
             raise ValueError("a support that changes the pace together with one whose value changes from use to use is not modelled")
         probe = {}
         supported = scorer._score(b, enemy, probe)
         if supported.status != "scored":
             return refused(*supported.reasons)
-        probe["rate"] = Fraction(probe["rate"]) * tempo
         out = _models(scorer, b, enemy, scenario, plan)
         plain = supported.dps, out["dot"].over, None
         if plan.states:
@@ -404,9 +404,12 @@ def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenari
             plain = _scored(scorer, b, enemy, scenario, plan, snap["rules"])
             moved = plain[:2] != (supported.dps, out["dot"].over)
             (read if moved else skipped).extend(rows if moved else [(*r, "changes nothing of this skill") for r in rows])
-        hit_dps, ail, report = _buffs(scorer, b, enemy, scenario, plan, snap["rules"], probe, out, plain, read, skipped)
+        hit_dps, ail, report, slower = _buffs(scorer, b, enemy, scenario, plan, snap["rules"], probe, out, plain, read, skipped)
         if plan.states:
             report.append({"support": src, "stat": stat, "event": rule_, "uptime": None, "basis": plain[2], "hit_factor": plain[0] / supported.dps})
+        survival = supported.survival
+        if slower != 1:  # the player waits for a boost: fewer uses to pay and to recover from
+            survival = scorer._score(replace(b, support_effects=replace(b.support_effects, pace=pace * slower)), enemy).survival
         if scenario.uptime is not None:
             hit_dps *= _f(scorer.score_uptime(b, enemy, scenario.uptime).weighted_dps) / supported.dps
     except ValueError as exc:
@@ -433,15 +436,35 @@ def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenari
         skipped += [r for r in m.skipped if r[0].startswith("support:")]
     read += _recovery_read(supported, plan, recovery, scorer)
     consumed = tuple(dict.fromkeys(o for r in read for o in _own(plan, r)))
-    cov, _ = scorer._count_consumed(supported, [(s, x, v) for s, x, v in consumed], timing_mods.ROW_NAMES)
+    cov, _ = scorer._count_consumed(_spectral_read(supported, plan, read), [(s, x, v) for s, x, v in consumed], timing_mods.ROW_NAMES)
     output = (1 - _f(st.enemy_downtime)) * _f(el.effects["enemy_output_factor"])
     why = () if cov >= scorer.threshold else (f"coverage {float(cov):.4f} below threshold {float(scorer.threshold):.4f}",)
     why += tuple(f"{src}: the drawback {stat} is not scored" for src, stat, _ in plan.shape if (src, stat) not in reached)
     result = SupportScore("scored", without, supported, dps, kill, hit_dps, ail, taken, stunned, output, delivered,
-                          _survival(supported.survival, st, output, enemy),
-                          b.skill_level, pct, hits, tuple(report), out["dot"].ailments, el.ailments, st.dealt, consumed, tuple(dict.fromkeys(tuple(r) for r in skipped)),
+                          _survival(survival, st, output, enemy),
+                          b.skill_level, pct, hits, pace * slower, tuple(report), out["dot"].ailments, el.ailments, st.dealt, consumed, tuple(dict.fromkeys(tuple(r) for r in skipped)),
                           _assumptions(scorer, build, enemy, scenario, plan, tags, dps, out["dot"].held, own_shot) if assume else (), cov, not why, why, rule)
     return replace(result, digest=content_hash(result.as_dict()))
+
+
+def _spectral_read(score, plan, read):
+    """The score with the damage row of the Spectral Projectiles applied when the pace read it. The hit leaves that row out, for the condition it
+    needs: its source and its condition find it, because the loss of the skill's own projectile can have the same value."""
+    row = next((r for r in plan.spectral[0] if r[1] == SPECTRAL_DAMAGE[0]), None) if plan.spectral else None
+    if row not in read:
+        return score
+    left = tuple(u for u in score.unapplied if not (u[0] == row[0] and u[1] == "Damage" and u[3] == row[2] and SPECTRAL in str(u[4:])))
+    return replace(score, unapplied=left, applied=(*score.applied, (row[0], row[1], "", row[2])))
+
+
+def _smaller(plan):
+    """[(what, percent of the damage of a full hit)] of the hits of a use that have another size than the skill's own hit."""
+    out = []
+    if plan.spectral and plan.spectral[1] != plan.spectral[2]:
+        out.append(("a Spectral Projectile", Fraction(100 * (100 + plan.spectral[1]), 100 + plan.spectral[2])))
+    if plan.seals and plan.seals[4]:
+        out.append(("a repeat of a sealed use", Fraction(100 + plan.seals[4])))
+    return out
 
 
 def _control(st, culled, stunned):
@@ -473,6 +496,15 @@ def _assumptions(scorer, build, enemy, scenario, plan, tags, dps, held, own_shot
         counted = any(n.startswith("per ") for n in need)  # a number, not a condition a build can declare
         out.append((f"{src}: {stat} {value} is off: not declared: {', '.join(need)}", None if counted else score_supported(
             scorer, replace(build, conditions=frozenset(build.conditions) | set(need)), enemy, scenario, assume=False).dps))
+    for what, pct in _smaller(plan):  # those models take one size of hit
+        out.append((f"{what} counts as {float(pct):.4g}% of a full hit for ailments, stun and recovery on hit, not as a hit of its own size", None))
+    if any(x.effect[:2] == ("ancestral", "strike") for x in plan.buffs):
+        pct = 100 - scorer.support_effects["rules"]["clone_echo_less"]
+        out.append((f"an Echo of an Ancestral Boost counts as {pct}% of a full hit for ailments and stun, not as a hit of its own size, and recovery leaves it out", None))
+    if "Channel" in tags and any(x.event == "one_use_each" for x in plan.buffs):
+        out.append(("one hit of the channelled skill counts as one use for the boost", None))
+    if scorer.mana and any(s[0] != "since_crit" for s in plan.states):
+        out.append(("the mana cost is that of uses without the pauses the best pace takes", None))
     if plan.seals:
         out.append(("the target stands in the skill for every repeat of a sealed use", None))
         out.append(("the progress to the next Seal is never lost", None))
@@ -570,8 +602,8 @@ def _weapon(scorer, build):
 
 
 def _timed(scorer, b, enemy, plan, tags, read, skipped, overlap, move_speed):
-    """(build, hits per use, recovery percent, uses per second against the pace without a pause): the cooldown and the hits of one use, once
-    the use time is known. The hits already count the slower pace."""
+    """(build, hits per use, recovery percent, uses per second against the pace without a pause): the cooldown, the hits of one use and the
+    pace, once the use time is known. The hits do not count the pace."""
     probe = {}
     first = scorer._score(b, enemy, probe)
     if first.status != "scored":
@@ -591,24 +623,23 @@ def _timed(scorer, b, enemy, plan, tags, read, skipped, overlap, move_speed):
     bound = probe["bound"]
     hits, used = se.hit_count(plan, tags, Fraction(bound.duration_us, 10 ** 6), overlap)
     read += used
+    period, pace = 1 / Fraction(probe["rate"]), Fraction(1)
     if plan.seals:
         cooldown = Fraction(bound.cooldown_us, 10 ** 6)
         base_us = scorer.replay.use_time_us(b.skill, b.skill_level, "cast")[0]  # seals need a Spell
-        more, share, slower = se.repeats(plan, Fraction(bound.duration_us, 10 ** 6), Fraction(base_us, 10 ** 6), cooldown, scorer.support_effects["rules"]["repeat_time_pct"])
-        hits = (hits + more * share) * slower
+        more, share, pace = se.repeats(plan, Fraction(bound.duration_us, 10 ** 6), Fraction(base_us, 10 ** 6), cooldown, scorer.support_effects["rules"]["repeat_time_pct"])
+        hits += more * share
         read += plan.seals[0]
-    period, tempo = 1 / Fraction(probe["rate"]), Fraction(1)
     if plan.move:  # **model choice**: the player does not use the skill while he moves the distance
         moving = max(Fraction(bound.duration_us, 10 ** 6) + plan.move[1] / Fraction(str(move_speed)), period)
-        tempo, period = period / moving, moving
+        pace, period = period / moving, moving
         read.append(plan.move[0])
     if plan.spectral:
         rows, spectral, own, duration, delay, most = plan.spectral
         more, slower = support_pace.spectral(period, duration, delay, most, Fraction(100 + spectral, 100 + own))
-        hits, tempo = hits * more, tempo * slower
+        hits, pace = hits * more, pace * slower
         (read if more != 1 else skipped).extend(rows if more != 1 else [(*r, "the player does not pause for them") for r in rows])
-    hits *= tempo
-    if hits != 1:
-        b = replace(b, support_effects=replace(b.support_effects, hits=hits))
-    return b, hits, pct, tempo
+    if hits != 1 or pace != 1:
+        b = replace(b, support_effects=replace(b.support_effects, hits=hits, pace=pace))
+    return b, hits, pct, pace
 

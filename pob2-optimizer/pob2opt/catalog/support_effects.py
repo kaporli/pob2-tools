@@ -1,6 +1,6 @@
 """Support gem stats that the hit support catalog (`catalog.hit_supports`, v4) does not apply, read for the opt-in support score (#379).
 
-`catalog.support_effects/1` holds, for every support effect of the client: its type expressions, its stats per level (constants, flags
+`catalog.support_effects/2` holds, for every support effect of the client: its type expressions, its stats per level (constants, flags
 and level values), the cost multiplier and the cooldown it gives (GrantedEffectsPerLevel), and the rows the v4 grammar reads. The
 vocabulary (VOCAB) gives the stats this module adds a channel: a hit row, a skill level, the cooldown, or a stat of the ailment,
 elemental ailment, stun, leech, delivery or persistent models. A stat's channel comes from the client's gem wording: `capture` checks that
@@ -14,7 +14,7 @@ from ..chayula.client import read_files, read_tables
 from ..domain.identity import content_hash
 from . import client_stats, hit_supports as hs
 
-SCHEMA = "catalog.support_effects/1"
+SCHEMA = "catalog.support_effects/2"
 LEVEL_COLUMNS = ("GrantedEffect", "Level", "Cooldown", "StoredUses")
 POPUPS = ("Exposure", "ArcaneSurge", "VampiricBoost", "Mysticism", "Echo", "Aftershock", "Repeat",
           "Seal", "Recently", "AncestralBoost")

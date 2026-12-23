@@ -1,6 +1,6 @@
 """What the supports of a build do that the hit support catalog does not apply (#379, opt-in; `ClientScorer.score_supported`).
 
-`plan` reads each support of a skill from the `catalog.support_effects/1` snapshot. A support of the replay's own catalog keeps its hit rows
+`plan` reads each support of a skill from the `catalog.support_effects/2` snapshot. A support of the replay's own catalog keeps its hit rows
 there; every other support gives its rows here, and the stats of both go to the model that reads them. See docs/specs/support-effects.md
 for the rules and the model choices. A support that changes who uses the skill, or when, refuses the plan.
 """
@@ -24,7 +24,8 @@ RECENTLY_S = 4  # client: "Recently" is the past 4 seconds (used by the coverage
 class HitEffects:
     """What the supports change in one hit request and its timing. rows: modifier rows. no_damage: types not dealt. max_more: ((type,
     percent more maximum damage), ...). cost_pct: cost multipliers as a percent. cooldown: (ms, uses) given to a skill without a
-    cooldown, or (). hits: hits of one use on one target. unread: (source, stat, reason) of the stats the hit does not read."""
+    cooldown, or (). hits: hits of one use on one target, one with less damage counted by its share. pace: uses per second against
+    the pace without a pause. unread: (source, stat, reason) of the stats the hit does not read."""
 
     rows: tuple = ()
     no_damage: tuple = ()
@@ -33,6 +34,7 @@ class HitEffects:
     cooldown: tuple = ()
     hits: Fraction = Fraction(1)
     unread: tuple = ()
+    pace: Fraction = Fraction(1)
 
     def plus(self, rows):
         return replace(self, rows=self.rows + tuple(rows))
@@ -300,6 +302,8 @@ def plan(snapshot, tags, supports, catalog=(), distance_dm=None, seconds=None, p
                     out.used.append(row)
                 elif value < 0 or out.move:
                     raise ValueError(f"{eid}: a distance below zero, or two supports that need one")
+                elif "Channel" in types:
+                    raise ValueError(f"{eid}: the client data does not tell what one use of a channelled skill is, so the move before each use is not scored")
                 else:
                     out.move = (row, Fraction(value, 10))
                 unread.append((source, stat, "what a use needs first"))
@@ -462,7 +466,6 @@ DECLARED = {
     "support_lightning_inhibitor_fire_and_cold_damage_+%_final_if_you_have_a_lightning_infusion": "a Lightning Infusion",
     "support_chanelling_damage_+%_final_per_second_channelling": "seconds spent channelling",
     "support_channelling_damage_cap": "seconds spent channelling",
-    "skill_unusable_until_moved_X_distance": "the speed the player moves at between uses",
     "support_unmoving_damage_+%_final_per_250_ms_stationary": "seconds spent stationary",
     "support_unmoving_damage_multiplier_cap": "seconds spent stationary",
 }
@@ -491,9 +494,17 @@ SCOPED = {
         "read, but the 10 second cooldown of the support fills every seal whatever the interval",
 }
 NO_HEAVY_STUN = "cannot_cause_stun_but_allow_stun_buildup"
+MOVE = "skill_unusable_until_moved_X_distance"
+MOVING = "needs the declared speed the player moves at between uses, and a channelled skill is refused"
 
 
 def claim(support, stat, refused, stats=None, kinds=None):
+    """`_claim`, at most partial for a support that needs a move before each use: its channelled skills are refused."""
+    got = _claim(support, stat, refused, stats, kinds)
+    return ("partial", MOVING) if got and got[0].startswith("modeled") and (stat == MOVE or MOVE in (stats or ())) else got
+
+
+def _claim(support, stat, refused, stats, kinds):
     """(status, reason) of one stat of a support, or None when `score_supported` does not read it. refused: why a build with the support is
     refused ("" when it is not): its stats are then not read. stats: the support's stat ids; a number of another stat needs that stat.
     kinds: `skill_kinds.counts`; a stat that names a kind of skill is partial while the scorer refuses skills of the kind."""
@@ -525,7 +536,19 @@ def claim(support, stat, refused, stats=None, kinds=None):
             return "partial", f"a condition is derived only with the opt-in mana model: {w}"
     if entry[0] not in _SCORED:
         return None
-    return skill_kinds.claim(_kind(stat, entry, kinds), kinds)
+    return _kind_claim(_kind(stat, entry, kinds), kinds)
+
+
+def _kind_claim(kind, kinds):
+    """`skill_kinds.claim` of a kind whose scored skills may need the open skills snapshot (#391). kinds: {kind: (scored, skills, how many of the
+    scored ones need it)}, the last one 0 when left out. Skills only the opt-in scores never make a stat modeled."""
+    if kind is None:
+        return "modeled", ""
+    scored, skills, *opened = kinds[kind]
+    got = skill_kinds.claim(kind, {kind: (scored, skills)})
+    if got is None or not sum(opened):
+        return got
+    return "partial", f"scored for {scored} of {skills} {skill_kinds.LABEL.get(kind, kind + ' skills')}, {sum(opened)} of them only with the open skills snapshot (open_skills)"
 
 
 def _kind(stat, entry, kinds):
@@ -544,12 +567,14 @@ SUPPORTED = {SLAM: (("Slam",), (), _NOT), STRIKE: (("Strike",), (), (*_NOT, "Can
              FIRE_SPELL: (("Hit", "Spell", "Fire"), (), _NOT), SHOT: (("Attack", "Projectile"), ("Bow", "Spear"), (*_NOT, "Rain", "Channel", "Jumping"))}
 
 
-def supported_kinds(skills, scored):
-    """{kind of `SUPPORTED`: (scored, skills)}. skills: {player skill: its types}; scored: the skills the score takes."""
+def supported_kinds(skills, scored, opened=()):
+    """{kind of `SUPPORTED`: (scored, skills, how many of the scored ones need the open skills snapshot)}. skills: {player skill: its types};
+    scored: the skills the score takes by default; opened: those it takes only with the open skills snapshot."""
     out = {}
     for kind, (every, one, none) in SUPPORTED.items():
         ids = [k for k, types in skills.items() if set(every) <= set(types) and (not one or set(one) & set(types)) and not set(none) & set(types)]
-        out[kind] = (sum(k in scored for k in ids), len(ids))
+        need = sum(k in opened and k not in scored for k in ids)
+        out[kind] = (sum(k in scored for k in ids) + need, len(ids), need)
     return out
 
 

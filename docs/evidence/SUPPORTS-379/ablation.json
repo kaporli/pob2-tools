@@ -1527,7 +1527,7 @@
      "total_dps",
      "time_to_death"
     ],
-    "claim": "modeled_declared",
+    "claim": "partial",
     "skill": "EscapeShotPlayer"
    }
   },
@@ -3278,5 +3278,5 @@
    }
   }
  },
- "snapshot": "5f2e4388145873990905bf9fa056099641a24a3c98d33749721c8c141f6fb794"
+ "snapshot": "0c6b1b5919380441b52890089cff6d7507fe822dcfb374d2ccfbe4be85062080"
 }

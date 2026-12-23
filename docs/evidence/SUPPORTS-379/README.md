@@ -1,7 +1,7 @@
 # Support stats in the opt-in models (#379)
 
-Client build 27491293. Spec: `docs/specs/support-effects.md`. Snapshot `catalog.support_effects/1`, hash
-`5f2e4388145873990905bf9fa056099641a24a3c98d33749721c8c141f6fb794`.
+Client build 27491293. Spec: `docs/specs/support-effects.md`. Snapshot `catalog.support_effects/2`, hash
+`0c6b1b5919380441b52890089cff6d7507fe822dcfb374d2ccfbe4be85062080`.
 
 `ablation.json` is the output of `scripts/check_support_effects.py` on the real client, in eight parts by support name, merged: for each
 claimed (support, stat) the skill that showed a change, how the stat was changed (left out, zero, no limit, halved, doubled) and the
@@ -13,8 +13,8 @@ count. The check adds the partner a stat needs (a chance to poison or bleed, dam
 | | pairs | move an output |
 |---|---|---|
 | `modeled` | 230 | 230 |
-| `modeled_declared` | 25 | 25 |
-| `partial` | 39 | 16 |
+| `modeled_declared` | 24 | 24 |
+| `partial` | 40 | 17 |
 
 The check shows that a stat reaches the score. It does not show that the size of the change is right: that rests on the rules and model
 choices of the spec. 92 supports are refused: 50 for triggers, proxies and usage conditions, 42 for a drawback that no model counts. The claims are those of
@@ -34,15 +34,18 @@ Overall 11857 to 11997 of 28867 (41.07% to 41.56%). The numbers before are those
 29 pairs were added, 25 move an output; no earlier pair changed. The four others: the three limits of Spectral Twinshot (one projectile, which fires before the next
 use) and the time to stand still of Dauntless (checked, not a number of the score). 408 scores of the new supports with one drawback alone: none is above the score without.
 
-Coverage on one collection of main de345fc7, 1548 (support, stat) units:
+Coverage on one collection (claims of main ee191cff), 1548 (support, stat) units:
 
 | | modeled | declared | partial | gate | missing |
 |---|---|---|---|---|---|
-| before | 389 | 36 | 191 | 2 | 854 |
-| after | 389 | 39 | 217 | 1 | 826 |
+| before | 389 | 37 | 191 | 2 | 854 |
+| after | 389 | 39 | 218 | 1 | 826 |
 
-The boost is partial by the count of skills: scored for 16 of 29 Slams, 50 of 80 Strikes and 14 of 18 fire Spells its supports can support. Spectral
-Projectiles: 18 of 19 bow and spear skills.
+The boost is partial by the count of skills: scored for 16 of 29 Slams (6 of them only with the open skills snapshot), 50 of 80 Strikes (10)
+and 14 of 18 fire Spells (0) its supports can support. Spectral Projectiles: 18 of 19 bow and spear skills (8).
+
+Staggershot, Twinshot and Volley rank on Ice Shot and Lightning Arrow (coverage 1). Hit and Run on Ice Shot at 2, 5 and 10 metres per second: 1.81, 3.84,
+6.15 dps for 7.07, 15.03, 24.08 mana per second; without it 11.04 dps for 43.22. On Blade Vortex (channelled) it is refused.
 
 ## Growing each stat (`--sweep`)
 
