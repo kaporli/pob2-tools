@@ -157,6 +157,7 @@ is an effect on death and changes no score, so it stays missing.
 The oracle runs the PoB 0.26.0 (2e216b1) headless engine (`Pob2Engine` on `runs/p12-dev`, never the MCP server) with a lightning skill (Arc) and a cold
 skill (Frostbolt) and one mod line per row on an amulet, the enemy at level 82 (`scripts/check_elemental_pob.py`). The engine is given PoB's own hit
 (per-type pre-mitigation minimum and maximum, crit multiplier and chance, hit chance, speed), so the oracle compares the ailment layer, not the hit.
+The oracle has neither the share byte nor whole points, so the script runs the engine with `share_rounding="exact"`.
 11 of 12 rows agree to 1e-9 relative:
 
 * shock: base, `shock_chance_+%`, base chance, `ailment_chance_+%`, duration, magnitude, all together: chance on hit, chance on crit, duration, magnitude factor
