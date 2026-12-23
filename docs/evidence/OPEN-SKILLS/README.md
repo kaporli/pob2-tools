@@ -59,14 +59,13 @@ there and nothing of it reaches the score. No skill without a hit is closed here
 ## Searches
 
 In the stat index of the executable (`exe_stat_index.py` of #374): `stat <id>` for each id below, `stat lucky` and `stat ancestral_boost` for the key
-words, and `func <address>` for the functions.
+words.
 
 - The two display-only implicits have no stat, granted effect or `ModGrantedSkills` row in the client tables. The capture checks it on every run.
-- `physical_damage_is_lucky`: in the client text, no reference found by id. The client counts lucky attack damage as extra rolls
-  (0x277c1a0).
-- `base_damage_%_deflected` is read at 0x27f8520 (deflection), `repeat_last_step_of_combo_attack` at 0x22125c0,
-  `leech_%_blood_loss_of_target_on_kill` at 0x198a240 (recovery).
-- `local_weapon_implicit_strikes_are_ancestral_boosted_once_every_x_ms`: no reference by id in the stat index, only its main and off hand aliases.
+- `physical_damage_is_lucky`: in the client text, no reference found by id. The client counts lucky attack damage as extra rolls.
+- `base_damage_%_deflected`, `repeat_last_step_of_combo_attack` and `leech_%_blood_loss_of_target_on_kill` are read in code that concerns
+  deflection, the steps of a combo and recovery, not the damage of a hit.
+- `local_weapon_implicit_strikes_are_ancestral_boosted_once_every_x_ms`: no reference by id, only its main and off hand aliases.
 
 ## Stat sets that deal no damage
 
@@ -75,7 +74,7 @@ words, and `func <address>` for the functions.
   level row, quality stat, support or item mod has it.
 - The default gave five of them a dps: the first sets of FrozenLocus, RollingSlam, Sandblast and TempestBell, and the only set of Nightmare. It now
   refuses them. No other stat set of the census changed.
-- The other inputs of `deal_no_damage` (0x2703bc0) are on no gem effect. `base_deal_no_spell_damage` is on FeastOfFlesh, which has no Hit type.
+- The other inputs of `deal_no_damage` are on no gem effect. `base_deal_no_spell_damage` is on FeastOfFlesh, which has no Hit type.
   Item mods that stop damage (all spells, critical or non-critical strikes, non-elemental damage, all but one weapon) are not read by the hit: they stay
   unread units of the coverage.
 
