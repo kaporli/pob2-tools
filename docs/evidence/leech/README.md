@@ -20,11 +20,11 @@ Rows that differ: five attack rows and one mana row have 1.19 leech instances at
 `spell_leech_damage_cap` (PoB caps the lowest and the highest roll apart, where the type ratios differ, 0.005 percent). PoB rounds Life, Mana and Energy Shield per
 second to 0.1; the comparison rounds the engine value the same way.
 
-## Snapshot digest (identical on Python 3.10 and 3.12)
+## Snapshot digest (Python 3.12)
 
 | Snapshot | SHA-256 |
 |---|---|
-| `catalog.leech/1` (57 stat ids, 2 constants, 7 popups, Character.ot recovery rates, two monster Leech Resistance tables) | `75f6f87fa897cd884b74072d86afdb259ef4e2f6468e095d5787b1ecfb9ceaaf` |
+| `catalog.leech/2` (63 stat ids, 3 constants, 7 popups, Character.ot recovery rates, two monster Leech Resistance tables) | `a847a97049320298cfc04ddf174e73e54f46f17aabc234d708f758c9bfdb61f7` |
 
 ## Coverage
 

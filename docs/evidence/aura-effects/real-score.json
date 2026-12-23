@@ -261,9 +261,9 @@
       "base_metres": 4,
       "doubled": false,
       "increased": 20,
-      "metres": 4.3,
+      "metres": 4.4,
       "source": "KeywordPopups.Presence",
-      "units": 43
+      "units": 44
      },
      "routes": [],
      "schema": "combat.aura_effects/1",
@@ -690,8 +690,8 @@
   "snapshots": {
    "auras": "a4d9dc609e240c42c3624972f0c9ec90c04646db15dd280654326c6162b09a21",
    "buffs": "635f993d59f4eff61b729397ee4a521e2b8c1ea50c53a88ce0acb73a7f7d62d8",
-   "conditions": "e2406430f9c0f22736ea85b0add54b3913264264a47c62a3a7c4de4828c02106",
-   "leech": "75f6f87fa897cd884b74072d86afdb259ef4e2f6468e095d5787b1ecfb9ceaaf",
+   "conditions": "19b5090ca82f21d4b37c4233ec79114c228f6d47c6bc9034cd19ce144e9cc9f5",
+   "leech": "a847a97049320298cfc04ddf174e73e54f46f17aabc234d708f758c9bfdb61f7",
    "spirit": "82718f2950d5dc259bd6173715460b4e85cb8780a6e8ad6e208dd0b71b106620"
   },
   "warmth": {

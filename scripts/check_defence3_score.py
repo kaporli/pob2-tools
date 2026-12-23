@@ -77,7 +77,7 @@ def companions(stat):
     if stat.endswith("value_negated"):
         return [("base_fire_hit_damage_taken_%_as_physical", 40)]
     if "life_cost" in stat:
-        return [(resource_pace.CONVERT, 50)]
+        return [("base_skill_cost_life_instead_of_mana_%", 50)]
     return []
 
 

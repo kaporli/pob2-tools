@@ -19,8 +19,8 @@ Engine model choices:
   second (expected, hit chance and crit included) x the leech percent / 100 x (1 + leech amount increases / 100), average and not paced
   by instances; it needs an Attack. A gain per hit is per landed hit of an Attack. The recovery rate factor applies to
   regeneration and leech, not to the gains. Gains on kill have no kill rate here and are listed unread.
-* Blood Magic converts the skill's Mana cost to Life (client text) and the pool is 0: `cost_resource` is "life" and the cost numbers are
-  the amount paid in Life, not Mana (no life pool or life sustain is modeled, so the ratio and `sustains` do not describe Mana).
+* Blood Magic converts the skill's Mana cost to Life (client text) and the pool is 0: `cost_resource` is "life". With `cost` given, what is
+  paid in Life and Energy Shield is in its own fields and the Mana cost is 0; without it the cost numbers are the amount paid in Life.
 * Sustain ratio = mana gained per second / mana cost per second. It sustains when the ratio is at least 1 (or the skill costs
   nothing). Reported only; a build is never refused for it. When it does not sustain, `seconds_to_empty` is the pool over the net loss.
 """
@@ -122,10 +122,13 @@ def report(constants, mana, rows, raw, flags, *, paid, drain_per_minute, rate, a
     regen = regeneration(constants, mana, rows, flags, conditions, counts)
     if cost is None:
         per_use, cost_inc, cost_eff, left = cost_per_use(paid, rows, attack, conditions, counts, "mana_cost_doubled" in flags)
-        life_use = 0
+        life_use = es_use = 0
+        drains = {"mana": drain_per_minute, "life": 0, "energy_shield": 0}
     else:  # #353: the cost of `combat.skill_timing_mods.cost` (the client's order), with the Life cost and the conversion
         per_use, life_use, cost_inc, cost_eff, left = cost["mana"], cost["life"], cost["mana_increase"], cost["mana_efficiency"], []
-    cost_s = float(per_use * rate) + drain_per_minute / 60
+        es_use = cost.get("energy_shield", 0)
+        drains = cost.get("drain") or {"mana": drain_per_minute, "life": 0, "energy_shield": 0}
+    cost_s = float(per_use * rate) + drains["mana"] / 60
     stats = [(s, st, v) for s, st, v in raw]
     leech_inc, _ = _sum(rows, LEECH_AMOUNT, "INC", conditions, counts or {})
     no_leech = any(st in NO_LEECH for _, st, _ in stats)
@@ -142,7 +145,10 @@ def report(constants, mana, rows, raw, flags, *, paid, drain_per_minute, rate, a
     unread = sorted({(s, st) for s, st, _ in stats if st in ON_KILL})
     return {"schema": SCHEMA, "mana": mana, "regeneration": regen["per_second"], "leech": leech_s, "on_hit": gain_s,
             "gain": total, "cost_resource": "life" if "no_mana" in flags else "mana", "cost_per_use": per_use,
-            **({"life_cost_per_use": life_use, "life_cost_per_second": float(life_use * rate)} if cost is not None else {}), "cost_per_second": cost_s, "ratio": ratio, "sustains": sustains,
+            **({"life_cost_per_use": life_use, "life_cost_per_second": float(life_use * rate) + drains["life"] / 60,
+                "energy_shield_cost_per_use": es_use,
+                "energy_shield_cost_per_second": float(es_use * rate) + drains["energy_shield"] / 60,
+                "life_drain_per_minute": drains["life"], "energy_shield_drain_per_minute": drains["energy_shield"]} if cost is not None else {}), "cost_per_second": cost_s, "ratio": ratio, "sustains": sustains,
             "seconds_to_empty": None if sustains else mana / -net,
             "cost_increase": cost_inc, "cost_efficiency": cost_eff, "regen_increase": regen["increase"],
             "recovery_more": regen["more"], "unread": unread, "left_out": regen["left_out"] + left}

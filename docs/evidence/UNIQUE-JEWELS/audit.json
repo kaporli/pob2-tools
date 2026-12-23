@@ -325,6 +325,11 @@
    "CometPlayer",
    "dps"
   ],
+  "ColdLightningResistanceJewel | cold_and_lightning_damage_resistance_%": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, resistances"
+  ],
   "ColdResistanceJewel | base_cold_damage_resistance_%": [
    "score",
    "ArcPlayer, first build",
@@ -604,6 +609,11 @@
    "score_uptime",
    "FireballPlayer",
    "dps"
+  ],
+  "FireLightningResistanceJewel | fire_and_lightning_damage_resistance_%": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, resistances"
   ],
   "FireResistanceJewel | base_fire_damage_resistance_%": [
    "score",
@@ -1025,6 +1035,11 @@
    "ArcPlayer, first build",
    "ehp, life"
   ],
+  "MaximumMinionCountUniqueJewel1 | skeleton_attack_speed_+%": [
+   "score_minions, skeletons",
+   "ArcPlayer",
+   "dps, minion_dps"
+  ],
   "MeleeCritMultiplier | melee_weapon_critical_strike_multiplier_+": [
    "score",
    "Two Hand Sword",
@@ -1150,6 +1165,11 @@
    "ArcPlayer",
    "dps"
   ],
+  "ReducedTotemDamageUniqueJewel26 | totem_damage_+%": [
+   "score_deployed",
+   "ShockwaveTotemPlayer",
+   "damage, dps"
+  ],
   "ShieldAttackSpeedJewel | attack_speed_+%_while_holding_shield": [
    "score_uptime",
    "Dagger, shield",
@@ -1194,6 +1214,11 @@
    "score_elemental",
    "ArcPlayer",
    "survival.time_to_death, survival.total_hits"
+  ],
+  "SkeletonAttackSpeedUniqueJewel1 | skeleton_attack_speed_+%": [
+   "score_minions, skeletons",
+   "ArcPlayer",
+   "dps, minion_dps"
   ],
   "SpellCritChanceJewel | spell_critical_strike_chance_+%": [
    "score",
@@ -1274,6 +1299,31 @@
    "score",
    "Two Hand Sword",
    "damage, dps"
+  ],
+  "TotemDamageJewel | totem_damage_+%": [
+   "score_deployed",
+   "ShockwaveTotemPlayer",
+   "damage, dps"
+  ],
+  "TotemElementalResistancesJewel | totem_elemental_resistance_%": [
+   "score, conditions declared",
+   "ArcPlayer",
+   "survival.ehp, survival.hits, survival.resistances, survival.time_to_death"
+  ],
+  "TotemLifeJewel | totem_life_+%": [
+   "score_deployed, 20 hits a second on a totem",
+   "ShockwaveTotemPlayer",
+   "dps"
+  ],
+  "TotemLifePerStrengthUniqueJewel15 | local_jewel_effect_base_radius": [
+   "score_deployed, 20 hits a second on a totem",
+   "ShockwaveTotemPlayer",
+   "dps"
+  ],
+  "TotemLifePerStrengthUniqueJewel15 | local_unique_jewel_totem_life_+X%_per_10_str_in_radius": [
+   "score_deployed, 20 hits a second on a totem",
+   "ShockwaveTotemPlayer",
+   "dps"
   ],
   "TwoHandCritMultiplierJewel | two_handed_melee_critical_strike_multiplier_+": [
    "score",
@@ -1494,22 +1544,22 @@
   "curse_warcry": "5ef288027a4f7c3829433ccf9d2ab53207d521d57a1f960ac90f4f6920ef745a",
   "damage": "886676c678f7308681ea4548b67a5a66033b9f73355f8558b89c1946f01066d4",
   "damage_conversion": "59f5472b192f1205de9c03231d82d930a04b0352e37b7091b2594714142625f4",
-  "deployables": "c331f5f35947c60021fa49a67b713a7b776a13d80c299383052998a0930651f9",
+  "deployables": "7134dbf117cce019fd27226cfdaa02a0443630895661e446490810603c62b816",
   "dot_rules": "52eb6a8398cd240d7fd1c7442135bf7163b8c3330726b25a3ce2eccc0961cc95",
   "elemental": "dbbd7761d2ac8690c933dd171c7fdda83445ff525809cc4f20f18d68ae971118",
   "flasks": "ff125346e01afc05d3b2eedd53f7cbd811c29a035d21447e0e147a01a0912d25",
   "gems": "7f210b9de7f3402b5a4e3870db0040e77b1e09c563556d9ad9ea1a51ad6b6081",
   "item_properties": "333d9660643119633942726e138c945b68221c91f64ddec4d011e0be9b7d68e6",
-  "leech": "75f6f87fa897cd884b74072d86afdb259ef4e2f6468e095d5787b1ecfb9ceaaf",
-  "minion_model": "5722f27e00a7e11dd82c0a4a34d7b7907de8e5a7b58633defe9a20b5852acf62",
+  "leech": "a847a97049320298cfc04ddf174e73e54f46f17aabc234d708f758c9bfdb61f7",
+  "minion_model": "114e8a8cd3e27e51773709c8ffad759b49a94ec5113021b9290487f72887617f",
   "minions": "b6deba277d25270b639425d230c0938e483cdb45e5e4d22ad94217968b6b4ffa",
-  "open_skills": "9660a739ed108844b92ad6b5e3e621d85c26f91931392aa388e8841b4d2e44bf",
+  "open_skills": "428914b5e6d5f5e38c631dae9f91c18aa99da2c0ca1a5abe188a639d4dbc64d5",
   "profile": "44b7d9bec44a4126a43be8ca458904ec7aa1c5b6addb95452ffce9c85916bb0d",
   "skill_dot": "77afac2b047e941eaa2f714f694bcd639ca87d4cf4efbd0884b9cd9be7838094",
   "socketables": "fee1659d0e927ef96c1c3c73fac02c7535576ff3b1023cc5eac40aedfea363c0",
   "spirit": "82718f2950d5dc259bd6173715460b4e85cb8780a6e8ad6e208dd0b71b106620",
   "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
-  "sustain": "84c9a6371f3e27583bcfaf5fc49cd0395675904a1352bcf855cdffcbcae75638",
+  "sustain": "8ce9de2130d15f6ef99e501f5ec17b4db08405f17406b6af48b5b624455cab81",
   "timing": "5455ef359fd052f24ce160bc280f57aa5ed5b427f6f4f0e73cba89baa46e435d",
   "unique_jewels": "447f62bff4927eadb20c9d0ae11c032f41968143d60b68c6df5e34a717803b77",
   "uptime": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f"

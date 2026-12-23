@@ -31,6 +31,16 @@
     "UniqueFireAndColdResPerLightningResItem1"
    ],
    [
+    "fire_and_lightning_resist_+_per_equipped_item_with_a_cold_resistance_mod",
+    "mod",
+    "UniqueFireAndLightningRestPerColdResItem1"
+   ],
+   [
+    "cold_and_lightning_resist_+_per_equipped_item_with_a_fire_resistance_mod",
+    "mod",
+    "UniqueColdAndLightningResPerFireResItem1"
+   ],
+   [
     "skills_gain_critical_strike_chance_+%_per_sockted_or_adjacent_blue_support_gem",
     "mod",
     "UniqueDomhanSiro6"
@@ -92,7 +102,7 @@
   "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
   "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
   "socketables": "fee1659d0e927ef96c1c3c73fac02c7535576ff3b1023cc5eac40aedfea363c0",
-  "sustain": "84c9a6371f3e27583bcfaf5fc49cd0395675904a1352bcf855cdffcbcae75638",
+  "sustain": "8ce9de2130d15f6ef99e501f5ec17b4db08405f17406b6af48b5b624455cab81",
   "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895",
   "uptime": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f"
  },
@@ -122,9 +132,19 @@
    "UniqueLifeFlaskNoRecovery1"
   ],
   [
+   "base_life_leech_does_not_stop_at_full_life",
+   "mod",
+   "HandWrapsUniqueMutatedVaalLifeLeechAmount"
+  ],
+  [
    "base_life_recharges_like_energy_shield",
    "mod",
    "UniqueLifeRecharge1"
+  ],
+  [
+   "cannot_leech_life_from_critical_strikes",
+   "mod",
+   "CannotLeechFromCriticalStrikesUnique___1"
   ],
   [
    "cannot_leech_when_on_low_life",
@@ -295,6 +315,11 @@
    "life_flask_recovery_can_overcap_life",
    "mod",
    "UniqueLifeFlasksOvercapLife1"
+  ],
+  [
+   "life_leech_amount_+%_if_consumed_frenzy_charge_recently",
+   "mod",
+   "PassageUniqueUlamanLifeLeechAmountFromConsumingFrenzy"
   ],
   [
    "life_leech_amount_+%_while_shapeshifted",

@@ -4,7 +4,7 @@ Specs: `docs/specs/sustain.md`, `docs/specs/item-properties.md`. Steam build 274
 
 | File | What |
 |---|---|
-| `score.json` | `scripts/check_sustain_score.py` on the live client: for each modeled stat, one client item mod or node that carries it, scored with and without the stat. 76 change the survival timeline, 1 stat has no item mod or node. The same for the 8 modeled stats of `combat.equipment_counts`: all change the score |
+| `score.json` | `scripts/check_sustain_score.py` on the live client: for each modeled stat, one client item mod or node that carries it, scored with and without the stat. 79 change the survival timeline, 1 stat has no item mod or node. The same for the 10 modeled stats of `combat.equipment_counts`: all change the score |
 
 ```
 python -m pob2opt.catalog.sustain --install <PoE2 Steam dir> --tools <client tools> --out sustain.json
@@ -16,14 +16,14 @@ python scripts/check_sustain_score.py --install <PoE2 Steam dir> --tools <client
 
 | Snapshot | SHA-256 |
 |---|---|
-| `catalog.sustain/1` (139 stats, 58 item-domain flask mods, the leech and flask bodies) | `84c9a6371f3e27583bcfaf5fc49cd0395675904a1352bcf855cdffcbcae75638` |
+| `catalog.sustain/1` (154 stats, 58 item-domain flask mods, the leech and flask bodies) | `8ce9de2130d15f6ef99e501f5ec17b4db08405f17406b6af48b5b624455cab81` |
 | `catalog.item_properties/2` (1788 base rows, 99 stat texts, class flags, support gem colours, mods by resistance tag) | `333d9660643119633942726e138c945b68221c91f64ddec4d011e0be9b7d68e6` |
 
 The snapshots hold client text and are not committed.
 
 ## Coverage
 
-Same collection before (main 4a6496c, same modeled counts as the record on main) and after.
+Of the first model: same collection before (main 4a6496c, same modeled counts as the record on main) and after.
 
 | Family | Before | After |
 |---|---|---|

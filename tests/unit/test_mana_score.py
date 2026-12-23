@@ -14,6 +14,8 @@ from pob2opt.combat import resource_pace as P  # noqa: E402
 from pob2opt.combat import incoming  # noqa: E402
 from pob2opt.evaluation import client_score as cs, mana_score as M  # noqa: E402
 
+CONVERT = "base_skill_cost_life_instead_of_mana_%"
+
 
 # ---------------------------------------------------------------- the share
 
@@ -118,14 +120,14 @@ def test_cost_stats_change_the_dps(monkeypatch):
 
 def test_cost_paid_as_life_is_paced_by_life_and_taken_from_the_survival(monkeypatch):
     # all of the cost as Life: 3 per use, 6 per second. 31 Life: 30 can be spent, half of the 60
-    got = scored(monkeypatch, stats=[(P.CONVERT, 100)], life=31)
+    got = scored(monkeypatch, stats=[(CONVERT, 100)], life=31)
     assert got.mana["cost_per_use"] == 0 and got.life["cost_per_use"] == 3 and got.share == F(1, 2)
     assert got.survival["life_spent_per_s"] == 3
     # with plenty of Life the dps is whole, the survival still pays: 6 Life per second for 10 s
-    rich = scored(monkeypatch, stats=[(P.CONVERT, 100)], life=100_000)
+    rich = scored(monkeypatch, stats=[(CONVERT, 100)], life=100_000)
     free = scored(monkeypatch, mana=200, life=100_000)
     assert rich.share == 1 and "life_spent_per_s" not in free.survival and rich.survival["survives"]
-    half = scored(monkeypatch, stats=[(P.CONVERT, 50)], life=100_000)
+    half = scored(monkeypatch, stats=[(CONVERT, 50)], life=100_000)
     assert half.mana["cost_per_use"] == 1 and half.life["cost_per_use"] == 2  # trunc(50% of 3), and 1.5 rounded away from zero
 
 
@@ -141,7 +143,7 @@ def foe(damage, hit_rate, window_s):
 def survives(s, build, enemy, spend):
     probe = {}
     assert s._score(build, enemy, probe).status == "scored"
-    return probe["survival"]["survives"], M._survival(s, build, enemy, probe, spend)["survives"]
+    return probe["survival"]["survives"], M._survival(s, build, enemy, probe["survival"], spend, 1)["survives"]
 
 
 def test_life_spent_by_hand(monkeypatch):
@@ -224,7 +226,7 @@ def test_a_refused_score_refuses(monkeypatch):
 def test_every_claimed_stat_changes_the_dps_or_the_survival(monkeypatch, stat):
     seen = False
     for tags in (("Attack", "Melee"), ("Attack", "Movement"), ("Spell",), ("Spell", "Channel"), ("Attack", "Channel")):
-        for base in ((), ((P.CONVERT, 50),)):
+        for base in ((), ((CONVERT, 50),)):
             for value in (60, -60):
                 def go(*extra):
                     got = scored(monkeypatch, mana=30, life=31, stats=[*base, *extra], tags=tags)

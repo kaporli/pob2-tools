@@ -6,7 +6,7 @@ What the client holds, and where:
   grows with level, only one instance of a resource's leech recovers at a time, and that leech is removed when the pool is full.
   The numbers are parsed from the text and must equal GameConstants `EffectiveMaxDamageForLeech`;
 * KeywordPopups `ESRecharge`, `FasterESRechargeStart`, `ESRechargeRate`, `Recoup`;
-* GameConstants `EffectiveMaxDamageForLeech`, `BaseShieldRegenCooldownTimeMs`; Character.ot
+* GameConstants `EffectiveMaxDamageForLeech`, `BaseShieldRegenCooldownTimeMs`, the Life leech of a vampiric strike; Character.ot
   `character_inherent_mana_regeneration_rate_per_minute_%` and `energy_shield_recharge_rate_per_minute_%` (percent of the maximum per
   minute). The ESRecharge popup ("12.5% per second after a base delay of 4 seconds") must equal them;
 * DefaultMonsterStats `LeechResistance` and `RareUniqueLeechResistance` per monster level (permyriad);
@@ -25,10 +25,12 @@ from ..domain.identity import content_hash
 from .charge_sources import wording
 from .client_constants import CHARACTER, ES_RECHARGE_STAT, parse_ot
 
-SCHEMA = "catalog.leech/1"
+SCHEMA = "catalog.leech/2"
+SCHEMAS = ("catalog.leech/1", SCHEMA)  # /1 has no vampiric constant: a vampiric strike is then refused
 CSD = "Data/StatDescriptions/stat_descriptions.csd"
 MANA_REGEN_STAT = "character_inherent_mana_regeneration_rate_per_minute_%"
-CONSTANTS = ("EffectiveMaxDamageForLeech", "BaseShieldRegenCooldownTimeMs")
+VAMPIRIC = "VampiricStrikePhysicalAttackDamageLeechedAsLifePermyriad"
+CONSTANTS = ("EffectiveMaxDamageForLeech", "BaseShieldRegenCooldownTimeMs", VAMPIRIC)
 POPUPS = ("Leech", "LifeLeech", "ManaLeech", "EnergyShieldLeech", "ESRecharge", "Recoup", "VaalPact")
 TABLES = (("GameConstants", ("Id", "Value", "Divisor")),
           ("KeywordPopups", ("Id", "Term", "Definition")),
@@ -37,6 +39,8 @@ TABLES = (("GameConstants", ("Id", "Value", "Divisor")),
 
 # Engine vocabulary: what each client stat id means to the model. Roles:
 #   amount: leech of a share (permyriad, 100 = 1%) of the damage dealt, (resource, types, scope, local) with scope attack or spell;
+#   any: Life leech of a share of every damage type of an attack; it replaces the share "also" gives to elemental damage (combat.leech);
+#   per_rage: physical leech per point of Rage the build holds (`combat.leech.Scenario.rage`);
 #   amount_inc, rate_inc: increased amount and speed of a resource's leech ("all" for every resource);
 #   also, instead: damage types a resource's physical leech also reads, or reads instead of physical;
 #   instant: share of the leech that is instant (percent), instant_hand (the weapon's hits), instant_crit (critical hits);
@@ -51,19 +55,25 @@ _EL = ("fire", "cold", "lightning")
 VOCAB = {
     "base_life_leech_from_physical_attack_damage_permyriad": ("amount", "life", _P, "attack", False),
     "local_life_leech_from_physical_damage_permyriad": ("amount", "life", _P, "attack", True),
+    "base_life_leech_from_any_attack_damage_permyriad": ("any", "life", _ALL, "attack", False),
+    "life_leech_from_physical_attack_damage_permyriad_per_rage": ("per_rage", "life", _P, "attack", False),
     "base_life_leech_from_all_spell_damage_permyriad": ("amount", "life", _ALL, "spell", False),
     "base_mana_leech_from_physical_attack_damage_permyriad": ("amount", "mana", _P, "attack", False),
     "local_mana_leech_from_physical_damage_permyriad": ("amount", "mana", _P, "attack", True),
+    "base_leech_amount_+%": ("amount_inc", "all"),
     "base_life_leech_amount_+%": ("amount_inc", "life"),
     "base_mana_leech_amount_+%": ("amount_inc", "mana"),
     "base_life_leech_rate_+%": ("rate_inc", "life"),
     "base_mana_leech_rate_+%": ("rate_inc", "mana"),
+    "base_energy_shield_leech_rate_+%": ("rate_inc", "energy_shield"),
     "leech_rate_+%": ("rate_inc", "all"),
     "life_leech_also_recovers_based_on_fire_damage": ("also", "life", ("fire",)),
     "life_leech_also_recovers_based_on_cold_damage": ("also", "life", ("cold",)),
     "life_leech_also_recovers_based_on_lightning_damage": ("also", "life", ("lightning",)),
     "life_leech_also_recovers_based_on_elemental_damage_types": ("also", "life", _EL),
     "mana_leech_also_recovers_based_on_lightning_damage": ("also", "mana", ("lightning",)),
+    "mana_leech_also_recovers_based_on_other_damage_types": ("also", "mana", (*_EL, "chaos")),
+    "mana_leech_from_elemental_instead": ("instead", "mana", _EL),
     "life_leech_recovers_based_on_your_chaos_damage_instead_of_physical_damage": ("instead", "life", ("chaos",)),
     "leech_%_is_instant": ("instant", "all"),
     "local_life_leech_is_instant": ("instant_hand", "life"),
@@ -200,7 +210,7 @@ def capture(install, tools):
 
 
 def load(snapshot, digest):
-    if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA or content_hash(snapshot) != digest
+    if (not isinstance(snapshot, dict) or snapshot.get("schema") not in SCHEMAS or content_hash(snapshot) != digest
             or not isinstance(snapshot.get("rules"), dict)):
         raise ValueError("invalid or stale leech snapshot")
     return snapshot

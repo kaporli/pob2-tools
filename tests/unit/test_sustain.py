@@ -10,7 +10,7 @@ import pytest
 sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(__file__).resolve().parent)]
 from test_client_score import ALL_V3, attack_engine, bare, build  # noqa: E402
 from test_condition_uptime import snap as uptime_snap  # noqa: E402
-from test_leech import SNAP as LEECH  # noqa: E402
+from test_leech import SNAP as LEECH, cat as LEECH_CAT  # noqa: E402
 
 from pob2opt.catalog import sustain as cat  # noqa: E402
 from pob2opt.combat import flasks, incoming, leech, sustain  # noqa: E402
@@ -278,6 +278,89 @@ def test_guard_and_charges_from_flask_uses():
     assert [s[:3] for s in sources] == [("endurance", "use_flask_slot_0", 100)] * 2 and events["use_flask_slot_0"] == rep["flasks"][0]["uses_per_s"]
 
 
+# ---------------------------------------------------------------- leech in the timeline, block
+
+PM = "base_life_leech_from_physical_attack_damage_permyriad"
+
+
+def test_leech_against_a_kind_of_enemy_counts_with_its_weight_and_reads_the_added_types():
+    stat, fire = "base_life_leech_from_physical_attack_damage_permyriad_vs_ignited_enemies", ("life_leech_also_recovers_based_on_fire_damage", 1)
+    leeched = lambda *s, **kw: run(*s, **kw)[2].leech_gap  # noqa: E731
+    assert leeched((stat, 200)) == ()
+    some = leeched((stat, 200), conditions={cat.IGNITED})[0][1]
+    assert some > 0 and leeched((stat, 200), fire, conditions={cat.IGNITED})[0][1] == pytest.approx(some)  # the hit has no fire damage
+    assert leeched((PM, 200))[0][1] == pytest.approx(some)
+    inp = leech.read(LEECH, rows(fire))[0]
+    sustain.adjust(sustain.terms(rows((stat, 200)), sustain.weigher({cat.IGNITED})))(inp)
+    assert leech.shares(LEECH["rules"], inp, "life", "attack", "life") == {"physical": 0.02, "fire": 0.02}
+
+
+def test_the_life_flask_leech_increase_reaches_every_resource():
+    t = sustain.terms(rows(("leech_amount_+%_if_used_life_flask_in_past_8_seconds", 30)), sustain.weigher({cat.LIFE_FLASK}))
+    assert t.leech["amount_inc"] == {"life": 30, "mana": 30, "energy_shield": 30}
+
+
+def test_leech_per_spell_cast_is_one_more_instance():
+    stat = "life_leech_%_maximum_life_on_spell_cast"
+    p = run((stat, 1), scope="spell")[2]
+    assert p.life == pytest.approx(10)  # 10 per cast over a second, one cast a second
+    slow = run((stat, 1), scope="spell", events={**EVENTS, "cast": 0.25})[2]
+    assert slow.life == pytest.approx(2.5)
+    assert run((stat, 1), ("base_life_leech_amount_+%", 25), scope="spell")[2].life == pytest.approx(13)  # 12.5 rounds up
+    assert run((stat, 1), ("convert_all_life_leech_to_energy_shield_leech", 1), ("base_life_leech_amount_+%", 25), scope="spell")[2].energy_shield == pytest.approx(10)
+    hits = run((PM, 300))[2].life
+    assert run((PM, 300), (stat, 1))[2].life == pytest.approx(max(hits, 10)) and run((stat, 1), events={**EVENTS, "cast": 0.0})[2].life == 0
+
+
+def test_leech_is_gone_after_a_hit_on_a_full_pool_until_the_next_own_hit():
+    plain = run((PM, 300), window=1.5)
+    assert plain[2].leech_gap == (("life", pytest.approx(plain[2].life), 0.25),)  # two hits a second: half of 0.5 s
+    kept = run((PM, 300), ("base_life_leech_does_not_stop_at_full_life", 1), window=1.5)
+    assert kept[2].leech_gap == () and kept[0]["life_left"] - plain[0]["life_left"] == pytest.approx(plain[2].life * 0.25)
+    assert run((PM, 300), ("life_leech_can_overcap_life", 1))[2].leech_gap == ()
+
+
+def test_a_vampiric_strike_leeches_the_client_share_of_its_physical_damage():
+    every, timed = "your_strikes_are_vampirically_boosted", "local_weapon_implicit_strikes_are_vampirically_boosted_once_every_x_ms"
+    share = sustain.vampiric_share
+    assert share([(every, "x", 1)], True, 2.0) == 1 and share([(every, "x", 1)], False, 2.0) == 0 and share([], True, 2.0) == 0
+    assert share([(timed, "item:Weapon 1:M", 4000)], True, 2.0) == 1 / 8 and share([(timed, "item:Weapon 1:M", 4000)], True, 0.2) == 1
+    assert share([(timed, "item:Weapon 1:M", 4000)], True, 1.3) == 1 / 6  # the sixth strike is the first after 4 s
+    assert all(share([(timed, "item:Weapon 1:M", 1000)], True, rate) * rate <= 1 for rate in (1, 1.01, 1.5, 2, 2.5, 3))
+    inp = leech.read(LEECH, [])[0]
+    sustain.adjust(sustain.Terms(), 0.5, LEECH["constants"][LEECH_CAT.VAMPIRIC])(inp)
+    assert leech.shares(LEECH["rules"], inp, "life", "attack", "life") == {"physical": 0.15}
+
+
+BLOCK = dict(block=(("strike", 40),))
+STRIKE = incoming.sourced(HIT, "strike")
+
+
+def blocks(*stats, **kw):
+    return run(*stats, d=incoming.MitigatedDefences(life=1000, energy_shield=300, armour=500, evasion=0, resistances=(), **BLOCK), hit=STRIKE,
+               events={**EVENTS, "block": 0.4}, **kw)
+
+
+def test_recovery_over_seconds_on_block_runs_once():
+    assert sustain._active([1.0], 4.0, 0.4, 1.0, 2.0) == pytest.approx(0.4)
+    assert sustain._active([1.0, 2.0], 4.0, 0.4, 2.0, 3.0) == pytest.approx(1 - 0.6 ** 2)
+    assert sustain._active([1.0], 1.0, 0.4, 1.5, 3.0) == pytest.approx(0.4 * 0.5) and sustain._active([], 4.0, 0.4, 0.0, 1.0) == 0
+    es, life = "recover_energy_shield_equal_to_%_of_armour_rating_over_4_seconds_on_block", "regenerate_%_armour_as_life_over_1_second_on_block"
+    assert blocks((es, 20))[2].block_over == (("energy_shield", 4.0, 25.0),) and blocks((life, 10))[2].block_over == (("life", 1.0, 50.0),)
+    base = blocks(window=2.5)[0]
+    assert blocks((life, 10), window=2.5)[0]["life_left"] > base["life_left"]
+    assert run((life, 10), window=2.5)[0]["life_left"] == run(window=2.5)[0]["life_left"]  # a hit that declares no source is not blocked
+
+
+def test_the_other_effects_of_a_block():
+    base = blocks()
+    assert blocks(("energy_shield_recharges_on_block_%", 50))[2].delay_s < base[2].delay_s
+    assert blocks(("energy_shield_%_to_lose_on_block", 5))[2].energy_shield == pytest.approx(base[2].energy_shield - 300 * 0.05 * 0.4)
+    assert blocks(("damage_blocked_%_recouped_as_mana", 50))[0]["recouped"]["mana"] > 0
+    got, plain = blocks(("gain_guard_equal_to_%_of_damage_blocked_on_block", 50), window=2.5)[0], blocks(window=2.5)[0]
+    assert got["life_left"] > plain["life_left"]
+
+
 # ---------------------------------------------------------------- every claim reaches a number
 
 COMPANIONS = (("life_regeneration_rate_per_minute_%", 120), ("base_life_leech_from_physical_attack_damage_permyriad", 300),
@@ -286,10 +369,11 @@ COMPANIONS = (("life_regeneration_rate_per_minute_%", 120), ("base_life_leech_fr
               ("life_mana_recoup_speed_+%_from_chance", 50), ("energy_shield_delay_-%", 60))
 WORDS = {w for t in (cat.VOCAB, cat.FLASK_GLOBAL) for _, _, w in t.values() if w}
 VALUE = {"energy_shield_recharge_delay_override_ms": 1000}
+ALL = {k: (1, 1) for k in ("Attack", "spell", "Channel")}  # as if every skill of the kinds scored
 FULL_POOL = {"life_regeneration_can_overcap_life", "life_leech_can_overcap_life", "life_leech_excess_goes_to_energy_shield", "keystone_zealots_oath"}
 
 
-@pytest.mark.parametrize("stat", sorted(s for s, c in sustain.claims().items() if s in cat.VOCAB and c[0] != "partial"))
+@pytest.mark.parametrize("stat", sorted(s for s, c in sustain.claims(kinds=ALL).items() if s in cat.VOCAB and c[0] != "partial"))
 def test_every_claimed_recovery_stat_changes_the_timeline(stat):
     small = incoming.Hit(accuracy=100, damage=(("physical", 60), ("fire", 40), ("cold", 20), ("lightning", 20)), hit_rate=1.0)
     hit = incoming.Hit(accuracy=100, damage=(("physical", 400), ("fire", 90), ("lightning", 40)), hit_rate=0.24)  # slower than the recharge delay
@@ -305,7 +389,7 @@ def test_every_claimed_recovery_stat_changes_the_timeline(stat):
     assert any(seen), stat
 
 
-@pytest.mark.parametrize("stat", sorted(s for s, c in sustain.claims().items() if s in cat.FLASK_GLOBAL and c[0] != "partial"))
+@pytest.mark.parametrize("stat", sorted(s for s, c in sustain.claims(kinds=ALL).items() if s in cat.FLASK_GLOBAL and c[0] != "partial"))
 def test_every_claimed_flask_stat_changes_the_report(stat):
     items = [worn("life"), worn("mana"), worn("charm"), worn("charm")]
     ctx = sustain.Context(tuple((w, 0.5) for w in WORDS), 3.0, (("crit", 0.4), ("corpse", 0.3)))
@@ -443,6 +527,38 @@ def test_recovery_on_a_full_pool_is_lost():
     assert died(100) < died(50)
 
 
+def test_hands_that_leech_differently_share_one_recovery_report(monkeypatch):
+    from test_chayula_engine import HANDS, two_bows
+    from test_client_score import profile, scorer as plain_scorer
+    before = plain_scorer()
+    engine, costs = attack_engine()
+    s = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, sustain=SNAP)
+    plain = s.raw_stats
+    own = [("item:Weapon 2:M", "local_life_leech_from_physical_damage_permyriad", 1000)]
+    monkeypatch.setattr(s, "raw_stats", lambda b: plain(b) + own)
+    b = two_bows(hands=HANDS, enemy_level=30)
+    out = s.score(b, profile())
+    assert out.status == "scored" and out.survival["recovery"]["leech"]["life"]["amount_per_hit"] > 0
+    before = before.score(two_bows(hands=HANDS), profile())
+    assert (out.dps, out.rate) == (before.dps, before.rate)
+
+
+def test_a_vampiric_timer_counts_the_uses_of_both_hands(monkeypatch):
+    from test_chayula_engine import HANDS, two_bows
+    from test_client_score import profile
+    engine, costs = attack_engine()
+    s = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, sustain=SNAP)
+    plain, seen, real = s.raw_stats, [], sustain.vampiric_share
+    monkeypatch.setattr(s, "raw_stats", lambda b: plain(b) + [("item:Weapon 2:M", "local_weapon_implicit_strikes_are_vampirically_boosted_once_every_x_ms", 1000)])
+    monkeypatch.setattr(s.replay, "skill_tags", lambda skill: ("Attack", "Strike"))
+    monkeypatch.setattr(sustain, "vampiric_share", lambda *a: seen.append((a[2], real(*a))) or seen[-1][1])
+    out = s.score(two_bows(hands=HANDS, enemy_level=30), profile())
+    assert out.status == "scored", out.reasons
+    # the timer is the character's: the same share for each hand, of the uses of both, and at most one boost per second in all
+    rate, cycle = float(out.rate), seen[-2:]  # the calls before are those of each hand alone
+    assert 1 < rate and cycle == [(pytest.approx(rate), 1 / math.ceil(rate))] * 2 and cycle[0][0] * cycle[0][1] <= 1 and out.survival["recovery"]["leech"]["life"]["amount_per_hit"] > 0
+
+
 def test_a_declared_flask_scenario_keeps_its_kill_rate_in_the_averaged_survival(monkeypatch):
     s = scorer(None, (), uptime=uptime_snap())
     b = build(enemy_level=30, flasks=(worn("life"),))
@@ -465,10 +581,13 @@ def test_derived_kills_give_the_flasks_and_their_charges_the_same_result_as_the_
 # ---------------------------------------------------------------- the coverage claims
 
 def test_the_claims_name_what_is_partial():
-    got, own = sustain.claims(), sustain.claims(own=True)
+    got, own = sustain.claims(kinds=ALL), sustain.claims(own=True)
+    some = sustain.claims(kinds={**ALL, "Channel": (13, 50)})
+    channel = "x%_of_damage_taken_while_channelling_recouped_as_life"
+    assert got[channel][0] == "modeled" and some[channel][0] == "partial" and "13 of 50" in some[channel][2]
     assert got["damage_taken_goes_to_life_over_4_seconds_%"][0] == "modeled"
     for s in ("recover_%_maximum_life_on_kill", "energy_shield_recharges_on_kill_%", "on_kill_effects_occur_twice", "flask_recovery_amount_%_to_recover_instantly",
-              "mana_leech_applies_recovery_to_energy_shield_also", "damage_taken_goes_to_mana_%", "recover_%_maximum_mana_on_kill", "deflected_hit_damage_taken_%_recouped_as_life", "cannot_leech_life_from_critical_strikes"):
+              "energy_shield_recharges_on_block_%", "damage_blocked_%_recouped_as_mana", "your_strikes_are_vampirically_boosted", "damage_taken_goes_to_mana_%", "recover_%_maximum_mana_on_kill", "deflected_hit_damage_taken_%_recouped_as_life"):
         assert got[s][0] == "partial" and got[s][2]
     for s in ("life_regeneration_rate_+%_while_stationary", "life_regeneration_rate_+%_while_on_low_life", "energy_shield_delay_-%_when_not_on_full_life"):
         assert got[s][0] == "modeled_declared"

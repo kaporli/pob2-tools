@@ -1,7 +1,7 @@
 # Recovery in one timeline: recoup, conditional recovery, Guard, wider flask stats (#332, #352, #354)
 
 Opt-in. `from_client(..., hashes={..., "sustain": H})` or `ClientScorer(sustain=)`; the rule id gains `+sustain`. Without it every result, digest and pin is as before.
-Code: `catalog/sustain.py` (snapshot `catalog.sustain/1`), `combat/sustain.py` (model), `evaluation/sustain_score.py` (scorer calls),
+Code: `catalog/sustain.py` (snapshot `catalog.sustain/1`, which holds a `catalog.leech/2` body), `combat/sustain.py` (model), `evaluation/sustain_score.py` (scorer calls),
 `combat/equipment_counts.py` (counts the gear fixes, opt-in with `item_properties`). Evidence: `docs/evidence/sustain/`.
 
 The snapshot carries its own `catalog.leech` and `catalog.flasks` bodies, so one opt-in runs leech, flasks and this model. With none of the new stats on the
@@ -22,6 +22,8 @@ build the timeline is the one of `combat.leech.survives` (tested).
 | Regeneration given to Energy Shield instead of Life; Life Recharge; overflow | 0x2651890, 0x2652060, 0x2652000 |
 | Flask Life recovery: "on Low Life" adds to the increases; Oasis, Eternal Youth and the "more" rows multiply; instant flags | 0x27af1d0, 0x27af710, 0x2800560 |
 | Damage taken from Mana before Life: the shares add | 0x2780845 |
+| Leech of a resource is removed when its pool fills | `KeywordPopups` texts of leech |
+| Leech increase after a Life flask counts for every leech | 0x27191d0 |
 
 RVAs are of `PathOfExileSteam.exe` build 27491293. The one addition to the recharge delay is `energy_shield_recharge_delay_+_ms_if_all_equipped_armour_items_grant_energy_shield`:
 no mod, passive, skill stat set or buff row of the client carries it, so the model has no input for it.
@@ -60,10 +62,37 @@ The client files and the parts of the executable read here do not settle these.
 12. "On Low Life", "on Full Life" and "not on Full Life" hold for the whole timeline or not at all (`score`), or by their uptime (`score_uptime`). The timeline
    does not evaluate them from its own Life, so these stats count as declared by the user.
 
+13. Leech is removed when its pool is full. A hit on a full pool then meets no leech until one of the build's own hits lands, half an interval later on
+   average. Vaal Pact, leech overflow, the excess that goes to Energy Shield and the stat that keeps the effects avoid it for Life.
+14. A recovery over seconds "when you Block" runs once: a new block starts it again. The chance that it runs is the chance that one of the hits of those seconds
+   was blocked. The hit has to declare its source to be blocked (`Defences.block`); the stats `block.md` reads (gains on block) are other stats.
+15. Life leeched per spell cast is one more instance of Life leech: over time the larger of it and the hits' leech recovers.
+16. A vampiric boost changes the leech only; its more Physical Damage is not in the hit. The client marks the use of the skill, so a boost covers all its hits.
+   A timer ("once every x seconds") is a buff on the character, one per stat (0x1d77e30, asked at 0x1d7e490), so it counts
+   the uses of both hands. Whichever weapon has the stat, it counts for both: the check compares no hand, but whether the stats it reads (0x1c175b0) are already
+   those of the striking hand is not settled. The uses are taken as exactly regular: every n-th is boosted, n = the timer x the use rate
+   rounded up. Each hand gets the same share. With several timers the largest share counts, a floor: the client keeps them apart.
+17. A channelling skill that is scored is channelled the whole time.
+18. The skill's Life and Energy Shield cost comes off the net rates of the timeline, after everything above ([skill timing](skill-timing.md#life-and-energy-shield-paid)).
+
 ## Cases where more is worse
 
-Recovery that arrives on a full pool is lost. Two stats can therefore lower the result:
+Recovery that arrives on a full pool is lost, and a timer waits for a whole use. Four stats can therefore lower the result:
 
+* Leech, because a full pool removes it (choice 13, the client's glossary). 1000 Life, hits of 100 per second, a new hit of the build 0.25 s later on average:
+  after 4.5 s 130 Life leeched per second leave 962.5 Life and 140 leave 935, because 140 fills the pool before every hit.
+  * The verdict of a build with Life only and other recovery that is constant and not below 0 never turns from "survives" to "dies" by it. After a hit on a full
+    pool the Life that the j-th hit finds is M - j x hit + j x other recovery + leech x (seconds with leech so far), and those seconds are the same for every
+    amount. More leech finds more Life at each j, so it is full again no later and dies no earlier. Tested on 3000 random fights (fixed seed).
+  * Two cases remain, by the client's rule alone. By hand, with the enemy's hits at 1, 2, 3 s, the build's own at 0.5, 1.5, 2.5 s and leech from an own hit
+    until the pool is full. Energy Shield leech with Life behind it: 100 Life, 100 Energy Shield, 100 a hit. 99 per second is never full again: 50.5 Life lost at
+    the second hit, then 1 per hit, dead at the 52nd. 101 fills the pool before every second hit: 49.5 Life lost at each hit between, dead at the sixth. Life
+    leech beside a Life cost: 100 Life, 45 a hit, 40 Life paid per second. 79 finds 99.5 Life at the first hit and 6 less at each later one, dead at the 11th.
+    81 is full just before the first hit and has no leech for half a second after it: it finds 99.5, 55, 51, 47 and 43, dead at the fifth.
+  * The timeline has the same rule with the mean time to the next own hit and with leech running at the start, so its falls lie at other amounts (that cost: 39
+    dies at the third hit, 41 at the second). Recoup, Guard and the recharge are not in the proof.
+* Use rate, with a vampiric timer (choice 16): 1.00 use per second boosts every use of a 1000 ms timer, 1.01 every second one, 0.505 per second. It is a step of the
+  client only when the uses come exactly regularly; the count is never above one boost per timer.
 * Damage taken from Mana first. 1000 Life, 400 Mana, a hit of 200 per second: without Life recovery the build dies at 7 s with 25%, 50% and 100%. With 100
   Life regenerated per second it dies at 13 s with 50% and at 11 s with 100%: Mana takes the first hits alone and the regeneration of those seconds is lost.
 * Faster Recoup, by less than 0.1% of Life: 1000 Life, hits of 50, 50% recouped, 50 Life regenerated per second leave 988.3 Life at 50% increased speed and
@@ -83,7 +112,9 @@ Recovery that arrives on a full pool is lost. Two stats can therefore lower the 
 * A partly instant flask recovery (`flask_recovery_amount_%_to_recover_instantly`, its Low Life form and the flask's own
   `local_flask_recovery_amount_%_to_recover_instantly`, counted as modeled before): it averages to the same rate. A fully instant flask has no effect time,
   which changes the uptimes.
-* Deflected-hit recoup: the scorer's profile hit does not declare its source. Leech stats limited to attacks or spells (Mana leech exists for attacks only), and recovery on cast.
+* Deflected-hit recoup, and everything on block: the scorer's profile hit does not declare its source.
+* Leech stats of attacks, recovery and leech per spell cast, recoup while channelling: "scored for n of m" skills of the kind (`skill_kinds`).
+* Vampiric strikes: the leech is read, the more damage is not.
 
 ## Server side or read another way
 
@@ -95,8 +126,8 @@ array. That does not prove the client never reads them. Their effect is taken fr
 
 ## Open
 
-* Recovery on block (needs a hit that declares its source, #371), Ward (#357).
-* Recoup wordings for channelling and against enemies with Open Weakness; movement speed applied to the recharge rate.
+* `score_block` (#407) counts hits without a recovery timeline, so the recovery on block of this page does not reach it. Ward (#357).
+* Recoup against enemies with Open Weakness; movement speed applied to the recharge rate.
 * Flask lines: ailment, curse and bleeding removal, Onslaught, possession, ground effects, minion and companion recovery, stats that exist on supports only,
   `non_unique_life_flasks_always_applied...`.
 * Dps weights of flask conditions under `derive_kills` use the flask rate at the declared kill rate until #371, which recomputes the flask report. A flask scenario

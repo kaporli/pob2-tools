@@ -277,7 +277,7 @@ the pool (`defences()["Mana"]`: class base, 4 per level, Intelligence, modifiers
 `combat/mana_model.py`, its choices are in the module text. Regeneration is the client constant `character_inherent_mana_regeneration_rate_per_minute_%` (240, `Constants.mana_regen_per_minute_percent`) of the pool per
 minute, times the increases of the lexicon rows. Cost per use is the replay's paid cost (Eldritch Battery included) with the lexicon's cost increases and efficiency. Leech (`base_mana_leech_from_physical_attack_damage_permyriad`,
 `local_mana_leech_from_physical_damage_permyriad`) and on-hit gains (`mana_gain_per_target`, `local_mana_gain_per_target`) are read by client stat id and have no oracle row; gains on kill are listed unread. Mind Over Matter
-(keystones snapshot, and only with this option) takes all damage after energy shield from the Mana pool first (`incoming.Defences.mana`, `mana_share`); without it the keystone row is unapplied as before. With Blood Magic `cost_resource` is "life": the cost numbers are Life paid.
+(keystones snapshot, and only with this option) takes all damage after energy shield from the Mana pool first (`incoming.Defences.mana`, `mana_share`); without it the keystone row is unapplied as before. With Blood Magic `cost_resource` is "life" and the Mana cost 0; `life_cost_per_use`, `life_cost_per_second` and the `energy_shield_` pair hold what is paid in those pools ([skill timing](skill-timing.md#life-and-energy-shield-paid)).
 Oracle: `scripts/check_mana_pob.py`, evidence `docs/evidence/P07/mana-2e216b1/README.md`.
 
 ## Item quality and the Marked enemy state (#305, opt-in)

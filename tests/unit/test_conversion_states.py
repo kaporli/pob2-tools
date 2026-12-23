@@ -133,10 +133,14 @@ def test_the_chill_of_the_builds_own_hit_weights_the_score(monkeypatch):
 
 
 def test_a_cost_per_minute_paid_with_life_counts_and_one_paid_with_mana_does_not():
-    def uptime(resource, per_s):
-        mana = {"mana": {"life_cost_per_use": 0, "cost_resource": resource, "cost_per_second": per_s}}
+    from pob2opt.combat import skill_timing_mods as tm
+
+    def uptime(per_minute, *stats, flags=()):
+        mods = tm.read([("passive:1", s, v) for s, v in stats], ("Spell",), False, flags)
+        mana = {"mana": {"life_cost_per_use": tm.cost(0, mods)["life"], "life_drain_per_minute": tm.drain(per_minute, mods)["life"]}}
         return derive("for Spells which cost Life", cond.Facts(KW, tags=frozenset({"Spell"}), survival=mana))[1][0]
-    assert (uptime("life", 5.0), uptime("life", 0.0), uptime("mana", 5.0)) == (1.0, 0.0, 0.0)
+    assert (uptime(300, flags=("no_mana",)), uptime(0, flags=("no_mana",)), uptime(300)) == (1.0, 0.0, 0.0)
+    assert uptime(300, ("spells_cost_life_instead_of_mana_%", 25)) == 1.0  # a share of it is enough
 
 
 def test_a_ward_cost_above_the_maximum_is_named():

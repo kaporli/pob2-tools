@@ -1,4 +1,4 @@
-"""Flight, timing and crowd control stats of skills and supports (#361, #353, #345), read from the client.
+"""Flight, timing, crowd control and cost stats of skills and supports (#361, #353, #345), read from the client.
 
 Per granted effect (active skill or support), the stats of `STATS` in each of its stat sets: the implicit stats (a flag, value 1), the
 constant stats and the per-level stats of `GrantedEffectStatSets` and `GrantedEffectStatSetsPerLevel`. The numbers of the Pinned,
@@ -44,7 +44,8 @@ CONTROL = ("active_skill_hit_damage_stun_multiplier_+%_final", "support_overpowe
            "cannot_heavy_stun", "cannot_daze", "base_chance_to_daze_%", "hit_damage_immobilisation_multiplier_+%", "kill_enemy_on_hit_if_under_10%_life",
            "base_culling_strike_threshold_+%", "stun_threshold_+%_while_channelling", "stun_threshold_+%_final_while_performing_action",
            "support_steadfast_stun_threshold_+%_final_while_channelling", "skill_cannot_be_stunned")
-STATS = tuple(dict.fromkeys(FLIGHT + TIMING + CONTROL))
+COST = ("base_skill_cost_life_instead_of_mana_%", "base_skill_gain_es_cost_%_of_mana_cost", "blood_magic_skill_life_cost_+%_final")
+STATS = tuple(dict.fromkeys(FLIGHT + TIMING + CONTROL + COST))
 TABLES = (("Stats", ("Id",)), ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AdditionalStatSets")),
           ("GrantedEffectStatSets", ("ImplicitStats", "ConstantStats", "ConstantStatsValues")),
           ("GrantedEffectStatSetsPerLevel", ("StatSet", "GemLevel", "FloatStats", "BaseResolvedValues", "AdditionalStats",

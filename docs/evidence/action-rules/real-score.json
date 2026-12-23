@@ -657,7 +657,7 @@
   }
  },
  "pins": {
-  "actions": "64548fb66de66f8f89e3faafd351dcba1467363737a28b53d77ec4b74d2b7879",
+  "actions": "09dcbb97a0ffc85350e9fb95990f64ac450ab26edb64e17e24efd0fdf6cd5366",
   "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
   "charges": "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a",
   "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
@@ -689,7 +689,7 @@
      "stun_threshold_+%_when_not_stunned_recently"
     ],
     "coverage": "1",
-    "digest": "37eb024f6863453b71faabb1834c0daa0e18db9874954004bdc3467abeef41bb",
+    "digest": "88855f84e351ec0713f3a5854ea8732417795137037595ad9017073a56d66f79",
     "dps": "113845200567/500000000",
     "first_dps": "226973507461/1000000000",
     "reasons": [],
@@ -703,7 +703,7 @@
      "projectile_chance_to_fork_%"
     ],
     "coverage": "1",
-    "digest": "2e2b7c7df48a241d9ec43fff8b4de1666301669881e3963a97e4935691c3efb0",
+    "digest": "b3ec75730258ac16f67f84173a879476411ad8235d933d6ca2ea1e606e351e8b",
     "dps": "1526/5",
     "first_dps": "1526/5",
     "reasons": [],
@@ -716,7 +716,7 @@
    "timing": {
     "consumed": [],
     "coverage": "1",
-    "digest": "09baaaabf9bf30a30408401d029d36df1f8ee3d65c92430e108f4ee18b9746f2",
+    "digest": "1138f0a0a8371b6632a0a08accde842719b68d25ed31246d892930b866139626",
     "dps": "1526/5",
     "first_dps": "1526/5",
     "reasons": [],
@@ -736,7 +736,7 @@
      "stun_threshold_+%_when_not_stunned_recently"
     ],
     "coverage": "1",
-    "digest": "aa3443405392c3250e9cdc541e7996957a99950e11bf924120d70ea728bf4486",
+    "digest": "ee7c6a134fa684c4ac606646b0c3ce3e6f706034f73d59d134fd66d5f8d98999",
     "dps": "357426654613/100000000000",
     "first_dps": "178150640197/50000000000",
     "reasons": [],
@@ -762,7 +762,7 @@
    "timing": {
     "consumed": [],
     "coverage": "1",
-    "digest": "a42e3023d4088983f0975b442ecef6e47d4f0f4cf0f2f03c98faeac53621e3b2",
+    "digest": "266d1a155fa286803c4042023be099ea75c6c8952f2fa3799518d168d4f56b82",
     "dps": "284466/59375",
     "first_dps": "284466/59375",
     "reasons": [],
@@ -787,7 +787,7 @@
      "stun_threshold_+%_when_not_stunned_recently"
     ],
     "coverage": "1",
-    "digest": "102c86cd09c5ebade06a8479f7a3a028d57f40abb365a03692d05aba6e3d076b",
+    "digest": "fbdee2997663e2fdc11e88afc7e00a8c3b815c3d046b2e80b4401fe4c66b844a",
     "dps": "61536837279/62500000",
     "first_dps": "49074468579/50000000",
     "reasons": [],
@@ -813,7 +813,7 @@
    "timing": {
     "consumed": [],
     "coverage": "1",
-    "digest": "12703f22b10b218c953981eb5c73c47e75d6e2bf1b2d90f1983b48a580641509",
+    "digest": "0d5a8e61ed700f616638097b42f920820b7036a681329a69fe6d1e3fefad4e1b",
     "dps": "32994/25",
     "first_dps": "32994/25",
     "reasons": [],
@@ -844,7 +844,7 @@
      "stun_threshold_+%_when_not_stunned_recently"
     ],
     "coverage": "1",
-    "digest": "80ef16223f65f594161120068c0fd8a9b917c8bfc26f68c8ee4939f9b6c70b6b",
+    "digest": "fe7a44b7f856ef44a148144a8831fab92e63789f733fae151152233343401b63",
     "dps": "418282382089/10000000000",
     "first_dps": "20848270041/500000000",
     "reasons": [],
@@ -872,7 +872,7 @@
      "base_cooldown_speed_+%"
     ],
     "coverage": "1",
-    "digest": "de6eef1c5fac4ab9a10976bbbde894e24e8900b4c7e9558bd67b5d77aad97a95",
+    "digest": "191ac1bde8c18766cf0bb28e4c6727c39d1ad3a245fdc1f65ac6245ad804a856",
     "dps": "84185/1254",
     "first_dps": "84185/1254",
     "reasons": [],
@@ -909,7 +909,7 @@
      "stun_threshold_+%_when_not_stunned_recently"
     ],
     "coverage": "1",
-    "digest": "21878dbccc7d948cda136d068aee43cc279735418469e4372630d9f4bcad488d",
+    "digest": "6d77c994fdd3ff7ab2626d521cdc0faf51967d4f21983a7ee7bfa83ac257a7c6",
     "dps": "31233625811/2500000000",
     "first_dps": "124541141229/10000000000",
     "reasons": [],
@@ -923,7 +923,7 @@
      "projectile_chance_to_fork_%"
     ],
     "coverage": "1",
-    "digest": "635f8f354892855ee69e172a0fcae7cd2992f01644d587ee2349688c1a5766eb",
+    "digest": "09fcdb18750e56cac03a28b5c434398033341fb9644d1256c1e5f7c3571ae962",
     "dps": "4689/280",
     "first_dps": "4689/280",
     "reasons": [],
@@ -936,7 +936,7 @@
    "timing": {
     "consumed": [],
     "coverage": "1",
-    "digest": "3e5785ea2609e8cedaf9852b1b90e66338a070b6d8ecfc96def9328217f54c87",
+    "digest": "ba5730b7b748a5fdc5066b5c3b93545eb458b8ada7546302e6e8f1ee9762e33e",
     "dps": "4689/280",
     "first_dps": "4689/280",
     "reasons": [],
@@ -967,7 +967,7 @@
      "stun_threshold_+%_when_not_stunned_recently"
     ],
     "coverage": "1",
-    "digest": "be4b529a04fea0799e5b00fdae57c5d18b0383929ac05b0ac9e1a0b58e427793",
+    "digest": "83219063c8feababb846c8605c84e76faf6b7870d4d902d1645bb07adf4f8982",
     "dps": "32962832307/250000000",
     "first_dps": "131436189269/1000000000",
     "reasons": [],
@@ -981,7 +981,7 @@
      "projectile_chance_to_fork_%"
     ],
     "coverage": "1",
-    "digest": "ac095b0230478080558f63b87b653fc23a3135b5ef95808b270c4b44a26bc2dd",
+    "digest": "36ccd5a2407721ea76f0e18a9bc30ae68547b88576b54845f04182508925692e",
     "dps": "24743/140",
     "first_dps": "24743/140",
     "reasons": [],
@@ -994,7 +994,7 @@
    "timing": {
     "consumed": [],
     "coverage": "1",
-    "digest": "1a3436f71e41a96692eda10683c7797bc4fd435452132e495c5b1a58b4797b90",
+    "digest": "4d00455084e05f32bd189361143f4180dc0f8924c871bb93572d95ec292565c7",
     "dps": "24743/140",
     "first_dps": "24743/140",
     "reasons": [],

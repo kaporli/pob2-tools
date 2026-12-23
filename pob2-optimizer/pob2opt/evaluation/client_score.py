@@ -19,7 +19,7 @@ from ..catalog import armour_bases, class_base, client_constants, gear, implicit
 from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
 from ..catalog import dot_rules as dot_rules_catalog
-from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, elemental_taken as elemental_taken_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers, open_skills as open_skills_module, window as window_module
+from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, elemental_taken as elemental_taken_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers, open_skills as open_skills_module, paid_pools, window as window_module
 from . import sustain_score
 from ..combat import ascendancy as ascendancy_module, client_hits, client_rules, dot_damage
 from ..combat import damage_matrix, equipment_counts, flasks as flask_module, item_requirements
@@ -513,7 +513,7 @@ class ClientScorer:
         if sustain is not None:
             leech = leech if leech is not None else sustain.leech
             flasks = flasks if flasks is not None else sustain.flasks
-        self.leech = leech  # #354, opt-in: a catalog.leech/1 snapshot (leech, regeneration, recovery on hit and kill in the survival)
+        self.leech = leech  # #354, opt-in: a catalog.leech/2 snapshot (leech, regeneration, recovery on hit and kill in the survival)
         self.leech_scenario = leech_scenario if leech_scenario is not None else leech_module.Scenario()
         # #298 (opt-in): the skill charges snapshot lets a build carry a charge method (`Build.charges`).
         self.charges = charges
@@ -720,8 +720,9 @@ class ClientScorer:
     def _finish(self, score):
         return Score(**{**score.__dict__, "digest": content_hash(Score(**{**score.__dict__, "digest": ""}).as_dict())})
 
-    def _mana(self, build, d, b, bound, rate, mom, flags, declared=()):
-        """Mana pool, regeneration and sustain of the build (opt-in, `combat.mana_model`): reported, never a refusal."""
+    def _mana(self, build, d, strikes, rate, mom, flags, declared=()):
+        """Mana pool, regeneration and sustain of the build (opt-in, `combat.mana_model`): reported, never a refusal. strikes: as `_leech`."""
+        from .mana_score import skill_cost
         got = modifiers.collect(self.passives, self.gear, self.weapons, tuple(build.nodes), tuple(build.items), scope="all",
                                 jewels=tuple(build.jewels), jewel_index=self.replay.jewel_index,
                                 **modifiers.options_of(self.passives, build.class_name, build.ascendancy))
@@ -729,19 +730,18 @@ class ClientScorer:
         raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
         raw = list(raw) + [tuple(r) for r in build.extra_stats]
         attack = "Attack" in self.replay._tags[build.skill]
-        from ..combat import skill_timing_mods as tm
-        tags = self.replay.skill_tags(build.skill)
-        mods = tm.read(list(self.raw_stats(build)) + [tuple(r) for r in declared], tags, attack, flags)
-        paid = tm.cost(bound.amount, mods)
-        paid = {**paid, "mana_increase": mods["mana_increase"], "mana_efficiency": mods["mana_efficiency"] + mods["cost_efficiency"]}
+        bound, n = strikes[0][2], len(strikes)
+        _, _, paid = skill_cost(self, build, bound, flags, declared)
         out = mana_model.report(self.rules, d["Mana"], got.rows, raw, flags, paid=bound.amount, cost=paid,
                                 drain_per_minute=bound.rate_per_minute or 0, rate=rate, attack=attack,
-                                physical_per_use=dict(b.after).get("physical", Fraction(0)), hit_pct=b.hit_pct or 0,
+                                physical_per_use=sum(dict(b.after).get("physical", Fraction(0)) for _, b, _ in strikes) / n,
+                                hit_pct=sum(Fraction(b.hit_pct or 0) for _, b, _ in strikes) / n,
                                 conditions=build.conditions, counts=dict(build.counts))
         return {**{k: _sig(v) if isinstance(v, float) else v for k, v in out.items()}, "mind_over_matter": mom}
 
-    def _leech(self, build, d, b, bound, rate, flags, hand, extra_raw=(), sustained=None):
-        """(report, rates per second) of leech, regeneration and recovery on hit and on kill (opt-in, `combat.leech`, #354)."""
+    def _leech(self, build, d, strikes, rate, flags, extra_raw=(), sustained=None):
+        """(report, rates per second) of leech, regeneration and recovery on hit and on kill (opt-in, `combat.leech`, #354). strikes: the hands
+        that strike in turn, ((slot or None, hit breakdown, bound skill), ...); the report is the mean of theirs at `rate` uses per second."""
         opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
         raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts) + list(extra_raw)
         raw += [tuple(r) for r in build.extra_stats]
@@ -751,16 +751,20 @@ class ClientScorer:
         scn = replace(scn, enemy_level=build.enemy_level if build.enemy_level is not None else scn.enemy_level,
                       rarity=build.rarity if build.rarity != "Normal" else scn.rarity)
         scope = "attack" if "Attack" in self.replay._tags[build.skill] else "spell"
-        landed = float(rate * bound.strikes * self._hits(build) * Fraction(b.hit_pct or 0, 100))
-        # The expected hit of the breakdown mixes normal and critical hits; the leech caps each apart, so split it: the critical hit is the
-        # normal hit times the crit multiplier (the enemy's mitigation of the larger hit is not redone).
-        crit = Fraction(b.crit_pct) / 100
-        base = 1 + crit * (Fraction(b.crit_multiplier) - 1)
-        normal = {t: v / base for t, v in b.after}
-        crit_hit = {t: v * Fraction(b.crit_multiplier) for t, v in normal.items()}
-        rep = leech_module.report(self.leech, raw, {"life": d["Life"], "mana": d["Mana"], "energy_shield": d["EnergyShield"]},
-                                  normal, landed, float(crit), scope, build.level, scn, flags, hand or "Weapon 1", crit_after=crit_hit,
-                                  adjust=None if sustained is None else sustained.adjust)
+        reps = []
+        for hand, b, bound in strikes:
+            landed = float(rate * bound.strikes * self._hits(build) * Fraction(b.hit_pct or 0, 100))
+            # The expected hit of the breakdown mixes normal and critical hits; the leech caps each apart, so split it: the critical hit is the
+            # normal hit times the crit multiplier (the enemy's mitigation of the larger hit is not redone).
+            crit = Fraction(b.crit_pct) / 100
+            base = 1 + crit * (Fraction(b.crit_multiplier) - 1)
+            normal = {t: v / base for t, v in b.after}
+            crit_hit = {t: v * Fraction(b.crit_multiplier) for t, v in normal.items()}
+            reps.append(leech_module.report(
+                self.leech, raw, {"life": d["Life"], "mana": d["Mana"], "energy_shield": d["EnergyShield"]}, normal, landed, float(crit), scope,
+                build.level, scn, flags, hand or "Weapon 1", crit_after=crit_hit,
+                adjust=None if sustained is None else sustained.adjust(float(rate))))
+        rep = reps[0] if len(reps) == 1 else leech_module.mean(reps)
         per = rep["per_second"]
         rates = {"life": per["life"], "mana": per["mana"], "energy_shield": per["energy_shield"]}
         return rep, rates
@@ -1586,7 +1590,7 @@ class ClientScorer:
         return replace(out, digest=content_hash(out.as_dict()))
 
     def _action_rows(self, build: Build, declared=(), supports=None):
-        """The skill's and supports' flight, timing and crowd control stats (`catalog.action_stats`) as raw rows. A row carries its source: a
+        """The skill's and supports' flight, timing, crowd control and cost stats (`catalog.action_stats`) as raw rows. A row carries its source: a
         stat of a source the caller already declares ((source, stat, value) rows) is not added again. `supports`: None is the build's."""
         if self.actions is None:
             raise ValueError("this scenario needs the action stats snapshot (ClientScorer.actions)")
@@ -1594,6 +1598,11 @@ class ClientScorer:
         given = {tuple(r)[:2] for r in declared}
         return [r for r in action_stats.rows(self.actions, build.skill, build.skill_level, build.part,
                                              build.supports if supports is None else supports) if r[:2] not in given]
+
+    def _cost_rows(self, build: Build, declared=()):
+        """The skill's and supports' own cost stats, none without the action stats snapshot (#353)."""
+        from ..catalog.action_stats import COST
+        return [] if self.actions is None else [r for r in self._action_rows(build, declared) if r[1] in COST]
 
     def score_stun(self, build: Build, enemy: EnemyProfile, scenario) -> "StunScore":
         """The community score of `build` with stun dealt and taken (#345, opt-in; needs the stun snapshot). With the
@@ -1809,7 +1818,7 @@ class ClientScorer:
             if timed.status != "scored":
                 return TimingScore(community, "refused", reasons=("timing: " + "; ".join(timed.reasons),), rule=rule)
             paid = base.amount
-            cost = tm.cost(paid, mods)
+            cost, drains = tm.cost(paid, mods), tm.drain(base.rate_per_minute, mods)
             durations = {}
             if self.durations is not None:
                 for position, stats in skill_durations.base_ms(self.durations, build.skill, build.skill_level).items():
@@ -1819,7 +1828,6 @@ class ClientScorer:
             return TimingScore(community, "refused", reasons=("timing: " + str(exc),), rule=rule)
         end = after["bound"]
         rate = after["rate"]
-        drain = base.rate_per_minute or 0
         report = {
             "cooldown": None if not has_cd else {
                 "base_us": base.cooldown_us, "recovery_percent": pct, "cooldown_us": end.cooldown_us,
@@ -1827,14 +1835,14 @@ class ClientScorer:
                 "uses_per_second_base": probe["rate"], "uses_per_second": rate},
             "duration": durations or None,
             "cost": {"resource": "life" if mods["blood_magic"] else "mana", "paid": paid, "mana": cost["mana"], "life": cost["life"],
-                     "mana_per_second": cost["mana"] * rate + Fraction(drain, 60), "life_per_second": cost["life"] * rate,
-                     "drain_per_minute": drain, "mana_increase": mods["mana_increase"],
+                     "energy_shield": cost["energy_shield"], **{f"{r}_per_second": cost[r] * rate + Fraction(drains[r], 60) for r in cost},
+                     "drain_per_minute": base.rate_per_minute or 0, "mana_increase": mods["mana_increase"],
                      "mana_efficiency": mods["mana_efficiency"] + mods["cost_efficiency"],
                      "life_increase": mods["life_increase"], "life_efficiency": mods["life_efficiency"] + mods["cost_efficiency"],
                      "converted_percent": mods["converted_pct"], "base_life_cost": mods["base_life_cost"]},
         }
         has_duration = bool(durations)
-        pays = bool(paid) or cost["life"] > 0
+        pays = bool(paid) or bool(base.rate_per_minute)
         consumed, reported, skipped = [], [], list(mods["skipped"])
         for source, stat, value in mods["consumed"]:
             kind = tm.VOCAB[stat]
@@ -1939,19 +1947,24 @@ class ClientScorer:
             return self._finish(self._refused(["hands: dual wield is scored with the rows coverage rule only"]))
         if len(set(build.hands)) != len(build.hands) or any(h not in gear.WEAPON_SLOTS for h in build.hands) or len(build.hands) < 2:
             return self._finish(self._refused(["hands: need two or more distinct weapon slots"]))
-        probes = [{} for _ in build.hands]
+        given = {k: v for k, v in (probe or {}).items() if k in ("declared", "pace")}
+        probes = [dict(given) for _ in build.hands]
         per = [self._score_one(build, enemy, probes[n], hand=h) for n, h in enumerate(build.hands)]
         bad = [s for s in per if s.status != "scored"]
         if bad:
             return self._finish(self._refused(["hand " + h + ": " + "; ".join(s.reasons) for h, s in zip(build.hands, per)
                                                if s.status != "scored"]))
         n = len(per)
+        cycle = sum((1 / s.rate for s in per), Fraction(0))  # one use of each hand
+        if self.leech is not None or self.mana:  # one recovery and cost report for the cycle, the mean of the hands' (`_leech`)
+            strikes = tuple((h, p["breakdown"], p["bound"]) for h, p in zip(build.hands, probes))
+            per = [replace(s, survival=self._score_one(build, enemy, p, hand=h, strikes=(strikes, n / cycle)).survival)
+                   for h, s, p in zip(build.hands, per, probes)]
         if any(s.survival != per[0].survival for s in per):
             return self._finish(self._refused(["hands: the defences differ between the hands"]))
         if probe is not None:  # the mean crit chance over the hands (a hand's own is in its Score); melee is the skill's
             probe.update(crit_pct=sum(p["crit_pct"] for p in probes) / n, melee=probes[0]["melee"])
-            spent = sum((1 / s.rate for s in per), Fraction(0))  # one use of each hand; `share` is the part of the time a hand strikes
-            probe["hands"] = [(h, p, 1 / s.rate / spent) for h, p, s in zip(build.hands, probes, per)]
+            probe["hands"] = [(h, p, 1 / s.rate / cycle) for h, p, s in zip(build.hands, probes, per)]  # with the part of the time a hand strikes
         applied = tuple(sorted({tuple(a) for s in per for a in s.applied}))
         done = {a[:4] for a in applied}
         unapplied = tuple(sorted({tuple(u) for s in per for u in s.unapplied if tuple(u[:4]) not in done}))
@@ -1959,7 +1972,6 @@ class ClientScorer:
         partial = tuple(sorted({(src, tuple(st)) for s in per for src, st in s.partial}))
         units = len(applied) + len(unapplied) + len(_unread(refused, partial))
         cov = Fraction(len(applied), units) if units else Fraction(1)
-        cycle = sum((1 / s.rate for s in per), Fraction(0))
         damage = sum((s.damage for s in per), Fraction(0)) / n
         ranked = cov >= self.threshold
         reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)
@@ -1985,7 +1997,9 @@ class ClientScorer:
                              neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
                                                     if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
 
-    def _score_one(self, build: Build, enemy: EnemyProfile, probe=None, hand=None) -> Score:
+    def _score_one(self, build: Build, enemy: EnemyProfile, probe=None, hand=None, strikes=None) -> Score:
+        """strikes: (((hand, its hit breakdown, its bound skill), ...), uses per second) of a dual wield cycle, for the recovery and cost reports.
+        probe gets what the score found; "declared" (cost rows) and "pace" (the share of the uses the pools pay for, `score_mana`) are read."""
         if self.jewel_refusal:
             return self._finish(self._refused([self.jewel_refusal]))
         counts = dict(build.counts)
@@ -2154,13 +2168,26 @@ class ClientScorer:
         if asc is not None:  # #381, opt-in: one-off ascendancy and keystone rules on the enemy hit, the pools and the time to death
             hit = asc.enemy_hit(hit)
             pools = asc.pools(pools, d, hit, flags)
+        strikes, uses = strikes or (((hand, b, bound),), rate)
+        pace = (probe or {}).get("pace", 1)
+        mana_report = paid = None
+        if self.mana:
+            try:
+                mana_report = self._mana(build, d, strikes, uses, mom, flags, (probe or {}).get("declared", ()))
+            except ValueError as exc:
+                return self._finish(self._refused(["mana: " + str(exc)]))
+            if self.leech is not None:  # #353: the Life and Energy Shield the skill pays, once, in the recovery timeline
+                paid = paid_pools.of(mana_report, uses, pace)
         s = incoming.survival(pools, hit, enemy.window_s, rules=self.rules)
         if asc is not None:
             asc.describe(pools, hit, s)
-        lasts, floor = not s.dies_before, 1.0 if build.extra_life_per_s < 0 else None
-        if build.extra_life_per_s < 0 and lasts:  # #316: the Life spent over the window gone from the start; read below only beside the ascendancy rules
-            spent = int(-build.extra_life_per_s * enemy.window_s)  # whole points
-            lasts = not incoming.survival(replace(pools, life=max(pools.life - spent, 1)), hit, enemy.window_s, rules=self.rules).dies_before
+        spend = (paid.life if paid is not None else 0.0) - build.extra_life_per_s
+        lasts, floor = not s.dies_before, 1.0 if spend > 0 else None
+        drawn = (paid.energy_shield if paid is not None else 0.0) - build.extra_energy_shield_per_s
+        if lasts and (spend > 0 or drawn > 0):  # #316: what is spent over the window gone from the start, read below only beside the ascendancy rules
+            gone = [int(max(x, 0.0) * enemy.window_s) for x in (spend, drawn)]  # whole points
+            less = replace(pools, life=max(pools.life - gone[0], 1), energy_shield=max(pools.energy_shield - gone[1], 0))
+            lasts = not incoming.survival(less, hit, enemy.window_s, rules=self.rules).dies_before
         survival = {"life": d["Life"], "energy_shield": d["EnergyShield"], "armour": d["Armour"],
                     "evasion": d["Evasion"], "resistances": resistances, "ehp": _sig(s.ehp), "hits": _sig(s.hits),
                     "total_hits": _sig(s.total_hits), "time_to_death": _sig(s.time_to_death), "survives": lasts,
@@ -2193,26 +2220,27 @@ class ClientScorer:
             # Opt-in (#354): leech, regeneration, recovery on hit and on kill. The hits-to-die search becomes a timeline with them.
             sustained = None if self.sustain is None else sustain_score.Run(self, build, d["attributes"], flask_rep, conditions)
             try:
-                rep, rates = self._leech(build, d, b, bound, rate, flags, hand, aura.recovery if aura is not None else (), sustained)
+                rep, rates = self._leech(build, d, strikes, uses * pace, flags, aura.recovery if aura is not None else (), sustained)
             except ValueError as exc:
                 return self._finish(self._refused(["leech: " + str(exc)]))
             if flask_rep is not None:  # the flask recovery of #332 keeps counting beside it
                 rates = {**rates, "life": rates["life"] + flask_rep["rates"]["life_per_s"], "mana": rates["mana"] + flask_rep["rates"]["mana_per_s"]}
             if build.extra_energy_shield_per_s:
                 rates = {**rates, "energy_shield": rates["energy_shield"] + build.extra_energy_shield_per_s}
-            moving = any(rates.values()) or build.extra_life_per_s
+            moving = any(rates.values()) or build.extra_life_per_s or paid is not None
             if build.extra_life_per_s:
                 rates = {**rates, "life": rates["life"] + build.extra_life_per_s}
             recharge = rep["recharge_per_second"] if d["EnergyShield"] else 0.0
             tl = sustain_report = None
             if sustained is not None:  # opt-in (`combat.sustain`): one timeline with recoup, conditional recovery, Guard and the rest
-                tl, sustain_report = sustained.finish(rep, rates, d, pools, hit, fight, rate, bound, b.crit_pct,
-                                                      self.replay.skill_tags(build.skill), flags)
+                tl, sustain_report = sustained.finish(rep, rates, d, pools, hit, fight, uses * pace, bound, sum(x.crit_pct for _, x, _ in strikes) / len(strikes),
+                                                      self.replay.skill_tags(build.skill), flags, paid)
                 recharge, rep["recharge_delay_s"] = sustain_report["recharge_per_s"], sustain_report["recharge_delay_s"]
                 if tl is not None:
                     survival["survives"] = tl["survives"]
             elif hit.hit_rate and (moving or recharge):
-                tl = leech_module.survives(pools, hit, self.rules, fight, rates, recharge, rep["recharge_delay_s"], life_floor=floor)
+                flow = (rates, recharge) if paid is None else paid.flow(rates, recharge, rep["recharge_delay_s"])
+                tl = leech_module.survives(pools, hit, self.rules, fight, *flow, rep["recharge_delay_s"], life_floor=floor)
                 survival["survives"] = tl["survives"]
             survival["recovery"] = {k: (_sig(v) if isinstance(v, float) else v) for k, v in
                                     {"life_per_s": rates["life"], "mana_per_s": rates["mana"], "energy_shield_per_s": rates["energy_shield"],
@@ -2225,16 +2253,14 @@ class ClientScorer:
             if sustain_report is not None:
                 survival["recovery"]["sustain"] = self._plain(sustain_report)
         if self.mana:
-            try:
-                survival["mana"] = self._mana(build, d, b, bound, rate, mom, flags, (probe or {}).get("declared", ()))
-            except ValueError as exc:
-                return self._finish(self._refused(["mana: " + str(exc)]))
+            survival["mana"] = mana_report
             if self.leech is not None:
                 # Sustain with the leech model: its Mana per second (regeneration, leech, on hit, on kill) against the skill's Mana cost.
-                cost = survival["mana"]["cost_per_second"]
+                cost = survival["mana"]["cost_per_second"] if pace == 1 else _sig(survival["mana"]["cost_per_second"] * float(pace))
                 gain = rates["mana"]
                 survival["recovery"]["mana_sustain"] = {"gain_per_s": _sig(gain), "cost_per_s": cost,
                                                         "ratio": None if not cost else _sig(gain / cost), "sustains": gain >= cost}
+                survival["recovery"].update(self._plain(paid_pools.sustain(paid, rates, recharge, rep["recharge_delay_s"])))
         if asc is not None:
             # A recovery timeline does not know the delayed damage: a build that lasts the window without recovery lasts it with it.
             survival["survives"] = survival["survives"] or lasts

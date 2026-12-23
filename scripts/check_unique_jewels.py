@@ -291,6 +291,7 @@ WORN = re.compile(r"(?!while wielding a Staff$)(.*unarmed|.*wielding|.*holding|.
 def methods(sc, deployed):
     """[(name, scorer, call, build fields)]: every score method a modeled jewel stat is read by, as functions of a build that return the
     numbers of the score. "declared": the states the build's rows ask for hold (never what it wears or uses), and every counted state is 2."""
+    from pob2opt.combat.deployables import Scenario as Hit
     from pob2opt.combat import (block, buffs, dot_rules, dot_taken, elemental, flasks, minion_mods, modifiers, self_curses, spirit, stun, uptime)
     from pob2opt.evaluation import minion_score
     enemy, kinds = enemy_of(sc), ("endurance", "frenzy", "power")
@@ -333,6 +334,7 @@ def methods(sc, deployed):
         for slot in ("Amulet", "Ring 1", "Ring 2"))
     hits = enemy_of(deployed)
     zombies = minion_score.Scenario("RaiseZombiePlayer", 19, enemy_level=82, conditions=frozenset({minion_mods.PRESENCE, minion_mods.COMPANION_NEAR}))
+    brutes = replace(zombies, skill="SummonSkeletalBrutesPlayer")
     dots = dot_taken.Scenario(sources=tuple(dot_taken.Source(k, 50, duration_s=4, every_s=8) for k in dot_taken.AILMENTS))
     cursed = self_curses.Scenario(curses=(("DespairPlayer", 10, None), ("EnfeeblePlayer", 10, None)))
     strike = block.Scenario(hit_kind="strike", active_every=0)
@@ -359,7 +361,9 @@ def methods(sc, deployed):
             ("score_minions", sc, lambda b: scored(sc.score_minions(b, enemy, zombies)), {}),
             ("score, leech", sc, lambda b: scored(sc.score(b, enemy)), {"items": (leech,)}),
             ("score_uptime, survival", sc, lambda b: scored(weighted(b)), {}),
-            ("score_deployed", deployed, lambda b: scored(deployed.score_deployed(b, hits)), {"totem": True})]
+            ("score_deployed", deployed, lambda b: scored(deployed.score_deployed(b, hits)), {"totem": True}),
+            ("score_minions, skeletons", sc, lambda b: scored(sc.score_minions(b, enemy, brutes)), {}),
+            ("score_deployed, 20 hits a second on a totem", deployed, lambda b: scored(deployed.score_deployed(b, hits, Hit(hits_per_second=20))), {"totem": True})]
 
 
 OUTCOME = re.compile(r"(dps|\w*_dps|damage|ehp|life|energy_shield|armour|evasion|resistances|recovery\..*|survival\..*|without_hits\..*)$")  # a result, not a step on the way

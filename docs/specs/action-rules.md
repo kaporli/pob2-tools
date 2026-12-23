@@ -32,7 +32,8 @@ The rules, each with its function, are in the module docstrings, with the model 
 * Cooldown: base and modifiers, `unique_cooldown_modifier_ms` down to 100 ms, then the recovery of the kinds of skill that apply.
 * Stored uses, durations and channel times as in the module. Nothing but the cooldown and the uses changes a score number.
 * Cost: a use is truncated, a cost per minute is rounded half away from zero (`client_cost=False` keeps the replay's rounding). `score()` rounds both
-  down and stays so.
+  down and stays so. The snapshot also holds the stats by which a skill or support pays in Life or Energy Shield; the pace, the report and the survival
+  read them from here ([skill timing](skill-timing.md#life-and-energy-shield-paid)). The three supports that carry one are refused by the hit model.
 
 ## Crowd control
 

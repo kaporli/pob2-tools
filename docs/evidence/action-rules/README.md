@@ -5,10 +5,12 @@ Spec: [docs/specs/action-rules.md](../../specs/action-rules.md). Client build 27
 | File | What | Made by |
 |---|---|---|
 | `cost-rule.json` | costs that move under the client's rounding | `scripts/check_cost_rule.py` |
+| `paid-pools.json` | Level 20 Arc with each passive and support that pays Life or Energy Shield: cost, recovery and the survival timeline with the mana and leech options. The three supports are refused | `scripts/check_paid_pools.py` |
 | `real-score.json` | level 20 skills scored with the first model and the client rules of each method, on the live client | `scripts/check_action_rules.py` |
 
 ```
 python scripts/check_cost_rule.py --install <game> --tools <client tools> --json docs/evidence/action-rules/cost-rule.json
+python scripts/check_paid_pools.py --install <game> --tools <client tools> --json docs/evidence/action-rules/paid-pools.json
 python scripts/check_action_rules.py --install <game> --tools <client tools> --json docs/evidence/action-rules/real-score.json
 ```
 

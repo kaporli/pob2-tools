@@ -35,17 +35,22 @@ NOT_LOW_MANA, CRIT, NO_CRIT = "while not on Low Mana", "if you've dealt a Critic
 LIFE_FLASK, LIFE_FLASK_10 = "if you've used a Life Flask in the past 8 seconds", "if you've used a Life Flask in the past 10 seconds"
 MANA_FLASK, FLASK, CHARM = "if you've used a Mana Flask in the past 8 seconds", "during any Flask Effect", "while you have an active Charm"
 STILL, MOVING, SURROUNDED = "while stationary", "while moving", "while Surrounded"
+IGNITED, BLEEDING, ATE_FRENZY = "against Ignited Enemies", "against Bleeding Enemies", "if you've consumed a Frenzy Charge Recently"
 # A wording the condition model does not classify, and the one it is the complement of.
 COMPLEMENT = {NOT_FULL: FULL}
 # Counts the build itself fixes: no condition model is asked.
 SOCKETS, NONE_CORRUPTED, ALL_CORRUPTED, PER_4_STR = "per Socket filled", "if no Equipped Items are Corrupted", "if all Equipped Items are Corrupted", "per 4 Strength"
-STATIC = (SOCKETS, NONE_CORRUPTED, ALL_CORRUPTED, PER_4_STR)
+CHANNELLING = "while Channelling"  # the scored skill is used all the time: held when it is a Channelling skill
+STATIC = (SOCKETS, NONE_CORRUPTED, ALL_CORRUPTED, PER_4_STR, CHANNELLING)
 
 # stat id: (role, arguments, wording it needs). Roles (combat.sustain reads them):
 #   recoup (basis, damage types, resources): percent of the damage a hit did (basis "taken") or of the damage prevented ("prevented",
-#     "deflected") recovered over the client's recoup time; recoup_speed: increased speed; recoup_chance, recoup_chance_speed: a pair;
+#     "deflected", "blocked") recovered over the client's recoup time; recoup_speed: increased speed; recoup_chance, recoup_chance_speed: a pair;
 #   regen_inc, regen_more, regen_flat, regen_percent (resources; flat and percent per minute); recharge_inc; delay_faster; delay_override;
-#   recovery_inc; leech_inc, leech_off, leech_no_crit, leech_chaos: the leech model's inputs;
+#   recovery_inc; leech_inc, leech_off, leech_no_crit, leech_chaos: the leech model's inputs; leech_when (types): Life leech of an attack's
+#     physical damage (permyriad) against some enemies, `types` maps a damage type to the stats that let it leech too; leech_cast: percent of
+#     maximum Life leeched per spell cast; vampiric (milliseconds between boosted strikes, 0 for every strike);
+#   block_over (resource, seconds): percent of Armour recovered over that time after a block; block_guard: percent of blocked damage as Guard;
 #   event (event, resource, unit): recovery per event, unit "flat", "percent" of the maximum, or "-percent" for a loss;
 #   recharge_start (event): percent chance that Energy Shield Recharge starts; mana_first (types): percent of damage taken from Mana first;
 #   missing_life: percent of missing Life before a hit; low_life_heal: percent of Life over 10 s on reaching Low Life, every 30 s; flag.
@@ -62,6 +67,8 @@ VOCAB = {
     "physical_damage_prevented_recouped_as_life_%": ("recoup", ("prevented", ("physical",), _LIFE), ""),
     "fire_damage_prevented_recouped_as_life_%": ("recoup", ("prevented", ("fire",), _LIFE), ""),
     "deflected_hit_damage_taken_%_recouped_as_life": ("recoup", ("deflected", TYPES, _LIFE), ""),
+    "x%_of_damage_taken_while_channelling_recouped_as_life": ("recoup", ("taken", TYPES, _LIFE), CHANNELLING),
+    "damage_blocked_%_recouped_as_mana": ("recoup", ("blocked", TYPES, _MANA), ""),
     "x%_damage_taken_recouped_as_life_per_5_rage": ("recoup", ("taken", TYPES, _LIFE), "for Every 5 Rage"),
     "recoup_speed_+%": ("recoup_speed", (_EVERY,), ""),
     "chance_%_for_life_mana_recoup_speed_+%_from_stat": ("recoup_chance", (), ""),
@@ -88,7 +95,15 @@ VOCAB = {
     # leech
     "life_leech_amount_+%_while_shapeshifted": ("leech_inc", _LIFE, SHAPE),
     "mana_leech_amount_+%_if_crit_recently": ("leech_inc", _MANA, CRIT),
-    "leech_amount_+%_if_used_life_flask_in_past_8_seconds": ("leech_inc", _LIFE, LIFE_FLASK),
+    "leech_amount_+%_if_used_life_flask_in_past_8_seconds": ("leech_inc", _EVERY, LIFE_FLASK),  # joins the sum of every leech (0x27191d0)
+    "life_leech_amount_+%_if_consumed_frenzy_charge_recently": ("leech_inc", _LIFE, ATE_FRENZY),
+    "base_life_leech_from_physical_attack_damage_permyriad_vs_ignited_enemies": ("leech_when", ("fire",), IGNITED),
+    "base_life_leech_from_physical_attack_damage_permyriad_vs_bleeding_enemies": ("leech_when", (), BLEEDING),
+    "life_leech_%_maximum_life_on_spell_cast": ("leech_cast", (), ""),
+    "base_life_leech_does_not_stop_at_full_life": ("flag", ("leech_stays",), ""),
+    "your_strikes_are_vampirically_boosted": ("vampiric", (), ""),
+    "local_weapon_implicit_strikes_are_vampirically_boosted_once_every_x_ms": ("vampiric", (), ""),
+    "ascendancy_master_at_arms_strikes_are_vampirically_boosted_once_every_x_ms": ("vampiric", (), ""),
     "leech_also_recovers_based_on_chaos_damage_as_well": ("leech_chaos", (), ""),
     "cannot_leech_life_from_critical_strikes": ("leech_no_crit", _LIFE, ""),
     "cannot_leech_when_on_low_life": ("leech_off", _EVERY, LOW),
@@ -137,6 +152,12 @@ VOCAB = {
     "keystone_eternal_youth": ("flag", ("life_recharge_instead",), ""),
     "keystone_zealots_oath": ("flag", ("zealots_oath",), ""),
     "keystone_alternate_es_recovery": ("flag", ("scarred_faith",), ""),
+    # on block
+    "recover_energy_shield_equal_to_%_of_armour_rating_over_4_seconds_on_block": ("block_over", ("energy_shield", 4), ""),
+    "regenerate_%_armour_as_life_over_1_second_on_block": ("block_over", ("life", 1), ""),
+    "energy_shield_recharges_on_block_%": ("recharge_start", ("block",), ""),
+    "energy_shield_%_to_lose_on_block": ("event", ("block", "energy_shield", "-percent"), ""),
+    "gain_guard_equal_to_%_of_damage_blocked_on_block": ("block_guard", (), ""),
     # the hit
     "missing_life_%_gained_as_life_before_hit": ("missing_life", (), ""),
     "recover_%_maximum_life_over_10_seconds_on_reaching_low_life_once_per_30_seconds": ("low_life_heal", (), ""),

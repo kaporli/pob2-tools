@@ -17,8 +17,6 @@ from dataclasses import dataclass
 
 # Stats that let a skill be used without enough Mana (0x27cec30): stat -> what the skill must be (None: any skill).
 FREE_USE = {"melee_attacks_usable_without_mana_cost": "melee", "spells_usable_without_mana_cost": "spell"}
-# Percent of the Mana cost paid as Life for every skill (0x27ece80); the spell-only stat is read by `skill_timing_mods`.
-CONVERT = "base_skill_cost_life_instead_of_mana_%"
 # Mana cost removed (0x2764f70).
 NO_COST = {"no_mana_cost": None, "movement_skills_cost_no_mana": "movement"}
 READER = "resource pace model (opt-in, score_mana)"
@@ -72,7 +70,7 @@ def kinds():
     """{stat id: the kind of skill it names ("attack", "spell", "melee" or a client skill type; None: every skill)} of the mod and passive
     stats `score_mana` turns into dps."""
     from . import skill_timing_mods as tm
-    out = {"base_maximum_mana": None, "maximum_mana_+%": None, CONVERT: None, **FREE_USE, **{s: k and k.capitalize() for s, k in NO_COST.items()}}
+    out = {"base_maximum_mana": None, "maximum_mana_+%": None, **FREE_USE, **{s: k and k.capitalize() for s, k in NO_COST.items()}}
     out.update({s: k for s, (_, k) in (*tm.MANA_INCREASE.items(), *tm.LIFE_INCREASE.items())})
     out.update({**tm.MANA_EFFICIENCY, **tm.LIFE_EFFICIENCY, **tm.ALL_EFFICIENCY, **tm.CONVERT, tm.BASE_LIFE: None, tm.NO_ATTACK_MANA: "attack"})
     return out
