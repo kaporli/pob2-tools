@@ -454,6 +454,8 @@ def _spectral_read(score, plan, read):
     if row not in read:
         return score
     left = tuple(u for u in score.unapplied if not (u[0] == row[0] and u[1] == "Damage" and u[3] == row[2] and SPECTRAL in str(u[4:])))
+    if len(left) == len(score.unapplied):  # the coverage holds equal rows once: the applied loss of the own projectile stands for both
+        return score
     return replace(score, unapplied=left, applied=(*score.applied, (row[0], row[1], "", row[2])))
 
 
@@ -632,7 +634,7 @@ def _timed(scorer, b, enemy, plan, tags, read, skipped, overlap, move_speed):
         read += plan.seals[0]
     if plan.move:  # **model choice**: the player does not use the skill while he moves the distance
         moving = max(Fraction(bound.duration_us, 10 ** 6) + plan.move[1] / Fraction(str(move_speed)), period)
-        pace, period = period / moving, moving
+        pace, period = pace * period / moving, moving
         read.append(plan.move[0])
     if plan.spectral:
         rows, spectral, own, duration, delay, most = plan.spectral

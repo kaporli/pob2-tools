@@ -467,6 +467,8 @@ def test_the_spectral_damage_row_is_found_by_its_condition_not_its_value():
     got = support_score._spectral_read(Read((), tuple(rows)), p, list(p.spectral[0]))
     assert got.unapplied == (rows[0],) and got.applied == (("support:A", SPIRITS[1][0], "", -30),)
     assert support_score._spectral_read(Read((), tuple(rows)), p, []).unapplied == tuple(rows)  # the pace did not use it
+    merged = Read((("support:A", "Damage", "MORE", -30),), (rows[0],))  # equal losses are one unit of the coverage: none is added
+    assert support_score._spectral_read(merged, p, list(p.spectral[0])) == merged
 
 
 def test_a_repeat_with_less_damage_is_named_as_a_smaller_hit():
