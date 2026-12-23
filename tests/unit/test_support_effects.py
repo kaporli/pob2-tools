@@ -1,4 +1,5 @@
 """Support effects (opt-in, #379): the plan of a skill's supports, the stats it gives other models, and `score_supported`."""
+import dataclasses
 import functools
 import json
 import sys
@@ -8,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(__file__).resolve().parent)]
 import test_client_score as tcs  # noqa: E402
 import test_stun as stun_tests  # noqa: E402
 from test_crowd_control import RULES as CONTROL_RULES  # noqa: E402
@@ -20,14 +21,16 @@ from test_leech import SNAP as LEECH  # noqa: E402
 
 from pob2opt.catalog import action_stats, dot_rules as dot_catalog, elemental_ailments  # noqa: E402
 from pob2opt.catalog.support_effects import DRAWBACKS, SCHEMA, SHAPE, SHAPE_UP, VOCAB, load  # noqa: E402
-from pob2opt.combat import crowd_control, dot_rules, elemental as em, stun as sm, support_effects as se, support_pace, support_stats  # noqa: E402
+from pob2opt.combat import client_hits, crowd_control, dot_rules, elemental as em, stun as sm, support_effects as se, support_pace, support_stats  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
+from pob2opt.evaluation import support_score  # noqa: E402
 from pob2opt.evaluation.support_score import Scenario  # noqa: E402
 
 RULES = {"exposure_points": 30, "exposure_less": {"magic": 15, "rare": 30, "unique": 50},
          "arcane_surge_cast_speed": 15, "repeat_time_pct": 5, "recently_s": 4,
-         "vampiric_physical_more": 30, "vampiric_life_leech": 30, "mysticism_spell_damage_more": 15}
+         "vampiric_physical_more": 30, "vampiric_life_leech": 30, "mysticism_spell_damage_more": 15,
+         "ancestral_boost_more": 30, "ancestral_strike_echoes": 2, "clone_echo_less": 50}
 
 
 def support(*stats, added=(), allowed=(), excluded=(), weapons=(), cost_pct=100, gems_only=False, **level):
@@ -58,7 +61,8 @@ def test_a_support_that_changes_who_uses_the_skill_or_when_is_refused():
     with pytest.raises(ValueError, match="changes who uses the skill"):
         plan(("skill_disabled_unless_cloned", 2))
     with pytest.raises(ValueError, match="weapon"):
-        plan(weapons=(10,))
+        plan(weapons=("Bow",))
+    plan(("skill_unusable_until_moved_X_distance", 100), added=("HasUsageCondition",))
     with pytest.raises(ValueError, match="cannot support"):
         plan(allowed=("Spell",))
     with pytest.raises(ValueError, match="cannot support"):
@@ -186,7 +190,7 @@ def test_a_support_whose_drawback_is_not_scored_is_refused():
     for stat in DRAWBACKS:
         with pytest.raises(ValueError, match="drawback that is not scored"):
             plan((stat, 10), ("damage_+%", 90))
-        assert DRAWBACKS[stat] in se.refusal((), (stat,), ())
+        assert DRAWBACKS[stat] in se.refusal((), (stat,))
     assert not (set(DRAWBACKS) | set(SHAPE_UP)) & set(VOCAB)
 
 
@@ -318,6 +322,214 @@ def test_exposure_is_not_added_when_the_build_declares_it(make):
     assert (("support:A", stat, 4000, "the event never happens")) in out.skipped
 
 
+FIST = (("ancestral_slam_interval_duration", 5000), ("support_ancestral_slam_big_hit_max_count", 1))
+CALL = (("ancestral_call_spirit_strike_interval_ms", 5000), ("support_ancestral_call_strike_is_ancestral_boosted", 1))
+
+
+def with_types(monkeypatch, sc, *types):
+    tags = sc.replay.skill_tags
+    monkeypatch.setattr(sc.replay, "skill_tags", lambda skill: (frozenset(tags(skill)) - {"Strike"}) | set(types))
+
+
+@pytest.mark.parametrize("hit_rules", [False, True])
+def test_an_ancestral_boost_is_more_damage_or_echoes_of_a_strike_once(make, monkeypatch, hit_rules):
+    sc = make(A=support(*FIST), B=support(*FIST, ("double_ancestral_boost_effect", 1)), C=support(*CALL), D=support(("strikes_are_ancestrally_boosted", 1)),
+              E=support(FIST[0]), F=support(CALL[0], (CALL[1][0], 0)))
+    sc.replay.hit_rules = hit_rules
+    with_types(monkeypatch, sc, "Slam", "Strike")
+    plain = score(sc).dps
+    monkeypatch.setattr(client_hits, "double_damage", lambda *_: (100, []))
+    none = score(sc)
+    assert none.dps == plain * (2 if hit_rules else 1)  # the opt-in rules are in the hit
+    uses = 5 * none.supported.rate
+    assert uses.denominator == 1 and none.assumptions == ()
+    for one, gain in (("A", F(3, 10)), ("B", F(6, 10)), ("C", 1)):  # two Echoes with half the damage
+        assert score(sc, one).dps == pytest.approx(float(none.dps * (1 + gain / uses)), rel=1e-3), one
+    always = score(sc, "D")
+    assert any("counts as 50% of a full hit" in text for text, _ in always.assumptions)
+    assert always.dps == pytest.approx(float(2 * none.dps)) and always.assumptions[0][1] == pytest.approx(float(none.dps))
+    assert score(sc, "D", scn=Scenario(enemy_level=50, overlap=F(1, 2))).dps == pytest.approx(float(none.dps * F(3, 2)))
+    for off in ("E", "F"):  # the client asks for the count and for the flag
+        got = score(sc, off)
+        assert got.dps == none.dps and any("needs support_ancestral" in r[3] for r in got.skipped)
+
+
+def test_one_ancestral_boost_at_a_time_and_echoes_only_of_a_strike(make, monkeypatch):
+    sc = make(A=support(*FIST), D=support(("strikes_are_ancestrally_boosted", 1)), C=support(FIST[0], (FIST[1][0], 2)))
+    with_types(monkeypatch, sc, "Slam", "Strike")
+
+    def reason(*ids):
+        out = sc.score_supported(build(supports=tuple((i, 1) for i in ids)), bare(), Scenario(enemy_level=50))
+        assert out.status == "refused"
+        return out.reasons[0]
+    assert "one Ancestral Boost at a time" in reason("A", "D") and "stored boost" in reason("C")
+    with_types(monkeypatch, sc, "Slam")
+    assert "no Strike" in reason("D")
+
+
+PACED = (("support_measured_speed_attack_speed_+%_final_per_stack", 5), ("support_measured_speed_maximum_stacks", 6),
+         ("support_measured_speed_disabled_ms", 1000))
+SPIRITS = (("skill_has_spectral_arrows", 1), ("support_spectral_arrows_damage_+%_final_with_spectral_projectiles", -20),
+           ("support_spectral_arrows_damage_+%_final_with_non_spectral_projectiles", -50), ("support_spectral_arrows_base_duration_ms", 500),
+           ("support_spectral_arrows_delay_between_projectiles_ms", 100), ("support_spectral_arrows_maximum_spectral_arrows", 6))
+
+
+def test_a_spectral_projectile_is_a_second_hit_and_each_damage_stat_counts_once(make):
+    sc = make(A=support(*SPIRITS))
+    row = {"name": "Damage", "kind": "MORE", "part": None, "types": None, "tags": []}  # as the real snapshot holds the two damage stats
+    sc.support_effects["rows"] = {"A": {s: {**row, "requires": [w]} for s, w in zip((SPIRITS[1][0], SPIRITS[2][0]), ("with spectral projectiles", "with non spectral projectiles"))}}
+    none, got = score(sc), score(sc, "A")
+    more, slower = support_pace.spectral(1 / none.supported.rate, F(1, 2), F(1, 10), 6, F(80, 50))
+    assert more == F(13, 5)
+    assert got.dps == pytest.approx(float(none.dps * F(1, 2) * more * slower), rel=2e-3)
+    assert {s for _, s, _ in got.consumed} >= {s for s, _ in SPIRITS} - {SPIRITS[2][0]}
+    (text, without), (size, _) = got.assumptions
+    assert "160% of a full hit" in size
+    assert got.hits_per_use == more and got.pace == slower
+    assert "Spectral" in text and without == pytest.approx(float(none.dps / 2), rel=2e-3)
+    for wording, share in (("with spectral projectiles", 0.8), ("with non spectral projectiles", 0.5)):  # a declared one: only that hit
+        one = score(sc, "A", conditions=frozenset({wording}))
+        assert one.dps == pytest.approx(float(none.dps) * share, rel=2e-3)
+    sc.support_effects["supports"]["B"] = support(*PACED)  # its pace changes from use to use
+    out = sc.score_supported(build(supports=(("A", 1), ("B", 1))), bare(), Scenario(enemy_level=50))
+    assert out.status == "refused" and "changes the pace" in out.reasons[0]
+    with pytest.raises(ValueError, match="lacks"):
+        plan(*SPIRITS[:3])
+    with pytest.raises(ValueError, match="deals no damage"):
+        plan(*((s, -100 if "non_spectral" in s else v) for s, v in SPIRITS))
+
+
+def test_a_support_for_some_weapon_classes_needs_one_of_them(make):
+    data = snapshot(A=support(weapons=("Bow", "Spear")))
+    assert se.eligible(data, {"Attack"}, (("A", 1),), "Bow")
+    for worn in (None, "Claw"):
+        with pytest.raises(ValueError, match="weapon of the class Bow or Spear"):
+            se.eligible(data, {"Attack"}, (("A", 1),), worn)
+    sc = make(A=support(("slam_aftershock_chance_%", 40)))
+    worn = support_score._weapon(sc, build())
+    assert worn == next(w["class_id"] for w in sc.weapons if w["base_id"] == build().items[0]["base_id"])
+    sc.support_effects["supports"]["A"]["weapons"] = [worn]
+    assert score(sc, "A").dps == score(sc).dps * F(7, 5)
+
+
+def test_a_skill_that_needs_standing_still_or_moving_first(make):
+    still = support(("skill_cannot_be_used_unless_stationary_for_X_ms", 1500), added=("HasUsageCondition",))
+    move = support(("skill_unusable_until_moved_X_distance", 100), added=("HasUsageCondition",))
+    sc = make(A=still, B=move, C=support(*PACED))
+    none = score(sc)
+    assert score(sc, "A", scn=Scenario(enemy_level=50, seconds=(("stationary", 1.5),))).dps == none.dps
+    for ids, scn, text in (("A", Scenario(enemy_level=50, seconds=(("stationary", 1),)), "stationary"), ("B", Scenario(enemy_level=50), "move_speed"),
+                           ("BC", Scenario(enemy_level=50, move_speed=5), "changes the pace")):
+        out = sc.score_supported(build(supports=tuple((i, 1) for i in ids)), bare(), scn)
+        assert out.status == "refused" and text in out.reasons[0]
+    period = 1 / none.supported.rate
+    sc.mana = True
+    slowly, fastly = (score(sc, "B", scn=Scenario(enemy_level=50, move_speed=v)) for v in (5, 10))
+    slow, fast = slowly.dps, fastly.dps
+    assert slowly.hits_per_use == 1 and slowly.pace == period / (period + 2) and slowly.supported.rate == none.supported.rate * slowly.pace
+    cost = [x.survival["mana"]["cost_per_second"] for x in (score(sc), slowly, fastly)]  # fewer uses cost less mana
+    assert cost[0] > 0 and cost[1:] == [pytest.approx(cost[0] * float(x.pace)) for x in (slowly, fastly)]
+    assert slow == pytest.approx(float(none.dps * period / (period + 2))) and fast == pytest.approx(float(none.dps * period / (period + 1)))
+    with pytest.raises(ValueError, match="move_speed"):
+        Scenario(enemy_level=50, move_speed=0)
+
+
+def test_a_channelled_skill_that_needs_a_move_first_is_refused(make, monkeypatch):
+    sc = make(B=support(("skill_unusable_until_moved_X_distance", 100), added=("HasUsageCondition",)), D=support(*FIST))
+    with_types(monkeypatch, sc, "Channel", "Slam")
+    out = sc.score_supported(build(supports=(("B", 1),)), bare(), Scenario(enemy_level=50, move_speed=5))
+    assert out.status == "refused" and "channelled skill" in out.reasons[0]
+    assert any("counts as one use for the boost" in text for text, _ in score(sc, "D").assumptions)
+
+
+@pytest.mark.parametrize("spirit", [-20, -30, -50])
+def test_the_spectral_damage_row_counts_as_read_whatever_its_value(make, spirit):
+    """The hit rules leave the row out for its condition; the loss of the skill's own projectile has another value, the same, or none."""
+    for own in (0, -50):
+        stats = tuple((s, {SPIRITS[1][0]: spirit, SPIRITS[2][0]: own}.get(s, v)) for s, v in SPIRITS)
+        sc = make(A=support(*stats))
+        row = {"name": "Damage", "kind": "MORE", "part": None, "types": None, "tags": []}
+        sc.support_effects["rows"] = {"A": {s: {**row, "requires": [w]} for s, w in ((SPIRITS[1][0], "with spectral projectiles"), (SPIRITS[2][0], "with non spectral projectiles"))}}
+        got = score(sc, "A")
+        assert got.ranked and got.coverage == 1, (own, got.reasons)
+        assert any("not as a hit of its own size" in text for text, _ in got.assumptions) == (spirit != own)
+        for wording in ("with spectral projectiles", "with non spectral projectiles"):
+            assert score(sc, "A", conditions=frozenset({wording})).coverage < 1  # the build declares one projectile: the other row is not read
+
+
+def test_the_spectral_damage_row_is_found_by_its_condition_not_its_value():
+    @dataclasses.dataclass(frozen=True)
+    class Read:
+        applied: tuple
+        unapplied: tuple
+    p = plan(*((s, -30 if "damage" in s else v) for s, v in SPIRITS))
+    rows = [("support:A", "Damage", "MORE", -30, "requires " + w) for w in ("enemy Bleeding", "with spectral projectiles")]
+    got = support_score._spectral_read(Read((), tuple(rows)), p, list(p.spectral[0]))
+    assert got.unapplied == (rows[0],) and got.applied == (("support:A", SPIRITS[1][0], "", -30),)
+    assert support_score._spectral_read(Read((), tuple(rows)), p, []).unapplied == tuple(rows)  # the pace did not use it
+    merged = Read((("support:A", "Damage", "MORE", -30),), (rows[0],))  # equal losses are one unit of the coverage: none is added
+    assert support_score._spectral_read(merged, p, list(p.spectral[0])) == merged
+
+
+def test_a_repeat_with_less_damage_is_named_as_a_smaller_hit():
+    assert support_score._smaller(plan(*UNLEASH, tags=("Spell",))) == [("a repeat of a sealed use", 50)]
+
+
+def test_waiting_for_a_boost_lowers_the_mana_cost(make, monkeypatch):
+    sc = make(A=support(("ancestral_slam_interval_duration", 1100), FIST[1]))
+    sc.mana = True
+    with_types(monkeypatch, sc, "Slam")
+    monkeypatch.setattr(support_pace, "boost", lambda *_: (F(1), F(1, 2)))
+    none, got = score(sc), score(sc, "A")
+    assert got.pace == F(1, 2) and got.hits_per_use == 1
+    assert got.survival["mana"]["cost_per_second"] == pytest.approx(none.survival["mana"]["cost_per_second"] / 2)
+
+
+def test_the_gain_of_a_support_that_needs_moving_is_read_with_the_pace_only():
+    """Hit and Run is in the hit catalog too, where its speed waits for a declared condition: one reader, or it counts twice."""
+    data = snapshot(A=support(("speed", 40), ("skill_unusable_until_moved_X_distance", 100), added=("HasUsageCondition",)))
+    data["rows"] = {"A": {"speed": {"name": "Speed", "kind": "MORE", "part": None, "types": None, "tags": [], "requires": []}}}
+    p = se.plan(data, frozenset({"Attack"}), (("A", 1),), {("A", 1)})
+    assert p.catalog == () and p.read == (("A", 1),) and p.move[1] == 10
+    assert [(r["name"], r["value"], r["requires"]) for r in p.hit.rows] == [("Speed", 40, ())]
+
+
+def test_a_stat_of_a_boost_names_the_skills_its_supports_can_support():
+    skills = {"a": ["Slam"], "b": ["Slam", "Triggered"], "c": ["Slam", "Strike"], "d": ["Attack", "Projectile", "Spear"], "e": ["Attack", "Projectile"]}
+    kinds = se.supported_kinds(skills, {"a", "d"})
+    assert kinds[se.SLAM] == (1, 2, 0) and kinds[se.STRIKE] == (0, 1, 0) and kinds[se.SHOT] == (1, 1, 0) and kinds[se.FIRE_SPELL] == (0, 0, 0)
+    slam = [s for s, _ in FIST] + ["double_ancestral_boost_effect"]
+    assert {se.claim("A", s, "", set(slam), kinds) for s in slam} == {("partial", "scored for 1 of 2 supported Slam skills")}
+    assert {se.claim("A", s, "", {s for s, _ in SPIRITS}, kinds) for s, _ in SPIRITS if "damage" not in s} == {("modeled", "")}
+    assert se.claim("A", SPIRITS[1][0], "") is None  # the hit rows read the two damage stats
+    # skills that score only with the opt-in snapshot are named and never complete a kind
+    kinds = se.supported_kinds(skills, {"a"}, {"c", "d"})
+    assert kinds[se.SLAM] == (2, 2, 1) and kinds[se.SHOT] == (1, 1, 1)
+    status, why = se.claim("A", FIST[0][0], "", set(slam), kinds)
+    assert status == "partial" and why.startswith("scored for 2 of 2 supported Slam skills, 1 of them only") and "open_skills" in why
+    assert se.claim("A", SPIRITS[0][0], "", {s for s, _ in SPIRITS}, kinds)[0] == "partial"
+
+
+def test_the_coverage_map_counts_the_opt_in_skills_apart(monkeypatch, tmp_path):
+    import coverage_map as cm
+    record = tmp_path / "real-score.json"
+    record.write_text(json.dumps({"kinds": {"spell": {"scored": ["aPlayer"], "open": ["bPlayer"], "skills": 2}}}), encoding="utf-8")
+    monkeypatch.setattr(cm, "SKILL_KINDS", record)
+    stats = [s for s, _ in FIST] + ["spell_daze_on_critical_hit_dealing_physical_damage"]
+    skills = [{"id": "aPlayer", "types": ["Slam"]}, {"id": "bPlayer", "types": ["Slam"]}]
+    got = cm.support_effect_claims({"A": ""}, [{"id": "A", "stats": stats}], cm.skill_kind_counts(), skills)[1]["A"]
+    for stat in stats:
+        assert got[stat][0] == "partial" and "2 of 2" in got[stat][1] and "1 of them only with the open skills" in got[stat][1], stat
+
+
+def test_the_claims_of_a_support_that_needs_moving_are_partial():
+    move = "skill_unusable_until_moved_X_distance"
+    for stat in (move, "supported_active_skill_gem_level_+"):
+        status, why = se.claim("A", stat, "", {move, stat})
+        assert status == "partial" and "channelled skill is refused" in why
+    assert se.claim("A", "supported_active_skill_gem_level_+", "", set()) == ("modeled", "")
+
+
 # ---------------------------------------------------------------- snapshot and claims
 
 def test_load_checks_the_hash_and_the_vocabulary():
@@ -325,6 +537,9 @@ def test_load_checks_the_hash_and_the_vocabulary():
     assert load(snap, content_hash(snap)) is snap
     with pytest.raises(ValueError, match="stale"):
         load(snap, "0" * 64)
+    old = {**snap, "schema": "catalog.support_effects/1"}  # its weapon rows and rules have another shape
+    with pytest.raises(ValueError):
+        load(old, content_hash(old))
     other = {**snap, "stats": []}
     with pytest.raises(ValueError, match="vocabulary"):
         load(other, content_hash(other))

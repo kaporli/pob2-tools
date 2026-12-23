@@ -9,9 +9,9 @@
    },
    "by_status": {
     "conditional": 55,
-    "missing": 848,
+    "missing": 835,
     "modeled_declared": 84,
-    "partial": 749
+    "partial": 762
    },
    "examples": [
     "%_chance_to_apply_hounded_by_wisps_on_hit",
@@ -89,11 +89,11 @@
     "supports": 213
    },
    "by_status": {
-    "gate": 2,
+    "gate": 1,
     "ignored": 6,
     "missing": 809,
     "modeled_declared": 87,
-    "partial": 8
+    "partial": 9
    },
    "examples": [
     "%_chance_to_trigger_skill_on_parry",
@@ -249,9 +249,9 @@
    },
    "by_status": {
     "conditional": 1,
-    "missing": 709,
+    "missing": 697,
     "modeled_declared": 21,
-    "partial": 218
+    "partial": 230
    },
    "examples": [
     "%_chance_for_crossbow_reload_to_be_instant",
@@ -764,8 +764,8 @@
     "supports": 12
    },
    "by_status": {
-    "missing": 174,
-    "modeled_declared": 77,
+    "missing": 172,
+    "modeled_declared": 79,
     "partial": 3
    },
    "examples": [
@@ -1081,10 +1081,10 @@
    },
    "by_status": {
     "conditional": 1,
-    "missing": 93,
+    "missing": 92,
     "modeled_declared": 5,
     "neutral": 4,
-    "partial": 13
+    "partial": 14
    },
    "examples": [
     "abyssal_wasting_also_prevents_enemies_from_dealing_critical_strikes",
@@ -2341,14 +2341,14 @@
   "supports": {
    "by_status": {
     "conditional": 0,
-    "gate": 2,
+    "gate": 1,
     "ignored": 46,
-    "missing": 854,
+    "missing": 826,
     "modeled": 389,
-    "modeled_declared": 37,
+    "modeled_declared": 39,
     "neutral": 23,
     "non_scoring": 6,
-    "partial": 191,
+    "partial": 218,
     "server_side": 0
    },
    "coverage": 0.251292,
@@ -2357,23 +2357,23 @@
    "distinct_stats": 1035,
    "entities": {
     "coverage": 0.155414,
-    "missing": 407,
+    "missing": 400,
     "modeled": 122,
-    "partial": 256,
+    "partial": 263,
     "total": 785
    },
    "groups": {
     "support": {
      "by_status": {
       "conditional": 0,
-      "gate": 2,
+      "gate": 1,
       "ignored": 46,
-      "missing": 854,
+      "missing": 826,
       "modeled": 389,
-      "modeled_declared": 37,
+      "modeled_declared": 39,
       "neutral": 23,
       "non_scoring": 6,
-      "partial": 191,
+      "partial": 218,
       "server_side": 0
      },
      "coverage": 0.251292,
@@ -2665,14 +2665,14 @@
   "balanced": 0.382367,
   "by_status": {
    "conditional": 139,
-   "gate": 2,
+   "gate": 1,
    "ignored": 46,
-   "missing": 10100,
+   "missing": 10072,
    "modeled": 12577,
-   "modeled_declared": 1001,
+   "modeled_declared": 1003,
    "neutral": 23,
    "non_scoring": 770,
-   "partial": 4148,
+   "partial": 4175,
    "server_side": 61
   },
   "coverage": 0.435688,
