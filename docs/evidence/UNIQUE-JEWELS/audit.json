@@ -1385,10 +1385,26 @@
    "ArcPlayer, first build",
    "ehp, resistances"
   ],
-  "UniqueJewelRadiusMaxChaosResistance | base_maximum_chaos_damage_resistance_%": [],
-  "UniqueJewelRadiusMaxColdResistance | base_maximum_cold_damage_resistance_%": [],
-  "UniqueJewelRadiusMaxFireResistance | base_maximum_fire_damage_resistance_%": [],
-  "UniqueJewelRadiusMaxLightningResistance | base_maximum_lightning_damage_resistance_%": [],
+  "UniqueJewelRadiusMaxChaosResistance | base_maximum_chaos_damage_resistance_%": [
+   "score, capped resistances",
+   "ArcPlayer",
+   "survival.ehp, survival.hits, survival.resistances, survival.time_to_death"
+  ],
+  "UniqueJewelRadiusMaxColdResistance | base_maximum_cold_damage_resistance_%": [
+   "score, capped resistances",
+   "ArcPlayer",
+   "survival.ehp, survival.hits, survival.resistances, survival.time_to_death"
+  ],
+  "UniqueJewelRadiusMaxFireResistance | base_maximum_fire_damage_resistance_%": [
+   "score, capped resistances",
+   "ArcPlayer",
+   "survival.ehp, survival.hits, survival.resistances, survival.time_to_death"
+  ],
+  "UniqueJewelRadiusMaxLightningResistance | base_maximum_lightning_damage_resistance_%": [
+   "score, capped resistances",
+   "ArcPlayer",
+   "survival.ehp, survival.hits, survival.resistances, survival.time_to_death"
+  ],
   "UniqueJewelRadiusPercentDexterity | dexterity_+%": [
    "score",
    "Two Hand Sword",

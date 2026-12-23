@@ -17,20 +17,21 @@ python scripts/check_unique_jewels.py --exe <PathOfExileSteam.exe> --stats <Stat
 Every (mod, stat) pair is tried in the client's sockets, with the mod and with the mod short of that stat. 614 of 659 pairs change the build. The
 other 45 are not counted as modeled.
 
-Every unit counted as modeled or declared (277 of the group, 12 others the jewel model or the block model reads on a radius jewel) is then scored
+Every unit counted as modeled or declared (275 of the group, 12 others the jewel model or the block model reads on a radius jewel) is then scored
 with and without the stat, first with a level 90 Witch, Arc and no gear, then with the build and score method that fit it (`cases`, `methods`:
 four spells, the basic attack of every weapon class alone, with a shield and with two weapons, and the score methods below). The audit scorer has
 `round3=True`, supports and passives v4 and these opt-ins: unique jewels, leech, sustain, conditions, uptime, stun, elemental, flasks, spirit,
-buffs, curses and warcries, ailments, skill damage over time, damage over time rules, block, damage conversion, minions, open skills. The run
-fails when a unit moves no damage or survival number. Lists of read stats, coverage, digests and steps on the way do not count. All 289 move one:
+buffs, curses and warcries, ailments, skill damage over time, damage over time rules, block, damage conversion, minions, open skills, gem levels,
+ascendancy, socketables, item properties. The run
+fails when a unit moves no damage or survival number. Lists of read stats, coverage, digests and steps on the way do not count. All 287 move one:
 
 | Score method that shows it first | Units |
 |---|---|
-| score | 172 |
+| score | 171 |
 | score_uptime | 28 |
 | score_elemental | 17 |
-| score, body armour | 14 |
 | score_dot | 14 |
+| score, body armour | 13 |
 | score_uptime, conditions declared | 6 |
 | score, conditions declared | 5 |
 | score_dot_taken | 5 |
