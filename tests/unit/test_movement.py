@@ -14,12 +14,14 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests"), str(Path(__file__).resolve().parent)]
 import test_client_score as tcs  # noqa: E402
 import test_condition_derivations as tcd  # noqa: E402
+import test_open_skills as tos  # noqa: E402
 from test_client_score import build, profile  # noqa: E402
 
 from pob2opt.catalog import movement as catalog  # noqa: E402
 from pob2opt.combat import movement as model  # noqa: E402
 from pob2opt.combat import action_speed, uptime  # noqa: E402
 from pob2opt.combat.action_speed import Slow  # noqa: E402
+from pob2opt.combat.open_skills import Open  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import movement_score  # noqa: E402
 
@@ -325,6 +327,8 @@ def test_a_scenario_is_validated(bad):
 def scorer(movement=SNAP):
     s = tcd.scorer()
     s.movement = movement
+    for effect in (movement or {"effects": ()})["effects"]:  # the damage snapshot holds every skill, the synthetic one only "fire"
+        s.replay._meta.setdefault((effect, 1), {"offset_ms": 0, "prohibited": False})
     return s
 
 
@@ -719,6 +723,28 @@ def test_a_leap_takes_longer_over_more_distance_and_reaches_as_far_as_its_kind()
     far = run(replace(ROUTE, leg_units=80, mode="leap", skill=("ThunderousLeapPlayer", 1)))
     assert far.travel["leap_units"] == 80 and far.route["leg_s"] == pytest.approx(max(0.7, weapon))
     assert run(replace(ROUTE, leg_units=2, mode="leap", skill=("LeapSlamPlayer", 1))).travel["uses_per_leg"] == 0
+
+
+@pytest.mark.parametrize("own", [
+    dict(offset=650), dict(offset=650, least=5000), dict(offset=350, override=270), dict(offset=0, stance=400)])
+def test_the_route_and_the_hit_model_give_a_leap_the_same_time(own):
+    """Both read the weapon's time or the override, the added time of the level, the stance, the distance and the shortest use from one rule."""
+    leap = {**ALIAS["effects"]["fire"]["leap"], "least_ms": own.get("least", 450)}
+    attack = {**ALIAS["effects"]["fire"]["attack"], "override_ms": own.get("override", 0), "added_ms": own.get("stance", 0)}
+    s = scorer({**ALIAS, "effects": {**ALIAS["effects"], "fire": {**ALIAS["effects"]["fire"], "leap": leap, "attack": attack}}})
+    s.replay._meta["fire", 1] = {**s.replay._meta["fire", 1], "offset_ms": own["offset"]}
+    stats = {"skill_minimum_use_time_ms": leap["least_ms"], "skill_added_attack_time_by_distance_ms": leap["added_ms"],
+             "active_skill_base_attack_time_override": attack["override_ms"],
+             "bear_skills_additional_base_attack_time_when_performing_from_default_stance": attack["added_ms"]}
+    s.replay.open_skills = Open(tos.snapshot(stats=tuple(stats), values=tos.values(**stats)))
+    hit = s.score(build(), profile())
+    way = replace(ROUTE, leg_units=65, mode="leap", skill=("fire", 1), uptime=uptime.Scenario())
+    base_s, speed, report = movement_score.attack_use(s, build(), profile(), way)
+    reach, lasts = movement_score.leap_of(s, build(), way, base_s, speed)
+    weapon = s.weapons[0]["speed_us"] / 1000
+    want = max(leap["least_ms"], (own.get("override") or weapon) + own["offset"] + own.get("stance", 0) + 500) / 1000
+    assert hit.status == "scored" and report["attack_speed_basis"] == "modifiers", hit.reasons
+    assert lasts(reach) == pytest.approx(want) and float(1 / hit.rate) == pytest.approx(want)
 
 
 def test_more_attack_speed_can_take_a_unit_off_the_step_of_a_leap():

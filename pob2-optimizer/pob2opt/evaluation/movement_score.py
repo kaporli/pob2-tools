@@ -168,7 +168,8 @@ def usable_weapons(scorer, build, effect):
 
 def attack_use(scorer, build, enemy, sc):
     """(base seconds, attack speed, report) of one use of a charge or leap skill. The client's base time (the skill's override, its
-    AttackTime or the worn weapon's, plus the skill's added time) and the attack speed: the modifiers of the build, times the skill's own.
+    AttackTime or the worn weapon's, plus what the level and the stance add, by the rule of the hit model) and the attack speed: the
+    modifiers of the build, times the skill's own.
     With two weapons the time is the mean of the hands: the client takes it for a use with both, and uses that alternate average to it."""
     effect, level = sc.skill
     entry = scorer.movement["effects"].get(effect, {})
@@ -199,7 +200,7 @@ def attack_use(scorer, build, enemy, sc):
         base, source = sum(times) / len(times) / 1000, "weapon" if local else "weapon base"
     if speed <= 0:
         raise ValueError(f"{effect}: no attack speed")
-    base = float(base + attack["added_ms"])
+    base = float(scorer.replay.attack_base_us(effect, level, Fraction(base) * 1000, 0, 1000 * attack["added_ms"]) / 1000)
     return base / 1000, float(speed / 100), {"base_time_ms": base, "base_time_source": source, "attack_speed_percent": speed,
                                              "attack_speed_basis": basis}
 

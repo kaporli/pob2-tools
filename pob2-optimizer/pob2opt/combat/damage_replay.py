@@ -891,9 +891,9 @@ class DamageReplay:
             if meta["offset_ms"] and not req.base_damage:
                 if not attack or key in self._fixed or meta["offset_ms"] < 0:
                     raise ValueError("unresolved attack-time offset")
-                weapon_us += meta["offset_ms"] * 1000
-            if opened is not None and attack and not req.base_damage and not triggered:
-                weapon_us = opened.base_time_us(req.skill, req.level, weapon_us)
+            if attack and not req.base_damage:
+                own = opened.base_time_us(req.skill, req.level) if opened is not None and not triggered else (0, 0)
+                weapon_us = self.attack_base_us(req.skill, req.level, weapon_us, *own)
             if req.base_damage:
                 raw = _base_damage(req.base_damage)
             else:
@@ -1033,6 +1033,8 @@ class DamageReplay:
         if opened is not None and not triggered:
             shortest = opened.min_time_us(req.skill, req.level)
             if attack and not req.base_damage:
+                if opened.own_speed_pct(req.skill, req.part, req.level) != 100:
+                    speed = Fraction(speed * opened.own_speed_pct(req.skill, req.part, req.level), 100)
                 extra = opened.reload_us(req.skill, req.level, weapon_id, Fraction(speed, 100), opened.base_bolts([weapon], self._mods))
         timed = TimedRequest(action, req.level, "attack" if attack else "cast", weapon_us,
                              speed, req.recovery_pct, req.drain_during_action, cost_mult, req.charges, cost_pct, req.stored_add,
@@ -1154,6 +1156,14 @@ class DamageReplay:
         mods = modifiers.bucket(self.modifier_rows(request)[0], scope, True, (), tuple(char.local), self.weapon_flags(weapon, True), request.conditions,
                                 request.counts, ks, self._v4_supports)
         return (modifiers.local_rate_us(_number(weapon["speed_us"]), block) if weapon else None), mods.speed_factor_pct()
+
+    def attack_base_us(self, skill, level, weapon_us, override_us=0, added_us=0):
+        """The base time of an attack before its speed (0x27110c0), for the hit and for the route (`evaluation.movement_score`): the weapon's or the
+        one that replaces it, the additional attack time of the skill level, and what the stance and the distance add."""
+        meta = self._meta.get((skill, level)) if self._typed else None
+        if meta is None:
+            raise ValueError(f"the additional attack time of {skill} at level {level} is not in the damage snapshot")
+        return (override_us or weapon_us) + 1000 * meta["offset_ms"] + added_us
 
     def weapon_classes(self, skill):
         """The item classes the skill can be used with, in either hand; empty when it names none, None for a skill the snapshot lacks."""

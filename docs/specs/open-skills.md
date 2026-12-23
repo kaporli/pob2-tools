@@ -61,8 +61,11 @@ A skill the default refuses is opened by group. With the snapshot every skill mu
 
 Use time of an opened skill, in this order:
 
-1. The base attack time is the weapon's or the skill's own (0x27110c0). The level row's additional attack time, the time a bear skill adds in its
-   stance and the time a leap adds by distance (0x1d85fa0) join it. All of it is divided by the attack speed.
+1. The base attack time is the weapon's or the skill's own (0x27110c0). The level row's additional attack time (also beside the skill's own time),
+   the time a bear skill adds in its stance and the time a leap adds by distance (0x1d85fa0) join it. All of it is divided by the attack speed.
+   `DamageReplay.attack_base_us` is the one source of this sum, also for the route of [movement.md](movement.md).
+   `supplementary_stat_container_attack_speed_+%_final` is one more final multiplier of the attack speed of its stat set, with no condition
+   (0x270e500). It marks no combo: Charged Slash has +15 and Earthrend +10 on the first set.
 2. `skill_minimum_use_time_ms` is the shortest time after speed (0x2759d80). A use by a totem does not take it.
 3. A crossbow shot adds `reload time / bolts per reload`. The bolts are the ammunition skill's and the base's (0x27da710). The reload time
    (0x2711b30, base 0x27118d0) is divided by the attack speed multiplier (0x2711c30) and the ammunition's own reload speed (0x2711e30), as a
@@ -80,13 +83,21 @@ What the use needs and no input declares:
 | Need | Source |
 |---|---|
 | Glory, Combo or another state | client type `HasUsageCondition`. Met only by the Frenzy Charges a skill asks for by number |
-| a corpse. Wyvern Devour also takes an enemy that can be culled | client type `TargetsDestructibleCorpses` |
+| a corpse. Wyvern Devour also takes an enemy that can be culled. Not Unearth: its own spikes hit, and corpses only add Minions | client type `TargetsDestructibleCorpses` |
 | Ready Stance, a hit of the enemy, two weapons | client types `RequiresReadiedStance`, `ActiveBlock`, `DualWieldOnly` (met by `Build.hands`) |
 | an enemy that can be culled, is cursed, has an Ailment or an Impale or took enough damage; a Minion, a Shade, arrows of other skills | the text of 12 skills (`combat.open_skills.STATES`): no type or stat says it |
 
-What the tables leave open: hits again after an interval, a use as long as an animation or a charge, steps of a combo, Bloodstone Lances, a reload
-bolt by bolt, a shot only while another skill lasts, and a later stat set, as no table says when it hits. One later set is known: the second of Spear
-Throw, which takes one Frenzy Charge.
+What the tables leave open: hits again after an interval, a use as long as an animation or a charge, steps of a combo (`statset_index_for_*`),
+Bloodstone Lances, a reload bolt by bolt, a shot only while another skill lasts, ice crystals that explode only when damaged or pushed
+(`is_ice_crystal_explosion`: Frost Wall, Frozen Locus), and a later stat set, as no table says when it hits. Two later sets are known: the second of
+Spear Throw, which takes one Frenzy Charge, and the second of Rolling Slam, the first slam of every use. Its first set deals no damage. The second
+slam is refused by its own damage stat against Heavy Stunned enemies, so the score is one slam of the two.
+
+Hits again after an interval: Thunderstorm, Ball Lightning, Orb of Storms and Solar Orb have one rule, by the stat that gives the interval of the
+scored hit. The interval and the duration are known (Orb of Storms 4 s, at most 6 hits in 12 s; Solar Orb 1.4 s in 10 s; Thunderstorm 0.35 s in 12 s, with
+random strikes; Ball Lightning 0.2 s while it flies past). What is not known is when the first hit comes, how many storm strikes hit one target and how long the ball
+stays in reach. One hit per use is no lower bound: the first three allow one object at a time, and a new cast after less than a second replaces it before its
+next hit is due.
 
 Only a skill the default refuses is also refused for a channel or for two weapons. The default has rules for both (`channel duration`, `Build.hands`).
 A triggered use of a skill the default takes is not checked: its trigger has the rules for when it happens.

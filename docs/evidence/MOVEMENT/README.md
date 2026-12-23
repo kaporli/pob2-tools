@@ -44,9 +44,11 @@ Everything was found on build 27491293. The list of functions and stats (`functi
    speed averages 0.91. Roll: 7% increased and 5% less give +2; trunc(46 x sqrt 1.02) = 46 units in 1 / sqrt 1.02 / 0.91 = 1.08807 s. Sprint
    after the kill: 160 x 0.95 = 152, 37 x 1.52 x 0.91 = 51.178 units per second for the 2.91193 s left of the four, 149.03 units. Then 156 x
    0.95 = 148, 49.832 per second for the last 104.97 units, 2.10654 s. Sum 6.10654 s; the run gives 6.10654.
-2. `leap_slam_no_sprint` (200 units, "You cannot Sprint", two hand mace of 0.833 s, 105% attack speed): reach 60 + 5 / 1.05 rounded = 65, a full leap (0.833 + 0.5) / 1.05 =
-   1.26952 s. Three leaps, 195 units, 3.80857 s. The other 5 units are walked first, right after the kill, at 37.74 per second, 0.13249 s. Sum 3.94106 s; the
-   run gives 3.94106. Without that stat a sprint is faster than leaping (`leap_slam`, 3.72841 s).
+2. `leap_slam_no_sprint` (200 units, "You cannot Sprint", two hand mace of 0.833 s, 105% attack speed): reach 60 + 5 / 1.05 rounded = 65, a full leap (0.833 + 0.65 + 0.5)
+   / 1.05 = 1.88857 s, 34.4 units per second. Rolling is faster, so the route takes no leap: four rolls of 46 units in 1 / sqrt 1.02 = 0.99015 s
+   each, 184 units in 3.96059 s; then 0.03941 s at 37.74 per second and the last 14.513 units at 36.26, 0.40025 s. Sum 4.40024 s; the run gives
+   4.40024. Without that stat a sprint is faster still (`leap_slam`, 3.72841 s).
+   Only Wolf Pounce leaps in these runs: (0.8 + 0.35) / 1.05 = 1.09524 s for 60 units, as the run gives.
 3. `fight_mobility` (60 units, 6000 to cover in the fight): penalty 95 x 0.75 = 71.25, so -29%; target 1 - 0.7 x 0.71 = 0.503, average (1 +
    0.503) / 2 = 0.7515. In the 105.8647 s of the fight 0.7515 x 36.26 x 105.8647 = 2884.75 units; the other 3115.25 take 85.914 s. 32,956 /
    (1.58983 + 105.8647 + 85.9142) = 170.431; the run gives 170.431.

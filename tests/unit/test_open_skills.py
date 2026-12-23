@@ -23,7 +23,7 @@ from pob2opt.catalog.implicits import weapon_ranges  # noqa: E402
 from pob2opt.combat import modifiers  # noqa: E402
 from pob2opt.combat.damage_replay import DamageReplay  # noqa: E402
 from pob2opt.combat.charges import ChargeMethod  # noqa: E402
-from pob2opt.combat.open_skills import BASE_STATS, FRENZY, NOT_COUNTED, NOT_DAMAGE, STATES, UNSETTLED, Open, claims, reload_ms  # noqa: E402
+from pob2opt.combat.open_skills import BASE_STATS, FRENZY, NOT_COUNTED, NOT_DAMAGE, OWN_SPEED, REPEATS, STATES, UNSETTLED, Open, claims, reload_ms  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
@@ -195,9 +195,41 @@ def test_a_minimum_use_time_holds_after_speed_and_a_leap_takes_its_longest_dista
 
 def test_a_bear_attack_takes_the_slower_stance():
     o = Open(snapshot(values=values(bear_skills_additional_base_attack_time_when_performing_from_default_stance=400)))
-    assert o.base_time_us("fire", 1, 500_000) == 900_000
+    assert o.base_time_us("fire", 1) == (0, 400_000)
     o = Open(snapshot(values=values(bear_skills_additional_base_attack_time_when_performing_from_standing_stance=-333)))
-    assert o.base_time_us("fire", 1, 500_000) == 500_000
+    assert o.base_time_us("fire", 1) == (0, 0)
+
+
+def test_the_added_time_of_the_level_counts_beside_a_time_that_replaces_the_weapon():
+    s = opened(values=values(active_skill_base_attack_time_override=300))
+    s.replay._meta["fire", 1] = {**s.replay._meta["fire", 1], "offset_ms": 650}
+    assert score(s).rate == F(1000, 950)
+
+
+@pytest.mark.parametrize("pct", [15, -40])
+def test_the_own_attack_speed_of_a_stat_set_multiplies_the_speed_and_marks_no_combo(pct):
+    s = score(opened(stats=(OWN_SPEED,), values=values(**{OWN_SPEED: pct})))
+    assert float(s.rate) == pytest.approx(float(PLAIN.rate) * (100 + pct) / 100, rel=1e-5) and s.average_hit == PLAIN.average_hit
+
+
+def test_unearth_hits_without_a_corpse():
+    tags = frozenset({"TargetsDestructibleCorpses"})
+    o = Open(snapshot())
+    assert o.needs("UnearthPlayer", 1, tags, None, None) == []
+    assert o.needs("DetonateDeadPlayer", 1, tags, None, None) == ["it needs a corpse"]
+
+
+@pytest.mark.parametrize("stat, repeats", [
+    ("thunderstorm_storm_base_hit_interval_ms", True), ("ball_lightning_base_hit_frequency_ms", True),
+    ("orb_of_storms_base_bolt_frequency_ms", True), ("solar_orb_base_pulse_frequency_ms", True),
+    ("overcharged_spear_base_frequency_ms", False), ("ball_lightning_infused_burning_ground_interval_ms", False)])
+def test_a_hit_that_comes_again_while_the_use_lasts_is_refused(stat, repeats):
+    assert bool(REPEATS.search(stat)) == repeats
+    assert (score(opened(stats=(stat,))).status == "scored") != repeats
+
+
+def test_crystals_that_need_a_push_are_refused():
+    assert "damaged or pushed" in score(opened(stats=("is_ice_crystal_explosion",))).reasons[0]
 
 
 def test_a_talisman_attack_hits_with_the_talisman_in_a_form_it_gives():
@@ -326,6 +358,9 @@ def test_a_later_stat_set_of_an_opened_skill_needs_to_be_known():
     with pytest.raises(ValueError, match="needs 1 Frenzy"):
         o.settled("SpearThrowPlayer", 1, 2, frozenset(), ChargeMethod("test", 0), None)
     o.settled("SpearThrowPlayer", 1, 2, frozenset(), ChargeMethod("test", 1), None)
+    o.settled("RollingSlamPlayer", 1, 2, frozenset(), None, None)  # the first slam of every use
+    with pytest.raises(ValueError, match="stat set 3"):
+        o.settled("RollingSlamPlayer", 1, 3, frozenset(), None, None)
     with pytest.raises(ValueError, match="two weapons"):
         o.settled("fire", 1, 1, frozenset(), None, "Weapon 1")
 

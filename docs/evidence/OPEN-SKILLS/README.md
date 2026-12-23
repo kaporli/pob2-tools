@@ -14,8 +14,8 @@ weapon class the skill can use with the plainest base of the class. A skill coun
 
 | | Total | Default | #410 | Now |
 |---|---|---|---|---|
-| Skills a player can get (non-support gem effects) | 901 | 148 | 161 | 154 |
-| Stat sets that score | | 195 | 221 | 155 |
+| Skills a player can get (non-support gem effects) | 901 | 148 | 161 | 155 |
+| Stat sets that score | | 195 | 221 | 156 |
 | Weapon bases | 456 | 191 | 244 | 298 |
 | of which spears | 37 | 0 | 33 | 33 |
 | of which one-handed swords | 27 | 1 | 21 | 21 |
@@ -25,9 +25,25 @@ weapon class the skill can use with the plainest base of the class. A skill coun
 64 of the 965 effects are left out: the client marks their gem unused or as a playtest gem, no uncut gem makes them and nothing grants them (rule of
 `gem_reach_facts.py`, #373; `out` in the census). BladeNova, KnifeFlip, FlameSlice, BearLandslide, SpearWindVortex and ViridisWrath are among them.
 
-The snapshot opens 49 skills and refuses 43 the default takes (`refused_only_when_opened`): it checks every skill for what its use needs and for hits the
-tables leave open. 90 stat sets that score by default do not score with it, most of them later sets. 4 of the 43 are basic attacks with two
-weapons, which score with `Build.hands`; the census wears one weapon.
+The snapshot opens 49 skills.
+
+**It also refuses 42 skills (89 stat sets) that the default takes** (`refused_only_when_opened`). It checks every skill for what its use needs and for
+hits the tables leave open. By the first reason:
+
+| Why | Skills |
+|---|---|
+| a state of the enemy, or something of another skill: can be culled (3), took enough damage (2), cursed, has an Ailment, Impales, a Minion (2), arrows of other skills | 11 |
+| steps of a combo that use different stat sets: Haemorrhage, Ice Strike, Perforate, Shadow Assault, Tempest Flurry | 5 |
+| Glory or Combo: Hammer of the Gods, Hammer of Ngamahu, Rain of Steel, Sandblast, Tempest Bell | 5 |
+| it hits only in answer to an enemy's hit: the parries and Redirection | 5 |
+| hits again after an interval: Ball Lightning, Orb of Storms, Solar Orb, Thunderstorm | 4 |
+| two weapons: the basic attacks with two axes, claws, daggers or maces. They score with `Build.hands`; the census wears one weapon | 4 |
+| a corpse: Corpse Cloud, Detonate Dead, Volatile Dead | 3 |
+| crystals that must be damaged or pushed: Frost Wall, Frozen Locus | 2 |
+| only a later stat set scores by default, and no table says when it hits: FungalTerrain, GalvanicFieldBuff | 2 |
+| a use as long as an animation: FangsOfAgnarDivide | 1 |
+
+55 of the 89 stat sets belong to these skills. The other 34 are later sets of skills that still score with another set.
 
 Ranked on this bare build: 191 bases by default, 267 now. Every base that is ranked by default stays ranked (`bases_no_longer_ranked` is empty). The 31
 bases that score without a rank have one unread implicit, and with no other modifier worn that one unit puts the coverage at 0. Among spears and swords:
@@ -51,16 +67,16 @@ raises another: the special timing and "not settled" rows were behind the cost a
 | Reason | Default | With `open_skills` |
 |---|---|---|
 | no direct hit tag | 340 | 340 |
-| missing weapon or unsupported requirement | 197 | 138 |
+| missing weapon or unsupported requirement | 197 | 137 |
 | missing payment components | 51 | 0 |
-| skill damage conversion refused | 46 | 37 |
-| the stat set deals no damage | 45 | 50 |
+| skill damage conversion refused | 46 | 36 |
+| the stat set deals no damage | 45 | 49 |
 | weapon base: no stats | 40 | 0 |
 | no resolved spell damage | 39 | 36 |
 | stat set part: no damage evidence | 23 | 21 |
 | unsupported cost type, unit or amount | 10 | 7 |
-| requires a manual gem without special timing or activation rules | 9 | 51 |
-| stat set part: invalid damage stats | 9 | 9 |
+| requires a manual gem without special timing or activation rules | 9 | 48 |
+| stat set part: invalid damage stats | 9 | 10 |
 | the skill consumes charges | 8 | 3 |
 | weapon or skill needs additional damage rules | 5 | 4 |
 | unresolved spell multiplier | 4 | 4 |
@@ -68,8 +84,8 @@ raises another: the special timing and "not settled" rows were behind the cost a
 | unresolved primary stat level | 3 | 3 |
 | unsupported cooldown profile | 3 | 0 |
 | channel duration is unresolved | 2 | 2 |
-| stat set part ignores damage stats | 2 | 4 |
-| skill is not settled | 0 | 123 |
+| stat set part ignores damage stats | 2 | 5 |
+| skill is not settled | 0 | 125 |
 | the client tables do not say which weapons this attack needs and hits with | 0 | 2 |
 | the stat set deals no hit damage | 0 | 5 |
 
@@ -97,6 +113,10 @@ the same dps for each.
 
 | Skill | Reason opened | Time of one use | dps |
 |---|---|---|---|
+| Charged Slash, two-handed sword | own attack speed +15% | 769 / 1.15 = 668.696 ms | 36.657 |
+| Earthrend, two-handed sword | own attack speed +10% | 769 / 1.1 = 699.091 ms | 16.236 |
+| Rolling Slam, first slam | later set of every use | 833 + 1000 = 1833 ms | 20.255 |
+| Unearth | needs no corpse | 950 ms, a spell | 177.342 |
 | Leap Slam | looks like a conversion | 833 + 650 + 500 (distance) = 1983 ms | 30.907 |
 | Thunderous Leap | cooldown group | 625 + 1100 = 1725 ms | 19.131 |
 | Tasalio's Charge | no cost | weapon time | 25.796 |
@@ -148,6 +168,12 @@ the stat for the scored skill, the triggered, minion and Dreamer's Wrath scores 
 
 - 340 skills without a hit of their own, and the attacks without a weapon requirement.
 - Shields, unarmed attacks, traps, off-hand weapons.
-- Channelled skills, repeated hits, steps of a combo and later stat sets (123 skills with a "not settled" part).
+- Channelled skills, repeated hits, steps of a combo and later stat sets (125 skills with a "not settled" part).
+- Later sets that hit after every use. What is missing:
+  - Earthquake, aftershock: how many of the 4 quakes a steady use keeps until the 4 s are over.
+  - Phantasmal Arrow, explosion: whether the arrow is still there after its 1.5 s when the next one is fired.
+  - Stormcaller Arrow, bolt: the same, and whether the bolt hits the target the arrow is in.
+  - Toxic Growth, burst: when a pustule bursts (15 s, or earlier by what), and how many of the 4 hit one target.
+  - Rolling Slam, second slam: its damage stat against Heavy Stunned enemies is refused as a conversion.
 - Costs in Life, Ward and Rage, and spells without resolved damage.
 - 15 crossbow bases with an implicit that is not read.

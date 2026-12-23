@@ -53,9 +53,11 @@ FRENZY, FRENZY_COUNT = "SkillConsumesFrenzyChargesOnUse", "per Frenzy Charge"
 FREE_CHARGES = "charges={} are the caller's assumption; the primary hit is scored, what the charges add to it is not"
 NO_HIT = "display_statset_no_hit_damage"
 CONDITION = "HasUsageCondition"  # the client type of a skill that can be used only in a state (Glory, Combo, charges, ...)
+CORPSE = "TargetsDestructibleCorpses"
+HITS_WITHOUT_CORPSE = frozenset({"UnearthPlayer"})  # its text: the spikes hit enemies, corpses only add Minions
 # Client types of a skill that name what a use needs. No input declares these, so the use is refused.
 NEEDS = {
-    "TargetsDestructibleCorpses": "it needs a corpse",
+    CORPSE: "it needs a corpse",
     "RequiresReadiedStance": "it needs Ready Stance",
     "ActiveBlock": "it hits only in answer to an enemy's hit",
 }
@@ -67,12 +69,14 @@ STATES = {"LightningWarpPlayer": _CULL, "VileDisruptionPlayer": _CULL, "PowerSip
           "BladeVortexPlayer": "it needs Impales on enemies", "MagneticSalvoPlayer": "it needs arrows or bolts of other skills",
           "AbyssalPactPlayer": "it needs a Minion", "BunkerbusterPlayer": "it needs a reviving Minion", "KnifeInTheDarkPlayer": "it needs a Shade",
           "LivingBombPlayer": _LATER, "AbyssalLivingBomb": _LATER}
-REPEATS = re.compile(r"_hit_interval_ms$|_hit_frequency_ms$")
+# The scored hit itself comes again while the use lasts. One hit per use is no lower bound: Solar Orb, Orb of Storms and Thunderstorm allow one
+# object at a time, which a cast replaces before its next hit is due.
+REPEATS = re.compile(r"_(hit|bolt|pulse)_(interval|frequency)_ms$")
 # Stats of a stat set that leave its hits or its use time open: {stat, or its start with a trailing *: why}.
 OPEN_ENDS = {
     "action_attack_or_cast_time_uses_animation_length": "its use time is the length of an animation",
-    "supplementary_stat_container_attack_speed_+%_final": "it is one step of a combo with its own attack speed",
     "statset_index_for_*": "the steps of its combo use different stat sets",
+    "is_ice_crystal_explosion": "its crystals explode only when they are damaged or pushed",
     "crossbow_skill_has_no_ammo": "it can be fired only while another skill lasts",
     "damage_per_bloodstone_lance_+%_final": "it needs Bloodstone Lances on the enemy",
     "shield_charge_base_movement_speed": "it lasts as long as it travels, and how often it hits is not traced",
@@ -80,7 +84,9 @@ OPEN_ENDS = {
     "eviscerate_number_of_flickers_per_frenzy_charges_consumed": "the hits its charges add are not traced",
 }
 # Stat sets after the first that one use certainly gives: {(skill, stat set): Frenzy Charges it needs}. The tables do not say when others hit.
-LATER_SETS = {("SpearThrowPlayer", 2): 1}
+# Rolling Slam: its first set deals no damage, the second is the first of the two slams of each use.
+LATER_SETS = {("SpearThrowPlayer", 2): 1, ("RollingSlamPlayer", 2): 0}
+OWN_SPEED = "supplementary_stat_container_attack_speed_+%_final"  # one more final multiplier of the attack speed, without a condition (0x270e500)
 # Stats the conversion catalog refuses by their name although the hit needs none of them.
 NOT_DAMAGE = frozenset({  # what they convert is no hit damage
     "active_skill_consume_enemy_fully_broken_armour_to_gain_hit_damage_stun_multiplier_+%", "exploit_debuff_attack_damage_to_convert_to_magnitude_%"})
@@ -208,6 +214,7 @@ class Open:
 
     def needs(self, skill, level, tags, charges, hand):
         """What a use of the skill needs that the request does not declare."""
+        tags = tags - {CORPSE} if skill in HITS_WITHOUT_CORPSE else tags
         why = [text for tag, text in NEEDS.items() if tag in tags] + ([STATES[skill]] if skill in STATES else [])
         if CONDITION in tags and not (charges is not None and self.value(skill, "active_skill_requires_X_frenzy_charges", level)):
             why.append("it can be used only in a state that is not declared (Glory, Combo or charges)")
@@ -229,7 +236,7 @@ class Open:
             need = LATER_SETS.get((skill, part))
             if need is None:
                 why.append(f"the client tables do not say when stat set {part} hits")
-            elif charges is None or charges.charges < need:
+            elif need and (charges is None or charges.charges < need):
                 why.append(f"stat set {part} needs {need} Frenzy Charge(s) consumed")
         if "crossbow_ammo_skill_passively_reloads_incrementally" in self.stats(self.ammo.get(skill), 1):
             why.append("its ammunition comes back bolt by bolt")
@@ -243,14 +250,19 @@ class Open:
         rest = [(s, why) for s, why in refused if s not in NOT_DAMAGE and s not in NOT_COUNTED]
         return rest, [(s, NOT_COUNTED[s]) for s, _ in refused if s in NOT_COUNTED]
 
-    def base_time_us(self, skill, level, weapon_us):
-        """The base time of an attack before speed (0x27110c0, 0x1d85fa0). A leap is timed at its longest distance, a Bear skill from the slower
-        of its two stances."""
+    def own_speed_pct(self, skill, part, level):
+        """The final attack speed multiplier of a stat set, as a percent."""
+        if OWN_SPEED not in self.stats(skill, part):
+            return 100
+        return 100 + (self.value(skill, OWN_SPEED, level, part) or self.value(skill, OWN_SPEED, level))
+
+    def base_time_us(self, skill, level):
+        """(the time that replaces the weapon's or 0, the time added to it) of an attack before speed (0x27110c0, 0x1d85fa0). A leap is timed
+        at its longest distance, a Bear skill from the slower of its two stances."""
         def v(stat):
             return self.value(skill, stat, level)
         stance = [v(f"bear_skills_additional_base_attack_time_when_performing_from_{s}_stance") for s in ("default", "standing")]
-        base = v("active_skill_base_attack_time_override") * 1000 or weapon_us
-        return base + 1000 * (max(stance) + v("skill_added_attack_time_by_distance_ms"))
+        return 1000 * v("active_skill_base_attack_time_override"), 1000 * (max(stance) + v("skill_added_attack_time_by_distance_ms"))
 
     def min_time_us(self, skill, level):
         """The shortest time of a use, after speed (0x2759d80)."""

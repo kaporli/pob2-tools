@@ -26,7 +26,8 @@ USE_STATS = frozenset({
     "skill_minimum_use_time_ms", "skill_added_attack_time_by_distance_ms", "active_skill_base_attack_time_override",
     "bear_skills_additional_base_attack_time_when_performing_from_default_stance",
     "bear_skills_additional_base_attack_time_when_performing_from_standing_stance",
-    "base_number_of_crossbow_bolts", "active_skill_reload_speed_+%_final", "active_skill_requires_X_frenzy_charges"})
+    "base_number_of_crossbow_bolts", "active_skill_reload_speed_+%_final", "active_skill_requires_X_frenzy_charges",
+    "supplementary_stat_container_attack_speed_+%_final"})
 _STATS = tuple(f"Stat{n}" for n in range(1, 9))
 TABLES = (("Stats", ("Id",)), ("ModFamily", ("Id",)), ("Mods", ("Id", "Families", "GrantedEffectsPerLevel") + _STATS),
           ("BaseItemTypes", ("Id", "Implicit_Mods")), ("WeaponTypes", ("BaseItemType", "ReloadTime")), ("ModGrantedSkills", ("Mod",)),

@@ -210,9 +210,9 @@
     "supports": 41
    },
    "by_status": {
-    "missing": 357,
+    "missing": 347,
     "modeled_declared": 11,
-    "partial": 339
+    "partial": 349
    },
    "examples": [
     "abyssal_wasting_infinite_duration",
@@ -234,7 +234,7 @@
     ],
     [
      "no engine reader for this skill stat",
-     133
+     123
     ]
    ],
    "unlocks_stats": 235,
@@ -1995,12 +1995,12 @@
     "conditional": 7,
     "gate": 0,
     "ignored": 0,
-    "missing": 5056,
+    "missing": 5046,
     "modeled": 1094,
     "modeled_declared": 173,
     "neutral": 0,
     "non_scoring": 507,
-    "partial": 744,
+    "partial": 754,
     "server_side": 4
    },
    "coverage": 0.144232,
@@ -2139,12 +2139,12 @@
       "conditional": 7,
       "gate": 0,
       "ignored": 0,
-      "missing": 1742,
+      "missing": 1734,
       "modeled": 692,
       "modeled_declared": 16,
       "neutral": 0,
       "non_scoring": 151,
-      "partial": 471,
+      "partial": 479,
       "server_side": 3
      },
      "coverage": 0.22453,
@@ -2224,12 +2224,12 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 339,
+      "missing": 337,
       "modeled": 128,
       "modeled_declared": 3,
       "neutral": 0,
       "non_scoring": 25,
-      "partial": 86,
+      "partial": 88,
       "server_side": 0
      },
      "coverage": 0.22031,
@@ -2671,12 +2671,12 @@
    "conditional": 179,
    "gate": 2,
    "ignored": 46,
-   "missing": 10149,
+   "missing": 10139,
    "modeled": 12539,
    "modeled_declared": 967,
    "neutral": 23,
    "non_scoring": 770,
-   "partial": 4131,
+   "partial": 4141,
    "server_side": 61
   },
   "coverage": 0.434371,
