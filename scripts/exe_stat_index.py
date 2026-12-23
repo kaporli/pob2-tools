@@ -6,6 +6,7 @@
     python scripts/exe_stat_index.py stat ID [...]    everything known about a stat (id, index or part of an id)
     python scripts/exe_stat_index.py func RVA [...]   what the function at (or containing) an RVA reads and registers
     python scripts/exe_stat_index.py calc RVA [...]   the stats a calculating function produces, with their inputs
+    python scripts/exe_stat_index.py column TABLE COLUMN [...]   functions that use the offsets of a list column of a data table
 
 The build decodes every function in `.pdata` (chained fragments merged) and every leaf function in the gaps, and follows constants
 through registers, conditional moves, joins and stack slots up to each call. A constant counts as a stat only when it reaches a
@@ -1220,6 +1221,30 @@ def coherence(ids, names):
     return sum(len(a & b) / len(a | b) for a, b in pairs) / len(pairs) if pairs else 0.0
 
 
+def record_step(ids, names):
+    """Numbers per record of a static list: 1 for a plain list, 2 to 4 when the stat stands first in a record with other fields."""
+    for k in (2, 3, 4):
+        first = ids[::k]
+        if len(first) >= 3 and len(set(first)) == len(first) and max(first) >= LOW_ID and coherence(first, names) >= coherence(ids, names) + 0.25:
+            return k
+    return 1
+
+
+def built_at_start(image, start, fillers, consts, refs, names):
+    """Stat ids that start-up code puts in the table at `start`: its numbers from LOW_ID up and those of the 16 byte constants it copies.
+
+    Only those with a related name among the others. Smaller ids are not told apart from the other fields and are left out.
+    """
+    top, ids = len(names), set()
+    for f in fillers:
+        ids |= {x for x in consts[f] if LOW_ID <= x < top}
+        for at in refs[f]:
+            if image.constant(at) and at != start:
+                ids |= {v for v in (image.u32(at + 4 * k) for k in range(4)) if v is not None and LOW_ID <= v < top}
+    ids = sorted(x for x in ids if any(coherence((x, y), names) >= 0.25 for y in ids - {x}))
+    return ids if len(ids) >= 3 else []
+
+
 STATUSES = ("derived", "read in code", "input only", "other code use", "data array only", "no reference found")
 
 
@@ -1243,10 +1268,11 @@ create table registrations(id integer primary key, stat integer, thunk integer, 
   effective integer, inputs_complete integer);
 create table inputs(reg integer, pos integer, stat integer);
 create table stat_parameters(func integer, arg text, role text, passes_to integer);
-create table arrays(rva integer, func integer, evidence text, coherence real, length integer);
+create table arrays(rva integer, func integer, evidence text, coherence real, length integer, step integer);
 create table array_items(rva integer, pos integer, stat integer);
 create table constants(stat integer, func integer, site integer, callee integer, arg text);
 create table unresolved(site integer, func integer, callee integer, reason text);
+create table skill_stats(input integer, output integer, skills integer);
 create view derived as select s.idx, s.id, r.calc, r.thunk, r.id as reg from registrations r join stats s on s.idx = r.stat
   where r.effective and r.calc != 0;
 """
@@ -1261,6 +1287,8 @@ create index const_stat on constants(stat);
 create index const_func on constants(func);
 create index items_stat on array_items(stat);
 create index frag_func on fragments(func);
+create index skill_in on skill_stats(input);
+create index skill_out on skill_stats(output);
 """
 ARG_NAMES = ("ecx", "edx", "r8d", "r9d", "arg5", "arg6")
 VIRTUAL_SITE = 0   # `via` of a read through vtable offset 0; another offset is stored negative
@@ -1299,7 +1327,7 @@ def analyse(image, events, rows, minimum=MIN_REGISTRATIONS):
         return ids
 
     stops = {r for e in events for r in e[8]}
-    arrays = {}
+    arrays, empty = {}, []
 
     def role(callee, q):
         k = (callee, q)
@@ -1333,9 +1361,11 @@ def analyse(image, events, rows, minimum=MIN_REGISTRATIONS):
                 start = payload[0]
                 ids = static_run(image, start, stops, top)
                 if ids:
-                    arrays[(start, func)] = ("read by index", ids)
+                    step = max(1, payload[2] // 4) if kind == "array" and payload[2] else record_step(ids, names)
+                    arrays[(start, func)] = ("read by index", ids[::step], step)
+                    refs.update((x, func, site, role(callee, q), "static array", via) for x in ids[::step])
                 else:
-                    out["unresolved"].append((site, func, via, "array or variable filled at run time"))
+                    empty.append((start, func, site, via, role(callee, q)))
             elif kind == "result":
                 ids = {x for x in results(payload[0]) if via > 0 or not virtual_noise(x)}
                 if ids and len(ids) <= 64:
@@ -1348,6 +1378,25 @@ def analyse(image, events, rows, minimum=MIN_REGISTRATIONS):
         for site, callee in e[10]:
             if (callee, 1) in known:
                 out["unresolved"].append((site, func, callee, "loaded at run time"))
+
+    # tables without data in the file: the ids are in the start-up code that fills them
+    starts = {a for a, *_ in empty}
+    initial = initialisers(image, {f for f, _ in reg_at.values()})
+    fillers = defaultdict(set)
+    own_refs, own_consts = {}, {}
+    for e in events:
+        if e[0] in initial and starts & set(e[8]):
+            own_refs[e[0]], own_consts[e[0]] = e[8], e[9]
+            for a in starts & set(e[8]):
+                fillers[a].add(e[0])
+    built = {a: built_at_start(image, a, f, own_consts, own_refs, names) for a, f in fillers.items()}
+    for start, func, site, via, ro in empty:
+        ids = built.get(start)
+        if ids:
+            arrays[(start, func)] = ("built at start-up", ids, None)
+            refs.update((x, func, site, ro, "table built at start-up", via) for x in ids)
+        else:
+            out["unresolved"].append((site, func, via, "array or variable filled at run time"))
     out["refs"] = sorted(refs)
 
     order = _init_order(image, {f for f, _ in reg_at.values()})
@@ -1375,14 +1424,15 @@ def analyse(image, events, rows, minimum=MIN_REGISTRATIONS):
         if start % 4 or s is None or s[0] not in (".rdata", ".data") or funcs <= thunks:
             continue
         ids = static_run(image, start, stops, top)
+        step = record_step(ids, names) if len(ids) >= 6 else 1
+        ids = ids[::step]
         if len(ids) >= 3 and len(set(ids)) >= 3 and max(ids) >= LOW_ID:
-            score = max(coherence(ids, names), coherence(ids[::2], names) if len(ids) >= 6 else 0)
-            if score >= 0.25:
+            if coherence(ids, names) >= 0.25:
                 for f in funcs - thunks:
-                    arrays.setdefault((start, f), ("related names only", ids))
+                    arrays.setdefault((start, f), ("related names only", ids, step))
     items = {}
-    for (start, func), (evidence, ids) in sorted(arrays.items()):
-        out["arrays"].append((start, func, evidence, round(coherence(ids, names), 3), len(ids)))
+    for (start, func), (evidence, ids, step) in sorted(arrays.items()):
+        out["arrays"].append((start, func, evidence, round(coherence(ids, names), 3), len(ids), step))
         items[start] = ids
     out["array_items"] = [(start, k, x) for start, ids in sorted(items.items()) for k, x in enumerate(ids)]
 
@@ -1425,6 +1475,23 @@ def analyse(image, events, rows, minimum=MIN_REGISTRATIONS):
     out["meta"] = [("getters", " ".join(map(hex, seeds["getters"]))), ("registrar", hex(registrar)),
                    ("list_search", " ".join(map(hex, finds))), ("virtual_getters", " ".join(map(hex, [0, *slots]))),
                    ("stat_rows", str(top - 1))]
+    return out
+
+
+def initialisers(image, thunks):
+    """Functions in the table of static initialisers: the run of code pointers that holds the registration thunks."""
+    _, va, vsize, raw, rsize = image.by_name[".rdata"]
+    blob = [v - image.base for v, in struct.iter_unpack("<Q", image.data[raw:raw + min(vsize, rsize) // 8 * 8])]
+    code = range(image.text[1], image.text[1] + image.text[2])
+    out = set()
+    for i in (i for i, v in enumerate(blob) if v in thunks):
+        if blob[i] in out:
+            continue
+        for step in (-1, 1):
+            k = i
+            while 0 <= k < len(blob) and blob[k] in code:
+                out.add(blob[k])
+                k += step
     return out
 
 
@@ -1503,6 +1570,68 @@ def shape_problems(tables):
     return out
 
 
+def skill_stats(folder):
+    """[(input, output, skills)] from ActiveSkills: for the skills of a row, the k-th of Input_Stats counts as the k-th of Output_Stats."""
+    path, out = folder / "ActiveSkills.jsonl", defaultdict(int)
+    if not path.is_file():
+        return []
+    for row in load_stats(path):
+        for a, b in zip(row["Input_Stats"] or (), row["Output_Stats"] or ()):
+            if a and b:
+                out[a["r"] + 1, b["r"] + 1] += 1
+    return [(*k, n) for k, n in sorted(out.items())]
+
+
+SIZES = {"string": 8, "foreignrow": 16, "row": 8, "enumrow": 4, "i32": 4, "u32": 4, "f32": 4, "i64": 8, "u64": 8, "i16": 2, "u16": 2, "bool": 1}
+
+
+def column_offsets(path):
+    """{column: (offset in a row, is a list)} of a dumped table. The client keeps the packed row of the file: a list is a count and an address."""
+    out, at = {}, 0
+    with open(path, encoding="utf-8") as f:
+        for c in json.loads(f.readline())["columns"]:
+            out[c["name"]] = (at, bool(c["array"]))
+            at += 16 if c["array"] else SIZES[c["type"]]
+    return out
+
+
+def uses_offsets(code, low, high):
+    """Whether decoded instructions read or take both offsets off one register other than the stack (a loop may keep the row in a second one)."""
+    seen = {low: set(), high: set()}
+    for _, _, name, ops in code:
+        m = re.search(r"\[(?!rbp|rsp|rip)([^\]]+) \+ (0x[0-9a-f]+|\d+)\]", ops)
+        if m and int(m[2], 0) in seen and "byte ptr" not in ops and "xmm" not in ops:
+            seen[int(m[2], 0)].add(m[1])
+    return bool(seen[low] and seen[high])
+
+
+def columns(args):
+    """Functions that use the count and the address of a list column. The offsets are not tied to the table: the hits have to be read."""
+    paths = default_paths(args.build)
+    image, decode, db = Image((args.exe or paths["exe"]).read_bytes()), decoder(), connect(args.db)
+    offsets = column_offsets((args.stats or paths["stats"]).with_name(f"{args.table}.jsonl"))
+    _, va, vsize, raw, rsize = image.text
+    text = image.data[raw:raw + min(vsize, rsize)]
+    parts = db.execute("select start, end, func from fragments order by start").fetchall()
+    starts = [p["start"] for p in parts]
+    for name in args.column:
+        at, is_list = offsets[name]
+        if not is_list:
+            raise SystemExit(f"{name} is not a list: one offset alone is too common to search for")
+        disp = rb"[\x40-\x7f][\x00-\xff]?" + re.escape(bytes([at])) if at < 0x80 else rb"[\x80-\xbf][\x00-\xff]?" + re.escape(at.to_bytes(4, "little"))
+        funcs = set()
+        for m in re.finditer(rb"(?=[\x8b\x8d\x39\x3b\x83\x03\x85\x63]" + disp + b")", text, re.S):
+            k = bisect.bisect_right(starts, va + m.start()) - 1
+            if k >= 0 and va + m.start() < parts[k]["end"]:
+                funcs.add(parts[k]["func"])
+        hits = []
+        for f in sorted(funcs):
+            code = [i for b, e in db.execute("select start, end from fragments where func=?", (f,)) for i in decode(b, image.read(b, e - b))]
+            if uses_offsets(code, at, at + 8):
+                hits.append(f)
+        print(f"{args.table}.{name}: offsets {at:#x} and {at + 8:#x} in {len(hits)} functions: {' '.join(map(hex, hits))}")
+
+
 def known_starts(path):
     """Function starts of the decompile, or None without it."""
     if not path.is_file():
@@ -1538,7 +1667,7 @@ def build(args):
         print(f"{len(leaves)} leaf functions, {leaf_source}")
         functions.update({b: [(b, e)] for b, e in leaves})
         rows = load_stats(stats)
-        own = Path(__file__).read_text(encoding="utf-8").split("# " + "-" * 64 + " analysis")[0]
+        own = Path(__file__).read_text(encoding="utf-8").split("# " + "-" * 64 + " analysis")[0].replace(__doc__, "")
         events = Spool(target.with_name("events.pickle"), {
             "executable": sha256(data), "stats table": sha256(stats.read_bytes()), "scan code": sha256(own.encode()),
             "list of functions": sha256(repr(sorted(functions.items())).encode())})
@@ -1549,6 +1678,7 @@ def build(args):
             events.write(scan(exe, functions, len(rows) + 1, args.jobs))
             print(f"scanned {len(functions)} functions in {time.time() - start:.0f} s")
         tables = analyse(image, events, rows)
+        tables["skill_stats"] = skill_stats(stats.parent)
     except (ValueError, OSError, struct.error) as e:
         raise SystemExit(f"no index built: {e}") from e
     meta = [("build", build), ("exe_sha256", sha256(data)), ("exe_size", str(len(data))), ("leaf_functions", leaf_source)]
@@ -1596,7 +1726,10 @@ def summary(db):
                       ("stats registered more than once", "select count(*) from (select 1 from registrations group by stat having count(*)>1)"),
                       ("derived stats", "select count(*) from derived"),
                       ("calculating functions", "select count(distinct calc) from derived"),
-                      ("getter calls with an index known only at run time", "select count(*) from unresolved")):
+                      ("getter calls with an index known only at run time", "select count(*) from unresolved"),
+                      ("stats read from a static array", "select count(distinct stat) from refs where form='static array'"),
+                      ("stats read from a table built at start-up", "select count(distinct stat) from refs where form='table built at start-up'"),
+                      ("stats that count as another one for some skills", "select count(distinct input) from skill_stats")):
         print(f"{db.execute(sql).fetchone()[0]:8} {text}")
 
 
@@ -1635,6 +1768,9 @@ def show_stat(db, key):
             print(f"  {x['role']} at {x['site']:#x} in {x['func']:#x} ({x['form']}, {via})")
         for a in db.execute("select a.* from arrays a join array_items t on t.rva=a.rva where t.stat=?", (i,)):
             print(f"  in the array at {a['rva']:#x} ({a['length']} stats, {a['evidence']}) used by {a['func']:#x}")
+        for x in db.execute("select * from skill_stats where input=? or output=? order by input, output", (i, i)):
+            text = f"counts as {label(db, x['output'])}" if x["input"] == i else f"takes in {label(db, x['input'])}"
+            print(f"  {text} for {x['skills']} skills (ActiveSkills table, not client code)")
         c = db.execute("select * from constants where stat=? order by func", (i,)).fetchall()
         for x in c[:20]:
             to = (f" passed to {x['callee']:#x} as {x['arg']}" if x["callee"] else
@@ -1765,11 +1901,16 @@ def main(argv=None):
     p.add_argument("--parts", type=int, default=6)
     v = sub.add_parser("validate")
     v.add_argument("--known", type=Path, default=Path(__file__).resolve().parents[1] / "docs/evidence/EXE-STAT-INDEX/known-readers.json")
+    c = sub.add_parser("column")
+    c.add_argument("table")
+    c.add_argument("column", nargs="+")
+    c.add_argument("--exe", type=Path)
+    c.add_argument("--stats", type=Path)
     for name in ("stat", "func", "calc"):
         sub.add_parser(name).add_argument("key", nargs="+")
     args = ap.parse_args(argv)
     args.db = args.db or default_paths(args.build)["db"]
-    run = {"build": build, "batches": batches, "validate": validate}.get(args.mode)
+    run = {"build": build, "batches": batches, "validate": validate, "column": columns}.get(args.mode)
     if run:
         return run(args)
     db = connect(args.db)
