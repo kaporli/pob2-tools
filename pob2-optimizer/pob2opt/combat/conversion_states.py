@@ -4,6 +4,7 @@
 * skill resource: "for Spells which cost Life", "per N Life Cost" (whole Life cost of a use, opt-in mana model) and "per N Runic Ward Cost"
   (`combat.ward`). The client divides the whole cost and drops the rest: trunc(life_cost / 3) (0x2661f10), trunc(life_cost / 20)
   (0x265fb30), trunc(ward_cost / 50) (0x2661670). A Spell costs Life when its Life cost, per use or per minute, is above 0 (0x265fb30).
+  The mana model moves a cost per minute to Life only when Life pays every cost; a share of it paid with Life is not read.
 * chill magnitude: "per N% Chill Magnitude on enemy": the elemental model's chill, its average magnitude times the share of time the enemy is
   Chilled, whole percent (a lower bound).
 * "against Electrocuted Enemies": the enemy state of the elemental model.
@@ -81,8 +82,9 @@ def needs_mana_model(info):
 
 
 def _life_cost(facts):
-    m = (facts.survival or {}).get("mana")
-    return None if not m else m.get("life_cost_per_use")
+    """(Life cost of a use or None, True when Life pays a cost per minute)."""
+    m = (facts.survival or {}).get("mana") or {}
+    return m.get("life_cost_per_use"), m.get("cost_resource") == "life" and m.get("cost_per_second", 0) > 0
 
 
 def derive(info, facts, rates):
@@ -101,12 +103,13 @@ def derive(info, facts, rates):
         if facts.ward is None:
             return None, "no source", {"count": 0, "note": "needs the condition keywords snapshot (/3) for the Ward rules"}
         cost = facts.ward["cost_per_use"]
-        return None, "sources", {"count": int(cost // per), "cost_per_use": cost, "note": "the skill's own Ward cost, no cost modifiers"}
-    cost = _life_cost(facts)
+        short = "; the maximum Ward does not cover it" if cost > facts.ward.get("maximum", cost) else ""
+        return None, "sources", {"count": int(cost // per), "cost_per_use": cost, "note": "the skill's own Ward cost, no cost modifiers" + short}
+    cost, drains = _life_cost(facts)
     if cost is None:
         why = {"note": "needs the mana model (ClientScorer(mana=True))"}
         return (None, "no source", {"count": 0, **why}) if per else (0.0, "no source", why)
     if per:
         return None, "sources", {"count": int(cost // per), "life_cost_per_use": cost}
-    ok = "Spell" in facts.tags and cost > 0
+    ok = "Spell" in facts.tags and (cost > 0 or drains)
     return (1.0 if ok else 0.0), "sources", {"life_cost_per_use": cost}

@@ -125,8 +125,8 @@ stat whose condition is now answered leaves "conditions and enemy states" for th
 | skill timing: cooldown, duration, speed, cost | #353 | 529 of 1244 (42.5%) | 529 of 1328 (39.8%) |
 | triggers and meta skills | #329 | 74 of 1160 (6.4%) | 74 of 1155 (6.4%) |
 
-On main d555512f, with everything merged since: overall modeled 12565 to 12577 of 28867, declared 967 to 1001, partial 4142 to 4148, conditional 179 to 139, missing
-10112 to 10100. The family goes from 413 of 615 to 394 of 428; the units that moved count for critical strikes (394 of 474), block (299 of 471), skill timing (533 of
+On main de345fc7, with everything merged since: overall modeled 12568 to 12577 of 28867, declared 973 to 1001, partial 4143 to 4148, conditional 179 to 139, missing
+10102 to 10100. The family goes from 413 of 615 to 394 of 428; the units that moved count for critical strikes (394 of 474), block (299 of 471), skill timing (533 of
 1330), damage taken (651 of 767) and the other owners named above.
 
 ### Live check of the conditions
@@ -155,7 +155,7 @@ Searched by stat id and index in the executable (scan and stat index) and in the
 
 ## Open
 
-As measured for the second part; on main d555512f 34 units of the family are not modeled.
+As measured for the second part; on main de345fc7 34 units of the family are not modeled.
 
 Missing in the family (8 units):
 * supports kept out by another unread stat (#379): Extraction, Uul-Netol's Embrace, Atalui's Bloodletting, Sandstorm, Fist of Kalguur, Sharpened Blades, Blazing Critical

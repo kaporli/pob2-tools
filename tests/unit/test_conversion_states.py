@@ -11,6 +11,7 @@ import coverage_map as cm  # noqa: E402
 import measure_conversion_digest as measure  # noqa: E402
 import test_condition_derivations as tcd  # noqa: E402
 import test_damage_matrix as tdm  # noqa: E402
+import test_elemental_ailments as tel  # noqa: E402
 from hit4_fixtures import damage, wear  # noqa: E402
 
 from pob2opt.catalog import damage_conversion as dc  # noqa: E402
@@ -18,6 +19,8 @@ from pob2opt.combat import condition_states, conditions as cond, conversion, con
 from pob2opt.combat import uptime as up  # noqa: E402
 
 KW = tcd.keywords()
+COLD = "active_skill_base_physical_damage_%_to_convert_to_cold"
+PER_CHILL = "non_skill_cold_damage_%_to_gain_as_fire_per_1%_chill_effect_on_enemy"
 WARD, ELECTROCUTE, READIED = (
     "non_skill_base_all_damage_%_to_gain_as_fire_while_missing_ward", "physical_damage_%_to_gain_as_lightning_vs_electrocuted",
     "non_skill_base_all_damage_%_to_gain_as_physical_if_used_from_readied")
@@ -101,6 +104,45 @@ def test_the_conditions_weight_the_score(monkeypatch):
     assert sc.score_uptime(build(102), tcd.bare(), up.Scenario(10)).weighted_dps == pytest.approx(off)
     held = sc.score_uptime(build(102), tcd.bare(), up.Scenario(10, declared={word: (0.5, "test")}))
     assert held.weighted_dps == pytest.approx(off * 1.15)
+
+
+def test_the_chill_of_the_builds_own_hit_weights_the_score(monkeypatch):
+    """From the elemental model to the weighted dps: magnitude, share of time and count are the ones of the hit."""
+    monkeypatch.setattr(tdm, "EXTRA", ((103, [(PER_CHILL, 1)]), (104, [(COLD, 100)])))
+    sc = tcd.cs.ClientScorer(tdm.engine(tdm.snap()), damage(True)[0], None, {}, F(0), uptime=tcd.tcu.snap())
+    monkeypatch.setattr(tel, "THRESHOLD", 60)  # 22.5 cold a hit: the smallest Chill needs a threshold of 75 or less
+    sc.conditions, sc.elemental = KW, tel.snap()
+    seen = []
+    real = sc._elemental
+    monkeypatch.setattr(sc, "_elemental", lambda *a: seen.append(real(*a)) or seen[-1])
+
+    def score(*nodes):
+        b = tcd.cs.Build(class_name="Ranger", level=50, skill="fire", skill_level=1, items=(wear("Weapon 1", "bow1"),), rewards=None, nodes=nodes,
+                         enemy_level=1)
+        return sc.score_uptime(b, tcd.bare(), up.Scenario(10))
+
+    word = "per 1% Chill Magnitude on enemy"
+    out = score(103, 104)
+    chill, c = seen[-1][3], tcd.conds(out)[word]
+    assert chill["applies"] and chill["magnitude_on_hit"] > 0
+    low, high = sorted((float(chill["magnitude_on_hit"]), float(chill["magnitude_on_crit"])))
+    assert low <= c["magnitude_pct"] <= high and c["count"] == int(c["uptime"] * c["magnitude_pct"] + 1e-9) > 0
+    assert out.weighted_dps > score(104).weighted_dps
+    dry = score(103)  # no cold damage
+    assert tcd.conds(dry)[word]["count"] == 0 and dry.weighted_dps == pytest.approx(score().weighted_dps)
+
+
+def test_a_cost_per_minute_paid_with_life_counts_and_one_paid_with_mana_does_not():
+    def uptime(resource, per_s):
+        mana = {"mana": {"life_cost_per_use": 0, "cost_resource": resource, "cost_per_second": per_s}}
+        return derive("for Spells which cost Life", cond.Facts(KW, tags=frozenset({"Spell"}), survival=mana))[1][0]
+    assert (uptime("life", 5.0), uptime("life", 0.0), uptime("mana", 5.0)) == (1.0, 0.0, 0.0)
+
+
+def test_a_ward_cost_above_the_maximum_is_named():
+    for top, named in ((0, True), (100, False)):
+        detail = derive("per 50 Runic Ward Cost", cond.Facts(KW, ward={"cost_per_use": 100, "maximum": top}))[1][2]
+        assert detail["count"] == 2 and ("does not cover" in detail["note"]) == named
 
 
 # ---------------------------------------------------------------- families and the digest measurement
