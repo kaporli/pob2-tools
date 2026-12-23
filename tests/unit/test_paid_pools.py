@@ -223,6 +223,24 @@ def test_a_cost_never_kills_by_itself(monkeypatch):
     assert got["recovery"]["timeline"]["died_at_s"] is None and got["recovery"]["timeline"]["life_left"] == 1
 
 
+@pytest.mark.parametrize("stat, value, life, shield, cost", [(PLUS_ES, 1000, 150, 4300, 30), (AS_LIFE, 100, 4250, 0, 3)])
+def test_the_ascendancy_rules_do_not_hide_a_cost_that_kills(monkeypatch, stat, value, life, shield, cost):
+    # 400 a second for 10.5 s take 4200 of 4450 (4250). The cost takes 630 Energy Shield or 63 Life beside them
+    from test_ascendancy import SNAP
+    seen = {}
+    for paying in (False, True):
+        for on in (False, True):
+            with monkeypatch.context() as m:
+                s = scorer(m, *(((stat, value),) if paying else ()), life=life, shield=shield, block=0)
+                if on:
+                    s.ascendancy = SNAP
+                got = s._score(TS.build(enemy_level=30), foe())
+            assert got.status == "scored" and ("ascendancy" in got.survival) is on
+            assert not paying or cost * float(got.rate) * 10.5 == (630 if shield else 63)
+            seen[paying, on] = got.survival["survives"]
+    assert seen == {(False, False): True, (False, True): True, (True, False): False, (True, True): False}
+
+
 @pytest.mark.parametrize("on", ["leech", "sustain"])
 def test_two_hands_pay_and_recover_once_per_cycle(on):
     engine_, costs = TS.attack_engine()

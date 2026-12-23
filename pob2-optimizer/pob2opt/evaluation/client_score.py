@@ -2169,9 +2169,11 @@ class ClientScorer:
             asc.describe(pools, hit, s)
         spend = (paid.life if paid is not None else 0.0) - build.extra_life_per_s
         lasts, floor = not s.dies_before, 1.0 if spend > 0 else None
-        if spend > 0 and lasts:  # #316: the Life spent over the window gone from the start; read below only beside the ascendancy rules
-            spent = int(spend * enemy.window_s)  # whole points
-            lasts = not incoming.survival(replace(pools, life=max(pools.life - spent, 1)), hit, enemy.window_s, rules=self.rules).dies_before
+        drawn = (paid.energy_shield if paid is not None else 0.0) - build.extra_energy_shield_per_s
+        if lasts and (spend > 0 or drawn > 0):  # #316: what is spent over the window gone from the start, read below only beside the ascendancy rules
+            gone = [int(max(x, 0.0) * enemy.window_s) for x in (spend, drawn)]  # whole points
+            less = replace(pools, life=max(pools.life - gone[0], 1), energy_shield=max(pools.energy_shield - gone[1], 0))
+            lasts = not incoming.survival(less, hit, enemy.window_s, rules=self.rules).dies_before
         survival = {"life": d["Life"], "energy_shield": d["EnergyShield"], "armour": d["Armour"],
                     "evasion": d["Evasion"], "resistances": resistances, "ehp": _sig(s.ehp), "hits": _sig(s.hits),
                     "total_hits": _sig(s.total_hits), "time_to_death": _sig(s.time_to_death), "survives": lasts,
