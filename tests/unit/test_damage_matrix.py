@@ -506,7 +506,7 @@ def test_every_role_has_a_consumer():
     for stat, leaves in dc.VOCAB.items():
         for leaf in leaves:
             hit = dm.Hit(frozenset(leaf.tags), leaf.weapon_skill[0] if leaf.weapon_skill else "", True, "Weapon 1", 50, frozenset(leaf.requires),
-                         {w: 1 for w in leaf.requires if modifiers.is_counted(w)})
+                         {w: 100 for w in leaf.requires if modifiers.is_counted(w)})
             got = dm.read([("item:Weapon 1:m", stat, 10)], hit)
             assert got.applied, stat
             enemy = Enemy(resistances=tuple((t, 40) for t in ("fire", "cold", "lightning", "chaos")))

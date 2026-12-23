@@ -101,7 +101,8 @@ sentence shape the grammar reads`, and so on).
 Each unit gets one family from an ordered table (`FAMILIES`, first match wins) of regular expressions over the stat id and the English
 description text of the stat. A unit of a skill with an unmodeled delivery or effect takes the family of that delivery. A conditional
 unit takes "conditions and enemy states" (the work is the condition). A keystone unit takes the family of its rule reason. Stats that
-match nothing are `other`. The grammar is a heuristic: read the sample in the evidence and fix a rule when a stat lands in the wrong
+match nothing are `other`. `REFILED` names the stats that only the words of "penetration and conversion" match by accident and the family that owns
+them. The grammar is a heuristic: read the sample in the evidence and fix a rule when a stat lands in the wrong
 family; the category numbers do not depend on it, only the grouping of the backlog.
 
 ## Backlog

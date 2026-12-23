@@ -1,0 +1,165 @@
+{
+ "rows": {
+  "Readied, half the uses": {
+   "community_reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "conditions": [
+    {
+     "basis": "declared",
+     "condition": "for Skills used while Readied",
+     "label": "declared",
+     "uptime": 0.5
+    }
+   ],
+   "ratio": 1.0071,
+   "reasons": []
+  },
+  "Readied, not declared": {
+   "community_reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "conditions": [
+    {
+     "basis": "no source",
+     "condition": "for Skills used while Readied",
+     "note": "Readied is a stance the player holds before the use: declare it (Scenario.declared)",
+     "uptime": 0.0
+    }
+   ],
+   "ratio": 1.0,
+   "reasons": []
+  },
+  "chill magnitude": {
+   "community_reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "conditions": [
+    {
+     "basis": "no source",
+     "condition": "per 1% Chill Magnitude on enemy",
+     "count": 0,
+     "note": "chill smaller than the minimum is ignored"
+    }
+   ],
+   "ratio": 1.0,
+   "reasons": []
+  },
+  "chill magnitude, level 10 enemy": {
+   "community_reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "conditions": [
+    {
+     "basis": "sources",
+     "condition": "per 1% Chill Magnitude on enemy",
+     "count": 50,
+     "magnitude_pct": 50.0,
+     "note": "average magnitude times the share of time Chilled, whole percent",
+     "uptime": 1.0
+    }
+   ],
+   "ratio": 1.3276,
+   "reasons": []
+  },
+  "chill magnitude, no cold damage": {
+   "community_reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "conditions": [
+    {
+     "basis": "no source",
+     "condition": "per 1% Chill Magnitude on enemy",
+     "count": 0,
+     "note": "no cold damage"
+    }
+   ],
+   "ratio": 1.0,
+   "reasons": []
+  },
+  "electrocuted": {
+   "community_reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "conditions": [
+    {
+     "basis": "no source",
+     "condition": "against Electrocuted Enemies",
+     "note": "no lightning damage allowed to build Electrocution",
+     "uptime": 0.0
+    }
+   ],
+   "ratio": 1.0,
+   "reasons": []
+  },
+  "missing Ward": {
+   "community_reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "conditions": [
+    {
+     "basis": "sources",
+     "condition": "while missing Runic Ward",
+     "maximum_ward": 200,
+     "note": "missing after a spend until it regenerates, and after a fatal hit",
+     "uptime": 0.33310128378
+    }
+   ],
+   "ratio": 1.091,
+   "reasons": []
+  },
+  "missing Ward, no Ward": {
+   "community_reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "conditions": [
+    {
+     "basis": "sources",
+     "condition": "while missing Runic Ward",
+     "note": "no Runic Ward: the build has no maximum Ward, so it is never full, low or missing",
+     "uptime": 0.0
+    }
+   ],
+   "ratio": 1.0,
+   "reasons": []
+  },
+  "per 3 Life cost": {
+   "community_reasons": [
+    "coverage 0.0000 below threshold 0.9000"
+   ],
+   "conditions": [
+    {
+     "basis": "sources",
+     "condition": "per 3 Life Cost",
+     "count": 0,
+     "life_cost_per_use": 0
+    }
+   ],
+   "ratio": 1.0,
+   "reasons": []
+  },
+  "per 3 Life cost, Spells cost Life": {
+   "community_reasons": [
+    "coverage 0.3333 below threshold 0.9000",
+    "coverage 0.5000 below threshold 0.9000"
+   ],
+   "conditions": [
+    {
+     "basis": "sources",
+     "condition": "per 3 Life Cost",
+     "count": 27,
+     "life_cost_per_use": 81
+    }
+   ],
+   "ratio": 1.27,
+   "reasons": []
+  }
+ },
+ "snapshots": {
+  "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
+  "conditions": "19b5090ca82f21d4b37c4233ec79114c228f6d47c6bc9034cd19ce144e9cc9f5",
+  "damage_conversion": "59f5472b192f1205de9c03231d82d930a04b0352e37b7091b2594714142625f4",
+  "elemental": "dbbd7761d2ac8690c933dd171c7fdda83445ff525809cc4f20f18d68ae971118",
+  "uptime": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f"
+ }
+}

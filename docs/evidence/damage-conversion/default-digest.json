@@ -1,0 +1,54 @@
+{
+ "cases": 70,
+ "conversion_rows": [
+  [
+   [
+    "SkillPhysicalDamageConvertToCold",
+    80
+   ]
+  ],
+  [
+   [
+    "SkillPhysicalDamageConvertToLightning",
+    80
+   ]
+  ]
+ ],
+ "convert_and_gain": [],
+ "digest": "cdcf70147649642d66773b6749ca41c5430710f19572cf6f9bdd2f78d0c62ce5",
+ "exit": 0,
+ "gain_rows": [],
+ "over_100": [],
+ "variants": {
+  "32-bit scaling": {
+   "cases": {},
+   "digest": "cdcf70147649642d66773b6749ca41c5430710f19572cf6f9bdd2f78d0c62ce5",
+   "exit": 0,
+   "same": true
+  },
+  "all": {
+   "cases": {},
+   "digest": "cdcf70147649642d66773b6749ca41c5430710f19572cf6f9bdd2f78d0c62ce5",
+   "exit": 0,
+   "same": true
+  },
+  "default, rebuilt": {
+   "cases": {},
+   "digest": "cdcf70147649642d66773b6749ca41c5430710f19572cf6f9bdd2f78d0c62ce5",
+   "exit": 0,
+   "same": true
+  },
+  "gain from the unconverted base": {
+   "cases": {},
+   "digest": "cdcf70147649642d66773b6749ca41c5430710f19572cf6f9bdd2f78d0c62ce5",
+   "exit": 0,
+   "same": true
+  },
+  "share lost": {
+   "cases": {},
+   "digest": "cdcf70147649642d66773b6749ca41c5430710f19572cf6f9bdd2f78d0c62ce5",
+   "exit": 0,
+   "same": true
+  }
+ }
+}
