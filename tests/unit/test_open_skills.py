@@ -373,8 +373,8 @@ def test_a_stat_set_that_shows_no_hit_damage_is_refused_only_when_opened():
 
 def test_a_use_stat_counts_for_the_skill_whose_score_reads_it():
     least, bolts, own = "skill_minimum_use_time_ms", "base_number_of_crossbow_bolts", OWN_SPEED
-    row = {"before": {"1": {"scored": []}, "2": {"hit: x": []}}, "after": "as before"}
-    no = {"before": {"1": {"hit: x": []}}, "after": "as before"}
+    row = {"before": {"1": {"scored": []}, "2": {"hit: x": []}}, "after": "as before", "role": "primary"}
+    no = {"before": {"1": {"hit: x": []}}, "after": "as before", "role": "primary"}
     got = claims({"a": {**row, "use": {least: [1], own: [1, 2]}}, "b": {**no, "use": {least: [1]}}, "load": {**no, "use": {bolts: [1]}, "loads": ["a"]},
                   "empty": {**no, "use": {bolts: [1]}, "loads": ["b"]}, "later": {**row, "use": {own: [2]}}})
     assert {k: {s: c[0] for s, c in v.items()} for k, v in got.items()} == {"a": {least: "partial", own: "modeled"}, "load": {bolts: "modeled"}}
@@ -382,6 +382,28 @@ def test_a_use_stat_counts_for_the_skill_whose_score_reads_it():
     assert set(claims({"a": {**steps, "steps": [1, 1, 2]}})["a"]) == {STEP2, LAST}  # the third of three steps is the last one
     assert set(claims({"a": {**steps, "steps": [1, 1, 1, 2]}})["a"]) == {STEP2, catalog.STEP_STATS[1], LAST}
     assert not claims({"a": steps, "b": {**steps, **no, "steps": [1, 2]}})
+
+
+def test_a_claim_of_a_shot_names_the_second_opt_in_and_one_of_a_skill_no_player_gets_is_dropped():
+    bolts, own, need = "base_number_of_crossbow_bolts", OWN_SPEED, "active_skill_requires_X_frenzy_charges"
+    row = {"before": {"1": {"scored": []}}, "after": "as before", "role": "primary"}
+    shot = {**row, "role": "additional"}  # an additional effect of its gem: only the links2 snapshots hold it
+    load = {"before": {"1": {"hit: x": []}}, "after": "as before", "role": "primary", "use": {bolts: [1], "active_skill_reload_speed_+%_final": [1]}, "loads": ["shot"]}
+    got = claims({"shot": shot, "load": load, "both": {**load, "loads": ["shot", "main"]}, "main": row,
+                  "gone": {**row, "use": {own: [1]}, "out": "unused"}, "own": {**shot, "use": {own: [1]}}, "wind": {**row, "use": {need: [1]}}})
+    assert set(got) == {"load", "both", "own", "wind"}
+    assert {c[0] for c in got["load"].values()} == {"partial"} == {got["own"][own][0]} and all("links2" in c[2] for c in got["load"].values())
+    assert {c[0] for c in got["both"].values()} == {"modeled"}
+    assert got["wind"][need][0] == "partial" and "does not change" in got["wind"][need][2]  # it only gates the use
+
+
+def test_every_shot_of_the_census_is_an_additional_effect():
+    skills = json.loads((ROOT / "docs/evidence/OPEN-SKILLS/census.json").read_text(encoding="utf-8"))["skills"]
+    got = claims(skills)
+    assert not [e for e in got if "out" in skills[e]]
+    kinds = {e: {c[0] for c in got[e].values()} for e in got if "loads" in skills[e]}
+    assert len(kinds) > 9 and kinds.pop("UnloadAmmoPlayer") == {"modeled"}  # it loads the basic shot, a main effect
+    assert all(k == {"partial"} for k in kinds.values())
 
 
 def mod(mid, family, stat=None, granted=()):
@@ -571,23 +593,59 @@ def test_a_charge_that_changes_no_hit_is_not_asked_for(monkeypatch):
     assert "charge method" in score(opened(tags=("ConsumesCharges",))).reasons[0]
 
 
-def pulsing(monkeypatch, every=300, most=2, lasts=2000):
+def pulsing(monkeypatch, every=300, most=2, lasts=2000, **kw):
     monkeypatch.setitem(catalog.PULSES, "fire", ("x_hit_interval_ms", "x_most"))
-    return opened(stats=("x_hit_interval_ms",), values=values(x_hit_interval_ms=every, x_most=most, **{catalog.DURATION: lasts}))
+    return opened(stats=("x_hit_interval_ms",), **kw, values=values(x_hit_interval_ms=every, x_most=most, **{catalog.DURATION: lasts}))
 
 
-def test_a_placed_object_hits_after_each_interval_and_is_replaced_when_the_oldest_ends(monkeypatch):
-    # 2000 // 300 = 6 hits a use, 2 objects at once: one use a second.
+def test_a_placed_object_hits_after_each_interval_and_is_replaced_after_its_last_hit(monkeypatch):
+    # 2000 // 300 = 6 hits a use, the last after 1.8 s, 2 objects at once: one use every 0.9 s.
     s = score(pulsing(monkeypatch))
-    assert s.average_hit == PLAIN.average_hit and s.rate == 1 and s.dps == PLAIN.damage * 6
+    assert s.average_hit == PLAIN.average_hit and s.rate == F(10, 9) and s.dps == PLAIN.damage * 6 * F(10, 9)
     assert score(pulsing(monkeypatch, lasts=2099)).damage == s.damage  # no part of a hit
     assert score(pulsing(monkeypatch, lasts=300, most=9)).rate == PLAIN.rate  # never faster than it can be used
-    for bad in ({"every": 0}, {"every": -5}, {"most": 0}, {"lasts": 299}, {"lasts": 0}):
-        assert "no interval, no limit or no duration" in score(pulsing(monkeypatch, **bad)).reasons[0]
+    for bad in ({"every": 0}, {"every": -5}, {"most": 0}):
+        assert "no interval or no limit" in score(pulsing(monkeypatch, **bad)).reasons[0]
+    for short in (299, 0, -5):
+        assert "ends before its first hit" in score(pulsing(monkeypatch, lasts=short)).reasons[0]
     by_limit = [score(pulsing(monkeypatch, most=n)).dps for n in (1, 2, 3, 9)]
     assert by_limit == sorted(by_limit)
     monkeypatch.undo()
     assert "hits again" in score(opened(stats=("x_hit_interval_ms",))).reasons[0]
+
+
+def with_stats(s, *stats, **kw):
+    return s.score(replace(build(items=(wear("Weapon 1", "bow1"),)), extra_stats=tuple(("t", st, v) for st, v in stats), **kw), bare())
+
+
+def test_the_wait_for_the_hits_of_an_object_is_no_use_time(monkeypatch):
+    s, probe, plain = pulsing(monkeypatch), {}, {}
+    s._score(build(items=(wear("Weapon 1", "bow1"),)), bare(), probe)
+    off(s)._score(build(items=(wear("Weapon 1", "bow1"),)), bare(), plain)
+    assert probe["bound"].duration_us == plain["bound"].duration_us and probe["bound"].wait_us == 900_000 and plain["bound"].wait_us == 0
+
+
+def test_duration_modifiers_set_the_hits_and_the_life_of_an_object(monkeypatch):
+    s, name = pulsing(monkeypatch), "skill_effect_duration_+%"
+    longer = with_stats(s, (name, 50))
+    assert longer.damage == PLAIN.damage * 10 and longer.rate == F(2, 3)  # 3 s: ten hits, the next use after 1.5 s
+    assert longer.gaps["object"]["lasts_ms"] == 3000 and longer.gaps["object"]["read"] == [["t", name, 50]]
+    assert with_stats(s, (name, -50)).damage == PLAIN.damage * 3
+    assert "ends before its first hit" in with_stats(s, (name, -90)).reasons[0]
+    final = with_stats(s, ("support_reduced_duration_skill_effect_duration_+%_final", -50))
+    assert final.damage == PLAIN.damage * 3
+    got = [with_stats(s, (name, v)) for v in range(-84, 200, 7)]
+    assert all(a.dps <= b.dps and a.rate >= b.rate for a, b in zip(got, got[1:]))  # never less damage, never more uses to pay
+    tribute = ("skill_effect_duration_+%_per_10_tribute", 5)
+    assert with_stats(s, tribute).gaps["object"]["unread"] == [["t", *tribute]]  # no count of Tribute is declared
+    monkeypatch.undo()
+    assert "object" not in with_stats(opened(), (name, 50)).gaps
+
+
+def test_the_next_object_of_a_totem_is_not_timed(monkeypatch):
+    assert score(pulsing(monkeypatch)).status == "scored"
+    s = score(pulsing(monkeypatch, tags=("UsedByTotem",)))
+    assert s.status == "refused" and "when a totem uses it again" in s.reasons[0]
 
 
 def test_the_duration_is_read_only_of_a_skill_whose_hits_follow_it(monkeypatch):
@@ -595,7 +653,7 @@ def test_the_duration_is_read_only_of_a_skill_whose_hits_follow_it(monkeypatch):
     assert Open(snapshot(stats)).gaps("fire", 1)["unread"] == sorted(stats)
     monkeypatch.setitem(catalog.PULSES, "fire", ("a", "b"))
     assert Open(snapshot(stats)).gaps("fire", 1)["unread"] == ["some_skill_stat"]
-    row = {"before": {"1": {"scored": []}}, "after": "as before", "use": {catalog.DURATION: [1]}}
+    row = {"before": {"1": {"scored": []}}, "after": "as before", "use": {catalog.DURATION: [1]}, "role": "primary"}
     assert not claims({"a": row})
 
 

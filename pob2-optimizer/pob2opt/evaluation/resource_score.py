@@ -173,7 +173,11 @@ class _Run:
 
     def use_time(self, build, score):
         """Seconds of one use without its cooldown."""
-        return 1 / self.score(replace(build, recovery_pct=NO_COOLDOWN)).rate if score.rate else None
+        probe = {}
+        rate = self.score(replace(build, recovery_pct=NO_COOLDOWN), probe).rate if score.rate else None
+        if rate and getattr(probe.get("bound"), "wait_us", 0):  # a placed object (#391): the wait for its hits is no use time
+            return Fraction(probe["bound"].duration_us, 10 ** 6)
+        return 1 / rate if rate else None
 
     # -- event rates
 

@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
-from . import minions, support_families
+from . import minion_own, minions, support_families
 from .modifiers import rnd
 
 READER = "evaluation/minion_score.py (opt-in minion score, ClientScorer.score_minions)"
@@ -37,7 +37,7 @@ COUNTS = frozenset({"tribute", "devotion", "rage", "recent_attack_crits", "maxim
 
 @dataclass(frozen=True)
 class Read:
-    """field: the sum the value adds to. scope: "map" (the client's MinionStats row, with its minion types), "companion", "zombie", "any"
+    """field: the sum the value adds to. scope: "map" (the client's MinionStats row, with its minion types), "companion", "zombie", "spectre", "any"
     (the client text names every minion), "shade". per: (fact, divisor): the value counts once for every whole `divisor` of the fact.
     need: the declared state it asks for."""
 
@@ -59,6 +59,7 @@ def _r(*a, **k):
 
 READS = {
     # increased damage: one additive pool (virtual_minion_damage_+%, RVA 0x2782470)
+    "base_spectre_maximum_life_+%": _r("life_inc", "spectre"),  # added to spectre_maximum_life_+% (0x2715d40)
     "minion_damage_+%_if_enemy_hit_recently": _r("damage_inc", "any", need=HIT),
     "minion_damage_+%_while_affected_by_a_herald": _r("damage_inc", "any", need=HERALD),
     "minion_damage_+%_if_have_used_a_minion_skill_recently": _r("damage_inc", "any", need=SKILL_USED),
@@ -234,6 +235,8 @@ SKILL = {
     "active_skill_minion_damage_taken_+%_final": ("taken_final", None),
     "minion_elemental_resistance_30%": ("resist_elemental", 30),
     "skill_shade_base_maximum_life": ("shade_base_life", None),
+    # what the skill says of its minion's life and level, read by `evaluation.minion_score` through `minion_own`
+    **{k: (field, minion_own.SKILL_STATS) for k, field in minion_own.SKILL_STATS.items()},
 }
 ALWAYS_HIT = "not read: the client's intrinsic minion stats say minions always hit, so accuracy changes no result"
 AREA = "not read: the minion score has one target, so the area of a minion's hit changes no result"
@@ -245,8 +248,6 @@ COMMAND_FLAG = "a rule of how the command is carried out (targeting, interruptio
 PARTIAL = {k: YOU_TOO for k in ("you_and_allies_in_presence_attack_speed_+%", "you_and_allies_in_presence_cast_speed_+%",
                                 "you_and_allies_in_presence_cooldown_speed_+%",
                                 "you_and_allies_in_presence_chaos_damage_resistance_%")}
-SPECTRE = "read into the life factor; a spectre is any monster of the client and the minion snapshot holds only player summoned varieties"
-PARTIAL.update({k: SPECTRE for k in ("spectre_maximum_life_+%", "spectre_maximum_life_+")})
 GOLEM = ("golem_damage_+%_per_active_golem_type", "golem_damage_+%_if_summoned_in_past_8_seconds", "golem_maximum_life_+%",
          "golem_life_regeneration_per_minute_%", "golem_attack_and_cast_speed_+%", "golem_physical_damage_reduction_rating",
          "golem_cooldown_recovery_+%", "golems_larger_aggro_radius")
@@ -260,7 +261,6 @@ NOT_READ = {
                              "minion_movement_speed_+%_per_50_dex", "minion_movement_speed_+%_if_crit_recently",
                              "active_skill_minion_movement_velocity_+%_final")},
     "harvester_minion_resummon_speed_+%_final": "applies to the minion Sacrifice kills, which another skill makes; the score has one minion skill",
-    "base_spectre_maximum_life_+%": "a spectre is any monster of the client; the minion snapshot holds only player summoned varieties",
     **{k: "no skill of the client summons a golem (no skill has the GolemMinion type)" for k in GOLEM},
     "base_number_of_spectres_allowed": "the client's MinionType row of spectres names no limit stat and no spectre skill sets the base this adds to",
     **{k: FLAG for k in ("is_resummoning_minion", "base_deal_no_damage", "display_statset_no_hit_damage", "skill_is_command")},
@@ -321,6 +321,8 @@ def _applies(scope, stat, data, rows, minion_type, skill):
         return undead(skill)
     if scope == "zombie":
         return minion_type == "ZombieMinion"
+    if scope == "spectre":
+        return minion_type == "SpectreMinion"
     found = rows.get(stat) or rows.get(minions.VIRTUAL.get(stat, "virtual_" + stat))
     if found is None:
         raise ValueError(f"{stat}: the client's minion stat map has no row for it")
@@ -428,6 +430,9 @@ def read(data, model, skill, rows, supports=(), facts=None, conditions=frozenset
         if stat not in SKILL:
             continue
         field, kind = SKILL[stat]
+        if kind is minion_own.SKILL_STATS:
+            consumed.append((f"skill:{skill.id}", stat, value))
+            continue
         if kind in ("strength", "dexterity"):
             if value <= 0:
                 raise ValueError(f"{stat}: expected a positive divisor")

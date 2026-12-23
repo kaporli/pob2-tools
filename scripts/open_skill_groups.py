@@ -97,6 +97,9 @@ def main(argv=None):
     data, old = read(args.cache / "collection.json"), read(args.before)
     census, kinds, moving = read(cm.OPEN_SKILLS), read(cm.SKILL_KINDS), read(cm.MOVING_SKILLS)
     types, stats = {s["id"]: s["types"] for s in data["skills"]}, {s["id"]: s["stats"] for s in data["skills"]}
+    for skill, row in old["skills"].items():  # which skills a player can get is no change of a score: the recorded census says it for both
+        row.pop("out", None)
+        row.update({k: v for k, v in census["skills"].get(skill, {}).items() if k == "out"})
     was = groups(old, types)
     now = {s for g in groups(census, types).values() for s in g}
     opened = sorted({s for g in was.values() for s in g} - now)

@@ -114,8 +114,16 @@ primary set without damage. The sum was read in the executable and not checked i
 ### Hits of a placed object
 
 Solar Orb (0x1eae030) and Batwing Brume (0x1f221c0) hit first after one interval and then after each one while they last. No speed changes the
-interval (0x27f9f60). A use gives `duration // interval` hits. A limit says how many last at once, and a new one replaces the oldest, so
-the skill is used every `duration / limit`: more uses replace an object and add no hit. Base duration only.
+interval (0x27f9f60). A use gives `duration // interval` hits. A limit says how many last at once, and a new one ends the oldest, so the player
+waits for the last hit of that one: one use every `hits x interval / limit`, or slower when the cast or a cooldown takes longer.
+
+- The wait is no use time (`TimedBinding.wait_us`): the action is the cast alone, and in `score_movement` the player walks during the rest.
+- The duration is the calculated one: the rows of the build and, in `score_supported`, of the supports by the shared rule of `combat.curses.skill_duration`.
+  More duration gives more hits for each cast and the same dps, so it saves Mana and casts. An object that ends before its first hit is refused.
+- `Score.gaps["object"]` holds the life, the hits, the rows read, and the rows not read: duration per a count that no input declares, and stats
+  that raise the limit (0x27fa350, 0x27629c0).
+- A support that repeats the use is refused: its objects count toward the limit.
+- A totem is refused: when it uses the skill again, which replaces the object, is not traced. Of the two skills only Solar Orb fits one (Spell Totem).
 
 ### What refuses a use (`skill is not settled`)
 
@@ -166,6 +174,7 @@ A later stat set has the stats of the primary set without its `IgnoredStats`, an
 - A leap is timed at its longest distance and a bear skill from its slower stance. Both take the longer time.
 - The reload is a share of every shot, as in a long fight. A short fight that ends before the last bolt is faster.
 - Both storms of Batwing Brume hit the target.
+- The player uses a placed object again right after its last hit.
 - One use of a shot, a grenade, a step of a combo or a thrown spear is one hit on one target. More projectiles, splits, explosions of later stat sets and grounds are left out.
 - The time to take a form is left out: it is spent once.
 - Extra damage in a state (Twister on elemental ground, Electrocuting Arrow on a target with its debuff) is left out and is an unread `skill:<id>` unit.

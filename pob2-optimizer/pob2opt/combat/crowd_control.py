@@ -239,6 +239,21 @@ def pin(snapshot, inp, got, scenario, hit, crit, crit_p, land, melee):
     return out
 
 
+def suffered(snapshot, got, inp, rage, survival, totals, damage, hit_rate, evade_pct, melee, window, extra=0):
+    """(increase of the "recently" stats, the `stun.taken` result) of the enemy's hits on the player. got: `read`; inp: `stun.read_stats` without
+    THRESHOLD; survival: {"life", "energy_shield"}; damage: {type: damage of a landing hit}; extra: more percent of Stun Threshold (#372)."""
+    flat = sum((got["threshold"][s] * Fraction(next((totals[k] for k in ATTRIBUTE_KEYS[a] if k in totals), 0))
+                for s, a in PER_ATTRIBUTE.items()), Fraction(0))
+    fixed = (got["threshold"][FULL_LIFE] + got["threshold"][CHANNELLING] + got["threshold"][PER_RAGE] * rage + got["shape_threshold"] + extra)
+    still = inp.cannot_light_stun or got["no_stun"]
+
+    def solve(increase):
+        return stun.taken(snapshot, _copy(inp, threshold_inc=inp.threshold_inc + fixed + increase, threshold_add=inp.threshold_add + flat,
+                                          cannot_light_stun=still), survival["life"], survival["energy_shield"], damage,
+                          hit_rate, evade_pct, melee, totals.get("Mana", 0) if got["mana_threshold"] else None)
+    return recent(solve, got, Fraction(hit_rate) * (1 - Fraction(evade_pct) / 100), window)
+
+
 def score(scorer, build, enemy, scenario):
     """`ClientScorer.score_stun` by the client's functions: a `StunScore` with the rule suffix `+stun+control`."""
     from ..evaluation import client_score as cs
@@ -298,17 +313,8 @@ def score(scorer, build, enemy, scenario):
         ehit = probe2["enemy_hit"]
         landing = incoming.taken_per_hit(pools, ehit, rules=scorer.rules)
         enemy_melee = scenario.enemy_melee if scenario.enemy_melee is not None else getattr(ehit, "source", "") == "strike"
-        totals = probe2.get("totals", {})
-        flat = sum((got["threshold"][s] * Fraction(next((totals[k] for k in ATTRIBUTE_KEYS[a] if k in totals), 0))
-                    for s, a in PER_ATTRIBUTE.items()), Fraction(0))
-        fixed = (got["threshold"][FULL_LIFE] + got["threshold"][CHANNELLING] + got["threshold"][PER_RAGE] * scenario.rage + got["shape_threshold"])
-        still = inp.cannot_light_stun or got["no_stun"]
-
-        def solve(increase):
-            return stun.taken(snap, _copy(inp, threshold_inc=inp.threshold_inc + fixed + increase, threshold_add=inp.threshold_add + flat,
-                                          cannot_light_stun=still), base.survival["life"], base.survival["energy_shield"], landing.taken,
-                              ehit.hit_rate, landing.evade_chance, enemy_melee, totals.get("Mana", 0) if got["mana_threshold"] else None)
-        extra, taken = recent(solve, got, Fraction(ehit.hit_rate) * (1 - Fraction(landing.evade_chance) / 100), window)
+        extra, taken = suffered(snap, got, inp, scenario.rage, base.survival, probe2.get("totals", {}), landing.taken, ehit.hit_rate,
+                                landing.evade_chance, enemy_melee, window)
     except ValueError as exc:
         return refused(str(exc))
     taken["threshold_increase_recent"] = extra

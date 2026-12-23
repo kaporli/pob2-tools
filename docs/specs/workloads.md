@@ -14,7 +14,7 @@ Client data, from two pinned captures (Steam build 27491293, evidence in `docs/e
 
 * `catalog.monster_stats/1` (`896307cb...e723`): the level row's life, armour, evasion, accuracy and damage.
 * `catalog.monster_varieties/1` (`ae7841af...229d`, new, `catalog/monster_varieties.py`): `MonsterVarieties` `LifeMultiplier`, `DamageMultiplier`, `AttackSpeed`
-  and `BossHealthBar`, and through `MonsterTypes.MonsterResistances` the `MonsterResistances` rows (four elements, five tier columns). Variety display names are not kept.
+  and `BossHealthBar`, and through `MonsterTypes.MonsterResistances` the `MonsterResistances` rows (four elements, four tiers and the level list of the fourth). Variety display names are not kept.
 * The crit bonus of monsters from `Monster.ot` (`catalog.client_constants`) through `enemy_presets`; the radius unit (ten units a metre) from the geometry spec.
 
 Each workload pins one client variety row (index and id) and carries the rule that selects it. Target life = level life x variety `LifeMultiplier` x the stated rarity percent. One hit = level damage
@@ -36,7 +36,7 @@ Still assumptions, because the client files read do not state them:
 * Rarity (superseded for new runs by #318, see client-values.md: the client's rarity multipliers are Mods rows and `WorkloadDef.with_rarity` applies them; this set keeps its pinned text): no rarity life or damage multiplier is read. The pinned schema lists `MagicMonsterLifeScalingPerLevel`, `RareMonsterLifeScalingPerLevel` and `AtlasUberMonsterLifeScalingPerLevel`, but those files are not in the installed
   client (the read fails). `MonsterVarieties` has no rarity column, `DefaultMonsterStats` none, and `Rarity` is the item table. Rarity may come through `Mods` rows, which were not traced.
   So `rarity_life_pct` is 100 (the variety's own multiplier) with 150 and 300 as alternatives.
-* The resistance tier column (the files give five columns and no meaning; baseline the fourth, which is 15 and 30 for minor and major, alternatives 3 and 1). Eight cells (fourth and fifth column of the Minor and Major rows) hold four values; the first is read.
+* The resistance tier column (the files give four tiers and no meaning, and a fifth column that is the level list of the fourth; baseline the fourth, which is 15 and 30 for minor and major, alternatives 3 and 1). Eight cells (fourth and fifth column of the Minor and Major rows) hold four values; the first is read.
 * Damage effectiveness of the monster's attack (attack percent, baseline 100), the type split of one hit, the attack time scale (Mods not traced), the boss's second (slam) stream, invulnerability windows (relative to arrival, turned into absolute
   route-clock windows), layout counts and spacing, route length and speed (`Pathfinding.base_speed` 37 has no stated unit), the hit horizon and the thresholds. The choice of monster level is an assumption; its stats are client values.
 * Not applied: the type's `Armour`, `Evasion` and `DamageSpread` (units not stated), variety `Mods`.

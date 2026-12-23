@@ -79,6 +79,7 @@
   "ChannelledSandScourPlayer": "",
   "ChaosSpearTriggerChaosSurgePlayer": "",
   "ChargeRegulationPlayer": "",
+  "ChargedArcBoltsPlayer": "",
   "ChargedSlashPlayer": "main skill",
   "ChargedStaffPlayer": "",
   "ChargedflameReservationPlayer": "",
@@ -3245,7 +3246,6 @@
   "BladeDancePlayer": "the client marks its item unused",
   "BladeNovaPlayer": "the client marks its item unused",
   "ChaosInfuserPlayer": "the client marks its item unused",
-  "ChargedArcBoltsPlayer": "the client marks its item unused",
   "ClawRakePlayer": "the client marks its item unused",
   "ComboKnifeThrowPlayer": "the client marks its item unused",
   "CorruptedBoilPlayer": "the client marks its item unused",
@@ -4903,7 +4903,7 @@
     "main skill": 150,
     "open skill": 37
    },
-   "gems": 651,
+   "gems": 652,
    "scored": 205
   },
   "attack_skill_gem_level_+": {
@@ -4912,7 +4912,7 @@
     "main skill": 94,
     "open skill": 37
    },
-   "gems": 300,
+   "gems": 301,
    "scored": 141
   },
   "aura_skill_gem_level_+": {
@@ -4965,7 +4965,7 @@
     "main skill": 150,
     "open skill": 37
    },
-   "gems": 651,
+   "gems": 652,
    "scored": 205
   },
   "corrupted_spell_skill_gem_level_+": {
@@ -5007,7 +5007,7 @@
     "main skill": 67,
     "open skill": 17
    },
-   "gems": 243,
+   "gems": 244,
    "scored": 92
   },
   "elemental_weakness_gem_level_+": {
@@ -5075,7 +5075,7 @@
     "main skill": 22,
     "open skill": 7
    },
-   "gems": 89,
+   "gems": 90,
    "scored": 31
   },
   "lightning_spell_skill_gem_level_+": {
@@ -5151,7 +5151,7 @@
     "main skill": 42,
     "open skill": 13
    },
-   "gems": 122,
+   "gems": 123,
    "scored": 61
   },
   "raise_spectre_gem_level_+": {
@@ -5220,7 +5220,7 @@
     "main skill": 150,
     "open skill": 37
    },
-   "gems": 651,
+   "gems": 652,
    "scored": 205
   },
   "supported_active_skill_gem_level_+_if_no_other_supports": {
@@ -5230,7 +5230,7 @@
     "main skill": 150,
     "open skill": 37
    },
-   "gems": 651,
+   "gems": 652,
    "scored": 205
   },
   "supported_active_skill_gem_level_+_if_one_other_support": {
@@ -5240,7 +5240,7 @@
     "main skill": 150,
     "open skill": 37
    },
-   "gems": 651,
+   "gems": 652,
    "scored": 205
   },
   "supported_active_skill_gem_level_+_if_two_other_supports": {
@@ -5250,7 +5250,7 @@
     "main skill": 150,
     "open skill": 37
    },
-   "gems": 651,
+   "gems": 652,
    "scored": 205
   },
   "supported_aura_skill_gem_level_+": {
@@ -5304,7 +5304,7 @@
     "main skill": 22,
     "open skill": 7
    },
-   "gems": 89,
+   "gems": 90,
    "scored": 31
   },
   "supported_minion_skill_gem_level_+": {
@@ -5523,6 +5523,7 @@
   "ChannelledSandScourPlayer": "gems: hit: the skill consumes charges: pass an explicit charge method (charges=ChargeMethod(...))",
   "ChaosSpearTriggerChaosSurgePlayer": "gems: hit: missing weapon or unsupported requirement",
   "ChargeRegulationPlayer": "no stat set deals damage",
+  "ChargedArcBoltsPlayer": "gems: hit: missing weapon or unsupported requirement",
   "ChargedStaffPlayer": "gems: hit: no direct hit tag",
   "ChargedflameReservationPlayer": "no stat set deals damage",
   "ChayulaCloneBodySwapPlayer": "gems: hit: missing payment components",

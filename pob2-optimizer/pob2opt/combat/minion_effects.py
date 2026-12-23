@@ -15,7 +15,6 @@ from dataclasses import dataclass
 from ..catalog.minion_effects import spell_part
 
 COMMANDABLE, OFFSET, ANIMATION = "is_commandable_skill", "command_minion_skill_index_offset", "action_attack_or_cast_time_uses_animation_length"
-TANKINESS = "combined_life_+%_instead_applies_%_to_monster_difficulty_tankiness_+%"
 # Used once per use of a damaging skill of the player, at most once per cooldown (client text of SummonFireDjinnPlayer).
 WITH_PLAYER = frozenset({"FlameSliceFireDjinn"})
 # ms: the end of the last event of the animation, a lower bound of its length (scripts/minion_animation_ends.py). An attack with ANIMATION lasts as

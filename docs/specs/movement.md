@@ -13,7 +13,8 @@ A route: the target of a stop dies, the next one is `leg_units` away.
 * Fight time: life / community dps, times the damage rate the slows leave. A charge or leap that lands hits takes their damage off the life first; each hit after the first adds one
   attack time to the leg.
 * Time moving apart: `fight_units` is a distance that has to be covered during the fight (to dodge, to follow). What the player covers
-  while using the skill counts; the rest is walked and deals no damage. Default 0.
+  while using the skill counts; the rest is walked and deals no damage. Default 0. Between two uses of a skill that places an object
+  (`docs/specs/open-skills.md`) the player walks, also when the skill cannot be used while moving.
 
 The penalty multipliers of the Mobility and Deliberation supports are read from `Build.supports` and, as the hit model refuses those two,
 from the scenario's declared supports.

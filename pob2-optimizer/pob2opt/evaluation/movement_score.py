@@ -247,6 +247,7 @@ class _Run:
         self.snap, self.build, self.sc, self.community, self.probe, self.life = scorer.movement, build, sc, community, probe, life
         self.penalty, self.weights, self.by_leg = sum(v for _, _, v in worn), weights, by_leg
         self.hands = hands  # (seconds of the action, seconds until the next use) of each hand, unslowed
+        self.places = getattr(probe.get("bound"), "wait_us", 0) > 0
         self.damage, self.before, self.after, self.landed = damage, before, after, dict(landed)
         self.leap, self.hit_rate, self.extras = leap, float(enemy.hit.hit_rate), tuple(self._extras())
         self.recently = float(scorer.uptime["recently_seconds"])
@@ -298,8 +299,9 @@ class _Run:
                                               for lasts, period in self.hands]))
         out = {"rate_factor": sum(part * cycle / sum(every for _, every in used) for part, _, used in uses),
                "use_s": sum(lasts for lasts, _ in self.hands) / len(self.hands), "period_s": cycle / len(self.hands)}
-        if not moves:
-            return {**out, "usable_while_moving": False, "average_multiplier": 0.0}
+        if not moves:  # between two uses that place an object (#391) the player walks. A cooldown still counts as standing
+            free = sum(part * speed * sum(every - lasts for lasts, every in used) / sum(every for _, every in used) for part, speed, used in uses)
+            return {**out, "usable_while_moving": False, "average_multiplier": free if self.places else 0.0}
         declared = [(e, 1) for e in self.sc.uptime.supports if e not in {e for e, _ in build.supports}]
         support = [v for _, v in sorted((catalog.SUPPORT_PENALTY.index(s), v) for effect, level in (*build.supports, *declared)
                                         for s, v in catalog.stats_at(snap, effect, level)[0].items() if s in catalog.SUPPORT_PENALTY)]

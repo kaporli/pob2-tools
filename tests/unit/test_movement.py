@@ -868,3 +868,27 @@ def test_a_moving_stat_is_partial_until_every_skill_with_it_is_scored():
     second = model.moving_skills(skills, {"a", "b"}, {"b"})
     assert second == ("every part scored for 2 of the 2 skills with these stats, 1 of them only with the open skills snapshot (open_skills)", False)
     assert model.claims(every)[penalty][0] == "modeled_declared" and not model.moving_skills(skills, None)[1]
+
+
+def test_the_player_walks_between_two_uses_that_place_an_object(monkeypatch):
+    from pob2opt.catalog import open_skills
+    monkeypatch.setitem(open_skills.PULSES, "fire", ("x_hit_interval_ms", "x_most"))
+    way = replace(ROUTE, fight_units=100_000, uptime=uptime.Scenario())
+    still = {**SNAP, "effects": {k: v for k, v in SNAP["effects"].items() if k != "fire"}}
+
+    def of(lasts):
+        s = scorer(still)
+        s.open_skills = s.replay.open_skills = Open(tos.snapshot(stats=("x_hit_interval_ms",), values=tos.values(
+            x_hit_interval_ms=1000, x_most=1, **{open_skills.DURATION: lasts})))
+        return s.score_movement(build(), profile(), way)
+    plain = scorer(still).score_movement(build(), profile(), way).action
+    for lasts in (5000, 20_000):
+        got = of(lasts).action
+        assert got["use_s"] == plain["use_s"] and got["period_s"] == lasts / 1000
+        assert not got["usable_while_moving"] and got["average_multiplier"] == pytest.approx(1 - plain["use_s"] / (lasts / 1000))
+    assert plain["average_multiplier"] == 0
+    assert of(20_000).dps > of(5000).dps  # fewer casts, more of the way is covered during the fight
+    moving = scorer()
+    moving.open_skills = moving.replay.open_skills = Open(tos.snapshot(stats=("x_hit_interval_ms",), values=tos.values(
+        x_hit_interval_ms=1000, x_most=1, **{open_skills.DURATION: 5000})))
+    assert moving.score_movement(build(), profile(), way).action["use_s"] == plain["use_s"]  # one that can be used while moving

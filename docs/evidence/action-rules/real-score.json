@@ -305,7 +305,7 @@
     "WhirlwindLancePlayer"
    ],
    "refusals": {
-    "hit: missing weapon or unsupported requirement": 35,
+    "hit: missing weapon or unsupported requirement": 36,
     "hit: requires a manual gem without special timing or activation rules": 2,
     "hit: the skill consumes charges: pass an explicit charge method (charges=ChargeMethod(...))": 1
    },
@@ -346,7 +346,7 @@
     "WeaponGrantedChaosboltPlayer",
     "WhirlingBladesPlayer"
    ],
-   "skills": 82
+   "skills": 83
   },
   "ThrowsTrap": {
    "open": [],
@@ -440,7 +440,7 @@
     "WyvernRendPlayer"
    ],
    "refusals": {
-    "hit: missing weapon or unsupported requirement": 113,
+    "hit: missing weapon or unsupported requirement": 114,
     "hit: no direct hit tag": 256,
     "hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)": 23
    },
@@ -585,7 +585,7 @@
     "WhirlingAssaultPlayer",
     "WhirlingBladesPlayer"
    ],
-   "skills": 618
+   "skills": 619
   },
   "projectile spell": {
    "open": [],
@@ -1441,7 +1441,6 @@
    "BladeDancePlayer",
    "BladeNovaPlayer",
    "ChaosInfuserPlayer",
-   "ChargedArcBoltsPlayer",
    "ClawRakePlayer",
    "ComboKnifeThrowPlayer",
    "CorruptedBoilPlayer",
@@ -1456,6 +1455,7 @@
    "KnifeInTheDarkPlayer",
    "LeapingAxeCatchPlayer",
    "LightningTendrilsPlayer",
+   "MaelstromOfBladesTriggeredPlayer",
    "MetaArcaneArcheryPlayer",
    "MetaDarkInvocationPlayer",
    "MetaRangedAttackOnFreezePlayer",
@@ -1484,11 +1484,17 @@
    "SummonBloodboundFodderPlayer",
    "SummonBloodboundTankPlayer",
    "SummonMetaTotemBallistaPlayer",
+   "SupportTriggeredSavageSnare",
    "SwordLeapSlashPlayer",
    "SwordLungePlayer",
    "TreeWhipPlayer",
    "TriggeredCausticCloudPlayer",
+   "TriggeredSupportFromTheGraveIceFragmentPlayer",
+   "TriggeredSupportTotemicAegisPlayer",
+   "TriggeredTitanicArrowsPlayer",
+   "TriggeredViridisFangPlayer",
    "TripleSlashPlayer",
+   "ViridisWrathEntanglePlayer",
    "ViridisWrathPlayer",
    "WindBladeAttackPlayer",
    "WitchHunterMarkPlayer",

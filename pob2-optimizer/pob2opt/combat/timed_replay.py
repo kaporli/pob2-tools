@@ -33,6 +33,7 @@ class TimedRequest:
     cooldown: tuple = ()  # #379, opt-in: (ms, stored uses) a support gives to a skill without a cooldown
     min_us: int = 0  # #391, opt-in: the shortest time of a use, after speed
     extra_us: int = 0  # #391, opt-in: time each use adds that speed does not divide (its share of a crossbow reload)
+    lasts_ms: int | None = None  # #391, opt-in: how long the object of the use lasts (`open_skills.Open.lasts`); None is the skill's base
 
 
 @dataclass(frozen=True)
@@ -42,6 +43,7 @@ class TimedBinding(Binding):
     stored_uses: int = 1
     charge_use: object = None  # combat.charges.ChargeUse when a charge method applied; duration_us then covers every strike
     strikes: int = 1
+    wait_us: int = 0  # #391, opt-in: the shortest time between two uses that place an object; the player is free meanwhile
 
 
 @dataclass(frozen=True)
@@ -238,18 +240,18 @@ class TimedReplay:
             amount, rate = request.action_timing.cost(cost.amount, cost.rate_per_minute, request.cost_mult, pct)
         damage, before = a.damage, a.before_mitigation
         strikes = 1 if use is None else use.strikes
-        pulses = None if opened is None else opened.pulses(a.skill, request.level)
+        pulses, wait = None if opened is None else opened.pulses(a.skill, request.level, request.lasts_ms), 0
         if pulses is not None:
-            strikes, duration = pulses[0], max(duration, pulses[1])
+            strikes, wait = pulses
         if use is not None:
             duration = use.duration_us(duration)
         damage = damage * strikes
         before = None if before is None else before * strikes
-        bound = replace(a, duration_us=duration, cooldown_us=cooldown, stored_uses=uses,
+        bound = replace(a, duration_us=duration, cooldown_us=max(cooldown, wait), stored_uses=1 if wait > cooldown else uses,
                         cost=amount, mana_per_minute=rate or 0, damage=damage, before_mitigation=before)
         return bound, TimedBinding(a.skill, request.level, cost.level_row, amount,
                                    rate, duration, cooldown, uses,
-                                   None if use is None else use.as_dict(), strikes)
+                                   None if use is None else use.as_dict(), strikes, wait)
 
     def open_facts(self, skill, level):
         """(the cost row or why there is none, the cooldown group) of a skill level, as the opt-in of #391 needs them."""

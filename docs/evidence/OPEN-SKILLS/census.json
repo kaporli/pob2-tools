@@ -25,36 +25,36 @@
   "stat_sets_scored": 196,
   "skills": {
    "no direct hit tag": {
-    "count": 340,
+    "count": 339,
     "owners": {
      "engine/curses": 13,
      "engine/deployables2": 26,
      "engine/minions2": 93,
      "engine/resources": 9,
-     "engine/triggers3": 73,
+     "engine/triggers3": 72,
      "open": 126
     }
    },
    "missing weapon or unsupported requirement": {
-    "count": 186,
+    "count": 183,
     "owners": {
      "engine/curses": 2,
      "engine/deployables2": 24,
      "engine/minions2": 1,
      "engine/resources": 1,
-     "engine/triggers3": 91,
-     "open": 67
+     "engine/triggers3": 87,
+     "open": 68
     },
     "requirements": {
-     "None": 87,
+     "None": 85,
      "Crossbow": 28,
      "Talisman": 18,
      "Any Martial Weapon and Unarmed": 9,
      "Trap": 8,
      "Non-Talisman Melee Weapon": 7,
      "Any Martial Weapon": 6,
-     "Any ArmouredShield": 6,
      "Unarmed": 5,
+     "Any ArmouredShield": 5,
      "Any Shield or ThrownShield": 2,
      "Non-Talisman Martial Weapon": 2,
      "Dagger and Parrying Offhand": 1,
@@ -86,10 +86,10 @@
     }
    },
    "no resolved spell damage": {
-    "count": 39,
+    "count": 38,
     "owners": {
      "engine/curses": 1,
-     "engine/deployables2": 4,
+     "engine/deployables2": 3,
      "engine/triggers3": 23,
      "open": 11
     }
@@ -134,19 +134,19 @@
      "open": 6
     }
    },
-   "unresolved spell multiplier": {
-    "count": 4,
-    "owners": {
-     "engine/deployables2": 1,
-     "engine/triggers3": 3
-    }
-   },
    "unresolved primary stat level": {
     "count": 3,
     "owners": {
      "engine/minions2": 1,
      "engine/triggers3": 1,
      "open": 1
+    }
+   },
+   "unresolved spell multiplier": {
+    "count": 3,
+    "owners": {
+     "engine/deployables2": 1,
+     "engine/triggers3": 2
     }
    },
    "unsupported cooldown profile": {
@@ -246,31 +246,31 @@
   "stat_sets_scored": 191,
   "skills": {
    "no direct hit tag": {
-    "count": 340,
+    "count": 339,
     "owners": {
      "engine/curses": 13,
      "engine/deployables2": 26,
      "engine/minions2": 93,
      "engine/resources": 9,
-     "engine/triggers3": 73,
+     "engine/triggers3": 72,
      "open": 126
     }
    },
    "missing weapon or unsupported requirement": {
-    "count": 124,
+    "count": 121,
     "owners": {
      "engine/deployables2": 23,
-     "engine/triggers3": 81,
-     "open": 20
+     "engine/triggers3": 77,
+     "open": 21
     },
     "requirements": {
-     "None": 83,
+     "None": 81,
      "Any Martial Weapon and Unarmed": 9,
      "Non-Talisman Melee Weapon": 7,
      "Trap": 7,
      "Unarmed": 5,
-     "Any ArmouredShield": 3,
      "Crossbow": 2,
+     "Any ArmouredShield": 2,
      "Any Shield or ThrownShield": 2,
      "Non-Talisman Martial Weapon": 2,
      "Any Shield": 1,
@@ -308,10 +308,10 @@
     }
    },
    "no resolved spell damage": {
-    "count": 36,
+    "count": 35,
     "owners": {
      "engine/curses": 2,
-     "engine/deployables2": 5,
+     "engine/deployables2": 4,
      "engine/triggers3": 21,
      "open": 8
     }
@@ -342,19 +342,19 @@
      "open": 1
     }
    },
-   "unresolved spell multiplier": {
-    "count": 4,
-    "owners": {
-     "engine/deployables2": 1,
-     "engine/triggers3": 3
-    }
-   },
    "unresolved primary stat level": {
     "count": 3,
     "owners": {
      "engine/minions2": 1,
      "engine/triggers3": 1,
      "open": 1
+    }
+   },
+   "unresolved spell multiplier": {
+    "count": 3,
+    "owners": {
+     "engine/deployables2": 1,
+     "engine/triggers3": 2
     }
    },
    "channel duration is unresolved": {
@@ -452,10 +452,10 @@
    ]
   }
  },
- "total_skills": 901,
+ "total_skills": 895,
  "total_bases": 456,
  "left_out": {
-  "skills": 64,
+  "skills": 70,
   "scored": [
    "BearLandslidePlayer",
    "BladeDancePlayer",
@@ -585,13 +585,13 @@
  "blocked_by": [
   [
    "no direct hit tag",
-   340,
-   340
+   339,
+   339
   ],
   [
    "missing weapon or unsupported requirement",
-   197,
-   124
+   194,
+   121
   ],
   [
    "missing payment components",
@@ -615,12 +615,12 @@
   ],
   [
    "no resolved spell damage",
-   39,
-   36
+   38,
+   35
   ],
   [
    "stat set part: no damage evidence",
-   23,
+   22,
    3
   ],
   [
@@ -649,17 +649,17 @@
    8
   ],
   [
-   "unresolved spell multiplier",
-   4,
-   4
-  ],
-  [
    "stat set part: no stat level",
    3,
    2
   ],
   [
    "unresolved primary stat level",
+   3,
+   3
+  ],
+  [
+   "unresolved spell multiplier",
    3,
    3
   ],
@@ -681,7 +681,7 @@
   [
    "skill is not settled",
    0,
-   121
+   120
   ],
   [
    "the client tables do not say which weapons this attack needs and hits with",
@@ -699,7 +699,7 @@
   "persistent buff: what it grants while reserved": 91,
   "timed buff: what it grants and its uptime": 32,
   "meta gem: the hit of the skills it triggers": 31,
-  "triggered part: the skill that triggers it": 25,
+  "triggered part: the skill that triggers it": 24,
   "empowerment: the skills it empowers and how often": 19,
   "curse: its debuff on the enemy": 10,
   "totem: the hit of the skill it deploys": 9,
@@ -835,7 +835,7 @@
 "ChaosInfuserPlayer": {"level": 20, "granted_by": "gem", "role": "primary", "requirement": null, "out": "the client marks its item unused", "before": {"1": {"hit: no direct hit tag": []}}, "after": "as before", "unread": {}, "owner": "", "needs": "persistent buff: what it grants while reserved", "layers": ["Build.buffs: 0 rows, not read: chaos_infuser_base_remnant_duration_ms, chaos_infuser_defilement_chaos_damage_per_minute, chaos_infuser_defilement_duration_ms"]},
 "ChaosSpearTriggerChaosSurgePlayer": {"level": 20, "granted_by": "item", "role": "primary", "requirement": null, "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3"},
 "ChargeRegulationPlayer": {"level": 20, "granted_by": "gem", "role": "primary", "requirement": null, "before": {"1": {"hit: no direct hit tag": []}}, "after": "as before", "unread": {}, "owner": "", "needs": "persistent buff: what it grants while reserved", "layers": ["Build.buffs: 0 rows, not read: charge_mastery_armour_evasion_energy_shield_+%_final_with_endurance_charges, charge_mastery_crit_chance_+%_with_power_charges, charge_mastery_skill_speed_+%_with_frenzy_charges, consume_frenzy_power_and_endurance_charge_every_x_ms"]},
-"ChargedArcBoltsPlayer": {"level": 20, "granted_by": "gem", "role": "primary", "requirement": null, "out": "the client marks its item unused", "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": ""},
+"ChargedArcBoltsPlayer": {"level": 20, "granted_by": "gem", "role": "primary", "requirement": null, "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": ""},
 "ChargedSlashPlayer": {"level": 20, "granted_by": "gem", "role": "primary", "requirement": "Any Sword", "before": {"1": {"hit: mod[1996]: no stats": ["One Hand Sword"], "scored": ["Two Hand Sword"]}, "2": {"hit: mod[1996]: no stats": ["One Hand Sword"], "scored": ["Two Hand Sword"]}, "3": {"hit: mod[1996]: no stats": ["One Hand Sword"], "scored": ["Two Hand Sword"]}}, "after": {"1": {"scored": ["One Hand Sword", "Two Hand Sword"]}, "2": {"hit: skill is not settled: the client tables do not say when stat set 2 hits": ["One Hand Sword", "Two Hand Sword"]}, "3": {"hit: skill is not settled: the client tables do not say when stat set 3 hits": ["One Hand Sword", "Two Hand Sword"]}}, "unread": {"1": ["active_skill_damage_+%_final_while_dual_wielding", "active_skill_shock_chance_+%_final", "base_skill_show_average_damage_instead_of_dps", "display_skill_hits_with_both_weapons_when_dual_wielding", "is_source_of_chaining_lightning_damage", "melee_conditional_step_distance", "melee_range_+", "precise_cursor_targeting_uses_contact_point_height_offset"]}, "use": {"supplementary_stat_container_attack_speed_+%_final": [1, 2]}, "owner": ""},
 "ChargedStaffPlayer": {"level": 20, "granted_by": "gem", "role": "primary", "requirement": "Quarterstaff", "before": {"1": {"hit: no direct hit tag": ["Warstaff"]}}, "after": "as before", "unread": {}, "owner": "", "needs": "timed buff: what it grants and its uptime", "layers": ["Build.buffs: 0 rows, not read: active_skill_requires_X_power_charges, charged_staff_attack_maximum_added_lightning_damage_per_stack, charged_staff_attack_minimum_added_lightning_damage_per_stack, charged_staff_buff_duration_per_stack_ms"]},
 "ChargedStaffShockwavePlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": "Quarterstaff", "before": {"1": {"hit: missing payment components": ["Warstaff"]}}, "after": {"1": {"hit: requires a manual gem without special timing or activation rules": ["Warstaff"]}}, "unread": {}, "owner": ""},
@@ -1148,7 +1148,7 @@
 "LivingLightningZapSpell": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: missing payment components": []}}, "after": {"1": {"hit: requires a manual gem without special timing or activation rules": []}}, "unread": {}, "owner": "engine/triggers3"},
 "LivingLightningZapSpellTwo": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: missing payment components": []}}, "after": {"1": {"hit: requires a manual gem without special timing or activation rules": []}}, "unread": {}, "owner": "engine/triggers3"},
 "LunarAssaultPlayer": {"level": 20, "granted_by": "gem", "role": "primary", "requirement": "Talisman", "before": {"1": {"hit: missing weapon or unsupported requirement": ["Talisman"]}}, "after": {"1": {"scored": ["Talisman"]}}, "unread": {"1": ["active_skill_chill_effect_+%_final", "active_skill_hit_damage_freeze_multiplier_+%_final", "melee_conditional_step_distance"]}, "owner": ""},
-"MaelstromOfBladesTriggeredPlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: no direct hit tag": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3", "needs": "triggered part: the skill that triggers it"},
+"MaelstromOfBladesTriggeredPlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "out": "the client marks its item unused", "before": {"1": {"hit: no direct hit tag": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3", "needs": "triggered part: the skill that triggers it"},
 "MagmaBarrierPlayer": {"level": 20, "granted_by": "gem", "role": "primary", "requirement": "Any Shield", "before": {"1": {"hit: no direct hit tag": []}}, "after": "as before", "unread": {}, "owner": "", "needs": "persistent buff: what it grants while reserved", "layers": ["Build.buffs: 0 rows, not read: base_cooldown_modifiable_repeat_interval_ms, skill_igneous_shield_grants_block_chance_+%"]},
 "MagmaSprayPlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": "Any Shield", "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3"},
 "MagneticSalvoPlayer": {"level": 20, "granted_by": "gem", "role": "primary", "requirement": "Bow", "before": {"1": {"scored": ["Bow"]}, "2": {"scored": ["Bow"]}}, "after": {"1": {"hit: skill is not settled: it needs arrows or bolts of other skills": ["Bow"]}, "2": {"hit: skill is not settled: it needs arrows or bolts of other skills; the client tables do not say when stat set 2 hits": ["Bow"]}}, "unread": {}, "owner": ""},
@@ -1457,7 +1457,7 @@
 "SunderPlayer": {"level": 20, "granted_by": "gem", "role": "primary", "requirement": "Any Mace", "before": {"1": {"scored": ["One Hand Mace", "Two Hand Mace"]}, "2": {"scored": ["One Hand Mace", "Two Hand Mace"]}}, "after": {"1": {"scored": ["One Hand Mace", "Two Hand Mace"]}, "2": {"hit: skill is not settled: the client tables do not say when stat set 2 hits": ["One Hand Mace", "Two Hand Mace"]}}, "unread": {"1": ["active_skill_area_of_effect_radius_+%_final", "active_skill_base_area_of_effect_radius", "active_skill_damage_+%_final_while_dual_wielding", "attack_maximum_action_distance_+", "base_skill_show_average_damage_instead_of_dps", "cannot_break_armour", "cascade_aftershock_angle_offset_override", "cascade_aftershock_spacing_area_%_override", "display_skill_hits_with_both_weapons_when_dual_wielding", "melee_conditional_step_distance", "skill_effect_duration_is_sundered_armour_duration", "sunder_armor_break_extra_magnitude", "sunder_shockwave_limit_per_cascade", "sunder_wave_max_steps", "sunder_wave_radius_+_per_step"]}, "owner": ""},
 "SuperchargedSlamPlayer": {"level": 20, "granted_by": "gem", "role": "primary", "requirement": "Two Hand Mace", "before": {"1": {"scored": ["Two Hand Mace"]}, "2": {"hit: stat set part: no damage evidence": ["Two Hand Mace"]}}, "after": {"1": {"scored": ["Two Hand Mace"]}, "2": {"hit: skill is not settled: the client tables do not say when stat set 2 hits": ["Two Hand Mace"]}}, "unread": {"1": ["active_skill_base_area_of_effect_radius", "attack_speed_cannot_be_modified", "base_minimum_channel_time_ms", "base_skill_show_average_damage_instead_of_dps", "channel_skill_end_animation_duration_override_ms", "channel_start_lock_cancelling_scales_with_attack_speed", "channelled_slam_damage_+%_final_per_stage", "channelled_slam_max_stages", "movement_speed_+%_final_while_performing_action", "movement_speed_acceleration_+%_per_second_while_performing_action", "movement_speed_while_performing_action_locked_duration_%", "quality_display_supercharged_slam_is_gem", "skill_animation_duration_multiplier_override"]}, "owner": ""},
 "SupportTriggeredAnnihilationPlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: missing payment components": []}}, "after": {"1": {"hit: requires a manual gem without special timing or activation rules": []}}, "unread": {}, "owner": "engine/triggers3"},
-"SupportTriggeredSavageSnare": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3"},
+"SupportTriggeredSavageSnare": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "out": "the client marks its item unused", "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3"},
 "SupportingFirePlayer": {"level": 20, "granted_by": "ascendancy", "role": "primary", "requirement": null, "before": {"1": {"hit: no direct hit tag": []}}, "after": "as before", "unread": {}, "owner": "engine/minions2", "needs": "minion: the hit of the minion", "layers": ["combat.minions: in its snapshot, not run"]},
 "SuspendInTimePlayer": {"level": 20, "granted_by": "item", "role": "primary", "requirement": null, "before": {"1": {"hit: no direct hit tag": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3", "needs": "triggered part: the skill that triggers it"},
 "SwordLeapSlashPlayer": {"level": 1, "granted_by": "gem", "role": "primary", "requirement": "Any Sword", "out": "the client marks its item unused", "before": {"1": {"hit: missing payment components": ["Two Hand Sword"], "hit: mod[1996]: no stats": ["One Hand Sword"]}}, "after": {"1": {"hit: skill is not settled: its use time is the length of an animation": ["One Hand Sword", "Two Hand Sword"]}}, "unread": {}, "owner": ""},
@@ -1593,18 +1593,18 @@
 "TriggeredStaticShocksAttackPlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3"},
 "TriggeredStaticShocksPlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: missing payment components": []}}, "after": {"1": {"hit: requires a manual gem without special timing or activation rules": []}}, "unread": {}, "owner": "engine/triggers3"},
 "TriggeredSupportDismemberPlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": "engine/deployables2"},
-"TriggeredSupportFromTheGraveIceFragmentPlayer": {"level": 1, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: no resolved spell damage": []}}, "after": "as before", "unread": {}, "owner": "engine/deployables2"},
+"TriggeredSupportFromTheGraveIceFragmentPlayer": {"level": 1, "granted_by": "gem", "role": "additional", "requirement": null, "out": "the client marks its item unused", "before": {"1": {"hit: no resolved spell damage": []}}, "after": "as before", "unread": {}, "owner": "engine/deployables2"},
 "TriggeredSupportFrozenSpiteIceFragmentPlayer": {"level": 1, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: unresolved spell multiplier": []}}, "after": "as before", "unread": {}, "owner": "engine/deployables2"},
 "TriggeredSupportGougePlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": "engine/deployables2"},
 "TriggeredSupportSplinteringIceIceFragmentAttackPlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": "engine/deployables2"},
 "TriggeredSupportSplinteringIceIceFragmentSpellPlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: missing payment components": []}}, "after": {"1": {"hit: requires a manual gem without special timing or activation rules": []}}, "unread": {}, "owner": "engine/deployables2"},
-"TriggeredSupportTotemicAegisPlayer": {"level": 1, "granted_by": "gem", "role": "additional", "requirement": "Any ArmouredShield", "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3"},
+"TriggeredSupportTotemicAegisPlayer": {"level": 1, "granted_by": "gem", "role": "additional", "requirement": "Any ArmouredShield", "out": "the client marks its item unused", "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3"},
 "TriggeredThunderousImpactPlayer": {"level": 20, "granted_by": "item", "role": "primary", "requirement": null, "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3"},
-"TriggeredTitanicArrowsPlayer": {"level": 1, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: unresolved spell multiplier": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3"},
+"TriggeredTitanicArrowsPlayer": {"level": 1, "granted_by": "gem", "role": "additional", "requirement": null, "out": "the client marks its item unused", "before": {"1": {"hit: unresolved spell multiplier": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3"},
 "TriggeredToxicPustuleOnPoisonPlayer": {"level": 20, "granted_by": "item", "role": "primary", "requirement": null, "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": "engine/deployables2", "layers": ["Build.buffs: 0 rows, not read: active_skill_base_area_of_effect_radius, base_chance_to_poison_on_hit_%, base_skill_detonation_time, pustules_grow_as_though_taking_X_additional_poison_damage_per_minute_when_overgrown, skill_specific_stat_description_mode, toxic_pustule_duration_expires_1%_faster_per_x_poison_millidamage_taken, toxic_pustule_max_additional_burst_base_radius_+, toxic_pustule_max_burst_damage_+%_final_from_stored_poison, toxic_pustule_poison_damage_taken_for_max_damage_and_area_bonus", "score_ailments dot_skills: in its snapshot, not run"]},
 "TriggeredTrailOfCaltropsPlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": "engine/deployables2"},
 "TriggeredViperStrikeNovaPlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3"},
-"TriggeredViridisFangPlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3"},
+"TriggeredViridisFangPlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "out": "the client marks its item unused", "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3"},
 "TriggeredVolatileShadesExplosionPlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3"},
 "TriggeredVolcanicEruptionPlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: missing weapon or unsupported requirement": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3"},
 "TriggeredWastingHexPlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: no resolved spell damage": []}}, "after": "as before", "unread": {}, "owner": "engine/triggers3"},
@@ -1635,7 +1635,7 @@
 "VineArrowPlayer": {"level": 20, "granted_by": "gem", "role": "primary", "requirement": "Bow", "before": {"1": {"scored": ["Bow"]}, "2": {"hit: stat set part: no damage evidence": ["Bow"]}}, "after": {"1": {"scored": ["Bow"]}, "2": {"hit: stat set 2 deals no hit damage (display_statset_no_hit_damage)": ["Bow"]}}, "unread": {"1": ["active_skill_base_area_of_effect_radius", "active_skill_base_secondary_area_of_effect_radius", "base_is_projectile", "base_skill_effect_duration", "can_perform_skill_while_moving", "disable_visual_hit_effect", "has_modular_projectiles_enabled", "movement_speed_+%_final_while_performing_action", "movement_speed_acceleration_+%_per_second_while_performing_action", "movement_speed_while_performing_action_locked_duration_%", "number_of_vine_arrow_pod_allowed", "plant_skill_damage_+%_final_when_wet", "skill_can_fire_arrows", "vine_arrow_area_of_effect_+%_final_when_wet"]}, "owner": "", "layers": ["score_ailments dot_skills: in its snapshot, not run"]},
 "ViperStrikePlayer": {"level": 20, "granted_by": "gem", "role": "primary", "requirement": "Dagger", "before": {"1": {"scored": ["Dagger"]}, "2": {"hit: stat set part: no damage evidence": ["Dagger"]}}, "after": {"1": {"scored": ["Dagger"]}, "2": {"hit: skill is not settled: the client tables do not say when stat set 2 hits": ["Dagger"]}}, "unread": {"1": ["active_skill_damage_+%_final_while_dual_wielding", "active_skill_poison_effect_+%_final", "base_melee_dash_range", "base_osm_duration", "base_skill_show_average_damage_instead_of_dps", "display_skill_hits_with_both_weapons_when_dual_wielding", "global_poison_on_hit", "melee_conditional_step_distance", "melee_range_+", "number_of_additional_poison_stacks_while_dual_wielding", "viper_strike_on_first_hit_from_stealth_empower_the_next_X_melee_attacks_to_trigger_poison_nova"]}, "owner": "", "layers": ["score_ailments dot_skills: in its snapshot, not run"]},
 "VipersBitePlayer": {"level": 20, "granted_by": "gem", "role": "primary", "requirement": "Dagger", "before": {"1": {"scored": ["Dagger"]}, "2": {"scored": ["Dagger"]}}, "after": {"1": {"scored": ["Dagger"]}, "2": {"hit: skill is not settled: the client tables do not say when stat set 2 hits": ["Dagger"]}}, "unread": {"1": ["active_skill_damage_+%_final_while_dual_wielding", "active_skill_show_primed_for_vipers_bite", "base_melee_dash_range", "base_skill_show_average_damage_instead_of_dps", "display_skill_hits_with_both_weapons_when_dual_wielding", "melee_conditional_step_distance", "viper_bite_expected_ailment_threshold_%_poison_damage_to_create_serpent"]}, "owner": "", "layers": ["score_ailments dot_skills: in its snapshot, not run"]},
-"ViridisWrathEntanglePlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "before": {"1": {"hit: missing weapon or unsupported requirement": []}, "2": {"hit: stat set part: no damage evidence": []}}, "after": {"1": {"hit: missing weapon or unsupported requirement": []}, "2": {"hit: skill is not settled: the client tables do not say when stat set 2 hits": []}}, "unread": {}, "owner": "engine/triggers3"},
+"ViridisWrathEntanglePlayer": {"level": 20, "granted_by": "gem", "role": "additional", "requirement": null, "out": "the client marks its item unused", "before": {"1": {"hit: missing weapon or unsupported requirement": []}, "2": {"hit: stat set part: no damage evidence": []}}, "after": {"1": {"hit: missing weapon or unsupported requirement": []}, "2": {"hit: skill is not settled: the client tables do not say when stat set 2 hits": []}}, "unread": {}, "owner": "engine/triggers3"},
 "ViridisWrathPlayer": {"level": 20, "granted_by": "gem", "role": "primary", "requirement": "Bow", "out": "the client marks its item unused", "before": {"1": {"hit: the skill consumes charges: pass an explicit charge method (charges=ChargeMethod(...))": ["Bow"]}}, "frenzy_charges": {"1": 3}, "after": {"1": {"scored": ["Bow"]}}, "unread": {"1": ["active_skill_base_area_of_effect_radius", "base_number_of_fissures", "can_perform_skill_while_moving", "global_always_hit", "movement_speed_+%_final_while_performing_action", "movement_speed_acceleration_+%_per_second_while_performing_action", "movement_speed_while_performing_action_locked_duration_%", "quality_display_active_skill_base_area_of_effect_radius_is_gem", "skill_unscalable_fall_time_ms", "viridis_wrath_X_fissures_per_frenzy_charge_consumed"]}, "use": {"active_skill_requires_X_frenzy_charges": [1]}, "always_hit": ["1"], "owner": ""},
 "VirtuousBarrierPlayer": {"level": 20, "granted_by": "ascendancy", "role": "primary", "requirement": null, "before": {"1": {"hit: no direct hit tag": []}}, "after": "as before", "unread": {}, "owner": "", "needs": "persistent buff: what it grants while reserved", "layers": ["Build.buffs: 0 rows, not read: base_active_skill_buff_stack_gain_frequency_ms, gem_barrier_blue_grants_life_regeneration_rate_+%, gem_barrier_blue_grants_mana_regeneration_rate_+%, gem_barrier_green_grants_energy_shield_delay_-%, gem_barrier_green_grants_evasion_rating_+%, gem_barrier_green_grants_physical_damage_reduction_rating_+%, gem_barrier_red_grants_maximum_life_+%, skill_desired_amount_override, skill_specific_stat_description_mode"]},
 "VividStampedePlayer": {"level": 20, "granted_by": "ascendancy", "role": "primary", "requirement": "Any Martial Weapon and Unarmed", "before": {"1": {"hit: missing weapon or unsupported requirement": ["One Hand Sword", "Two Hand Sword", "One Hand Axe", "Two Hand Axe", "One Hand Mace", "Two Hand Mace", "Warstaff", "Claw", "Dagger", "Spear", "Bow", "Flail", "Crossbow", "Talisman", "TrapTool"]}}, "after": "as before", "unread": {}, "owner": "engine/triggers3"},

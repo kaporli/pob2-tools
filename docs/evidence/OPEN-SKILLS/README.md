@@ -1,6 +1,6 @@
 # Refused skills and weapon bases (#391): evidence
 
-Spec: `docs/specs/open-skills.md`. First part (#410) on c1b84d25, second part on efd3a536 and 0087fc16, third part on d3be5b17, Steam build 27491293. From the repository root, `PYTHONPATH` = `pob2-optimizer` and `scripts`:
+Spec: `docs/specs/open-skills.md`. First part (#410) on c1b84d25, second part on efd3a536 and 0087fc16, third part on 480dcfe1, Steam build 27491293. From the repository root, `PYTHONPATH` = `pob2-optimizer` and `scripts`:
 
 ```powershell
 python scripts/refused_skills.py --install $game --tools $tools --json docs/evidence/OPEN-SKILLS/census.json
@@ -17,7 +17,7 @@ Frenzy Charges it needs. A skill counts as scored when any stat set scores with 
 
 | | Total | Default | #410 | #422 | Now |
 |---|---|---|---|---|---|
-| Skills a player can get (non-support gem effects) | 901 | 149 | 161 | 155 | 180 |
+| Skills a player can get (non-support gem effects) | 895 | 149 | 161 | 155 | 180 |
 | Stat sets that score | | 196 | 221 | 156 | 191 |
 | Weapon bases | 456 | 191 | 244 | 298 | 298 |
 | of which spears | 37 | 0 | 33 | 33 | 33 |
@@ -25,7 +25,7 @@ Frenzy Charges it needs. A skill counts as scored when any stat set scores with 
 | of which crossbows | 38 | 0 | 0 | 23 | 23 |
 | of which Talismans | 31 | 0 | 0 | 31 | 31 |
 
-64 of the 965 effects are left out: the client marks their gem unused or as a playtest gem, no uncut gem makes them and nothing grants them (rule of
+70 of the 965 effects are left out: the client marks every gem that holds them unused or as a playtest gem, no uncut gem makes one and nothing grants them (rule of
 `gem_reach_facts.py`, #373; `out` in the census). BladeNova, KnifeFlip, FlameSlice, BearLandslide, SpearWindVortex and ViridisWrath are among them.
 
 The default column has one more skill than before: Flicker Strike, now scored with a declared count of 0 Power Charges.
@@ -69,20 +69,20 @@ raises another: the special timing and "not settled" rows were behind the cost a
 
 | Reason | Default | With `open_skills` |
 |---|---|---|
-| no direct hit tag | 340 | 340 |
-| missing weapon or unsupported requirement | 197 | 124 |
+| no direct hit tag | 339 | 339 |
+| missing weapon or unsupported requirement | 194 | 121 |
 | missing payment components | 51 | 0 |
 | skill damage conversion refused | 46 | 33 |
 | the stat set deals no damage | 45 | 49 |
 | weapon base: no stats | 40 | 0 |
-| no resolved spell damage | 39 | 36 |
+| no resolved spell damage | 38 | 35 |
 | stat set part: no damage evidence | 23 | 3 |
 | unsupported cost type, unit or amount | 10 | 8 |
 | requires a manual gem without special timing or activation rules | 9 | 51 |
 | stat set part: invalid damage stats | 9 | 9 |
 | the skill consumes charges | 7 | 1 |
 | weapon or skill needs additional damage rules | 5 | 8 |
-| unresolved spell multiplier | 4 | 4 |
+| unresolved spell multiplier | 3 | 3 |
 | stat set part: no stat level | 3 | 2 |
 | unresolved primary stat level | 3 | 3 |
 | unsupported cooldown profile | 3 | 0 |
@@ -109,12 +109,12 @@ the groups. All computed from the recorded evidence (`scripts/open_skill_groups.
 
 | Reason | Refused before | Refused now | Units that move | Units closer | Skills counted more, over all units | Units that then count all |
 |---|---|---|---|---|---|---|
-| no direct hit tag | 187 | 187 | 41 | 430 | 36522 | 0 |
-| missing weapon or unsupported requirement | 136 | 128 | 19 | 505 | 12593 | 0 |
+| no direct hit tag | 186 | 186 | 41 | 430 | 36522 | 0 |
+| missing weapon or unsupported requirement | 133 | 125 | 19 | 505 | 12686 | 0 |
 | skill damage conversion refused | 22 | 20 | 24 | 526 | 8044 | 0 |
 | the stat set deals no damage | 36 | 36 | 0 | 507 | 6266 | 0 |
 | a channelled skill: the hits and the time of one use are not traced | 15 | 15 | 2 | 525 | 4690 | 0 |
-| no resolved spell damage | 31 | 31 | 3 | 431 | 2362 | 0 |
+| no resolved spell damage | 30 | 30 | 3 | 431 | 2362 | 0 |
 | unsupported cost type, unit or amount | 7 | 7 | 0 | 514 | 2129 | 0 |
 | it hits only in answer to an enemy's hit | 9 | 9 | 0 | 484 | 1936 | 0 |
 | requires a manual gem without special timing or activation rules | 47 | 47 | 0 | 506 | 1915 | 0 |
@@ -143,9 +143,9 @@ the groups. All computed from the recorded evidence (`scripts/open_skill_groups.
 | it needs arrows or bolts of other skills | 1 | 1 | 0 | 0 | 0 | 0 |
 | its use time is the length of an animation | 2 | 2 | 0 | 0 | 0 | 0 |
 | unresolved primary stat level | 1 | 1 | 0 | 0 | 0 | 0 |
-| unresolved spell multiplier | 4 | 4 | 0 | 0 | 0 | 0 |
+| unresolved spell multiplier | 3 | 3 | 0 | 0 | 0 | 0 |
 | what this change opened | 25 | 0 | 45 | 490 | 6174 | 0 |
-| all | 562 | 537 | 90 | 533 | 84925 | 26 |
+| all | 556 | 531 | 90 | 533 | 85018 | 26 |
 
 Few units move because the snapshot is a second opt-in: a stat that needs it stays partial by the counting rule, even with every skill scored. What moves are the
 stats of the skill itself.
@@ -156,18 +156,31 @@ stats of the skill itself.
 
 | Left out | Skills | Of which counts | Client evidence |
 |---|---|---|---|
-| skills no player can get | 64 | all | the gem is marked unused or playtest, no uncut gem makes it, nothing grants it (#373) |
+| skills no player can get | 70 | all | every gem that holds it is marked unused or playtest, no uncut gem makes one, nothing grants it (#373) |
 | ammunition skills | 18 | all kinds | client type CrossbowAmmoSkill: it loads the shot, which counts |
 | skills with an empty cost list | 486 effects | cost stats | no cost type and no amount on any level |
 | skills whose every stat set deals no damage | 239 effects | leech | `base_deal_no_damage` |
 
-This removes scored skills too: attacks went from 129 of 302 to 136 of 238, skills with a cost from 147 of 514 to 185 of 375 (46 of them opened). A skill
+This removes scored skills too:
+
+| Kind | Before, by default | Before, only opened | Now, by default | Now, only opened |
+|---|---|---|---|---|
+| skills with a cost | 147 of 514 | not counted | 139 of 375 | 46 |
+| attacks | 95 of 302 | 34 | 88 of 239 | 48 |
+| skills with action movement stats | 55 of 248 | 6 | 60 of 245 | 11 |
+
+A gem counts by its main and by its additional effects. Reading the additional ones brought ChargedArcBolts back (the craftable Shock and Awe gem holds it) and left out
+seven effects that only unused gems hold: MaelstromOfBladesTriggered, SupportTriggeredSavageSnare, TriggeredSupportFromTheGraveIceFragment, TriggeredSupportTotemicAegis,
+TriggeredTitanicArrows, TriggeredViridisFang and ViridisWrathEntangle. None of the eight scores.
+
+A skill
 another opt-in scores (totem, trap, minion, curse, mark, warcry) stays in m of the score that does not take it. TheFlawedEdict and DarkTempest have an unused mark in their text but not
 on the gem: they stay.
 
 A skill's own movement and use stats apply to that skill alone, so they no longer wait for the other skills. `moving.json` records which movement stats change
 the route of their skill: 243 stats of 84 skills by default, and 57 of 19 skills that need the snapshot too and stay partial. A use stat counts when a scored
-stat set, the shot of the ammunition or a step of the combo reads it (`use` and `steps` in the census); the 11 of refused skills or sets are missing now.
+stat set, the shot of the ammunition or a step of the combo reads it (`use` and `steps` in the census); those of refused skills or sets are missing now. The bolts and the reload speed of an ammunition skill stay partial: the shot is
+an additional effect of its gem, which only the links2 snapshots hold. The Frenzy Charge requirement stays partial too: it decides whether a skill can be used, not its score.
 
 ## Default scores to correct with engine/hit-rounding
 
@@ -176,7 +189,8 @@ The default is unchanged here. It gives a dps to:
 - HammerOfTheGods and HammerOfNgamahu, which need Glory for each use. So do RainOfSteel and the second set of Sandblast. TempestBell needs Combo.
 - The second sets of GasArrow and EtherealKnives, which the client shows without hit damage.
 - The other skills of `refused_only_when_opened`, such as those that need a corpse.
-- Solar Orb (302.27, 169.27 opened), Orb of Storms and Thunderstorm as one hit per cast, although a new cast replaces the object.
+- Solar Orb (302.27, 172.73 opened), Orb of Storms and Thunderstorm as one hit per cast, although a new cast replaces the object. A Spell Totem with Solar Orb too; opened, it is refused.
+- `score_movement` takes the player to stand still during the cooldown of a skill that cannot be used while moving. Only the wait of a placed object is free here.
 - The first step of a combo only (Ice Strike 38.32, Tempest Flurry 28.69), or a later step alone.
 - Later sets of attacks without `UseSetAttackMulti` at their own value instead of the sum with the primary set: Charged Slash 2, Earthrend 2, the second sets
   of the basic sword attacks, ForgeHammer 3, HammerOfNgamahu 3, PerfectDraw 2, PerfectSquall 2 and 3, TriggeredShockingRift 2. Read in the executable, not checked in the game.
@@ -207,15 +221,15 @@ the same dps for each.
 | Electrocuting Arrow | looks like a conversion | weapon time | 25.998 |
 | Ice Strike | combo 1, 1, 2 | 510 + 510 + 1020 ms: 81.404 damage in 2.04 s | 39.905 |
 | Tempest Flurry | combo 1, 1, 2, 3 | 510 + 510 + 784.6 + 927.3 ms: 91.124 damage in 2.732 s | 33.356 |
-| Solar Orb | hits of a placed object | 10 s, 7 hits of 241.82 | 169.274 |
-| Batwing Brume | hits of a placed object, no cost | 12 s / 2 storms, 36 hits of 8.507 | 51.039 |
+| Solar Orb | hits of a placed object | the 7th hit after 9.8 s, 7 hits of 241.82 | 172.729 |
+| Batwing Brume | hits of a placed object, no cost | the 36th hit after 11.88 s, 2 storms, 36 hits of 8.507 | 51.555 |
 | Explosive Grenade | grenade | the cooldown of 5000 ms | 15.672 |
 | Wyvern Rend | optional charge | weapon time | 43.758 |
 | Guillotine Drop | any martial weapon | the cooldown, 10032 ms in server ticks | 5.118 |
 
 ## Skills without a hit of their own
 
-360 of the 965 have no Hit type (340 of those a player can get). `needs` in `census.json` says what each needs, `layers` which opt-in model of main takes it, and what that model leaves unread.
+360 of the 965 have no Hit type (339 of those a player can get). `needs` in `census.json` says what each needs, `layers` which opt-in model of main takes it, and what that model leaves unread.
 Only `Build.buffs` is run; for the other models it says that the skill is in their snapshot. `Build.buffs` with 0 rows means the skill is accepted
 there and nothing of it reaches the score. No skill without a hit is closed here.
 
@@ -232,7 +246,9 @@ words.
 
 For the third part, in the stat index and by reading the functions named in the spec: `statset_index_for_*` (0x1c18430), `UseSetAttackMulti` (0x21cb160),
 the pulse of Solar Orb (0x1eae030) and Batwing Brume (0x1f221c0), the target list of Twister (0x1fafb80), `main_channelling_action_sustains_every_ms` (0x27f95f0). Orb of
-Storms: the interval and the limit were found, the start of the state that fires was not.
+Storms: the interval and the limit were found, the start of the state that fires was not. The limits (`solar_orb_maximum_number_of_orbs` 0x27fa350,
+`virtual_batstorm_maximum_number_of_storms_allowed` 0x27629c0) also add the limit stats of the character, which are listed and not counted. 0x1eade10 ends the oldest Solar Orb over the
+limit. It counts the orbs of the actor the skill names, else of the caster; which one that is for a totem was not found.
 
 ## Stat sets that deal no damage
 

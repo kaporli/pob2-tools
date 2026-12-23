@@ -100,6 +100,7 @@ class HitRequest:
     action_timing: object = None  # #353, opt-in: a `combat.action_timing.Rules`
     # #378, opt-in: the cost multiplier, as a percent, of supports another model reads (they are not in `supports`). 100 changes nothing.
     cost_pct: object = 100
+    lasts_ms: int | None = None  # #391, opt-in: how long the object the skill places lasts (`open_skills.Open.lasts`)
 
 
 @dataclass(frozen=True)
@@ -838,8 +839,8 @@ class DamageReplay:
         if req.base_damage:
             # A triggered spell may carry its base damage too (a share of Life or Mana).
             if (not self._typed or not self._v4
-                    or (not (attack and "NonWeaponAttack" in self._tags[req.skill]) and (attack or not triggered))):
-                raise ValueError("a base damage needs an Attack with the NonWeaponAttack type and typed-hit/5 or later")
+                    or (not (attack and {"NonWeaponAttack", "ActiveBlock"} & self._tags[req.skill]) and (attack or not triggered))):
+                raise ValueError("a base damage needs an Attack with the NonWeaponAttack or ActiveBlock type and typed-hit/5 or later")
             weapon_id = None
         restriction = self._reqs[(req.skill,)]
         name = restriction["requirement_id"]
@@ -1067,7 +1068,8 @@ class DamageReplay:
                 extra = opened.reload_us(req.skill, req.level, weapon_id, Fraction(speed, 100), opened.base_bolts([weapon], self._mods))
         timed = TimedRequest(action, req.level, "attack" if attack else "cast", weapon_us,
                              speed, req.recovery_pct, req.drain_during_action, cost_mult, req.charges, cost_pct, req.stored_add,
-                             req.triggered_us, req.action_timing, effects.cooldown if effects is not None else (), shortest, extra)
+                             req.triggered_us, req.action_timing, effects.cooldown if effects is not None else (), shortest, extra,
+                             req.lasts_ms)
         return timed, hit
 
     @property
