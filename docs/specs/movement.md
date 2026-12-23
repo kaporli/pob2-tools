@@ -77,7 +77,7 @@ the list that pairs functions with stats and the output stay outside the reposit
 | Step = `melee_conditional_step_distance`, divided by the attack speed when that is above 1, rounded to a whole unit | 0x1d853e0 |
 | Travel cooldown: when a skill of a `CooldownGroup` other than 66 starts its cooldown, every entry of that group gets the same one. Only skills with a cooldown have an entry. The travel skills are group 52 | 0x22a13f0, 0x22a1890, 0x22a1790 |
 | Blink distance = `blink_travel_distance` units | 0x1cc4bf0 |
-| While a blink is active (`dodge_roll_is_replaced_by_blink`) the dodge key uses the blink and no roll; its cooldown is not read there | 0x1ae580 |
+| While a blink is active (`dodge_roll_is_replaced_by_blink`) the dodge key is given the blink instead of the roll. What the key does while the blink recovers was not traced | 0x1ae580 |
 | Base time of an attack with both weapons at once = the mean of the hands; else that of the hand in use | 0x1d85970, 0x1d864c0 |
 | The start of a charge lasts one use: (base time + added time) x time factor. Overrides exist, and none of the three charges has one | 0x1d7b0a0, 0x1d858a0, 0x1d79a30, 0x1c20330 |
 | Base time of an attack: `active_skill_base_attack_time_override`, which the level's `AttackTime` also fills, else the weapon's; plus the bear's added time | 0x1d85970, 0x27110c0, 0x2711390, 0x229efd0 |
@@ -105,7 +105,7 @@ cannot be modified, Rampage the weapon's time plus 500 ms at 30% less attack spe
   walked when that is faster.
 * `blink` (effect id, level): the number of blinks that makes the leg fastest, none included. An active blink takes the place of the dodge
   roll (0x1ae580) and starts a sprint as the roll does (`Animation` links TeleportForward to TeleportSprintStart). So the player walks to the
-  first blink, sprints after it, and never rolls. With "You cannot Sprint" the rest is walked. `best` is a build without an active blink:
+  first blink, sprints after it, and never rolls (engine choice 8). With "You cannot Sprint" the rest is walked. `best` is a build without an active blink:
   it can win when no blink is ready at the start of the leg. Cooldown and stored
   uses by the client rules of [action-rules.md](action-rules.md), with the skill's own stats when the action stats snapshot is loaded.
 * `charge` (effect id, level): one attack time to start, then the leg at the charge's speed; at least its minimum channel time together.
@@ -134,7 +134,8 @@ cannot be modified, Rampage the weapon's time plus 500 ms at 30% less attack spe
    with it and no slow stat moves at full speed.
 6. The average multiplier is taken once the use cycle repeats, starting from full speed. The ramp runs in real time.
 7. A part takes the primary stat set's action movement stats, overlaid by its own.
-8. A blink takes its table cast time, with no cast speed. Uses regained in the fight are ready when the leg starts; those left over from
+8. No dodge roll while a blink is active, also when it recovers: the client gives the dodge key the blink, and whether it rolls then was not traced.
+   So a forced blink route can lose to `best` when no blink is ready at the start of the leg. A blink takes its table cast time, with no cast speed. Uses regained in the fight are ready when the leg starts; those left over from
    the leg before are not counted. The player picks the moment of the first blink. The seconds of all blinks count against the four of a
    recent kill.
 9. A charge covers at least its minimum channel time, counted from the start of the use. Rampage's extra 650 ms when it also

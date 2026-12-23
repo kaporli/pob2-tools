@@ -69,8 +69,8 @@ Everything was found on build 27491293. The list of functions and stats (`functi
 
 ## The dodge key while a blink is active
 
-* 0x1ae580 picks the skill of the dodge key: the blink when `dodge_roll_is_replaced_by_blink` is set, else the roll. It reads no cooldown, so a
-  blink that is not ready leaves no roll. Whether another path rolls then was not traced.
+* 0x1ae580 picks the skill of the dodge key: the blink when `dodge_roll_is_replaced_by_blink` is set, else the roll. What
+  happens while the blink recovers was not traced; the model then allows no roll.
 * `Animation` links TeleportForward to TeleportSprintStart, and Character.act has the moving variants for it: a blink leads into a sprint.
 * `DodgeRollPlayer` is the only dodge roll of the player and has `base_skill_enabled_while_mounted` and `usable_with_talisman`. So the rolls
   of forms and mounts read the four roll stats too.
