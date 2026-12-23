@@ -608,11 +608,11 @@ class ClientScorer:
         from . import debuff_score
         return debuff_score.score_debuffs(self, build, enemy, scenario)
 
-    def score_deployed(self, build: Build, enemy: EnemyProfile, scenario=None):
+    def score_deployed(self, build: Build, enemy: EnemyProfile, scenario=None, socketed=None):
         """The score of a totem, ballista or trap skill (#333, opt-in; needs the deployables snapshot): `build.skill` is the deployer's
         effect id. See `evaluation.deployed_score`."""
         from . import deployed_score
-        return deployed_score.score_deployed(self, build, enemy, scenario)
+        return deployed_score.score_deployed(self, build, enemy, scenario, socketed)
 
     def score_mana(self, build: Build, enemy: EnemyProfile):
         """The dps the build's Mana (and Life, for a skill that costs Life) can pay for over the fight window (#316, opt-in). See

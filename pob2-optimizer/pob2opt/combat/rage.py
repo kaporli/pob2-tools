@@ -155,6 +155,12 @@ def mana_rate_pct(stats):
     return max(total, -100)
 
 
+def effective(k, effect_pct, effect_final_pct=0):
+    """The Rage per-Rage effects use (executable function 0x27bdeb0), in 32 bit floats: trunc(k x max(0, (effect x final + 100) / 100))."""
+    inc = f32(f32(effect_pct) * f32(max(0.0, (100 + effect_final_pct) / 100)))
+    return math.trunc(f32(f32(k) * f32(max(0.0, f32(inc + 100) / 100))))
+
+
 @dataclass
 class RageState:
     maximum: int
@@ -187,9 +193,7 @@ class RageState:
         return 1.0 - self.dist[0]
 
     def effective(self, k):
-        """The Rage per-Rage effects use (executable function 0x27bdeb0), in 32 bit floats: trunc(k x max(0, (effect x final + 100) / 100))."""
-        inc = f32(f32(self.effect_pct) * f32(max(0.0, (100 + self.effect_final_pct) / 100)))
-        return math.trunc(f32(f32(k) * f32(max(0.0, f32(inc + 100) / 100))))
+        return effective(k, self.effect_pct, self.effect_final_pct)
 
     def more_pct(self, k):
         """The more Attack damage of k Rage, in percent (KeywordPopups `Rage`)."""

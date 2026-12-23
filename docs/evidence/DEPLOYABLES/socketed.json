@@ -1,0 +1,694 @@
+{
+ "level": 10,
+ "steam_build": "27491293",
+ "totems": {
+  "AncestralWarriorTotemPlayer": {
+   "admitted": 15,
+   "kinds": {
+    "Attack": {
+     "admitted": 15,
+     "scored": 7
+    }
+   },
+   "refused": {
+    "AscendancyConductiveRunesPlayer": {
+     "reasons": [
+      "stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+     ],
+     "refused_by": "skill model"
+    },
+    "AscendancyFragmentsOfThePastPlayer": {
+     "reasons": [
+      "AncestralWarriorTotemPlayer needs another weapon (Any Mace)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "ConductiveRunesPlayer": {
+     "reasons": [
+      "stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+     ],
+     "refused_by": "skill model"
+    },
+    "FragmentsOfThePastPlayer": {
+     "reasons": [
+      "AncestralWarriorTotemPlayer needs another weapon (Any Mace)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "LeapSlamPlayer": {
+     "reasons": [
+      "skill damage conversion refused: active_skill_consume_enemy_fully_broken_armour_to_gain_hit_damage_stun_multiplier_+% (no unconditional engine stat mapping)"
+     ],
+     "refused_by": "skill model"
+    },
+    "RollingSlamPlayer": {
+     "reasons": [
+      "stat set 1 deals no damage (base_deal_no_damage); without that flag: 2, 3 (each can still be refused for its own reason)"
+     ],
+     "refused_by": "skill model"
+    },
+    "StampedePlayer": {
+     "reasons": [
+      "hit: unsupported cooldown profile"
+     ],
+     "refused_by": "skill model"
+    },
+    "VoltaicBarrierPlayer": {
+     "reasons": [
+      "AncestralWarriorTotemPlayer needs another weapon (Any Mace)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    }
+   },
+   "refused by the skill model": 8,
+   "scored": 7
+  },
+  "IzarosPrototypePlayer": {
+   "admitted": 9,
+   "kinds": {},
+   "refused": {
+    "PoisonTrapThrowPlayer": {
+     "reasons": [
+      "PoisonTrapThrowPlayer deploys no skill with a direct hit (its effect is not damage)"
+     ],
+     "refused_by": "skill model"
+    },
+    "WeaverTrapThrowPlayer": {
+     "reasons": [
+      "WeaverTrapThrowPlayer deploys no skill with a direct hit (its effect is not damage)"
+     ],
+     "refused_by": "skill model"
+    }
+   },
+   "refused by the skill model": 2,
+   "scored": 7
+  },
+  "MetaMortarCannonPlayer": {
+   "admitted": 8,
+   "kinds": {
+    "Attack": {
+     "admitted": 8,
+     "scored": 7
+    }
+   },
+   "refused": {
+    "SulphiteGrenadePlayer": {
+     "reasons": [
+      "skill damage conversion refused: sulphite_grenade_spire_mined_buff_non_skill_base_all_damage_%_to_gain_as_lightning (no unconditional engine stat mapping)"
+     ],
+     "refused_by": "skill model"
+    }
+   },
+   "refused by the skill model": 1,
+   "scored": 7
+  },
+  "SummonMetaTotemBallistaPlayer": {
+   "admitted": 58,
+   "kinds": {
+    "Attack": {
+     "admitted": 58,
+     "scored": 0
+    }
+   },
+   "refused": {
+    "ArmourPiercingBoltsPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "ChargedSlashPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "CobraLashPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "CrossbowRequiemPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "DetonatingArrowPlayer": {
+     "reasons": [
+      "skill damage conversion refused: detonating_arrow_all_damage_%_to_gain_as_fire_per_stage (no unconditional engine stat mapping)"
+     ],
+     "refused_by": "skill model"
+    },
+    "ElectrocutingArrowPlayer": {
+     "reasons": [
+      "skill damage conversion refused: electrocuting_arrow_%_damage_gained_as_extra_lightning_on_debuffed_target (no unconditional engine stat mapping)"
+     ],
+     "refused_by": "skill model"
+    },
+    "EscapeShotPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "EtherealKnivesPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "ExplosiveShotPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "ExplosiveSpearPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "skill model"
+    },
+    "FallingThunderPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "skill model"
+    },
+    "FragmentationRoundsPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "FreezingSalvoPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "GalvanicRoundsPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "GasArrowPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "GlacialBoltPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "GlacialLancePlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "skill model"
+    },
+    "GravenStakesPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "HailstormRoundsPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "HighVelocityRoundsPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "IceShardsPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "IceShotPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "IncendiaryShotPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "LightningArrowPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "LightningRodPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "LightningSpearPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "skill model"
+    },
+    "MagneticSalvoPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "MeleeBowPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "MeleeCrossbowPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "MoltenBlastPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "OilBarragePlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "PerfectSquallPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "skill model"
+    },
+    "PermafrostBoltsPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "PestilentVolleyPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "PhantasmalArrowPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "PlasmaBlastPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "PoisonBurstArrowPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "RainOfArrowsPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "skill model"
+    },
+    "RapidShotPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "RollingMagmaPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "ShieldThrowPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "ShockburstShardsPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "ShockchainArrowPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "SiegeCascadePlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "SnipePlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "SpearThrowPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "skill model"
+    },
+    "SpinningThrowPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "SpiralVolleyPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "skill model"
+    },
+    "StaggeringPalmProjectilePlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "skill model"
+    },
+    "StormLancePlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "skill model"
+    },
+    "StormblastBoltsPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "missing weapon or unsupported requirement"
+     ],
+     "refused_by": "skill model"
+    },
+    "StormcallerArrowPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "TornadoShotPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "ToxicGrowthPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "TwisterPlayer": {
+     "reasons": [
+      "skill damage conversion refused: twister_gain_%_elemental_damage_of_corresponding_type (no unconditional engine stat mapping)"
+     ],
+     "refused_by": "skill model"
+    },
+    "VineArrowPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "WhirlingBladesPlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "weapon of the totem"
+    },
+    "WhirlwindLancePlayer": {
+     "reasons": [
+      "SummonMetaTotemBallistaPlayer needs another weapon (Crossbow)",
+      "incompatible weapon class"
+     ],
+     "refused_by": "skill model"
+    }
+   },
+   "refused by the skill model": 35,
+   "refused by the weapon of the totem": 23
+  },
+  "SummonMetaTotemSpellTotemPlayer": {
+   "admitted": 71,
+   "kinds": {
+    "Spell": {
+     "admitted": 71,
+     "scored": 45
+    }
+   },
+   "refused": {
+    "BitterDeadPlayer": {
+     "reasons": [
+      "no resolved spell damage"
+     ],
+     "refused_by": "skill model"
+    },
+    "BonestormPlayer": {
+     "reasons": [
+      "hit: the skill consumes charges: pass an explicit charge method (charges=ChargeMethod(...))"
+     ],
+     "refused_by": "skill model"
+    },
+    "ConductivityPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "ContagionPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "CorpseCloudPlayer": {
+     "reasons": [
+      "no resolved spell damage"
+     ],
+     "refused_by": "skill model"
+    },
+    "CurseOfRepulsionPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "DeathBlastPlayer": {
+     "reasons": [
+      "hit: channel duration is unresolved"
+     ],
+     "refused_by": "skill model"
+    },
+    "DespairPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "DetonateLivingPlayer": {
+     "reasons": [
+      "hit: unsupported cost type, unit or amount"
+     ],
+     "refused_by": "skill model"
+    },
+    "DominatePlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "ElementalWeaknessPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "EnfeeblePlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "ExsanguinatePlayer": {
+     "reasons": [
+      "hit: unsupported cost type, unit or amount"
+     ],
+     "refused_by": "skill model"
+    },
+    "EyeOfWinterPlayer": {
+     "reasons": [
+      "skill damage conversion refused: eye_of_winter_damage_%_to_gain_as_element_per_ground_effect_type (no unconditional engine stat mapping)"
+     ],
+     "refused_by": "skill model"
+    },
+    "FlammabilityPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "FrostflameNovaPlayer": {
+     "reasons": [
+      "stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+     ],
+     "refused_by": "skill model"
+    },
+    "GrimPillarsPlayer": {
+     "reasons": [
+      "hit: unsupported cost type, unit or amount"
+     ],
+     "refused_by": "skill model"
+    },
+    "HypothermiaPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "IncineratePlayer": {
+     "reasons": [
+      "hit: missing payment components"
+     ],
+     "refused_by": "skill model"
+    },
+    "ManaDrainPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "SoulExtractionPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "TemporalChainsPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "TornadoPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "VolatileDeadPlayer": {
+     "reasons": [
+      "no resolved spell damage"
+     ],
+     "refused_by": "skill model"
+    },
+    "VulnerabilityPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    },
+    "WitherPlayer": {
+     "reasons": [
+      "no direct hit tag"
+     ],
+     "refused_by": "skill model"
+    }
+   },
+   "refused by the skill model": 26,
+   "scored": 45
+  }
+ }
+}
