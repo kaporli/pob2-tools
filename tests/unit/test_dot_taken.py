@@ -584,3 +584,17 @@ def test_the_score_reports_bursts_and_what_avoidance_hides(monkeypatch):
     assert out.without_hits["died_at_s"] is None or out.without_hits["died_at_s"] > 2
     assert "refused" == sc.score_dot_taken(build(nodes=(19, 21)), bare(), m.Scenario(sources=(m.Source(
         "ignite", 1, duration_s=0.0001, every_s=0.0002),))).status
+
+
+def test_the_sources_go_on_until_the_hit_that_ends_the_timeline(monkeypatch):
+    """A hit that lands after the window can still kill in it: the Life it finds comes from the pattern, not from the phase the window ends in."""
+    sc, b = scorer(monkeypatch), build(nodes=(19, 21))
+    seen = set()
+    for amount in (100, 200, 300, 400):
+        ignite = m.Source("ignite", amount, duration_s=1, every_s=5)
+        for damage in (150.0, 200.0, 300.0, 450.0):
+            enemy = replace(bare(), hit=replace(bare().hit, damage=(("physical", damage),), hit_rate=0.25))
+            got = [sc.score_dot_taken(b, enemy, m.Scenario(sources=(ignite,), window_s=w / 4)).survival["survives"] for w in range(4, 90)]
+            assert got == sorted(got, reverse=True), (amount, damage, got)
+            seen.add(len(set(got)))
+    assert 2 in seen
