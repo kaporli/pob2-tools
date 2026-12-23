@@ -251,7 +251,7 @@ SHIELD = ("add_%_maximum_energy_shield_to_stun_threshold", 50)
 # modeled stat: (value, the rows it needs beside it, scenario)
 CASES = {
     cc.IMMOBILISE: (100, (), {}), cc.IMMOBILISE_FINAL: (100, (), {}), cc.CULL: (1, (), {}), cc.CULL_THRESHOLD: (50, ((cc.CULL, 1),), {}),
-    cc.CULL_RARE: (100, ((cc.CULL, 1),), {"rarity": "rare"}), "stun_threshold_+_per_strength": (10, (), {}),
+    cc.CULL_VS_RARE: (1, (), {"rarity": "rare"}), cc.CULL_RARE: (100, ((cc.CULL, 1),), {"rarity": "rare"}), "stun_threshold_+_per_strength": (10, (), {}),
     "stun_threshold_+_per_dexterity": (10, (), {}), cc.NOT_RECENT: (50, (), {}), cc.RECENT: (50, (), {}), cc.PER_STUN: (50, (), {}),
     cc.PER_HIT: (50, (), {}), "hit_damage_pin_multiplier_+%": (100, (PIN,), {"level": 10}), "pin_duration_+%": (100, (PIN,), {"level": 10}),
     cc.PIN_INSTEAD: (1, (PIN,), {}), "base_physical_damage_can_pin": (1, (), {}), "support_pin_physical_damage_can_pin": (1, (), {}),

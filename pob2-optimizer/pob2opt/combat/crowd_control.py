@@ -49,6 +49,7 @@ PIN_FLAGS = {"base_all_damage_can_pin": "all", "all_projectile_damage_can_pin": 
 CANNOT = {"cannot_pin": "pin", "cannot_stun": "heavy", "cannot_heavy_stun": "heavy", "cannot_daze": "daze"}
 CULL, CULL_THRESHOLD, CULL_RARE = ("kill_enemy_on_hit_if_under_10%_life", "base_culling_strike_threshold_+%",
                                    "culling_strike_threshold_+%_vs_rare_or_unique_monsters")
+CULL_VS_RARE = "culling_strike_vs_rare_or_unique_enemy"
 PACIFY = "enemies_you_pin_are_pacified"
 MANA_THRESHOLD = "keystone_add_mana_to_thresholds_instead_of_energy_shield"
 PER_ATTRIBUTE = {"stun_threshold_+_per_strength": "Strength", "stun_threshold_+_per_dexterity": "Dexterity"}
@@ -129,8 +130,11 @@ def read(rows, tags, attack, scenario):
             if value:
                 out["cannot"].add(CANNOT[stat])
                 part = "cannot"
-        elif stat == CULL:
-            out["cull"], part = out["cull"] or bool(value), "cull"
+        elif stat in (CULL, CULL_VS_RARE):
+            if stat == CULL_VS_RARE and scenario.rarity not in ("rare", "unique"):
+                why = "the enemy is not rare or unique"
+            else:
+                out["cull"], part = out["cull"] or bool(value), "cull"
         elif stat == CULL_THRESHOLD:
             out["cull_inc"], part = out["cull_inc"] + value, "cull"
         elif stat == CULL_RARE:
@@ -358,7 +362,7 @@ NOT_MODELLED = ("Blind, Maim and Intimidate: read by the debuff model (#378), no
 
 WEAPON_STAT, FINALS = (LOCAL_DOUBLE,), (*STUN_FINALS, *PIN_FINALS, *PIN_DURATION_FINALS)
 # Read for every build: the number or the rule flag changes the dps or the survival. What the enemy is (its rarity) is a scenario input.
-MODELED = (IMMOBILISE, IMMOBILISE_FINAL, CULL, CULL_THRESHOLD, CULL_RARE, *PER_ATTRIBUTE, NOT_RECENT, RECENT, PER_STUN, PER_HIT, CHANNELLING,
+MODELED = (IMMOBILISE, IMMOBILISE_FINAL, CULL, CULL_VS_RARE, CULL_THRESHOLD, CULL_RARE, *PER_ATTRIBUTE, NOT_RECENT, RECENT, PER_STUN, PER_HIT, CHANNELLING,
            "hit_damage_pin_multiplier_+%", "pin_duration_+%", PIN_INSTEAD, *PIN_FLAGS, *CANNOT, PACIFY, MANA_THRESHOLD, *NO_STUN, *WEAPON_STAT)
 # The kind of skill a stat of `score_stun` names, the first model's stats too. A weapon class is a choice of weapon, not a kind of skill.
 KIND = {"all_projectile_damage_can_pin": "Projectile", "all_spell_damage_can_pin": "spell", CHANNELLING: "Channel",

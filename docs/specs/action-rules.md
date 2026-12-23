@@ -41,7 +41,7 @@ The rules, each with its function, are in the module docstrings, with the model 
 * Blind, Maim and Intimidate are the debuff model's (#378): not read here.
 * The player's threshold adds the amounts per attribute, and the "recently" increases by the share of time they hold. The stun rate and the threshold depend on each other: the lowest rate that
   the threshold it causes gives back is used, and where the chance crosses the client's minimum the average of both sides.
-* A Culling Strike removes the last share of the enemy's life from the damage needed.
+* A Culling Strike removes the last share of the enemy's life from the damage needed. `culling_strike_vs_rare_or_unique_enemy` (supports) needs a rare or unique enemy.
 
 ## Counting
 

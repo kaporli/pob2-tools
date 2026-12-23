@@ -151,6 +151,7 @@ class Bucket:
     flat: dict = field(default_factory=dict)       # type -> [min, max]
     crit_base: int = 0
     crit_inc: int = 0
+    crit_more: list = field(default_factory=list)  # #379: MORE CritChance values of the supports (opt-in)
     mult_base: int = 0
     mult_inc: int = 0
     mult_more: list = field(default_factory=list)
@@ -183,7 +184,10 @@ class Bucket:
         """round(base * (1 + inc / 100), 2), then the 100 cap. base in percent."""
         if self.never_crit:
             return Fraction(0)
-        x = rnd((Fraction(base) + self.crit_base) * (100 + self.crit_inc) / 100, 2)
+        x = (Fraction(base) + self.crit_base) * (100 + self.crit_inc) / 100
+        for v in self.crit_more:
+            x *= Fraction(100 + v, 100)
+        x = rnd(x, 2)
         return min(max(x, Fraction(0)), Fraction(100))
 
     def multiplier(self, bonus):
@@ -317,7 +321,7 @@ def conditions_hold(row, conditions, counts=None):
 
 
 def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, conditions=frozenset(), counts=None,
-           keystones=None, support_more=False):
+           keystones=None, support_more=False, support_crit=False):
     """Sort rows into the hit model's buckets. Every row ends up applied or unapplied with a reason.
 
     weapon_slots: worn weapon slots. Their converted global rows apply to attacks only.
@@ -328,6 +332,8 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, con
     times n, and stays unapplied as "count required" without it.
     keystones (#258): `catalog.keystones.Effects` of the build. Its accuracy and crit flags set the bucket's fields and its rows
     are applied; None changes nothing.
+    support_crit (#379): the supports' MORE CritChance rows multiply the crit chance; False keeps them listed unapplied. The
+    quality of a gem (source "gem quality", rows of the opt-in `score_gems` only) always does.
     """
     counts = counts or {}
     flags, keywords = context(tags, attack)
@@ -343,7 +349,7 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, con
             token = _RECORD.set(None)
             try:
                 probe = bucket([{**row, "requires": ()}], tags, attack, (), weapon_slots, weapon_flags, frozenset(), None, None,
-                               support_more)
+                               support_more, support_crit)
             finally:
                 _RECORD.reset(token)
             if probe.applied:
@@ -391,6 +397,9 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, con
                 why = why or "spell hits cannot miss"
             if not why:
                 (b.speed_more if name == "Speed" else b.acc_more).append(value)
+        elif name == "CritChance" and kind == "MORE" and (support_crit and src.startswith("support:") or src == "gem quality"):
+            if not why:
+                b.crit_more.append(value)
         elif name in _KINDS:
             if kind not in _KINDS[name]:
                 # e.g. "more Attack Speed" from the game text: listed, not guessed.
