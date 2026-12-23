@@ -248,3 +248,10 @@ def test_the_interval_comes_from_the_client_and_a_level_that_changes_it_is_refus
     assert repeats.load(snap, content_hash(snap)) == BOUND
     with pytest.raises(ValueError):
         repeats.load(snap, "0" * 64)
+
+
+def test_a_conversion_per_level_counts_the_level_of_the_character():
+    from pob2opt.combat import damage_replay
+
+    rows = [("mod", "stat", "GAIN", 1, ("per Level", "while on Low Life")), ("mod", "other", "INC", 1, ("per Power Charge",))]
+    assert damage_replay.counted(rows, {"per Power Charge": 3}, 90) == (("per Level", 90), ("per Power Charge", 3))

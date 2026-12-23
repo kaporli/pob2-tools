@@ -238,6 +238,12 @@ def _spell_range(spell):
     return lo, hi
 
 
+def counted(enabled, counts, level):
+    """((condition, count), ...) of the counted conditions of the enabled rows. The damage matrix counts the character level itself, so no caller declares it."""
+    held = {**({} if level is None else {damage_matrix.LEVEL: level}), **counts}
+    return tuple(sorted({(c, held[c]) for e in enabled for c in e[4] if modifiers.is_counted(c)}))
+
+
 class DamageReplay:
     def __init__(self, costs, cost_hash, timing, timing_hash, profiles, profile_hash,
                  damage, damage_hash, passives=None, gear=None, conversions=None, class_base=None, constants=None, jewels=None,
@@ -968,9 +974,7 @@ class DamageReplay:
                     # typed-hit/7: the supplied conditions that enabled an applied row, and those rows.
                     character["enabled"] = tuple(mods.enabled)
                     character["conditions"] = tuple(sorted({c for e in mods.enabled for c in e[4]}))
-                    held = {**({damage_matrix.LEVEL: req.character[1]} if req.character else {}), **req.counts}  # the matrix counts the level itself
-                    character["counts"] = tuple(sorted({(c, held[c]) for e in mods.enabled for c in e[4]
-                                                        if modifiers.is_counted(c)}))
+                    character["counts"] = counted(mods.enabled, req.counts, req.character[1] if req.character else None)
                 if self.open_skills is not None:
                     worn = [self._weapons[(b["base_id"],)] for b in char.local.values()]
                     read, unread = self.open_skills.base_rows(worn, self._mods, req.skill)
