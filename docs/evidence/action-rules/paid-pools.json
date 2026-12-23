@@ -1,0 +1,676 @@
+{
+ "pins": {
+  "actions": "09dcbb97a0ffc85350e9fb95990f64ac450ab26edb64e17e24efd0fdf6cd5366",
+  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
+  "charges": "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a",
+  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
+  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
+  "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
+  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
+  "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
+  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
+  "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
+  "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
+  "leech": "a847a97049320298cfc04ddf174e73e54f46f17aabc234d708f758c9bfdb61f7",
+  "mages_legacy": "ee8775608e520e345f97bf39d8503db2f0cc277700f84f6c57038bebbf31d653",
+  "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
+  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
+  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
+  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
+ },
+ "rows": {
+  "SupportAtaluiBloodlettingPlayer": {
+   "reasons": [
+    "hit: unresolved support ('SupportAtaluiBloodlettingPlayer', 1)"
+   ],
+   "status": "refused"
+  },
+  "SupportBloodMagicPlayer": {
+   "reasons": [
+    "hit: unresolved support ('SupportBloodMagicPlayer', 1)"
+   ],
+   "status": "refused"
+  },
+  "SupportDerangePlayer": {
+   "reasons": [
+    "hit: unresolved support ('SupportDerangePlayer', 1)"
+   ],
+   "status": "refused"
+  },
+  "node 11533": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 8,
+   "life_cost_per_s": 7.27272727273,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 7.27272727273,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 72,
+   "stats": [
+    [
+     "spells_cost_life_instead_of_mana_%",
+     10
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 971.939268173
+   }
+  },
+  "node 16090": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 5,
+   "life_cost_per_s": 4.54545454545,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 4.54545454545,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 76,
+   "stats": [
+    [
+     "base_skill_cost_life_instead_of_mana_%",
+     6
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 999.211995446
+   }
+  },
+  "node 24993": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 2,
+   "life_cost_per_s": 1.81818181818,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 1.81818181818,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 78,
+   "stats": [
+    [
+     "base_skill_cost_life_instead_of_mana_%",
+     3
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 1026.48472272
+   }
+  },
+  "node 25678": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 2,
+   "life_cost_per_s": 1.81818181818,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 1.81818181818,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 78,
+   "stats": [
+    [
+     "base_skill_cost_life_instead_of_mana_%",
+     3
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 1026.48472272
+   }
+  },
+  "node 27253": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 4,
+   "life_cost_per_s": 3.63636363636,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 3.63636363636,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 76,
+   "stats": [
+    [
+     "spells_cost_life_instead_of_mana_%",
+     5
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 1008.30290454
+   }
+  },
+  "node 30435": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 5,
+   "life_cost_per_s": 4.54545454545,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 4.54545454545,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 76,
+   "stats": [
+    [
+     "base_skill_cost_life_instead_of_mana_%",
+     6
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 999.211995446
+   }
+  },
+  "node 39083": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 5,
+   "life_cost_per_s": 4.81818111736,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 4.81818111736,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 76,
+   "stats": [
+    [
+     "base_skill_cost_life_instead_of_mana_%",
+     6
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 996.484729726
+   }
+  },
+  "node 43324": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 6,
+   "life_cost_per_s": 5.45454545455,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 5.45454545455,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 74,
+   "stats": [
+    [
+     "base_skill_cost_life_instead_of_mana_%",
+     8
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 990.121086355
+   }
+  },
+  "node 43721": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 2,
+   "life_cost_per_s": 1.81818181818,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 1.81818181818,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 78,
+   "stats": [
+    [
+     "base_skill_cost_life_instead_of_mana_%",
+     3
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 1026.48472272
+   }
+  },
+  "node 4623": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 12,
+   "life_cost_per_s": 10.9090909091,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 10.9090909091,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 68,
+   "stats": [
+    [
+     "spells_cost_life_instead_of_mana_%",
+     15
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 935.575631809
+   }
+  },
+  "node 48524": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 20,
+   "life_cost_per_s": 18.1818181818,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 18.1818181818,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 60,
+   "stats": [
+    [
+     "spells_cost_life_instead_of_mana_%",
+     25
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 862.848359082
+   }
+  },
+  "node 48530": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 6,
+   "life_cost_per_s": 5.45454545455,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 5.45454545455,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 74,
+   "stats": [
+    [
+     "spells_cost_life_instead_of_mana_%",
+     8
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 990.121086355
+   }
+  },
+  "node 49258": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 2,
+   "life_cost_per_s": 1.81818181818,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 1.81818181818,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 78,
+   "stats": [
+    [
+     "base_skill_cost_life_instead_of_mana_%",
+     3
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 1026.48472272
+   }
+  },
+  "node 50302": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 5,
+   "life_cost_per_s": 4.54545454545,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 4.54545454545,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 76,
+   "stats": [
+    [
+     "base_skill_cost_life_instead_of_mana_%",
+     6
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 999.211995446
+   }
+  },
+  "node 512": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 8,
+   "life_cost_per_s": 7.27272727273,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 7.27272727273,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 72,
+   "stats": [
+    [
+     "spells_cost_life_instead_of_mana_%",
+     10
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 971.939268173
+   }
+  },
+  "node 51618": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 5,
+   "life_cost_per_s": 4.54545454545,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 4.54545454545,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 76,
+   "stats": [
+    [
+     "base_skill_cost_life_instead_of_mana_%",
+     6
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 999.211995446
+   }
+  },
+  "node 54297": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 2,
+   "life_cost_per_s": 1.81818181818,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 1.81818181818,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 78,
+   "stats": [
+    [
+     "base_skill_cost_life_instead_of_mana_%",
+     3
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 1026.48472272
+   }
+  },
+  "node 57596": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 6,
+   "life_cost_per_s": 5.45454545455,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 5.45454545455,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 74,
+   "stats": [
+    [
+     "base_skill_cost_life_instead_of_mana_%",
+     8
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 990.121086355
+   }
+  },
+  "node 63470": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 5,
+   "life_cost_per_s": 4.54545454545,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 4.54545454545,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 76,
+   "stats": [
+    [
+     "base_skill_cost_life_instead_of_mana_%",
+     6
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 999.211995446
+   }
+  },
+  "node 8415": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 81,
+   "life_cost_per_s": 73.6363636364,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 73.6363636364,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 81,
+   "stats": [
+    [
+     "skill_cost_base_life_equal_to_base_mana",
+     1
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 308.302904536
+   }
+  },
+  "node 9554": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 2,
+   "life_cost_per_s": 1.81818181818,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 1.81818181818,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 78,
+   "stats": [
+    [
+     "base_skill_cost_life_instead_of_mana_%",
+     3
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 1026.48472272
+   }
+  },
+  "node 9908": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 15,
+   "life_cost_per_s": 13.6363636364,
+   "life_gain_per_s": 0.0,
+   "life_sustain": {
+    "cost_per_s": 13.6363636364,
+    "gain_per_s": 0.0,
+    "ratio": 0.0,
+    "sustains": false
+   },
+   "mana": 66,
+   "stats": [
+    [
+     "base_skill_cost_life_instead_of_mana_%",
+     18
+    ]
+   ],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 908.302904536
+   }
+  },
+  "plain": {
+   "energy_shield": 0,
+   "energy_shield_cost_per_s": 0.0,
+   "energy_shield_sustain": null,
+   "life": 0,
+   "life_cost_per_s": 0.0,
+   "life_gain_per_s": 0.0,
+   "life_sustain": null,
+   "mana": 81,
+   "stats": [],
+   "status": "scored",
+   "survives": true,
+   "timeline": {
+    "died_at_s": null,
+    "energy_shield_left": 0.0,
+    "life_left": 1044.6665409
+   }
+  }
+ }
+}

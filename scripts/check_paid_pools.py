@@ -2,11 +2,13 @@
 
     python scripts/check_paid_pools.py --install <PoE2 Steam dir> --tools <client tools> --json FILE
 
-Level 20 Arc of a level 90 Witch without items against a level 82 enemy, with the mana and the leech options on: without a cost stat, with
+Level 20 Arc of a level 90 Witch without items against a level 82 enemy whose hits deal a hundredth of their damage (the full ones kill in 3 hits
+whatever the skill costs), with the mana and the leech options on: without a cost stat, with
 each passive that has one, and with each support that has one. A refused score is recorded with its reason."""
 import argparse
 import json
 import sys
+from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -33,6 +35,7 @@ def main(argv=None):
     del hashes["item_quality"]
     sc = cs.from_client(install, tools, hashes, supports="v4", passives="v4", round3=True, mana=True)
     enemy = cs.profile(enemy_presets.natural(sc.monsters, sc.rules, 82), {"physical": 1, "fire": 1}, F(1, 2), crit_chance=5, hit_rate=1 / 0.7)
+    enemy = replace(enemy, hit=replace(enemy.hit, damage=tuple((k, v / 100) for k, v in enemy.hit.damage)))
     cases = [("plain", (), ())]
     cases += [(f"node {g}", (int(g),), ()) for g, n in sorted(sc.passives.items()) if isinstance(n, dict)
               and any(s in COSTS for s, _ in n.get("stats", ()))]
