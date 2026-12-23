@@ -63,7 +63,7 @@ trigger; a Block or a charge does (choice 4 below). Refused with a reason, not s
   Melee Kill (300), Cast on Melee Stun (200, 1000). The name and the shown unit disagree, so these stay refused. Searched for the rule that settles the unit: the full dump
   (`index.sqlite`: each stat id, "centienergy", "Cast when Damage Taken") holds the format strings above, `OngoingTriggerVariations` (each gem's
   Energy stats and the buffs that hold its Energy count, no unit) and `CharacterPanelStats` (the character panel rows), and no unit or scale. The executable (`PathOfExileSteam.exe`, build 27491293; `scripts/exe_stat_loads.py`, result
-  `docs/evidence/TRIGGERS/exe-stat-loads.json`) shows no code-immediate load (`mov edx, <Stats row + 1>`, the getter's call form) of any
+  counts in `docs/evidence/TRIGGERS/exe-stat-loads.json`) shows no code-immediate load (`mov edx, <Stats row + 1>`, the getter's call form) of any
   Energy gain stat: `cast_on_crit_...` 17534, `cast_on_shock_...` 17527, `cast_on_freeze_...` 17528, `cast_on_ignite_...` 17529,
   `cast_on_melee_kill_...` 17530, `cast_on_death_...` 17531, `cast_when_stunned_...` 17532, `cast_on_damage_taken_...` 17533,
   `cast_on_melee_stun_...` 17657 and 17658, `elemental_invocation_..._on_shock` 19468, `melee_kill_invocation_...` 19683,
@@ -92,8 +92,8 @@ the spell's other increased damage (100 + 400 percent is x6, not x10) and `trigg
    of a threshold is at most 100.
 2. The damage is the unmitigated landed hit: a Critical Hit (crit multiplier applied) for crit events, the hit averaged over crits for hits.
 3. Events per second are the source's use rate x strikes x hit chance (x crit chance), from the timed replay (`combat.uptime.trigger_rates`).
-4. The Energy beyond the maximum is lost, so a trigger takes a whole number of events. Client text (`skill_stat_descriptions.csd`): "Trigger all Socketed
-   Spells and loses all Energy on reaching maximum Energy". A steady gain (metres, seconds, Energy Shield) has no overflow because its steps are taken
+4. The Energy beyond the maximum is lost, so a trigger takes a whole number of events. By the text of the trigger stat (`skill_stat_descriptions.csd`) the gem
+   loses all its Energy when it triggers. A steady gain (metres, seconds, Energy Shield) has no overflow because its steps are taken
    as infinitely small: a model choice, the client states no step size (dump: "maximum Energy", "excess Energy"; the executable has no reader).
 5. Only base cast time sets the Energy cost: the Energy text says total use time modifiers count double; plain spells have none, and the model
    does not read such modifiers.

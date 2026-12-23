@@ -7,20 +7,52 @@
      "aura": false,
      "cast_ms": 700,
      "cast_us": 700000,
-     "casts": 4,
+     "casts": 0,
      "curse": "DespairPlayer",
      "delay_ms": 1500,
      "duration_ms": 9000,
      "effects": {},
-     "landing_s": "11/5",
+     "landing_s": null,
      "level": 20,
      "scale": "1",
-     "uptime": "139/150",
+     "uptime": "0",
+     "used": false,
      "zone": false
     }
    ],
-   "digest": "23d4de662254674178e0ff73b95c95c22c5886664ad3a61264e2a3c2f27cd49a",
-   "dps": "241927/900",
+   "digest": "426a4c1179e15559e60e6e067cf54fa51a06949c45281490b861010ccd48af6e",
+   "dps": "14231/48",
+   "forced": {
+    "curses": [
+     {
+      "aura": false,
+      "cast_ms": 700,
+      "cast_us": 700000,
+      "casts": 4,
+      "curse": "DespairPlayer",
+      "delay_ms": 1500,
+      "duration_ms": 9000,
+      "effects": {},
+      "landing_s": "11/5",
+      "level": 20,
+      "scale": "1",
+      "uptime": "139/150",
+      "used": true,
+      "zone": false
+     }
+    ],
+    "digest": "d1aee3c90b1a66354627aba821bef29c133c829a6a8f8889ef0eb9b200f58c5a",
+    "dps": "241927/900",
+    "survival": {
+     "enemy_hit_rate": 1.42857142857,
+     "enemy_reduced_pct": 0.0,
+     "hits": 0.997463517671,
+     "survives": false,
+     "time_to_death": 0.69822446237,
+     "total_hits": 0.997463517671,
+     "window_s": 30.0
+    }
+   },
    "reasons": [],
    "status": "scored",
    "survival": {
@@ -41,7 +73,7 @@
      "aura": false,
      "cast_ms": 700,
      "cast_us": 700000,
-     "casts": 4,
+     "casts": 3,
      "curse": "ElementalWeaknessPlayer",
      "delay_ms": 1500,
      "duration_ms": 9000,
@@ -51,12 +83,46 @@
      "landing_s": "11/5",
      "level": 20,
      "scale": "1",
-     "uptime": "139/150",
+     "uptime": "9/10",
+     "used": true,
      "zone": false
     }
    ],
-   "digest": "5c20e8317e09fcac5ad3406076abf14426c6c79db6a387a69c0ca35a784c427c",
-   "dps": "5612948327/13500000",
+   "digest": "cc076b9e5c857209bd4258a2a760a43cf1fd4cdb5dd49b06edee2919714a88ae",
+   "dps": "675417491/1600000",
+   "forced": {
+    "curses": [
+     {
+      "aura": false,
+      "cast_ms": 700,
+      "cast_us": 700000,
+      "casts": 4,
+      "curse": "ElementalWeaknessPlayer",
+      "delay_ms": 1500,
+      "duration_ms": 9000,
+      "effects": {
+       "elemental_resistance": "59"
+      },
+      "landing_s": "11/5",
+      "level": 20,
+      "scale": "1",
+      "uptime": "139/150",
+      "used": true,
+      "zone": false
+     }
+    ],
+    "digest": "198107545b6f7bd1dca64460325ced1d1044b30c939ee14a173940140cfff9ef",
+    "dps": "5612948327/13500000",
+    "survival": {
+     "enemy_hit_rate": 1.42857142857,
+     "enemy_reduced_pct": 0.0,
+     "hits": 0.997463517671,
+     "survives": false,
+     "time_to_death": 0.69822446237,
+     "total_hits": 0.997463517671,
+     "window_s": 30.0
+    }
+   },
    "reasons": [],
    "status": "scored",
    "survival": {
@@ -77,31 +143,65 @@
      "aura": false,
      "cast_ms": 700,
      "cast_us": 700000,
-     "casts": 4,
+     "casts": 0,
      "curse": "EnfeeblePlayer",
      "delay_ms": 1500,
      "duration_ms": 9000,
      "effects": {
       "damage_dealt": "29"
      },
-     "landing_s": "11/5",
+     "landing_s": null,
      "level": 20,
      "scale": "1",
-     "uptime": "139/150",
+     "uptime": "0",
+     "used": false,
      "zone": false
     }
    ],
-   "digest": "0af2a121067ea3a633b6abe8b01a9261d2ad24fe984a75a082652d9a824725d4",
-   "dps": "241927/900",
+   "digest": "5c8bd3e2254ec43e33499926418bd7a047e99534f13a4da555c6825221a93703",
+   "dps": "14231/48",
+   "forced": {
+    "curses": [
+     {
+      "aura": false,
+      "cast_ms": 700,
+      "cast_us": 700000,
+      "casts": 4,
+      "curse": "EnfeeblePlayer",
+      "delay_ms": 1500,
+      "duration_ms": 9000,
+      "effects": {
+       "damage_dealt": "29"
+      },
+      "landing_s": "11/5",
+      "level": 20,
+      "scale": "1",
+      "uptime": "139/150",
+      "used": true,
+      "zone": false
+     }
+    ],
+    "digest": "26821efd6859e1774256a6614fd82cf7f098c8e7976fc101a4a3b5f9ca29e9f6",
+    "dps": "241927/900",
+    "survival": {
+     "enemy_hit_rate": 1.42857142857,
+     "enemy_reduced_pct": 26.8733333333,
+     "hits": 1.36402158493,
+     "survives": false,
+     "time_to_death": 0.954815109449,
+     "total_hits": 1.36402158493,
+     "window_s": 30.0
+    }
+   },
    "reasons": [],
    "status": "scored",
    "survival": {
     "enemy_hit_rate": 1.42857142857,
-    "enemy_reduced_pct": 26.8733333333,
-    "hits": 1.36402158493,
+    "enemy_reduced_pct": 0.0,
+    "hits": 0.997463517671,
     "survives": false,
-    "time_to_death": 0.954815109449,
-    "total_hits": 1.36402158493,
+    "time_to_death": 0.69822446237,
+    "total_hits": 0.997463517671,
     "window_s": 30.0
    },
    "without": "14231/48"
@@ -122,11 +222,43 @@
      "level": 20,
      "scale": "1",
      "uptime": "139/150",
+     "used": true,
      "zone": false
     }
    ],
-   "digest": "dd274fe43f0c96467b4e0c294b6bf2256885130c08a753e85d305c54e6dcb7db",
+   "digest": "8d4896dfb0a2eacf695a1ce8099bf056195842f029811f7495ed6b197dd2fa03",
    "dps": "4604112737/13500000",
+   "forced": {
+    "curses": [
+     {
+      "aura": false,
+      "cast_ms": 700,
+      "cast_us": 700000,
+      "casts": 4,
+      "curse": "FlammabilityPlayer",
+      "delay_ms": 1500,
+      "duration_ms": 7400,
+      "effects": {},
+      "landing_s": "11/5",
+      "level": 20,
+      "scale": "1",
+      "uptime": "139/150",
+      "used": true,
+      "zone": false
+     }
+    ],
+    "digest": "8d4896dfb0a2eacf695a1ce8099bf056195842f029811f7495ed6b197dd2fa03",
+    "dps": "4604112737/13500000",
+    "survival": {
+     "enemy_hit_rate": 1.42857142857,
+     "enemy_reduced_pct": 0.0,
+     "hits": 0.997463517671,
+     "survives": false,
+     "time_to_death": 0.69822446237,
+     "total_hits": 0.997463517671,
+     "window_s": 30.0
+    }
+   },
    "reasons": [],
    "status": "scored",
    "survival": {
@@ -147,30 +279,64 @@
      "aura": false,
      "cast_ms": 700,
      "cast_us": 700000,
-     "casts": 4,
+     "casts": 0,
      "curse": "TemporalChainsPlayer",
      "delay_ms": 1500,
      "duration_ms": 9000,
      "effects": {
       "action_speed": "59"
      },
-     "landing_s": "11/5",
+     "landing_s": null,
      "level": 20,
      "scale": "1",
-     "uptime": "139/150",
+     "uptime": "0",
+     "used": false,
      "zone": false
     }
    ],
-   "digest": "963b39f464a2734c8bf231a46d34e02368c3e84bb34c5186a209c8ea0867253a",
-   "dps": "241927/900",
+   "digest": "4101441138e7f628dcb02089cfe72a36be8a29a3b58f522060f577694fb30af6",
+   "dps": "14231/48",
+   "forced": {
+    "curses": [
+     {
+      "aura": false,
+      "cast_ms": 700,
+      "cast_us": 700000,
+      "casts": 4,
+      "curse": "TemporalChainsPlayer",
+      "delay_ms": 1500,
+      "duration_ms": 9000,
+      "effects": {
+       "action_speed": "59"
+      },
+      "landing_s": "11/5",
+      "level": 20,
+      "scale": "1",
+      "uptime": "139/150",
+      "used": true,
+      "zone": false
+     }
+    ],
+    "digest": "e7ade939d9c83ea248aa85b6b6ec87692ef157b0f987f60bbb44b6513ae017d4",
+    "dps": "241927/900",
+    "survival": {
+     "enemy_hit_rate": 0.647523809524,
+     "enemy_reduced_pct": 0.0,
+     "hits": 0.997463517671,
+     "survives": false,
+     "time_to_death": 1.5404275534,
+     "total_hits": 0.997463517671,
+     "window_s": 30.0
+    }
+   },
    "reasons": [],
    "status": "scored",
    "survival": {
-    "enemy_hit_rate": 0.647523809524,
+    "enemy_hit_rate": 1.42857142857,
     "enemy_reduced_pct": 0.0,
     "hits": 0.997463517671,
     "survives": false,
-    "time_to_death": 1.5404275534,
+    "time_to_death": 0.69822446237,
     "total_hits": 0.997463517671,
     "window_s": 30.0
    },
@@ -183,22 +349,56 @@
      "aura": false,
      "cast_ms": 700,
      "cast_us": 700000,
-     "casts": 4,
+     "casts": 0,
      "curse": "VulnerabilityPlayer",
      "delay_ms": 1500,
      "duration_ms": 9000,
      "effects": {
       "armour": "19210"
      },
-     "landing_s": "11/5",
+     "landing_s": null,
      "level": 20,
      "scale": "1",
-     "uptime": "139/150",
+     "uptime": "0",
+     "used": false,
      "zone": false
     }
    ],
-   "digest": "f72e8d464ea4adfc17f8c6c5f6e7e365782df8fc9ed3f9fdfb5209063254c95c",
-   "dps": "241927/900",
+   "digest": "1d0052dd3e1fb5a2f0495472b20dacfe4ac5220d9a0734651873482a854d23be",
+   "dps": "14231/48",
+   "forced": {
+    "curses": [
+     {
+      "aura": false,
+      "cast_ms": 700,
+      "cast_us": 700000,
+      "casts": 4,
+      "curse": "VulnerabilityPlayer",
+      "delay_ms": 1500,
+      "duration_ms": 9000,
+      "effects": {
+       "armour": "19210"
+      },
+      "landing_s": "11/5",
+      "level": 20,
+      "scale": "1",
+      "uptime": "139/150",
+      "used": true,
+      "zone": false
+     }
+    ],
+    "digest": "448987835523483319040f317ea902db07ccba1726da749f67438dbb12168741",
+    "dps": "241927/900",
+    "survival": {
+     "enemy_hit_rate": 1.42857142857,
+     "enemy_reduced_pct": 0.0,
+     "hits": 0.997463517671,
+     "survives": false,
+     "time_to_death": 0.69822446237,
+     "total_hits": 0.997463517671,
+     "window_s": 30.0
+    }
+   },
    "reasons": [],
    "status": "scored",
    "survival": {
@@ -218,7 +418,7 @@
      "aura": false,
      "cast_ms": 700,
      "cast_us": 700000,
-     "casts": 4,
+     "casts": 3,
      "curse": "VulnerabilityPlayer",
      "delay_ms": 1500,
      "duration_ms": 9000,
@@ -228,19 +428,20 @@
      "landing_s": "11/5",
      "level": 20,
      "scale": "1",
-     "uptime": "139/150",
+     "uptime": "9/10",
+     "used": true,
      "zone": false
     }
    ],
-   "digest": "1fd3785f2976ef5239533f700cf3c0f170d187f11aedfcf6c4f3ee4cd664b186",
-   "dps": "98700147/3593750",
+   "digest": "35e150a0003e3fb28c176896554546f00a66ec5c58863b5c5f09d13da6cf3ec7",
+   "dps": "317112237/11500000",
    "status": "scored",
    "without": "92157/11500"
   }
  },
  "marks": {
   "AssassinsMarkPlayer": {
-   "digest": "6cfcf1863c5e9a5efb38c9711f07c09b5dc957d5d79136b54830833e6ec39d47",
+   "digest": "6b72b04bcd8b5b8ca39fec39ecf9b64b8219c4954d9e8c23b2dd17328f5884fc",
    "dps": "77499/4",
    "mark": {
     "activated_by": "freeze",
@@ -262,7 +463,9 @@
     "use_s": "1/2"
    },
    "reasons": [],
+   "rotation_dps": "77499/4",
    "status": "scored",
+   "used": true,
    "without": "18312"
   },
   "BloodhoundsMarkPlayer": {
@@ -272,11 +475,13 @@
    "reasons": [
     "BloodhoundsMarkPlayer: the model has no rule for what activates this mark"
    ],
+   "rotation_dps": null,
    "status": "refused",
+   "used": false,
    "without": "9156"
   },
   "FreezingMarkPlayer": {
-   "digest": "2acbbf337a184ac232dc77b9a1d5aac710c87b1ea23e84121094cdd0e149df50",
+   "digest": "55c2883c0974d8e9acafe206b4c3b1ce25bb8fbb52703c469a59f41dcf5ad456",
    "dps": "565383/50",
    "mark": {
     "activated_by": "freeze",
@@ -303,12 +508,14 @@
     "use_s": "1/2"
    },
    "reasons": [],
+   "rotation_dps": "565383/50",
    "status": "scored",
+   "used": true,
    "without": "9156"
   },
   "SnipersMarkPlayer": {
-   "digest": "1f6b890fd8e2eec8a998ac16a70e0dd0f3961778a65b311d7c17fb52cd688a6a",
-   "dps": "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
+   "digest": "66ec84a2062c408e1fe2daf8a556b43813838846652aa2f939e7d8739d924141",
+   "dps": "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
    "mark": {
     "activated_by": "a crit",
     "activations_before_consumed": 1,
@@ -318,23 +525,32 @@
     "cooldown_recovery_pct": 100,
     "cooldown_s": "3003/500",
     "crit_bonus_more_pct": 77,
-    "cycle_s": "227613520498139891629732347/31919076445468595646303800",
+    "cycle_s": "4641004044265465721277560509046422959568014957040374252296291/596721949691685672547185911686376173631923395510862505401300",
     "duration_s": "8",
     "effect": "SnipersMarkPlayer",
-    "extra_damage_per_activation": "3003/625",
+    "extra_damage_per_activation": "1858803846707808/25101969585625",
     "level": 20,
     "mark_effect_pct": 0,
     "marked_s": "211653982275405593806580447/31919076445468595646303800",
-    "marked_share": "211653982275405593806580447/227613520498139891629732347",
+    "marked_share": "1409958265732192518623401263974215676091004797182347440240541771363116191/1653750788815123807869895188260114640122824689726814770769246608573101698",
     "taken_pct": 0,
     "use_s": "1/2"
    },
    "reasons": [],
+   "rotation_dps": "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
    "status": "scored",
+   "used": true,
+   "without": "4320172753/423878500"
+  },
+  "SnipersMarkPlayer, no added critical damage bonus": {
+   "digest": "e9872dd5f255b15f59a336f50e9fae6b9dab9f6851534690ac4519d0e7d4a54c",
+   "dps": "92157/11500",
+   "rotation_dps": "28345080982023807706755487676565727093061261272676655820263005580576571447167/3679222691996189477406706617969503038630863469850185342635052927681915311500",
+   "used": false,
    "without": "92157/11500"
   },
   "VoltaicMarkPlayer": {
-   "digest": "541dcb856b963566a8ce35964c3404088ada2bc0d9807f31428ea9ba91092db8",
+   "digest": "7cca32456ee7176194e6e86f61b35d29f871e719cb56834235538146c0826a26",
    "dps": "6111521/560",
    "mark": {
     "activated_by": "electrocute",
@@ -361,18 +577,86 @@
     "use_s": "1/2"
    },
    "reasons": [],
+   "rotation_dps": "6111521/560",
    "status": "scored",
+   "used": true,
    "without": "123715/14"
   }
  },
  "on_player": {
+  "ArchnemesisEnfeeble": {
+   "curses": [
+    {
+     "curse": "ArchnemesisEnfeeble",
+     "effects": {
+      "accuracy": -40,
+      "armour": 0,
+      "dealt": 40,
+      "physical": 0,
+      "resist": {},
+      "speed": 0
+     },
+     "level": 1,
+     "origin": "declared",
+     "unread": [],
+     "uptime": "1"
+    }
+   ],
+   "digest": "03c722aa918897795a15abde0c72b809aac4a9ca3a8d7abcaa0afa77be8cee4e",
+   "dps": "14231/80",
+   "reasons": [],
+   "status": "scored",
+   "survival": {
+    "enemy_hit_rate": 1.42857142857,
+    "survives": false,
+    "time_to_death": 0.69822446237,
+    "total_hits": 0.997463517671,
+    "window_s": 30.0
+   },
+   "without": "14231/48"
+  },
+  "ArchnemesisVulnerability": {
+   "curses": [
+    {
+     "curse": "ArchnemesisVulnerability",
+     "effects": {
+      "accuracy": 0,
+      "armour": 0,
+      "dealt": 0,
+      "physical": 25,
+      "resist": {},
+      "speed": 0
+     },
+     "level": 1,
+     "origin": "declared",
+     "unread": [
+      "receive_bleeding_chance_%_when_hit_by_attack"
+     ],
+     "uptime": "1"
+    }
+   ],
+   "digest": "06b3a31490fa04e9d0a80f467feb9cd2fe354d011280c3b0598a3d16ece4fc4e",
+   "dps": "14231/48",
+   "reasons": [],
+   "status": "scored",
+   "survival": {
+    "enemy_hit_rate": 1.42857142857,
+    "survives": false,
+    "time_to_death": 0.671161498712,
+    "total_hits": 0.958802141017,
+    "window_s": 30.0
+   },
+   "without": "14231/48"
+  },
   "EnfeeblePlayer reflected": {
    "curses": [
     {
      "curse": "EnfeeblePlayer",
      "effects": {
+      "accuracy": 0,
       "armour": 0,
       "dealt": 29,
+      "physical": 0,
       "resist": {},
       "speed": 0
      },
@@ -391,7 +675,7 @@
      "uptime": "1"
     }
    ],
-   "digest": "c268d243f6edf9a2f91fd6adc00d6c37dc624584dfceca7c40087fdb414a71ee",
+   "digest": "dda64c639d2a2b3d5dab7b6a403d1d20d2d8afb6e27acf088c6af92a8d5466d1",
    "dps": "1010401/4800",
    "reasons": [],
    "status": "scored",
@@ -407,10 +691,31 @@
   "MapModEnfeeble, MapModTemporalChains": {
    "curses": [
     {
+     "curse": "MapModEnfeeble",
+     "effects": {
+      "accuracy": 0,
+      "armour": 0,
+      "dealt": 30,
+      "physical": 0,
+      "resist": {},
+      "speed": 0
+     },
+     "level": 1,
+     "origin": "declared",
+     "unread": [
+      "active_skill_base_area_of_effect_radius",
+      "base_deal_no_damage",
+      "curse_delay_duration_ms"
+     ],
+     "uptime": "4/9"
+    },
+    {
      "curse": "MapModTemporalChains",
      "effects": {
+      "accuracy": 0,
       "armour": 0,
       "dealt": 0,
+      "physical": 0,
       "resist": {},
       "speed": 30
      },
@@ -422,15 +727,11 @@
       "base_temporal_chains_other_buff_time_passed_+%_to_apply",
       "curse_delay_duration_ms"
      ],
-     "uptime": "2/3"
-    },
-    {
-     "curse": "MapModEnfeeble",
-     "left_out": "curse limit 1"
+     "uptime": "4/9"
     }
    ],
-   "digest": "112c69bfd51be77b90ad1c14f98e24debcb295a6e4a0fa7f668cad85ab1862dd",
-   "dps": "14231/60",
+   "digest": "a57d0bf00f66d6d41816b986ed5712b3707187dd508727155ee1dc584175f76b",
+   "dps": "156541/720",
    "reasons": [],
    "status": "scored",
    "survival": {
@@ -450,7 +751,7 @@
   "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
   "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
   "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
-  "curse_warcry": "5ef288027a4f7c3829433ccf9d2ab53207d521d57a1f960ac90f4f6920ef745a",
+  "curse_warcry": "57f110097fc1414c0dc4245ffa09863ce04ffbc88dda2cabfafe2a76dae0fcae",
   "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
   "elemental": "afe95fe06b41b4a56049f3361fa6819e1f391cc0fe85d0a42a72e580ba1af57b",
   "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
@@ -521,7 +822,7 @@
    ],
    "before": [
     "scored",
-    "4161300941/12500000",
+    "51226633381/150000000",
     0.69822446237,
     [
      [
@@ -530,8 +831,8 @@
       1500,
       7400,
       "1",
-      4,
-      "114/125",
+      3,
+      "111/125",
       null
      ]
     ]
@@ -559,7 +860,7 @@
    ],
    "before": [
     "scored",
-    "4161300941/12500000",
+    "51226633381/150000000",
     0.69822446237,
     [
      [
@@ -568,8 +869,8 @@
       1500,
       7400,
       "1",
-      4,
-      "114/125",
+      3,
+      "111/125",
       null
      ]
     ]
@@ -589,13 +890,13 @@
   "base_skill_effect_duration [SnipersMarkPlayer]": {
    "after": [
     "scored",
-    "217179654929944627/29031044661426500",
+    "39930044905082536828309682057/3497934720624235337406691500",
     0.804101679184,
     []
    ],
    "before": [
     "scored",
-    "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
+    "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
     0.804101679184,
     []
    ]
@@ -603,7 +904,7 @@
   "chance_for_exerted_attacks_to_not_reduce_count_%": {
    "after": [
     "scored",
-    "728117776222140991323/57728168029542146875",
+    "1939689817/153697500",
     null,
     []
    ],
@@ -619,7 +920,7 @@
   "chance_for_exerted_attacks_to_not_reduce_count_% [worn UniqueChanceForExertedAttackToNoteReduceCount1]": {
    "after": [
     "scored",
-    "4769845793095461/450285777620750",
+    "3256214/307395",
     null,
     []
    ],
@@ -660,13 +961,13 @@
   "critical_strike_chance_+%_vs_marked_enemies [declared]": {
    "after": [
     "scored",
-    "59123211404212176329336023616073133649977/7494211559169858665531720088321727899000",
+    "4547424468005299324864862798303894111034894377388906810573853577279368773926849099826153710076211823/302104586008502499383622943671091115791733270745817655095644863614242945301952126355278349543004750",
     0.804101679184,
     []
    ],
    "before": [
     "scored",
-    "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
+    "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
     0.804101679184,
     []
    ],
@@ -677,13 +978,13 @@
   "critical_strike_chance_+%_vs_marked_enemies [worn HandWrapsMarksmanInfluenceMarkEffect1]": {
    "after": [
     "scored",
-    "742472543064914761766299713167869347522541/94618953074904962240914450522159503342500",
+    "26031390959674701281138261091765895452974040139613421457376219856006913363983578752641960667/1782496036472029553536573499308878771487425893891044249733462077718535230879710003986681500",
     0.804101679184,
     []
    ],
    "before": [
     "scored",
-    "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
+    "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
     0.804101679184,
     []
    ],
@@ -977,19 +1278,9 @@
   "curse_effect_on_self_+% [node]": {
    "after": [
     "scored",
-    "583471/2400",
+    "270389/1200",
     0.69822446237,
     [
-     [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "2/3",
-      null
-     ],
      [
       "MapModEnfeeble",
       null,
@@ -997,26 +1288,26 @@
       null,
       null,
       null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
      ]
     ]
    ],
    "before": [
     "scored",
-    "14231/60",
+    "156541/720",
     0.69822446237,
     [
-     [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "2/3",
-      null
-     ],
      [
       "MapModEnfeeble",
       null,
@@ -1024,8 +1315,18 @@
       null,
       null,
       null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
      ]
     ]
    ],
@@ -1036,19 +1337,9 @@
   "curse_effect_on_self_+% [worn HandWrapsUniqueCurseDuration1]": {
    "after": [
     "scored",
-    "1295021/7200",
+    "1522717/10800",
     0.69822446237,
     [
-     [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "2/3",
-      null
-     ],
      [
       "MapModEnfeeble",
       null,
@@ -1056,26 +1347,26 @@
       null,
       null,
       null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
      ]
     ]
    ],
    "before": [
     "scored",
-    "14231/60",
+    "156541/720",
     0.69822446237,
     [
-     [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "2/3",
-      null
-     ],
      [
       "MapModEnfeeble",
       null,
@@ -1083,8 +1374,18 @@
       null,
       null,
       null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
      ]
     ]
    ],
@@ -1103,7 +1404,7 @@
   "curse_ignores_curse_limit [SupportAtzirisAllurePlayer]": {
    "after": [
     "scored",
-    "15640395547/36000000",
+    "24107299769/54000000",
     0.69822446237,
     [
      [
@@ -1122,8 +1423,8 @@
       1500,
       9000,
       "1",
-      4,
-      "271/300",
+      3,
+      "9/10",
       null
      ]
     ]
@@ -1160,7 +1461,7 @@
   "curse_ignores_curse_limit [worn UniqueCursesIgnoreLimit1]": {
    "after": [
     "scored",
-    "15640395547/36000000",
+    "24107299769/54000000",
     0.69822446237,
     [
      [
@@ -1179,8 +1480,8 @@
       1500,
       9000,
       "1",
-      4,
-      "271/300",
+      3,
+      "9/10",
       null
      ]
     ]
@@ -1577,13 +1878,13 @@
   "damage_+%_against_enemies_marked_by_you [declared]": {
    "after": [
     "scored",
-    "1385092419365071152502753563524729793303129/120295927581541008290037802741129885597000",
+    "109304691647804368771668474657002698501497839633283335505238747927070279086876805208670984479870582099077/5252239972474540132506958883286687464898880066017962990435039048649626360669251297015796127138866342000",
     0.804101679184,
     []
    ],
    "before": [
     "scored",
-    "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
+    "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
     0.804101679184,
     []
    ],
@@ -1594,13 +1895,13 @@
   "damage_+%_against_enemies_marked_by_you [worn HandWrapsMarksmanInfluenceMarkSkillUseSpeed1]": {
    "after": [
     "scored",
-    "54941999301481155715942558019814281801024117/6014796379077050414501890137056494279850000",
+    "2146553131859393613669156841272659199949654091052573040821490346230405435692168889369706225236137057016413869/136835189340579982186229742070195036462609955075875750978453231247096751345010667257978337302131558042100000",
     0.804101679184,
     []
    ],
    "before": [
     "scored",
-    "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
+    "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
     0.804101679184,
     []
    ],
@@ -1616,17 +1917,143 @@
     19
    ]
   },
-  "damage_vs_cursed_enemies_per_enemy_curse_+% [declared]": {
+  "damage_+%_per_active_curse_on_self [node]": {
    "after": [
     "scored",
-    "106205953/270000",
+    "113848/375",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "MapModEnfeeble",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
+     ]
+    ]
+   ],
+   "before": [
+    "scored",
+    "156541/720",
+    0.69822446237,
+    [
+     [
+      "MapModEnfeeble",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
+     ]
+    ]
+   ],
+   "declared": null,
+   "node": 31925,
+   "reasons": []
+  },
+  "damage_+%_per_active_curse_on_self [worn HandWrapsUniqueManaCostEfficiencyOfCurses1]": {
+   "after": [
+    "scored",
+    "7015883/27000",
+    0.69822446237,
+    [
+     [
+      "MapModEnfeeble",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
+     ]
+    ]
+   ],
+   "before": [
+    "scored",
+    "156541/720",
+    0.69822446237,
+    [
+     [
+      "MapModEnfeeble",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
+     ]
+    ]
+   ],
+   "consumed": [
+    [
+     "item:Weapon 1:HandWrapsUniqueManaCostEfficiencyOfCurses1",
+     "damage_+%_per_active_curse_on_self",
+     23
+    ]
+   ],
+   "reasons": [],
+   "values": [
+    23
+   ]
+  },
+  "damage_vs_cursed_enemies_per_enemy_curse_+% [declared]": {
+   "after": [
+    "scored",
+    "13546218511/27000000",
+    0.69822446237,
+    [
+     [
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -1636,14 +2063,14 @@
    ],
    "before": [
     "scored",
-    "241927/900",
+    "4604112737/13500000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -1658,14 +2085,14 @@
   "damage_vs_cursed_enemies_per_enemy_curse_+% [worn HandWrapsUniqueMutatedVaalDamagePerCurse]": {
    "after": [
     "scored",
-    "215073103/675000",
+    "13679278361/33750000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -1675,14 +2102,14 @@
    ],
    "before": [
     "scored",
-    "241927/900",
+    "4604112737/13500000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -1705,14 +2132,14 @@
   "enemies_chaos_resistance_%_while_cursed [node]": {
    "after": [
     "scored",
-    "233626242703/562500000",
+    "5944552585433/13500000000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -1722,14 +2149,14 @@
    ],
    "before": [
     "scored",
-    "17106900097/45000000",
+    "5612948327/13500000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -1744,14 +2171,14 @@
   "enemies_damage_taken_+%_while_cursed [declared]": {
    "after": [
     "scored",
-    "106205953/270000",
+    "13546218511/27000000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -1761,14 +2188,14 @@
    ],
    "before": [
     "scored",
-    "241927/900",
+    "4604112737/13500000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -1783,14 +2210,14 @@
   "enemies_damage_taken_+%_while_cursed [worn HandWrapsUniqueFreezeImmunityWhenFrozen1]": {
    "after": [
     "scored",
-    "17176817/50000",
+    "59055106481/135000000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -1800,14 +2227,14 @@
    ],
    "before": [
     "scored",
-    "241927/900",
+    "4604112737/13500000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -1830,14 +2257,14 @@
   "enemies_you_curse_are_intimidated [declared]": {
    "after": [
     "scored",
-    "396518353/1350000",
+    "50379120407/135000000",
     0.769534675646,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -1847,14 +2274,14 @@
    ],
    "before": [
     "scored",
-    "241927/900",
+    "4604112737/13500000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -1869,14 +2296,14 @@
   "enemies_you_curse_are_intimidated [worn UniqueIntimidateOnCurse1]": {
    "after": [
     "scored",
-    "396518353/1350000",
+    "50379120407/135000000",
     0.769534675646,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -1886,14 +2313,14 @@
    ],
    "before": [
     "scored",
-    "241927/900",
+    "4604112737/13500000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -1916,13 +2343,13 @@
   "enemy_additional_critical_strike_multiplier_against_self [SnipersMarkPlayer]": {
    "after": [
     "scored",
-    "454865248203698367220190879052250420714003/60147963790770504145018901370564942798500",
+    "1497364867485077919252149865789812276072721614986395268054018383004024497681192552504561/136218250104223100424416326112906085756036494585177455597743292114080714076034706159500",
     0.804101679184,
     []
    ],
    "before": [
     "scored",
-    "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
+    "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
     0.804101679184,
     []
    ]
@@ -1930,19 +2357,9 @@
   "hand_wraps_damage_taken_+%_final_while_cursed [declared]": {
    "after": [
     "scored",
-    "14231/60",
-    0.523668346777,
+    "156541/720",
+    0.483386166256,
     [
-     [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "2/3",
-      null
-     ],
      [
       "MapModEnfeeble",
       null,
@@ -1950,26 +2367,26 @@
       null,
       null,
       null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
      ]
     ]
    ],
    "before": [
     "scored",
-    "14231/60",
+    "156541/720",
     0.69822446237,
     [
-     [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "2/3",
-      null
-     ],
      [
       "MapModEnfeeble",
       null,
@@ -1977,8 +2394,18 @@
       null,
       null,
       null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
      ]
     ]
    ],
@@ -1989,19 +2416,9 @@
   "hand_wraps_damage_taken_+%_final_while_cursed [worn HandWrapsUniqueChillImmunityWhenChilled1]": {
    "after": [
     "scored",
-    "14231/60",
-    0.616080407973,
+    "156541/720",
+    0.592832090691,
     [
-     [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "2/3",
-      null
-     ],
      [
       "MapModEnfeeble",
       null,
@@ -2009,26 +2426,26 @@
       null,
       null,
       null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
      ]
     ]
    ],
    "before": [
     "scored",
-    "14231/60",
+    "156541/720",
     0.69822446237,
     [
-     [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "2/3",
-      null
-     ],
      [
       "MapModEnfeeble",
       null,
@@ -2036,8 +2453,18 @@
       null,
       null,
       null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
      ]
     ]
    ],
@@ -2083,19 +2510,9 @@
    ],
    "before": [
     "scored",
-    "14231/60",
+    "156541/720",
     0.69822446237,
     [
-     [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "2/3",
-      null
-     ],
      [
       "MapModEnfeeble",
       null,
@@ -2103,8 +2520,18 @@
       null,
       null,
       null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
      ]
     ]
    ],
@@ -2142,19 +2569,9 @@
    ],
    "before": [
     "scored",
-    "14231/60",
+    "156541/720",
     0.69822446237,
     [
-     [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "2/3",
-      null
-     ],
      [
       "MapModEnfeeble",
       null,
@@ -2162,8 +2579,18 @@
       null,
       null,
       null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
      ]
     ]
    ],
@@ -2182,13 +2609,13 @@
   "mark_effect_+% [node]": {
    "after": [
     "scored",
-    "463098955156150285079870396482122138359923/60147963790770504145018901370564942798500",
+    "392767116284199423695120958427966159146757463484151939086462521455370544269069097211269/30027719768620961729231061027289103799685672839957656897458167336284909263179211205500",
     0.804101679184,
     []
    ],
    "before": [
     "scored",
-    "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
+    "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
     0.804101679184,
     []
    ],
@@ -2199,13 +2626,13 @@
   "mark_effect_+% [worn AlloyMarkEffect]": {
    "after": [
     "scored",
-    "468529698039682401114978163297569441488083/60147963790770504145018901370564942798500",
+    "4716139372369264691026193371627925984381317399675713793825850382212033756893179473829/323164514113817226759449643569231445489632776981700620019793845997782248339856565500",
     0.804101679184,
     []
    ],
    "before": [
     "scored",
-    "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
+    "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
     0.804101679184,
     []
    ],
@@ -2224,13 +2651,13 @@
   "mark_skill_duration_+% [node]": {
    "after": [
     "scored",
-    "172811574921648375994558024439263723902231/22250351573043735794607203783609636714500",
+    "4905602850840658381736210959871928950576631428293331318479578934972411548209533885045717575976912260324228708826610689/379507929803955334597009263890595088562136031742687827384044800075740525359265809970259598880989048637114499870070500",
     0.804101679184,
     []
    ],
    "before": [
     "scored",
-    "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
+    "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
     0.804101679184,
     []
    ],
@@ -2241,13 +2668,13 @@
   "mark_skill_duration_+% [worn MarksmanInfluenceIncreasedMarkDuration1]": {
    "after": [
     "scored",
-    "92472617903069375574162420417496548467469/11749243982822621840201204676052261187500",
+    "18986741640391356071682793447786880506011789371599999801918708631069917518060516923500683117064532104761983759238196069361535139636322250374373278839237338550664985024089377320167/1439097550472255975753399823633734256151109465322663577048013011997880819657582521002026699869884141849401349219759908853061691242259731769784806869205747816911469462447084861500",
     0.804101679184,
     []
    ],
    "before": [
     "scored",
-    "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
+    "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
     0.804101679184,
     []
    ],
@@ -2266,13 +2693,13 @@
   "mark_use_speed_+% [node]": {
    "after": [
     "scored",
-    "15236016613015782677530289198772027726334419/1972230651677155266793308639816268347000500",
+    "723253541090608687686132091761035170135174496291164001038575152992744204781617/56606969235969316037829908076182190578805724356747854783810587872777108261500",
     0.804101679184,
     []
    ],
    "before": [
     "scored",
-    "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
+    "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
     0.804101679184,
     []
    ],
@@ -2283,13 +2710,13 @@
   "mark_use_speed_+% [worn HandWrapsAbyssModGlovesAmanamuSuffixCurseAreaOfEffect]": {
    "after": [
     "scored",
-    "1385092419365071152502753563524729793303129/177913460688657238436593683029219875325500",
+    "65844529348501275332909366604131357052338530403956321601593030398329245816097/5119080971220302127144871555443703072288395722101735166444711313843343196500",
     0.804101679184,
     []
    ],
    "before": [
     "scored",
-    "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
+    "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
     0.804101679184,
     []
    ],
@@ -2308,13 +2735,13 @@
   "marked_enemies_cannot_deal_critical_strikes [node]": {
    "after": [
     "scored",
-    "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
-    0.813850512846,
+    "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
+    0.813031093606,
     []
    ],
    "before": [
     "scored",
-    "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
+    "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
     0.804101679184,
     []
    ],
@@ -2325,13 +2752,13 @@
   "marked_enemy_accuracy_rating_+% [node]": {
    "after": [
     "scored",
-    "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
-    0.812900855724,
+    "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
+    0.812162048617,
     []
    ],
    "before": [
     "scored",
-    "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
+    "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
     0.804101679184,
     []
    ],
@@ -2342,13 +2769,13 @@
   "marked_enemy_damage_taken_+% [node]": {
    "after": [
     "scored",
-    "9695646935555498067519274944673108553121903/1202959275815410082900378027411298855970000",
+    "14004973982709873152313954067100222314360562424410569036953946141797528832525989594234021972962758199/1053105715863883184036164941551119716842501483704144816988508415673548120528155666361722441011780000",
     0.804101679184,
     []
    ],
    "before": [
     "scored",
-    "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
+    "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
     0.804101679184,
     []
    ],
@@ -2359,13 +2786,13 @@
   "marked_enemy_damage_taken_+% [worn HandWrapsMarksmanInfluenceMarkSkillLevels1]": {
    "after": [
     "scored",
-    "9695646935555498067519274944673108553121903/1202959275815410082900378027411298855970000",
+    "14004973982709873152313954067100222314360562424410569036953946141797528832525989594234021972962758199/1053105715863883184036164941551119716842501483704144816988508415673548120528155666361722441011780000",
     0.804101679184,
     []
    ],
    "before": [
     "scored",
-    "461697473121690384167584521174909931101043/60147963790770504145018901370564942798500",
+    "1877526768236659815075902378686792498701242256817944167964509703730715092762423414172889/147769177781167496608412500196268594191212726818577930633750829095493681253791996475500",
     0.804101679184,
     []
    ],
@@ -2442,7 +2869,7 @@
   "number_of_additional_curses_allowed [worn AdditionalCurseOnEnemiesUnique__1]": {
    "after": [
     "scored",
-    "15640395547/36000000",
+    "24107299769/54000000",
     0.69822446237,
     [
      [
@@ -2461,8 +2888,8 @@
       1500,
       9000,
       "1",
-      4,
-      "271/300",
+      3,
+      "9/10",
       null
      ]
     ]
@@ -2530,19 +2957,9 @@
    ],
    "before": [
     "scored",
-    "14231/60",
+    "156541/720",
     0.69822446237,
     [
-     [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "2/3",
-      null
-     ],
      [
       "MapModEnfeeble",
       null,
@@ -2550,8 +2967,18 @@
       null,
       null,
       null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
      ]
     ]
    ],
@@ -2562,19 +2989,9 @@
   "self_curse_duration_+% [declared]": {
    "after": [
     "scored",
-    "42693/160",
+    "71155/288",
     0.69822446237,
     [
-     [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "1/3",
-      null
-     ],
      [
       "MapModEnfeeble",
       null,
@@ -2582,26 +2999,26 @@
       null,
       null,
       null,
+      "5/18",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "5/18",
+      null
      ]
     ]
    ],
    "before": [
     "scored",
-    "14231/60",
+    "156541/720",
     0.69822446237,
     [
-     [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "2/3",
-      null
-     ],
      [
       "MapModEnfeeble",
       null,
@@ -2609,8 +3026,18 @@
       null,
       null,
       null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
      ]
     ]
    ],
@@ -2625,42 +3052,32 @@
     0.69822446237,
     [
      [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "1",
-      null
-     ],
-     [
       "MapModEnfeeble",
       null,
       null,
       null,
       null,
       null,
+      "1/2",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "1/2",
+      null
      ]
     ]
    ],
    "before": [
     "scored",
-    "14231/60",
+    "156541/720",
     0.69822446237,
     [
-     [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "2/3",
-      null
-     ],
      [
       "MapModEnfeeble",
       null,
@@ -2668,8 +3085,18 @@
       null,
       null,
       null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
      ]
     ]
    ],
@@ -2688,14 +3115,14 @@
   "spells_gain_%_of_damage_as_extra_chaos_per_curse_on_target [declared]": {
    "after": [
     "scored",
-    "12268360097/27000000",
+    "6285505387/13500000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -2705,14 +3132,14 @@
    ],
    "before": [
     "scored",
-    "241927/900",
+    "4604112737/13500000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -2727,14 +3154,14 @@
   "spells_gain_%_of_damage_as_extra_chaos_per_curse_on_target [worn UniqueSpellDamageAsExtraChaosPerCurse1]": {
    "after": [
     "scored",
-    "518217553007/1350000000",
+    "94109603/225000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -2744,14 +3171,14 @@
    ],
    "before": [
     "scored",
-    "241927/900",
+    "4604112737/13500000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -2774,14 +3201,14 @@
   "spells_gain_%_of_damage_as_extra_phys_per_curse_on_target [declared]": {
    "after": [
     "scored",
-    "28385197687/93960000",
+    "879316088413/2349000000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -2791,14 +3218,14 @@
    ],
    "before": [
     "scored",
-    "241927/900",
+    "4604112737/13500000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -2813,14 +3240,14 @@
   "spells_gain_%_of_damage_as_extra_phys_per_curse_on_target [worn UniqueSpellDamageAsExtraPhysicalPerCurse1]": {
    "after": [
     "scored",
-    "1666303611007/5778000000",
+    "2083692522443/5778000000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -2830,14 +3257,14 @@
    ],
    "before": [
     "scored",
-    "241927/900",
+    "4604112737/13500000",
     0.69822446237,
     [
      [
-      "DespairPlayer",
+      "FlammabilityPlayer",
       false,
       1500,
-      9000,
+      7400,
       "1",
       4,
       "139/150",
@@ -2971,7 +3398,7 @@
   "support_impending_doom_curse_duration_+%_final [SupportImpendingDoomTwoPlayer]": {
    "after": [
     "scored",
-    "6229093703/21600000",
+    "631913324/2109375",
     0.69822446237,
     [
      [
@@ -2980,8 +3407,8 @@
       1500,
       2960,
       "1",
-      10,
-      "139/150",
+      4,
+      "148/375",
       null
      ]
     ]
@@ -3049,42 +3476,32 @@
     0.69822446237,
     [
      [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "2/3",
-      null
-     ],
-     [
       "MapModEnfeeble",
       null,
       null,
       null,
       null,
       null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
      ]
     ]
    ],
    "before": [
     "scored",
-    "14231/60",
+    "156541/720",
     0.69822446237,
     [
-     [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "2/3",
-      null
-     ],
      [
       "MapModEnfeeble",
       null,
@@ -3092,8 +3509,18 @@
       null,
       null,
       null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
      ]
     ]
    ],
@@ -3108,42 +3535,32 @@
     0.69822446237,
     [
      [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "2/3",
-      null
-     ],
-     [
       "MapModEnfeeble",
       null,
       null,
       null,
       null,
       null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
      ]
     ]
    ],
    "before": [
     "scored",
-    "14231/60",
+    "156541/720",
     0.69822446237,
     [
-     [
-      "MapModTemporalChains",
-      null,
-      null,
-      null,
-      null,
-      null,
-      "2/3",
-      null
-     ],
      [
       "MapModEnfeeble",
       null,
@@ -3151,8 +3568,18 @@
       null,
       null,
       null,
+      "4/9",
+      null
+     ],
+     [
+      "MapModTemporalChains",
       null,
-      "curse limit 1"
+      null,
+      null,
+      null,
+      null,
+      "4/9",
+      null
      ]
     ]
    ],
@@ -3450,27 +3877,24 @@
    ]
   }
  },
- "snapshot": "5ef288027a4f7c3829433ccf9d2ab53207d521d57a1f960ac90f4f6920ef745a",
+ "snapshot": "57f110097fc1414c0dc4245ffa09863ce04ffbc88dda2cabfafe2a76dae0fcae",
  "warcries": {
   "AncestralCryPlayer": {
    "digest": "",
    "dps": null,
    "empowered": null,
    "plain": "92157/11500",
-   "quality_20": "None",
    "reasons": [
     "AncestralCryPlayer: the client states no empowered count of Power for this warcry"
    ],
    "status": "refused",
-   "warcry": {},
-   "worth_a_use": null
+   "warcry": {}
   },
   "FerociousRoarMetaPlayer": {
-   "digest": "85c3c2a03db4d31c7f30f68385714314fc76a2b544b7d73c3cd36e3ecd3d169e",
+   "digest": "30e22ebfafb7495e32069abc765b4eaf2a612dfb4aee377cabfc1a4a217e1483",
    "dps": "19322251/2794500",
    "empowered": "92157/11500",
    "plain": "92157/11500",
-   "quality_20": "19322251/2794500",
    "reasons": [],
    "status": "scored",
    "warcry": {
@@ -3496,65 +3920,33 @@
     ],
     "power_hundred": 2000,
     "power_hundred_scaled": 2000,
-    "quality": 0,
     "radius_units": 70,
     "rotation": {
      "cycle_s": "8019/1000",
      "empowered_share": "1380/6919",
-     "empowered_uses": "2",
      "uses_per_cycle": "6919/690",
      "warcry_time_share": "100/729"
     },
     "use_us": 1100000,
     "warcry_speed_pct": 0
-   },
-   "worth_a_use": false
+   }
   },
   "FortifyingCryPlayer": {
    "digest": "",
    "dps": null,
    "empowered": null,
    "plain": "92157/11500",
-   "quality_20": "None",
    "reasons": [
     "FortifyingCryPlayer: the client states no empowered count of Power for this warcry"
    ],
    "status": "refused",
-   "warcry": {},
-   "worth_a_use": null
+   "warcry": {}
   },
   "InfernalCryPlayer": {
-   "claimed_numbers": {
-    "infernal_cry_exerted_attack_all_damage_%_to_gain_as_fire_%": [
-     3,
-     3,
-     3,
-     3
-    ],
-    "warcry_empowers_per_X_monster_power": [
-     3,
-     2,
-     2,
-     2
-    ],
-    "warcry_empowers_per_X_monster_power_mp_cap": [
-     1,
-     1,
-     1,
-     1
-    ],
-    "warcry_minimum_benefit_if_monster_power_present": [
-     1,
-     1,
-     0,
-     0
-    ]
-   },
-   "digest": "4e1e4cd91f26fac008692ff5feba373f689faad04fa293888d1b83089c5dfb43",
+   "digest": "99fc07ecd6d7c7730d64c3bd93934a03379af292694b3bd659ce6b2117274d5e",
    "dps": "1524246061/153697500",
    "empowered": "3409809/143750",
    "plain": "92157/11500",
-   "quality_20": "1609030501/153697500",
    "reasons": [],
    "status": "scored",
    "warcry": {
@@ -3585,34 +3977,22 @@
     ],
     "power_hundred": 2000,
     "power_hundred_scaled": 2000,
-    "quality": 0,
     "radius_units": 40,
     "rotation": {
      "cycle_s": "8019/1000",
      "empowered_share": "1380/7219",
-     "empowered_uses": "2",
      "uses_per_cycle": "7219/690",
      "warcry_time_share": "800/8019"
     },
     "use_us": 800000,
     "warcry_speed_pct": 0
-   },
-   "worth_a_use": true
-  },
-  "InfernalCryPlayer on a bow attack": {
-   "dps": "None",
-   "plain": "19221/1120",
-   "reasons": [
-    "InfernalCryPlayer empowers Melee Attack skills; LightningArrowPlayer is not one"
-   ],
-   "status": "refused"
+   }
   },
   "IntimidatePlayer": {
-   "digest": "c8a45656953a7af05b969daf1e310a7b4e0dda71ef494047b88b56ee1154a4e5",
+   "digest": "2cf4c1fa3132f4a45ef5bfd959c9fd90205f08cb3a3e14e1a6fef3bbc35c4639",
    "dps": "221760461/30739500",
    "empowered": "92157/11500",
    "plain": "92157/11500",
-   "quality_20": "221760461/30739500",
    "reasons": [],
    "status": "scored",
    "warcry": {
@@ -3638,123 +4018,33 @@
     ],
     "power_hundred": 2000,
     "power_hundred_scaled": 2000,
-    "quality": 0,
     "radius_units": 40,
     "rotation": {
      "cycle_s": "8019/1000",
      "empowered_share": "1380/7219",
-     "empowered_uses": "2",
      "uses_per_cycle": "7219/690",
      "warcry_time_share": "800/8019"
     },
     "use_us": 800000,
     "warcry_speed_pct": 0
-   },
-   "worth_a_use": false
+   }
   },
   "SeismicCryPlayer": {
-   "claimed_numbers": {
-    "seismic_cry_slam_skill_additional_aftershocks": [
-     3,
-     3,
-     3,
-     3
-    ],
-    "warcry_empowers_per_X_monster_power": [
-     3,
-     2,
-     2,
-     2
-    ],
-    "warcry_empowers_per_X_monster_power_mp_cap": [
-     1,
-     1,
-     1,
-     1
-    ],
-    "warcry_minimum_benefit_if_monster_power_present": [
-     1,
-     1,
-     0,
-     0
-    ]
-   },
-   "digest": "6be9bdc53bc6c4eb0cd41cfaa4bb78ec9b267d9446c04ecebed4e3b42be0ff42",
-   "dps": "1121201/108000",
-   "empowered": "33303/2000",
-   "plain": "33303/4000",
-   "quality_20": "114084977/10692000",
-   "reasons": [],
-   "status": "scored",
-   "warcry": {
-    "cooldown_recovery_pct": 100,
-    "cooldown_us": 8019000,
-    "effect": "SeismicCryPlayer",
-    "empowered_gain": [],
-    "empowered_increased": 0,
-    "empowered_parts": {
-     "chance_of_3_expected": "0",
-     "power_term": 2,
-     "skill": 0,
-     "warcry_empowers": 0
-    },
-    "empowered_uses": "2",
-    "empowers": "Slam",
-    "level": 20,
-    "places_counted": [
-     "e0",
-     "e1",
-     "e2",
-     "e3"
-    ],
-    "power_hundred": 2000,
-    "power_hundred_scaled": 2000,
-    "quality": 0,
-    "radius_units": 40,
-    "rotation": {
-     "cycle_s": "8019/1000",
-     "empowered_share": "2780/7219",
-     "empowered_uses": "2",
-     "uses_per_cycle": "7219/1390",
-     "warcry_time_share": "800/8019"
-    },
-    "use_us": 800000,
-    "warcry_speed_pct": 0
-   },
-   "worth_a_use": true
+   "digest": "",
+   "dps": null,
+   "empowered": null,
+   "plain": "92157/11500",
+   "reasons": [
+    "SeismicCryPlayer empowers Melee Slam skills; Melee1HMacePlayer is not one"
+   ],
+   "status": "refused",
+   "warcry": {}
   },
   "WhispersOfTheDamnedPlayer": {
-   "claimed_numbers": {
-    "dark_whispers_cry_gain_all_damage_%_as_chaos": [
-     4,
-     4,
-     4,
-     4
-    ],
-    "warcry_empowers_per_X_monster_power": [
-     4,
-     3,
-     3,
-     3
-    ],
-    "warcry_empowers_per_X_monster_power_mp_cap": [
-     1,
-     1,
-     1,
-     1
-    ],
-    "warcry_minimum_benefit_if_monster_power_present": [
-     1,
-     1,
-     0,
-     0
-    ]
-   },
-   "digest": "81556deb28aec36930cc2989ccb91a3f5f833ccb5535fe77db04efcad7c7abe3",
+   "digest": "cdecf1672e78f6404bbaa8cfafc66e8447e815eb7dc8e42daef4e6570fb06a60",
    "dps": "46733051/4427500",
    "empowered": "3409809/143750",
    "plain": "92157/11500",
-   "quality_20": "49993991/4427500",
    "reasons": [],
    "status": "scored",
    "warcry": {
@@ -3785,32 +4075,22 @@
     ],
     "power_hundred": 2000,
     "power_hundred_scaled": 2000,
-    "quality": 0,
     "radius_units": 60,
     "rotation": {
      "cycle_s": "3003/500",
      "empowered_share": "690/2603",
-     "empowered_uses": "2",
      "uses_per_cycle": "2603/345",
      "warcry_time_share": "400/3003"
     },
     "use_us": 800000,
     "warcry_speed_pct": 0
-   },
-   "worth_a_use": true
-  },
-  "WhispersOfTheDamnedPlayer on a bow attack": {
-   "dps": "12346289/700700",
-   "plain": "19221/1120",
-   "reasons": [],
-   "status": "scored"
+   }
   },
   "WolfArcticHowlPlayer": {
-   "digest": "5c24291a919ca8f165ee9f1f1a83cd976fb78e0dd78f3b95ef14829516ddc43c",
+   "digest": "8548032181b91517fbe2406d897971a2c99009c597c61b1d99b7fa9a69345153",
    "dps": "221760461/30739500",
    "empowered": "92157/11500",
    "plain": "92157/11500",
-   "quality_20": "221760461/30739500",
    "reasons": [],
    "status": "scored",
    "warcry": {
@@ -3836,19 +4116,16 @@
     ],
     "power_hundred": 2000,
     "power_hundred_scaled": 2000,
-    "quality": 0,
     "radius_units": 55,
     "rotation": {
      "cycle_s": "8019/1000",
      "empowered_share": "2760/7219",
-     "empowered_uses": "4",
      "uses_per_cycle": "7219/690",
      "warcry_time_share": "800/8019"
     },
     "use_us": 800000,
     "warcry_speed_pct": 0
-   },
-   "worth_a_use": false
+   }
   }
  }
 }

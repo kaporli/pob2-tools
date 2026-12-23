@@ -3,8 +3,8 @@
 A curse skill is a granted effect whose active skill has the client type AppliesCurse, a mark one with the type Mark, a warcry one with the type Warcry
 (`GrantedEffects`, `ActiveSkills`, `ActiveSkillType`). The snapshot keeps, per skill, its types, its cast time (`GrantedEffects.CastTime`,
 milliseconds), and per gem level its stats (every stat set, `GrantedEffectStatSets`, `GrantedEffectStatSetsPerLevel`), its cooldown and
-stored uses (`GrantedEffectsPerLevel`). For a warcry it keeps the kind of skill the warcry empowers, parsed from the English text of
-`warcry_empowers_per_X_monster_power` in the skill's own description file ("Empowers one [Attack] per ...", "one [Slam]"). It keeps the
+stored uses (`GrantedEffectsPerLevel`). For a warcry it keeps the kind of skill the warcry empowers (Attack or Slam), parsed from the English text of
+`warcry_empowers_per_X_monster_power` in the skill's own description file. It keeps the
 skills that carry `cannot_be_empowered_by_warcries`, a warcry's quality stats (thousandths of the value per quality percent), whether its text
 empowers any Attack, and the final aftershock damage of the skills that state one, and parses these keyword texts (`KeywordPopups`): Warcry (what a
 warcry empowers), Power (monster Power by rarity), Slow (less slow effect by rarity and the floor of a slowed monster's speed), Intimidate (damage taken and dealt),
@@ -25,9 +25,9 @@ SCHEMA = "catalog.curse_warcry/4"  # 3: mark skills and the texts of `DEBUFFS`; 
 KINDS = ("AppliesCurse", "Mark", "Warcry")
 POPUPS = ("Warcry", "Power", "Slow", "Intimidate", "CriticalWeakness", "Curse")
 # Keyword text -> ((pattern, names of its numbers), ...). A text that no longer says this refuses the snapshot.
-DEBUFFS = {"Intimidate": ((r"inflicts (\d+)% increased damage taken and (\d+)% reduced damage dealt", ("taken_percent", "dealt_less_percent")),),
-           "CriticalWeakness": ((r"to have \+(\d+)% to .*?Chance, and can stack up to (\d+) times", ("total_crit_percent", "most")),
-                                (r"each stack lasts for (\d+) seconds", ("seconds",)))}
+DEBUFFS = {"Intimidate": ((r"(\d+)% increased damage taken", ("taken_percent",)), (r"(\d+)% reduced damage dealt", ("dealt_less_percent",))),
+           "CriticalWeakness": ((r"\+(\d+)% to .*?Chance", ("total_crit_percent",)), (r"stack up to (\d+)", ("most",)),
+                                (r"lasts for (\d+) seconds", ("seconds",)))}
 RARITIES = ("normal", "magic", "rare", "unique")
 AFTERSHOCK = "active_skill_aftershock_damage_+%_final"
 EMPOWER_STAT = "warcry_empowers_per_X_monster_power"
@@ -63,10 +63,10 @@ def power(popups):
 
 
 def warcry_rule(popups):
-    """What a warcry empowers by the Warcry keyword text: "count enemy Power within their area and Empower your subsequent Melee Attacks"."""
+    """What a warcry counts and the class of Attacks it empowers, from two fragments of the Warcry keyword text."""
     text = _plain(popups["Warcry"])
-    m = re.search(r"count enemy Power within their area and Empower your subsequent (\w+) Attacks", text)
-    if not m:
+    m = re.search(r"subsequent (\w+) Attacks", text)
+    if not m or "enemy Power" not in text:
         raise ValueError("the Warcry popup is not the recorded wording")
     return {"counts": "Power", "empowers": m[1]}
 
@@ -76,11 +76,11 @@ def slow(popups):
     text = _plain(popups["Slow"])
     out = {}
     for r in RARITIES[1:]:
-        m = re.search(rf"(\d+)% less Slow effect on {r.capitalize()} monsters", text)
+        m = re.search(rf"(\d+)% less [^%]*\b{r.capitalize()}\b", text)
         if not m:
             raise ValueError("the Slow popup is not the recorded wording")
         out[f"less_{r}_percent"] = int(m[1])
-    m = re.search(r"cannot be slowed below (\d+)% of their base speed", text)
+    m = re.search(r"below (\d+)% of", text)
     if not m or "multiplicative" not in text:
         raise ValueError("the Slow popup is not the recorded wording")
     out["floor_percent_of_base_speed"] = int(m[1])
@@ -102,18 +102,18 @@ def debuffs(popups):
 
 
 def empowered_kind(entry):
-    """The kind of skill a warcry empowers from the text of `warcry_empowers_per_X_monster_power` ("Empowers one [Attack] per ...")."""
+    """The kind of skill a warcry empowers (Attack or Slam) from the text of `warcry_empowers_per_X_monster_power`."""
     for v in entry["variants"]:
         if "table_only" in v["modes"]:
             continue
-        m = re.search(r"Empowers one (\w+) per", stat_text.clean(v["text"]))
+        m = re.search(r"one (\w+) per", stat_text.clean(v["text"]))
         if m:
             return m[1]
     raise ValueError("the empower text of the warcry is not the recorded wording")
 
 
 def any_attack(description):
-    """Whether the skill's own text says it empowers "subsequent Attacks" and not "subsequent Melee Attacks" (Whispers of the Damned)."""
+    """Whether the skill's own text puts no class, such as Melee, before the Attacks it empowers (Whispers of the Damned)."""
     return bool(re.search(r"Empower\w* subsequent Attacks", _plain(description or "")))
 
 

@@ -10,8 +10,8 @@ Client naming: in `MinionStats` the column named `MinionStat` holds the stat a p
 named `PlayerStat` holds the stat the minion gets ("maximum_life_+%"). The snapshot calls them `parent` and `minion`. A row with
 minion types applies only to a minion of one of them. See docs/specs/minions.md.
 
-The files read do not link a skill to the monster variety it summons (searched: ActiveSkills, GrantedEffects, the stat sets,
-SummonedSpecificMonsters, DisplayMinionMonsterType with one row, the stat descriptions). The variety is a declared input of the model.
+The variety a skill summons is read from the skill's art row (`linked_varieties`): `SkillArtVariations` lists the monster art of the
+skill's minions, and `MonsterVarietiesArtVariations` lists the variety of each. A skill without such a row needs a declared variety.
 """
 from __future__ import annotations
 
@@ -20,17 +20,25 @@ from fractions import Fraction
 
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
+from . import monster_base
 
-SCHEMA = "catalog.minion_stats/1"
+SCHEMA = "catalog.minion_stats/3"
 ELEMENTS = ("Fire", "Cold", "Lightning", "Chaos")
 TIERS = 5
-# Varieties kept: the rows the client marks as player summoned by their id.
+# Varieties kept: the rows the client marks as player summoned by their id, and those a skill's art row names.
 VARIETY_MARK = "PlayerSummoned"
+PLACEHOLDER = "[DNT]"  # start of the displayed name of a skill the client marks as unfinished; its art row is not trusted
+# Minion types named like a `Characters` column: the variety depends on the class, the art row holds only one of them.
+CLASS_TYPES = frozenset({"Mirage", "CloneImmobile", "ReplicateClone", "LightningClone", "Clone", "MirageWarrior", "DoubleTwo", "DarkExile",
+                         "DeadRinger", "Reflection"})
 # ActiveSkillType ids of a skill that has minions (the coverage map's delivery family of minions and companions).
 MINION_TYPES = frozenset({"Minion", "CreatesMinion", "CommandsMinions", "CreatesUndeadMinion", "CreatesSkeletonMinion",
                           "CreatesShades", "Companion", "MinionsCanExplode", "AffectedByMinionDuration"})
+ART_TABLES = (("SkillArtVariations", ("Id", "ActiveSkill", "MonsterVarieties")),
+              ("MonsterVarietiesArtVariations", ("Id", "MonsterVarietiesKeys")))
 TABLES = (
     ("Stats", ("Id",)),
+    ("GameConstants", ("Id", "Value", "Divisor")),
     ("DefaultMonsterStats", ("DisplayLevel", "AllyLife", "MinionDamage", "Armour", "Evasion", "Accuracy")),
     ("DisplayMinionMonsterType", ("Id", "MonsterVarietiesKey")),
     ("MinionGemLevelScaling", ("GemLevel", "MinionLevel")),
@@ -44,8 +52,9 @@ TABLES = (
                       "BaseDamageIgnoresAttackSpeed")),
     ("MonsterResistances", ("Id",) + tuple(f"{e}{i}" for e in ELEMENTS for i in range(1, TIERS + 1))),
     ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AdditionalStatSets", "ActiveSkill", "MinionType")),
-    ("ActiveSkills", ("Id", "ActiveSkillTypes")),
+    ("ActiveSkills", ("Id", "ActiveSkillTypes", "DisplayedName")),
     ("ActiveSkillType", ("Id",)),
+    *ART_TABLES,
     ("GrantedEffectStatSets", ("Id", "ImplicitStats", "ConstantStats", "ConstantStatsValues", "BaseEffectiveness")),
     ("GrantedEffectStatSetsPerLevel", ("StatSet", "GemLevel", "FloatStats", "FloatStatsValues", "AdditionalStats",
                                        "AdditionalStatsValues", "BaseMultiplier")),
@@ -55,6 +64,42 @@ TABLES = (
 
 def _one(v):
     return v[0] if isinstance(v, list) and len(v) == 1 else v
+
+
+def linked_varieties(t):
+    """{GrantedEffects row: MonsterVarieties row} of the minion skills whose art row names the variety they summon.
+
+    `SkillArtVariations` holds the active skills of a row and the art rows of their minions: one art row for all of them, or one per skill in
+    the same order. The art row is the base one of its id (the first), and its first variety is the minion without a cosmetic."""
+    types, kinds = [r["Id"] for r in t["MinionType"]], [r["Id"] for r in t["ActiveSkillType"]]
+    first = {}
+    for i, r in enumerate(t["MonsterVarietiesArtVariations"]):
+        first.setdefault(r["Id"], i)
+    by_active = {}
+    for r in t["SkillArtVariations"]:
+        art, skills = r["MonsterVarieties"] or [], r["ActiveSkill"] or []
+        if not art:
+            continue
+        if len(art) not in (1, len(skills)):
+            raise ValueError(f"SkillArtVariations {r['Id']}: {len(art)} minion art rows for {len(skills)} skills")
+        for k, skill in enumerate(skills):
+            row = art[0] if len(art) == 1 else art[k]
+            art_row = t["MonsterVarietiesArtVariations"][row]
+            if first[art_row["Id"]] != row:
+                raise ValueError(f"SkillArtVariations {r['Id']}: not the base art row of {art_row['Id']}")
+            found = art_row["MonsterVarietiesKeys"][0]
+            if by_active.setdefault(skill, found) != found:
+                raise ValueError(f"{t['ActiveSkills'][skill]['Id']}: two art rows name different varieties")
+    out = {}
+    for k, g in enumerate(t["GrantedEffects"]):
+        a = g["ActiveSkill"]
+        if g["IsSupport"] or a not in by_active or (g["MinionType"] is not None and types[g["MinionType"]] in CLASS_TYPES):
+            continue
+        active = t["ActiveSkills"][a]
+        if (active["DisplayedName"] or "").startswith(PLACEHOLDER) or not {kinds[x] for x in active["ActiveSkillTypes"]} & MINION_TYPES:
+            continue
+        out[k] = by_active[a]
+    return out
 
 
 def capture(install, tools):
@@ -76,9 +121,10 @@ def capture(install, tools):
     display = [[r["Id"], t["MonsterVarieties"][r["MonsterVarietiesKey"]]["Id"]] for r in t["DisplayMinionMonsterType"]]
     minion_types = [[r["Id"], sname(r["LimitStat"]), sname(r["ActiveCountStat"])] for r in t["MinionType"]]
 
-    # varieties (player summoned), their types, resistance rows and granted effects
+    # varieties (player summoned or named by a skill's art row), their types, resistance rows and granted effects
     effects = t["GrantedEffects"]
-    chosen = [(i, r) for i, r in enumerate(t["MonsterVarieties"]) if VARIETY_MARK in r["Id"]]
+    linked = linked_varieties(t)
+    chosen = [(i, r) for i, r in enumerate(t["MonsterVarieties"]) if VARIETY_MARK in r["Id"] or i in set(linked.values())]
     type_rows = sorted({r["MonsterType"] for _, r in chosen})
     res_rows = sorted({x for ti in type_rows for x in t["MonsterTypes"][ti]["MonsterResistances"]})
     effect_rows = sorted({x for _, r in chosen for x in r["GrantedEffects"]})
@@ -146,13 +192,14 @@ def capture(install, tools):
         res = reservation.get(k, {})
         skills.append({"id": g["Id"], "types": sorted(kinds), "minion_type": None if g["MinionType"] is None else types[g["MinionType"]],
                        "constants": constants, "implicit": sorted(implicit), "level_stats": level_stats,
-                       "reservation": [res.get(n, 0) for n in range(1, max(res, default=0) + 1)]})
+                       "reservation": [res.get(n, 0) for n in range(1, max(res, default=0) + 1)],
+                       "variety": t["MonsterVarieties"][linked[k]]["Id"] if k in linked else None})
     return {"schema": SCHEMA,
             "sources": {"steam_build": build, "tools": versions, "schema_sha256": digest, "files": raw["files"],
                         "bundles": raw["bundles"]},
             "level_columns": ["level", "ally_life", "minion_damage", "armour", "evasion", "accuracy"], "levels": levels,
             "gem_levels": gem_levels, "display_types": display, "intrinsic": intrinsic, "stat_map": stat_map, "minion_types": minion_types,
-            "varieties": varieties, "monster_types": mtypes, "resistances": resistances, "effects": effect_out, "skills": skills}
+            "monster_base": monster_base.capture(t["GameConstants"]), "varieties": varieties, "monster_types": mtypes, "resistances": resistances, "effects": effect_out, "skills": skills}
 
 
 @dataclass(frozen=True)
@@ -173,9 +220,9 @@ class Variety:
     damage_multiplier: int  # percent of the level row's minion damage
     attack_speed: int  # milliseconds per attack
     effects: tuple
-    armour: int  # percent of the level row's armour (MonsterTypes.Armour); 0 leaves the level value
+    armour: int  # MonsterTypes.Armour: ratio added on top of the level's armour (`monster_base`)
     evasion: int  # the same for evasion
-    es_from_life: int
+    es_from_life: int  # percent of the life that is Energy Shield instead
     damage_spread: int  # percent: a hit ranges from (100 - spread)% to (100 + spread)% of the base damage
     ignores_attack_speed: bool
     resistances: tuple  # ((element, (five tier values)), ...)
@@ -208,6 +255,7 @@ class Skill:
     implicit: tuple
     level_stats: tuple  # ((gem level, ((stat, value), ...)), ...)
     reservation: tuple  # spirit reserved at gem level 1, 2, ...
+    variety: str | None = None  # the variety the skill's art row names
 
 
 @dataclass(frozen=True)
@@ -221,6 +269,7 @@ class Data:
     varieties: dict
     effects: dict
     skills: dict
+    base: monster_base.Rules
 
     def variety(self, id):
         v = self.varieties.get(id)
@@ -229,9 +278,10 @@ class Data:
         return v
 
     def variety_of(self, skill_id):
-        """The variety id the client names for a skill through `display_minion_monster_type` and DisplayMinionMonsterType, or None
-        (the table has one row, so most skills have no client link and the variety is declared)."""
-        return self.display_types.get(dict(self.skill(skill_id).constants).get("display_minion_monster_type"))
+        """The variety id the client names for a skill: by `display_minion_monster_type` and DisplayMinionMonsterType (one row), else by the
+        skill's art row. None when neither names one (any monster, or a class dependent minion): the variety is declared."""
+        s = self.skill(skill_id)
+        return self.display_types.get(dict(s.constants).get("display_minion_monster_type")) or s.variety
 
     def skill(self, id):
         s = self.skills.get(id)
@@ -293,10 +343,13 @@ def load(snapshot, digest):
     skills = {s["id"]: Skill(s["id"], tuple(s["types"]), s["minion_type"], tuple(sorted(s["constants"].items())),
                              tuple(s["implicit"]),
                              tuple((int(k), tuple(sorted(v.items()))) for k, v in sorted(s["level_stats"].items(), key=lambda kv: int(kv[0]))),
-                             tuple(s["reservation"])) for s in snapshot["skills"]}
+                             tuple(s["reservation"]), s["variety"]) for s in snapshot["skills"]}
+    if any(s.variety is not None and s.variety not in varieties for s in skills.values()):
+        raise ValueError("minion stats: a skill names a variety the snapshot lacks")
     return Data(levels, gem, dict(snapshot["intrinsic"]),
                 tuple((p, tuple(m), tuple(ty), bool(c)) for p, m, ty, c in snapshot["stat_map"]),
-                {i: (a, b) for i, a, b in snapshot["minion_types"]}, {i: v for i, v in snapshot["display_types"]}, varieties, effects, skills)
+                {i: (a, b) for i, a, b in snapshot["minion_types"]}, {i: v for i, v in snapshot["display_types"]}, varieties, effects, skills,
+                monster_base.load(snapshot["monster_base"]))
 
 
 if __name__ == "__main__":

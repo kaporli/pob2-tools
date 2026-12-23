@@ -193,7 +193,7 @@ def tables():
                                                "AdditionalStatsValues": []}],
             "GrantedEffectsPerLevel": [{"GrantedEffect": 0, "Level": 1, "Cooldown": 8000, "StoredUses": 1}],
             "GrantedEffectQualityStats": [{"GrantedEffect": 0, "Stats": [0], "StatsValuesPermille": [500]}],
-            "KeywordPopups": [{"Id": "Repeat", "Definition": "Skills take 5% longer to perform for each time they [Repeat|Repeat]."}]}
+            "KeywordPopups": [{"Id": "Repeat", "Definition": "A use is 5% longer to perform per [Repeat]."}]}
 
 
 def test_projection_keeps_the_empowering_gem_skills_and_the_rule_texts():

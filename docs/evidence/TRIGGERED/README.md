@@ -6,14 +6,13 @@ Spec: `docs/specs/triggered-skills.md`. Steam build 27491293. Oracle: PoB 0.26.0
 |---|---|
 | `pob-oracle.json` | PoB outputs of 9 plain builds with a triggered skill (`scripts/triggered_oracle.py`) |
 | `check.json` | `scripts/check_triggered_skills.py`: the 9 rows compared, all 156 skills scored or refused with the reason, and every claimed number changed to see that the dps moves |
-| `exe-stat-index.json` | the stat index (`scripts/exe_stat_index.py`, #374) for every trigger stat: status and the functions that read it |
 
 * Parity: trigger rate, damage per trigger and source rate agree on 8 of 9 rows. `crater-sunder` has no trigger on either side: Sunder does not
   leap, which the support needs.
 * 71 of 156 skills score. The spec gives the cause of each refusal.
 * Executable: of the 75 stats the rules read, 65 have no reference in the code and 10 are read: 8 as on or off switches,
   `base_number_of_runic_aftershocks_allowed` as a limit and the interval of Lundara's Gale as a number. "No reference found" means the static index finds no code that names the stat, not proof that the client never uses it.
-* 119 claimed numbers. A trigger flag that only switches an event on is counted as a number, because the dps is gone without it.
+* 75 claimed numbers, every one moves the dps. The 45 flags (a stat that only switches a trigger on or names its event) are not claimed.
 
 ## Repeat
 

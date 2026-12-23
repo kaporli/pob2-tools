@@ -24,7 +24,7 @@ Code: `catalog/curse_warcry.py` (snapshot `catalog.curse_warcry/4`), `combat/cur
 | A warcry whose own text empowers "subsequent Attacks" empowers any Attack: Whispers of the Damned, Ferocious Roar | ActiveSkills `Description`. Executable: 0x1dba020 asks for Melee, 0x1dba0a0 does not |
 | Gem quality of a warcry | GrantedEffectQualityStats, thousandths of the value per percent, cut |
 | Seismic Cry: one more aftershock, `seismic_cry_slam_skill_aftershock_damage_+%_final`; an aftershock deals the damage of the impact unless its skill says otherwise | the stats' texts; KeywordPopups `Aftershock`; `active_skill_aftershock_damage_+%_final` of the slam |
-| `base_skill_effect_duration` is no limit on the empowered uses | Infernal Cry: "Destabilises Enemies for {0} seconds" (`infernal_cry.csd`); Whispers: "Links enemies' fates for {0} second duration" (`whispers_of_the_damned.csd`); Seismic Cry has no such stat. Read by nothing, claimed by nothing |
+| `base_skill_effect_duration` is no limit on the empowered uses | it is the time enemies stay destabilised (`infernal_cry.csd`) or linked (`whispers_of_the_damned.csd`); Seismic Cry has no such stat. Read by nothing, claimed by nothing |
 | Empowered attacks: `empowered_attack_damage_+%` joins the increased damage of all types | 0x26b0100, only when the hit is an Empowered Attack |
 | Skills no warcry empowers | stat `cannot_be_empowered_by_warcries` (implicit stat of the stat set) |
 | Intimidate (10 percent increased damage taken, 10 reduced dealt), Critical Weakness, one curse per target | KeywordPopups (parsed) |
@@ -50,7 +50,6 @@ Static analysis, build 27491293, RVAs of function starts, stats by Stats row + 1
 | Curse cast speed, read by the calculator of `intermediary_combined_cast_speed_+%` | 0x2712150, registered at 0xd5a00 |
 | Warcry speed in place of cast speed | 0x28037d0, 0x275a911 |
 | Warcry cooldown recovery adds to the general one for a warcry; the bypass flag skips the cooldown | 0x2793f50 (`virtual_cooldown_speed_+%`, registered at 0xf8230), 0xf8140; 0x2795940 |
-
 | Mark use speed: a rate in hundredths of a use per second, from `mark_use_speed_+%` alone | 0x275a890 |
 | Mark duration and the buff of an activated mark: the skill effect duration with `mark_skill_duration_+%` for a mark | 0x272e9a0, 0x272ef40, 0x27313e0 |
 | Curse magnitudes: base x increases x finals, rounded half away to a whole number | 0x2817b80 to 0x2818b70, 0x279b510, 0x279b750 |
@@ -76,22 +75,33 @@ Static analysis, build 27491293, RVAs of function starts, stats by Stats row + 1
 8. The strongest curse under the limit is still the one `combat.buffs` picks by per-type resistance. Declare `Build.curses` to pick another, such as Elemental Weakness.
 
 9. Curse on hit: every landing hit applies the curse with its chance, at the level its stat states, with the curse's own delay and duration and no cast. Uptime is the
-   chance that at least one hit of the last duration applied it, averaged over the window. No function of the client reads these stats.
+   chance that at least one hit of the last duration applied it, averaged over the window. No function of the client reads these stats. Several sources of one curse roll
+   one by one, 1 - (1 - p1)(1 - p2), and the level is that of a source in proportion to its chance; levels that differ take the longest delay and shortest duration.
+   The curse limit for curses that land at different times: the client does not show which one goes (search in the evidence file). The reading is that the curse that landed
+   last stays and the oldest goes. A cast curse that went comes back at its next planned cast; an aura puts its curse back all the time, so it keeps its place.
 10. Curse zone: the target stays in the zone, so it is a curse with the same delay and duration.
 11. Curse area: only with a declared layout. A curse whose radius does not reach the declared target has no effect; its cast still takes time.
 12. A cursed target: more damage taken multiplies the hit (it adds to a declared Intimidated); chaos resistance is lowered before penetration; a spell's gain per
     curse and the damage per curse on the enemy count the curses up.
 13. Mark effect scales what a mark puts on its target, rounded half away, not the buff its activation gives. No function of the client reads `mark_effect_+%`; Assassin's
-    Mark carries a flag that extends it to Critical Weakness, which shows it does not reach that by itself.
-14. A mark is used again when it is gone and off cooldown, or when the buff of its last activation ends, whichever gives more damage; it is not left out when it costs
-    more than it gives. Sniper's Mark activates on the first landing crit ("Next Critical Hit against Marked Enemy has X% increased Critical Damage Bonus"). Its stat is a
+    Mark carries a flag that extends it to Critical Weakness, which shows it does not reach that by itself. The one case where more effect lowers the score: the client's
+    keyword text for activating a mark says it uses the mark up, so a freeze that comes sooner ends the bonuses against a marked enemy sooner.
+14. A mark is used again when it is gone and off cooldown (the mean of the longer of the two, not the longer of the means), or when the buff of its last activation ends,
+    whichever gives more damage. Sniper's Mark
+    activates on the first landing crit. Its stat is a
     term of the target's own sum (0x2707fb0), so it multiplies the bonus instead of joining the attacker's increases. The other marks activate when the main skill
     freezes or electrocutes the target, from an empty bar, in whole hits.
 15. Critical Weakness adds to the total crit chance: the score is interpolated between the build's own chance and a sure crit.
-16. Curses on the player are declared: effect, level and the time between applications. Magnitude and duration are multiplied by (100 + the stat on self) / 100, magnitude
-    rounded half away. Curses are up independently. Over the limit, the last declared stay. Unaffected: they count without effect. Immune: there is none.
+16. Curses on the player are a scenario input: effect, level and the time between applications. Magnitude and duration are multiplied by (100 + the stat on self) / 100, magnitude
+    rounded half away. Curses are up independently. Over the limit the rule of choice 9: the one that landed last stays. A curse without an interval is put back all the time and keeps its place
+    (of too many, the last declared stay); timed ones share the places left, with even and independent ages (a later curse that already ran out still counts as later, which matters only from two
+    free places on). Unaffected: they count without effect. Immune: there is none.
 17. Reflected curses are the build's own at the caster's magnitude, without the less effect on rarer enemies, applied each time the curse is recast.
 18. Survival under changing states averages the damage over time: the hits to die are the reciprocal average over the states.
+19. A player does not do what costs dps. A mark is used only when the average over its cycle is more than the score without it (`MarkScore.rotation_dps`, `used`), and each
+    curse is cast as often as gives the most dps, down to never (`CurseScore.rotation_dps` with every curse kept up, `without_dps`, `used` per curse).
+    `Scenario.forced` keeps them in: True for a mark, True or a tuple of effect ids for curses. Enfeeble and Temporal Chains give no dps, so a cast one acts only when
+    forced; from an aura or a hit they cost nothing and act.
 
 ## Rows the curse score does not read
 
@@ -105,8 +115,11 @@ declared, no declared Power Charge use, a state or skill kind outside the model)
   scored; the enemies in range, their rarity and (Seismic) that one is Heavy Stunned are declared. Their radius is `partial`: it is read for the enemies counted, not for what the warcry itself does to them.
 * The other warcries: `partial`. What Intimidating Cry (its shockwave), Arctic Howl (its added cold) and Ferocious Roar (its broken Armour) give the attacks they
   empower is not scored; Ancestral Cry and Fortifying Cry are refused.
-* The modifiers of every warcry (Power, count, chance, speed, cooldown, area): `partial` for the same reason.
-* `modeled_declared`: the stats of curses on the player. Their numbers change the score, but the curse is declared, unless the build reflects its own.
+* The modifiers of every warcry (Power, count, chance, speed, cooldown, area): `partial`, "scored for n of m warcries", counted from the collection. They become
+  `modeled` by themselves when every warcry is scored, except the chance to keep the count, which other empowering skills use too.
+* The stats that act on every mark are `partial`, "scored for n of m marks", counted from the collection: a mark counts as scored when the model claims its own stats.
+  Skills whose name the client marks as unused are left out (the Witch Hunter mark). They become `modeled` by themselves when every mark is scored.
+* The stats that change a curse on the player are `modeled` with the scenario input they need as the reason: which curses the enemy or the map keeps on the player.
 * `partial`: a stat read only when declared, only through a declared layout, only when the main skill freezes or electrocutes.
 
 ## Not modeled

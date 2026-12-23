@@ -149,7 +149,7 @@ Numbers around the trigger:
 7. A skill a support grants runs at the gem level of the skill it supports. A skill without a weapon requirement row works with any worn
    weapon. Flat Attack damage of the build is added to weapon ranges the skill brings itself.
 8. "Next N attacks" after a charge gain: N later uses per gain, never more than the use rate.
-9. A damaging ailment of several triggered skills, or of several stat sets of one, counts once: the strongest of its type ("Debuffs of the same type do not stack"). A
+9. A damaging ailment of several triggered skills, or of several stat sets of one, counts once: the strongest of its type (keyword text on debuffs). A
    type without a limit on the instances held adds up. The source's own ailments are not in the result.
 10. A triggered skill listed twice is refused: one skill has one cooldown.
 11. Poisson events against N stored uses: the loss queue M/D/1/N, solved by the flow across each level, which has no differences and so stays exact at any rate; it
@@ -187,5 +187,5 @@ implicit it can read, so it is not claimed.
   `tornado_damage_frequency_+%` (0x27ee7a0: interval / (1 + x / 100), cut), `virtual_total_limit_+` (0x2761a50) and
   `elemental_storm_cooldown_recovery_speed_+%_final` (0x2793f50). `skill_has_double_limit` (0x2761a50) is on one support and is not read.
 * How the server pairs an event with a trigger (order, same-tick events) is not in the client. Of the 75 stats the rules read, the
-  stat index finds no code that reads 65 by name; of the other 10, 8 are read as on or off switches, one is a limit and one an interval (`docs/evidence/TRIGGERED/exe-stat-index.json`).
+  stat index finds no code that reads 65 by name; of the other 10, 8 are read as on or off switches, one is a limit and one an interval (`scripts/exe_stat_index.py stat <id>`).
   The roll of a trigger chance looks server-side.

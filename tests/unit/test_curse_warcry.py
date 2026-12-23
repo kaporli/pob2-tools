@@ -1,6 +1,8 @@
 """Curses and warcries (#368, opt-in): the snapshot, the client's delay, duration, Power and empowered-count rules, the curse plan, the warcry
 rotation and `ClientScorer.score_curses` / `score_warcry`. Synthetic client tables; expected values stated in each test."""
 import copy
+import itertools
+import random
 import sys
 from fractions import Fraction as F
 from pathlib import Path
@@ -21,27 +23,20 @@ from pob2opt.combat.mitigation import Enemy  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
-POPUPS = {
-    "Warcry": "Warcries are skills which count enemy [Power] within their area and [Empowered|Empower] your subsequent Melee [Attack|Attacks], "
-              "sometimes depending on the total [Power] of enemies counted.",
-    "Power": "Monster Power is a number ... This value is then multiplied according to the monster's [Rarity]:\r\n\r\nNormal: 1\r\nMagic: 2\r\n"
-             "Rare: 5\r\n\r\nUnique monsters always have 20 Power.\r\n\r\nIn the extremely unusual case of a player character's Power being "
-             "relevant, they have 1 Power.",
-    "Slow": "Slows are modifiers from [Debuff|Debuffs] that cause actions to take longer. Slows are always multiplicative with each other.\r\n\r\n"
-            "Higher [Rarity] enemies are less affected by Slows:\r\n\r\n15% less Slow effect on Magic monsters\r\n30% less Slow effect on Rare "
-            "monsters\r\n50% less Slow effect on Unique monsters\r\n\r\nAdditionally, Slows have 10% less effect on all monsters for each player "
-            "in the area beyond the first and monsters cannot be slowed below 25% of their base speed.",
-    "Intimidate": "Intimidate is a [Debuff] that inflicts 10% increased damage taken and 10% reduced damage dealt, and has a default duration of 4 seconds.",
+POPUPS = {  # only the fragments the parser matches, the rest is ours
+    "Warcry": "A shout sums enemy [Power], then helps subsequent Melee [Attack|Attacks].",
+    "Power": "By rarity.\r\nNormal: 1\r\nMagic: 2\r\nRare: 5\r\n\r\nUnique monsters always have 20 Power. Players have one.",
+    "Slow": "They are multiplicative.\r\n15% less for Magic\r\n30% less for Rare\r\n50% less for Unique\r\nThe floor: never below 25% of it.",
+    "Intimidate": "The target has 10% increased damage taken, and has 10% reduced damage dealt.",
     "Curse": tsb.POPUPS["Curse"],
-    "CriticalWeakness": "Critical Weakness causes hits against affected targets to have +1% to [TotalPlus|Total] [Critical|Critical Hit] Chance, and can stack up "
-                        "to 10 times. If not otherwise specified, each stack lasts for 8 seconds.",
+    "CriticalWeakness": "Per stack +1% to [TotalPlus|Total] [Critical|Critical Hit] Chance. They stack up to 10. One lasts for 8 seconds.",
 }
 CRY_CSD = '''description
 	2 warcry_empowers_per_X_monster_power warcry_empowers_per_X_monster_power_mp_cap
 	3
-		# # table_only "Enemy [Power] required per [Empowered] [Attack] (max)@{0} ({1})"
-		1 # "[Empowered|Empowers] one [Attack] per enemy [Power] in\\nrange, counting up to {1} [Power]"
-		# # "[Empowered|Empowers] one [Attack] per {0} enemy [Power] in\\nrange, counting up to {1} [Power]"
+		# # table_only "table line {0} ({1})"
+		1 # "one [Attack] per point,\\nat most {1}"
+		# # "one [Attack] per {0} points,\\nat most {1}"
 '''
 STATS = ["curse_delay_duration_ms", "base_skill_effect_duration", "base_skill_buff_total_armour_-_to_grant", PER := "warcry_empowers_per_X_monster_power",
          "warcry_empowers_per_X_monster_power_mp_cap", "active_skill_base_area_of_effect_radius", "cannot_be_empowered_by_warcries",
@@ -67,7 +62,7 @@ def tables():
     t = lambda *n: [TYPES.index(x) for x in n]  # noqa: E731
     active = [{"Id": "vuln", "DisplayedName": "Vulnerability", "ActiveSkillTypes": t("Spell", "AppliesCurse"), "StatDescription": "vuln.csd", "Description": ""},
               {"Id": "cry", "DisplayedName": "Infernal Cry", "ActiveSkillTypes": t("Warcry"), "StatDescription": "cry.csd",
-               "Description": "Perform a [Warcry|Warcry], [Empowered|Empowering] subsequent [Melee|Melee] [Attack|Attacks]."},
+               "Description": "[Empowered|Empowering] subsequent [Melee|Melee] [Attack|Attacks]"},
               {"Id": "shield", "DisplayedName": "Shield", "ActiveSkillTypes": t("Attack", "Melee"), "StatDescription": "shield.csd", "Description": ""}]
     return {"Stats": [{"Id": n} for n in STATS], "ActiveSkillType": [{"Id": n} for n in TYPES], "GrantedEffects": ge,
             "GrantedEffectQualityStats": [{"GrantedEffect": 1, "Stats": [ix[PER]], "StatsValuesPermille": [-50]}],
@@ -89,7 +84,7 @@ def test_the_snapshot_keeps_curse_and_warcry_skills_with_their_levels_cast_time_
     cry = snap["skills"]["InfernalCryPlayer"]
     assert cry["levels"]["20"]["cooldown_ms"] == 8000 and cry["levels"]["20"]["stored_uses"] == 1 and cry["empowers"] == "Attack"
     assert cry["quality"] == {PER: -50} and cry["any_attack"] is False and snap["aftershock_final"] == {}
-    assert cw.any_attack("Perform a [Warcry|Warcry], [Empowered|Empowering] subsequent [Attack|Attacks].")
+    assert cw.any_attack("[Empowered|Empowering] subsequent [Attack|Attacks]")
     assert snap["cannot_be_empowered"] == ["ShieldPlayer"]  # an implicit stat of the skill's stat set
     assert snap["power"] == {"normal": 1, "magic": 2, "rare": 5, "unique": 20}
     assert snap["warcry"] == {"counts": "Power", "empowers": "Melee"}
@@ -153,7 +148,7 @@ def curse(name, cast_ms=700, delay=1500, duration=9000, aura=False):
 
 def test_the_plan_casts_the_curses_in_order_and_keeps_each_up_from_its_landing():
     planned, casting = C.plan([curse("a"), curse("b")], 10)
-    (a, la, na, ua, sa), (b, lb, nb, ub, sb) = planned
+    (a, la, na, ua, sa, _), (b, lb, nb, ub, sb, _) = planned
     assert sa == ((F(22, 10), 10),) and sb == ((F(29, 10), 10),)
     assert (la, lb) == (F(22, 10), F(29, 10)) and (ua, ub) == (F(78, 100), F(71, 100)) and (na, nb) == (1, 1)
     assert casting == F(14, 10)
@@ -192,7 +187,7 @@ def test_the_other_duration_terms_of_the_client_and_what_is_reported_instead():
 
 
 def test_a_curse_shorter_than_its_cast_is_cast_once_and_one_of_no_duration_is_never_up():
-    (_, land, casts, up, spans), = (planned := C.plan([curse("a", duration=0)], 10))[0]
+    (_, land, casts, up, spans, _), = (planned := C.plan([curse("a", duration=0)], 10))[0]
     assert (land, casts, up, spans) == (F(22, 10), 1, 0, ()) and planned[1] == F(7, 10)
     assert C.states(planned[0], 10) == [(1, ())]
     for ms in (300, 700):  # 700 ms is the cast time itself
@@ -288,23 +283,26 @@ def test_curse_duration_and_delay_stats_of_the_build_change_the_score():
     fast = s.score_curses(fire_build(buffs=despair), resist, C.Scenario(stats=(("declared", "curse_delay_+%", -50),)))
     assert fast.curses[0]["delay_ms"] == 750 and fast.dps > base.dps
     assert ("declared", "curse_delay_+%", -50) in fast.consumed
-    short = s.score_curses(fire_build(buffs=despair), resist, C.Scenario(stats=(("declared", "base_curse_duration_+%", -80),)))
+    short = s.score_curses(fire_build(buffs=despair), resist, C.Scenario(stats=(("declared", "base_curse_duration_+%", -80),), forced=True))
     assert short.curses[0]["duration_ms"] == 1800 and short.curses[0]["casts"] == 5 and short.dps < base.dps  # 7.8 s in 1.8 s casts
 
 
 def test_vulnerability_elemental_weakness_enfeeble_and_temporal_chains_reach_the_hit_and_the_survival():
     s = curse_scorer()
     armoured = cs.EnemyProfile("a", Enemy(1500, (("fire", 40),)), bare().hit, 10.0)
-    plain = s.score_curses(fire_build(buffs=(B.BuffSkill("EnfeeblePlayer", 20),)), armoured)
-    vuln = s.score_curses(fire_build(buffs=(B.BuffSkill("VulnerabilityPlayer", 20),)), armoured)
+    plain = s.score_curses(fire_build(buffs=(B.BuffSkill("EnfeeblePlayer", 20),)), armoured, C.Scenario(forced=True))
+    vuln = s.score_curses(fire_build(buffs=(B.BuffSkill("VulnerabilityPlayer", 20),)), armoured, C.Scenario(forced=True))
     assert vuln.curses[0]["effects"] == {"armour": 1000} and vuln.dps > plain.dps
-    ew = s.score_curses(fire_build(buffs=(B.BuffSkill("ElementalWeaknessPlayer", 20),)), armoured)
+    ew = s.score_curses(fire_build(buffs=(B.BuffSkill("ElementalWeaknessPlayer", 20),)), armoured, C.Scenario(forced=True))
     assert ew.curses[0]["effects"] == {"elemental_resistance": 30} and ew.dps > plain.dps
     enf = plain
     assert enf.survival["enemy_reduced_pct"] == pytest.approx(20 * 0.78)
-    tc = s.score_curses(fire_build(buffs=(B.BuffSkill("TemporalChainsPlayer", 20),)), armoured)
+    tc = s.score_curses(fire_build(buffs=(B.BuffSkill("TemporalChainsPlayer", 20),)), armoured, C.Scenario(forced=True))
     assert tc.survival["enemy_hit_rate"] == pytest.approx(bare().hit.hit_rate * (1 - 0.4 * 0.78))
     assert tc.survival["time_to_death"] > enf.community.survival["time_to_death"]
+    left = s.score_curses(fire_build(buffs=(B.BuffSkill("EnfeeblePlayer", 20),)), armoured)  # it gives no dps: cast only when forced
+    assert left.dps == left.without_dps and left.rotation_dps == enf.dps and not left.curses[0]["used"] and enf.curses[0]["used"]
+    assert left.curses[0]["uptime"] == 0 and left.casting_share == 0 and left.survival["enemy_reduced_pct"] == enf.community.survival.get("enemy_reduced_pct", 0)
 
 
 def test_flags_a_support_holds_as_implicit_stats_reach_the_curse():
@@ -348,15 +346,62 @@ def test_a_curse_the_limit_leaves_out_applies_in_no_state():
     assert turned.dps == picked.dps
 
 
+def test_each_curse_is_cast_as_often_as_pays_and_never_when_it_costs_dps():
+    s = curse_scorer()
+    resist = cs.EnemyProfile("r", Enemy(0, (("fire", 60),)), bare().hit, 10.0)
+    b = fire_build(buffs=(B.BuffSkill("FlammabilityPlayer", 18),))
+    none = s.score(fire_build(), resist).dps
+    for pct in range(-100, 101, 10):  # more duration never lowers the score, and a cast never does
+        got = s.score_curses(b, resist, C.Scenario(stats=(("d", "base_curse_duration_+%", pct),)))
+        assert got.dps >= max(none, got.rotation_dps) and got.without_dps == none
+        assert pct == -100 or got.dps >= last
+        last = got.dps
+    # 2.7 s of duration, casts of 0.7 s: with the plan's last casts landing late, fewer pay more.
+    some = s.score_curses(b, resist, C.Scenario(stats=(("d", "base_curse_duration_+%", -70),)))
+    kept = s.score_curses(b, resist, C.Scenario(stats=(("d", "base_curse_duration_+%", -70),), forced=("FlammabilityPlayer",)))
+    assert kept.dps == some.rotation_dps and kept.curses[0]["casts"] >= some.curses[0]["casts"]
+    assert some.dps >= kept.dps
+    out = s.score_curses(b, resist, C.Scenario(forced=("DespairPlayer",)))
+    assert out.status == "refused" and "does not have" in out.reasons[0]
+    with pytest.raises(ValueError, match="forced"):
+        C.Scenario(forced="FlammabilityPlayer")
+
+
+def test_the_best_casts_match_a_search_over_every_count():
+    rng = random.Random(1)
+    for _ in range(40):
+        n, window = rng.choice((1, 2, 3)), rng.choice((6.0, 10.0, 20.0))
+        planned = [(C.Curse(str(i), 1, 700, rng.choice((0, 1500)), rng.choice((900, 3000, 6000)), False, F(1), {}), rng.choice((200000, 700000))) for i in range(n)]
+        gain = [rng.choice((3, 8, 20, 50)) for _ in planned]
+
+        def value(most):
+            plan, casting = C.plan(planned, window, most)
+            return sum(p * (100 + sum(gain[int(x)] for x in up)) for p, up in C.states(plan, window)) * (1 - casting / F(window))
+
+        counts = [range(C.plan([x], window)[0][0][2] + 1) for x in planned]
+        every = max(value({str(i): k for i, k in enumerate(ks)}) for ks in itertools.product(*counts))
+        assert value(C.best_casts(planned, window, value)) == every
+
+
+def test_a_support_listed_twice_is_refused():
+    snap = buffs_snapshot()
+    snap["supports"]["SupportZone"] = {"allowed": ["AppliesCurse"], "excluded": [], "sets": [
+        {"set": 0, "id": "SupportZone", "implicit": ["curse_apply_as_curse_zone"], "constants": {}, "levels": {"1": {}}}]}
+    s = tsb.buff_scorer(snap)
+    s.curse_warcry = curse_snapshot()
+    out = s.score_curses(fire_build(buffs=(B.BuffSkill("FlammabilityPlayer", 18, (("SupportZone", 1), ("SupportZone", 1))),)), bare())
+    assert out.status == "refused" and "twice" in out.reasons[0]
+
+
 def test_curse_scores_at_the_edges_of_the_duration_and_declared_rows_the_model_does_not_read():
     s = curse_scorer()
     resist = cs.EnemyProfile("r", Enemy(0, (("fire", 60),)), bare().hit, 10.0)
     b = fire_build(buffs=(B.BuffSkill("FlammabilityPlayer", 18),))
     none = s.score(fire_build(), resist).dps
-    gone = s.score_curses(b, resist, C.Scenario(stats=(("declared", "base_curse_duration_+%", -100),)))
+    gone = s.score_curses(b, resist, C.Scenario(stats=(("declared", "base_curse_duration_+%", -100),), forced=True))
     assert gone.curses[0]["duration_ms"] == 0 and gone.curses[0]["uptime"] == 0 and gone.curses[0]["casts"] == 1
     assert gone.dps == none * F(93, 100)
-    short = s.score_curses(b, resist, C.Scenario(stats=(("declared", "base_curse_duration_+%", -97),)))
+    short = s.score_curses(b, resist, C.Scenario(stats=(("declared", "base_curse_duration_+%", -97),), forced=True))
     assert short.curses[0]["duration_ms"] == 270 and short.curses[0]["casts"] == 1 and short.curses[0]["uptime"] == F(27, 1000)
     assert short.dps > gone.dps
     odd = s.score_curses(b, resist, C.Scenario(stats=(("declared", "mark_skill_duration_+%", 50),)))
@@ -479,12 +524,20 @@ def test_a_skill_is_claimed_only_for_the_stats_its_score_reads():
     assert set(got) == {"base_skill_buff_total_armour_-_to_grant", "curse_delay_duration_ms"} and set(part) == {C.LEVEL_CAP}
     assert cm.curse_warcry_skill_claims(["AppliesCurse"], ["curse_delay_duration_ms"]) == ({}, {})  # no enemy effect the model reads
     got, part = cm.curse_warcry_skill_claims(["Warcry"], [PER, W.RADIUS, "warcry_intimidate_for_ms"])
-    assert got == {} and set(part) == {PER, W.RADIUS} and "Intimidating Cry" in part[PER][1]
+    assert got == {} and set(part) == {PER, W.RADIUS} and part[PER][1] == W.SOME
     for own, why in ((next(iter(W.GAIN)), W.IN_RANGE), (W.AFTERSHOCKS, W.STUNNED)):
         got, part = cm.curse_warcry_skill_claims(["Warcry"], [PER, W.RADIUS, own, "base_skill_effect_duration"])
         assert got == {} and set(part) == {PER, W.RADIUS, own} and part.pop(W.RADIUS)[1] == W.AREA
         assert {r[1] for r in part.values()} == {why} <= set(W.DECLARED_REASONS)
     assert cm.curse_warcry_skill_claims(["Warcry"], [W.RADIUS]) == ({}, {})  # refused by score_warcry
+
+
+def test_the_modifiers_of_every_warcry_count_the_warcries_scored():
+    fire, shout = {"id": "FirePlayer", "types": ["Warcry"], "stats": [next(iter(W.GAIN))]}, {"id": "ShoutPlayer", "types": ["Warcry"], "stats": []}
+    modeled, partial = W.claims([fire, shout, {"id": "Hit", "types": ["Attack"], "stats": []}])
+    assert not modeled and partial[W.COOLDOWN][1] == "scored for 1 of 2 warcries (not Shout)"
+    modeled, partial = W.claims([fire, {**shout, "unused": True}])
+    assert W.COOLDOWN in modeled and set(partial) == {W.KEEP}  # other skills also empower attacks
 
 
 def test_a_warcry_belongs_to_its_own_family_not_to_the_triggers():

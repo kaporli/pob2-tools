@@ -349,10 +349,10 @@ BLOCK, DODGE = "cast_on_block_gain_X_centienergy_on_block", "cast_on_dodge_roll_
 CHANNEL = "cast_while_channelling_gain_X_energy_per_second_while_channelling"
 SLING = "spellslinger_invocation_gain_X_centienergy_per_10ms_base_cast_time"
 BARRIER = "barrier_invocation_gain_1_energy_per_X_energy_shield_damage_taken_when_hit"
-FLAT_TEXT = {BLOCK: ("Gains {0} [Energy|Energy] when you [Block|Block]", 100), DODGE: ("Gain {0} [Energy] per metre travelled while dodge rolling", 100),
-             CHANNEL: ("Gains {0} Energy per second while you are Channelling", 1),
-             SLING: ("Gains {0} [Energy] per 0.1 seconds of base\\ncast time of [Spell|Spells] you cast", 1),
-             BARRIER: ("When [Hit] by an Enemy, gain 1 [Energy] for each {0} [EnergyShield|Energy Shield] lost to damage taken", 1)}
+FLAT_TEXT = {BLOCK: ("{0} when you [Block|Block]", 100), DODGE: ("{0} per metre travelled", 100),
+             CHANNEL: ("{0} per second while you are Channelling", 1),
+             SLING: ("{0} per 0.1 seconds of base\\ntime", 1),
+             BARRIER: ("gain 1 [Energy] for each {0} lost", 1)}
 
 
 def flat(stat, value, meta="meta"):

@@ -14,7 +14,7 @@ from . import triggered_effects as te
 
 SCHEMA = "catalog.empowering/1"
 EMPOWERS = "EmpowersOtherSkill"
-_REPEAT = re.compile(r"take (\d+)% longer to perform for each time they \[?(?:Repeat\|)?Repeat\]?")
+_REPEAT = re.compile(r"(\d+)% longer to perform")
 _KEEP = ("GrantedEffects", "GrantedEffectStatSets", "GrantedEffectStatSetsPerLevel", "GrantedEffectsPerLevel", "GrantedEffectQualityStats",
          "GemEffects", "Stats", "ActiveSkills", "ActiveSkillType")
 TABLES = tuple(t for t in te.TABLES if t[0] in _KEEP) + (("KeywordPopups", ("Id", "Definition")),)

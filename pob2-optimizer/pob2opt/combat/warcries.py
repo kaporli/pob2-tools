@@ -261,7 +261,7 @@ def rotation(use_s, cooldown_s, uses, rate):
 # ---------------------------------------------------------------------------------------------------------------- coverage claims
 
 READER = "warcry model (opt-in, score_warcry)"
-SOME = ("not for every warcry: what Ancestral Cry, Arctic Howl, Ferocious Roar, Fortifying Cry and Intimidating Cry give the attacks they empower is not scored")
+SOME = "read for the count of Empowered attacks; what this warcry gives them is not scored"
 IN_RANGE = "declared: the enemies in range of the warcry and their rarity"
 STUNNED = "declared: the enemies in range of the warcry, their rarity, and that one is Heavy Stunned"
 DECLARED_REASONS = (IN_RANGE, STUNNED)
@@ -269,16 +269,18 @@ AREA = "read for the enemies counted in range; what the warcry itself does to th
 DECLARED = "a warcry's support: read only when declared in Scenario.stats"
 
 
-def claims():
-    """No modifier is claimed as modeled: each applies to every warcry, and `score_warcry` reads what only some of them give (SOME)."""
-    return {}
-
-
-def partial_claims():
-    """{stat id: (reader, reason)} of the mod and passive stats `score_warcry` consumes. `empowered_attack_damage_+%` is consumed too but keeps
-    its status in the coverage map: other skills also empower attacks."""
-    return {s: (READER, SOME) for s in (POWER_INC, WARCRY_EMPOWERS, CHANCE_3, KEEP, MIN_POWER, BYPASS, "warcry_speed_+%", COOLDOWN,
-                                        "warcry_skill_area_of_effect_+%")}
+def claims(skills):
+    """({stat id: reader}, {stat id: (reader, reason)}) of the mod and passive stats `score_warcry` consumes. They act on every warcry, so they are modeled when
+    what every warcry gives its Empowered attacks is scored and partial until then. skills: the collection's skills ({"id", "types", "stats"}); one the client
+    marks unused is not counted. The chance to keep the count also acts on the attacks other skills empower, some of which are refused (`combat.empower`).
+    `empowered_attack_damage_+%` is consumed too but keeps its status in the coverage map: other skills also empower attacks."""
+    cries = [s for s in skills if "Warcry" in s["types"] and not s.get("unused")]
+    refused = sorted(s["id"].removesuffix("Player") for s in cries if not any(x in s["stats"] for x in (*GAIN, AFTERSHOCKS)))
+    stats = (POWER_INC, WARCRY_EMPOWERS, CHANCE_3, MIN_POWER, BYPASS, "warcry_speed_+%", COOLDOWN, "warcry_skill_area_of_effect_+%")
+    why = f"scored for {len(cries) - len(refused)} of {len(cries)} warcries" + (f" (not {', '.join(refused)})" if refused else "")
+    if cries and not refused:
+        return {s: READER for s in stats}, {KEEP: (READER, "read for the warcries, not for every other skill that empowers attacks")}
+    return {}, {s: (READER, why) for s in (*stats, KEEP)}
 
 
 def support_claims():

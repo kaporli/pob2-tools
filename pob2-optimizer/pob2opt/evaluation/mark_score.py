@@ -25,7 +25,8 @@ RARITY_AT = ("normal", "magic", "rare", "unique")
 
 @dataclass(frozen=True)
 class MarkScore:
-    """community: the `Score` of the build without the mark. dps: the average over one cycle of the mark, its use time included. mark: use time, duration,
+    """community: the `Score` of the build without the mark. rotation_dps: the average over one cycle of the mark, its use time included. used: whether dps is
+    that one or, when the mark costs dps and is not forced, the community one. mark: use time, duration,
     cooldown, effect, the activation and the cycle. states: (share of the cycle, marked, buff on, dps while attacking). survival: with the enemy's
     crit chance and accuracy averaged over the marked time. consumed: (source, stat, value) the model read from the build."""
 
@@ -41,11 +42,12 @@ class MarkScore:
     reasons: tuple = ()
     rule: str = ""
     digest: str = ""
+    rotation_dps: Fraction | None = None
+    used: bool = False
 
     def as_dict(self):
         out = {k: _plain(getattr(self, k)) for k in self.__dataclass_fields__ if k != "community"}
         return {"schema": "evaluation.mark_score/1", **out, "community_digest": self.community.digest}
-
 
 
 def _fill(scorer, build, probe, raw, stats, effect):
@@ -152,11 +154,13 @@ def score_mark(scorer, build, enemy, scenario):
                 raise ValueError("the activating crit was not scored: " + "; ".join(strong.reasons))
             bonus = (strong.damage - marked.damage) / (p_marked["strikes"] * q)
             acts, time = M.by_chance(q, Fraction(rate), duration, most)
+            soonest = use + M.by_chance_or_wait(q, Fraction(rate), duration, cooldown - use, most)
             info.update(activated_by="a crit", chance_per_hit=q, crit_bonus_more_pct=extra, extra_damage_per_activation=bonus)
             read += [M.CRIT_BONUS]
         else:
             name, hits, landing = _fill(scorer, build, p_marked, raw, stats, effect)
             acts, time, first = M.by_hits(hits, landing, duration, most)
+            soonest = max(cooldown, use + time)
             info.update(activated_by=name if acts else None, hits_to_activate=hits)
             read += [s for s in (M.FREEZE_MORE, M.ELECTROCUTE_INC, M.IMMOBILISE_INC) if s in stats]
             if acts:
@@ -179,7 +183,6 @@ def score_mark(scorer, build, enemy, scenario):
                     read += [*(s for s in M.GAIN if s in stats), M.BUFF_DURATION_BASE]
                     buff = lambda b, m: (lift if m else scored)(replace(b, extra_gain=tuple(b.extra_gain) + gain)).dps  # noqa: E731
                 b_length += (acts - 1) * first
-        soonest = max(cooldown, use + time)
         memo = {}
 
         def rate_of(is_marked, with_buff):
@@ -204,16 +207,20 @@ def score_mark(scorer, build, enemy, scenario):
         dps, states = over(cycle)
     except ValueError as exc:
         return refuse(str(exc))
-    share = time / cycle
+    info.update(activations_per_cycle=acts, marked_s=time, cycle_s=cycle, marked_share=time / cycle, buff_s=b_length)
+    rotation = dps
+    worth = scenario.forced or rotation > community.dps  # a player does not do what costs dps (choice 6)
+    if not worth:
+        dps, states = community.dps, [(Fraction(1), False, False, community.dps)]
+    share = time / cycle if worth else Fraction(0)
     ehit = probe["enemy_hit"]
     no_crit, got = M.total(raw, (M.NO_CRIT,))
     accuracy, got2 = M.total(raw, (M.ACCURACY,))
     used += got + got2
     hit = replace(ehit, crit_chance=0 if no_crit else ehit.crit_chance, accuracy=max(int(ehit.accuracy * Fraction(100 + accuracy, 100)), 0))
     survival = average_survival(scorer, enemy, ((share, probe["pools"], hit), (1 - share, probe["pools"], ehit)))
-    info.update(activations_per_cycle=acts, marked_s=time, cycle_s=cycle, marked_share=share, buff_s=b_length)
     out = MarkScore(community, "scored", dps, info, tuple(states), survival, tuple(sorted({r for r in used if r[0] in own}, key=str)),
-                    tuple(sorted((effect_id, s) for s in read)), NOT_MODELLED, (), rule)
+                    tuple(sorted((effect_id, s) for s in read)), NOT_MODELLED, (), rule, rotation_dps=rotation, used=worth)
     return replace(out, digest=content_hash(out.as_dict()))
 
 
