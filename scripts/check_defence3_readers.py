@@ -26,7 +26,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     index = sqlite3.connect(f"file:{(args.analysis / 'index/stat_index.sqlite').as_posix()}?mode=ro", uri=True)
     stats = {}
-    for stat in sorted({**hit_taken.claims(), **thorns.claims(), **resource_pace.claims()}):
+    for stat in sorted({**hit_taken.claims(), **thorns.claims(), **resource_pace.kinds()}):
         row = index.execute("select idx, status, constants from stats where id = ?", (stat,)).fetchone()
         if row and row[1] == "no reference found":
             stats[stat] = row

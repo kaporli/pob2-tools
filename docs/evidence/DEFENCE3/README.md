@@ -19,7 +19,7 @@ node or core in the snapshots. The four Lightning Resistance pair stats change t
 
 The case of each stat was scored again with `defence_stats=True` and the ascendancy rules on. The hits are equal except on six carriers
 (`options_differ`). Each of those has another stat that those options read: Adaptations, armour of a Normal body armour, doubled chaos resistance,
-Pain Attunement, Block. That the other stat makes the difference was not isolated. Flasks, `sustain`, `score_block` and damage over time
+Pain Attunement, Block. The review of #416 turned the options on one by one: each carrier is explained by `defence_stats` alone or the ascendancy rules alone. Flasks, `sustain`, `score_block` and damage over time
 were not on in this comparison.
 
 `from_client(defence_stats=True)` and all options together build and score on the live client: `scripts/check_scorer_options.py --only defence_stats all`.
@@ -33,16 +33,17 @@ lookups by row (0x28380a0, 0x28386d0, 0x2838780) and a flag set (0x14ebb0); the 
 
 ## Coverage
 
-`modeled` units on one collection, engine/auras3 f14400c3 against this branch: 11857 to 12596 of 28867 (41.07% to 43.63%).
-`modeled_declared` 850 to 866, `partial` 4210 to 3794, `missing` 11190 to 10876.
+`modeled` units on one collection, main a420fc12 against this branch: 11857 to 12214 of 28867 (41.07% to 42.31%).
+`modeled_declared` 850 to 866, `partial` 4210 to 4174, `missing` 11190 to 10878.
 
 | Family | Before | After | Units |
 |---|---|---|---|
-| Life, Mana and Energy Shield pools | 1097 | 1483 | 1597 |
-| Damage taken, reflect and Thorns | 445 | 647 | 760 |
-| Skill timing | 525 | 586 | 1244 |
-| Penetration and conversion | 403 | 437 | 615 |
+| Damage taken, reflect and Thorns | 445 | 644 | 760 |
+| Life, Mana and Energy Shield pools | 1097 | 1203 | 1597 |
 | Critical strikes | 356 | 381 | 450 |
 | Armour break and enemy debuffs | 252 | 275 | 351 |
-| Item properties | 304 | 310 | 555 |
-| Movement and travel | 121 | 123 | 576 |
+| Penetration and conversion | 403 | 407 | 615 |
+
+The Mana and cost stats are `partial`, "scored for n of m skills": `score_mana` paces the skills the community score takes (152 of the 514 player
+skills that are not persistent) and no deployed skill. The claims leave out radius and unique jewels, which the scorer refuses. The live check ran
+before the review fixes; they change no rule it reads except the survival of a skill that costs Life.

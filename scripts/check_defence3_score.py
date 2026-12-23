@@ -29,7 +29,7 @@ POOL = ("base_maximum_mana", "maximum_mana_+%")
 PAIRS = ("fire_and_lightning_damage_resistance_%", "cold_and_lightning_damage_resistance_%")  # rows of the round 3 stat lexicon
 PER_ITEM = {"fire_and_lightning_resist_+_per_equipped_item_with_a_cold_resistance_mod": "base_cold_damage_resistance_%",
             "cold_and_lightning_resist_+_per_equipped_item_with_a_fire_resistance_mod": "base_fire_damage_resistance_%"}
-MANA = resource_pace.claims()
+MANA = resource_pace.kinds()
 GATE = 42253  # the node whose stat opens the Bonded lines (catalog.socketables `gate`)
 
 

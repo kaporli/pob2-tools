@@ -10,7 +10,7 @@ import math
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
-from ..combat import leech as leech_module, mana_model, modifiers, resource_pace as pace, skill_timing_mods as tm
+from ..combat import mana_model, modifiers, resource_pace as pace, skill_timing_mods as tm
 from ..domain.identity import content_hash
 
 SCHEMA = "evaluation.mana_score/1"
@@ -19,6 +19,7 @@ NOT_MODELLED = (
     "Mana the enemy's hits take (Mind Over Matter) and Mana spent on skills are scored apart: neither lowers the pool of the other",
     "Mana flasks, leech, recovery on hit and on kill count only with their opt-in snapshots (flasks, leech)",
     "costs that grow with maximum Mana, and Energy Shield, Rage or Ward costs, are not paced",
+    "deployed skills are not paced (`score_deployed` reads no Mana), nor are a support's own cost stats beyond its cost multiplier",
 )
 POOL_NAMES = {"base_maximum_mana": ("Mana",), "maximum_mana_+%": ("Mana",),
               pace.CONVERT: ("ManaCostConvertedToLife",), **{s: (s,) for s in (*pace.FREE_USE, *pace.NO_COST)}}
@@ -81,7 +82,7 @@ def _mana_gain(scorer, build, probe, paid, raw, attack):
     b, bound = probe["breakdown"], probe["bound"]
     out = mana_model.report(scorer.rules, probe["totals"]["Mana"], got.rows, raw, probe["flags"], paid=bound.amount,
                             cost={**paid, "mana_increase": 0, "mana_efficiency": 0}, drain_per_minute=bound.rate_per_minute or 0,
-                            rate=rate, attack=attack, physical_per_use=dict(b.after).get("physical", Fraction(0)), hit_pct=b.hit_pct or 0,
+                            rate=rate * bound.strikes, attack=attack, physical_per_use=dict(b.after).get("physical", Fraction(0)), hit_pct=b.hit_pct or 0,
                             conditions=build.conditions, counts=dict(build.counts))
     reg = mana_model.regeneration(scorer.rules, probe["totals"]["Mana"], got.rows, probe["flags"], build.conditions, dict(build.counts))
     # `regeneration` rounds to 0.1 for the report; the pace uses the rate itself
@@ -98,18 +99,17 @@ def _life_gain(survival):
     return (float(survival["flasks"]["life_per_s"]) if "flasks" in survival else 0.0), 0.0
 
 
-def _survival(scorer, enemy, probe, spent_per_s):
-    """The survival with the Life spent on the skill taken out between the enemy's hits."""
-    survival, hit = probe["survival"], probe["enemy_hit"]
-    if not spent_per_s or hit.hit_rate is None:
+def _survival(scorer, build, enemy, probe, spent_per_s):
+    """The community's survival with the Life spent on the skill taken out: the same rules and timeline, `Build.extra_life_per_s` lower."""
+    survival = probe["survival"]
+    if not spent_per_s:
         return survival
-    r = survival.get("recovery") or {}
-    passive, gained = _life_gain(survival)
-    rates = {"life": passive + gained - spent_per_s, "mana": float(r.get("mana_per_s", 0.0)), "energy_shield": float(r.get("energy_shield_per_s", 0.0))}
-    tl = leech_module.survives(probe["pools"], hit, scorer.rules, enemy.window_s, rates, float(r.get("energy_shield_recharge_per_s", 0.0)),
-                               float(r.get("energy_shield_recharge_delay_s", 0.0)))
-    return {**survival, "survives": tl["survives"], "life_spent_per_s": _sig(spent_per_s),
-            "life_cost_timeline": {"died_at_s": _sig(tl["died_at_s"]), "life_left": _sig(tl["life_left"])}}
+    paid, again = replace(build, extra_life_per_s=build.extra_life_per_s - spent_per_s), {}
+    if build.hands:
+        scorer._score_one(paid, enemy, again, hand=build.hands[0])
+    else:
+        scorer._score(paid, enemy, again)
+    return {**survival, "survives": survival["survives"] and again["survival"]["survives"], "life_spent_per_s": _sig(spent_per_s)}
 
 
 def raw_rows(scorer, build):
@@ -131,8 +131,6 @@ def score_mana(scorer, build, enemy):
     if build.hands:
         probe = {}
         scorer._score_one(build, enemy, probe, hand=build.hands[0])
-    if build.charges is not None:
-        return refused("mana: a charge method (Build.charges) is not read")
     bound, rate, flags = probe["bound"], float(community.rate), probe["flags"]
     probe["rate"] = community.rate
     tags = scorer.replay.skill_tags(build.skill)
@@ -168,6 +166,6 @@ def score_mana(scorer, build, enemy):
         consumed += [(src, s, v) for src, s, v in raw if s == pace.CONVERT or s in free or (s in pace.NO_COST and free_cost)]
     cov, moved = scorer._count_consumed(community, consumed, names)
     out = ManaScore(community, "scored", community.dps * got, community.rate * got, got, shown("mana", mana), shown("life", life),
-                    _survival(scorer, enemy, probe, paid["life"] * rate * float(got)), tuple(consumed), moved, cov, cov >= scorer.threshold,
+                    _survival(scorer, build, enemy, probe, paid["life"] * rate * float(got)), tuple(consumed), moved, cov, cov >= scorer.threshold,
                     (), NOT_MODELLED, rule)
     return replace(out, digest=content_hash(out.as_dict()))

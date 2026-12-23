@@ -22,7 +22,9 @@ skipped and listed. The stats are read from nodes, item mods, jewels and sockete
 
 The hits are counted one by one, with equal hits taken together: Low Life starts when Life is at most 35% of the maximum, full Energy Shield
 holds until the first hit that takes some, "not hit Recently" holds for the first hit and then for the share of hits whose past 4 seconds were
-all evaded. With none of these stats the count is the community's (within 2%, which is the batching of its search).
+all evaded. With none of these stats every hit is counted, as one hit at a time gives (tested on random pools).
+The community search takes hits in batches and counts too few: 8.714 hits on a live build where this count gives 9.268 (6.4% more), and up to 13% too
+few on random pools. In the review of #416, 12% of 3000 pools differed by over 5%. `score()` keeps its search (#388).
 
 ## Thorns
 

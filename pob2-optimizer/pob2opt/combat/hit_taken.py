@@ -435,5 +435,9 @@ def walk(defences, hit, terms, *, rules, max_life=None, totals=None):
 
 def claims():
     """{stat id: (status, reader, reason)} of the mod and passive stats `score_hit_taken` turns into the hits to die."""
+    def why(stat):
+        sources = INCREASED[stat][1] if stat in INCREASED else FLAT[stat][1] if stat in FLAT else None
+        kind = f"declared as {' or '.join(sources)}" if sources else "(damage per type, accuracy, rate)"
+        return f"needs an enemy hit {kind}" + (f"; the build declares \"{WORDING[stat]}\"" if stat in WORDING else "")
     stats = [*INCREASED, *FLAT, *ARMOUR, *REDUCTION, *OTHER]
-    return {s: ("modeled_declared" if s in WORDING else "modeled", READER, "") for s in stats}
+    return {s: ("modeled_declared" if s in WORDING else "modeled", READER, why(s)) for s in stats}

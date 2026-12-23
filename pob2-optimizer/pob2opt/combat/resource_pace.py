@@ -68,9 +68,27 @@ def free_use(raw, *, spell, melee):
     return tuple(sorted({s for _, s, v in raw if v and s in FREE_USE and is_a[FREE_USE[s]]}))
 
 
-def claims():
-    """{stat id: reader} of the mod and passive stats `score_mana` turns into dps for every skill they apply to."""
+def kinds():
+    """{stat id: the kind of skill it names ("attack", "spell", "melee" or a client skill type; None: every skill)} of the mod and passive
+    stats `score_mana` turns into dps."""
     from . import skill_timing_mods as tm
-    stats = ["base_maximum_mana", "maximum_mana_+%", CONVERT, *FREE_USE, *NO_COST]
-    stats += [s for s, k in tm.VOCAB.items() if k == "cost"]
-    return {s: READER for s in stats}
+    out = {"base_maximum_mana": None, "maximum_mana_+%": None, CONVERT: None, **FREE_USE, **{s: k and k.capitalize() for s, k in NO_COST.items()}}
+    out.update({s: k for s, (_, k) in (*tm.MANA_INCREASE.items(), *tm.LIFE_INCREASE.items())})
+    out.update({**tm.MANA_EFFICIENCY, **tm.LIFE_EFFICIENCY, **tm.ALL_EFFICIENCY, **tm.CONVERT, tm.BASE_LIFE: None, tm.NO_ATTACK_MANA: "attack"})
+    return out
+
+
+TYPE = {"attack": "Attack", "spell": "Spell", "melee": "Melee"}
+
+
+def claims(skills, scored):
+    """{stat id: (status, reader, reason)}. skills: {player skill id: its client types}; scored: the ids the community score takes, which are
+    the ones `score_mana` paces. partial while it leaves out a skill the stat applies to; persistent skills reserve and are not counted."""
+    out = {}
+    for stat, kind in kinds().items():
+        need = TYPE.get(kind, kind)
+        mine = [k for k, types in skills.items() if "Persistent" not in types and (need is None or need in types)]
+        n = sum(k in scored for k in mine)
+        what = "skills that are not persistent" if need is None else f"{need} skills"
+        out[stat] = ("modeled", READER, "") if mine and n == len(mine) else ("partial", READER, f"scored for {n} of {len(mine)} {what}")
+    return out

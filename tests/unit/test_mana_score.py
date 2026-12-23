@@ -1,4 +1,5 @@
 """The dps a build can pay for (#316): `combat.resource_pace` and `ClientScorer.score_mana`. Synthetic snapshots; hand-calculated numbers."""
+import random
 import sys
 from dataclasses import replace
 from fractions import Fraction as F
@@ -10,7 +11,8 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(_
 import test_client_score as TS  # noqa: E402
 
 from pob2opt.combat import resource_pace as P  # noqa: E402
-from pob2opt.evaluation import client_score as cs  # noqa: E402
+from pob2opt.combat import incoming  # noqa: E402
+from pob2opt.evaluation import client_score as cs, mana_score as M  # noqa: E402
 
 
 # ---------------------------------------------------------------- the share
@@ -127,6 +129,85 @@ def test_cost_paid_as_life_is_paced_by_life_and_taken_from_the_survival(monkeypa
     assert half.mana["cost_per_use"] == 1 and half.life["cost_per_use"] == 2  # trunc(50% of 3), and 1.5 rounded away from zero
 
 
+def pools_of(monkeypatch, life, shield=0):
+    real = cs.defences
+    monkeypatch.setattr(cs, "defences", lambda *a, **k: {**real(*a, **k), "Life": life, "EnergyShield": shield, "Armour": 0, "Evasion": 0})
+
+
+def foe(damage, hit_rate, window_s):
+    return replace(TS.profile(), hit=incoming.Hit((("physical", damage),), 800, hit_rate=hit_rate), window_s=window_s)
+
+
+def survives(s, build, enemy, spend):
+    probe = {}
+    assert s._score(build, enemy, probe).status == "scored"
+    return probe["survival"]["survives"], M._survival(s, build, enemy, probe, spend)["survives"]
+
+
+def test_life_spent_by_hand(monkeypatch):
+    # 100 Life, 30 per hit, 0.3 hits per second: 3.33 hits, 11.1 s. 10 s of 1 Life per second leave 90: 3 hits, 10 s. 1.1 leaves 89: 9.9 s
+    engine, costs = TS.attack_engine()
+    s = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD)
+    with monkeypatch.context() as m:
+        pools_of(m, 100)
+        got = {spend: survives(s, TS.build(), foe(30.0, 0.3, 10.0), spend) for spend in (0, 1e-9, 1.0, 1.1, 50.0)}
+    assert got == {0: (True, True), 1e-9: (True, True), 1.0: (True, True), 1.1: (True, False), 50.0: (True, False)}
+
+
+@pytest.mark.parametrize("kind", ["plain", "leech", "recoup and guard", "delayed damage"])
+def test_a_spend_that_goes_to_0_gives_the_community_survival(monkeypatch, kind):
+    from test_leech import SNAP as LEECH
+    import test_sustain as TSU
+    if kind == "recoup and guard":
+        s = TSU.scorer(monkeypatch, (("damage_taken_goes_to_life_over_4_seconds_%", 40), ("base_life_regeneration_rate_per_minute", 600)))
+        build, real = TSU.build(enemy_level=30), TSU.sustain.survives
+        monkeypatch.setattr(TSU.sustain, "survives", lambda p, h, r, w, plan: real(p, h, r, w, replace(plan, guard=((0.25, 60.0, 4.0),), guard_max=1e9)))
+    else:
+        engine, costs = TS.attack_engine()
+        s = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, **({"leech": LEECH} if kind == "leech" else {}))
+        build = TS.build(enemy_level=30) if kind == "leech" else TS.build()
+    if kind == "delayed damage":  # the ascendancy pool order: 40% of each hit 4 s later
+        from pob2opt.combat.ascendancy import PoolOrder
+        real_survival, order = incoming.survival, PoolOrder(now=0.6, after=0.4)
+        monkeypatch.setattr(cs.incoming, "survival", lambda p, h, w, rules: order.delayed(real_survival(p, h, w, rules=rules), 1.0, w))
+    rnd, seen = random.Random(416), set()
+    for _ in range(60):
+        life, shield, damage = rnd.randint(60, 900), rnd.choice((0, 0, 150)), float(rnd.randint(15, 200))
+        enemy = foe(damage, rnd.choice((0.3, 0.7, 1.5)), rnd.uniform(2, 20))
+        with monkeypatch.context() as m:
+            pools_of(m, life, shield)
+            community, paid = survives(s, build, enemy, 1e-9)
+            assert community == paid, (life, shield, enemy.hit, enemy.window_s)
+            seen.add(community)
+            more = [survives(s, build, enemy, x)[1] for x in (1.0, 10.0, 100.0)]
+        assert more == sorted(more, reverse=True) and (community or not any(more))
+    assert seen == {True, False}
+
+
+def test_life_spent_stops_at_1(monkeypatch):
+    # the Energy Shield takes every hit and recharges nothing: 40 Life pay 1 per second for 39 s, and nobody dies of it
+    from pob2opt.combat import flasks, leech
+    d, hit = incoming.Defences(40, 10_000), incoming.Hit((("physical", 1.0),), 800, hit_rate=1.0)
+    rates = {"life": -1.0, "mana": 0.0, "energy_shield": 0.0}
+    paid = leech.survives(d, hit, TS.cc.RULES, 60, rates, life_floor=1.0)
+    assert paid["survives"] and paid["life_left"] == 1
+    assert flasks.survives(d, hit, TS.cc.RULES, 60, -1.0, life_floor=1.0)["life_left"] == 1
+
+
+def test_a_charge_method_is_paced_by_its_uses(monkeypatch):
+    import test_charge_skills as TC
+    real = TC.damage_fixtures.make
+    monkeypatch.setattr(TC.damage_fixtures, "make", lambda tags=("Attack",), *a, **k: real(TC.TAGS if tags == ("Attack",) else tags, *a, **k))
+    s, real_d = TC.scorer(TC.snapshot()), cs.defences
+    monkeypatch.setattr(cs, "defences", lambda *a, **k: {**real_d(*a, **k), "Mana": 12})
+    build, enemy = TS.build(charges=TC.ch.ChargeMethod(TC.LABEL, 5)), replace(TS.bare(), window_s=100.0)
+    got = s.score_mana(build, enemy)
+    # 12 Mana and 12 x 4% per second for 100 s pay 60 of the 3 x rate x 100 the full rate costs, whatever the strikes of a use
+    assert got.community.charges["strikes"] == 11 and got.mana["cost_per_use"] == 3
+    assert got.status == "scored" and float(got.share) == pytest.approx(60 / (3 * float(got.community.rate) * 100))
+    assert got.dps == got.community.dps * got.share
+
+
 def test_blood_magic_pays_life_and_mana_does_not_matter(monkeypatch):
     got = scored(monkeypatch, mana=0, flags=("no_mana",), life=1000)
     assert got.share == 1 and got.life["cost_per_use"] == 3
@@ -139,7 +220,7 @@ def test_a_refused_score_refuses(monkeypatch):
     assert got.status == "refused" and got.dps is None and "community score refused" in got.reasons
 
 
-@pytest.mark.parametrize("stat", sorted(set(P.claims()) - {"base_maximum_mana", "maximum_mana_+%"}))
+@pytest.mark.parametrize("stat", sorted(set(P.kinds()) - {"base_maximum_mana", "maximum_mana_+%"}))
 def test_every_claimed_stat_changes_the_dps_or_the_survival(monkeypatch, stat):
     seen = False
     for tags in (("Attack", "Melee"), ("Attack", "Movement"), ("Spell",), ("Spell", "Channel"), ("Attack", "Channel")):
@@ -150,3 +231,12 @@ def test_every_claimed_stat_changes_the_dps_or_the_survival(monkeypatch, stat):
                     return got.dps, got.survival["survives"], got.survival.get("life_spent_per_s")
                 seen = seen or go() != go((stat, value))
     assert seen, stat
+
+
+def test_the_claims_count_the_skills_the_score_takes():
+    skills = {"a": ["Attack"], "b": ["Attack", "Movement"], "c": ["Spell"], "d": ["Spell", "Persistent"]}
+    got = P.claims(skills, {"a", "c"})
+    assert got["base_maximum_mana"] == ("partial", P.READER, "scored for 2 of 3 skills that are not persistent")
+    assert got["attack_mana_cost_+%"][2] == "scored for 1 of 2 Attack skills" and got["movement_skills_cost_no_mana"][2] == "scored for 0 of 1 Movement skills"
+    assert got["base_spell_mana_cost_efficiency_+%"] == ("modeled", P.READER, "")
+    assert P.claims({}, set())["base_maximum_mana"][0] == "partial"

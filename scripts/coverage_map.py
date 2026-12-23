@@ -454,11 +454,14 @@ def leech_claims():
     return leech.claims(), leech.partial_claims()
 
 
-def defence3_claims():
+def defence3_claims(skills=()):
     """{stat id: (status, reader, reason)} of the mod and passive stats two opt-in scores read (#316): `score_mana` (the Mana pool, recovery and cost
-    set the use rate) and `score_hit_taken` (damage taken by state and kind of hit, Thorns). modeled_declared: needs a declared condition."""
+    set the use rate) and `score_hit_taken` (damage taken by state and kind of hit, Thorns). modeled_declared: needs a declared condition.
+    skills: the collection's."""
     from pob2opt.combat import hit_taken, resource_pace, thorns
-    return {**{s: ("modeled", r, "") for s, r in resource_pace.claims().items()}, **hit_taken.claims(), **thorns.claims()}
+    kinds = json.loads(SKILL_KINDS.read_text(encoding="utf-8"))["kinds"].values()
+    pace = resource_pace.claims({s["id"]: s["types"] for s in skills if s["id"].endswith("Player")}, set().union(*(k["scored"] for k in kinds)))
+    return {**pace, **hit_taken.claims(), **thorns.claims()}
 
 
 def ascendancy_claims():
@@ -763,7 +766,7 @@ def analyse(data, lex_version=2):
     claims_leech, claims_leech_partial = leech_claims()
     claims_sustain, claims_sustain_own = sustain_claims()
     claims_charge, claims_charge_partial = charge_claims()
-    claims_defence3 = defence3_claims()
+    claims_defence3 = defence3_claims(data["skills"])
     claims_spirit = spirit_claims()
     claims_aura_skill = aura_skill_claims(data.get("auras"))
     claims_delivery, claims_delivery_partial, claims_delivery_skill, claims_delivery_support = delivery_claims()
@@ -812,6 +815,16 @@ def analyse(data, lex_version=2):
     keystone = data["keystones"]
     units, entities = [], []
     memo = {}
+
+    def without_defence3(stat):
+        """`derived` as if `score_mana` and `score_hit_taken` did not claim the stat."""
+        kept, held = memo.pop(stat, None), claims_defence3.pop(stat)
+        got = derived(stat)
+        del memo[stat]
+        claims_defence3[stat] = held
+        if kept is not None:
+            memo[stat] = kept
+        return got
 
     def derived(stat):
         if stat not in memo:
@@ -1154,7 +1167,8 @@ def analyse(data, lex_version=2):
             elif stat in stun_partial:
                 (rd, why), st = stun_partial[stat], "partial"
             else:
-                st, rd, why = derived(stat)
+                refused = m["domain"] == "jewel" and (m["kind"] == "unique" or "Radius" in m["id"])  # `catalog.jewels` refuses these jewels
+                st, rd, why = without_defence3(stat) if refused and stat in claims_defence3 else derived(stat)
                 if m["domain"] == "jewel" and m["kind"] == "unique" and UNIQUE_JEWEL_FLAT.match(stat):
                     st, why = "partial", "flat added damage of a unique jewel: the hit refuses unique jewels (#380)"
                 if st == "modeled" and rd == block_reader:

@@ -163,4 +163,10 @@ def rates(thorns, *, source, hits_taken, melee_attack, hits_dealt, crit_pct):
 
 def claims():
     """{stat id: (status, reader, reason)} of the mod and passive stats this model turns into dps."""
-    return {s: ("modeled_declared" if s in CONDITION else "modeled", READER, "") for s in sorted(VOCAB - SHARED)}
+    def why(stat):
+        if stat in ON_HIT or stat == ON_MELEE_CRIT:
+            return "needs Thorns damage" + ("" if stat in ON_HIT and not ON_HIT[stat] else " and a melee attack skill")
+        need = "needs an enemy hit of any kind" if stat == ANY_HIT else "needs an enemy hit declared as strike"
+        other = "" if stat in RETURN or stat == ANY_HIT else ", or a stat that deals Thorns on more hits"
+        return need + other + (f"; the build declares \"{CONDITION[stat]}\"" if stat in CONDITION else "")
+    return {s: ("modeled_declared" if s in CONDITION else "modeled", READER, why(s)) for s in sorted(VOCAB - SHARED)}

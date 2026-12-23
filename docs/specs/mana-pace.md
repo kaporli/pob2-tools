@@ -26,12 +26,16 @@ pool). Here the rate is what the pools can pay for over the fight window.
 * gained: leech and gain on hit. They exist only while the skill is used, so they lower the net cost.
 * passive: regeneration, flasks, declared kills.
 * The dps and the rate are the community's times the smallest share of Mana and Life. The Life pool is the maximum less 1.
-* Life spent on the skill is taken from the survival between the enemy's hits.
+* Life spent on the skill is taken from the community's own survival: a timeline (flasks, leech, `sustain`) gets that much less Life per second and
+  the spend stops at 1 Life; without a timeline the Life spent over the window, in whole points, is gone from the start. A spend near 0 gives the
+  community's answer. `survives` shows it; the hits and the time to death stay the community's.
 
 ## Model choices
 
 * The share is the limit over whole uses. It is at most two uses away from a simulation that waits for each use (tested).
 * The player starts with full pools and waits for the next use when a pool is empty.
 * Mana taken by hits (Mind Over Matter) and Mana spent on skills do not lower each other's pool.
-* Refused: a charge method (`Build.charges`).
-* Not paced: Energy Shield, Rage and Ward costs, support stats that change the cost, deployed skills.
+* A skill that consumes charges (`Build.charges`) pays its cost once per use, whatever its strikes.
+* Not paced: Energy Shield, Rage and Ward costs, the stats of a support that change the cost (its cost multiplier is in the cost), deployed skills.
+* The coverage map says "scored for n of m" for these stats: n are the skills the community score takes, m the player skills the stat applies to that
+  are not persistent.

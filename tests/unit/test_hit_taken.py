@@ -2,6 +2,7 @@
 snapshots, hand-calculated numbers."""
 import dataclasses
 import math
+import random
 import sys
 from dataclasses import replace
 from fractions import Fraction as F
@@ -114,10 +115,18 @@ def test_the_jumps_count_what_single_hits_count(d, pairs):
         assert H.walk(d, hit, terms, rules=RULES).hits == pytest.approx(brute(d, hit, terms), abs=1e-6)
 
 
-def test_without_stats_it_is_the_community_count():
-    for d in (Defences(1000, 600, 400, 700, (("fire", 60),)), Defences(500), Defences(300, 900)):
-        hit = Hit((("physical", 90.0), ("fire", 50.0)), 800, hit_rate=1.0)
-        assert H.walk(d, hit, H.Terms(), rules=RULES).hits == pytest.approx(incoming.survival(d, hit, 10, rules=RULES).hits, rel=0.02)
+def test_without_stats_it_counts_every_hit():
+    """Random pools, against the count one hit at a time. The community search takes hits in batches: it is up to 13% off (#388)."""
+    rnd, off = random.Random(316), []
+    for _ in range(600):
+        d = Defences(rnd.randint(300, 4000), rnd.choice((0, rnd.randint(1, 6000))), rnd.randint(0, 20000), rnd.randint(0, 9000),
+                     tuple((k, rnd.randint(-60, 75)) for k in ("fire", "cold", "lightning", "chaos")))
+        kinds = rnd.sample(("physical", "fire", "cold", "lightning", "chaos"), rnd.randint(1, 4))
+        hit = Hit(tuple((k, float(rnd.randint(10, 900))) for k in kinds), 800, hit_rate=rnd.choice((0.2, 0.7, 1.5)))
+        got = H.walk(d, hit, H.Terms(), rules=RULES).hits
+        assert got == pytest.approx(brute(d, hit, H.Terms()), abs=1e-6), (d, hit)
+        off.append(abs(incoming.survival(d, hit, 10, rules=RULES).hits / got - 1))
+    assert 0.05 < max(off) < 0.15
 
 
 def test_low_life_by_hand():
