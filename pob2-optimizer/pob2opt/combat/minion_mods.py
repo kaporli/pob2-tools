@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
-from . import minions
+from . import minions, support_families
 from .modifiers import rnd
 
 READER = "evaluation/minion_score.py (opt-in minion score, ClientScorer.score_minions)"
@@ -330,8 +330,7 @@ def read(data, model, skill, rows, supports=(), facts=None, conditions=frozenset
     for effect in supports:
         if effect not in model["support_ids"]:
             raise ValueError(f"unknown support {effect!r}")
-    if len(set(supports)) != len(supports):
-        raise ValueError("a support is listed twice: a skill takes each support once")
+    support_families.refuse({}, supports)
     known = {**(facts or {}), **counts}
     table = {}
     for parent, targets, types, only in data.stat_map:

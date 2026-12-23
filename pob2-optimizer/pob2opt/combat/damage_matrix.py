@@ -22,7 +22,7 @@ from dataclasses import dataclass, field, fields, replace
 from fractions import Fraction
 
 from ..catalog import damage_conversion as vocab
-from . import conversion, mitigation, modifiers, support_eligibility
+from . import conversion, mitigation, modifiers, support_families
 from .debuffs import DebuffedEnemy
 
 TYPES, SKILL, OTHER = conversion.ORDER, vocab.SKILL, vocab.OTHER
@@ -253,16 +253,13 @@ def split_supports(admitted, index, selected, tags, families=None):
     """(supports the catalog reads, [entry] of the ones this model admits). index: the engine's support catalog, which wins. families:
     {category: support ids} (`catalog.debuffs.families`): two selected supports of one category are refused, whoever reads them."""
     from ..catalog import hit_supports
-    support_eligibility.one_per_category(families or {}, (key[0] for key in selected))
-    rest, own, seen = [], [], set()
+    support_families.refuse(families or {}, [key[0] for key in selected])
+    rest, own = [], []
     for key in selected:
         if key in index or key not in admitted:
             rest.append(key)
             continue
         entry = admitted[key]
-        if key[0] in seen:
-            raise ValueError(f"duplicate selected {key}")
-        seen.add(key[0])
         if not hit_supports._matches(entry["allowed"], entry["excluded"], tags, str(key)):
             raise ValueError(f"{key[0]} does not support this skill")
         own.append(entry)

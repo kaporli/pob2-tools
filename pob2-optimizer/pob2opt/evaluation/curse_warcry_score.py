@@ -18,7 +18,7 @@ from fractions import Fraction
 from itertools import product
 from math import prod
 
-from ..combat import buffs as buffs_module, curses as curses_module, empowered_uses, incoming, warcries as warcries_module
+from ..combat import buffs as buffs_module, curses as curses_module, empowered_uses, incoming, support_families, warcries as warcries_module
 from ..domain.identity import content_hash
 
 
@@ -221,8 +221,7 @@ def score_curses(scorer, build, enemy, scenario=None):
             sk, lv = _skill(snap, b.effect, b.level, "AppliesCurse")
             stats = lv["stats"]
             sup_rows = []
-            if len({sid for sid, _ in b.supports}) != len(b.supports):
-                raise ValueError(f"{b.effect}: a support is listed twice")
+            support_families.refuse({}, [sid for sid, _ in b.supports])
             for sid, slevel in b.supports:
                 s = scorer.buffs["supports"].get(sid)
                 if s is None:

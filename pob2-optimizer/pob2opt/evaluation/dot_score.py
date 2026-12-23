@@ -17,7 +17,7 @@ from fractions import Fraction
 
 from ..catalog import dot_rules as cat, gear
 from ..catalog.hit_supports import _matches
-from ..combat import dot_damage, dot_rules as rules, modifiers
+from ..combat import dot_damage, dot_rules as rules, modifiers, support_families
 from ..combat.ailments import ROW_NAMES as AILMENT_ROW_NAMES, HitInput
 from ..domain.identity import content_hash
 
@@ -118,7 +118,7 @@ def _twice(build, scenario):
     """Refusals for a support that would count twice: listed twice, or listed and given as rows of `Scenario.stats` too."""
     ids = [k[0] for k in build.supports]
     given = {r[0] for r in scenario.stats}
-    return [f"support {i}: listed twice" for i in sorted({i for i in ids if ids.count(i) > 1})] + [
+    return [f"support {i}: listed twice" for i in support_families.repeated(ids)] + [
         f"support {i}: in the build and in Scenario.stats" for i in sorted(set(ids)) if f"support:{i}" in given]
 
 

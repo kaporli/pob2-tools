@@ -7,6 +7,7 @@ gem level 19 and with +1, through `ClientScorer.score_gems`. A gem counts when t
 Per level stat of the build and of a support: the gems its tags reach, and those of them that count. Per grant (node, base item, item
 mod): whether a build that holds the source scores the granted skill at the level the client gives it, and whether that level moves
 the score. Weapons are plain bases of a class the skill allows.
+Gems a player cannot get are left out (`left_out`, rule in `gem_reach_facts.py`).
 Per stat a real mod or node carries: a build with that source against the same build without it (`sources`).
 Per level support: a gem it fits, with the support and without it, beside the other supports its count stats need (`support_sources`)."""
 import argparse
@@ -18,6 +19,7 @@ from fractions import Fraction as F
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gem_reach_facts  # noqa: E402
 import p09_reference_run as ref  # noqa: E402
 
 from pob2opt.catalog import aura_effects, deployables, gem_levels, skill_buffs, socketables, spirit_reservation  # noqa: E402
@@ -65,18 +67,24 @@ def number(out):
     return out.dps, tuple(s.get(k) for k in ("ehp", "total_hits", "life", "energy_shield", "armour", "evasion", "resistances"))
 
 
-def try_gem(sc, enemy, effect):
-    """(how the gem is scored, "") or ("", the last refusal)."""
-    why = ""
-    for items in weapons(sc, effect):
-        a, b = (sc.score_gems(cs.Build(CLASS, LEVEL, effect, n, items=items, rewards=None, derive_weapon_neutrals=True), enemy)
-                for n in (GEM, GEM + 1))
-        if a.status == b.status == "scored":
-            if number(a) != number(b):
-                return ("deployed skill" if effect in sc.deployables["deployers"] else "main skill"), ""
-            why = "main skill: the level changes no score number"
-        else:
-            why = next(iter((a.reasons or ()) + (b.reasons or ())), why)
+def try_gem(sc, enemy, effect, fact):
+    """(how the gem is scored, "") or ("", the last refusal). Only the stat sets that deal damage are scored. "flat": the score holds and
+    the client's rows of the gem are the same at every level, so no level can change it."""
+    cap = sc.gems["gems"][effect]["cap"]
+    parts = [1] if effect in sc.deployables["deployers"] else fact["parts"]  # a totem's own set deals none, the deployed skill does
+    low, why = max(1, min(GEM, cap - 1)), "" if parts else "no stat set deals damage"
+    for part in parts:
+        for items in weapons(sc, effect):
+            a, b = (sc.score_gems(cs.Build(CLASS, LEVEL, effect, n, part=part, items=items, rewards=None, derive_weapon_neutrals=True), enemy)
+                    for n in (low, min(low + 1, cap)))
+            if a.status == b.status == "scored":
+                if number(a) != number(b):
+                    return ("deployed skill" if effect in sc.deployables["deployers"] else "main skill"), ""
+                if fact["flat"]:
+                    return "flat", fact["flat"]
+                why = "main skill: the level changes no score number"
+            elif not why or part == parts[0]:
+                why = next(iter((a.reasons or ()) + (b.reasons or ())), why)
     for host in HOSTS:
         try:
             a, b = (sc.score_gems(cs.Build(CLASS, LEVEL, host, GEM, rewards="all", enemy_level=82,
@@ -245,7 +253,7 @@ def try_support(sc, enemy, support, how):
     return out
 
 
-def main(argv=None, sc=None):
+def main(argv=None, sc=None, facts=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--install", type=Path, required=True)
     ap.add_argument("--tools", type=Path, required=True)
@@ -253,10 +261,13 @@ def main(argv=None, sc=None):
     args = ap.parse_args(argv)
     sc = sc or scorer(args.install.resolve(), args.tools.resolve())
     enemy, snap = enemy_of(sc), sc.gems
-    how, why = {}, {}
-    for effect, gem in sorted(snap["gems"].items()):
-        if gem["type"] != "support":
-            how[effect], why[effect] = try_gem(sc, enemy, effect)
+    caps = {e: g["cap"] for e, g in snap["gems"].items() if g["type"] != "support"}
+    if facts is None:
+        granted = {e["effect_id"] for g in sc.granted["grants"] for e in g["effects"]}
+        facts = gem_reach_facts.read(args.install.resolve(), args.tools.resolve(), granted, caps)
+    how, why, left_out = {}, {}, {e: facts[e]["out"] for e in sorted(caps) if facts[e]["out"]}
+    for effect in sorted(set(caps) - set(left_out)):
+        how[effect], why[effect] = try_gem(sc, enemy, effect, facts[effect])
     stats = {}
     for effect in how:
         gem = snap["gems"][effect]
@@ -284,12 +295,13 @@ def main(argv=None, sc=None):
                 grants.setdefault(g["source"], []).append([effect, *got])
     wanted = sorted((gl.level_stats(snap) - {gl.JEWEL_SKILL}) | set(gl.COLOUR_STATS) | set(gl.CONNECTED_STATS))
     sources = {st: try_source(sc, enemy, st, how) for st in wanted}
-    rec = {"pins": {k: dict(sc.pins)[k] for k in ("gems",)}, "gems": how, "why": {k: v for k, v in why.items() if not how[k]},
+    rec = {"pins": {k: dict(sc.pins)[k] for k in ("gems",)}, "gems": how, "left_out": left_out,
+           "why": {k: v for k, v in why.items() if v},
            "stats": {k: {**v, "by": dict(sorted(v["by"].items()))} for k, v in sorted(stats.items())},
            "supports": {k: sorted(v["level_stats"]) for k, v in sorted(snap["gems"].items()) if v.get("only_level_stats")},
            "sources": sources, "support_sources": {s: try_support(sc, enemy, s, how) for s, v in sorted(snap["gems"].items()) if v.get("only_level_stats")},
            "quality": dict(sorted(quality.items())), "grants": dict(sorted(grants.items()))}
-    print(Counter(how.values()))
+    print(Counter(how.values()), "left out", len(left_out))
     for st, row in rec["stats"].items():
         print(f"{row['scored']:4d} of {row['gems']:4d}  {st}  {row['by']}")
     for st, row in sources.items():

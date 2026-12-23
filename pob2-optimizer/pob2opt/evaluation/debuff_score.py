@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
-from ..combat import debuffs as model, incoming, modifiers, round3, support_eligibility
+from ..combat import debuffs as model, incoming, modifiers, round3, support_eligibility, support_families
 from ..domain.identity import content_hash
 
 NOT_MODELLED = (
@@ -91,7 +91,7 @@ def _own_supports(snapshot, build, tags, supportable):
     stat is in the vocabulary is read here, after the checks the hit model makes of a support: the skill can be supported, and its types
     are allowed. Two supports of one category (`families`) are refused, whoever reads them."""
     left, rows, ids, cost = [], [], [], Fraction(100)
-    support_eligibility.one_per_category(snapshot["families"], (sid for sid, _ in build.supports))
+    support_families.refuse(snapshot["families"], [sid for sid, _ in build.supports])
     for sid, level in build.supports:
         entry = snapshot["supports"].get(sid)
         if entry is None:
@@ -102,8 +102,6 @@ def _own_supports(snapshot, build, tags, supportable):
         if (entry["excluded"] and support_eligibility.matches(entry["excluded"], tags)
                 or entry["allowed"] and not support_eligibility.matches(entry["allowed"], tags)):
             raise ValueError(f"{sid} cannot support {build.skill}: its skill types do not allow it")
-        if sid in ids:
-            raise ValueError(f"support {sid} is listed twice")
         if level not in dict(entry["cost_pct"]):
             raise ValueError(f"support {sid} has no level {level}")
         cost = cost * dict(entry["cost_pct"])[level] / 100
