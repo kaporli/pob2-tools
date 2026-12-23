@@ -22,7 +22,7 @@ NOT_MODELLED = (
     "Hits meet the real Life and Energy Shield: a share of them that goes around Energy Shield is not modelled, and they take Mana before "
     "Life only with Mind Over Matter.",
     "Recoup, Guard and recovery with a condition are not part of the recovery rates used.",
-    "Mana spent on skills is not taken from the Mana pool.",
+    "Mana, Life and Energy Shield spent on skills are not taken from the pools.",
 )
 # The names the stat lexicon gives a stat that is read here: an unapplied row of the community score with one of them is the same unit.
 ROW_NAMES = {

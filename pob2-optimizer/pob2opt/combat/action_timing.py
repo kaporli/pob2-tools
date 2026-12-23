@@ -241,7 +241,7 @@ def score(scorer, build, enemy, scenario):
         return refused("timing: " + "; ".join(timed.reasons))
     end, rate = after["bound"], after["rate"]
     try:
-        paid = tm.cost(end.amount, costs)
+        paid, drains = tm.cost(end.amount, costs), tm.drain(end.rate_per_minute, costs)
         plain = tm.cost(base.amount, costs)
     except ValueError as exc:
         return refused("timing: " + str(exc))
@@ -262,8 +262,8 @@ def score(scorer, build, enemy, scenario):
             "uses_per_second_base": probe["rate"], "uses_per_second": rate},
         "duration": {str(build.part - 1): length} if length else None, "channel": channel or None,
         "cost": {"resource": "life" if costs["blood_magic"] else "mana", "paid": end.amount, "mana": paid["mana"], "life": paid["life"],
-                 "mana_replay_rule": plain["mana"], "mana_per_second": paid["mana"] * rate + Fraction(end.rate_per_minute or 0, 60),
-                 "life_per_second": paid["life"] * rate, "mana_increase": costs["mana_increase"],
+                 "energy_shield": paid["energy_shield"], "mana_replay_rule": plain["mana"],
+                 **{f"{r}_per_second": paid[r] * rate + Fraction(drains[r], 60) for r in paid}, "mana_increase": costs["mana_increase"],
                  "mana_efficiency": costs["mana_efficiency"] + costs["cost_efficiency"], "life_increase": costs["life_increase"],
                  "life_efficiency": costs["life_efficiency"] + costs["cost_efficiency"], "converted_percent": costs["converted_pct"],
                  "base_life_cost": costs["base_life_cost"],
@@ -283,7 +283,7 @@ def score(scorer, build, enemy, scenario):
             skipped.append((*row, "the skill has no channel time" if row[1] in CHANNEL else "the skill has no duration"))
     for row in costs["consumed"]:  # shown in the cost report, no score number
         if tm.VOCAB[row[1]] == "cost":
-            if end.amount:
+            if end.amount or end.rate_per_minute:
                 reported.append(row)
             else:
                 skipped.append((*row, "the skill has no cost"))

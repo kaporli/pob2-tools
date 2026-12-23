@@ -9,7 +9,7 @@ import pytest
 sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(__file__).resolve().parent)]
 import test_client_score as TS  # noqa: E402
 
-from pob2opt.catalog import skill_durations as sd  # noqa: E402
+from pob2opt.catalog import action_stats, skill_durations as sd  # noqa: E402
 from pob2opt.combat import action_timing as at, skill_timing_mods as tm  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
@@ -54,7 +54,7 @@ def cost_mods(*pairs, flags=()):
 
 
 def test_cost_efficiency_of_every_skill_lowers_the_cost():
-    assert tm.cost(100, cost_mods(("base_skill_cost_efficiency_+%", 20))) == {"mana": 83, "life": 0}
+    assert tm.cost(100, cost_mods(("base_skill_cost_efficiency_+%", 20))) == {"mana": 83, "life": 0, "energy_shield": 0}
 
 
 def test_eldritch_battery_doubles_after_the_increases():
@@ -79,7 +79,7 @@ def test_cost_follows_the_client_order_and_truncates_each_step():
     assert tm.cost(25, mods(("base_mana_cost_-%", 10)))["mana"] == 23  # 25 + trunc(-2.5) = 23
     # the attack-wide efficiency applies to the Mana and the Life part
     both = mods(("base_attack_skill_cost_efficiency_+%", 100), ("skill_cost_base_life_equal_to_base_mana", 1), attack=True)
-    assert tm.cost(80, both) == {"mana": 40, "life": 40}
+    assert tm.cost(80, both) == {"mana": 40, "life": 40, "energy_shield": 0}
     with pytest.raises(ValueError):
         tm.cost(80, mods(("base_mana_cost_efficiency_+%", -100)))
 
@@ -105,6 +105,42 @@ def test_blood_magic_pays_all_in_life_and_the_base_life_cost_keeps_the_mana():
     assert tm.cost(81, mods(flags=("no_mana",)))["life"] == 81
     got = tm.cost(81, mods(("skill_cost_base_life_equal_to_base_mana", 1)))
     assert (got["mana"], got["life"]) == (81, 81)
+
+
+INSTEAD, GAIN_LIFE, GAIN_ES = ("base_skill_cost_life_instead_of_mana_%", "base_skill_gain_life_cost_%_of_mana_cost",
+                               "base_skill_gain_es_cost_%_of_mana_cost")
+
+
+def test_the_share_of_every_skill_adds_to_the_spell_share_and_the_sum_is_clamped():
+    assert tm.cost(100, mods((INSTEAD, 30), attack=True)) == {"mana": 70, "life": 30, "energy_shield": 0}
+    assert tm.cost(100, mods((INSTEAD, 30), ("spells_cost_life_instead_of_mana_%", 20)))["life"] == 50
+    assert tm.cost(100, mods((INSTEAD, 80), ("spells_cost_life_instead_of_mana_%", 70))) == {"mana": 0, "life": 100, "energy_shield": 0}
+    assert tm.cost(100, mods((INSTEAD, 130), ("spells_cost_life_instead_of_mana_%", -40)))["life"] == 90  # the sum is clamped, not each stat
+    assert tm.cost(100, mods((INSTEAD, -30))) == {"mana": 100, "life": 0, "energy_shield": 0}
+
+
+def test_a_gain_stat_adds_a_cost_and_leaves_the_mana():
+    assert tm.cost(81, mods((GAIN_LIFE, 10))) == {"mana": 81, "life": 8, "energy_shield": 0}
+    assert tm.cost(81, mods((GAIN_ES, 50))) == {"mana": 81, "life": 0, "energy_shield": 41}  # 40.5
+    assert tm.cost(100, mods((GAIN_LIFE, 10), flags=("no_mana",))) == {"mana": 0, "life": 110, "energy_shield": 0}
+    # Energy Shield takes the efficiency of every resource, not that of Mana or Life
+    m = mods((GAIN_ES, 50), ("base_skill_cost_efficiency_+%", 100), ("base_mana_cost_efficiency_+%", 50), ("base_life_cost_efficiency_+%", 50))
+    assert tm.cost(100, m)["energy_shield"] == 25
+    assert tm.cost(0, mods((GAIN_ES, 50), (GAIN_LIFE, 50))) == {"mana": 0, "life": 0, "energy_shield": 0}
+
+
+def test_the_final_life_multiplier_follows_the_increases():
+    m = mods((INSTEAD, 100), ("base_life_cost_+%", 15), ("blood_magic_skill_life_cost_+%_final", -20))
+    assert tm.cost(33, m)["life"] == 30  # 33 + trunc(4.95) = 37, then 37 - trunc(7.4) = 30
+
+
+def test_a_cost_per_minute_takes_the_same_shares_and_modifiers():
+    assert tm.drain(None, mods((INSTEAD, 50))) == {"mana": 0, "life": 0, "energy_shield": 0}
+    assert tm.drain(1000, mods()) == {"mana": 1000, "life": 0, "energy_shield": 0}
+    assert tm.drain(1000, mods((INSTEAD, 30), (GAIN_LIFE, 10), (GAIN_ES, 20))) == {"mana": 700, "life": 400, "energy_shield": 200}
+    m = mods((INSTEAD, 50), ("base_mana_cost_-%", -20), ("base_life_cost_efficiency_+%", 25))
+    assert tm.drain(1000, m) == {"mana": 600, "life": 400, "energy_shield": 0}
+    assert tm.drain(1000, mods(flags=("mana_cost_doubled",)))["mana"] == 1000  # the replay's amount holds the doubling
 
 
 def test_attack_stats_do_not_touch_a_spell_and_attacks_can_be_free():
@@ -251,6 +287,20 @@ def test_the_mana_sustain_check_and_the_timing_report_use_one_cost():
     life = sc.score_timing(TS.build(nodes=(1,)), TS.profile(), tm.Scenario(stats(("skill_cost_base_life_equal_to_base_mana", 1))))
     assert life.survival["mana"]["life_cost_per_use"] == life.timing["cost"]["life"] > 0
     assert life.survival["mana"]["cost_per_use"] == life.timing["cost"]["mana"]
+    assert life.survival["mana"]["life_cost_per_second"] == pytest.approx(float(life.timing["cost"]["life_per_second"]))
+
+
+def test_the_cost_stats_of_a_support_come_from_the_action_stats_snapshot():
+    engine, costs = TS.attack_engine()
+    sc = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, mana=True)
+    b = TS.build()
+    assert sc._cost_rows(b) == [] and sc.score(b, TS.bare()).survival["mana"]["life_cost_per_use"] == 0
+    own = {"1": {"constants": {"base_skill_cost_life_instead_of_mana_%": 100, "base_skill_gain_es_cost_%_of_mana_cost": 50,
+                               "skill_effect_duration_+%": 40}, "levels": {}}}
+    sc.actions = {"schema": action_stats.SCHEMA, "rules": {}, "stats": [], "effects": {b.skill: {"parts": own}}}
+    assert {r[1] for r in sc._cost_rows(b)} == {"base_skill_cost_life_instead_of_mana_%", "base_skill_gain_es_cost_%_of_mana_cost"}
+    paid = sc.score(b, TS.bare()).survival["mana"]
+    assert paid["cost_per_use"] == 0 and paid["life_cost_per_use"] > paid["energy_shield_cost_per_use"] > 0
 
 
 def test_a_dual_wield_build_is_refused_not_a_crash():

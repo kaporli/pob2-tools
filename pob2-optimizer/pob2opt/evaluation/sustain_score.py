@@ -3,9 +3,10 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from ..catalog.sustain import ALL_CORRUPTED, COMPLEMENT, FLASK_GLOBAL, NONE_CORRUPTED, SOCKETS, STATIC, VOCAB
+from ..catalog.sustain import ALL_CORRUPTED, CHANNELLING, COMPLEMENT, FLASK_GLOBAL, NONE_CORRUPTED, SOCKETS, STATIC, VOCAB
+from ..catalog.leech import VAMPIRIC
 from ..combat import flasks as flask_module
-from ..combat import sustain
+from ..combat import incoming, sustain
 
 COST_EVENT_MANA, COST_EVENT_S = 2000, 2  # the recharge start by Mana spent: Mana per event, least seconds between events
 CORPSE_EVENT_S = 3  # seconds between the corpses consumed
@@ -35,6 +36,8 @@ def static_counts(scorer, build, attributes):
             return 1 if not corrupted else 0
         if wording == ALL_CORRUPTED:
             return 1 if worn and corrupted == len(worn) else 0
+        if wording == CHANNELLING:
+            return 1 if "Channel" in scorer.replay.skill_tags(build.skill) else 0
         if wording == SOCKETS:
             slot = source.split(":")[1] if source.startswith("item:") else None
             item = next((i for i in worn if i.get("slot") == slot), None)
@@ -64,8 +67,15 @@ class Run:
         self.raw = raw_rows(scorer, build)
         weight = sustain.weigher(conditions, build.counts, build.sustain, static_counts(scorer, build, attributes))
         self.terms = sustain.terms(self.raw, weight)
-        self.adjust = sustain.adjust(self.terms)
         self.kill_rate = scorer.leech_scenario.kill_rate if build.sustain is None else build.sustain.kill_rate
+
+    def adjust(self, uses_per_s, hand):
+        """The `leech.report(adjust=)` of the build, with the share of vampiric strikes."""
+        share = sustain.vampiric_share(self.terms.vampiric, "Strike" in self.scorer.replay.skill_tags(self.build.skill), uses_per_s, hand)
+        amount = self.scorer.leech["constants"].get(VAMPIRIC)
+        if share and amount is None:
+            raise ValueError("a vampiric strike needs a catalog.leech/2 snapshot")
+        return sustain.adjust(self.terms, share, amount or 0)
 
     def event_rates(self, rate, bound, crit_pct, skill_tags):
         kill = self.kill_rate
@@ -81,17 +91,20 @@ class Run:
             out.update(use_flask=used["flask"], use_life_flask=used["life"], use_mana_flask=used["mana"], use_charm=used["charm"])
         return out
 
-    def finish(self, rep, rates, d, pools, hit, window_s, rate, bound, crit_pct, skill_tags, flags):
-        """(timeline or None, report). `rates` holds the leech model's rates plus the flask recovery; it is updated in place."""
+    def finish(self, rep, rates, d, pools, hit, window_s, rate, bound, crit_pct, skill_tags, flags, paid=None):
+        """(timeline or None, report). `rates` holds the leech model's rates plus the flask recovery; it is updated in place. paid: the
+        `combat.paid_pools.Paid` of the skill, which only the timeline gets."""
         flask = self.flask_rep["sustain"] if self.flask_rep is not None else None
         scenario = self.build.flask_scenario
         maxima = {"life": float(d["Life"]), "mana": float(d["Mana"]), "energy_shield": float(d["EnergyShield"])}
         active = None if self.build.sustain is not None else self.build.flask_active  # the averaged survival: each effect at its own uptime
+        met = incoming.taken_per_hit(pools, hit, rules=self.scorer.rules) if hit.hit_rate else None
+        events = self.event_rates(rate, bound, crit_pct, skill_tags)
+        events["block"] = hit.hit_rate * (1 - met.evade_chance / 100) * met.block_chance / 100 if met else 0.0
         plan, report = sustain.plan(self.terms, rep, rates, maxima, pools.armour, self.scorer.sustain.rules, self.scorer.leech["regen"],
-                                    self.event_rates(rate, bound, crit_pct, skill_tags), flask,
-                                    active, flags, getattr(scenario, "monster_power", 1.0))
+                                    events, flask, active, flags, getattr(scenario, "monster_power", 1.0))
         rates.update(life=plan.life, mana=plan.mana, energy_shield=plan.energy_shield)
-        tl = sustain.survives(pools, hit, self.scorer.rules, window_s, plan) if hit.hit_rate else None
+        tl = sustain.survives(pools, hit, self.scorer.rules, window_s, plan if paid is None else paid.plan(plan)) if hit.hit_rate else None
         if tl is not None:
             report["recouped"] = tl["recouped"]
             report["mana_left"] = tl["mana_left"]

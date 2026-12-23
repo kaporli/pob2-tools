@@ -2,7 +2,7 @@
 survival timeline (#332, #352, #354). Opt-in: nothing calls it unless `ClientScorer(sustain=)` holds a `catalog.sustain/1` snapshot.
 
 It adds terms to `combat.leech` (whose equations and report stay) and to `combat.flasks`, and runs one timeline with all of them. With none of
-its stats on the build the timeline gives the answer of `leech.survives`.
+its stats and no leech on the build the timeline gives the answer of `leech.survives`.
 
 Where each rule comes from (RVAs of the pinned executable; docs/specs/sustain.md has the list):
 * Recoup: over the seconds of the glossary text, a share of the damage a Hit did. The executable adds the flat, per Tribute and per 5 Rage
@@ -27,6 +27,12 @@ Model choices (no client source settles them):
 5. Guard arrives once per use period, the first after one period. It takes damage of every type, chaos first, as the pools do.
 6. Damage from Mana first is taken after Energy Shield, share by type, while Mana lasts; the skill's own Mana cost is not subtracted.
 7. The executable cuts the ES recovery of Scarred Faith; the engine takes the enemy's Power as declared in the flask scenario (default 1).
+8. Leech is removed when its pool is full. A hit on a full pool then meets no leech until one of the build's own hits lands, half an interval
+   later on average. Vaal Pact, overflow, the excess that goes to Energy Shield and the stat that keeps the effects avoid it for Life.
+9. A recovery over seconds "when you Block" runs once: a new block starts it again and does not add a second one. The chance that it runs is
+   the chance that one of the hits of those seconds was blocked. No block chance is worked out here (`Defences.block`).
+10. Life leeched per spell cast is one more instance of Life leech: over time the larger of it and the hits' leech recovers.
+11. A vampiric boost changes the leech only; its more Physical Damage is not in the hit.
 """
 from __future__ import annotations
 
@@ -71,8 +77,12 @@ class Terms:
     missing_life: float = 0.0
     low_life_heal: float = 0.0
     leech_off: float = 0.0
+    leech_cast: float = 0.0
+    block_over: list = field(default_factory=list)  # (resource, seconds, percent of Armour)
+    block_guard: float = 0.0
     flags: set = field(default_factory=set)
     read: list = field(default_factory=list)  # (stat, wording, weight)
+    vampiric: list = field(default_factory=list)  # (stat, source, value)
 
     def add(self, key, resource, v):
         slot = self.leech.setdefault(key, {})
@@ -143,6 +153,17 @@ def terms(raw, weight):
             t.leech.setdefault("no_crit", set()).update(args)
         elif role == "leech_chaos":
             t.leech["chaos"] = True
+        elif role == "leech_when":
+            t.leech.setdefault("when", {})
+            t.leech["when"][stat] = (args, t.leech["when"].get(stat, (args, 0.0))[1] + v)
+        elif role == "vampiric":
+            t.vampiric.append((stat, source, float(value)))
+        elif role == "leech_cast":
+            t.leech_cast += v
+        elif role == "block_over":
+            t.block_over.append((*args, v))
+        elif role == "block_guard":
+            t.block_guard += v
         elif role == "event":
             t.events.append((*args, v))
         elif role == "recharge_start":
@@ -161,8 +182,23 @@ def terms(raw, weight):
     return t
 
 
-def adjust(t):
-    """A function for `leech.report(adjust=)`: the conditional terms join the sums of the leech model."""
+def vampiric_share(rows, strike, strikes_per_s, hand="Weapon 1"):
+    """The share of the skill's strikes that are vampirically boosted (client function 0x1d7e490): only a Strike skill is; every strike with
+    the plain stat, else one strike once the milliseconds of the stat have passed since the last one. A weapon's own stat counts for the hand
+    that strikes. Several timers: the largest share (an engine choice, the timers are not added)."""
+    share = 0.0
+    for stat, source, value in rows if strike else ():
+        if "once_every" not in stat:
+            return 1.0
+        if stat.startswith("local_") and source != f"item:{hand}" and not source.startswith(f"item:{hand}:"):
+            continue
+        share = max(share, 1 / max(math.ceil(value / 1000 * strikes_per_s - 1e-9), 1))
+    return share
+
+
+def adjust(t, vampiric=0.0, vampiric_permyriad=0):
+    """A function for `leech.report(adjust=)`: the conditional terms join the sums of the leech model. vampiric: the share of the hits that
+    are vampiric strikes, each leeching `vampiric_permyriad` of its physical damage as Life."""
     from fractions import Fraction
 
     def apply(inp):
@@ -178,8 +214,13 @@ def adjust(t):
         if t.leech.get("no_crit"):
             inp["no_crit"] = set(t.leech["no_crit"])
         if t.leech.get("chaos"):
-            for r in RESOURCES:
-                inp["also"][r].add("chaos")
+            inp["leech_chaos"] = True
+        for stat, (also, v) in t.leech.get("when", {}).items():
+            types = ("physical", *(k for k in also if k in inp["also"]["life"]))
+            inp["extra"][stat] = (types, Fraction(v).limit_denominator(10 ** 6))
+        if vampiric:
+            key = ("life", "attack", "global")
+            inp["pm"][key] = inp["pm"].get(key, Fraction(0)) + Fraction(vampiric * vampiric_permyriad).limit_denominator(10 ** 6)
         t.inputs = inp
     return apply
 
@@ -383,6 +424,15 @@ class Plan:
     low_life_heal: float = 0.0
     low_life: float = 0.35
     recharge_holds_s: float = 0.0
+    leech_gap: tuple = ()  # (resource, leech per second, seconds without it after a hit on a full pool)
+    block_over: tuple = ()  # (resource, seconds, recovery per second while it runs)
+    block_guard: float = 0.0  # Guard as a fraction of the blocked damage
+
+
+def _active(hits, secs, chance, start, end):
+    """Seconds between start and end in which at least one of the hits less than `secs` ago was blocked, as an expected value."""
+    marks = sorted({start, end, *(h + secs for h in hits if start < h + secs < end)})
+    return sum((b - a) * (1 - (1 - chance) ** sum(1 for h in hits if a < h + secs - 1e-12 and h <= a + 1e-12)) for a, b in zip(marks, marks[1:]))
 
 
 def _take(life, es, mana, guard, damage, shares):
@@ -447,6 +497,7 @@ def survives(pools, hit, rules, window_s, plan):
     stopped = prevented(pools, hit, inc) if any(b == "prevented" for b, *_ in plan.recoup) else {}
     stopped = {k: v * (1 - inc.block_chance / 100) for k, v in stopped.items()}  # a blocked hit prevents nothing
     dc, de = inc.deflect_chance / 100, incoming._opt(pools, "deflect_effect", 0) / 100
+    blocked = {k: v * inc.block_chance / 100 * incoming._opt(pools, "block_effect", 100) / 100 for k, v in inc.taken.items()}
     deflected = dc * (1 - de) / (1 - dc * de) if dc * de < 1 else 0.0
     block = inc.block_chance / 100
     gain = tuple(g * block for g in incoming._opt(pools, "block_gain", (0, 0, 0)))
@@ -463,6 +514,19 @@ def survives(pools, hit, rules, window_s, plan):
     guard, guard_end = 0.0, 0.0
     pulses = [[1 / u, 1 / u, min(a, plan.guard_max), d] for u, a, d in plan.guard if u > 0 and a > 0]  # next time, period, amount, seconds
     heal_ready = 0.0
+    quiet = {r: 0.0 for r in RESOURCES}  # no leech of the resource before this time: it was full, a new hit has to land first
+    recent, memory = [], max((s for _, s, _ in plan.block_over), default=0.0)
+
+    def buff(now, new, seconds):
+        nonlocal guard, guard_end
+        if now >= guard_end:
+            guard = 0.0
+        old, left = guard, max(guard_end - now, 0.0)
+        if new >= old:
+            guard, guard_end = new, now + seconds
+        else:  # the larger buff stays, refreshed in proportion to the discarded one, not beyond its own duration
+            guard_end = now + min(left + seconds * new / old, seconds)
+
     t = last = last_life = 0.0
     for _ in range(200_000):
         start = t
@@ -476,6 +540,10 @@ def survives(pools, hit, rules, window_s, plan):
         streams = [s for s in streams if s[3] > end]
         for r in RESOURCES:
             recouped[r] += got[r]
+        for res, per_s, _ in plan.leech_gap:
+            got[res] -= per_s * max(min(end, quiet[res]) - start, 0.0)
+        for res, secs, per_s in plan.block_over:
+            got[res] += per_s * _active(recent, secs, block, start, end)
         plain = (plan.life - plan.over) * step + got["life"]
         if plan.life_recharge:
             plain += plan.life_recharge * max(end - max(start, last_life + plan.delay_s), 0.0)
@@ -493,19 +561,14 @@ def survives(pools, hit, rules, window_s, plan):
             mana = min(mana_top, max(mana + plan.mana * step + got["mana"], 0.0))
         for p in pulses:
             while p[0] <= end:
-                if p[0] >= guard_end:
-                    guard = 0.0
-                new, old, left = p[2], guard, max(guard_end - p[0], 0.0)
-                if new >= old:
-                    guard, guard_end = new, p[0] + p[3]
-                else:  # the larger buff stays, refreshed in proportion to the discarded one, not beyond its own duration
-                    guard_end = p[0] + min(left + p[3] * new / old, p[3])
+                buff(p[0], p[2], p[3])
                 p[0] += p[1]
         ended = (life, es, mana)
         if guard_end <= t:
             guard = 0.0
         if plan.missing_life and life < top:
             life += (top - life) * min(plan.missing_life, 1.0)
+        mana_before = mana
         before = (life, es)
         life, es, mana, guard, reached, overkill = _take(life, es, mana, guard, taken, shares)
         if life <= 0 and fight.dies(win.death(t, dt, overkill, taken)):
@@ -519,13 +582,21 @@ def survives(pools, hit, rules, window_s, plan):
         if life != before[0]:
             last_life = t
         for basis, types, res, share in plan.recoup:
-            source = stopped if basis == "prevented" else reached
+            source = stopped if basis == "prevented" else blocked if basis == "blocked" else reached
             total = sum(source.get(k, 0.0) for k in types) * share * (deflected if basis == "deflected" else 1.0)
             if total > 0:
                 streams.append((res, total / plan.recoup_s[res], t, t + plan.recoup_s[res]))
         if plan.low_life_heal and life <= plan.low_life * top and t >= heal_ready:
             streams.append(("life", plan.low_life_heal * top / 10, t, t + 10))
             heal_ready = t + 30
+        for res, _, gap in plan.leech_gap:
+            was, now, full = {"life": (before[0], life, top), "energy_shield": (before[1], es, es_top), "mana": (mana_before, mana, mana_top)}[res]
+            if was >= full > now:
+                quiet[res] = t + gap
+        if plan.block_guard and block:
+            buff(t, min(plan.block_guard * sum(blocked.values()), plan.guard_max), GUARD_S)
+        if memory:
+            recent = [h for h in recent if h > t - memory] + [t]
         if any(gain):
             life = max(life, min(top, life + gain[0]))
             es = min(es_top, es + gain[2])
@@ -536,6 +607,19 @@ def survives(pools, hit, rules, window_s, plan):
 
 def _end(ok, at, life, es, mana, recouped):
     return {"survives": ok, "died_at_s": at, "life_left": life, "energy_shield_left": es, "mana_left": mana, "recouped": recouped}
+
+
+def leech_cast(rep, inp, target, percent, maximum_life, casts_per_s, recovery):
+    """Recovery per second a leech of `percent` of maximum Life per spell cast adds to the hits' leech in `rep`. The amount is whole
+    (0x271cd00, 0x271ced0), takes the increases of leech amount and no monster resistance, and runs as one instance: of the two streams over time
+    the larger recovers, the instant shares add."""
+    from . import leech as model
+    rules = rep["rules"]
+    amount = math.floor(maximum_life * percent / 100 * max(1 + float(model.amount_increase(rules, inp, target)) / 100, 0.0) + 0.5)
+    instant = min(max(float(inp["instant"]["life"]) / 100, 0.0), 1.0)
+    seconds = model.duration_s(rules, inp, target)
+    over = amount * (1 - instant) / seconds * min(seconds * casts_per_s, 1.0) * recovery
+    return max(over - rep["leech"].get(target, {}).get("over_time_rate", 0.0), 0.0) + amount * instant * casts_per_s
 
 
 def plan(t, rep, rates, maxima, armour, rules, regen, event_rates, flask=None, active=True, flags=frozenset(), power=1.0):
@@ -570,6 +654,12 @@ def plan(t, rep, rates, maxima, armour, rules, regen, event_rates, flask=None, a
         for r in RESOURCES:
             out[r] -= leech[r] * t.leech_off
             leech[r] *= 1 - t.leech_off
+    if t.leech_cast and event_rates.get("cast"):
+        target = inp["convert"].get("life", "life")
+        gained = 0.0 if target in inp["cannot"] else leech_cast(rep, inp, target, t.leech_cast, maxima["life"], event_rates["cast"], rec[target])
+        gained *= 1 - t.leech_off
+        out[target] += gained
+        leech[target] += gained
     if "mana_leech_also_es" in t.flags:
         out["energy_shield"] += leech["mana"]
     # recovery per event
@@ -626,7 +716,13 @@ def plan(t, rep, rates, maxima, armour, rules, regen, event_rates, flask=None, a
             + (f["life_flask_per_s"] if "flask_overflow" in f["flags"] else 0.0))
     spill = ((new_life if "zealots_oath" in t.flags and "regen_overflow" not in t.flags else 0.0)
              + (leech["life"] if "leech_excess_es" in t.flags and "leech_overflow" not in t.flags else 0.0))
-    p = Plan(life=out["life"], mana=out["mana"], energy_shield=out["energy_shield"], over=over, spill=spill, recharge=recharge, delay_s=delay,
+    # Leech of a resource is removed when its pool fills (glossary): after a hit on a full pool it is back once one of the build's hits lands,
+    # half an interval later on average. Life leech that overflows, spills to Energy Shield or is kept by a stat is not removed.
+    stays = pact or t.flags & {"leech_stays", "leech_overflow", "leech_excess_es"}
+    every = 1 / rep["hit_rate"] if rep["hit_rate"] > 0 else 0.0
+    gap = tuple((r, leech[r], every / 2) for r in RESOURCES if leech[r] > 0 and every and not (r == "life" and stays))
+    over_block = tuple((r, float(secs), armour * v / 100 / secs * rec[r]) for r, secs, v in t.block_over if not (r == "life" and pact))
+    p = Plan(leech_gap=gap, block_over=over_block, block_guard=t.block_guard / 100, life=out["life"], mana=out["mana"], energy_shield=out["energy_shield"], over=over, spill=spill, recharge=recharge, delay_s=delay,
              life_recharge=life_recharge, recoup=tuple(rows), recoup_s=seconds,
              mana_first={k: v / 100 for k, v in t.mana_first.items()}, mana_max=float(maxima["mana"]), guard=tuple(f["guard"]),
              guard_max=rules["guard_max_life_percent"] / 100 * maxima["life"], overflow=rules["overflow"],
@@ -636,6 +732,7 @@ def plan(t, rep, rates, maxima, armour, rules, regen, event_rates, flask=None, a
               "recoup_seconds": seconds, "per_event": per_event, "life_regeneration_per_s": new_life, "mana_regeneration_per_s": new_mana,
               "energy_shield_regeneration_per_s": es_regen, "life_recharge_per_s": life_recharge, "recharge_starts_per_s": starts,
               "overflow_per_s": over, "excess_to_energy_shield_per_s": spill, "mana_first_percent": dict(t.mana_first),
+              "leech_removed_when_full": [list(x) for x in gap], "on_block": [list(x) for x in over_block],
               "guard": [list(x) for x in p.guard], "flags": sorted(t.flags),
               "read": [list(x) for x in sorted(set(t.read))]}
     return p, report
@@ -646,9 +743,11 @@ def plan(t, rep, rates, maxima, armour, rules, regen, event_rates, flask=None, a
 MANA_ONLY = "read; Mana reaches the survival only while damage is taken from Mana first"
 KILLS = "needs a declared kill rate (Scenario.kill_rate) or derive_kills"
 MANA_MODEL = "the condition is derived only with the opt-in mana model (ClientScorer(mana=True))"
-_CASE = {"deflected": "read; only a hit that declares its source can be deflected, the profile hit is plain",
-         "uptime": "changes only the uptimes of score_uptime",
-         "charges": "read only by score_uptime with a charge model", "scope": "read only for a skill of one kind (attack or spell)", "flask_mana": "read; Mana charges reach the score only through Mana"}
+_CASE = {"blocked": "read; only a hit that declares its source can be blocked, the profile hit is plain",
+         "vampiric": "the Life leech of a boosted strike is read, its more Physical Damage is not in the hit",
+         "deflected": "read; only a hit that declares its source can be deflected, the profile hit is plain",
+         "uptime": "changes only the uptimes of score_uptime", "charges": "read only by score_uptime with a charge model",
+         "flask_mana": "read; Mana charges reach the score only through Mana"}
 
 
 def _status(wording):
@@ -677,13 +776,15 @@ def _case(stat, spec):
     if role in ("event", "recharge_start") and args[0] in ("kill", "crit_kill", "corpse_3s") or args == ("kill_twice",):
         return KILLS
     if role == "recoup":
-        return _CASE["deflected"] if args[0] == "deflected" else MANA_ONLY if args[2] == ("mana",) else ""
+        return _CASE[args[0]] if args[0] in ("deflected", "blocked") else MANA_ONLY if args[2] == ("mana",) else ""
     if role in ("regen_inc", "regen_more", "regen_flat", "regen_percent", "recovery_inc", "leech_inc") and args[0] == "mana":
         return MANA_ONLY
+    if role in ("block_over", "block_guard") or role in ("event", "recharge_start") and args[0] == "block":
+        return _CASE["blocked"]
+    if role == "vampiric":
+        return _CASE["vampiric"]
     if role == "event":
-        return MANA_ONLY if args[1] == "mana" else _CASE["scope"] if args[0] == "cast" else ""
-    if role in ("leech_chaos", "leech_no_crit") or args == ("mana_leech_also_es",):  # the client has Mana leech for attacks only
-        return _CASE["scope"]
+        return MANA_ONLY if args[1] == "mana" else ""
     if role == "flag" and args[0] in ("life_regen_inc_to_mana", "no_inherent_mana"):
         return MANA_ONLY
     return ""

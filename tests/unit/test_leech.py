@@ -26,7 +26,7 @@ POPUPS = {"Leech": "Only one instance of Leech for each resource can provide rec
           "Recoup": "Recoup over 8 seconds.",
           "VaalPact": "50% more amount of Life [LifeLeech|Leeched]\r\n[LifeLeech|Leech Life] 67% less quickly\r\nCannot Recover Life other than "
                       "from [LifeLeech|Leech]\r\n[LifeLeech|Life Leech] effects are not removed when [Reservation|Unreserved] Life is Filled"}
-CONSTANTS = {"EffectiveMaxDamageForLeech": (40000, 1), "BaseShieldRegenCooldownTimeMs": (4000, 1)}
+CONSTANTS = {"EffectiveMaxDamageForLeech": (40000, 1), cat.VAMPIRIC: (3000, 1), "BaseShieldRegenCooldownTimeMs": (4000, 1)}
 CHARACTER = {"energy_shield_recharge_rate_per_minute_%": 750, "character_inherent_mana_regeneration_rate_per_minute_%": 480}
 CSD = "\n".join(f"\t1 {s}\n\t\tdescription\n\t\t1 \"text of {s}\"" for s in cat.STATS)
 RESIST = [0] * 40 + [5000] * 60
@@ -175,6 +175,86 @@ def test_instant_leech_is_recovered_at_once_without_the_recovery_rate():
     assert out["instant_share"] == 1 and out["duration_s"] == 0 and out["instances"] == 0 and out["rate"] == pytest.approx(10)
     crit = leech(raw((PHYS_ATTACK, 1000), ("base_leech_is_instant_on_critical", 1)), {"physical": 100}, crit=0.25)["life"]
     assert crit["instant_share"] == 0.25
+    # a critical hit of twice the damage leeches 200 x 1/4 = 50 of the expected 125
+    big = leech(raw((PHYS_ATTACK, 1000), ("base_leech_is_instant_on_critical", 1)), {"physical": 100}, crit=0.25, crit_after={"physical": 200})["life"]
+    assert big["instant_share"] == pytest.approx(0.4)
+    both = leech(raw((PHYS_ATTACK, 1000), ("base_leech_is_instant_on_critical", 1), ("leech_%_is_instant", 50)), {"physical": 100}, crit=0.25)["life"]
+    assert both["instant_share"] == pytest.approx(0.25 + 0.75 * 0.5)
+
+
+ANY, LOCAL = "base_life_leech_from_any_attack_damage_permyriad", "local_life_leech_from_physical_damage_permyriad"
+HAND = "item:Weapon 1:M"
+
+
+def given(*rows, resource="life", scope="attack", target=None, chaos=False, rage=0):
+    """The whole permyriads of each damage type after increases."""
+    inp = lm.read(SNAP, [r for part in rows for r in part], rage=rage)[0]
+    inp["leech_chaos"] = chaos
+    return {t: round(v * 10000, 6) for t, v in lm.shares(SNAP["rules"], inp, resource, scope, target or resource).items()}
+
+
+def test_life_leech_of_each_type_follows_the_client_calculation():
+    fire = ("life_leech_also_recovers_based_on_fire_damage", 1)
+    assert given(raw((PHYS_ATTACK, 300)), raw((LOCAL, 200), source=HAND)) == {"physical": 500}
+    assert given(raw((PHYS_ATTACK, 300), fire), raw((LOCAL, 200), source=HAND)) == {"physical": 500, "fire": 500}
+    # the any-damage stat joins physical and replaces what "also" gives to an element
+    assert given(raw((PHYS_ATTACK, 300), (ANY, 50), fire)) == {"physical": 350, "fire": 50, "cold": 50, "lightning": 50, "chaos": 50}
+    assert given(raw((PHYS_ATTACK, 300), (ANY, 50)), chaos=True)["chaos"] == 350
+    turned = raw((PHYS_ATTACK, 300), ("life_leech_recovers_based_on_your_chaos_damage_instead_of_physical_damage", 1))
+    assert given(turned) == {"chaos": 300}
+    assert given(raw(("life_leech_from_physical_attack_damage_permyriad_per_rage", 4)), rage=30) == {"physical": 120}
+    with pytest.raises(ValueError):
+        lm.Scenario(rage=-1)
+
+
+def test_mana_leech_of_each_type_follows_the_client_calculation():
+    base, local = raw(("base_mana_leech_from_physical_attack_damage_permyriad", 300)), raw(("local_mana_leech_from_physical_damage_permyriad", 200), source=HAND)
+    mana = lambda *r, **kw: given(base, local, raw(*r), resource="mana", **kw)  # noqa: E731
+    assert mana() == {"physical": 500}
+    assert mana(("mana_leech_from_elemental_instead", 1)) == {"fire": 500, "cold": 500, "lightning": 500}
+    assert mana(("mana_leech_from_elemental_instead", 1), chaos=True) == {"fire": 500, "cold": 500, "lightning": 500}
+    assert mana(("mana_leech_also_recovers_based_on_other_damage_types", 1)) == {t: 500 for t in lm.TYPES}
+    assert mana(chaos=True) == {"physical": 500, "chaos": 300}  # not the weapon's own part
+
+
+def test_the_permyriad_after_increases_is_cut_to_a_whole_number_per_stat():
+    assert lm.applied(33, 10) == 36 and lm.applied(33, 0) == 33 and lm.applied(33, -100) == 0 and lm.applied(33, -250) == 0
+    assert lm.applied(33, 9.5) == pytest.approx((35 + 36) / 2)  # an averaged increase lies between the whole ones
+    grid = [lm.applied(33.5, x / 4) for x in range(-400, 400)]
+    assert grid == sorted(grid)
+    assert given(raw((PHYS_ATTACK, 33), ("base_life_leech_amount_+%", 6), ("base_leech_amount_+%", 4))) == {"physical": 36}
+
+
+def test_vaal_pact_and_the_increases_round_to_one_whole_percent():
+    assert lm.with_final(25, 50) == 88 and lm.with_final(0, -67) == -67 and lm.with_final(-150, 50) == -100
+    assert given(raw((PHYS_ATTACK, 1000), ("base_life_leech_amount_+%", 25), ("keystone_vaal_pact", 1))) == {"physical": 1880}
+
+
+def test_life_leech_as_energy_shield_takes_only_what_applies_to_every_leech():
+    rows = raw((PHYS_ATTACK, 1000), ("convert_all_life_leech_to_energy_shield_leech", 1), ("base_life_leech_amount_+%", 50), ("base_leech_amount_+%", 10),
+               ("base_life_leech_rate_+%", 100), ("base_energy_shield_leech_rate_+%", 25), ("keystone_vaal_pact", 1))
+    out = leech(rows, {"physical": 100})
+    assert set(out) == {"energy_shield"} and out["energy_shield"]["amount_per_hit"] == pytest.approx(11)
+    assert out["energy_shield"]["duration_s"] == pytest.approx(0.8) and not out["energy_shield"]["vaal_pact"]
+    local = raw((LOCAL, 1000), ("local_life_leech_is_instant", 1), source=HAND) + raw(("convert_all_life_leech_to_energy_shield_leech", 1))
+    assert leech(local, {"physical": 100})["energy_shield"]["instant_share"] == 0
+
+
+def test_more_leech_never_lowers_the_rate():
+    def rate(pm, inc, speed):
+        rows = raw((PHYS_ATTACK, pm), ("base_life_leech_amount_+%", inc), ("base_life_leech_rate_+%", speed), ("life_leech_also_recovers_based_on_fire_damage", 1))
+        return leech(rows, {"physical": 100, "fire": 40}, hit_rate=3.0, crit=0.2)["life"]["rate"]
+    for sweep in ([rate(x, 20, 30) for x in range(1, 900, 7)], [rate(333, x, 30) for x in range(-90, 200)], [rate(333, 20, x) for x in range(-90, 200)]):
+        assert sweep == sorted(sweep)
+
+
+def test_hands_that_strike_in_turn_give_the_mean_of_their_reports():
+    rows = raw((LOCAL, 1000), ("local_life_gain_per_target", 8), source=HAND)
+    reps = [lm.report(SNAP, rows, POOLS, {"physical": 100}, 0.5, 0.0, "attack", 1, SC, hand=h) for h in ("Weapon 1", "Weapon 2")]
+    both = lm.mean(reps)
+    assert reps[1]["leech"] == {} and both["leech"]["life"]["amount_per_hit"] == pytest.approx(5)
+    assert both["per_second"]["life"] == pytest.approx(reps[0]["per_second"]["life"] / 2) and both["on_hit"]["life"] == pytest.approx(2)
+    assert both["leech"]["life"]["by_type"] == {"physical": pytest.approx(5)} and lm.mean([reps[0], reps[0]])["leech"] == reps[0]["leech"]
 
 
 def test_cannot_leech_and_conversion_to_energy_shield():
@@ -351,6 +431,31 @@ def test_the_scorer_with_a_mana_pool_reports_the_sustain(monkeypatch):
     assert sus["sustains"] == (sus["gain_per_s"] >= sus["cost_per_s"])
 
 
+def test_the_life_and_energy_shield_a_skill_pays_reach_the_survival(monkeypatch):
+    regen = ("life_regeneration_rate_per_minute_%", 60 * 5)
+    nodes = ((19, [regen]), (20, [regen, ("base_skill_gain_life_cost_%_of_mana_cost", 3000)]),
+             (21, [regen, ("base_skill_gain_es_cost_%_of_mana_cost", 3000)]))
+    sc, _ = scorer(monkeypatch, scenario=lm.Scenario(enemy_level=30), nodes=nodes, mana=True)
+    off, _ = scorer(scenario=lm.Scenario(enemy_level=30))
+    soft = tcs.cs.EnemyProfile("soft", bare().enemy, incoming.Hit((("physical", 30),), 1, hit_rate=1.0), 10.0)
+    free, life, es = (sc.score(build(nodes=(n,)), soft).survival for n in (19, 20, 21))
+    assert free["mana"]["life_cost_per_second"] == 0 and "life_sustain" not in free["recovery"]
+    cost = life["mana"]["life_cost_per_second"]
+    assert cost > life["recovery"]["life_per_s"] == free["recovery"]["life_per_s"]  # the recovery is reported before the cost
+    assert life["recovery"]["life_sustain"]["sustains"] is False and life["recovery"]["life_sustain"]["cost_per_s"] == cost
+    assert life["mana"]["cost_per_use"] == free["mana"]["cost_per_use"]  # the gain stat leaves the Mana cost
+    assert free["survives"] is True and life["survives"] is False
+    assert es["recovery"]["energy_shield_sustain"]["cost_per_s"] == es["mana"]["energy_shield_cost_per_second"] > 0
+    # one option alone leaves the survival as it was
+    assert off.score(build(nodes=(20,)), soft).survival["survives"] is True
+
+
+def test_a_net_loss_stops_at_one_life_and_no_energy_shield():
+    none = incoming.Hit((("physical", 1),), 1, hit_rate=0.01)
+    out = lm.survives(pools(100, 50), none, tcs.cc.RULES, 20.0, {"life": -1000.0, "mana": 0.0, "energy_shield": -1000.0}, life_floor=1.0)
+    assert out["survives"] is True and out["life_left"] == 1.0 and out["energy_shield_left"] == 0.0
+
+
 # ---------------------------------------------------------------- the coverage claims
 
 def test_the_coverage_claims_split_into_modeled_and_partial_and_leave_the_keystone_out():
@@ -358,11 +463,12 @@ def test_the_coverage_claims_split_into_modeled_and_partial_and_leave_the_keysto
     modeled, partial = coverage_map.leech_claims()
     assert set(modeled) | set(partial) == set(cat.VOCAB) - {"keystone_vaal_pact"} and not set(modeled) & set(partial)
     assert all("combat/leech.py" in v for v in modeled.values()) and all("combat/leech.py" in v[0] for v in partial.values())
-    # regeneration, increases and the leech switches hold for any build; a stat of one scope, one hand or a kill rate is partial
-    for stat in ("life_regeneration_rate_+%", "energy_shield_delay_-%", "base_life_leech_amount_+%", "base_cannot_leech_mana"):
+    # a stat that needs a declared kill rate or Rage count, or a number of Mana alone, is partial
+    for stat in ("life_regeneration_rate_+%", "energy_shield_delay_-%", "base_life_leech_amount_+%", "base_cannot_leech_mana", PHYS_ATTACK, LOCAL,
+                 "local_life_gain_per_target", "base_life_gained_on_spell_hit"):
         assert stat in modeled
-    for stat in ("base_life_leech_from_physical_attack_damage_permyriad", "local_life_gain_per_target", "recover_%_maximum_life_on_kill",
-                 "base_life_gained_on_spell_hit"):
+    for stat in ("recover_%_maximum_life_on_kill", "local_mana_leech_from_physical_damage_permyriad", "mana_gain_per_target",
+                 "life_leech_from_physical_attack_damage_permyriad_per_rage"):
         assert stat in partial
     # every vocabulary stat changes some number of a report: read alone it is listed as read
     for stat in cat.VOCAB:

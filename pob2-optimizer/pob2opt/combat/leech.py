@@ -18,16 +18,24 @@ Engine model choices:
 * The damage of a hit is its damage after the enemy's mitigation. The normal and the critical hit are capped apart and the leech is
   their expected value; the scorer derives the critical hit as the normal hit times the crit multiplier (an approximation: the enemy's
   mitigation of the larger hit is not redone). The cap is not applied to each roll of the damage range.
-* Leech per hit = sum over damage types of damage x share / 100, x (1 + increased amount / 100) x (1 - resistance / 10000). The share of
-  a type is the stat's own (physical for attack leech, every type for spell leech), the types of "also recovers based on" stats get the
-  physical share, and "instead" replaces physical by the named type. Attack stats need an Attack, spell stats a non-Attack. A
-  weapon's local stat counts when the weapon is the hand that strikes. The increased amount is the sum of the matching stats.
+* Leech per hit = sum over damage types of damage x share x (1 - resistance / 10000). The share of a type is the client's own calculation
+  (`shares`; functions of Steam build 27491293 in docs/specs/leech.md): a whole permyriad number per damage type and hand,
+  (100 + increased amount) x permyriad / 100, cut to a whole number. Attack stats need an Attack, spell stats a non-Attack. A weapon's local
+  stat counts when the weapon is the hand that strikes.
+  - Life: physical leech is the sum of the physical, any-damage, per Rage, vampiric and local stats. Fire, cold and lightning get the
+    any-damage stat, or without one that same sum when an "also recovers based on" stat names them. Chaos gets the sum with a chaos stat,
+    else the any-damage stat. "Chaos instead of physical" takes physical away.
+  - Mana: elemental damage gets the sum with "instead of physical" (which takes physical and chaos away), "other damage types" or its own "also"
+    stat; chaos gets it with "other damage types", and without the local part with the stat that adds chaos to all leech.
+  - Life leech converted to Energy Shield takes only what applies to all leech and to Energy Shield leech: no Life-only increase of amount
+    or speed, no Vaal Pact, no instant Life leech of the weapon.
+  A sum that is not whole (a condition weighted by its uptime) is read between the results of the two whole numbers around it.
 * Duration = one second / (1 + increased speed / 100) (at least 1 / 100). Instances = duration x hits per second, the expected number of
   instances alive at once. With one instance at a time the over-time rate is amount / duration x min(instances, 1) x recovery rate
   (hits per second = uses per second x strikes x hit chance). The expected hit is used whatever the number of instances: no roll of
   the strongest of several. The maximum rate of one resource is amount / duration (reached from one hit per duration).
-* Instant share = the "% of Leech is Instant" stat, 1 for a weapon's instant stat, plus the critical chance for instant on critical
-  (at most 1). The instant part is recovered at once at the hit rate and has no recovery rate factor.
+* Instant share = the "% of Leech is Instant" stat, 1 for a weapon's instant stat, and for instant on critical the part of the rest that
+  critical hits leech. The instant part is recovered at once at the hit rate and has no recovery rate factor.
 * Recovery rate (increased Life, Mana and Energy Shield recovery rate, and Mind Over Matter's 50% less Mana recovery) applies to
   leech over time and regeneration, not to the instant part, on hit or on kill.
 * Regeneration: Life = (flat per minute / 60 + maximum Life x percent per minute / 6000) x (1 + regeneration and recovery increases / 100).
@@ -37,33 +45,37 @@ Engine model choices:
 * On hit: a flat amount per landed hit (hit rate). On kill: flat, per character level and percent of the maximum per kill, times a
   declared kill rate (`Scenario.kill_rate`, no client value). Both average rates, not paced.
 * Conversion: Life leech converted to Energy Shield leech moves its amount, speed and instants to Energy Shield.
-* Vaal Pact (`keystone_vaal_pact`, client text "50% more amount of Life Leeched, Leech Life 67% less quickly, Cannot Recover Life other than
-  from Leech, Life Leech effects are not removed when Unreserved Life is Filled"): Life leech amount x 1.5, Life leech speed x 0.33 (the
-  executable's multiplier for "67% less"), Life regeneration, Life on hit and Life on kill are 0. Not being removed at full Life changes nothing here.
+* Vaal Pact (`keystone_vaal_pact`): Life leech amount x 1.5, Life leech speed x 0.33 (the numbers of its text), each rounded with the
+  increases to a whole percent (0x2719670, 0x2791810), Life regeneration, Life on hit and Life on kill are 0. Not being removed at full Life changes nothing here.
 * `cannot_leech_or_regenerate_mana` ("Cannot Leech or Regenerate Mana") blocks Mana leech and Mana regeneration.
 * Monster Leech Resistance: the two client columns are equal at every level, so which column a rarity uses does not matter to the number.
   Whether Rare and Unique monsters add resistance (the executable has a stat for it) is unverified and not applied.
 * Not read (UNMODELLED, `unread`): leech overflow, excess to Energy Shield, delay override, thorns and conditional stats (while
-  stationary, per rage, recently and so on), leech from jewels and sockets (only nodes and worn mods are read), bleeding-only
+  stationary, recently and so on), leech from jewels and sockets (only nodes and worn mods are read), bleeding-only
   leech, remnants and Flasks (see combat.flasks).
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from fractions import Fraction
 
-SCHEMA = "leech/1"
+from .spirit import _factor, f32, round_f32
+
+SCHEMA = "leech/2"
 TYPES = ("physical", "fire", "cold", "lightning", "chaos")
+ELEMENTS = ("fire", "cold", "lightning")
 RESOURCES = ("life", "mana", "energy_shield")
 
 
 @dataclass(frozen=True)
 class Scenario:
-    """Inputs the client does not give: the enemy's level and rarity (Leech Resistance) and kills per second."""
+    """Inputs the client does not give: the enemy's level and rarity (Leech Resistance), kills per second and the Rage held."""
 
     enemy_level: int | None = None
     rarity: str = "Normal"
     kill_rate: float = 0.0
+    rage: int = 0
 
     def __post_init__(self):
         if self.enemy_level is not None and (type(self.enemy_level) is not int or self.enemy_level < 1):
@@ -72,17 +84,19 @@ class Scenario:
             raise ValueError("rarity: Normal, Magic, Rare or Unique")
         if isinstance(self.kill_rate, bool) or not isinstance(self.kill_rate, (int, float)) or not 0 <= self.kill_rate < float("inf"):
             raise ValueError("kill_rate: expected a finite number >= 0")
+        if type(self.rage) is not int or self.rage < 0:
+            raise ValueError("rage: expected an integer >= 0")
 
 
 def _zero():
     return {r: Fraction(0) for r in RESOURCES}
 
 
-def read(snapshot, raw, hand="Weapon 1"):
+def read(snapshot, raw, hand="Weapon 1", rage=0):
     """The vocabulary stats of `raw` ((source, stat id, value), ...) as sums. A local stat counts only from the worn item in slot `hand`
     (item sources read `item:<slot>:<mod id>`). Returns (inputs, unread) where unread lists (source, stat) the model names and does not read."""
     from ..catalog.leech import UNMODELLED, VOCAB
-    inp = {"pct": {}, "also": {r: set() for r in RESOURCES}, "instead": {r: set() for r in RESOURCES}, "amount_inc": _zero(),
+    inp = {"pm": {}, "extra": {}, "leech_chaos": False, "also": {r: set() for r in RESOURCES}, "instead": {r: set() for r in RESOURCES}, "amount_inc": _zero(),
            "rate_inc": _zero(), "instant": _zero(), "instant_hand": set(), "instant_crit": set(), "cannot": set(), "convert": {},
            "hit": {}, "kill": _zero(), "kill_pct": _zero(), "kill_level": _zero(), "regen_flat": _zero(), "regen_percent": _zero(),
            "regen_inc": _zero(), "recovery_inc": _zero(), "recharge_inc": Fraction(0), "delay_faster": Fraction(0),
@@ -102,10 +116,13 @@ def read(snapshot, raw, hand="Weapon 1"):
         role = spec[0]
         seen.append(stat)
         if role == "amount":
-            _, res, types, scope, _local = spec
-            slot = inp["pct"].setdefault((res, scope), {})
-            for t in types:
-                slot[t] = slot.get(t, Fraction(0)) + v / 10000  # permyriad to a fraction
+            key = (spec[1], spec[3], "local" if spec[4] else "global")
+            inp["pm"][key] = inp["pm"].get(key, Fraction(0)) + v
+        elif role == "per_rage":
+            key = ("life", "attack", "global")
+            inp["pm"][key] = inp["pm"].get(key, Fraction(0)) + v * rage
+        elif role == "any":
+            inp["pm"][("life", "attack", "any")] = inp["pm"].get(("life", "attack", "any"), Fraction(0)) + v
         elif role in ("amount_inc", "rate_inc"):
             for r in (RESOURCES if spec[1] == "all" else (spec[1],)):
                 inp[role][r] += v
@@ -155,16 +172,74 @@ def resistance_permyriad(snapshot, scenario, rarity=None):
     return table[min(level, len(table)) - 1]
 
 
-def _types_of(inp, resource, scope):
-    """{type: share as a fraction} the resource's leech reads for a hit of `scope`."""
-    base = dict(inp["pct"].get((resource, scope), {}))
-    if scope == "attack" and base.get("physical"):
-        share = base["physical"]
-        if inp["instead"][resource]:
-            base = {t: share for t in inp["instead"][resource]}
-        for t in inp["also"][resource]:
-            base[t] = base.get(t, Fraction(0)) + share
-    return base
+def _between(f, x):
+    """f(x) for a whole x, else on the line between the whole numbers around it."""
+    low = math.floor(x)
+    at = f(low)
+    return float(at) if x == low else at + float(x - low) * (f(low + 1) - at)
+
+
+def with_final(increase, final):
+    """Whole percent of an increase and a final multiplier together (0x2719670, 0x2791810), in float32 as the client does it."""
+    return _between(lambda inc: round_f32(f32(f32(_factor(inc) * 100) * _factor(final)) - 100), Fraction(increase))
+
+
+def applied(permyriad, increase):
+    """The permyriad after increases: (100 + increase) x permyriad / 100, cut to a whole number (0x2719ec0)."""
+    inc = Fraction(increase).limit_denominator(10 ** 9)
+    if inc <= -100:
+        return 0.0
+    return _between(lambda pm: _between(lambda i: (100 + i) * pm // 100, inc), Fraction(permyriad))
+
+
+def duration_s(rules, inp, target):
+    """Seconds one leech instance of `target` takes: the client's second over its speed, at least 1 percent of it."""
+    slower = -rules["vaal_pact_slower_percent"] if inp["vaal_pact"] and target == "life" else 0
+    return rules["leech_duration_s"] / max(1 + with_final(inp["rate_inc"][target], slower) / 100, 0.01)
+
+
+def amount_increase(rules, inp, target):
+    """Whole percent more a leech of `target` recovers: its increases and, for Life, Vaal Pact."""
+    if target != "life":
+        return inp["amount_inc"][target]
+    return with_final(inp["amount_inc"]["life"], rules["vaal_pact_more_amount_percent"] if inp["vaal_pact"] else 0)
+
+
+def permyriads(inp, resource, scope):
+    """{type: permyriad} the resource's leech stats give before increases, for a hit of `scope`."""
+    pm = inp["pm"]
+    if scope != "attack":
+        v = pm.get((resource, scope, "global"), 0)
+        return {t: v for t in TYPES} if v else {}
+    local, base, any_ = (pm.get((resource, "attack", k), Fraction(0)) for k in ("local", "global", "any"))
+    also, instead = inp["also"][resource], inp["instead"][resource]
+    whole = base + any_ + local
+    if resource == "mana":
+        turned = bool(instead)
+        out = {"physical": 0 if turned else whole}
+        for t in ELEMENTS:
+            out[t] = whole if t in instead or t in also else 0
+        out["chaos"] = 0 if turned else (base if "chaos" in also or inp["leech_chaos"] else 0) + (local if "chaos" in also else 0)
+    else:
+        out = {"physical": 0 if "chaos" in instead else whole}
+        for t in ELEMENTS:
+            out[t] = any_ if any_ else whole if t in also else 0
+        out["chaos"] = whole if "chaos" in instead or "chaos" in also or inp["leech_chaos"] else any_
+    return {t: v for t, v in out.items() if v}
+
+
+def shares(rules, inp, resource, scope, target):
+    """{type: share as a fraction} of a hit's damage that `resource`'s stats leech as `target`, increases included. Each client stat is cut to
+    a whole permyriad apart, the ones for a kind of enemy or hit (`extra`) too."""
+    increase = amount_increase(rules, inp, target)
+    rows = [permyriads(inp, resource, scope)]
+    if scope == "attack" and resource == "life":
+        rows += [{t: v for t in types} for types, v in inp["extra"].values()]
+    out = {}
+    for row in rows:
+        for t, v in row.items():
+            out[t] = out.get(t, 0.0) + applied(v, increase) / 10000
+    return {t: v for t, v in out.items() if v > 0}
 
 
 def _capped(after, cap):
@@ -187,32 +262,26 @@ def hit_leech(snapshot, inp, after, hit_rate, crit_chance, scope, scenario, flag
     out = {}
     moves = inp["convert"]
     pact = inp["vaal_pact"]
-    for src in ("life", "mana", "energy_shield"):
+    for src in ("life", "mana"):
         dst = moves.get(src, src)
-        shares = _types_of(inp, src, scope)
+        by_share = shares(rules, inp, src, scope, dst)
         crit_part = 0.0 if src in inp.get("no_crit", ()) else crit_chance  # "Cannot Leech Life from Critical Hits" (combat.sustain)
-        by_type = {t: ((1 - crit_chance) * normal.get(t, 0.0) + crit_part * crit.get(t, 0.0)) * float(share)
-                   for t, share in shares.items()}
-        raw = sum(by_type.values())
-        if not shares or raw <= 0 or src in inp["cannot"] or dst in inp["cannot"]:
-            continue
+        by_type = {t: ((1 - crit_chance) * normal.get(t, 0.0) + crit_part * crit.get(t, 0.0)) * share for t, share in by_share.items()}
+        from_crits = sum(crit_part * crit.get(t, 0.0) * share for t, share in by_share.items())
         by_type = {t: v for t, v in by_type.items() if v}
-        amount_mod = max(1 + float(inp["amount_inc"][src]) / 100, 0)
-        rate_mod = max(1 + float(inp["rate_inc"][src]) / 100, 0.01)
-        if pact and src == "life":
-            amount_mod *= 1 + rules["vaal_pact_more_amount_percent"] / 100
-            rate_mod = max(rate_mod * (1 - rules["vaal_pact_slower_percent"] / 100), 0.01)
-        per_hit = raw * amount_mod * effect
-        duration = rules["leech_duration_s"] / rate_mod
+        raw = sum(by_type.values())
+        if raw <= 0 or dst in inp["cannot"]:
+            continue
+        per_hit = raw * effect
+        duration = duration_s(rules, inp, dst)
         recovery = 1 + float(inp["recovery_inc"][dst]) / 100
         if dst == "mana" and "mana_recovery_halved" in flags:
             recovery *= 0.5
-        share = float(inp["instant"][src]) / 100
-        if hand_instant and src in inp["instant_hand"]:
+        share = min(max(float(inp["instant"][src]) / 100, 0.0), 1.0)
+        if hand_instant and dst == src and src in inp["instant_hand"]:
             share = 1.0
         if src in inp["instant_crit"]:
-            share += crit_chance
-        share = min(max(share, 0.0), 1.0)
+            share += (1 - share) * from_crits / raw
         if share >= 1:
             duration = 0.0
         instances = duration * hit_rate
@@ -222,14 +291,14 @@ def hit_leech(snapshot, inp, after, hit_rate, crit_chance, scope, scenario, flag
         row = out.setdefault(dst, {"resource": dst, "amount_per_hit": 0.0, "duration_s": duration, "instances": instances,
                                    "instant_share": share, "over_time_rate": 0.0, "instant_rate": 0.0, "rate": 0.0,
                                    "max_rate": 0.0, "by_type": {}, "damage_capped": s1 < 1.0 or s2 < 1.0,
-                                   "resistance_permyriad": res_pm, "recovery_factor": recovery, "vaal_pact": bool(pact and src == "life")})
+                                   "resistance_permyriad": res_pm, "recovery_factor": recovery, "vaal_pact": bool(pact and dst == "life")})
         row["amount_per_hit"] += per_hit
         row["over_time_rate"] += over_rate
         row["instant_rate"] += instant_rate
         row["rate"] += over_rate + instant_rate
         row["max_rate"] += over_amount / duration * recovery if duration > 0 else 0.0
         for t, v in by_type.items():
-            row["by_type"][t] = row["by_type"].get(t, 0.0) + v * amount_mod * effect
+            row["by_type"][t] = row["by_type"].get(t, 0.0) + v * effect
     return out
 
 
@@ -276,7 +345,7 @@ def report(snapshot, raw, pools, after, hit_rate, crit_chance, scope, level, sce
     adjust: a function that adds the terms of `combat.sustain` to the inputs `read` returns (None changes nothing)."""
     if scenario.enemy_level is None:
         raise ValueError("the leech scenario needs enemy_level (Leech Resistance depends on it)")
-    inp, unread, seen = read(snapshot, raw, hand)
+    inp, unread, seen = read(snapshot, raw, hand, scenario.rage)
     if adjust is not None:
         adjust(inp)
     leech = hit_leech(snapshot, inp, after, hit_rate, crit_chance, scope, scenario, flags, crit_after=crit_after)
@@ -288,8 +357,35 @@ def report(snapshot, raw, pools, after, hit_rate, crit_chance, scope, level, sce
         per_s[r] = base + leech.get(r, {}).get("rate", 0.0) + hit[r] + kill[r]
     return {"schema": SCHEMA, "leech": leech, "regeneration": regen, "on_hit": hit, "on_kill": kill, "per_second": per_s,
             "recharge_per_second": regen["energy_shield"]["per_second"], "recharge_delay_s": regen["energy_shield"]["delay_s"],
-            "stats_read": seen, "unread": unread, "scenario": {"enemy_level": scenario.enemy_level, "rarity": scenario.rarity,
-                                                               "kill_rate": scenario.kill_rate}}
+            "hit_rate": hit_rate, "rules": snapshot["rules"], "stats_read": seen, "unread": unread, "scenario": {"enemy_level": scenario.enemy_level, "rarity": scenario.rarity,
+                                                               "kill_rate": scenario.kill_rate, **({"rage": scenario.rage} if scenario.rage else {})}}
+
+
+def mean(reports):
+    """One report for hands that strike in turn: the mean of the hands' reports, each made at the rate of the whole cycle. A hand that does not
+    leech counts as 0 and the single instance rule is applied per hand, so two hands with overlapping instances are a floor."""
+    n = len(reports)
+    out = dict(reports[0])
+    leech = {}
+    for r in RESOURCES:
+        rows = [rep["leech"][r] for rep in reports if r in rep["leech"]]
+        if not rows:
+            continue
+        row = dict(max(rows, key=lambda x: x["duration_s"]))
+        for k in ("amount_per_hit", "over_time_rate", "instant_rate", "rate", "max_rate"):
+            row[k] = sum(x[k] for x in rows) / n
+        amount = sum(x["amount_per_hit"] for x in rows)
+        row["instant_share"] = sum(x["amount_per_hit"] * x["instant_share"] for x in rows) / amount if amount else 0.0
+        row["by_type"] = {t: sum(x["by_type"].get(t, 0.0) for x in rows) / n for t in sorted({t for x in rows for t in x["by_type"]})}
+        row["damage_capped"] = any(x["damage_capped"] for x in rows)
+        leech[r] = row
+    out["leech"] = leech
+    out["hit_rate"] = sum(rep["hit_rate"] for rep in reports) / n
+    for key in ("on_hit", "on_kill", "per_second"):
+        out[key] = {r: sum(rep[key][r] for rep in reports) / n for r in RESOURCES}
+    for key in ("stats_read", "unread"):
+        out[key] = sorted({x for rep in reports for x in rep[key]})
+    return out
 
 
 def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_delay_s=0.0, between=None, life_floor=None):
@@ -300,7 +396,7 @@ def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_de
     The pools reported are those at the end of the window. Returns {"survives", "died_at_s", "life_left", "energy_shield_left"}.
     between (#392): replaces the recovery between two hits: a function (life, energy shield, mana or None, start, end, last hit) that returns
     the same three pools, the time the recharge delay started and the time of death or None (damage over time, `combat.dot_taken`).
-    life_floor (#316): a negative Life rate stops there (Life spent on a skill). None: no floor (a burn).
+    life_floor (#316): a negative Life rate stops there (Life spent on a skill). None: no floor (a burn). Energy Shield stops at 0.
     window_s: seconds, or a `window.Window`, which also decides when a death counts. died_at_s is when the killing hit lands, at most the end."""
     from . import incoming, window as win
     fight = win.of(window_s)
@@ -332,7 +428,7 @@ def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_de
             if recharge_per_s:
                 ready = max(start, last + recharge_delay_s)
                 es_gain += recharge_per_s * max(end - ready, 0.0)
-            es = min(pools.energy_shield, es + es_gain)
+            es = max(min(pools.energy_shield, es + es_gain), 0.0)
             if mana is not None:
                 mana[0] = min(pools.mana, mana[0] + rates["mana"] * step)
         before = (life, es)
@@ -352,23 +448,28 @@ def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_de
 
 
 READER = "combat/leech.py (opt-in leech, regeneration and recovery, ClientScorer(leech=))"
-# Roles the model reads whatever the build is. Every other role of VOCAB is read only in a case (a scope, a hand, a declared kill rate).
-_ALWAYS = frozenset({"amount_inc", "rate_inc", "instant", "cannot", "convert", "regen_flat", "regen_percent", "regen_inc", "recovery_inc",
-                     "recharge_inc", "delay_faster", "delay_sooner", "no_regen"})
-_SCOPE = "read only for a skill of that scope (attack or spell) and, for a local stat, from the striking weapon"
+# Roles that need an input of the scenario, and Mana amounts. Every other role of VOCAB is read for each skill it applies to by its own text: an
+# attack stat for every attack the scorer takes, one weapon or a dual wield cycle, a local stat from the hand that strikes.
 _KILL = "needs a declared kill rate (Scenario.kill_rate)"
-_WHY = {"amount": _SCOPE, "hit": _SCOPE, "also": "read only with an attack leech stat of the resource",
-        "instead": "read only with an attack leech stat of the resource", "instant_hand": "read only from the striking weapon",
-        "instant_crit": "read as the crit chance share of the leech", "kill": _KILL, "kill_pct": _KILL, "kill_level": _KILL}
+_MANA = "read; Mana reaches the survival only while damage is taken from Mana first"
+_WHY = {"per_rage": "needs a declared Rage count (Scenario.rage)", "kill": _KILL, "kill_pct": _KILL, "kill_level": _KILL}
+
+
+def _why(spec):
+    if spec[0] in _WHY:
+        return _WHY[spec[0]]
+    if spec[0] == "vaal_pact":
+        return None  # the keystone is claimed with the keystones
+    return _MANA if spec[0] in ("amount", "hit", "also", "instead") and spec[1] == "mana" else ""
 
 
 def claims():
-    """{stat id: reader} the model reads for every build (the coverage map's modeled claims). The keystone is not claimed."""
+    """{stat id: reader} of the stats that change the survival whatever the scenario declares. The keystone is not claimed."""
     from ..catalog.leech import VOCAB
-    return {s: READER for s, v in VOCAB.items() if v[0] in _ALWAYS}
+    return {s: READER for s, v in VOCAB.items() if _why(v) == ""}
 
 
 def partial_claims():
-    """{stat id: (reader, reason)} read only in a case: a scope, a hand or a declared kill rate."""
+    """{stat id: (reader, reason)} read only with a declared input, or a number of Mana alone."""
     from ..catalog.leech import VOCAB
-    return {s: (READER, _WHY[v[0]]) for s, v in VOCAB.items() if v[0] in _WHY}
+    return {s: (READER, _why(v)) for s, v in VOCAB.items() if _why(v)}
