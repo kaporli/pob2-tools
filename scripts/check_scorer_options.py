@@ -32,7 +32,10 @@ SNAPSHOTS = {
     "item_quality": ("item_quality",), "jewels": ("jewels",), "keystones": ("keystones",), "leech": ("leech",),
     "mages_legacy": ("mages_legacy",), "marks": ("mark_effects",), "minions": ("minion_stats",), "skill_dot": ("skill_dot",),
     "skill_geometry": ("skill_geometry", 4), "socketables": ("socketables",), "spirit": ("spirit_reservation",), "stun": ("stun",),
-    "uptime": ("charge_sources",),
+    "uptime": ("charge_sources",), "ascendancy": ("ascendancy_rules",), "block": ("block",), "curse_warcry": ("curse_warcry",),
+    "damage_conversion": ("damage_conversion",), "debuffs": ("debuffs",), "dot_rules": ("dot_rules",), "gems": ("gem_levels",),
+    "held_buffs": ("held_buffs",), "minion_model": ("minion_model",), "movement": ("movement",), "open_skills": ("open_skills",),
+    "resources": ("resources",), "sustain": ("sustain",),
 }
 ROUND3 = {"supports": "v4", "passives": "v4", "round3": True}
 V3 = {"supports": "v3", "passives": "v2"}
@@ -141,7 +144,8 @@ def scorer(install, tools, kwargs, names):
                          "conversions": catalog("skill_conversions").capture(install, tools, links2=links2)}
     snaps = {**snaps, "passives": catalog("passives").capture(install, tools, overrides=kwargs["passives"] == "v3", tree=v4),
              "constants": catalog("client_constants").capture(install, tools, defence=kwargs.get("defence_stats", False)),
-             **{k: catalog(SNAPSHOTS[k][0]).capture(install, tools, *SNAPSHOTS[k][1:]) for k in names if k != "deployables"}}
+             **{k: catalog(SNAPSHOTS[k][0]).capture(install, tools, *((links2,) if k == "damage_conversion" else SNAPSHOTS[k][1:]))
+                for k in names if k != "deployables"}}
     if kwargs.get("support_wording"):
         kwargs["support_wording"] = wording_hash(install, tools)
     return cs.from_client(install, tools, {**ref.HASHES, **{k: content_hash(v) for k, v in snaps.items()}}, **kwargs)

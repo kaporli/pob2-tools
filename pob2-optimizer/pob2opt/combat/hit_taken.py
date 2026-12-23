@@ -14,7 +14,7 @@ import math
 from dataclasses import dataclass, field
 
 from ..catalog.engine_constants import CHAOS_ES_MULTIPLIER
-from . import incoming
+from . import incoming, modifiers
 
 TYPES = incoming.TYPES
 ELEMENTS = ("lightning", "cold", "fire")
@@ -49,8 +49,13 @@ INCREASED = {
     "melee_damage_taken_+%": (TYPES, MELEE, None),
     "projectile_damage_taken_+%": (TYPES, PROJECTILE, None),
     "base_spell_damage_taken_+%": (TYPES, SPELL, None),
+    "physical_damage_taken_+%_while_moving": (("physical",), None, None),
+    "physical_damage_taken_+%_per_rage": (("physical",), None, None),
+    "damage_taken_+%_per_frenzy_charge": (TYPES, None, None),
 }
-MORE = {"damage_taken_+%_if_not_hit_recently_final": "fresh", "hand_wraps_damage_taken_+%_final_on_low_life": "low_life"}
+SHAMAN = "ascendancy_shaman_reactive_growth_elemental_damage_taken_+%_final"  # the ascendancy rules read it too: see `drop`
+MORE = {"damage_taken_+%_if_not_hit_recently_final": (TYPES, "fresh"), "hand_wraps_damage_taken_+%_final_on_low_life": (TYPES, "low_life"),
+        "hand_wraps_damage_taken_+%_final_while_cursed": (TYPES, None), SHAMAN: (ELEMENTS, None)}
 INFLUX = "has_alternating_damage_taken_+%_final"
 FLAT = {"physical_damage_taken_+": ("physical", None), "physical_attack_damage_taken_+": ("physical", ATTACK),
         "physical_ranged_attack_damage_taken_+": ("physical", ("projectile",)),
@@ -62,7 +67,15 @@ ARMOUR = {"armour_%_applies_to_fire_cold_lightning_damage": (ELEMENTS, None),
           "base_armour_%_applies_to_lightning_damage": (("lightning",), None), "base_armour_%_applies_to_chaos_damage": (("chaos",), None)}
 ARMOUR_WHOLE = {"base_armour_applies_to_lightning_damage": "lightning", "base_armour_applies_to_chaos_damage": "chaos"}
 ARMOUR_CHAOS_FULL_ES = "armour_%_also_applies_to_chaos_damage_while_at_full_es"
-REDUCTION = {"base_additional_physical_damage_reduction_%": None, "physical_damage_reduction_rating_%_while_not_moving": "while stationary"}
+REDUCTION = {"base_additional_physical_damage_reduction_%": None, "physical_damage_reduction_rating_%_while_not_moving": "while stationary",
+             "physical_damage_reduction_percent_per_power_charge": "per Power Charge",
+             "physical_damage_reduction_percent_per_frenzy_charge": "per Frenzy Charge",
+             "physical_damage_reduction_%_while_affected_by_herald_of_purity": "while affected by Herald of Purity",
+             "additional_physical_damage_reduction_%_during_flask_effect": "during any Flask Effect"}
+# stat -> the client's wording of the condition or count the build declares.
+WORDING = {**{s: w for s, (_, w) in ARMOUR.items() if w}, **{s: w for s, w in REDUCTION.items() if w},
+           "physical_damage_taken_+%_while_moving": "while moving", "physical_damage_taken_+%_per_rage": "for Every Rage",
+           "damage_taken_+%_per_frenzy_charge": "per Frenzy Charge", "hand_wraps_damage_taken_+%_final_while_cursed": "while Cursed"}
 
 
 def _shifts():
@@ -94,18 +107,16 @@ BYPASS_HALF = "hit_damage_bypass_energy_shield_%_when_below_half_energy_shield"
 NO_BYPASS = "unique_body_armour_shavronnes_wrappings_damage_cannot_bypass_energy_shield"
 CHAOS_NORMAL = "base_chaos_damage_does_not_damage_energy_shield_extra_hard"
 CHAOS_NORMAL_NOT_LOW = "chaos_damage_does_not_damage_energy_shield_extra_hard_while_not_low_life"
-# Resistances the community score does not read: 0x2721610, 0x271f1b0, 0x271f8f0, 0x2723420.
-RESIST = {"fire_and_lightning_damage_resistance_%": (("fire", "lightning"), None),
-          "cold_and_lightning_damage_resistance_%": (("cold", "lightning"), None),
-          "fire_damage_resistance_%_when_on_low_life": (("fire",), "low_life")}
+# Resistances the community score does not read: 0x2721610, 0x271f1b0, 0x271f8f0, 0x2723420. (The Fire and Lightning, and Cold and Lightning
+# pairs are rows of the round 3 stat lexicon.)
+RESIST = {"fire_damage_resistance_%_when_on_low_life": (("fire",), "low_life")}
 NO_RESIST = {"your_elemental_resistances_do_not_exist": ELEMENTS, "your_lightning_resistance_does_not_exist": ("lightning",),
              "zero_chaos_resistance": ("chaos",)}
-DECLARED = tuple(s for s, (_, w) in ARMOUR.items() if w) + tuple(s for s, w in REDUCTION.items() if w)
 
 
 @dataclass
 class Terms:
-    """The sums of a build. increased: [(types, percent, state)]; more: [(percent, state)]; shift: {source: {target: percent}};
+    """The sums of a build. increased: [(types, percent, state)]; more: [(types, percent, state)]; shift: {source: {target: percent}};
     bypass: percent of every type; resist: [(types, percent, state)]; no_resist: types whose resistance is 0."""
 
     armour: dict = field(default_factory=dict)
@@ -133,8 +144,17 @@ def _add(d, k, v):
     d[k] = d.get(k, 0) + v
 
 
-def read(raw, source="", conditions=frozenset()):
-    """`Terms` of the raw rows [(source, stat, value)] against a hit of kind `source` (`incoming.HIT_SOURCES`, "" when undeclared)."""
+def drop(terms, stat):
+    """Take a more damage taken stat out of `terms` that another rule has applied to the pools."""
+    for row in [r for r in terms.consumed if r[1] == stat]:
+        types, state = MORE[stat]
+        terms.more.remove((types, row[2], state))
+        terms.consumed.remove(row)
+
+
+def read(raw, source="", conditions=frozenset(), counts=None):
+    """`Terms` of the raw rows [(source, stat, value)] against a hit of kind `source` (`incoming.HIT_SOURCES`, "" when undeclared).
+    conditions, counts: the declared ones of the build, in the client's wording."""
     if source and source not in incoming.HIT_SOURCES:
         raise ValueError(f"unknown hit source: {source}")
     t = Terms()
@@ -142,23 +162,24 @@ def read(raw, source="", conditions=frozenset()):
         _, stat, v = row
         if not v:
             continue
-        sources, wording = None, None
+        sources, wording = None, WORDING.get(stat)
         if stat in INCREASED:
             types, sources, state = INCREASED[stat]
         elif stat in FLAT:
             kind, sources = FLAT[stat]
         elif stat in ARMOUR:
-            types, wording = ARMOUR[stat]
-        elif stat in REDUCTION:
-            wording = REDUCTION[stat]
-        elif stat not in OTHER:
+            types = ARMOUR[stat][0]
+        elif stat not in REDUCTION and stat not in OTHER:
             continue
         if sources is not None and source not in sources:
             t.skipped.append((*row, "the enemy hit declares no kind" if not source else f"not for a hit of kind {source}"))
             continue
-        if wording is not None and wording not in conditions:
-            t.skipped.append((*row, f"needs the declared condition: {wording}"))
-            continue
+        if wording is not None:
+            why, factor = modifiers.resolve({"requires": (wording,), "value": v}, conditions, counts or {})
+            if why:
+                t.skipped.append((*row, f"needs the declared condition: {wording}"))
+                continue
+            v = v * factor
         if stat in INCREASED:
             t.increased.append((types, v, state))
         elif stat in FLAT:
@@ -169,9 +190,10 @@ def read(raw, source="", conditions=frozenset()):
         elif stat in REDUCTION:
             t.reduction += v
         elif stat in MORE:
-            t.more.append((v, MORE[stat]))
+            types, state = MORE[stat]
+            t.more.append((types, v, state))
         elif stat == INFLUX:
-            t.more.append((INFLUX_PCT, None))
+            t.more.append((TYPES, INFLUX_PCT, None))
         elif stat in ARMOUR_WHOLE:
             _add(t.armour, ARMOUR_WHOLE[stat], 100)
         elif stat == ARMOUR_CHAOS_FULL_ES:
@@ -254,50 +276,61 @@ def resistances(terms, state, capped, totals):
     return out
 
 
+def evade_chance(defences, hit, rules):
+    """The chance to evade the hit with the cap and the rolls of `combat.client_rules`."""
+    return incoming.evade_chance(defences.evasion, hit.accuracy, rules=rules, cap=getattr(defences, "evade_cap", None),
+                                 rolls=getattr(defences, "evade_rolls", 0))
+
+
 def per_hit(defences, hit, terms, state, *, rules, totals=None):
     """{type: damage} of one hit that lands, before Energy Shield, in the order: critical strikes, damage taken as, armour, resistance, flat,
     increased and more damage taken, block and deflection (expected). defences: `incoming.Defences`; its `armour_elemental` is replaced by
-    the terms, its other fields count beside them."""
-    evade = incoming.evade_chance(defences.evasion, hit.accuracy, rules=rules)
+    the terms, its other fields (ascendancy rules, block, flasks) count beside them."""
+    evade = evade_chance(defences, hit, rules)
     crit = max(min(hit.crit_chance * (1 - evade / 100), 100), 0)
     effect = 1 + crit / 100 * (hit.crit_bonus * max(1 + terms.crit / 100, 0) / 100)
     raw = _shifted(terms, incoming.converted(defences, dict(hit.damage)))
     resist = resistances(terms, state, dict(defences.resistances), totals or {})
     pen, multiplier = dict(hit.penetration), dict(getattr(defences, "taken", ()))
     out, cap = {}, rules.player_physical_cap
+    armour = defences.armour * getattr(defences, "armour_factor", 1)
+    rating = {"physical": getattr(defences, "physical_rating", 0), **dict.fromkeys(ELEMENTS, getattr(defences, "elemental_rating", 0))}
     for k in TYPES:
         damage = raw.get(k, 0) * effect * (1 - hit.reduced_pct / 100)
         if damage <= 0 or k in terms.immune:
             continue
-        share = 100 if k == "physical" else terms.armour.get(k, 0)
+        share = 100 if k == "physical" else terms.armour.get(k, 0) + (getattr(defences, "armour_chaos", 0) if k == "chaos" else 0)
         if k == "chaos" and state.full_es:
             share += terms.armour_chaos_full_es
-        reduct = 0
-        if defences.armour > 0 and share > 0:
-            reduct = min(cap, incoming.armour_reduction(defences.armour * share / 100, damage))
+        top = min(cap, getattr(defences, "physical_cap", 100)) if k == "physical" else cap
+        reduct, against = 0, armour * max(share, 0) / 100 + rating.get(k, 0)
+        if against > 0:
+            reduct = min(top, incoming.armour_reduction(against, damage))
         if k == "physical":
-            reduct = min(cap, reduct + getattr(defences, "reduction", 0) + terms.reduction)
-            left = damage * (1 - max(min(cap, reduct - hit.overwhelm), 0) / 100) if reduct >= 0 else damage * (1 - reduct / 100)
+            reduct = min(top, reduct + getattr(defences, "reduction", 0) + terms.reduction)
+            left = damage * (1 - max(min(top, reduct - hit.overwhelm), 0) / 100) if reduct >= 0 else damage * (1 - reduct / 100)
         else:
             left = max(damage * (1 - reduct / 100) * incoming._resist_multiplier(resist.get(k, 0), pen.get(k, 0)), 0)
         left = max(left + terms.flat.get(k, 0), 0)
         inc = sum(v * _weight(state, when) for types, v, when in terms.increased if k in types)
         left *= max(1 + inc / 100, 0) * multiplier.get(k, 1)
-        for v, when in terms.more:
-            w = _weight(state, when)
+        for types, v, when in terms.more:
+            w = _weight(state, when) if k in types else 0
             left *= 1 - w + w * max(1 + v / 100, 0)
         out[k] = left
     block = incoming.block_chance_of(defences, hit)
-    deflect = (incoming.deflect_chance(getattr(defences, "deflection", 0), hit.accuracy)
+    deflect = (incoming.deflect_chance(getattr(defences, "deflection", 0), hit.accuracy, getattr(defences, "deflect_rolls", 0))
                if getattr(hit, "source", "") in incoming.DEFLECTED else 0)
     through = (1 - block * getattr(defences, "block_effect", 100) / 10000) * (1 - deflect * getattr(defences, "deflect_effect", 0) / 10000)
     return {k: v * through for k, v in out.items()}
 
 
-def spend(pools, damage, terms, state):
-    """(life, energy shield, mana) after `damage`, and the damage left when Life is gone. Chaos first; Energy Shield, Mana, then Life."""
+def spend(pools, damage, terms, state, first=None, eternal=False):
+    """(life, energy shield, mana) after `damage`, and the damage left when Life is gone. Chaos first; Energy Shield, Mana, then Life.
+    first: {type: percent of the damage to Life that Mana takes} (default all of it). eternal: Life cannot change by a hit that finds Energy
+    Shield."""
     life, es, mana = pools
-    over = 0.0
+    over, held = 0.0, eternal and es > 0
     for k in reversed(TYPES):
         rest = damage.get(k, 0)
         if not rest:
@@ -313,7 +346,9 @@ def spend(pools, damage, terms, state):
             used = min(rest * (1 - skip / 100), es / cost)
             es = max(es - used * cost, 0)
             rest -= used
-        used = min(rest, mana)
+        if held:
+            continue
+        used = min(rest * (100 if first is None else first[k]) / 100, mana)
         mana -= used
         rest -= used
         used = min(rest, life)
@@ -341,13 +376,28 @@ def fresh_share(evade_pct, hit_rate):
 
 
 def walk(defences, hit, terms, *, rules, max_life=None, totals=None):
-    """`Walk` against the repeating hit. max_life: the maximum the Low Life threshold is a share of (default: the Life pool)."""
+    """`Walk` against the repeating hit. max_life: the maximum the Low Life threshold is a share of (default: the Life pool).
+    The pool order of the ascendancy rules (`defences.order`) counts here, except its bypass (the terms hold it) and its delayed damage
+    (`PoolOrder.delayed`, the caller's)."""
+    order = getattr(defences, "order", None)
     top = max_life or defences.life
     low = top * LOW_LIFE_PCT / 100
     full = defences.energy_shield
-    steady = fresh_share(incoming.evade_chance(defences.evasion, hit.accuracy, rules=rules), hit.hit_rate)
-    pools = (float(defences.life), float(full), float(defences.mana if defences.mana_share else 0))
+    steady = fresh_share(evade_chance(defences, hit, rules), hit.hit_rate)
+    pools = (float(defences.life), float(full), float(defences.mana if defences.mana_share else order.mana if order else 0))
     n, savage, first, low_at, fresh = 0.0, False, None, None, 1.0
+    eternal = order is not None and order.eternal
+    # Mana before Life while it is the higher pool: it pays (100), Life pays (0), and once they have met they fall together ("met").
+    higher = None
+    if order is not None and order.mana_while_higher:
+        higher = 100 if pools[2] > pools[0] else 0 if pools[2] < pools[0] else "met"
+
+    def mana_first():
+        if order is None or defences.mana_share:
+            return None
+        if higher is not None:
+            return dict.fromkeys(TYPES, 100 * pools[2] / (pools[2] + pools[0]) if higher == "met" else higher)
+        return {k: min(max(order.mana_first_elemental if k in ELEMENTS else order.mana_first, 0), 100) for k in TYPES}
 
     def state():
         life, es, _ = pools
@@ -358,13 +408,16 @@ def walk(defences, hit, terms, *, rules, max_life=None, totals=None):
             low_at = n
         damage = per_hit(defences, hit, terms, now, rules=rules, totals=totals)
         first = damage if first is None else first
-        after, over = spend(pools, damage, terms, now)
+        after, over = spend(pools, damage, terms, now, mana_first(), eternal)
         if after[0] <= 1e-9:
             total = sum(damage.values())
             return Walk(n + 1 - (over / total if total else 0), first, damage, low_at)
         lost = [a - b for a, b in zip(pools, after)]
         pools, fresh, savage = after, steady, lost[0] >= top * SAVAGE_PCT / 100
         n += 1
+        if higher in (0, 100) and (pools[2] > pools[0]) != (higher == 100):
+            higher = "met"
+            continue
         if state() != now:
             continue
         if not any(lost):
@@ -372,6 +425,8 @@ def walk(defences, hit, terms, *, rules, max_life=None, totals=None):
         # The same hit repeats while no pool reaches the next bound.
         bounds = (low if pools[0] > low else 0, full / 2 if pools[1] >= full / 2 else 0, 0)
         more = min(math.floor((p - b) / d + 1e-12) for p, b, d in zip(pools, bounds, lost) if d > 0)
+        if higher in (0, 100) and lost[0] != lost[2]:
+            more = min(more, math.floor(abs(pools[2] - pools[0]) / abs(lost[2] - lost[0]) + 1e-12))
         more = more - 1 if more >= 1 else 0  # the hit that reaches a bound is taken by itself
         if more:
             pools = tuple(max(p - d * more, 0) for p, d in zip(pools, lost))
@@ -381,5 +436,4 @@ def walk(defences, hit, terms, *, rules, max_life=None, totals=None):
 def claims():
     """{stat id: (status, reader, reason)} of the mod and passive stats `score_hit_taken` turns into the hits to die."""
     stats = [*INCREASED, *FLAT, *ARMOUR, *REDUCTION, *OTHER]
-    out = {s: ("modeled_declared" if s in DECLARED else "modeled", READER, "") for s in stats}
-    return {s: ("partial", READER, "read for hits; the damage over time part is not") if "hit_and_dot" in s else c for s, c in out.items()}
+    return {s: ("modeled_declared" if s in WORDING else "modeled", READER, "") for s in stats}

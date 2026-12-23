@@ -2,8 +2,8 @@
 
 Opt-in: `ClientScorer.score_hit_taken(build, enemy)`. Code: `combat/hit_taken.py`, `combat/thorns.py`, `evaluation/hit_taken_score.py`.
 `score()` does not change. The enemy profile's hit gives the kind with `incoming.sourced(hit, "strike")`; without a kind, stats that name one are
-skipped and listed. The stats are read from nodes, item mods, jewels and socketed cores (`catalog/socket_rows.py`: the rows
-`catalog.gear` picks for the item class, Bonded lines behind their gate).
+skipped and listed. The stats are read from nodes, item mods, jewels and socketed cores (Bonded
+lines behind their gate).
 
 ## Damage taken
 

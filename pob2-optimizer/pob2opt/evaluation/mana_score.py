@@ -10,7 +10,6 @@ import math
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
-from ..catalog import socket_rows
 from ..combat import leech as leech_module, mana_model, modifiers, resource_pace as pace, skill_timing_mods as tm
 from ..domain.identity import content_hash
 
@@ -113,6 +112,13 @@ def _survival(scorer, enemy, probe, spent_per_s):
             "life_cost_timeline": {"died_at_s": _sig(tl["died_at_s"]), "life_left": _sig(tl["life_left"])}}
 
 
+def raw_rows(scorer, build):
+    """[(source, stat id, value)] of the nodes, worn items, jewels and socketed cores (Bonded lines behind their gate)."""
+    return list(scorer.raw_stats(build)) + list(modifiers.socketed_stats(
+        scorer.passives, scorer.gear, scorer.weapons, tuple(build.nodes), tuple(build.items),
+        **modifiers.options_of(scorer.passives, build.class_name, build.ascendancy)))
+
+
 def score_mana(scorer, build, enemy):
     rule = scorer.rule + SUFFIX
     probe = {}
@@ -131,7 +137,7 @@ def score_mana(scorer, build, enemy):
     probe["rate"] = community.rate
     tags = scorer.replay.skill_tags(build.skill)
     attack = "Attack" in tags
-    raw = socket_rows.raw_stats(scorer.gear, build.items, scorer.raw_stats(build))
+    raw = raw_rows(scorer, build)
     mods = tm.read(raw, tags, attack, flags)
     mods["converted_pct"] = min(100, max(0, mods["converted_pct"] + sum(v for _, s, v in raw if s == pace.CONVERT)))
     movement = bool({"Movement", "Travel"} & set(tags))

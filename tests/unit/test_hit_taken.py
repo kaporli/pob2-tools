@@ -1,5 +1,6 @@
 """Hits counted by state and kind of hit, and Thorns (#316): `combat.hit_taken`, `combat.thorns`, `ClientScorer.score_hit_taken`. Synthetic
 snapshots, hand-calculated numbers."""
+import dataclasses
 import math
 import sys
 from dataclasses import replace
@@ -10,12 +11,14 @@ import pytest
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(__file__).resolve().parent)]
 import test_client_score as TS  # noqa: E402
+import test_socketables as S  # noqa: E402
 from test_incoming import RULES  # noqa: E402
 
-from pob2opt.combat import hit_taken as H, incoming, thorns as T  # noqa: E402
+from pob2opt.combat import ascendancy as A, hit_taken as H, incoming, modifiers, thorns as T  # noqa: E402
+from pob2opt.combat.ascendancy import PoolOrder  # noqa: E402
 from pob2opt.combat.incoming import Defences, Hit, sourced  # noqa: E402
 from pob2opt.combat.mitigation import Enemy  # noqa: E402
-from pob2opt.evaluation import client_score as cs  # noqa: E402
+from pob2opt.evaluation import client_score as cs, hit_taken_score as HS  # noqa: E402
 
 
 def rows(*pairs):
@@ -79,8 +82,6 @@ def test_taken_as_and_reduction():
 def test_resistances():
     d, totals = Defences(1000, resistances=(("fire", 40), ("lightning", 75))), {"fire": (40, 75), "lightning": (90, 75), "cold": (0, 75)}
     hit = Hit((("fire", 100.0), ("lightning", 100.0)), 1000)
-    got = taken(d, hit, ("fire_and_lightning_damage_resistance_%", 20), totals=totals)
-    assert got == {"lightning": pytest.approx(25), "fire": pytest.approx(40)}
     low = ("fire_damage_resistance_%_when_on_low_life", 50)
     assert taken(d, hit, low, totals=totals)["fire"] == 60 and taken(d, hit, low, state=H.State(low_life=True), totals=totals)["fire"] == pytest.approx(25)
     assert taken(d, hit, ("your_elemental_resistances_do_not_exist", 1), totals=totals) == {"fire": 100, "lightning": 100}
@@ -149,13 +150,113 @@ def test_fresh_share():
                                        ("damage_taken_+%_while_es_full", -1), ("damage_taken_+%_if_not_hit_recently_final", -1),
                                        ("armour_%_applies_to_fire_cold_lightning_damage", 1), ("base_armour_%_applies_to_chaos_damage", 1),
                                        ("base_additional_physical_damage_reduction_%", 1), ("fire_damage_resistance_%_when_on_low_life", 1),
-                                       ("physical_attack_damage_taken_+", -1), ("fire_and_lightning_damage_resistance_%", 1)])
+                                       ("physical_attack_damage_taken_+", -1)])
 def test_more_of_a_helpful_stat_never_lowers_the_hits(stat, sign):
     d = Defences(1000, 300, 800, 500, (("fire", 30), ("lightning", 10)))
     hit = sourced(Hit((("physical", 60.0), ("fire", 40.0), ("lightning", 20.0), ("chaos", 15.0)), 900, 20, 50, hit_rate=1.0), "strike")
     totals = {k: (r, 75) for k, r in (("fire", 30), ("lightning", 10), ("cold", 0), ("chaos", 0))}
     got = [H.walk(d, hit, H.read(rows((stat, sign * v)), "strike"), rules=RULES, totals=totals).hits for v in range(0, 100, 4)]
     assert all(b >= a - 1e-9 for a, b in zip(got, got[1:])) and got[-1] > got[0]
+
+
+# ---------------------------------------------------------------- rules of the other models, each once
+
+def held(**fields):
+    plain = {f.name for f in dataclasses.fields(Defences)}
+    base = {"life": 1000, **{k: v for k, v in fields.items() if k in plain}}
+    return incoming.mitigated(Defences(**base), **{k: v for k, v in fields.items() if k not in plain})
+
+
+def test_the_pool_fields_count_as_in_the_community_count():
+    hit = Hit(tuple((k, 90.0) for k in incoming.TYPES), 1500, 20, 50, hit_rate=1.0)
+    fields = dict(armour=900, evasion=2000, resistances=(("fire", 30), ("chaos", 10)), armour_factor=2, physical_rating=300, elemental_rating=250,
+                  armour_chaos=100, physical_cap=50, reduction=12, evade_cap=50, evade_rolls=-1, taken=(("cold", 0.8),))
+    for names in [*([n] for n in fields), list(fields)]:
+        d = held(armour=900, **{n: fields[n] for n in names if n != "armour"})
+        want = incoming.taken_per_hit(d, hit, rules=RULES).taken
+        assert H.per_hit(d, hit, H.Terms(), H.State(), rules=RULES) == pytest.approx(want), names
+
+
+def test_evade_cap_and_rolls():
+    d, hit = Defences(1000, evasion=100000), one("fire", 10.0)
+    assert H.evade_chance(d, hit, RULES) > 90
+    assert H.evade_chance(held(evasion=100000, evade_cap=50), hit, RULES) == 50
+    assert H.evade_chance(held(evasion=100000, evade_cap=50, evade_rolls=-1), hit, RULES) == 25
+
+
+def order(d, **fields):
+    return held(life=d.life, energy_shield=d.energy_shield, order=PoolOrder(**fields))
+
+
+def test_pool_order_by_hand():
+    d, hit, t = Defences(1000, 300), one("fire", 100.0, hit_rate=1.0), H.Terms()
+    count = lambda pools, terms=t: H.walk(pools, hit, terms, rules=RULES).hits  # noqa: E731
+    assert count(d) == pytest.approx(13)
+    assert count(order(d, mana=200, mana_first=50, mana_first_elemental=50)) == pytest.approx(15)  # 300 + 1000 + 200
+    assert count(order(d, mana=5000, mana_first_elemental=50)) == pytest.approx(23)  # 3 + 1000 / 50
+    assert count(order(d, mana=1500, mana_while_higher=True)) == pytest.approx(28)  # 300 + 1000 + 1500: both are empty at death
+    assert count(order(d, mana=400, mana_while_higher=True)) == pytest.approx(17)  # 300 + 1000 + 400
+    # Eternal Life: the third of three hits of 130 empties the shield, and what is left of it does not reach Life
+    big = one("fire", 130.0, hit_rate=1.0)
+    assert H.walk(order(d, eternal=True), big, t, rules=RULES).hits == pytest.approx(3 + 1000 / 130)
+    # half bypasses: 6 hits empty the shield; that half finds a Life that cannot change
+    half = H.read(rows((H.BYPASS, 50)))
+    assert count(order(d, eternal=True), half) == pytest.approx(6 + 10)
+    assert count(order(d, bypass=50), half) == count(d, half) == pytest.approx(13)  # the bypass is read once, from the stats
+
+
+def test_what_the_defence_stats_put_in_the_pools_is_taken_out():
+    raw = rows(("fire_damage_taken_+%", -20), ("physical_damage_taken_%_as_fire", 30), ("base_additional_physical_damage_reduction_%", 10))
+    own = {"taken": (("fire", 0.8),), "taken_as": (("physical", (("fire", 30.0),)),), "reduction": 10}
+    probe = {"pools": held(**{**own, "taken": (("fire", 0.8 * 0.5), ("cold", 0.9)), "reduction": 25}), "mitigation": own, "ascendancy": None,
+             "defence_applied": [("passive:9", "DamageTaken", "INC", -20)]}
+    pools, terms = HS._pools(probe, raw, H.read(raw))
+    # the ascendancy factors and 15% reduction of a charm stay
+    assert dict(pools.taken) == {"fire": pytest.approx(0.5), "cold": 0.9} and pools.taken_as == () and pools.reduction == 15
+    aura = {**probe, "defence_applied": [("aura:x", "DamageTaken", "INC", -20)]}
+    with pytest.raises(ValueError, match="aura:x"):
+        HS._pools(aura, raw, H.read(raw))
+
+
+class Grants:
+    """The grants of an ascendancy plan."""
+
+    def __init__(self, taken=0, **grants):
+        self.taken, self.grants = taken, grants
+
+    def elemental_taken(self, applied):
+        return self.taken
+
+    def grant(self, stat):
+        return self.grants.get(stat, 0)
+
+
+def test_grants_add_to_the_stat_they_grant():
+    raw = rows(("physical_damage_taken_%_as_fire", 30), ("base_armour_%_applies_to_fire_damage", 20), (H.CRIT, 25))
+    asc = Grants(**{A.GRANT_AS_FIRE: 10, A.GRANT_ELEMENTAL: 40, A.GRANT_CRIT: 50})
+    probe = {"pools": held(armour_elemental=40, taken_as=(("physical", (("fire", 10),)),)), "mitigation": {}, "ascendancy": asc,
+             "defence_applied": []}
+    _, terms = HS._pools(probe, raw, H.read(raw))
+    assert terms.shift == {"physical": {"fire": 40}} and terms.armour == {"fire": 60, "cold": 40, "lightning": 40}
+    # 50% and 25% less critical damage bonus add: the hit has half of it, half of that is left
+    assert terms.crit == pytest.approx(-50)
+
+
+def test_a_more_stat_the_ascendancy_rules_put_in_the_pools_is_not_read_again():
+    raw = rows((H.SHAMAN, -20), ("hand_wraps_damage_taken_+%_final_while_cursed", -10))
+    for taken, own, left in ((-20, {}, [-10]), (0, {"taken": tuple((e, 0.8) for e in A.ELEMENTS)}, [-20, -10])):
+        probe = {"pools": held(taken=tuple((e, 0.8) for e in A.ELEMENTS)), "mitigation": own, "ascendancy": Grants(taken), "defence_applied": []}
+        pools, terms = HS._pools(probe, raw, H.read(raw, "", {"while Cursed"}))
+        assert [v for _, v, _ in terms.more] == left
+        got = H.per_hit(pools, one("fire", 100.0), terms, H.State(), rules=RULES)
+        assert got["fire"] == pytest.approx(72)  # 0.8 x 0.9, whoever reads the first
+
+
+def test_declared_counts():
+    d, strike = Defences(1000), one("physical", 100.0)
+    row = ("damage_taken_+%_per_frenzy_charge", 5)
+    assert taken(d, strike, row)["physical"] == 100
+    assert H.per_hit(d, strike, H.read(rows(row), counts={"per Frenzy Charge": 3}), H.State(), rules=RULES)["physical"] == pytest.approx(115)
 
 
 def test_no_damage_is_no_death_and_bad_sources_are_refused():
@@ -212,7 +313,7 @@ def test_returned_damage_is_not_scaled():
 
 # ---------------------------------------------------------------- the score
 
-def score(monkeypatch, *pairs, source="", conditions=frozenset(), life=900, es=300, melee=False, evasion=None, **hit):
+def score(monkeypatch, *pairs, source="", conditions=frozenset(), counts=(), life=900, es=300, melee=False, evasion=None, **hit):
     engine, costs = TS.attack_engine()
     s = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD)
     real, read = cs.defences, s.raw_stats
@@ -230,7 +331,7 @@ def score(monkeypatch, *pairs, source="", conditions=frozenset(), life=900, es=3
         if melee:
             tags = s.replay.skill_tags
             m.setattr(s.replay, "skill_tags", lambda k: tuple(set(tags(k)) - {"Projectile", "RangedAttack"} | {"Attack", "Melee"}))
-        return s.score_hit_taken(replace(TS.build(nodes=(1,)), conditions=conditions), replace(enemy, hit=sourced(dealt, source) if source else dealt))
+        return s.score_hit_taken(replace(TS.build(nodes=(1,)), conditions=conditions, counts=counts), replace(enemy, hit=sourced(dealt, source) if source else dealt))
 
 
 def numbers(s):
@@ -266,8 +367,9 @@ def test_more_evasion_survives_longer_and_retaliates_less(monkeypatch):
 @pytest.mark.parametrize("stat", sorted((set(H.claims()) | set(T.claims())) - {"body_armour_grants_thorns_damage_+%"}))
 def test_every_claimed_stat_changes_a_score_number(monkeypatch, stat):
     value = -35 if "damage_taken_+" in stat else 35
-    wording = {**{s: w for s, (_, w) in H.ARMOUR.items()}, **H.REDUCTION, **T.CONDITION}.get(stat)
-    conditions = frozenset([wording] if wording else [])
+    wording = {**H.WORDING, **T.CONDITION}.get(stat)
+    counted = wording is not None and modifiers.is_counted(wording)
+    conditions, counts = frozenset([wording] if wording and not counted else []), ((wording, 2),) if counted else ()
     # what the stat needs beside it: Thorns to scale, armour or a source to act on
     base = []
     if stat in T.claims() and stat not in T.RETURN:
@@ -280,7 +382,7 @@ def test_every_claimed_stat_changes_a_score_number(monkeypatch, stat):
     for source in ("strike", "projectile", "spell"):
         if stat == T.ANY_HIT and source == "strike":
             continue
-        kw = dict(source=source, conditions=conditions, melee=stat in (*T.ON_HIT, T.ON_MELEE_CRIT))
+        kw = dict(source=source, conditions=conditions, counts=counts, melee=stat in (*T.ON_HIT, T.ON_MELEE_CRIT))
         for es, per_s in ((300, 0.2), (300, 1.0), (3000, 1.0)):
             kw = {**kw, "es": es, "hit_rate": per_s}
             seen = seen or numbers(score(monkeypatch, *base, **kw)) != numbers(score(monkeypatch, *base, (stat, value), **kw))
@@ -297,3 +399,19 @@ def test_condition_stats_need_the_condition(monkeypatch):
     stat = "x%_of_armour_applies_to_elemental_damage_while_shapeshifted"
     got = score(monkeypatch, (stat, 50))
     assert numbers(got) == numbers(score(monkeypatch)) and any(s[1] == stat for s in got.skipped)
+
+
+def test_the_score_reads_a_socketed_core(monkeypatch):
+    engine, costs = TS.attack_engine()
+    s = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD)
+    real = cs.defences
+    monkeypatch.setattr(cs, "defences", lambda *a, **k: {**real(*a, **k), "Life": 900, "Armour": 7000})
+    enemy = replace(TS.profile(), hit=Hit((("chaos", 100.0),), 400, hit_rate=0.2))
+    build = TS.build(nodes=(1,))
+    worn = replace(build, items=(*build.items, S.worn("Body Armour", S.BODY, ["IdolPanther"])))
+    before = s.score_hit_taken(worn, enemy)
+    monkeypatch.setattr(s.gear, "socketables", S.SOC, raising=False)
+    after = s.score_hit_taken(worn, enemy)
+    # 10% of 7000 armour against 100 chaos: 700 / (700 + 1000) = 41%
+    assert before.status == after.status == "scored", (before.reasons, after.reasons)
+    assert (before.taken["first"]["chaos"], after.taken["first"]["chaos"]) == (100, 59) and after.survival["hits"] > before.survival["hits"]

@@ -6,7 +6,9 @@ For every stat the two models claim, the first client item mod, passive node or 
 build is scored with the stat and without it (its own raw rows left out; for the maximum Mana stats, whose rows the character totals read, the carrier left out).
 Each kind of carrier (mod, node, core, Bonded line of a core) is tried on its own.
 `changed`: the dps or the survival differs; `same`: neither does in any case tried; `refused`; `no_carrier`: no item mod, node or
-core of the snapshots holds the stat. Exits 1 when a claimed stat with a carrier is refused or changes nothing.
+core of the snapshots holds the stat. The case that proves a stat is scored again with `defence_stats=True` and the ascendancy rules on:
+`options_differ` lists the stats whose hits then differ, so a rule that two options read counts once. Exits 1 when a claimed stat with a
+carrier is refused, changes nothing or differs.
 """
 import argparse
 import json
@@ -14,12 +16,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import p09_reference_run as ref  # noqa: E402
+import check_scorer_options as options  # noqa: E402
 
-from pob2opt.catalog import socket_rows, socketables  # noqa: E402
-from pob2opt.combat import enemy_presets, hit_taken, incoming, resource_pace, thorns  # noqa: E402
-from pob2opt.domain.identity import content_hash  # noqa: E402
-from pob2opt.evaluation import client_score as cs  # noqa: E402
+from pob2opt.combat import enemy_presets, hit_taken, incoming, modifiers, resource_pace, thorns  # noqa: E402
+from pob2opt.evaluation import client_score as cs, hit_taken_score, mana_score  # noqa: E402
 
 BODY = "Metadata/Items/Armours/BodyArmours/FourBodyInt1"
 RING = "Metadata/Items/Rings/FourRing1"
@@ -79,8 +79,8 @@ def outcome(got):
     return got.dps, json.dumps(cs.ClientScorer._plain(got.survival), sort_keys=True, default=str)
 
 
-def run(sc):
-    natural, raw = enemy_presets.natural(sc.monsters, sc.rules, 82), socket_rows.raw_stats
+def run(sc, both):
+    natural, raw = enemy_presets.natural(sc.monsters, sc.rules, 82), mana_score.raw_rows
     foes = list(enemies(natural, sc.rules))
     best = lambda s: max((c for c in carriers(sc, s) if c[0] == "mod" and len(c[2]) == 1), key=lambda c: c[2])  # noqa: E731
     base = [{"mod_id": m, "values": v} for _, m, v in (best("base_maximum_energy_shield"), best("base_physical_damage_reduction_rating"))]
@@ -88,10 +88,10 @@ def run(sc):
     plain = lambda s, v: next(c for c in carriers(sc, s) if c[0] == "mod" and len(c[2]) == 1 and v <= c[2][0] < 2 * v)  # noqa: E731
     ring = [{"mod_id": m, "values": v} for _, m, v in (plain("base_fire_damage_resistance_%", 10), plain("base_lightning_damage_resistance_%", 25),
                                                        plain("base_chaos_damage_resistance_%", 5))]
-    wording = {**{s: w for s, (_, w) in hit_taken.ARMOUR.items()}, **hit_taken.REDUCTION, **thorns.CONDITION}
-    result = {"changed": {}, "same": [], "refused": [], "no_carrier": []}
+    wording = {**hit_taken.WORDING, **thorns.CONDITION}
+    result = {"changed": {}, "same": [], "refused": [], "no_carrier": [], "options_differ": []}
 
-    def score(stat, carrier, skill, foe, held):
+    def score(stat, carrier, skill, foe, held, sc=sc):
         kind, i, values = carrier
         with_mod = held or stat not in POOL
         worn = {"Weapon 1": {"base_id": STAFF, "mods": []}, "Ring 2": {"base_id": RING, "mods": ring}, "Body Armour": {"base_id": BODY, "mods": base},
@@ -104,13 +104,14 @@ def run(sc):
         nodes = ((i,) if kind == "node" and with_mod else ()) + ((GATE,) if kind == "bonded" else ())
         items = tuple({"slot": slot, **item} for slot, item in worn.items())
         named = wording.get(stat)
+        counted = named is not None and modifiers.is_counted(named)
         build = cs.Build("Monk", 90, skill, 20, nodes=nodes, items=items, rewards=None,
-                         resistance_penalty=0, conditions=frozenset([named] if named else []))
-        socket_rows.raw_stats = lambda *a: [r for r in raw(*a) if held or r[1] != stat] + [("check", s, v) for s, v in companions(stat)]
+                         resistance_penalty=0, conditions=frozenset([named] if named and not counted else []), counts=((named, 3),) if counted else ())
+        mana_score.raw_rows = hit_taken_score.raw_rows = lambda *a: [r for r in raw(*a) if held or r[1] != stat] + [("check", s, v) for s, v in companions(stat)]
         try:
             return sc.score_mana(build, foe) if stat in MANA else sc.score_hit_taken(build, foe)
         finally:
-            socket_rows.raw_stats = raw
+            mana_score.raw_rows = hit_taken_score.raw_rows = raw
 
     def proven(stat, found):
         """The first case of these carriers in which the stat changes a number, or why there is none."""
@@ -122,6 +123,11 @@ def run(sc):
                     if on.status != "scored" or off.status != "scored":
                         why = why or list(on.reasons or off.reasons)[:2]
                     elif outcome(on) != outcome(off):
+                        if stat not in MANA:
+                            again = score(stat, carrier, skill, foe, True, both)
+                            if again.status != "scored" or abs(again.survival["hits"] / on.survival["hits"] - 1) > 1e-9 or again.thorns != on.thorns:
+                                result["options_differ"].append([stat, carrier[0], carrier[1], on.survival["hits"],
+                                                                 again.survival["hits"] if again.status == "scored" else list(again.reasons)[:2]])
                         return {"id": carrier[1], "skill": skill, "enemy": foe.name, "dps": [float(off.dps), float(on.dps)],
                                 "hits": [off.survival["hits"], on.survival["hits"]]}, None
                     else:
@@ -149,14 +155,15 @@ def main(argv=None):
     ap.add_argument("--tools", type=Path, required=True)
     ap.add_argument("--json", type=Path)
     args = ap.parse_args(argv)
-    hashes = {**ref.HASHES, **ref.V4_HASHES, "charges": ref.CHARGES_HASH, "mages_legacy": ref.MAGES_LEGACY_HASH,
-              "socketables": content_hash(socketables.capture(args.install.resolve(), args.tools.resolve()))}
-    sc = cs.from_client(args.install.resolve(), args.tools.resolve(), hashes, supports="v4", passives="v4", round3=True)
-    result = run(sc)
-    print({k: len(v) for k, v in result.items()}, "same", result["same"], "refused", result["refused"], "no carrier", result["no_carrier"])
+    client = args.install.resolve(), args.tools.resolve()
+    options.memoize()
+    result = run(options.scorer(*client, options.ROUND3, ("socketables",)),
+                 options.scorer(*client, {**options.ROUND3, "defence_stats": True}, ("socketables", "ascendancy")))
+    print({k: len(v) for k, v in result.items()}, "same", result["same"], "refused", result["refused"], "no carrier", result["no_carrier"],
+          "options differ", result["options_differ"])
     if args.json:
         args.json.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-    return 1 if result["same"] or result["refused"] else 0
+    return 1 if result["same"] or result["refused"] or result["options_differ"] else 0
 
 
 if __name__ == "__main__":

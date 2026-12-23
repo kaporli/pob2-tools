@@ -15,8 +15,8 @@ import test_armour_bases as tab  # noqa: E402
 import test_client_score as tcs  # noqa: E402
 from test_defence_taken import SNAP3  # noqa: E402
 
-from pob2opt.catalog import (action_profiles, armour_bases, class_base, client_constants, gear, monster_stats, passives, skill_conversions,  # noqa: E402
-                             skill_costs, skill_timing, typed_v3)
+from pob2opt.catalog import (action_profiles, armour_bases, class_base, client_constants, gear, monster_stats, no_damage, passives,  # noqa: E402
+                             skill_conversions, skill_costs, skill_timing, typed_v3)
 from pob2opt.combat.damage_replay import DamageReplay  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
@@ -40,6 +40,7 @@ def client(monkeypatch):
     for module, snap in ((skill_costs, cost), (skill_timing, timing), (action_profiles, prof), (typed_v3, damage), (passives, pas), (gear, gears),
                          (skill_conversions, conv), (class_base, classes), (armour_bases, armour), (monster_stats, mons)):
         monkeypatch.setattr(module, "capture", lambda *a, _snap=snap, **kw: _snap)
+    monkeypatch.setattr(no_damage, "capture", lambda *a: {"schema": no_damage.SCHEMA, "sources": damage["sources"], "sets": {}})
     monkeypatch.setattr(client_constants, "capture", lambda i, t, recovery=False, defence=False: SNAP3 if defence else cc.SNAPSHOT)
     assert classes["client_constants"]["schema"] == client_constants.SCHEMA != SNAP3["schema"]
     return lambda constants: {"cost": cost_hash, "timing": timing_hash, "profile": prof_hash, "damage": damage_hash, "passives": content_hash(pas),

@@ -11,8 +11,7 @@ the build declares, in `score` and in every state of `score_uptime`.
 
 The colour of a support is the client's (`SkillGems.GemColour`: 1 the Strength, 2 the Dexterity, 3 the Intelligence gems).
 Model choices: a socketed core is not a modifier of the item; supports of skills the build does not list are not counted (a floor). A count the build
-declares itself wins. The Fire and Cold items are counted, but the stat lexicon has no Fire with Lightning or Cold with Lightning Resistance pair, so
-the two stats that use them are not applied and not claimed.
+declares itself wins. The Fire with Lightning and Cold with Lightning Resistance pairs are read with the round 3 lexicon only.
 """
 from __future__ import annotations
 
@@ -27,6 +26,8 @@ WORDS = frozenset({BODY, UNIQUE, *RESIST_ITEM.values(), *THRESHOLDS} | {f"per Co
                   | {f"per {c} Support Gem Socketed" for c in COLOURS.values()})
 READER = "equipment counts (combat/equipment_counts.py, opt-in item properties)"
 CLAIMS = ("fire_and_cold_resist_+_per_equipped_item_with_a_lightning_resistance_mod",
+          "fire_and_lightning_resist_+_per_equipped_item_with_a_cold_resistance_mod",
+          "cold_and_lightning_resist_+_per_equipped_item_with_a_fire_resistance_mod",
           "skills_gain_critical_strike_chance_+%_per_sockted_or_adjacent_blue_support_gem",
           "skills_gain_damage_+%_per_sockted_or_adjacent_red_support_gem",
           "skills_gain_skill_speed_+%_per_sockted_or_adjacent_green_support_gem",

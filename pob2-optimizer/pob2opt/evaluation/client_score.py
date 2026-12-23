@@ -2172,7 +2172,8 @@ class ClientScorer:
                          survival=survival,
                          ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes),
                          pools=pools, enemy_hit=hit, spirit=free_spirit, taken_sums=d["mitigation"]["sums"] if defence else None,
-                         raw_pools=(life_pool, d["EnergyShield"]))
+                         raw_pools=(life_pool, d["EnergyShield"]), ascendancy=asc, defence_applied=d["applied"],
+                         mitigation=d["mitigation"]["fields"] if defence else {})
         ranked = cov >= self.threshold
         reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)
         return self._finish(Score(

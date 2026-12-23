@@ -7,10 +7,9 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from ..catalog import socket_rows
-from ..combat import hit_taken, incoming, thorns
+from ..combat import ascendancy, hit_taken, incoming, thorns
 from ..domain.identity import content_hash
-from .mana_score import _plain, _sig
+from .mana_score import _plain, _sig, raw_rows
 
 SCHEMA = "evaluation.hit_taken_score/1"
 SUFFIX = "+hit-taken"
@@ -58,14 +57,37 @@ class HitTakenScore:
         return {"schema": SCHEMA, **out, "community_digest": self.community.digest}
 
 
-def _pools(scorer, build, probe):
-    """The pools without the defence stats this model reads itself (they are in them with `defence_stats=True`)."""
-    pools = probe["pools"]
-    if not getattr(scorer.replay, "defence_stats", False):
-        return pools
-    if "flasks" in probe["survival"]:
-        raise ValueError("defence_stats with flasks: the physical reduction of the two cannot be told apart")
-    return replace(pools, taken=(), taken_as=(), reduction=0) if isinstance(pools, incoming.MitigatedDefences) else pools
+# Rows of the defence totals that this model reads from the stats: a row of another source (an aura) is not in the stats.
+_READ_ROWS = frozenset(n for s, names in ROW_NAMES.items() if s not in thorns.INCREASED and s not in thorns.BASE and s != hit_taken.CRIT
+                       for n in names)
+
+
+def _pools(probe, raw, terms):
+    """(pools, terms): each damage taken rule once. What the opt-in defence stats put in the pools from the stats of `terms` is taken out again;
+    what the ascendancy rules, flasks and charms add stays, or moves to the terms where the two must add up."""
+    pools, own, asc = probe["pools"], probe["mitigation"], probe["ascendancy"]
+    held = {source for source, _, _ in raw}
+    for source, name, _, value in probe["defence_applied"]:
+        if value and source not in held and not source.startswith(ascendancy.MARK) and (name in _READ_ROWS or "_taken_as_" in name):
+            raise ValueError(f"{name} of {source}: a damage taken row that no stat of the build gives is not read")
+    if not isinstance(pools, incoming.MitigatedDefences):
+        return pools, terms
+    mine, change = dict(own.get("taken", ())), {"taken_as": ()}
+    if mine:
+        change["taken"] = tuple((k, v / mine[k] if mine.get(k) else 1.0 if k in mine else v) for k, v in pools.taken)
+    if own.get("reduction"):
+        change["reduction"] = max(pools.reduction - own["reduction"], 0)
+    if asc is not None:
+        if asc.elemental_taken(probe["defence_applied"]):
+            hit_taken.drop(terms, hit_taken.SHAMAN)  # in the pools
+        # The stats of these grants name the granted stat, so they add to it.
+        terms.shift.setdefault("physical", {})["fire"] = terms.shift.get("physical", {}).get("fire", 0) + asc.grant(ascendancy.GRANT_AS_FIRE)
+        for k in ascendancy.ELEMENTS:
+            terms.armour[k] = terms.armour.get(k, 0) + asc.grant(ascendancy.GRANT_ELEMENTAL)
+        granted = asc.grant(ascendancy.GRANT_CRIT)
+        if 0 < granted < 100:  # the hit's bonus has the granted part already
+            terms.crit /= 1 - granted / 100
+    return replace(pools, **change), terms
 
 
 def score_hit_taken(scorer, build, enemy):
@@ -84,23 +106,29 @@ def score_hit_taken(scorer, build, enemy):
     hit = probe["enemy_hit"]
     if hit.hit_rate is None:
         return refused("the enemy hit has no hit rate")
-    try:
-        pools = _pools(scorer, build, probe)
-    except ValueError as exc:
-        return refused(str(exc))
-    raw, source = socket_rows.raw_stats(scorer.gear, build.items, scorer.raw_stats(build)), getattr(hit, "source", "")
+    raw, source = raw_rows(scorer, build), getattr(hit, "source", "")
     totals, survival = probe["totals"], probe["survival"]
     # taken
-    terms = hit_taken.read(raw, source, build.conditions)
+    asc = probe["ascendancy"]
+    terms = hit_taken.read(raw, source, build.conditions, dict(build.counts) if asc is None else asc.counts)
     if "chaos_immune" in probe["flags"]:
         terms.immune = ("chaos",)
-    walked = hit_taken.walk(pools, hit, terms, rules=scorer.rules, max_life=survival["life"], totals={k.lower(): (v["total"], v["max"]) for k, v in probe["resistances"].items()})
-    evade = incoming.evade_chance(pools.evasion, hit.accuracy, rules=scorer.rules)
+    try:
+        pools, terms = _pools(probe, raw, terms)
+    except ValueError as exc:
+        return refused(str(exc))
+    walked = hit_taken.walk(pools, hit, terms, rules=scorer.rules, max_life=survival["life"],
+                            totals={k.lower(): (v["total"], v["max"]) for k, v in probe["resistances"].items()})
+    evade = hit_taken.evade_chance(pools, hit, scorer.rules)
     total = walked.hits / (1 - evade / 100)
     time = total / hit.hit_rate
-    ehp = total * sum(v for _, v in hit.damage)
-    new = {**survival, "hits": _sig(walked.hits), "total_hits": _sig(total), "ehp": _sig(ehp), "time_to_death": _sig(time),
-           "survives": not time < enemy.window_s}
+    counted = incoming.Survival(walked.hits, total, total * sum(v for _, v in hit.damage), time, time < enemy.window_s)
+    if getattr(pools, "order", None) is not None:
+        counted = pools.order.delayed(counted, pools.life / (pools.life + pools.energy_shield), enemy.window_s)
+    # The community's timeline knows the recovery but not these stats: its answer stands when a hit does no more than there.
+    lasts = not counted.dies_before or (survival["survives"] and counted.hits >= survival["hits"])
+    new = {**survival, "hits": _sig(counted.hits), "total_hits": _sig(counted.total_hits), "ehp": _sig(counted.ehp),
+           "time_to_death": _sig(counted.time_to_death), "survives": lasts}
     # thorns
     got = thorns.read(raw, life=totals["Life"], mana=totals["Mana"], crit_bonus=scorer.rules.player_crit_bonus,
                       body_armour=any(i["slot"] == "Body Armour" for i in build.items), conditions=build.conditions)
