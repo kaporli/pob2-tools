@@ -168,9 +168,9 @@ def _types(names):
     return set(TYPES) if names == "all" else set(ELEMENTAL) if names == "elemental" else set(TYPES) - {"chaos"} if names == "non-chaos" else {names}
 
 
-def withered(snapshot, rules, inp, hit, scenario):
+def withered(snapshot, rules, inp, hit, scenario, aura=Fraction(0)):
     """{"stacks", "percent", ...}: increased damage taken over time from Withered. The stacks are declared, or what the hits keep up:
-    hits per second x stacks per hit x duration, at most the client's limit."""
+    hits per second x stacks per hit x duration, and the `aura` stacks of a Withering Presence, at most the client's limit."""
     limit = rules["withered_max_stacks"]
     take = inp.find("wither_magnitude", "wither")
     each = Fraction(rules["withered_dot_taken_percent"]) * max(Fraction(100) + _sum(take), Fraction(0)) / 100
@@ -196,8 +196,8 @@ def withered(snapshot, rules, inp, hit, scenario):
             return pct / 100 if surpass else min(pct / 100, Fraction(1))
         applied = inp.find("wither_stacks", "wither")
         held = hit.hit * hit.rate * inc * (chance(_sum(fixed)) * WITHER_SECONDS + (chance(_sum(plain) + share) + _sum(applied)) * named)
-        stacks = Fraction(limit) if forever and held > 0 else min(held, Fraction(limit))
-        basis = "kept up by the hits"
+        stacks = Fraction(limit) if forever and held + aura > 0 else min(held + aura, Fraction(limit))
+        basis = "kept up by the hits" + (" and the aura" if aura else "")
         rows = [*fixed, *plain, *chaos, *applied, *surpass, *forever, *longer, *base]
     return {"stacks": stacks, "percent_per_stack": each, "percent": stacks * each, "basis": basis}, (rows + take if stacks > 0 else [])
 

@@ -88,10 +88,9 @@ Method as `docs/specs/client-executable.md`; addresses in `catalog.client_execut
    the Flames of Chayula gain and the enemy's resistance points are not scaled by it.
 4. **Total Energy Shield.** "Aura grants +X to Total Maximum Energy Shield" is added after the Energy Shield's increases and more (the word
    "Total"); with Eldritch Battery the build has no Energy Shield and the amount is listed unapplied.
-5. **Presence radius** scales with Presence area as any area does (`geometry_model.scale_radius`: the radius times the square root of the area
-   multiplier, cut to hundredths, in radius units). "Doubled" is a radius more of 100%, applied to the hundredths factor before the last floor:
-   40 units with 20% increased area is 40 x 1.09 = 43.6, cut to 43; doubled it is 40 x 2.18 = 87.2, cut to 87 (not 2 x 43). The condition model
-   compares `Build.distance` with it.
+5. **Presence radius** (0x27f17f0): `units = base x isqrt(100 x max(100 + area, 0)) x (2 if doubled) / 100`, rounded to the nearest unit (a
+   tenth of a metre), at least one. `area` is `presence_area_+%` plus `presence_area_+%_per_10_tribute` for each whole ten of Tribute
+   (declared, `Build.spirit_inputs`). A stealthed player has a radius of one unit: not read.
 6. **Unreserved Life.** The hits-to-die pool (and the leech timeline) uses maximum Life less the reserved Life; regeneration and leech keep the
    maximum (the popup: reserving does not change the maximum).
 7. **Gem quality**: value = trunc(permille x quality / 1000) per stat (the column is permille per point; the rounding is not stated).
@@ -111,7 +110,7 @@ Method as `docs/specs/client-executable.md`; addresses in `catalog.client_execut
 | A granted recovery stat (`base_life_regeneration_rate_per_minute`, every stat of `catalog.leech.VOCAB`) | `combat.leech` raw stats: regeneration in the survival timeline | `+auras`, `leech=` (else listed "needs the leech model"; the coverage map counts it partial) |
 | `base_total_maximum_energy_shield_+` | Energy Shield after its modifiers | `+auras` |
 | Reserved Life (`Score.spirit["life_reserved_percent"]`) | the hits-to-die pool | `+auras`, `+spirit` |
-| Presence radius | `combat.conditions` presence check in `score_uptime` | `+auras`, the condition keywords snapshot, `Build.distance` and a stat with a presence condition (the coverage map counts the area stats partial) |
+| Presence radius | `combat.conditions` presence check in `score_uptime` | `+auras`, a declared `Build.distance`, and a stat with a presence condition (condition keywords snapshot) or a buff of the Presence (`score_held_buffs`, `score_dot`); the coverage map counts the area stats as declared |
 
 ## Server-side or not in the client (searched)
 

@@ -99,6 +99,7 @@ VISUAL_TABLES = ("ItemisedVisualEffect", "SkillArtVariations", "DamageWhenHitEff
 PANEL_TABLES = ("CharacterPanelStats",)
 # the reader functions that were read for each stat that rests on the executable; other loads of the index are not evidence
 READERS = {
+    "base_skill_show_average_damage_instead_of_dps": ("0x275c4c0",),
     "charge_elder_art_variation": ("0x282d780", "0x282da80", "0x282dee0"),
     "frenzy_charge_blood_coated_art_variation": ("0x282da80",), "frenzy_charge_blood_dance_art_variation": ("0x282da80",),
     "power_charge_redflare_conduit_art_variation": ("0x282dee0",),
@@ -175,12 +176,20 @@ GROUPS = [
       "quality_display_earthshatter_is_gem", "quality_display_ember_fusilade_is_gem",
       "quality_display_exsanguinate_beam_targets_is_gem", "quality_display_lightning_arrow_is_gem",
       "quality_display_sandstorm_swipe_is_gem", "quality_display_shield_wall_is_gem", "quality_display_spear_puncture_is_gem",
-      "quality_display_supercharged_slam_is_gem", "quality_display_tornado_shot_is_gem"]),
+      "quality_display_supercharged_slam_is_gem", "quality_display_tornado_shot_is_gem",
+      "quality_display_active_skill_required_number_of_combo_stacks_is_gem", "quality_display_arsonist_is_gem",
+      "quality_display_base_number_of_crossbow_bolts_is_gem", "quality_display_contagion_is_gem", "quality_display_earthquake_is_gem",
+      "quality_display_freezing_mark_is_gem", "quality_display_herald_of_blood_is_gem", "quality_display_mana_tempest_is_gem",
+      "quality_display_trinity_is_gem", "quality_display_warding_steel_is_gem",
+      "quality_stat_elemental_power_elemental_damage_+%_final_per_power_charge_is_gem"]),
     ("skill panel flag: a description lists it beside the stat that carries the number", ("description",), "",
      ["frozen_locus_crystal_display_stat", "shield_wall_segment_display_stat"]),
     ("skill panel flag: the readers are the skill panel's damage lines, which use it to pick the statset shown",
      ("description", "executable"), "0xbfac00 picks the statset; its callers build the panel's damage lines",
      ["dps_display_statset_index"]),
+    ("skill panel flag: its only reader turns it into the choice between the damage of a use and damage per second, and only the skill "
+     "panel's damage lines read that choice", ("executable",), "the calculation of the choice; the walk lists what reads it",
+     ["base_skill_show_average_damage_instead_of_dps"]),
     ("skill panel flag: the character panel table lists it to pick the rows shown", ("table",), "",
      ["quality_hide_display_character_panel"]),
     ("cosmetic line: the text names a look or a glow and nothing else", ("description",), "",

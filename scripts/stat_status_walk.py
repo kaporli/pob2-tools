@@ -24,7 +24,7 @@ LINK = 1242292  # the calculation that returns 0
 
 VERDICTS = {
     # skill panel damage lines, item and area property text
-    "display": "0xbfac00 0x6c83e0 0x2ac1af0",
+    "display": "0xbfac00 0x6c83e0 0x2ac1af0 0x275c4c0 0x275c6c0 0x275c770 0xba8850 0xbfd120",
     # inventory window and placing items in it
     "inventory": "0xa42920 0xa45a90 0xa48be0 0xa54670 0xa54950 0x198aed0 0x22caf40",
     # which modifiers an item may take and how many
@@ -49,10 +49,14 @@ virtual_ignite_visual_override virtual_impale_art_variation virtual_pinned_art_v
 virtual_power_siphon_skill_art_variation virtual_raise_zombie_skill_art_variation virtual_werewolf_skill_art_variation
 werebear_art_variation werewolf_art_variation"""
 
+# derived stats only the skill panel's damage lines read
+DERIVED_DISPLAY = """skill_show_average_damage_instead_of_dps display_hundred_times_damage_per_skill_use hundred_times_damage_per_second"""
+
 
 def verdicts():
     out = {x: kind for kind, ids in VERDICTS.items() for x in ids.split()}
     out.update({x: "art" for x in DERIVED_ART.split()})
+    out.update({x: "display" for x in DERIVED_DISPLAY.split()})
     return out
 
 

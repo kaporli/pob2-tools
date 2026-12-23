@@ -10,7 +10,7 @@ the hit. This module takes the same result to the other models:
   regeneration and recovery model (`combat.leech`, by stat id); `base_total_maximum_energy_shield_+` ("Aura grants +X to Total Maximum
   Energy Shield") is added to the Energy Shield after its modifiers. Any other granted stat is listed with the reason.
 * `presence`: the Presence radius of the build: the client's base radius (KeywordPopups Presence, 4 metres) scaled by `presence_area_+%`
-  as any area (`geometry_model.scale_radius`: radius times the square root of the area multiplier) and doubled by
+  as any area (radius times the square root of the area multiplier, to the nearest tenth of a metre) and doubled by
   `unique_double_presence_radius`. The condition model's presence check then uses it.
 * `effect_on_self`: "increased effect of Buffs on you" (`buff_effect_on_self_+%`). KeywordPopups BuffEffect: modifiers to the effect of a
   buff come from its target and are multiplicative with the modifiers to its magnitudes (BuffMagnitude), which come from its creator.
@@ -21,17 +21,18 @@ Shield is added after increases and more; Presence area scales the radius like a
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from fractions import Fraction
 
 from ..catalog import class_base
 from ..catalog.passives import DEFENCE_NAMES
-from . import geometry_model
 from .modifiers import rnd
 
 SCHEMA = "combat.aura_effects/1"
 SUFFIX = "+auras"
 EFFECT_ON_SELF = "buff_effect_on_self_+%"
+PRESENCE_PER_TRIBUTE = "presence_area_+%_per_10_tribute"
 TOTAL_ES = "base_total_maximum_energy_shield_+"
 NOT_STATEMENTS = ("not a buff statement", "no client text")
 CURSE = "AppliesCurse"
@@ -58,13 +59,15 @@ def effect_on_self(raw):
     return Fraction(max(100 + inc, 0), 100), inc
 
 
-def presence(snap, raw):
-    """{"metres", "base_metres", "increased", "doubled"}: the Presence radius of a build with raw stats `raw`."""
+def presence(snap, raw, tribute=0):
+    """{"metres", "base_metres", "increased", "doubled"}: the Presence radius of a build with raw stats `raw`. The client's rule (0x27f17f0):
+    the base radius times the whole-hundredths square root of the area (whole tens of Tribute count for the stat per 10 Tribute), twice that
+    for a doubled radius, rounded to the nearest unit (a tenth of a metre), at least one unit."""
     p = snap["presence"]
-    inc = _sum(raw, p["area_stat"])
+    inc = _sum(raw, p["area_stat"]) + _sum(raw, PRESENCE_PER_TRIBUTE) * (int(tribute) // 10)
     doubled = any(s == p["double_stat"] and v for _, s, v in raw)
-    units = geometry_model.scale_radius(p["metres"] * 10, [("presence", geometry_model.AREA, "INC", inc)] if inc else [],
-                                        [100] if doubled else ())
+    hundredths = math.isqrt(max(100 + inc, 0) * 100) * (2 if doubled else 1)
+    units = max((p["metres"] * 10 * hundredths + 50) // 100, 1)
     return {"metres": units / 10, "base_metres": p["metres"], "increased": inc, "doubled": doubled, "units": units,
             "source": p["source"]}
 
@@ -73,7 +76,6 @@ def unreserved_life(life, percent):
     """Life the build can lose when `percent` of maximum Life is reserved. KeywordPopups Reservation: reserving does not change the maximum,
     it keeps that part from other use. The client reserves ceil(f32(permyriad) x f32(maximum Life) x 1e-4f) (function 0x280b10, the ceil
     helper 0x2118f0), the permyriad being the sum of the skills' `life_reservation_permyriad`."""
-    import math
     from .spirit import f32
     permyriad = Fraction(percent) * 100
     reserved = math.ceil(f32(f32(f32(float(permyriad)) * f32(float(life))) * f32(1e-4)))
@@ -156,10 +158,10 @@ MOD_CLAIMS = {
     "aura_effect_+%": "aura and banner magnitude of the buff rows (hit and defences)",
     EFFECT_ON_SELF: "effect of buffs on you (hit and defence rows of buff skills)",
 }
-# Read, but a score changes only in a case: (reader, reason).
-PRESENCE_PARTIAL = ("the Presence radius changes a score only through a stat with a presence condition, a declared target distance "
-                    "(Build.distance) and the condition keywords snapshot (score_uptime)")
-MOD_PARTIAL = {"presence_area_+%": PRESENCE_PARTIAL, "unique_double_presence_radius": PRESENCE_PARTIAL}
+# The radius decides whether the enemy at a declared distance stands in the Presence: the presence conditions of `score_uptime` and the
+# buffs of the Presence in `score_held_buffs` (Malice, Blood Sacrifice, Attrition) and `score_dot` (Withering Presence).
+PRESENCE_DECLARED = "whether the enemy stands in the Presence (score_uptime, score_held_buffs, score_dot); its distance is declared (Build.distance)"
+MOD_DECLARED = {s: PRESENCE_DECLARED for s in ("presence_area_+%", "unique_double_presence_radius")}
 RECOVERY_PARTIAL = "a granted recovery stat reaches the score only with the leech model as well (leech=)"
 
 
@@ -168,9 +170,9 @@ def claims():
     return {s: f"{READER}: {why}" for s, why in MOD_CLAIMS.items()}
 
 
-def partial_claims():
-    """{stat id: (reader, reason)} of the mod and passive stats the opt-in reads but that change a score only in a case."""
-    return {s: (f"{READER}: Presence radius", why) for s, why in MOD_PARTIAL.items()}
+def declared_claims():
+    """{stat id: (reader, reason)} of the mod and passive stats whose number acts on a state the caller declares."""
+    return {s: (f"{READER}: {why}; scenario input declared", "") for s, why in MOD_DECLARED.items()}
 
 
 def skill_routes(buff_snap, snap, recovery_stats=()):
@@ -202,4 +204,4 @@ def skill_routes(buff_snap, snap, recovery_stats=()):
     return out
 
 
-__all__ = ["Effects", "presence", "effect_on_self", "defence_rows", "resolve", "claims", "partial_claims", "skill_routes", "MOD_CLAIMS", "MOD_PARTIAL", "READER", "RECOVERY_PARTIAL"]
+__all__ = ["Effects", "presence", "effect_on_self", "defence_rows", "resolve", "claims", "declared_claims", "skill_routes", "MOD_CLAIMS", "MOD_DECLARED", "READER", "RECOVERY_PARTIAL"]

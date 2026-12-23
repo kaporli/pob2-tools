@@ -131,7 +131,11 @@ def test_presence_area_scales_the_radius_by_the_square_root_and_a_doubled_radius
     assert A.presence(AURA, [])["metres"] == 4
     assert A.presence(AURA, [("n", "presence_area_+%", 44)])["metres"] == 4.8  # 40 units x sqrt(1.44) = 48
     assert A.presence(AURA, [("n", "presence_area_+%", 44), ("i", "unique_double_presence_radius", 1)])["metres"] == 9.6
-    assert A.presence(AURA, [("n", "presence_area_+%", -25)])["metres"] == 3.4  # sqrt(0.75) = 0.866, floor to hundredths 0.86
+    assert A.presence(AURA, [("n", "presence_area_+%", -25)])["metres"] == 3.4  # sqrt(0.75) = 0.866, floor to hundredths 0.86: 34.4 units
+    assert A.presence(AURA, [("n", "presence_area_+%", 10)])["metres"] == 4.2  # sqrt(1.1) = 1.04: 41.6 units, to the nearest
+    assert A.presence(AURA, [("n", "presence_area_+%", -200)])["metres"] == 0.1  # never below one unit
+    per = [("n", "presence_area_+%_per_10_tribute", 4)]
+    assert A.presence(AURA, per)["metres"] == 4 and A.presence(AURA, per, 119)["metres"] == 4.8  # 11 whole tens x 4 = 44
 
 
 def test_effect_on_self_multiplies_the_magnitude_of_self_rows_not_curses():
@@ -284,9 +288,9 @@ def test_the_coverage_map_claims_only_routes_with_a_scoring_path():
     assert {k: v[0] for k, v in got["PurityPlayer"].items()} == {"a": "modeled", "b": "partial", "d": "modeled"}
     assert "leech" in got["PurityPlayer"]["b"][2]
     assert cm.aura_skill_claims(None) == {} and cm.aura_skill_claims({"X": {"c": "MovementSpeed"}}) == {}
-    modeled, partial = cm.aura_mod_claims()
+    modeled, declared = cm.aura_mod_claims()
     assert set(modeled) == {"aura_effect_+%", "buff_effect_on_self_+%"}
-    assert set(partial) == {"presence_area_+%", "unique_double_presence_radius"} and "Build.distance" in partial["presence_area_+%"][1]
+    assert set(declared) == {"presence_area_+%", "unique_double_presence_radius"} and "Build.distance" in declared["presence_area_+%"][0]
 
 
 def test_defence_recovery_and_energy_shield_are_weighted_by_the_buff_uptime():

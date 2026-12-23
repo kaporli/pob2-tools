@@ -102,6 +102,7 @@ class Build:
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
     extra_defence_rows: tuple = ()  # #351 (`score_held_buffs`): extra modifier rows for the defences (`defences(extra_rows=)`)
     extra_life_per_s: float = 0.0  # #351 (`score_held_buffs`): Life a held buff recovers per second, added to the survival timeline. Below 0: Life spent (#316)
+    extra_energy_shield_per_s: float = 0.0  # #351 (`score_held_buffs`): Energy Shield a held buff regenerates per second, in the same timeline
     only_types: tuple = ()  # #351 (`score_held_buffs`): `HitRequest.only_types`, the only damage types the hit deals
     sustain: object = None  # #354: the `combat.sustain.Context` `score_uptime` sets for its averaged survival; None reads `conditions`
     cost_pct: object = 100  # #378 (`score_debuffs`): cost multiplier (percent) of supports another model reads; 100 changes nothing
@@ -884,7 +885,7 @@ class ClientScorer:
         """#351 (opt-in): what the buff skills changed beyond the hit, and the Presence radius of the build."""
         from ..combat import aura_effects
         raw = self.raw_stats(build)
-        out = {"schema": aura_effects.SCHEMA, "presence": aura_effects.presence(self.auras, raw),
+        out = {"schema": aura_effects.SCHEMA, "presence": aura_effects.presence(self.auras, raw, dict(build.spirit_inputs).get("tribute", 0)),
                "effect_on_self_increase": aura_effects.effect_on_self(raw)[1], "routes": [], "total_energy_shield": 0}
         if aura is not None:
             routes = [dict(r) for r in aura.report]
@@ -1229,7 +1230,7 @@ class ClientScorer:
         if kw and self.auras is not None:
             # #351 (opt-in): the Presence radius of the build (KeywordPopups Presence, scaled by Presence area) in place of the base radius.
             from ..combat import aura_effects
-            kw = {**kw, "presence_metres": aura_effects.presence(self.auras, stats)["metres"]}
+            kw = {**kw, "presence_metres": aura_effects.presence(self.auras, stats, dict(build.spirit_inputs).get("tribute", 0))["metres"]}
         classes = {w["base_id"]: w["class_id"] for w in self.weapons}
         weapons, shield, offhand = [], False, True
         for item in build.items:
@@ -2143,9 +2144,10 @@ class ClientScorer:
                                       "damage_chance": inc_hit.damage_chance,
                                       "recoup": (defence_taken.recoup_report(d["mitigation"]["sums"], s, self.rules.recoup_seconds)
                                                    if d["mitigation"]["sums"].recoup else {})}
-        if build.extra_life_per_s > 0 and self.leech is None and flask_rep is None and hit.hit_rate:
+        if (build.extra_life_per_s > 0 or build.extra_energy_shield_per_s) and self.leech is None and flask_rep is None and hit.hit_rate:
             survival["survives"] = leech_module.survives(pools, hit, self.rules, enemy.window_s,
-                                                         {"life": build.extra_life_per_s, "mana": 0.0, "energy_shield": 0.0})["survives"]
+                                                         {"life": build.extra_life_per_s, "mana": 0.0,
+                                                          "energy_shield": build.extra_energy_shield_per_s}, life_floor=floor)["survives"]
         if self.leech is not None:
             # Opt-in (#354): leech, regeneration, recovery on hit and on kill. The hits-to-die search becomes a timeline with them.
             sustained = None if self.sustain is None else sustain_score.Run(self, build, d["attributes"], flask_rep, conditions)
@@ -2155,6 +2157,8 @@ class ClientScorer:
                 return self._finish(self._refused(["leech: " + str(exc)]))
             if flask_rep is not None:  # the flask recovery of #332 keeps counting beside it
                 rates = {**rates, "life": rates["life"] + flask_rep["rates"]["life_per_s"], "mana": rates["mana"] + flask_rep["rates"]["mana_per_s"]}
+            if build.extra_energy_shield_per_s:
+                rates = {**rates, "energy_shield": rates["energy_shield"] + build.extra_energy_shield_per_s}
             moving = any(rates.values()) or build.extra_life_per_s > 0  # Life spent alone does not turn the search into a timeline
             if build.extra_life_per_s:
                 rates = {**rates, "life": rates["life"] + build.extra_life_per_s}

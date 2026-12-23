@@ -393,6 +393,24 @@
    },
    "status": "non_scoring"
   },
+  "base_skill_show_average_damage_instead_of_dps": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the calculation of the choice; the walk lists what reads it",
+     "ref": [
+      "0x275c4c0"
+     ]
+    }
+   ],
+   "reason": "skill panel flag: its only reader turns it into the choice between the damage of a use and damage per second, and only the skill panel's damage lines read that choice",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 3,
+    "index": 1966
+   },
+   "status": "non_scoring"
+  },
   "bluetongue_sword_glows_blue": {
    "evidence": [
     {
@@ -2355,6 +2373,62 @@
    },
    "status": "non_scoring"
   },
+  "quality_display_active_skill_required_number_of_combo_stacks_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "skill_stat_descriptions.csd:20410"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21599
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_arsonist_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "active_skill_gem_stat_descriptions.csd:3285"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21619
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_base_number_of_crossbow_bolts_is_gem": {
+   "evidence": [
+    {
+     "entries": 3,
+     "kind": "description",
+     "ref": [
+      "skill_stat_descriptions.csd:25198",
+      "stat_descriptions.csd:46137",
+      "specific_skill_stat_descriptions/hailstorm_rounds_ammo.csd:2"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 20613
+   },
+   "status": "non_scoring"
+  },
   "quality_display_base_number_of_projectiles_is_gem": {
    "evidence": [
     {
@@ -2392,6 +2466,42 @@
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 21368
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_contagion_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "skill_stat_descriptions.csd:35068"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21618
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_earthquake_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/earthquake/statset_0.csd:179"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21634
    },
    "status": "non_scoring"
   },
@@ -2451,6 +2561,43 @@
    },
    "status": "non_scoring"
   },
+  "quality_display_freezing_mark_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/freezing_mark.csd:4"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 20155
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_herald_of_blood_is_gem": {
+   "evidence": [
+    {
+     "entries": 2,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/atziri_herald.csd:131",
+      "specific_skill_stat_descriptions/herald_of_blood.csd:131"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21429
+   },
+   "status": "non_scoring"
+  },
   "quality_display_lightning_arrow_is_gem": {
    "evidence": [
     {
@@ -2466,6 +2613,24 @@
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 21501
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_mana_tempest_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "skill_stat_descriptions.csd:58100"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 20725
    },
    "status": "non_scoring"
   },
@@ -2560,6 +2725,42 @@
    },
    "status": "non_scoring"
   },
+  "quality_display_trinity_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:449954"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21431
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_warding_steel_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "skill_stat_descriptions.csd:86484"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 22551
+   },
+   "status": "non_scoring"
+  },
   "quality_hide_display_character_panel": {
    "evidence": [
     {
@@ -2574,6 +2775,24 @@
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
     "index": 22164
+   },
+   "status": "non_scoring"
+  },
+  "quality_stat_elemental_power_elemental_damage_+%_final_per_power_charge_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/pinnacle_of_power.csd:133"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 22331
    },
    "status": "non_scoring"
   },

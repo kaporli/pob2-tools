@@ -37,13 +37,18 @@ POPUPS = {
     "NatureArchon": "Synthetic: 25% more Plant", "UndeadArchon": "Synthetic: 25% more Undead Minion",
     "Power": CURSE_POPUPS["Power"], "Glory": "Synthetic: every 0.5 seconds per monster",
     "UnboundFury": "Synthetic: Igniting = 1 Unbound Fury; Electrocuting = 6 Unbound Fury", "Affinity": "Synthetic: maximum of 100",
-    "ArcaneSurge": "Synthetic: 15% increased Cast Speed for 8 seconds", "HighMana": "Synthetic: 65% of your Maximum Mana"}
+    "ArcaneSurge": "Synthetic: 15% increased Cast Speed for 8 seconds", "HighMana": "Synthetic: 65% of your Maximum Mana",
+    "CriticalWeakness": "Synthetic: +1% to Crit, up to 10 times", "CorruptedBlood": "Synthetic: equal amount to double",
+    "Recently": "Synthetic: past 4 seconds"}
+PLATING = "Synthetic: normal enemies grant 1 stack; magic enemies grant 2 stacks; rare enemies grant 5 stacks; unique enemies grant 10 stacks"
 OWN = {
     "ArchmagePlayer": (4, 610), "ArchonOfChayulaPlayer": (20, 100, 100), "ArcticTombPlayer": (10, 10, 870), "AttritionPlayer": (1, 59),
     "BlessingOfLunarisPlayer": (10000, 53), "ChargeRegulationPlayer": (19, 30, 20), "ChargedStaffPlayer": (6000, 1, 22),
     "ElementalConfluxPlayer": (59,), "PinnacleOfPowerPlayer": (12000, 15), "PyromanticPactPlayer": (4, 610),
-    "ShockAndAwePlayer": (10000, 50, 500, 2, 47), "TimeOfNeedPlayer": (8100, 628), "TrinityPlayer": (13, 3, 6, 8000, 10),
-    "UnboundAvatarPlayer": (9900, 50, 100), "WindDancerPlayer": (3, 10, 1120)}
+    "ShockAndAwePlayer": (10000, 50, 500, 2, 47), "TimeOfNeedPlayer": (8100, 628, 1), "TrinityPlayer": (13, 3, 6, 8000, 10),
+    "UnboundAvatarPlayer": (9900, 50, 100), "WindDancerPlayer": (3, 10, 1120),
+    "MalicePlayer": (4000, 500), "LifeRemnantsPlayer": (3000, 400), "GhostDancePlayer": (10000, 120, 1), "ScavengedPlatingPlayer": (8000, 4, 10),
+    "BloodSacrificePlayer": (8000, 25, 1000, 130)}
 KINDS = {"PinnacleOfPowerPlayer": ["Buff", "Instant"], "UnboundAvatarPlayer": ["Buff", "Instant"]}
 COOLDOWN = {"PinnacleOfPowerPlayer": 4000, "BlessingOfLunarisPlayer": 20000, "UnboundAvatarPlayer": 12000}
 
@@ -55,7 +60,7 @@ def tables():
     for n, (effect, names) in enumerate(sorted(hb.SKILL_READ.items())):
         sets_.append({"Id": effect, "ImplicitStats": [ix["flag_stat"]], "ConstantStats": [ix[names[0]]], "ConstantStatsValues": [OWN[effect][0]]})
         effects.append({"Id": effect, "IsSupport": False, "StatSet": n, "AdditionalStatSets": [], "ActiveSkill": n, "CastTime": 1000})
-        active.append({"Id": effect, "DisplayedName": effect[:-6], "ActiveSkillTypes": [0]})
+        active.append({"Id": effect, "DisplayedName": effect[:-6], "Description": PLATING, "ActiveSkillTypes": [0]})
         per.append({"StatSet": n, "GemLevel": 20, "AdditionalStats": [ix[s] for s in names[1:2]], "AdditionalStatsValues": list(OWN[effect][1:2]),
                     "FloatStats": [ix[s] for s in names[2:]], "BaseResolvedValues": list(OWN[effect][2:])})
         levels.append({"GrantedEffect": n, "Level": 20, "Cooldown": COOLDOWN.get(effect, 0), "StoredUses": 1})
@@ -540,6 +545,6 @@ def test_the_hit_model_still_refuses_a_multiplier_of_minus_100():
 
 
 def test_claims_are_read_by_the_model():
-    assert set(hb.skill_claims()) == set(cat.SKILLS)
+    assert set(hb.skill_claims()) == {*cat.SKILLS, "WitheringPresencePlayer", "UniqueWitheringPresencePlayer"}
     part = hb.support_claims()
     assert set(part) == {*cat.SUPPORTS, "SupportArbitersIgnitionPlayer"} and not set(hb.claims()) & set(hb.partial_claims())

@@ -16,11 +16,15 @@ from ..catalog.held_buffs import TYPE_OF
 from ..catalog.hit_supports import _matches
 from ..combat import ailments, aura_effects, curses, elemental, held_buffs as hb, incoming, skill_timing_mods as tm, stun
 from ..domain.identity import content_hash
+from . import standing_buffs_score as standing
 from .curse_warcry_score import _plain
+from .mark_score import _more_crit
 
 NOT_MODELLED = (
     "ailment and buildup bonuses of the Archon buffs, Pinnacle of Power and the Unbound buff",
     "Nature's Archon: overgrown plants, plant skill duration and plant limit; Archon of Undeath: command cooldowns, minion limit and revival",
+    "Life Remnants: those of kills and Life above the maximum; Ghost Dance: Shrouds held when the fight starts; Scavenged Plating: Thorns",
+    "Blood Sacrifice: Bleeding on every Attack hit, and Life lost to ailments and damage over time",
     "Archon of Chayula: the tornado and Withered on hit; movement speed and ailment immunity while affected by an Archon",
     "Attrition: Culling Strike; Time of Need: removal of curses and ailments; the skills Wind Dancer and Arctic Tomb trigger",
     "Charge Regulation: the charges it consumes (they are held as declared)",
@@ -141,6 +145,16 @@ class _Model:
                         e = hb.Event(period_s=hb.exact(cycle), basis="elemental ailment model") if cycle else None
                     self.events[n] = (e, "" if e is not None else out.get("reason") or "the hits never build it up")
                 return self.events[name]
+            if name == "armour_broken":
+                if self.scorer.debuffs is None:
+                    return None, "it needs the debuffs snapshot or a declared rate (Scenario.events 'armour_broken')"
+                got = self.scorer.score_debuffs(self.build, self.enemy)
+                if got.status != "scored":
+                    return None, "; ".join(got.reasons)
+                out = got.debuffs.get("armour_break") or {}
+                if not out.get("fill_s"):
+                    return None, out.get("reason") or "the hits never Fully Break the armour"
+                return hb.Event(period_s=hb.exact(out["fill_s"]) + hb.exact(out["broken_s"]), basis="debuff model"), ""
             if name == "heavy_stun":
                 got = self.scorer.score_stun(self.build, self.enemy, stun.Scenario(enemy_level=level, rarity=rarity))
                 if got.status != "scored":
@@ -176,6 +190,16 @@ class _Model:
         mods = tm.read(self.raw, frozenset(kinds), False, ())
         self.consumed += [r for r in mods["consumed"] if r[1] in tm.RECOVERY]
         return Fraction(level["cooldown_ms"], 1000) * 100 / tm.recovery_pct(mods)
+
+    def repeat_s(self, ms, kinds, recovers=1):
+        """Seconds between two events of a skill that repeats by itself; recovers: cooldown recovery reaches the interval (the skill's flag)."""
+        mods = tm.read(self.raw, frozenset(kinds), False, ())
+        used = [r for r in mods["consumed"] if r[1] in tm.RECOVERY] if recovers else []
+        self.consumed += used
+        out = Fraction(curses.half_away(ms * 100 / tm.recovery_pct(mods)) if recovers else ms, 1000)
+        if out <= 0:
+            raise ValueError("the client states no interval")
+        return out
 
     def use_s(self, skill):
         """Seconds the player takes to use a buff skill: the client cast time over the cast speed increases; 0 for an instant one."""
@@ -222,6 +246,8 @@ def _skill_axis(m, effect, level):
         raise ValueError(f"{effect} level {level}: the client states no {lacking}")
     m.skill_stats += [(effect, n) for n in names]
     v = [s[n] for n in names]
+    if effect in standing.sb.SKILL_READ:
+        return standing.axis(m, effect, skill, lv, v)
     if effect == "TrinityPlayer":
         gain, loss, more, delay, decay = v
         steps, counts = hb.trinity_steps(m.ranges, m.hits_per_s, gain, loss, delay, decay, m.snap["rules"]["affinity_maximum"])
@@ -250,6 +276,8 @@ def _skill_axis(m, effect, level):
     if effect == "AttritionPlayer":
         if m.build.rarity not in ("Rare", "Unique"):
             return hb.Axis(effect, report={"left_out": "the enemy is neither Rare nor Unique (Build.rarity)"})
+        if not standing.near(m.scorer, m.build, m.raw, m.consumed):
+            return hb.Axis(effect, report={"left_out": standing.OUTSIDE})
         mean = hb.attrition_mean(v[0], v[1], m.enemy.window_s)
         return hb.Axis(effect, m.spread(mean, lambda x: ([hb.row(src, names[0], "Damage", "MORE", x)], [])), report={"mean_more_damage": mean})
     if effect in ("WindDancerPlayer", "ArcticTombPlayer"):
@@ -261,11 +289,7 @@ def _skill_axis(m, effect, level):
         return hb.Axis(effect, defence=[hb.row(src, names[1], "Evasion" if effect == "WindDancerPlayer" else "Armour", "MORE", value)] if value else [],
                        report={"mean_stages": mean, "more": value})
     if effect == "TimeOfNeedPlayer":
-        mods = tm.read(m.raw, frozenset(skill["types"]), False, ())
-        m.consumed += [r for r in mods["consumed"] if r[1] in tm.RECOVERY]
-        every = Fraction(curses.half_away(v[0] * 100 / tm.recovery_pct(mods)), 1000)
-        if every <= 0:
-            raise ValueError(f"{effect}: the client states no interval")
+        every = m.repeat_s(v[0], skill["types"], v[2])
         return hb.Axis(effect, life_per_s=v[1] / every, report={"every_s": every, "life": v[1], "life_per_s": v[1] / every})
     if effect == "PinnacleOfPowerPlayer":
         charges = m.held["power"]
@@ -411,21 +435,23 @@ def _archons(m, built, supports):
         out.append(_archon_axis(m, "elemental", events, source="declared" if events is None else ", ".join(e.basis for e in events)))
     if why:
         left.append({"buff": "archon:elemental", "left_out": "; ".join(why)})
-    nature = []
-    plants = [r for r in m.raw if r[1] == hb.PLANT_GAIN and r[2] > 0]
-    if plants:
-        event, reason = m.event("overgrow")
-        if event is None:
-            left.append({"buff": "archon:nature", "left_out": reason})
-        else:
-            m.consumed += plants
-            chance = Fraction(min(sum(r[2] for r in plants), 100), 100)
-            nature = [replace(event, chance=event.chance * chance)]
-    if m.scenario.archon == "nature":
-        nature = None if declared is None else [*nature, *declared]
-    if nature is None or nature:
-        out.append(_archon_axis(m, "nature", nature, source="declared" if nature is None else ", ".join(e.basis for e in nature)))
-    if m.scenario.archon not in (None, "elemental", "nature"):
+    for kind, stats in hb.PLAYER_GAINS.items():
+        events = []
+        for stat, name in stats.items():
+            rows = [r for r in m.raw if r[1] == stat and r[2] > 0]
+            if not rows:
+                continue
+            event, reason = m.event(name)
+            if event is None:
+                left.append({"buff": f"archon:{kind}", "left_out": reason})
+                continue
+            m.consumed += rows
+            events.append(replace(event, chance=event.chance * Fraction(min(sum(r[2] for r in rows), 100), 100)))
+        if m.scenario.archon == kind:
+            events = None if declared is None else [*events, *declared]
+        if events is None or events:
+            out.append(_archon_axis(m, kind, events, source="declared" if events is None else ", ".join(e.basis for e in events)))
+    if m.scenario.archon not in (None, "elemental", *hb.PLAYER_GAINS):
         out.append(_archon_axis(m, m.scenario.archon, declared, source="declared"))
     for b in built:
         if b.effect != "ArchonOfChayulaPlayer":
@@ -447,13 +473,13 @@ def _archons(m, built, supports):
 
 
 def _joint(axes):
-    """[(probability, rows, gain, only)] over the independent axes; an axis' missing share is its off state. One axis at most limits the damage
-    types: the Archon."""
-    states = [(Fraction(1), (), (), ())]
+    """[(probability, rows, gain, only, Corrupted Blood per second)] over the independent axes; an axis' missing share is its off state. One axis
+    at most limits the damage types: the Archon."""
+    states = [(Fraction(1), (), (), (), Fraction(0))]
     for a in axes:
         off = 1 - sum((p for p, _, _ in a.states), Fraction(0))
-        own = [(p, tuple(r), tuple(g), a.only) for p, r, g in a.states if p] + ([(off, (), (), ())] if off > 0 else [])
-        states = [(p * q, r + r2, g + g2, o or o2) for p, r, g, o in states for q, r2, g2, o2 in own]
+        own = [(p, tuple(r), tuple(g), a.only, a.blood_per_s) for p, r, g in a.states if p] + ([(off, (), (), (), Fraction(0))] if off > 0 else [])
+        states = [(p * q, r + r2, g + g2, o or o2, b + b2) for p, r, g, o, b in states for q, r2, g2, o2, b2 in own]
         if len(states) > hb.STATES_MAX:
             raise ValueError(f"more than {hb.STATES_MAX} joint states: leave some buffs out")
     return states
@@ -490,16 +516,22 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
 
     def dps_of(axes):
         out, states = Fraction(0), []
-        for p, rows, gain, only in _joint(axes):
-            key = (tuple(tuple(sorted(r.items(), key=lambda kv: kv[0])) for r in rows), gain, only)
+        points = sum((a.crit_points for a in axes), Fraction(0))
+        for p, rows, gain, only, blood in _joint(axes):
+            key = (tuple(tuple(sorted(r.items(), key=lambda kv: kv[0])) for r in rows), gain, only, points)
             if key not in cache:
-                got = community if not rows and not gain and not only else scorer._score(
-                    replace(build, extra_rows=tuple(build.extra_rows) + rows, extra_gain=tuple(build.extra_gain) + gain, only_types=only), enemy)
-                if got.status != "scored":
-                    raise ValueError("a state was not scored: " + "; ".join(got.reasons))
-                cache[key] = got.dps
-            out += p * cache[key]
-            states.append((p, cache[key]))
+                b = build if not rows and not gain and not only else replace(
+                    build, extra_rows=tuple(build.extra_rows) + rows, extra_gain=tuple(build.extra_gain) + gain, only_types=only)
+                if points:
+                    cache[key] = _more_crit(lambda b2, seen: scorer._score(b2, enemy, seen), b, points)
+                else:
+                    got = community if b is build else scorer._score(b, enemy)
+                    if got.status != "scored":
+                        raise ValueError("a state was not scored: " + "; ".join(got.reasons))
+                    cache[key] = got.dps
+            value = cache[key] + standing.sb.doubled(cache[key], blood)
+            out += p * value
+            states.append((p, value))
         share = min(sum((a.use_share for a in axes), Fraction(0)), Fraction(1))
         return out * (1 - share), share, states
 
@@ -537,11 +569,12 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
             axes, best = [*axes, chosen], best_with
         dps, share, states = best
         defence = [r for a in axes for r in a.defence]
-        life = sum((a.life_per_s for a in axes), Fraction(0))
+        life, shield = (sum((getattr(a, n) for a in axes), Fraction(0)) for n in ("life_per_s", "energy_shield_per_s"))
         with_defence = community
-        if defence or life:  # the scorer's own survival timeline takes both, whichever recovery model is loaded
+        if defence or life or shield:  # the scorer's own survival timeline takes both, whichever recovery model is loaded
             with_defence = scorer._score(replace(build, extra_defence_rows=tuple(build.extra_defence_rows) + tuple(defence),
-                                                 extra_life_per_s=build.extra_life_per_s + float(life)), enemy)
+                                                 extra_life_per_s=build.extra_life_per_s + float(life),
+                                                 extra_energy_shield_per_s=build.extra_energy_shield_per_s + float(shield)), enemy)
             if with_defence.status != "scored":
                 raise ValueError("the defences were not scored: " + "; ".join(with_defence.reasons))
     except ValueError as exc:
