@@ -6,7 +6,7 @@ declared input is scored under the default scenario (BIND: with a build whose pl
 stat that needs a declared input must do nothing by default and act when the scenario declares it. The deployers' own stats are raised in
 the snapshot itself. The banner rows do the same for `combat.banners`: Earthquake with a mace and War Banner, against each enemy rarity.
 
-    python scripts/check_deployables_claims.py --install GAME --tools TOOLS --pin cost=H ... --pin deployables=H --pin buffs=H --json out.json
+    python scripts/check_deployables_claims.py --install GAME --tools TOOLS --pin cost=H ... --pin deployables=H --pin buffs=H --pin resources=H --json out.json
 """
 import argparse
 import copy
@@ -42,13 +42,16 @@ SPELLS, ATTACKS = "its skill is a spell", "its skill is an attack"
 COOLDOWN = "its cooldown is longer than the placement"
 OTHER_KIND = "another kind of totem"
 NOT_A_CANNON_SPEED = "the cooldown of the grenade is longer than the attack time"
+WAITING = "traps set off at once leave the limit free: it binds once they wait for an enemy"
 LEVEL_OF_GEM = "raises the totem gem, not the socketed one: only its limit at some levels and its life"
 _SPEED = {IZARO: NO_HIT, CANNON: NOT_A_CANNON_SPEED}
 _ATTACK, _CAST = {DARK: SPELLS, SPELL: SPELLS, **_SPEED}, {**dict.fromkeys((SHOCK, SIEGE, WARRIOR, BOW), ATTACKS), **_SPEED}
 STILL = {**dict.fromkeys(("totem_skill_attack_speed_+%", "totems_attack_speed_+%_per_active_totem", "attack_speed_+%_while_totem_active"), _ATTACK),
          **dict.fromkeys(("totem_skill_cast_speed_+%", "totems_spells_cast_speed_+%_per_active_totem"), _CAST),
          "ascendency_tactician_totem_skill_speed_+%_final": _SPEED, "ballista_attack_speed_+%": {CANNON: NOT_A_CANNON_SPEED},
-         **dict.fromkeys(("number_of_additional_totems_allowed", "base_limit_+", "number_of_totems_allowed_is_1"), {WARRIOR: FIXED}),
+         **dict.fromkeys(("number_of_additional_totems_allowed", "number_of_totems_allowed_is_1"), {WARRIOR: FIXED}),
+         "base_limit_+": {WARRIOR: FIXED, TRAP: WAITING},
+         **dict.fromkeys(("base_number_of_traps_allowed", "trap_implicit_trap_rearm_time_override_ms"), {TRAP: WAITING}),
          "totem_skill_gem_level_+": {IZARO: NO_HIT, **dict.fromkeys((SPELL, WARRIOR, CANNON, BOW), LEVEL_OF_GEM)},
          "summon_totem_cast_speed_+%": {CANNON: COOLDOWN},
          "additional_melee_attacking_totems_allowed": dict.fromkeys((DARK, SPELL, IZARO, SIEGE, CANNON, BOW, WARRIOR), OTHER_KIND),
@@ -70,7 +73,7 @@ def main(argv=None):
     ap.add_argument("--json", type=Path)
     args = ap.parse_args(argv)
     from pob2opt.catalog import deployables as catalog
-    from pob2opt.combat import banners, deployables as dep, enemy_presets, incoming
+    from pob2opt.combat import banners, deployables as dep, enemy_presets, incoming, resources
     from pob2opt.combat.buffs import BuffSkill
     from pob2opt.combat.mitigation import Enemy
     from pob2opt.evaluation import client_score as cs
@@ -149,6 +152,11 @@ def main(argv=None):
             row.update(declares=needs, declared=changed(declared[needs], base, add))
             bad += [(stat, "acts without " + needs)] if got else []
             got = row["declared"]
+        if WAITING in STILL.get(stat, {}).values():
+            thrown = {dep.REARM_CHANCE[0]: 100} if stat == dep.REARM_TIME[0] else {}
+            wait = dep.Scenario(wait_us=2 * 10 ** 7) if thrown else declared[dep.WAIT]  # thrown traps leave some of the limit free
+            row["waiting"] = changed(wait, thrown, add)
+            bad += [] if TRAP in row["waiting"] else [(stat, "waiting trap")]
         add_row(row, stat, kinds, got)
     for sid, entry in sorted(scorer.deployables["supports"].items()):
         stats = {**{s: 1 for s in entry["implicit"]}, **entry["constants"], **entry["levels"].get("1", {}).get("stats", {})}
@@ -220,7 +228,8 @@ def main(argv=None):
         rows.append({"banner": "WarBannerPlayer", "rarity": rarity, "dps_over_without": str(round(Fraction(r.dps, r.dps_without), 6)),
                      "with_over_without": str(round(Fraction(r.dps_with, r.dps_without), 6)), "uptime": str(round(r.uptime, 6)),
                      "off_s": str(round(r.report["off_s"], 3)), "glory_per_second_without": str(r.report["glory_per_second_without"])})
-    for stat, supports in [(s, ()) for s in banners.PARTIAL_MOD_STATS] + [(banners.REQUIRED_FINAL, (("SupportDaressosPassionPlayer", 1),))]:
+    for stat, supports in [(s, ()) for s in (*banners.PARTIAL_MOD_STATS, resources.GENERATION[0], resources.GENERATION_BANNER,
+                                                  resources.PER_S_BANNER, resources.EXPIRY_GLORY)] + [(resources.REQUIRED_FINAL, (("SupportDaressosPassionPlayer", 1),))]:
         got = banner("Rare", {} if supports else {stat: VALUE.get(stat, 20)}, supports)
         ratio = Fraction(got.dps, plain["Rare"].dps)
         rows.append({"stat": stat, "in": "banner", "default": {"EarthquakePlayer": str(round(ratio, 6))} if ratio != 1 else {}})

@@ -68,8 +68,6 @@ Static analysis of build 27491293, RVAs, no code kept. The functions that read e
 | `ascendency_tactician_totem_skill_speed_+%_final` multiplies the speed of a skill used by a totem | 0x2802d80 |
 | Totem level: the gem level through `MinionGemLevelScaling` | 0x276bc30 |
 | Totem life = `DefaultMonsterStats.AllyLife` at that level x `LifeMultiplier` / 100, cut to a whole number, x (100 + `totem_life_+%`) / 100 x (100 + the support's final) / 100, rounded half away from zero | 0x276e0b0 |
-| Glory generation = `glory_generation_+%` + `glory_generation_+%_for_banners` (banner skills); Glory per hit and `banners_gain_X_glory_per_second` are scaled by it and held in hundredths | 0x2823a60, 0x2824a60, 0x2825220 |
-| Glory cost = the skill's cost x (100 + `difficulty_of_meeting_conditional_requirement_+%`) / 100 x (100 + `support_glory_required_+%_final`) / 100, cut to a whole number | 0x27c0b70 |
 | Speed a totem gains with age: percent per second x the age in seconds, cut to a whole number, at most the cap | 0x1d86a00 |
 | `banner_duration_+%` joins the skill effect duration sum | 0x27313e0 |
 | Placement speed of a totem = 100 + the skill speed increases + `summon_totem_cast_speed_+%`; of a banner the same without the totem stat; both x the final skill speed multipliers | 0x2803ae0, 0x2803c80, 0x28024b0, 0x2802d80 |
@@ -92,7 +90,7 @@ Static analysis of build 27491293, RVAs, no code kept. The functions that read e
   `additional_attacking_totems_allowed` (both); `number_of_totems_allowed_is_1` sets the limit to 1. A trap's base is `TrapBaseLimit`, its
   stats `base_number_of_traps_allowed` and `number_of_additional_traps_allowed`.
 * Duration: the stat lists and the arithmetic are those of `combat.curses` (#368), shared through `combat/effect_duration.py`; the result is
-  rounded up to a whole 33 ms client tick. The plan lists every duration row it does not read in `unapplied`, with the reason: the terms
+  rounded to a millisecond, with no tick. The plan lists every duration row it does not read in `unapplied`, with the reason: the terms
   per Strength, Intelligence, Tribute, charge or Frozen enemy without their count in `Scenario.counts`, and those that need a state
   (`effect_duration.NOT_READ`). A support that admits only the deployed skill does not change its deployer's limit or duration.
 * Totem damage per 10 Devotion uses the Devotion of the build; per Rage and per curse on the character needs its count in `Scenario.counts`
@@ -178,37 +176,28 @@ Of a deployed skill (`deployables.Scenario`):
 
 ## Banners (`combat/banners.py`)
 
-War, Defiance and Dread Banner cost 100 Glory, stand 10 s and earn Glory from attack hits, 100% of the monster's Power
-(`active_skill_generates_mp_%_glory_per_attack_hit`), 50% less from Unique monsters, also while a banner stands. The Glory popup: a
-skill gains Glory from one monster at most once per 0.5 s; Power is 1, 2, 5 and 20 for Normal, Magic, Rare and Unique. The Banner popup:
-one banner stands at a time.
+War, Defiance and Dread Banner cost 100 Glory and stand 10 s. The Banner popup: one banner stands at a time.
 
 `score_banner` scores the build with the banner's buff held and without it and weights them over the placement cycle:
 
 * the buff rows and their magnitude are the ones of `skill-buffs.md` (`combat.buffs`, `banner_aura_effect_+%` included);
-* Glory per second = enemies hit (`banners.Scenario.enemies`, default 1) x Glory per hit / mean time between hits that count, plus
-  `banners_gain_X_glory_per_second`. After a hit that counts, the next is the first use at least 0.5 s later that lands (engine choice:
-  uses are evenly spaced);
-* the next banner is placed when the last one has ended and its Glory is there. Placing it earlier would spend standing time, so more Glory
-  never lowers the score. Placing takes the banner's cast time, in which the build does not attack (engine choice). When the Glory comes
-  late, the gap is the missing Glory over the Glory per second without the banner;
+* the Glory is the resources model's (`resource_score.glory_rate`, `resources.md`): its cost, generation, sources, the chances to keep it, the share given
+  back at the end, the loss without a gain, and whether the banner earns Glory while it stands (War Banner does, by a stat of its own). `score_banner` asks it for the build with and without the
+  buff, with the time the placement takes and the duration of this banner. `banners.Scenario` hands on `enemies`, `events` and `rares_in_presence`. The
+  scorer needs the `resources` hash;
+* the next banner is placed when the last one has ended and its Glory is there. `glory_rate` with the buff says how long the Glory takes when the
+  character always attacks as under the banner; the time it still takes after the banner has ended is stretched by the ratio of the Glory per second with
+  and without the buff (engine choice: the gap is spent without it). Placing takes the banner's cast time, in which the build does not
+  attack (engine choice);
 * the banner is placed only when the cycle gives more dps than never placing it; the report says `placed` and why not. Defiance and Dread
   Banner change no dps, so by default they are not placed. `banners.Scenario.every_s` declares that the character places one every so many
   seconds, whatever it costs; faster than the Glory and the duration allow is refused;
 * the duration follows the general rule above with `banner_duration_+%` in its sum; rows not read are in the report's `unread`;
-* `on_banner_expiry_recover_%_of_required_glory` gives that share back when the banner expires. No code of the client loads this stat
-  or `glory_generated_from_unique_monsters_+%_final`: both follow their client text;
-* `support_glory_required_+%_final` and `difficulty_of_meeting_conditional_requirement_+%` change the cost.
-
-Placement speed: `skill_speed_+%` shortens the placement (0x2803c80); the increases that need a state are in `unread`.
-The Glory lost after 15 s without a gain is not reached while attacking and is not scored.
-
-The banner's Glory rate is its own for now: #387 models the Glory economy (`resource_score.glory_rate`), and `score_banner` will take the rate
-from there once it is on main, so that there is one. Until then the two can differ.
+* `skill_speed_+%` shortens the placement (0x2803c80); the increases that need a state are in `unread`.
 
 ## Oracle
 
-`scripts/check_deployables_pob.py` runs PoB 0.26.0 headless (`Pob2Engine` on `runs/p12-dev`) as a check: 12 deployers at levels 1, 10 and 20 with mod and
+`scripts/check_deployables_pob.py` runs PoB 0.26.0 headless (`Pob2Engine` on `runs/p12-dev`) as a check: 15 deployers at levels 1, 10 and 20 with mod and
 support variants, 225 scenarios. 123 have an oracle row: 684 compared fields, 0 differences. Compared: the child's average damage, speed
 and DPS, totem limit, life and duration, trap throw cooldown, +1 to the level of trap skills, and the effect of placement speed as a ratio
 to the base variant. Damage is compared within half a point (PoB rounds each end of a damage range to a whole number; `typed-hit-4.md`).

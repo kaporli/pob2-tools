@@ -200,7 +200,7 @@ def test_totem_duration_takes_the_general_duration_terms(snap):
     assert ms([("n", "totem_duration_+%", 20), ("n", "skill_effect_duration_+%", 30)]) == (18000000, set())
     more = [("s", "support_more_duration_skill_effect_duration_+%_final", 50)]
     assert ms(more + [("n", "skill_effect_duration_+%", 50)])[0] == 27000000
-    assert ms([("n", "skill_effect_duration_+%", -300), ("n", "totem_duration_+%", 49)])[0] == 6006000  # -99 at least, then the totem's own
+    assert ms([("n", "skill_effect_duration_+%", -300), ("n", "totem_duration_+%", 49)])[0] == 6000000  # -99 at least, then the totem's own
     per = [("n", "skill_effect_duration_+%_per_10_strength", 1)]
     assert ms(per) == (12000000, {per[0][1]}) and ms(per, {"strength": 509}) == (18000000, set())
 

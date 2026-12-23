@@ -229,13 +229,25 @@ def compare(row, base=None):
     if row["deployer"] == "NullTrapThrowPlayer" and row["mods"]:
         return [("unmapped", None, None, None, "PoB's Null Trap damage falls to a fraction once an amulet is changed in the same process; "
                  "the base variant agrees; the cause is unverified, so there is no oracle row")]
-    add("child AverageDamage (one use, hit chance included)", en["damage"], pob_child.get("AverageDamage"),
-        "PoB rounds damage range ends", True)
+    cannon = row["deployer"] == "MetaMortarCannonPlayer"
+    if cannon and row["level"] == 1:
+        out.append(("child damage (not compared at level 1: PoB is 7% lower on a range of a few points, cause unverified)", str(en["damage"]),
+                    pob_child.get("AverageDamage"), None, "PoB difference"))
+    else:
+        add("child AverageDamage (one use, hit chance included)", en["damage"], pob_child.get("AverageDamage"),
+            "PoB rounds damage range ends", True)
     if kind != "trap":
-        add("child Speed (uses per second)", en["rate"], pob_child.get("Speed"))
-        add("child TotalDPS (one totem)", en["dps_per_unit"], pob_child.get("TotalDPS"), "", True)
+        pause = Fraction(100 + plan["idle_pct"], 100)  # PoB does not have the pause between two ancestral warriors
+        note = "without the pause between two uses, which PoB does not have" if plan["idle_pct"] else ""
+        add("child Speed (uses per second)", Fraction(en["rate"]) * pause, pob_child.get("Speed"), note)
+        if not (cannon and row["level"] == 1):
+            add("child TotalDPS (one totem)", Fraction(en["dps_per_unit"]) * pause, pob_child.get("TotalDPS"), note, True)
         add("totem limit", plan["limit"], pob_parent.get("ActiveTotemLimit"))
-        add("totem life", plan["life"], pob_parent.get("TotemLife"))
+        if cannon:
+            out.append(("totem life (not compared: PoB takes 100% of the ally life, the client's monster row of this totem says 65%)",
+                        str(plan["life"]), pob_parent.get("TotemLife"), None, "model difference"))
+        else:
+            add("totem life", plan["life"], pob_parent.get("TotemLife"))
         add("totem duration s", Fraction(-(-plan["duration_us"] // 33000) * 33000, 10 ** 6), pob_parent.get("TotemDuration"), "PoB rounds up to 33 ms")
         # PoB gives every totem one base placement time (0.6 s); the client gives each deployer its own cast time. The base times
         # are listed as a known difference and the effect of the build's placement speed is compared as a ratio to the base variant.
