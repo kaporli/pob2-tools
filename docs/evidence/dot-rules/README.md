@@ -1,7 +1,7 @@
 # Damage over time rules evidence (#315)
 
 Kind of evidence: static reads of the client (Steam build 27491293) and a dev run of the engine on its data. Path of Building is a check only (last section).
-Spec: `docs/specs/dot-rules.md`. Snapshot `catalog.dot_rules/1`: SHA-256 `9455ec80a41c39e0173d8ecaf6197d497e7cb660eea28e5abc34203e2af66441`.
+Spec: `docs/specs/dot-rules.md`. Snapshot `catalog.dot_rules/1`: SHA-256 `52eb6a8398cd240d7fd1c7442135bf7163b8c3330726b25a3ce2eccc0961cc95`.
 
 ## Why so few units counted
 
@@ -32,9 +32,9 @@ for Ignite, Bleeding and Poison only. They count when the elemental model claims
 in "damage over time" is life and energy shield regeneration, damage over time taken, ground effects and area or movement stats of skills that
 family rules put there.
 
-With runes, soul cores, idols and both hands read (same collection): bleeding and poison 53.33% (352), ignite and burning 56.60% (210), damage over
-time 37.20% (138), overall 34.10% (9845), partial 2183. 69 of these 95 units are stats of one kind of skill or of a weapon, `partial` while alternating
-hands were refused.
+With the runes, soul cores and idols read (against main 0087fc16): bleeding and poison 317 to 328 units, ignite and burning 236 to 249, damage over
+time 160 to 162, overall 43.44% (12539) to 43.53% (12565). The stats of one kind of skill or weapon are read for both hands and stay
+`partial` while the hit model refuses skills of that kind.
 
 ## Formulas
 
@@ -65,6 +65,10 @@ both of the UNVEILED domain, which the coverage map leaves out, and two monster 
 |---|---|---|---|---|---|---|
 | axe_attack | 18.9 | 7.2 | 11.7 | 0.0 | 0.0 | 0.000 to 1.000 |
 | axe_attack_crimson_assault | 17.5 | 7.2 | 10.4 | 0.0 | 0.0 | 0.000 to 1.000 |
+| axe_attack_no_limits | 14.9 | 7.2 | 7.7 | 0.0 | 0.0 | 0.000 to 1.000 |
+| axes_alternate_bleed_on_both | 14.9 | 7.2 | 7.7 | 0.0 | 0.0 | 0.000 to 1.000 |
+| axes_alternate_bleed_on_first | 12.8 | 7.2 | 5.7 | 0.0 | 0.0 | 0.000 to 1.000 |
+| axes_alternate_bleed_on_second | 12.8 | 7.2 | 5.7 | 0.0 | 0.0 | 0.000 to 1.000 |
 | contagion_alone | refused: hit: no direct hit tag | | | | | |
 | essence_drain | 719.0 | 264.2 | 0.0 | 454.8 | 0.0 | 0.125 to 0.125 |
 | essence_drain_swift_affliction | 855.4 | 264.2 | 0.0 | 591.2 | 0.0 | 0.125 to 0.182 |
@@ -83,6 +87,7 @@ both of the UNVEILED domain, which the coverage map leaves out, and two monster 
 * Coverage falls where a stat that may change the damage over time is not read (`DotScore.unread`): the spread stat of Contagion, in the two cases that list it.
 * The axe cases read a weapon's own bleeding chance (25 percent), a one handed row, a row per 12 Intelligence, a row per Power Charge and the
   Crimson Assault keystone (passive 9085).
+* The alternating axes give one score whichever hand holds the bleeding chance, and with it on both the score of the one axe (`axe_attack_no_limits`).
 * The refusals come from the hit model: Contagion and Soul Extraction have no hit, Incinerate has no cost row it reads.
 
 ## Reproduce

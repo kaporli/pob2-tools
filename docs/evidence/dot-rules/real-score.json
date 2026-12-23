@@ -163,6 +163,192 @@
     "stacks": "0"
    }
   },
+  "axe_attack_no_limits": {
+   "ailment_dps": "7713843876087/1000000000000",
+   "ailments": {
+    "bleed": {
+     "active": "9408142888483/10000000000000",
+     "chance_per_hit": "1/4",
+     "dps": "7713843876087/1000000000000",
+     "duration_s": "8",
+     "max_stacks": 1
+    },
+    "ignite": {
+     "dps": "0"
+    },
+    "poison": {
+     "chance_per_hit": "0",
+     "dps": "0"
+    }
+   },
+   "consumed": [
+    [
+     "item:Weapon 1:AxeImplicitLocalChanceToBleed1",
+     "local_chance_to_bleed_on_hit_%",
+     25
+    ]
+   ],
+   "coverage": "1",
+   "coverage_before": "0",
+   "decay_dps": "0",
+   "digest": "a58f21aa65177538fb652aa5573d0a16bde858b38a9e13664b93822c014930f1",
+   "dot_dps": "0",
+   "dots": [],
+   "dps": "9924162665350029/667000000000000",
+   "hit_dps": "2986893/416875",
+   "hit_only_digest": "280684f51e14018dd98dd04365211f4bf80c9888c7230f317c86f2b7d7693f06",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [],
+   "status": "scored",
+   "supports": [],
+   "withered": {
+    "basis": "kept up by the hits",
+    "percent": "0",
+    "percent_per_stack": "5",
+    "stacks": "0"
+   }
+  },
+  "axes_alternate_bleed_on_both": {
+   "ailment_dps": "7713843578151/1000000000000",
+   "ailments": {
+    "bleed": {
+     "active": "4704071256531/5000000000000",
+     "chance_per_hit": "1/4",
+     "dps": "7713843578151/1000000000000"
+    },
+    "ignite": {
+     "chance_per_hit": "0",
+     "dps": "0"
+    },
+    "poison": {
+     "chance_per_hit": "0",
+     "dps": "0"
+    }
+   },
+   "consumed": [
+    [
+     "item:Weapon 1:AxeImplicitLocalChanceToBleed1",
+     "local_chance_to_bleed_on_hit_%",
+     25
+    ],
+    [
+     "item:Weapon 2:AxeImplicitLocalChanceToBleed1",
+     "local_chance_to_bleed_on_hit_%",
+     25
+    ]
+   ],
+   "coverage": "1",
+   "coverage_before": "0",
+   "decay_dps": "0",
+   "digest": "92aba84ca56b04d326d1f5c784c5826869d60eba02e3b6bda2ceb47a4d3c6a50",
+   "dot_dps": "0",
+   "dots": [],
+   "dps": "9924162466626717/667000000000000",
+   "hit_dps": "2986893/416875",
+   "hit_only_digest": "c727e9a9eae19aa45447e6550273d295f7fe38c03f09dadae9b8f8533669b93f",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [],
+   "status": "scored",
+   "supports": [],
+   "withered": {
+    "basis": "kept up by the hits",
+    "percent": "0",
+    "percent_per_stack": "5",
+    "stacks": "0"
+   }
+  },
+  "axes_alternate_bleed_on_first": {
+   "ailment_dps": "1415670808701/250000000000",
+   "ailments": {
+    "bleed": {
+     "active": "7567187868047/10000000000000",
+     "chance_per_hit": "1/8",
+     "dps": "1415670808701/250000000000"
+    },
+    "ignite": {
+     "chance_per_hit": "0",
+     "dps": "0"
+    },
+    "poison": {
+     "chance_per_hit": "0",
+     "dps": "0"
+    }
+   },
+   "consumed": [
+    [
+     "item:Weapon 1:AxeImplicitLocalChanceToBleed1",
+     "local_chance_to_bleed_on_hit_%",
+     25
+    ]
+   ],
+   "coverage": "1",
+   "coverage_before": "0",
+   "decay_dps": "0",
+   "digest": "27445636841102297ebb1d72068b7269fe64bad8f6e05608a952cab6aeaf6a3c",
+   "dot_dps": "0",
+   "dots": [],
+   "dps": "2139009629403567/166750000000000",
+   "hit_dps": "2986893/416875",
+   "hit_only_digest": "360675943761de006720a075f0c4d3eca5ecd367daa3263efeed617ba951d49a",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [],
+   "status": "scored",
+   "supports": [],
+   "withered": {
+    "basis": "kept up by the hits",
+    "percent": "0",
+    "percent_per_stack": "5",
+    "stacks": "0"
+   }
+  },
+  "axes_alternate_bleed_on_second": {
+   "ailment_dps": "1415670808701/250000000000",
+   "ailments": {
+    "bleed": {
+     "active": "7567187868047/10000000000000",
+     "chance_per_hit": "1/8",
+     "dps": "1415670808701/250000000000"
+    },
+    "ignite": {
+     "chance_per_hit": "0",
+     "dps": "0"
+    },
+    "poison": {
+     "chance_per_hit": "0",
+     "dps": "0"
+    }
+   },
+   "consumed": [
+    [
+     "item:Weapon 2:AxeImplicitLocalChanceToBleed1",
+     "local_chance_to_bleed_on_hit_%",
+     25
+    ]
+   ],
+   "coverage": "1",
+   "coverage_before": "0",
+   "decay_dps": "0",
+   "digest": "c0c2ce76251e32a4ae8d391187763810af0c4891c57b22678a8537707f3853fe",
+   "dot_dps": "0",
+   "dots": [],
+   "dps": "2139009629403567/166750000000000",
+   "hit_dps": "2986893/416875",
+   "hit_only_digest": "f36760068e05a9b93be1f865e9afd5a70d60322421236e1493a50784b0a598df",
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+dot-rules",
+   "skipped": [],
+   "status": "scored",
+   "supports": [],
+   "withered": {
+    "basis": "kept up by the hits",
+    "percent": "0",
+    "percent_per_stack": "5",
+    "stacks": "0"
+   }
+  },
   "contagion_alone": {
    "ailment_dps": null,
    "ailments": {},
