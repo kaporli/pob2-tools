@@ -211,7 +211,7 @@
    ],
    "coverage": "8/23",
    "coverage_before": "1/46",
-   "digest": "1f5b8d86d403c5b537c97502576aea2e8dc498cd257a1b305c13c051ef39b3a4",
+   "digest": "937a6409bea77e4e40268088467235fc5916165db1dadab2fc44fce267366322",
    "dps": "78984785943/500000000",
    "effects": {
     "consume_damage_multiplier": "1",
@@ -644,7 +644,7 @@
    ],
    "coverage": "8/23",
    "coverage_before": "1/46",
-   "digest": "269599d85c3fae11bb863f4b32d1e872fd3dfebcbf4adc64db0d40e331b167ca",
+   "digest": "da6cfc599791751a59cabd8f08a806f95e216e0720562e0582589c1a993d1b73",
    "dps": "78982976961/500000000",
    "effects": {
     "consume_damage_multiplier": "1",
@@ -1124,7 +1124,7 @@
    ],
    "coverage": "21/46",
    "coverage_before": "1/46",
-   "digest": "d78606733f17ff378d7d9fcda51df8a44d76141967aa44a6e61fb0b7cca2774c",
+   "digest": "0e4d0d8ee18d7ea587c0d8f4b134c2a666bc1b96971c9375b1716728b26b3afd",
    "dps": "12204283067361/160000000000",
    "effects": {
     "consume_damage_multiplier": "1",
@@ -1415,7 +1415,7 @@
     "shock": {
      "applies": false,
      "chance_per_hit": "0",
-     "consumed_by_hits": "12/17",
+     "consumed_by_hits": "1",
      "damage_taken_multiplier": "1",
      "reason": "the build cannot inflict shock"
     }
@@ -1585,10 +1585,10 @@
    ],
    "coverage": "21/46",
    "coverage_before": "1/46",
-   "digest": "5242f61b8254e6f1133104dc50470d22d6948bc38c6b03ee80a5912d9db26d95",
-   "dps": "1623169647959013/13600000000000",
+   "digest": "12b5af75192e57d71b777558887e4f8470f6c57dd4c7bffcd6c82b5a2ee0dfad",
+   "dps": "109838547606249/800000000000",
    "effects": {
-    "consume_damage_multiplier": "133/85",
+    "consume_damage_multiplier": "9/5",
     "damage_taken_multiplier": "1",
     "downtime_basis": "share of time frozen or electrocuted, both bars simulated together",
     "enemy_action_speed": "1",
@@ -2050,7 +2050,7 @@
    ],
    "coverage": "3/7",
    "coverage_before": "1/49",
-   "digest": "6aaa9c34a60464548d1ed92f3da9103e4c9bc11016cb16457cfeae30c357da11",
+   "digest": "1f776ea35958e55ee8556dcdcc070cafbc8b929080d2633d330e080a3c80b1a7",
    "dps": "106395599144625877841474097/550000000000000000000000",
    "effects": {
     "consume_damage_multiplier": "1",
@@ -2505,7 +2505,7 @@
    ],
    "coverage": "21/47",
    "coverage_before": "1/47",
-   "digest": "172424334e7e2874db7a85ef0df574048d957d8e28ae48515d882e4192623c0e",
+   "digest": "bfb436d9b728bf8536deb45161b948ef0f00f144c66b055da645c6f3c15cc2ac",
    "dps": "60346328598306020785681929/312500000000000000000000",
    "effects": {
     "consume_damage_multiplier": "1",
@@ -2979,7 +2979,7 @@
    ],
    "coverage": "21/46",
    "coverage_before": "1/46",
-   "digest": "e0e0319d86623d33eee3c98f4fc9c2e361be8838a22351a9e23ec05de1726315",
+   "digest": "99c6918eed23a2f44c34545ee59a7f61512e628dd826f60ba7f6ce66663dae22",
    "dps": "15422826141527220674052473/78125000000000000000000",
    "effects": {
     "consume_damage_multiplier": "1",
@@ -3434,7 +3434,7 @@
    ],
    "coverage": "21/46",
    "coverage_before": "1/46",
-   "digest": "efe7dfe3342cd19912ce4630515c09335272a16e07f09c090cad0f3485fd5c7c",
+   "digest": "47e23231be40a1eb093b6514660c6c198abef1b6aaec05f24c172c89f13d6ec6",
    "dps": "60346328598306020785681929/312500000000000000000000",
    "effects": {
     "consume_damage_multiplier": "1",
@@ -4090,7 +4090,7 @@
    ],
    "coverage": "25/49",
    "coverage_before": "1/49",
-   "digest": "d71c60cfa690ade263ca64d027f2835bec13aa909b02b66a5d1e0d971cdc97a5",
+   "digest": "5556ffbf8de0f5bf090ec24511246b19cf3185533f3b3eff320ee9cce068d6d1",
    "dps": "10178822493/50000000",
    "effects": {
     "consume_damage_multiplier": "1",
@@ -4567,7 +4567,7 @@
    ],
    "coverage": "7/16",
    "coverage_before": "1/48",
-   "digest": "804b364d88ae72819eed88c9e55abdccfc933207e7d8ec6eec2a554733f1daff",
+   "digest": "1e662dff2db77c223bd70868ac3a176b01de7adf2cc92ee514ab65c39142c523",
    "dps": "17172477953026268977304626243790343/89128750000000000000000000000000",
    "effects": {
     "consume_damage_multiplier": "1",

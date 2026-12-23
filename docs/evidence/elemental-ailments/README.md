@@ -14,6 +14,7 @@ python scripts/check_elemental_pob.py --snapshot elemental.json --pob-results do
   --json docs/evidence/elemental-ailments/oracle-rows.json
 python scripts/check_elemental_score.py --install <PoE2 Steam dir> --tools <client tools> --snapshot elemental.json \
   --json docs/evidence/elemental-ailments/real-score.json
+python scripts/check_elemental_score.py --readers <stat_index.sqlite of scripts/exe_stat_index.py>
 ```
 
 ## The Freeze rate (#344)
@@ -41,7 +42,8 @@ Stat ids, `Stats` index and key words, in the dump and the executable: the serve
 a reader of `ElectrocuteDuration`, `ElectrocuteDurationPlayer` and `hit_damage_electrocute_multiplier_+%`; a value of
 `from_difficulty_life_and_poise_+%_final`; an encoder of the share byte; a table row with the base maximum of Shock magnitude (derived, spec choice 13); a reader of
 `can_apply_additional_shock`, `can_apply_additional_chill`, `freeze_consumptions_+`, `base_consume_enemy_freeze_on_hit`, `base_consume_enemy_shock_on_hit` and
-`chills_from_your_hits_cause_shattering`.
+`chills_from_your_hits_cause_shattering` (the last command above repeats this search and fails when a reader appears); the value the buffs `additional_shock` and
+`additional_chill` get.
 
 To rerun PoB replace `--pob-results` by `--pob-root <PoB 0.26.0 checkout> --mcp <pob2-mcp checkout> --save-pob <absolute file>` (the `Pob2Engine` class, not the
 MCP server; absolute paths, the engine changes the working directory; the script restarts the engine every 12 builds).
@@ -58,17 +60,19 @@ Before (main at ee191cff) and after on one cached collection; the record in `doc
 
 | | Before | After |
 |---|---|---|
-| shock, freeze, chill and electrocute | 594 of 1058 (56.1%) | 589 of 983 (59.9%) |
-| the same without the family move | 594 of 1058 (56.1%) | 599 of 1058 (56.6%) |
-| overall | 12577 of 28867 (43.57%) | 12582 of 28867 (43.59%) |
-| overall, discovered | 13408 (46.45%) | 13413 (46.46%) |
-| mods, passives, skills, supports | 55.28, 58.11, 14.42, 25.13% | 55.30, 58.16, 14.42, 25.13% |
+| shock, freeze, chill and electrocute | 594 of 1058 (56.1%) | 586 of 983 (59.6%) |
+| the same without the family move | 594 of 1058 (56.1%) | 596 of 1058 (56.3%) |
+| area, range and geometry | 409 of 1037 (39.4%) | 419 of 1112 (37.7%) |
+| overall | 12577 of 28867 (43.57%) | 12579 of 28867 (43.58%) |
+| overall, discovered | 13408 (46.45%) | 13410 (46.45%) |
+| mods, passives, skills, supports | 55.28, 58.11, 14.42, 25.13% | 55.29, 58.12, 14.42, 25.13% |
 
-* `modeled`, 5 units: the second Shock (1), the second Chill (2), a maximum of Chill and one of Shock.
+* `modeled`, 2 units: a maximum of Chill and one of Shock.
 * `modeled_declared`, 1 unit: Lightning Conduit's bonus for a Shock another skill supplies.
-* `partial`, 13 units: more Freeze consumptions (3), the lower trigger percent (2: not for Heavy Stun and Pin), hits that consume (4: other gains are not read), Primed
+* `partial`, 16 units: the second Shock (1) and the second Chill (2: the value the second one gets is not in the client), more Freeze consumptions (3), the lower trigger percent (2: not for Heavy Stun and Pin), hits that consume (4: other gains are not read), Primed
   (3: the skill's own buildup only), Glacial Cascade's bonus (1: the hit model refuses that part of the skill).
-* 75 units with the words aftershock, shockwave or Frost Wall go to "area, range and geometry" (#361). No status changes with it.
+* 75 units with the words aftershock, shockwave or Frost Wall go to "area, range and geometry" (#361). No status changes with it. 10 of them are
+  modeled, so that family's share falls.
 * The stats of runes and cores were claimed before this branch although `score_elemental` read no sockets (`soulcore:250:bonded` and about 40 more). It reads them now, so the claims
   hold and the numbers do not move. `core_bonded` in `real-score.json` is such a core on the client's data.
 
