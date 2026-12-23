@@ -32,7 +32,8 @@ Model choices (no client source settles them):
 9. A recovery over seconds "when you Block" runs once: a new block starts it again and does not add a second one. The chance that it runs is
    the chance that one of the hits of those seconds was blocked. No block chance is worked out here (`Defences.block`).
 10. Life leeched per spell cast is one more instance of Life leech: over time the larger of it and the hits' leech recovers.
-11. A vampiric boost changes the leech only; its more Physical Damage is not in the hit.
+11. A vampiric boost changes the leech only; its more Physical Damage is not in the hit. The uses are exactly regular, so a timer boosts every
+    n-th use, n = the timer x the use rate rounded up, of both hands together.
 """
 from __future__ import annotations
 
@@ -182,17 +183,16 @@ def terms(raw, weight):
     return t
 
 
-def vampiric_share(rows, strike, strikes_per_s, hand="Weapon 1"):
-    """The share of the skill's strikes that are vampirically boosted (client function 0x1d7e490): only a Strike skill is; every strike with
-    the plain stat, else one strike once the milliseconds of the stat have passed since the last one. A weapon's own stat counts for the hand
-    that strikes. Several timers: the largest share (an engine choice, the timers are not added)."""
+def vampiric_share(rows, strike, uses_per_s):
+    """The share of a skill's uses that are vampirically boosted (client function 0x1d7e490): only a Strike skill is; every use with the plain
+    stat, else one use once the milliseconds of the stat have passed since the last one. The client marks the use, so all its hits are
+    boosted. A timer is a buff on the character (0x1d77e30) and nothing there asks which hand strikes: `uses_per_s` counts the uses of both.
+    Several timers: the largest share, a floor (the client keeps one timer per stat, they are not added here)."""
     share = 0.0
-    for stat, source, value in rows if strike else ():
+    for stat, _, value in rows if strike else ():
         if "once_every" not in stat:
             return 1.0
-        if stat.startswith("local_") and source != f"item:{hand}" and not source.startswith(f"item:{hand}:"):
-            continue
-        share = max(share, 1 / max(math.ceil(value / 1000 * strikes_per_s - 1e-9), 1))
+        share = max(share, 1 / max(math.ceil(value / 1000 * uses_per_s - 1e-9), 1))
     return share
 
 

@@ -69,9 +69,9 @@ class Run:
         self.terms = sustain.terms(self.raw, weight)
         self.kill_rate = scorer.leech_scenario.kill_rate if build.sustain is None else build.sustain.kill_rate
 
-    def adjust(self, uses_per_s, hand):
-        """The `leech.report(adjust=)` of the build, with the share of vampiric strikes."""
-        share = sustain.vampiric_share(self.terms.vampiric, "Strike" in self.scorer.replay.skill_tags(self.build.skill), uses_per_s, hand)
+    def adjust(self, uses_per_s):
+        """The `leech.report(adjust=)` of the build, with the share of vampiric strikes. uses_per_s: of every hand together."""
+        share = sustain.vampiric_share(self.terms.vampiric, "Strike" in self.scorer.replay.skill_tags(self.build.skill), uses_per_s)
         amount = self.scorer.leech["constants"].get(VAMPIRIC)
         if share and amount is None:
             raise ValueError("a vampiric strike needs a catalog.leech/2 snapshot")

@@ -763,7 +763,7 @@ class ClientScorer:
             reps.append(leech_module.report(
                 self.leech, raw, {"life": d["Life"], "mana": d["Mana"], "energy_shield": d["EnergyShield"]}, normal, landed, float(crit), scope,
                 build.level, scn, flags, hand or "Weapon 1", crit_after=crit_hit,
-                adjust=None if sustained is None else sustained.adjust(float(rate) / len(strikes), hand or "Weapon 1")))
+                adjust=None if sustained is None else sustained.adjust(float(rate))))
         rep = reps[0] if len(reps) == 1 else leech_module.mean(reps)
         per = rep["per_second"]
         rates = {"life": per["life"], "mana": per["mana"], "energy_shield": per["energy_shield"]}

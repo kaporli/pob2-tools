@@ -326,7 +326,7 @@ def test_a_vampiric_strike_leeches_the_client_share_of_its_physical_damage():
     assert share([(every, "x", 1)], True, 2.0) == 1 and share([(every, "x", 1)], False, 2.0) == 0 and share([], True, 2.0) == 0
     assert share([(timed, "item:Weapon 1:M", 4000)], True, 2.0) == 1 / 8 and share([(timed, "item:Weapon 1:M", 4000)], True, 0.2) == 1
     assert share([(timed, "item:Weapon 1:M", 4000)], True, 1.3) == 1 / 6  # the sixth strike is the first after 4 s
-    assert share([(timed, "item:Weapon 1:M", 4000)], True, 2.0, "Weapon 2") == 0
+    assert all(share([(timed, "item:Weapon 1:M", 1000)], True, rate) * rate <= 1 for rate in (1, 1.01, 1.5, 2, 2.5, 3))
     inp = leech.read(LEECH, [])[0]
     sustain.adjust(sustain.Terms(), 0.5, LEECH["constants"][LEECH_CAT.VAMPIRIC])(inp)
     assert leech.shares(LEECH["rules"], inp, "life", "attack", "life") == {"physical": 0.15}
@@ -541,6 +541,22 @@ def test_hands_that_leech_differently_share_one_recovery_report(monkeypatch):
     assert out.status == "scored" and out.survival["recovery"]["leech"]["life"]["amount_per_hit"] > 0
     before = before.score(two_bows(hands=HANDS), profile())
     assert (out.dps, out.rate) == (before.dps, before.rate)
+
+
+def test_a_vampiric_timer_counts_the_uses_of_both_hands(monkeypatch):
+    from test_chayula_engine import HANDS, two_bows
+    from test_client_score import profile
+    engine, costs = attack_engine()
+    s = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, sustain=SNAP)
+    plain, seen, real = s.raw_stats, [], sustain.vampiric_share
+    monkeypatch.setattr(s, "raw_stats", lambda b: plain(b) + [("item:Weapon 2:M", "local_weapon_implicit_strikes_are_vampirically_boosted_once_every_x_ms", 1000)])
+    monkeypatch.setattr(s.replay, "skill_tags", lambda skill: ("Attack", "Strike"))
+    monkeypatch.setattr(sustain, "vampiric_share", lambda *a: seen.append((a[2], real(*a))) or seen[-1][1])
+    out = s.score(two_bows(hands=HANDS, enemy_level=30), profile())
+    assert out.status == "scored", out.reasons
+    # the timer is the character's: the same share for each hand, of the uses of both, and at most one boost per second in all
+    rate, cycle = float(out.rate), seen[-2:]  # the calls before are those of each hand alone
+    assert 1 < rate and cycle == [(pytest.approx(rate), 1 / math.ceil(rate))] * 2 and cycle[0][0] * cycle[0][1] <= 1 and out.survival["recovery"]["leech"]["life"]["amount_per_hit"] > 0
 
 
 def test_a_declared_flask_scenario_keeps_its_kill_rate_in_the_averaged_survival(monkeypatch):
