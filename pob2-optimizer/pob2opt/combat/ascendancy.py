@@ -271,11 +271,14 @@ class PoolOrder:
         """`incoming.survival` of pools without an order, with this one."""
         pools = self.counted(pools, hit, rules)
         s = incoming.survival(pools, hit, window_s, rules=rules)
+        return self.delayed(s, pools.life / (pools.life + pools.energy_shield), window_s)
+
+    def delayed(self, s, life, window_s):
+        """The `Survival` s with the damage taken later and the loss of Life spread. life: the share of the pools that is Life."""
         time = s.time_to_death
         if self.after:
             time = later(time / (self.now + self.after), self.after / (self.now + self.after), LATER_S, False)
-        if self.spread:
-            life = pools.life / (pools.life + pools.energy_shield)  # only the loss of Life is spread, not that of Energy Shield
+        if self.spread:  # only the loss of Life is spread, not that of Energy Shield
             time = time * (1 - life) + later(time * life, self.spread, LATER_S, True) if time != math.inf else time
         if time == s.time_to_death:
             return s
@@ -639,17 +642,26 @@ class Plan:
                 self.assume("jade", "at its maximum: one stack a second, not lost to a hit")
             fields["reduction"] = min(getattr(pools, "reduction", 0) + self.total(JADE) * stacks, 100)
         out = _ruled(pools, **fields) if fields else pools
-        more = self._taken(out, hit)
+        more = self._taken(out, hit, d["applied"])
         if more:
             taken = dict(getattr(out, "taken", ()))
             out = _ruled(out, taken=tuple((k, taken.get(k, 1) * more.get(k, 1)) for k in incoming.TYPES if k in taken or k in more))
         return out if order is None else _ruled(out, order=order)
 
-    def _taken(self, pools, hit):
+    def elemental_taken(self, applied):
+        """The percent of ELEMENTAL_TAKEN this plan applies: that of the sources whose row the opt-in defence stats (#316) did not read."""
+        if not self.has(ELEMENTAL_TAKEN):
+            return 0
+        self.total(ELEMENTAL_TAKEN)
+        read = {(src, name) for src, name, _, _ in applied}
+        return sum(v for src, v in self.raw[ELEMENTAL_TAKEN]
+                   if not any((src, name) in read for name in self.names.get((src, ELEMENTAL_TAKEN), ())))
+
+    def _taken(self, pools, hit, applied):
         """{damage type: factor} of the damage taken rules."""
         out = {}
-        if self.has(ELEMENTAL_TAKEN):
-            out = {e: 1 + self.total(ELEMENTAL_TAKEN) / 100 for e in ELEMENTS}
+        if self.elemental_taken(applied):
+            out = {e: 1 + self.elemental_taken(applied) / 100 for e in ELEMENTS}
         if self.has(ADAPT) and self.has(ADAPT_GAIN) and self.has(ADAPT_MAX):
             raw = incoming.converted(pools, dict(hit.damage))
             kind = max(ELEMENTS, key=lambda e: raw.get(e, 0))

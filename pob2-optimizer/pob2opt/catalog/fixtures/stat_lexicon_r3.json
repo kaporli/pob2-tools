@@ -1,6 +1,26 @@
 {
   "doc": "Lexicon version 2 (coverage round 3). Subjects are client wording phrases, tags as in stat_lexicon.json. stat_rows lists the rows of a stat id whose client text equals `text` or `texts` (all shown variants, in order; the sentence has no shape the grammar reads). `sha256` replaces the text by the hash of the shown variants joined by newlines.",
   "subjects": {
+    "fire and lightning resistances": [
+      [
+        "FireResist",
+        []
+      ],
+      [
+        "LightningResist",
+        []
+      ]
+    ],
+    "cold and lightning resistances": [
+      [
+        "ColdResist",
+        []
+      ],
+      [
+        "LightningResist",
+        []
+      ]
+    ],
     "melee attack speed": [
       [
         "Speed",

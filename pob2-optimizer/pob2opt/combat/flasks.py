@@ -498,11 +498,12 @@ def apply_defences(d, rep, active=True, max_resist=None, block_max=None, referen
     return replace(d, **changes)
 
 
-def survives(pools, hit, rules, window_s, life_per_s=0.0, mana_per_s=0.0):
+def survives(pools, hit, rules, window_s, life_per_s=0.0, mana_per_s=0.0, life_floor=None):
     """The hits-to-die search of `incoming.survival` as a timeline with recovery: a hit every 1 / (hit rate x (1 - evade chance)) seconds
     (the first after one interval), each taking its `taken_per_hit` damage after block and deflection, the pools refilling by the declared
     Life and Mana per second between hits (capped at the pool; Mana only for a pool that takes damage first). Returns {"survives",
-    "died_at_s", "life_left"}. With no recovery it gives the same answer as `incoming.survival`."""
+    "died_at_s", "life_left"}. With no recovery it gives the same answer as `incoming.survival`.
+    life_floor: as in `leech.survives`."""
     from . import incoming
     inc = incoming.taken_per_hit(pools, hit, rules=rules)
     taken = {k: v * inc.damage_chance / 100 for k, v in inc.taken.items()}
@@ -517,7 +518,8 @@ def survives(pools, hit, rules, window_s, life_per_s=0.0, mana_per_s=0.0):
         t += dt
         if t >= window_s:
             return {"survives": True, "died_at_s": None, "life_left": life}
-        life = min(pools.life, life + life_per_s * dt)
+        low = -math.inf if life_floor is None else min(life, life_floor)
+        life = min(pools.life, max(life + life_per_s * dt, low))
         if mana is not None:
             mana[0] = min(pools.mana, mana[0] + mana_per_s * dt)
         life, es, _ = incoming._reduce(life, es, dict(taken), mana)
