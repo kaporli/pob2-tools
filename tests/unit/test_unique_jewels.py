@@ -2,9 +2,13 @@
 claims. Synthetic tables only; the client run is scripts/check_unique_jewels.py (docs/evidence/UNIQUE-JEWELS/README.md)."""
 import base64
 import copy
+import importlib
+import inspect
+import pkgutil
 import struct
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -13,6 +17,7 @@ from hand_stat_text import stat_text  # noqa: E402
 from test_client_score import bare, build  # noqa: E402
 from test_jewels import PLAIN, SINISTER, SOCKET_A, SOCKET_B, jewel, scorer, snapshot as jewel_snapshot  # noqa: E402
 
+from pob2opt import evaluation  # noqa: E402
 from pob2opt.catalog import jewels, unique_jewels as catalog  # noqa: E402
 from pob2opt.catalog.passive_tree import TreeIndex  # noqa: E402
 from pob2opt.catalog.passives import PassiveIndex  # noqa: E402
@@ -36,6 +41,7 @@ STAT_ROWS = {
     "UStart": [("local_jewel_can_allocate_passives_from_dex_start", 1, 1)], "UVoices": [(uj.VOICES, 1, 2)],
     "UStack": [("elemental_damage_+%_per_stackable_unique_jewel", 1, 20), (uj.STACKS, 1, 1)],
     "UTime": [(uj.CONQUERED, 1, 2), (uj.SEED, 1, 9), (uj.CONQUEROR, 1, 2), (uj.REVISION, 1, 1), (uj.HIDDEN_SEED, 0, 0)],
+    "ULight": [("local_unique_jewel_one_additional_maximum_lightning_damage_per_X_dex", 1, 50), (uj.LIGHTNING, 1, 9)],
     "UGrant": [(GRANT, 1, 9)], "UExtra": [(EXTRA, 1, 9)], "UFire": [("local_unique_jewel_damage_increases_applies_to_fire_damage", 1, 1)],
     "USkill": [(uj.SKILL, 0, 0), (uj.SKILL_LEVEL, 1, 3)],
     "UNotable": [(uj.NOTABLES[0], NOTABLE, NOTABLE)], "UAdorned": [(uj.ADORNED["Magic"], 1, 100)],
@@ -233,6 +239,18 @@ def test_rare_jewels_take_the_time_lost_bases_of_one_attribute():
         assert refused(*tags) == ["x: not a regular drop base"]
 
 
+def test_two_swaps_of_one_attribute_take_it_twice():
+    """The client keeps one change per passive and adds each jewel's, worked out from the passive's own stats (0x22be720, 0x22c5580)."""
+    held = [unique(RADIUS, ("USwap", 1), node=n) for n in (SOCKET_A, SOCKET_B)]
+    near = {"sockets": {str(n): [[9.0, SMALL2]] for n in (SOCKET_A, SOCKET_B)}, "keystones": {}}
+    assert after(apply(*held, nodes=(SMALL2,), idx=index(distances=near)), SMALL2) == {"base_strength": -21, "base_dexterity": 42}
+
+
+def test_the_lightning_of_dexterity_counts_the_jewels_own_twice():
+    out = apply(unique(RADIUS, ("USwap", 1), ("ULight", [10, 3])), nodes=(SMALL2,))
+    assert after(out, SOCKET_A)[uj.LIGHTNING] == 3 + 3 + 21 // 10  # 0x22c8385
+
+
 def test_attributes_swap_and_a_stat_of_both_doubles():
     assert uj._swap("base_strength", "Str", "Dex") == ("base_dexterity", 1)
     assert uj._swap("base_strength_and_dexterity", "Str", "Dex") == ("base_dexterity", 2)
@@ -397,11 +415,55 @@ def test_opt_in_scores_a_unique_jewel_the_default_refuses():
     assert old.status == "scored" and sc.score(ordinary, bare()).dps == old.dps  # the same number as the jewel's own rows
 
 
-def test_a_refused_jewel_refuses_every_score():
+def takes_a_build(fn):
+    return inspect.isfunction(fn) and bool(set(uj.BUILD) & set(inspect.signature(fn).parameters))
+
+
+METHODS = sorted(n for n, f in vars(cs.ClientScorer).items() if inspect.isfunction(f) and (n.startswith("score") or not n.startswith("_") and takes_a_build(f)))
+
+
+@pytest.mark.parametrize("opt_in", (True, False))
+@pytest.mark.parametrize("name", METHODS)
+def test_a_refused_jewel_refuses_every_score(name, opt_in):
     sc = scorer()
-    sc.unique_jewels = index()
-    out = sc.score(build(nodes=(SOCKET_A,), jewels=(unique(("UEffect", 500)),)), bare())
-    assert out.status == "refused" and "outside 0..100" in out.reasons[0]
+    sc.unique_jewels = index() if opt_in else None
+    b = build(nodes=(SOCKET_A,), jewels=(unique(("UEffect", 500)),))
+    more = [bare() if n == "enemy" else None for n, p in list(inspect.signature(getattr(cs.ClientScorer, name)).parameters.items())[2:]
+            if p.default is p.empty and p.kind is not p.VAR_KEYWORD]
+    try:
+        out = getattr(sc, name)(b, *more)
+    except ValueError as exc:
+        assert str(exc).startswith("jewel refused: ")
+    else:
+        assert out.status == "refused"  # some name a missing snapshot first
+        assert name != "score" or "jewel refused: " in out.reasons[0]
+
+
+def test_a_score_that_forgets_the_refusal_still_refuses():
+    class Careless:
+        def score_new(self, enemy, *, build):
+            return SimpleNamespace(status="scored", dps=1)
+
+        def score_uptime(self, build):
+            return SimpleNamespace(weighted_dps=None)
+    sc = uj.install(Careless)()
+    base = scorer()
+    sc.unique_jewels, sc.replay, sc.passives, sc.rule = index(), base.replay, base.passives, "r"
+    bad, good = (build(nodes=(SOCKET_A,), jewels=(unique(("UEffect", v)),)) for v in (500, 5))
+    with pytest.raises(ValueError, match="outside 0..100"):
+        sc.score_new(bare(), build=bad)
+    assert sc.score_new(bare(), build=good).dps == 1 and sc.score_uptime(bad).weighted_dps is None
+
+
+def test_every_score_function_reads_the_build_through_the_fold():
+    """A score of `evaluation` is a method of the scorer, or folds the jewels itself."""
+    found = set()
+    for m in pkgutil.iter_modules(evaluation.__path__):
+        module = importlib.import_module(f"{evaluation.__name__}.{m.name}")
+        found |= {(n, f) for n, f in vars(module).items() if n.startswith("score_") and takes_a_build(f) and f.__module__ == module.__name__}
+    own = {n for n, f in found if getattr(f, "folds_jewels", False)}
+    assert own == {"score_trigger", "score_triggered", "score_empowered", "score_impale"}
+    assert {n for n, _ in found} - own <= set(METHODS)
 
 
 # ---------------------------------------------------------------- the coverage claims
@@ -428,6 +490,8 @@ def test_claims():
     odd = uj.claims(tables, [{"id": "odd", "domain": "jewel", "kind": "unique", "stats": list(odd)}], seen, lambda s: ("modeled", "r", ""))
     assert [v[0] for v in odd.values()] == ["partial", "partial", "modeled_declared"]  # no build, or not all of the kind
     assert [kind["time", s] for s in mods[3]["stats"]] == ["partial", "missing", "missing", "missing"]
+    mixed = [{"id": "m", "domain": "jewel", "kind": "unique", "stats": [mods[0]["stats"][0], mods[4]["stats"][0], uj.BASE_RADIUS]}]
+    assert [v[0] for v in uj.claims(tables, mixed, seen, status).values()] == ["modeled", "missing", "partial"]  # a radius follows its worst stat
     never = [{"id": "JewelRadiusNotableEffect", "domain": "jewel", "kind": "suffix", "stats": [uj.EFFECT_KIND["small"]]}]
     assert [v[0] for v in uj.claims(tables, never, seen, status).values()] == ["partial"]
     assert kind["ring", uj.NOTABLES[0]] == "modeled" and ("ring", "plain") not in got and not any(m == "belt" for m, _ in got)

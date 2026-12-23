@@ -15,6 +15,7 @@ from fractions import Fraction
 
 from ..combat import ailments as ailments_module, elemental as elemental_module, incoming, skill_timing_mods as timing_mods
 from ..combat import stun as stun_module, triggered as trd, uptime as up
+from ..combat.unique_jewels import folded
 from .client_score import Build, EnemyProfile
 
 ELEMENTS = ("fire", "lightning", "cold")
@@ -401,6 +402,7 @@ def _matching(snapshot, effect, support, source_types):
         raise ValueError(f"{effect}: {support} triggers the version that matches the supported skill")
 
 
+@folded
 def score_triggered(scorer, snapshot, source: Build, skills, enemy: EnemyProfile, scenario: TriggeredScenario) -> TriggeredScore:
     """snapshot: `catalog.triggered_effects`. source: the Build whose skill causes the events. skills: `TriggeredSkill`s."""
     probe = {}

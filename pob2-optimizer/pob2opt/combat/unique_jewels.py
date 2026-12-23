@@ -185,11 +185,12 @@ INSTEAD = {
 }
 # Per attribute from allocated or unallocated passives in radius: guard stat -> (attribute, allocated, rule, stat given).
 # "per X": attribute // value. "per 10": value * attribute // 10. "tens": value * (attribute // 10). RVA 0x22c82e8 to 0x22c8800.
+LIGHTNING = "attack_maximum_added_lightning_damage"
 PER_ATTRIBUTE = {
     "local_unique_jewel_chaos_damage_+%_per_10_int_in_radius": ("Int", True, "per 10", "chaos_damage_+%"),
     "local_unique_jewel_evasion_rating_+%_per_X_dex_in_radius": ("Dex", True, "per X", "evasion_rating_+%"),
     "local_unique_jewel_claw_physical_damage_+%_per_X_dex_in_radius": ("Dex", True, "per X", "physical_claw_damage_+%"),
-    "local_unique_jewel_one_additional_maximum_lightning_damage_per_X_dex": ("Dex", True, "per X", "attack_maximum_added_lightning_damage"),
+    "local_unique_jewel_one_additional_maximum_lightning_damage_per_X_dex": ("Dex", True, "per X", LIGHTNING),
     "local_unique_jewel_additional_life_per_X_int_in_radius": ("Int", True, "per X", "base_maximum_life"),
     "local_unique_jewel_totem_life_+X%_per_10_str_in_radius": ("Str", True, "tens", "totem_life_+%"),
     "local_unique_jewel_unarmed_damage_+%_per_X_dex_in_radius": ("Dex", True, "per X", "unarmed_melee_physical_damage_+%"),
@@ -301,7 +302,7 @@ def _change(node, kind, allocated, jewel, index):
         if stats.get(guard):
             moves += [(s, *_swap(s, frm, to)) for s in _ATTR if frm in _ATTR[s]]
     for src, dst, m in moves:
-        if own.get(src):
+        if own.get(src):  # of the passive's own stats: a second jewel with the same change takes them again and leaves a negative one
             node.add(src, -own[src])
             node.add(dst, own[src] * m)
     for guard, rows in ALSO.items():
@@ -401,6 +402,9 @@ def _count(jewel, final, allocated, kinds, fixed):
     total = {True: dict.fromkeys(("Str", "Dex", "Int"), 0), False: dict.fromkeys(("Str", "Dex", "Int"), 0)}
     out, stats = {}, jewel["stats"]
     give = lambda s, v: out.__setitem__(s, out.get(s, 0) + v)
+    for s, v in stats.items():
+        if s not in READ:
+            give(s, jewel["scale"](s, v))
     for g in jewel["nodes"]:
         for s, v in final[g].items():
             for a in _ATTR.get(s, ()):
@@ -411,6 +415,8 @@ def _count(jewel, final, allocated, kinds, fixed):
                     give(s, v)
     for guard, (attr, mine, rule, stat) in PER_ATTRIBUTE.items():
         x, n = stats.get(guard, 0), total[mine][attr]
+        if x and stat == LIGHTNING:
+            give(stat, out.get(stat, 0))  # the client adds what the jewel holds of the stat a second time (RVA 0x22c8385)
         if x:
             give(stat, _trunc(n, x) if rule == "per X" else _trunc(n * x, 10) if rule == "per 10" else x * _trunc(n, 10))
     for guard, (attrs, stat) in THRESHOLDS.items():
@@ -616,9 +622,6 @@ def apply(index, base_index, passives, build, options=None):
     starts, stacks = [], sum(j["stats"].get(STACKS, 0) for j in jewels)
     for j in jewels:
         given, total = _count(j, final, allocated, index.kinds, index.fixed)
-        for s, v in j["stats"].items():
-            if s not in READ and j["scale"](s, v):
-                given[s] = given.get(s, 0) + j["scale"](s, v)
         for s in NOTABLES:
             g = j["stats"].get(s, 0)
             if g and (g not in passives or index.kinds.get(g, "notable") != "notable"):
@@ -693,7 +696,7 @@ def view(scorer, build):
     from . import modifiers
     base_index = scorer.replay.jewel_index
     out = copy.copy(scorer)
-    out.unique_jewels, out.rule = None, scorer.rule + SUFFIX
+    out.unique_jewels, out.rule, out.jewel_refusal = None, scorer.rule + SUFFIX, ""
     try:
         options = modifiers.options_of(scorer.passives, build.class_name, build.ascendancy)
         index, build, out.jewel_report = apply(scorer.unique_jewels, base_index, scorer.passives, build, options)
@@ -706,18 +709,62 @@ def view(scorer, build):
     return out, build
 
 
-def install(cls):
-    """Every public method of the scorer that takes a build reads it through `view` when the scorer has the snapshot and the
-    build has jewels. Without either nothing changes."""
-    for name, method in list(vars(cls).items()):
-        if name.startswith("_") or not inspect.isfunction(method) or list(inspect.signature(method).parameters)[1:2] != ["build"]:
-            continue
+def _refused(out):
+    """Whether a score is a refusal, by its own status, else (an uptime score) by having no number."""
+    status = getattr(out, "status", None)
+    return status == "refused" if status is not None else getattr(out, "weighted_dps", 0) is None
 
-        def wrapped(self, build, *args, _method=method, **kwargs):
-            if self.unique_jewels is not None and getattr(build, "jewels", ()):
-                self, build = view(self, build)
-            return _method(self, build, *args, **kwargs)
-        setattr(cls, name, wraps(method)(wrapped))
+
+def folded(fn):
+    """`fn(scorer, ..., build or source, ...)` reading the build through `view`. A jewel the build cannot hold refuses the build: a result
+    that is not a refusal itself, or an error, becomes a ValueError with the jewel's reason, whatever `fn` does. Without the snapshot the
+    jewels are checked by the rules of the default jewel model."""
+    signature = inspect.signature(fn)
+    first, name = next(iter(signature.parameters)), next(n for n in signature.parameters if n in BUILD)
+
+    @wraps(fn)
+    def wrapped(*args, **kwargs):
+        call = signature.bind(*args, **kwargs)
+        scorer, build = call.arguments[first], call.arguments[name]
+        if not getattr(build, "jewels", ()):
+            return fn(*args, **kwargs)
+        if getattr(scorer, "unique_jewels", None) is None:
+            why = _plain_refusal(scorer, build)
+        else:
+            call.arguments[first], call.arguments[name] = scorer, _ = view(scorer, build)
+            why = scorer.jewel_refusal
+        if not why:
+            return fn(*call.args, **call.kwargs)
+        try:
+            out = fn(*call.args, **call.kwargs)
+        except Exception:  # what a method makes of a refused build is not the reason
+            raise ValueError(why) from None
+        if not _refused(out):
+            raise ValueError(why)
+        return out
+    wrapped.folds_jewels = True
+    return wrapped
+
+
+BUILD = ("build", "source")  # the parameter of a score that is the build
+
+
+def _plain_refusal(scorer, build):
+    index = getattr(getattr(scorer, "replay", None), "jewel_index", None)
+    if index is None:
+        return ""
+    try:
+        jewel_catalog.resolve(tuple(build.jewels), index, scorer.passives, build.nodes)
+    except ValueError as exc:
+        return str(exc)
+    return ""
+
+
+def install(cls):
+    """Every public method of the scorer that takes a build is `folded`. A build without jewels goes straight through."""
+    for name, method in list(vars(cls).items()):
+        if not name.startswith("_") and inspect.isfunction(method) and set(BUILD) & set(inspect.signature(method).parameters):
+            setattr(cls, name, folded(method))
     return cls
 
 
@@ -821,13 +868,18 @@ def claims(tables, mods, node_stats, status):
         got = {s: one(m["id"], s) for s in m["stats"]}
         if unique:
             got = {s: c or on_passive(s) for s, c in got.items()}
-        best = lambda stats: max((got[s] for s in stats if got[s]), key=lambda c: _RANK.index(c[0]), default=None)
+        def worst(stats):
+            """The worst claim of the stats, but partial while one of them is scored."""
+            held = sorted((got[s] for s in stats if got[s]), key=lambda c: _RANK.index(c[0]))
+            if not held or held[0][0] not in ("missing", "conditional") or not held[-1][0].startswith("modeled"):
+                return held[0] if held else None
+            return "partial", held[-1][1], held[0][2]
         if STACKS in got:  # counted for the per Grand Spectrum stat it comes with
-            c = best(s for s in got if s.endswith("_per_stackable_unique_jewel"))
+            c = worst(s for s in got if s.endswith("_per_stackable_unique_jewel"))
             got[STACKS] = (c[0], READER, c[2] and "the stat it counts for: " + c[2]) if c else ("missing", "", "nothing counts it")
         if BASE_RADIUS in got:  # the radius of the mod's own radius stats; on its own the radius of the jewel's other mods
             others = [s for s in got if s != BASE_RADIUS]
-            c = best(s for s in others if s in known) if others else ("modeled", READER, "")
+            c = worst(s for s in others if s in known and s not in _NEVER) if others else ("modeled", READER, "")
             got[BASE_RADIUS] = ((c[0], READER if c[0] != "missing" else "", c[2] and "the stat it is the radius of: " + c[2]) if c
                                 else ("missing", "", "the stat it is the radius of is not read"))
         if m["id"] in _NO_EFFECT:
