@@ -629,7 +629,7 @@ class ClientScorer:
         from . import hit_taken_score
         return hit_taken_score.score_hit_taken(self, build, enemy)
 
-    support_effects = None  # #379 (opt-in): the catalog.support_effects/1 snapshot, set by `from_client` for a "support_effects" hash
+    support_effects = None  # #379 (opt-in): the catalog.support_effects/2 snapshot, set by `from_client` for a "support_effects" hash
 
     def score_supported(self, build: Build, enemy: EnemyProfile, scenario):
         """The score of `build` with every stat of its supports that a model reads (#379, opt-in; needs the support effects snapshot).
@@ -2113,6 +2113,8 @@ class ClientScorer:
         # cooldown (scaled by recovery) holds the next one back. Stored uses only add an opening burst, serial recharge keeps one
         # use per cooldown, so the period is the longer of the two.
         rate = Fraction(10 ** 6, max(bound.duration_us, bound.cooldown_us))
+        if build.support_effects is not None:  # #379 (opt-in): the pauses a support makes the player take
+            rate *= build.support_effects.pace
         resistances = tuple((_RESIST[n].lower(), r["capped"]) for n, r in d["resistances"].items() if r["capped"])
         flags = d.get("keystones", {}).get("flags", ())
         # Mind Over Matter (#280, engine model choice): all damage left after energy shield is taken from Mana before Life.

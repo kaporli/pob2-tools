@@ -11,9 +11,9 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | non_scoring | server_side | Units |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 43.57% | 12577 | 1001 | 4148 | 139 | 23 | 46 | 2 | 10100 | 770 | 61 | 28867 |
+| overall (pooled) | 43.57% | 12577 | 1003 | 4175 | 139 | 23 | 46 | 1 | 10072 | 770 | 61 | 28867 |
 | skills | 14.42% | 1094 | 180 | 754 | 0 | 0 | 0 | 0 | 5046 | 507 | 4 | 7585 |
-| supports | 25.13% | 389 | 37 | 191 | 0 | 23 | 46 | 2 | 854 | 6 | 0 | 1548 |
+| supports | 25.13% | 389 | 39 | 218 | 0 | 23 | 46 | 1 | 826 | 6 | 0 | 1548 |
 | mods | 55.28% | 7307 | 159 | 2127 | 78 | 0 | 0 | 0 | 3233 | 256 | 57 | 13217 |
 | passives | 58.11% | 3787 | 625 | 1076 | 61 | 0 | 0 | 0 | 967 | 1 | 0 | 6517 |
 | balanced (mean of the four) | 38.24% | | | | | | | | | | | |
@@ -26,7 +26,7 @@ Discovered (modeled, non_scoring or server_side): 46.45%, 13408 of 28867 units. 
 | Category | Modeled | Partial | Missing | Total |
 |---|---|---|---|---|
 | skills | 3 | 442 | 274 | 719 |
-| supports | 122 | 256 | 407 | 785 |
+| supports | 122 | 263 | 400 | 785 |
 
 ## Groups
 

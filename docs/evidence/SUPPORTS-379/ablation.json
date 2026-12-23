@@ -1,18 +1,15 @@
 {
- "pairs": 265,
+ "pairs": 294,
  "refused_supports": {
-  "HasUsageCondition": 11,
-  "Triggered": 25,
-  "Triggered, a weapon class restriction": 1,
+  "HasUsageCondition": 8,
+  "Triggered": 26,
   "UsedByProxy": 2,
-  "UsedByProxy, UsedByTotem, skill_disabled_unless_cloned": 5,
-  "UsedByProxy, UsedByTotem, skill_disabled_unless_cloned, a weapon class restriction": 1,
-  "UsedByProxy, skill_disabled_unless_cloned": 2,
-  "UsedByProxy, skill_disabled_unless_cloned, a weapon class restriction": 3,
-  "a weapon class restriction": 5,
+  "UsedByProxy, UsedByTotem, skill_disabled_unless_cloned": 6,
+  "UsedByProxy, skill_disabled_unless_cloned": 5,
   "not scored: the Darkness each use needs": 1,
   "not scored: the Daze it puts on the player": 1,
   "not scored: the Glory each use needs": 2,
+  "not scored: the Monster Power it costs": 1,
   "not scored: the Rage critical hits lose": 1,
   "not scored: the Runic Ward or Energy Shield it costs": 6,
   "not scored: the Shock it puts on the player": 1,
@@ -30,10 +27,78 @@
   "not scored: the life it costs": 6,
   "not scored: the life, Energy Shield and mana each use loses": 1,
   "not scored: what it consumes on the target no longer holds": 7,
-  "skill_unusable": 1,
-  "skill_unusable, a weapon class restriction": 2
+  "skill_unusable": 3
  },
  "rows": {
+  "FistOfWarSupportPlayer": {
+   "ancestral_slam_interval_duration": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ClawRakePlayer"
+   },
+   "support_ancestral_slam_big_hit_max_count": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ClawRakePlayer"
+   }
+  },
+  "FistOfWarSupportPlayerThree": {
+   "ancestral_slam_interval_duration": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ClawRakePlayer"
+   },
+   "double_ancestral_boost_effect": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ClawRakePlayer"
+   },
+   "support_ancestral_slam_big_hit_max_count": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ClawRakePlayer"
+   }
+  },
+  "FistOfWarSupportPlayerTwo": {
+   "ancestral_slam_interval_duration": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ClawRakePlayer"
+   },
+   "support_ancestral_slam_big_hit_max_count": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ClawRakePlayer"
+   }
+  },
   "RuthlessSupportPlayer": {
    "support_ruthless_big_hit_max_count": {
     "change": "no limit",
@@ -199,6 +264,69 @@
     ],
     "claim": "modeled",
     "skill": "ClawRakePlayer"
+   }
+  },
+  "SupportAncestralCallPlayer": {
+   "ancestral_call_spirit_strike_interval_ms": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "Melee2HSwordPlayer"
+   },
+   "support_ancestral_call_strike_is_ancestral_boosted": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "Melee2HSwordPlayer"
+   }
+  },
+  "SupportAncestralCallPlayerThree": {
+   "strikes_are_ancestrally_boosted": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "Melee2HSwordPlayer"
+   }
+  },
+  "SupportAncestralCallPlayerTwo": {
+   "ancestral_call_spirit_strike_interval_ms": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "Melee2HSwordPlayer"
+   },
+   "support_ancestral_call_strike_is_ancestral_boosted": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "Melee2HSwordPlayer"
+   }
+  },
+  "SupportAncestralInfernoPlayer": {
+   "support_infernal_ancestors_spells_have_ancestral_boost_when_cast_interval_ms": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
    }
   },
   "SupportArakaalisLustPlayer": {
@@ -799,6 +927,36 @@
     "skill": "EscapeShotPlayer"
    }
   },
+  "SupportDauntlessPlayer": {
+   "skill_cannot_be_used_unless_stationary_for_X_ms": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   },
+   "support_unmoving_damage_+%_final_per_250_ms_stationary": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "modeled_declared",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_unmoving_damage_multiplier_cap": {
+    "change": "halved",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "modeled_declared",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
   "SupportDazzlePlayer": {
    "cannot_daze": {
     "change": "left out",
@@ -1358,6 +1516,19 @@
     ],
     "claim": "partial",
     "skill": "AbyssalLivingBomb"
+   }
+  },
+  "SupportHitAndRunPlayer": {
+   "skill_unusable_until_moved_X_distance": {
+    "change": "zero",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "partial",
+    "skill": "EscapeShotPlayer"
    }
   },
   "SupportHourglassPlayer": {
@@ -2445,6 +2616,129 @@
     "skill": "FlameWallPlayer"
    }
   },
+  "SupportSpectralStaggershotPlayer": {
+   "skill_has_spectral_arrows": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "modeled",
+    "skill": "GasArrowPlayer"
+   },
+   "support_spectral_arrows_base_duration_ms": {
+    "change": "zero",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "modeled",
+    "skill": "GasArrowPlayer"
+   },
+   "support_spectral_arrows_delay_between_projectiles_ms": {
+    "change": "zero",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "modeled",
+    "skill": "GasArrowPlayer"
+   },
+   "support_spectral_arrows_maximum_spectral_arrows": {
+    "change": "halved",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "modeled",
+    "skill": "GasArrowPlayer"
+   }
+  },
+  "SupportSpectralTwinshotPlayer": {
+   "skill_has_spectral_arrows": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "modeled",
+    "skill": "GasArrowPlayer"
+   },
+   "support_spectral_arrows_base_duration_ms": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   },
+   "support_spectral_arrows_delay_between_projectiles_ms": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   },
+   "support_spectral_arrows_maximum_spectral_arrows": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportSpectralVolleyPlayer": {
+   "skill_has_spectral_arrows": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "modeled",
+    "skill": "GasArrowPlayer"
+   },
+   "support_spectral_arrows_base_duration_ms": {
+    "change": "zero",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "modeled",
+    "skill": "GasArrowPlayer"
+   },
+   "support_spectral_arrows_delay_between_projectiles_ms": {
+    "change": "zero",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "modeled",
+    "skill": "GasArrowPlayer"
+   },
+   "support_spectral_arrows_maximum_spectral_arrows": {
+    "change": "halved",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "modeled",
+    "skill": "GasArrowPlayer"
+   }
+  },
   "SupportSpellEchoPlayer": {
    "support_spell_echo_number_of_echo_cascades": {
     "change": "left out",
@@ -2984,5 +3278,5 @@
    }
   }
  },
- "snapshot": "9b58aa01acac6d51048b3b692c184e35198fabbe0e4514f311923b967bd5f9f3"
+ "snapshot": "0c6b1b5919380441b52890089cff6d7507fe822dcfb374d2ccfbe4be85062080"
 }
