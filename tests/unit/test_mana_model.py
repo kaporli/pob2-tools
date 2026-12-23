@@ -211,3 +211,16 @@ def test_mind_over_matter_raises_survival_and_reports_the_halved_regeneration(mo
     assert got.survival["ehp"] > plain.survival["ehp"] and got.survival["mana"]["mind_over_matter"] is True
     assert got.survival["mana"]["mana"] == 500 and got.survival["mana"]["recovery_more"] == 0.5
     assert got.survival["mana"]["regeneration"] == 10.0  # 500 x 4% x 0.5
+
+
+def test_eldritch_battery_reaches_the_cost_doubled_once(monkeypatch):
+    from pob2opt.combat.damage_replay import DamageReplay
+    engine, costs = TS.attack_engine()
+    on = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, mana=True)
+    more = [("declared", "base_mana_cost_-%", -10)]
+    monkeypatch.setattr(on, "raw_stats", lambda build: more)
+    paid = on.score(TS.build(), TS.profile()).survival["mana"]["cost_per_use"]
+    base = next(b for b in range(1, 200) if b + b // 10 == paid)  # 10% more, truncated
+    monkeypatch.setattr(DamageReplay, "_cost_keystone", lambda self, ks, applied, unapplied, pays: (2, tuple(applied), tuple(unapplied)))
+    with_flags(monkeypatch, ("mana_cost_doubled",))
+    assert on.score(TS.build(), TS.profile()).survival["mana"]["cost_per_use"] == 2 * (base + base // 10)

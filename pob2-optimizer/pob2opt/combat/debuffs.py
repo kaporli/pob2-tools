@@ -8,12 +8,12 @@ from __future__ import annotations
 
 import itertools
 import math
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
 from fractions import Fraction
 
 from ..catalog.debuffs import CONDITION, CONSUMES, VOCAB
 from . import uptime
-from .mitigation import for_hit, mitigate
+from .mitigation import for_hit, mitigate, penetrated
 from .round3 import PenEnemy
 
 SUFFIX = "+debuffs"
@@ -64,13 +64,27 @@ class Scenario:
             raise ValueError(f"unknown condition: the model reads {CONDITIONS}")
 
 
+def _added(a, b):
+    out = dict(a)
+    for k, v in b:
+        out[k] = out.get(k, 0) + v
+    return tuple(sorted(out.items()))
+
+
+def _union(a, b):
+    return tuple(sorted({*a, *b}))
+
+
 @dataclass(frozen=True)
 class DebuffedEnemy(PenEnemy):
     """An enemy in one joint state of the debuffs. armour_steps: the armour values its hits meet, equally likely (the fill of an Armour Break);
     reduction: additional physical damage reduction in percent (Crushed: negative); type_taken: ((type, percent), ...) increased damage taken;
     resist_as: ((type, percent), ...) the resistance the hit uses instead of the enemy's own; unpenetrated: the types of a treated or ignored
     resistance, which penetration does not lower further (0x2806430); negated: the types whose final resistance (after exposure, the floor
-    and the maximum) counts negated."""
+    and the maximum) counts negated.
+    The rest is the opt-in conversion model's (#376). ignore_positive: types ignored only above 0; crit_ignore, crit_ignore_positive: the
+    same for the critical part of the hit; no_pen: types the hit can neither penetrate nor ignore, a treated resistance still counts;
+    negate_pct: percent chance that the hit counts all three elemental resistances negated, None when the joint state already says it."""
 
     armour_steps: tuple = ()
     reduction: Fraction = Fraction(0)
@@ -78,6 +92,42 @@ class DebuffedEnemy(PenEnemy):
     resist_as: tuple = ()
     unpenetrated: tuple = ()
     negated: tuple = ()
+    ignore_positive: tuple = ()
+    crit_ignore: tuple = ()
+    crit_ignore_positive: tuple = ()
+    no_pen: tuple = ()
+    negate_pct: Fraction | None = Fraction(0)
+
+    def _bare(self, **changes):
+        """A plain copy for the mitigation of one hit."""
+        return DebuffedEnemy(**{**{f.name: getattr(self, f.name) for f in fields(DebuffedEnemy)}, **changes})
+
+    def of_hit(self, crit):
+        """This enemy as the critical or the other part of the hit meets it."""
+        extra = self.crit_penetration if crit else self.plain_penetration
+        ignore, positive = (self.crit_ignore, self.crit_ignore_positive) if crit else ((), ())
+        if not (extra or ignore or positive):
+            return self
+        return self._bare(penetration=_added(self.penetration, extra), resist_as=_added(self.resist_as, tuple((t, 0) for t in ignore)),
+                          unpenetrated=_union(self.unpenetrated, ignore), ignore_positive=_union(self.ignore_positive, positive))
+
+    def negations(self):
+        """[(probability, enemy)] of the joint state of the elemental resistances: negated or not."""
+        p = Fraction(min(max(self.negate_pct or 0, 0), 100)) / 100
+        return [(q, self._bare(negate_pct=None, **more)) for q, more in ((1 - p, {}), (p, {"negated": _union(self.negated, ELEMENTS)})) if q]
+
+    def met(self, res, kind, rules):
+        """The resistance the hit meets, `res` being the enemy's after exposure, the floor and the maximum. The client's order (0x2806430,
+        chaos 0x2806fd0): treated, "cannot penetrate or ignore", ignored, penetrated."""
+        if kind in self.negated:  # the hit counts the final resistance negated, the maximum holds again
+            res = min(-res, rules.monster_max_resist)
+        treated = dict(self.resist_as).get(kind)
+        if kind in self.no_pen:
+            return treated or res
+        res = res if treated is None else treated
+        if kind in self.ignore_positive and treated is None:
+            res = min(res, 0)
+        return res if kind in self.unpenetrated else penetrated(res, kind, self, rules)
 
     def physical_reduction(self, amount, cap):
         """min(cap, additional + armour / (armour + 10 x damage)), averaged over the armour values. The cap comes last, as in the client
@@ -91,15 +141,17 @@ class DebuffedEnemy(PenEnemy):
         return total / len(steps)
 
     def with_hit(self, other):
-        """This enemy with the penetration and states a hit's own rows give (`round3.Taken.enemy`)."""
-        def add(a, b):
-            out = dict(a)
-            for k, v in b:
-                out[k] = out.get(k, 0) + v
-            return tuple(sorted(out.items()))
-        return replace(self, penetration=add(self.penetration, other.penetration), exposure=add(self.exposure, other.exposure),
-                       elemental_floor=min(self.elemental_floor, other.elemental_floor), crit_penetration=other.crit_penetration,
-                       plain_penetration=other.plain_penetration, taken_pct=self.taken_pct + other.taken_pct,
+        """This enemy with the penetration, resistance rules and states a hit's own rows give (`round3.Taken.enemy`,
+        `damage_matrix.Read.enemy`). `negate_pct` is not taken over: the caller decides the negation once."""
+        rules = {}
+        if isinstance(other, DebuffedEnemy):
+            rules = {k: _union(getattr(self, k), getattr(other, k))
+                     for k in ("unpenetrated", "ignore_positive", "crit_ignore", "crit_ignore_positive", "no_pen")}
+            rules["resist_as"] = _added(self.resist_as, other.resist_as)  # treated resistances add up, an ignored one is 0
+        return replace(self, penetration=_added(self.penetration, other.penetration), exposure=_added(self.exposure, other.exposure),
+                       elemental_floor=min(self.elemental_floor, other.elemental_floor),
+                       crit_penetration=_added(self.crit_penetration, other.crit_penetration),
+                       plain_penetration=_added(self.plain_penetration, other.plain_penetration), **rules, taken_pct=self.taken_pct + other.taken_pct,
                        physical_taken_pct=self.physical_taken_pct + other.physical_taken_pct,
                        chaos_taken_pct=self.chaos_taken_pct + other.chaos_taken_pct)
 
@@ -492,6 +544,8 @@ def used(inp, report):
 READER = "enemy debuff model (opt-in, score_debuffs)"
 ROUND3 = "combat/round3.py (penetration of the hit, opt-in round3)"
 TAKEN = "combat/defence_taken.py (damage taken, opt-in defence_stats)"
+# The stats with which a hit's own rows change the resistance it meets. A scorer with the conversion model (#376) reads them there.
+HIT_RULES = tuple(s for s, (role, _) in VOCAB.items() if role.startswith(("treat_", "ignore_", "negate_")))
 # Penetration rows of nodes and items: `round3.take` applies them to the hit.
 PENETRATION = ("base_reduce_enemy_fire_resistance_%", "base_reduce_enemy_cold_resistance_%", "base_reduce_enemy_lightning_resistance_%",
                "reduce_enemy_elemental_resistance_%", "reduce_enemy_chaos_resistance_with_weapons_%")

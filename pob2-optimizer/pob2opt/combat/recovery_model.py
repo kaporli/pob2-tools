@@ -115,7 +115,7 @@ def energy_shield_recharge(constants, energy_shield, rows, raw, conditions=froze
     sooner = float(_stat(raw, SOONER_STAT)) / 1000
     faster = float(_stat(raw, FASTER_STAT))
     delay = max(constants.es_recharge_delay_ms / 1000 - sooner, 0) / max(1 + faster / 100, 0.01)
-    return {"per_second": _round1(base * (1 + inc / 100) * more * (1 + rec / 100)), "delay_s": delay,
+    return {"per_second": _round1(base * (1 + (inc + rec) / 100) * more), "delay_s": delay,
             "base_per_second": base, "increase": inc, "recovery_increase": rec, "more": more, "sooner_s": sooner,
             "faster_percent": faster, "left_out": left1 + left2 + left3}
 
