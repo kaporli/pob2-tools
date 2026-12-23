@@ -244,6 +244,9 @@ class TimedReplay:
         pulses, wait = None if opened is None else opened.pulses(a.skill, request.level, request.lasts_ms), 0
         if pulses is not None:
             strikes, wait = pulses
+        elif opened is not None:  # a skill that is nothing but its delayed blast waits for the limit only when that is the longer time
+            wait = opened.blast_wait_us(a.skill, request.level, request.lasts_ms, tags)
+            wait = wait if wait > max(duration, cooldown) else 0
         if use is not None:
             duration = use.duration_us(duration)
         damage = damage * strikes

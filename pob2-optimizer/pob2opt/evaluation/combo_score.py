@@ -18,6 +18,18 @@ def steps_of(scorer, build):
     return steps if build.part in steps else ()
 
 
+def merged(scorer, scores):
+    """The fields of one `Score` over several stat sets of a skill: the rows any of them read, and the coverage of the worst."""
+    applied = tuple(sorted({tuple(a) for s in scores for a in s.applied}))
+    done = {a[:4] for a in applied}
+    coverage = min(s.coverage for s in scores)
+    ranked = coverage >= scorer.threshold
+    return {"applied": applied, "unapplied": tuple(sorted({tuple(u) for s in scores for u in s.unapplied if tuple(u[:4]) not in done})),
+            "refused": tuple(sorted({tuple(r) for s in scores for r in s.refused})),
+            "partial": tuple(sorted({(src, tuple(st)) for s in scores for src, st in s.partial})), "coverage": coverage, "ranked": ranked,
+            "reasons": () if ranked else (f"coverage {float(coverage):.4f} below threshold {float(scorer.threshold):.4f}",)}
+
+
 def score(scorer, build, enemy, steps, probe=None, hand=None, strikes=None):
     """The `Score` of one run through `steps`: damage per use and hit chance are the mean of the steps, the rate the uses per second of the
     chain, dps their product. probe holds what the weakest step found, with the rate and the crit chance of the chain, so a report that
@@ -48,18 +60,9 @@ def score(scorer, build, enemy, steps, probe=None, hand=None, strikes=None):
         crits = [Fraction(str(probes[p]["crit_pct"])) for p in steps]
         probe.update(probes[weak], rate=n / cycle, crit_pct=float(sum(crits) / n), steps=steps)
         probe["ailment_hit"] = (*probe["ailment_hit"][:4], n / cycle * probe["strikes"] * scorer._hits(build))
-    applied = tuple(sorted({tuple(a) for s in per.values() for a in s.applied}))
-    done = {a[:4] for a in applied}
-    unapplied = tuple(sorted({tuple(u) for s in per.values() for u in s.unapplied if tuple(u[:4]) not in done}))
-    refused = tuple(sorted({tuple(r) for s in per.values() for r in s.refused}))
-    partial = tuple(sorted({(src, tuple(st)) for s in per.values() for src, st in s.partial}))
-    coverage = min(s.coverage for s in per.values())
     damage = sum((s.damage for s in chain), Fraction(0)) / n
-    ranked = coverage >= scorer.threshold
-    reasons = () if ranked else (f"coverage {float(coverage):.4f} below threshold {float(scorer.threshold):.4f}",)
     hit = [s.hit_pct for s in chain]
     return scorer._finish(replace(
-        first, reasons=reasons, ranked=ranked, dps=damage * n / cycle, damage=damage, rate=n / cycle, coverage=coverage,
+        first, dps=damage * n / cycle, damage=damage, rate=n / cycle, **merged(scorer, list(per.values())),
         average_hit=sum((s.average_hit or 0 for s in chain), Fraction(0)) / n, hit_pct=round(sum(hit) / n) if None not in hit else None,
-        applied=applied, unapplied=unapplied, refused=refused, partial=partial,
         gaps={**(scorer._gaps(replace(build, part=steps[0])) or {}), "steps": list(steps)}, digest=""))

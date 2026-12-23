@@ -15,15 +15,15 @@ Frenzy Charges it needs. A skill counts as scored when any stat set scores with 
 
 ## Counts
 
-| | Total | Default | #410 | #422 | Now |
-|---|---|---|---|---|---|
-| Skills a player can get (non-support gem effects) | 895 | 149 | 161 | 155 | 180 |
-| Stat sets that score | | 196 | 221 | 156 | 191 |
-| Weapon bases | 456 | 191 | 244 | 298 | 298 |
-| of which spears | 37 | 0 | 33 | 33 | 33 |
-| of which one-handed swords | 27 | 1 | 21 | 21 | 21 |
-| of which crossbows | 38 | 0 | 0 | 23 | 23 |
-| of which Talismans | 31 | 0 | 0 | 31 | 31 |
+| | Total | Default | #410 | #422 | #432 | Now |
+|---|---|---|---|---|---|---|
+| Skills a player can get (non-support gem effects) | 895 | 149 | 161 | 155 | 180 | 180 |
+| Stat sets that score | | 196 | 221 | 156 | 191 | 195 |
+| Weapon bases | 456 | 191 | 244 | 298 | 298 | 298 |
+| of which spears | 37 | 0 | 33 | 33 | 33 | 33 |
+| of which one-handed swords | 27 | 1 | 21 | 21 | 21 | 21 |
+| of which crossbows | 38 | 0 | 0 | 23 | 23 | 23 |
+| of which Talismans | 31 | 0 | 0 | 31 | 31 | 31 |
 
 70 of the 965 effects are left out: the client marks every gem that holds them unused or as a playtest gem, no uncut gem makes one and nothing grants them (rule of
 `gem_reach_facts.py`, #373; `out` in the census). BladeNova, KnifeFlip, FlameSlice, BearLandslide, SpearWindVortex and ViridisWrath are among them.

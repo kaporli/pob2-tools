@@ -237,6 +237,7 @@ def skill_claims():
 
 MOVING_SKILLS = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "OPEN-SKILLS" / "moving.json"  # scripts/check_moving_skills.py
 OPEN_SKILLS = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "OPEN-SKILLS" / "census.json"  # scripts/refused_skills.py
+FUSED_SKILLS = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "FUSED-SKILLS" / "moving.json"  # scripts/check_fused_skills.py
 SKILL_KINDS = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "action-rules" / "real-score.json"
 MINION_SNAPSHOT = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "MINIONS" / "snapshot.json"
 MINION_FAMILY = "minions and companions"
@@ -341,6 +342,17 @@ def open_skill_claims():
     """{effect id: {stat: (status, reader, reason)}} of the skills' own stats the opt-in of #391 reads for the time and the needs of a use, from the recorded census."""
     from pob2opt.combat import open_skills
     return open_skills.claims(json.loads(OPEN_SKILLS.read_text(encoding="utf-8"))["skills"])
+
+
+def fused_claims(skills):
+    """(the recorded row of each skill on a fuse that scores, {effect id: why the hit refuses it}, {mod stat id: claim}, {support stat id: claim}) of
+    `combat.blasts` (#333)."""
+    from pob2opt.combat import blasts
+    records = json.loads(FUSED_SKILLS.read_text(encoding="utf-8"))["skills"]
+    census = json.loads(OPEN_SKILLS.read_text(encoding="utf-8"))["skills"]
+    refused = {i: blasts.refusal(row) for i, row in census.items() if not blasts.scored(row)}
+    mods, supports = blasts.claims(records, [(s["id"], s["types"], s["stats"]) for s in skills if "out" not in census.get(s["id"], ())])
+    return records, refused, mods, supports
 
 
 def skill_kind_counts(skills=()):
@@ -985,7 +997,9 @@ def analyse(data, lex_version=2):
     dot_skill, dot_support = ((data.get("dot_rules") or {}).get(k, {}) for k in ("skills", "supports"))
     claims_resource, claims_resource_partial, claims_resource_skill, resources_unreached = resource_claims()
     claims_debuff, claims_debuff_skill, claims_debuff_support = debuff_claims(data.get("debuffs"))
-    claims_client = client_rule_claims()
+    fused, fuse_refused, fuse_mods, fuse_supports = fused_claims(data["skills"])
+    claims_client = {**client_rule_claims(), **fuse_mods}
+    claims_delivery_support = {**claims_delivery_support, **fuse_supports}
     keystone = data["keystones"]
     units, entities = [], []
     memo = {}
@@ -1092,7 +1106,7 @@ def analyse(data, lex_version=2):
                       "reader": reader, "reason": reason, "family": _derived_unit_family(stat, words, status, reason)})
 
     # skills
-    from pob2opt.combat import triggers, warcries
+    from pob2opt.combat import blasts, triggers, warcries
     trig = data.get("triggers") or {"skills": [], "supports": [], "stats": []}
     # Only a stat `score_trigger` consumes as a number for every build counts as modeled (as for the other opt-in models). A stat whose
     # number is not settled for every build (a declared kill rate, Energy Capacitor outside Invocations) is partial with
@@ -1111,6 +1125,8 @@ def analyse(data, lex_version=2):
             kind = "triggered"  # scored by the opt-in triggered skill model
         elif kind == "delivery" and fam == "triggers and meta skills" and s["id"] in by_hand:
             kind = "hit"  # used by hand and scored as any hit; what it also triggers is another skill
+        elif s["id"] in fused:
+            fam, kind = "", "hit"  # a delayed blast or a Detonator is a hit like any other (#333)
         per, first = [], len(units)
         cw_modeled, cw_partial = curse_warcry_skill_claims(s["types"], s["stats"])
         for stat in s["stats"]:
@@ -1212,6 +1228,10 @@ def analyse(data, lex_version=2):
                 st, rd, why = claims_resource_skill[s["id"]][stat]
             if st == "missing" and stat in claims_open.get(s["id"], {}):
                 st, rd, why = claims_open[s["id"]][stat]
+            if s["id"] in fused:
+                st, rd, why = blasts.gate(fused[s["id"]], stat, st, rd, why)
+            elif kind == "delivery" and fam == blasts.FAMILY and st == "missing" and s["id"] in fuse_refused:
+                why = fuse_refused[s["id"]]
             per.append(st)
             units.append({"category": "skills", "entity": s["id"], "group": f"{s.get('source', 'gem')} {kind}", "stat": stat,
                           "status": st, "reader": rd, "reason": why, "family": ufam})

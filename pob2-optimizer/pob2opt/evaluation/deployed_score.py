@@ -20,6 +20,7 @@ from types import SimpleNamespace
 from ..catalog import deployables as catalog
 from ..combat import deployables
 from ..domain.identity import content_hash
+from . import blast_score, combo_score
 
 
 @dataclass(frozen=True)
@@ -240,8 +241,10 @@ def _score(scorer, build, enemy, scenario, socketed, charges=()):
     if plan.kind != "trap" and out["totems"] >= 1:  # a totem is up whenever its skill is used
         conditions = frozenset(conditions) | {deployables.TOTEM_CONDITION}
     rows = tuple(plan.rows) + deployables.standing_rows(plan, out, scenario) + tuple(build.extra_rows)
+    first = replace(first, conditions=conditions, extra_rows=rows, recovery_pct=plan.child_recovery_pct)
     with used():
-        sc = scorer._score_one(replace(first, conditions=conditions, extra_rows=rows, recovery_pct=plan.child_recovery_pct), enemy)
+        first, blast = blast_score.in_totem(scorer, first) if plan.kind != "trap" else (first, None)
+        sc = scorer._score_one(first, enemy)
     if sc.status != "scored":
         return _refused(["child " + child + ": " + r for r in sc.reasons], deployer=build.skill, kind=d["kind"], child=child)
     if plan.kind == "trap":
@@ -250,6 +253,12 @@ def _score(scorer, build, enemy, scenario, socketed, charges=()):
     else:
         rate = sc.rate * 100 / (100 + plan.idle_pct)
         unit = sc.damage * rate
+        if blast is not None:  # the blasts the uses leave behind (#333, open skills)
+            with used():
+                shown_blast, more, after = blast_score.deployed(scorer, first, enemy, blast, rate, out["totems"])
+            out, unit = {**out, "blast": shown_blast}, unit + more
+            if after is not None:
+                sc = scorer._finish(replace(sc, damage=unit / rate, **combo_score.merged(scorer, [sc, after]), digest=""))
         dps = unit * out["totems"]
     shown = _shown(plan, levels)
     return _finish(DeployedScore("scored", (), plan.kind, build.skill, child, shown, out, sc.damage, rate, dps, unit, sc.coverage,
