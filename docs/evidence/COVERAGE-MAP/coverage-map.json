@@ -8,10 +8,10 @@
     "supports": 126
    },
    "by_status": {
-    "conditional": 55,
-    "missing": 816,
+    "conditional": 54,
+    "missing": 810,
     "modeled_declared": 84,
-    "partial": 762
+    "partial": 769
    },
    "examples": [
     "%_chance_to_apply_hounded_by_wisps_on_hit",
@@ -25,7 +25,7 @@
    "top_reasons": [
     [
      "minions and companions: the minion model does not read this stat",
-     243
+     237
     ],
     [
      "scored for N of N minion kinds (N have no known monster, N no effect the score reads)",
@@ -1382,7 +1382,7 @@
  "categories": {
   "mods": {
    "by_status": {
-    "conditional": 72,
+    "conditional": 71,
     "gate": 0,
     "ignored": 0,
     "missing": 3124,
@@ -1390,7 +1390,7 @@
     "modeled_declared": 191,
     "neutral": 0,
     "non_scoring": 314,
-    "partial": 2144,
+    "partial": 2145,
     "server_side": 57
    },
    "coverage": 0.553454,
@@ -1672,7 +1672,7 @@
     },
     "item unique": {
      "by_status": {
-      "conditional": 40,
+      "conditional": 39,
       "gate": 0,
       "ignored": 0,
       "missing": 2085,
@@ -1680,7 +1680,7 @@
       "modeled_declared": 138,
       "neutral": 0,
       "non_scoring": 246,
-      "partial": 758,
+      "partial": 759,
       "server_side": 56
      },
      "coverage": 0.51595,
@@ -1990,12 +1990,12 @@
     "conditional": 0,
     "gate": 0,
     "ignored": 0,
-    "missing": 4834,
+    "missing": 4828,
     "modeled": 1094,
     "modeled_declared": 181,
     "neutral": 0,
     "non_scoring": 711,
-    "partial": 761,
+    "partial": 767,
     "server_side": 4
    },
    "coverage": 0.144232,
@@ -2004,9 +2004,9 @@
    "distinct_stats": 1872,
    "entities": {
     "coverage": 0.004172,
-    "missing": 274,
+    "missing": 273,
     "modeled": 3,
-    "partial": 442,
+    "partial": 443,
     "total": 719
    },
    "groups": {
@@ -2015,12 +2015,12 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 200,
+      "missing": 196,
       "modeled": 8,
       "modeled_declared": 8,
       "neutral": 0,
       "non_scoring": 34,
-      "partial": 17,
+      "partial": 21,
       "server_side": 1
      },
      "coverage": 0.029851,
@@ -2100,12 +2100,12 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 989,
+      "missing": 987,
       "modeled": 32,
       "modeled_declared": 27,
       "neutral": 0,
       "non_scoring": 108,
-      "partial": 26,
+      "partial": 28,
       "server_side": 0
      },
      "coverage": 0.027073,
@@ -2663,15 +2663,15 @@
  "overall": {
   "balanced": 0.381751,
   "by_status": {
-   "conditional": 133,
+   "conditional": 132,
    "gate": 1,
    "ignored": 46,
-   "missing": 9711,
+   "missing": 9705,
    "modeled": 12565,
    "modeled_declared": 1072,
    "neutral": 23,
    "non_scoring": 1053,
-   "partial": 4202,
+   "partial": 4209,
    "server_side": 61
   },
   "coverage": 0.435272,
