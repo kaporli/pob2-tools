@@ -20,6 +20,7 @@ from pob2opt.evaluation import client_score as cs  # noqa: E402
 NODES = (1073, 2887, 3834, 5579, 8554, 9324)  # ignite magnitude and duration, ailment chance, poison magnitude, fire damage
 IGNITE = (("SupportIgnitePlayer", 1), ("SupportIgniteDurationPlayer", 1), ("SupportDeadlyIgnitesPlayer", 1))
 AXE = "Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/FourOneHandAxe1"
+WAND = "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand1"
 LOCAL = "local_chance_to_bleed_on_hit_%"
 CRIMSON_ASSAULT = 9085  # the keystone's passive graph id
 # Rows of each kind of limit: with a worn weapon's class, with an attribute, with a declared count.
@@ -47,6 +48,11 @@ def axe(sc):
     return {"slot": "Weapon 1", "base_id": AXE, "quality": 0, "mods": [{"mod_id": mod, "values": [sc.gear[mod]["stats"][0][1][1]]}]}
 
 
+def wand():
+    """A wand with 10 percent more spell damage, which the client multiplies into damage over time that takes spell modifiers."""
+    return {"slot": "Weapon 1", "base_id": WAND, "quality": 0, "mods": [{"mod_id": "MoreSpellDamageAndManaOnWeapon1", "values": [10, 20]}]}
+
+
 def run(sc):
     enemy = cs.profile(enemy_presets.natural(sc.monsters, sc.rules, 82), {"physical": 1, "fire": 1, "cold": 1, "lightning": 1, "chaos": F(2, 5)},
                        F(1, 2), crit_chance=5, hit_rate=1 / 0.7)
@@ -56,6 +62,7 @@ def run(sc):
     limited = {"stats": tuple(("declared", s, v) for s, v in LIMITED), "counts": {"Power Charge": 3}}
     cases["axe_attack"] = cs.Build("Witch", 90, "Melee1HAxePlayer", 20, items=(axe(sc),), rewards=None), limited
     cases["axe_attack_crimson_assault"] = cs.replace(cases["axe_attack"][0], nodes=(CRIMSON_ASSAULT,)), limited
+    cases["essence_drain_wand"] = cs.replace(cases["essence_drain"][0], items=(wand(),)), CASES["essence_drain"][2]
     for name, (build, scenario) in cases.items():
         plain = sc.score(cs.replace(build, supports=()), enemy)
         got = sc.score_dot(build, enemy, dr.Scenario(enemy_level=82, **scenario))
