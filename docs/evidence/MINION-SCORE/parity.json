@@ -1,9 +1,1108 @@
 {
  "schema": "check_minion_score_pob/2",
- "fields": 668,
+ "fields": 830,
  "mismatches": 0,
- "known_differences": 26,
+ "known_differences": 63,
  "rows": [
+  {
+   "scenario": "SummonSpectrePlayer Ghouls/Ghoul L1 ",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 66.0,
+     "engine": 66.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 6.0,
+     "engine": 5.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "evasion",
+     "pob": 15.0,
+     "engine": 60.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "SummonSpectrePlayer Ghouls/Ghoul L10 ",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 708.0,
+     "engine": 708.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 80.0,
+     "engine": 320.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "SummonSpectrePlayer Ghouls/Ghoul L19 minion_life+ally_resist",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 38.0,
+     "engine": 38.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 2431.0,
+     "engine": 2431.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 364.0,
+     "engine": 361.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "evasion",
+     "pob": 163.0,
+     "engine": 649.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "SummonSpectrePlayer Gargoyle/GargoyleGolemRed L1 ",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 166.0,
+     "engine": 166.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 6.0,
+     "engine": 21.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "evasion",
+     "pob": 30.0,
+     "engine": 30.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 30.0,
+     "engine": 30.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 30.0,
+     "ok": false,
+     "known_difference": "PoB reads the first resistance row of a monster type; the type lists more, one per element"
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "SummonSpectrePlayer Gargoyle/GargoyleGolemRed L10 ",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 1772.0,
+     "engine": 1772.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 356.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 30.0,
+     "engine": 30.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 30.0,
+     "ok": false,
+     "known_difference": "PoB reads the first resistance row of a monster type; the type lists more, one per element"
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "SummonSpectrePlayer Gargoyle/GargoyleGolemRed L19 minion_life+ally_resist",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 38.0,
+     "engine": 38.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 6078.0,
+     "engine": 6078.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 364.0,
+     "engine": 1447.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "evasion",
+     "pob": 326.0,
+     "engine": 324.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 42.0,
+     "engine": 42.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 12.0,
+     "engine": 42.0,
+     "ok": false,
+     "known_difference": "PoB reads the first resistance row of a monster type; the type lists more, one per element"
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "SummonSpectrePlayer Skeletons/BoneRabble/BoneRabbleSquire L1 ",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 83.0,
+     "engine": 83.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 6.0,
+     "engine": 5.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "evasion",
+     "pob": 30.0,
+     "engine": 30.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "SummonSpectrePlayer Skeletons/BoneRabble/BoneRabbleSquire L10 ",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 886.0,
+     "engine": 886.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "SummonSpectrePlayer Skeletons/BoneRabble/BoneRabbleSquire L19 minion_life+ally_resist",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 38.0,
+     "engine": 38.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 3039.0,
+     "engine": 3039.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 364.0,
+     "engine": 361.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "evasion",
+     "pob": 326.0,
+     "engine": 324.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "SummonSpectrePlayer VaalHumanoids/VaalHumanoidShieldLegs/VallHumanoidShieldLegs L1 ",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 99.0,
+     "engine": 100.0,
+     "ok": false,
+     "known_difference": "PoB takes the Energy Shield share after the increased life; the client splits the base first (0x282ad80)"
+    },
+    {
+     "field": "armour",
+     "pob": 6.0,
+     "engine": 21.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "evasion",
+     "pob": 30.0,
+     "engine": 30.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 25.0,
+     "engine": 0.0,
+     "ok": false,
+     "known_difference": "PoB rounds the Energy Shield share of a type; the client drops the fraction (0x282ad80)"
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 30.0,
+     "ok": false,
+     "known_difference": "PoB reads the first resistance row of a monster type; the type lists more, one per element"
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 30.0,
+     "engine": 30.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "SummonSpectrePlayer VaalHumanoids/VaalHumanoidShieldLegs/VallHumanoidShieldLegs L10 ",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 1063.0,
+     "engine": 1064.0,
+     "ok": false,
+     "known_difference": "PoB takes the Energy Shield share after the increased life; the client splits the base first (0x282ad80)"
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 356.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 266.0,
+     "engine": 0.0,
+     "ok": false,
+     "known_difference": "PoB rounds the Energy Shield share of a type; the client drops the fraction (0x282ad80)"
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 30.0,
+     "ok": false,
+     "known_difference": "PoB reads the first resistance row of a monster type; the type lists more, one per element"
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 30.0,
+     "engine": 30.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "SummonSpectrePlayer VaalHumanoids/VaalHumanoidShieldLegs/VallHumanoidShieldLegs L19 minion_life+ally_resist",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 38.0,
+     "engine": 38.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 3646.0,
+     "engine": 3647.0,
+     "ok": false,
+     "known_difference": "PoB takes the Energy Shield share after the increased life; the client splits the base first (0x282ad80)"
+    },
+    {
+     "field": "armour",
+     "pob": 364.0,
+     "engine": 1447.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "evasion",
+     "pob": 326.0,
+     "engine": 324.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 685.0,
+     "engine": 0.0,
+     "ok": false,
+     "known_difference": "PoB rounds the Energy Shield share of a type; the client drops the fraction (0x282ad80)"
+    },
+    {
+     "field": "fire_resist",
+     "pob": 12.0,
+     "engine": 42.0,
+     "ok": false,
+     "known_difference": "PoB reads the first resistance row of a monster type; the type lists more, one per element"
+    },
+    {
+     "field": "cold_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 42.0,
+     "engine": 42.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "SummonBeastPlayer Wolves/Wolf1 L1 ",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 83.0,
+     "engine": 83.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 6.0,
+     "engine": 5.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "evasion",
+     "pob": 9.0,
+     "engine": 48.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "SummonBeastPlayer Wolves/Wolf1 L10 ",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 886.0,
+     "engine": 886.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 89.0,
+     "engine": 89.0,
+     "ok": true
+    },
+    {
+     "field": "evasion",
+     "pob": 48.0,
+     "engine": 255.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "SummonBeastPlayer Wolves/Wolf1 L19 minion_life+ally_resist",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 38.0,
+     "engine": 38.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 3039.0,
+     "engine": 3039.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 364.0,
+     "engine": 361.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "evasion",
+     "pob": 98.0,
+     "engine": 518.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "SummonBeastPlayer GoreCharger/GoreCharger L1 ",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 2.0,
+     "engine": 2.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 141.0,
+     "engine": 141.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 2.0,
+     "engine": 9.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "evasion",
+     "pob": 30.0,
+     "engine": 30.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 30.0,
+     "engine": 30.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "SummonBeastPlayer GoreCharger/GoreCharger L10 ",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 20.0,
+     "engine": 20.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 1506.0,
+     "engine": 1506.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 27.0,
+     "engine": 168.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "evasion",
+     "pob": 160.0,
+     "engine": 160.0,
+     "ok": true
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 30.0,
+     "engine": 30.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "scenario": "SummonBeastPlayer GoreCharger/GoreCharger L19 minion_life+ally_resist",
+   "fields": [
+    {
+     "field": "level",
+     "pob": 38.0,
+     "engine": 38.0,
+     "ok": true
+    },
+    {
+     "field": "life",
+     "pob": 5166.0,
+     "engine": 5166.0,
+     "ok": true
+    },
+    {
+     "field": "armour",
+     "pob": 109.0,
+     "engine": 686.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "evasion",
+     "pob": 326.0,
+     "engine": 324.0,
+     "ok": false,
+     "known_difference": "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    },
+    {
+     "field": "energy_shield",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    },
+    {
+     "field": "fire_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "cold_resist",
+     "pob": 42.0,
+     "engine": 42.0,
+     "ok": true
+    },
+    {
+     "field": "lightning_resist",
+     "pob": 12.0,
+     "engine": 12.0,
+     "ok": true
+    },
+    {
+     "field": "chaos_resist",
+     "pob": 0.0,
+     "engine": 0.0,
+     "ok": true
+    }
+   ]
+  },
   {
    "scenario": "Raise Zombie L10 companion_damage",
    "fields": [

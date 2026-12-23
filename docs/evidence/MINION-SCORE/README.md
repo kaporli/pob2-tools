@@ -8,7 +8,7 @@ Spec: `docs/specs/minion-score.md`. Steam build 27491293.
 | `exe-formulas.json` | static scan of the executable: the stats each registered minion formula loads, and the limits that take the temporary limit | `scripts/exe_minion_formulas.py` (`--check` compares) |
 | `open-units.json` | the units of the family no score counts as modeled, by stat, status and reason | `scripts/minion_units.py` |
 | `parity.json` | check against Path of Building 0.26.0 | `scripts/check_minion_score_pob.py` |
-| `real-score.json` | the score on the live client: eighteen cases with and without the nodes, what each newly claimed stat changes, and the companion state declared in the build, the scenario and both (counted once) | `scripts/check_minion_score.py` |
+| `real-score.json` | the score on the live client: twenty-four cases with and without the nodes, what each newly claimed stat changes, and the companion state declared in the build, the scenario and both (counted once) | `scripts/check_minion_score.py` |
 
 Searches without a result: `global_resummon_time_ms` and `global_companion_resummon_time_ms` are in Character.ot and in `Stats`, and
 `scripts/exe_stat_loads.py` finds no `mov edx` load of either, so the client does not compute the revive time (the server does). The
@@ -20,5 +20,7 @@ no stat id of the client holds a skill priority or a use chance. The order in wh
 No table holds the length of an animation. The Fire Djinn's strike lasts its animation, whose last timed event ends at 1733 ms
 (`scripts/minion_animation_ends.py` reads it from the monster's .act and .ao files): the score takes that as a lower bound.
 
-The check against Path of Building compares 668 fields of 44 scenarios (weapon attacks, the storm and frost mages' spells, the storm mage's commanded spell): 642 are equal, 26 are known
-differences (the armour and evasion ratios of docs/specs/minions.md, and the rounding of the Energy Shield share, where the client drops the fraction, 0x282ad80).
+The check against Path of Building compares 830 fields of 62 scenarios (weapon attacks, the storm and frost mages' spells, the storm mage's commanded spell, and the
+pools of four spectres and two beasts): 767 are equal, 63 are known
+differences (the armour and evasion ratios of docs/specs/minions.md, and the rounding of the Energy Shield share, where the client drops the fraction, 0x282ad80;
+for the chosen monsters also the resistances: PoB reads the first resistance row of a type, the client's table lists one per element).

@@ -77,7 +77,7 @@ def claims(data=None):
     """{parent stat id: reader} of the stats this model applies. With `data`, the limit stats of the minion types too (a limit
     stat on gear or a node adds to the limit of its minion type), when a skill of the client makes minions of the type."""
     reader = "combat/minions.py (minion model, opt-in)"
-    out = {stat: reader for stat in FIELDS if not stat.startswith("spectre_")}  # no spectre variety is in the snapshot (see minion_mods)
+    out = {stat: reader for stat in FIELDS}
     made = {s.minion_type for s in data.skills.values()} if data else ()
     for name, (limit, _) in (data.minion_types.items() if data else ()):
         if limit and name in made:

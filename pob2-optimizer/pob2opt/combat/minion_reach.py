@@ -4,7 +4,8 @@ A kind is a skill with the client's CreatesMinion type that a player can get (`l
 stat moves, and `partial` with the count while one does not. Everything is computed from the snapshots, so a stat moves up by itself when the
 last kind it reaches is scored.
 
-* A stat of a minion's life, defences or recovery needs the kind's survival: its monster is known, and its increased life is life.
+* A stat of a minion's life, defences or recovery needs the kind's survival: its monster is known, or it is one of those the client allows
+  and the score reads the own stats of every one of them (`minion_own.refusal`). One monster it refuses leaves the kind unscored.
 * A reservation stat needs the Spirit cost, which every kind has.
 * Every other stat (damage, speed, crit, limit, count, duration, revive, gem level) moves the score through the kind's dps: its monster is known
   and `minion_effects.uses` finds an effect the score reads, one of its own or the command of its own gem. A minion the client gives no
@@ -15,11 +16,11 @@ from __future__ import annotations
 
 from . import minion_effects as me
 from . import minion_mods as mm
-from . import minions
+from . import minion_own, minions
 
 SURVIVAL = frozenset({"life_inc", "life_base", "life_final", "es_from_life", "evasion_inc", "evasion_flat", "reduction", "taken_as_lightning", "taken_final",
                       "regen_pct_minute", "regen_minute", "regen_yours_minute", "regen_yours_second", "recovery_inc", "recoup", "cannot_die",
-                      "damage_share"})
+                      "damage_share", *minion_own.SKILL_STATS.values()})
 SPIRIT = frozenset({"reservation_efficiency", "reservation_efficiency_undead"})
 HIT_FIELDS = frozenset({"damage_inc", "physical_inc", "crit_chance_inc", "crit_bonus_inc", "attack_speed_inc", "cast_speed_inc", "elemental_gain_chaos",
                         "damage_final", "physical_final", "unholy_might", "passed"})  # need a minion that deals damage
@@ -37,17 +38,23 @@ def _stats(skill):
 
 class Reach:
     """data: `catalog.minion_stats.Data`; summons: the ids of the player summon skills (`catalog.minion_links`, `summon`); model: the
-    `catalog.minion_model` snapshot; left_out: skills no player can get (docs/evidence/GEM-LEVELS/reach.json)."""
+    `catalog.minion_model` snapshot; monsters: `catalog.minion_monsters.Monsters`; left_out: skills no player can get (docs/evidence/GEM-LEVELS/reach.json)."""
 
-    def __init__(self, data, summons, model, left_out=()):
-        self.data, self.model = data, model
+    def __init__(self, data, summons, model, monsters, left_out=()):
+        self.data, self.model, self.monsters = data, model, monsters
         self.kinds = tuple(s for s in (data.skill(i) for i in sorted(summons)) if "CreatesMinion" in s.types and s.id not in left_out)
         self.map = {}
         for parent, targets, types, only in data.stat_map:
             self.map.setdefault(parent, []).append((targets, types, only))
 
+    def possible(self, skill):
+        """The monsters the skill's minion can be: the one the client names, else those it allows."""
+        return self.monsters.choices(skill) or tuple(v for v in (self.data.variety_of(skill.id),) if v is not None)
+
     def has_life(self, skill):
-        return self.data.variety_of(skill.id) is not None and me.TANKINESS not in _stats(skill)
+        """Whether the survival of every monster the minion can be is scored."""
+        found = self.possible(skill)
+        return bool(found) and all(v in self.monsters.own and not minion_own.refusal(self.monsters.own[v]) for v in found)
 
     def _uses(self, skill):
         variety = self.data.variety_of(skill.id)
@@ -167,7 +174,7 @@ class Reach:
         left = [k for k in kinds if k not in scored]
         if len(left) <= NAMED:
             return f"scored for {len(scored)} of {len(kinds)} minion kinds (not {', '.join(left)})"
-        unknown = sum(self.data.variety_of(k) is None for k in left)
+        unknown = sum(not self.possible(self.data.skill(k)) if survival else self.data.variety_of(k) is None for k in left)
         unscored = "a survival it does not read" if survival else "no effect the score reads"
         parts = [f"{unknown} have no known monster"] * bool(unknown) + [f"{len(left) - unknown} {unscored}"] * (len(left) > unknown)
         return f"scored for {len(scored)} of {len(kinds)} minion kinds ({', '.join(parts)})"
@@ -200,7 +207,7 @@ class Reach:
         if self.has_life(skill) if _survival(field) else self.has_dps(skill):
             return status, why
         return "partial", "read, but the minion of this skill has " + (
-            "no known monster" if self.data.variety_of(skill.id) is None else "a survival the score does not read" if _survival(field) else "no effect the score reads")
+            "no known monster" if (not self.possible(skill) if _survival(field) else self.data.variety_of(skill.id) is None) else "a survival the score does not read" if _survival(field) else "no effect the score reads")
 
     def _command_status(self, command_skill, why):
         """The index stat of a command skill selects the effect the score reads, unless that effect is refused."""

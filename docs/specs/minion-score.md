@@ -1,7 +1,7 @@
 # The score of a build's minions (#330, opt-in)
 
 `ClientScorer.score_minions(build, enemy, scenario)` (`evaluation/minion_score.py`) scores the minions of one skill with the build's own
-hit. It needs the `minions`, `minion_model`, `ailments`, `elemental` and `stun` hashes in `from_client`. `score()`, its digest and every
+hit. It needs the `minions`, `minion_model`, `minion_monsters`, `ailments`, `elemental` and `stun` hashes in `from_client`. `score()`, its digest and every
 other opt-in are unchanged. `combat/minions.py` (docs/specs/minions.md) keeps the base numbers, the basic attack rule and the client's stat map;
 `combat/minion_mods.py` reads the other modifiers. Every value is from the client; Path of Building is only a check.
 
@@ -9,13 +9,15 @@ other opt-in are unchanged. `combat/minions.py` (docs/specs/minions.md) keeps th
 
 The summon skill and gem level, its supports, the variety when the client names none, the number of minions (default: the limit, else what a
 use summons; a count above the limit is refused), the states and counts that hold (`minion_mods.CONDITIONS`, `COUNTS`), the command skills, the enemy level and an
-optional shade skill. A stat that names an undeclared state or count is skipped with that reason. A support the client does not have, or one
+optional shade skill. `kept_mods` are the modifiers a tamed beast or bound undead kept from the rare monster it was, `equipment` the stat totals of the gear and the
+socketed gems of the Squire or the mercenary companion (its strength from gems as `base_strength`). A stat that names an undeclared state or count is skipped with that reason. A support the client does not have, or one
 listed twice, is refused; one with no stat the score reads is named in `notes`. A state of the player (a companion or ally in presence) that
 `Build.conditions` also declares counts once, in the ordinary score.
 
 The client names the variety of 46 of the 62 summon skills (docs/specs/minions.md). 28 of the 49 kinds a player can get deal damage the score
 reads with nothing declared, and the Water Djinn does with a declared command. The others get life, survival, limit and times but no dps.
-Without a variety (spectres, tamed beasts) the result still holds the damage, attack speed and life factors, the revive time, the limit, the duration, the shades and
+A skill whose monster is a choice takes only a monster the client allows: Summon Spectre one of 1654, Summon Beast a beast, Soul Crystal an undead,
+Ancestral Spirits one of four; Dead Ringer takes the one of the class. The survival of every one of them is scored, its damage is not. Without a variety the result still holds the damage, attack speed and life factors, the revive time, the limit, the duration, the shades and
 the player's part.
 
 ## Result
@@ -34,6 +36,9 @@ the player's part.
 `114e8a8cd3e27e51773709c8ffad759b49a94ec5113021b9290487f72887617f`: Character.ot revive times and presence radius, the numbers of eight
 popups, the shade constants, the base damage of the minions' spells, the command skills of each summon gem, the minions without an AI, the timing rows of the minions' own effects and of the command skills, and the minion and duration stats of 40 supports and the ids of all supports.
 
+`catalog.minion_monsters/1` (`catalog/minion_monsters.py`, `docs/evidence/MINION-MONSTERS/snapshot.json`), digest
+`66bb8d60854c6e879af9f4f47c78b1f5a49114a0fb5390e80ad58a10f9f8bf10`: the monsters above with their life, defences and own stats, the modifiers a captured monster can keep.
+
 ## Rules read from the executable
 
 RVAs of the registered formulas; `scripts/exe_minion_formulas.py` lists the stats each one loads (`docs/evidence/MINION-SCORE/exe-formulas.json`).
@@ -50,6 +55,14 @@ RVAs of the registered formulas; `scripts/exe_minion_formulas.py` lists the stat
 | cooldown recovery (stat map) | `minion_cooldown_recovery_+%` for every effect of the minion, `minion_command_skill_cooldown_speed_+%` for commands only |
 | command index 0x1c7daa0, 0x1c7dfd0 | a command skill uses the n-th effect with `is_commandable_skill` of the minion, n from `command_minion_skill_index_offset` |
 | minion life 0x276d610 | (base + flat) x increased x finals, the finals rounded together to a whole percent, the result rounded half up |
+| monster allowed 0x21f4d20, 0x1e611a0 | a monster whose row has byte 0x2a3 set gets `cannot_be_used_as_minion`, which turns a spectre skill of it off |
+| own life 0x26440a0, 0x26452d0, 0x281da90 | the minion's own flat and increased life join the pool above, with 2 life per point of strength (Dead Ringer: 1000 strength, 2000 life). A monster with `unaffected_by_life_modifiers` has its base life, else one with `base_maximum_life_is_one` has 1 |
+| own armour 0x282b440, evasion 0x282b0f0 | the monster's extra strength and dexterity ratio add to its type's ratio |
+| block 0x263a070, cap 0x263c8c0, share 0x27c8aa0 | the monster's chance, at most 50 (Monster.ot) plus its own maximum, for strikes and projectiles; a blocked hit deals its `base_block_%_damage_taken`. A hit whose source is not declared is not blocked, as for the player |
+| damage taken 0x276fb00, pool 0x276ec80 | the finals and the tankiness are rounded together to a whole percent, then the increases multiply |
+| tankiness 0x28278f0, 0x2639ea0 | a companion whose skill says so (Squire) takes 100 / (100 + T) of the damage, T its increased life, and gets no life from it |
+| Squire level 0x547fe0 | the player's level less 1, at least 1; the mercenary companion's level is in its skill's level rows |
+| spectre life 0x2715d40 | `base_spectre_maximum_life_+%` adds to `spectre_maximum_life_+%` |
 | resummon speed 0x27b2e60 | the plain stat plus the "all active minions are companions" one |
 | elemental resistance 0x2783350 | the plain stat plus 30 for the skill flag `minion_elemental_resistance_30%` |
 | limits (zombies 0x275eab0 and 14 others) | (base + modifiers + `temporary_minion_limit_+`) x increased limit, rounded down; 0 stays 0 |
@@ -104,12 +117,21 @@ Base armour, evasion and the Energy Shield a type takes out of its life: `catalo
     The Fire Djinn has none (0), so its strike lasts its animation over the attack speed (0x1d7b0a0). The length itself is in a binary skeleton file. The last timed
     event of the animation ends at 1733 ms (`scripts/minion_animation_ends.py`), a lower bound of the length; the score uses it and notes the assumption.
     Two of the djinn's other animations end their events at 2333 and 666 ms, where the tables give cast times of 2300 and 600 ms.
-17. The Squire turns increased life into the monster difficulty's lower damage taken (0x2644f50, 0x28278f0) and takes its level from the player. That is
-    not modeled, so its survival is no longer scored; before, it was given a life and level it does not have.
+17. The Squire and the mercenary companion are `Companions/SquirePlayerSummoned`, the monster their art names. The other candidate, `SummonedMercenaryCompanionClone`, has
+    a file without an AI, no usable corpse, is deleted on death and has no armour, evasion or Energy Shield, so it cannot be the companion that fights and revives.
+    Without declared equipment the companion is scored bare, and the result says so.
 18. The minions' time is shared by the commands, their own cooldown attacks and the djinn's strike; the default effect gets the rest. The rates are those with the most dps
     within each effect's own limit, the minions' time and the player's time: every corner of these limits is tried, and with ailments or debuffs the best
     corners are improved further. So more cooldown recovery or speed never lowers the dps. With `force_command` each command is used as often as the ones before
     it allow, in the best order; a command that gets no time is named in the notes.
+19. A monster is scored in its first stance (`Mods2`, one modifier per stance). Another stance of 45 monsters changes damage taken or block: the notes name it.
+20. A tamed beast or bound undead keeps the modifiers the player declares, at most four (client text). Those that are a skill of the monster, an aura for others or a
+    stat the survival does not have are named and not read.
+21. The client's text gives totem life modifiers to the ancestral spirits. No function reads the stat that says so, so the modifiers join the minion's life pool, as
+    `combat/deployables.py` reads them for a totem. Which of the four spirits comes is drawn with the weights of `TotemDefenderVarieties`: the monster is declared.
+22. Left out of a monster's survival and named in the notes: life leech of its attacks (11 monsters) and chaos damage that does not count double against Energy Shield (4).
+    Energy Shield recharge is not modeled for any minion, so a shield that starts empty stays empty. Resistances that differ per tier (109 monsters, mostly bosses) use the first tier.
+23. The Dead Ringer's file gives 1000 of each attribute. What its class would add (`starting_attribute_*`) is not in the monster's data: at most about 30 life of more than 2000.
 
 ## Coverage status
 
@@ -123,7 +145,7 @@ kinds it reaches is not scored, and becomes `modeled` or `modeled_declared` by i
 | damage, critical hits | its monster is known and the score reads an effect it uses alone, or the command of its own gem; kinds the client gives no damage (Clerics, Pain and Soul Offering) are not reached | 28 of 46 |
 | attack speed; cast speed | one of those effects is an attack; a spell | 25 of 37; 4 of 26 |
 | cooldown recovery; command cooldown | one of those effects has a cooldown; one of its commands is read | 6 of 31; 9 of 26 |
-| life, resistances, defences, recovery | its monster is known and its life is life (not the Squire) | 43 of 49 |
+| life, resistances, defences, recovery | the own stats of every monster it can be are read | 49 of 49 |
 | reservation efficiency | always: every kind has its Spirit cost | 48 of 48 |
 
 A stat of fewer kinds is counted over those (zombie stats: 1 of 1, so modeled). A stat of a skill's own row depends on that skill's minion alone, and the index of
@@ -133,15 +155,24 @@ as scored with its main effects; its death effects and the ones the spec lists a
 ## Not modeled
 
 Spells with an animation for a cast time (Lightless Stalker, Wardbound), effects that use up a minion (beetles, the hound's and the arsonist's command,
-Bone Offering), the raven flock's aura, minions that use the player's gems (Hydra, Demon Magus, Spirit Vessel, the clone, Squire), channelled and secondary
+Bone Offering), the raven flock's aura, the damage of chosen monsters (spectres, beasts, undead, ancestral spirits), minions that use the player's gems (below), channelled and secondary
 damage commands, area and several targets, movement, projectiles, accuracy (the client says minions always hit),
-spectre varieties, minion block and deflection, on-death explosions, echoes of attacks by shades, minion charges, auras of minions, the
+minion deflection, on-death explosions, echoes of attacks by shades, minion charges, auras of minions, the
 player's own share of "you and allies in your presence" stats, and defences while a companion is in presence. The open units with their
 reasons are in `docs/evidence/MINION-SCORE/open-units.json`.
 
+### What minions that use the player's gems need
+
+Hydra, Demon Magus, Spirit Vessel, the clone, the Dead Ringer, the Squire and the mercenary companion hit with a skill gem. The player's hit model (`evaluation/client_score.py`) reads
+the stats, weapon and speed of a `Build`. It cannot take a minion as it is: it builds its pools from the class, the tree and the gear. It would need an entry that takes the
+gem's effect and the attacker's numbers (modifier rows, weapon or base damage, attack time, critical chance, level) apart from the build. The minion side is then
+`minion_mods.Mods` and the variety; the gems, their levels and supports, and for the companions the weapon, become inputs of `Scenario`. All seven kinds are in the way of the largest blocked
+sets, so no stat of them moves before all are scored, together with the damage of 1654 spectres.
+
 ## Tests
 
+`tests/unit/test_minion_monsters.py`: the snapshot, the allowed monsters, every own stat, kept modifiers, the Squire and a sweep over 33 monsters.
 `tests/unit/test_minion_effects.py`: a hand calculation per new kind, commands, cooldowns, sweeps and edges.
 `tests/unit/test_minion_score.py`: the rules above, and that every stat claimed modeled or modeled_declared moves a result of some build.
 `scripts/check_minion_score_pob.py`: attack, life and resistances with the companion and ally stats, the two mages' spells and a
-commanded spell against Path of Building 0.26.0.
+commanded spell, and the pools of four spectres and two beasts against Path of Building 0.26.0.
