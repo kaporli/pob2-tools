@@ -1,6 +1,10 @@
 """Dev run of the opt-in elemental ailment score (#344) on the real client snapshots.
 
     python scripts/check_elemental_score.py --install <PoE2 Steam dir> --tools <client tools> --snapshot elemental.json --json FILE
+    python scripts/check_elemental_score.py --readers stat_index.sqlite
+
+The second form repeats the search for client code that reads the stats the engine follows by their text only: it looks them up in the stat index
+of the executable (`scripts/exe_stat_index.py build`, #374) and fails when one has a reader now, or when a stat a rule rests on lost its reader.
 
 The snapshot is written by `python -m pob2opt.catalog.elemental_ailments --out`. Scores a Witch with the passive nodes that carry
 shock, chill and freeze stats against a level 82 enemy: the plain hit score, the elemental score of a lightning skill (shock),
@@ -10,6 +14,7 @@ skills whose hits consume a Freeze or Shock for damage, without and with one tha
 """
 import argparse
 import json
+import sqlite3
 import sys
 from dataclasses import replace
 from fractions import Fraction as F
@@ -33,7 +38,27 @@ CASES = (("lightning_shock", "ArcPlayer", ()),
          ("lightning_electrocute", "ArcPlayer", (("declared", "all_damage_can_electrocute", 1), ("declared", "electrocuted_enemy_damage_taken_+%", 10),
                                                   ("declared", "hit_damage_electrocute_multiplier_+%", 50))))
 SECOND_SHOCK, SECOND_CHILL = 2857, 61985   # graph ids of the notables with a second Shock and a second Chill
+# No function of the client loads these: the server applies them.
+NO_READER = ("can_apply_additional_shock", "can_apply_additional_chill", "freeze_consumptions_+", "freeze_consumptions_+_vs_rare_enemies",
+             "freeze_consumptions_+_vs_unique_enemies", "base_consume_enemy_freeze_on_hit", "base_consume_enemy_shock_on_hit",
+             "hit_damage_electrocute_multiplier_+%", "chills_from_your_hits_cause_shattering")
+# {stat: the function that reads it} of the rules on the maximum of Shock and on two Chills.
+READER = {"shock_maximum_magnitude_is_60%": 0x27cba80, "action_speed_+%_final_from_second_chill": 0x2793b70}
 SOCKETED = "base_elemental_status_ailment_duration_+%"
+
+
+def readers(db):
+    """[what differs from NO_READER and READER] in the stat index `db`; prints the status of each stat."""
+    wrong = []
+    for stat in (*NO_READER, *READER):
+        row = db.execute("select idx, status from stats where id=?", (stat,)).fetchone()
+        idx, status = row or (None, "not in Stats")
+        funcs = sorted({f for f, in db.execute("select func from refs where stat=? and role='read'", (idx,))})
+        print(stat, "|", status, "|", " ".join(map(hex, funcs)))
+        ok = READER[stat] in funcs if stat in READER else status == "no reference found"
+        if not ok:
+            wrong.append(f"{stat}: {status}")
+    return wrong
 
 
 def with_core(sc, stat):
@@ -86,11 +111,18 @@ def pick_nodes(sc):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--install", type=Path, required=True)
-    ap.add_argument("--tools", type=Path, required=True)
-    ap.add_argument("--snapshot", type=Path, required=True)
+    ap.add_argument("--install", type=Path)
+    ap.add_argument("--tools", type=Path)
+    ap.add_argument("--snapshot", type=Path)
+    ap.add_argument("--readers", type=Path, metavar="INDEX")
     ap.add_argument("--json", type=Path)
     args = ap.parse_args(argv)
+    if args.readers:
+        wrong = readers(sqlite3.connect(f"file:{args.readers.resolve().as_posix()}?mode=ro", uri=True))
+        print("\n".join(wrong) or "as recorded")
+        return 1 if wrong else 0
+    if not (args.install and args.tools and args.snapshot):
+        ap.error("--install, --tools and --snapshot are required without --readers")
     snap = json.loads(args.snapshot.read_text(encoding="utf-8"))
     hashes = {**ref.HASHES, **ref.V4_HASHES, "charges": ref.CHARGES_HASH, "mages_legacy": ref.MAGES_LEGACY_HASH,
               "elemental": cat.content_hash(snap), "socketables": cat.content_hash(socketables.capture(args.install.resolve(), args.tools.resolve()))}

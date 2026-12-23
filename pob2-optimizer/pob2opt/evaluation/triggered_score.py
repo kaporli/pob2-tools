@@ -229,7 +229,7 @@ class _Events:
                     else trd.Stream(Fraction(0), f"the source does not {event}")), False
         if event == "shock":
             got = self.elemental("shock")
-            return (self._on_hit(Fraction(got["chance_per_hit"]), "landed hits x chance to Shock (elemental ailment model)") if got
+            return (self._on_hit(Fraction(got["applied_per_hit"]), "landed hits x Shocks per hit (elemental ailment model)") if got
                     else trd.Stream(Fraction(0), "the source does not Shock")), False
         if event in ("hit_taken", "lightning_taken"):
             ehit = self.probe["enemy_hit"]

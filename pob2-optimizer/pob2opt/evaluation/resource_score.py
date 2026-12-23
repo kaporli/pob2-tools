@@ -204,7 +204,7 @@ class _Run:
             if got.status == "scored":
                 out = got.ailments.get(name, {})
                 if name == "shock":
-                    return 1 / rate, hit * Fraction(out.get("chance_per_hit", 0)), "the elemental ailment model"
+                    return 1 / rate, hit * Fraction(out.get("applied_per_hit", 0)), "the elemental ailment model"
                 return (Fraction(out["cycle_s"]) if out.get("applies") else None), None, "the elemental ailment model"
         if name == "heavy_stun" and scorer.stun is not None and level:
             from ..combat import stun

@@ -8,13 +8,17 @@ Client rules:
 * `DestructiveDamageEffects`: the damage stat a consuming hit gets. For Shock it is the skill's value for each 5 percent of the Shock
   (factor 0.2 of the row).
 Engine choices: every landing hit of a consuming skill consumes; the hit that applies the debuff does not consume it. Most consuming skills
-cannot apply the debuff themselves, so the Freeze or Shock of another skill is declared (`Scenario.supplied`).
+cannot apply the debuff themselves, so the Freeze or Shock of another skill is declared (`Scenario.supplied`). A declared
+`Scenario.consumed` replaces the hits: they then consume nothing of that ailment.
 """
 from __future__ import annotations
 
+import math
 from fractions import Fraction
+from functools import lru_cache
 
 _ZERO = Fraction(0)
+PHASES, CYCLES = 64, 128   # `supplied_share`: starts of the other skill between two of its debuffs, debuffs followed from each
 
 
 def freeze_uses(duration, interval, count):
@@ -35,12 +39,37 @@ def shock_cycle(chance, interval, immune, duration):
     return share, share
 
 
-def supplied_share(per_second, uses, interval, immune):
-    """Share of landing hits that consume a debuff another skill applies `per_second` times a second, each good for `uses` hits. After the last
-    use the enemy is immune, so there are at most 1 / (uses x interval + immune) a second."""
-    if per_second <= 0 or uses <= 0 or interval <= 0:
+@lru_cache(maxsize=256)
+def supplied_share(per_second, count, interval, immune, duration, refreshes=False):
+    """Share of landing hits that consume a debuff another skill applies `per_second` times a second, each good for `count` hits within
+    `duration`. The one the last use removes leaves the enemy immune, and what is applied until the immunity ends is lost: the immunity costs
+    the hits that land in it, not its length on top of the interval. refreshes: a new debuff renews one that is still there (Shock).
+    With room for each debuff's hits and immunity before the next one it is exact. Else the debuffs and hits are followed one by one, both at a
+    steady rate, averaged over their phase (within 2 percent of a long simulation in the tests)."""
+    if per_second <= 0 or count <= 0 or interval <= 0:
         return _ZERO
-    return min(per_second, 1 / (uses * interval + immune)) * uses * interval
+    period = 1 / Fraction(per_second)
+    if period >= count * interval + immune and count * interval <= duration:
+        return count * interval / period
+    half = period / (2 * PHASES)
+    unit = math.lcm(*(Fraction(x).denominator for x in (half, interval, immune, duration)))
+    half, interval, immune, duration = (int(x * unit) for x in (half, interval, immune, duration))
+    period, total = half * 2 * PHASES, _ZERO
+    kept = refreshes and period < duration
+    for phase in range(half, period, 2 * half):
+        free = used = start = 0
+        for n in range(CYCLES + 1):
+            at = phase + period * max(-((phase - free) // period), 0)   # the first one once it can apply
+            hit = at // interval + 1
+            if n == 0:
+                start = hit
+            if n == CYCLES:
+                break
+            uses = count if kept else min(count, max((at + duration - 1) // interval + 1 - hit, 0))
+            used += uses
+            free = (hit + uses - 1) * interval + immune if uses == count else at + duration
+        total += Fraction(used, hit - start)
+    return (total / PHASES).limit_denominator(10 ** 6)
 
 
 def bonus(share, percent):

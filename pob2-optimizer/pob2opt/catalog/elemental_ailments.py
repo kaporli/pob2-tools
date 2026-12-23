@@ -19,8 +19,9 @@ What the client holds, and where:
 * the stat ids this model reads (build side `VOCAB`, player side `SELF_VOCAB`). Each must exist in the Stats table; the English
   text of `stat_descriptions.csd` is kept;
 * the skills' own stat sets: every build side stat a skill level or part holds.
-What the client does not hold: the ratio of a hit to the threshold for the buildup (the server sends it as one byte), the effect of
-a second Shock or Chill, a maximum shock magnitude. See docs/specs/elemental-ailments.md.
+What the client does not hold: the ratio of a hit to the threshold for the buildup (the server sends it as one byte), the value a second
+Shock or Chill gets (it holds how two add up or multiply), the base maximum of the Shock magnitude as a number of its own (derived). See
+docs/specs/elemental-ailments.md.
 """
 from __future__ import annotations
 
@@ -217,7 +218,10 @@ _IGNITE = "read for Shock, Chill and Freeze on the player; the Ignite side is no
 _KINDS = {"projectile": "projectiles", "spell": "spells", "fragment": "fragment skills", "quarterstaff": "quarterstaff attacks",
           "one_handed_attack": "one-handed attacks"}
 _CONSUMES = "read for the damage of a consuming hit and the time the Freeze or Shock lasts; what else a skill gains by consuming is not read"
+_SECOND = ("read as two of the skill's own {0}s with their own magnitudes; the value the buff `additional_{1}` gets is in no readable table and no "
+           "client code reads the stat")
 PARTIAL = {
+    "can_apply_additional_shock": _SECOND.format("Shock", "shock"), "can_apply_additional_chill": _SECOND.format("Chill", "chill"),
     **{s: f"read only for: {_KINDS[k]}" for s, k in SCOPE.items() if k in _KINDS},
     **{s: _CONSUMES for s, (role, _) in VOCAB.items() if role in ("consume", "consumptions")},
     "has_freeze_cull": "read for the skill's own Freeze buildup; a skill that builds none cannot use another skill's",

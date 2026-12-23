@@ -69,10 +69,10 @@ class Scenario:
     threshold_more: percent final Ailment Threshold of the monster (the client has one for map bosses, 0 in this build); poise_more: percent
     final Poise Threshold from the area's difficulty (no table of the client states a value);
     share_rounding: how the server rounds the share of a hit (`combat.hit_share.MODES`);
-    supplied: (("freeze" or "shock", times a second, magnitude of the Shock), ...): a debuff another skill puts on the enemy, which the hits
-    of a consuming skill use up. Only the consuming hits' own bonus counts, the debuff's other effects belong to that skill;
-    consumed: ((ailment, seconds it lasts before the build consumes it), ...) for freeze or electrocute: the Consume popup gives the enemy
-    1 second of immunity to a debuff after it is consumed."""
+    supplied: (("freeze", times a second), ("shock", times a second, percent of increased damage taken), ...): a debuff another skill puts on the
+    enemy, which the hits of a consuming skill use up. A Shock without a magnitude is refused; one above the maximum counts as the maximum. Only the consuming hits' own bonus counts, the debuff's other effects belong to that skill;
+    consumed: ((ailment, seconds it lasts before something of the build consumes it), ...) for freeze or electrocute: the Consume popup gives the
+    enemy 1 second of immunity to a debuff after it is consumed. It replaces the consuming by the skill's own hits, which then gain nothing."""
 
     enemy_level: int | None = None
     threshold_inc: tuple = ()
@@ -198,7 +198,10 @@ def read_stats(rows, ctx=Context()):
         elif role == "min_effect":
             out.min_effect[target] = max(out.min_effect[target], value)
         elif role == "max_add":
-            out.max_add[target] += SHOCK_MAXIMUM_FLAGS.get(stat, value) if value else 0
+            if stat not in SHOCK_MAXIMUM_FLAGS:
+                out.max_add[target] += value
+            elif value and not any(s == stat and v for _, s, v in out.consumed):   # a flag counts once, whatever its sources
+                out.max_add[target] += SHOCK_MAXIMUM_FLAGS[stat]
         elif role == "max_override":
             out.max_override[target] = max(out.max_override[target], value)
         elif role in ("second", "primed", "consume"):
@@ -394,7 +397,7 @@ def shock(snapshot, inp, hit, scenario, dealt=None):
         return Fraction(100) if always else max(Fraction(0), min(Fraction(100), (dmg * mult / thr + base) * (100 + inc) / 100 * more))
     ch, cr = chance(avg), chance(avg_crit)
     p = (ch * (1 - hit.crit) + cr * hit.crit) / 100
-    out.update(chance_on_hit=ch, chance_on_crit=cr, chance_per_hit=p, threshold=thr, source_types=list(types),
+    out.update(chance_on_hit=ch, chance_on_crit=cr, chance_per_hit=p, applied_per_hit=p, threshold=thr, source_types=list(types),
                source_average=avg, drenched=scenario.drenched)
     if p <= 0:
         out.update(reason="no chance to inflict")
@@ -416,7 +419,8 @@ def shock(snapshot, inp, hit, scenario, dealt=None):
     if "shock" in inp.consume and landing > 0 and duration > 1 / landing:   # each landing hit removes the Shock it meets
         share, uptime = consume.shock_cycle(p, 1 / landing, Fraction(r["consume_immunity_s"]), duration)
         average = uptime * sum((q * m for q, m in kinds), Fraction(0)) / p
-        out["consuming_share"] = share
+        out.update(consuming_share=share, applied_per_hit=share,   # one Shock a cycle: the hits in the immunity apply none
+                   magnitude_square=sum((q * m * m for q, m in kinds), Fraction(0)) / p)
     out.update(applies=True, duration_s=duration, magnitude_percent=average / uptime if uptime else mn, magnitude_on_hit=mn,
                magnitude_on_crit=mc, hits_in_duration=hit.hit * n, uptime=uptime, damage_taken_multiplier=1 + average / 100,
                maximum_percent=maximum, stacking="two strongest instances add up" if "shock" in inp.second else STRONGEST)
@@ -551,7 +555,8 @@ def _bar(name, snapshot, inp, hit, scenario, dealt):
     ot = snapshot["poise"]["ot"]["monster"]
     interval, weights = _events(hit, scenario)
     uses = 0
-    if name in inp.consume and landing > 0:   # each landing hit consumes the Freeze once, after the hit that applied it
+    declared = any(ail == name for ail, _ in scenario.consumed)
+    if name in inp.consume and landing > 0 and not declared:   # each landing hit consumes the Freeze once, after the hit that applied it
         uses, removed = consume.freeze_uses(duration, 1 / landing, freeze_consumptions(snapshot, inp, scenario))
         if removed:
             held, immune = uses / landing, Fraction(r["consume_immunity_s"])
@@ -581,40 +586,58 @@ def freeze_consumptions(snapshot, inp, scenario):
 
 def consuming(snapshot, inp, hit, scenario, shock_out, freeze_out):
     """What the hits of a consuming skill gain: {"multiplier": average damage multiplier, "freeze_share", "shock_share": share of the landing
-    hits that consume one}. A debuff comes from the skill itself or is the declared one of another skill (`Scenario.supplied`). Only one
-    benefit counts at once, and the two sources are not added up (a lower bound): the largest multiplier applies."""
-    out = {"multiplier": Fraction(1), "freeze_share": Fraction(0), "shock_share": Fraction(0)}
+    hits that consume one, "covariance": what the average product of the hit's bonus and its damage taken has on top of the product of the two
+    averages, because the hit that consumes the skill's own ailment is the one that meets it}. A debuff comes from the skill itself or is the
+    declared one of another skill (`Scenario.supplied`). Only one benefit counts at once, and the two sources are not added up (a lower bound):
+    the best one applies."""
+    out = {"multiplier": Fraction(1), "covariance": Fraction(0), "freeze_share": Fraction(0), "shock_share": Fraction(0)}
     landing = hit.hit * hit.rate
+    supplied = _supplied(inp, scenario)
     if not inp.consume or landing <= 0:
         return out
-    supplied = {}
-    for name, per_s, *magnitude in scenario.supplied:
-        if name not in ("freeze", "shock") or name in supplied:
-            raise ValueError("supplied names freeze and shock, each once")
-        supplied[name] = Fraction(str(per_s)), Fraction(str(magnitude[0])) if magnitude else Fraction(0)
     interval, immune = 1 / landing, Fraction(snapshot["rules"]["consume_immunity_s"])
-    found = []   # (multiplier, name, share of the landing hits)
+    found = []   # (multiplier, covariance, name, share of the landing hits)
     if "freeze" in inp.consume:
         more = (_product(inp.consume_more["freeze"]) - 1) * 100
         if freeze_out["applies"]:
             share = freeze_out["events_per_s"] * freeze_out["consuming_hits"] * interval
-            found.append((consume.bonus(share, more), "freeze", share))
+            taken = Fraction(inp.taken["freeze"])
+            found.append((consume.bonus(share, more), share * more * taken * (1 - freeze_out["downtime"]) / 10 ** 4, "freeze", share))
         if "freeze" in supplied:
-            uses, _ = consume.freeze_uses(Fraction(snapshot["constants"]["FreezeDuration"]), interval, freeze_consumptions(snapshot, inp, scenario))
-            share = consume.supplied_share(supplied["freeze"][0], uses, interval, immune)
-            found.append((consume.bonus(share, more), "freeze", share))
+            share = consume.supplied_share(supplied["freeze"][0], freeze_consumptions(snapshot, inp, scenario), interval, immune,
+                                           Fraction(snapshot["constants"]["FreezeDuration"]))
+            found.append((consume.bonus(share, more), Fraction(0), "freeze", share))
     if "shock" in inp.consume:
         more = sum(inp.consume_more["shock"], Fraction(0)) / 5   # for each percent of the Shock
         if shock_out["applies"]:
             share = shock_out.get("consuming_share", Fraction(0))
-            found.append((consume.bonus(share, more * shock_out["magnitude_percent"]), "shock", share))
+            mean = shock_out["magnitude_percent"]
+            found.append((consume.bonus(share, more * mean), share * more * (shock_out.get("magnitude_square", 0) - share * mean * mean) / 10 ** 4,
+                          "shock", share))
         if "shock" in supplied:
             per_s, magnitude = supplied["shock"]
-            share = consume.supplied_share(per_s, 1, interval, immune)
-            found.append((consume.bonus(share, more * magnitude), "shock", share))
-    for multiplier, name, share in found:
-        key = name + "_share"
-        out["multiplier"], out[key] = max(out["multiplier"], multiplier), max(out[key], share)
+            share = consume.supplied_share(per_s, 1, interval, immune, Fraction(snapshot["constants"]["BaseShockDuration"]), True)
+            found.append((consume.bonus(share, more * magnitude), Fraction(0), "shock", share))
+    taken = shock_out["damage_taken_multiplier"]
+    for multiplier, covariance, name, share in found:
+        out[name + "_share"] = max(out[name + "_share"], share)
+        if multiplier + covariance / taken > out["multiplier"] + out["covariance"] / taken:
+            out["multiplier"], out["covariance"] = multiplier, covariance
+    return out
+
+
+def _supplied(inp, scenario):
+    """{ailment: (times a second, magnitude)} of `Scenario.supplied`, checked: a Shock needs its magnitude, which counts up to the maximum the
+    build's stats give."""
+    out = {}
+    for name, per_s, *magnitude in scenario.supplied:
+        if name not in ("freeze", "shock") or name in out:
+            raise ValueError("supplied names freeze and shock, each once")
+        out[name] = Fraction(str(per_s)), min(Fraction(str(magnitude[0])) if magnitude else Fraction(0), Fraction(SHOCK_MAXIMUM + inp.max_add["shock"]))
+        if out[name][0] <= 0:
+            raise ValueError(f"supplied {name}: the times a second must be above 0")
+        if name == "shock" and out[name][1] <= 0:
+            raise ValueError("supplied shock: needs its magnitude, a percent above 0")
     return out
 
 
@@ -658,6 +681,7 @@ def inflicted(snapshot, skill, tags, weapon_class, rows, hit, scenario, dealt):
     fr, el, stopped = buildup(snapshot, inp, hit, scenario, dealt)
     gain = consuming(snapshot, inp, hit, scenario, sh, fr)
     sh["consumed_by_hits"], fr["consumed_by_hits"], fr["consume_multiplier"] = gain["shock_share"], gain["freeze_share"], gain["multiplier"]
+    fr["consume_covariance"] = gain["covariance"]
     return rows, inp, sh, ch, fr, el, stopped
 
 
@@ -676,7 +700,7 @@ def combine(shock_out, chill_out, freeze_out, electrocute_out, downtime, lightni
     taken = (shock_out["damage_taken_multiplier"]
              + (chill_out["damage_taken_percent"] + freeze_out["damage_taken_percent"] + electrocute_out["damage_taken_percent"] + jolt) / 100)
     return {"damage_taken_multiplier": taken, "enemy_action_speed": speed, "enemy_downtime": downtime,
-            "consume_damage_multiplier": freeze_out.get("consume_multiplier", Fraction(1)),
+            "consume_damage_multiplier": freeze_out.get("consume_multiplier", Fraction(1)) + freeze_out.get("consume_covariance", Fraction(0)) / taken,
             "enemy_output_factor": (1 - downtime) * speed, "jolt_damage_taken_percent": jolt,
             "downtime_basis": "share of time frozen or electrocuted, both bars simulated together"}
 

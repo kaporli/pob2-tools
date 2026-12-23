@@ -1,4 +1,5 @@
 """Shock, chill, freeze and electrocute (#344). Synthetic snapshots; the expected value of every test is stated in it."""
+import math
 import random
 import sys
 from dataclasses import replace
@@ -11,7 +12,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(_
 from test_client_score import ALL_V3, attack_engine, bare, build  # noqa: E402
 
 from pob2opt.catalog import elemental_ailments as cat  # noqa: E402
-from pob2opt.combat import elemental as em  # noqa: E402
+from pob2opt.combat import consume, elemental as em  # noqa: E402
 from pob2opt.combat import elemental_taken as et  # noqa: E402
 from pob2opt.combat import hit_share as hs  # noqa: E402
 from pob2opt.combat import poise_bar as pb  # noqa: E402
@@ -488,12 +489,58 @@ def test_two_weapons_that_alternate_are_refused_with_a_reason(monkeypatch):
     assert out.status == "refused" and "Build.hands" in out.reasons[0]
 
 
+def states_of(sc, rows, scenario=None):
+    """The enemy states `score_uptime` uses, for a build with `rows`."""
+    b, probe = replace(build(), enemy_level=82, extra_stats=rows), {}
+    return sc._enemy_states(b, bare(), sc._score(b, bare(), probe), probe, [], {}, scenario)
+
+
+def test_the_uptime_score_and_the_elemental_score_read_the_same_stats(monkeypatch):
+    """Nodes and items, the declared rows of the scenario, and the runes and cores."""
+    from pob2opt.combat.uptime import Scenario
+    sc, base = scorer(), stats(("all_damage_can_freeze", 1), ("hit_damage_freeze_multiplier_+%", 4000))
+    real = sc.replay.modifier_rows
+    seen = [states_of(sc, base)["freeze"]["uptime"], states_of(sc, base, Scenario(stats=(("freeze_duration_+%", 50, "x"),)))["freeze"]["uptime"]]
+    monkeypatch.setattr(sc.replay, "modifier_rows", lambda r: (*real(r)[:2], [("item:Ring 1:socket0:core", "freeze_duration_+%", 50)]))
+    seen.append(states_of(sc, base)["freeze"]["uptime"])
+    score = sc.score_elemental(replace(build(), extra_stats=base), bare(), em.Scenario(enemy_level=82)).ailments["freeze"]["downtime"]
+    assert 0 < seen[0] < seen[1] == seen[2] == float(score)
+
+
+def test_every_on_shock_event_counts_the_shocks_a_consuming_skill_applies():
+    """Hits that always Shock and consume: one Shock for the hits of the immunity and the next one, not one a hit."""
+    from types import SimpleNamespace as NS
+
+    from pob2opt.evaluation import held_buffs_score, resource_score, support_score, trigger_score, triggered_score
+    always = stats(("all_damage_can_shock", 1), ("always_shock", 1))
+
+    def rates(rows):
+        sc, b = scorer(), replace(build(), enemy_level=82, extra_stats=rows)
+        probe = {}
+        base = sc._score(b, bare(), probe)
+        landing = F(base.rate) * F(base.hit_pct) / 100
+        out = [trigger_score._elemental(sc, b, bare(), NS(elemental=None, enemy_level=82, rarity="Normal"), NS(meta="m"))["shock"][0] / landing]
+        events = triggered_score._Events(sc, b, bare(), triggered_score.TriggeredScenario("normal", 82), base, probe)
+        out.append(events.stream(NS(effect="x", rule=NS(event="shock")))[0].events / landing)
+        held = object.__new__(held_buffs_score._Model)
+        vars(held).update(scorer=sc, build=b, enemy=bare(), scenario=NS(events=()), hits_per_s=landing, events={})
+        out.append(held.event("shock")[0].rate / landing)
+        run = object.__new__(resource_score._Run)
+        vars(run).update(scorer=sc, build=b, enemy=bare(), scenario=NS(events={}, enemy_level=82, rarity="Normal"), tags=())
+        out.append(run.event("shock", base, probe)[1] / (F(base.hit_pct) / 100))
+        buff = NS(event="shock", duration_s=1000 / landing)   # as long as one hit takes
+        el = sc.score_elemental(b, bare(), em.Scenario(enemy_level=82))
+        out.append(support_score._event(sc, b, buff, probe, {"elemental": el}, None)[0])
+        return out, landing
+    each, landing = rates(always)
+    assert each == [1] * 5
+    share = 1 / (F(max(math.ceil(landing), 1)) + 1)   # the hits within one second of immunity, and the one that shocks again
+    assert rates(always + stats(("base_consume_enemy_shock_on_hit", 1)))[0] == pytest.approx([float(share)] * 5, rel=1e-9)
+
+
 def test_the_uptime_score_sees_a_shock_its_own_hits_consume_for_its_share_of_the_time():
-    sc, b, rows = scorer(), replace(build(), enemy_level=82), stats(("all_damage_can_shock", 1), ("always_shock", 1))
-    probe = {}
-    base = sc._score(b, bare(), probe)
-    eat = stats(("base_consume_enemy_shock_on_hit", 1))
-    kept, eaten = (sc._enemy_states(b, bare(), base, probe, list(r), {})["shock"] for r in (rows, rows + eat))
+    always, eat = (("all_damage_can_shock", 1), ("always_shock", 1)), ("base_consume_enemy_shock_on_hit", 1)
+    kept, eaten = (states_of(scorer(), stats(*rows))["shock"] for rows in (always, (*always, eat)))
     assert kept["chance"] == 1.0 and "uptime" not in kept
     assert eaten["chance"] == 1.0 and 0 < eaten["uptime"] < 1   # the time in the state counts before the chance (`conditions._hit_state`)
 
@@ -821,6 +868,8 @@ def test_the_shock_magnitude_stops_at_50_percent_and_the_maximum_stats_raise_it(
         return em.shock(SNAP, read(*lift, *rows), LIGHTNING, SC)["magnitude_on_hit"]
     assert top() == 50 and top(("shock_maximum_magnitude_+", 15)) == 65 and top(("shock_maximum_magnitude_is_60%", 1)) == 60
     assert top(("unique_voltaxic_rift_shock_maximum_magnitude_override", 100)) == 90   # a flag: adds 40 whatever its value
+    flag = ("shock_maximum_magnitude_is_60%", 1)
+    assert top(flag, flag) == top((flag[0], 0), flag) == 60   # a flag from two sources adds its 10 once
 
 
 def test_the_share_byte_has_32_steps_per_power_of_two_a_smallest_and_a_largest_value():
@@ -876,6 +925,9 @@ def test_a_consuming_skill_ends_its_freeze_early_and_leaves_the_immunity():
     assert rare["held_s"] == 2 and rare["consuming_hits"] == 2
     more = freeze(SNAP, read(eat, ("freeze_consumptions_+", 1)), COLD, SC)
     assert more["held_s"] == 2
+    # declared: the Freeze ends after 3 seconds, and the hits consume none (spec choice 8)
+    said = freeze(SNAP, read(eat), COLD, exact(enemy_level=82, consumed=(("freeze", 3),)))
+    assert said["held_s"] == 3 and said["consuming_hits"] == 0 and said["consume_immunity_s"] == 1
     # three hits meet a Freeze of 4 seconds before it ends; one that takes 9 of them runs its time
     full = freeze(SNAP, read(eat, ("freeze_consumptions_+", 8)), COLD, SC)
     assert full["held_s"] == 4 and full["consuming_hits"] == 3 and full["consume_immunity_s"] == 0
@@ -917,6 +969,95 @@ def test_a_shock_of_the_skill_itself_never_hides_a_better_declared_one():
     assert all(b >= a for a, b in zip(curve, curve[1:]))
 
 
+def followed(per_second, count, interval, immune, duration, refreshes, rng):
+    """Hits and the debuffs of another skill in the order of time, each at its own rate: the share of hits that consume one."""
+    period, eaten, hits, starts = 1 / per_second, 0, 2000, 60
+    for k in range(starts):
+        supply, free, end, left = (k + rng.random()) / starts * period, 0.0, 0.0, 0
+        for n in range(1, hits + 1):
+            now = n * interval - 1e-9
+            while supply < now:
+                here = left and supply < end - 1e-7
+                if supply >= free - 1e-7 and (not here or refreshes):
+                    left, end = (left if here else count), supply + duration
+                supply += period
+            if left and now < end:
+                eaten, left = eaten + 1, left - 1
+                if not left:
+                    free = now + immune
+    return eaten / hits / starts
+
+
+def test_the_hits_that_consume_a_supplied_debuff_match_a_simulation():
+    """Hits slower than, at and faster than the second of immunity, with debuffs rarer and more frequent than they can be used up."""
+    rng = random.Random(344)
+    for interval in (F(1, 4), F(7, 10), F(1), F(11, 10), F(12, 5), F(9)):
+        for per_second in (F(1, 10), F(9, 20), F(10, 11), F(13, 10), F(5)):
+            for count, duration, refreshes in ((1, 8, True), (1, 4, False), (3, 4, False)):
+                got = consume.supplied_share(per_second, count, interval, F(1), F(duration), refreshes)
+                want = followed(float(per_second), count, float(interval), 1.0, float(duration), refreshes, rng)
+                assert abs(float(got) - want) < 0.02, (interval, per_second, count, float(got), want)
+
+
+def test_the_immunity_costs_the_hits_that_land_in_it():
+    def share(interval, per_second=5, count=1):
+        return consume.supplied_share(F(per_second), count, interval, F(1), F(8), True)
+    assert share(F(12, 5), 50) == share(F(11, 10), 50) == 1        # the enemy is shocked again before each hit
+    assert share(F(1), 50) == F(1, 2) and share(F(1, 4), 50) == F(1, 5)   # no time for a Shock at the end of the immunity; the 5th hit after it
+    assert share(F(1, 4), F(1, 10)) == F(1, 40)                    # rare: each one is used once
+
+
+def test_a_supplied_shock_needs_a_magnitude_and_stops_at_the_maximum():
+    bolt = ("lightning_conduit_damage_+%_final_per_5%_increased_damage_taken_from_shock", 10)
+
+    def gain(entry, *rows):
+        rows = [("skill:x", *bolt), *(("node", *r) for r in rows)]
+        out = em.inflicted(SNAP, ("x", 1, 1), ("Spell",), None, rows, hit([("fire", 100, 100)]), exact(enemy_level=82, supplied=(entry,)), None)
+        return out[4]["consume_multiplier"]
+    assert gain(("shock", F(1, 10), 50)) == F(11, 10) == gain(("shock", F(1, 10), 500))   # 50 percent: 100 percent more, a hit in ten
+    assert gain(("shock", F(1, 10), 500), ("shock_maximum_magnitude_+", 10)) == F(112, 100)
+    for bad in (("shock", 1), ("shock", 1, 0), ("shock", 1, -20), ("shock", 0, 20), ("freeze", -1)):
+        with pytest.raises(ValueError, match="supplied"):
+            gain(bad)
+    with pytest.raises(ValueError, match="supplied"):   # also when nothing consumes
+        em.inflicted(SNAP, ("x", 1, 1), ("Spell",), None, [], LIGHTNING, exact(enemy_level=82, supplied=(("shock", 1),)), None)
+    out = scorer().score_elemental(build(), bare(), exact(enemy_level=82, supplied=(("shock", 1),)))
+    assert out.status == "refused" and "magnitude" in out.reasons[0]
+
+
+def test_the_hit_that_consumes_the_skills_own_ailment_is_the_one_that_meets_it():
+    def total(rows, h):
+        out = em.inflicted(SNAP, ("x", 1, 1), ("Spell",), None, [("skill:x", *r) for r in rows], h, SC, None)
+        eff = em.combine(*out[2:6], out[6])
+        return eff["damage_taken_multiplier"] * eff["consume_damage_multiplier"]
+    shocks = (("always_shock", 1), ("lightning_conduit_damage_+%_final_per_5%_increased_damage_taken_from_shock", 20))
+    assert total(shocks, LIGHTNING) == F(1, 2) + F(1, 2) * F(12, 10) * F(18, 10)   # 1.58, not 1.1 x 1.4
+    crits = hit([("lightning", 100, 100)], crit=F(1, 2))   # half of the Shocks are 40 percent
+    assert total((*shocks, ("non_damaging_ailment_effect_+%_with_critical_strikes", 100)), crits) == \
+        F(1, 2) + F(1, 4) * (F(12, 10) * F(18, 10) + F(14, 10) * F(26, 10))
+    # a frozen enemy that takes 50 percent more: the hit that consumes the Freeze deals 200 percent more to it
+    eat = (("active_skill_consume_enemy_freeze_to_gain_damage_+%_final", 200), ("frozen_monsters_take_increased_damage", 50))
+    fr = freeze(SNAP, read(*eat), COLD, SC)
+    assert total(eat, COLD) == 1 + fr["downtime"] * F(1, 2) + fr["events_per_s"] * 2 * F(15, 10)
+
+
+def test_the_search_for_readers_fails_when_one_appears_or_goes():
+    import sqlite3
+
+    import check_elemental_score as check
+    db = sqlite3.connect(":memory:")
+    db.execute("create table stats(idx, id, status)")
+    db.execute("create table refs(stat, func, role)")
+    for i, stat in enumerate((*check.NO_READER, *check.READER)):
+        db.execute("insert into stats values(?, ?, ?)", (i, stat, "read in code" if stat in check.READER else "no reference found"))
+        if stat in check.READER:
+            db.execute("insert into refs values(?, ?, 'read')", (i, check.READER[stat]))
+    assert check.readers(db) == []
+    db.execute("update stats set status='read in code' where id=?", (check.NO_READER[0],))
+    db.execute("delete from refs where func=?", (0x2793b70,))
+    assert [w.split(":")[0] for w in check.readers(db)] == [check.NO_READER[0], "action_speed_+%_final_from_second_chill"]
+
+
 def test_only_one_benefit_of_consuming_counts():
     rows = [("skill:x", "active_skill_consume_enemy_freeze_to_gain_damage_+%_final", 100),
             ("skill:x", "consume_enemy_shock_to_gain_damage_+%_final_per_5%_increased_damage_taken_from_shock", 10)]
@@ -942,11 +1083,12 @@ def test_the_final_threshold_modifiers_of_the_monster():
 def test_the_stats_that_move_some_skills_only_are_claimed_partial():
     partial, full = em.partial_claims(), em.claims()
     for stat in ("freeze_consumptions_+", "base_consume_enemy_shock_on_hit", "has_freeze_cull", "active_skill_can_overload",
-                 "active_skill_consume_enemy_freeze_to_gain_damage_+%_final"):
+                 "active_skill_consume_enemy_freeze_to_gain_damage_+%_final", "can_apply_additional_shock", "can_apply_additional_chill"):
         assert stat in partial and stat not in full and stat not in em.skill_claims()
     bonus = "lightning_conduit_damage_+%_final_per_5%_increased_damage_taken_from_shock"   # read as a number for a declared Shock
     assert bonus in em.declared_claims() and not any(bonus in c for c in (partial, full, em.skill_claims()))
-    assert {"can_apply_additional_chill", "elementalist_chill_maximum_magnitude_override", "shock_maximum_magnitude_+"} <= set(full)
+    assert "no readable table" in partial["can_apply_additional_chill"][1]   # the value of the second one
+    assert {"elementalist_chill_maximum_magnitude_override", "shock_maximum_magnitude_+"} <= set(full)
 
 
 def test_a_duration_holds_a_whole_number_of_hits():

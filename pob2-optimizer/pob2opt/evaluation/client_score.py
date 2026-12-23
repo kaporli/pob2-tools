@@ -1402,7 +1402,8 @@ class ClientScorer:
         esc = elemental_module.Scenario(enemy_level=build.enemy_level, rarity=build.rarity.lower())
         basis = "elemental model (combat.elemental, client rules)"
         try:
-            _, _, sh, ch, fr, el, _ = self._elemental(build, enemy, stats, probe, hit, esc)
+            given = [(f"declared:{label}", st, v) for st, v, label in (scenario.stats if scenario is not None else ())]
+            _, _, sh, ch, fr, el, _ = self._elemental(build, enemy, self._ailment_rows(build, probe, given), probe, hit, esc)
         except ValueError as exc:
             for name in ("shock", "chill", "freeze", "electrocute"):
                 out.setdefault(name, {"chance": None, "reason": str(exc)})
@@ -1425,6 +1426,13 @@ class ClientScorer:
         for name, res in (("shock", sh), ("chill", ch), ("freeze", fr), ("electrocute", el)):
             out.setdefault(name, {"chance": None, "reason": res.get("reason") or "no chance to inflict it from the build's damage"})
         return out
+
+    def _ailment_rows(self, build, probe, given):
+        """The one list of raw stats the elemental model reads, for `score_elemental` and the enemy states: nodes, items and jewels, the declared
+        rows, and the runes and cores (`raw_stats` has none)."""
+        from . import dot_score
+        hit_rows, _, left = self.replay.modifier_rows(probe["request"])
+        return list(self.raw_stats(build)) + list(given) + dot_score._socketed(hit_rows, left)
 
     def _elemental(self, build, enemy, rows, probe, hit, scenario):
         """`combat.elemental.inflicted` of the build's hits, on the damage after the enemy's mitigation."""
@@ -1718,8 +1726,7 @@ class ClientScorer:
             return ElementalScore(community, "refused", reasons=("elemental: strikes that alternate between two weapons (Build.hands) are not read",), rule=rule)
         ranges, crit_mult, crit_pct, hit_pct, rate = probe["ailment_hit"]
         hit = ailments_module.HitInput(tuple(ranges), Fraction(crit_mult), Fraction(crit_pct) / 100, Fraction(hit_pct, 100), Fraction(rate))
-        hit_rows, _, left = self.replay.modifier_rows(probe["request"])
-        rows = list(self.raw_stats(build)) + given + dot_score._socketed(hit_rows, left)   # the stats of runes and cores: `raw_stats` has none
+        rows = self._ailment_rows(build, probe, given)
         try:
             rows, inp, sh, ch, fr, el, stopped = self._elemental(build, enemy, rows, probe, hit, scenario)
         except ValueError as exc:

@@ -61,16 +61,22 @@ Evidence: `docs/evidence/elemental-ailments/`. What remains is at the end.
   This follows from the client's shared list and whole hits. With misses, crits and different buildups the two fall out of step and the drop is smaller. One bar alone
   has no such drop.
 * **A second Shock or Chill** (`can_apply_additional_shock`, `can_apply_additional_chill`): the two strongest of the hits in one duration count. Two Shocks add up,
-  two Chills are two factors of the action speed (0x276ec80, 0x2793b70). The Slow popup's lesser effect applies to each.
+  two Chills are two factors of the action speed (0x276ec80, 0x2793b70). The Slow popup's lesser effect applies to each. That the second one has its own full magnitude
+  is the engine's reading of the text: the value the buffs `additional_shock` and `additional_chill` get is in no readable table, so both stats are `partial`.
 * **The share byte** (`combat/hit_share.py`): the share of a hit is stored in 3 bits of exponent and 5 of fraction, so in steps of 1.6 to 3.1 percent of its value, from
   1/2048 to 31/16 (0x2208ce0). An average over the damage range is taken after the rounding. The points of a hit are rounded to a whole number after the list.
 * **Primed**: a skill with `has_freeze_cull` or `active_skill_can_overload` applies the state at 40, 50, 60 or 70 percent of the bar.
   `crowd_control_effects_are_triggered_at_%_poise_threshold_instead` replaces the 100 percent. The lower of the two counts.
 * **Consume** (`combat/consume.py`): each landing hit of a consuming skill uses the Freeze or Shock up and deals the stat's final damage with that hit; the hit that
   applied it does not consume it. Afterwards the enemy is immune for 1 second. Only one benefit counts at once, the larger. The Freeze or Shock of another skill is
-  declared (`Scenario.supplied`: times a second, magnitude). With an own and a declared one the better counts, not both: a lower bound. `score_supported` has the same
-  bonus, and `score_uptime` takes a Shock the hits consume for its share of the time.
-* **Runes and cores**: with the `socketables` snapshot their stats are read as those of the items (`raw_stats` holds none). Strikes that alternate between two weapons
+  declared (`Scenario.supplied`: times a second, magnitude). With an own and a declared one the better counts, not both: a lower bound. The magnitude of a declared Shock is
+  required and counts up to the maximum. The immunity costs the hits that land in it: with a Shock always at hand a hit each 2.4 seconds consumes every time, one each
+  0.25 seconds every fifth time. When the debuffs come too often to be used one by one, hits and debuffs are followed one by one at steady rates, averaged over
+  their phase. The hit that consumes the skill's own Shock or Freeze is the one that meets it, so its bonus multiplies the full damage taken, not the average
+  (always Shock, 80 percent more, a hit a second: 1.58, not 1.1 x 1.4). `score_supported` has the same bonus, `score_uptime` takes a Shock the hits consume for its share
+  of the time, and events on Shock (triggers, held buffs, resources, supports) count the Shocks applied (`applied_per_hit`): one a cycle.
+* **Runes and cores**: with the `socketables` snapshot their stats are read as those of the items (`raw_stats` holds none). `score_elemental` and the enemy states of
+  `score_uptime` read one list of stats (`ClientScorer._ailment_rows`). Strikes that alternate between two weapons
   (`Build.hands`) are refused.
 * **Damage taken**: shock, electrocute (`electrocuted_enemy_damage_taken_+%`), freeze (`frozen_monsters_take_increased_damage`), chill
   (`enemies_chilled_by_hits_take_damage_increased_by_chill_effect`) and Jolt are increases weighted by their share of time and added up.
@@ -109,7 +115,8 @@ Not client values; each is a choice of the engine:
    only action-speed reduction modelled: 15, 30 and 50 percent less slow effect on Magic, Rare and Unique monsters, 10 percent less for each player beyond the
    first, and never below 25 percent of base speed (all parsed from the popup).
 8. Consume (popup): a debuff the build consumes gives the enemy 1 second of immunity to it. Consumption is declared per ailment
-   (`Scenario.consumed`: seconds the ailment lasts before it is consumed); buildup during the immunity is not counted. Without a declaration only the hits of a consuming skill consume (`combat/consume.py`).
+   (`Scenario.consumed`: seconds the ailment lasts before it is consumed); buildup during the immunity is not counted. A declaration replaces the hits of a consuming
+   skill, which then gain nothing from that ailment. Without a declaration only the hits of a consuming skill consume (`combat/consume.py`).
 9. Jolt (popup): each Electrocute applies a Jolt, 5 percent more lightning damage taken for the Electrocute duration; the lightning share of the hit gets it
    for the electrocute time share (`effects["jolt_multiplier"]`). One Jolt per Electrocute is the model's reading of "each Jolt".
 10. The skill's own ailment stats are read from its stat set (level and part). Those of supports are not: declare them in `Scenario.stats`.
@@ -120,7 +127,8 @@ Not client values; each is a choice of the engine:
    them first. "Effect of Chill on you" is one of them for the engine; no client code reads it, so its place is unverified. Slowing Potency comes after the limits.
 
 13. The base maximum of Shock magnitude is 50. No table states it: it is derived. The stat `shock_maximum_magnitude_is_60%` adds 10 to the maximum (0x27cba80), so
-   60 - 10 = 50. The flag of Voltaxic Rift adds 40 in the same place.
+   60 - 10 = 50. The flag of Voltaxic Rift adds 40 in the same place. Each flag counts once,
+   whatever the number of its sources.
 14. A map boss's final Ailment Threshold and the difficulty's final Poise Threshold are declared (`Scenario.threshold_more`, `poise_more`), 0 by default. The client reads
    both; `MonsterMapBossDifficulty` holds 0 at all 90 levels, and no table holds `from_difficulty_life_and_poise_+%_final`. The difficulty's one raises the bar but not
    the threshold the share is taken of (0x2643e10).
@@ -149,7 +157,8 @@ Method: `docs/specs/client-executable.md` (#339). Steam build 27491293, RVAs fro
 
 Not in the client in a readable form (searched, dump and executable): how the server makes and rounds a hit's share, a reader of `ElectrocuteDuration`,
 `ElectrocuteDurationPlayer`, `hit_damage_electrocute_multiplier_+%`, `can_apply_additional_shock`, `can_apply_additional_chill`, `freeze_consumptions_+` and
-`base_consume_enemy_*_on_hit`: the server applies them. The engine follows their text. `chills_from_your_hits_cause_shattering` has no reader and no number: Shatter
+`base_consume_enemy_*_on_hit`: the server applies them. The engine follows their text. `python scripts/check_elemental_score.py --readers <stat_index.sqlite>` repeats
+the search for the stats in the index of the executable (#374). `chills_from_your_hits_cause_shattering` has no reader and no number: Shatter
 is an effect on death and changes no score, so it stays missing.
 
 ## Oracle
@@ -180,8 +189,8 @@ from the executable. The rates differ by 0.7 percent (0.0143 against 0.0144): th
 ## Coverage
 
 `scripts/coverage_map.py` (`elemental_claims`): a stat is `modeled` when `score_elemental` consumes it whole for every build it applies to; the reader names the scenario inputs (the enemy's level, rarity and hit). `partial` (`PARTIAL`): the stat also does something
-this model does not read (other Slows, Heavy Stun and Pin, the player's side of Ignite), counts for one kind of skill only, or counts for some skills only (Consume,
-Primed). The stats of the build that Ignite, Bleeding and Poison share (`combat.dot_rules.ALSO_ELEMENTAL`) are whole because `score_dot` reads that side: neither score applies the
+this model does not read (other Slows, Heavy Stun and Pin, the player's side of Ignite), counts for one kind of skill only, counts for some skills only (Consume,
+Primed), or has a value the client does not state (a second Shock or Chill). The stats of the build that Ignite, Bleeding and Poison share (`combat.dot_rules.ALSO_ELEMENTAL`) are whole because `score_dot` reads that side: neither score applies the
 other's ailments. `modeled_declared` (`CONDITION`, `DECLARED`): the scenario declares a state of the player or the enemy, or the Shock another skill supplies.
 `UNMODELLED` stats are not claimed. Aftershocks, shockwaves and Frost Wall belong to the area family (#361): `NOT_SHOCK`. Counts: the evidence README. The score's own coverage (`ElementalScore.coverage`) counts only
 the stats that changed a number.

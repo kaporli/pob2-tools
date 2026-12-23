@@ -203,7 +203,7 @@ def _event(scorer, b, buff, probe, out, scn):
         if buff.event == "ignite":
             return _share(out["dot"].ailments["ignite"].get("chance_per_hit", Fraction(0)), landing * seconds), "Ignites per second"
         el = out["elemental"]
-        shock = _share(el.ailments["shock"].get("chance_per_hit", Fraction(0)), landing * seconds) if el.ailments["shock"].get("applies") else Fraction(0)
+        shock = _share(el.ailments["shock"].get("applied_per_hit", Fraction(0)), landing * seconds) if el.ailments["shock"].get("applies") else Fraction(0)
         if buff.event == "shock":
             return shock, "Shocks per second"
         cycle = el.ailments["electrocute"].get("cycle_s") if el.ailments["electrocute"].get("applies") else None
