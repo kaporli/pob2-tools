@@ -181,7 +181,7 @@ implicit it can read, so it is not claimed.
 * Duration modifiers per Frenzy Charge or per recently Frozen enemy, and those of a state (`combat.curses.PER`, `NOT_READ`): the counts are not declared here.
   Strength, Intelligence and a declared Tribute are counted.
 
-* Freeze-fed triggers are `partial`: what a Freeze adds to the threshold is not in the client data (`elemental-ailments.md`).
+* Freeze-fed triggers take the Freeze rate of the elemental ailment model (`elemental-ailments.md`).
 * The executable also reads modifiers that no released modifier, passive, support or gem in the coverage collection carries:
   `cast_when_damage_taken_trigger_threshold_+%` (function RVA 0x27dc180: threshold x (100 + x) / 100, cut, at least 1),
   `tornado_damage_frequency_+%` (0x27ee7a0: interval / (1 + x / 100), cut), `virtual_total_limit_+` (0x2761a50) and

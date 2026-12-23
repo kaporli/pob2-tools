@@ -509,9 +509,11 @@ NOT_ITEM_PROPERTIES = re.compile(r"^(generic_ongoing_trigger|body_armour_grants|
 
 
 # Units the Shock and Freeze words match only through the word "ailment": (rule on the id or text, family that owns them). Damaging Ailments
-# are Ignite, Bleeding and Poison, and "non-Ailment Damage over Time" is that of skills (#315).
+# are Ignite, Bleeding and Poison, and "non-Ailment Damage over Time" is that of skills (#315). An Aftershock, a shockwave and a Frost Wall
+# are areas and objects (#361).
 SHOCK_FAMILY = "shock, freeze, chill and electrocute"
-NOT_SHOCK = ((re.compile(r"^withered_", re.I), "bleeding and poison"),
+NOT_SHOCK = ((re.compile(r"aftershock|shockwave|frost_wall", re.I), "area, range and geometry"),
+             (re.compile(r"^withered_", re.I), "bleeding and poison"),
              (re.compile(r"(?<!non[-_ ])damaging[ _]ailment|damage[ _]over[ _]time", re.I), "damage over time"))
 
 
@@ -1069,6 +1071,9 @@ def analyse(data, lex_version=2):
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit" and stat in claims_elemental_partial and stat not in claims_skill:
                 st, (rd, why) = "partial", claims_elemental_partial[stat]
+                ufam = family_of(stat, words.get(stat, ""))[0]
+            elif kind == "hit" and stat in claims_elemental_declared and stat not in claims_skill:
+                st, (rd, why) = "modeled_declared", claims_elemental_declared[stat]
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit" and stat in claims_timing_skill and stat not in claims_skill:
                 rd, why = claims_timing_skill[stat]

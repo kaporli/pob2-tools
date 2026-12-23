@@ -90,7 +90,7 @@ def engine_side(snapshot, pob):
     rows = []
     # The skill itself carries an increased Shock magnitude (PoB's unmodified row); the engine reads it as a declared stat of the skill.
     base_inc = round((pob["shock_base"]["ShockEffectMod"] - 1) * 100)
-    scen = model.Scenario(enemy_level=82)
+    scen = model.Scenario(enemy_level=82, share_rounding="exact")   # the oracle has neither the share byte nor whole points
     for name, (skill, stats, kind) in ROWS.items():
         p = pob[name]
         inp = model.read_stats([("amulet", s, v) for s, v, _ in stats]

@@ -51,8 +51,8 @@ and final damage, Boundless Energy and Energy Retention now count as modeled (`c
 (`generic_ongoing_trigger_triggers_at_maximum_energy`, `..._is_total_of_socketed_skills`, `triggered_by_generic_ongoing_trigger`,
 `generic_ongoing_triggerer_is_invocation_skill`, the added Triggered type) only recognise the rule: missing with that reason. A gem whose every event rate is
 declared (Reaper's Invocation: a kill rate) is `partial`. Freeze-fed Energy (Cast on Freeze, the Freeze stats of Cast on Elemental Ailment
-and Elemental Invocation) is `partial`: the Freeze rate comes from the elemental ailment model's freeze cycle, which does not apply the client's
-`FreezeThresholdModifier` and `FreezeModifierDuration`, and is above the oracle's (#344). Energy Capacitor (`skill_maximum_energy_+%`) is `partial`: read
+and Elemental Invocation) is `modeled`: the Freeze rate comes from the elemental ailment model, which applies the client's
+`FreezeThresholdModifier` and `FreezeModifierDuration` (#344). Energy Capacitor (`skill_maximum_energy_+%`) is `partial`: read
 for Invocations only. `ReadiedSkill` is no longer a delivery marker: a Readied skill (Perforate, Blade Plunge, Charged
 Slash, the sword default attacks) is used by hand and scored as a hit (it scores with a sword in the default scorer): the 308 units of the 15 Readied skills
 are hit stats now (44 modeled, 9 partial) and 307 of them leave this family.

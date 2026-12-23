@@ -97,8 +97,8 @@ def _elemental(scorer, source, enemy, scenario, plan):
     scorer._score(source, enemy, probe)
     _, _, _, hit_pct, rate = probe["ailment_hit"]
     landing = Fraction(hit_pct, 100) * Fraction(rate)
-    got["shock"] = (landing * sh["chance_per_hit"] if sh.get("applies") else Fraction(0),
-                    "landed hits per second x chance to Shock per hit (elemental ailment model)")
+    got["shock"] = (landing * sh["applied_per_hit"] if sh.get("applies") else Fraction(0),
+                    "landed hits per second x Shocks per hit (elemental ailment model)")
     got["freeze"] = (fr["events_per_s"],
                      "Freezes per second in the steady state of the freeze bar: rarity, the harder bar after each Freeze (elemental "
                      "ailment model)")
