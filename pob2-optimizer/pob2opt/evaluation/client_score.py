@@ -1988,7 +1988,7 @@ class ClientScorer:
         damage per use is the mean of the hands, the rate the cycle's uses per second, dps their product. A skill that hits with
         both hands at once (an Ambush) is a different rule and is not modelled here. Coverage units are counted once over the hands."""
         if self.coverage_rule == "defence-read":
-            return self._finish(self._refused(["hands: dual wield is scored with the rows or settled coverage rule only"]))
+            return self._finish(self._refused(["hands: dual wield is scored with the rows coverage rule only, or the settled one"]))
         if len(set(build.hands)) != len(build.hands) or any(h not in gear.WEAPON_SLOTS for h in build.hands) or len(build.hands) < 2:
             return self._finish(self._refused(["hands: need two or more distinct weapon slots"]))
         given = {k: v for k, v in (probe or {}).items() if k in ("declared", "pace")}

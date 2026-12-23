@@ -26,7 +26,7 @@ import p09_reference_run as rr  # noqa: E402
 from pob2opt.catalog import darkness as darkness_catalog  # noqa: E402
 from pob2opt.combat import darkness as dk  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
-from pob2opt.evaluation import client_score as cs, eclipse_score as es, workloads  # noqa: E402
+from pob2opt.evaluation import client_score as cs, eclipse_score as es, modes, workloads  # noqa: E402
 
 SKILLS = {"Dagger Stab": "MeleeDaggerDaggerPlayer", "Ethereal Knives": "EtherealKnivesPlayer", "Whirling Blades": "WhirlingBladesPlayer"}
 # Scenario choices (none is a game value): Shroud on cooldown, chaos hits and Engulf explosions per second, Ambushing attacks per
@@ -34,7 +34,10 @@ SKILLS = {"Dagger Stab": "MeleeDaggerDaggerPlayer", "Ethereal Knives": "Ethereal
 DECLARED = {"shroud_on_cooldown": True, "chaos_hits_per_s": 2.0, "engulfed_explosions_per_s": 1.0, "ambush_attacks_per_s": 0.2}
 
 
-def make_scorer(install, tools, darkness_hash):
+def make_scorer(install, tools, darkness_hash, mode=modes.STANDARD):
+    """The standard scorer (`evaluation.modes`), or the one the older runs used ("records")."""
+    if mode == modes.STANDARD:
+        return modes.standard(install, tools)
     hashes = {**rr.HASHES, **rr.V4_HASHES, "charges": rr.CHARGES_HASH, "mages_legacy": rr.MAGES_LEGACY_HASH, "darkness": darkness_hash}
     return cs.from_client(install, tools, hashes, supports="v4", passives="v4", round3=True)
 
@@ -56,10 +59,11 @@ def main(argv=None):
     ap.add_argument("--declared", default=json.dumps(DECLARED))
     ap.add_argument("--tools", type=Path, default=Path(os.environ.get("LOCALAPPDATA", "")) / "pob2-chayula-audit" / "client-v1")
     ap.add_argument("--install", type=Path, default=ci.INSTALL)
+    ap.add_argument("--mode", choices=(modes.STANDARD, "records"), default=modes.STANDARD, help="records: the scorer of the older runs")
     args = ap.parse_args(argv)
     char = json.loads(args.character.read_text(encoding="utf-8"))
     digest = content_hash(darkness_catalog.capture(args.install, args.tools))
-    scorer = make_scorer(args.install, args.tools, digest)
+    scorer = make_scorer(args.install, args.tools, digest, args.mode)
     names = ci.Names(args.install, args.tools)
     data = workloads.load_data(*(rr._pair(rr.MODEL / f) for f in ("monster_stats.json", "monster_varieties.json")))
     enemy = workloads.enemy_profile(workloads.WORKLOADS[0], data, scorer.rules)
@@ -69,7 +73,7 @@ def main(argv=None):
                   nodes=after["nodes"])
     groups = {g["skill"]: g for g in after["groups"]}
     declared = dk.Declared(**json.loads(args.declared))
-    out = {"darkness_snapshot": digest, "declared": json.loads(args.declared), "skills": {}}
+    out = {"mode": args.mode, "darkness_snapshot": digest, "declared": json.loads(args.declared), "skills": {}}
     for name, effect in SKILLS.items():
         g = groups[name]
         kw = dict(skill=effect, skill_level=g["level"], supports=tuple(g["supports"]))

@@ -41,6 +41,7 @@ class DeployedScore:
     child_digest: str = ""
     rule: str = deployables.RULE
     digest: str = ""
+    not_covered: dict | None = None  # standard mode: `Score.not_covered` of the deployed skill; left out of as_dict when None
 
     def as_dict(self):
         def plain(x):
@@ -51,7 +52,7 @@ class DeployedScore:
             if isinstance(x, (tuple, list)):
                 return [plain(i) for i in x]
             return x
-        return {k: plain(getattr(self, k)) for k in self.__dataclass_fields__}
+        return {k: plain(getattr(self, k)) for k in self.__dataclass_fields__ if k != "not_covered" or self.not_covered is not None}
 
 
 def _finish(score):
@@ -253,4 +254,4 @@ def _score(scorer, build, enemy, scenario, socketed, charges=()):
         dps = unit * out["totems"]
     shown = _shown(plan, levels)
     return _finish(DeployedScore("scored", (), plan.kind, build.skill, child, shown, out, sc.damage, rate, dps, unit, sc.coverage,
-                                 sc.applied, sc.unapplied, sc.digest))
+                                 sc.applied, sc.unapplied, sc.digest, not_covered=sc.not_covered))

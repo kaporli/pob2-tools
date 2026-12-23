@@ -164,9 +164,9 @@ def test_a_use_with_a_method_pays_its_mana_once_and_gains_on_every_strike(charge
     gain = (("test", "mana_gain_per_target", 1),)
     zero, five = (score(scorer(snapshot(), mana=True), ch.ChargeMethod(LABEL, n), extra_stats=gain) for n in (0, 5))
     assert zero.status == five.status == "scored"
-    assert five.mana["cost_per_use"] == zero.mana["cost_per_use"] > 0
-    assert five.mana["cost_per_second"] == pytest.approx(zero.mana["cost_per_second"] * float(five.rate / zero.rate))
-    assert five.mana["on_hit"] == pytest.approx(zero.mana["on_hit"] * 11 * float(five.rate / zero.rate))
+    assert five.survival["mana"]["cost_per_use"] == zero.survival["mana"]["cost_per_use"] > 0
+    assert five.survival["mana"]["cost_per_second"] == pytest.approx(zero.survival["mana"]["cost_per_second"] * float(five.rate / zero.rate))
+    assert five.survival["mana"]["on_hit"] == pytest.approx(zero.survival["mana"]["on_hit"] * 11 * float(five.rate / zero.rate))
 
 
 def test_default_scores_are_unchanged_by_the_opt_in_code():

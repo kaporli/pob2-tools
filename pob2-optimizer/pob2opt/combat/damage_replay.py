@@ -968,7 +968,8 @@ class DamageReplay:
                     # typed-hit/7: the supplied conditions that enabled an applied row, and those rows.
                     character["enabled"] = tuple(mods.enabled)
                     character["conditions"] = tuple(sorted({c for e in mods.enabled for c in e[4]}))
-                    character["counts"] = tuple(sorted({(c, req.counts[c]) for e in mods.enabled for c in e[4]
+                    held = {**({damage_matrix.LEVEL: req.character[1]} if req.character else {}), **req.counts}  # the matrix counts the level itself
+                    character["counts"] = tuple(sorted({(c, held[c]) for e in mods.enabled for c in e[4]
                                                         if modifiers.is_counted(c)}))
                 if self.open_skills is not None:
                     worn = [self._weapons[(b["base_id"],)] for b in char.local.values()]

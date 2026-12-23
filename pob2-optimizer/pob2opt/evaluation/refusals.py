@@ -30,11 +30,11 @@ _IMPOSSIBLE = tuple(re.compile(p) for p in (
     r"\bpassive node \d+ is (?:not on the passive tree|not connected|of ascendancy)\b", r"\bdoes not belong to\b", r"\bmore than one ascendancy\b",
     r"\ballocated ids repeat\b", r"\bis not in its radius\b", r"\bare choices of one reward\b", r"\breward ids repeat\b",
     # Spirit, Life, charges and limits
-    r"\breserved (?:Spirit|Life) .* exceeds\b", r"\bis kept up once\b", r"\bis socketed once\b", r": listed twice\b", r": at most \d+ stacks\b",
+    r"\breserved (?:Spirit|Life) .* exceeds\b", r"\breserves \d+ Spirit and the build has \d+ free\b", r"\bis kept up once\b", r"\bis socketed once\b", r": listed twice\b", r": at most \d+ stacks\b",
     r"\bthe skill needs \d+ Frenzy Charge", r"\bthe build holds at most\b", r"\bis above the limit of\b", r"\bonly one banner stands at a time\b",
     r"\bfor a skill that does not consume charges\b",
     # the skill, its supports and the build do not go together
-    r"\bcannot be supported\b", r"\bcannot support\b", r"\bdoes not support\b", r"\bcannot be empowered\b", r"\bthe build cannot\b", r"\bcannot be used with a\b",
+    r"\ba skill takes one support of the category\b", r"\bcannot be supported\b", r"\bcannot support\b", r"\bdoes not support\b", r"\bcannot be empowered\b", r"\bthe build cannot\b", r"\bcannot be used with a\b",
     r"\bdoes not grant\b", r"\bdeals no (?:hit )?damage \(", r"\ba support leaves the skill no damage\b", r"\bno fire damage after Avatar of Fire\b"))
 NO_WEAPON = "missing weapon or unsupported requirement"  # one wording for two cases: `kind` takes the weaponless one apart
 

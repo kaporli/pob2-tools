@@ -20,6 +20,7 @@ from . import client_score
 
 MODE = "standard/1"
 MINIMAL = "minimal"
+STANDARD = "standard"  # its name on a command line
 # Arguments of `from_client`. "on-tree" refuses a node that is not on the passive tree; "connected" is stricter and refuses what the tree alone cannot
 # judge (a jewel that opens a second start), so it stays a choice of the caller. "settled" counts a stat the defences read as read.
 OPTIONS = {"supports": "v4", "passives": "v4", "round3": True, "mana": True, "tree": "on-tree", "links2": True, "defence_stats": True,
@@ -122,3 +123,21 @@ def set_mode(scorer, bounds=None, pins=None):
 def minimal(install, tools, hashes=None, threshold=client_score.THRESHOLD, **options):
     """The scorer of the older records: no option but those the caller names. Not a default: most finished models are off."""
     return client_score.from_client(install, tools, {**MINIMAL_HASHES, **(hashes or {})}, threshold, **options)
+
+
+def add_arguments(parser):
+    """The scorer of a script: `--mode`, and the hash flags of the older commands, which name the minimal scorer."""
+    parser.add_argument("--mode", choices=(STANDARD, MINIMAL),
+                        help="standard: every finished model on (the default). minimal: the scorer of the older records, also chosen by any hash flag")
+    for key in client_score.PIN_KEYS:
+        parser.add_argument("--" + key.replace("_", "-") + "-hash", help="SHA-256 of a snapshot of the minimal scorer (default: modes.MINIMAL_HASHES)")
+
+
+def of_arguments(args, install, tools, threshold=client_score.THRESHOLD, hashes=None, **options):
+    """The scorer the arguments name. hashes, options: what the script adds to the minimal scorer; the standard one has them all."""
+    given = {k: v for k in client_score.PIN_KEYS if (v := getattr(args, k + "_hash"))}
+    if (args.mode or (MINIMAL if given else STANDARD)) == MINIMAL:
+        return minimal(install, tools, {**given, **(hashes or {})}, threshold, **options)
+    if given:
+        raise SystemExit("a hash flag names a snapshot of the minimal scorer: the standard mode has its own pins (evaluation/modes.py)")
+    return standard(install, tools, threshold)
