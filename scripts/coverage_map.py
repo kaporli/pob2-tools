@@ -447,6 +447,15 @@ def leech_claims():
     return leech.claims(), leech.partial_claims()
 
 
+def ascendancy_claims():
+    """{stat id: (status, reader, reason)} of the opt-in ascendancy and keystone rules (`combat.ascendancy`, `ClientScorer.ascendancy`, #381).
+    They only raise a stat no other model reads as a number: see `analyse`."""
+    from pob2opt.combat import ascendancy
+    return {**{s: ("partial", *v) for s, v in ascendancy.partial_claims().items()},
+            **{s: ("modeled", r, "") for s, r in ascendancy.claims().items()},
+            **{s: ("modeled_declared", *v) for s, v in ascendancy.declared_claims().items()}}
+
+
 def block_claims():
     """(modeled, partial, partial skill stats): the stats `ClientScorer.score_block` reads (#372, opt-in): block, deflection, evasion caps, Runic Ward
     and Parry against a declared kind of enemy hit."""
@@ -497,6 +506,9 @@ def delivery_claims():
     skill = {**control, **flight, **{x: (delivery.READER, delivery.SKILL_ONLY) for x in delivery.SKILL_STATS}}
     support = {**control, **timing, **flight, **{x: (delivery.READER, delivery.SUPPORT_ONLY) for x in delivery.SUPPORT_STATS}}
     return delivery.claims(), {**projectile_flight.partial_claims(), **delivery.partial_claims()}, skill, support
+
+
+RANK = {"partial": 1, "modeled_declared": 2, "modeled": 3}  # a claim of `ascendancy_claims` replaces only a lower status
 
 
 def gem_claims():
@@ -766,6 +778,8 @@ def analyse(data, lex_version=2):
     stun_modeled, stun_declared, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
+    from pob2opt.combat import ascendancy as ascendancy_rules
+    claims_ascendancy = ascendancy_claims()
     from pob2opt.combat import empower_claims, triggered_claims
     edone = data.get("empowering") or {"skills": {}}  # the opt-in empowering skill model (score_empowered)
     tdone = data.get("triggered") or {"skills": {}, "supports": {}, "mods": {}}  # the opt-in triggered skill model (score_triggered)
@@ -858,6 +872,8 @@ def analyse(data, lex_version=2):
                               "keystone rules" if k["status"] != "refused" else "", k["reason"])
             else:
                 memo[stat] = classify_derived(stat, rows, base_texts, lex)
+            if RANK.get(claims_ascendancy.get(stat, ("",))[0], 0) > RANK.get(memo[stat][0], 0):
+                memo[stat] = claims_ascendancy[stat]
             if stat in minion_mod and (memo[stat][0] == "missing" or memo[stat][0] == "conditional" and minion_mod[stat][0] != "missing"):
                 # only what no other model reads
                 memo[stat] = minion_row(reach.status, stat, *minion_mod[stat])
@@ -1118,6 +1134,7 @@ def analyse(data, lex_version=2):
                         st, why = "partial", "the scorer refuses radius and unique jewels"
                     elif m["id"].startswith("SpearImplicit"):
                         st, why = "partial", "the scorer refuses the skills of a spear"
+            st, rd, why = ascendancy_rules.unit_claim(st, rd, why, m["id"])
             if m["domain"] in ("item", "jewel"):  # the mods `ClientScorer.raw_stats` reads (no flask, rune or soul core)
                 st, rd, why = dot_rules.better((st, rd, why), claims_dot.get(stat))
                 st, rd, why = dot_taken.better((st, rd, why), claims_dot_taken.get(stat))
@@ -1139,6 +1156,8 @@ def analyse(data, lex_version=2):
                     st = "modeled"
                 st, rd, why = dot_rules.better((st, own or ("keystone rules" if st != "missing" else ""), k["reason"]), claims_dot.get(stat))
                 st, rd, why = dot_taken.better((st, rd, why), claims_dot_taken.get(stat))
+                if RANK.get(claims_ascendancy.get(stat, ("",))[0], 0) > RANK.get(st, 0):
+                    st, rd, why = claims_ascendancy[stat]
                 units.append({"category": "passives", "entity": n["id"], "group": group, "stat": stat, "status": st,
                               "reader": rd, "reason": why,
                               "family": family_of(stat, k["reason"] + " " + words.get(stat, ""))[0]})
@@ -1157,6 +1176,7 @@ def analyse(data, lex_version=2):
                 (rd, why), st = stun_partial[stat], "partial"
             else:
                 st, rd, why = derived(stat)
+            st, rd, why = ascendancy_rules.unit_claim(st, rd, why, stats=n["stats"])
             st, rd, why = dot_taken.better((st, rd, why), claims_dot_taken.get(stat))
             st, rd, why = dot_rules.better((st, rd, why), claims_dot.get(stat))
             unit("passives", n["id"], group, stat, st, rd, why)
