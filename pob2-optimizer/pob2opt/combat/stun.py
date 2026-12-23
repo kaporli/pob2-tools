@@ -271,16 +271,19 @@ RAMP_STAT = "light_stun_threshold_+%_final_per_number_of_times_stunned_in_past_d
 RAMP_WINDOW = "x_ms_for_number_of_times_stunned_in_past_duration_from_ot"
 
 
-def taken(snapshot, inp, life, energy_shield, damage, hit_rate, evade_pct, melee):
+def taken(snapshot, inp, life, energy_shield, damage, hit_rate, evade_pct, melee, shield_pool=None):
     """The player side. damage: {type: damage taken from one landing hit} (after mitigation, before block); hit_rate: enemy hits a
-    second; evade_pct: chance to evade. A dict: chance per hit, duration, stunned share.
+    second; evade_pct: chance to evade. shield_pool: the pool the "percent of maximum Energy Shield" stat takes its share of (default the
+    energy shield; Mana with its keystone); the share is rounded half away from zero (0x27df7b0). A dict: chance per hit, duration, stunned share.
 
     Repeat rule (Character.ot): each stun in the past 4 s multiplies the threshold by one more 50 percent (linear: 100 + 50 x N). In
     steady state N is 4 s times the stun rate and the rate depends on N, so N solves `s N^2 + N = window x rate x raw`. A chance
     under the minimum is no stun: the count then rests where the chance equals the minimum, with stuns often enough to hold it."""
     ot = snapshot["ot"]["character"]
     base = Fraction(energy_shield if inp.threshold_from_es else life)
-    threshold = (base + inp.threshold_add + Fraction(energy_shield) * inp.threshold_es_pct / 100) * max(100 + inp.threshold_inc, 0) / 100
+    pool = energy_shield if shield_pool is None else shield_pool
+    share = int(Fraction(pool) * max(inp.threshold_es_pct, 0) / 100 + Fraction(1, 2))
+    threshold = (base + inp.threshold_add + share) * max(100 + inp.threshold_inc, 0) / 100
     mon = snapshot["ot"]["monster"]
     phys_w = 1 + Fraction(mon["physical_hit_damage_stun_multiplier_+%_final_from_ot"], 100)
     melee_w = 1 + Fraction(mon["melee_hit_damage_stun_multiplier_+%_final_from_ot"], 100) if melee else 1

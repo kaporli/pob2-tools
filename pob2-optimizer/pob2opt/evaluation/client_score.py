@@ -86,6 +86,7 @@ class Build:
     neutral_weapon_stats: frozenset = frozenset()  # #333: weapon implicit stat ids another model reads (the hit skips them)
     recovery_pct: int = 100  # #353 (`score_timing`): cooldown recovery as a whole percent; 100 changes nothing
     stored_add: int = 0  # #353 (`score_timing`): cooldown uses added to a skill that has a cooldown
+    action_timing: object = None  # #353 (`score_timing` with an action_timing.Scenario): a `combat.action_timing.Rules`
     spirit_inputs: tuple = ()  # #351: declared counts the build does not hold, ((name, n), ...) with name in `combat.spirit.DECLARED` (tribute, idols, unique_jewels)
     reservations: tuple = ()  # #351, opt-in: `combat.spirit.Reserve` values (persistent skills that reserve Spirit); needs the spirit snapshot
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
@@ -541,6 +542,7 @@ class ClientScorer:
     conditions = None  # #343 (opt-in): the catalog.condition_keywords/3 snapshot, set by `from_client` when given a "conditions" hash
     dreamers_wrath = None  # #338 (opt-in): the catalog.dreamers_wrath/1 snapshot (with `rules`), set by `from_client` for a "dreamers_wrath" hash
     granted = None  # #338 (opt-in): the catalog.granted_skills snapshot, set by `from_client` for a "granted" hash
+    actions = None  # #345, #353, #361: the catalog.action_stats/1 snapshot, set by `from_client` with the stun, durations or delivery hash
     delivery = None  # #361 (opt-in): the catalog.delivery/1 snapshot, set by `from_client` for a "delivery" hash
     skill_geometry = None  # #361 (opt-in): the catalog.skill_geometry/4 snapshot, set with it (hash "skill_geometry")
     movement = None  # #370 (opt-in): the catalog.movement/1 snapshot, set by `from_client` for a "movement" hash
@@ -1438,10 +1440,14 @@ class ClientScorer:
         opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
         raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
         rows = list(raw) + [tuple(r) for r in scenario.stats]
-        from ..combat import delivery as delivery_module
+        from ..combat import delivery as delivery_module, projectile_flight
+        evaluate = delivery_module.evaluate
+        flight = projectile_flight.of(scenario, types) if self.actions is not None or isinstance(scenario, projectile_flight.Scenario) else None
+        if flight is not None:  # the client's own order of flight events
+            scenario, rows, rule, evaluate = flight, rows + self._action_rows(build, scenario.stats), rule + "+flight", projectile_flight.evaluate
         try:
-            got = delivery_module.evaluate(self.delivery, self.skill_geometry, build.skill, build.skill_level, build.part,
-                                           build.supports, rows, types, scenario)
+            got = evaluate(self.delivery, self.skill_geometry, build.skill, build.skill_level, build.part, build.supports, rows, types,
+                           scenario)
         except ValueError as exc:
             return DeliveryScore(community, "refused", reasons=(str(exc),), rule=rule)
         cov, moved = self._coverage_with_ailments(community, got["consumed"], delivery_module.ROW_NAMES)
@@ -1450,13 +1456,25 @@ class ClientScorer:
                         "projectile speed and travel time: not modelled (no base speed is read)",
                         "final multipliers of the projectile and chain counts (combined_projectile_count_+permyriad_final): not read",
                         "local weapon delivery stats and conditional delivery stats: not read")
+        if evaluate is projectile_flight.evaluate:
+            not_modelled = projectile_flight.NOT_MODELLED + not_modelled[2:]
         out = DeliveryScore(community, "scored", community.dps * hits["primary"], community.dps * hits["total"], got["mode"],
                             hits, got["expected"], got["radius_units"], got["shotgun"], got["consumed"], got["skipped"], moved,
                             cov, cov >= self.threshold, not_modelled, (), rule)
         return replace(out, digest=content_hash(out.as_dict()))
 
+    def _action_rows(self, build: Build, declared=()):
+        """The skill's and supports' flight, timing and crowd control stats (`catalog.action_stats`) as raw rows. A row carries its source: a
+        stat of a source the caller already declares ((source, stat, value) rows) is not added again."""
+        if self.actions is None:
+            raise ValueError("this scenario needs the action stats snapshot (ClientScorer.actions)")
+        from ..catalog import action_stats
+        given = {tuple(r)[:2] for r in declared}
+        return [r for r in action_stats.rows(self.actions, build.skill, build.skill_level, build.part, build.supports) if r[:2] not in given]
+
     def score_stun(self, build: Build, enemy: EnemyProfile, scenario) -> "StunScore":
-        """The community score of `build` with stun dealt and taken (#345, opt-in; needs the stun snapshot).
+        """The community score of `build` with stun dealt and taken (#345, opt-in; needs the stun snapshot). With the
+        action stats snapshot the rules are those of `combat.crowd_control`; what follows describes the first model.
 
         Dealt: the hit's buildup of Heavy Stun (and Pin when `scenario.pins`) over the enemy's poise threshold, Daze, and the share of
         time the enemy is Heavy Stunned; its hits stop meanwhile, so the survival is run again with the enemy's hit rate lowered by that
@@ -1467,6 +1485,9 @@ class ClientScorer:
         snap = self.stun
         if snap is None:
             raise ValueError("score_stun needs the stun snapshot (stun=, catalog.stun)")
+        from ..combat import crowd_control
+        if self.actions is not None or isinstance(scenario, crowd_control.Scenario):  # the client's own functions
+            return crowd_control.score(self, build, enemy, crowd_control.of(scenario))
         rule = self.rule + "+stun"
         probe = {}
         community = self._score(build, enemy, probe)
@@ -1630,8 +1651,10 @@ class ClientScorer:
         declared stats to it too). `score()` and every digest are unchanged. A refused community score refuses this one, and so does a
         dual wield build (`Build.hands`)."""
         from ..catalog import skill_durations
-        from ..combat import skill_timing_mods as tm
+        from ..combat import action_timing, skill_timing_mods as tm
         scenario = scenario if scenario is not None else tm.Scenario()
+        if self.actions is not None or isinstance(scenario, action_timing.Scenario):  # the client's own functions
+            return action_timing.score(self, build, enemy, action_timing.of(scenario))
         rule = self.rule + "+timing"
         if build.hands:
             community = self._score(build, enemy)
@@ -1819,7 +1842,7 @@ class ClientScorer:
                              enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
                              distance=build.distance, hand=hand, buffs=buffs, extra_increased=build.extra_increased, extra_more=build.extra_more,
                              speed_pct=build.speed_pct, extra_rows=build.extra_rows,
-                             recovery_pct=build.recovery_pct, stored_add=build.stored_add, cost_pct=build.cost_pct,
+                             recovery_pct=build.recovery_pct, stored_add=build.stored_add, action_timing=build.action_timing, cost_pct=build.cost_pct,
                              neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
                                                     if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
 
@@ -2232,7 +2255,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("socketables",) if "socketables" in hashes else ()) + (("item_properties",) if "item_properties" in hashes else ())
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()))
-    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras", "dot_rules") if k in hashes)  # #315, #338, #351, #361, opt-in pins
+    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras", "dot_rules", "actions") if k in hashes)  # #315, #338, #351, #361, opt-in pins
     extra += (("minion_model",) if "minion_model" in hashes else ())  # #330, opt-in
     extra += ("resources",) if "resources" in hashes else ()  # #375, opt-in pin
     extra += ("curse_warcry",) if "curse_warcry" in hashes else ()  # #368, opt-in pin
@@ -2268,6 +2291,10 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
             raise ValueError("the delivery model also needs the skill geometry /4 hash (hashes['skill_geometry'])")
         scorer.delivery = delivery_catalog.load(delivery_catalog.capture(install, tools), hashes["delivery"])
         scorer.skill_geometry = skill_geometry.load(skill_geometry.capture(install, tools, 4), hashes["skill_geometry"])
+    if {"actions", "stun", "durations", "delivery"} & set(hashes):  # #345, #353, #361: what `score_stun`, `score_timing` and `score_delivery`
+        from ..catalog import action_stats                          # read of the skill and its supports; checked against its hash when given
+        found = action_stats.capture(install, tools)
+        scorer.actions = action_stats.load(found, hashes.get("actions") or content_hash(found))
     if "resources" in hashes:  # #375, opt-in: Glory, Combo, Infusions and Darkness (`score_resources`)
         from ..catalog import resources as resources_catalog
         scorer.resources = resources_catalog.load(resources_catalog.capture(install, tools), hashes["resources"])
