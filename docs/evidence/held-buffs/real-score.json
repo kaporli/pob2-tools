@@ -216,7 +216,9 @@
      "buff": "BloodSacrificePlayer",
      "corrupted_blood_per_s": "15561/10",
      "duration_s": "10",
+     "life_per_s": "-299/10",
      "life_sacrificed": 299,
+     "not_counted": "doubles the hit damage only, not the Life lost to ailments and damage over time, and the limit of half the enemy's maximum Life on the Corrupted Blood it carries is not applied",
      "uptime": "1",
      "use_s": "1"
     }
@@ -365,6 +367,7 @@
     {
      "buff": "GhostDancePlayer",
      "energy_shield_per_s": "28/505",
+     "evasion": 7,
      "every_s": "101/10",
      "uptime": "40/101"
     }
@@ -1940,180 +1943,180 @@
     [
      576.4888888888889,
      1000,
-     33
+     30
     ],
     [
      553.8814814814815,
      1000,
-     27
+     24
     ]
    ],
    "BloodSacrificePlayer blood_sacrament_duration_ms_+_per_100_life_sacrificed": [
     [
      576.4888888888889,
      1000,
-     33
+     30
     ],
     [
      542.5777777777778,
      1000,
-     25
+     21
     ]
    ],
    "BloodSacrificePlayer blood_sacrament_enemies_in_presence_gain_%_of_your_maximum_life_as_corrupted_blood_per_second": [
     [
      576.4888888888889,
      1000,
-     33
+     30
     ],
     [
      493.51944444444445,
      1000,
-     33
+     30
     ]
    ],
    "BloodSacrificePlayer blood_sacrament_life_%_to_sacrifice": [
     [
      576.4888888888889,
      1000,
-     33
+     30
     ],
     [
      534.1,
      1000,
-     40
+     37
     ]
    ],
    "GhostDancePlayer base_cooldown_modifiable_repeat_interval_ms": [
     [
      305.2,
      1000,
-     71
+     67
     ],
     [
      305.2,
      1000,
-     44
+     41
     ]
    ],
    "GhostDancePlayer cooldown_recovery_modifiers_also_apply_to_repeat_interval": [
     [
      305.2,
      1000,
-     71
+     67
     ],
     [
      305.2,
      1000,
-     61
+     58
     ]
    ],
    "GhostDancePlayer skill_base_ghost_dance_grants_%_evasion_as_es_regeneration_per_minute_if_have_lost_ghost_dance_shroud_recently": [
     [
      305.2,
      1000,
-     71
+     67
     ],
     [
      305.2,
      1000,
-     44
+     41
     ]
    ],
    "LifeRemnantsPlayer life_remnants_gain_per_globe": [
     [
      305.2,
      1000,
-     49
+     46
     ],
     [
      305.2,
      1000,
-     42
+     39
     ]
    ],
    "LifeRemnantsPlayer life_remnants_spawn_remnant_on_hit_vs_enemy_every_X_ms": [
     [
      305.2,
      1000,
-     49
+     46
     ],
     [
      305.2,
      1000,
-     43
+     39
     ]
    ],
    "MalicePlayer base_skill_effect_duration": [
     [
      327.1607843137255,
      1000,
-     42
+     38
     ],
     [
      307.39607843137253,
      1000,
-     42
+     38
     ]
    ],
    "MalicePlayer critical_chance_against_aura_apply_brittle_every_x_ms": [
     [
      327.1607843137255,
      1000,
-     42
+     38
     ],
     [
      307.39607843137253,
      1000,
-     42
+     38
     ]
    ],
    "ScavengedPlatingPlayer base_skill_effect_duration": [
     [
      305.2,
      1320,
-     42
+     39
     ],
     [
      305.2,
      1030,
-     42
+     38
     ]
    ],
    "ScavengedPlatingPlayer scavenged_plating_armour_+%_final_per_stack": [
     [
      305.2,
      1320,
-     42
+     39
     ],
     [
      305.2,
      1080,
-     42
+     38
     ]
    ],
    "ScavengedPlatingPlayer scavenged_plating_maximum_stacks_display": [
     [
      305.2,
      1320,
-     42
+     39
     ],
     [
      305.2,
      1030,
-     42
+     38
     ]
    ],
    "TimeOfNeedPlayer cooldown_recovery_modifiers_also_apply_to_repeat_interval": [
     [
      305.2,
      1000,
-     51
+     48
     ],
     [
      305.2,
      1000,
-     48
+     44
     ]
    ],
    "UniqueWitheringPresencePlayer base_skill_effect_duration": true,
@@ -2372,7 +2375,9 @@
      "buff": "BloodSacrificePlayer",
      "corrupted_blood_per_s": "15561/10",
      "duration_s": "10",
+     "life_per_s": "-299/10",
      "life_sacrificed": 299,
+     "not_counted": "doubles the hit damage only, not the Life lost to ailments and damage over time, and the limit of half the enemy's maximum Life on the Corrupted Blood it carries is not applied",
      "uptime": "1",
      "use_s": "1"
     }
@@ -2520,6 +2525,7 @@
     {
      "buff": "GhostDancePlayer",
      "energy_shield_per_s": "28/505",
+     "evasion": 7,
      "every_s": "101/10",
      "uptime": "40/101"
     }
