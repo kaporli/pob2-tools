@@ -22,10 +22,19 @@ class Window:
     counted: float = 0.0
 
     @property
+    def shift(self):
+        """Seconds the timeline's clock is ahead of the counted time."""
+        shift = self.plain - self.counted
+        return 0.0 if abs(shift) <= _SAME * max(self.counted, 1.0) else shift
+
+    @property
     def end(self):
         """The end of the fight on the timeline's clock."""
-        shift = self.plain - self.counted
-        return self.seconds if abs(shift) <= _SAME * max(self.counted, 1.0) else max(self.seconds + shift, 0.0)
+        return max(self.seconds + self.shift, 0.0)
+
+    def shown(self, at):
+        """A second of the timeline on the counted clock, at most the end of the fight."""
+        return min(max(at - self.shift, 0.0), self.seconds)
 
     def dies(self, at):
         """Whether a death at `at` on the timeline's clock falls in the fight."""

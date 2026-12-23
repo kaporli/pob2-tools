@@ -529,7 +529,7 @@ def survives(pools, hit, rules, window_s, life_per_s=0.0, mana_per_s=0.0, life_f
         healed = life
         life, es, overkill = incoming._reduce(life, es, dict(taken), mana)
         if life <= 0 and fight.dies(win.death(t, dt, overkill, taken)):
-            return {"survives": False, "died_at_s": min(t, window_s), "life_left": 0.0}
+            return {"survives": False, "died_at_s": fight.shown(t), "life_left": 0.0}
         if t >= window_s:
             return {"survives": True, "died_at_s": None, "life_left": before}
         if life <= 0:

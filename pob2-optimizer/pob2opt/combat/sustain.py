@@ -509,7 +509,7 @@ def survives(pools, hit, rules, window_s, plan):
         before = (life, es)
         life, es, mana, guard, reached, overkill = _take(life, es, mana, guard, taken, shares)
         if life <= 0 and fight.dies(win.death(t, dt, overkill, taken)):
-            return _end(False, end, 0.0, es, mana, recouped)
+            return _end(False, fight.shown(t), 0.0, es, mana, recouped)
         if life <= 0 or t >= window_s:
             return _end(True, None, *ended, recouped)
         if (life, es) != before:

@@ -324,7 +324,7 @@ def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_de
             if mana is not None:
                 mana[0] = left
             if died is not None:
-                return {"survives": False, "died_at_s": died, "life_left": 0.0, "energy_shield_left": es}
+                return {"survives": False, "died_at_s": fight.shown(died), "life_left": 0.0, "energy_shield_left": es}
         else:
             low = -float("inf") if life_floor is None else min(life, life_floor)
             life = min(pools.life, max(life + rates["life"] * step, low))
@@ -338,7 +338,7 @@ def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_de
         before = (life, es)
         life, es, overkill = incoming._reduce(life, es, dict(taken), mana)
         if life <= 0 and fight.dies(win.death(t, dt, overkill, taken)):
-            return {"survives": False, "died_at_s": end, "life_left": 0.0, "energy_shield_left": es}
+            return {"survives": False, "died_at_s": fight.shown(t), "life_left": 0.0, "energy_shield_left": es}
         if life <= 0 or t >= window_s:
             return {"survives": True, "died_at_s": None, "life_left": before[0], "energy_shield_left": before[1]}
         if (life, es) != before:
