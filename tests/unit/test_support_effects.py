@@ -520,7 +520,8 @@ def test_a_stat_of_a_boost_names_the_skills_its_supports_can_support():
 def test_the_coverage_map_counts_the_opt_in_skills_apart(monkeypatch, tmp_path):
     import coverage_map as cm
     record = tmp_path / "real-score.json"
-    record.write_text(json.dumps({"kinds": {"spell": {"scored": ["aPlayer"], "open": ["bPlayer"], "skills": 2}}}), encoding="utf-8")
+    record.write_text(json.dumps({"kinds": {"spell": {"scored": ["aPlayer"], "open": ["bPlayer"], "skills": 2}},
+                                  "left_out": {"unused": [], "ammunition": [], "no_cost": [], "no_damage": []}}), encoding="utf-8")
     monkeypatch.setattr(cm, "SKILL_KINDS", record)
     stats = [s for s, _ in FIST] + ["spell_daze_on_critical_hit_dealing_physical_damage"]
     skills = [{"id": "aPlayer", "types": ["Slam"]}, {"id": "bPlayer", "types": ["Slam"]}]
@@ -775,3 +776,21 @@ def test_every_modeled_claim_moved_a_score_in_the_real_client_ablation():
     assert [(a, b) for a, b, r in pairs if r["claim"] != "partial" and not set(r["changed"]) - {"died_at_s"}] == []
     assert [(a, b) for a, b, r in pairs if r["claim"] == "partial" and se.claim(a, b, "")[0] == "modeled"
             and se.VOCAB.get(b, ("",))[0] != "side"] == []  # a buildup claim also needs the support's other stats
+
+
+def test_a_duration_support_changes_the_hits_of_a_placed_object_and_a_repeat_is_refused(make, monkeypatch):
+    import test_open_skills as tos
+    from pob2opt.catalog import open_skills
+    from pob2opt.combat.open_skills import Open
+    monkeypatch.setitem(open_skills.PULSES, "fire", ("x_hit_interval_ms", "x_most"))
+    stat = "support_reduced_duration_skill_effect_duration_+%_final"
+    sc = make(A=support((stat, -50)), B=support(("slam_aftershock_chance_%", 50)))
+    without = score(sc, "A")
+    assert not without.ranked and any(stat in r for r in without.reasons)
+    sc.open_skills = sc.replay.open_skills = Open(tos.snapshot(stats=("x_hit_interval_ms",), values=tos.values(
+        x_hit_interval_ms=1000, x_most=1, **{open_skills.DURATION: 10_000})))
+    plain, short = score(sc), score(sc, "A")
+    assert short.supported.damage == plain.supported.damage / 2 and short.hit_dps == plain.hit_dps
+    assert (("support:A", stat, -50) in short.consumed) and not any(stat in r for r in short.reasons)
+    again = sc.score_supported(build(supports=(("B", 1),)), bare(), Scenario(enemy_level=50))
+    assert again.status == "refused" and "more objects than last at once" in again.reasons[0]

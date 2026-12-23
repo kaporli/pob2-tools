@@ -79,14 +79,17 @@ def kinds():
 TYPE = {"attack": "Attack", "spell": "Spell", "melee": "Melee"}
 
 
-def claims(skills, scored):
+def claims(skills, scored, opened=(), left=()):
     """{stat id: (status, reader, reason)}. skills: {player skill id: its client types}; scored: the ids the community score takes, which are
-    the ones `score_mana` paces. partial while it leaves out a skill the stat applies to; persistent skills reserve and are not counted."""
+    the ones `score_mana` paces; opened: those it takes only with the open skills snapshot, a second opt-in that never makes a stat modeled.
+    partial while it leaves out a skill the stat applies to; persistent skills reserve and are not counted. left: skills that are not
+    counted either (`skill_kinds.left_out`: no player can get them, they only load a shot, or the client gives them no cost)."""
     out = {}
     for stat, kind in kinds().items():
         need = TYPE.get(kind, kind)
-        mine = [k for k, types in skills.items() if "Persistent" not in types and (need is None or need in types)]
-        n = sum(k in scored for k in mine)
-        what = "skills that are not persistent" if need is None else f"{need} skills"
-        out[stat] = ("modeled", READER, "") if mine and n == len(mine) else ("partial", READER, f"scored for {n} of {len(mine)} {what}")
+        mine = [k for k, types in skills.items() if "Persistent" not in types and k not in left and (need is None or need in types)]
+        n, more = sum(k in scored for k in mine), sum(k in opened and k not in scored for k in mine)
+        what = "skills that cost something and are not persistent" if need is None else f"{need} skills"
+        out[stat] = ("modeled", READER, "") if mine and n == len(mine) else ("partial", READER, f"scored for {n + more} of {len(mine)} {what}"
+                                                                                      + (f", {more} of them only with the open skills snapshot (open_skills)" if more else ""))
     return out

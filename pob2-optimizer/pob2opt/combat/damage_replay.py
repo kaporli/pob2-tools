@@ -100,6 +100,7 @@ class HitRequest:
     action_timing: object = None  # #353, opt-in: a `combat.action_timing.Rules`
     # #378, opt-in: the cost multiplier, as a percent, of supports another model reads (they are not in `supports`). 100 changes nothing.
     cost_pct: object = 100
+    lasts_ms: int | None = None  # #391, opt-in: how long the object the skill places lasts (`open_skills.Open.lasts`)
 
 
 @dataclass(frozen=True)
@@ -817,6 +818,8 @@ class DamageReplay:
                     raise ValueError("stat set part: " + part["status"])
                 stat_row, multiplier, spell = part.get("stat_level_row", stat_row), part.get("multiplier_bp", 10000) if _ranged(req.base_damage) else 10000, {}
             else:
+                if opened is not None and "Attack" in self._tags[req.skill]:
+                    part = open_module.later_set(part, multiplier)
                 if part["status"] != "ok":
                     raise ValueError("stat set part: " + part["status"])
                 if DAMAGE_STATS.intersection(part["ignored"]):
@@ -1065,7 +1068,8 @@ class DamageReplay:
                 extra = opened.reload_us(req.skill, req.level, weapon_id, Fraction(speed, 100), opened.base_bolts([weapon], self._mods))
         timed = TimedRequest(action, req.level, "attack" if attack else "cast", weapon_us,
                              speed, req.recovery_pct, req.drain_during_action, cost_mult, req.charges, cost_pct, req.stored_add,
-                             req.triggered_us, req.action_timing, effects.cooldown if effects is not None else (), shortest, extra)
+                             req.triggered_us, req.action_timing, effects.cooldown if effects is not None else (), shortest, extra,
+                             req.lasts_ms)
         return timed, hit
 
     @property

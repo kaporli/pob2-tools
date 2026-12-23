@@ -12,7 +12,7 @@ RECORD = Path(__file__).resolve().parents[3] / "docs" / "evidence" / "GEM-LEVELS
 READER = "gem level model (opt-in, score_gems)"
 MINION = {"minion_skill_gem_level_+", "supported_minion_skill_gem_level_+"}
 CORRUPTED = {gl.CORRUPTED, gl.CORRUPTED_SPELL}
-SECOND = {"deployed skill": "deployables", "buff skill": "buffs, spirit and auras"}
+SECOND = {"deployed skill": "deployables", "buff skill": "buffs, spirit and auras", "open skill": "open skills"}
 
 
 def load(path=RECORD):

@@ -35,9 +35,9 @@
   "BarkskinPlayer": "",
   "BarragePlayer": "",
   "BastionOfLightPlayer": "",
-  "BatwingBrumePlayer": "",
+  "BatwingBrumePlayer": "open skill",
   "BearFuryOfTheMountainPlayer": "",
-  "BearMaulPlayer": "",
+  "BearMaulPlayer": "open skill",
   "BearRampagePlayer": "",
   "BeetleSwarmPlayer": "",
   "BerserkPlayer": "",
@@ -57,7 +57,7 @@
   "BlinkSandPlayer": "",
   "BloodBoilPlayer": "",
   "BloodHarvestReservationPlayer": "",
-  "BloodHuntPlayer": "",
+  "BloodHuntPlayer": "open skill",
   "BloodRagePlayer": "",
   "BloodSacrificePlayer": "",
   "BloodhoundsMarkPlayer": "",
@@ -79,6 +79,7 @@
   "ChannelledSandScourPlayer": "",
   "ChaosSpearTriggerChaosSurgePlayer": "",
   "ChargeRegulationPlayer": "",
+  "ChargedArcBoltsPlayer": "",
   "ChargedSlashPlayer": "main skill",
   "ChargedStaffPlayer": "",
   "ChargedflameReservationPlayer": "",
@@ -86,7 +87,7 @@
   "ChayulaClonePlayer": "",
   "ChayulasGraspPlayer": "",
   "CloakOfDarknessPlayer": "",
-  "ClusterGrenadePlayer": "",
+  "ClusterGrenadePlayer": "open skill",
   "ClusterTrapThrowPlayer": "deployed skill",
   "CobraLashPlayer": "main skill",
   "CoilingBoltsPlayer": "main skill",
@@ -119,7 +120,7 @@
   "CrossbowRequiemAmmoPlayer": "",
   "CrushingEarthPlayer": "",
   "CrushingFearPlayer": "main skill",
-  "CullTheWeakPlayer": "",
+  "CullTheWeakPlayer": "open skill",
   "CulturalBannerEzomytePlayer": "",
   "CulturalBannerKalguurPlayer": "",
   "CulturalBannerKaruiPlayer": "",
@@ -143,7 +144,7 @@
   "DetonatePlayer": "",
   "DetonatingArrowPlayer": "",
   "DisciplinePlayer": "buff skill",
-  "DisengagePlayer": "",
+  "DisengagePlayer": "open skill",
   "DoLiterallyNothingPlayer": "",
   "DominatePlayer": "",
   "DreadBannerReservationPlayer": "",
@@ -153,11 +154,11 @@
   "EarthshatterPlayer": "main skill",
   "EchoingStrikesPlayer": "",
   "EclipsePlayer": "",
-  "ElectrocutingArrowPlayer": "",
+  "ElectrocutingArrowPlayer": "open skill",
   "ElectrocutionTrapThrowPlayer": "deployed skill",
   "ElementalConfluxPlayer": "",
   "ElementalExpressionTriggeredPlayer": "",
-  "ElementalSiphonPlayer": "",
+  "ElementalSiphonPlayer": "open skill",
   "ElementalStormPlayer": "",
   "ElementalSunderingPlayer": "",
   "ElementalWeaknessPlayer": "",
@@ -181,15 +182,15 @@
   "EvisceratePlayer": "",
   "ExplodingPoisonToadPlayer": "",
   "ExplosiveConcoctionPlayer": "",
-  "ExplosiveGrenadePlayer": "",
+  "ExplosiveGrenadePlayer": "open skill",
   "ExplosiveShotAmmoPlayer": "",
   "ExplosiveSpearPlayer": "",
   "ExplosiveTransmutationPlayer": "",
   "ExsanguinatePlayer": "",
   "EyeOfWinterPlayer": "",
-  "FallingThunderPlayer": "",
+  "FallingThunderPlayer": "open skill",
   "FangsOfAgnarDividePlayer": "main skill",
-  "FangsOfFrostPlayer": "",
+  "FangsOfFrostPlayer": "open skill",
   "FeastOfFleshPlayer": "",
   "FerociousRoarMetaPlayer": "",
   "FireTrapThrowPlayer": "deployed skill",
@@ -201,7 +202,7 @@
   "FlameblastPlayer": "main skill",
   "FlamewalkerPlayer": "",
   "FlammabilityPlayer": "",
-  "FlashGrenadePlayer": "",
+  "FlashGrenadePlayer": "open skill",
   "FlickerStrikePlayer": "",
   "ForgeHammerPlayer": "main skill",
   "FortifyingCryPlayer": "",
@@ -221,7 +222,7 @@
   "FulminatingConcoctionPlayer": "",
   "FulminationPlayer": "",
   "FungalTerrainPlayer": "main skill",
-  "FuriousSlamPlayer": "",
+  "FuriousSlamPlayer": "open skill",
   "FuturePastPlayer": "",
   "GaleStrikePlayer": "main skill",
   "GalvanicFieldBuffPlayer": "main skill",
@@ -241,7 +242,7 @@
   "GrimBargainPlayer": "",
   "GrimFeastPlayer": "",
   "GrimPillarsPlayer": "",
-  "GuillotineDropPlayer": "",
+  "GuillotineDropPlayer": "open skill",
   "HaemorrhagePlayer": "main skill",
   "HailstormRoundsAmmoPlayer": "",
   "HammerOfNgamahu": "main skill",
@@ -291,7 +292,7 @@
   "JaggedEdgePlayer": "",
   "KillingPalmPlayer": "main skill",
   "KineticOverloadPlayer": "",
-  "LeapSlamPlayer": "",
+  "LeapSlamPlayer": "open skill",
   "LeechBearerPlayer": "",
   "LeylinesPlayer": "",
   "LifeRemnantsPlayer": "",
@@ -304,7 +305,7 @@
   "LightningWarpPlayer": "main skill",
   "LingeringIllusionPlayer": "",
   "LivingBombPlayer": "main skill",
-  "LunarAssaultPlayer": "",
+  "LunarAssaultPlayer": "open skill",
   "MagmaBarrierPlayer": "",
   "MagneticSalvoPlayer": "main skill",
   "MalicePlayer": "",
@@ -326,15 +327,15 @@
   "MeleeBowPlayer": "main skill",
   "MeleeClawClawPlayer": "main skill",
   "MeleeClawPlayer": "main skill",
-  "MeleeCrossbowPlayer": "",
+  "MeleeCrossbowPlayer": "open skill",
   "MeleeDaggerDaggerPlayer": "main skill",
   "MeleeDaggerPlayer": "main skill",
   "MeleeFlailPlayer": "main skill",
-  "MeleeGrenadeLauncherPlayer": "",
+  "MeleeGrenadeLauncherPlayer": "open skill",
   "MeleeMaceMacePlayer": "main skill",
   "MeleeQuarterstaffPlayer": "main skill",
   "MeleeSpearOffHandPlayer": "",
-  "MeleeSpearPlayer": "",
+  "MeleeSpearPlayer": "open skill",
   "MeleeSwordShieldPlayer": "main skill",
   "MeleeSwordSwordPlayer": "main skill",
   "MeleeUnarmedPlayer": "",
@@ -372,7 +373,7 @@
   "MidnightStarPlayer": "",
   "MirrorOfRefractionPlayer": "",
   "MoltenBlastPlayer": "main skill",
-  "MoltenCrashPlayer": "",
+  "MoltenCrashPlayer": "open skill",
   "MoltenForgeFallPlayer": "main skill",
   "MomentOfVulnerabilityPlayer": "main skill",
   "MountedChargePlayer": "",
@@ -382,7 +383,7 @@
   "NullTrapThrowPlayer": "deployed skill",
   "OakswornFlamePlayer": "",
   "OilBarragePlayer": "",
-  "OilGrenadePlayer": "",
+  "OilGrenadePlayer": "open skill",
   "OrbOfStormsPlayer": "main skill",
   "OverwhelmingPresencePlayer": "",
   "PainOfferingPlayer": "",
@@ -408,7 +409,7 @@
   "PoweredByVerisiumPlayer": "",
   "PrimalAvatarPlayer": "",
   "PrimalBountyPlayer": "",
-  "PrimalStrikesPlayer": "",
+  "PrimalStrikesPlayer": "open skill",
   "ProfaneRitualPlayer": "",
   "PurityOfFirePlayer": "buff skill",
   "PurityOfIcePlayer": "buff skill",
@@ -422,8 +423,8 @@
   "RainOfSteelPlayer": "main skill",
   "RaiseHuskPlayer": "",
   "RaiseZombiePlayer": "",
-  "RakePlayer": "",
-  "RapidAssaultPlayer": "",
+  "RakePlayer": "open skill",
+  "RapidAssaultPlayer": "open skill",
   "RapidShotAmmoPlayer": "",
   "RavenousSwarmPlayer": "",
   "ReapPlayer": "main skill",
@@ -438,7 +439,7 @@
   "RhoaMountPlayer": "",
   "RighteousDescentPlayer": "",
   "RitualSacrificePlayer": "",
-  "RollingMagmaPlayer": "",
+  "RollingMagmaPlayer": "open skill",
   "RollingSlamPlayer": "main skill",
   "RunicReprievePlayer": "",
   "RunicTemperingPlayer": "",
@@ -470,7 +471,7 @@
   "ShieldThrowPlayer": "",
   "ShieldWallPlayer": "",
   "ShockAndAwePlayer": "",
-  "ShockGrenadePlayer": "",
+  "ShockGrenadePlayer": "open skill",
   "ShockburstShardsAmmoPlayer": "",
   "ShockchainArrowPlayer": "main skill",
   "ShockwaveTotemPlayer": "deployed skill",
@@ -519,7 +520,7 @@
   "StormblastBoltsAmmoPlayer": "",
   "StormcallerArrowPlayer": "main skill",
   "StormhuntPlayer": "",
-  "SulphiteGrenadePlayer": "",
+  "SulphiteGrenadePlayer": "open skill",
   "SummonAzmerianWolfPlayer": "",
   "SummonBeastPlayer": "",
   "SummonFireDjinnPlayer": "",
@@ -545,7 +546,7 @@
   "SupportingFirePlayer": "",
   "SuspendInTimePlayer": "",
   "TameBeastPlayer": "",
-  "TasaliosChargePlayer": "",
+  "TasaliosChargePlayer": "open skill",
   "TearThroughRealityPlayer": "main skill",
   "TemperWeaponPlayer": "",
   "TempestBellPlayer": "main skill",
@@ -555,7 +556,7 @@
   "TheFlawedEdictPlayer": "",
   "TheStarsAnswerPlayer": "",
   "ThrashingVinesPlayer": "main skill",
-  "ThunderousLeapPlayer": "",
+  "ThunderousLeapPlayer": "open skill",
   "ThunderstormPlayer": "main skill",
   "TimeFreezePlayer": "",
   "TimeOfNeedPlayer": "",
@@ -563,7 +564,7 @@
   "TornadoPlayer": "",
   "TornadoShotPlayer": "main skill",
   "ToxicDomainPlayer": "",
-  "ToxicGrenadePlayer": "",
+  "ToxicGrenadePlayer": "open skill",
   "ToxicGrowthPlayer": "main skill",
   "TrailOfCaltropsPlayer": "",
   "TransiencePlayer": "",
@@ -605,7 +606,7 @@
   "UnleashPlayer": "",
   "UnusablePlayer": "",
   "ValakosChargePlayer": "",
-  "VaultingImpactPlayer": "",
+  "VaultingImpactPlayer": "open skill",
   "VerisiumManifestationPlayer": "",
   "VileDisruptionPlayer": "main skill",
   "VineArrowPlayer": "main skill",
@@ -632,25 +633,25 @@
   "WerewolfPackPlayer": "",
   "WhirlingAssaultPlayer": "main skill",
   "WhirlingBladesPlayer": "main skill",
-  "WhirlingSlashPlayer": "",
+  "WhirlingSlashPlayer": "open skill",
   "WhirlwindLancePlayer": "",
   "WhispersOfTheDamnedPlayer": "",
   "WildProtectorPlayer": "",
   "WindDancerPlayer": "",
   "WindSerpentsFuryPlayer": "",
-  "WingBlastPlayer": "",
+  "WingBlastPlayer": "open skill",
   "WitherPlayer": "",
   "WitheringPresencePlayer": "",
   "WolfArcticHowlPlayer": "",
-  "WolfCrossSlashPlayer": "",
+  "WolfCrossSlashPlayer": "open skill",
   "WolfLunarBlessingPlayer": "",
   "WolfPackPlayer": "",
-  "WolfPouncePlayer": "",
-  "WolfShredPlayer": "",
+  "WolfPouncePlayer": "open skill",
+  "WolfShredPlayer": "open skill",
   "WorldcutterPlayer": "",
   "WyvernDevourPlayer": "",
   "WyvernFlameBreathPlayer": "",
-  "WyvernRendPlayer": ""
+  "WyvernRendPlayer": "open skill"
  },
  "grants": {
   "base/Metadata/Items/Amulets/FourAmuletB1a": [
@@ -1135,7 +1136,7 @@
    [
     "GalvanicFieldBuffPlayer",
     "",
-    "gems: hit: no resolved spell damage"
+    "gems: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
    ]
   ],
   "base/Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand7": [
@@ -1695,14 +1696,14 @@
    [
     "BatwingBrumePlayer",
     "",
-    "gems: hit: missing payment components"
+    "no gem"
    ]
   ],
   "mod/UniqueBearMaul1": [
    [
     "BearMaulPlayer",
     "",
-    "gems: hit: missing weapon or unsupported requirement"
+    "no gem"
    ]
   ],
   "mod/UniqueBlasphemySkill1": [
@@ -1954,7 +1955,7 @@
    [
     "GuillotineDropPlayer",
     "",
-    "gems: hit: missing weapon or unsupported requirement"
+    "no gem"
    ]
   ],
   "mod/UniqueGrantsHeartOfIce1": [
@@ -2423,7 +2424,7 @@
    [
     "TasaliosChargePlayer",
     "",
-    "gems: hit: mod[1993]: no stats"
+    "no gem"
    ]
   ],
   "mod/UniqueTheStarsAnswerSkill1": [
@@ -2507,7 +2508,7 @@
    [
     "MoltenCrashPlayer",
     "",
-    "gems: hit: missing weapon or unsupported requirement"
+    "no gem"
    ]
   ],
   "mod/UniqueWerewolfPackSkill1": [
@@ -2521,14 +2522,14 @@
    [
     "WolfShredPlayer",
     "",
-    "gems: hit: missing weapon or unsupported requirement"
+    "no gem"
    ]
   ],
   "mod/UniqueWyvernRend1": [
    [
     "WyvernRendPlayer",
     "",
-    "gems: hit: skill damage conversion refused: wyvern_devour_base_all_damage_%_to_gain_as_lightning (no unconditional engine stat mapping)"
+    "no gem"
    ]
   ],
   "mod/ValakosLuckUnique__1": [
@@ -2976,7 +2977,7 @@
    [
     "IzarosPrototypePlayer",
     "",
-    "gems: IzarosPrototypePlayer deploys no skill with a direct hit (its effect is not damage)"
+    "gems: IzarosPrototypePlayer sets off the character's traps: name the trap skill (socketed)"
    ]
   ],
   "node/43426": [
@@ -3245,7 +3246,6 @@
   "BladeDancePlayer": "the client marks its item unused",
   "BladeNovaPlayer": "the client marks its item unused",
   "ChaosInfuserPlayer": "the client marks its item unused",
-  "ChargedArcBoltsPlayer": "the client marks its item unused",
   "ClawRakePlayer": "the client marks its item unused",
   "ComboKnifeThrowPlayer": "the client marks its item unused",
   "CorruptedBoilPlayer": "the client marks its item unused",
@@ -4900,18 +4900,20 @@
    "by": {
     "buff skill": 6,
     "deployed skill": 12,
-    "main skill": 150
+    "main skill": 150,
+    "open skill": 37
    },
-   "gems": 651,
-   "scored": 168
+   "gems": 652,
+   "scored": 205
   },
   "attack_skill_gem_level_+": {
    "by": {
     "deployed skill": 10,
-    "main skill": 94
+    "main skill": 94,
+    "open skill": 37
    },
-   "gems": 300,
-   "scored": 104
+   "gems": 301,
+   "scored": 141
   },
   "aura_skill_gem_level_+": {
    "by": {
@@ -4924,10 +4926,11 @@
    "by": {
     "buff skill": 2,
     "deployed skill": 2,
-    "main skill": 20
+    "main skill": 20,
+    "open skill": 1
    },
    "gems": 53,
-   "scored": 24
+   "scored": 25
   },
   "chaos_spell_skill_gem_level_+": {
    "by": {
@@ -4942,10 +4945,11 @@
    "by": {
     "buff skill": 1,
     "deployed skill": 1,
-    "main skill": 21
+    "main skill": 21,
+    "open skill": 5
    },
    "gems": 95,
-   "scored": 23
+   "scored": 28
   },
   "cold_spell_skill_gem_level_+": {
    "by": {
@@ -4958,10 +4962,11 @@
    "by": {
     "buff skill": 6,
     "deployed skill": 12,
-    "main skill": 150
+    "main skill": 150,
+    "open skill": 37
    },
-   "gems": 651,
-   "scored": 168
+   "gems": 652,
+   "scored": 205
   },
   "corrupted_spell_skill_gem_level_+": {
    "by": {
@@ -4989,19 +4994,21 @@
   "dexterity_skill_gem_level_+": {
    "by": {
     "deployed skill": 8,
-    "main skill": 52
+    "main skill": 52,
+    "open skill": 20
    },
    "gems": 180,
-   "scored": 60
+   "scored": 80
   },
   "elemental_skill_gem_level_+": {
    "by": {
     "buff skill": 3,
     "deployed skill": 5,
-    "main skill": 67
+    "main skill": 67,
+    "open skill": 17
    },
-   "gems": 243,
-   "scored": 75
+   "gems": 244,
+   "scored": 92
   },
   "elemental_weakness_gem_level_+": {
    "by": {},
@@ -5017,10 +5024,11 @@
    "by": {
     "buff skill": 1,
     "deployed skill": 3,
-    "main skill": 26
+    "main skill": 26,
+    "open skill": 7
    },
    "gems": 109,
-   "scored": 30
+   "scored": 37
   },
   "fire_spell_skill_gem_level_+": {
    "by": {
@@ -5031,9 +5039,11 @@
    "scored": 17
   },
   "grenade_skill_gem_level_+": {
-   "by": {},
+   "by": {
+    "open skill": 8
+   },
    "gems": 9,
-   "scored": 0
+   "scored": 8
   },
   "hazard_skill_gem_level_+": {
    "by": {
@@ -5052,19 +5062,21 @@
    "by": {
     "buff skill": 6,
     "deployed skill": 8,
-    "main skill": 79
+    "main skill": 79,
+    "open skill": 8
    },
    "gems": 227,
-   "scored": 93
+   "scored": 101
   },
   "lightning_skill_gem_level_+": {
    "by": {
     "buff skill": 1,
     "deployed skill": 1,
-    "main skill": 22
+    "main skill": 22,
+    "open skill": 7
    },
-   "gems": 89,
-   "scored": 24
+   "gems": 90,
+   "scored": 31
   },
   "lightning_spell_skill_gem_level_+": {
    "by": {
@@ -5079,24 +5091,28 @@
    "scored": 0
   },
   "mark_skill_gem_level_+": {
-   "by": {},
+   "by": {
+    "open skill": 1
+   },
    "gems": 6,
-   "scored": 0
+   "scored": 1
   },
   "melee_skill_gem_level_+": {
    "by": {
     "deployed skill": 1,
-    "main skill": 70
+    "main skill": 70,
+    "open skill": 26
    },
    "gems": 152,
-   "scored": 71
+   "scored": 97
   },
   "minion_skill_gem_level_+": {
    "by": {
-    "main skill": 3
+    "main skill": 3,
+    "open skill": 1
    },
    "gems": 61,
-   "scored": 3
+   "scored": 4
   },
   "nova_skill_gem_level_+": {
    "by": {
@@ -5109,10 +5125,11 @@
   "physical_skill_gem_level_+": {
    "by": {
     "deployed skill": 1,
-    "main skill": 37
+    "main skill": 37,
+    "open skill": 8
    },
    "gems": 134,
-   "scored": 38
+   "scored": 46
   },
   "physical_spell_skill_gem_level_+": {
    "by": {
@@ -5131,10 +5148,11 @@
   "projectile_skill_gem_level_+": {
    "by": {
     "deployed skill": 6,
-    "main skill": 42
+    "main skill": 42,
+    "open skill": 13
    },
-   "gems": 122,
-   "scored": 48
+   "gems": 123,
+   "scored": 61
   },
   "raise_spectre_gem_level_+": {
    "by": {},
@@ -5149,10 +5167,11 @@
   "slam_skill_gem_level_+": {
    "by": {
     "deployed skill": 1,
-    "main skill": 11
+    "main skill": 11,
+    "open skill": 8
    },
    "gems": 32,
-   "scored": 12
+   "scored": 20
   },
   "spell_skill_gem_level_+": {
    "by": {
@@ -5165,26 +5184,29 @@
   },
   "storm_skill_gem_level_+": {
    "by": {
-    "main skill": 3
+    "main skill": 3,
+    "open skill": 1
    },
    "gems": 13,
-   "scored": 3
+   "scored": 4
   },
   "strength_skill_gem_level_+": {
    "by": {
     "buff skill": 5,
     "deployed skill": 3,
-    "main skill": 30
+    "main skill": 30,
+    "open skill": 15
    },
    "gems": 133,
-   "scored": 38
+   "scored": 53
   },
   "strike_skill_gem_level_+": {
    "by": {
-    "main skill": 41
+    "main skill": 41,
+    "open skill": 15
    },
    "gems": 68,
-   "scored": 41
+   "scored": 56
   },
   "summon_skeleton_gem_level_+": {
    "by": {},
@@ -5195,37 +5217,41 @@
    "by": {
     "buff skill": 6,
     "deployed skill": 12,
-    "main skill": 150
+    "main skill": 150,
+    "open skill": 37
    },
-   "gems": 651,
-   "scored": 168
+   "gems": 652,
+   "scored": 205
   },
   "supported_active_skill_gem_level_+_if_no_other_supports": {
    "by": {
     "buff skill": 6,
     "deployed skill": 12,
-    "main skill": 150
+    "main skill": 150,
+    "open skill": 37
    },
-   "gems": 651,
-   "scored": 168
+   "gems": 652,
+   "scored": 205
   },
   "supported_active_skill_gem_level_+_if_one_other_support": {
    "by": {
     "buff skill": 6,
     "deployed skill": 12,
-    "main skill": 150
+    "main skill": 150,
+    "open skill": 37
    },
-   "gems": 651,
-   "scored": 168
+   "gems": 652,
+   "scored": 205
   },
   "supported_active_skill_gem_level_+_if_two_other_supports": {
    "by": {
     "buff skill": 6,
     "deployed skill": 12,
-    "main skill": 150
+    "main skill": 150,
+    "open skill": 37
    },
-   "gems": 651,
-   "scored": 168
+   "gems": 652,
+   "scored": 205
   },
   "supported_aura_skill_gem_level_+": {
    "by": {
@@ -5238,19 +5264,21 @@
    "by": {
     "buff skill": 2,
     "deployed skill": 2,
-    "main skill": 20
+    "main skill": 20,
+    "open skill": 1
    },
    "gems": 53,
-   "scored": 24
+   "scored": 25
   },
   "supported_cold_skill_gem_level_+": {
    "by": {
     "buff skill": 1,
     "deployed skill": 1,
-    "main skill": 21
+    "main skill": 21,
+    "open skill": 5
    },
    "gems": 95,
-   "scored": 23
+   "scored": 28
   },
   "supported_curse_skill_gem_level_+": {
    "by": {
@@ -5263,41 +5291,46 @@
    "by": {
     "buff skill": 1,
     "deployed skill": 3,
-    "main skill": 26
+    "main skill": 26,
+    "open skill": 7
    },
    "gems": 109,
-   "scored": 30
+   "scored": 37
   },
   "supported_lightning_skill_gem_level_+": {
    "by": {
     "buff skill": 1,
     "deployed skill": 1,
-    "main skill": 22
+    "main skill": 22,
+    "open skill": 7
    },
-   "gems": 89,
-   "scored": 24
+   "gems": 90,
+   "scored": 31
   },
   "supported_minion_skill_gem_level_+": {
    "by": {
-    "main skill": 3
+    "main skill": 3,
+    "open skill": 1
    },
    "gems": 61,
-   "scored": 3
+   "scored": 4
   },
   "supported_physical_skill_gem_level_+": {
    "by": {
     "deployed skill": 1,
-    "main skill": 37
+    "main skill": 37,
+    "open skill": 8
    },
    "gems": 134,
-   "scored": 38
+   "scored": 46
   },
   "supported_strike_skill_gem_level_+": {
    "by": {
-    "main skill": 41
+    "main skill": 41,
+    "open skill": 15
    },
    "gems": 68,
-   "scored": 41
+   "scored": 56
   },
   "sword_skill_gem_level_+": {
    "by": {
@@ -5329,10 +5362,11 @@
    "by": {
     "buff skill": 1,
     "deployed skill": 10,
-    "main skill": 92
+    "main skill": 92,
+    "open skill": 25
    },
    "gems": 298,
-   "scored": 103
+   "scored": 128
   },
   "vulnerability_gem_level_+": {
    "by": {},
@@ -5347,10 +5381,11 @@
   "wind_skill_gem_level_+": {
    "by": {
     "deployed skill": 1,
-    "main skill": 4
+    "main skill": 4,
+    "open skill": 2
    },
    "gems": 14,
-   "scored": 5
+   "scored": 7
   }
  },
  "support_sources": {
@@ -5435,7 +5470,7 @@
   "AmazonTriggerElementalSurgePlayer": "gems: hit: missing weapon or unsupported requirement",
   "AncestralCryPlayer": "no stat set deals damage",
   "AncestralSpiritsPlayer": "no stat set deals damage",
-  "AncestralWarriorTotemPlayer": "gems: AncestralWarriorTotemPlayer deploys no skill with a direct hit (its effect is not damage)",
+  "AncestralWarriorTotemPlayer": "gems: AncestralWarriorTotemPlayer uses a socketed skill: name it (socketed)",
   "AnchorDropPlayer": "gems: hit: requires a manual gem without special timing or activation rules",
   "AncientGiftsPlayer": "gems: hit: no direct hit tag",
   "AnimusExchangePlayer": "no stat set deals damage",
@@ -5457,9 +5492,7 @@
   "BarkskinPlayer": "no stat set deals damage",
   "BarragePlayer": "no stat set deals damage",
   "BastionOfLightPlayer": "no stat set deals damage",
-  "BatwingBrumePlayer": "gems: hit: missing payment components",
   "BearFuryOfTheMountainPlayer": "gems: hit: missing weapon or unsupported requirement",
-  "BearMaulPlayer": "gems: hit: missing weapon or unsupported requirement",
   "BearRampagePlayer": "gems: hit: missing weapon or unsupported requirement",
   "BeetleSwarmPlayer": "no stat set deals damage",
   "BerserkPlayer": "gems: hit: no direct hit tag",
@@ -5474,7 +5507,6 @@
   "BlinkSandPlayer": "no stat set deals damage",
   "BloodBoilPlayer": "gems: hit: no direct hit tag",
   "BloodHarvestReservationPlayer": "gems: hit: no direct hit tag",
-  "BloodHuntPlayer": "gems: hit: mod[1993]: no stats",
   "BloodRagePlayer": "no stat set deals damage",
   "BloodSacrificePlayer": "no stat set deals damage",
   "BloodhoundsMarkPlayer": "no stat set deals damage",
@@ -5491,13 +5523,13 @@
   "ChannelledSandScourPlayer": "gems: hit: the skill consumes charges: pass an explicit charge method (charges=ChargeMethod(...))",
   "ChaosSpearTriggerChaosSurgePlayer": "gems: hit: missing weapon or unsupported requirement",
   "ChargeRegulationPlayer": "no stat set deals damage",
+  "ChargedArcBoltsPlayer": "gems: hit: missing weapon or unsupported requirement",
   "ChargedStaffPlayer": "gems: hit: no direct hit tag",
   "ChargedflameReservationPlayer": "no stat set deals damage",
   "ChayulaCloneBodySwapPlayer": "gems: hit: missing payment components",
   "ChayulaClonePlayer": "gems: hit: no direct hit tag",
   "ChayulasGraspPlayer": "gems: hit: no resolved spell damage",
   "CloakOfDarknessPlayer": "gems: hit: no direct hit tag",
-  "ClusterGrenadePlayer": "gems: hit: missing weapon or unsupported requirement",
   "CombatFrenzyPlayer": "no stat set deals damage",
   "CommandFireDjinnFireRunesPlayer": "no stat set deals damage",
   "CommandFireDjinnMassFusillade": "no stat set deals damage",
@@ -5523,7 +5555,6 @@
   "CracklingPalmPlayer": "gems: hit: missing weapon or unsupported requirement",
   "CrossbowRequiemAmmoPlayer": "no stat set deals damage",
   "CrushingEarthPlayer": "gems: hit: channel duration is unresolved",
-  "CullTheWeakPlayer": "gems: hit: mod[1993]: no stats",
   "CulturalBannerEzomytePlayer": "gems: hit: no direct hit tag",
   "CulturalBannerKalguurPlayer": "gems: hit: no direct hit tag",
   "CulturalBannerKaruiPlayer": "gems: hit: no direct hit tag",
@@ -5542,17 +5573,14 @@
   "DetonateLivingPlayer": "gems: hit: unsupported cost type, unit or amount",
   "DetonatePlayer": "no stat set deals damage",
   "DetonatingArrowPlayer": "gems: hit: skill damage conversion refused: detonating_arrow_all_damage_%_to_gain_as_fire_per_stage (no unconditional engine stat mapping)",
-  "DisengagePlayer": "gems: hit: mod[1993]: no stats",
   "DoLiterallyNothingPlayer": "gems: hit: no direct hit tag",
   "DominatePlayer": "no stat set deals damage",
   "DreadBannerReservationPlayer": "no stat set deals damage",
   "DuplicityPlayer": "gems: hit: missing weapon or unsupported requirement",
   "EchoingStrikesPlayer": "no stat set deals damage",
   "EclipsePlayer": "no stat set deals damage",
-  "ElectrocutingArrowPlayer": "gems: hit: skill damage conversion refused: electrocuting_arrow_%_damage_gained_as_extra_lightning_on_debuffed_target (no unconditional engine stat mapping)",
   "ElementalConfluxPlayer": "no stat set deals damage",
   "ElementalExpressionTriggeredPlayer": "gems: hit: missing weapon or unsupported requirement",
-  "ElementalSiphonPlayer": "gems: hit: mod[1993]: no stats",
   "ElementalStormPlayer": "gems: hit: no resolved spell damage",
   "ElementalSunderingPlayer": "gems: hit: mod[1993]: no stats",
   "ElementalWeaknessPlayer": "no stat set deals damage",
@@ -5569,19 +5597,15 @@
   "EvisceratePlayer": "gems: hit: the skill consumes charges: pass an explicit charge method (charges=ChargeMethod(...))",
   "ExplodingPoisonToadPlayer": "gems: hit: missing weapon or unsupported requirement",
   "ExplosiveConcoctionPlayer": "gems: hit: missing weapon or unsupported requirement",
-  "ExplosiveGrenadePlayer": "gems: hit: missing weapon or unsupported requirement",
   "ExplosiveShotAmmoPlayer": "no stat set deals damage",
   "ExplosiveSpearPlayer": "gems: hit: mod[1993]: no stats",
   "ExplosiveTransmutationPlayer": "no stat set deals damage",
   "ExsanguinatePlayer": "gems: hit: unsupported cost type, unit or amount",
   "EyeOfWinterPlayer": "gems: hit: skill damage conversion refused: eye_of_winter_damage_%_to_gain_as_element_per_ground_effect_type (no unconditional engine stat mapping)",
-  "FallingThunderPlayer": "gems: hit: the skill consumes charges: pass an explicit charge method (charges=ChargeMethod(...))",
-  "FangsOfFrostPlayer": "gems: hit: mod[1993]: no stats",
   "FeastOfFleshPlayer": "gems: hit: no direct hit tag",
   "FerociousRoarMetaPlayer": "gems: hit: no direct hit tag",
   "FlamewalkerPlayer": "gems: hit: no resolved spell damage",
   "FlammabilityPlayer": "no stat set deals damage",
-  "FlashGrenadePlayer": "gems: hit: missing weapon or unsupported requirement",
   "FlickerStrikePlayer": "gems: hit: the skill consumes charges: pass an explicit charge method (charges=ChargeMethod(...))",
   "FortifyingCryPlayer": "gems: hit: missing weapon or unsupported requirement",
   "FragmentationRoundsAmmoPlayer": "no stat set deals damage",
@@ -5591,7 +5615,6 @@
   "FrostflameReservationPlayer": "no stat set deals damage",
   "FulminatingConcoctionPlayer": "gems: hit: missing weapon or unsupported requirement",
   "FulminationPlayer": "gems: hit: no resolved spell damage",
-  "FuriousSlamPlayer": "gems: hit: missing weapon or unsupported requirement",
   "FuturePastPlayer": "no stat set deals damage",
   "GalvanicRoundsAmmoPlayer": "no stat set deals damage",
   "GatheringStormPlayer": "gems: hit: unsupported cooldown profile",
@@ -5607,7 +5630,6 @@
   "GrimBargainPlayer": "gems: hit: no direct hit tag",
   "GrimFeastPlayer": "no stat set deals damage",
   "GrimPillarsPlayer": "gems: hit: unsupported cost type, unit or amount",
-  "GuillotineDropPlayer": "gems: hit: missing weapon or unsupported requirement",
   "HailstormRoundsAmmoPlayer": "no stat set deals damage",
   "HarbingerOfMadnessPlayer": "gems: hit: no resolved spell damage",
   "HeartOfIcePlayer": "gems: hit: no direct hit tag",
@@ -5640,17 +5662,15 @@
   "IntoTheBreachPlayer": "gems: hit: no direct hit tag",
   "IntoTheShadowsPlayer": "no stat set deals damage",
   "IronWardPlayer": "no stat set deals damage",
-  "IzarosPrototypePlayer": "gems: IzarosPrototypePlayer deploys no skill with a direct hit (its effect is not damage)",
+  "IzarosPrototypePlayer": "gems: IzarosPrototypePlayer sets off the character's traps: name the trap skill (socketed)",
   "JaggedEdgePlayer": "gems: hit: no direct hit tag",
   "KineticOverloadPlayer": "gems: hit: missing weapon or unsupported requirement",
-  "LeapSlamPlayer": "gems: hit: skill damage conversion refused: active_skill_consume_enemy_fully_broken_armour_to_gain_hit_damage_stun_multiplier_+% (no unconditional engine stat mapping)",
   "LeechBearerPlayer": "no stat set deals damage",
   "LeylinesPlayer": "no stat set deals damage",
   "LifeRemnantsPlayer": "gems: hit: no direct hit tag",
   "LightlessStalkerPlayer": "gems: hit: no direct hit tag",
   "LightningSpearPlayer": "gems: hit: mod[1993]: no stats",
   "LingeringIllusionPlayer": "no stat set deals damage",
-  "LunarAssaultPlayer": "gems: hit: missing weapon or unsupported requirement",
   "MagmaBarrierPlayer": "no stat set deals damage",
   "MalicePlayer": "no stat set deals damage",
   "MaligarosPerfectionPlayer": "gems: hit: missing weapon or unsupported requirement",
@@ -5661,10 +5681,7 @@
   "MantraOfDestructionPlayer": "no stat set deals damage",
   "MechanicalLimitsPlayer": "no stat set deals damage",
   "MeditatePlayer": "no stat set deals damage",
-  "MeleeCrossbowPlayer": "gems: hit: missing weapon or unsupported requirement",
-  "MeleeGrenadeLauncherPlayer": "gems: hit: missing weapon or unsupported requirement",
   "MeleeSpearOffHandPlayer": "gems: hit: mod[1993]: no stats",
-  "MeleeSpearPlayer": "gems: hit: mod[1993]: no stats",
   "MeleeUnarmedPlayer": "gems: hit: missing weapon or unsupported requirement",
   "MetaAnimusSplintersPlayer": "no stat set deals damage",
   "MetaBarrierInvocationPlayer": "no stat set deals damage",
@@ -5693,20 +5710,18 @@
   "MetaManaforgedInvocationPlayer": "no stat set deals damage",
   "MetaMirageArcherPlayer": "gems: hit: no direct hit tag",
   "MetaMirageDeadeyePlayer": "gems: hit: no direct hit tag",
-  "MetaMortarCannonPlayer": "gems: MetaMortarCannonPlayer deploys no skill with a direct hit (its effect is not damage)",
+  "MetaMortarCannonPlayer": "gems: MetaMortarCannonPlayer uses a socketed skill: name it (socketed)",
   "MetaReapersInvocationPlayer": "no stat set deals damage",
   "MetaRemnantsOfKalguurPlayer": "gems: hit: no direct hit tag",
   "MetaSpellslingerPlayer": "no stat set deals damage",
   "MidnightStarPlayer": "gems: hit: no resolved spell damage",
   "MirrorOfRefractionPlayer": "gems: hit: no direct hit tag",
-  "MoltenCrashPlayer": "gems: hit: missing weapon or unsupported requirement",
   "MountedChargePlayer": "gems: hit: missing weapon or unsupported requirement",
   "MutewindTempestPlayer": "gems: hit: stat set part: no damage evidence",
   "NightfallSoaringMidnightPlayer": "gems: hit: missing weapon or unsupported requirement",
   "NightmarePlayer": "no stat set deals damage",
   "OakswornFlamePlayer": "no stat set deals damage",
   "OilBarragePlayer": "gems: hit: missing weapon or unsupported requirement",
-  "OilGrenadePlayer": "gems: hit: missing weapon or unsupported requirement",
   "OverwhelmingPresencePlayer": "no stat set deals damage",
   "PainOfferingPlayer": "gems: hit: no direct hit tag",
   "ParryPlayer": "gems: hit: missing weapon or unsupported requirement",
@@ -5721,7 +5736,6 @@
   "PoweredByVerisiumPlayer": "gems: hit: no direct hit tag",
   "PrimalAvatarPlayer": "no stat set deals damage",
   "PrimalBountyPlayer": "no stat set deals damage",
-  "PrimalStrikesPlayer": "gems: hit: mod[1993]: no stats",
   "ProfaneRitualPlayer": "gems: hit: no direct hit tag",
   "PyromanticPactPlayer": "no stat set deals damage",
   "QueensProcessionReservationPlayer": "gems: hit: missing weapon or unsupported requirement",
@@ -5731,8 +5745,6 @@
   "RainOfBladesPlayer": "no stat set deals damage",
   "RaiseHuskPlayer": "gems: hit: no direct hit tag",
   "RaiseZombiePlayer": "gems: hit: no direct hit tag",
-  "RakePlayer": "gems: hit: mod[1993]: no stats",
-  "RapidAssaultPlayer": "gems: hit: mod[1993]: no stats",
   "RapidShotAmmoPlayer": "no stat set deals damage",
   "RavenousSwarmPlayer": "gems: hit: no direct hit tag",
   "RedbladeForgePlayer": "gems: hit: stat set part: no damage evidence",
@@ -5744,7 +5756,6 @@
   "RhoaMountPlayer": "gems: hit: no direct hit tag",
   "RighteousDescentPlayer": "gems: hit: missing weapon or unsupported requirement",
   "RitualSacrificePlayer": "no stat set deals damage",
-  "RollingMagmaPlayer": "gems: hit: missing weapon or unsupported requirement",
   "RunicReprievePlayer": "no stat set deals damage",
   "RunicTemperingPlayer": "gems: hit: no resolved spell damage",
   "SacredGroundPlayer": "gems: hit: no direct hit tag",
@@ -5769,7 +5780,6 @@
   "ShieldThrowPlayer": "gems: hit: missing weapon or unsupported requirement",
   "ShieldWallPlayer": "gems: hit: missing weapon or unsupported requirement",
   "ShockAndAwePlayer": "no stat set deals damage",
-  "ShockGrenadePlayer": "gems: hit: missing weapon or unsupported requirement",
   "ShockburstShardsAmmoPlayer": "no stat set deals damage",
   "SiegeCascadeAmmoPlayer": "no stat set deals damage",
   "SiegeOfSandsPlayer": "gems: hit: missing payment components",
@@ -5802,13 +5812,12 @@
   "StormLancePlayer": "gems: hit: mod[1993]: no stats",
   "StormblastBoltsAmmoPlayer": "no stat set deals damage",
   "StormhuntPlayer": "gems: hit: missing weapon or unsupported requirement",
-  "SulphiteGrenadePlayer": "gems: hit: skill damage conversion refused: sulphite_grenade_spire_mined_buff_non_skill_base_all_damage_%_to_gain_as_lightning (no unconditional engine stat mapping)",
   "SummonAzmerianWolfPlayer": "gems: hit: no direct hit tag",
   "SummonBeastPlayer": "gems: hit: no direct hit tag",
   "SummonFireDjinnPlayer": "gems: hit: no direct hit tag",
   "SummonInfernalHoundPlayer": "gems: hit: no direct hit tag",
   "SummonMercenaryCompanionPlayer": "gems: hit: no direct hit tag",
-  "SummonMetaTotemSpellTotemPlayer": "gems: SummonMetaTotemSpellTotemPlayer deploys no skill with a direct hit (its effect is not damage)",
+  "SummonMetaTotemSpellTotemPlayer": "gems: SummonMetaTotemSpellTotemPlayer uses a socketed skill: name it (socketed)",
   "SummonMistRavenPlayer": "gems: hit: no direct hit tag",
   "SummonSandDjinnPlayer": "gems: hit: no direct hit tag",
   "SummonSkeletalArsonistsPlayer": "gems: hit: no direct hit tag",
@@ -5826,19 +5835,16 @@
   "SupportingFirePlayer": "gems: hit: no direct hit tag",
   "SuspendInTimePlayer": "gems: hit: no direct hit tag",
   "TameBeastPlayer": "no stat set deals damage",
-  "TasaliosChargePlayer": "gems: hit: mod[1993]: no stats",
   "TemperWeaponPlayer": "no stat set deals damage",
   "TemporalChainsPlayer": "no stat set deals damage",
   "TemporalRiftPlayer": "gems: hit: no direct hit tag",
   "TheFlawedEdictPlayer": "gems: hit: mod[1993]: no stats",
   "TheStarsAnswerPlayer": "no stat set deals damage",
-  "ThunderousLeapPlayer": "gems: hit: mod[1993]: no stats",
   "TimeFreezePlayer": "gems: hit: no direct hit tag",
   "TimeOfNeedPlayer": "no stat set deals damage",
   "TimeSnapPlayer": "gems: hit: no direct hit tag",
   "TornadoPlayer": "gems: hit: no direct hit tag",
   "ToxicDomainPlayer": "no stat set deals damage",
-  "ToxicGrenadePlayer": "gems: hit: missing weapon or unsupported requirement",
   "TrailOfCaltropsPlayer": "no stat set deals damage",
   "TransiencePlayer": "no stat set deals damage",
   "TrapConduitBeamPlayer": "gems: hit: missing weapon or unsupported requirement",
@@ -5877,7 +5883,6 @@
   "UnleashPlayer": "gems: hit: no direct hit tag",
   "UnusablePlayer": "gems: hit: no direct hit tag",
   "ValakosChargePlayer": "gems: hit: no resolved spell damage",
-  "VaultingImpactPlayer": "gems: hit: unsupported cooldown profile",
   "VerisiumManifestationPlayer": "no stat set deals damage",
   "VirtuousBarrierPlayer": "no stat set deals damage",
   "VividStampedePlayer": "gems: hit: missing weapon or unsupported requirement",
@@ -5893,24 +5898,18 @@
   "WeaponmasterTriggeredBladePillarPlayer": "gems: hit: missing weapon or unsupported requirement",
   "WeaverTrapThrowPlayer": "gems: WeaverTrapThrowPlayer deploys no skill with a direct hit (its effect is not damage)",
   "WerewolfPackPlayer": "gems: hit: no direct hit tag",
-  "WhirlingSlashPlayer": "gems: hit: mod[1993]: no stats",
   "WhirlwindLancePlayer": "gems: hit: mod[1993]: no stats",
   "WhispersOfTheDamnedPlayer": "gems: hit: skill damage conversion refused: dark_whispers_cry_gain_all_damage_%_as_chaos (no unconditional engine stat mapping)",
   "WildProtectorPlayer": "gems: hit: no direct hit tag",
   "WindDancerPlayer": "no stat set deals damage",
   "WindSerpentsFuryPlayer": "gems: hit: mod[1993]: no stats",
-  "WingBlastPlayer": "gems: hit: missing weapon or unsupported requirement",
   "WitherPlayer": "gems: hit: no direct hit tag",
   "WitheringPresencePlayer": "gems: hit: no direct hit tag",
   "WolfArcticHowlPlayer": "gems: hit: missing weapon or unsupported requirement",
-  "WolfCrossSlashPlayer": "gems: hit: missing weapon or unsupported requirement",
   "WolfLunarBlessingPlayer": "gems: hit: skill damage conversion refused: wolf_lunar_blessing_all_damage_%_to_gain_as_cold_damage (no unconditional engine stat mapping)",
   "WolfPackPlayer": "gems: hit: no direct hit tag",
-  "WolfPouncePlayer": "gems: hit: missing weapon or unsupported requirement",
-  "WolfShredPlayer": "gems: hit: missing weapon or unsupported requirement",
   "WorldcutterPlayer": "gems: hit: channel duration is unresolved",
   "WyvernDevourPlayer": "gems: hit: missing weapon or unsupported requirement",
-  "WyvernFlameBreathPlayer": "gems: hit: skill damage conversion refused: wyvern_devour_empowered_flame_breath_base_all_damage_%_to_gain_as_lightning (no unconditional engine stat mapping)",
-  "WyvernRendPlayer": "gems: hit: skill damage conversion refused: wyvern_devour_base_all_damage_%_to_gain_as_lightning (no unconditional engine stat mapping)"
+  "WyvernFlameBreathPlayer": "gems: hit: skill damage conversion refused: wyvern_devour_empowered_flame_breath_base_all_damage_%_to_gain_as_lightning (no unconditional engine stat mapping)"
  }
 }

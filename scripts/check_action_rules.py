@@ -4,7 +4,8 @@
 
 Scores level 20 skills of a level 90 character without items against a level 82 enemy three ways, each beside the first model of the same method:
 delivery (`projectile_flight`), timing (`action_timing`) and stun (`crowd_control`); the first model is what the method runs without the action stats. Per kind of skill the stats name
-("kinds"): how many of its skills the community score takes with some weapon, and how many more ("open") with the open skills snapshot (#391). A refused skill is recorded with its reason. The snapshots of the current client are captured first and pinned to their own hashes.
+("kinds"): how many of its skills the community score takes with some weapon, and how many more ("open") with the open skills snapshot (#391). A refused skill is recorded with its reason. "left_out" lists
+what a count must not hold (`combat.skill_kinds.left_out`): it is in no kind. The snapshots of the current client are captured first and pinned to their own hashes.
 """
 import argparse
 import json
@@ -40,15 +41,26 @@ KINDS = tuple(sorted({k for table in (action_timing.RECOVERY, action_timing.ADDE
                       for k in table.values() if k}))
 
 
+def given(sc, skill):
+    """(the charge method, whether it takes two weapons) a skill is scored with: no Power Charge, and a pair of one base."""
+    power = refused_skills.power_skill(sc.replay, skill)
+    return charges.ChargeMethod("none", 0) if power else None, open_skills.TWO_WEAPONS in sc.replay.skill_tags(skill)
+
+
+def build_of(skill, base, method=None, pair=False):
+    hands = () if base is None else ("Weapon 1", "Weapon 2") if pair else ("Weapon 1",)
+    return cs.Build("Warrior", 90, skill, 20, items=tuple({"slot": h, "base_id": base, "mods": []} for h in hands), rewards=None, charges=method,
+                    hands=hands if pair else ())
+
+
 def opens(sc, enemy, weapons, skill):
     """Whether the open skills snapshot makes the community score take the skill with some weapon, with the Frenzy Charges it needs."""
-    need = None
+    need, pair = given(sc, skill)
     if open_skills.FRENZY in sc.replay.skill_tags(skill):
         need = charges.ChargeMethod("needed", sc.open_skills.value(skill, "active_skill_requires_X_frenzy_charges", 20))
     for base in (None, *weapons):
-        items = () if base is None else ({"slot": "Weapon 1", "base_id": base, "mods": []},)
         try:
-            if sc.score(cs.Build("Warrior", 90, skill, 20, items=items, rewards=None, charges=need), enemy).status == "scored":
+            if sc.score(build_of(skill, base, need, pair), enemy).status == "scored":
                 return True
         except (KeyError, ValueError):
             return False
@@ -59,8 +71,7 @@ def scored(sc, enemy, weapons, skill):
     """(build, score) of a skill with the first weapon the community score takes (no weapon first), else (None, the first refusal)."""
     first = None
     for base in (None, *weapons):
-        items = () if base is None else ({"slot": "Weapon 1", "base_id": base, "mods": []},)
-        build = cs.Build("Warrior", 90, skill, 20, items=items, rewards=None)
+        build = build_of(skill, base, *given(sc, skill))
         try:
             out = sc.score(build, enemy)
         except (KeyError, ValueError) as exc:
@@ -95,16 +106,17 @@ def main(argv=None):
     kinds, got, opened = {}, {}, {}
     snap = open_catalog.capture(install, tools)
     extra = open_skills.Open(open_catalog.load(snap, content_hash(snap)))
-    unused = refused_skills.out_of_reach(install, tools, refused_skills.grants(install, tools))  # gems no player can get are not opened
+    left = skill_kinds.left_out(extra, refused_skills.out_of_reach(install, tools, refused_skills.grants(install, tools)))
+    gone = {*left["unused"], *left["ammunition"]}
     for kind in KINDS:
-        ids = sorted(k for k in sc.replay._tags if k.endswith("Player") and skill_kinds.holds(kind, sc.replay.skill_tags(k), "Attack" in sc.replay.skill_tags(k)))
+        ids = sorted(k for k in sc.replay._tags if k.endswith("Player") and k not in gone and skill_kinds.holds(kind, sc.replay.skill_tags(k), "Attack" in sc.replay.skill_tags(k)))
         for k in ids:
             if k not in got:
                 got[k] = scored(sc, enemy, weapons, k)
         takes = [k for k in ids if got[k][0] is not None]
         sc.open_skills = sc.replay.open_skills = extra
         for k in ids:
-            if got[k][0] is None and k not in opened and k not in unused:
+            if got[k][0] is None and k not in opened:
                 opened[k] = opens(sc, enemy, weapons, k)
         sc.open_skills = sc.replay.open_skills = None
         kinds[kind] = {"skills": len(ids), "scored": takes, "open": [k for k in ids if opened.get(k)], "refusals": dict(Counter(got[k][1] for k in ids if got[k][0] is None).most_common(3))}
@@ -132,7 +144,7 @@ def main(argv=None):
               *(f"{n}: {row[n]['status']} {float(F(row[n]['first_dps'] or 0)) if row[n]['first_dps'] != 'None' else None} -> "
                 f"{float(F(row[n]['dps'])) if row[n]['dps'] != 'None' else row[n]['reasons'][:1]}" for n in pairs if n in row))
     if args.json:
-        out = {"build": {"class": "Warrior", "level": 90, "skill_level": 20, "enemy_level": 82}, "pins": dict(sc.pins), "kinds": kinds, "rows": rows}
+        out = {"build": {"class": "Warrior", "level": 90, "skill_level": 20, "enemy_level": 82}, "pins": dict(sc.pins), "kinds": kinds, "left_out": left, "rows": rows}
         args.json.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return 0
 

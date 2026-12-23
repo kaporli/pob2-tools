@@ -21,6 +21,15 @@ def holds(kind, tags, attack):
     return kind in tags
 
 
+def left_out(opened, unused):
+    """{why: [skill ids]} no count of skills may hold. opened: a `combat.open_skills.Open`. unused: the skills no player can get (#373).
+    unused and ammunition are in no count: an ammunition skill makes no use of its own, it counts by the shot it loads. no_cost: the client's
+    cost list is empty on every level, so no cost stat applies. no_damage: every stat set deals no damage, so no stat of damage dealt applies."""
+    none = "base_deal_no_damage"
+    return {"unused": sorted(unused), "ammunition": sorted({opened.ammo[s] for s in opened.ammo}), "no_cost": sorted(opened.free),
+            "no_damage": sorted(e for e, sets in opened.skills.items() if sets and all(none in opened.stats(e, n) for n in range(1, len(sets) + 1)))}
+
+
 def counts(evidence):
     """{kind: (scored, skills)} of the recorded "kinds"."""
     return {k: (len(v["scored"]) + len(v.get("open", ())), v["skills"]) for k, v in evidence["kinds"].items()}

@@ -826,6 +826,19 @@ def test_a_further_hit_of_a_leap_waits_for_its_cooldown(active, wait):
     assert three.travel["further_hits_s"] == pytest.approx(2 * each) and three.route["leg_s"] == pytest.approx(one.route["leg_s"] + 2 * each)
 
 
+def test_a_combo_moves_with_the_mean_time_of_its_steps(monkeypatch):
+    s, real = scorer(), tcs.cs.ClientScorer._score_one
+    plain = s.score_movement(build(), profile(), ROUTE)
+
+    def chain(self, b, enemy, probe=None, *a, **k):
+        out = real(self, b, enemy, probe, *a, **k)
+        if probe is not None and "bound" in probe:
+            probe.update(steps=(1, 1), bound=replace(probe["bound"], duration_us=1))  # the weakest step alone is much faster
+        return out
+    monkeypatch.setattr(tcs.cs.ClientScorer, "_score_one", chain)
+    assert s.score_movement(build(), profile(), ROUTE).dps == plain.dps
+
+
 def test_the_claims_cover_the_vocabulary_and_keep_scenario_stats_partial():
     claims = model.claims()
     assert set(claims) == set(catalog.VOCAB)
@@ -839,10 +852,43 @@ def test_the_claims_cover_the_vocabulary_and_keep_scenario_stats_partial():
     assert set(model.skill_claims()) >= {catalog.ACTION, catalog.RAMP, catalog.LOCK, catalog.BLINK}
 
 
+def test_a_skills_own_movement_stat_counts_for_that_skill():
+    got = model.own_claims({"a": [catalog.RAMP]})
+    assert set(got) == {"a"} and got["a"][catalog.RAMP][:2] == ("modeled_declared", model.READER) and "declare" in got["a"][catalog.RAMP][2]
+    assert model.own_claims({"a": [catalog.RAMP]}, {"a"})["a"][catalog.RAMP][0] == "partial"  # a second opt-in
+    assert "refuses this skill" in model.skill_claims()[catalog.RAMP][1]
+
+
 def test_a_moving_stat_is_partial_until_every_skill_with_it_is_scored():
     skills = [("a", [catalog.ACTION]), ("b", [catalog.RAMP]), ("c", ["other"])]
     penalty = "movement_speed_penalty_+%_while_performing_action"
     some, every = model.moving_skills(skills, {"a"}), model.moving_skills(skills, {"a", "b"})
     assert some == ("every part scored for 1 of the 2 skills with these stats", False) and every[1] is True
     assert model.claims(some)[penalty][0] == "partial" and some[0] in model.claims(some)[penalty][2]
+    second = model.moving_skills(skills, {"a", "b"}, {"b"})
+    assert second == ("every part scored for 2 of the 2 skills with these stats, 1 of them only with the open skills snapshot (open_skills)", False)
     assert model.claims(every)[penalty][0] == "modeled_declared" and not model.moving_skills(skills, None)[1]
+
+
+def test_the_player_walks_between_two_uses_that_place_an_object(monkeypatch):
+    from pob2opt.catalog import open_skills
+    monkeypatch.setitem(open_skills.PULSES, "fire", ("x_hit_interval_ms", "x_most"))
+    way = replace(ROUTE, fight_units=100_000, uptime=uptime.Scenario())
+    still = {**SNAP, "effects": {k: v for k, v in SNAP["effects"].items() if k != "fire"}}
+
+    def of(lasts):
+        s = scorer(still)
+        s.open_skills = s.replay.open_skills = Open(tos.snapshot(stats=("x_hit_interval_ms",), values=tos.values(
+            x_hit_interval_ms=1000, x_most=1, **{open_skills.DURATION: lasts})))
+        return s.score_movement(build(), profile(), way)
+    plain = scorer(still).score_movement(build(), profile(), way).action
+    for lasts in (5000, 20_000):
+        got = of(lasts).action
+        assert got["use_s"] == plain["use_s"] and got["period_s"] == lasts / 1000
+        assert not got["usable_while_moving"] and got["average_multiplier"] == pytest.approx(1 - plain["use_s"] / (lasts / 1000))
+    assert plain["average_multiplier"] == 0
+    assert of(20_000).dps > of(5000).dps  # fewer casts, more of the way is covered during the fight
+    moving = scorer()
+    moving.open_skills = moving.replay.open_skills = Open(tos.snapshot(stats=("x_hit_interval_ms",), values=tos.values(
+        x_hit_interval_ms=1000, x_most=1, **{open_skills.DURATION: 5000})))
+    assert moving.score_movement(build(), profile(), way).action["use_s"] == plain["use_s"]  # one that can be used while moving
