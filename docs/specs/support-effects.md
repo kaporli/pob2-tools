@@ -62,7 +62,9 @@ The rules that the scoring uses, one function address (RVA) for each:
   `virtual_*_effect_+%_final`, `combined_all_damage_over_time_+%_final` and `virtual_hit_damage_stun_multiplier_+%_final`.
 * `support_ailment_cooldown_ailment_chance_+%_final` is an input of Ignite, Shock, Bleeding and Poison chance only. Freeze and Electrocute have no chance.
 * **Aftershock chance** (0x2800c10): sum of the chances x (100 + trunc(attack duration in ms / 250) x percent) / 100, rounded. The same factor
-  multiplies the chances of additional Aftershocks (0x2801280).
+  multiplies the chances of additional Aftershocks (0x2801280). The quarter seconds are whole, so a little more attack speed can lower the dps:
+  from 1.500 to 1.499 seconds per attack the factor loses one step (0.857 to 0.842 hits per second in the case checked). That is the client's
+  truncation and is kept; a player at such a step does better with slightly less attack speed.
 * **Seal interval** (0x27ca350): (base ms + trunc(percent x (base cast time + total_cast_time_+_ms) / 100)) x 100 / max(100 + frequency, 1).
   The base cast time has no cast speed in it, so cast speed lowers the seals a use finds. Repeats of a use: seals broken x repeats per seal (0x1d82f60).
 * **Growing critical damage** (0x27f5d80): per-second value x a whole count, held at the cap. The count is a stat the server sends.
@@ -81,7 +83,9 @@ The rules that the scoring uses, one function address (RVA) for each:
 ## Model choices
 
 1. Each "more" stat multiplies on its own. The client rounds the product of all of them to a whole percent; the score keeps the product.
-   The recovery percent is rounded down to a whole number.
+   The cooldown is the one of `score_timing` (`combat.action_timing`): the build's own recovery, added time and added uses count with and without
+   the supports, the increases of both add up, each final multiplies, and the percent is rounded once, half away from zero. `without` has the
+   build's own cooldown stats too. It is a hit score: to value a support, compare `dps` with the `dps` of the same build scored without it.
 2. dps = hit dps x damage taken multiplier (Shock, Electrocute) x (1 - share of time the player is stunned) + damage over time.
    `kill_dps` divides by the life a Culling Strike leaves to deal. The hit dps takes from the stun score the rows that name a Heavy Stunned, Dazed or
    Pinned enemy and the Evasion a Pinned enemy lacks (not with `Scenario.uptime`, which weights conditions itself).
@@ -89,7 +93,10 @@ The rules that the scoring uses, one function address (RVA) for each:
 3. A buff's time share with `n` chances in its duration is `1 - (1 - p)^n`; buffs of different supports are independent, and each joint state
    (at most 6 buffs) is scored whole, so the gains of two buffs add as rows of one hit do.
 4. The target stands in the area of every Aftershock and Echo unless `Scenario.overlap` declares the share that hits it. An undeclared one is
-   listed in `SupportScore.assumptions` with the dps without them, as are the other things taken in the build's favour. The chances of one, two and three additional Aftershocks are separate rolls.
+   listed in `SupportScore.assumptions` with the dps without them, as are the other things taken in the build's favour. One of those is a loss of a
+   support that needs a condition the build does not declare ("in weapon set one"): it is off, and listed with the dps when it holds. A projectile
+   is spectral or it is not: with neither declared the hit scored is the skill's own projectile, with the loss it takes, and that is listed.
+   The chances of one, two and three additional Aftershocks are separate rolls.
    An Aftershock counts as a full hit for ailments, stun and leech, but a repeat counts as a hit of its share of damage.
 5. Seals: the interval is a percent of the base cast time (below) and runs on through the uses. A use finds use time / interval seals on average, up to
    the most the skill holds. Partial progress is not lost when a use breaks the seals (listed in `assumptions`).
@@ -124,12 +131,13 @@ method and a prepared build are refused too.
 
 `scripts/coverage_map.py` takes `combat.support_effects.claim` for each stat of a support that is not refused. `modeled`: the number moves a
 score output. `modeled_declared`: it needs a declared input (distance, seconds stationary or channelling, Perfect Timing, Ambushing, an active persistent skill). `partial`:
-the delivery stats (only against declared targets), mana leech and mana recovery (reported; they move a score only when mana is taken before life), recovery on kill (a declared kill rate)
+the delivery stats (only against declared targets), mana leech and mana recovery (reported; they move a score only when mana is taken before life), life leech, life regeneration and life flask recovery
+(they move only the time of death in the timeline with recovery, not `survives` or `time_to_death`), recovery on kill (a declared kill rate)
 and a stat that names a kind of skill the scorer refuses in part ("scored for n of m"). The conditions of hit rows follow the rule of the modifier rows.
 
 `scripts/check_support_effects.py` checks each claim on the real client: the score with the support against the score with that one stat left out, with the
-partner it needs (a chance source, damage of another type). Only dps, kill dps, hits survived and time to death count, not a changed report.
-Leech, regeneration and flask supports move the time of death in the timeline with recovery, not the headline `time_to_death`, which has no recovery in it.
+partner it needs (a chance source, damage of another type). `--drawbacks` scores each drawback alone against the same build without the support,
+over the build's own cooldown recovery, speed, damage, critical hits, ailment, Shock, Freeze and stun stats: none raises the dps. Only dps, kill dps, hits survived and time to death count, not a changed report.
 The result is `docs/evidence/SUPPORTS-379/ablation.json`.
 
 ## Not covered

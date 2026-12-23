@@ -983,9 +983,9 @@ class DamageReplay:
         speed = req.speed_pct
         if mods is not None and (mods.speed_inc or mods.speed_more):
             factor = mods.speed_factor_pct()
-            if factor <= 0 or type(speed) is not int or speed <= 0:
-                raise ValueError("speed must stay a positive percent")
-            speed = Fraction(speed * factor, 100)
+            if factor <= 0 or type(speed) is not int or speed <= 0 or effects is None and speed * factor % 100:
+                raise ValueError("speed must stay a positive whole percent")
+            speed = Fraction(speed * factor, 100)  # a support's multiplier may leave a part of a percent (#379)
             speed = speed.numerator if speed.denominator == 1 else speed
         timed = TimedRequest(action, req.level, "attack" if attack else "cast", weapon_us,
                              speed, req.recovery_pct, req.drain_during_action, cost_mult, req.charges, cost_pct, req.stored_add,

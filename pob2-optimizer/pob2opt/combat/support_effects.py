@@ -57,8 +57,6 @@ class Plan:
     read: tuple = ()          # supports whose hit rows are read here
     hit: HitEffects = field(default_factory=HitEffects)
     level: int = 0            # gem levels added
-    recovery_inc: int = 0     # increased cooldown recovery
-    recovery_more: list = field(default_factory=list)
     raw: list = field(default_factory=list)     # every (source, stat, value) of the supports, for the ailment and elemental models
     stats: list = field(default_factory=list)   # (source, stat, value) for the stun, leech and delivery models
     character: list = field(default_factory=list)  # (source, stat id the models read, value) of persistent supports
@@ -185,6 +183,8 @@ def plan(snapshot, tags, supports, catalog=(), distance_dm=None, seconds=None, p
                         c = known[stat]
                         mod = {"stat": stat, "value": value, **c, "types": tuple(c["types"]) if c["types"] else None}
                         rows += hs.v3_rows(key, {"mods": [mod]}, None, distance_dm)
+                elif not mine and stat in hs._IMPLICIT_APPLIED:
+                    out.used.append(row)  # the hit catalog applies it
                 elif stat not in hs._IMPLICIT_NEUTRAL:
                     unread.append((source, stat, "no channel in the support vocabulary"))
                 continue
@@ -230,11 +230,7 @@ def plan(snapshot, tags, supports, catalog=(), distance_dm=None, seconds=None, p
                 out.used.append(row)
                 unread.append((source, stat, "the maximum damage of a type"))
             elif channel == "cooldown":
-                if args[0] == "inc":
-                    out.recovery_inc += value
-                elif args[0] == "more":
-                    out.recovery_more.append(value)
-                elif value != (cooldown or (None,))[0]:
+                if args[0] == "added" and value != (cooldown or (None,))[0]:
                     raise ValueError(f"{eid}: the cooldown it shows is not the one its level gives")
                 out.used.append(row)
                 unread.append((source, stat, "cooldown"))
@@ -432,7 +428,10 @@ DECLARED = {
     "support_unmoving_damage_multiplier_cap": "seconds spent stationary",
 }
 MANA = "reported in the recovery; it moves the survival only of a build whose mana is taken before life"
+LIFE = "moves the time of death in the recovery's timeline, not whether the build survives nor its time to death"
 PARTIAL = {
+    "base_life_leech_from_physical_attack_damage_permyriad": LIFE, "support_vitality_life_regeneration_rate_per_minute_%": LIFE,
+    "support_herbalism_life_recovery_+%_from_life_flasks": LIFE,
     "always_pierce": DELIVERY, "base_chance_to_pierce_%": DELIVERY, "base_skill_area_of_effect_+%": DELIVERY,
     "support_cannibalism_recover_%_maximum_life_on_kill": "needs a declared kill rate",
     "base_mana_leech_from_physical_attack_damage_permyriad": MANA, "support_clarity_mana_regeneration_rate_+%": MANA,

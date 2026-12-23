@@ -194,8 +194,8 @@ def test_a_support_whose_drawback_is_not_scored_is_refused():
 def make(monkeypatch):
     monkeypatch.setattr(tcs, "DamageReplay", functools.partial(tcs.DamageReplay, round3=True))
 
-    def scorer(**supports):
-        engine, costs = attack_engine(ALL_V3, "v3")
+    def scorer(cooldown=None, **supports):
+        engine, costs = attack_engine(ALL_V3, "v3", cooldown=cooldown)
         sc = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, ailments=ailment_snap(), stun=stun_tests.SNAP, leech=LEECH)
         sc.elemental = ELEMENTAL
         sc.actions = {"schema": action_stats.SCHEMA, "rules": CONTROL_RULES, "stats": [], "effects": {}, "supports": {}}
@@ -428,6 +428,97 @@ def test_a_speed_of_two_factors_need_not_be_a_whole_percent(make):
     assert rates == sorted(rates) and rates[-1] > rates[0]  # paced below the limit until the lock-out pays
 
 
+def test_the_default_score_refuses_a_speed_that_is_not_a_whole_percent(make):
+    sc = make(A=support(("support_measured_speed_attack_speed_+%_final_per_stack", 5)))
+    own = {"speed_pct": 115, "extra_rows": (se._hit_row("own", "own", "Speed", "INC", 13),)}
+    got = sc.score(build(**own), bare())
+    assert got.status == "refused" and "whole percent" in got.reasons[0]
+    assert score(sc, **own).dps > score(sc, speed_pct=115).dps
+
+
+COOLDOWN = "base_cooldown_speed_+%"
+
+
+def cooled(sc, recovery, *ids, **kw):
+    return score(sc, *ids, extra_stats=(("node:1", COOLDOWN, recovery),), **kw)
+
+
+def test_the_cooldown_recovery_of_the_build_counts_without_a_support_too(make):
+    sc = make(cooldown=(9_900_000, 2), A=support(("support_cooldown_reduction_cooldown_recovery_+%", 30)), B=support((COOLDOWN + "_final", -40)))
+    plain = cooled(sc, 0)
+    for own in (0, 50, 288):
+        none = cooled(sc, own)
+        assert float(none.dps / plain.dps) == pytest.approx((100 + own) / 100, rel=1e-4) and none.recovery_pct == 100 + own
+        assert none.without.dps == none.supported.dps > plain.without.dps or not own
+        assert float(cooled(sc, own, "A").dps / none.dps) == pytest.approx((130 + own) / (100 + own), rel=1e-4)
+        assert float(cooled(sc, own, "B").dps / none.dps) == pytest.approx(F(6, 10), rel=1e-2)
+    assert ("node:1", COOLDOWN, 50) in cooled(sc, 50).consumed
+    assert score(sc, recovery_pct=150).dps == cooled(sc, 50).dps  # the quality of the gem
+
+
+def test_the_recovery_of_the_build_shortens_a_cooldown_a_support_gives(make):
+    sc = make(A=support(cooldown_ms=9900, stored_uses=2))
+    assert cooled(sc, 100).dps == cooled(sc, 0).dps == score(sc).dps  # no cooldown
+    assert float(cooled(sc, 100, "A").dps / cooled(sc, 0, "A").dps) == pytest.approx(2, rel=1e-4)
+
+
+OWN = {"recovery": lambda v: {"extra_stats": (("node:1", COOLDOWN, v),)},
+       "speed": lambda v: {"extra_rows": (se._hit_row("own", "own", "Speed", "INC", v),)},
+       "crit": lambda v: {"extra_rows": (se._hit_row("own", "own", "CritChance", "INC", v),)},
+       "poison": lambda v: {"extra_stats": (("node:1", "base_chance_to_poison_on_hit_%", v), ("node:1", "base_chance_to_inflict_bleeding_%", v))}}
+FLAGS = {"no", "never_ignite", "never_freeze", "never_shock", "cannot_cause_bleeding", "cannot_inflict_elemental_ailments",
+         "active_skill_never_freeze_shock_ignite", "cannot_pin", "cannot_daze", "cannot_cause_stun_but_allow_stun_buildup",
+         "support_pin_buildup_pin_instead_of_stun"}
+LESS = [s for s, (channel, args, _) in VOCAB.items() if channel in ("row", "cooldown", "max_more", "model", "side") and args[:1] != ("added",)
+        and ("+%" in s or s.endswith("multiplier_+"))]
+
+
+@pytest.mark.parametrize("cooldown", [None, (2_000_000, 1)])
+def test_a_support_that_only_has_a_drawback_never_raises_the_dps(make, cooldown):
+    stats = [(s, -30) for s in LESS] + [(s, 1) for s in VOCAB if s in FLAGS]
+    assert {COOLDOWN, COOLDOWN + "_final", "support_slow_cast_cast_speed_+%_final", "never_shock"} < {s for s, _ in stats}
+    sc = make(cooldown=cooldown)
+    for name, own in OWN.items():
+        for v in (0, 50, 288):
+            sc.support_effects = snapshot()
+            none = score(sc, **own(v))
+            for stat, value in stats:
+                sc.support_effects = snapshot(A=support((stat, value), *([("support_ruthless_big_hit_max_count", 3)] if "ruthless" in stat else [])))
+                need = VOCAB[stat][1][3] if VOCAB[stat][0] == "row" else ()
+                got = score(sc, "A", **own(v), conditions=frozenset(need))
+                assert got.dps <= none.dps * (1 + F(1, 10 ** 9)), (stat, name, v)
+
+
+def test_a_drawback_of_the_hit_catalog_is_read(make):
+    sc = make(A=support(("global_cannot_crit", 1)))
+    data, tags = sc.support_effects, frozenset({"Attack"})
+    got = se.plan(data, tags, (("A", 1),), {("A", 1)})
+    assert not got.hit.unread and ("support:A", "global_cannot_crit", 1) in got.used
+    assert se.plan(data, tags, (("A", 1),), ()).hit.unread  # nobody applies it
+
+
+SPECTRAL = {"spectral": ("with spectral projectiles", -30), "own": ("with non spectral projectiles", -30)}
+
+
+def test_a_loss_that_needs_an_undeclared_condition_is_shown(make):
+    sc = make(A=support(*((s, v) for s, (_, v) in SPECTRAL.items())), B=support(("set_one", -15)))
+    row = {"name": "Damage", "kind": "MORE", "part": None, "types": None, "tags": []}
+    sc.support_effects["rows"] = {"A": {s: {**row, "requires": [w]} for s, (w, _) in SPECTRAL.items()}, "B": {"set_one": {**row, "requires": ["in weapon set one"]}}}
+    none = score(sc).dps
+    got = score(sc, "A")  # a projectile is spectral or it is not: one of the two losses holds
+    assert float(got.dps / none) == pytest.approx(0.7) and "not a spectral one" in got.assumptions[0][0] and got.assumptions[0][1] == got.dps
+    assert score(sc, "A", conditions=frozenset({SPECTRAL["spectral"][0]})).dps == got.dps
+    (text, dps), = score(sc, "B").assumptions
+    assert "in weapon set one" in text and float(dps / none) == pytest.approx(0.85) and score(sc, "B").dps == none
+    assert score(sc, "B", conditions=frozenset({"in weapon set one"})).assumptions == ()
+
+
+def test_what_only_moves_the_time_of_death_in_the_timeline_is_partial():
+    for stat in ("base_life_leech_from_physical_attack_damage_permyriad", "support_vitality_life_regeneration_rate_per_minute_%",
+                 "support_herbalism_life_recovery_+%_from_life_flasks"):
+        assert se.claim("A", stat, "") == ("partial", se.LIFE)
+
+
 def test_the_overlap_of_echoes_is_declared_or_reported(make):
     sc = make(A=support(("slam_aftershock_chance_%", 40)))
     assumed, none = score(sc, "A"), score(sc)
@@ -458,6 +549,6 @@ def test_every_modeled_claim_moved_a_score_in_the_real_client_ablation():
     rows = json.loads(path.read_text(encoding="utf-8"))["rows"]
     pairs = [(support_id, stat, r) for support_id, stats in rows.items() for stat, r in stats.items()]
     assert len(pairs) > 200
-    assert [(a, b) for a, b, r in pairs if r["claim"] != "partial" and not r["changed"]] == []
+    assert [(a, b) for a, b, r in pairs if r["claim"] != "partial" and not set(r["changed"]) - {"died_at_s"}] == []
     assert [(a, b) for a, b, r in pairs if r["claim"] == "partial" and se.claim(a, b, "")[0] == "modeled"
             and se.VOCAB.get(b, ("",))[0] != "side"] == []  # a buildup claim also needs the support's other stats

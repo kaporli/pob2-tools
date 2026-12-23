@@ -16,12 +16,13 @@ from fractions import Fraction
 
 from ..catalog import dot_rules as dot_catalog
 from ..combat import dot_rules as dot_module, elemental as elemental_module, gem_levels, stun as stun_module
-from ..combat import support_effects as se, support_pace
+from ..combat import action_timing, skill_timing_mods as timing_mods, support_effects as se, support_pace
 from ..domain.identity import content_hash
 from . import gem_score
 from .client_score import Build, EnemyProfile, Score, _sig
 
 NEEDS = ("gems", "ailments", "dot_rules", "elemental", "stun", "actions", "leech")  # what the stats of supports reach
+SPECTRAL, OWN_PROJECTILE = "with spectral projectiles", "with non spectral projectiles"
 BUFFS = 6  # most buffs scored in every joint state
 
 
@@ -54,7 +55,8 @@ class Scenario:
 
 @dataclass(frozen=True)
 class SupportScore:
-    """without: the `Score` with only the supports of the hit catalog. supported: the `Score` with every support read (no buffs).
+    """without: the `Score` with only the supports of the hit catalog and the build's own cooldown stats; it holds no ailment, buff or stun, so
+    compare `dps` with the `dps` of the same build scored without the support. supported: the `Score` with every support read (no buffs).
     hit_dps: its dps with the buffs weighted by their share of time."""
 
     status: str
@@ -297,8 +299,21 @@ def _socketing(scorer, build, scenario):
     return gem_levels.socketing(scorer.gems, skills, raw, build.level)
 
 
-def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenario) -> SupportScore:
-    """See the module text. A build the plan or a model refuses gives a refused score that names why."""
+def _losses(snap, plan, conditions):
+    """[(source, stat, value, conditions)] of what the supports take away only while a condition holds that the build does not declare."""
+    out = []
+    for src, stat, value in plan.raw:
+        rows = snap["rows"].get(src[8:], {})
+        entry = se.VOCAB.get(stat, ("",))
+        need = rows[stat]["requires"] if stat in rows else entry[1][3] if entry[0] == "row" else ()
+        if value < 0 and need and not set(need) <= set(conditions):
+            out.append((src, stat, value, tuple(need)))
+    return out
+
+
+def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenario, *, assume: bool = True) -> SupportScore:
+    """See the module text. A build the plan or a model refuses gives a refused score that names why. assume: also score what the result takes
+    to hold in the build's favour (`SupportScore.assumptions`)."""
     snap = scorer.support_effects
     if snap is None:
         raise ValueError("score_supported needs the support effects snapshot (hashes={'support_effects': ...})")
@@ -312,7 +327,7 @@ def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenari
     lacks = [n for n in NEEDS if getattr(scorer, n, None) is None]
     if lacks:
         return refused("supports: the scorer lacks the snapshots their stats need: " + ", ".join(lacks))
-    if build.hands or build.charges is not None or build.support_effects is not None:
+    if build.hands or build.charges is not None or build.support_effects is not None or build.action_timing is not None or build.stored_add:
         return refused("supports: dual wield, a charge method or a prepared build is not modelled")
     if build.enemy_level is None:
         build = replace(build, enemy_level=scenario.enemy_level)
@@ -327,8 +342,19 @@ def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenari
                        build.level_final)
     except ValueError as exc:
         return refused("supports: " + str(exc))
-    base = replace(build, supports=plan.catalog)
-    without = scorer._score(base, enemy)
+    own_shot = OWN_PROJECTILE not in build.conditions and SPECTRAL not in build.conditions and any(
+        OWN_PROJECTILE in need for *_, need in _losses(snap, plan, build.conditions))
+    if own_shot:  # a projectile is one or the other: the hit scored is the skill's own
+        build = replace(build, conditions=frozenset(build.conditions) | {OWN_PROJECTILE})
+    base = replace(build, supports=plan.catalog, support_effects=se.HitEffects())  # scored by the same rules as with the supports
+    probe = {}
+    without = scorer._score(base, enemy, probe)
+    if without.status == "scored":  # the build's own cooldown recovery is there with and without the supports
+        try:
+            timed = _cooldown(scorer, base, tags, probe["bound"])[0]
+        except ValueError as exc:
+            return refused("supports: " + str(exc))
+        without = without if timed == base else scorer._score(timed, enemy)
     if without.status != "scored":
         return refused("score without the supports refused", *without.reasons)
     recovery = tuple(r for r in plan.stats if se.VOCAB[r[1]][:2] == ("model", ("leech",)))
@@ -380,14 +406,14 @@ def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenari
         skipped += [r for r in m.skipped if r[0].startswith("support:")]
     read += _recovery_read(supported, plan, recovery, scorer)
     consumed = tuple(dict.fromkeys(o for r in read for o in _own(plan, r)))
-    cov, _ = scorer._count_consumed(supported, [(s, x, v) for s, x, v in consumed], {})
+    cov, _ = scorer._count_consumed(supported, [(s, x, v) for s, x, v in consumed], timing_mods.ROW_NAMES)
     output = (1 - _f(st.enemy_downtime)) * _f(el.effects["enemy_output_factor"])
     why = () if cov >= scorer.threshold else (f"coverage {float(cov):.4f} below threshold {float(scorer.threshold):.4f}",)
     why += tuple(f"{src}: the drawback {stat} is not scored" for src, stat, _ in plan.shape if (src, stat) not in reached)
     result = SupportScore("scored", without, supported, dps, kill, hit_dps, ail, taken, stunned, output, delivered,
                           _survival(supported.survival, st, output, enemy),
                           b.skill_level, pct, hits, tuple(report), out["dot"].ailments, el.ailments, st.dealt, consumed, tuple(dict.fromkeys(tuple(r) for r in skipped)),
-                          _assumptions(scorer, build, enemy, scenario, plan, tags, dps, out["dot"].held), cov, not why, why, rule)
+                          _assumptions(scorer, build, enemy, scenario, plan, tags, dps, out["dot"].held, own_shot) if assume else (), cov, not why, why, rule)
     return replace(result, digest=content_hash(result.as_dict()))
 
 
@@ -400,12 +426,21 @@ def _control(st, culled, stunned):
     return Fraction(str(round(float(got), 9)))  # the parts are rounded numbers: no more digits than they share
 
 
-def _assumptions(scorer, build, enemy, scenario, plan, tags, dps, held):
+def _assumptions(scorer, build, enemy, scenario, plan, tags, dps, held, own_shot):
     """What the score takes to hold in the build's favour and the caller did not declare, with the dps when it does not."""
     out = []
     if scenario.overlap is None and se.hit_count(plan, tags, 1)[0] != 1:
         out.append(("every Aftershock and Echo hits the target (Scenario.overlap)",
-                    score_supported(scorer, build, enemy, replace(scenario, overlap=0)).dps))
+                    score_supported(scorer, build, enemy, replace(scenario, overlap=0), assume=False).dps))
+    if own_shot:
+        out.append(("the projectile that hits is the skill's own, not a spectral one", score_supported(
+            scorer, replace(build, conditions=build.conditions - {OWN_PROJECTILE} | {SPECTRAL}), enemy, scenario, assume=False).dps))
+    for src, stat, value, need in _losses(scorer.support_effects, plan, build.conditions):
+        if own_shot and SPECTRAL in need:
+            continue  # said above
+        counted = any(n.startswith("per ") for n in need)  # a number, not a condition a build can declare
+        out.append((f"{src}: {stat} {value} is off: not declared: {', '.join(need)}", None if counted else score_supported(
+            scorer, replace(build, conditions=frozenset(build.conditions) | set(need)), enemy, scenario, assume=False).dps))
     if plan.seals:
         out.append(("the target stands in the skill for every repeat of a sealed use", None))
         out.append(("the progress to the next Seal is never lost", None))
@@ -479,32 +514,46 @@ def _recovery_read(supported, plan, recovery, scorer):
     return leeched + [r for r in plan.character if r[1] in got["stats_read"] or flask and r[1].startswith("flask_")]
 
 
+def _cooldown(scorer, b, tags, bound, rows=()):
+    """(build, recovery percent, rows read): the build with its own cooldown recovery, added time and added uses, and the recovery `rows` of its
+    supports, by the rules of `score_timing` (`combat.action_timing`). A skill without a cooldown is left as it is."""
+    raw = list(scorer.raw_stats(b)) + scorer._action_rows(b, supports=()) + list(rows)
+    if b.recovery_pct != 100:
+        raw.append((gem_score.SOURCE, "base_cooldown_speed_+%", b.recovery_pct - 100))  # the quality of the gem (`score_gems`)
+    got = action_timing.read(raw, tags, "Attack" in tags, action_timing.Scenario())
+    if bound.cooldown_us <= 0 and got["add_ms"] <= 0:
+        return b, 100, []
+    pct = got["recovery_percent"]
+    if pct < 1:
+        raise ValueError("cooldown recovery must stay above 0 percent")
+    rules = action_timing.Rules(got["add_ms"], got["unique_ms"], got["added"], got["multiply"])
+    timed = replace(b, recovery_pct=pct, action_timing=None if rules == action_timing.Rules() else rules)
+    return timed, pct, [r for r in got["scored"] if r[0] != gem_score.SOURCE]
+
+
 def _timed(scorer, b, enemy, plan, tags, read, skipped, overlap):
-    """(build, hits per use, recovery percent): the cooldown recovery and the hits of one use, once the use time is known."""
-    from ..combat import skill_timing_mods as tm
+    """(build, hits per use, recovery percent): the cooldown and the hits of one use, once the use time is known."""
     probe = {}
     first = scorer._score(b, enemy, probe)
     if first.status != "scored":
         raise ValueError("; ".join(first.reasons))
-    base_pct = pct = b.recovery_pct
-    bound = probe["bound"]
-    if (plan.recovery_inc or plan.recovery_more) and bound.cooldown_us > 0:
-        mods = tm.read(scorer.raw_stats(b), tags, "Attack" in tags, probe["flags"])
-        speed = Fraction(max(100 + mods["recovery_increase"] + plan.recovery_inc, 0))
-        for more in plan.recovery_more:
-            speed = speed * (100 + more) / 100
-        pct = int(speed)  # a whole percent (**model choice**: rounded down)
-        if pct < 1:
-            raise ValueError("cooldown recovery must stay above 0 percent")
-        b = replace(b, recovery_pct=pct)
-    elif plan.recovery_inc or plan.recovery_more:
-        for r in [r for r in read if se.VOCAB.get(r[1], ("",))[0] == "cooldown"]:
+    rows = [r for r in plan.used if se.VOCAB.get(r[1], ("",))[0] == "cooldown"]
+    timed, pct, used = _cooldown(scorer, b, tags, probe["bound"], rows)
+    read += [r for r in used if r not in read]
+    if probe["bound"].cooldown_us <= 0 and not used:
+        for r in rows:
             read.remove(r)
             skipped.append((*r, "the skill has no cooldown"))
+    if timed != b:
+        b, probe = timed, {}
+        first = scorer._score(b, enemy, probe)
+        if first.status != "scored":
+            raise ValueError("; ".join(first.reasons))
+    bound = probe["bound"]
     hits, used = se.hit_count(plan, tags, Fraction(bound.duration_us, 10 ** 6), overlap)
     read += used
     if plan.seals:
-        cooldown = Fraction(bound.cooldown_us * base_pct, pct * 10 ** 6) if bound.cooldown_us else Fraction(0)
+        cooldown = Fraction(bound.cooldown_us, 10 ** 6)
         base_us = scorer.replay.use_time_us(b.skill, b.skill_level, "cast")[0]  # seals need a Spell
         more, share, slower = se.repeats(plan, Fraction(bound.duration_us, 10 ** 6), Fraction(base_us, 10 ** 6), cooldown, scorer.support_effects["rules"]["repeat_time_pct"])
         hits = (hits + more * share) * slower

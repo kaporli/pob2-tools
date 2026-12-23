@@ -27,11 +27,12 @@ import p09_reference_run as ref  # noqa: E402
 
 from pob2opt.catalog import ailments, delivery, dot_rules, elemental_ailments, flasks, gem_levels, leech, skill_dot, skill_geometry, stun  # noqa: E402
 from pob2opt.catalog import support_effects as catalog  # noqa: E402
-from pob2opt.combat import delivery as dm, dot_rules as dr, elemental as em, enemy_presets, flasks as flask_items, gem_levels, geometry, stun as sm  # noqa: E402
+from pob2opt.combat import delivery as dm, dot_rules as dr, elemental as em, enemy_presets, flasks as flask_items, geometry, stun as sm  # noqa: E402
+from pob2opt.combat.gem_levels import POSITIONS  # noqa: E402
 from pob2opt.combat import support_effects as se, support_families  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
-from pob2opt.evaluation.support_score import Scenario  # noqa: E402
+from pob2opt.evaluation.support_score import Scenario, score_supported  # noqa: E402
 
 OPT_IN = {"ailments": ailments, "skill_dot": skill_dot, "elemental": elemental_ailments, "stun": stun, "leech": leech, "flasks": flasks,
           "delivery": delivery, "dot_rules": dot_rules, "gems": gem_levels, "support_effects": catalog}
@@ -153,7 +154,7 @@ def preferred(sc, skills, text):
 def with_companions(sc, tags, supports, most):
     snap, families = sc.support_effects, {k: g.get("family", ()) for k, g in sc.gems["gems"].items()}
     for eid in COMPANIONS:
-        if len(supports) > most or len(supports) >= gem_levels.POSITIONS:
+        if len(supports) > most or len(supports) >= POSITIONS:
             break
         if support_families.conflicts(families, [s for s, _ in supports] + [eid]):
             continue
@@ -303,6 +304,51 @@ def sweep(sc, enemies, skills, eid, rows):
     return out
 
 
+# what a build may have of its own: (hit rows (name, kind), stats), at each of the values
+OWN = {"cooldown": ((), ("base_cooldown_speed_+%",), (-30, 50, 120, 288)), "speed": ((("Speed", "INC"),), (), (-20, 13, 50, 120)),
+       "damage": ((("Damage", "INC"),), (), (40, 300)), "crit": ((("CritChance", "INC"), ("CritMultiplier", "INC")), (), (60, 400)),
+       "ailments": ((), ("base_chance_to_poison_on_hit_%", "base_chance_to_inflict_bleeding_%", "base_poison_duration_+%"), (20, 100)),
+       "elemental": ((), ("shock_chance_+%", "shock_effect_+%", "freeze_duration_+%"), (30, 150)),
+       "stun": ((), ("hit_damage_stun_multiplier_+%",), (50, 200))}
+FLAGS = re.compile(r"^(never_|cannot_|active_skill_never|deal_no_|base_deal_no|global_cannot_crit$)")
+
+
+def drawbacks(sc, enemy, skills, only, tries=3):
+    """(scores compared, [(support, stat, own stat, value, dps without the support, with it)] where a support with nothing but one drawback deals more)."""
+    n, bad = 0, []
+    for eid, info in sorted(sc.support_effects["supports"].items()):
+        if not re.search(only, eid) or claimed(sc, eid)[1]:
+            continue
+        level = next(iter(info["levels"]))
+        for stat, value in info["levels"][level]["stats"]:
+            if not (value < 0 and (stat in catalog.VOCAB or stat in sc.support_effects["rows"].get(eid, {})) or FLAGS.search(stat)):
+                continue
+            snap = {**sc.support_effects, "supports": {**sc.support_effects["supports"], eid: {**info, "levels": {level: {"stats": [[stat, value]], "cost_pct": 100}}}}}
+            replay_supports, scored = sc.replay._supports, 0
+            for skill, items in preferred(sc, skills, f"{eid} {stat}"):
+                try:
+                    se.eligible(snap, sc.replay.skill_tags(skill), ((eid, int(level)),))
+                except ValueError:
+                    continue
+                for own, (rows, stats, values) in OWN.items():
+                    for v in (0, *values) if own == "cooldown" else values:
+                        b = cs.Build("Witch", 90, skill, 20, items=items, rewards=None, distance=1, conditions=conditions(sc, eid, int(level), sc.replay.skill_tags(skill)),
+                                     extra_rows=tuple(se._hit_row("own", s, s, k, v) for s, k in rows), extra_stats=tuple(("own", s, v) for s in stats))
+                        kept = sc.support_effects, sc.replay._supports
+                        sc.support_effects, sc.replay._supports = snap, {k: x for k, x in replay_supports.items() if k[0] != eid}
+                        try:
+                            got = [score_supported(sc, replace(b, supports=s), enemy, Scenario(enemy_level=82), assume=False) for s in ((), ((eid, int(level)),))]
+                        finally:
+                            sc.support_effects, sc.replay._supports = kept
+                        if all(g.status == "scored" for g in got):
+                            n, scored = n + 1, scored + 1
+                            if got[1].dps > got[0].dps * (1 + F(1, 10 ** 8)):
+                                bad.append((eid, stat, skill, own, v, float(got[0].dps), float(got[1].dps)))
+                if scored >= tries * 20:  # three skills
+                    break
+    return n, bad
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--install", type=Path, required=True)
@@ -312,6 +358,7 @@ def main(argv=None):
     ap.add_argument("--only", default="")
     ap.add_argument("--tries", type=int, default=12)
     ap.add_argument("--sweep", action="store_true", help="also grow each stat and list the scores that fall")
+    ap.add_argument("--drawbacks", action="store_true", help="only check that no drawback alone raises the dps, over own stats of the build")
     args = ap.parse_args(argv)
     if args.scorer and args.scorer.exists():
         sc = pickle.loads(args.scorer.read_bytes())
@@ -333,6 +380,11 @@ def main(argv=None):
         rest.remove(best)
         order.append(best)
         seen.update(sc.replay.skill_tags(best[0]))
+    if args.drawbacks:
+        n, bad = drawbacks(sc, enemies[1], order, args.only)
+        print(f"{n} scores with one drawback and one own stat; above the score without the support: {len(bad)}")
+        print(*bad, sep="\n")
+        return bool(bad)
     rows, refusals = {}, Counter()
     for eid in sorted(sc.support_effects["supports"]):
         if not re.search(args.only, eid):
