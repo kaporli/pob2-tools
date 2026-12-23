@@ -433,6 +433,23 @@ def jewel_claims(data, status):
     return unique_jewels.claims(data["jewels"], data["mods"], {s for n in data["nodes"] for s in n["stats"]}, status)
 
 
+def support_effect_claims(refusals, supports, kinds=None):
+    """(reader, {effect id: {stat: (status, reason)}}) of the supports' stats the opt-in support effects (`combat.support_effects`,
+    `ClientScorer.score_supported`, #379) consume. `refusals` is the collection's "support_effects": {effect id: why the plan refuses a build
+    with the support, or ""}; a refused support claims nothing. kinds: `skill_kinds.counts` of the stats that name a kind of skill."""
+    from pob2opt.combat import support_effects
+    refusals = refusals or {}
+    got = {s["id"]: {x: support_effects.claim(s["id"], x, refusals[s["id"]], s["stats"], kinds) for x in s["stats"]} for s in supports if s["id"] in refusals}
+    return support_effects.READER, {k: {x: c for x, c in v.items() if c} for k, v in got.items()}
+
+
+def support_collect(install, tools):
+    """{effect id: why the support effects plan refuses a build with the support, or ""} from the live client."""
+    from pob2opt.catalog import support_effects as support_catalog
+    from pob2opt.combat import support_effects
+    return support_effects.refusals(support_catalog.capture(install, tools))
+
+
 def itemprop_claims(stats):
     """{stat id: (status, reader, reason)} the opt-in item properties (`catalog.item_properties`, #352) consume. `stats` is the
     collection's {stat: {"row", "entry"}}. A stat is modeled when a scorer path reads it (rows applied by a consumer, a local weapon
@@ -793,6 +810,7 @@ def analyse(data, lex_version=2):
     claims_wrath = wrath_claims()
     held_skill, held_mod, held_partial, held_support = held_buff_claims()
     claims_trigger = trigger_claims()
+    support_reader, claims_support = support_effect_claims(data.get("support_effects"), data["supports"], skill_kind_counts())
     from pob2opt.combat import ascendancy as ascendancy_rules
     claims_ascendancy = ascendancy_claims()
     from pob2opt.combat import empower_claims, triggered_claims
@@ -1044,6 +1062,7 @@ def analyse(data, lex_version=2):
     # buckets and are not modeled: none is claimed provably irrelevant to every scored outcome.
     for s in data["supports"]:
         per = []
+        own_claims = claims_support.get(s["id"], {})
         in_build = s["modeled"] or any(kind == "modeled" for kind, _ in s["stats"].values())
         for stat, (kind, why) in s["stats"].items():
             st = kind if kind in SUPPORT_BUCKETS else "modeled" if kind == "modeled" else "missing"
@@ -1085,6 +1104,10 @@ def analyse(data, lex_version=2):
                 st = "modeled" if stat in claims_cw_support else "partial"
             else:
                 cursed = False
+            own = own_claims.get(stat) if st != "modeled" and not claimed else None
+            own = own if st != "partial" or delivered or own and own[0] == "modeled" else None
+            if own:  # read by the opt-in support effects (`score_supported`, #379)
+                st, own_why = own
             dot = None
             if s["modeled"] or dot_support.get(s["id"]) == "split":  # the support is scored, by the hit catalog or by the rules themselves
                 dot = claims_dot_support.get(stat)
@@ -1101,7 +1124,7 @@ def analyse(data, lex_version=2):
             if held:
                 st = "partial"
             per.append(st)
-            reader = (held[0] if held else dot[1] if dot else by_minions[1] if by_minions else levels[1] if levels else dep["support_stats"][stat][0] if deployed
+            reader = (held[0] if held else dot[1] if dot else support_reader if own else by_minions[1] if by_minions else levels[1] if levels else dep["support_stats"][stat][0] if deployed
                       else debuffed[1] if debuffed
                       else (claims_cw_support.get(stat) or claims_cw_support_partial[stat][0]) if cursed
                       else (claims_charge.get(stat) or claims_charge_partial[stat][0]) if charged
@@ -1111,7 +1134,7 @@ def analyse(data, lex_version=2):
                       else triggered_claims.READER if trigd else TRIGGER_READER if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if converted or st in dot_rules.RANK else "",
-                          "reason": held[1] if held else dot[2] if dot else (trig_why if converted else "") if st == "modeled" else by_minions[2] if by_minions else levels[2] if levels else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
+                          "reason": held[1] if held else dot[2] if dot else own_why if own else (trig_why if converted else "") if st == "modeled" else by_minions[2] if by_minions else levels[2] if levels else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
                                                                 else dep["support_stats"][stat][1] if deployed
                                                                 else claims_cw_support_partial[stat][1] if cursed
                                                                 else (claims_charge_partial[stat][1] if stat in claims_charge_partial
@@ -1122,7 +1145,7 @@ def analyse(data, lex_version=2):
                                                                 else debuffed[2] if debuffed
                                                                 else trig_why if claimed or converted else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
-        if (s["modeled"] or dot_support.get(s["id"]) == "split") and all(p == "modeled" for p in per):
+        if (s["modeled"] or per and own_claims or dot_support.get(s["id"]) == "split") and all(p == "modeled" for p in per):
             status, reason = "modeled", ""
         else:
             status = "partial" if ("modeled" in per or "partial" in per) else "missing"
@@ -1467,7 +1490,8 @@ def collect(install, tools):
             "triggered": triggered_claims.modeled(triggered_effects.capture(install, tools)),
             "empowering": empower_claims.modeled(empowering.capture(install, tools)),
             "dot_rules": dot_rules.collect(inputs),
-            "debuffs": debuff_collect(install, tools), "jewels": unique_catalog.claim_tables(install, tools)}
+            "debuffs": debuff_collect(install, tools), "support_effects": support_collect(install, tools),
+            "jewels": unique_catalog.claim_tables(install, tools)}
 
 
 def pinned(data):

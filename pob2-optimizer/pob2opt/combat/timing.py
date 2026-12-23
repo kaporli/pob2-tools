@@ -1,5 +1,6 @@
 """Base rates for simple attacks and spells, with integer microsecond ceilings."""
 from collections.abc import Mapping
+from fractions import Fraction
 
 _FIELDS = (
     "cast_us", "attack_time_raw", "attack_speed_multiplier_raw", "cooldown_us",
@@ -38,6 +39,9 @@ def resolve(row, kind, weapon_us=0, speed_pct=100, recovery_pct=100):
     for f, x in v.items():
         _int(f, x, f in _SIGNED)
     _int("weapon_us", weapon_us)
+    scale = 1  # a speed of two factors can hold a part of a percent
+    if type(speed_pct) is Fraction:
+        speed_pct, scale = speed_pct.numerator, speed_pct.denominator
     _int("speed_pct", speed_pct)
     _int("recovery_pct", recovery_pct)
     if v["cooldown_group_raw"] != 66 or v["cooldown_bypass_raw"] != 5:
@@ -51,14 +55,14 @@ def resolve(row, kind, weapon_us=0, speed_pct=100, recovery_pct=100):
         if v["attack_time_raw"] != 0 or v["attack_speed_multiplier_raw"] != 0:
             raise ValueError("attack fields not allowed for cast")
         base = v["cast_us"]
-        num, den = base * 100, speed_pct
+        num, den = base * 100 * scale, speed_pct
     else:
         raw = v["attack_time_raw"]
         base = raw * 1000 if raw > 0 else weapon_us
         mult = 100 + v["attack_speed_multiplier_raw"]
         if mult <= 0:
             raise ValueError("attack rate must be positive")
-        num, den = base * 100 * 100, mult * speed_pct
+        num, den = base * 100 * 100 * scale, mult * speed_pct
     if base <= 0:
         raise ValueError("base time must be positive")
     duration = _ceil_div(num, den)

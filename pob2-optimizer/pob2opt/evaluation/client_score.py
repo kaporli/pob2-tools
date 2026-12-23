@@ -97,6 +97,8 @@ class Build:
     base_damage: tuple = ()  # #329, opt-in (`score_triggered`): `HitRequest.base_damage` of a triggered attack without a weapon
     always_hit: bool = False  # #329, opt-in (`score_triggered`): `HitRequest.always_hit`
     extra_gain: tuple = ()  # #329, #368, opt-in (`score_empowered`, `score_warcry`): `HitRequest.extra_gain`, the only place it is applied
+    support_effects: object = None  # #379, opt-in: a `combat.support_effects.HitEffects`; `score_supported` makes it from the supports
+    extra_stats: tuple = ()  # #379, opt-in: (source, stat, value) rows the character has beside its nodes, items and jewels (persistent supports)
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
     extra_defence_rows: tuple = ()  # #351 (`score_held_buffs`): extra modifier rows for the defences (`defences(extra_rows=)`)
     extra_life_per_s: float = 0.0  # #351 (`score_held_buffs`): Life a held buff recovers per second, added to the survival timeline
@@ -612,6 +614,14 @@ class ClientScorer:
         from . import deployed_score
         return deployed_score.score_deployed(self, build, enemy, scenario)
 
+    support_effects = None  # #379 (opt-in): the catalog.support_effects/1 snapshot, set by `from_client` for a "support_effects" hash
+
+    def score_supported(self, build: Build, enemy: EnemyProfile, scenario):
+        """The score of `build` with every stat of its supports that a model reads (#379, opt-in; needs the support effects snapshot).
+        `scenario` is an `evaluation.support_score.Scenario`. See `evaluation.support_score`."""
+        from . import support_score
+        return support_score.score_supported(self, build, enemy, scenario)
+
     def score_gems(self, build: Build, enemy: EnemyProfile, inputs=None, scenario=None):
         """The score of a build with its gems at the level and quality the client gives them (#373, opt-in; needs the gem levels
         snapshot). `inputs` is a `combat.gem_levels.Inputs`. See `evaluation.gem_score`."""
@@ -702,6 +712,7 @@ class ClientScorer:
                                 **modifiers.options_of(self.passives, build.class_name, build.ascendancy))
         opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
         raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
+        raw = list(raw) + [tuple(r) for r in build.extra_stats]
         attack = "Attack" in self.replay._tags[build.skill]
         from ..combat import skill_timing_mods as tm
         tags = self.replay.skill_tags(build.skill)
@@ -718,13 +729,14 @@ class ClientScorer:
         """(report, rates per second) of leech, regeneration and recovery on hit and on kill (opt-in, `combat.leech`, #354)."""
         opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
         raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts) + list(extra_raw)
+        raw += [tuple(r) for r in build.extra_stats]
         scn = self.leech_scenario
         if sustained is not None:
             raw, scn = sustained.raw + list(extra_raw), replace(scn, kill_rate=sustained.kill_rate)
         scn = replace(scn, enemy_level=build.enemy_level if build.enemy_level is not None else scn.enemy_level,
                       rarity=build.rarity if build.rarity != "Normal" else scn.rarity)
         scope = "attack" if "Attack" in self.replay._tags[build.skill] else "spell"
-        landed = float(rate * bound.strikes * Fraction(b.hit_pct or 0, 100))
+        landed = float(rate * bound.strikes * self._hits(build) * Fraction(b.hit_pct or 0, 100))
         # The expected hit of the breakdown mixes normal and critical hits; the leech caps each apart, so split it: the critical hit is the
         # normal hit times the crit multiplier (the enemy's mitigation of the larger hit is not redone).
         crit = Fraction(b.crit_pct) / 100
@@ -737,6 +749,11 @@ class ClientScorer:
         per = rep["per_second"]
         rates = {"life": per["life"], "mana": per["mana"], "energy_shield": per["energy_shield"]}
         return rep, rates
+
+    @staticmethod
+    def _hits(build):
+        """Hits of one use on the target from the supports (#379): 1 without them."""
+        return build.support_effects.hits if build.support_effects is not None else 1
 
     @staticmethod
     def _plain(x):
@@ -1487,11 +1504,12 @@ class ClientScorer:
                            decay=dec, decay_dps=decay_dps)
         return replace(out, digest=content_hash(out.as_dict()))
 
-    def score_delivery(self, build: Build, enemy: EnemyProfile, scenario) -> "DeliveryScore":
+    def score_delivery(self, build: Build, enemy: EnemyProfile, scenario, supports=None) -> "DeliveryScore":
         """The community score of `build` with its skill delivered to the declared targets of `scenario` (a `combat.delivery.Scenario`;
         #361, opt-in; needs the delivery and skill geometry snapshots). The skill's projectile, pierce, chain and fork counts and its
         radius, plus the mod and passive stats of the delivery vocabulary, decide the hits each target takes per use; the dps on the
-        primary target and over all targets are the community dps times those hits. `score()` and every digest stay as they were."""
+        primary target and over all targets are the community dps times those hits. `supports`: the supports of the geometry when the hit
+        takes fewer (#379); None is the build's. `score()` and every digest stay as they were."""
         if self.delivery is None or self.skill_geometry is None:
             raise ValueError("score_delivery needs the delivery and skill geometry snapshots (hashes 'delivery', 'skill_geometry')")
         rule = self.rule + "+delivery"
@@ -1506,10 +1524,10 @@ class ClientScorer:
         evaluate = delivery_module.evaluate
         flight = projectile_flight.of(scenario, types) if self.actions is not None or isinstance(scenario, projectile_flight.Scenario) else None
         if flight is not None:  # the client's own order of flight events
-            scenario, rows, rule, evaluate = flight, rows + self._action_rows(build, scenario.stats), rule + "+flight", projectile_flight.evaluate
+            scenario, rows, rule, evaluate = flight, rows + self._action_rows(build, scenario.stats, supports), rule + "+flight", projectile_flight.evaluate
         try:
-            got = evaluate(self.delivery, self.skill_geometry, build.skill, build.skill_level, build.part, build.supports, rows, types,
-                           scenario)
+            got = evaluate(self.delivery, self.skill_geometry, build.skill, build.skill_level, build.part,
+                           build.supports if supports is None else supports, rows, types, scenario)
         except ValueError as exc:
             return DeliveryScore(community, "refused", reasons=(str(exc),), rule=rule)
         cov, moved = self._coverage_with_ailments(community, got["consumed"], delivery_module.ROW_NAMES)
@@ -1525,14 +1543,15 @@ class ClientScorer:
                             cov, cov >= self.threshold, not_modelled, (), rule)
         return replace(out, digest=content_hash(out.as_dict()))
 
-    def _action_rows(self, build: Build, declared=()):
+    def _action_rows(self, build: Build, declared=(), supports=None):
         """The skill's and supports' flight, timing and crowd control stats (`catalog.action_stats`) as raw rows. A row carries its source: a
-        stat of a source the caller already declares ((source, stat, value) rows) is not added again."""
+        stat of a source the caller already declares ((source, stat, value) rows) is not added again. `supports`: None is the build's."""
         if self.actions is None:
             raise ValueError("this scenario needs the action stats snapshot (ClientScorer.actions)")
         from ..catalog import action_stats
         given = {tuple(r)[:2] for r in declared}
-        return [r for r in action_stats.rows(self.actions, build.skill, build.skill_level, build.part, build.supports) if r[:2] not in given]
+        return [r for r in action_stats.rows(self.actions, build.skill, build.skill_level, build.part,
+                                             build.supports if supports is None else supports) if r[:2] not in given]
 
     def score_stun(self, build: Build, enemy: EnemyProfile, scenario) -> "StunScore":
         """The community score of `build` with stun dealt and taken (#345, opt-in; needs the stun snapshot). With the
@@ -1864,7 +1883,8 @@ class ClientScorer:
             for mod in jewel["mods"]:
                 rows += [(f"jewel:{jewel['node']}:{mod['mod_id']}", stat, value)
                          for (stat, _), value in zip(index[mod["mod_id"]]["stats"], mod["values"])]
-        return rows if self.ascendancy is None else rows + ascendancy_module.scaled_raw(self.ascendancy, rows, build.items, self.armour)
+        scaled = [] if self.ascendancy is None else ascendancy_module.scaled_raw(self.ascendancy, rows, build.items, self.armour)
+        return rows + scaled + [tuple(r) for r in build.extra_stats]
 
     def _score_hands(self, build: Build, enemy: EnemyProfile, probe=None) -> Score:
         """Dual wield (opt-in, `Build.hands`): the skill's strikes alternate between the hands, so the build is scored once per hand
@@ -1915,7 +1935,7 @@ class ClientScorer:
                              speed_pct=build.speed_pct, extra_rows=build.extra_rows,
                              triggered_us=build.triggered_us, base_damage=build.base_damage, always_hit=build.always_hit, extra_gain=build.extra_gain, only_types=build.only_types,
                              recovery_pct=build.recovery_pct, stored_add=build.stored_add, action_timing=build.action_timing, cost_pct=build.cost_pct,
-                             level_final=build.level_final,
+                             level_final=build.level_final, support_effects=build.support_effects,
                              neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
                                                     if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
 
@@ -2046,6 +2066,7 @@ class ClientScorer:
         strike = sum(dict(b.after).values(), Fraction(0))
         bound = res.timed.bindings[0]
         damage = strike * bound.strikes  # one use: every strike of a charge-consuming skill (1 without a charge method)
+        damage = damage * self._hits(build)
         charge_info = None
         if bound.charge_use is not None:
             charge_info = {**bound.charge_use, "damage_per_strike": strike, "scope": charges_module.SCOPE}
@@ -2162,7 +2183,7 @@ class ClientScorer:
                          totals={**{k: d[k] for k in ("Life", "Mana", "EnergyShield", "Spirit", "Armour", "Evasion")}, **d["attributes"]},
                          resist={name: v["capped"] for name, v in d["resistances"].items()}, resistances=d["resistances"],
                          survival=survival,
-                         ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes),
+                         ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes * self._hits(build)),
                          pools=pools, enemy_hit=hit, spirit=free_spirit, taken_sums=d["mitigation"]["sums"] if defence else None,
                          raw_pools=(life_pool, d["EnergyShield"]))
         ranked = cov >= self.threshold
@@ -2387,7 +2408,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("socketables",) if "socketables" in hashes else ()) + (("item_properties",) if "item_properties" in hashes else ())
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()) + (("sustain",) if sustain_snap else ()))
-    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras", "gems", "dot_rules", "block", "actions", "open_skills") if k in hashes)  # #315, #338, #351, #361, #372, #373, opt-in pins
+    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras", "gems", "dot_rules", "block", "actions", "open_skills", "support_effects") if k in hashes)  # #315, #338, #351, #361, #372, #373, opt-in pins
     extra += (("minion_model",) if "minion_model" in hashes else ())  # #330, opt-in
     extra += ("damage_conversion",) if "damage_conversion" in hashes else ()  # #376, opt-in pin
     extra += ("resources",) if "resources" in hashes else ()  # #375, opt-in pin
@@ -2463,6 +2484,12 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         from ..catalog import spirit_reservation
         scorer.spirit = spirit_reservation.load(spirit_reservation.capture(install, tools), hashes["spirit"])
         scorer.rule += spirit_module.SUFFIX
+    if "support_effects" in hashes:  # #379, opt-in: the support stats other models read (`score_supported`)
+        from ..catalog import support_effects as support_catalog
+        lacks = [n for n in ("gems", "ailments", "dot_rules", "elemental", "stun", "leech") if n not in hashes]
+        if lacks:
+            raise ValueError("the support effects also need the hashes " + ", ".join(repr(n) for n in lacks))
+        scorer.support_effects = support_catalog.load(support_catalog.capture(install, tools), hashes["support_effects"])
     if "auras" in hashes:  # #351, opt-in: buff effects beyond the hit (defences, recovery, effect on self, Presence radius, unreserved Life)
         from ..catalog import aura_effects as aura_catalog
         from ..combat import aura_effects
