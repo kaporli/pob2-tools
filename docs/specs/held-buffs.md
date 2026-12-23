@@ -122,14 +122,14 @@ listed with the reason and adds nothing.
 * The seven stats that change every Archon count as declared. The coverage map lists the kinds a stat of the client can give
   (`held_buffs.archon_kinds`): Elemental, Nature, Undeath and Chayula. All four are read, Nature and Undeath with the declared rate of the
   player's action. When the client gains a source of another kind, the seven go back to partial by themselves.
-* Life from Time of Need goes into the scorer's own survival timeline, whichever recovery model is loaded.
+* Life from Time of Need and Life Remnants, Energy Shield from Ghost Dance and the Life Blood Sacrifice takes go into the scorer's own
+  survival timeline, whichever recovery models are loaded (flasks, leech, sustain).
 * The extra Mana cost of Archmage and Pyromantic Pact is reported (`mana`) and raises the rate of a buff gained by spending Mana. The score
   has no Mana limit. These two stats count as partial.
 * More maximum Mana, or a lower Mana cost, can lower this score. Arcane Surge and one Elemental Archon count the Mana spent against the
   maximum, so both then come later (`mana` rows in the evidence). No other helpful stat of the sweeps lowers it.
 * Only Elemental Archon and the Archon of Chayula have a rate this model derives. Flame, ice and lightning have gain stats nobody holds; they
   are declared (`Scenario.archon`).
-* Energy Shield regeneration of Ghost Dance is not counted in a scorer with flasks and without the leech model.
 * `HeldBuffScore.not_modelled` lists the parts that are not read: ailment bonuses of the Archon buffs, Pinnacle of Power and the Unbound buff,
   the tornado of the Archon of Chayula, Culling Strike of Attrition, the skills Wind Dancer and Arctic Tomb trigger.
 * `buff_time_passed_+%_only_buff_category` is not read for Onslaught, flasks and other timed buffs: partial.

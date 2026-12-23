@@ -54,36 +54,39 @@ def summary(out):
 
 
 def claimed_stats(sc, enemy, arc, strike):
-    """{"skill stat": [score before, after]} with each stat `combat.standing_buffs` claims changed in the snapshot, and the ones that moved
-    nothing. A score is (dps, survival)."""
+    """{"skill stat": [score before, after]} with each stat `combat.standing_buffs` claims (and the repeat flag of Time of Need) changed in the
+    snapshot, and the ones that moved nothing. A score is the dps, the armour and the least enemy hit (in sixteenths of the preset's) that kills:
+    never the buff's own report. The build has 3000 Energy Shield and 20000 Evasion."""
     out, still = {}, []
-    broken = hb.Scenario(events=(("armour_broken", F(1, 10)),))
-    worn = ({"slot": "Body Armour", "base_id": ARMOUR, "mods": [], "quality": 0},)
+    scenario = hb.Scenario(events=(("armour_broken", F(1, 10)),), stats=(("sweep", "base_cooldown_speed_+%", 50),))
+    pools = tuple(hb.row("check", "", n, "BASE", v) for n, v in (("EnergyShield", 3000), ("Evasion", 20000), ("Life", 3000), ("Armour", 1000)))
+    preset = enemy_presets.natural(sc.monsters, sc.rules, 82)
+    foes = [cs.profile(preset, {"physical": 1}, F(n, 16), crit_chance=0, hit_rate=1, window_s=30) for n in range(1, 129)]
 
     def read(effect, snap):
         kept, sc.held_buffs = sc.held_buffs, snap
         try:
-            got = sc.score_held_buffs(arc((effect,), items=worn), enemy, broken)
+            low, high = 0, len(foes)
+            while low < high:  # the first enemy hit the build does not survive
+                mid = (low + high) // 2
+                got = sc.score_held_buffs(arc((effect,), extra_defence_rows=pools), foes[mid], scenario)
+                low, high = (mid + 1, high) if got.survival["survives"] else (low, mid)
+            got = sc.score_held_buffs(arc((effect,), extra_defence_rows=pools), foes[0], scenario)
         finally:
             sc.held_buffs = kept
-        report = next(b for b in got.buffs if b["buff"] == effect)
-        return [float(got.dps), json.dumps(report, default=str, sort_keys=True)]
+        return [float(got.dps), got.survival["armour"], low + 1]
 
-    for effect, stats in sb.SKILL_READ.items():
+    for effect, stats in {**sb.SKILL_READ, "TimeOfNeedPlayer": (sb.REPEAT_RECOVERY,)}.items():
+        plain = read(effect, sc.held_buffs)
         for stat in stats:
             snap = copy.deepcopy(sc.held_buffs)
             own = snap["skills"][effect]["levels"]["20"]["stats"]
-            own[stat] = 0 if stat == sb.REPEAT_RECOVERY else own[stat] // 2
-            if stat == sb.REPEAT_RECOVERY:  # the flag acts on cooldown recovery
-                fast = hb.Scenario(stats=(("sweep", "base_cooldown_speed_+%", 50),))
-                pair = []
-                for one in (sc.held_buffs, snap):
-                    kept, sc.held_buffs = sc.held_buffs, one
-                    pair.append(json.dumps(sc.score_held_buffs(arc((effect,), items=worn), enemy, fast).as_dict()["buffs"], default=str))
-                    sc.held_buffs = kept
-            else:
-                pair = [read(effect, sc.held_buffs), read(effect, snap)]
-            out[f"{effect} {stat}"] = pair[0] != pair[1]
+            # Off for a flag; a rate so low that it binds for Corrupted Blood; else a tenth, or ten times an interval or what the skill takes.
+            up = stat in (sb.REPEAT, "critical_chance_against_aura_apply_brittle_every_x_ms", "life_remnants_spawn_remnant_on_hit_vs_enemy_every_X_ms")
+            own[stat] = (0 if stat == sb.REPEAT_RECOVERY else 5 if stat.endswith("corrupted_blood_per_second") else own[stat] * 10 if up
+                         else max(own[stat] // 10, 1))
+            pair = [plain, read(effect, snap)]
+            out[f"{effect} {stat}"] = pair
             if pair[0] == pair[1]:
                 still.append(f"claim {effect} {stat}")
     contagion = dot_rules.Scenario(enemy_level=82, dot_skills=(("ContagionPlayer", 20),))

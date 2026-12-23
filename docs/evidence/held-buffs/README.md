@@ -29,8 +29,8 @@ Regulation 276 and 258. Time of Need gives 77.5 Life per second, too little to s
 The defence rows are the same with the sustain and aura opt-ins on, off, or one of them on (checked by hand on this build). Rows named `wears`
 put an event support on the skill itself: the hit model refuses each one.
 
-`claims` changes each stat `combat.standing_buffs` claims in the snapshot (halved, or the flag off) and records whether the score or the
-buff's report moves: all do. It also holds Withering Presence with Contagion in `score_dot` (4.23 stacks), the Presence area and the doubled
+`claims` changes each stat `combat.standing_buffs` claims in the snapshot and holds the score before and after: dps, armour, and the least
+enemy hit that kills a build with 3000 Energy Shield and 20000 Evasion (in sixteenths of the preset's hit, 30 seconds). Every one moves. It also holds Withering Presence with Contagion in `score_dot` (4.23 stacks), the Presence area and the doubled
 radius against an enemy at 5 metres, and the Archon of Undeath from a command and from an offering.
 
 | Case (Arc, 305.2 alone) | dps | By hand |

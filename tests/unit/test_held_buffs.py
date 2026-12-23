@@ -40,7 +40,7 @@ POPUPS = {
     "ArcaneSurge": "Synthetic: 15% increased Cast Speed for 8 seconds", "HighMana": "Synthetic: 65% of your Maximum Mana",
     "CriticalWeakness": "Synthetic: +1% to Crit, up to 10 times", "CorruptedBlood": "Synthetic: equal amount to double",
     "Recently": "Synthetic: past 4 seconds"}
-PLATING = "Synthetic: normal enemies grant 1 stack; magic enemies grant 2 stacks; rare enemies grant 5 stacks; unique enemies grant 10 stacks"
+PLATING = "Synthetic: unique enemies grant 10 stacks | rare enemies grant 4 stacks | magic enemies grant 3 stacks | normal enemies grant 1 stack"
 OWN = {
     "ArchmagePlayer": (4, 610), "ArchonOfChayulaPlayer": (20, 100, 100), "ArcticTombPlayer": (10, 10, 870), "AttritionPlayer": (1, 59),
     "BlessingOfLunarisPlayer": (10000, 53), "ChargeRegulationPlayer": (19, 30, 20), "ChargedStaffPlayer": (6000, 1, 22),

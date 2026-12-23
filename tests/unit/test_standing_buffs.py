@@ -94,6 +94,44 @@ def test_blood_sacrifice_doubles_the_life_lost_up_to_its_corrupted_blood():
     assert 0 < extra and got.using_share == share and got.dps == (base.dps + extra) * (1 - share)
 
 
+def test_little_corrupted_blood_adds_its_own_rate():
+    s = spell_scorer()
+    s.held_buffs["skills"][sb.SACRIFICE]["levels"]["20"]["stats"][sb.SKILL_READ[sb.SACRIFICE][3]] = 1
+    base, got = held(s, spell()), held(s, spell(sb.SACRIFICE))
+    rate, share = F(base.survival["life"], 100), F(1) / (8 + base.survival["life"] // 4 // 100)
+    assert rate < base.dps
+    if (base.dps + rate) * (1 - share) > base.dps:
+        assert got.dps == (base.dps + rate) * (1 - share)
+    else:  # the use time costs more than it gives
+        assert got.dps == base.dps and "lowers" in buff_of(got, sb.SACRIFICE)["left_out"]
+    s.held_buffs["skills"][sb.SACRIFICE]["cast_ms"] = 0
+    assert held(s, spell(sb.SACRIFICE)).dps == base.dps + rate
+
+
+@pytest.mark.parametrize("leech", [False, True])
+@pytest.mark.parametrize("sustain", [False, True])
+@pytest.mark.parametrize("flask", [False, True])
+def test_shield_and_life_rates_reach_the_timeline_of_every_opt_in(leech, sustain, flask):
+    import test_flask_scorer as tfs
+    import test_sustain as ts
+    engine, costs = tcs.attack_engine(tfs.SUPPORTS, "v3")
+    extra = {**({"leech": ts.LEECH} if leech else {}), **({"sustain": ts.SNAP} if sustain else {}), **({"flasks": tfs.INDEX} if flask else {})}
+    s = tcs.cs.ClientScorer(engine, costs, None, {"damage": "t"}, tcs.cs.THRESHOLD, **extra)
+    kw = dict(enemy_level=30, extra_defence_rows=(hb.row("t", "", "EnergyShield", "BASE", 300),))
+    b = tfs.fb("Ruby Charm", **kw) if flask else tcs.build(**kw)
+    preset = tcs.enemy_presets.natural(tcs.monster_stats.load(*tcs.monsters()), tcs.cc.RULES, 50)
+
+    def alive(share, **more):
+        got = s.score(replace(b, **more), tcs.cs.profile(preset, {"physical": 1}, F(share, 60), crit_chance=0, hit_rate=1))
+        assert got.status == "scored", got.reasons
+        return got.survival["survives"]
+    lasts = {name: [alive(n, **more) for n in range(1, 61)] for name, more in
+             (("plain", {}), ("shield", {"extra_energy_shield_per_s": 40.0}), ("spent", {"extra_life_per_s": -40.0}),
+              ("both", {"extra_energy_shield_per_s": 40.0, "extra_life_per_s": -40.0}))}
+    count = {k: sum(v) for k, v in lasts.items()}
+    assert count["shield"] > count["plain"] > count["spent"] and count["shield"] >= count["both"] >= count["spent"]
+
+
 def test_blood_sacrifice_costs_life_in_the_survival():
     s, seen = attack_scorer(), set()
     preset = tcs.enemy_presets.natural(tcs.monster_stats.load(*tcs.monsters()), tcs.cc.RULES, 50)
@@ -261,7 +299,7 @@ def test_the_archon_kinds_the_client_can_give_are_counted_from_its_stats():
 def test_the_catalog_reads_the_keyword_rules_and_the_stacks_by_rarity():
     rules = thb.snapshot()["rules"]
     assert rules["critical_weakness"] == {"percent": 1, "stacks": 10} and rules["recently_s"] == 4
-    assert rules["plating_stacks"] == {"normal": 1, "magic": 2, "rare": 5, "unique": 10}
+    assert rules["plating_stacks"] == {"normal": 1, "magic": 3, "rare": 4, "unique": 10}
     with pytest.raises(ValueError, match="Scavenged Plating"):
         cat.plating_stacks("something else")
 

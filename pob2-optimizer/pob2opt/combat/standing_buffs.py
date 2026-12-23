@@ -86,12 +86,14 @@ def doubled(dps, per_s):
 
 REMNANTS_DECLARED = "the share of the Remnants picked up is declared, by default all (Scenario.remnants)"
 PLATING_EVENT = "needs the debuffs snapshot or a declared rate of Fully Broken Armour (Scenario.events)"
-WITHER_READER = "damage over time rules (opt-in, score_dot): Withered stacks of the aura"
+NEAR = "the enemy stands in the Presence unless Build.distance says otherwise"
+WITHER_READER = f"damage over time rules (opt-in, score_dot): Withered stacks of the aura; {NEAR}"
 
 
 def skill_claims(reader):
     """{effect id: {stat id: (status, reader, reason)}}."""
     out = {e: {s: ("modeled", reader, "") for s in names} for e, names in SKILL_READ.items()}
+    out.update({e: {s: ("modeled", f"{reader}; {NEAR}", "") for s in SKILL_READ[e]} for e in (MALICE, SACRIFICE)})
     out[REMNANTS] = {s: ("modeled_declared", f"{reader}; {REMNANTS_DECLARED}; scenario input declared", "") for s in SKILL_READ[REMNANTS]}
     out[PLATING] = {s: ("partial", reader, PLATING_EVENT) for s in SKILL_READ[PLATING]}
     out.update({e: {s: ("modeled", WITHER_READER, "") for s in (DURATION, WITHER_EVERY)} for e in WITHERING})

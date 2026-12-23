@@ -498,12 +498,12 @@ def apply_defences(d, rep, active=True, max_resist=None, block_max=None, referen
     return replace(d, **changes)
 
 
-def survives(pools, hit, rules, window_s, life_per_s=0.0, mana_per_s=0.0, life_floor=None):
+def survives(pools, hit, rules, window_s, life_per_s=0.0, mana_per_s=0.0, life_floor=None, energy_shield_per_s=0.0):
     """The hits-to-die search of `incoming.survival` as a timeline with recovery: a hit every 1 / (hit rate x (1 - evade chance)) seconds
     (the first after one interval), each taking its `taken_per_hit` damage after block and deflection, the pools refilling by the declared
     Life and Mana per second between hits (capped at the pool; Mana only for a pool that takes damage first). Returns {"survives",
     "died_at_s", "life_left"}. With no recovery it gives the same answer as `incoming.survival`.
-    life_floor: as in `leech.survives`."""
+    life_floor: as in `leech.survives`. energy_shield_per_s: what a buff regenerates (#351)."""
     from . import incoming
     inc = incoming.taken_per_hit(pools, hit, rules=rules)
     taken = {k: v * inc.damage_chance / 100 for k, v in inc.taken.items()}
@@ -522,6 +522,8 @@ def survives(pools, hit, rules, window_s, life_per_s=0.0, mana_per_s=0.0, life_f
         life = min(pools.life, max(life + life_per_s * dt, low))
         if mana is not None:
             mana[0] = min(pools.mana, mana[0] + mana_per_s * dt)
+        if energy_shield_per_s:
+            es = min(pools.energy_shield, es + energy_shield_per_s * dt)
         life, es, _ = incoming._reduce(life, es, dict(taken), mana)
         if life <= 0:
             return {"survives": False, "died_at_s": t, "life_left": 0.0}
