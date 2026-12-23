@@ -19,7 +19,7 @@ Snapshot hashes are in the file (`auras` `a4d9dc60...`, `spirit` `82718f29...`).
 | Discipline 20 ("+328 to Total Maximum Energy Shield") | -50, -50, -50 | 328 | 0 | 1067.73 | 879.49 |
 | Discipline 20, the same node | -50, -50, -50 | 344 (328 x 1.05 = 344.4) | 0 | 1079.49 | 879.49 |
 | Warmth 20 (2400 Life regeneration per minute, through the leech model) | -50, -50, -50 | 0 | 40 | 879.49 | 879.49 |
-| node with 20% increased Presence Area of Effect | | | | Presence 4.3 m (sqrt(1.2) = 1.0954, cut to 1.09; 40 units x 1.09 = 43.6, cut to 43) | 4.0 m |
+| node with 20% increased Presence Area of Effect | | | | Presence 4.4 m (sqrt(1.2) = 1.0954, cut to 1.09; 40 units x 1.09 = 43.6, rounded to 44) | 4.0 m |
 
 The `+buffs` column shows that the buff layer alone does not reach the defences, which is what this change adds. Warmth's regeneration changes
 the survival timeline (`survival.recovery`), not the EHP. The Spirit evidence of #359 (`docs/evidence/spirit-reservation/real-score.json`) was
