@@ -11,6 +11,7 @@ both consumers (the hit and the defences). A build below the scorer's threshold 
 """
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
@@ -524,6 +525,8 @@ class ClientScorer:
         if stun is not None and (not isinstance(stun, dict) or stun.get("schema") != "catalog.stun/1"):
             raise ValueError("stun must be a catalog.stun/1 snapshot")
         self.stun = stun
+        # #372 (opt-in): the block snapshot (catalog.block/1) enables `score_block`.
+        self.block = None
         # #320 (opt-in): the skill buffs snapshot (catalog.skill_buffs/1) lets a build carry `Build.buffs`.
         self.buffs = buffs
         # #332 (opt-in): the flasks snapshot (catalog.flasks/1) lets a build carry `Build.flasks`.
@@ -592,6 +595,12 @@ class ClientScorer:
         effect id. See `evaluation.deployed_score`."""
         from . import deployed_score
         return deployed_score.score_deployed(self, build, enemy, scenario)
+
+    def score_block(self, build: Build, enemy: EnemyProfile, scenario=None):
+        """The community score with block, deflection, evasion caps, Runic Ward and Parry against a declared kind of enemy hit (#372,
+        opt-in, `evaluation.block_score`; scenario: a `combat.block.Scenario`). Needs the block, conditions and stun snapshots."""
+        from . import block_score
+        return block_score.score_block(self, build, enemy, scenario)
 
     def score_banner(self, build: Build, enemy: EnemyProfile, banner, scenario=None):
         """The dps of an attack build that places `banner` (a `combat.buffs.BuffSkill`) whenever its Glory is there (#333, opt-in; needs the
@@ -1229,7 +1238,11 @@ class ClientScorer:
         out = {}
         kw = kw or {}
         if "shield_block" in kw:
-            block = self._block(build, stats, kw)
+            state = None
+            if self.block is not None:
+                from ..combat import block as block_module
+                state = block_module.worn(self.block, build.items, {w["base_id"]: w["class_id"] for w in self.weapons})
+            block = self._block(build, stats, kw, state)
             if block is not None:
                 out["Block"], out["OvercappedBlock"] = block
         spirit = probe.get("spirit")
@@ -1251,39 +1264,16 @@ class ClientScorer:
         return out
 
     @staticmethod
-    def _block(build, stats, kw):
-        """(block chance, overcapped block) in whole percent, or None without the base maximum. The client's code (executable, Steam build
-        27491293): the shield's block is (ShieldTypes.Block + `local_additional_block_chance_%`) x (100 + `local_block_chance_+%`) / 100 in
-        integers, truncated, and 0 with `local_no_block_chance` (function 0x2b72760); the uncapped chance is the base block times
-        max((100 + increases) / 100, 0) times max((100 + `block_chance_+%_final`) / 100, 0) in float32, rounded half away from zero (function
-        0x263b4f0); `block_%` is `override_block_%_from_bulwark_link` when not 0, else `unique_merit_of_service_block_%_override` when not 0 (0x263c250), else
-        min(uncapped, maximum) (0x263c190), and `overcapped_block_%` = max(0, uncapped - maximum) (0x263c760). The
-        maximum is `maximum_block_chance_override` when not 0, else `override_maximum_block_%_from_bulwark_link` when not 0 (0x263ca90), else the
-        client base (Character.ot) plus `additional_maximum_block_%`, the base alone with
-        `maximum_block_modifiers_apply_to_maximum_resistances_instead` (0x263c9c0). Read here: the base block of the shield, `additional_block_%`
-        and `shield_block_%` (with a shield held), the increase `block_chance_+%`; the conditional increases of that function (sprinting,
-        surrounded, per mana, active block, per armour, tribute) and other conditional block stats are not read: a floor."""
+    def _block(build, stats, kw, state=None):
+        """(block chance, overcapped block) in whole percent, or None without the base maximum: `combat.block.counted`, the function
+        `score_block` uses. state: `combat.block.worn`, which needs the block snapshot; without it only a shield is known. The conditional
+        block stats are not read: a floor."""
+        from ..combat import block
         if kw.get("block_max_base") is None:
             return None
         off = next((it for it in build.items if it.get("slot") == "Weapon 2"), None)
         shield = kw["shield_block"].get(off.get("base_id")) if off is not None else None
-
-        def total(st, local=None):
-            return sum(v for src, s_, v in stats if s_ == st and (local is None or src.startswith(f"item:{local}:")))
-        own = 0
-        if shield is not None and not total("local_no_block_chance", "Weapon 2"):
-            n = (shield + total("local_additional_block_chance_%", "Weapon 2")) * (100 + total("local_block_chance_+%", "Weapon 2"))
-            own = n // 100 if n >= 0 else -(-n // 100)  # integer division toward zero
-        base = own + total("additional_block_%") + (total("shield_block_%") if shield is not None else 0)
-        f32, factor = spirit_module.f32, spirit_module._factor
-        chance = spirit_module.round_f32(f32(f32(float(base)) * factor(total("block_chance_+%"))) * factor(total("block_chance_+%_final")))
-        top = total("maximum_block_chance_override") or total("override_maximum_block_%_from_bulwark_link")
-        if not top:
-            top = kw["block_max_base"]
-            if not total("maximum_block_modifiers_apply_to_maximum_resistances_instead"):
-                top += total("additional_maximum_block_%")
-        held = total("override_block_%_from_bulwark_link") or total("unique_merit_of_service_block_%_override")
-        return held or min(chance, top), max(0, chance - top)
+        return block.counted(stats, shield, kw["block_max_base"], state)
 
     def _enemy_states(self, build, enemy, base, probe, stats, kw, scenario=None):
         """{state: {"chance", "duration_s", "basis", "reason"} or {"uptime", ...}} of the states the skill's hits put on the enemy.
@@ -1797,6 +1787,9 @@ class ClientScorer:
         return (Fraction(len(applied), units) if units else Fraction(1)), tuple(moved)
 
     def score(self, build: Build, enemy: EnemyProfile) -> Score:
+        for w in getattr(build, "counts", None) or ():
+            if modifiers.MULTIPLY_FIRST.match(w):
+                warnings.warn(f"{w!r}: this count is the block chance in percent, not the number of steps", stacklevel=2)
         out = self._score(build, enemy)
         if build.charges is None:
             return out
@@ -2305,7 +2298,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("socketables",) if "socketables" in hashes else ()) + (("item_properties",) if "item_properties" in hashes else ())
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()) + (("sustain",) if sustain_snap else ()))
-    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras", "dot_rules", "actions") if k in hashes)  # #315, #338, #351, #361, opt-in pins
+    extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras", "block", "dot_rules", "actions") if k in hashes)  # #315, #338, #351, #361, #372, opt-in pins
     extra += (("minion_model",) if "minion_model" in hashes else ())  # #330, opt-in
     extra += ("damage_conversion",) if "damage_conversion" in hashes else ()  # #376, opt-in pin
     extra += ("resources",) if "resources" in hashes else ()  # #375, opt-in pin
@@ -2357,6 +2350,9 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "durations" in hashes:  # #353, opt-in: skill effect durations (`score_timing`)
         from ..catalog import skill_durations
         scorer.durations = skill_durations.load(skill_durations.capture(install, tools), hashes["durations"])
+    if "block" in hashes:  # #372, opt-in: block, deflection, Runic Ward and Parry against a declared enemy hit (`score_block`)
+        from ..catalog import block as block_catalog
+        scorer.block = block_catalog.load(block_catalog.capture(install, tools), hashes["block"])
     if "minions" in hashes:  # #351, opt-in: the minion model's count of minions for minion skills that reserve Spirit
         from ..catalog import minion_stats
         scorer.minions = minion_stats.load(minion_stats.capture(install, tools), hashes["minions"])

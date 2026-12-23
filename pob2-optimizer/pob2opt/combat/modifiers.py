@@ -237,6 +237,25 @@ def _class_skip(row, flags):
 # typed-hit/7: a `requires` entry that counts something ("per Frenzy Charge", "for each of your empty Charm slots") gives its
 # value per unit. It applies as value x count when the caller supplies the count for that wording.
 COUNTED = re.compile(r"\b(per|for each|for every)\b", re.I)
+# Wordings whose stat the client multiplies by the whole total before it divides by N (#372; exe 0x26b0100, 0x265ff70). Their count is the
+# total itself, not the number of whole steps.
+MULTIPLY_FIRST = re.compile(r"^per (2)% Chance to Block(?: Attack Damage)?$", re.I)
+
+
+class Share(int):
+    """The factor total / n of a MULTIPLY_FIRST row: value * Share(total, n) is value x total / n, truncated once.
+    Only for an int value: with a Fraction or a float it is the number of whole steps."""
+
+    def __new__(cls, total, n):
+        out = super().__new__(cls, total // n)
+        out.total, out.n = total, n
+        return out
+
+    def __rmul__(self, value):
+        if type(value) is not int:
+            return NotImplemented
+        whole = abs(value) * self.total // self.n
+        return whole if value >= 0 else -whole
 
 
 CAP = re.compile(r"\bup to (?:a maximum of )?(\d+)%", re.I)
@@ -258,7 +277,7 @@ def resolve(row, conditions, counts):
     """(reason, factor): why the row's `requires` keep it out ("" when none), and the factor on its value.
 
     Plain entries must be in `conditions` (verbatim). One counted entry needs its count in `counts`: the factor is the
-    count. A row with several counted entries is not modeled (their combination is not known)."""
+    count (a `Share` of it for a MULTIPLY_FIRST wording). A row with several counted entries is not modeled (their combination is not known)."""
     req = row.get("requires") or ()
     plain = [c for c in req if not is_counted(c)]
     counted = [c for c in req if is_counted(c)]
@@ -273,7 +292,8 @@ def resolve(row, conditions, counts):
         cap, value = CAP.search(counted[0]), row.get("value")
         if cap and type(value) is int and value > 0:  # "per Combo consumed, up to 40%": the row's total stops at the cap
             n = min(n, int(cap.group(1)) // value)
-        return "", n
+        first = MULTIPLY_FIRST.match(counted[0])
+        return "", Share(n, int(first.group(1))) if first else n
     return "", 1
 
 

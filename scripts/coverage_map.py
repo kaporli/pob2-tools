@@ -447,6 +447,13 @@ def leech_claims():
     return leech.claims(), leech.partial_claims()
 
 
+def block_claims():
+    """(modeled, partial, partial skill stats): the stats `ClientScorer.score_block` reads (#372, opt-in): block, deflection, evasion caps, Runic Ward
+    and Parry against a declared kind of enemy hit."""
+    from pob2opt.combat import block
+    return block.claims(), block.partial_claims(), block.skill_claims()
+
+
 def sustain_claims():
     """({stat id: (status, reader, reason)} of the rest of the build, the same of a flask's or charm's own lines): the opt-in recovery model
     (`combat.sustain`, #332, #354) and the counts a build's gear and gems fix (`combat.equipment_counts`, #352)."""
@@ -725,6 +732,8 @@ def analyse(data, lex_version=2):
     claims_spirit = spirit_claims()
     claims_aura_skill = aura_skill_claims(data.get("auras"))
     claims_delivery, claims_delivery_partial, claims_delivery_skill, claims_delivery_support = delivery_claims()
+    claims_block, claims_block_partial, claims_block_skill = block_claims()
+    from pob2opt.combat.block import READER as block_reader
     claims_skill = {**claims_spirit, **claims_elemental, **claims_skill}
     claims_aura_mod, claims_aura_partial = aura_mod_claims()
     claims_spirit = {**claims_spirit, **claims_aura_mod}  # mods and passives: the aura effects' magnitude and effect on self
@@ -817,6 +826,10 @@ def analyse(data, lex_version=2):
                 memo[stat] = claims_itemprops[stat]
             elif stat in dep["mod_stats"]:
                 memo[stat] = ("partial", *dep["mod_stats"][stat])
+            elif stat in claims_block:
+                memo[stat] = ("modeled", claims_block[stat], "")
+            elif stat in claims_block_partial:
+                memo[stat] = ("partial", *claims_block_partial[stat])
             elif k:  # a keystone granted by a node, an item or a jewel arrives as a FLAG row read by the keystone rules
                 memo[stat] = (({"modeled": "modeled", "partial": "partial"}.get(k["status"], "missing")),
                               "keystone rules" if k["status"] != "refused" else "", k["reason"])
@@ -869,6 +882,9 @@ def analyse(data, lex_version=2):
             elif kind == "hit" and stat in claims_delivery_skill and stat not in claims_skill:
                 rd, why = claims_delivery_skill[stat]
                 st = "partial" if why else "modeled"
+                ufam = family_of(stat, words.get(stat, ""))[0]
+            elif kind == "hit" and stat in claims_block_skill and stat not in claims_skill:
+                st, (rd, why) = "partial", claims_block_skill[stat]
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit" and (s["id"], stat) in claims_debuff_skill and stat not in claims_skill:
                 st, rd, why = claims_debuff_skill[s["id"], stat]
@@ -1050,6 +1066,13 @@ def analyse(data, lex_version=2):
                 st, rd, why = derived(stat)
                 if m["domain"] == "jewel" and m["kind"] == "unique" and UNIQUE_JEWEL_FLAT.match(stat):
                     st, why = "partial", "flat added damage of a unique jewel: the hit refuses unique jewels (#380)"
+                if st == "modeled" and rd == block_reader:
+                    if m["kind"] in ("socketed", "bonded"):
+                        st, why = "partial", "score_block reads nodes, item mods and jewels; the stats of socketed augments only as declared rows"
+                    elif m["domain"] == "jewel" and (m["kind"] == "unique" or "Radius" in m["id"]):
+                        st, why = "partial", "the scorer refuses radius and unique jewels"
+                    elif m["id"].startswith("SpearImplicit"):
+                        st, why = "partial", "the scorer refuses the skills of a spear"
             if m["domain"] in ("item", "jewel"):  # the mods `ClientScorer.raw_stats` reads (no flask, rune or soul core)
                 st, rd, why = dot_rules.better((st, rd, why), claims_dot.get(stat))
             unit("mods", m["id"], group, stat, st, rd, why)
@@ -1064,7 +1087,10 @@ def analyse(data, lex_version=2):
             if n["kind"] == "keystone" and stat in keystone and stat not in claims_sustain:
                 k = keystone[stat]
                 st = {"modeled": "modeled", "partial": "partial"}.get(k["status"], "missing")
-                st, rd, why = dot_rules.better((st, "keystone rules" if st != "missing" else "", k["reason"]), claims_dot.get(stat))
+                own = claims_block.get(stat)  # a keystone the keystone rules refuse and `score_block` reads (#372)
+                if own:
+                    st = "modeled"
+                st, rd, why = dot_rules.better((st, own or ("keystone rules" if st != "missing" else ""), k["reason"]), claims_dot.get(stat))
                 units.append({"category": "passives", "entity": n["id"], "group": group, "stat": stat, "status": st,
                               "reader": rd, "reason": why,
                               "family": family_of(stat, k["reason"] + " " + words.get(stat, ""))[0]})
@@ -1095,6 +1121,7 @@ def analyse(data, lex_version=2):
                claims_elemental, claims_trigger, claims_minion_skill, claims_minion_mod, claims_timing_declared, stun_modeled, stun_declared, stun_partial, flask_own,
                flask_global, flask_part_own, flask_part_global, dep["stats"], dep["mod_stats"], dep["support_stats"],
                claims_ailment, claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_spirit, claims_aura_mod, claims_aura_partial, claims_charge, claims_charge_partial,
+               claims_block, claims_block_partial, claims_block_skill,
                *claims_aura_skill.values(),
                {s for t in (claims_itemprops, claims_sustain, claims_sustain_own) for s, v in t.items() if v[0] in stat_status.READ},
                *claims_wrath.values()]
