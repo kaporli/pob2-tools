@@ -22,15 +22,15 @@ with and without the stat, first with a level 90 Witch, Arc and no gear, then wi
 four spells, the basic attack of every weapon class alone, with a shield and with two weapons, and the score methods below). The audit scorer has
 `round3=True`, supports and passives v4 and these opt-ins: unique jewels, leech, sustain, conditions, uptime, stun, elemental, flasks, spirit,
 buffs, curses and warcries, ailments, skill damage over time, damage over time rules, block, damage conversion, minions, open skills. The run
-fails when a unit moves no number. Lists of read stats, coverage and digests do not count as numbers. All 289 move one:
+fails when a unit moves no damage or survival number. Lists of read stats, coverage, digests and steps on the way do not count. All 289 move one:
 
 | Score method that shows it first | Units |
 |---|---|
-| score | 170 |
+| score | 172 |
 | score_uptime | 28 |
 | score_elemental | 17 |
-| score_dot | 15 |
 | score, body armour | 14 |
+| score_dot | 14 |
 | score_uptime, conditions declared | 6 |
 | score, conditions declared | 5 |
 | score_dot_taken | 5 |
@@ -38,13 +38,13 @@ fails when a unit moves no number. Lists of read stats, coverage and digests do 
 | score_block, Parry | 4 |
 | score, capped resistances | 4 |
 | score_block | 3 |
-| score_curses | 3 |
 | score, life flask | 3 |
 | score_cursed | 2 |
 | score_stun | 2 |
+| score_curses | 2 |
 | score_minions | 1 |
 | score, leech | 1 |
-| score, a Spirit skill | 1 |
+| score, four Spirit skills | 1 |
 
 "conditions declared" means that the states the stat names (leeching, a chilled enemy, bleeding) are declared to hold. What the build wears or uses
 is never declared, except a wielded Staff: the weapon catalog has no Staff base. Those two units count as declared.

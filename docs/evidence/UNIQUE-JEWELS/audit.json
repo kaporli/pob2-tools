@@ -3,7 +3,7 @@
   "AccuracyAndCritsJewel | accuracy_rating_+%": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps, hit_pct"
+   "damage, dps"
   ],
   "AccuracyAndCritsJewel | critical_strike_chance_+%": [
    "score",
@@ -13,32 +13,32 @@
   "AddedLightningDamagePerDexInRadiusUniqueJewel53 | attack_maximum_added_lightning_damage": [
    "score_minions",
    "Two Hand Sword",
-   "dps, dps_attacked, player_dps"
+   "dps, player_dps"
   ],
   "AddedLightningDamagePerDexInRadiusUniqueJewel53 | attack_minimum_added_lightning_damage": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "AddedLightningDamagePerDexInRadiusUniqueJewel53 | local_jewel_effect_base_radius": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "AddedLightningDamagePerDexInRadiusUniqueJewel53 | local_unique_jewel_one_additional_maximum_lightning_damage_per_X_dex": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "AdditionalBlockUnique__1 | additional_block_%": [
    "score_block",
    "ArcPlayer",
-   "defence.block.chance, defence.block.effective, defence.block.uncapped, defence.blocks_per_landing"
+   "survival.ehp, survival.hits, survival.time_to_death, survival.total_hits"
   ],
   "AdditionalCurseOnSelfUniqueCorruptedJewel13 | number_of_additional_curses_allowed_on_self": [
    "score_cursed",
    "ArcPlayer",
-   "curses, on_self.limit, survival.time_to_death, survival.total_hits"
+   "survival.time_to_death, survival.total_hits"
   ],
   "AllAttributesJewel | additional_all_attributes": [
    "score",
@@ -73,7 +73,7 @@
   "AreaDamageJewel | area_damage_+%": [
    "score",
    "CometPlayer",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "ArmourEnergyShieldJewel | maximum_energy_shield_+%": [
    "score, body armour",
@@ -108,92 +108,92 @@
   "AttackDamageUniqueJewel42 | attack_damage_+%": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "AttackSpeedJewel | attack_speed_+%": [
    "score",
    "Two Hand Sword",
-   "dps, rate"
+   "dps"
   ],
   "AvoidChillJewel | base_avoid_chill_%": [
    "score_elemental",
    "ArcPlayer",
-   "dps, taken.action_speed_factor, taken.chill.avoid_percent, taken.chill.uptime"
+   "dps"
   ],
   "AvoidFreezeJewel | base_avoid_freeze_%": [
    "score_elemental",
    "ArcPlayer",
-   "dps, taken.freeze.avoid_percent, taken.freeze.events_per_s, taken.freeze.first_s"
+   "dps"
   ],
   "AvoidIgniteJewel | base_avoid_ignite_%": [
    "score_dot_taken",
    "ArcPlayer",
-   "net.at_the_end.life, pools.energy_shield.drained, pools.energy_shield.normal, pools.life.after_energy_shield"
+   "survival.died_at_s, without_hits.if_none_avoided, without_hits.life_left"
   ],
   "AvoidShockJewel | base_avoid_shock_%": [
    "score_elemental",
    "ArcPlayer",
-   "survival.time_to_death, survival.total_hits, taken.damage_taken_multiplier, taken.shock.avoid_percent"
+   "survival.time_to_death, survival.total_hits"
   ],
   "AvoidStunJewel | base_avoid_stun_%": [
    "score_stun",
    "ArcPlayer",
-   "dps, player_stunned, taken.avoid, taken.chance_per_hit"
+   "dps"
   ],
   "AxeAttackSpeedJewel | axe_attack_speed_+%": [
    "score",
    "One Hand Axe",
-   "dps, rate"
+   "dps"
   ],
   "AxeDamageJewel | axe_damage_+%": [
    "score",
    "One Hand Axe",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "BleedChanceAndDurationForJewel__ | base_bleed_duration_+%": [
    "score_dot",
    "Two Hand Sword",
-   "ailment_dps, ailments.bleed.active, ailments.bleed.concurrent, ailments.bleed.dps"
+   "ailment_dps, dps"
   ],
   "BleedDurationOnYouJewel | self_bleed_duration_+%": [
    "score_dot_taken",
    "ArcPlayer",
-   "net.at_the_end.life, sources, taken.phases, without_hits.life_left"
+   "without_hits.life_left"
   ],
   "BlockDualWieldingJewel | block_while_dual_wielding_%": [
    "score_block",
    "ArcPlayer, two weapons",
-   "defence.block.chance, defence.block.effective, defence.block.uncapped, defence.blocks_per_landing"
+   "survival.ehp, survival.hits, survival.time_to_death, survival.total_hits"
   ],
   "BlockShieldJewel | shield_block_%": [
    "score_block, Parry",
    "ArcPlayer",
-   "defence.block.chance, defence.block.effective, defence.block.uncapped, defence.blocks_per_landing"
+   "survival.ehp, survival.hits, survival.time_to_death, survival.total_hits"
   ],
   "BlockStaffJewel | additional_staff_block_%": [
    "score_block",
    "Warstaff",
-   "defence.block.chance, defence.block.effective, defence.block.uncapped, defence.blocks_per_landing"
+   "survival.ehp, survival.hits, survival.time_to_death, survival.total_hits"
   ],
   "BowAttackSpeedJewel | bow_attack_speed_+%": [
    "score",
    "Bow",
-   "dps, rate"
+   "dps"
   ],
   "BowDamageJewel | bow_damage_+%": [
    "score",
    "Bow",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "BurningArrowThresholdJewelUnique__1 | fire_dot_multiplier_+": [
    "score_dot",
    "ArcPlayer",
-   "dot_dps, dots, dps"
+   "dot_dps, dps"
   ],
   "BurningDamageForJewel | burn_damage_+%": [
    "score_dot",
    "ArcPlayer",
-   "dot_dps, dots, dps"
+   "dot_dps, dps"
   ],
   "CastSpeedJewel | base_cast_speed_+%": [
    "score",
@@ -203,22 +203,22 @@
   "ChanceToFreezeJewel | base_chance_to_freeze_%": [
    "score_elemental",
    "ArcPlayer",
-   "ailments.freeze.applies, ailments.freeze.buildup_on_crit_percent, ailments.freeze.buildup_on_hit_percent, ailments.freeze.buildup_per_hit_percent"
+   "dps, survival.enemy_hit_rate, survival.time_to_death, survival.total_hits"
   ],
   "ChanceToFreezeUnique__2 | base_chance_to_freeze_%": [
    "score_elemental",
    "ArcPlayer",
-   "ailments.freeze.applies, ailments.freeze.buildup_on_crit_percent, ailments.freeze.buildup_on_hit_percent, ailments.freeze.buildup_per_hit_percent"
+   "dps, survival.enemy_hit_rate, survival.time_to_death, survival.total_hits"
   ],
   "ChanceToIgniteJewel_ | base_chance_to_ignite_%": [
    "score_dot",
    "FireballPlayer",
-   "ailment_dps, ailments.ignite.active, ailments.ignite.chance_on_crit, ailments.ignite.chance_on_hit"
+   "ailment_dps, dps"
   ],
   "ChanceToShockJewel | base_chance_to_shock_%": [
    "score_elemental",
    "ArcPlayer",
-   "ailments.shock.chance_on_crit, ailments.shock.chance_on_hit, ailments.shock.chance_per_hit, ailments.shock.damage_taken_multiplier"
+   "dps"
   ],
   "ChaosCritChanceJewel | chaos_critical_strike_chance_+%": [
    "score_uptime",
@@ -233,12 +233,12 @@
   "ChaosDamageAsPortionOfColdDamageUnique__1 | non_skill_base_cold_damage_%_to_gain_as_chaos": [
    "score",
    "CometPlayer",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "ChaosDamageAsPortionOfFireDamageUnique__1 | non_skill_base_fire_damage_%_to_gain_as_chaos": [
    "score",
    "FireballPlayer",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "ChaosDamageAsPortionOfLightningDamageUnique__1 | non_skill_base_lightning_damage_%_to_gain_as_chaos": [
    "score",
@@ -248,17 +248,17 @@
   "ChaosDamageIncreasedPerIntUniqueJewel2 | local_jewel_effect_base_radius": [
    "score",
    "EssenceDrainPlayer",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "ChaosDamageIncreasedPerIntUniqueJewel2 | local_unique_jewel_chaos_damage_+%_per_10_int_in_radius": [
    "score",
    "EssenceDrainPlayer",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "ChaosDamageJewel | chaos_damage_+%": [
    "score",
    "EssenceDrainPlayer",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "ChaosGemCastSpeedJewel | cast_speed_for_chaos_skills_+%": [
    "score_uptime",
@@ -278,22 +278,22 @@
   "ChillAndShockEffectOnYouJewel | shocked_chilled_effect_on_self_+%": [
    "score_elemental",
    "ArcPlayer",
-   "dps, survival.time_to_death, survival.total_hits, taken.action_speed_factor"
+   "dps, survival.time_to_death, survival.total_hits"
   ],
   "ChillEffectOnYouJewel | chill_effectiveness_on_self_+%": [
    "score_elemental",
    "ArcPlayer",
-   "dps, taken.action_speed_factor, taken.chill.magnitude_percent, taken.chill.slow_percent"
+   "dps"
   ],
   "ClawAttackSpeedJewel | claw_attack_speed_+%": [
    "score",
    "Claw",
-   "dps, rate"
+   "dps"
   ],
   "ClawDamageJewel | claw_damage_+%": [
    "score",
    "Claw",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "ClawPhysDamageAndEvasionPerDexUniqueJewel47 | local_jewel_effect_base_radius": [
    "score, body armour",
@@ -308,7 +308,7 @@
   "ColdAndPhysicalNodesInRadiusSwapPropertiesUniqueJewel48_ | local_jewel_effect_base_radius": [
    "score",
    "CometPlayer",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "ColdAndPhysicalNodesInRadiusSwapPropertiesUniqueJewel48_ | local_unique_jewel_cold_damage_increases_applies_to_physical_damage": [
    "score",
@@ -328,7 +328,7 @@
   "ColdDamageJewel | cold_damage_+%": [
    "score",
    "CometPlayer",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "ColdGemCastSpeedJewel | cast_speed_for_cold_skills_+%": [
    "score_uptime",
@@ -343,27 +343,27 @@
   "CorruptedMagicJewelModEffectUnique__1 | local_unique_jewel_passive_jewel_socket_mod_effect_+%_with_corrupted_magic_jewel_socketed": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "CritChanceWithAxeJewel | axe_critical_strike_chance_+%": [
    "score",
    "One Hand Axe",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "CritChanceWithBowJewel | bow_critical_strike_chance_+%": [
    "score",
    "Bow",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "CritChanceWithClawJewel | claw_critical_strike_chance_+%": [
    "score",
    "Claw",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "CritChanceWithDaggerJewel | dagger_critical_strike_chance_+%": [
    "score",
    "Dagger",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "CritChanceWithMaceJewel | mace_critical_strike_chance_+%": [
    "score_uptime, conditions declared",
@@ -373,32 +373,32 @@
   "CritChanceWithStaffJewel | quarterstaff_critical_strike_chance_+%": [
    "score",
    "Warstaff",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "CritChanceWithSwordJewel | sword_critical_strike_chance_+%": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "CritMultiplierWithAxeJewel | axe_critical_strike_multiplier_+": [
    "score",
    "One Hand Axe",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "CritMultiplierWithBowJewel | bow_critical_strike_multiplier_+": [
    "score",
    "Bow",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "CritMultiplierWithClawJewel | claw_critical_strike_multiplier_+": [
    "score",
    "Claw",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "CritMultiplierWithDaggerJewel | critical_strike_multiplier_with_dagger_+": [
    "score",
    "Dagger",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "CritMultiplierWithMaceJewel | mace_critical_strike_multiplier_+": [
    "score_uptime, conditions declared",
@@ -408,12 +408,12 @@
   "CritMultiplierWithStaffJewel | quarterstaff_critical_strike_multiplier_+": [
    "score",
    "Warstaff",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "CritMultiplierWithSwordJewel | sword_critical_strike_multiplier_+": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "CriticalStrikeChanceJewel | critical_strike_chance_+%": [
    "score",
@@ -438,27 +438,27 @@
   "CurseCastSpeedJewel_ | curse_cast_speed_+%": [
    "score_curses",
    "ArcPlayer",
-   "curses, rotation_dps"
+   "rotation_dps"
   ],
   "CurseEffectOnYouJewel | curse_effect_on_self_+%": [
    "score_cursed",
    "ArcPlayer",
-   "curses, dps, on_self.effect_pct"
+   "dps"
   ],
   "CurseEffectivenessUniqueJewel45 | curse_effect_+%": [
    "score_curses",
-   "ArcPlayer",
-   "curses"
+   "EssenceDrainPlayer",
+   "dps, rotation_dps"
   ],
   "DaggerAttackSpeedJewel | dagger_attack_speed_+%": [
    "score",
    "Dagger",
-   "dps, rate"
+   "dps"
   ],
   "DaggerDamageJewel | dagger_damage_+%": [
    "score",
    "Dagger",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "DamageJewel | damage_+%": [
    "score",
@@ -468,12 +468,12 @@
   "DamageOverTimeJewel | damage_over_time_+%": [
    "score_dot",
    "ArcPlayer",
-   "dot_dps, dots, dps"
+   "dot_dps, dps"
   ],
   "DamageOverTimeUnique___1 | damage_over_time_+%": [
    "score_dot",
    "ArcPlayer",
-   "dot_dps, dots, dps"
+   "dot_dps, dps"
   ],
   "DexterityIntelligenceJewel | additional_dexterity_and_intelligence": [
    "score",
@@ -483,17 +483,17 @@
   "DexterityJewel | additional_dexterity": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps, hit_pct"
+   "damage, dps"
   ],
   "DexterityUniqueJewel13 | additional_dexterity": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps, hit_pct"
+   "damage, dps"
   ],
   "DexterityUniqueJewel36 | additional_dexterity": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps, hit_pct"
+   "damage, dps"
   ],
   "DualWieldingAttackSpeedJewel | attack_speed_while_dual_wielding_+%": [
    "score_uptime",
@@ -588,7 +588,7 @@
   "FasterAilmentDamageJewel | damaging_ailments_deal_damage_+%_faster": [
    "score_dot",
    "FireballPlayer",
-   "ailment_dps, ailments.ignite.active, ailments.ignite.concurrent, ailments.ignite.damage_rate_factor"
+   "ailment_dps, dps"
   ],
   "FireColdResistanceJewel | fire_and_cold_damage_resistance_%": [
    "score",
@@ -608,7 +608,7 @@
   "FireDamageJewel | fire_damage_+%": [
    "score_dot",
    "ArcPlayer",
-   "dot_dps, dots, dps"
+   "dot_dps, dps"
   ],
   "FireGemCastSpeedJewel | cast_speed_for_fire_skills_+%": [
    "score_uptime",
@@ -633,17 +633,17 @@
   "FreezeChanceAndDurationJewel | base_chance_to_freeze_%": [
    "score_elemental",
    "ArcPlayer",
-   "ailments.freeze.applies, ailments.freeze.buildup_on_crit_percent, ailments.freeze.buildup_on_hit_percent, ailments.freeze.buildup_per_hit_percent"
+   "dps, survival.enemy_hit_rate, survival.time_to_death, survival.total_hits"
   ],
   "FreezeChanceAndDurationJewel | freeze_duration_+%": [
    "score_elemental",
    "ArcPlayer",
-   "ailments.freeze.cycle_s, ailments.freeze.downtime, ailments.freeze.duration_s, ailments.freeze.events_per_s"
+   "dps, survival.enemy_hit_rate, survival.time_to_death, survival.total_hits"
   ],
   "FreezeDurationJewel | chill_and_freeze_duration_+%": [
    "score_elemental",
    "CometPlayer",
-   "ailments.freeze.cycle_s, ailments.freeze.downtime, ailments.freeze.duration_s, ailments.freeze.events_per_s"
+   "dps, survival.enemy_hit_rate, survival.time_to_death, survival.total_hits"
   ],
   "FrenzyChargeDurationJewel | base_frenzy_charge_duration_+%": [
    "score_uptime, charges on kill",
@@ -653,27 +653,27 @@
   "IgniteChanceAndDurationJewel | base_chance_to_ignite_%": [
    "score_dot",
    "FireballPlayer",
-   "ailment_dps, ailments.ignite.active, ailments.ignite.chance_on_crit, ailments.ignite.chance_on_hit"
+   "ailment_dps, dps"
   ],
   "IgniteChanceAndDurationJewel | ignite_duration_+%": [
    "score_dot",
    "FireballPlayer",
-   "ailment_dps, ailments.ignite.active, ailments.ignite.concurrent, ailments.ignite.dps"
+   "ailment_dps, dps"
   ],
   "IgniteDurationJewel | ignite_duration_+%": [
    "score_dot",
    "FireballPlayer",
-   "ailment_dps, ailments.ignite.active, ailments.ignite.concurrent, ailments.ignite.dps"
+   "ailment_dps, dps"
   ],
   "IgniteDurationOnYouJewel | base_self_ignite_duration_-%": [
    "score_dot_taken",
    "ArcPlayer",
-   "net.at_the_end.life, sources, taken.phases, without_hits.life_left"
+   "without_hits.life_left"
   ],
   "IncreasedAccuracyJewel | accuracy_rating": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps, hit_pct"
+   "damage, dps"
   ],
   "IncreasedArmourJewel | physical_damage_reduction_rating_+%": [
    "score, body armour",
@@ -688,27 +688,27 @@
   "IncreasedChanceToIgniteUnique__1 | base_chance_to_ignite_%": [
    "score_dot",
    "FireballPlayer",
-   "ailment_dps, ailments.ignite.active, ailments.ignite.chance_on_crit, ailments.ignite.chance_on_hit"
+   "ailment_dps, dps"
   ],
   "IncreasedChaosDamageUniqueCorruptedJewel2 | chaos_damage_+%": [
    "score",
    "EssenceDrainPlayer",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "IncreasedChaosDamageUnique__3 | chaos_damage_+%": [
    "score",
    "EssenceDrainPlayer",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "IncreasedDamagePerCurseOnSelfCorruptedJewel13_ | damage_+%_per_active_curse_on_self": [
    "score, conditions declared",
    "ArcPlayer",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "IncreasedDamagePerCurseOnSelfUniqueCorruptedJewel8 | damage_+%_per_active_curse_on_self": [
    "score, conditions declared",
    "ArcPlayer",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "IncreasedDamagePerStackableJewelUnique__1 | elemental_damage_+%_per_stackable_unique_jewel": [
    "score",
@@ -868,7 +868,7 @@
   "JewelRadiusBlock | block_chance_+%": [
    "score_block, Parry",
    "ArcPlayer",
-   "defence.block.chance, defence.block.effective, defence.block.uncapped, defence.blocks_per_landing"
+   "survival.ehp, survival.hits, survival.time_to_death, survival.total_hits"
   ],
   "JewelRadiusImplicitLarge | local_jewel_effect_base_radius": [
    "score",
@@ -897,8 +897,8 @@
   ],
   "JewelRadiusParriedDebuffDuration | parry_skill_effect_duration_+%": [
    "score_block, Parry",
-   "ArcPlayer",
-   "parried.duration_s"
+   "Two Hand Sword",
+   "dps, survival.ehp, survival.hits, survival.time_to_death"
   ],
   "JewelRadiusSmallNodeEffect | local_jewel_small_passive_in_radius_effect_+%": [
    "score",
@@ -908,7 +908,7 @@
   "JewelRadiusStunThresholdDuringParry | parry_stun_threshold_+%_during_parry": [
    "score_block, Parry",
    "Two Hand Sword",
-   "active.cost_s, active.downtime, active.every, active.gap_s"
+   "dps, survival.ehp, survival.hits, survival.time_to_death"
   ],
   "JewelRingRadiusValuesUnique__1 | local_jewel_variable_ring_radius_value": [
    "score",
@@ -1023,7 +1023,7 @@
   "MaceDamageJewel | mace_damage_+%": [
    "score",
    "One Hand Mace",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "MaximumLifePerStackableJewelUnique__1 | maximum_life_+%_per_stackable_unique_jewel": [
    "score",
@@ -1038,32 +1038,32 @@
   "MeleeCritMultiplier | melee_weapon_critical_strike_multiplier_+": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "MeleeDamageJewel_ | melee_damage_+%": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "OneHandCritMultiplierJewel_ | one_handed_melee_critical_strike_multiplier_+": [
    "score",
    "Dagger",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "OneHandedCritChanceJewel | one_handed_melee_critical_strike_chance_+%": [
    "score",
    "Dagger",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "OneHandedMeleeAttackSpeedJewel | one_handed_melee_attack_speed_+%": [
    "score",
    "Dagger",
-   "dps, rate"
+   "dps"
   ],
   "OneHandedMeleeDamageJewel | damage_+%_with_one_handed_weapons": [
    "score",
    "Dagger",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "PassiveEffectivenessJewelUnique__1_ | local_jewel_effect_base_radius": [
    "score",
@@ -1083,12 +1083,12 @@
   "PercentIncreasedAccuracyJewel | accuracy_rating_+%": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps, hit_pct"
+   "damage, dps"
   ],
   "PercentIncreasedAccuracyJewelUnique__1 | accuracy_rating_+%": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps, hit_pct"
+   "damage, dps"
   ],
   "PercentIncreasedLifeAndManaJewel | maximum_life_+%": [
    "score",
@@ -1118,17 +1118,17 @@
   "PoisonChanceAndDurationForJewel | base_chance_to_poison_on_hit_%": [
    "score_dot",
    "EssenceDrainPlayer",
-   "ailment_dps, ailments.poison.active, ailments.poison.aggravated_share, ailments.poison.applies"
+   "ailment_dps, dps"
   ],
   "PoisonChanceAndDurationForJewel | base_poison_duration_+%": [
    "score_dot",
    "EssenceDrainPlayer",
-   "ailment_dps, ailments.poison.active, ailments.poison.concurrent, ailments.poison.dps"
+   "ailment_dps, dps"
   ],
   "PoisonDurationOnYouJewel | self_poison_duration_+%": [
    "score_dot_taken",
    "ArcPlayer",
-   "net.at_the_end.life, sources, taken.phases, without_hits.life_left"
+   "without_hits.life_left"
   ],
   "PowerChargeDurationJewel_ | power_charge_duration_+%": [
    "score_uptime, charges on kill",
@@ -1188,22 +1188,22 @@
   "ShockChanceAndDurationJewel | base_chance_to_shock_%": [
    "score_elemental",
    "ArcPlayer",
-   "ailments.shock.chance_on_crit, ailments.shock.chance_on_hit, ailments.shock.chance_per_hit, ailments.shock.damage_taken_multiplier"
+   "dps"
   ],
   "ShockChanceAndDurationJewel | shock_duration_+%": [
    "score_elemental",
    "ArcPlayer",
-   "ailments.shock.damage_taken_multiplier, ailments.shock.duration_s, ailments.shock.hits_in_duration, ailments.shock.uptime"
+   "dps"
   ],
   "ShockDurationJewel | shock_duration_+%": [
    "score_elemental",
    "ArcPlayer",
-   "ailments.shock.damage_taken_multiplier, ailments.shock.duration_s, ailments.shock.hits_in_duration, ailments.shock.uptime"
+   "dps"
   ],
   "ShockEffectOnYouJewel | shocked_effect_on_self_+%": [
    "score_elemental",
    "ArcPlayer",
-   "survival.time_to_death, survival.total_hits, taken.damage_taken_multiplier, taken.shock.magnitude_percent"
+   "survival.time_to_death, survival.total_hits"
   ],
   "SpellCritChanceJewel | spell_critical_strike_chance_+%": [
    "score",
@@ -1228,7 +1228,7 @@
   "StaffAttackSpeedJewel | quarterstaff_attack_speed_+%": [
    "score",
    "Warstaff",
-   "dps, rate"
+   "dps"
   ],
   "StaffCastSpeedJewel | cast_speed_+%_while_holding_staff": [
    "score_uptime, conditions declared",
@@ -1238,7 +1238,7 @@
   "StaffDamageJewel | quarterstaff_damage_+%": [
    "score",
    "Warstaff",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "StaffSpellDamageJewel | spell_staff_damage_+%": [
    "score_uptime, conditions declared",
@@ -1273,52 +1273,52 @@
   "StunRecoveryJewel | base_stun_recovery_+%": [
    "score_stun",
    "ArcPlayer",
-   "dps, player_stunned, taken.duration_s, taken.stunned_share"
+   "dps"
   ],
   "SwordAttackSpeedJewel | sword_attack_speed_+%": [
    "score",
    "Two Hand Sword",
-   "dps, rate"
+   "dps"
   ],
   "SwordDamageJewel | sword_damage_+%": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "TwoHandCritMultiplierJewel | two_handed_melee_critical_strike_multiplier_+": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "TwoHandedCritChanceJewel | two_handed_melee_critical_strike_chance_+%": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "TwoHandedMeleeAttackSpeedJewel | two_handed_melee_attack_speed_+%": [
    "score",
    "Two Hand Sword",
-   "dps, rate"
+   "dps"
   ],
   "TwoHandedMeleeDamageJewel | damage_+%_with_two_handed_weapons": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps"
+   "damage, dps"
   ],
   "UniqueJewelGrantedPassive1 | unique_jewel_grants_notable_hash_1": [
-   "score_dot",
-   "FireballPlayer",
-   "ailment_dps, ailments.ignite.active, ailments.ignite.concurrent, ailments.ignite.damage_rate_factor"
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
   ],
   "UniqueJewelGrantedPassive2 | unique_jewel_grants_notable_hash_2": [
-   "score_curses",
-   "ArcPlayer",
-   "curses"
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
   ],
   "UniqueJewelGrantedPassive3 | unique_jewel_grants_notable_hash_3": [
    "score",
    "ArcPlayer, first build",
-   "recovery.mana_per_s, recovery.regeneration.mana.increase, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+   "damage, dps"
   ],
   "UniqueJewelRadiusAllocatedNonNotablesGrantNothing | local_jewel_allocated_non_notable_passives_in_radius_grant_nothing": [
    "score",
@@ -1363,7 +1363,7 @@
   "UniqueJewelRadiusFreezeDurationOnSelf | base_self_freeze_duration_-%": [
    "score_elemental",
    "ArcPlayer",
-   "dps, taken.freeze.duration_s, taken.freeze.events_per_s, taken.freeze.share"
+   "dps"
   ],
   "UniqueJewelRadiusGrantStatsFromNonNotables | local_jewel_copy_stats_from_unallocated_non_notable_passives_in_radius": [
    "score",
@@ -1378,7 +1378,7 @@
   "UniqueJewelRadiusIgniteDurationOnSelf | base_self_ignite_duration_-%": [
    "score_dot_taken",
    "ArcPlayer",
-   "net.at_the_end.life, pools.energy_shield.drained, pools.energy_shield.normal, pools.life.after_energy_shield"
+   "without_hits.life_left"
   ],
   "UniqueJewelRadiusIncreasedLife | base_maximum_life": [
    "score",
@@ -1418,7 +1418,7 @@
   "UniqueJewelRadiusPercentDexterity | dexterity_+%": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps, hit_pct"
+   "damage, dps"
   ],
   "UniqueJewelRadiusPercentIntelligence | intelligence_+%": [
    "score",
@@ -1433,17 +1433,17 @@
   "UniqueJewelRadiusShockDurationOnSelf | base_self_shock_duration_-%": [
    "score_elemental",
    "ArcPlayer",
-   "survival.time_to_death, survival.total_hits, taken.damage_taken_multiplier, taken.shock.duration_s"
+   "survival.time_to_death, survival.total_hits"
   ],
   "UniqueJewelRadiusSpirit | base_spirit": [
-   "score, a Spirit skill",
+   "score, four Spirit skills",
    "ArcPlayer",
-   "spirit.free, spirit.pool, spirit.pool_base, spirit.pool_terms"
+   "damage, dps"
   ],
   "UniqueMutatedVaalCorruptedRareJewelModEffect | local_unique_jewel_passive_jewel_socket_mod_effect_+%_with_corrupted_rare_jewel_socketed": [
    "score",
    "Two Hand Sword",
-   "average_hit, damage, dps"
+   "damage, dps"
   ]
  },
  "not reached": {
