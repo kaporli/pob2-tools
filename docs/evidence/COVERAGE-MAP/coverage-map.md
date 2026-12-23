@@ -11,21 +11,21 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | non_scoring | server_side | Units |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 43.61% | 12589 | 1291 | 3989 | 132 | 23 | 46 | 1 | 9682 | 1053 | 61 | 28867 |
-| skills | 14.74% | 1118 | 400 | 528 | 0 | 0 | 0 | 0 | 4824 | 711 | 4 | 7585 |
+| overall (pooled) | 43.72% | 12622 | 1307 | 3986 | 124 | 23 | 46 | 1 | 9644 | 1053 | 61 | 28867 |
+| skills | 14.87% | 1128 | 415 | 525 | 0 | 0 | 0 | 0 | 4802 | 711 | 4 | 7585 |
 | supports | 25.13% | 389 | 39 | 220 | 0 | 23 | 46 | 1 | 814 | 16 | 0 | 1548 |
-| mods | 55.35% | 7315 | 191 | 2157 | 71 | 0 | 0 | 0 | 3112 | 314 | 57 | 13217 |
-| passives | 57.80% | 3767 | 661 | 1084 | 61 | 0 | 0 | 0 | 932 | 12 | 0 | 6517 |
-| balanced (mean of the four) | 38.25% | | | | | | | | | | | |
-| mechanic families (mean) | 40.49% | | | | | | | | | | | |
+| mods | 55.43% | 7326 | 191 | 2157 | 69 | 0 | 0 | 0 | 3103 | 314 | 57 | 13217 |
+| passives | 57.99% | 3779 | 662 | 1084 | 55 | 0 | 0 | 0 | 925 | 12 | 0 | 6517 |
+| balanced (mean of the four) | 38.35% | | | | | | | | | | | |
+| mechanic families (mean) | 40.60% | | | | | | | | | | | |
 
-Discovered (modeled, non_scoring or server_side): 47.47%, 13703 of 28867 units. skills 24.17%, supports 26.16%, mods 58.15%, passives 57.99%.
+Discovered (modeled, non_scoring or server_side): 47.58%, 13736 of 28867 units. skills 24.30%, supports 26.16%, mods 58.24%, passives 58.17%.
 
 ## Entities
 
 | Category | Modeled | Partial | Missing | Total |
 |---|---|---|---|---|
-| skills | 3 | 438 | 278 | 719 |
+| skills | 3 | 441 | 275 | 719 |
 | supports | 122 | 265 | 398 | 785 |
 
 ## Groups
@@ -37,7 +37,7 @@ Discovered (modeled, non_scoring or server_side): 47.47%, 13703 of 28867 units. 
 | skills | ascendancy hit | 30.30% | 33 |
 | skills | ascendancy trigger | 33.33% | 6 |
 | skills | ascendancy triggered | 33.33% | 60 |
-| skills | gem delivery | 2.71% | 1182 |
+| skills | gem delivery | 3.55% | 1182 |
 | skills | gem effect | 5.41% | 832 |
 | skills | gem hit | 23.00% | 3082 |
 | skills | gem trigger | 36.00% | 50 |
@@ -65,14 +65,14 @@ Discovered (modeled, non_scoring or server_side): 47.47%, 13703 of 28867 units. 
 | mods | idol bonded | 51.22% | 82 |
 | mods | idol socketed | 31.03% | 87 |
 | mods | item corrupted | 68.97% | 116 |
-| mods | item implicit | 38.83% | 376 |
-| mods | item prefix | 76.19% | 2041 |
-| mods | item suffix | 52.53% | 1287 |
+| mods | item implicit | 39.10% | 376 |
+| mods | item prefix | 76.24% | 2041 |
+| mods | item suffix | 52.91% | 1287 |
 | mods | item unique | 51.59% | 6865 |
 | mods | jewel corrupted | 63.64% | 11 |
 | mods | jewel implicit | 0.00% | 1 |
-| mods | jewel prefix | 62.78% | 180 |
-| mods | jewel suffix | 57.08% | 226 |
+| mods | jewel prefix | 63.89% | 180 |
+| mods | jewel suffix | 57.96% | 226 |
 | mods | jewel unique | 43.89% | 622 |
 | mods | reforged prefix | 0.00% | 21 |
 | mods | reforged suffix | 0.00% | 21 |
@@ -82,8 +82,8 @@ Discovered (modeled, non_scoring or server_side): 47.47%, 13703 of 28867 units. 
 | passives | ascendancy notable | 30.65% | 434 |
 | passives | ascendancy small | 69.23% | 234 |
 | passives | keystone | 34.21% | 38 |
-| passives | notable | 53.15% | 1951 |
-| passives | small | 62.76% | 3859 |
+| passives | notable | 53.25% | 1951 |
+| passives | small | 63.02% | 3859 |
 | passives | socket | 0.00% | 1 |
 
 ## Mechanic families
@@ -91,7 +91,7 @@ Discovered (modeled, non_scoring or server_side): 47.47%, 13703 of 28867 units. 
 | Family | Coverage | Modeled | Units | Discovered |
 |---|---|---|---|---|
 | damage scaling and elemental rules | 85.81% | 2201 | 2565 | 89.55% |
-| minions and companions | 5.34% | 100 | 1873 | 8.33% |
+| minions and companions | 5.87% | 110 | 1873 | 8.86% |
 | life, mana and energy shield pools | 74.09% | 1207 | 1629 | 74.16% |
 | auras, buffs and reservation | 19.02% | 269 | 1414 | 27.86% |
 | skill timing: cooldown, duration, speed, cost | 40.48% | 542 | 1339 | 41.30% |
@@ -108,7 +108,7 @@ Discovered (modeled, non_scoring or server_side): 47.47%, 13703 of 28867 units. 
 | light, visuals and other utility | 0.00% | 0 | 738 | 47.29% |
 | attributes and requirements | 56.66% | 417 | 736 | 56.66% |
 | curses, marks and warcries | 25.63% | 173 | 675 | 28.89% |
-| totems, ballistae and banners | 11.28% | 76 | 674 | 16.47% |
+| totems, ballistae and banners | 14.69% | 99 | 674 | 19.88% |
 | bleeding and poison | 49.47% | 328 | 663 | 49.47% |
 | traps and mines | 1.73% | 11 | 636 | 7.86% |
 | movement and travel | 22.93% | 133 | 580 | 23.10% |
@@ -130,12 +130,12 @@ Discovered (modeled, non_scoring or server_side): 47.47%, 13703 of 28867 units. 
 
 | Rank | Work package | Stats | Units | Skills / supports / mods / passives | Most common reason |
 |---|---|---|---|---|---|
-| 1 | minions and companions | 627 | 1717 | 563 / 126 / 633 / 395 | minions and companions: the minion model does not read this stat |
+| 1 | minions and companions | 620 | 1707 | 553 / 126 / 633 / 395 | minions and companions: the minion model does not read this stat |
 | 2 | auras, buffs and reservation | 544 | 1020 | 654 / 31 / 206 / 129 | auras, buffs and reservation: the engine has no effect model |
 | 3 | triggers and meta skills | 475 | 947 | 632 / 213 / 84 / 18 | triggers and meta skills: the engine has no delivery model |
 | 4 | charges and resource economy | 359 | 686 | 149 / 96 / 262 / 179 | no engine reader for this skill stat |
 | 5 | skill timing: cooldown, duration, speed, cost | 248 | 786 | 453 / 51 / 143 / 139 | reported by the timing score, no score number uses it |
-| 6 | totems, ballistae and banners | 243 | 563 | 291 / 54 / 56 / 162 | totems, ballistae and banners: the engine has no delivery model |
+| 6 | totems, ballistae and banners | 240 | 540 | 291 / 54 / 45 / 150 | totems, ballistae and banners: the engine has no delivery model |
 | 7 | projectiles, chain and fork | 234 | 931 | 493 / 81 / 237 / 120 | no engine reader for this skill stat |
 | 8 | traps and mines | 215 | 586 | 485 / 18 / 38 / 45 | traps and mines: the engine has no delivery model |
 | 9 | area, range and geometry | 198 | 684 | 320 / 48 / 160 / 156 | no engine reader for this skill stat |
