@@ -1078,7 +1078,7 @@ def analyse(data, lex_version=2):
     # supports: only a stat the support catalog applies counts as modeled. Neutral, ignored and gate stats are their own
     # buckets and are not modeled: none is claimed provably irrelevant to every scored outcome.
     for s in data["supports"]:
-        per = []
+        per, declared = [], False
         refused = next((why for mark, why in dep["refused_supports"].items() if mark in s["stats"]), "")
         own_claims = claims_support.get(s["id"], {})
         in_build = s["modeled"] or any(kind == "modeled" for kind, _ in s["stats"].values())
@@ -1103,6 +1103,7 @@ def analyse(data, lex_version=2):
             delivered = stat in claims_delivery_support and st == "missing" and not charged and not deployed
             if deployed:
                 st = "partial" if refused else dep["support_stats"][stat][0]
+                declared |= st == "modeled_declared"
             elif charged:  # #363: a charge or Rage stat of the support's stat set, read by the opt-in uptime score
                 # Only a support the hit model reads is in `Build.supports`; any other reaches the uptime score only as a declared
                 # `Scenario.supports` entry, which is not checked against the build: partial.
@@ -1166,7 +1167,7 @@ def analyse(data, lex_version=2):
         if (s["modeled"] or per and own_claims or dot_support.get(s["id"]) == "split") and all(p == "modeled" for p in per):
             status, reason = "modeled", ""
         else:
-            status = "partial" if set(per) & {"modeled", "modeled_declared", "partial"} else "missing"
+            status = "partial" if declared or "modeled" in per or "partial" in per else "missing"
             extra = sorted({p for p in per if p in SUPPORT_BUCKETS})
             reason = (s["reasons"] or ([f"stats counted apart: {', '.join(extra)}"] if extra else ["no stat the engine reads"]))[0]
         entities.append({"category": "supports", "entity": s["id"], "name": s["name"], "status": status, "reason": reason,

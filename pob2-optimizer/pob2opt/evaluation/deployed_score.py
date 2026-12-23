@@ -11,6 +11,7 @@ both, as the client's skill types say. Izaro's Prototype takes the trap skill wh
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from types import SimpleNamespace
@@ -179,8 +180,11 @@ def _score(scorer, build, enemy, scenario, socketed, charges=()):
     if hit:  # an enemy hit is worth its crits on average
         hit = tuple((t, v * (1 + enemy.hit.crit_chance / 100 * enemy.hit.crit_bonus / 100)) for t, v in hit)
     maximum = scorer.rules.monster_max_resist if scenario.hits_per_second else 75
+    # a grenade is an attack with the crossbow of the cannon: only its use by the cannon opens the weapon
+    opened = scorer.replay.deploying if "Grenade" in types else nullcontext
     try:
-        treq, _ = scorer.replay.resolve(scorer._request(first, enemy, dict(build.counts)))
+        with opened(child):
+            treq, _ = scorer.replay.resolve(scorer._request(first, enemy, dict(build.counts)))
         stats = raw + [(f"weapon:{weapon}", st, v) for st, v in implicit if st in neutral]
         plan = deployables.plan(snap, build.skill, level, row, treq.weapon_us, stats, own, build.speed_pct, weapon=weapon,
                                 counts=scenario.counts, socketed=inner, charges=charges)
@@ -194,7 +198,8 @@ def _score(scorer, build, enemy, scenario, socketed, charges=()):
     if plan.kind != "trap" and out["totems"] >= 1:  # a totem is up whenever its skill is used
         conditions = frozenset(conditions) | {deployables.TOTEM_CONDITION}
     rows = tuple(plan.rows) + deployables.standing_rows(plan, out, scenario) + tuple(build.extra_rows)
-    sc = scorer._score_one(replace(first, conditions=conditions, extra_rows=rows, recovery_pct=plan.child_recovery_pct), enemy)
+    with opened(child):
+        sc = scorer._score_one(replace(first, conditions=conditions, extra_rows=rows, recovery_pct=plan.child_recovery_pct), enemy)
     if sc.status != "scored":
         return _refused(["child " + child + ": " + r for r in sc.reasons], deployer=build.skill, kind=d["kind"], child=child)
     if plan.kind == "trap":

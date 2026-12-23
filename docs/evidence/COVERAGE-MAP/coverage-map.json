@@ -2359,9 +2359,9 @@
    "distinct_stats": 1035,
    "entities": {
     "coverage": 0.155414,
-    "missing": 381,
+    "missing": 407,
     "modeled": 122,
-    "partial": 282,
+    "partial": 256,
     "total": 785
    },
    "groups": {

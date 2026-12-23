@@ -604,6 +604,26 @@ def test_score_deployed_scores_the_socketed_skill_with_the_best_charges(snap):
         last = dps
 
 
+def test_only_the_cannon_opens_the_weapon_of_a_grenade(snap):
+    from pob2opt.combat.damage_replay import DamageReplay
+    from pob2opt.evaluation import deployed_score as ds
+    replay = DamageReplay.__new__(DamageReplay)
+    replay.deployed_skills = frozenset({"ChildPlayer"})
+    scorer, during = MetaScorer(with_meta(snap, taken=("Grenade", "Spell"))), []
+    tags = scorer.replay.skill_tags
+    scorer.replay.skill_tags = lambda skill: frozenset({"Attack", "Grenade"}) if skill == "Nade" else tags(skill)
+    scorer.replay.deploying = replay.deploying
+    score = scorer._score_one
+    scorer._score_one = lambda build, enemy: during.append(replay.deployed_skills) or score(build, enemy)
+    for skill in ("Nade", "Bolt"):
+        assert ds.score_deployed(scorer, meta_build(), None, None, dep.Socketed(skill, 1)).status == "scored"
+    assert during == [{"ChildPlayer", "Nade"}, {"ChildPlayer"}]
+    with pytest.raises(ValueError):
+        with replay.deploying("Nade"):
+            raise ValueError
+    assert replay.deployed_skills == {"ChildPlayer"}
+
+
 def test_score_deployed_refuses_a_missing_wrong_or_unknown_socketed_skill(snap):
     from pob2opt.evaluation import deployed_score as ds
     scorer = MetaScorer(with_meta(snap))

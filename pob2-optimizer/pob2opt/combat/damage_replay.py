@@ -1,4 +1,5 @@
 """Single connected base hits from validated client rows and timed actions."""
+from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
@@ -577,7 +578,17 @@ class DamageReplay:
         self.open_requirements = frozenset(names - _SIMPLE)
         self.open_weapon_classes = frozenset(classes & {"Crossbow", "Talisman", "TrapTool"})
         self._timed.deployed = frozenset(children)
-        self.deployed_skills = frozenset(children) | {s for s, t in self._tags.items() if "Grenade" in t and "Attack" in t}  # Mortar Cannon
+        self.deployed_skills = frozenset(children)
+
+    @contextmanager
+    def deploying(self, skill):
+        """While a totem uses this socketed skill, `enable_deployables` opens its weapon as for a child (#333). Alone the skill stays as it was."""
+        held = self.deployed_skills
+        self.deployed_skills = held | {skill}
+        try:
+            yield
+        finally:
+            self.deployed_skills = held
 
     def enable_mana(self):
         """Opt-in mana model (#280): Mind Over Matter's flags are read. Used by `ClientScorer(mana=True)`."""

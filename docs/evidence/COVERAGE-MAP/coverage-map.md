@@ -26,7 +26,7 @@ Discovered (modeled, non_scoring or server_side): 44.74%, 12916 of 28867 units. 
 | Category | Modeled | Partial | Missing | Total |
 |---|---|---|---|---|
 | skills | 3 | 407 | 309 | 719 |
-| supports | 122 | 282 | 381 | 785 |
+| supports | 122 | 256 | 407 | 785 |
 
 ## Groups
 

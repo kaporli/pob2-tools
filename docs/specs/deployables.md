@@ -42,6 +42,8 @@ snapshots and pinned digests are unchanged. `client_score.from_client(..., deplo
 * lifts the refusal of the deployer's weapon requirement and class (Crossbow, TrapTool; `Any Martial Weapon`), a trap tool's
   display-only implicit mod (`TrapImplicitDisplay...`, no stats) is skipped, and `TrapTool` gets weapon flags (`Trap`, two-handed,
   ranged);
+* opens the crossbow in the same way for a grenade while a Mortar Cannon uses it (`DamageReplay.deploying`). The same grenade as a main skill
+  is refused as before, with or without the opt-in;
 * lets the timed replay bind a child although its types say it is triggered (`Triggered`, `InbuiltTrigger`, `TriggersOtherSkill`,
   `TotemCastsAlone`).
 
@@ -49,8 +51,9 @@ Two small hooks: `HitRequest.extra_rows` (modifier rows judged with the characte
 
 ## Rules in the client executable
 
-Static analysis of build 27491293, RVAs, no code kept. The functions that read each stat named here: `docs/evidence/DEPLOYABLES/exe-stat-reads.json`
-(from the stat index of #374). "No reference found" there means that no code names the stat: such a stat follows its client text.
+Static analysis of build 27491293, RVAs, no code kept. The functions that read a stat: `python scripts/exe_stat_index.py stat <id>` (the index of #374);
+`docs/evidence/DEPLOYABLES/exe-stat-reads.json` holds them for the stats of the first version. "No reference found" means that no code names the
+stat: such a stat follows its client text. The searches behind each "no code" here are in `docs/evidence/DEPLOYABLES/README.md`.
 
 | Rule | Where |
 |---|---|
@@ -157,7 +160,8 @@ less than not placing the totem (`deployed["placed"]`).
 * The spacing of 0.2 s between the traps of one player holds here too: at most 5 per second.
 * More cooldown recovery can lower the rate, and this is the client's rule: a trap that needs 4.4 s to be armed again goes off with every second
   pulse, 5 s at the base interval of 2.5 s and 6.6 s at an interval of 2.2 s. It concerns the Lead and Heavy Trap (4 s to rearm).
-* The trap that a pulse sets off is still the character's own trap skill (0x23e2f80), so totem damage does not apply to it.
+* A pulse calls the trigger function of each trap itself (0x23e2f80 calls 0x1ed2320, as the other ways to set off a trap do). So the trap is
+  scored as the character's own skill, without totem damage. That is an engine choice: whether the trap takes anything else from the totem was not traced.
 * The other hazards the pulse sets off are not scored.
 
 ## Declared inputs and model choices (#135)
@@ -237,7 +241,9 @@ that nothing scores turns the totem stats partial again.
 Which gems the totems with a socketed skill score (`scripts/deployables_socketed_survey.py`, `docs/evidence/DEPLOYABLES/socketed.json`, level 10): Spell
 Totem 45 of 71 spells, Ancestral Warrior Totem 11 of 37 attacks, Mortar Cannon 7 of 8 grenades, the unused bow totem 23 of 58 attacks, Izaro's Prototype
 7 of 9 traps. Every gem left is refused by the score of the skill itself, in or out of a totem: curses and other spells without a hit, crossbow
-and spear attacks, skills that consume charges or have a cost or conversion the hit model does not read. No refusal comes from the totem.
+and spear attacks, skills that consume charges or have a cost or conversion the hit model does not read. Most refusals of
+Ancestral Warrior Totem (20 of 26) and the bow totem (21 of 35) are weapon requirements the hit model does not read; a totem opens a weapon for
+its own child and for the grenade of a Mortar Cannon only. No other refusal comes from a rule of the totem.
 
 * Modeled: the totem and ballista stats, and the deployers' own stats that change the default score. The 65 units that went partial in #394 are
   modeled again.

@@ -8,7 +8,8 @@ Kind: independently measured on the client files and executable (build 27491293)
 * `socketed.json`: every player skill the totems with a socketed skill admit, scored or refused, by whom and why (`scripts/deployables_socketed_survey.py`).
 * `claims.json`: every stat the model claims, scored with and without it (`scripts/check_deployables_claims.py`) on nine deployers, five of them
   with a socketed skill; the ones a stat cannot change are named with the client rule; and War Banner per enemy rarity.
-* `exe-stat-reads.json`: the functions of the executable that read each stat, from the stat index of #374.
+* `exe-stat-reads.json`: the functions of the executable that read each stat of the first version (#394), from the stat index of #374. The stats
+  added since are looked up with the command below; the functions are named in the rules table of the spec.
 * `trap-rearm.json`: the length of the rearm animation of every player trap model and of the model of traps with legs
   (`scripts/trap_rearm_animation.mjs`, needs the game files).
 * `mines.json`: the mine search of the snapshot.
@@ -30,6 +31,19 @@ python scripts/check_deployables_pob.py --install $game --tools $tools --pob-res
 python scripts/check_deployables_claims.py --install $game --tools $tools --json claims.json @pins --pin buffs=<h> --pin resources=<h>
 python scripts/deployables_socketed_survey.py --install $game --tools $tools --json socketed.json @pins
 ```
+
+## Searches behind "no code reads it"
+
+`python scripts/exe_stat_index.py stat <id>` (executable) and `python scripts/client_dump.py search <id>` (all tables and files), build 27491293:
+
+| Stat | Executable | Dump, apart from the row of the stat |
+|---|---|---|
+| `spell_totem_damage_+%_final_per_power_charge_consumed`, `spell_totem_maximum_life_+%_final_per_endurance_charge_consumed`, `spell_totem_totem_duration_+%_final_per_endurance_charge_consumed` | no reference found | constants of Spell Totem, character panel, description of the gem |
+| `totem_skill_gem_level_+` | no reference found | a gem tag, one soul core stat, description |
+| `alt_attack_container_main_hand_*` (17 stats) | no reference found | the ten damage stats and the crit chance of the weapon: `StatConvertAltAttackContainer` and descriptions only, no skill |
+| `totem_damage_+%_if_havent_summoned_totem_in_past_2_seconds` | read (0x26ae760, 0x27a3140) | description only: no mod, passive or skill gives it |
+
+"No reference found" is the reach of the index: a stat read through a table is not seen by it.
 
 ## Worked examples (level 10, normal enemy of level 50 unless said)
 
