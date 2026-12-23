@@ -28,11 +28,11 @@ deflects Attacks, and the engine does not guess which one hits. No kind: refused
 | Gains on block | amount x blocks per landing hit (`defence` also gives `blocks_per_s` and, per damage type, `blocked_share`) | stat texts |
 | Block chance per item Armour | increased block x whole hundreds of the Armour of the worn armour pieces and shield (local modifiers and quality included) | 0x263b4f0, 0x27f6410 |
 | Damage per block chance | added physical damage of the main hand, or of Quarterstaff skills: value x block percent. Gained as fire: `catalog/damage_conversion.py`, not here | 0x2673a60, 0x2674a50 |
-| Stunned or Frozen | no block. A blocked hit still Stuns, so the chance is the one before block | KeywordPopups Block |
+| Stunned or Frozen | no block, no active block, no roll, and none of their time costs. A blocked hit still Stuns, an avoided one does not | KeywordPopups Block |
 | Runic Ward maximum | (pieces + flat + share of Life + per 5 body armour rating) x increases x the rune's more | 0x264c310, 0x2b5b6d0 |
-| Runic Ward regeneration | (5 percent of the maximum + flat) x increases, doubled by its stat | 0x2657f80, 0x2658770, 0x2658940 |
+| Runic Ward regeneration | (5 percent of the maximum + flat) x increases, doubled by its stat. The function also adds `virtual_ward_recovery_rate_+%`, always 0: registered with no input and a function that returns 0 | 0x2657f80, 0x2658770, 0x2658940, 0xae670 |
 | Runic Ward cost | cost of a use / (1 + cost efficiency) | 0x27d38d0 |
-| Runic Ward | takes the hits that would be fatal, regenerates between them, and gets the recovery on block back | KeywordPopups Ward, `combat.ward` |
+| Runic Ward | takes the hits that would be fatal, regenerates between them, and gets the recovery on block back, at most the whole pool per block | KeywordPopups Ward, `combat.ward` |
 | Parried | 50 percent more Attack damage taken x magnitude, cannot evade Attacks | GameConstants, 0x281c690, buff `parried` |
 | Parried duration | (2 s + added) x (the increases every duration shares, at least -99, + Parry's own + per 10 Tribute) x the shared final multiplier (`effect_duration`) | 0x281c450, 0x281c1d0, 0x2731330 |
 | Player Heavy Stun | every active block builds it by the stopped damage x 0.65 over the stun threshold (Parry: 40 percent less threshold); evasion is an equal chance to avoid it; empties 50 percent a second after 2 s without; stunned 3 s: no block, deflection, evasion or damage | 0x2643be0, 0x27e0c50, 0x27ffd00, GameConstants, Character.ot, skill constants |
@@ -40,15 +40,29 @@ deflects Attacks, and the engine does not guess which one hits. No kind: refused
 | Dodge roll | avoids a Strike or a Projectile, every hit with its stat, none with Bulwark (30 percent less hit damage in the roll) | 0x27f9fc0, 0x2802410, KeywordPopups Bulwark |
 | Always hits | a skill part with `global_always_hit` uses hit chance 100 (both accuracy checks) | GrantedEffectStatSets |
 
+## Who meets a hit
+
+`block.hit_shares` and `block.attack_time` decide this once; every chance, rate and dps factor follows from them.
+
+* While Light Stunned or Frozen the player does nothing: evasion and deflection are left. The dps of that time is the community dps without
+  Parried, since `score_stun` and `score_elemental` count what it costs.
+* In a Heavy Stun nothing helps and nothing is dealt. The hits and active blocks inside one are counted one by one.
+* In the time left every n-th hit is due an active block and every m-th, another one, a roll. 1/n + 1/m above 1 is refused.
+* The hits left meet evasion, then block, then deflection. An avoided hit is not blocked. A hit rolled with Bulwark lands for less, so it is.
+* Active blocks and rolls follow each other, so their times add up. No time left to attack is refused. A roll in the time of Parried takes
+  attacks on a Parried enemy.
+
+`tests/unit/test_block_schedule.py` runs the fight hit by hit with a fixed seed: damage, blocks, rolls, dps and the Parried time agree.
+
 ## Model choices
 
 1. The kind of the enemy hit is declared, like the enemy's level.
-2. Parry is used on every n-th enemy hit with the n that gives the most dps, or never when none gives more. Every n that can be the best is
-   compared (`block.best_every` states the bound; a test compares with every n one by one). One Parry costs its action time (0.75 s) plus
-   `active_wait_s`; the debuff counts for at most the time left to attack. A skill that consumes Parried gets one use of it. A use that takes
-   longer than Parried lasts gets nothing from it: the hit comes at the end of the use. When a Parry stat makes another n the best, the dps
-   never falls, but fewer hits may be blocked or more time spent Heavy Stunned, so the hits survived can fall. That is the choice of n, not a
-   rule of the client: at the old n both numbers are at least what they were. `active_every` fixes n.
+2. Parry is used on every n-th enemy hit with the n that gives the most dps, or never when none gives more. Every n that can be the best is compared,
+   among the hits no roll meets (`block.best_every` states the bound; a test compares with every n one by one). One Parry costs its action time (0.75
+   s) plus `active_wait_s`; the debuff counts for at most the time left to attack. A skill that consumes Parried gets one use of it. A use that takes
+   longer than Parried lasts gets nothing from it: the hit comes at the end of the use. When a Parry stat makes another n the best, the dps never
+   falls, but fewer hits may be blocked or more time spent Heavy Stunned, so the hits survived can fall. That is the choice of n, not a rule of the
+   client: at the old n both numbers are at least what they were. `active_every` fixes n.
 3. Raise Shield costs dps and gives none, so it is only used when the scenario declares how often (`active_every`).
 4. Buckler, Targe or two one hand swords: Parry. Tower or Crest shield: Raise Shield. The client states this link in KeywordPopups only.
    Off hand daggers and two hand swords whose base has the granting stat: their own Parry. Redirection is declared (`active_skill`).
@@ -62,11 +76,12 @@ deflects Attacks, and the engine does not guess which one hits. No kind: refused
 
 9. Light Stun: the chance and length `score_stun` gives (`crowd_control.suffered`). The enemy hits at an even pace, so only a Stun that lasts
    longer than the time between two hits stops a block. The dps a Light Stun costs is in `score_stun`, not here.
-   Freeze: the share of time `score` found with the elemental states on, or the declared `frozen_share`. One pass: the blocks do not lower it.
+   Freeze: the share of time `score` found with the elemental states on, or the declared `frozen_share`. One pass: blocks and
+   rolls do not lower it.
 10. The own hit of an active block needs a declared gem level (`active_level`) and an enemy hit that is a Strike (else the enemy is out of
     reach). It counts when the n of choice 2 is chosen. Flat added Attack damage and the build's supports are not joined: a floor.
-11. A dodge roll is only used when declared (`roll_every`). It costs the time its lock lasts, shortened by roll speed and by movement speed
-    without a condition.
+11. A dodge roll is only used when declared (`roll_every`). It costs the time its lock lasts, added to the time of the active blocks and
+    shortened by roll speed and by movement speed without a condition.
 12. `score_on_block` runs one pass: the charges and conditions of a block do not change the block chance back.
     * Blocks, active blocks and parries are the events `block`, `active_block` and `parry` of `score_uptime`; declaring them too is refused.
     * The dps is the uptime weighted dps times what `score_block` makes of the community dps.
@@ -95,8 +110,13 @@ timeline of `score` again (`combat/sustain.py`) with the block, deflection and e
 ## Not modelled
 
 * Block recovery: its text names an effect and the client gives no rule (evidence README), so it stays open.
-* On block, waiting for the model that owns the effect: Intimidate (#393), Enfeeble and Critical Weakness (#411), Chill (#400), Poison and
-  Corrupted Blood (#396), block of minions (#389). `score_on_block(...).rates` gives them the events per second.
+* Other effects on block. `score_on_block(...).rates` gives the events per second.
+  * Intimidate: read by `score_debuffs`, with the blocks of this score when `debuffs.Scenario.block` holds a block scenario.
+  * Enfeeble: the client states no level for the curse (`curses-warcries.md`).
+  * Critical Weakness on Parry: `mark_score` and `standing_buffs_score` read the state from their own sources only. Open.
+  * Chill on attackers and Chill on nearby enemies: no magnitude in the text and no reader. Open.
+  * Poison and Corrupted Blood: no model reads the two stats. Open.
+  * Block chance of minions and their recovery on block: `score_minions` has no block. Open.
 * Physical damage reflected on block: no client statement whether the enemy's Armour lowers it. Culling, ground effects, movement speed on
   block, Fortified, Magic Barrier, and Guard.
 * Ward: the regeneration per Ward lost recently, recovery from mana regeneration, overflow, and the added costs of supports.

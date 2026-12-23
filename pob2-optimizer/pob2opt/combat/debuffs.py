@@ -51,11 +51,13 @@ def num(x):
 @dataclass(frozen=True)
 class Scenario:
     """What the build and the client do not state. rarity: normal, magic, rare or unique (None: the build's). stats: extra (source, stat id,
-    value) rows. conditions: "boosted" (the skill is a Boosted Skill), "enemy_in_presence" (the enemy stands in the player's Presence)."""
+    value) rows. conditions: "boosted" (the skill is a Boosted Skill), "enemy_in_presence" (the enemy stands in the player's Presence).
+    block: a `combat.block.Scenario`: blocks happen at the rate `score_block` finds with it (needs its snapshots), not at the community rate."""
 
     rarity: str | None = None
     stats: tuple = ()
     conditions: frozenset = frozenset()
+    block: object = None
 
     def __post_init__(self):
         if self.rarity is not None and self.rarity not in RARITIES:
@@ -559,7 +561,7 @@ PARTIAL = {
     "physical_damage_taken_+%_while_moving": "read by the defence model only when the build declares 'while moving'",
     "physical_damage_taken_+%_per_rage": "read by the defence model only with a declared Rage count",
 }
-PARTIAL.update({s: "needs the player's block chance, which only the opt-in defence stats give" for s, (role, _) in VOCAB.items()
+PARTIAL.update({s: "needs the player's block chance: the opt-in defence stats or a block scenario (`score_block`)" for s, (role, _) in VOCAB.items()
                 if role.startswith("intimidate_block")})
 PARTIAL.update({s: "damage taken needs two opt-ins (round3 and defence_stats), and from_client cannot build a scorer with both (#378 notes)" for s in DAMAGE_TAKEN})
 PARTIAL.update({s: {"attack": "scoped to one skill kind: attacks", "spell": "scoped to one skill kind: spells",

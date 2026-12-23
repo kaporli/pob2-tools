@@ -43,6 +43,8 @@ model.
   the text lookup 0x28386d0.
 * Damage of a shield: `WieldableClasses` has no damage for a shield class, `ShieldTypes` holds the block only, and the off hand functions
   (0x26787e0, 0x26799a0) add physical damage per 5 of the shield's rating. The own hit is that damage alone.
+* `virtual_ward_recovery_rate_+%` (index 24992), which the Ward regeneration adds: registered at 0xae670 with no input and the function
+  0x12f4b0, which returns 0. It is 0 for every build.
 * A second block while a recovery over seconds "when you Block" runs: searched the two stats that start one (indexes 28961 and 2317, "no reference
   found") and `BuffDefinitions` (`aegis_aurora_recovering_es` has merge mode 2; the names of the modes are not in the client). The client does
   not settle whether it starts again or adds up. The engine starts it again.
@@ -102,7 +104,7 @@ monster hitting every 0.7 s. "Hits" is the number of enemy hits survived, "cover
 | Buckler, passives, Strike or Projectile, also when it never parries | 7.92 to 7.92 | 1.01 to 1.25 | 3 to 9 of 17 |
 | The same, Spell (not blockable) | 7.92 to 7.92 | 1.01 to 1.01 | 3 to 3 of 17 |
 | Tower shield, Strike | 7.92 to 7.92 | 1.01 to 1.31 | 3 to 9 of 17 |
-| Tower shield raised on every 4th hit | 7.92 to 4.66 | 1.01 to 1.43 | 3 to 10 of 17 |
+| Tower shield raised on every 4th hit | 7.92 to 4.66 | 1.01 to 1.42 | 3 to 10 of 17 |
 | Buckler, evasion body armour and Runic Ward boots | 7.92 to 7.92 | 1.10 to 1.50 | 3 to 12 of 17 |
 | Buckler with a local block modifier | 7.92 to 7.92 | 1.01 to 1.31 | 0 to all |
 | A skill that always hits | 19.79 to 23.82 | 1.01 to 1.26 | all |

@@ -85,9 +85,12 @@ def test_penetration_is_read_by_the_conversion_model_only():
 def test_parries_are_an_event_and_give_the_parried_share():
     got = score(("parried_magnitude_+%", 100), *SURE, base=tb.BUCKLER, sup=("SupParried",))
     act = got.block.active
-    assert got.rates["parry"] == got.rates["active_block"] == pytest.approx(HITS / act["every"] * (1 - act["downtime"]))
+    unable = got.block.defence["shares"]["unable"]                                      # Light Stunned: no Parry, and attacks without the debuff
+    assert 0 < unable < 1 and act["downtime"] == 0
+    assert got.rates["parry"] == got.rates["active_block"] == pytest.approx(HITS / act["every"] * (1 - unable))
     free = act["gap_s"] - act["cost_s"]
-    assert got.effects["parried_share"] == pytest.approx(min(2.0, free) / free)
+    able = (1 - unable) * free / act["gap_s"]
+    assert got.effects["parried_share"] == pytest.approx(min(2.0, free) / free * able / (able + unable))
     assert {c["condition"]: c["uptime"] for c in got.uptime.conditions}["if you've successfully parried recently"] > 0
     # what score_block makes of the debuff counts once: the condition is the only other gain
     alone = score(("parried_magnitude_+%", 100), *SURE, base=tb.BUCKLER)
@@ -99,6 +102,9 @@ def test_the_share_of_attacks_on_a_parried_enemy():
     assert on_block.parried_share(act, 2.0, 0.5, False) == pytest.approx(2 / 2.25)
     assert on_block.parried_share(act, 9.0, 0.5, False) == 1
     assert on_block.parried_share(act, 2.0, 0.5, True) == pytest.approx(0.5 / 2.25)
+    rolling = {**act, "roll_s": 0.45, "parried_s": 1.7, "attack_share": 0.5}
+    assert on_block.parried_share(rolling, 2.0, 0.5, False) == pytest.approx(1.7 / 1.8 / 2)
+    assert on_block.parried_share(rolling, 2.0, 0.5, True) == pytest.approx(0.5 / 1.8 / 2)
     assert on_block.parried_share(act, 0, 0.5, True) == 0 and on_block.parried_share({}, 2.0, 0.5, False) == 0
 
 
@@ -140,7 +146,9 @@ def test_the_next_attack_after_a_parry():
          "keywords_required": (), "requires": ()},))
     alone = float(bow.score(b, profile()).dps / got.block.community.dps)
     attacks = (3 / HITS - 0.75) * float(got.block.community.rate)
-    assert alone > 1.2 and got.effects[ranged] == pytest.approx(1 + (alone - 1) / attacks)
+    unable = got.block.defence["shares"]["unable"]
+    able = (1 - unable) * (1 - 0.75 * HITS / 3)
+    assert alone > 1.2 and got.effects[ranged] == pytest.approx(1 + (alone - 1) / attacks * able / (able + unable))
     fist = scorer("Melee")
     assert score((melee, 40), *SURE, base=tb.BUCKLER, active_every=3, hit_kind="projectile", sc=fist).effects[melee] > 1
     for pairs, kw in (((melee, 40), {"sc": bow}), ((ranged, 40), {}), ((ranged, 40), {"hit_kind": "projectile", "sc": bow}),

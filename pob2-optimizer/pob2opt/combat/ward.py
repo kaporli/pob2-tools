@@ -5,8 +5,9 @@ Client sources (docs/specs/condition-derivations.md, model choices 37 to 39):
   regenerates at a default rate of 5% per second". LowWard: "You are on Low Runic Ward if you have 35% of your maximum Runic Ward or less"
   (both parsed into `catalog.condition_keywords` /3).
 * ArmourTypes.Ward: the Ward of an armour base (`catalog.armour_bases`).
-* Stats read: READ below. The maximum is 0x264c310, the regeneration 0x2657f80 with 0x2658770 and 0x2658940, the cost 0x27d38d0, the Ward of
-  an item per level 0x2b5b6d0.
+* Stats read: READ below. The maximum is 0x264c310, the regeneration 0x2657f80 with 0x2658770 and 0x2658940 (it also adds
+  `virtual_ward_recovery_rate_+%`, always 0: the client registers it with no input and a function that returns 0, 0xae670), the cost
+  0x27d38d0, the Ward of an item per level 0x2b5b6d0.
 * CostTypes Ward, WardPercent, WardPerMinute: what the main skill spends (`catalog.skill_costs`).
 
 The pool is not part of the survival model: Ward does not change Life, Energy Shield or the time to death, so default scores stay.

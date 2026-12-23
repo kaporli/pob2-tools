@@ -27,61 +27,68 @@
    "after": 2.298333425959858,
    "before": 2.08918042916,
    "consumed": true,
-   "digest": "57de54be972b539349a248d4d8cfa87b63a0215ec13d2c24960bb482951a4434",
+   "digest": "5c7e753cb34e23e2ec233f8ca9d9adfd8140efca4ffcba14fad93870495896f5",
    "mod": "GainArmourIfBlockedRecentlyUnique__1"
   },
   "attack_speed_+%_if_have_blocked_recently": {
    "after": 9.774132902435168,
    "before": 7.915575652166088,
    "consumed": true,
-   "digest": "721fa623b8a1354de809fa9777c39fc45550a0adb880fc94373cc51810422df1",
+   "digest": "1e7cb0188e6ba16ca68c85e76550672ad6303ef2ba40e803e6fb66c1b6363f7a",
    "mod": "UniqueDomhanWarrior4"
   },
   "block_chance_+X%_per_100_base_armour_on_armours": {
    "after": 1.51389886171,
    "before": 1.49227173512,
    "consumed": true,
-   "digest": "4047a70a281c71e303226367244805a7e2c816bb5869a09f0482193bb5aa32ba",
+   "digest": "0c9ade7ebad6b0d9418cc766098018e99e17f77c11105bd0602a65193cdc7673",
    "mod": "UniqueBlockChanceFromArmourOnEquipment1"
   },
   "critical_chance_luck_against_parry_debuffed_enemies": {
    "after": 4.9814775646474,
    "before": 4.79627329192763,
    "consumed": true,
-   "digest": "1cf2f0a297a82ad19c9640585287c1370f08eff0fea8833d3bc8533606417af2",
+   "digest": "6b4acefb4b15be39d281f5e2f2a909055f136c404ed09a86dc189868c72568a7",
    "mod": null
   },
   "fire_penetration_%_if_you_have_blocked_recently": {
    "after": 198.49307409290188,
    "before": 156.6001556729226,
    "consumed": true,
-   "digest": "ceaee2244577f0ad56d89106c46485bcd77b80525856c656c00eaf5de7a09e1d",
+   "digest": "be14fb36245aab3af0c24f1efc7e630aa8a400b72eb8f6cefcfc2fad240f6305",
    "mod": "FirePenetrationIfBlockedRecentlyUnique__1"
   },
   "main_hand_attacks_with_this_weapon_minimum_added_physical_damage_per_1%_block_chance": {
    "after": 382.69450615081087,
    "before": 7.915575652166088,
    "consumed": true,
-   "digest": "7cff633182738f69b45c2224a87fdef97b5a0f0a4371d2abcd3022e9185efb1a",
+   "digest": "4956ebcba50cb0842a791a8888bcb43d55067d67461258b539e1e0f668ce3576",
    "mod": "UniqueAddedPhysicalDamagePerGlobalBlockChance1"
   },
   "minimum_added_fire_damage_if_blocked_recently": {
    "after": 305.2847356938491,
    "before": 7.915575652166088,
    "consumed": true,
-   "digest": "3a55e79fcb7173ba4bad600cf10c51f93e23f8d5b55f5e7abd23e27640f4bb41",
+   "digest": "24b6712904baeb64a18f0d487bec136f29a996982283aa8649ed7d7080a74ded",
    "mod": "AddedFireDamageIfBlockedRecentlyEssence1"
   },
   "own hit Buckler": {
    "active": {
     "action": "ParryPlayer",
+    "attack_share": 1.0,
     "cost_s": 0.75,
     "downtime": 0.535714285714,
     "every": 2,
     "gap_s": 1.4,
+    "in_stun": [
+     0.5,
+     0.5
+    ],
     "multiplier": 2.62899055158,
     "own_damage": 57.6049500657,
+    "parried_s": 0.65,
     "per_block_pct": 162.00925166,
+    "roll_s": 0.0,
     "seconds_to_heavy_stun": 2.6
    },
    "base": 192,
@@ -90,13 +97,20 @@
   "own hit Targe": {
    "active": {
     "action": "ParryPlayer",
+    "attack_share": 1.0,
     "cost_s": 0.75,
     "downtime": 0.47619047619,
     "every": 3,
     "gap_s": 2.1,
+    "in_stun": [
+     0.44444444444444436,
+     0.33333333333333326
+    ],
     "multiplier": 3.90026082435,
     "own_damage": 104.543204727,
+    "parried_s": 1.35,
     "per_block_pct": 158.859071767,
+    "roll_s": 0.0,
     "seconds_to_heavy_stun": 3.3
    },
    "base": 277,
@@ -105,13 +119,20 @@
   "own hit TowerShield": {
    "active": {
     "action": "ShieldBlockPlayer",
+    "attack_share": 1.0,
     "cost_s": 0.55,
     "downtime": 0.357142857143,
     "every": 3,
     "gap_s": 2.1,
+    "in_stun": [
+     0.3333333333333333,
+     0.25
+    ],
     "multiplier": 5.67376477424,
     "own_damage": 134.440497796,
+    "parried_s": 1.55,
     "per_block_pct": 95.6357672838,
+    "roll_s": 0.0,
     "seconds_to_heavy_stun": 5.4
    },
    "base": 264,
@@ -126,7 +147,7 @@
    "after": 5.776844720499501,
    "before": 4.79627329192763,
    "consumed": true,
-   "digest": "2243556b6ed766ed66bfd436a6e5fc534661f0f40fd779614d1199dcc023eb03",
+   "digest": "bcacbad3a71c592f5a4a5b78e2fbed340ecc02dab36988abb5e3e2db88c5d007",
    "mod": null
   }
  }

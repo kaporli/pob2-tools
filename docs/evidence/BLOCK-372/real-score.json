@@ -83,6 +83,7 @@
     "deflect": {
      "chance": 0,
      "effective": 0,
+     "met": 0.0,
      "prevented": 40.0,
      "rating": 0
     },
@@ -96,9 +97,17 @@
     },
     "hit_kind": "strike",
     "hits_while_stunned": 0.0,
-    "passive_block": 0.2
+    "passive_block": 0.2,
+    "shares": {
+     "active": 0.0,
+     "avoided": 0.0,
+     "heavy": 0.0,
+     "passive": 1.0,
+     "rolled": 0.0,
+     "unable": 0.0
+    }
    },
-   "digest": "f3195c5f5d0ba701a3728885d8605ad0dc8ff7cce676e6aeb80dc8acb1040bc6",
+   "digest": "0e1795de766d31fcc92faebd153c219ee99955c39e1ebf9fb3abe3639e2e7986",
    "dps": "238238841743/10000000000",
    "dps_without": "222485711987/11243262500",
    "hit_pct": 84,
@@ -170,6 +179,7 @@
     "deflect": {
      "chance": 0,
      "effective": 0,
+     "met": 0.0,
      "prevented": 40.0,
      "rating": 0
     },
@@ -183,9 +193,17 @@
     },
     "hit_kind": "strike",
     "hits_while_stunned": 0.0,
-    "passive_block": 0.23
+    "passive_block": 0.23,
+    "shares": {
+     "active": 0.0,
+     "avoided": 0.0,
+     "heavy": 0.0,
+     "passive": 1.0,
+     "rolled": 0.0,
+     "unable": 0.0
+    }
    },
-   "digest": "96034e0c9b14d38f3e031aa3dda0646f6eb7159e3678c3c24617e5f3f24204cf",
+   "digest": "992a943fd54e834ca2028ea77ca57eab21fe7401f88283a0d3ca148369606f77",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -294,6 +312,7 @@
     "deflect": {
      "chance": 0,
      "effective": 0,
+     "met": 0.0,
      "prevented": 43.0,
      "rating": 0
     },
@@ -307,9 +326,17 @@
     },
     "hit_kind": "strike",
     "hits_while_stunned": 0.0,
-    "passive_block": 0.22
+    "passive_block": 0.22,
+    "shares": {
+     "active": 0.0,
+     "avoided": 0.0,
+     "heavy": 0.0,
+     "passive": 1.0,
+     "rolled": 0.0,
+     "unable": 0.0
+    }
    },
-   "digest": "bfad2401fc9bd2a8015a7c70b82472c8d8aeec7b00e140f6a4bdda9427b8d038",
+   "digest": "5a6a83a1458dca64a3940da505307c27a7ea440a22b586eece5f17464bed7610",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -420,6 +447,7 @@
     "deflect": {
      "chance": 0,
      "effective": 0,
+     "met": 0.0,
      "prevented": 40.0,
      "rating": 0
     },
@@ -433,9 +461,17 @@
     },
     "hit_kind": "strike",
     "hits_while_stunned": 0.0,
-    "passive_block": 0.2
+    "passive_block": 0.2,
+    "shares": {
+     "active": 0.0,
+     "avoided": 0.0,
+     "heavy": 0.0,
+     "passive": 1.0,
+     "rolled": 0.0,
+     "unable": 0.0
+    }
    },
-   "digest": "1f09463aff73668781aec80e6351727eac40a41b4764af073d73ac4b6a62357a",
+   "digest": "f1c6e22ccb92df0bc7c9c3bdbdd6fa0b043544903e3519e110b6a07cd60e6ad9",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -537,6 +573,7 @@
     "deflect": {
      "chance": 0,
      "effective": 0,
+     "met": 0.0,
      "prevented": 43.0,
      "rating": 0
     },
@@ -550,9 +587,17 @@
     },
     "hit_kind": "projectile",
     "hits_while_stunned": 0.0,
-    "passive_block": 0.22
+    "passive_block": 0.22,
+    "shares": {
+     "active": 0.0,
+     "avoided": 0.0,
+     "heavy": 0.0,
+     "passive": 1.0,
+     "rolled": 0.0,
+     "unable": 0.0
+    }
    },
-   "digest": "a0fb6afbb5647b46af4eefe531e6a83037267818db886df2ea248dc44a2cc855",
+   "digest": "b38f615737e6d1982b39b17d28af5e3f10165cc63a4fa8c2dacc2b088e9d7f07",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -671,9 +716,17 @@
     },
     "hit_kind": "spell",
     "hits_while_stunned": 0.0,
-    "passive_block": 0.0
+    "passive_block": 0.0,
+    "shares": {
+     "active": 0.0,
+     "avoided": 0.0,
+     "heavy": 0.0,
+     "passive": 1.0,
+     "rolled": 0.0,
+     "unable": 0.0
+    }
    },
-   "digest": "e1611874bc79168bd1d2bccbd3c474b5650885bcb201fb0348f4f46ca5c55bb2",
+   "digest": "b6096b919c6496e142dea81e7bad00609260f99d1625dbbc5e35eb8eb925e91a",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -783,6 +836,7 @@
     "deflect": {
      "chance": 0,
      "effective": 0,
+     "met": 0.0,
      "prevented": 43.0,
      "rating": 0
     },
@@ -796,9 +850,17 @@
     },
     "hit_kind": "strike",
     "hits_while_stunned": 0.0,
-    "passive_block": 0.22
+    "passive_block": 0.22,
+    "shares": {
+     "active": 0.0,
+     "avoided": 0.0,
+     "heavy": 0.0,
+     "passive": 1.0,
+     "rolled": 0.0,
+     "unable": 0.0
+    }
    },
-   "digest": "bfad2401fc9bd2a8015a7c70b82472c8d8aeec7b00e140f6a4bdda9427b8d038",
+   "digest": "5a6a83a1458dca64a3940da505307c27a7ea440a22b586eece5f17464bed7610",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -965,6 +1027,7 @@
     "deflect": {
      "chance": 0,
      "effective": 0,
+     "met": 0.0,
      "prevented": 43.0,
      "rating": 29
     },
@@ -978,9 +1041,17 @@
     },
     "hit_kind": "projectile",
     "hits_while_stunned": 0.0,
-    "passive_block": 0.22
+    "passive_block": 0.22,
+    "shares": {
+     "active": 0.0,
+     "avoided": 0.0,
+     "heavy": 0.0,
+     "passive": 1.0,
+     "rolled": 0.0,
+     "unable": 0.0
+    }
    },
-   "digest": "0c370669861cf23006f40d5809ec210310aec48e3dc707a10d77ca65ec4fb771",
+   "digest": "665f457f5617f0d2d028d0dc2e3dfe1b48002632d51272b18f0439a4d2c1aa85",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -1166,6 +1237,7 @@
     "deflect": {
      "chance": 0,
      "effective": 0,
+     "met": 0.0,
      "prevented": 43.0,
      "rating": 29
     },
@@ -1179,9 +1251,17 @@
     },
     "hit_kind": "strike",
     "hits_while_stunned": 0.0,
-    "passive_block": 0.22
+    "passive_block": 0.22,
+    "shares": {
+     "active": 0.0,
+     "avoided": 0.0,
+     "heavy": 0.0,
+     "passive": 1.0,
+     "rolled": 0.0,
+     "unable": 0.0
+    }
    },
-   "digest": "1e2803dda3b5028a29ada2c3186bb4565056d6678dca2b56938c90ab9bae963a",
+   "digest": "aff5d29641744b5e09cdd90e96b2fe9b6c4c87ab4e552315b52bedb3a048c730",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -1275,12 +1355,19 @@
   "tower_raised": {
    "active": {
     "action": "ShieldBlockPlayer",
+    "attack_share": 1.0,
     "cost_s": 0.55,
     "downtime": 0.267857142857,
     "every": 4,
     "gap_s": 2.8,
+    "in_stun": [
+     0.25,
+     0.25
+    ],
     "multiplier": 0.588329081633,
+    "parried_s": 2.25,
     "per_block_pct": 99.2185622394,
+    "roll_s": 0.0,
     "seconds_to_heavy_stun": 8.2
    },
    "community_digest": "f4c92ea4c0a821f66b07660af13a614948eb92e40fd2781712fe2327da8cb9f8",
@@ -1330,7 +1417,7 @@
    "coverage": "10/17",
    "coverage_before": "3/17",
    "defence": {
-    "active_share": 0.183035714286,
+    "active_share": 0.1875,
     "always_hits": false,
     "block": {
      "chance": 27,
@@ -1347,23 +1434,24 @@
      "lightning": 0.85,
      "physical": 0.85
     },
-    "blocks_per_landing": 0.344532183912,
-    "blocks_per_s": 0.492188466521,
+    "blocks_per_landing": 0.339375039813,
+    "blocks_per_s": 0.48482120722,
     "damage_kept": {
-     "chaos": 0.707147780393,
-     "cold": 0.707147780393,
-     "fire": 0.707147780393,
-     "lightning": 0.707147780393,
-     "physical": 0.707147780393
+     "chaos": 0.711531216159,
+     "cold": 0.711531216159,
+     "fire": 0.711531216159,
+     "lightning": 0.711531216159,
+     "physical": 0.711531216159
     },
     "deflect": {
      "chance": 0,
      "effective": 0,
+     "met": 0.0,
      "prevented": 43.0,
      "rating": 0
     },
     "dodge_roll": null,
-    "evade": 7.46948122209e-05,
+    "evade": 5.73874776819e-05,
     "frozen_share": null,
     "gain_per_block": {
      "energy_shield": 0.0,
@@ -1372,9 +1460,17 @@
     },
     "hit_kind": "strike",
     "hits_while_stunned": 0.0,
-    "passive_block": 0.197678571429
+    "passive_block": 0.186923076923,
+    "shares": {
+     "active": 0.1875,
+     "avoided": 0.0,
+     "heavy": 0.25,
+     "passive": 0.5625,
+     "rolled": 0.0,
+     "unable": 0.0
+    }
    },
-   "digest": "c2050ddb510d8e3396cfd757fc531830c1a19b845166b63f0038d3a3084e3a71",
+   "digest": "8560d2f3a81461f261ab1a9ec21c90e7727baf3f86eb9f557e212a56ab7f80fb",
    "dps": "116424083851/25000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -1438,11 +1534,11 @@
    "skill": "Melee1HMacePlayer",
    "status": "scored",
    "survival": {
-    "ehp": 1115.03213754,
-    "hits": 1.43306592947,
+    "ehp": 1108.13743475,
+    "hits": 1.42420486259,
     "survives": false,
-    "time_to_death": 1.00314686813,
-    "total_hits": 1.43306695447,
+    "time_to_death": 0.996943998037,
+    "total_hits": 1.42420571148,
     "window_s": 10.0
    },
    "ward": null
@@ -1522,6 +1618,7 @@
     "deflect": {
      "chance": 0,
      "effective": 0,
+     "met": 0.0,
      "prevented": 43.0,
      "rating": 0
     },
@@ -1535,9 +1632,17 @@
     },
     "hit_kind": "strike",
     "hits_while_stunned": 0.0,
-    "passive_block": 0.27
+    "passive_block": 0.27,
+    "shares": {
+     "active": 0.0,
+     "avoided": 0.0,
+     "heavy": 0.0,
+     "passive": 1.0,
+     "rolled": 0.0,
+     "unable": 0.0
+    }
    },
-   "digest": "2615bcf391d5e7ce86d790a450e44b845bb9911561d09edf22057fd520bd3ba9",
+   "digest": "a6b09fd8fa91b897a36c9f4e2ea77162fa863e4dda23d2a086673f388fd0f255",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,

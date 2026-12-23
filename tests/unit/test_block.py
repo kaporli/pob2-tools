@@ -375,12 +375,12 @@ def test_dodge_rolls_avoid_hits_and_cost_time():
     def dodge(*pairs, kind="strike", every=4):
         return model.dodge(rows(*pairs), kind, every, 2.0, roll)       # a roll every 2 s
     got = dodge()
-    assert (got["share"], got["kept"]) == (0.25, 0) and got["multiplier"] == pytest.approx(1 - 0.35 / 2)
+    assert (got["every"], got["kept"], got["speed"], got["cost_s"]) == (4, 0, 1.0, 0.35)
     assert dodge((model.ROLL_SPEED, 44))["cost_s"] == pytest.approx(0.35 / 1.2)
     assert dodge(kind="spell")["kept"] == 1 and dodge((model.DODGE_ALL, 1), kind="spell")["kept"] == 0
     held = dodge((model.BULWARK, 1), (model.DODGE_ALL, 1))
     assert held["kept"] == pytest.approx(0.7) and held["used"] == {model.BULWARK}
-    assert dodge((model.ROLL_SLOWS, 2))["multiplier"] == pytest.approx((1 - 0.35 / 2) * (1 - 0.02 * 10))
+    assert dodge((model.ROLL_SLOWS, 2))["speed"] == pytest.approx(1 - 0.02 * 10)
     with pytest.raises(ValueError):
         dodge(every=1, kind="strike", *[(model.ROLL_SPEED, -60)])
     sc = scorer()

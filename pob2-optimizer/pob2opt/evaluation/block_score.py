@@ -248,8 +248,16 @@ def score_block(scorer, build, enemy, scenario=None):
 
     def threshold(extra):
         return stunning(extra)["threshold"]
-    # A blocked hit still Stuns, and a Stunned or Frozen player cannot block (KeywordPopups Block).
-    lands = 1 - float(landing.evade_chance) / 100
+    roll = None
+    if scenario.roll_every:
+        if scorer.movement is None:
+            return refused("block: a dodge roll needs the movement snapshot")
+        try:
+            roll = block.dodge(raw, kind, scenario.roll_every, float(hit.hit_rate), scorer.movement["dodge_roll"], moving(scorer, build, raw, totals))
+        except ValueError as exc:
+            return refused("block: " + str(exc))
+    # A blocked hit still Stuns, an avoided one does not. A Stunned or Frozen player cannot act or block (KeywordPopups Block).
+    lands = (1 - float(landing.evade_chance) / 100) * (1 - 1 / roll["every"] if roll and not roll["kept"] else 1)
     stunned = block.hits_while_stunned(lands * float(light["chance_per_hit"]), float(light["duration_s"]), float(hit.hit_rate))
     frozen = scenario.frozen_share
     if frozen is None and scorer.elemental is not None:
@@ -278,28 +286,9 @@ def score_block(scorer, build, enemy, scenario=None):
             natural_evade=natural, evade_luck=luck, accuracy=hit.accuracy, crit_chance=hit.crit_chance, crit_bonus=hit.crit_bonus,
             hits_per_s=float(hit.hit_rate), ward_pool=ward_pool, player_stun=player, threshold=threshold, attack=attack,
             sure=1.0 if always else sure, use_s=1 / rate, once=skill in snap["skills"]["consume_parried_on_hit"],
-            counts=counts, item_armour=item_armour, own_s=own_damage / base_dps if own_damage and base_dps else 0.0, off_share=off_share)
+            counts=counts, item_armour=item_armour, own_s=own_damage / base_dps if own_damage and base_dps else 0.0, off_share=off_share, roll=roll)
     except ValueError as exc:
         return refused("block: " + str(exc))
-
-    roll, pace = None, got["pace"]
-    if scenario.roll_every:
-        if scorer.movement is None:
-            return refused("block: a dodge roll needs the movement snapshot")
-        try:
-            roll = block.dodge(raw, kind, scenario.roll_every, float(hit.hit_rate), scorer.movement["dodge_roll"], moving(scorer, build, raw, totals))
-            if roll["share"] + got["active_share"] > 1 + 1e-9:
-                raise ValueError("more dodge rolls and active blocks than enemy hits")
-        except ValueError as exc:
-            return refused("block: " + str(exc))
-        met = 1 - roll["share"] * (1 - roll["kept"])
-        got["factors"] = {t: f * met for t, f in got["factors"].items()}
-        if not roll["kept"]:                                  # an avoided hit is not blocked either
-            got["blocks_per_landing"] *= met
-            got["blocks_per_s"] *= met
-        got["multiplier"] *= roll["multiplier"]
-        pace *= roll["multiplier"]
-        got["consumed"] = list(got["consumed"]) + [tuple(r) for r in raw if r[1] in roll["used"]]
 
     # What the hit meets becomes damage taken multipliers; the block itself only carries the gains on block.
     taken = dict(getattr(pools, "taken", ()))
@@ -329,13 +318,13 @@ def score_block(scorer, build, enemy, scenario=None):
                     "survives": not s.dies_before}
         again = _again(build, seen)
         if again is not None:                                 # the build's own recovery timeline, with what the hits meet here
-            slow = Fraction(str(round(pace, 9)))
+            slow = Fraction(str(round(got["pace"], 9)))
             if slow != 1:                                     # the skill's uses the active blocks and rolls leave, for what it leeches and pays
                 paced = {"pace": slow}
                 scorer._score(build, enemy, paced)
                 again = _again(build, paced) or again
-            chance = got["deflect"]["effective"] / 100 * (1 - got["active"].get("downtime", 0.0)) if got["deflect"] else 0.0
-            met = sustain.Met(blocks, got["blocked_share"], (chance, got["deflect"]["prevented"] / 100 if got["deflect"] else 0.0), pools, hit,
+            deflect = (got["deflect"]["met"], got["deflect"]["prevented"] / 100) if got["deflect"] else (0.0, 0.0)
+            met = sustain.Met(blocks, got["blocked_share"], deflect, pools, hit,
                               got["blocks_per_s"], float(int(extra)))
             fight = window.aligned(pools2, hit2, rules, enemy.window_s, s.time_to_death, met.reserve)
             tl, recovery = again(pools2, hit2, rules, fight, met)
@@ -359,8 +348,8 @@ def score_block(scorer, build, enemy, scenario=None):
     cov, moved = scorer._coverage_with_ailments(community, consumed, block.ROW_NAMES)
     defence = {"hit_kind": kind, "blockable": scenario.blockable, "block": got["block"], "deflect": got["deflect"], "evade": got["evade"],
                "passive_block": got["passive_block"], "hits_while_stunned": stunned, "frozen_share": frozen,
-               "dodge_roll": None if roll is None else {k: v for k, v in roll.items() if k != "used"},
-               "active_share": got["active_share"], "blocks_per_landing": blocks,
+               "dodge_roll": None if roll is None else {"share": got["shares"]["rolled"], **{k: v for k, v in roll.items() if k != "used"}},
+               "active_share": got["active_share"], "shares": got["shares"], "blocks_per_landing": blocks,
                "blocks_per_s": got["blocks_per_s"], "blocked_share": got["blocked_share"],
                "damage_kept": got["factors"], "gain_per_block": {"life": per_block[0], "mana": per_block[1], "energy_shield": per_block[2]},
                "always_hits": always}

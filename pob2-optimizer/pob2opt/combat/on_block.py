@@ -45,12 +45,15 @@ def window(hits_per_s, chance, seconds):
 
 
 def parried_share(active, duration_s, use_s, once):
-    """Share of the attacking time in which the enemy is Parried. active: `block.evaluate`'s chosen cadence (gap and cost of one parry);
-    once: the first use consumes the debuff."""
+    """Share of the attacking time in which the enemy is Parried. active: `block.evaluate`'s chosen cadence (gap and cost of one parry, the
+    rolls between two, the part of the attacking time that is not spent Stunned or Frozen); once: the first use consumes the debuff."""
     if not active.get("every"):
         return 0.0
-    free = active["gap_s"] - active["cost_s"]
-    return min(use_s if once else duration_s, duration_s, free) / free if free > 0 else 0.0
+    free = active["gap_s"] - active["cost_s"] - active.get("roll_s", 0.0)
+    if free <= 0:
+        return 0.0
+    lasts = min(duration_s, active.get("parried_s", duration_s))
+    return min(use_s if once else lasts, lasts, free) / free * active.get("attack_share", 1.0)
 
 
 def crit_luck(crit, multiplier, luck, share):
@@ -66,8 +69,8 @@ def next_attack(active, use_s, ratio):
     bonus over one without."""
     if not active.get("every"):
         return 1.0
-    free = active["gap_s"] - active["cost_s"]
-    return 1.0 + min(1.0, use_s / free) * (ratio - 1) if free > 0 else 1.0
+    free = active["gap_s"] - active["cost_s"] - active.get("roll_s", 0.0)
+    return 1.0 + min(1.0, use_s / free) * active.get("attack_share", 1.0) * (ratio - 1) if free > 0 else 1.0
 
 
 def claims():
