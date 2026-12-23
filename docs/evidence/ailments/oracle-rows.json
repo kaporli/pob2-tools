@@ -5,10 +5,11 @@
    "ailment": "ignite",
    "engine": {
     "chance": 0.6652829006727133,
-    "dps": 1.989248269221164,
+    "dps": 1.9707179056782,
     "duration": 5.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 1,
+    "one_instance": 71.76189018691589,
     "stack_potential": 0.027720120861362944
    },
    "overlap": false,
@@ -18,9 +19,11 @@
     "duration": 5,
     "enemy_multiplier": 1,
     "max_stacks": 1,
+    "one_instance": 71.76189018691704,
     "stack_potential": 0.027720120861363
    },
    "row": "ignite_base",
+   "share": 0.9906847406481573,
    "threshold_engine": 71303,
    "threshold_pob": 71303
   },
@@ -29,10 +32,11 @@
    "ailment": "ignite",
    "engine": {
     "chance": 0.6652829006727133,
-    "dps": 2.387097923065397,
+    "dps": 2.36486148681384,
     "duration": 5.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 1,
+    "one_instance": 86.11426822429907,
     "stack_potential": 0.027720120861362944
    },
    "overlap": false,
@@ -42,9 +46,11 @@
     "duration": 5,
     "enemy_multiplier": 1,
     "max_stacks": 1,
+    "one_instance": 86.11426822429901,
     "stack_potential": 0.027720120861363
    },
    "row": "ignite_magnitude",
+   "share": 0.9906847406481737,
    "threshold_engine": 71303,
    "threshold_pob": 71303
   },
@@ -53,10 +59,11 @@
    "ailment": "ignite",
    "engine": {
     "chance": 0.6652829006727133,
-    "dps": 2.387097923065397,
+    "dps": 2.359346582294,
     "duration": 6.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 1,
+    "one_instance": 71.76189018691589,
     "stack_potential": 0.033264145033635534
    },
    "overlap": false,
@@ -66,9 +73,11 @@
     "duration": 6,
     "enemy_multiplier": 1,
     "max_stacks": 1,
+    "one_instance": 71.76189018691498,
     "stack_potential": 0.033264145033636
    },
    "row": "ignite_duration",
+   "share": 0.9883744439206906,
    "threshold_engine": 71303,
    "threshold_pob": 71303
   },
@@ -77,10 +86,11 @@
    "ailment": "ignite",
    "engine": {
     "chance": 0.7983394808072559,
-    "dps": 2.387097923065397,
+    "dps": 2.360439705552,
     "duration": 5.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 1,
+    "one_instance": 71.76189018691589,
     "stack_potential": 0.033264145033635534
    },
    "overlap": false,
@@ -90,9 +100,11 @@
     "duration": 5,
     "enemy_multiplier": 1,
     "max_stacks": 1,
+    "one_instance": 71.76189018691498,
     "stack_potential": 0.033264145033636
    },
    "row": "ignite_chance_increase",
+   "share": 0.9888323737137826,
    "threshold_engine": 71303,
    "threshold_pob": 71303
   },
@@ -101,10 +113,11 @@
    "ailment": "ignite",
    "engine": {
     "chance": 0.6652829006727133,
-    "dps": 1.989248269221164,
+    "dps": 1.974497585808,
     "duration": 4.166666666666667,
     "enemy_multiplier": 1.0,
     "max_stacks": 1,
+    "one_instance": 86.11426822429907,
     "stack_potential": 0.02310010071780245
    },
    "overlap": false,
@@ -114,9 +127,11 @@
     "duration": 4.1666666666667,
     "enemy_multiplier": 1,
     "max_stacks": 1,
+    "one_instance": 86.11426822429858,
     "stack_potential": 0.023100100717803
    },
    "row": "ignite_faster",
+   "share": 0.9925847951502932,
    "threshold_engine": 71303,
    "threshold_pob": 71303
   },
@@ -125,10 +140,11 @@
    "ailment": "ignite",
    "engine": {
     "chance": 0.6652829006727133,
-    "dps": 1.4919362019158728,
+    "dps": 1.47803842925865,
     "duration": 5.0,
     "enemy_multiplier": 0.75,
     "max_stacks": 1,
+    "one_instance": 53.821417640186915,
     "stack_potential": 0.027720120861362944
    },
    "overlap": false,
@@ -138,9 +154,11 @@
     "duration": 5,
     "enemy_multiplier": 0.75,
     "max_stacks": 1,
+    "one_instance": 53.82141764018778,
     "stack_potential": 0.027720120861363
    },
    "row": "ignite_fire_resistance_25",
+   "share": 0.9906847406481571,
    "threshold_engine": 71303,
    "threshold_pob": 71303
   },
@@ -149,10 +167,11 @@
    "ailment": "ignite",
    "engine": {
     "chance": 0.9313960609417986,
-    "dps": 4.072985831230333,
+    "dps": 4.01053336588476,
     "duration": 5.681818181818182,
     "enemy_multiplier": 0.9,
     "max_stacks": 1,
+    "one_instance": 92.35755267056075,
     "stack_potential": 0.04410019227944105
    },
    "overlap": false,
@@ -162,9 +181,11 @@
     "duration": 5.6818181818182,
     "enemy_multiplier": 0.9,
     "max_stacks": 1,
+    "one_instance": 92.35755267056237,
     "stack_potential": 0.044100192279441
    },
    "row": "ignite_all_modifiers",
+   "share": 0.9846666627546864,
    "threshold_engine": 71303,
    "threshold_pob": 71303
   },
@@ -173,10 +194,11 @@
    "ailment": "bleed",
    "engine": {
     "chance": 10.0,
-    "dps": 32.09999999999987,
+    "dps": 25.383363114468,
     "duration": 8.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 1,
+    "one_instance": 48.15,
     "stack_potential": 0.666666666666664
    },
    "overlap": false,
@@ -186,9 +208,11 @@
     "duration": 8,
     "enemy_multiplier": 1,
     "max_stacks": 1,
+    "one_instance": 48.149999999999764,
     "stack_potential": 0.66666666666667
    },
    "row": "bleed_10",
+   "share": 0.7907589755285981,
    "threshold_engine": null,
    "threshold_pob": 71303
   },
@@ -197,10 +221,11 @@
    "ailment": "bleed",
    "engine": {
     "chance": 10.0,
-    "dps": 52.16249999999979,
+    "dps": 38.7258210013584,
     "duration": 10.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 1,
+    "one_instance": 62.595,
     "stack_potential": 0.83333333333333
    },
    "overlap": false,
@@ -210,9 +235,11 @@
     "duration": 10,
     "enemy_multiplier": 1,
     "max_stacks": 1,
+    "one_instance": 62.59500000000025,
     "stack_potential": 0.83333333333333
    },
    "row": "bleed_10_magnitude_duration",
+   "share": 0.7424073041238131,
    "threshold_engine": null,
    "threshold_pob": 71303
   },
@@ -221,10 +248,11 @@
    "ailment": "bleed",
    "engine": {
     "chance": 10.0,
-    "dps": 38.51999999999985,
+    "dps": 30.4600357373616,
     "duration": 8.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 1,
+    "one_instance": 57.78,
     "stack_potential": 0.666666666666664
    },
    "overlap": false,
@@ -234,9 +262,11 @@
     "duration": 8,
     "enemy_multiplier": 1,
     "max_stacks": 1,
+    "one_instance": 57.77999999999972,
     "stack_potential": 0.66666666666667
    },
    "row": "bleed_damaging_ailment_magnitude",
+   "share": 0.7907589755285981,
    "threshold_engine": null,
    "threshold_pob": 71303
   },
@@ -245,10 +275,11 @@
    "ailment": "poison",
    "engine": {
     "chance": 20.0,
-    "dps": 21.399999999999913,
+    "dps": 17.436100314602,
     "duration": 4.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 1,
+    "one_instance": 32.1,
     "stack_potential": 0.666666666666664
    },
    "overlap": false,
@@ -258,9 +289,11 @@
     "duration": 4,
     "enemy_multiplier": 1,
     "max_stacks": 1,
+    "one_instance": 32.09999999999984,
     "stack_potential": 0.66666666666667
    },
    "row": "poison_chaos_20",
+   "share": 0.8147710427384113,
    "threshold_engine": null,
    "threshold_pob": 71303
   },
@@ -269,10 +302,11 @@
    "ailment": "poison",
    "engine": {
     "chance": 20.0,
-    "dps": 42.79999999999983,
+    "dps": 34.8722006292,
     "duration": 4.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 1,
+    "one_instance": 64.2,
     "stack_potential": 0.666666666666664
    },
    "overlap": false,
@@ -282,9 +316,11 @@
     "duration": 4,
     "enemy_multiplier": 1,
     "max_stacks": 1,
+    "one_instance": 64.19999999999968,
     "stack_potential": 0.66666666666667
    },
    "row": "poison_chaos_and_physical",
+   "share": 0.8147710427383178,
    "threshold_engine": null,
    "threshold_pob": 71303
   },
@@ -293,10 +329,11 @@
    "ailment": "poison",
    "engine": {
     "chance": 20.0,
-    "dps": 20.06249999999992,
+    "dps": 15.329963532705,
     "duration": 5.0,
     "enemy_multiplier": 0.75,
     "max_stacks": 1,
+    "one_instance": 24.075,
     "stack_potential": 0.83333333333333
    },
    "overlap": false,
@@ -306,9 +343,11 @@
     "duration": 5,
     "enemy_multiplier": 0.75,
     "max_stacks": 1,
+    "one_instance": 24.075000000000095,
     "stack_potential": 0.83333333333333
    },
    "row": "poison_duration_chaos_resistance",
+   "share": 0.7641103318482243,
    "threshold_engine": null,
    "threshold_pob": 71303
   },
@@ -317,10 +356,11 @@
    "ailment": "bleed",
    "engine": {
     "chance": 10.0,
-    "dps": 41.72999999999983,
+    "dps": 30.59975058777,
     "duration": 10.4,
     "enemy_multiplier": 1.0,
     "max_stacks": 1,
+    "one_instance": 48.15,
     "stack_potential": 0.8666666666666633
    },
    "overlap": false,
@@ -330,9 +370,11 @@
     "duration": 10.4,
     "enemy_multiplier": 1,
     "max_stacks": 1,
+    "one_instance": 48.14999999999981,
     "stack_potential": 0.86666666666667
    },
    "row": "all_ailment_duration",
+   "share": 0.7332794293738318,
    "threshold_engine": null,
    "threshold_pob": 71303
   },
@@ -341,10 +383,11 @@
    "ailment": "ignite",
    "engine": {
     "chance": 0.9654105250363434,
-    "dps": 4.188903204263617,
+    "dps": 4.133105876864,
     "duration": 5.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 1,
+    "one_instance": 104.13567523364486,
     "stack_potential": 0.040225438543180815
    },
    "overlap": false,
@@ -354,9 +397,11 @@
     "duration": 5,
     "enemy_multiplier": 1,
     "max_stacks": 1,
+    "one_instance": 104.13567523364642,
     "stack_potential": 0.040225438543181
    },
    "row": "ignite_cold_can_ignite",
+   "share": 0.9866797286356709,
    "threshold_engine": 71303,
    "threshold_pob": 71303
   },
@@ -365,10 +410,11 @@
    "ailment": "ignite",
    "engine": {
     "chance": 0.9654105250363434,
-    "dps": 4.188903204263617,
+    "dps": 4.133105876864,
     "duration": 5.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 1,
+    "one_instance": 104.13567523364486,
     "stack_potential": 0.040225438543180815
    },
    "overlap": false,
@@ -378,9 +424,11 @@
     "duration": 5,
     "enemy_multiplier": 1,
     "max_stacks": 1,
+    "one_instance": 104.13567523364642,
     "stack_potential": 0.040225438543181
    },
    "row": "ignite_chaos_can_ignite",
+   "share": 0.9866797286356709,
    "threshold_engine": 71303,
    "threshold_pob": 71303
   },
@@ -389,10 +437,11 @@
    "ailment": "poison",
    "engine": {
     "chance": 20.0,
-    "dps": 47.436666666666476,
+    "dps": 38.2993846586,
     "duration": 4.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 1,
+    "one_instance": 71.155,
     "stack_potential": 0.666666666666664
    },
    "overlap": false,
@@ -402,9 +451,11 @@
     "duration": 4,
     "enemy_multiplier": 1,
     "max_stacks": 1,
+    "one_instance": 71.15500000000016,
     "stack_potential": 0.66666666666667
    },
    "row": "poison_fire_can_poison",
+   "share": 0.8073793407054963,
    "threshold_engine": null,
    "threshold_pob": 71303
   },
@@ -413,10 +464,11 @@
    "ailment": "poison",
    "engine": {
     "chance": 20.0,
-    "dps": 68.83666666666639,
+    "dps": 55.7354849732,
     "duration": 4.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 1,
+    "one_instance": 103.255,
     "stack_potential": 0.666666666666664
    },
    "overlap": false,
@@ -426,9 +478,11 @@
     "duration": 4,
     "enemy_multiplier": 1,
     "max_stacks": 1,
+    "one_instance": 103.255,
     "stack_potential": 0.66666666666667
    },
    "row": "poison_fire_chaos_can_poison",
+   "share": 0.8096772791612958,
    "threshold_engine": null,
    "threshold_pob": 71303
   },
@@ -437,10 +491,11 @@
    "ailment": "poison",
    "engine": {
     "chance": 60.0,
-    "dps": 64.19999999999975,
+    "dps": 63.15018556282,
     "duration": 4.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 3,
+    "one_instance": 32.1,
     "stack_potential": 0.666666666666664
    },
    "overlap": false,
@@ -450,9 +505,11 @@
     "duration": 4,
     "enemy_multiplier": 1,
     "max_stacks": 3,
+    "one_instance": 32.099999999999845,
     "stack_potential": 0.66666666666667
    },
    "row": "poison_60_additional_2",
+   "share": 0.9836477501996884,
    "threshold_engine": null,
    "threshold_pob": 71303
   },
@@ -465,6 +522,7 @@
     "duration": 4.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 4,
+    "one_instance": 32.1,
     "stack_potential": 0.499999999999998
    },
    "overlap": false,
@@ -474,9 +532,11 @@
     "duration": 4,
     "enemy_multiplier": 1,
     "max_stacks": 4,
+    "one_instance": 32.1,
     "stack_potential": 0.5
    },
    "row": "poison_60_additional_1_doubled",
+   "share": 0.999999999999996,
    "threshold_engine": null,
    "threshold_pob": 71303
   },
@@ -485,10 +545,11 @@
    "ailment": "ignite",
    "engine": {
     "chance": 100.0,
-    "dps": 94.13129946476283,
+    "dps": 90.10499234138,
     "duration": 5.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 1,
+    "one_instance": 71.155,
     "stack_potential": 4.16666666666665
    },
    "overlap": true,
@@ -498,9 +559,11 @@
     "duration": 5,
     "enemy_multiplier": 1,
     "max_stacks": 1,
+    "one_instance": 94.131299464774,
     "stack_potential": 4.1666666666667
    },
    "row": "ignite_level_10",
+   "share": 0.957226691373779,
    "threshold_engine": 70,
    "threshold_pob": 70
   },
@@ -509,10 +572,11 @@
    "ailment": "ignite",
    "engine": {
     "chance": 100.0,
-    "dps": 164.38188865491495,
+    "dps": 162.0797484332,
     "duration": 5.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 2,
+    "one_instance": 71.155,
     "stack_potential": 2.083333333333325
    },
    "overlap": true,
@@ -522,9 +586,11 @@
     "duration": 5,
     "enemy_multiplier": 1,
     "max_stacks": 2,
+    "one_instance": 82.190944327485,
     "stack_potential": 2.0833333333333
    },
    "row": "ignite_level_10_additional",
+   "share": 0.9859951711188689,
    "threshold_engine": 70,
    "threshold_pob": 70
   },
@@ -533,10 +599,11 @@
    "ailment": "bleed",
    "engine": {
     "chance": 30.0,
-    "dps": 56.75499999999997,
+    "dps": 50.17643743029,
     "duration": 8.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 1,
+    "one_instance": 48.15,
     "stack_potential": 1.999999999999992
    },
    "overlap": true,
@@ -546,9 +613,11 @@
     "duration": 8,
     "enemy_multiplier": 1,
     "max_stacks": 1,
+    "one_instance": 56.755,
     "stack_potential": 2
    },
    "row": "bleed_30_overlap",
+   "share": 0.8840884050795524,
    "threshold_engine": null,
    "threshold_pob": 71303
   },
@@ -557,10 +626,11 @@
    "ailment": "poison",
    "engine": {
     "chance": 60.0,
-    "dps": 37.836666666666645,
+    "dps": 34.90107220282,
     "duration": 4.0,
     "enemy_multiplier": 1.0,
     "max_stacks": 1,
+    "one_instance": 32.1,
     "stack_potential": 1.999999999999992
    },
    "overlap": true,
@@ -570,9 +640,11 @@
     "duration": 4,
     "enemy_multiplier": 1,
     "max_stacks": 1,
+    "one_instance": 37.836666666667,
     "stack_potential": 2
    },
    "row": "poison_60_overlap",
+   "share": 0.9224140305564186,
    "threshold_engine": null,
    "threshold_pob": 71303
   },
@@ -693,7 +765,7 @@
    "ailment": "chaos damage over time",
    "engine": {
     "decay_inflicted_per_second": 46.95,
-    "dps": 122.56125
+    "dps": 122.565
    },
    "overlap": false,
    "pob": {

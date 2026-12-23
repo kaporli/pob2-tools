@@ -7,7 +7,7 @@ plans what the client puts around that hit:
 * placement or throw time: the deployer's own timing row (cast time for a totem, weapon attack time for a trap) at a declared speed;
 * trap throw cooldown and stored uses: the per-level timing row, with the build's cooldown recovery;
 * limits: a totem's `base_number_of_totems_allowed`, a trap's `TrapBaseLimit` (GameConstants), plus the limit stats of the build;
-* totem duration (`base_totem_duration`), rounded up to a whole client tick, and totem life; trap arming time
+* totem duration (`base_totem_duration`), rounded to a millisecond, and totem life; trap arming time
   (`TrapBaseArmingTimeMs`), expiry (`TrapBaseExpirationDurationMs`, 0 is no expiry) and rearming;
 * the damage, crit and speed rows of the build and of the deployable supports, read as client stat ids.
 
@@ -22,7 +22,7 @@ from fractions import Fraction
 
 from ..catalog import deployables as catalog
 from . import effect_duration, rage, skill_timing_mods as tm, support_eligibility
-from .timing import _TICK_US, resolve
+from .timing import resolve
 
 RULE = "deployables/4"
 READER = "combat/deployables.py (opt-in deployables model)"
@@ -281,10 +281,6 @@ class Plan:
     unapplied: tuple = ()  # (source, stat id, why)
 
 
-def _ceil_tick(us):
-    return -(-us // _TICK_US) * _TICK_US
-
-
 def _half_away(x):
     """Round a Fraction half away from zero (the client's conversion of a duration or a life total)."""
     q = int(abs(x) + Fraction(1, 2))
@@ -480,7 +476,7 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
         dur_inc = sum(take(TRAP_DURATION, "trap duration")) if expiry else 0
         if not expiry:
             skip(TRAP_DURATION, "the client gives traps no expiry")
-        dur = _ceil_tick(expiry * (100 + dur_inc) // 100) if expiry else 0
+        dur = expiry * (100 + dur_inc) // 100 if expiry else 0
         throws = 1 + sum(take(EXTRA_TRAPS, "additional traps per throw"))
         hold = sum(take(NO_TRIGGER_SECONDS, "seconds a hazard cannot trigger after creation")) * 10 ** 6
         arming = max(arming + hold, int(CLIENT_TICK_US))
@@ -531,7 +527,7 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
         applied += [(src, st, v, "totem duration") for src, st, v in used]
         unapplied += effect_duration.unread(allstats, d["types"], counts)
         longer = d["constants"].get(CHARGE_DURATION, 0) * paid.get("endurance", 0)
-        dur = _ceil_tick(effect_duration.milliseconds(int(base_dur), added, dur_inc + inc, final, longer) * 1000)
+        dur = effect_duration.milliseconds(int(base_dur), added, dur_inc + inc, final, longer) * 1000
         life = totem_life(snapshot, d, level, sum(take(TOTEM_LIFE, "totem life")),
                           (*take(TOTEM_LIFE_MORE, "totem life (more)"), d["constants"].get(CHARGE_LIFE, 0) * paid.get("endurance", 0)))
         harder = d["constants"].get(CHARGE_DAMAGE, 0) * paid.get("power", 0)

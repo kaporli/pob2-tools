@@ -18,8 +18,9 @@ kept in the repo.
 * Reading a stat is `mov edx, <index>` then a call to one getter. Derived stats are registered with `mov edx, <index>` and a call
   to one registrar, with the calculating function as `r8` and the stat ids it reads as an array. Finding a stat's registrar gives its
   formula; finding the immediate for a dependency gives its readers.
-* `GameConstants` rows are loaded by name in one function (0x2b150c0 on) into globals. `DefaultMaxEvadeChancePercent` and
-  `BasePercentDamageDeflected` have no reader through a rip-relative load (searched .text); the client does not use them there.
+* `GameConstants` rows are loaded by name in one function (0x2b12d40) into one struct (0x4d61d30). Readers call an accessor (0x2b19330) and use a field
+  offset, so a search for rip-relative references to a field finds none. `scripts/exe_formula_scan.py --constant` lists the readers.
+  `DefaultMaxEvadeChancePercent` (+0x198) and `BasePercentDamageDeflected` (+0x19c, 0x27f8520) do have readers.
 
 ### Stat index (#374)
 
@@ -61,8 +62,9 @@ SQLite file outside the repo, with queries by stat, function and calculating fun
 | Withered hit values | found in data: `KeywordPopups` Withered text (5% per stack, 10 stacks, read by `catalog.client_values`) and BuffDefinitions stats; per-hit values beyond that unresolved, searched: dump + exe (the exe only has duration and chance stats, 0x27b3040, 0x27ec660) | |
 | Per-variety monster Power | by rarity: found in data (`KeywordPopups` Power, read by `client_values`: normal 1, magic 2, rare 5, unique 20). Per variety: unresolved, searched: dump + exe | |
 | Engulf trigger rate | found in data: `KeywordPopups`/`ActiveSkills` text and the stat set `EngulfedInDarknessFromHitWithChaosSkillsPlayer` (read by `client_values`, `engulf_extra_consumes`); the rate itself is unresolved, searched: dump + exe (only `cannot_be_engulfed_in_darkness` and `consume_engulfed_in_darkness_on_hit` are registered stats) | |
-| Skill-to-minion variety link | partly found (#356). Data: `spectre_monster_variety_hash` is `MonsterVarieties.HASH16` (5 exile skills; the exe looks it up as a 16 bit value in `MonsterVarieties.dat`, function 0x21b11a0), `display_minion_monster_type` keys `DisplayMinionMonsterType` (one row, Ancestral Warrior; the exe returns 0 for a value with no row in the skill panel life, function 0x276d310, so 1, 2, 8, 20 are display groups), `Characters` columns (Dead Ringer by class), `SpectreOverrides`. Not found for the other 59 gem skills: no table, column, hash, text file or exe string names a player summoned variety; the server spawns the minion. Not a skill link: `SummonedSpecificMonsters` (read with `alternate_minion`), `SkillTotemVariations` (totem skills), `MercenaryCompanionVarieties`, `MinionGemLevelScaling`. Wired in `catalog.minion_links`; record in docs/specs/minions.md. | |
+| Skill-to-minion variety link | found for 48 of 62 gem skills (#356, #330). Data: the skill's `SkillArtVariations` row lists `MonsterVarietiesArtVariations` rows, whose first variety is the minion (45 skills; read by 0x1c0f5a0, 0x1c22e50, 0x22fb020, 0x21c7a60); `spectre_monster_variety_hash` is `MonsterVarieties.HASH16` (5 exile skills; the exe looks it up as a 16 bit value in `MonsterVarieties.dat`, function 0x21b11a0), `display_minion_monster_type` keys `DisplayMinionMonsterType` (one row, Ancestral Warrior; the exe returns 0 for a value with no row in the skill panel life, function 0x276d310, so 1, 2, 8, 20 are display groups), `Characters` columns (Dead Ringer by class), `SpectreOverrides`. The other 14 name none (any monster, or a row without monster art); the server spawns the minion. Not a skill link: `SummonedSpecificMonsters` (read with `alternate_minion`), `SkillTotemVariations` (totem skills), `MercenaryCompanionVarieties`, `MinionGemLevelScaling`. Wired in `catalog.minion_links`; record in docs/specs/minions.md. | |
 | Item-granted skill level | found in data, wired (#339): see below. | |
+| Gem level, quality and support rules | found (#373): which level stats reach a gem, the clamps, the cap, supports that copy the gem's level, coloured support thresholds. `docs/specs/gem-levels.md` | functions 0x290d420, 0x290c760, 0x290a980, 0x290ab70 |
 
 For every target both sides were searched: the data dump (`client_dump.py search` over `index.sqlite`: tables, text files, stat
 descriptions; e.g. `MonsterVarieties.AttackSpeed` is a plain i32 column, 1500 most common, with no unit text; `MonsterResistances` has

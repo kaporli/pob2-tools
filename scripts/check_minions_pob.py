@@ -13,7 +13,10 @@ import json
 import sys
 import tempfile
 from fractions import Fraction
+from functools import partial
+from math import floor
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "pob2-optimizer"))
@@ -21,6 +24,7 @@ sys.path.insert(0, str(ROOT / "pob2-optimizer"))
 from pob2opt.catalog import client_constants, minion_stats  # noqa: E402
 from pob2opt.combat import minions as mn  # noqa: E402
 from pob2opt.combat.mitigation import Enemy  # noqa: E402
+from pob2opt.combat.modifiers import rnd  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 
 RUNNER = ROOT / "scripts" / "pob_minion_runner.lua"
@@ -33,6 +37,7 @@ SKILLS = {  # PoB gem name: (client skill id, client variety id)
     "Ravenous Swarm": ("RavenousSwarmPlayer", V + "Daemon/RavenousSwarmPlayer/RavenousSwarmPlayerSummoned"),
     "Wolf Pack": ("WolfPackPlayer", V + "Wolves/WolfCompanionPlayerSummoned"),
     "Rhoa Mount": ("RhoaMountPlayer", V + "RhoaPlayerSummoned/RhoaPlayerSummoned"),
+    "Skeletal Storm Mage": ("SummonSkeletalStormMagesPlayer", V + "Skeletons/PlayerSummoned/SkeletonStormMagePlayerSummoned_"),
 }
 # PoB wording of a custom modifier and the parent stat the engine reads for it.
 MODS = {
@@ -57,7 +62,7 @@ SCENARIOS = (
     [(name, 10, ()) for name in SKILLS] + [("Raise Zombie", 1, ()), ("Raise Zombie", 20, ()), ("Raging Spirits", 1, ())]
     + [("Raise Zombie", 10, (m,)) for m in ("damage", "physical", "life", "speed", "both", "crit", "bonus", "elemental", "fire", "cold", "lightning", "chaos", "level", "duration")]
     + [("Raise Zombie", 10, ("damage", "physical", "life", "speed", "crit", "bonus", "elemental", "chaos", "level"))]
-    + [("Raging Spirits", 10, ("efficiency",)), ("Raging Spirits", 10, ("gain", "life")), ("Unearth", 10, ("damage", "speed", "life"))]
+    + [("Raging Spirits", 10, ("efficiency",)), ("Raging Spirits", 10, ("gain", "life")), ("Unearth", 10, ("damage", "speed", "life")), ("Skeletal Storm Mage", 10, ("life",))]
 )
 
 
@@ -91,7 +96,7 @@ def engine_side(data, rules, name, level, mods, enemy):
     gem = level + c.get("gem_levels")
     lvl = mn.minion_level(data, gem)
     d = mn.defences(data, variety, lvl, rules, c)
-    out = {"level": lvl, "life": d.life, "armour": d.armour, "evasion": d.evasion,
+    out = {"level": lvl, "life": d.life, "energy_shield": d.energy_shield, "armour": d.armour, "evasion": d.evasion,
            **{f"{n}_resist": v for n, v in d.resistances}}
     h = None
     if mn.attack_effect(data, variety) is not None:
@@ -108,15 +113,30 @@ def engine_side(data, rules, name, level, mods, enemy):
     return out
 
 
-# Differences with PoB that are not engine errors (none at present).
-KNOWN = {}
+def _late_hit(data, variety_id, level):
+    """The base hit as PoB rounds it: only the level damage and the two ends."""
+    v, row = data.variety(variety_id), data.levels[level]
+    damage = floor(row.minion_damage) * Fraction(v.damage_multiplier, 100) * (1 if v.ignores_attack_speed else Fraction(v.attack_speed, 1000))
+    return tuple(floor(damage * Fraction(100 + s, 100)) for s in (-v.damage_spread, v.damage_spread))
 
 
-def compare(pob, eng, name=None):
-    """[(field, pob, engine, ok)] for the fields both sides hold."""
+def known(data, variety, level, side):
+    """{field: (PoB's value, reason)}: differences where the client's code decides against PoB. A difference counts as known only when PoB
+    gives this value. `side()` gives the engine's fields; it is asked again with PoB's rounding of the base hit."""
+    v, row = data.variety(variety), data.levels[level]
+    with mock.patch.object(mn, "base_hit", _late_hit):
+        late = {f: x for f, x in side().items() if f == "average_hit" or f.endswith(("_min", "_max"))}
+    why = "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
+    return {"armour": (rnd(Fraction(row.armour * (v.armour or 100), 100)), why), "evasion": (rnd(Fraction(row.evasion * (v.evasion or 100), 100)), why),
+            **{f: (x, "PoB rounds the base hit once per end; the client drops the fraction at every step (0x28297a0, 0x2829c60)") for f, x in late.items()}}
+
+
+def compare(pob, eng, expected=()):
+    """[(field, pob, engine, ok)] for the fields both sides hold. `expected`: see `known`."""
+    expected = dict(expected)
     m, mh, p = pob["minion"], pob["minion"].get("MainHand", {}), pob["player"]
     rows = [("level", pob["level"], eng["level"], 0), ("life", m["Life"], eng["life"], 0), ("armour", m["Armour"], eng["armour"], 0),
-            ("evasion", m["Evasion"], eng["evasion"], 0),
+            ("evasion", m["Evasion"], eng["evasion"], 0), ("energy_shield", m["EnergyShield"], eng["energy_shield"], 0),
             ("spirit", p.get("SpiritReserved"), eng["spirit"] or 0, 0)]
     for n in ("fire", "cold", "lightning", "chaos"):
         rows.append((f"{n}_resist", m[f"{n.capitalize()}Resist"], eng[f"{n}_resist"], 0))
@@ -136,8 +156,8 @@ def compare(pob, eng, name=None):
     out = []
     for f, a, b, tol in rows:
         row = {"field": f, "pob": float(a) if a is not None else None, "engine": float(b), "ok": a is not None and close(a, b, tol)}
-        if not row["ok"] and (name, f) in KNOWN:
-            row["known_difference"] = KNOWN[name, f]
+        if not row["ok"] and f in expected and a is not None and close(a, expected[f][0], tol):
+            row["known_difference"] = expected[f][1]
         out.append(row)
     return out
 
@@ -165,7 +185,8 @@ def main(argv=None):
             continue
         e = pob["enemy"]
         enemy = Enemy(armour=int(e["armour"]), resistances=tuple((n, int(e[n])) for n in ("fire", "cold", "lightning", "chaos")))
-        fields = compare(pob, engine_side(data, rules, name, level, mods, enemy), name)
+        side = partial(engine_side, data, rules, name, level, mods, enemy)
+        fields = compare(pob, side(), known(data, SKILLS[name][1], pob["level"], side))
         bad += sum(not f["ok"] and "known_difference" not in f for f in fields)
         rows.append({"scenario": pob["name"], "type": pob["type"], "fields": fields})
     report = {"schema": "check_minions_pob/1", "steam_build": snap["sources"]["steam_build"], "snapshot_sha256": content_hash(snap),
@@ -173,7 +194,7 @@ def main(argv=None):
               "known_differences": sum("known_difference" in f for r in rows for f in r.get("fields", ())), "rows": rows}
     if args.out:
         args.out.write_text(json.dumps(report, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-    print(f"{report['fields']} fields, {bad} mismatches")
+    print(f"{report['fields']} fields, {bad} mismatches, {report['known_differences']} known differences")
     for r in rows:
         for f in r.get("fields", ()):
             if not f["ok"] and "known_difference" not in f:

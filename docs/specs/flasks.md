@@ -157,6 +157,7 @@ recovery stats (`local_flask_mana_to_recover_+%`, `..._when_on_low_mana`, `charm
 
 ## Remaining
 
-Flask-domain during-effect hit lines into the hit rows, guard, ailment immunity as an avoided hit share, instant recovery proportional to the
+The `+sustain` opt-in (`docs/specs/sustain.md`) reads Guard, the item-domain flask lines, "also recovers", "instead" and overcap rules, charge transfers and
+recovery per flask use. Not read by either: flask-domain during-effect hit lines into the hit rows, guard, ailment immunity as an avoided hit share, instant recovery proportional to the
 pool, a timed use schedule against the hit schedule (the survival timeline uses the average rate), and the remaining 224 stats of the
 "flasks and charms" backlog package.

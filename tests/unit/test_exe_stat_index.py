@@ -191,12 +191,14 @@ def registration(at, stat, calc, *inputs):
 def index(tmp_path_factory):
     names = [f"filler_{i}" for i in range(1, TOP)]
     for i, n in {1500: "total_fire", 1501: "fire_+%", 1502: "fire_+%_per_charge", 1503: "current_charges", 1600: "cold_range_low",
-                 1601: "cold_range_mid", 1602: "cold_range_high", 1700: "written_only", 1701: "handled_only", 1800: "stray"}.items():
+                 1601: "cold_range_mid", 1602: "cold_range_high", 1700: "written_only", 1701: "handled_only", 1800: "stray", 1610: "area_low", 1611: "area_mid", 1612: "area_high",
+                 1900: "ground_one", 1901: "ground_two", 1902: "ground_three", 1903: "other"}.items():
         names[i - 1] = n
     rows = [{"Id": n} for n in names]
     text = bytearray(b"\xcc" * 0x1800)
     text[FIND - TEXT:FIND - TEXT + 6] = b"\x39\x11\x0f\x9c\xc0\xc3"
-    rdata = struct.pack("<4I", 1600, 1601, 1602, 0) + struct.pack("<3Q", BASE + 0x1200, BASE + 0x1280, BASE + 0x1300)
+    rdata = struct.pack("<4I", 1600, 1601, 1602, 0) + struct.pack("<4Q", BASE + 0x1200, BASE + 0x1280, BASE + 0x1300, BASE + 0x1600)
+    rdata += struct.pack("<4I", 1610, 1611, 1612, 0)
     image = X.Image(pe(bytes(text), rdata))
     functions = {
         GETTER: getter(),
@@ -210,6 +212,10 @@ def index(tmp_path_factory):
         0x1500: code(0x1500, "mov edx, 0x6a4", "mov r8d, 1", "call 0x10c0", "ret "),
         0x1540: code(0x1540, "mov ebx, edx", "cmp edx, 0x6a5", "jne L5", "mov edx, ebx", f"call {hex(GETTER)}", "ret "),
         0x1580: code(0x1580, f"lea rcx, [rip + {hex(RDATA - 0x1584)}]", "mov edx, dword ptr [rcx + rax*4]", f"call {hex(GETTER)}", "ret "),
+        0x1600: code(0x1600, "mov dword ptr [rsp + 8], 0x76c", "mov dword ptr [rsp + 0xc], 0x76d", "mov dword ptr [rsp + 0x10], 0x76e",
+                     "mov dword ptr [rsp + 0x14], 0x76f", f"lea rcx, [rip + {hex(DATA - 0x1614)}]", "ret "),                # start-up code
+        0x1640: code(0x1640, f"lea rcx, [rip + {hex(DATA - 0x1644)}]", "mov edx, dword ptr [rcx + rax*4]", f"call {hex(GETTER)}", "ret "),
+        0x1680: code(0x1680, f"lea rcx, [rip + {hex(RDATA + 0x30 - 0x1684)}]", "call 0x1700", "ret "),        # a list nobody is seen to read
         0x15C0: code(0x15C0, "mov edx, 0x708", "call 0x1700", "ret "),                          # 1800 to a function nobody knows
     }
     events = [X.compact(f, X.Tracer(X.unroll(c), image).run(), TOP) for f, c in functions.items()]
@@ -225,7 +231,7 @@ def status(db, stat):
 
 def test_every_status(index):
     db = X.connect(index)
-    assert [status(db, s) for s in ("total_fire", "fire_+%", "current_charges", "written_only", "handled_only", "cold_range_mid", "stray",
+    assert [status(db, s) for s in ("total_fire", "fire_+%", "current_charges", "written_only", "handled_only", "area_mid", "stray",
                                     "filler_9")] == \
         ["derived", "read in code", "input only", "other code use", "other code use", "data array only", "no reference found",
          "no reference found"]
@@ -233,6 +239,17 @@ def test_every_status(index):
     row = db.execute("select status, derived, linked from stats where id='fire_+%_per_charge'").fetchone()
     assert tuple(row) == ("input only", 0, 1)
     assert db.execute("select constants from stats where id='stray'").fetchone()[0] == 1
+
+
+def test_ids_from_static_arrays_and_start_up_tables_are_reads(index):
+    db = X.connect(index)
+    forms = {f: {tuple(r) for r in db.execute("select stat, func from refs where form=?", (f,))}
+             for f in ("static array", "table built at start-up")}
+    assert forms["static array"] == {(s, 0x1580) for s in (1600, 1601, 1602)}
+    assert forms["table built at start-up"] == {(s, 0x1640) for s in (1900, 1901, 1902)}      # 1903 has no related name
+    assert status(db, "cold_range_mid") == status(db, "ground_two") == "read in code"
+    assert status(db, "other") == "no reference found"
+    assert db.execute("select count(*) from unresolved").fetchone()[0] == 0
 
 
 def test_registrations(index):
@@ -389,3 +406,29 @@ def test_the_check_reports_a_missed_wrapper_and_what_goes_through_it(index, tmp_
     # an id that the machine code of the function does not hold came from other code
     status, out = run((0x1400, "FUN_140001100(a,0x6a4)"))
     assert status == 0 and out["missing"]["text of other code"] == [["written_only [1700]", "0x1400"]]
+
+
+def test_a_list_of_records_is_told_from_a_plain_list():
+    names = [None] + [f"n{i}" for i in range(1, TOP)]
+    names[1500:1505] = ["benefit_from_gloves", "benefit_from_boots", "benefit_from_helmet", "benefit_from_shield", "benefit_from_sceptre"]
+    pairs = [x for i in range(5) for x in (1500 + i, 30 + 7 * i)]
+    assert X.record_step(pairs, names) == 2
+    assert X.record_step(list(range(1500, 1505)), names) == 1
+    assert X.record_step([5, 9, 200, 31, 77, 12], names) == 1
+
+
+def test_skill_stats_pair_the_lists_by_position(tmp_path):
+    rows = [["a", [{"r": 4}, {"r": 6}], [{"r": 1}, {"r": 2}]], ["b", [{"r": 4}], [{"r": 1}]], ["c", None, None]]
+    columns = [{"name": "Id", "type": "string", "array": False}, {"name": "Input_Stats", "type": "foreignrow", "array": True},
+               {"name": "Output_Stats", "type": "foreignrow", "array": True}]
+    (tmp_path / "ActiveSkills.jsonl").write_text("\n".join(json.dumps(x) for x in ({"columns": columns}, *rows)), encoding="utf-8")
+    assert X.skill_stats(tmp_path) == [(5, 2, 2), (7, 3, 1)]
+    assert X.skill_stats(tmp_path / "none") == []
+    assert X.column_offsets(tmp_path / "ActiveSkills.jsonl") == {"Id": (0, False), "Input_Stats": (8, True), "Output_Stats": (24, True)}
+
+
+def test_uses_offsets_needs_both_off_a_row():
+    both = code(0x1000, "cmp qword ptr [rax + 0x6f], 0", "mov rcx, qword ptr [rax + 0x77]")
+    assert X.uses_offsets(both, 0x6F, 0x77)
+    assert not X.uses_offsets(both[:1], 0x6F, 0x77)
+    assert not X.uses_offsets(code(0x1000, "mov rax, qword ptr [rbp + 0x6f]", "mov rcx, qword ptr [rbp + 0x77]"), 0x6F, 0x77)

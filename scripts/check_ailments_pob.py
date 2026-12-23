@@ -7,9 +7,10 @@ PoB side: one hit skill (Fireball, level 20) or one damage over time skill (Cont
 amulet and the enemy pinned in the configuration (level 82, no boss, explicit resistances). Engine side: `combat.ailments` fed
 with PoB's own hit (per-type pre-mitigation minimum and maximum, crit multiplier, crit chance, hit chance, speed), the ailments
 snapshot and the same enemy. The oracle therefore compares the ailment layer, not the hit. Compared per row: chance per hit,
-duration, instances held, damage per second (and the enemy multiplier). Every row must agree to 1e-9 relative. Rows marked `overlap`
-have more than one instance at a time (stack potential above 1): both sides then use the same estimate of the strongest of several
-(see docs/specs/ailments.md); the oracle checks the arithmetic, not that estimate.
+duration, instances held, the damage per second of one instance (and the enemy multiplier), to 1e-9 relative. The damage per second of
+the ailment is recorded for both sides (`dps`, `share` = engine / PoB) but is not required to agree: PoB counts the expected number of
+instances up to the limit, the engine the strongest of those that last (docs/specs/ailments.md, choice 3), which is at most as much. Rows
+marked `overlap` have more than one instance at a time in PoB's estimate, whose roll and critical share differ too: chance, duration and limit only.
 PoB is a test oracle only and is run through the pob2-mcp engine class, never the MCP server. Restart after about 15 loads.
 """
 import argparse
@@ -148,6 +149,9 @@ def hit_input_none():
     return model.HitInput((), Fraction(1), Fraction(0), Fraction(1), Fraction(1))
 
 
+PER_MINUTE = 0.5 / 60  # the client rounds damage per minute to a whole number (docs/specs/dot-rules.md), PoB does not
+
+
 def close(a, b):
     return abs(a - b) <= 1e-9 * max(abs(a), abs(b), 1e-300)
 
@@ -165,15 +169,22 @@ def engine_side(snapshot, dot_snapshot, pob):
         for a in ailments:
             e = model.ailment(a, snapshot, inp, hit_input(p, a), scen, enemy, rules)
             A = a.capitalize()
+            h, held = hit_input(p, a), min(p[f"{A}StackPotential"], 1) * p[f"{A}StacksMax"]
+            sources = set(e.get("source_types", ()))
+            middle = sum((lo + hi) / 2 for t, lo, hi in h.ranges if t in sources)
+            weigh = [(1 - h.crit) * e["chance_on_hit"], h.crit * e["chance_on_crit"]]
+            one = middle * (weigh[0] + weigh[1] * h.crit_multiplier) / sum(weigh) * e["per_second_of_source"] * e["damage_rate_factor"]
             ours = {"chance": float(e["chance_per_hit"] * 100), "duration": float(e.get("duration_s", 0)),
                     "max_stacks": e.get("max_stacks", 0),
-                    "stack_potential": float(e.get("stack_potential", 0)), "dps": float(e["dps"]),
+                    "stack_potential": float(e.get("stack_potential", 0)), "one_instance": float(one * e["enemy_multiplier"]),
                     "enemy_multiplier": float(e.get("enemy_multiplier", 1))}
             theirs = {"chance": p[f"{A}Chance"], "duration": p[f"{A}Duration"], "stack_potential": p[f"{A}StackPotential"],
                       "max_stacks": p[f"{A}StacksMax"],
-                      "dps": p[f"{A}DPS"], "enemy_multiplier": p[f"{A}EffMult"]}
-            ok = all(close(ours[k], theirs[k]) for k in ours)
-            rows.append({"row": name, "ailment": a, "overlap": overlap, "engine": ours, "pob": theirs, "agree": ok,
+                      "one_instance": p[f"{A}DPS"] / held, "enemy_multiplier": p[f"{A}EffMult"]}
+            share = float(e["dps"]) / p[f"{A}DPS"]
+            ok = all(close(ours[k], theirs[k]) for k in ours if k != "one_instance" or not overlap) and (overlap or share <= 1 + 1e-9)
+            ours["dps"], theirs["dps"] = float(e["dps"]), p[f"{A}DPS"]
+            rows.append({"row": name, "ailment": a, "overlap": overlap, "engine": ours, "pob": theirs, "agree": ok, "share": share,
                          "threshold_engine": e.get("flammability_threshold"), "threshold_pob": p["EnemyAilmentThreshold"]})
     for name, (skill, stats, config) in DOTS.items():
         p = pob[name]
@@ -186,7 +197,8 @@ def engine_side(snapshot, dot_snapshot, pob):
         ours = {"dps": float(sum(i["dps"] for i in items)), "decay_inflicted_per_second": float(decay["inflicted_per_second"])}
         theirs = {"dps": p["TotalDot"], "decay_inflicted_per_second": p["DecayInflicted"]}
         rows.append({"row": name, "ailment": "chaos damage over time", "overlap": False, "engine": ours, "pob": theirs,
-                     "agree": all(close(ours[k], theirs[k]) for k in ours)})
+                     "agree": abs(ours["dps"] - theirs["dps"]) <= PER_MINUTE
+                     and close(ours["decay_inflicted_per_second"], theirs["decay_inflicted_per_second"])})
     return rows
 
 

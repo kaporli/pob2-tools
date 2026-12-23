@@ -1,5 +1,6 @@
 """Deployed skills (#333): the catalog reader on synthetic client tables, the plan and the deployed count, the coverage claims."""
 import copy
+import dataclasses
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -98,10 +99,10 @@ def test_mine_search_reports_mine_rows_and_that_no_gem_registers_them(snap):
     assert m["player_mine_skills"] == [] and m["skill_gem_info_ids"] == ["StormblastMine1"]
 
 
-def test_totem_plan_uses_cast_time_limit_and_tick_rounded_duration(snap):
+def test_totem_plan_uses_cast_time_limit_and_duration(snap):
     p = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0)
     assert (p.place_us, p.limit, p.kind, p.child) == (600000, 1, "totem", "ChildPlayer")
-    assert p.duration_us == 12012000  # 12 s rounded up to a whole 33 ms tick
+    assert p.duration_us == 12000000  # 12 s to the millisecond, no tick
     assert dep.deployed(p)["totems"] == 1
 
 
@@ -110,13 +111,13 @@ def test_stats_of_the_build_and_supports_change_the_plan(snap):
              ("amulet", "totem_duration_+%", 50), ("amulet", "totem_damage_+%", 40)]
     p = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0, stats, (("SupportUrgentPlayer", 1),))
     assert p.place_us == -(-600000 * 100 // 205)  # 25% and the support's 80%, summed
-    assert p.limit == 2 and p.duration_us == 18018000
+    assert p.limit == 2 and p.duration_us == 18000000
     assert p.rows[0]["stat"] == "totem_damage_+%" and p.rows[0]["kind"] == "INC" and p.rows[0]["value"] == 40
 
 
 def test_totem_count_is_capped_by_duration_over_placement(snap):
     p = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0, [("x", "number_of_additional_totems_allowed", 99)])
-    assert dep.deployed(p)["totems"] == Fraction(12012000, 600000)
+    assert dep.deployed(p)["totems"] == Fraction(12000000, 600000)
     assert dep.deployed(p, dep.Scenario(totems=3))["totems"] == 3
     with pytest.raises(ValueError):
         dep.deployed(p, dep.Scenario(totems=500))
@@ -196,12 +197,12 @@ def test_totem_duration_takes_the_general_duration_terms(snap):
     def ms(stats, counts=None):
         p = dep.plan(snap, "TotemPlayer", 1, timing(cast_us=600000), 0, stats, counts=counts)
         return p.duration_us, {u[1] for u in p.unapplied}
-    assert ms([("n", "totem_duration_+%", 20), ("n", "skill_effect_duration_+%", 30)]) == (18018000, set())
+    assert ms([("n", "totem_duration_+%", 20), ("n", "skill_effect_duration_+%", 30)]) == (18000000, set())
     more = [("s", "support_more_duration_skill_effect_duration_+%_final", 50)]
-    assert ms(more + [("n", "skill_effect_duration_+%", 50)])[0] == 27027000
+    assert ms(more + [("n", "skill_effect_duration_+%", 50)])[0] == 27000000
     assert ms([("n", "skill_effect_duration_+%", -300), ("n", "totem_duration_+%", 49)])[0] == 6006000  # -99 at least, then the totem's own
     per = [("n", "skill_effect_duration_+%_per_10_strength", 1)]
-    assert ms(per) == (12012000, {per[0][1]}) and ms(per, {"strength": 509}) == (18018000, set())
+    assert ms(per) == (12000000, {per[0][1]}) and ms(per, {"strength": 509}) == (18000000, set())
 
 
 def test_a_splintering_totem_is_refused(snap):
@@ -426,6 +427,17 @@ def test_from_client_with_deployables_needs_its_hash_and_uses_the_promoted_input
     assert calls == ["v3"]
 
 
+def test_a_resolved_level_gets_no_totem_level_a_second_time(snap, monkeypatch):
+    from pob2opt.evaluation import client_score as cs, deployed_score as ds
+    asked = []
+    monkeypatch.setattr(ds.deployables, "level_bonus", lambda *a: asked.append(a) or (0, ()))
+    build = cs.Build("Witch", 50, "TotemPlayer", 1, (), (), (), None, level_final=True)
+    scorer = FakeScorer(snap)
+    assert ds.score_deployed(scorer, build, None).status == "scored" and not asked and scorer.scored.level_final
+    ds.score_deployed(scorer, dataclasses.replace(build, level_final=False), None)
+    assert len(asked) == 1
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Totems with a socketed skill, the charge detonator, damage per count, placement speed
 # ---------------------------------------------------------------------------------------------------------------------
@@ -469,9 +481,9 @@ def test_each_charge_mix_gives_its_own_damage_duration_and_life(snap):
     assert dep.charge_mixes(s, "MetaPlayer", [("node", "keystone_ancestral_bond", 1)])[-1] == ()
     assert dep.charge_mixes(s, "TotemPlayer") == [()]
     plain, power, both = (meta_plan(s, charges=c) for c in ((), mixes[0], mixes[2]))
-    assert plain.duration_us == power.duration_us == 12012000 and plain.life == power.life and not plain.rows
+    assert plain.duration_us == power.duration_us == 12000000 and plain.life == power.life and not plain.rows
     assert [(r["kind"], r["value"]) for r in power.rows] == [("MORE", 60)]
-    assert both.duration_us == 16830000 and both.life == Fraction(plain.life * 14, 10)  # 12 s x 1.4 on the next tick
+    assert both.duration_us == 16800000 and both.life == Fraction(plain.life * 14, 10)  # 12 s x 1.4
     assert [r["value"] for r in both.rows] == [20]
 
 
@@ -479,9 +491,9 @@ def test_charges_per_second_cap_the_totems(snap):
     s = with_meta(snap, SPELL_TOTEM)
     p = meta_plan(s, [("x", "number_of_additional_totems_allowed", 9)], charges=(("power", 3), ("endurance", 0)))
     free = dep.deployed(p)
-    assert free["totems"] == 10 and free["charges_per_s"]["power"] == Fraction(30 * 10 ** 6, 12012000)
+    assert free["totems"] == 10 and free["charges_per_s"]["power"] == Fraction(30 * 10 ** 6, 12000000)
     capped = dep.deployed(p, dep.Scenario(charges_per_s={"power": 0.5}))
-    assert capped["totems"] == Fraction(12012000, 6 * 10 ** 6) and capped["limited_by"] == "charges"
+    assert capped["totems"] == Fraction(12000000, 6 * 10 ** 6) and capped["limited_by"] == "charges"
     assert capped["charges_per_s"]["power"] == Fraction(1, 2)
     assert dep.deployed(p, dep.Scenario(charges_per_s={"endurance": 5}))["totems"] == 0
     counts = [dep.deployed(p, dep.Scenario(charges_per_s={"power": c}))["totems"] for c in (0, 0.1, 0.5, 1, 3, 50)]
@@ -506,7 +518,7 @@ def test_the_cooldown_of_the_socketed_grenade_joins_the_totems_own(snap):
     assert faster.cooldown_us == 2013000 and faster.child_recovery_pct == p.child_recovery_pct + 100
     many = meta_plan(s, [("x", "number_of_additional_totems_allowed", 9)], socketed=nade, cd=1000000)
     out = dep.deployed(many)
-    assert out["totems"] == Fraction(12012000, 4026000) and out["limited_by"] == "cooldown"
+    assert out["totems"] == Fraction(12000000, 4026000) and out["limited_by"] == "cooldown"
 
 
 def test_totem_damage_per_count_needs_the_count_except_devotion(snap):

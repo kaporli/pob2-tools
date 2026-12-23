@@ -33,6 +33,8 @@ percent increased, +100, both) and avoidance (25). Known differences: configured
 
 ## Real client run (`real-score.json`)
 
+The scorer loads the action stats, so the rows use the client rules of `docs/specs/action-rules.md` (rule suffix `+stun+control`); no dps here moved.
+
 A Witch level 90 with Fireball level 20 against the natural level 82 monster (poise threshold 236905), with allocated nodes that carry stun
 stats. The Light Stun repeat rule (50 percent a stun in the past 4 s) is on: with the preset's fast, large hit the player is stunned
 about 4.2 times a second at a chance of 24 percent, so the stunned share is 25.8 percent (it was 41.7 percent before the rule).

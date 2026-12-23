@@ -1,5 +1,5 @@
 {
- "links": "41a07a40e421d420dac3802ad08656d2c3f217942a3d9b847f230874ec013d90",
+ "links": "526e437f02f3940e484d6af9fe7afbfc0654c176ac0ec2141c1df3cf05e7420f",
  "rows": [
   {
    "candidates": {
@@ -25,10 +25,14 @@
    "skill": "AncestralSpiritsPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
-    "AzmerianSwarm": []
+    "AzmerianSwarm": [
+     "Metadata/Monsters/UniqueItemMonsters/AzmerianSwarmMinion/AzmerianSwarmMinion"
+    ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/UniqueItemMonsters/AzmerianSwarmMinion/AzmerianSwarmMinion",
    "in_links": true,
    "pob_minions": [
     "AzmerianSwarm"
@@ -39,13 +43,15 @@
    "skill": "AzmerianSwarmPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "BeetleMinion": [
      "Metadata/Monsters/Monsters/CorpseBeetlePlayerSummoned",
      "Metadata/Monsters/Monsters/BeetleSwarmBeetlePlayerSummoned"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/Monsters/CorpseBeetlePlayerSummoned",
    "in_links": true,
    "pob_minions": [
     "BeetleMinion"
@@ -56,12 +62,14 @@
    "skill": "CorpseBeetlesPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "HyenaMinion": [
      "Metadata/Monsters/HyenaMonster/HyenaCompanionPlayerSummoned"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/HyenaMonster/HyenaCompanionPlayerSummoned",
    "in_links": true,
    "pob_minions": [
     "HyenaMinion"
@@ -72,12 +80,14 @@
    "skill": "HyenaCacklePlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "ManifestWeapon": [
      "Metadata/Monsters/AnimatedItem/AnimatedWeaponPlayerSummoned"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/AnimatedItem/AnimatedWeaponPlayerSummoned",
    "in_links": true,
    "pob_minions": [
     "ManifestWeapon"
@@ -88,12 +98,14 @@
    "skill": "ManifestWeaponPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "SummonedRagingSpirit": [
      "Metadata/Monsters/RagingSpirit/RagingSpiritPlayerSummoned"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/RagingSpirit/RagingSpiritPlayerSummoned",
    "in_links": true,
    "pob_minions": [
     "SummonedRagingSpirit"
@@ -104,13 +116,15 @@
    "skill": "RagingSpiritsPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "RaisedZombie": [
      "Metadata/Monsters/Zombies/PlayerSummoned/PlayerSummonedZombie_",
      "Metadata/Monsters/Zombies/PlayerSummoned/PlayerSummonedZombieSkinArmOfSaresh"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/Zombies/PlayerSummoned/PlayerSummonedZombie_",
    "in_links": true,
    "pob_minions": [
     "RaisedZombie"
@@ -121,12 +135,14 @@
    "skill": "RaiseZombiePlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "RavenousSwarm": [
      "Metadata/Monsters/Daemon/RavenousSwarmPlayer/RavenousSwarmPlayerSummoned"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/Daemon/RavenousSwarmPlayer/RavenousSwarmPlayerSummoned",
    "in_links": true,
    "pob_minions": [
     "RavenousSwarm"
@@ -137,6 +153,7 @@
    "skill": "RavenousSwarmPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "SummonedRhoa": [
      "Metadata/Monsters/RhoaPlayerSummoned/RhoaPlayerSummoned",
@@ -147,7 +164,8 @@
      "Metadata/Monsters/RhoaPlayerSummoned/MediRhoaPlayerSummoned"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/RhoaPlayerSummoned/RhoaPlayerSummoned",
    "in_links": true,
    "pob_minions": [
     "SummonedRhoa"
@@ -158,10 +176,14 @@
    "skill": "RhoaMountPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
-    "AzmerianWolf": []
+    "AzmerianWolf": [
+     "Metadata/Monsters/UniqueItemMonsters/AzmerianPackleader/PackleaderWolfMinion"
+    ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/UniqueItemMonsters/AzmerianPackleader/PackleaderWolfMinion",
    "in_links": true,
    "pob_minions": [
     "AzmerianWolf"
@@ -172,10 +194,14 @@
    "skill": "SummonAzmerianWolfPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
-    "FireDjinn": []
+    "FireDjinn": [
+     "Metadata/Monsters/MarakethTimeDjinn/FireDjinn"
+    ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/MarakethTimeDjinn/FireDjinn",
    "in_links": true,
    "pob_minions": [
     "FireDjinn"
@@ -186,12 +212,14 @@
    "skill": "SummonFireDjinnPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "SummonedHellhound": [
      "Metadata/Monsters/Hellhound/HellhoundPlayerSummoned"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/Hellhound/HellhoundPlayerSummoned",
    "in_links": true,
    "pob_minions": [
     "SummonedHellhound"
@@ -202,10 +230,14 @@
    "skill": "SummonInfernalHoundPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
-    "SandDjinn": []
+    "SandDjinn": [
+     "Metadata/Monsters/MarakethSamdDjinn/SandDjinn"
+    ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/MarakethSamdDjinn/SandDjinn",
    "in_links": true,
    "pob_minions": [
     "SandDjinn"
@@ -216,6 +248,7 @@
    "skill": "SummonSandDjinnPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "RaisedSkeletonArsonist": [
      "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArsonistPlayerSummoned",
@@ -224,7 +257,8 @@
      "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArsonistPlayerSummonedExaltedDead_"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArsonistPlayerSummoned",
    "in_links": true,
    "pob_minions": [
     "RaisedSkeletonArsonist"
@@ -235,6 +269,7 @@
    "skill": "SummonSkeletalArsonistsPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "RaisedSkeletonBrute": [
      "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonBrutePlayerSummoned_",
@@ -243,7 +278,8 @@
      "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonBrutePlayerSummonedExaltedDead"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonBrutePlayerSummoned_",
    "in_links": true,
    "pob_minions": [
     "RaisedSkeletonBrute"
@@ -254,6 +290,7 @@
    "skill": "SummonSkeletalBrutesPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "RaisedSkeletonCleric": [
      "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonClericPlayerSummoned_",
@@ -262,7 +299,8 @@
      "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonClericPlayerSummonedExaltedDead"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonClericPlayerSummoned_",
    "in_links": true,
    "pob_minions": [
     "RaisedSkeletonCleric"
@@ -273,6 +311,7 @@
    "skill": "SummonSkeletalClericsPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "RaisedSkeletonFrostMage": [
      "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonFrostMagePlayerSummoned",
@@ -281,7 +320,8 @@
      "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonFrostMagePlayerSummonedExaltedDead"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonFrostMagePlayerSummoned",
    "in_links": true,
    "pob_minions": [
     "RaisedSkeletonFrostMage"
@@ -292,6 +332,7 @@
    "skill": "SummonSkeletalFrostMagesPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "RaisedSkeletonReaver": [
      "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonReaverPlayerSummoned",
@@ -300,7 +341,8 @@
      "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonReaverPlayerSummonedExaltedDead"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonReaverPlayerSummoned",
    "in_links": true,
    "pob_minions": [
     "RaisedSkeletonReaver"
@@ -311,6 +353,7 @@
    "skill": "SummonSkeletalReaversPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "RaisedSkeletonSniper": [
      "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArcherPlayerSummoned",
@@ -319,7 +362,8 @@
      "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArcherPlayerSummonedExaltedDead"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArcherPlayerSummoned",
    "in_links": true,
    "pob_minions": [
     "RaisedSkeletonSniper"
@@ -330,6 +374,7 @@
    "skill": "SummonSkeletalSnipersPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "RaisedSkeletonStormMage": [
      "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonStormMagePlayerSummoned_",
@@ -338,7 +383,8 @@
      "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonStormMagePlayerSummonedExaltedDead"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonStormMagePlayerSummoned_",
    "in_links": true,
    "pob_minions": [
     "RaisedSkeletonStormMage"
@@ -349,6 +395,7 @@
    "skill": "SummonSkeletalStormMagesPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "RaisedSkeletonWarriors": [
      "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonWarriorPlayerSummoned",
@@ -357,7 +404,8 @@
      "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonWarriorPlayerSummonedExaltedDead"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonWarriorPlayerSummoned",
    "in_links": true,
    "pob_minions": [
     "RaisedSkeletonWarriors"
@@ -368,10 +416,14 @@
    "skill": "SummonSkeletalWarriorsPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
-    "MistRaven": []
+    "MistRaven": [
+     "Metadata/Monsters/Daemon/TangmazuRavensDaemon/TangmazuRavensDaemon"
+    ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/Daemon/TangmazuRavensDaemon/TangmazuRavensDaemon",
    "in_links": true,
    "pob_minions": [
     "MistRaven"
@@ -382,10 +434,14 @@
    "skill": "SummonSpiralingConspiracyPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
-    "WaterDjinn": []
+    "WaterDjinn": [
+     "Metadata/Monsters/MarakethWaterDjinn/WaterDjinn"
+    ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/MarakethWaterDjinn/WaterDjinn",
    "in_links": true,
    "pob_minions": [
     "WaterDjinn"
@@ -396,10 +452,14 @@
    "skill": "SummonWaterDjinnPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
-    "TacticianMinion": []
+    "TacticianMinion": [
+     "Metadata/Monsters/Daemon/ArtilleryPlayer/SummonArtilleryDaemon"
+    ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/Daemon/ArtilleryPlayer/SummonArtilleryDaemon",
    "in_links": true,
    "pob_minions": [
     "TacticianMinion"
@@ -474,12 +534,14 @@
    "skill": "TriggeredLivingLightningSpellPlayerTwo"
   },
   {
+   "agrees": true,
    "candidates": {
     "UnearthBoneConstruct": [
      "Metadata/Monsters/SkeletalConstruct/BoneConstructPlayerSummoned"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/SkeletalConstruct/BoneConstructPlayerSummoned",
    "in_links": true,
    "pob_minions": [
     "UnearthBoneConstruct"
@@ -490,12 +552,14 @@
    "skill": "UnearthPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "Wardbound": [
      "Metadata/Monsters/LeagueExpeditionNew/PlayerSummoned/WardboundMinionPlayerSummoned"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/LeagueExpeditionNew/PlayerSummoned/WardboundMinionPlayerSummoned",
    "in_links": true,
    "pob_minions": [
     "Wardbound"
@@ -506,12 +570,14 @@
    "skill": "WardboundMinionsPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "BearCompanion": [
      "Metadata/Monsters/CompanionBear/CompanionBearPlayerSummoned"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/CompanionBear/CompanionBearPlayerSummoned",
    "in_links": true,
    "pob_minions": [
     "BearCompanion"
@@ -522,6 +588,7 @@
    "skill": "WildProtectorPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "WolfMinion": [
      "Metadata/Monsters/Wolves/WolfCompanionPlayerSummoned",
@@ -530,7 +597,8 @@
      "Metadata/Monsters/Wolves/IceWolfPlayerSummoned"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/Wolves/WolfCompanionPlayerSummoned",
    "in_links": true,
    "pob_minions": [
     "WolfMinion"
@@ -541,6 +609,7 @@
    "skill": "WolfPackPlayer"
   },
   {
+   "agrees": true,
    "candidates": {
     "WolfMinion": [
      "Metadata/Monsters/Wolves/WolfCompanionPlayerSummoned",
@@ -549,7 +618,8 @@
      "Metadata/Monsters/Wolves/IceWolfPlayerSummoned"
     ]
    },
-   "client_rule": null,
+   "client_rule": "art_variation",
+   "client_variety": "Metadata/Monsters/Wolves/IceWolfPlayerSummoned",
    "in_links": true,
    "pob_minions": [
     "WolfMinion"
@@ -561,5 +631,5 @@
   }
  ],
  "schema": "check_minion_links_pob/1",
- "snapshot": "143273ade83b45e8a14c2642bc4e083c3272814277c5719ef3e81e1fe12bf22f"
+ "snapshot": "b6deba277d25270b639425d230c0938e483cdb45e5e4d22ad94217968b6b4ffa"
 }

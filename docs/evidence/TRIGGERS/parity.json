@@ -436,25 +436,24 @@
   },
   {
    "checks": {
-    "energy_per_second": false,
+    "energy_per_second": true,
     "max_energy": true,
     "threshold": true,
-    "trigger_rate": false,
-    "triggered_dps": false
+    "trigger_rate": true,
+    "triggered_dps": true
    },
    "engine": {
     "energy_per_event": "157/2",
-    "energy_per_second": 14.017857142857142,
+    "energy_per_second": 1.12009609,
     "events_per_trigger": "2",
     "max_energy": 120.0,
     "source_hit_pct": 100,
     "source_speed": 1.25,
     "threshold": 275.0,
-    "trigger_rate": 0.08928571428571429,
-    "triggered_dps": 31.765625
+    "trigger_rate": 0.00713437,
+    "triggered_dps": 2.53823048675
    },
    "id": "coea-fireball-frostbolt-rare-l20",
-   "known": "the Freeze rate: the oracle raises the Freeze threshold by 500 percent for 14 s per Freeze (FreezeThresholdModifier, FreezeModifierDuration); the engine's elemental ailment model does not apply them, as the client states neither their unit nor where they apply (docs/specs/elemental-ailments.md)",
    "oracle": {
     "energy_per_second": 1.1278735632184,
     "max_energy": 120,
@@ -464,7 +463,7 @@
     "triggered_dps": 2.5558548850575
    },
    "reasons": [],
-   "status": "known difference"
+   "status": "ok"
   },
   {
    "checks": {

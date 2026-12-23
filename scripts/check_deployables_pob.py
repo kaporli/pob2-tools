@@ -236,7 +236,7 @@ def compare(row, base=None):
         add("child TotalDPS (one totem)", en["dps_per_unit"], pob_child.get("TotalDPS"), "", True)
         add("totem limit", plan["limit"], pob_parent.get("ActiveTotemLimit"))
         add("totem life", plan["life"], pob_parent.get("TotemLife"))
-        add("totem duration s", Fraction(plan["duration_us"], 10 ** 6), pob_parent.get("TotemDuration"))
+        add("totem duration s", Fraction(-(-plan["duration_us"] // 33000) * 33000, 10 ** 6), pob_parent.get("TotemDuration"), "PoB rounds up to 33 ms")
         # PoB gives every totem one base placement time (0.6 s); the client gives each deployer its own cast time. The base times
         # are listed as a known difference and the effect of the build's placement speed is compared as a ratio to the base variant.
         if base is None or base is row:

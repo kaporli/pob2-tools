@@ -87,7 +87,7 @@ def _score_detonator(scorer, build, enemy, scenario, trap):
         return _refused(["support: " + w for w in wrong] + [f"support: {u} is not read for {build.skill}" for u in unknown],
                         deployer=build.skill, kind=kind)
     raw = scorer.raw_stats(build)
-    bonus, levels = deployables.level_bonus(snap, build.skill, raw)
+    bonus, levels = (0, ()) if build.level_final else deployables.level_bonus(snap, build.skill, raw)
     level = build.skill_level + bonus
     row = scorer.replay._timed.timing_row(build.skill, level)
     if row is None:
@@ -99,7 +99,7 @@ def _score_detonator(scorer, build, enemy, scenario, trap):
         out = deployables.deployed(plan, scenario, hit if scenario.hits_per_second else (), scorer.rules.monster_max_resist)
     except ValueError as exc:
         return _refused(["plan: " + str(exc)], deployer=build.skill, kind=kind, child=trap.skill)
-    thrown = replace(build, skill=trap.skill, skill_level=trap.level, part=trap.part, supports=trap.supports, speed_pct=100)
+    thrown = replace(build, skill=trap.skill, skill_level=trap.level, part=trap.part, supports=trap.supports, speed_pct=100, level_final=False)
     alone = _score(scorer, thrown, enemy, replace(scenario, totems=None), None)
     pulse = _row(deployables.PULSE_DAMAGE, less)
     held = _score(scorer, replace(thrown, extra_rows=tuple(build.extra_rows) + (pulse,)), enemy, replace(scenario, totems=None), None)
@@ -162,7 +162,8 @@ def _score(scorer, build, enemy, scenario, socketed, charges=()):
     if wrong:
         return _refused(["support: " + w for w in wrong], deployer=build.skill, kind=d["kind"], child=child)
     raw = scorer.raw_stats(build)
-    bonus, levels = deployables.level_bonus(snap, build.skill, raw)
+    # a resolved level (`score_gems`, #373) already holds the totem and trap level stats
+    bonus, levels = (0, ()) if build.level_final else deployables.level_bonus(snap, build.skill, raw)
     level = build.skill_level + bonus
     row = scorer.replay._timed.timing_row(build.skill, level)
     if row is None:
@@ -173,7 +174,7 @@ def _score(scorer, build, enemy, scenario, socketed, charges=()):
     neutral = frozenset(st for st, _ in implicit if st in deployables.TRAP_IMPLICIT)
     first = replace(build, skill=child, skill_level=level, supports=kept, speed_pct=100, extra_rows=(), neutral_weapon_stats=neutral)
     if socketed is not None:
-        first = replace(first, skill_level=socketed.level, part=socketed.part)
+        first = replace(first, skill_level=socketed.level, part=socketed.part, level_final=False)  # the gem's own level, declared
     hit = tuple(enemy.hit.damage) if scenario.hits_per_second else ()
     if hit:  # an enemy hit is worth its crits on average
         hit = tuple((t, v * (1 + enemy.hit.crit_chance / 100 * enemy.hit.crit_bonus / 100)) for t, v in hit)

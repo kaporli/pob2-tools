@@ -56,10 +56,17 @@ def mitigate(damage: dict[str, Fraction], enemy: Enemy, rules: Constants) -> dic
     for name, value in enemy.resistances:
         if value > rules.monster_max_resist:
             raise ValueError(f"resistance must be in [-200, {rules.monster_max_resist}]")
+    if getattr(enemy, "negate_pct", None):  # #376 (opt-in): a chance that the hit counts the elemental resistances negated
+        out = {}
+        for p, state in enemy.negations():
+            for kind, value in mitigate(damage, state, rules).items():
+                out[kind] = out.get(kind, 0) + p * value
+        return out
     armour_cap = Fraction(rules.monster_physical_cap, 100)
     if not isinstance(damage, dict):
         raise TypeError("damage must be a dict")
     resist = dict(enemy.resistances)
+    typed = dict(getattr(enemy, "type_taken", ()))  # #378: increased damage taken per type (Fully Broken Armour and Sundered Armour)
     out: dict[str, Fraction] = {}
     for kind, raw in damage.items():
         if kind != "physical" and kind not in RESISTED:
@@ -71,20 +78,29 @@ def mitigate(damage: dict[str, Fraction], enemy: Enemy, rules: Constants) -> dic
             raise ValueError("damage must be nonnegative")
         if kind == "physical":
             reduction = Fraction(0)
-            if amount:
+            own = getattr(enemy, "physical_reduction", None)  # an enemy with debuffs (#378): its armour while it breaks, Crushed
+            if own is not None:
+                reduction = own(amount, armour_cap)
+            elif amount:
                 reduction = min(armour_cap, Fraction(enemy.armour, enemy.armour + 10 * amount))
-            more = Fraction(getattr(enemy, "physical_taken_pct", 0)) + Fraction(getattr(enemy, "taken_pct", 0))
+            more = Fraction(getattr(enemy, "physical_taken_pct", 0)) + Fraction(getattr(enemy, "taken_pct", 0)) + typed.get(kind, 0)
             out[kind] = amount * (1 - reduction) * (1 + more / 100)
         else:
             res = resist.get(kind, 0) - dict(getattr(enemy, "exposure", ())).get(kind, 0)  # exposure, before penetration and the cap
             res = max(min(res, rules.monster_max_resist), -200)
-            more = Fraction(getattr(enemy, "taken_pct", 0)) + (Fraction(getattr(enemy, "chaos_taken_pct", 0)) if kind == "chaos" else 0)
-            out[kind] = amount * Fraction(100 - _effective(res, kind, enemy, rules), 100) * (1 + more / 100)
+            more = Fraction(getattr(enemy, "taken_pct", 0)) + typed.get(kind, 0)
+            if kind == "chaos":
+                more += Fraction(getattr(enemy, "chaos_taken_pct", 0))
+            # an enemy with debuffs has its own rule (#378 and #376, `debuffs.DebuffedEnemy.met`)
+            res = enemy.met(res, kind, rules) if hasattr(enemy, "met") else penetrated(res, kind, enemy, rules)
+            out[kind] = amount * Fraction(100 - res, 100) * (1 + more / 100)
     return out
 
 
 def for_hit(enemy, crit: bool):
     """The enemy as one kind of hit meets it: round 3 penetration of crit hits (or of non-crit hits) is added to the hit's penetration."""
+    if hasattr(enemy, "of_hit"):  # an enemy with debuffs: also the resistances only the critical hit ignores (#376)
+        return enemy.of_hit(crit)
     extra = getattr(enemy, "crit_penetration" if crit else "plain_penetration", ())
     if not extra:
         return enemy
@@ -94,8 +110,8 @@ def for_hit(enemy, crit: bool):
     return replace(enemy, penetration=tuple(sorted(merged.items())))
 
 
-def _effective(res, kind, enemy, rules):
-    """The resistance a hit meets after the enemy's penetration (round 3, `round3.PenEnemy`; any other enemy: unchanged)."""
+def penetrated(res, kind, enemy, rules):
+    """The resistance after the enemy's penetration (round 3, `round3.PenEnemy`; any other enemy: unchanged)."""
     pen = dict(getattr(enemy, "penetration", ())).get(kind, 0)
     if not pen:
         return res
