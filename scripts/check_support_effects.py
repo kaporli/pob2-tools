@@ -25,16 +25,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import p09_reference_run as ref  # noqa: E402
 
-from pob2opt.catalog import ailments, delivery, elemental_ailments, flasks, leech, skill_dot, skill_geometry, stun  # noqa: E402
+from pob2opt.catalog import ailments, delivery, dot_rules, elemental_ailments, flasks, gem_levels, leech, skill_dot, skill_geometry, stun  # noqa: E402
 from pob2opt.catalog import support_effects as catalog  # noqa: E402
-from pob2opt.combat import ailments as am, delivery as dm, elemental as em, enemy_presets, flasks as flask_items, geometry, stun as sm  # noqa: E402
-from pob2opt.combat import support_effects as se  # noqa: E402
+from pob2opt.combat import delivery as dm, dot_rules as dr, elemental as em, enemy_presets, flasks as flask_items, gem_levels, geometry, stun as sm  # noqa: E402
+from pob2opt.combat import support_effects as se, support_families  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 from pob2opt.evaluation.support_score import Scenario  # noqa: E402
 
 OPT_IN = {"ailments": ailments, "skill_dot": skill_dot, "elemental": elemental_ailments, "stun": stun, "leech": leech, "flasks": flasks,
-          "delivery": delivery, "support_effects": catalog}
+          "delivery": delivery, "dot_rules": dot_rules, "gems": gem_levels, "support_effects": catalog}
 CLASSES = (None, "Bow", "Warstaff", "Two Hand Mace", "One Hand Mace", "Spear", "Crossbow", "Flail", "Wand", "Sceptre", "Staff", "Claw", "Dagger",
            "One Hand Sword", "Two Hand Sword", "One Hand Axe", "Two Hand Axe")
 
@@ -60,10 +60,13 @@ copyreg.pickle(types.MappingProxyType, lambda m: (_proxy, (dict(m),)))
 
 
 def fingerprint(s):
-    """The outputs of a supported score a stat can move. The enemy output factor counts only through the survival."""
-    survival = {k: v for k, v in (s.survival or {}).items() if k != "enemy_hit_rate"}
+    """The outputs of a supported score a stat can move: damage, hits survived and time to death (died_at_s: in the timeline with the recovery).
+    A changed report is not one of them."""
+    survival = s.survival or {}
+    timeline = (survival.get("recovery") or {}).get("timeline") or {}
     return {"dps": s.dps, "kill_dps": s.kill_dps, "total_dps": s.delivery.get("total_dps"),
-            "survival": json.dumps(survival, sort_keys=True, default=str)}
+            "hits_survived": survival.get("total_hits"), "time_to_death": survival.get("time_to_death"),
+            "died_at_s": timeline.get("died_at_s")}
 
 
 def panel(sc, enemy):
@@ -98,21 +101,39 @@ COMPANIONS = ("SupportAddedColdDamagePlayer", "SupportAddedLightningDamagePlayer
 FLASK = "Metadata/Items/Flasks/FourFlaskLife5"
 
 
-def scenarios(sc, skill):
-    """[(scenario, distance in metres, with companions)]"""
+WEAKER = (4, 6, 7, 8, 9, 10, 11, 12, 13, 14)  # an enemy that needs seconds to kill, for what recovers the player
+
+
+def enemy_of(sc, weaker=1):
+    """The natural level 82 enemy with resistances (penetration has something to pass), its hit divided by `weaker`."""
+    share = {"physical": F(1, weaker), "fire": F(1, weaker), "cold": F(1, weaker), "lightning": F(1, weaker), "chaos": F(2, 5 * weaker)}
+    enemy = cs.profile(enemy_presets.natural(sc.monsters, sc.rules, 82), share, F(1, 2), crit_chance=5, hit_rate=1 / 0.7)
+    return replace(enemy, enemy=replace(enemy.enemy, resistances=tuple((t, 30) for t in ("fire", "cold", "lightning", "chaos"))))
+
+
+def moved(a, b):
+    """The outputs of two fingerprints that differ by more than rounding."""
+    return [k for k in a if (a[k] is None) != (b[k] is None) or a[k] is not None and abs(float(a[k]) - float(b[k])) > 1e-8 * abs(float(b[k]))]
+
+
+def scenarios(sc, skill, recovers=False):
+    """[(scenario, distance in metres, with companions, how much weaker the enemy hits)]. recovers: with the weaker enemies."""
     places = tuple(geometry.Place(f"t{i}", 30 + 12 * i, 0, 1000) for i in range(6))
     target = dm.Scenario(places=places)
     chances = tuple(("declared", s, v) for s, v in (("base_chance_to_poison_on_hit_%", 60), ("base_chance_to_inflict_bleeding_%", 30)))
     out = []
     daze = (("declared", "base_chance_to_daze_%", 25),)
     freeze = tuple(("declared", s, 1) for s in ("physical_damage_can_freeze", "chaos_damage_can_shock"))
-    dots = tuple((skill, 20, p) for p in (1, 2, 3) if (skill, 20, p) in sc.skill_dot)
+    dots = tuple((skill, 20, p) for p in (2, 3) if (skill, 20, p) in sc.dot_rules["skills"])
     for level, rarity, more, distance in ((82, "normal", False, 3), (1, "unique", True, 9), (20, "normal", True, 1), (40, "rare", False, 6)):
         seconds = 30 if more else 1
         out.append((Scenario(enemy_level=level, rarity=rarity, delivery=target, seconds=(("channelling", seconds), ("stationary", seconds)),
-                             ailments=am.Scenario(enemy_level=level, stats=chances if more else (), dot_skills=dots if more else ()),
+                             ailments=dr.Scenario(enemy_level=level, stats=chances if more else (), dot_skills=dots if more else (),
+                                                  conditions=frozenset({"enemy on Full Life"}), counts={"Rage": 20}),
                              stun=sm.Scenario(enemy_level=level, rarity=rarity, pins=more, stats=daze if more else ()),
-                             elemental=em.Scenario(enemy_level=level, rarity=rarity, stats=freeze if more else ())), distance, more))
+                             elemental=em.Scenario(enemy_level=level, rarity=rarity, stats=freeze if more else ())), distance, more, 1))
+    if recovers:
+        out += [(Scenario(enemy_level=1), 3, False, k) for k in WEAKER]
     return out
 
 
@@ -129,10 +150,13 @@ def preferred(sc, skills, text):
     return sorted(skills, key=lambda s: -len(want & set(sc.replay.skill_tags(s[0]))))
 
 
-def with_companions(snap, tags, supports, most):
+def with_companions(sc, tags, supports, most):
+    snap, families = sc.support_effects, {k: g.get("family", ()) for k, g in sc.gems["gems"].items()}
     for eid in COMPANIONS:
-        if len(supports) > most:
+        if len(supports) > most or len(supports) >= gem_levels.POSITIONS:
             break
+        if support_families.conflicts(families, [s for s, _ in supports] + [eid]):
+            continue
         try:
             se.eligible(snap, tags, supports + ((eid, 1),))
         except ValueError:
@@ -142,14 +166,33 @@ def with_companions(snap, tags, supports, most):
 
 
 def without(sc, eid, stat, change="left out"):
-    """The support effects snapshot with one stat of one support changed (see VALUE)."""
+    """(support effects, damage over time rules): the snapshots with one stat of one support changed (see VALUE)."""
     snap = dict(sc.support_effects)
     sup = snap["supports"] = dict(snap["supports"])
     info = sup[eid] = copy.deepcopy(sup[eid])
     for lv in info["levels"].values():
         lv["stats"] = [[s, v if s != stat else VALUE[change](v)] for s, v in lv["stats"]
                        if change != "left out" or s != stat]
-    return snap
+    dots = sc.dot_rules
+    if stat in dots["supports"].get(eid, {}).get("levels", {}).get("1", {}):  # `score_dot` reads a support of the hit catalog from its own snapshot
+        own = copy.deepcopy(dots["supports"][eid])
+        for lv in own["levels"].values():
+            if change == "left out":
+                lv.pop(stat, None)
+            elif stat in lv:
+                lv[stat] = VALUE[change](lv[stat])
+        dots = {**dots, "supports": {**dots["supports"], eid: own}}
+    return snap, dots
+
+
+def score_with(sc, snaps, build, enemy, scn):
+    """`score_supported` with other snapshots of `without`."""
+    kept = sc.support_effects, sc.dot_rules
+    sc.support_effects, sc.dot_rules = snaps
+    try:
+        return sc.score_supported(build, enemy, scn)
+    finally:
+        sc.support_effects, sc.dot_rules = kept
 
 
 def conditions(sc, eid, level, tags):
@@ -165,10 +208,16 @@ def claimed(sc, eid):
     level = next(iter(info["levels"]))
     stats = [s for s, _ in info["levels"][level]["stats"]]
     why = se.refusal(info["added"], stats, info["weapons"])
-    return int(level), why, {s: se.claim(eid, s, why, stats) for s in stats if se.claim(eid, s, why, stats)}
+    hit = {m["stat"] for m in sc.replay._supports.get((eid, int(level)), {}).get("mods", ())}  # the hit support catalog applies these
+    return int(level), why, {s: se.claim(eid, s, why, stats) for s in stats if s not in hit and se.claim(eid, s, why, stats)}
 
 
-def run(sc, enemy, skills, eid, tries):
+def recovers(todo):
+    """Whether a claimed stat heals the player."""
+    return any(catalog.VOCAB.get(s, ("", ()))[1][:1] in (("leech",), ("stat",)) or re.search("recover|regeneration|leech", s) for s in todo)
+
+
+def run(sc, enemies, skills, eid, tries):
     """{stat: result} for the claimed stats of one support."""
     level, why, todo = claimed(sc, eid)
     if not todo:
@@ -176,7 +225,7 @@ def run(sc, enemy, skills, eid, tries):
     # a gem level for "exactly one (two) other supports" needs that many
     most = min([n for s, n in (("_if_one_other_support", 1), ("_if_two_other_supports", 2)) if any(t.endswith(s) for t in todo)], default=99)
     found, refused, full_snap = {}, Counter(), sc.support_effects
-    persistent = all(catalog.VOCAB[s][0] == "global" for s in todo)
+    persistent = all(catalog.VOCAB.get(s, ("model",))[0] == "global" for s in todo)
     tested = 0
     for skill, items in preferred(sc, skills, " ".join([eid, *todo])):
         tags = sc.replay.skill_tags(skill)
@@ -192,10 +241,10 @@ def run(sc, enemy, skills, eid, tries):
                          flasks=(flask_items.Item(FLASK),) if persistent else (),
                          flask_scenario=flask_items.Scenario(kill_rate=1.0) if persistent else None)
         tested += 1
-        for i, (scn, distance, more) in enumerate(scenarios(sc, skill)):
-            build = replace(alone, distance=distance)
+        for i, (scn, distance, more, weaker) in enumerate(scenarios(sc, skill, recovers(todo))):
+            build, enemy = replace(alone, distance=distance), enemies[weaker]
             if more and not persistent:
-                build = replace(build, supports=with_companions(full_snap, tags, build.supports, most))
+                build = replace(build, supports=with_companions(sc, tags, build.supports, most))
             if persistent:
                 scn = replace(scn, persistent=((eid, level),))
             full = sc.score_supported(build, enemy, scn)
@@ -205,25 +254,53 @@ def run(sc, enemy, skills, eid, tries):
             base = fingerprint(full)
             for stat in [s for s in todo if s not in found]:
                 for change in ("left out", "no limit" if LIMIT.search(stat) else "zero", "halved", "doubled"):
-                    sc.support_effects = without(sc, eid, stat, change)
-                    try:
-                        got = sc.score_supported(build, enemy, scn)
-                    finally:
-                        sc.support_effects = full_snap
-                    if got.status == "scored" and fingerprint(got) != base:
+                    got = score_with(sc, without(sc, eid, stat, change), build, enemy, scn)
+                    if got.status == "scored" and moved(fingerprint(got), base):
                         break
                 if got.status != "scored":
                     refused[f"without {stat}: " + "; ".join(got.reasons)[:120]] += 1
                     continue
-                moved = [k for k, v in fingerprint(got).items() if v != base[k]]
-                if moved:
-                    found[stat] = {"skill": skill, "scenario": i, "changed": moved, "change": change, "conditions": sorted(cond),
+                changed = moved(fingerprint(got), base)
+                if changed:
+                    found[stat] = {"skill": skill, "scenario": i, "changed": changed, "change": change, "conditions": sorted(cond),
+                                   "partners": [s for s, _ in build.supports if s != eid] + (["declared chances"] if more else []),
                                    "dps": [float(got.dps), float(full.dps)], "read": any(r[:2] == (f"support:{eid}", stat) for r in full.consumed)}
             if len(found) == len(todo):
                 break
         if len(found) == len(todo) or tested >= tries:
             break
     return {s: {"claim": todo[s][0], **found.get(s, {"skill": None, "tested": tested, "refused": refused.most_common(2)})} for s in todo}
+
+
+SWEEP = (("left out", None), ("half", lambda v: v / 2), ("as it is", lambda v: v), ("double", lambda v: 2 * v), ("four times", lambda v: 4 * v))
+
+
+def sweep(sc, enemies, skills, eid, rows):
+    """[(stat, output, values)] of the stats of one support for which the score goes up and down again (or the reverse) as the stat grows."""
+    out, items = [], dict(skills)
+    level = claimed(sc, eid)[0]
+    for stat, r in rows.items():
+        if not r["skill"] or catalog.VOCAB.get(stat, ("model",))[0] == "global":
+            continue
+        tags = sc.replay.skill_tags(r["skill"])
+        scn, distance, more, weaker = scenarios(sc, r["skill"], recovers(rows))[r["scenario"]]
+        got = {"dps": [], "time_to_death": []}
+        for name, change in SWEEP:
+            VALUE["sweep"] = lambda v, f=change: int(f(v))
+            supports = with_companions(sc, tags, ((eid, level),), 99) if more else ((eid, level),)
+            b = cs.Build("Witch", 90, r["skill"], 20, items=items[r["skill"]], rewards=None, distance=distance, conditions=frozenset(r["conditions"]),
+                         supports=supports)
+            s = score_with(sc, without(sc, eid, stat, "left out" if change is None else "sweep"), b, enemies[weaker], scn)
+            if s.status == "scored":
+                got["dps"].append(float(s.dps))
+                got["time_to_death"].append(s.survival["time_to_death"] or 1e9)
+        for k, v in got.items():
+            steps = [b - a for a, b in zip(v, v[1:]) if abs(b - a) > 1e-9 * max(abs(a), abs(b))]
+            if any(x > 0 for x in steps) and any(x < 0 for x in steps):
+                out.append((stat, k, v))
+            elif steps and steps[0] < 0:
+                out.append((stat, k + " falls", v))
+    return out
 
 
 def main(argv=None):
@@ -234,6 +311,7 @@ def main(argv=None):
     ap.add_argument("--scorer", type=Path)
     ap.add_argument("--only", default="")
     ap.add_argument("--tries", type=int, default=12)
+    ap.add_argument("--sweep", action="store_true", help="also grow each stat and list the scores that fall")
     args = ap.parse_args(argv)
     if args.scorer and args.scorer.exists():
         sc = pickle.loads(args.scorer.read_bytes())
@@ -245,11 +323,8 @@ def main(argv=None):
                 return 0
             except (TypeError, AttributeError, pickle.PicklingError) as exc:
                 print("scorer not cached:", exc)
-    enemy = cs.profile(enemy_presets.natural(sc.monsters, sc.rules, 82), {"physical": 1, "fire": 1, "cold": 1, "lightning": 1, "chaos": F(2, 5)},
-                       F(1, 2), crit_chance=5, hit_rate=1 / 0.7)
-    # resistances and armour, so that penetration has something to pass
-    enemy = replace(enemy, enemy=replace(enemy.enemy, resistances=tuple((t, 30) for t in ("fire", "cold", "lightning", "chaos"))))
-    skills = panel(sc, enemy)
+    enemies = {k: enemy_of(sc, k) for k in (1, *WEAKER)}
+    skills = panel(sc, enemies[1])
     # skills that share fewest types first, so few tries cover many kinds
     order, seen = [], Counter()
     rest = list(skills)
@@ -266,16 +341,19 @@ def main(argv=None):
         if why:
             refusals[why] += 1
             continue
-        got = run(sc, enemy, order, eid, args.tries)
+        got = run(sc, enemies, order, eid, args.tries)
         if got:
             rows[eid] = got
+            if args.sweep:
+                for stat, key, values in sweep(sc, enemies, skills, eid, got):
+                    print("  sweep:", eid, stat, key, [round(v, 4) for v in values])
     flat = [(e, s, r) for e, v in rows.items() for s, r in v.items()]
     print(f"{len(skills)} skills, {len(flat)} claimed (support, stat) pairs, {sum(bool(r['skill']) for _, _, r in flat)} change a score; "
           f"{sum(refusals.values())} supports refused")
     for e, s, r in flat:
         if not r["skill"]:
             print("  no change:", e, s, r["claim"], r["tested"], r["refused"])
-        elif not r["read"] and catalog.VOCAB[s][0] not in ("row", "fixed", "distance"):  # the hit counts its rows itself
+        elif not r["read"] and catalog.VOCAB.get(s, ("model",))[0] not in ("row", "fixed", "distance"):  # the hit counts its rows itself
             print("  not reported read:", e, s, r["changed"])
     if args.json:
         args.json.write_text(json.dumps({"pins": dict(sc.pins), "skills": len(skills), "refused": dict(sorted(refusals.items())), "rows": rows},

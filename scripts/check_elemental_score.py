@@ -4,8 +4,8 @@
 
 The snapshot is written by `python -m pob2opt.catalog.elemental_ailments --out`. Scores a Witch with the passive nodes that carry
 shock, chill and freeze stats against a level 82 enemy: the plain hit score, the elemental score of a lightning skill (shock),
-of a cold skill (chill, freeze) and of a lightning skill with the declared stats that allow electrocute and an Electrified Impale
-explosion. Writes the rows with coverage before and after the stats are counted read, and the survival effect.
+of a cold skill (chill, freeze; also against a Rare enemy) and of a lightning skill with the declared stats that allow electrocute and
+an Electrified Impale explosion, and what the enemy's hits inflict on the player. Writes the rows with coverage before and after the stats are counted read, and the survival effect.
 """
 import argparse
 import json
@@ -22,9 +22,12 @@ from pob2opt.combat import enemy_presets  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
 WANT = ("shock_effect_+%", "shock_chance_+%", "chill_effect_+%", "hit_damage_freeze_multiplier_+%", "freeze_duration_+%",
-        "ailment_chance_+%", "shock_duration_+%", "chill_duration_+%", "non_damaging_ailment_effect_+%")
+        "ailment_chance_+%", "shock_duration_+%", "chill_duration_+%", "non_damaging_ailment_effect_+%", "ailment_effect_+%",
+        "base_debuff_slow_magnitude_+%", "ailment_threshold_+%", "add_%_maximum_energy_shield_to_ailment_threshold", "freeze_threshold_+%",
+        "base_slow_potency_+%", "shocked_effect_on_self_+%", "chill_effectiveness_on_self_+%")
 CASES = (("lightning_shock", "ArcPlayer", ()),
          ("cold_chill_freeze", "FrostboltPlayer", ()),
+         ("cold_chill_freeze_rare", "FrostboltPlayer", ()),
          ("lightning_electrocute", "ArcPlayer", (("declared", "all_damage_can_electrocute", 1), ("declared", "electrocuted_enemy_damage_taken_+%", 10),
                                                   ("declared", "hit_damage_electrocute_multiplier_+%", 50))))
 
@@ -65,7 +68,7 @@ def main(argv=None):
             rows[name] = {"status": plain.status, "reasons": list(plain.reasons)}
             print(name, plain.status, plain.reasons)
             continue
-        scenario = em.Scenario(enemy_level=82, stats=declared,
+        scenario = em.Scenario(enemy_level=82, stats=declared, rarity="rare" if name.endswith("rare") else "normal",
                                impale_explosions=(("declared stored Impale damage", 2000, F(1, 2)),) if "electrocute" in name else ())
         out = sc.score_elemental(build, enemy, scenario)
         d = out.as_dict()
@@ -74,12 +77,14 @@ def main(argv=None):
                       "consumed": d["consumed"], "skipped": d["skipped"], "not_modelled": d["not_modelled"],
                       "effects": d["effects"], "survival": d["survival"], "community_survival": plain.survival,
                       "ailments": {k: {x: v for x, v in e.items() if x in (
-                          "applies", "chance_per_hit", "magnitude_percent", "duration_s", "uptime", "buildup_per_hit_percent", "hits_to_fill",
+                          "applies", "chance_per_hit", "magnitude_percent", "duration_s", "uptime", "buildup_per_hit_percent", "events_per_s", "source_average",
                           "time_to_fill_s", "downtime", "damage_taken_multiplier", "action_speed_factor", "reason")}
                                    for k, e in d["ailments"].items()},
-                      "digest": d["digest"], "rule": d["rule"]}
+                      "taken": d["taken"], "digest": d["digest"], "rule": d["rule"]}
         print(name, out.status, out.reasons, float(plain.dps), "->", float(out.dps or 0), "coverage", float(plain.coverage), "->",
-              float(out.coverage), {k: v for k, v in d["effects"].items() if k != "downtime_basis"})
+              float(out.coverage), {k: v for k, v in d["effects"].items() if k != "downtime_basis"},
+              "player", {k: out.taken[k] if k in ("damage_taken_multiplier", "player_output_factor") else out.taken[k]["applies"]
+                         for k in ("shock", "chill", "freeze", "damage_taken_multiplier", "player_output_factor")} if out.taken else None)
     if args.json:
         args.json.write_text(json.dumps({"build": {"class": "Witch", "level": 90, "nodes": list(nodes), "enemy_level": 82},
                                           "pins": dict(sc.pins), "rows": rows}, indent=1, sort_keys=True) + "\n",

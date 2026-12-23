@@ -45,6 +45,8 @@ The workload hash includes the resolved positions of the layout preset (`layout_
 
 Incoming hits: one `survival_run.EnemyHit` per target and stop, `count = ceil(horizon / interval)`, phase aligned to the route clock (a source hits only while its stop is
 reached and the target lives, so the first hit after arrival lands within one interval). Every living target attacks. Every hit lands unless the build opts into evasion.
+`BuildInputs.from_score` takes the evade cap and the extra evade rolls of the score (`survival["rolls"]`, #388), so the replay meets the same evade chance. The other opt-in
+defence stats of a score (damage taken, reduction, block, deflection) are not carried over.
 
 ## Thresholds (stated, tested)
 

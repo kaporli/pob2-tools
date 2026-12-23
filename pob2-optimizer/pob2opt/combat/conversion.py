@@ -29,6 +29,23 @@ def mod_names():
 NAMES = mod_names()
 
 
+def after_skill(mods, extra, keystone=False):
+    """`mods` with the rows `extra` of another skill's effect. A conversion there acts on what the skill's own conversion leaves of the
+    type (the global pass follows the skill pass), so it is scaled by the unconverted share. A whole percent is required."""
+    out = list(mods)
+    for name, value in extra:
+        if "DamageConvertTo" in name:
+            if keystone:
+                raise ValueError("a conversion from an empowering skill with a keystone conversion is not modeled")
+            kind = name.split("DamageConvertTo")[0] + "DamageConvertTo"
+            left = max(100 - sum(v for n, v in mods if n.startswith(kind)), 0) * value
+            if left % 100:
+                raise ValueError("a conversion of a fractional percent is not modeled")
+            value = left // 100
+        out.append((name, value))
+    return out
+
+
 def _sum(mods, names):
     return sum(v for n, v in mods if n in names)
 

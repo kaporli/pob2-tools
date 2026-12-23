@@ -5,13 +5,16 @@ ailment, stun, leech, recovery and delivery models, gem levels, cooldown, extra 
 
 Opt-in: `from_client(..., hashes={..., "support_effects": DIGEST}, round3=True)` (snapshot `catalog.support_effects/1`), then
 `ClientScorer.score_supported(build, enemy, Scenario(enemy_level=...))`. `score` and every digest are unchanged; the snapshot adds only its pin.
-The result has rule suffix `+supports`. A support the plan cannot read refuses the score and is named.
+The result has rule suffix `+supports`. A support the plan cannot read refuses the score and is named. The scorer also needs the hashes "gems",
+"ailments", "dot_rules", "elemental", "stun" and "leech" (`from_client` refuses "support_effects" without them): a stat whose reader is missing would
+be dropped without a word.
 
 | Module | Holds |
 |---|---|
 | `catalog/support_effects.py` | the snapshot: type expressions, stats per level, cost and cooldown of every support; the vocabulary; the popup rules |
 | `combat/support_effects.py` | the plan: which support applies, what goes where; the hit and state formulas; the coverage claims |
-| `combat/support_stats.py` | the support-only stats inside the ailment, elemental and stun models |
+| `combat/support_stats.py` | the support-only stats of the stun score that `combat.crowd_control` does not read |
+| `combat/support_pace.py` | a boost of one use for each interval, in whole uses |
 | `evaluation/support_score.py` | runs the models and combines them |
 
 ## Client data
@@ -22,11 +25,9 @@ longer says the phrase, so a changed game text cannot keep an old rule. Numbers 
 | Popup | Read |
 |---|---|
 | Exposure | resistance points, less effect on magic, rare and unique enemies |
-| Withered | damage over time taken for each stack, most stacks |
 | ArcaneSurge | cast speed (its mana regeneration is not applied) |
 | VampiricBoost | more physical damage, physical damage leeched as life |
 | Mysticism | more spell damage |
-| CullingStrike | life share for each rarity |
 | Aftershock | same damage as the first impact, Attacks only |
 | Echo, Cascadable | an Echo affects the same location again |
 | Repeat | a repeat makes the use longer; Seal: a use breaks every seal; Recently: its window |
@@ -37,11 +38,14 @@ Types come from `GrantedEffects` (allowed, excluded, added type expressions; a t
 
 * **Hit rows**: damage gained as extra damage, penetration, critical hits, speed, damage conditions. Rows with a condition apply when the build
   declares it, or by their share of time with `Scenario.uptime`.
-* **Gem levels**: added to the skill level before the hit is read. The type-limited ones need the type, the counted ones the number of supports.
+* **Gem levels**: added to the skill level before the hit is read; none when `Build.level_final` is set (`score_gems` has added them). The type-limited ones need the type, the counted ones the number of supports.
 * **Cooldown**: increased and more recovery; a support that gives the skill a cooldown.
-* **Ailments, elemental ailments, stun, leech**: the stats that nodes and items also have go to those models under their own id. The support-only
-  stats (more magnitude, duration, chance and buildup, "cannot", bleeding instead of poison) are read by `combat.support_stats`, for rows from
-  a support only.
+* **Damaging ailments, damage over time, Withered**: `score_dot` (`catalog.dot_rules`) reads them. Its Withered rule is the only one.
+* **Shock, Chill, Freeze, Electrocute**: `score_elemental` (`catalog.elemental_ailments`) reads them, each "more" factor once per ailment.
+* **Stun, Pin, Daze, Culling Strike**: `score_stun` by the client's functions (`combat.crowd_control`). `combat.support_stats` adds four that it does
+  not read (Ruthless, no Heavy Stun, Daze on critical hits, stun threshold while using or channelling), for rows from a support only. The Culling
+  Strike has one reader, `crowd_control`, for supports, items and passives; `kill_dps` takes its share and `dps` leaves it out.
+* **Leech and recovery**: the survival of the hit score, through `Build.extra_stats`.
 * **Extra hits**: Aftershocks, Echoes and the repeats of sealed skills.
 * **Buffs**: the share of time comes from the event the wording names (critical hit, Shock, Freeze, Heavy Stun, Ignite, mana spent, bleeding,
   pinned, poisons on the target), computed by the model of that event.
@@ -57,7 +61,8 @@ The rules that the scoring uses, one function address (RVA) for each:
   stats, minus 1, rounded half away from zero to a whole percent. The supports' stats are inputs of `combined_chance_to_*_+%_final`,
   `virtual_*_effect_+%_final`, `combined_all_damage_over_time_+%_final` and `virtual_hit_damage_stun_multiplier_+%_final`.
 * `support_ailment_cooldown_ailment_chance_+%_final` is an input of Ignite, Shock, Bleeding and Poison chance only. Freeze and Electrocute have no chance.
-* **Aftershock chance** (0x2800c10): sum of the chances x (100 + trunc(attack duration in ms / 250) x percent) / 100, rounded.
+* **Aftershock chance** (0x2800c10): sum of the chances x (100 + trunc(attack duration in ms / 250) x percent) / 100, rounded. The same factor
+  multiplies the chances of additional Aftershocks (0x2801280).
 * **Seal interval** (0x27ca350): (base ms + trunc(percent x (base cast time + total_cast_time_+_ms) / 100)) x 100 / max(100 + frequency, 1).
   The base cast time has no cast speed in it, so cast speed lowers the seals a use finds. Repeats of a use: seals broken x repeats per seal (0x1d82f60).
 * **Growing critical damage** (0x27f5d80): per-second value x a whole count, held at the cap. The count is a stat the server sends.
@@ -78,27 +83,38 @@ The rules that the scoring uses, one function address (RVA) for each:
 1. Each "more" stat multiplies on its own. The client rounds the product of all of them to a whole percent; the score keeps the product.
    The recovery percent is rounded down to a whole number.
 2. dps = hit dps x damage taken multiplier (Shock, Electrocute) x (1 - share of time the player is stunned) + damage over time.
-   `kill_dps` divides by the life a Culling Strike leaves to deal.
+   `kill_dps` divides by the life a Culling Strike leaves to deal. The hit dps takes from the stun score the rows that name a Heavy Stunned, Dazed or
+   Pinned enemy and the Evasion a Pinned enemy lacks (not with `Scenario.uptime`, which weights conditions itself).
    The survival takes the enemy's hits times `enemy_output_factor` (Heavy Stun, Freeze, Electrocute, Chill), as the stun and elemental scores do.
-3. A buff's time share with `n` chances in its duration is `1 - (1 - p)^n`; buffs of different supports multiply as if independent.
-4. The target stands in the area of every Aftershock and Echo. The chances of one, two and three additional Aftershocks are separate rolls.
+3. A buff's time share with `n` chances in its duration is `1 - (1 - p)^n`; buffs of different supports are independent, and each joint state
+   (at most 6 buffs) is scored whole, so the gains of two buffs add as rows of one hit do.
+4. The target stands in the area of every Aftershock and Echo unless `Scenario.overlap` declares the share that hits it. An undeclared one is
+   listed in `SupportScore.assumptions` with the dps without them, as are the other things taken in the build's favour. The chances of one, two and three additional Aftershocks are separate rolls.
    An Aftershock counts as a full hit for ailments, stun and leech, but a repeat counts as a hit of its share of damage.
 5. Seals: the interval is a percent of the base cast time (below) and runs on through the uses. A use finds use time / interval seals on average, up to
-   the most the skill holds. Partial progress is not lost when a use breaks the seals.
+   the most the skill holds. Partial progress is not lost when a use breaks the seals (listed in `assumptions`).
 6. Critical hit chance that grows "each second" is counted in whole seconds since the last critical hit. The shares of uses in each state are a
    renewal: the expected uses in the state between two critical hits.
 7. Attack speed for each recent use: a use counts from its start, for the length of Recently. When the limit is reached the skill is unused
-   for the time the gem states, and the cycle starts again.
+   for the time the gem states, and the cycle starts again. A player can also use it slower than he could, under the limit; the best of 41 paces
+   counts, so more speed never lowers the dps. The gem counts uses "within four seconds": six uses begun within the window lock the skill, so the
+   fastest pace without a lock is five uses in four seconds.
 8. Ruthless: the big hit's stun value is averaged over the uses between two of them.
 9. Exposure is not added when the build declares it. It takes the popup's less effect for the enemy's rarity.
-10. Withered: 1% chance for each step of the enemy's Ailment Threshold dealt as chaos damage, a mean stack count up to the most, applied to
-    damage over time only.
+10. A boost of one use for each interval (Vampiric): the player may wait for it. The best of using the skill without pause (one boosted use in a
+    whole number of uses) and waiting for the interval counts. Two such boosts on one skill are refused.
 11. Fire resistance ignored is 100 penetration (penetration stops at 0).
 12. Increased physical damage taken (bleeding or pinned enemies) is its own multiplier, for the share of time of the state.
 13. The stun threshold bonus "while using" or "while channelling" is taken to hold all the time the skill is used.
 14. Stored uses do not change a steady rate, so added uses are not claimed.
 
 ## Refused
+
+What the client does not let a build socket: `gem_levels.socketing`, called once with every skill of the build (six positions, families and
+repeats by `support_families`, lineage and single copies, runeforged limits).
+
+**Drawbacks**: a support whose cost no model counts is refused (`catalog.support_effects.DRAWBACKS`: Life, Ward, Glory, charges, Rage, self-inflicted
+Daze or Shock, and more). A loss of reach, duration or projectile speed (`SHAPE`) keeps the score but not the rank, unless the delivery model read it.
 
 A support that adds the type Triggered, UsedByProxy, UsedByTotem, HasUsageCondition, Trap, Mine or Meta, or makes the skill unusable by the player:
 the score of the skill in the player's hands does not hold. Supports limited to weapon classes, and supports of gems only. Dual wield, a charge
@@ -107,11 +123,13 @@ method and a prepared build are refused too.
 ## Coverage
 
 `scripts/coverage_map.py` takes `combat.support_effects.claim` for each stat of a support that is not refused. `modeled`: the number moves a
-score output. `modeled_declared`: it needs a declared input (distance, seconds stationary or channelling, Perfect Timing, Ambushing). `partial`:
-the delivery stats (only against declared targets), the pin stats (they reach the score only through a stat that names pinned enemies) and
-recovery on kill (a declared kill rate). The conditions of hit rows follow the rule of the modifier rows.
+score output. `modeled_declared`: it needs a declared input (distance, seconds stationary or channelling, Perfect Timing, Ambushing, an active persistent skill). `partial`:
+the delivery stats (only against declared targets), mana leech and mana recovery (reported; they move a score only when mana is taken before life), recovery on kill (a declared kill rate)
+and a stat that names a kind of skill the scorer refuses in part ("scored for n of m"). The conditions of hit rows follow the rule of the modifier rows.
 
-`scripts/check_support_effects.py` checks each claim on the real client: the score with the support against the score with that one stat left out.
+`scripts/check_support_effects.py` checks each claim on the real client: the score with the support against the score with that one stat left out, with the
+partner it needs (a chance source, damage of another type). Only dps, kill dps, hits survived and time to death count, not a changed report.
+Leech, regeneration and flask supports move the time of death in the timeline with recovery, not the headline `time_to_death`, which has no recovery in it.
 The result is `docs/evidence/SUPPORTS-379/ablation.json`.
 
 ## Not covered

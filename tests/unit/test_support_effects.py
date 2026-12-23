@@ -4,27 +4,30 @@ import json
 import sys
 from fractions import Fraction as F
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_client_score as tcs  # noqa: E402
 import test_stun as stun_tests  # noqa: E402
+from test_crowd_control import RULES as CONTROL_RULES  # noqa: E402
 from test_ailments import snap as ailment_snap  # noqa: E402
 from test_client_score import ALL_V3, attack_engine, bare, build  # noqa: E402
+from test_dot_rules import snapshot as dot_snapshot  # noqa: E402
 from test_elemental_ailments import SNAP as ELEMENTAL  # noqa: E402
 from test_leech import SNAP as LEECH  # noqa: E402
 
-from pob2opt.catalog.support_effects import SCHEMA, VOCAB, load  # noqa: E402
-from pob2opt.combat import ailments as am, elemental as em, stun as sm, support_effects as se, support_stats  # noqa: E402
+from pob2opt.catalog import action_stats, dot_rules as dot_catalog, elemental_ailments  # noqa: E402
+from pob2opt.catalog.support_effects import DRAWBACKS, SCHEMA, SHAPE, SHAPE_UP, VOCAB, load  # noqa: E402
+from pob2opt.combat import crowd_control, dot_rules, elemental as em, stun as sm, support_effects as se, support_pace, support_stats  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 from pob2opt.evaluation.support_score import Scenario  # noqa: E402
 
-RULES = {"exposure_points": 30, "exposure_less": {"magic": 15, "rare": 30, "unique": 50}, "withered_dot_taken": 5, "withered_max": 10,
+RULES = {"exposure_points": 30, "exposure_less": {"magic": 15, "rare": 30, "unique": 50},
          "arcane_surge_cast_speed": 15, "repeat_time_pct": 5, "recently_s": 4,
-         "vampiric_physical_more": 30, "vampiric_life_leech": 30, "mysticism_spell_damage_more": 15,
-         "culling": {"normal": 35, "magic": 20, "rare": 10, "unique": 5}}
+         "vampiric_physical_more": 30, "vampiric_life_leech": 30, "mysticism_spell_damage_more": 15}
 
 
 def support(*stats, added=(), allowed=(), excluded=(), weapons=(), cost_pct=100, gems_only=False, **level):
@@ -34,6 +37,11 @@ def support(*stats, added=(), allowed=(), excluded=(), weapons=(), cost_pct=100,
 
 def snapshot(**supports):
     return {"schema": SCHEMA, "rules": RULES, "stats": sorted(VOCAB), "supports": supports, "rows": {}, "sources": {}}
+
+
+def gems(**extra):
+    """The gem levels snapshot of the supports A to H; extra: more fields of some."""
+    return {"gems": {n: {"family": [n], **extra.get(n, {})} for n in "ABCDEFGH"}, "runeforged_limits": [[1, 1], [50, 2]]}
 
 
 def plan(*stats, tags=("Attack", "Damage"), seconds=None, distance_dm=None, others=(), **kw):
@@ -64,6 +72,40 @@ def test_a_type_one_support_adds_lets_another_support_the_skill():
         se.eligible(data, {"Attack"}, (("B", 1),))
 
 
+def test_the_supports_the_client_does_not_let_a_build_hold_are_refused(make):
+    sc = make(**{n: support() for n in "ABCDEFGH"})
+    sc.gems = gems(A={"family": ["X", "Y"]}, B={"family": ["Y"]}, D={"single": True}, E={"runeforged": True}, F={"runeforged": True},
+                   G={"runeforged": True})
+
+    def reasons(*ids, **kw):
+        return " ".join(sc.score_supported(build(supports=tuple((i, 1) for i in ids), **kw), bare(), Scenario(enemy_level=50)).reasons)
+    assert "A and B are both of the support family Y" in reasons("A", "B") and "C is listed twice" in reasons("C", "C")
+    assert "7 supports" in reasons("A", "C", "D", "E", "F", "H", "B") and "3 runeforged" in reasons("E", "F", "G", level=60)
+    out = sc.score_supported(build(supports=(("D", 1),)), bare(), Scenario(enemy_level=50, persistent=(("D", 1),)))
+    assert "copies" in out.reasons[0]
+    assert score(sc, "A", "C", "D").status == "scored"
+
+
+def test_a_global_support_of_persistent_skills_is_used_once(make):
+    sc = make(A=support(("support_clarity_mana_regeneration_rate_+%", 30)))
+    sc.gems = gems(A={"single": True})
+    out = sc.score_supported(build(), bare(), Scenario(enemy_level=50, persistent=(("A", 1), ("A", 1))))
+    assert out.status == "refused" and "A: 2 copies" in out.reasons[0]
+
+
+def test_the_limits_count_over_every_skill_of_the_build_in_one_call(make, monkeypatch):
+    from pob2opt.combat import gem_levels
+    from pob2opt.evaluation import support_score
+    calls, real = [], gem_levels.socketing
+    monkeypatch.setattr(gem_levels, "socketing", lambda snap, skills, raw, level: calls.append(skills) or real(snap, skills, raw, level))
+    sc = make(D=support(), E=support())
+    main = build(supports=(("D", 1),), reservations=(SimpleNamespace(effect="aura", supports=(("E", 1),)), SimpleNamespace(effect="fire", supports=(("D", 1),))))
+    sc.gems = gems(D={"single": True}, E={"single": True})
+    assert support_score._socketing(sc, main, Scenario(enemy_level=50)) == []  # the main skill named again is one skill
+    assert "E: 2 copies" in support_score._socketing(sc, main, Scenario(enemy_level=50, persistent=(("E", 1),)))[0]
+    assert len(calls) == 2 and [effect for effect, _ in calls[0]] == ["fire", "aura"]
+
+
 def test_gem_levels_need_the_type_and_the_number_of_supports():
     assert plan(("supported_active_skill_gem_level_+", 2)).level == 2
     assert plan(("supported_fire_skill_gem_level_+", 1)).level == 0
@@ -89,40 +131,64 @@ def test_aftershocks_and_echoes_are_hits_of_a_use():
     assert se.hit_count(p, {"Attack"}, F(1))[0] == 1 + F(25, 100) * F(140, 100)
     assert se.hit_count(p, {"Spell"}, F(1))[0] == 1
     assert se.hit_count(plan(("support_slam_chance_for_two_additional_aftershocks_%", 50)), {"Attack"}, F(1))[0] == 2
+    longer = plan(("support_slam_chance_for_two_additional_aftershocks_%", 50), ("chance_to_aftershock_+%_per_250_ms_attack_time", 10))
+    assert se.hit_count(longer, {"Attack"}, F(1))[0] == 1 + F(140, 100) and len(se.hit_count(longer, {"Attack"}, F(1))[1]) == 2
     assert se.hit_count(plan(("support_spell_echo_number_of_echo_cascades", 1)), {"Spell"}, F(1))[0] == 2
 
 
 # ---------------------------------------------------------------- the stats of the other models
 
-def test_only_support_rows_reach_the_side_inputs():
-    row = ("support_deadly_poison_poison_effect_+%_final", 50)
-    inp = am.read_stats(ailment_snap(), [("support:A", *row)], attack=True, spell=False)
-    assert inp.effect_more["poison"] == F(3, 2) and inp.consumed
-    inp = am.read_stats(ailment_snap(), [("item:x", *row)], attack=True, spell=False)
-    assert inp.effect_more["poison"] == 1 and not inp.consumed
+def test_each_ailment_stat_has_one_reader_that_applies_it_once():
+    """Shock, Chill, Freeze and Electrocute stats of supports are read by the elemental model, Bleeding, Poison, Ignite and Withered stats by
+    the damage over time rules; neither the hit rows nor the stun model take them too."""
+    for stat, (channel, models, _) in VOCAB.items():
+        if channel != "model" or not set(models) & {"ailments", "elemental"}:
+            continue
+        row = ("support:A", stat, 10)
+        got = plan(row[1:])
+        assert row in got.raw and row not in got.stats and not got.hit.rows, stat
+        assert stat not in support_stats.side() and row not in sm.read_stats(stun_tests.SNAP, got.raw).consumed
+        assert (stat in dot_catalog.VOCAB) == ("ailments" in models), stat
+        assert (stat in elemental_ailments.VOCAB) == ("elemental" in models), stat
 
 
-def test_a_stat_in_the_vocabulary_of_the_model_is_not_applied_a_second_time(monkeypatch):
-    from pob2opt.catalog import elemental_ailments
-    row = ("support:A", "support_conduction_chance_to_shock_+%_final", 50)
-    assert em.read_stats([row]).chance_more["shock"] == F(3, 2)
-    monkeypatch.setattr(elemental_ailments, "VOCAB", {**elemental_ailments.VOCAB, row[1]: ("chance", ("shock",))})
-    assert row[1] not in support_stats.side("elemental") and row[1] in VOCAB
-    inp = em.read_stats([])
-    support_stats.apply("elemental", inp, [row])
-    assert inp.chance_more["shock"] == 1 and row not in inp.consumed
+def test_a_shared_more_factor_reaches_each_elemental_ailment_once():
+    for stat, role, names in (("support_conduction_chance_to_shock_+%_final", "chance_more", ("shock",)),
+                              ("support_winterblast_chill_effect_+%_final", "effect_more", ("chill",)),
+                              ("support_hypothermia_hit_damage_freeze_multiplier_+%_final", "buildup_more", ("freeze",)),
+                              ("active_skill_electrocute_duration_+%_final", "duration_more", ("electrocute",))):
+        row = ("support:A", stat, 40)
+        inp = em.read_stats(plan(row[1:]).raw)
+        assert inp.consumed == [row]
+        for final in ("chance_more", "damage_more", "effect_more", "duration_more", "buildup_more"):
+            for ailment, values in getattr(inp, final).items():
+                assert values == ([40] if final == role and ailment in names else []), (stat, final, ailment)
 
 
-def test_every_side_stat_has_a_role_its_model_knows():
-    for model in ("ailments", "elemental", "stun"):
-        for stat in support_stats.side(model):
-            rows = [("support:A", stat, 10)]
-            inp = (am.read_stats(ailment_snap(), rows, attack=True, spell=True) if model == "ailments"
-                   else em.read_stats(rows) if model == "elemental" else sm.read_stats(stun_tests.SNAP, rows))
-            assert rows[0] in inp.consumed, (model, stat)
+def test_each_stat_of_the_stun_score_has_one_reader():
+    """The client's functions (`combat.crowd_control`) read the final multipliers, flags and Culling Strikes, `support_stats` the others."""
+    for stat, (channel, args, _) in VOCAB.items():
+        if channel != "side" or stat in stun_tests.SNAP["stats"]:
+            continue
+        rows = [("support:A", stat, 10)]
+        control = crowd_control.read(rows, frozenset({"Attack"}), True, crowd_control.Scenario(rarity="rare"))["used"]
+        assert (rows[0] in control) == (args[1] == "control") == (stat not in support_stats.side()), stat
 
 
-# ---------------------------------------------------------------- the scorer
+def test_every_side_stat_has_a_role_the_stun_model_knows():
+    for stat in support_stats.side():
+        rows = [("support:A", stat, 10)]
+        assert rows[0] in sm.read_stats(stun_tests.SNAP, rows).consumed, stat
+        assert not sm.read_stats(stun_tests.SNAP, [("item:x", stat, 10)]).consumed
+
+
+def test_a_support_whose_drawback_is_not_scored_is_refused():
+    for stat in DRAWBACKS:
+        with pytest.raises(ValueError, match="drawback that is not scored"):
+            plan((stat, 10), ("damage_+%", 90))
+        assert DRAWBACKS[stat] in se.refusal((), (stat,), ())
+    assert not (set(DRAWBACKS) | set(SHAPE_UP)) & set(VOCAB)
+
 
 @pytest.fixture
 def make(monkeypatch):
@@ -132,6 +198,10 @@ def make(monkeypatch):
         engine, costs = attack_engine(ALL_V3, "v3")
         sc = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, ailments=ailment_snap(), stun=stun_tests.SNAP, leech=LEECH)
         sc.elemental = ELEMENTAL
+        sc.actions = {"schema": action_stats.SCHEMA, "rules": CONTROL_RULES, "stats": [], "effects": {}, "supports": {}}
+        dots = dot_snapshot()
+        sc.dot_rules = dot_catalog.load(dots, content_hash(dots))
+        sc.gems = gems()
         sc.support_effects = snapshot(**supports)
         return sc
     return scorer
@@ -157,17 +227,31 @@ def test_no_support_gives_the_hit_dps_and_the_default_score_keeps_its_digest(mak
 def test_a_refused_support_refuses_the_score_and_names_it(make):
     out = make(A=support(weapons=(1,))).score_supported(build(supports=(("A", 1),)), bare(), Scenario(enemy_level=50))
     assert out.status == "refused" and "A" in out.reasons[0]
+    bare_scorer = make()
+    bare_scorer.leech = None
+    out = bare_scorer.score_supported(build(), bare(), Scenario(enemy_level=50))
+    assert out.status == "refused" and "lacks the snapshots" in out.reasons[0] and out.reasons[0].endswith(": leech")
     out = make().score_supported(build(supports=(("Nope", 1),)), bare(), Scenario(enemy_level=50))
     assert out.status == "refused" and "Nope" in out.reasons[0]
 
 
-def test_a_culling_support_counts_the_life_it_leaves(make):
-    stat = next(s for s, v in VOCAB.items() if v[0] == "cull")
+def test_a_culling_strike_of_a_support_and_of_an_item_count_once(make):
+    stat, other = "culling_strike_vs_rare_or_unique_enemy", "kill_enemy_on_hit_if_under_10%_life"
     sc = make(A=support((stat, 1)))
-    assert VOCAB[stat][1][0] == ("rare", "unique")
-    normal, unique = score(sc, "A"), score(sc, "A", scn=Scenario(enemy_level=50, rarity="unique"))
-    assert normal.kill_dps == normal.dps and (("support:A", stat, 1, "the enemy is not rare or unique")) in normal.skipped
-    assert unique.kill_dps == unique.dps * 100 / 95 and unique.dps == score(sc, scn=Scenario(enemy_level=50, rarity="unique")).dps
+    normal, plain = score(sc, "A"), score(sc, scn=Scenario(enemy_level=50, rarity="unique"))
+    assert normal.kill_dps == normal.dps and ("support:A", stat, 1, "the enemy is not rare or unique") in normal.skipped
+    for extra in ((), (("item:x", other, 1),)):
+        unique = score(sc, "A", scn=Scenario(enemy_level=50, rarity="unique"), extra_stats=extra)
+        assert unique.kill_dps == unique.dps * 100 / 95 and unique.dps == plain.dps and ("support:A", stat, 1) in unique.consumed
+    assert score(sc, scn=Scenario(enemy_level=50, rarity="unique"), extra_stats=(("item:x", other, 1),)).kill_dps == plain.dps * 100 / 95
+
+
+def test_no_support_levels_are_added_to_a_level_that_holds_them(make):
+    sc = make(A=support(("supported_active_skill_gem_level_+", 0)), B=support(("supported_active_skill_gem_level_+", 3)))
+    row = ("support:B", "supported_active_skill_gem_level_+", 3)
+    out = score(sc, "B", level_final=True)
+    assert out.skill_level == build().skill_level and out.dps == score(sc, "A", level_final=True).dps
+    assert row not in out.consumed and any(r[:3] == row and "level_final" in r[3] for r in out.skipped)
 
 
 def test_a_poison_support_adds_ailment_damage(make):
@@ -198,6 +282,32 @@ def test_leech_of_a_support_reaches_the_recovery(make):
     out = score(sc, "A")
     assert row in out.consumed
     assert out.survival["recovery"] != score(sc).survival["recovery"]
+
+
+def test_a_drawback_of_reach_keeps_the_score_from_being_ranked(make):
+    sc = make(A=support(("support_concentrated_effect_skill_area_of_effect_+%_final", -50)), B=support(("projectiles_nova", 1)))
+    for one in "AB":
+        out = score(sc, one)
+        assert not out.ranked and any("drawback" in r for r in out.reasons)
+    assert not any("drawback" in r for r in score(sc).reasons) and SHAPE
+
+
+def test_two_buffs_add_their_gains_in_one_hit(make):
+    gain = ("support_charged_shots_%_damage_to_gain_as_lightning", 100), ("support_charged_shots_applies_every_X_shots", 2)
+    sc = make(A=support(*gain), B=support(*gain))
+    none, one, two = score(sc), score(sc, "A"), score(sc, "A", "B")
+    single, both = one.hit_dps / none.hit_dps - 1, two.hit_dps / none.hit_dps - 1
+    assert single > 0 and both == pytest.approx(float(2 * single), rel=1e-6)  # not (1 + single) squared - 1
+
+
+def test_the_boost_of_one_use_each_interval_takes_whole_uses(make):
+    sc = make(A=support(("support_vampiric_strikes_empower_after_x_ms", 1000)))
+    none = score(sc)
+    period = 1 / none.supported.rate
+    share, slower = support_pace.boost(period, 1, F(13, 10))
+    got = score(sc, "A")
+    assert got.buffs[0]["uptime"] == share and 1 / share == int(1 / share)
+    assert got.hit_dps == pytest.approx(float(none.hit_dps * slower * (1 + share * F(3, 10))), rel=1e-3)
 
 
 def test_exposure_is_not_added_when_the_build_declares_it(make):
@@ -295,6 +405,48 @@ def test_a_support_whose_value_changes_from_use_to_use_changes_the_hit_dps(make)
     assert score(sc, "A").hit_dps >= none.hit_dps
 
 
+def test_a_player_does_not_lock_himself_out_when_pacing_deals_more(make):
+    stats = (("support_measured_speed_attack_speed_+%_final_per_stack", 10), ("support_measured_speed_maximum_stacks", 6))
+    long, short = (make(A=support(*stats, ("support_measured_speed_disabled_ms", ms))) for ms in (10 ** 7, 1))
+    none = score(long)
+    rate = none.supported.rate
+    assert score(long, "A").hit_dps == pytest.approx(float(none.hit_dps * F(5, 4) / rate))  # five uses in four seconds, for ever
+    assert score(short, "A").hit_dps > none.hit_dps
+    gains = []
+    for speed in range(0, 220, 20):  # more attack speed never deals less
+        use = [F(1, 2) / (1 + F(speed * n, 100)) for n in range(7)]
+        uses, seconds, _ = se.best_pace(use, 4, 6, F(3), [1] * 7)
+        gains.append(sum(uses) / seconds)
+    assert all(b >= a * F(99, 100) for a, b in zip(gains, gains[1:]))
+
+
+def test_a_speed_of_two_factors_need_not_be_a_whole_percent(make):
+    stats = (("support_measured_speed_attack_speed_+%_final_per_stack", 5), ("support_measured_speed_maximum_stacks", 6),
+             ("support_measured_speed_disabled_ms", 3000))
+    sc = make(A=support(*stats))
+    rates = [score(sc, "A", speed_pct=pct).hit_dps for pct in (100, 110, 120, 130, 150)]
+    assert rates == sorted(rates) and rates[-1] > rates[0]  # paced below the limit until the lock-out pays
+
+
+def test_the_overlap_of_echoes_is_declared_or_reported(make):
+    sc = make(A=support(("slam_aftershock_chance_%", 40)))
+    assumed, none = score(sc, "A"), score(sc)
+    declared = [score(sc, "A", scn=Scenario(enemy_level=50, overlap=x)) for x in (0, F(1, 2), 1)]
+    assert [d.assumptions for d in declared] == [()] * 3 and none.assumptions == ()
+    assert assumed.dps == declared[2].dps == none.dps * F(7, 5) and declared[1].dps == none.dps * F(6, 5)
+    (text, without), = assumed.assumptions
+    assert "Aftershock" in text and without == declared[0].dps == none.dps
+    with pytest.raises(ValueError, match="overlap"):
+        Scenario(enemy_level=50, overlap=2)
+
+
+def test_a_stat_of_one_kind_of_skill_is_partial_while_some_of_the_kind_are_refused():
+    stat = "support_deceleration_projectile_damage_+%_final"
+    assert se.claim("A", stat, "", None, {"Projectile": (37, 93)}) == ("partial", "scored for 37 of 93 Projectile skills")
+    assert se.claim("A", stat, "", None, {"Projectile": (93, 93)}) == ("modeled", "")
+    assert se.claim("A", stat, "", None, {"Projectile": (0, 93)}) is None
+
+
 def test_a_number_of_another_stat_is_claimed_only_with_that_stat():
     seal = "base_maximum_seals_for_skill"
     assert se.claim("A", seal, "", {seal}) is None
@@ -308,4 +460,4 @@ def test_every_modeled_claim_moved_a_score_in_the_real_client_ablation():
     assert len(pairs) > 200
     assert [(a, b) for a, b, r in pairs if r["claim"] != "partial" and not r["changed"]] == []
     assert [(a, b) for a, b, r in pairs if r["claim"] == "partial" and se.claim(a, b, "")[0] == "modeled"
-            and se.VOCAB[b][0] != "side"] == []  # a buildup claim also needs the support's other stats
+            and se.VOCAB.get(b, ("",))[0] != "side"] == []  # a buildup claim also needs the support's other stats

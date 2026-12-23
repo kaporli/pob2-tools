@@ -1,0 +1,1690 @@
+{
+ "build": {
+  "class": "Warrior",
+  "enemy_level": 82,
+  "level": 90,
+  "rarity": "rare",
+  "resistances": {
+   "chaos": 40,
+   "cold": 40,
+   "fire": 40,
+   "lightning": 40
+  },
+  "skills": [
+   "BoneshatterPlayer",
+   "FireballPlayer"
+  ]
+ },
+ "pins": {
+  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
+  "charges": "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a",
+  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
+  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
+  "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
+  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
+  "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
+  "debuffs": "5a5c78bce15fd116ca77aa4fe1b27f4384d1b43ec7fc94c46fb45d23ff5a83c2",
+  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
+  "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
+  "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
+  "mages_legacy": "ee8775608e520e345f97bf39d8503db2f0cc277700f84f6c57038bebbf31d653",
+  "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
+  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
+  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
+  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
+ },
+ "skills": {
+  "AnchorDropPlayer": {
+   "consumed": [],
+   "coverage": "0",
+   "debuffs": {},
+   "digest": "",
+   "dps": null,
+   "hit_dps": null,
+   "reasons": [
+    "hit: incompatible weapon class",
+    "hit: missing weapon or unsupported requirement",
+    "hit: requires a manual gem without special timing or activation rules"
+   ],
+   "skipped": [],
+   "states": {},
+   "status": "refused",
+   "survival": null,
+   "weapon": "FourOneHandMace10"
+  },
+  "ArmourBreakerPlayer": {
+   "consumed": [
+    [
+     "skill:ArmourBreakerPlayer",
+     "apply_X_armour_break_on_hit",
+     4918
+    ]
+   ],
+   "coverage": "1",
+   "debuffs": {
+    "armour_break": {
+     "broken_s": 15.0,
+     "fill_s": 2.05714285714,
+     "hits_to_break": 2,
+     "per_crit": 4918.0,
+     "per_hit": 4918.0,
+     "sundered_share": 0.0,
+     "taken": {
+      "physical": 25.0
+     },
+     "uptime": 0.879396984925
+    }
+   },
+   "digest": "279ce577701aedcb53faa09d68c320444b3bc6377b8f266302dca66eceed1ad3",
+   "dps": "358459736111/1000000000",
+   "hit_dps": "1121484493787/4962600000",
+   "reasons": [],
+   "skipped": [],
+   "states": {
+    "joint": 3,
+    "scored": 2
+   },
+   "status": "scored",
+   "survival": {
+    "community_survives": false,
+    "community_time_to_death": 0.709433206231,
+    "survives": false,
+    "time_to_death": 0.709433206231,
+    "window_s": 10.0
+   },
+   "weapon": "FourOneHandMace10"
+  },
+  "BlazingGlarePlayer": {
+   "consumed": [],
+   "coverage": "0",
+   "debuffs": {},
+   "digest": "",
+   "dps": null,
+   "hit_dps": null,
+   "reasons": [
+    "hit: missing payment components"
+   ],
+   "skipped": [],
+   "states": {},
+   "status": "refused",
+   "survival": null,
+   "weapon": "FourOneHandMace10"
+  },
+  "BonespearFieldPlayer": {
+   "consumed": [],
+   "coverage": "0",
+   "debuffs": {},
+   "digest": "",
+   "dps": null,
+   "hit_dps": null,
+   "reasons": [
+    "hit: missing weapon or unsupported requirement"
+   ],
+   "skipped": [],
+   "states": {},
+   "status": "refused",
+   "survival": null,
+   "weapon": "FourOneHandMace10"
+  },
+  "ChannelledSandScourPlayer": {
+   "consumed": [],
+   "coverage": "0",
+   "debuffs": {},
+   "digest": "",
+   "dps": null,
+   "hit_dps": null,
+   "reasons": [
+    "hit: incompatible weapon class",
+    "hit: missing weapon or unsupported requirement"
+   ],
+   "skipped": [],
+   "states": {},
+   "status": "refused",
+   "survival": null,
+   "weapon": "FourOneHandMace10"
+  },
+  "CrushingEarthPlayer": {
+   "consumed": [],
+   "coverage": "0",
+   "debuffs": {},
+   "digest": "",
+   "dps": null,
+   "hit_dps": null,
+   "reasons": [
+    "hit: channel duration is unresolved"
+   ],
+   "skipped": [],
+   "states": {},
+   "status": "refused",
+   "survival": null,
+   "weapon": "FourOneHandMace10"
+  },
+  "FlashGrenadePlayer": {
+   "consumed": [],
+   "coverage": "0",
+   "debuffs": {},
+   "digest": "",
+   "dps": null,
+   "hit_dps": null,
+   "reasons": [
+    "hit: missing weapon or unsupported requirement"
+   ],
+   "skipped": [],
+   "states": {},
+   "status": "refused",
+   "survival": null,
+   "weapon": "FourOneHandMace10"
+  },
+  "LeapSlamPlayer": {
+   "consumed": [],
+   "coverage": "0",
+   "debuffs": {},
+   "digest": "",
+   "dps": null,
+   "hit_dps": null,
+   "reasons": [
+    "hit: skill damage conversion refused: active_skill_consume_enemy_fully_broken_armour_to_gain_hit_damage_stun_multiplier_+% (no unconditional engine stat mapping)"
+   ],
+   "skipped": [],
+   "states": {},
+   "status": "refused",
+   "survival": null,
+   "weapon": "FourOneHandMace10"
+  },
+  "PerfectSquallPlayer": {
+   "consumed": [],
+   "coverage": "0",
+   "debuffs": {},
+   "digest": "",
+   "dps": null,
+   "hit_dps": null,
+   "reasons": [
+    "hit: incompatible weapon class",
+    "hit: missing payment components",
+    "hit: missing weapon or unsupported requirement"
+   ],
+   "skipped": [],
+   "states": {},
+   "status": "refused",
+   "survival": null,
+   "weapon": "FourOneHandMace10"
+  },
+  "PrimalStrikesPlayer": {
+   "consumed": [],
+   "coverage": "0",
+   "debuffs": {},
+   "digest": "",
+   "dps": null,
+   "hit_dps": null,
+   "reasons": [
+    "hit: incompatible weapon class",
+    "hit: missing weapon or unsupported requirement",
+    "hit: mod[1993]: no stats"
+   ],
+   "skipped": [],
+   "states": {},
+   "status": "refused",
+   "survival": null,
+   "weapon": "FourOneHandMace10"
+  },
+  "RedirectionPlayer": {
+   "consumed": [
+    [
+     "skill:RedirectionPlayer",
+     "global_chance_to_blind_on_hit_%",
+     100
+    ]
+   ],
+   "coverage": "1",
+   "debuffs": {
+    "armour_break": {
+     "per_crit": 0.0,
+     "per_hit": 0.0,
+     "reason": "no Armour Break",
+     "uptime": 0.0
+    },
+    "blind": {
+     "accuracy_and_evasion_less": 20.0,
+     "uptime": 1.0
+    }
+   },
+   "digest": "5a60c714e7d46d4287038782fa5798ce9a2b096d8e10297dbb76886bded8dd74",
+   "dps": "2378416609413/5094875000",
+   "hit_dps": "13792784839743/31842968750",
+   "reasons": [],
+   "skipped": [],
+   "states": {
+    "joint": 1,
+    "scored": 1
+   },
+   "status": "scored",
+   "survival": {
+    "community_survives": false,
+    "community_time_to_death": 0.708288959124,
+    "survives": false,
+    "time_to_death": 0.708288959124,
+    "window_s": 10.0
+   },
+   "weapon": "FourQuarterstaff1"
+  },
+  "ReleaseDartsPlayer": {
+   "consumed": [],
+   "coverage": "0",
+   "debuffs": {},
+   "digest": "",
+   "dps": null,
+   "hit_dps": null,
+   "reasons": [
+    "hit: missing weapon or unsupported requirement"
+   ],
+   "skipped": [],
+   "states": {},
+   "status": "refused",
+   "survival": null,
+   "weapon": "FourOneHandMace10"
+  },
+  "ResonatingShieldPlayer": {
+   "consumed": [],
+   "coverage": "0",
+   "debuffs": {},
+   "digest": "",
+   "dps": null,
+   "hit_dps": null,
+   "reasons": [
+    "hit: missing weapon or unsupported requirement"
+   ],
+   "skipped": [],
+   "states": {},
+   "status": "refused",
+   "survival": null,
+   "weapon": "FourOneHandMace10"
+  },
+  "ShatteringConcoctionPlayer": {
+   "consumed": [],
+   "coverage": "0",
+   "debuffs": {},
+   "digest": "",
+   "dps": null,
+   "hit_dps": null,
+   "reasons": [
+    "hit: missing weapon or unsupported requirement"
+   ],
+   "skipped": [],
+   "states": {},
+   "status": "refused",
+   "survival": null,
+   "weapon": "FourOneHandMace10"
+  },
+  "SmashToSmithereensPlayer": {
+   "consumed": [],
+   "coverage": "0",
+   "debuffs": {},
+   "digest": "",
+   "dps": null,
+   "hit_dps": null,
+   "reasons": [
+    "hit: missing weapon or unsupported requirement"
+   ],
+   "skipped": [],
+   "states": {},
+   "status": "refused",
+   "survival": null,
+   "weapon": "FourOneHandMace10"
+  },
+  "SpearfieldPlayer": {
+   "consumed": [],
+   "coverage": "0",
+   "debuffs": {},
+   "digest": "",
+   "dps": null,
+   "hit_dps": null,
+   "reasons": [
+    "hit: incompatible weapon class",
+    "hit: missing weapon or unsupported requirement",
+    "hit: mod[1993]: no stats"
+   ],
+   "skipped": [],
+   "states": {},
+   "status": "refused",
+   "survival": null,
+   "weapon": "FourOneHandMace10"
+  },
+  "SunderPlayer": {
+   "consumed": [],
+   "coverage": "1",
+   "debuffs": {
+    "armour_break": {
+     "per_crit": 0.0,
+     "per_hit": 0.0,
+     "reason": "no Armour Break",
+     "uptime": 0.0
+    }
+   },
+   "digest": "944f014735540a5686e6aeac8f683f2a7213bcdc39369618ac0ff2588f524cd3",
+   "dps": "40826702941669213/70577106987500",
+   "hit_dps": "40826702941669213/70577106987500",
+   "reasons": [],
+   "skipped": [],
+   "states": {
+    "joint": 1,
+    "scored": 1
+   },
+   "status": "scored",
+   "survival": {
+    "community_survives": false,
+    "community_time_to_death": 0.709433206231,
+    "survives": false,
+    "time_to_death": 0.709433206231,
+    "window_s": 10.0
+   },
+   "weapon": "FourOneHandMace10"
+  },
+  "TwisterPlayer": {
+   "consumed": [],
+   "coverage": "0",
+   "debuffs": {},
+   "digest": "",
+   "dps": null,
+   "hit_dps": null,
+   "reasons": [
+    "hit: skill damage conversion refused: twister_gain_%_elemental_damage_of_corresponding_type (no unconditional engine stat mapping)"
+   ],
+   "skipped": [],
+   "states": {},
+   "status": "refused",
+   "survival": null,
+   "weapon": "FourOneHandMace10"
+  }
+ },
+ "stats": {
+  "%_chance_to_blind_on_critical_strike": {
+   "carrier": "mod ChanceToBlindOnCriticalStrikesUnique__1",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "8829db3fe34d013833df62e83107262214e6464e8132cafa227bb4d6128fe0b9",
+   "dps": [
+    "11027379351807/36427971875",
+    "303534435127/1000000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "all_exposure_on_hit_for_duration_ms": {
+   "carrier": "row of support:SupportExposingCryPlayer",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "18b3ca85203229d07de73eea92b89a0077c4facd4fe116e74dfd7ef3e717bc29",
+   "dps": [
+    "11027379351807/36427971875",
+    "12750823826504127/35335132718750"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "all_exposure_on_hit_magnitude": {
+   "carrier": "mod UniqueColdExposureOnHitWithMagnitude1",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "e41821919ccf5590f45274dc47fb7bd73d8e5c87c668cc31c6c89ce70486f51a",
+   "dps": [
+    "11027379351807/36427971875",
+    "7402544840877732/17667566359375"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "apply_X_armour_break_on_hit": {
+   "carrier": "row of skill:ArmourBreakerPlayer",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "69f7c99be8dacff77225f4b1335400046f10644da13337984207e371701d9a2c",
+   "dps": [
+    "11027379351807/36427971875",
+    "171891338529/500000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "armour_break_+%_on_critical_strikes": {
+   "carrier": "node 19802",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "852f612d7e04c0ef77e08da4e863d11a4ef527aa9e6d81ca099e907ec81d454d",
+   "dps": [
+    "186280615377/500000000",
+    "186618095777/500000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "armour_break_amount_+%": {
+   "carrier": "mod ArmourBreak1",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "ec2734fbca5e8a85319dda0004a6c2184614762e18ef291fe7590a7b78ff158c",
+   "dps": [
+    "186280615377/500000000",
+    "193760365561/500000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "armour_break_and_sundered_armour_duration_+%": {
+   "carrier": "mod BerserkInfluenceArmourBreakDuration1",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "de5ca75d217473772f0dd165d18b4048209678705ec4f1a108231af20e198c4e",
+   "dps": [
+    "186280615377/500000000",
+    "97924863067/250000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "armour_break_damage_%_dealt_as_armour_break": {
+   "carrier": "node 58704",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "1fb14acfa72ae5671f37108fbed748ed9dfadb1430f1ef442d7f9a97b661a8d1",
+   "dps": [
+    "11027379351807/36427971875",
+    "351663841339/1000000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "armour_break_fire_damage_%_dealt_as_armour_break": {
+   "carrier": "mod FireDamageArmourPenetrationUnique__1",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "81b5d783c760c4bf50f03faad8eaae01662ee5712f63c88eb2a725bd7fb0d545",
+   "dps": [
+    "11027379351807/36427971875",
+    "172894646451/500000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "armour_break_physical_damage_%_dealt_as_armour_break": {
+   "carrier": "mod UniqueDomhanZalmarath4",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "a690e80c4ad536d04418577dc056b79c8b463805d7d6ba7d1f30bc598284d21a",
+   "dps": [
+    "11027379351807/36427971875",
+    "41807217683/125000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "base_inflict_cold_exposure_on_hit_%_chance": {
+   "carrier": "mod CorruptionUpgradeColdExposureOnHit",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "dcbf2d0284a200f0cd839951da6df1784066541f7b905eb0321382d1c1cac65f",
+   "dps": [
+    "11027379351807/36427971875",
+    "157826417477/500000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "base_inflict_fire_exposure_on_hit_%_chance": {
+   "carrier": "mod UniqueMutatedVaalFireExposureOnHit",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "4c86dd79600c028eb6dab401ac8f6c3619083159816cb9a8278e6da36da276a2",
+   "dps": [
+    "11027379351807/36427971875",
+    "159204788123/500000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "base_inflict_lightning_exposure_on_hit_%_chance": {
+   "carrier": "mod UniqueMutatedVaalLightningExposureOnHit",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "e4b104974e3a5202530146763254a1f1b4abe2a3c06c02d03e076b12f04bab21",
+   "dps": [
+    "11027379351807/36427971875",
+    "46302856484678703/141340530875000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "base_intimidate_effect_+%": {
+   "carrier": "node 14865",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "82f6ce6b39115f48a793ee96b921ebe377063c08b6f642df762840b2e564bff4",
+   "dps": [
+    "328776015633/1000000000",
+    "166993873721/500000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.776255172075,
+    0.791159128586
+   ]
+  },
+  "base_reduce_enemy_cold_resistance_%": {
+   "carrier": "mod ColdResistancePenetrationEssence1",
+   "consumed": false,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "8c3d7123c1a0117e89b5c2485c193afe232040408eeb83f55165bb9a9e003a2f",
+   "dps": [
+    "11027379351807/36427971875",
+    "43089646454430849/141340530875000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "base_reduce_enemy_fire_resistance_%": {
+   "carrier": "mod CorruptionFirePenetration1",
+   "consumed": false,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "709b688eb375a6375e5b946e2631f00b4d3c4a5e4548f9cf9b38ba553fa96918",
+   "dps": [
+    "11027379351807/36427971875",
+    "4462661533886829/14134053087500"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "base_reduce_enemy_lightning_resistance_%": {
+   "carrier": "mod CorruptionLightningPenetration1",
+   "consumed": false,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "28e151ff2bcdabb0b3d1f6c5e2f3c5c9c248055bcf4c9d4caa59790d8fdde282",
+   "dps": [
+    "11027379351807/36427971875",
+    "9059621319811881/28268106175000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "blind_duration_+%": {
+   "carrier": "node 53204",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "c0d99185c720fb2229e2dc838c7e91cc99ee9c269d77c0775229579422f4a0ad",
+   "dps": [
+    "12346832051/40000000",
+    "77412175773/250000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "blind_effect_+%": {
+   "carrier": "mod CorruptionUpgradeBlindEffect",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "1dd39dcb395697784c7f07af5b3ae93635f6fbc165f915c8211620a1f78e9f3a",
+   "dps": [
+    "161145901311/500000000",
+    "83031770387/250000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "boosted_skills_%_chance_to_intimidate_on_hit": {
+   "carrier": "node 22200",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "8affdbd325c5f2cad14a0c1c5b3d83b785ba735d2a767568786364557f8ed234",
+   "dps": [
+    "11027379351807/36427971875",
+    "159867727701/500000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.751691644356
+   ]
+  },
+  "broken_armour_and_sundered_armour_debuff_effect_+%": {
+   "carrier": "mod BerserkInfluenceArmourBreakMagnitude1",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "d6ff11e0773c82985c5004c07c6dfeacf9a40c02e59a8357070d6c59bb09285b",
+   "dps": [
+    "186280615377/500000000",
+    "375164577551/1000000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "chance_to_crush_on_hit_%": {
+   "carrier": "mod CrushOnHitChanceEssence1",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "454eda29982f7e362cb69c392fef753fe5a4382f099410e48af4f35ef4532671",
+   "dps": [
+    "11027379351807/36427971875",
+    "63708907623/200000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "chance_to_intimidate_on_hit_%": {
+   "carrier": "mod UniqueChanceToIntimidateOnHit1",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "3f18f12ee4511bda7fe4d5db20ff3fd9931cb192d2bcd5bfdd5c86eaf8cc36bb",
+   "dps": [
+    "11027379351807/36427971875",
+    "159867727701/500000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.751691644356
+   ]
+  },
+  "chaos_damage_%_dealt_as_armour_break": {
+   "carrier": "row of support:declared",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "5dac23408a9f565ef88f4adc416cb8287b3e4981e07aee23dc452cddf4e098f1",
+   "dps": [
+    "11027379351807/36427971875",
+    "350737486607/1000000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "cold_exposure_you_inflict_lowers_cold_resistance_by_extra_%": {
+   "carrier": "mod UniqueColdExposureMagnitude1UNUSED",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "8a98b4b70caf1ea77eedf5d53eedc34d3a4b9faca710bec2ee748bb53421a81f",
+   "dps": [
+    "989434033/3125000",
+    "165260212267/500000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "critical_strike_damage_+%_against_enemies_with_fully_broken_armour": {
+   "carrier": "node 2511",
+   "consumed": false,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "798eedf49d1d69e0f6468c6764cea754cf9fc4c40510304e1eccdf5a8a4615bd",
+   "dps": [
+    "186280615377/500000000",
+    "9375195413/25000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "crushed_target_%_physical_damage_taken_as_armour_break": {
+   "carrier": "row of support:SupportStyrnsFerocity",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "7c04516dcafe73c61a8c4c16748cc63037f133dc72fa6925738f80d538e1ac6d",
+   "dps": [
+    "5108631951/15625000",
+    "363933987591/1000000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "damage_+%_against_enemies_with_fully_broken_armour": {
+   "carrier": "mod UniqueDomhanZalmarath5",
+   "consumed": false,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "3cca7bfe47811481e01538177506b1a2aebd668875de16993afd87d110911b2d",
+   "dps": [
+    "186280615377/500000000",
+    "202763054789/500000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "effect_of_initimidate_applied_by_boosted_skills_+%": {
+   "carrier": "node 16981",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "124071791c32178652de6963b8c5a013fb725ff537e50b4f2a64880652183a84",
+   "dps": [
+    "328776015633/1000000000",
+    "1246093866754191/3642797187500"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.776255172075,
+    0.815440466932
+   ]
+  },
+  "enemies_in_presence_are_blinded": {
+   "carrier": "mod UniqueDomhanSorceress4",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "f70537419222447b4bc3927df0928935f7a74202ec89dea19b77f683d306a906",
+   "dps": [
+    "11027379351807/36427971875",
+    "1288005577883973/3957534864500"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "enemies_in_presence_have_exposure": {
+   "carrier": "mod UniqueEnemiesInPresenceHaveFireExposure1",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "e3aafec3d0da2527d7b7d547b127e50a0fad47b5db10645440226a3fbc6c3d16",
+   "dps": [
+    "11027379351807/36427971875",
+    "12750823826504127/35335132718750"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "exposure_effect_+%": {
+   "carrier": "mod AlloyExposureEffect1",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "5c6ac87635c88dbbf3ad269e611caf5a20ff2573a4c413f3c9198147cc84992c",
+   "dps": [
+    "63916302511/200000000",
+    "164207559031/500000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "exposure_you_inflict_lowers_affected_resistance_by_extra_%": {
+   "carrier": "node 33922",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "73d90f53556c91ed20fbbd36ffb02e51e76dfde24ca76503b9607ff7f5a6da3d",
+   "dps": [
+    "63916302511/200000000",
+    "322793732739/1000000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "fire_damage_+%_per_10%_armour_break": {
+   "carrier": "mod FireDamagePercentPerArmourBreakUnique__1",
+   "consumed": false,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "5180610ae2bdfd3378295551b49750160fae27d2fd86aff8598085f868d9f830",
+   "dps": [
+    "186280615377/500000000",
+    "86358242687/200000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_cold_and_lightning_damage": {
+   "carrier": "node 22726",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "3782fbc0379ee43fd8bd4cba6feac13068f3a036985a11a665f3e86c26f6a59c",
+   "dps": [
+    "186280615377/500000000",
+    "75830190467/200000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_cold_damage": {
+   "carrier": "row of support:declared",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "78e057465baa3d4ba6c94c7b7c5f2aac61897baab34155d6b350397fc9214791",
+   "dps": [
+    "186280615377/500000000",
+    "37504254567/100000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_fire_damage": {
+   "carrier": "mod UniqueDomhanZalmarath6",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "586a09463d65db59d00eae8d371b9b62c5c69ccf43ebaad971b91b6179db0b90",
+   "dps": [
+    "186280615377/500000000",
+    "375571350489/1000000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_lightning_damage": {
+   "carrier": "row of support:declared",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "3ec03df9225f4dc0f4bcc12f7a7ebcc74ab3a5043b07bfc3bfd0726f0186b1df",
+   "dps": [
+    "186280615377/500000000",
+    "376669637419/1000000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "fully_broken_armour_and_sundered_armour_you_inflict_applies_to_all_damage": {
+   "carrier": "node 36659",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "37e84ce9f9c9618a1c260b5edfc8c734daaffc58ba3312225eecd93e2f0db3ab",
+   "dps": [
+    "186280615377/500000000",
+    "386472865203/1000000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "global_apply_X_armour_break_on_crit": {
+   "carrier": "mod UniqueCriticalHitsBreakArmour1",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "132e093475273a5712f2e943b4348251c6960593172ae9d9c595e2765a23ae23",
+   "dps": [
+    "11027379351807/36427971875",
+    "70141879223/200000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "global_chance_to_blind_on_hit_%": {
+   "carrier": "mod CorruptionUpgradeGlobalChanceToBlindOnHit",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "9ceb3d547e62c56c77660db8b3fb6ab7ae670de878157c21d0189d5998ebf4ee",
+   "dps": [
+    "11027379351807/36427971875",
+    "161145901311/500000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "global_maim_on_hit": {
+   "carrier": "row of skill:BonespearFieldPlayer",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "1cb0642e255c270dae557966f3fa04e87181e825fde5f9ca193967681cd17386",
+   "dps": [
+    "11027379351807/36427971875",
+    "7862144302870572/24734592903125"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "hits_ignore_enemy_fire_resistance": {
+   "carrier": "row of support:SupportFirePenetrationPlayerTwo",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "4fad9613c1166fda8736e8f3fe5b7c1fda63cbe25e3b87a2246ea90bef82e6a2",
+   "dps": [
+    "11027379351807/36427971875",
+    "1192348027382421/3533513271875"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "hits_treat_enemy_cold_resistance_as_x%": {
+   "carrier": "mod UniqueHitsTreatColdResistance1",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "6775d8cecb4d52401ae387d0e2347d944152f56b4bb5b14578d9989a4c5743cf",
+   "dps": [
+    "11027379351807/36427971875",
+    "4379761378307679/14134053087500"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "hits_treat_enemy_fire_resistance_as_x%": {
+   "carrier": "mod UniqueHitsTreatFireResistance1",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "f280f32d117cf637763975232709f3643e8abbae1a9e2fed40da8dd117a9ef2d",
+   "dps": [
+    "11027379351807/36427971875",
+    "2200657709379129/7067026543750"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "hits_treat_enemy_lightning_resistance_as_x%": {
+   "carrier": "mod UniqueHitsTreatLightningResistance1",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "98d2f28127fe5b54f8b6c23cc4646e2ce11ac7a9251c2a70b7d83a9245e4998c",
+   "dps": [
+    "11027379351807/36427971875",
+    "4446081502770999/14134053087500"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "inflict_all_exposure_on_hit": {
+   "carrier": "row of skill:ShatteringConcoctionPlayer",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "c7ebae1e4a37356e72eb64997d6d48835228edb23c78fddc59333520c00c554f",
+   "dps": [
+    "11027379351807/36427971875",
+    "12750823826504127/35335132718750"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "inflict_lightning_exposure_on_crit": {
+   "carrier": "mod UniqueLightningExposureOnCrit1",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "d9c2c870887fc9d17831164f07f914e0311efd77aac6d3fc29f2d4cec4566cc6",
+   "dps": [
+    "11027379351807/36427971875",
+    "305613718793/1000000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "reduce_enemy_elemental_resistance_%": {
+   "carrier": "mod AlloyElementalPenetration1",
+   "consumed": false,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "d24bbc2fe1d5f53b79d0f83902c1716a4477ddae44479869215f9c0bb8c1e9d9",
+   "dps": [
+    "11027379351807/36427971875",
+    "2432778145000749/7067026543750"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "support_demolisher_physical_damage_taken_+%_on_fully_armour_breaking_up_to_20%": {
+   "carrier": "row of support:SupportUruksSmeltingPlayer",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "d22e9676757880fb9523484ddca31a108b3f9f10a6102292f6d51775c3b8ae7f",
+   "dps": [
+    "186280615377/500000000",
+    "396761816539/1000000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "support_hits_inflict_sundered_armour_on_hit": {
+   "carrier": "row of support:declared",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "0e549938a40b7ef815c6378ddb691abffa835e10f70164ce38b5042fd7e0811e",
+   "dps": [
+    "186280615377/500000000",
+    "382406447117/1000000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "support_increased_armour_break_armour_break_amount_+%_final": {
+   "carrier": "row of support:SupportArmourDemolisherPlayer",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "80d0c78452f40de46023a16fea815d62f0910ef826482fdfa3f7ee84cf62d908",
+   "dps": [
+    "186280615377/500000000",
+    "191308967811/500000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "support_knights_ferocity_crush_on_hit_ms": {
+   "carrier": "row of support:SupportStyrnsFerocity",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "e407ac69744223910bc4a61a9f2377440f4fa0080cd01f79942c2dee41d50675",
+   "dps": [
+    "11027379351807/36427971875",
+    "1169135983820259/3533513271875"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "treat_enemy_resistances_as_negated_on_elemental_damage_hit_%_chance": {
+   "carrier": "mod UniqueMutatedVaalTreatResistsAsInvertedChance",
+   "consumed": true,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "32eecd1c84ac4658f2833171328b8d5d13db2b0eaf50fc8baa074e6631f7445e",
+   "dps": [
+    "11027379351807/36427971875",
+    "369159229741/1000000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  }
+ },
+ "supports": {
+  "SupportArmourDemolisherPlayer": {
+   "consumed": false,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "9ac94194a5b925c0605f293297e88b6a183d65c75b81a4a84a82188773d7ca0b",
+   "dps": [
+    "207256178983/500000000",
+    "85040728743/200000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "SupportArmourDemolisherPlayerTwo": {
+   "consumed": false,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "c091f5346a18b955b42208a21782987f6d5815e2c1d924792d4932bbcd794a94",
+   "dps": [
+    "207256178983/500000000",
+    "430017677459/1000000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "SupportBlindPlayerTwo": {
+   "consumed": false,
+   "cost_per_use": [
+    60,
+    66
+   ],
+   "digest": "641c3621df15428137974534d9bfa0d535a948d0649688ef6354f002137a6f60",
+   "dps": [
+    "207256178983/500000000",
+    "422908524231/1000000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "SupportColdPenetrationPlayer": {
+   "consumed": false,
+   "cost_per_use": [
+    60,
+    72
+   ],
+   "digest": "d0666ee792d1ef846815b92c1817a23f96d7f3a9ef9f3fad363b44933cb4c480",
+   "dps": [
+    "207256178983/500000000",
+    "5466952837/12500000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "SupportExposingCryPlayer": {
+   "reasons": [
+    "community score refused",
+    "hit: skill damage conversion refused: ancestral_cry_non_skill_physical_to_fire_convert_% (no unconditional engine stat mapping)"
+   ],
+   "skill": "AncestralCryPlayer",
+   "status": "refused"
+  },
+  "SupportFirePenetrationPlayer": {
+   "consumed": false,
+   "cost_per_use": [
+    60,
+    72
+   ],
+   "digest": "bd94aba0a802e7633dd73d5a3854073cd6428f7c61a2532a8f01dea22954c05a",
+   "dps": [
+    "207256178983/500000000",
+    "432824373981/1000000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "SupportFirePenetrationPlayerTwo": {
+   "consumed": false,
+   "cost_per_use": [
+    60,
+    72
+   ],
+   "digest": "5de085f1c656daba67b1392ce36a63482795590ba490e3f409ef49c85a2e8c51",
+   "dps": [
+    "207256178983/500000000",
+    "216758066151/500000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "SupportLightningPenetrationPlayer": {
+   "consumed": false,
+   "cost_per_use": [
+    60,
+    72
+   ],
+   "digest": "771934174421fdfce9fb81236387240db6192bf87fa1ff5d6c7f4170e8fe9c43",
+   "dps": [
+    "207256178983/500000000",
+    "226167906593/500000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "SupportMaimPlayer": {
+   "consumed": false,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "c246261be1d9a7e8ddf753f47b60eb4452655f6e6b6388b994070b068843e8ce",
+   "dps": [
+    "207256178983/500000000",
+    "217011430453/500000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "SupportPotentExposurePlayer": {
+   "consumed": false,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "6cc94d0fe405e9db4933e3e7a3adb14f606d71b3d4eb129adbcb82dee28c5448",
+   "dps": [
+    "207256178983/500000000",
+    "104909937469/250000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  },
+  "SupportStyrnsFerocity": {
+   "reasons": [
+    "community score refused",
+    "hit: missing weapon or unsupported requirement"
+   ],
+   "skill": "ShieldChargePlayer",
+   "status": "refused"
+  },
+  "SupportUruksSmeltingPlayer": {
+   "consumed": false,
+   "cost_per_use": [
+    60,
+    60
+   ],
+   "digest": "8c03a83049442ca4172bb980649fb41f9a66d8fa70c7ac0ab8922ed1cf5cbc55",
+   "dps": [
+    "207256178983/500000000",
+    "22895430149/50000000"
+   ],
+   "moved": true,
+   "skill": "BoneshatterPlayer",
+   "status": "scored",
+   "time_to_death": [
+    0.709433206231,
+    0.709433206231
+   ]
+  }
+ }
+}

@@ -1,0 +1,913 @@
+{
+ "build": {
+  "class": "Warrior",
+  "enemy_level": 82,
+  "level": 90,
+  "skill_level": 20
+ },
+ "kinds": {
+  "AppliesCurse": {
+   "refusals": {
+    "hit: no direct hit tag": 10
+   },
+   "scored": [],
+   "skills": 10
+  },
+  "Channel": {
+   "refusals": {
+    "hit: missing weapon or unsupported requirement": 20,
+    "hit: no direct hit tag": 8,
+    "hit: skill damage conversion refused: twister_gain_%_elemental_damage_of_corresponding_type (no unconditional engine stat mapping)": 2
+   },
+   "scored": [
+    "BladePlungePlayer",
+    "BladeVortexPlayer",
+    "CandlemakersIncineratePlayer",
+    "FlameblastPlayer",
+    "ParryDaggerPlayer",
+    "ParryQuarterstaffPlayer",
+    "ParrySwordPlayer",
+    "ParrySwordTwoHandPlayer",
+    "PerfectStrikePlayer",
+    "RedirectionPlayer",
+    "SnipePlayer",
+    "SuperchargedSlamPlayer",
+    "VolcanoPlayer"
+   ],
+   "skills": 50
+  },
+  "Chaos": {
+   "refusals": {
+    "hit: missing weapon or unsupported requirement": 8,
+    "hit: no direct hit tag": 16,
+    "hit: no resolved spell damage": 4
+   },
+   "scored": [
+    "CobraLashPlayer",
+    "CoilingBoltsPlayer",
+    "CrushingFearPlayer",
+    "DarkPactPlayer",
+    "EssenceDrainPlayer",
+    "EtherealKnivesPlayer",
+    "GasArrowPlayer",
+    "HandOfChayulaPlayer",
+    "HexblastPlayer",
+    "HisFoulEmergencePlayer",
+    "PestilentVolleyPlayer",
+    "PoisonBurstArrowPlayer",
+    "SoulrendPlayer",
+    "TearThroughRealityPlayer",
+    "ToxicGrowthPlayer",
+    "VineArrowPlayer",
+    "ViperStrikePlayer",
+    "VipersBitePlayer",
+    "WeaponGrantedChaosboltPlayer"
+   ],
+   "skills": 51
+  },
+  "CommandableMinion": {
+   "refusals": {
+    "hit: no direct hit tag": 13
+   },
+   "scored": [],
+   "skills": 13
+  },
+  "CreatesFissure": {
+   "refusals": {
+    "hit: missing weapon or unsupported requirement": 6
+   },
+   "scored": [
+    "BladePlungePlayer",
+    "EarthrendPlayer",
+    "EarthshatterPlayer",
+    "EntanglePlayer",
+    "ForgeHammerPlayer",
+    "GlacialCascadePlayer",
+    "StormWavePlayer",
+    "SunderPlayer",
+    "VolcanicFissurePlayer"
+   ],
+   "skills": 15
+  },
+  "Grenade": {
+   "refusals": {
+    "hit: missing weapon or unsupported requirement": 7,
+    "hit: no direct hit tag": 1,
+    "hit: skill damage conversion refused: sulphite_grenade_spire_mined_buff_non_skill_base_all_damage_%_to_gain_as_lightning (no unconditional engine stat mapping)": 1
+   },
+   "scored": [],
+   "skills": 9
+  },
+  "Guard": {
+   "refusals": {
+    "hit: no direct hit tag": 1
+   },
+   "scored": [],
+   "skills": 1
+  },
+  "Mark": {
+   "refusals": {
+    "hit: no direct hit tag": 3,
+    "hit: skill damage conversion refused: freezing_mark_damage_buff_damage_%_to_gain_as_cold (no unconditional engine stat mapping)": 1,
+    "hit: skill damage conversion refused: thaumaturgist_mark_damage_buff_damage_%_to_gain_as_lightning (no unconditional engine stat mapping)": 1
+   },
+   "scored": [],
+   "skills": 6
+  },
+  "Melee": {
+   "refusals": {
+    "hit: missing weapon or unsupported requirement": 69,
+    "hit: no direct hit tag": 3,
+    "hit: unresolved primary stat level": 14
+   },
+   "scored": [
+    "ArmourBreakerPlayer",
+    "BladeDancePlayer",
+    "BladeOfNightPlayer",
+    "BladePlungePlayer",
+    "BoneshatterPlayer",
+    "ChargedSlashPlayer",
+    "ClawRakePlayer",
+    "CrushingFearPlayer",
+    "EarthquakePlayer",
+    "EarthrendPlayer",
+    "EarthshatterPlayer",
+    "EngagePlayer",
+    "ExecutePlayer",
+    "FangsOfAgnarDividePlayer",
+    "ForgeHammerPlayer",
+    "FrozenLocusPlayer",
+    "GaleStrikePlayer",
+    "GlacialCascadePlayer",
+    "HaemorrhagePlayer",
+    "HammerOfTheGodsPlayer",
+    "HandOfChayulaPlayer",
+    "IceStrikePlayer",
+    "InfernalStepPlayer",
+    "KillingPalmPlayer",
+    "KnifeInTheDarkPlayer",
+    "Melee1HAxePlayer",
+    "Melee1HMacePlayer",
+    "Melee2HAxePlayer",
+    "Melee2HMacePlayer",
+    "Melee2HSwordPlayer",
+    "MeleeAxeAxePlayer",
+    "MeleeClawClawPlayer",
+    "MeleeClawPlayer",
+    "MeleeDaggerDaggerPlayer",
+    "MeleeDaggerPlayer",
+    "MeleeFlailPlayer",
+    "MeleeMaceMacePlayer",
+    "MeleeQuarterstaffPlayer",
+    "MeleeSwordSwordPlayer",
+    "MoltenForgeFallPlayer",
+    "ParryDaggerPlayer",
+    "ParryQuarterstaffPlayer",
+    "ParrySwordPlayer",
+    "ParrySwordTwoHandPlayer",
+    "PerfectStrikePlayer",
+    "PerforatePlayer",
+    "RedirectionPlayer",
+    "RendingDashPlayer",
+    "RollingSlamPlayer",
+    "SandblastPlayer",
+    "ShadowAssaultPlayer",
+    "ShadowExtractionPlayer",
+    "ShadowThiefSlashPlayer",
+    "ShatteringPalmPlayer",
+    "ShroudPlayer",
+    "SiphoningStrikePlayer",
+    "SkewerPlayer",
+    "SpinningInfernoPlayer",
+    "StaggeringPalmPlayer",
+    "StormBladePlayer",
+    "StormWavePlayer",
+    "SunderPlayer",
+    "SuperchargedSlamPlayer",
+    "TearThroughRealityPlayer",
+    "TempestBellPlayer",
+    "TempestFlurryPlayer",
+    "UniqueRendingDashPlayer",
+    "ViperStrikePlayer",
+    "VipersBitePlayer",
+    "VolcanicFissurePlayer",
+    "WaveOfFrostPlayer",
+    "WhirlingAssaultPlayer",
+    "WindBladeAttackPlayer"
+   ],
+   "skills": 163
+  },
+  "Movement": {
+   "refusals": {
+    "hit: missing weapon or unsupported requirement": 10,
+    "hit: skill damage conversion refused: twister_gain_%_elemental_damage_of_corresponding_type (no unconditional engine stat mapping)": 2
+   },
+   "scored": [
+    "KnifeInTheDarkPlayer",
+    "LightningWarpPlayer",
+    "WaveOfFrostPlayer"
+   ],
+   "skills": 15
+  },
+  "Persistent": {
+   "refusals": {
+    "hit: missing weapon or unsupported requirement": 14,
+    "hit: no direct hit tag": 157,
+    "hit: unresolved primary stat level": 10
+   },
+   "scored": [],
+   "skills": 196
+  },
+  "Plant": {
+   "refusals": {
+    "hit: missing weapon or unsupported requirement": 2,
+    "hit: no resolved spell damage": 1
+   },
+   "scored": [
+    "EntanglePlayer",
+    "ThrashingVinesPlayer",
+    "ToxicGrowthPlayer",
+    "VineArrowPlayer"
+   ],
+   "skills": 7
+  },
+  "Projectile": {
+   "refusals": {
+    "hit: channel duration is unresolved": 2,
+    "hit: missing weapon or unsupported requirement": 39,
+    "hit: unresolved primary stat level": 5
+   },
+   "scored": [
+    "ArcPlayer",
+    "ArohonguiBloodMoonPlayer",
+    "BallLightningPlayer",
+    "ChargedSlashPlayer",
+    "CobraLashPlayer",
+    "CoilingBoltsPlayer",
+    "EmberFusilladePlayer",
+    "EssenceDrainPlayer",
+    "EtherealKnivesPlayer",
+    "FireballPlayer",
+    "FireboltPlayer",
+    "FreezingSalvoPlayer",
+    "FreezingShardsPlayer",
+    "FrostDartsPlayer",
+    "FrostboltPlayer",
+    "GasArrowPlayer",
+    "IceShotPlayer",
+    "LightningArrowPlayer",
+    "LightningTendrilsPlayer",
+    "MagneticSalvoPlayer",
+    "MeleeBowPlayer",
+    "MoltenBlastPlayer",
+    "PestilentVolleyPlayer",
+    "PhantasmalArrowPlayer",
+    "PoisonBurstArrowPlayer",
+    "ScatteringCalamityPlayer",
+    "ShardOfWinterPlayer",
+    "ShockchainArrowPlayer",
+    "SnipePlayer",
+    "SoulrendPlayer",
+    "SparkPlayer",
+    "SpinningThrowPlayer",
+    "StormcallerArrowPlayer",
+    "ToxicGrowthPlayer",
+    "VolcanoPlayer",
+    "WeaponGrantedChaosboltPlayer",
+    "WhirlingBladesPlayer"
+   ],
+   "skills": 93
+  },
+  "ThrowsTrap": {
+   "refusals": {
+    "hit: no direct hit tag": 9
+   },
+   "scored": [],
+   "skills": 9
+  },
+  "Travel": {
+   "refusals": {
+    "hit: missing payment components": 1,
+    "hit: missing weapon or unsupported requirement": 13,
+    "hit: no direct hit tag": 2
+   },
+   "scored": [
+    "RendingDashPlayer",
+    "ShroudPlayer",
+    "SkewerPlayer",
+    "UniqueRendingDashPlayer"
+   ],
+   "skills": 21
+  },
+  "Warcry": {
+   "refusals": {
+    "hit: missing weapon or unsupported requirement": 2,
+    "hit: no direct hit tag": 2,
+    "hit: skill damage conversion refused: ancestral_cry_non_skill_physical_to_fire_convert_% (no unconditional engine stat mapping)": 1
+   },
+   "scored": [],
+   "skills": 9
+  },
+  "not instant": {
+   "refusals": {
+    "hit: missing weapon or unsupported requirement": 164,
+    "hit: no direct hit tag": 274,
+    "hit: unresolved primary stat level": 32
+   },
+   "scored": [
+    "AbyssalPactPlayer",
+    "ArcPlayer",
+    "ArmourBreakerPlayer",
+    "ArohonguiBloodMoonPlayer",
+    "BallLightningPlayer",
+    "BladeConduitPlayer",
+    "BladeDancePlayer",
+    "BladeOfNightPlayer",
+    "BladePlungePlayer",
+    "BladeVortexPlayer",
+    "BlazingVortexPlayer",
+    "BoneBlastPlayer",
+    "BoneCagePlayer",
+    "BoneshatterPlayer",
+    "BunkerbusterPlayer",
+    "CandlemakersIncineratePlayer",
+    "ChargedSlashPlayer",
+    "ClawRakePlayer",
+    "CobraLashPlayer",
+    "CoilingBoltsPlayer",
+    "CometPlayer",
+    "CrushingFearPlayer",
+    "DarkPactPlayer",
+    "DetonateDeadPlayer",
+    "EarthquakePlayer",
+    "EarthrendPlayer",
+    "EarthshatterPlayer",
+    "EmberFusilladePlayer",
+    "EnervatingNovaPlayer",
+    "EngagePlayer",
+    "EntanglePlayer",
+    "EscapeShotPlayer",
+    "EssenceDrainPlayer",
+    "EtherealKnivesPlayer",
+    "ExecutePlayer",
+    "FangsOfAgnarDividePlayer",
+    "FireballPlayer",
+    "FireboltPlayer",
+    "FirestormPlayer",
+    "FlameWallPlayer",
+    "FlameblastPlayer",
+    "ForgeHammerPlayer",
+    "FreezingSalvoPlayer",
+    "FreezingShardsPlayer",
+    "FrostBombPlayer",
+    "FrostDartsPlayer",
+    "FrostWallPlayer",
+    "FrostboltPlayer",
+    "FrozenLocusPlayer",
+    "GaleStrikePlayer",
+    "GasArrowPlayer",
+    "GlacialCascadePlayer",
+    "HaemorrhagePlayer",
+    "HammerOfTheGodsPlayer",
+    "HandOfChayulaPlayer",
+    "HexblastPlayer",
+    "HisFoulEmergencePlayer",
+    "HisWinnowingFlamePlayer",
+    "IceNovaPlayer",
+    "IceShotPlayer",
+    "IceStrikePlayer",
+    "IcestormPlayer",
+    "InfernalStepPlayer",
+    "KillingPalmPlayer",
+    "KnifeInTheDarkPlayer",
+    "LightningArrowPlayer",
+    "LightningBoltPlayer",
+    "LightningConduitPlayer",
+    "LightningRodPlayer",
+    "LightningTendrilsPlayer",
+    "LightningWarpPlayer",
+    "LivingBombPlayer",
+    "MagneticSalvoPlayer",
+    "Melee1HAxePlayer",
+    "Melee1HMacePlayer",
+    "Melee2HAxePlayer",
+    "Melee2HMacePlayer",
+    "Melee2HSwordPlayer",
+    "MeleeAxeAxePlayer",
+    "MeleeBowPlayer",
+    "MeleeClawClawPlayer",
+    "MeleeClawPlayer",
+    "MeleeDaggerDaggerPlayer",
+    "MeleeDaggerPlayer",
+    "MeleeFlailPlayer",
+    "MeleeMaceMacePlayer",
+    "MeleeQuarterstaffPlayer",
+    "MeleeSwordSwordPlayer",
+    "MoltenBlastPlayer",
+    "MoltenForgeFallPlayer",
+    "MomentOfVulnerabilityPlayer",
+    "NightmarePlayer",
+    "OrbOfStormsPlayer",
+    "ParryDaggerPlayer",
+    "ParryQuarterstaffPlayer",
+    "ParrySwordPlayer",
+    "ParrySwordTwoHandPlayer",
+    "PerfectStrikePlayer",
+    "PerforatePlayer",
+    "PestilentVolleyPlayer",
+    "PhantasmalArrowPlayer",
+    "PoisonBurstArrowPlayer",
+    "PowerSiphonPlayer",
+    "RainOfSteelPlayer",
+    "ReapPlayer",
+    "RedirectionPlayer",
+    "RendingDashPlayer",
+    "RollingSlamPlayer",
+    "SandblastPlayer",
+    "ScatteringCalamityPlayer",
+    "ShadowAssaultPlayer",
+    "ShadowExtractionPlayer",
+    "ShadowThiefSlashPlayer",
+    "ShardOfWinterPlayer",
+    "ShatteringPalmPlayer",
+    "ShockchainArrowPlayer",
+    "ShroudPlayer",
+    "SiphoningStrikePlayer",
+    "SkewerPlayer",
+    "SnapPlayer",
+    "SnipePlayer",
+    "SolarOrbPlayer",
+    "SoulrendPlayer",
+    "SparkPlayer",
+    "SpinningInfernoPlayer",
+    "SpinningThrowPlayer",
+    "StaggeringPalmPlayer",
+    "StormBladePlayer",
+    "StormWavePlayer",
+    "StormcallerArrowPlayer",
+    "SunderPlayer",
+    "SuperchargedSlamPlayer",
+    "TearThroughRealityPlayer",
+    "TempestBellPlayer",
+    "TempestFlurryPlayer",
+    "ThrashingVinesPlayer",
+    "ThunderstormPlayer",
+    "TornadoShotPlayer",
+    "ToxicGrowthPlayer",
+    "UnearthPlayer",
+    "UniqueRendingDashPlayer",
+    "VileDisruptionPlayer",
+    "VineArrowPlayer",
+    "ViperStrikePlayer",
+    "VipersBitePlayer",
+    "VolcanicFissurePlayer",
+    "VolcanoPlayer",
+    "WaveOfFrostPlayer",
+    "WeaponGrantedChaosboltPlayer",
+    "WhirlingAssaultPlayer",
+    "WhirlingBladesPlayer",
+    "WindBladeAttackPlayer"
+   ],
+   "skills": 696
+  },
+  "projectile spell": {
+   "refusals": {
+    "hit: channel duration is unresolved": 2,
+    "hit: no resolved spell damage": 2,
+    "hit: unresolved primary stat level": 4
+   },
+   "scored": [
+    "ArcPlayer",
+    "ArohonguiBloodMoonPlayer",
+    "BallLightningPlayer",
+    "CoilingBoltsPlayer",
+    "EmberFusilladePlayer",
+    "EssenceDrainPlayer",
+    "FireballPlayer",
+    "FireboltPlayer",
+    "FreezingShardsPlayer",
+    "FrostDartsPlayer",
+    "FrostboltPlayer",
+    "LightningTendrilsPlayer",
+    "ScatteringCalamityPlayer",
+    "ShardOfWinterPlayer",
+    "SoulrendPlayer",
+    "SparkPlayer",
+    "VolcanoPlayer",
+    "WeaponGrantedChaosboltPlayer"
+   ],
+   "skills": 30
+  },
+  "spell": {
+   "refusals": {
+    "hit: missing payment components": 11,
+    "hit: no direct hit tag": 64,
+    "hit: no resolved spell damage": 13
+   },
+   "scored": [
+    "AbyssalPactPlayer",
+    "ArcPlayer",
+    "ArohonguiBloodMoonPlayer",
+    "BallLightningPlayer",
+    "BoneBlastPlayer",
+    "BoneCagePlayer",
+    "BunkerbusterPlayer",
+    "CandlemakersIncineratePlayer",
+    "CoilingBoltsPlayer",
+    "CometPlayer",
+    "DarkPactPlayer",
+    "DetonateDeadPlayer",
+    "EmberFusilladePlayer",
+    "EnervatingNovaPlayer",
+    "EntanglePlayer",
+    "EssenceDrainPlayer",
+    "FireballPlayer",
+    "FireboltPlayer",
+    "FirestormPlayer",
+    "FlameWallPlayer",
+    "FlameblastPlayer",
+    "FreezingShardsPlayer",
+    "FrostBombPlayer",
+    "FrostDartsPlayer",
+    "FrostWallPlayer",
+    "FrostboltPlayer",
+    "HexblastPlayer",
+    "HisFoulEmergencePlayer",
+    "HisWinnowingFlamePlayer",
+    "IceNovaPlayer",
+    "IcestormPlayer",
+    "LightningBoltPlayer",
+    "LightningConduitPlayer",
+    "LightningTendrilsPlayer",
+    "LightningWarpPlayer",
+    "LivingBombPlayer",
+    "MomentOfVulnerabilityPlayer",
+    "OrbOfStormsPlayer",
+    "PowerSiphonPlayer",
+    "ReapPlayer",
+    "ScatteringCalamityPlayer",
+    "ShardOfWinterPlayer",
+    "SnapPlayer",
+    "SolarOrbPlayer",
+    "SoulrendPlayer",
+    "SparkPlayer",
+    "ThrashingVinesPlayer",
+    "ThunderstormPlayer",
+    "UnearthPlayer",
+    "VileDisruptionPlayer",
+    "VolcanoPlayer",
+    "WeaponGrantedChaosboltPlayer"
+   ],
+   "skills": 162
+  }
+ },
+ "pins": {
+  "actions": "64548fb66de66f8f89e3faafd351dcba1467363737a28b53d77ec4b74d2b7879",
+  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
+  "charges": "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a",
+  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
+  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
+  "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
+  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
+  "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
+  "delivery": "3ccd44c8c0ec53b88e1540c3f2c00370f6fe7e546144485c4f0426c5012538cf",
+  "durations": "6b9afab3b4e75339853d8df3ebf4dc25a4f4940c69b6c148511660536aae613b",
+  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
+  "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
+  "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
+  "mages_legacy": "ee8775608e520e345f97bf39d8503db2f0cc277700f84f6c57038bebbf31d653",
+  "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
+  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
+  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
+  "skill_geometry": "e235ab947620371250d93e73fbf23f7069836783d15d52bb88d22852c5918e17",
+  "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
+  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
+ },
+ "rows": {
+  "ArcPlayer": {
+   "control": {
+    "consumed": [
+     "base_physical_damage_can_pin",
+     "hit_damage_immobilisation_multiplier_+%",
+     "hit_damage_pin_multiplier_+%",
+     "stun_threshold_+%_when_not_stunned_recently"
+    ],
+    "coverage": "1",
+    "digest": "37eb024f6863453b71faabb1834c0daa0e18db9874954004bdc3467abeef41bb",
+    "dps": "113845200567/500000000",
+    "first_dps": "226973507461/1000000000",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+stun+control",
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "delivery": {
+    "consumed": [
+     "base_chance_to_pierce_%",
+     "projectile_chance_to_fork_%"
+    ],
+    "coverage": "1",
+    "digest": "2e2b7c7df48a241d9ec43fff8b4de1666301669881e3963a97e4935691c3efb0",
+    "dps": "1526/5",
+    "first_dps": "1526/5",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+delivery+flight",
+    "status": "scored",
+    "total_dps": "4578/5"
+   },
+   "dps": "1526/5",
+   "status": "scored",
+   "timing": {
+    "consumed": [],
+    "coverage": "1",
+    "digest": "09baaaabf9bf30a30408401d029d36df1f8ee3d65c92430e108f4ee18b9746f2",
+    "dps": "1526/5",
+    "first_dps": "1526/5",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+timing+client",
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "weapon": null
+  },
+  "BoneshatterPlayer": {
+   "control": {
+    "consumed": [
+     "base_physical_damage_can_pin",
+     "cannot_heavy_stun",
+     "hit_damage_immobilisation_multiplier_+%",
+     "hit_damage_pin_multiplier_+%",
+     "stun_threshold_+%_when_not_stunned_recently"
+    ],
+    "coverage": "1",
+    "digest": "aa3443405392c3250e9cdc541e7996957a99950e11bf924120d70ea728bf4486",
+    "dps": "357426654613/100000000000",
+    "first_dps": "178150640197/50000000000",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+stun+control",
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "delivery": {
+    "consumed": [],
+    "coverage": "0",
+    "digest": "",
+    "dps": "None",
+    "first_dps": "None",
+    "reasons": [
+     "a flight scenario needs a projectile skill"
+    ],
+    "rule": "client-score/1+round3+mages-legacy+options+delivery+flight",
+    "status": "refused",
+    "total_dps": "None"
+   },
+   "dps": "284466/59375",
+   "status": "scored",
+   "timing": {
+    "consumed": [],
+    "coverage": "1",
+    "digest": "a42e3023d4088983f0975b442ecef6e47d4f0f4cf0f2f03c98faeac53621e3b2",
+    "dps": "284466/59375",
+    "first_dps": "284466/59375",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+timing+client",
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "weapon": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace1"
+  },
+  "ExplosiveGrenadePlayer": {
+   "reasons": [
+    "hit: missing weapon or unsupported requirement"
+   ],
+   "status": "refused"
+  },
+  "FlameblastPlayer": {
+   "control": {
+    "consumed": [
+     "base_physical_damage_can_pin",
+     "hit_damage_immobilisation_multiplier_+%",
+     "hit_damage_pin_multiplier_+%",
+     "stun_threshold_+%_when_not_stunned_recently"
+    ],
+    "coverage": "1",
+    "digest": "102c86cd09c5ebade06a8479f7a3a028d57f40abb365a03692d05aba6e3d076b",
+    "dps": "61536837279/62500000",
+    "first_dps": "49074468579/50000000",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+stun+control",
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "delivery": {
+    "consumed": [],
+    "coverage": "0",
+    "digest": "",
+    "dps": "None",
+    "first_dps": "None",
+    "reasons": [
+     "a flight scenario needs a projectile skill"
+    ],
+    "rule": "client-score/1+round3+mages-legacy+options+delivery+flight",
+    "status": "refused",
+    "total_dps": "None"
+   },
+   "dps": "32994/25",
+   "status": "scored",
+   "timing": {
+    "consumed": [],
+    "coverage": "1",
+    "digest": "12703f22b10b218c953981eb5c73c47e75d6e2bf1b2d90f1983b48a580641509",
+    "dps": "32994/25",
+    "first_dps": "32994/25",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+timing+client",
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "weapon": null
+  },
+  "FlashGrenadePlayer": {
+   "reasons": [
+    "hit: missing weapon or unsupported requirement"
+   ],
+   "status": "refused"
+  },
+  "FreezingMarkPlayer": {
+   "reasons": [
+    "hit: skill damage conversion refused: freezing_mark_damage_buff_damage_%_to_gain_as_cold (no unconditional engine stat mapping)"
+   ],
+   "status": "refused"
+  },
+  "FrostBombPlayer": {
+   "control": {
+    "consumed": [
+     "base_physical_damage_can_pin",
+     "hit_damage_immobilisation_multiplier_+%",
+     "hit_damage_pin_multiplier_+%",
+     "stun_threshold_+%_when_not_stunned_recently"
+    ],
+    "coverage": "1",
+    "digest": "80ef16223f65f594161120068c0fd8a9b917c8bfc26f68c8ee4939f9b6c70b6b",
+    "dps": "418282382089/10000000000",
+    "first_dps": "20848270041/500000000",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+stun+control",
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "delivery": {
+    "consumed": [],
+    "coverage": "0",
+    "digest": "",
+    "dps": "None",
+    "first_dps": "None",
+    "reasons": [
+     "a flight scenario needs a projectile skill"
+    ],
+    "rule": "client-score/1+round3+mages-legacy+options+delivery+flight",
+    "status": "refused",
+    "total_dps": "None"
+   },
+   "dps": "168370/3003",
+   "status": "scored",
+   "timing": {
+    "consumed": [
+     "base_cooldown_speed_+%"
+    ],
+    "coverage": "1",
+    "digest": "de6eef1c5fac4ab9a10976bbbde894e24e8900b4c7e9558bd67b5d77aad97a95",
+    "dps": "84185/1254",
+    "first_dps": "84185/1254",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+timing+client",
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "weapon": null
+  },
+  "GasGrenadePlayer": {
+   "reasons": [
+    "hit: unresolved primary stat level"
+   ],
+   "status": "refused"
+  },
+  "IncineratePlayer": {
+   "reasons": [
+    "hit: missing payment components"
+   ],
+   "status": "refused"
+  },
+  "InfernalCryPlayer": {
+   "reasons": [
+    "hit: skill damage conversion refused: infernal_cry_exerted_attack_all_damage_%_to_gain_as_fire_% (no unconditional engine stat mapping)"
+   ],
+   "status": "refused"
+  },
+  "LightningArrowPlayer": {
+   "control": {
+    "consumed": [
+     "base_physical_damage_can_pin",
+     "hit_damage_immobilisation_multiplier_+%",
+     "hit_damage_pin_multiplier_+%",
+     "stun_threshold_+%_when_not_stunned_recently"
+    ],
+    "coverage": "1",
+    "digest": "21878dbccc7d948cda136d068aee43cc279735418469e4372630d9f4bcad488d",
+    "dps": "31233625811/2500000000",
+    "first_dps": "124541141229/10000000000",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+stun+control",
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "delivery": {
+    "consumed": [
+     "base_chance_to_pierce_%",
+     "projectile_chance_to_fork_%"
+    ],
+    "coverage": "1",
+    "digest": "635f8f354892855ee69e172a0fcae7cd2992f01644d587ee2349688c1a5766eb",
+    "dps": "4689/280",
+    "first_dps": "4689/280",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+delivery+flight",
+    "status": "scored",
+    "total_dps": "14067/280"
+   },
+   "dps": "4689/280",
+   "status": "scored",
+   "timing": {
+    "consumed": [],
+    "coverage": "1",
+    "digest": "3e5785ea2609e8cedaf9852b1b90e66338a070b6d8ecfc96def9328217f54c87",
+    "dps": "4689/280",
+    "first_dps": "4689/280",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+timing+client",
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "weapon": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow1"
+  },
+  "SeismicCryPlayer": {
+   "reasons": [
+    "hit: no resolved spell damage"
+   ],
+   "status": "refused"
+  },
+  "SnipersMarkPlayer": {
+   "reasons": [
+    "hit: no direct hit tag"
+   ],
+   "status": "refused"
+  },
+  "SparkPlayer": {
+   "control": {
+    "consumed": [
+     "base_physical_damage_can_pin",
+     "hit_damage_immobilisation_multiplier_+%",
+     "hit_damage_pin_multiplier_+%",
+     "stun_threshold_+%_when_not_stunned_recently"
+    ],
+    "coverage": "1",
+    "digest": "be4b529a04fea0799e5b00fdae57c5d18b0383929ac05b0ac9e1a0b58e427793",
+    "dps": "32962832307/250000000",
+    "first_dps": "131436189269/1000000000",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+stun+control",
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "delivery": {
+    "consumed": [
+     "base_chance_to_pierce_%",
+     "projectile_chance_to_fork_%"
+    ],
+    "coverage": "1",
+    "digest": "ac095b0230478080558f63b87b653fc23a3135b5ef95808b270c4b44a26bc2dd",
+    "dps": "24743/140",
+    "first_dps": "24743/140",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+delivery+flight",
+    "status": "scored",
+    "total_dps": "74229/140"
+   },
+   "dps": "24743/140",
+   "status": "scored",
+   "timing": {
+    "consumed": [],
+    "coverage": "1",
+    "digest": "1a3436f71e41a96692eda10683c7797bc4fd435452132e495c5b1a58b4797b90",
+    "dps": "24743/140",
+    "first_dps": "24743/140",
+    "reasons": [],
+    "rule": "client-score/1+round3+mages-legacy+options+timing+client",
+    "status": "scored",
+    "total_dps": "None"
+   },
+   "weapon": null
+  }
+ }
+}

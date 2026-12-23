@@ -9,9 +9,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
-from ..catalog import hit_supports as hs
-from ..catalog.support_effects import REFUSED_STATS, REFUSED_TYPES, VOCAB
-from . import condition_states, conditions, uptime
+from ..catalog import dot_rules as dot_catalog, elemental_ailments, hit_supports as hs
+from ..catalog.support_effects import DRAWBACKS, REFUSED_STATS, REFUSED_TYPES, SHAPE, SHAPE_UP, VOCAB
+from . import condition_states, conditions, dot_rules, elemental, skill_kinds, uptime
 from .support_eligibility import matches
 
 READER = "support effects (opt-in, score_supported)"
@@ -59,17 +59,17 @@ class Plan:
     level: int = 0            # gem levels added
     recovery_inc: int = 0     # increased cooldown recovery
     recovery_more: list = field(default_factory=list)
-    stats: list = field(default_factory=list)   # (source, stat, value) for the ailment, elemental, stun, leech and delivery models
+    raw: list = field(default_factory=list)     # every (source, stat, value) of the supports, for the ailment and elemental models
+    stats: list = field(default_factory=list)   # (source, stat, value) for the stun, leech and delivery models
     character: list = field(default_factory=list)  # (source, stat id the models read, value) of persistent supports
     renamed: dict = field(default_factory=dict)  # the row of `character` -> the support's own row
     buffs: list = field(default_factory=list)
     hits: dict = field(default_factory=dict)     # rule -> (row, value)
-    withered: tuple = ()      # (row, percent of the threshold per 1% chance, duration s, surpasses, rows)
     seals: tuple = ()         # (rows, repeats per seal, most seals, interval percent of the cast time, percent more damage of a repeat)
     states: list = field(default_factory=list)   # (rule, rows, {part: value})
-    cull: list = field(default_factory=list)     # (row, rarities)
     used: list = field(default_factory=list)     # rows the plan itself reads as numbers (levels, cooldown)
     skipped: list = field(default_factory=list)  # (source, stat, value, reason)
+    shape: list = field(default_factory=list)    # rows of a drawback of reach or time (`catalog.support_effects.SHAPE`)
 
 
 def _hit_row(source, stat, name, kind, value, types=None, requires=(), tags=()):
@@ -136,14 +136,13 @@ def _need(stats, name, eid):
     return stats[name]
 
 
-def plan(snapshot, tags, supports, catalog=(), distance_dm=None, seconds=None, persistent=()):
+def plan(snapshot, tags, supports, catalog=(), distance_dm=None, seconds=None, persistent=(), level_final=False):
     """The `Plan` of `supports` ((effect id, level), ...) on a skill with the client types `tags`. catalog: the support keys the replay
     applies itself. distance_dm: the declared distance to the target. seconds: declared times ({"channelling": s, "stationary": s}).
-    persistent: supports of the persistent skills that are active."""
+    persistent: supports of the persistent skills that are active. level_final: the skill's level already holds what its supports add
+    (`Build.level_final`). Which supports may be together is `combat.gem_levels.socketing`'s to say."""
     data, seconds = snapshot["supports"], seconds or {}
     out = Plan()
-    if len({eid for eid, _ in supports}) != len(supports):
-        raise ValueError("a support can be socketed once in a skill")
     types = eligible(snapshot, tags, supports)
     moving = {eid for eid, i in data.items() for lv in i["levels"].values() for s, _ in lv["stats"] if VOCAB.get(s, ("",))[0] == "states"}
     catalog = {k for k in catalog if k[0] not in moving}  # their rows change from use to use, so they are read here
@@ -163,6 +162,9 @@ def plan(snapshot, tags, supports, catalog=(), distance_dm=None, seconds=None, p
         bad = sorted(set(info["added"]) & set(REFUSED_TYPES)) + sorted(set(stats) & set(REFUSED_STATS))
         if bad:
             raise ValueError(f"{eid}: changes who uses the skill or when ({', '.join(bad)}): not modelled")
+        costs = _drawbacks(stats)
+        if costs:
+            raise ValueError(f"{eid}: a drawback that is not scored: {'; '.join(costs)}")
         mine = key not in catalog
         if mine:
             cost = cost * lv["cost_pct"] / 100
@@ -174,6 +176,9 @@ def plan(snapshot, tags, supports, catalog=(), distance_dm=None, seconds=None, p
         for stat, value in stats.items():
             row = (source, stat, value)
             entry = VOCAB.get(stat)
+            out.raw.append(row)
+            if stat in SHAPE and value < 0 or stat in SHAPE_UP and value > 0:
+                out.shape.append(row)
             if entry is None:
                 if stat in known:
                     if mine:
@@ -208,7 +213,9 @@ def plan(snapshot, tags, supports, catalog=(), distance_dm=None, seconds=None, p
                 unread.append((source, cap, "the cap of " + stat))
             elif channel == "level":
                 kind, others = args
-                if (kind is None or kind in types) and (others is None or len(supports) - 1 == others):
+                if level_final:
+                    out.skipped.append((*row, "already in the level of the skill (Build.level_final)"))
+                elif (kind is None or kind in types) and (others is None or len(supports) - 1 == others):
                     out.level += value
                     out.used.append(row)
                 else:
@@ -235,7 +242,9 @@ def plan(snapshot, tags, supports, catalog=(), distance_dm=None, seconds=None, p
                 out.hits.setdefault(args[0], []).append((row, value))
                 unread.append((source, stat, "hits of one use"))
             elif channel in ("model", "side"):
-                if args[1:2] == ("buildup_every",):
+                if channel == "model" and set(args) <= {"ailments", "elemental"}:
+                    pass  # both read `raw`
+                elif args[1:2] == ("buildup_every",):
                     every = _need(stats, args[2], eid)
                     out.stats.append((source, stat, Fraction(value, every)))
                     out.renamed[(source, stat, Fraction(value, every))] = [row, (source, args[2], every)]
@@ -255,13 +264,6 @@ def plan(snapshot, tags, supports, catalog=(), distance_dm=None, seconds=None, p
                     used.append((source, extra, stats[extra]))
                 out.buffs.append(Buff(source, stat, event, effect, value, None if number is None else Fraction(number), tuple(used)))
                 unread.append((source, stat, "a buff or debuff the skill gives"))
-            elif channel == "withered":
-                duration = _need(stats, args[0], eid)
-                if value < 1:
-                    raise ValueError(f"{eid}: {stat} must be positive")
-                out.withered = (row, value, Fraction(duration, 1000), args[1] in stats,
-                                [row, (source, args[0], duration)] + ([(source, args[1], stats[args[1]])] if args[1] in stats else []))
-                unread.append((source, stat, "Withered"))
             elif channel == "seals":
                 if out.seals:
                     raise ValueError("two supports give the skill seals")
@@ -274,9 +276,6 @@ def plan(snapshot, tags, supports, catalog=(), distance_dm=None, seconds=None, p
                 parts = {s: stats[s] for s in args[1:] if s in stats}
                 out.states.append((args[0], source, stat, value, [row] + [(source, s, v) for s, v in parts.items()], [parts.get(s) for s in args[1:]]))
                 unread.append((source, stat, "a value that changes from use to use"))
-            elif channel == "cull":
-                out.cull.append((row, args[0]))
-                unread.append((source, stat, "Culling Strike"))
             elif channel == "with":
                 if args[0] not in stats:
                     out.skipped.append((*row, f"needs {args[0]}"))
@@ -317,10 +316,10 @@ def _persistent(snapshot, eid, level, out, rows, unread):
             unread.append((source, stat, "read by the recovery and flask models"))
 
 
-def hit_count(plan_, tags, use_time_s):
+def hit_count(plan_, tags, use_time_s, overlap=1):
     """(hits of one use on one target, rows read). Client popup: an Aftershock deals the damage of the initial impact in the same area
-    after it, and only Attacks cause them; an Echo of a Cascadable skill affects the same location again. **Model choice**: the target
-    stands in the area for each of them, and the chances of several additional Aftershocks are separate rolls."""
+    after it, and only Attacks cause them; the increased chance multiplies every chance (client 0x2801280); an Echo of a Cascadable skill affects the same location again. overlap: the share of them
+    that hit the target. **Model choice**: the chances of several additional Aftershocks are separate rolls."""
     rules, read = plan_.hits, []
     if not rules:
         return Fraction(1), []
@@ -331,16 +330,16 @@ def hit_count(plan_, tags, use_time_s):
     if "Attack" in tags:
         n += Fraction(chance, 100) * Fraction(100 + inc, 100)
         read += [r for r, _ in rules.get("aftershock", ())]
-        if chance and quarter:
+        if quarter and (chance or any(rules.get(f"aftershock_{n}") for n in (1, 2, 3))):
             read += [r for r, _ in rules.get("aftershock_time", ())]
         for extra in (1, 2, 3):
             for row, v in rules.get(f"aftershock_{extra}", ()):
-                n += Fraction(v * extra, 100)
+                n += Fraction(v * extra, 100) * Fraction(100 + inc, 100)
                 read.append(row)
     for row, v in rules.get("echo", ()):
         n += v
         read.append(row)
-    return n, read
+    return 1 + (n - 1) * Fraction(str(overlap)), read
 
 
 def repeats(plan_, cast_s, base_cast_s, cooldown_s, time_pct):
@@ -380,30 +379,47 @@ def since_crit(period_s, crit_per_use, seconds):
     return [w / sum(weight) for w in weight]
 
 
+PACES = 40  # paces a player is given to choose from
+
+
 def recent_uses(use_s, window_s, limit, disabled_s, most=400):
     """(uses in each state, seconds they take, times unusable) of a skill whose use time depends on how often it was used in the last
-    `window_s` seconds. use_s: the use time with 0 .. `limit` such uses. At `limit` uses within the window the skill is unusable for
-    `disabled_s` seconds, and the cycle starts again. Without that the last half of `most` uses is the steady state."""
-    starts, t, uses, half = [], Fraction(0), [0] * (limit + 1), None
+    `window_s` seconds. use_s: the use time with 0 .. `limit` such uses. A use that makes it `limit`
+    uses begun within the window leaves the skill unusable for `disabled_s` seconds after it, and the cycle starts again. Without that the last half of `most` uses is the steady state."""
+    starts, recent, t, uses, half = [], [], Fraction(0), [0] * (limit + 1), None
     while len(starts) < most:
-        state = min(sum(1 for s in starts if s > t - window_s), limit)
+        recent = [s for s in recent if s > t - window_s]
+        state = min(len(recent), limit)
         starts.append(t)
+        recent.append(t)
         uses[state] += 1
         t += use_s[state]
-        if sum(1 for s in starts if s > t - window_s) >= limit:
+        if len(recent) >= limit:
             return uses, t + disabled_s, 1
         if len(starts) == most // 2:
             uses, half = [0] * (limit + 1), t
     return uses, t - half, 0
 
 
+def best_pace(use_s, window_s, limit, disabled_s, value):
+    """The (uses in each state, seconds, times unusable) of `recent_uses` that gives the most, over the paces a player can keep: every use
+    takes at least a chosen time (0, or up to the pace that never meets the limit). value: what a use in each state is worth."""
+    slowest = Fraction(window_s) / max(limit - 1, 1)
+    best = None
+    for k in range(PACES + 1):
+        got = recent_uses([max(Fraction(u), slowest * k / PACES) for u in use_s], window_s, limit, disabled_s)
+        gain = sum(n * v for n, v in zip(got[0], value)) / got[1]
+        if best is None or gain > best[0]:
+            best = gain, got
+    return best[1]
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Coverage claims: what `score_supported` reads of each support stat (scripts/coverage_map.py imports them).
 # ---------------------------------------------------------------------------------------------------------------------
 # Channels whose number changes a score for every skill the support can support.
-_SCORED = ("row", "fixed", "level", "no", "max_more", "cooldown", "hits", "side", "model", "buff", "with", "withered", "cull", "global", "seals", "states")
+_SCORED = ("row", "fixed", "level", "no", "max_more", "cooldown", "hits", "side", "model", "buff", "with", "global", "seals", "states")
 DELIVERY = "read by the delivery model, only against declared targets and in the use it changes"
-PIN = "the Pin uptime is computed; it changes a score only through a stat that names Pinned enemies"
 DECLARED = {
     "support_surprise_attack_ambushing_critical_strike_chance_+%_final": "Ambushing",
     "support_surprise_attack_ambushing_critical_strike_multiplier_+%_final": "Ambushing",
@@ -415,11 +431,11 @@ DECLARED = {
     "support_unmoving_damage_+%_final_per_250_ms_stationary": "seconds spent stationary",
     "support_unmoving_damage_multiplier_cap": "seconds spent stationary",
 }
+MANA = "reported in the recovery; it moves the survival only of a build whose mana is taken before life"
 PARTIAL = {
     "always_pierce": DELIVERY, "base_chance_to_pierce_%": DELIVERY, "base_skill_area_of_effect_+%": DELIVERY,
-    "support_pin_physical_damage_can_pin": PIN, "support_pin_pin_buildup_+%_final": PIN, "support_pin_pin_duration_+%_final": PIN,
-    "support_pinned_pin_duration_+%_final": PIN, "cannot_pin": PIN,
     "support_cannibalism_recover_%_maximum_life_on_kill": "needs a declared kill rate",
+    "base_mana_leech_from_physical_attack_damage_permyriad": MANA, "support_clarity_mana_regeneration_rate_+%": MANA,
     "support_hourglass_display_cooldown_time_ms": "display of the cooldown the support's level gives; the score reads the level's value",
 }
 # Stats a support carries that cannot move a score because of another stat of the same support, or of what the scorer can score.
@@ -436,22 +452,27 @@ SCOPED = {
 NO_HEAVY_STUN = "cannot_cause_stun_but_allow_stun_buildup"
 
 
-def claim(support, stat, refused, stats=None):
+def claim(support, stat, refused, stats=None, kinds=None):
     """(status, reason) of one stat of a support, or None when `score_supported` does not read it. refused: why a build with the support is
-    refused ("" when it is not): its stats are then not read. stats: the support's stat ids; a number of another stat needs that stat."""
-    entry = VOCAB.get(stat)
+    refused ("" when it is not): its stats are then not read. stats: the support's stat ids; a number of another stat needs that stat.
+    kinds: `skill_kinds.counts`; a stat that names a kind of skill is partial while the scorer refuses skills of the kind."""
+    entry = VOCAB.get(stat) or (("model", ("ailments", "elemental"), None) if stat in dot_catalog.VOCAB or stat in elemental_ailments.VOCAB else None)
     if entry is None or refused or entry[0] == "with" and stats is not None and entry[1][0] not in stats:
         return None
     if stat in DECLARED:
         return "modeled_declared", "declared input: " + DECLARED[stat]
     if (support, stat) in SCOPED:
         return "partial", SCOPED[(support, stat)]
-    if stats is not None and NO_HEAVY_STUN in stats and entry[0] == "side" and entry[1][1] == "buildup_more":
+    if stats is not None and NO_HEAVY_STUN in stats and entry[0] == "side" and entry[1][1] in ("control", "buildup_every") and "stun_multiplier" in stat:
         return "partial", "the same support stops the Heavy Stun the buildup leads to"
     if entry[0] == "distance":
         return "modeled_declared", "declared input: the distance to the target"
     if stat in PARTIAL:
         return "partial", PARTIAL[stat]
+    if entry[0] == "global":
+        return "modeled_declared", "declared input: the support is on a persistent skill that is active"
+    if entry[0] == "model" and set(entry[1]) <= {"ailments", "elemental"}:
+        return _ailment_claim(stat)
     wording = entry[1][3] if entry[0] in ("row", "fixed") else entry[1][3] if entry[1][:1] == ("row",) else ()
     for w in wording:  # the rule of the modifier rows: the uptime model gives the condition's share of time, or the caller declares it
         info = uptime.classify(w, RECENTLY_S)
@@ -461,7 +482,41 @@ def claim(support, stat, refused, stats=None):
             return "modeled_declared", f"declared input: {w}"
         if info[0] == "derived" and condition_states.needs_mana_model(info):
             return "partial", f"a condition is derived only with the opt-in mana model: {w}"
-    return ("modeled", "") if entry[0] in _SCORED else None
+    if entry[0] not in _SCORED:
+        return None
+    return skill_kinds.claim(_kind(stat, entry, kinds), kinds)
+
+
+def _kind(stat, entry, kinds):
+    """The kind of skill a stat names (a key of `kinds`), or None."""
+    if not kinds:
+        return None
+    need = entry[1][4] if entry[0] == "row" else ()
+    names = {"Spell": "spell"}
+    return next((names.get(t, t) for t in need if names.get(t, t) in kinds), KIND.get(stat))
+
+
+KIND = {"support_steadfast_stun_threshold_+%_final_while_channelling": "Channel", "spell_daze_on_critical_hit_dealing_physical_damage": "spell"}
+
+
+DERIVED = ("enemy Frozen", "enemy Poisoned", "enemy Bleeding")  # conditions `score_supported` weights by their share of time
+
+
+def _ailment_claim(stat):
+    """The status its reader gives a stat of the ailment models (both, for a stat that holds for damaging and elemental ailments)."""
+    rule, got = dot_catalog.VOCAB.get(stat), []
+    if rule is not None:
+        got.append(("modeled", "") if rule.when in DERIVED and not rule.scope else dot_rules.status_of(rule))
+    if stat in elemental_ailments.VOCAB and rule is None:
+        partial = elemental.partial_claims().get(stat) or None
+        declared = elemental.declared_claims().get(stat) or None
+        got.append(("partial", partial[1]) if partial else ("modeled_declared", declared[1]) if declared else ("modeled", ""))
+    return min(got, key=lambda c: dot_rules.RANK[c[0]])
+
+
+def _drawbacks(stats):
+    """What the supports with these stats take that no model of this score counts."""
+    return sorted({DRAWBACKS[s] for s in stats if s in DRAWBACKS})
 
 
 def refusal(added, stats, weapons):
@@ -469,6 +524,7 @@ def refusal(added, stats, weapons):
     bad = sorted(set(added) & set(REFUSED_TYPES)) + sorted(set(stats) & set(REFUSED_STATS))
     if weapons:
         bad.append("a weapon class restriction")
+    bad += ["not scored: " + w for w in _drawbacks(stats)]
     return ", ".join(bad)
 
 

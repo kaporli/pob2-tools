@@ -1,5 +1,5 @@
 {
- "pairs": 269,
+ "pairs": 265,
  "refused_supports": {
   "HasUsageCondition": 11,
   "Triggered": 25,
@@ -10,6 +10,26 @@
   "UsedByProxy, skill_disabled_unless_cloned": 2,
   "UsedByProxy, skill_disabled_unless_cloned, a weapon class restriction": 3,
   "a weapon class restriction": 5,
+  "not scored: the Darkness each use needs": 1,
+  "not scored: the Daze it puts on the player": 1,
+  "not scored: the Glory each use needs": 2,
+  "not scored: the Rage critical hits lose": 1,
+  "not scored: the Runic Ward or Energy Shield it costs": 6,
+  "not scored: the Shock it puts on the player": 1,
+  "not scored: the armour and evasion it costs": 1,
+  "not scored: the attack speed it gives bleeding enemies": 1,
+  "not scored: the bow it needs": 1,
+  "not scored: the charge each use needs": 1,
+  "not scored: the corpse each use needs": 2,
+  "not scored: the damage Aftershocks lose": 1,
+  "not scored: the damage it does to the player": 1,
+  "not scored: the damage it loses against enemies with less life than the player": 1,
+  "not scored: the delay of its hazards": 1,
+  "not scored: the enemies it cannot damage": 1,
+  "not scored: the flask charges each use needs": 4,
+  "not scored: the life it costs": 6,
+  "not scored: the life, Energy Shield and mana each use loses": 1,
+  "not scored: what it consumes on the target no longer holds": 7,
   "skill_unusable": 1,
   "skill_unusable, a weapon class restriction": 2
  },
@@ -18,7 +38,7 @@
    "support_ruthless_big_hit_max_count": {
     "change": "no limit",
     "changed": [
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -26,7 +46,7 @@
    "support_ruthless_big_hit_stun_damage_+%_final": {
     "change": "left out",
     "changed": [
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -41,7 +61,7 @@
      "total_dps"
     ],
     "claim": "modeled",
-    "skill": "EssenceDrainPlayer"
+    "skill": "BlazingVortexPlayer"
    }
   },
   "SupportAddedColdDamagePlayer": {
@@ -50,11 +70,21 @@
     "changed": [
      "dps",
      "kill_dps",
-     "total_dps",
-     "survival"
+     "total_dps"
     ],
     "claim": "modeled",
-    "skill": "EscapeShotPlayer"
+    "skill": "SnapPlayer"
+   },
+   "support_fire_and_lightning_damage_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
    }
   },
   "SupportAddedFireDamagePlayer": {
@@ -64,7 +94,17 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
+   },
+   "support_cold_and_lightning_damage_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
     ],
     "claim": "modeled",
     "skill": "SnapPlayer"
@@ -77,10 +117,20 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
-    "skill": "ArcPlayer"
+    "skill": "SnapPlayer"
+   },
+   "support_cold_and_fire_damage_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "SnapPlayer"
    }
   },
   "SupportAdmixturePlayer": {
@@ -111,7 +161,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ClawRakePlayer"
@@ -123,7 +173,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ClawRakePlayer"
@@ -133,7 +183,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ClawRakePlayer"
@@ -145,7 +195,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ClawRakePlayer"
@@ -193,39 +243,6 @@
     ],
     "claim": "modeled",
     "skill": "ArcPlayer"
-   }
-  },
-  "SupportAtzirisImpatiencePlayer": {
-   "support_cooldown_reduction_cooldown_recovery_+%": {
-    "change": "left out",
-    "changed": [
-     "dps",
-     "kill_dps",
-     "total_dps",
-     "survival"
-    ],
-    "claim": "modeled",
-    "skill": "BlazingVortexPlayer"
-   }
-  },
-  "SupportBitingFrostPlayer": {
-   "never_freeze": {
-    "change": "left out",
-    "changed": [
-     "survival"
-    ],
-    "claim": "modeled",
-    "skill": "EscapeShotPlayer"
-   }
-  },
-  "SupportBitingFrostPlayerTwo": {
-   "never_freeze": {
-    "change": "left out",
-    "changed": [
-     "survival"
-    ],
-    "claim": "modeled",
-    "skill": "EscapeShotPlayer"
    }
   },
   "SupportBlazingCriticalPlayer": {
@@ -305,7 +322,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -316,7 +333,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -348,25 +365,35 @@
   },
   "SupportBoneShrapnelPlayer": {
    "cannot_pin": {
-    "change": null,
-    "changed": [],
-    "claim": "partial",
-    "skill": null
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
    }
   },
   "SupportBoneSpirePlayer": {
    "cannot_pin": {
-    "change": null,
-    "changed": [],
-    "claim": "partial",
-    "skill": null
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
    }
   },
   "SupportBrinkPlayer": {
    "cannot_cause_stun_but_allow_stun_buildup": {
     "change": "left out",
     "changed": [
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "BladePlungePlayer"
@@ -382,7 +409,7 @@
    "cannot_cause_stun_but_allow_stun_buildup": {
     "change": "left out",
     "changed": [
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "BladePlungePlayer"
@@ -401,7 +428,18 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_steel_infusion_elemental_damage_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -413,7 +451,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "CrushingFearPlayer"
@@ -424,10 +462,21 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
-    "skill": "ToxicGrowthPlayer"
+    "skill": "EtherealKnivesPlayer"
+   },
+   "support_brutality_physical_damage_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "modeled",
+    "skill": "EtherealKnivesPlayer"
    }
   },
   "SupportBrutalityPlayerTwo": {
@@ -437,7 +486,18 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
+    ],
+    "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_steel_infusion_elemental_damage_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -450,7 +510,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled_declared",
     "skill": "BladePlungePlayer"
@@ -461,7 +521,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled_declared",
     "skill": "BladePlungePlayer"
@@ -474,7 +534,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled_declared",
     "skill": "BladePlungePlayer"
@@ -485,7 +545,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled_declared",
     "skill": "BladePlungePlayer"
@@ -525,22 +585,28 @@
   },
   "SupportCannibalismPlayer": {
    "support_cannibalism_recover_%_maximum_life_on_kill": {
-    "change": "left out",
-    "changed": [
-     "survival"
-    ],
+    "change": null,
+    "changed": [],
     "claim": "partial",
-    "skill": "AbyssalLivingBomb"
+    "skill": null
    }
   },
   "SupportCannibalismPlayerTwo": {
    "support_cannibalism_recover_%_maximum_life_on_kill": {
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
+   }
+  },
+  "SupportChanceToFreezePlayer": {
+   "base_chance_to_freeze_%": {
     "change": "left out",
     "changed": [
-     "survival"
+     "time_to_death"
     ],
-    "claim": "partial",
-    "skill": "AbyssalLivingBomb"
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
    }
   },
   "SupportChaosMasteryPlayer": {
@@ -550,7 +616,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ToxicGrowthPlayer"
@@ -602,22 +668,18 @@
   },
   "SupportClarityPlayer": {
    "support_clarity_mana_regeneration_rate_+%": {
-    "change": "left out",
-    "changed": [
-     "survival"
-    ],
-    "claim": "modeled",
-    "skill": "AbyssalLivingBomb"
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
    }
   },
   "SupportClarityPlayerTwo": {
    "support_clarity_mana_regeneration_rate_+%": {
-    "change": "left out",
-    "changed": [
-     "survival"
-    ],
-    "claim": "modeled",
-    "skill": "AbyssalLivingBomb"
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
    }
   },
   "SupportColdExposurePlayer": {
@@ -639,7 +701,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -661,7 +723,7 @@
    "spell_daze_on_critical_hit_dealing_physical_damage": {
     "change": "left out",
     "changed": [
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -674,9 +736,20 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
+    "skill": "AbyssalLivingBomb"
+   },
+   "support_slow_cast_spell_damage_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "partial",
     "skill": "AbyssalLivingBomb"
    }
   },
@@ -687,7 +760,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "BlazingVortexPlayer"
@@ -700,7 +773,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "BlazingVortexPlayer"
@@ -730,7 +803,7 @@
    "cannot_daze": {
     "change": "left out",
     "changed": [
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -745,7 +818,7 @@
      "total_dps"
     ],
     "claim": "modeled",
-    "skill": "SnapPlayer"
+    "skill": "GasArrowPlayer"
    }
   },
   "SupportDeadlyIgnitesPlayerThree": {
@@ -757,7 +830,7 @@
      "total_dps"
     ],
     "claim": "modeled",
-    "skill": "SnapPlayer"
+    "skill": "GasArrowPlayer"
    }
   },
   "SupportDeadlyIgnitesPlayerTwo": {
@@ -769,7 +842,7 @@
      "total_dps"
     ],
     "claim": "modeled",
-    "skill": "SnapPlayer"
+    "skill": "GasArrowPlayer"
    }
   },
   "SupportDeadlyPoisonPlayer": {
@@ -797,6 +870,17 @@
    }
   },
   "SupportDecayPlayer": {
+   "support_decay_damage_+%_final": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "modeled",
+    "skill": "EssenceDrainPlayer"
+   },
    "support_decay_decay_inflicted_+%_final": {
     "change": null,
     "changed": [],
@@ -828,16 +912,17 @@
     "skill": "AbyssalLivingBomb"
    }
   },
-  "SupportDerangePlayer": {
-   "support_derange_damage_over_time_+%_final": {
+  "SupportDeliberationPlayer": {
+   "support_deliberation_damage_+%_final": {
     "change": "left out",
     "changed": [
      "dps",
      "kill_dps",
-     "total_dps"
+     "total_dps",
+     "time_to_death"
     ],
     "claim": "modeled",
-    "skill": "EssenceDrainPlayer"
+    "skill": "AbyssalLivingBomb"
    }
   },
   "SupportDiallasDesirePlayer": {
@@ -847,7 +932,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -860,9 +945,9 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
-    "claim": "modeled",
+    "claim": "modeled_declared",
     "skill": "EscapeShotPlayer"
    }
   },
@@ -873,9 +958,9 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
-    "claim": "modeled",
+    "claim": "modeled_declared",
     "skill": "EscapeShotPlayer"
    }
   },
@@ -886,7 +971,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ArcPlayer"
@@ -896,22 +981,10 @@
    "cannot_inflict_elemental_ailments": {
     "change": "left out",
     "changed": [
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
-   }
-  },
-  "SupportElementalDischargePlayer": {
-   "active_skill_never_freeze_shock_ignite": {
-    "change": "left out",
-    "changed": [
-     "dps",
-     "kill_dps",
-     "total_dps"
-    ],
-    "claim": "modeled",
-    "skill": "ArcPlayer"
    }
   },
   "SupportElementalFocusPlayer": {
@@ -921,7 +994,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -934,7 +1007,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ArcPlayer"
@@ -979,7 +1052,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ArcPlayer"
@@ -1002,7 +1075,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ArcPlayer"
@@ -1015,7 +1088,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1034,7 +1107,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "BladePlungePlayer"
@@ -1065,7 +1138,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1078,7 +1151,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1089,7 +1162,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1102,7 +1175,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1124,19 +1197,6 @@
     "skill": null
    }
   },
-  "SupportExtractionPlayer": {
-   "non_skill_base_all_damage_%_to_gain_as_chaos": {
-    "change": "left out",
-    "changed": [
-     "dps",
-     "kill_dps",
-     "total_dps",
-     "survival"
-    ],
-    "claim": "modeled",
-    "skill": "EssenceDrainPlayer"
-   }
-  },
   "SupportFarCombatPlayer": {
    "support_far_combat_attack_damage_+%_final_from_distance": {
     "change": "left out",
@@ -1144,7 +1204,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled_declared",
     "skill": "EscapeShotPlayer"
@@ -1157,7 +1217,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled_declared",
     "skill": "EscapeShotPlayer"
@@ -1168,10 +1228,11 @@
     "change": "left out",
     "changed": [
      "dps",
-     "kill_dps"
+     "kill_dps",
+     "total_dps"
     ],
     "claim": "modeled",
-    "skill": "FlameWallPlayer"
+    "skill": "GasArrowPlayer"
    }
   },
   "SupportFireMasteryPlayer": {
@@ -1180,8 +1241,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "total_dps",
-     "survival"
+     "total_dps"
     ],
     "claim": "modeled",
     "skill": "SnapPlayer"
@@ -1211,16 +1271,16 @@
     "skill": "SnapPlayer"
    }
   },
-  "SupportFlamePillarPlayer": {
-   "never_ignite": {
+  "SupportFirstBloodPlayer": {
+   "bleed_chance_+%_vs_full_life_enemy": {
     "change": "left out",
     "changed": [
      "dps",
      "kill_dps",
      "total_dps"
     ],
-    "claim": "modeled",
-    "skill": "GasArrowPlayer"
+    "claim": "modeled_declared",
+    "skill": "BladePlungePlayer"
    }
   },
   "SupportFlamepiercePlayer": {
@@ -1239,7 +1299,7 @@
    "support_hypothermia_hit_damage_freeze_multiplier_+%_final": {
     "change": "left out",
     "changed": [
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -1249,26 +1309,10 @@
    "never_freeze": {
     "change": "left out",
     "changed": [
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
-    "skill": "SnipePlayer"
-   }
-  },
-  "SupportFrostfirePlayer": {
-   "ignite_effect_+%_final_against_frozen_enemies": {
-    "change": null,
-    "changed": [],
-    "claim": "partial",
-    "skill": null
-   },
-   "never_freeze": {
-    "change": "left out",
-    "changed": [
-     "survival"
-    ],
-    "claim": "modeled",
-    "skill": "EscapeShotPlayer"
+    "skill": "FreezingShardsPlayer"
    }
   },
   "SupportHaemocrystalsPlayer": {
@@ -1290,7 +1334,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1298,21 +1342,21 @@
   },
   "SupportHerbalismPlayer": {
    "support_herbalism_life_recovery_+%_from_life_flasks": {
-    "change": "left out",
+    "change": "doubled",
     "changed": [
-     "survival"
+     "died_at_s"
     ],
-    "claim": "modeled",
+    "claim": "modeled_declared",
     "skill": "AbyssalLivingBomb"
    }
   },
   "SupportHerbalismPlayerTwo": {
    "support_herbalism_life_recovery_+%_from_life_flasks": {
-    "change": "left out",
+    "change": "doubled",
     "changed": [
-     "survival"
+     "died_at_s"
     ],
-    "claim": "modeled",
+    "claim": "modeled_declared",
     "skill": "AbyssalLivingBomb"
    }
   },
@@ -1397,7 +1441,7 @@
      "total_dps"
     ],
     "claim": "modeled",
-    "skill": "SnapPlayer"
+    "skill": "GasArrowPlayer"
    }
   },
   "SupportIgniteDurationPlayerTwo": {
@@ -1409,7 +1453,7 @@
      "total_dps"
     ],
     "claim": "modeled",
-    "skill": "SnapPlayer"
+    "skill": "GasArrowPlayer"
    }
   },
   "SupportIgnitePlayer": {
@@ -1421,7 +1465,7 @@
      "total_dps"
     ],
     "claim": "modeled",
-    "skill": "SnapPlayer"
+    "skill": "GasArrowPlayer"
    },
    "support_ignition_chance_to_ignite_+%_final": {
     "change": "left out",
@@ -1431,7 +1475,7 @@
      "total_dps"
     ],
     "claim": "modeled",
-    "skill": "SnapPlayer"
+    "skill": "GasArrowPlayer"
    }
   },
   "SupportIgnitePlayerThree": {
@@ -1443,7 +1487,7 @@
      "total_dps"
     ],
     "claim": "modeled",
-    "skill": "SnapPlayer"
+    "skill": "GasArrowPlayer"
    },
    "support_ignition_chance_to_ignite_+%_final": {
     "change": "left out",
@@ -1453,7 +1497,7 @@
      "total_dps"
     ],
     "claim": "modeled",
-    "skill": "SnapPlayer"
+    "skill": "GasArrowPlayer"
    }
   },
   "SupportIgnitePlayerTwo": {
@@ -1465,7 +1509,7 @@
      "total_dps"
     ],
     "claim": "modeled",
-    "skill": "SnapPlayer"
+    "skill": "GasArrowPlayer"
    },
    "support_ignition_chance_to_ignite_+%_final": {
     "change": "left out",
@@ -1475,7 +1519,7 @@
      "total_dps"
     ],
     "claim": "modeled",
-    "skill": "SnapPlayer"
+    "skill": "GasArrowPlayer"
    }
   },
   "SupportImmolatePlayer": {
@@ -1495,7 +1539,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "GasArrowPlayer"
@@ -1508,7 +1552,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1614,7 +1658,7 @@
    "freeze_duration_+%": {
     "change": "left out",
     "changed": [
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -1644,32 +1688,32 @@
   },
   "SupportLifeLeechPlayer": {
    "base_life_leech_from_physical_attack_damage_permyriad": {
-    "change": "left out",
+    "change": "doubled",
     "changed": [
-     "survival"
+     "died_at_s"
     ],
     "claim": "modeled",
-    "skill": "BladePlungePlayer"
+    "skill": "ParryDaggerPlayer"
    }
   },
   "SupportLifeLeechPlayerThree": {
    "base_life_leech_from_physical_attack_damage_permyriad": {
-    "change": "left out",
+    "change": "doubled",
     "changed": [
-     "survival"
+     "died_at_s"
     ],
     "claim": "modeled",
-    "skill": "BladePlungePlayer"
+    "skill": "ParryDaggerPlayer"
    }
   },
   "SupportLifeLeechPlayerTwo": {
    "base_life_leech_from_physical_attack_damage_permyriad": {
-    "change": "left out",
+    "change": "doubled",
     "changed": [
-     "survival"
+     "died_at_s"
     ],
     "claim": "modeled",
-    "skill": "BladePlungePlayer"
+    "skill": "ParryDaggerPlayer"
    }
   },
   "SupportLightningExposurePlayer": {
@@ -1691,7 +1735,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled_declared",
     "skill": "ArcPlayer"
@@ -1704,7 +1748,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ArcPlayer"
@@ -1729,7 +1773,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ToxicGrowthPlayer"
@@ -1742,7 +1786,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ToxicGrowthPlayer"
@@ -1792,22 +1836,10 @@
   },
   "SupportManaLeechPlayer": {
    "base_mana_leech_from_physical_attack_damage_permyriad": {
-    "change": "left out",
-    "changed": [
-     "survival"
-    ],
-    "claim": "modeled",
-    "skill": "BladePlungePlayer"
-   }
-  },
-  "SupportMorrigansInsight": {
-   "never_freeze": {
-    "change": "left out",
-    "changed": [
-     "survival"
-    ],
-    "claim": "modeled",
-    "skill": "EscapeShotPlayer"
+    "change": null,
+    "changed": [],
+    "claim": "partial",
+    "skill": null
    }
   },
   "SupportMysticismPlayer": {
@@ -1817,9 +1849,9 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
-    "claim": "modeled",
+    "claim": "modeled_declared",
     "skill": "AbyssalLivingBomb"
    }
   },
@@ -1830,20 +1862,10 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
-    "claim": "modeled",
+    "claim": "modeled_declared",
     "skill": "AbyssalLivingBomb"
-   }
-  },
-  "SupportOlrothsHubrisPlayer": {
-   "physical_damage_can_freeze": {
-    "change": "left out",
-    "changed": [
-     "survival"
-    ],
-    "claim": "modeled",
-    "skill": "EscapeShotPlayer"
    }
   },
   "SupportOpenWoundPlayer": {
@@ -1880,18 +1902,6 @@
     "skill": "BladePlungePlayer"
    }
   },
-  "SupportOverchargePlayer": {
-   "shock_effect_+%": {
-    "change": "left out",
-    "changed": [
-     "dps",
-     "kill_dps",
-     "total_dps"
-    ],
-    "claim": "modeled",
-    "skill": "ArcPlayer"
-   }
-  },
   "SupportOverchargeTwoPlayer": {
    "shock_effect_+%": {
     "change": "left out",
@@ -1902,19 +1912,6 @@
     ],
     "claim": "modeled",
     "skill": "ArcPlayer"
-   }
-  },
-  "SupportOverextendPlayer": {
-   "support_overextend_critical_strike_multiplier_+%_final": {
-    "change": "left out",
-    "changed": [
-     "dps",
-     "kill_dps",
-     "total_dps",
-     "survival"
-    ],
-    "claim": "modeled",
-    "skill": "EscapeShotPlayer"
    }
   },
   "SupportOverpoweringFuryPlayer": {
@@ -1944,7 +1941,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1965,7 +1962,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled_declared",
     "skill": "EscapeShotPlayer"
@@ -1986,7 +1983,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -1994,7 +1991,7 @@
   },
   "SupportPiercePlayer": {
    "base_chance_to_pierce_%": {
-    "change": "left out",
+    "change": "zero",
     "changed": [
      "total_dps"
     ],
@@ -2012,7 +2009,7 @@
   },
   "SupportPiercePlayerTwo": {
    "base_chance_to_pierce_%": {
-    "change": "left out",
+    "change": "zero",
     "changed": [
      "total_dps"
     ],
@@ -2024,44 +2021,57 @@
    "support_pin_buildup_pin_instead_of_stun": {
     "change": "left out",
     "changed": [
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
    },
    "support_pin_physical_damage_can_pin": {
-    "change": null,
-    "changed": [],
-    "claim": "partial",
-    "skill": null
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ParryDaggerPlayer"
    }
   },
   "SupportPinPlayerThree": {
    "support_pin_buildup_pin_instead_of_stun": {
     "change": "left out",
     "changed": [
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
    },
    "support_pin_physical_damage_can_pin": {
-    "change": null,
-    "changed": [],
-    "claim": "partial",
-    "skill": null
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ParryDaggerPlayer"
    },
    "support_pin_pin_buildup_+%_final": {
-    "change": null,
-    "changed": [],
-    "claim": "partial",
-    "skill": null
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled",
+    "skill": "BladePlungePlayer"
    },
    "support_pin_pin_duration_+%_final": {
-    "change": null,
-    "changed": [],
-    "claim": "partial",
-    "skill": null
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps"
+    ],
+    "claim": "modeled",
+    "skill": "ParryDaggerPlayer"
    }
   },
   "SupportPinPlayerTwo": {
@@ -2078,7 +2088,10 @@
    "support_pin_buildup_pin_instead_of_stun": {
     "change": "left out",
     "changed": [
-     "survival"
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2090,16 +2103,21 @@
      "kill_dps",
      "total_dps"
     ],
-    "claim": "partial",
+    "claim": "modeled",
     "skill": "AbyssalLivingBomb"
    }
   },
   "SupportPinnedPlayer": {
    "support_pinned_pin_duration_+%_final": {
-    "change": null,
-    "changed": [],
-    "claim": "partial",
-    "skill": null
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps",
+     "time_to_death"
+    ],
+    "claim": "modeled",
+    "skill": "EscapeShotPlayer"
    }
   },
   "SupportPlannedFusePlayer": {
@@ -2219,9 +2237,9 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
-    "claim": "modeled",
+    "claim": "modeled_declared",
     "skill": "EscapeShotPlayer"
    }
   },
@@ -2232,9 +2250,9 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
-    "claim": "modeled",
+    "claim": "modeled_declared",
     "skill": "EscapeShotPlayer"
    }
   },
@@ -2245,7 +2263,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ArcPlayer"
@@ -2258,7 +2276,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ArcPlayer"
@@ -2271,7 +2289,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ArcPlayer"
@@ -2284,7 +2302,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -2297,7 +2315,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled_declared",
     "skill": "BladePlungePlayer"
@@ -2310,7 +2328,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled_declared",
     "skill": "BladePlungePlayer"
@@ -2322,7 +2340,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ClawRakePlayer"
@@ -2340,22 +2358,10 @@
    "support_winterblast_chill_effect_+%_final": {
     "change": "left out",
     "changed": [
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "IceNovaPlayer"
-   }
-  },
-  "SupportScouringFlamePlayer": {
-   "support_scouring_flame_ignite_effect_+%_final": {
-    "change": "left out",
-    "changed": [
-     "dps",
-     "kill_dps",
-     "total_dps"
-    ],
-    "claim": "modeled",
-    "skill": "SnapPlayer"
    }
   },
   "SupportSecondWindPlayer": {
@@ -2364,10 +2370,10 @@
     "changed": [
      "dps",
      "kill_dps",
-     "survival"
+     "total_dps"
     ],
     "claim": "modeled",
-    "skill": "TempestBellPlayer"
+    "skill": "BlazingVortexPlayer"
    }
   },
   "SupportSecondWindPlayerThree": {
@@ -2376,10 +2382,10 @@
     "changed": [
      "dps",
      "kill_dps",
-     "survival"
+     "total_dps"
     ],
     "claim": "modeled",
-    "skill": "TempestBellPlayer"
+    "skill": "BlazingVortexPlayer"
    }
   },
   "SupportSecondWindPlayerTwo": {
@@ -2388,43 +2394,10 @@
     "changed": [
      "dps",
      "kill_dps",
-     "survival"
-    ],
-    "claim": "modeled",
-    "skill": "TempestBellPlayer"
-   }
-  },
-  "SupportSeeRedPlayer": {
-   "base_bleed_duration_+%": {
-    "change": "left out",
-    "changed": [
-     "dps",
-     "kill_dps",
      "total_dps"
     ],
     "claim": "modeled",
-    "skill": "BladePlungePlayer"
-   }
-  },
-  "SupportSevirasHungerPlayer": {
-   "your_strikes_are_vampirically_boosted": {
-    "change": "left out",
-    "changed": [
-     "dps",
-     "kill_dps"
-    ],
-    "claim": "modeled",
-    "skill": "SiphoningStrikePlayer"
-   }
-  },
-  "SupportSevirasMalicePlayer": {
-   "never_freeze": {
-    "change": "left out",
-    "changed": [
-     "survival"
-    ],
-    "claim": "modeled",
-    "skill": "EscapeShotPlayer"
+    "skill": "BlazingVortexPlayer"
    }
   },
   "SupportShockPlayer": {
@@ -2451,6 +2424,16 @@
     "skill": "AbyssalLivingBomb"
    }
   },
+  "SupportSlowPotencyPlayer": {
+   "base_debuff_slow_magnitude_+%": {
+    "change": "doubled",
+    "changed": [
+     "time_to_death"
+    ],
+    "claim": "partial",
+    "skill": "AbyssalLivingBomb"
+   }
+  },
   "SupportSoleraisSpitePlayer": {
    "never_ignite": {
     "change": "left out",
@@ -2469,7 +2452,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2515,7 +2498,7 @@
    "support_overpower_hit_damage_stun_multiplier_+%_final": {
     "change": "left out",
     "changed": [
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2525,7 +2508,7 @@
    "support_overpower_hit_damage_stun_multiplier_+%_final": {
     "change": "left out",
     "changed": [
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2535,7 +2518,7 @@
    "support_overpower_hit_damage_stun_multiplier_+%_final": {
     "change": "left out",
     "changed": [
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2548,7 +2531,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled_declared",
     "skill": "AbyssalLivingBomb"
@@ -2559,7 +2542,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled_declared",
     "skill": "AbyssalLivingBomb"
@@ -2606,7 +2589,7 @@
      "total_dps"
     ],
     "claim": "modeled",
-    "skill": "EssenceDrainPlayer"
+    "skill": "BlazingVortexPlayer"
    }
   },
   "SupportSwiftAfflictionPlayerTwo": {
@@ -2641,13 +2624,25 @@
     "skill": "EssenceDrainPlayer"
    }
   },
+  "SupportTacatisIrePlayer": {
+   "faster_poison_%_per_current_rage": {
+    "change": "left out",
+    "changed": [
+     "dps",
+     "kill_dps",
+     "total_dps"
+    ],
+    "claim": "modeled_declared",
+    "skill": "ToxicGrowthPlayer"
+   }
+  },
   "SupportTremorsPlayer": {
    "support_slam_chance_for_one_additional_aftershock_%": {
     "change": "left out",
     "changed": [
      "dps",
      "kill_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ClawRakePlayer"
@@ -2657,7 +2652,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ClawRakePlayer"
@@ -2667,7 +2662,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "ClawRakePlayer"
@@ -2677,7 +2672,7 @@
    "chaos_damage_can_freeze": {
     "change": "left out",
     "changed": [
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -2688,7 +2683,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "EscapeShotPlayer"
@@ -2701,7 +2696,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2714,7 +2709,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2727,7 +2722,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2739,10 +2734,10 @@
     "changed": [
      "dps",
      "kill_dps",
-     "survival"
+     "total_dps"
     ],
     "claim": "modeled",
-    "skill": "TempestBellPlayer"
+    "skill": "BlazingVortexPlayer"
    }
   },
   "SupportUnleashPlayer": {
@@ -2757,8 +2752,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "total_dps",
-     "survival"
+     "total_dps"
     ],
     "claim": "modeled",
     "skill": "SnapPlayer"
@@ -2768,8 +2762,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "total_dps",
-     "survival"
+     "total_dps"
     ],
     "claim": "modeled",
     "skill": "SnapPlayer"
@@ -2779,8 +2772,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "total_dps",
-     "survival"
+     "total_dps"
     ],
     "claim": "modeled",
     "skill": "SnapPlayer"
@@ -2793,7 +2785,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "EtherealKnivesPlayer"
@@ -2807,26 +2799,26 @@
      "kill_dps"
     ],
     "claim": "modeled",
-    "skill": "SiphoningStrikePlayer"
+    "skill": "Melee2HSwordPlayer"
    }
   },
   "SupportVitalityPlayer": {
    "support_vitality_life_regeneration_rate_per_minute_%": {
-    "change": "left out",
+    "change": "doubled",
     "changed": [
-     "survival"
+     "died_at_s"
     ],
-    "claim": "modeled",
+    "claim": "modeled_declared",
     "skill": "AbyssalLivingBomb"
    }
   },
   "SupportVitalityPlayerTwo": {
    "support_vitality_life_regeneration_rate_per_minute_%": {
-    "change": "left out",
+    "change": "doubled",
     "changed": [
-     "survival"
+     "died_at_s"
     ],
-    "claim": "modeled",
+    "claim": "modeled_declared",
     "skill": "AbyssalLivingBomb"
    }
   },
@@ -2855,7 +2847,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled_declared",
     "skill": "SnipePlayer"
@@ -2868,7 +2860,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled_declared",
     "skill": "SnipePlayer"
@@ -2876,7 +2868,7 @@
   },
   "SupportWitheringTouchPlayer": {
    "support_withered_base_duration_ms": {
-    "change": "zero",
+    "change": "halved",
     "changed": [
      "dps",
      "kill_dps",
@@ -2922,7 +2914,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "FlameWallPlayer"
@@ -2935,7 +2927,7 @@
      "dps",
      "kill_dps",
      "total_dps",
-     "survival"
+     "time_to_death"
     ],
     "claim": "modeled",
     "skill": "AbyssalLivingBomb"
@@ -2947,8 +2939,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "total_dps",
-     "survival"
+     "total_dps"
     ],
     "claim": "modeled",
     "skill": "SnapPlayer"
@@ -2958,8 +2949,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "total_dps",
-     "survival"
+     "total_dps"
     ],
     "claim": "modeled",
     "skill": "SnapPlayer"
@@ -2975,8 +2965,7 @@
     "changed": [
      "dps",
      "kill_dps",
-     "total_dps",
-     "survival"
+     "total_dps"
     ],
     "claim": "modeled",
     "skill": "SnapPlayer"
@@ -2995,5 +2984,5 @@
    }
   }
  },
- "snapshot": "1d5ddbe1f547ae01c29ad0b6c28fb365990e2aeb7c98a11607f90692144fb90e"
+ "snapshot": "9b58aa01acac6d51048b3b692c184e35198fabbe0e4514f311923b967bd5f9f3"
 }

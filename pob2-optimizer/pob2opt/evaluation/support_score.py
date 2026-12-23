@@ -1,9 +1,10 @@
 """Score a build with what its supports do beyond the hit support catalog (#379, opt-in; docs/specs/support-effects.md).
 
 `score_supported` plans the supports (`combat.support_effects`), scores the hit with their rows, gem levels, cooldown and hits per use, and
-runs every model the scorer has a snapshot for with the support stats added: ailments, elemental ailments, stun, leech and recovery (through
-the survival), and delivery when the scenario declares targets. A buff that an event of the skill gives is weighted by its share of time,
-from the events the models report. `ClientScorer.score` and its digests are unchanged.
+runs the models with the support stats added: damaging ailments and damage over time (`score_dot`), elemental ailments, stun, leech and
+recovery (through the survival), and delivery when the scenario declares targets. Each stat has one reader. A buff that an event of the
+skill gives is weighted by its share of time, from the events the models report; several buffs are scored together in each of their joint
+states. `ClientScorer.score` and its digests are unchanged. The scorer needs the snapshots in NEEDS.
 
 The numbers combine as (**model choice**): dps = hit dps x damage taken multiplier (shock, electrocute) x (1 - share of time the player is
 stunned) + ailment and damage over time dps. `kill_dps` divides it by the share of life a Culling Strike leaves to deal.
@@ -13,19 +14,25 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
-from ..combat import ailments as ailments_module, elemental as elemental_module, stun as stun_module
-from ..combat import support_effects as se
+from ..catalog import dot_rules as dot_catalog
+from ..combat import dot_rules as dot_module, elemental as elemental_module, gem_levels, stun as stun_module
+from ..combat import support_effects as se, support_pace
 from ..domain.identity import content_hash
+from . import gem_score
 from .client_score import Build, EnemyProfile, Score, _sig
+
+NEEDS = ("gems", "ailments", "dot_rules", "elemental", "stun", "actions", "leech")  # what the stats of supports reach
+BUFFS = 6  # most buffs scored in every joint state
 
 
 @dataclass(frozen=True)
 class Scenario:
     """What the build does not give. enemy_level: the monster level of the Ailment, Poise and Withered thresholds. rarity: normal, magic,
-    rare or unique. ailments, elemental, stun, delivery: the scenarios of those models (None: the enemy level and rarity above; delivery
+    rare or unique. ailments (a `combat.dot_rules.Scenario`), elemental, stun, delivery: the scenarios of those models (None: the enemy level and rarity above; delivery
     does not run without one). seconds: ((state, seconds), ...) spent "channelling" or "stationary". persistent: ((support id, level),
     ...) on persistent skills that are active, besides those of `Build.reservations`. uptime: a `combat.uptime.Scenario` that weights
-    the conditions of the hit rows (None: the conditions the build declares hold, the others do not)."""
+    the conditions of the hit rows (None: the conditions the build declares hold, the others do not). overlap: the share of the Aftershocks
+    and Echoes that hit the target; None takes all of them and reports what the score is without them (`SupportScore.assumptions`)."""
 
     enemy_level: int
     rarity: str = "normal"
@@ -36,8 +43,11 @@ class Scenario:
     seconds: tuple = ()
     persistent: tuple = ()
     uptime: object = None
+    overlap: object = None
 
     def __post_init__(self):
+        if self.overlap is not None and not 0 <= self.overlap <= 1:
+            raise ValueError("overlap is a share from 0 to 1")
         if self.rarity not in ("normal", "magic", "rare", "unique"):
             raise ValueError("rarity is normal, magic, rare or unique")
 
@@ -68,6 +78,7 @@ class SupportScore:
     stun: dict = field(default_factory=dict)
     consumed: tuple = ()
     skipped: tuple = ()
+    assumptions: tuple = ()  # ((what is taken to hold in the build's favour, dps when it does not or None), ...)
     coverage: Fraction = Fraction(0)
     ranked: bool = False
     reasons: tuple = ()
@@ -99,71 +110,67 @@ def _share(p, n):
     return _f(1 - float(1 - p) ** float(n)) if p and n > 0 else Fraction(0)
 
 
-def _models(scorer, b, enemy, scn, stats, withered=Fraction(0)):
-    """{model: score} of a prepared build for each model the scorer has a snapshot of. withered: percent more damage over time taken from the
-    skill's own Withered stacks. Raises ValueError with a refusal."""
+@dataclass(frozen=True)
+class _Dot:
+    """`score_dot` of the build, weighted over the ailments a stat needs on the target. over: ailment, damage over time and Decay dps."""
+
+    ailments: dict
+    over: Fraction
+    held: Fraction  # the part of `over` that is damage over time of the skill, taken to hold all the time
+    consumed: tuple
+    skipped: tuple
+
+
+_STATE = {"enemy Frozen": "freeze", "enemy Poisoned": "poison", "enemy Bleeding": "bleed"}  # conditions of ailment stats the score derives
+
+
+def _models(scorer, b, enemy, scn, plan):
+    """{"elemental" | "stun": score, "dot": `_Dot`} of a prepared build. Raises ValueError with a refusal."""
     out = {}
-    for name, module, run, own in (("elemental", elemental_module, scorer.score_elemental, scn.elemental),
-                                   ("stun", stun_module, scorer.score_stun, scn.stun),
-                                   ("ailments", ailments_module, scorer.score_ailments, scn.ailments)):
-        if getattr(scorer, name) is None:
-            continue
-        rows = list(stats)
-        if name == "ailments":
-            rows = _while(rows, out)
-            base = own or module.Scenario(enemy_level=scn.enemy_level)
-            if any(k[0] != b.skill for k in base.dot_skills):
-                raise ValueError("ailments: dot_skills of another skill would take the supports of this one")
-            if not base.dot_skills and _own_dot(scorer, b):
-                base = replace(base, dot_skills=((b.skill, b.skill_level, b.part),))
-            if withered:
-                base = replace(base, dot_taken=tuple(base.dot_taken) + (("Withered", withered),))
-        else:
-            base = own or module.Scenario(enemy_level=scn.enemy_level, rarity=scn.rarity)
-        base = replace(base, stats=tuple(base.stats) + tuple(rows))
-        got = run(b, enemy, base)
-        if got.status == "scored" and name == "ailments" and any(r[1] in _WHILE for r in stats):
-            # the other damaging ailment is known only now: a second pass weights the magnitude by its share of time
-            out["ailments"] = got
-            got = run(b, enemy, replace(base, stats=tuple(own.stats if own else ()) + tuple(_while(list(stats), out))))
+    for name, module, run, own, rows in (("elemental", elemental_module, scorer.score_elemental, scn.elemental, plan.raw),
+                                         ("stun", stun_module, scorer.score_stun, scn.stun, plan.stats)):
+        base = own or module.Scenario(enemy_level=scn.enemy_level, rarity=scn.rarity)
+        got = run(b, enemy, replace(base, stats=tuple(base.stats) + tuple(rows)))
         if got.status != "scored":
             raise ValueError(f"{name}: " + "; ".join(got.reasons))
         out[name] = got
+    out["dot"] = _dot(scorer, b, enemy, scn, plan, out)
     return out
 
 
-def _roles(role):
-    return {s: a[2] for s, (channel, a, _) in se.VOCAB.items() if channel == "side" and a[1] == role}
+def _dot(scorer, b, enemy, scn, plan, out):
+    base = scn.ailments or dot_module.Scenario(enemy_level=scn.enemy_level)
+    if any(k[0] != b.skill for k in base.dot_skills):
+        raise ValueError("ailments: dot_skills of another skill would take the supports of this one")
+    listed = {eid for eid, _ in b.supports}  # `score_dot` reads the supports of the build itself
+    base = replace(base, stats=tuple(base.stats) + tuple(r for r in plan.raw if r[0][8:] not in listed))
 
-
-_WHILE = _roles("magnitude_while")
+    def run(more=frozenset()):
+        got = scorer.score_dot(b, enemy, replace(base, conditions=frozenset(base.conditions) | more))
+        if got.status != "scored":
+            raise ValueError("ailments: " + "; ".join(got.reasons))
+        return got
+    first = run()
+    whens = {dot_catalog.VOCAB[s].when for _, s, _ in plan.raw if s in dot_catalog.VOCAB} & set(_STATE)
+    states = [(Fraction(1), frozenset())]
+    for when in sorted(whens - set(base.conditions) - set(b.conditions)):
+        share = _held({**out, "dot": first}, _STATE[when])
+        states = [(w * p, held | extra) for w, held in states for p, extra in ((1 - share, set()), (share, {when})) if p]
+    scored = [(w, run(held) if held else first) for w, held in states]
+    ailments = {n: {**a, "dps": sum(w * s.ailments[n]["dps"] for w, s in scored)} for n, a in first.ailments.items()}
+    return _Dot(ailments, _f(sum(w * (s.dps - s.hit_dps) for w, s in scored)), _f(sum(w * s.dot_dps for w, s in scored)),
+                tuple(r for _, s in scored for r in s.consumed), tuple(r for _, s in scored for r in s.skipped))
 
 
 def _held(out, state):
     """Share of time `state` is on the target, from the models that ran."""
     if state == "freeze":
-        return _f(out["elemental"].ailments["freeze"].get("downtime", 0)) if out.get("elemental") else Fraction(0)
-    if state == "shock":
-        return _f(out["elemental"].ailments["shock"].get("uptime", 0)) if out.get("elemental") else Fraction(0)
-    if state == "electrocute":
-        return _f(out["elemental"].ailments["electrocute"].get("downtime", 0)) if out.get("elemental") else Fraction(0)
+        return _f(out["elemental"].ailments["freeze"].get("downtime", 0))
     if state == "pinned":
-        return _f(out["stun"].dealt.get("pin", {}).get("downtime", 0)) if out.get("stun") else Fraction(0)
-    got = out["ailments"].ailments.get({"bleeding": "bleed"}.get(state, state)) if out.get("ailments") else None
-    if not got or not got["concurrent"]:
-        return Fraction(0)
-    p = got["chance_per_hit"]
-    return _share(p, got["concurrent"] / p)
-
-
-def _while(rows, out):
-    """The rows, with a magnitude that needs another ailment on the target scaled by the share of time it is there."""
-    return [(src, stat, value * _held(out, _WHILE[stat][1])) if stat in _WHILE else (src, stat, value) for src, stat, value in rows]
-
-
-def _own_dot(scorer, b):
-    row = scorer.skill_dot.get((b.skill, b.skill_level, b.part)) if scorer.skill_dot else None
-    return bool(row and (row["dot_per_minute"] or row["decay_per_minute"]))
+        return _f(out["stun"].dealt.get("pin", {}).get("downtime", 0))
+    got = out["dot"].ailments[state]
+    p = got.get("chance_per_hit", 0)
+    return _share(p, got["concurrent"] / p) if p and got.get("concurrent") else Fraction(0)
 
 
 def _event(scorer, b, buff, probe, out, scn):
@@ -177,15 +184,14 @@ def _event(scorer, b, buff, probe, out, scn):
             raise ValueError("a count of uses must be positive")
         return 1 / buff.duration_s, f"one use in {buff.duration_s}"
     if buff.event == "one_use_each":
-        return min(1 / (rate * Fraction(buff.value, 1000)), Fraction(1)), "one use for each interval"
+        return Fraction(1), "one use for each interval"  # `support_pace.boost` gives the share, once the gain is known
     if buff.event == "crit":
         return _share(_f(probe["crit_pct"]) / 100, landing * seconds), "critical hits per second"
-    if buff.event == "bleeding" or buff.event == "pinned":
-        return _held(out, buff.event), "share of time the state is on the target"
+    if buff.event in ("bleeding", "pinned"):
+        return _held(out, {"bleeding": "bleed"}.get(buff.event, buff.event)), "share of time the state is on the target"
     if buff.event == "poison_stacks":
-        got = out["ailments"].ailments.get("poison") if out.get("ailments") else None
         cap = buff.duration_s  # the most percent the stat allows
-        return (min(_f(got["active"]) * buff.value / cap, Fraction(1)) if got else Fraction(0)), "poisons on the target"
+        return min(_f(out["dot"].ailments["poison"].get("active", 0)) * buff.value / cap, Fraction(1)), "poisons on the target"
     if buff.event == "mana_spent":
         cost, mana = probe["bound"].amount, probe["totals"]["Mana"]
         if not cost or not mana:
@@ -193,11 +199,8 @@ def _event(scorer, b, buff, probe, out, scn):
         return min(seconds * cost * rate / (Fraction(mana) * buff.value / 100), Fraction(1)), "mana spent per second"
     if buff.event in ("ignite", "shock", "shock_or_electrocute"):
         if buff.event == "ignite":
-            got = out["ailments"].ailments.get("ignite") if out.get("ailments") else None
-            return (_share(got["chance_per_hit"], landing * seconds) if got else Fraction(0)), "Ignites per second"
-        el = out.get("elemental")
-        if not el:
-            return Fraction(0), "needs the elemental ailment model"
+            return _share(out["dot"].ailments["ignite"].get("chance_per_hit", Fraction(0)), landing * seconds), "Ignites per second"
+        el = out["elemental"]
         shock = _share(el.ailments["shock"].get("chance_per_hit", Fraction(0)), landing * seconds) if el.ailments["shock"].get("applies") else Fraction(0)
         if buff.event == "shock":
             return shock, "Shocks per second"
@@ -205,15 +208,13 @@ def _event(scorer, b, buff, probe, out, scn):
         elec = min(seconds / _f(cycle), Fraction(1)) if cycle else Fraction(0)
         return 1 - (1 - shock) * (1 - elec), "Shocks and Electrocutions per second"
     if buff.event == "freeze":
-        el = out.get("elemental")
-        fr = el.ailments["freeze"] if el else {}
+        fr = out["elemental"].ailments["freeze"]
         if not fr.get("applies"):
             return Fraction(0), "no Freeze"
         longer = next((v for _, s, v in buff.stats if s == "support_ice_bite_vs_unique_buff_duration_+%_final"), 0) if scn.rarity == "unique" else 0
         return min(seconds * (100 + longer) / 100 / _f(fr["cycle_s"]), Fraction(1)), "one Freeze per freeze cycle"
     if buff.event == "heavy_stun":
-        st = out.get("stun")
-        heavy = st.dealt["heavy_stun"] if st else {}
+        heavy = out["stun"].dealt["heavy_stun"]
         if not heavy.get("stuns"):
             return Fraction(0), "no Heavy Stun"
         return min(seconds / _f(heavy["cycle_s"]), Fraction(1)), "one Heavy Stun per stun cycle"
@@ -239,15 +240,61 @@ def _buffed(scorer, b, buff, rules, scn):
     return replace(b, support_effects=b.support_effects.plus(se._damage_rows(src, stat, name, kind, value, None, (), tags)))
 
 
-def _withered(plan, probe, thresholds, rules, level):
-    """(mean Withered stacks, chance per hit) of the hits: 1 percent for each step of the enemy's Ailment Threshold dealt as chaos damage."""
-    _, step, duration, surpass, _ = plan.withered
-    ranges, crit_mult, crit_pct, hit_pct, rate = probe["ailment_hit"]
-    chaos = sum((Fraction(lo + hi) / 2 for t, lo, hi in ranges if t == "chaos"), Fraction(0))
-    chaos *= 1 + Fraction(crit_pct) / 100 * (Fraction(crit_mult) - 1)
-    chance = chaos / thresholds[level - 1] * 100 / step
-    chance = chance if surpass else min(chance, Fraction(1))
-    return min(chance * Fraction(hit_pct, 100) * rate * duration, Fraction(rules["withered_max"])), chance
+def _scored(scorer, b, enemy, scn, plan, rules):
+    """(hit dps, dps beside the hits, uses in each state) of a build; a support whose value changes from use to use is weighted over its uses."""
+    if plan.states:
+        return _states(scorer, b, enemy, scn, plan, rules)
+    got = scorer._score(b, enemy)
+    if got.status != "scored":
+        raise ValueError("; ".join(got.reasons))
+    return got.dps, _models(scorer, b, enemy, scn, plan)["dot"].over, None
+
+
+def _buffs(scorer, b, enemy, scn, plan, rules, probe, out, plain, read, skipped):
+    """(hit dps, dps beside the hits, report) of the buffs in `plan`. plain: `_scored` without them. A buff is there for its share of time,
+    independently of the others (**model choice**), and each joint state is scored whole, so gains of two buffs add up as rows of one hit do."""
+    report, held, slower = [], [], Fraction(1)
+    for buff in plan.buffs:
+        try:
+            share, basis = _event(scorer, b, buff, probe, out, scn)
+            share = min(max(share, Fraction(0)), Fraction(1))
+            on = _buffed(scorer, b, buff, rules, scn) if share else None
+            if on is None:
+                skipped += [(*r, "the event never happens" if not share else "the build declares the state") for r in buff.stats]
+                report.append({"support": buff.source, "stat": buff.stat, "event": buff.event, "uptime": share, "basis": basis, "hit_factor": Fraction(1)})
+                continue
+            hit, over = _scored(scorer, on, enemy, scn, plan, rules)[:2]
+        except ValueError as exc:
+            raise ValueError(f"{buff.source}: {exc}") from None
+        if buff.event == "one_use_each":
+            if any(x.event == "one_use_each" for _, x in held):
+                raise ValueError(f"{buff.source}: two boosts of one use each interval are not modelled")
+            share, slower = support_pace.boost(1 / Fraction(probe["rate"]), Fraction(buff.value, 1000), (hit + over) / (plain[0] + plain[1]))
+        if (hit, over) != plain[:2]:
+            read += buff.stats
+        else:
+            skipped += [(*r, "the buff changes nothing of this skill") for r in buff.stats]
+        report.append({"support": buff.source, "stat": buff.stat, "event": buff.event, "uptime": share, "basis": basis, "hit_factor": hit / plain[0]})
+        held.append((share, buff))
+    if len(held) > BUFFS:
+        raise ValueError(f"more than {BUFFS} buffs of supports at once: not modelled")
+    states = [(Fraction(1), b)]
+    for share, buff in held:
+        states = [(w * p, (_buffed(scorer, on, buff, rules, scn) or on) if up else on) for w, on in states for p, up in ((1 - share, False), (share, True)) if p]
+    if len(states) == 1 and states[0][1] is b:
+        return plain[0], plain[1], report
+    got = [(w, _scored(scorer, on, enemy, scn, plan, rules)) for w, on in states]
+    return _f(slower * sum(w * g[0] for w, g in got)), _f(slower * sum(w * g[1] for w, g in got)), report
+
+
+def _socketing(scorer, build, scenario):
+    """The reasons the client gives against the supports of the build (`combat.gem_levels.socketing`, one call for all its skills)."""
+    held = {}  # one entry per skill: a buff or a reservation may name a skill again
+    for effect, supports in [(build.skill, build.supports), *((x.effect, x.supports) for x in (*build.buffs, *build.reservations))]:
+        held.setdefault(effect, supports)
+    skills = list(held.items()) + [("a persistent skill", (s,)) for s in scenario.persistent]
+    raw = list(scorer.raw_stats(build)) + gem_score.socket_stats(scorer, build)
+    return gem_levels.socketing(scorer.gems, skills, raw, build.level)
 
 
 def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenario) -> SupportScore:
@@ -262,6 +309,9 @@ def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenari
 
     def refused(*reasons):
         return SupportScore("refused", without, reasons=tuple(reasons), rule=rule)
+    lacks = [n for n in NEEDS if getattr(scorer, n, None) is None]
+    if lacks:
+        return refused("supports: the scorer lacks the snapshots their stats need: " + ", ".join(lacks))
     if build.hands or build.charges is not None or build.support_effects is not None:
         return refused("supports: dual wield, a charge method or a prepared build is not modelled")
     if build.enemy_level is None:
@@ -269,8 +319,12 @@ def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenari
     tags = scorer.replay.skill_tags(build.skill)
     persistent = tuple(scenario.persistent) + tuple(s for r in build.reservations for s in r.supports if s[0] in snap["supports"])
     try:
+        problems = _socketing(scorer, build, scenario)
+        if problems:
+            raise ValueError("; ".join(problems))
         dm = None if build.distance is None else int(Fraction(build.distance) * 10)
-        plan = se.plan(snap, tags, tuple(build.supports), scorer.replay._supports, dm, dict(scenario.seconds), persistent)
+        plan = se.plan(snap, tags, tuple(build.supports), scorer.replay._supports, dm, dict(scenario.seconds), persistent,
+                       build.level_final)
     except ValueError as exc:
         return refused("supports: " + str(exc))
     base = replace(build, supports=plan.catalog)
@@ -283,99 +337,83 @@ def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenari
         b = replace(b, rarity=scenario.rarity.capitalize())
     skipped, read = list(plan.skipped), list(plan.used)
     try:
-        b, hits, pct = _timed(scorer, b, enemy, plan, tags, read, skipped)
+        b, hits, pct = _timed(scorer, b, enemy, plan, tags, read, skipped, 1 if scenario.overlap is None else scenario.overlap)
         probe = {}
         supported = scorer._score(b, enemy, probe)
         if supported.status != "scored":
             return refused(*supported.reasons)
-        stats = [r for r in plan.stats if r not in recovery]
-        withered = Fraction(0)
-        if plan.withered:
-            source = scorer.elemental or scorer.ailments
-            if source is None:
-                skipped.append((*plan.withered[0], "needs the ailments or elemental snapshot (Ailment Threshold)"))
-            else:
-                stacks, _ = _withered(plan, probe, source["ailment_threshold"], snap["rules"], scenario.enemy_level)
-                withered = stacks * snap["rules"]["withered_dot_taken"]
-        out = _models(scorer, b, enemy, scenario, stats, withered)
-        if withered and out.get("ailments") and (out["ailments"].ailment_dps or out["ailments"].dot_dps):
-            read += plan.withered[4]
+        out = _models(scorer, b, enemy, scenario, plan)
+        plain = supported.dps, out["dot"].over, None
+        if plan.states:
+            if len(plan.states) > 1:
+                raise ValueError("two supports whose value changes from use to use are not modelled")
+            (rule_, src, stat, _, rows, _), = plan.states
+            plain = _scored(scorer, b, enemy, scenario, plan, snap["rules"])
+            moved = plain[:2] != (supported.dps, out["dot"].over)
+            (read if moved else skipped).extend(rows if moved else [(*r, "changes nothing of this skill") for r in rows])
+        hit_dps, ail, report = _buffs(scorer, b, enemy, scenario, plan, snap["rules"], probe, out, plain, read, skipped)
+        if plan.states:
+            report.append({"support": src, "stat": stat, "event": rule_, "uptime": None, "basis": plain[2], "hit_factor": plain[0] / supported.dps})
+        if scenario.uptime is not None:
+            hit_dps *= _f(scorer.score_uptime(b, enemy, scenario.uptime).weighted_dps) / supported.dps
     except ValueError as exc:
         return refused("supports: " + str(exc))
-    hit_dps, ail = supported.dps, _over_time(out)
-    if scenario.uptime is not None:
-        hit_dps = _f(scorer.score_uptime(b, enemy, scenario.uptime).weighted_dps)
-    report, plain_hit = [], supported.dps
-    for buff in plan.buffs:
-        try:
-            share, basis = _event(scorer, b, buff, probe, out, scenario)
-            share = min(max(share, Fraction(0)), Fraction(1))
-            on = _buffed(scorer, b, buff, snap["rules"], scenario) if share else None
-            if on is None:
-                skipped += [(*r, "the event never happens" if not share else "the build declares the state") for r in buff.stats]
-                report.append({"support": buff.source, "stat": buff.stat, "event": buff.event, "uptime": share, "basis": basis, "hit_factor": Fraction(1)})
-                continue
-            with_buff = scorer._score(on, enemy)
-            if with_buff.status != "scored":
-                return refused(*with_buff.reasons)
-            ratio = with_buff.dps / plain_hit
-            over = _over_time(_models(scorer, on, enemy, scenario, stats, withered))
-        except ValueError as exc:
-            return refused(f"supports: {buff.source}: {exc}")
-        hit_dps *= 1 - share + share * ratio
-        if _over_time(out):
-            ail *= 1 - share + share * over / _over_time(out)
-        if ratio != 1 or over != _over_time(out) or buff.effect[0] == "vampiric" and with_buff.survival != supported.survival:
-            read += buff.stats
-        else:
-            skipped += [(*r, "the buff changes nothing of this skill") for r in buff.stats]
-        report.append({"support": buff.source, "stat": buff.stat, "event": buff.event, "uptime": share, "basis": basis, "hit_factor": ratio})
-    for rule_, src, stat, value, rows, parts in plan.states:
-        try:
-            on, over, uses = _states(scorer, b, enemy, scenario, (rule_, src, stat, value, parts), snap["rules"], stats, withered)
-        except ValueError as exc:
-            return refused(f"supports: {src}: {exc}")
-        hit_dps *= on / plain_hit
-        if _over_time(out):
-            ail *= over / _over_time(out)
-        (read if on != plain_hit or over != _over_time(out) else skipped).extend(
-            rows if on != plain_hit or over != _over_time(out) else [(*r, "changes nothing of this skill") for r in rows])
-        report.append({"support": src, "stat": stat, "event": rule_, "uptime": None, "basis": uses, "hit_factor": on / plain_hit})
-    el, st = out.get("elemental"), out.get("stun")
-    taken = _f(el.effects["damage_taken_multiplier"]) if el else Fraction(1)
-    stunned = st.player_stunned if st else Fraction(0)
+    el, st = out["elemental"], out["stun"]
+    taken, stunned = _f(el.effects["damage_taken_multiplier"]), st.player_stunned
+    culled = _f(st.dealt["culling_share"])  # the share `combat.crowd_control` reads, of every source: nothing here reads a Culling Strike
+    if scenario.uptime is None:
+        hit_dps *= _control(st, culled, stunned)
     dps = hit_dps * taken * (1 - stunned) + ail
-    kill = dps
-    for row, rarities in plan.cull:
-        if scenario.rarity in rarities:
-            kill = dps * 100 / (100 - snap["rules"]["culling"][scenario.rarity])
-            read.append(row)
-        else:
-            skipped.append((*row, "the enemy is not " + " or ".join(rarities)))
-    delivered = {}
+    kill = dps / (1 - culled)
+    delivered, reached = {}, ()
     if scenario.delivery is not None:
         dl = scorer.score_delivery(b, enemy, supports=tuple(build.supports), scenario=replace(scenario.delivery, stats=tuple(scenario.delivery.stats) + tuple(
-            r for r in stats if se.VOCAB[r[1]][:2] == ("model", ("delivery",))))) if scorer.delivery is not None else None
+            r for r in plan.stats if se.VOCAB[r[1]][:2] == ("model", ("delivery",))))) if scorer.delivery is not None else None
         if dl is not None and dl.status == "scored":
             delivered = {"primary_dps": dps * dl.hits["primary"], "total_dps": dps * dl.hits["total"], "hits": dl.hits, "expected": dl.expected}
             read += list(dl.consumed)
+            reached = {r[:2] for r in dl.consumed}
         elif dl is not None:
             delivered = {"refused": list(dl.reasons)}
-    models = [m for m in (out.get("ailments"), el, st) if m is not None]
-    for m in models:
+    for m in (out["dot"], el, st):
         read += [r for r in m.consumed if r[0].startswith("support:")]
         skipped += [r for r in m.skipped if r[0].startswith("support:")]
     read += _recovery_read(supported, plan, recovery, scorer)
     consumed = tuple(dict.fromkeys(o for r in read for o in _own(plan, r)))
     cov, _ = scorer._count_consumed(supported, [(s, x, v) for s, x, v in consumed], {})
-    output = (1 - (_f(st.enemy_downtime) if st else 0)) * (_f(el.effects["enemy_output_factor"]) if el else 1)
-    ranked = cov >= scorer.threshold
+    output = (1 - _f(st.enemy_downtime)) * _f(el.effects["enemy_output_factor"])
+    why = () if cov >= scorer.threshold else (f"coverage {float(cov):.4f} below threshold {float(scorer.threshold):.4f}",)
+    why += tuple(f"{src}: the drawback {stat} is not scored" for src, stat, _ in plan.shape if (src, stat) not in reached)
     result = SupportScore("scored", without, supported, dps, kill, hit_dps, ail, taken, stunned, output, delivered,
                           _survival(supported.survival, st, output, enemy),
-                          b.skill_level, pct, hits, tuple(report), out["ailments"].ailments if out.get("ailments") else {},
-                          el.ailments if el else {}, st.dealt if st else {}, consumed, tuple(dict.fromkeys(tuple(r) for r in skipped)), cov, ranked,
-                          () if ranked else (f"coverage {float(cov):.4f} below threshold {float(scorer.threshold):.4f}",), rule)
+                          b.skill_level, pct, hits, tuple(report), out["dot"].ailments, el.ailments, st.dealt, consumed, tuple(dict.fromkeys(tuple(r) for r in skipped)),
+                          _assumptions(scorer, build, enemy, scenario, plan, tags, dps, out["dot"].held), cov, not why, why, rule)
     return replace(result, digest=content_hash(result.as_dict()))
+
+
+def _control(st, culled, stunned):
+    """The hit dps with a Pinned enemy that does not evade and the rows that name a Heavy Stunned, Dazed or Pinned enemy, against the hit dps
+    without them, from the stun score (which has the culled life and the player's stuns in its dps as well)."""
+    if not st.hit_dps or stunned >= 1:
+        return Fraction(1)
+    got = _f(st.dps) * (1 - culled) / (1 - stunned) / st.hit_dps
+    return Fraction(str(round(float(got), 9)))  # the parts are rounded numbers: no more digits than they share
+
+
+def _assumptions(scorer, build, enemy, scenario, plan, tags, dps, held):
+    """What the score takes to hold in the build's favour and the caller did not declare, with the dps when it does not."""
+    out = []
+    if scenario.overlap is None and se.hit_count(plan, tags, 1)[0] != 1:
+        out.append(("every Aftershock and Echo hits the target (Scenario.overlap)",
+                    score_supported(scorer, build, enemy, replace(scenario, overlap=0)).dps))
+    if plan.seals:
+        out.append(("the target stands in the skill for every repeat of a sealed use", None))
+        out.append(("the progress to the next Seal is never lost", None))
+    if held:
+        out.append(("the skill's damage over time is on the target all the time", dps - held))
+    if any(se.VOCAB[r[1]][0] == "side" and se.VOCAB[r[1]][1][1] == "threshold_more" for r in plan.stats):
+        out.append(("the skill is in use whenever an enemy hits (stun threshold while using or channelling)", None))
+    return tuple(out)
 
 
 def _survival(survival, stun, output, enemy):
@@ -391,9 +429,9 @@ def _survival(survival, stun, output, enemy):
     return {**survival, "total_hits": total, "time_to_death": death, "survives": survives, "enemy_hit_rate": _sig(rate)}
 
 
-def _states(scorer, b, enemy, scn, entry, rules, stats, withered):
+def _states(scorer, b, enemy, scn, plan, rules):
     """(hit dps, damage over time dps, share or number of uses in each state) of a value that changes from use to use."""
-    rule, src, stat, value, parts = entry
+    (rule, src, stat, value, _, parts), = plan.states
     if rule == "since_crit":
         cap, crit_damage, crit_damage_cap = parts
         seconds = -(-cap // value)
@@ -410,7 +448,7 @@ def _states(scorer, b, enemy, scn, entry, rules, stats, withered):
         if got.status != "scored":
             raise ValueError("; ".join(got.reasons))
         dps.append(got.dps)
-        over.append(_over_time(_models(scorer, on, enemy, scn, stats, withered)))
+        over.append(_models(scorer, on, enemy, scn, plan)["dot"].over)
         probes.append(probe)
     rates = [Fraction(p["rate"]) for p in probes]
     if rule == "since_crit":
@@ -420,21 +458,15 @@ def _states(scorer, b, enemy, scn, entry, rules, stats, withered):
             crit.append(_share(_f(crit_pct) / 100 * Fraction(hit_pct, 100), landed / rate))
         shares = se.since_crit(1 / rates[0], crit, seconds)
         return _f(sum(w * d for w, d in zip(shares, dps))), _f(sum(w * d for w, d in zip(shares, over))), tuple(_f(w) for w in shares)
-    uses, total, _ = se.recent_uses([1 / r for r in rates], rules["recently_s"], limit, Fraction(disabled_ms, 1000))
+    worth = [(d + o) / r for d, o, r in zip(dps, over, rates)]
+    uses, total, _ = se.best_pace([1 / r for r in rates], rules["recently_s"], limit, Fraction(disabled_ms, 1000), worth)
     hit = sum(n * d / r for n, d, r in zip(uses, dps, rates)) / total
     return _f(hit), _f(sum(n / r * d for n, d, r in zip(uses, over, rates)) / total), tuple(uses)
 
 
-def _over_time(out):
-    a = out.get("ailments")
-    return a.dps - a.hit_dps if a else Fraction(0)
-
-
 def _own(plan, row):
     """The support's own stat rows of a row a model read (a persistent support's stat reaches the models under their id)."""
-    if row in plan.renamed:
-        return plan.renamed[row]
-    return [next((r for r in plan.stats if r[:2] == row[:2]), row)] if row[1] in _WHILE else [row]
+    return plan.renamed.get(row, [row])
 
 
 def _recovery_read(supported, plan, recovery, scorer):
@@ -447,7 +479,7 @@ def _recovery_read(supported, plan, recovery, scorer):
     return leeched + [r for r in plan.character if r[1] in got["stats_read"] or flask and r[1].startswith("flask_")]
 
 
-def _timed(scorer, b, enemy, plan, tags, read, skipped):
+def _timed(scorer, b, enemy, plan, tags, read, skipped, overlap):
     """(build, hits per use, recovery percent): the cooldown recovery and the hits of one use, once the use time is known."""
     from ..combat import skill_timing_mods as tm
     probe = {}
@@ -469,7 +501,7 @@ def _timed(scorer, b, enemy, plan, tags, read, skipped):
         for r in [r for r in read if se.VOCAB.get(r[1], ("",))[0] == "cooldown"]:
             read.remove(r)
             skipped.append((*r, "the skill has no cooldown"))
-    hits, used = se.hit_count(plan, tags, Fraction(bound.duration_us, 10 ** 6))
+    hits, used = se.hit_count(plan, tags, Fraction(bound.duration_us, 10 ** 6), overlap)
     read += used
     if plan.seals:
         cooldown = Fraction(bound.cooldown_us * base_pct, pct * 10 ** 6) if bound.cooldown_us else Fraction(0)
