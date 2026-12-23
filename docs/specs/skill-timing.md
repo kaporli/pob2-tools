@@ -1,6 +1,7 @@
 # Skill timing: cooldown recovery, stored uses, skill effect duration and cost (#353, opt-in)
 
-Parent #80, #23; coverage-map package of #324 (#317). With the opt-in `ClientScorer.score_timing(build, enemy, scenario)` (`scenario` is a
+Parent #80, #23; coverage-map package of #324 (#317). This page describes the first model. With the action stats snapshot `score_timing` runs
+[the client rules](action-rules.md) (`+timing+client`). With the opt-in `ClientScorer.score_timing(build, enemy, scenario)` (`scenario` is a
 `combat.skill_timing_mods.Scenario`: declared `(source, stat id, value)` rows added to the nodes, items and jewels of the build) the timed replay
 gets the build's cooldown recovery and added cooldown uses, and the score reports the skill effect duration and the cost of one use. `score()` and
 every pinned digest are unchanged: `Build.recovery_pct` (default 100) and `Build.stored_add` (default 0) reach the replay only from this path. The
@@ -54,11 +55,11 @@ row + 1 (`docs/specs/client-executable.md`). RVAs are function starts. No code i
 | Life cost | L0 = `total_base_life_cost` + round half away (B x `skill_gain_life_cost_%_of_mana_cost` / 100): the share is of the BASE Mana cost, not the increased one. Then the same three truncating steps with `life_cost_+%` + `cost_+%`, `life_cost_+%_final`, `cost_+%_final`; divisor 100 + `combined_cost_efficiency_+%` + `combined_life_cost_efficiency_+%`; round half away; plus `virtual_skill_total_life_cost_+`; at least 0. `skill_gain_life_cost_%_of_mana_cost` is derived from `scaled_skill_cost_life_instead_of_mana_%` | 0x27d2223, 0x114620, 0x114500 |
 | Cooldown time | f = max(0, (`virtual_cooldown_speed_+%` + 100) / 100) in single precision; 0 when f is 0; else `skill_cooldown_time_ms` / f rounded half away to a whole millisecond. The base time is `base_cooldown_time_ms` + `virtual_cooldown_modifier_ms` (at least 0, and not below 100 ms with the reduce-to-100 stat) | 0x2795bf0, 0x2795af8 |
 | Stored uses | max(1, (max(`base_cooldown_count`, 1 if the cooldown modifier is positive) + `virtual_added_cooldown_count`) x k), k = 3 with `support_triple_number_of_cooldown_uses`, 2 with `support_double_number_of_cooldown_uses`, else 1; 0 without a cooldown | 0x2793cc0 |
-| Support cost multiplier | `base_combined_support_cost_multiplier_permyriad` applied with a round half away from zero | 0x27cf32e |
+| Support cost multiplier | `base_combined_support_cost_multiplier_permyriad`, times a second multiplier when the skill has one, that product rounded half away from zero. The cost of a use is then truncated, a cost per minute rounded half away | 0x27cf2c0, 0x27cf400, 0x27cf730 |
 
 The engine now follows these rules in `combat/skill_timing_mods.py`: one `cost` function, used by the timing report and by the opt-in mana sustain check
 (`ClientScorer(mana=True)` also reports the Life cost per use and per second). The old sustain arithmetic (floor, then a second rounding) is gone from that path.
-The oracle agrees on 21 of 22 rows with this arithmetic, including the 40.5 tie (the client's Life part rounds half away, its Mana part truncates).
+The oracle agrees on 17 of 22 rows with this arithmetic (4 differ by its duration tick, 1 by a wording it does not read), including the 40.5 tie (the client's Life part rounds half away, its Mana part truncates).
 
 ## Model choices that remain (tag for #135)
 
@@ -71,9 +72,10 @@ These steps were not found and stay model choices:
 2. How P (the conversion share) and the Life gain percent reach the Mana function as arguments (the callers are virtual), and that
    `skill_cost_base_life_equal_to_base_mana` adds 100 to that percent. The model adds it.
 3. That the Instant skill type removes `added_cooldown_count_if_not_instant` (the stat name says it; the check was not traced). The model skips it for a skill of the Instant type.
-4. The base cost B is the replay's cost: the supports' multiplier is floored there, the client rounds it half away from zero (0x27cf32e). The pinned replay digests are not changed.
-5. The skill effect duration: base ms x (100 + increases) / 100 rounded up to the tick, compared with the oracle (4 rows). The duration function was not located.
-6. The flat added costs, the `_final` multipliers, and the per-minute (drain) cost are not read: the drain is reported as it is.
+4. The base cost B is the replay's cost: the supports' multiplier is floored there, as the client truncates the cost of a use (0x27cf400). A cost per minute it rounds half away (0x27cf730): see docs/specs/action-rules.md.
+5. The skill effect duration follows 0x272e9a0: rounded half away to a millisecond, no tick (the oracle rounds up to its tick, so 4 rows differ by under 33 ms).
+   The added time and the "more" terms are read by `combat.action_timing` only.
+6. The flat added costs are not read: no mod, passive, skill or support of the client's tables grants one. Eldritch Battery doubles after the increases (0x2765e00). The other `_final` multipliers, and the per-minute (drain) cost are not read: the drain is reported as it is.
 
 Differs from PoB, by the client text: `base_spell_mana_cost_efficiency_+%` ("increased Mana Cost Efficiency of Spells"). PoB does not read that wording.
 
