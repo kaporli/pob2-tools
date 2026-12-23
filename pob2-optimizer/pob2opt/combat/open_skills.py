@@ -71,7 +71,8 @@ TWO_WEAPONS = "DualWieldOnly"
 TOTEM = "UsedByTotem"
 # Rows that change how long an object lasts, or how many last at once (0x27fa350, 0x27629c0), and need what no input declares or are not counted.
 _LEFT_DURATION = frozenset(s for s, (at, *_) in curses.PER.items() if at in "BV") | {s for s in curses.NOT_READ if s.startswith("skill_effect_duration")}
-LIMITS = frozenset({"base_limit_+", "maximum_number_of_orbs_+", "skill_has_double_limit", "fire_skill_limit_+", "elemental_skill_limit_+"})
+LIMITS = frozenset({"base_limit_+", "maximum_number_of_orbs_+", "skill_has_double_limit", "support_storm_skill_limit_+",
+                    *(k + "_skill_limit_+" for k in ("elemental", "fire", "cold", "lightning", "orb", "storm"))})  # of the sum 0x275d7c0
 # What else the text of a skill says its hit needs. No type or stat of the client says it: others with the same ones hit without it.
 _CULL, _LATER = "it hits only an enemy that can be culled", "it hits only once the enemy took enough damage"
 STATES = {"LightningWarpPlayer": _CULL, "VileDisruptionPlayer": _CULL, "PowerSiphonPlayer": _CULL,
@@ -354,6 +355,14 @@ class Open:
             (ms, used, left), (hits, wait) = lasts, self.pulses(skill, level, lasts[0])
             out["object"] = {"lasts_ms": ms, "hits": hits, "one_use_every_us": wait, "read": [list(r) for r in used], "unread": [list(r) for r in left]}
         return out
+
+
+def object_lasts(scorer, build):
+    """`Open.lasts` of the build's skill, from its raw stats and the duration rows of its supports; None for a skill that places no object."""
+    if scorer.open_skills is None or build.skill not in catalog.PULSES:
+        return None
+    rows = scorer.raw_stats(build) + list(build.support_effects.duration if build.support_effects is not None else ())
+    return scorer.open_skills.lasts(build.skill, build.skill_level, rows, scorer.replay.skill_tags(build.skill))
 
 
 def _scored(row):

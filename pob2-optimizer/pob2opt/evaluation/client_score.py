@@ -723,14 +723,7 @@ class ClientScorer:
         return Score("refused", tuple(reasons), False, threshold=self.threshold, rule=self.rule, pins=self.pins, **extra)
 
     def _gaps(self, build):
-        return None if self.open_skills is None else self.open_skills.gaps(build.skill, build.part, build.skill_level, self._object_lasts(build))
-
-    def _object_lasts(self, build):
-        """How long the object of the build's skill lasts and the rows that decide it (`open_skills.Open.lasts`), None for any other skill."""
-        if self.open_skills is None or build.skill not in open_skills_module.catalog.PULSES:
-            return None
-        rows = self.raw_stats(build) + list(build.support_effects.duration if build.support_effects is not None else ())
-        return self.open_skills.lasts(build.skill, build.skill_level, rows, self.replay.skill_tags(build.skill))
+        return None if self.open_skills is None else self.open_skills.gaps(build.skill, build.part, build.skill_level, open_skills_module.object_lasts(self, build))
 
     def _finish(self, score):
         return Score(**{**score.__dict__, "digest": content_hash(Score(**{**score.__dict__, "digest": ""}).as_dict())})
@@ -2010,7 +2003,7 @@ class ClientScorer:
                              speed_pct=build.speed_pct, extra_rows=build.extra_rows,
                              triggered_us=build.triggered_us, base_damage=build.base_damage, always_hit=build.always_hit, extra_gain=build.extra_gain, only_types=build.only_types,
                              recovery_pct=build.recovery_pct, stored_add=build.stored_add, action_timing=build.action_timing, cost_pct=build.cost_pct,
-                             level_final=build.level_final, support_effects=build.support_effects, lasts_ms=(self._object_lasts(build) or (None,))[0],
+                             level_final=build.level_final, support_effects=build.support_effects, lasts_ms=(open_skills_module.object_lasts(self, build) or (None,))[0],
                              neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
                                                     if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
 

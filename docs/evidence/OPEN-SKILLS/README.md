@@ -171,7 +171,8 @@ This removes scored skills too:
 
 A gem counts by its main and by its additional effects. Reading the additional ones brought ChargedArcBolts back (the craftable Shock and Awe gem holds it) and left out
 seven effects that only unused gems hold: MaelstromOfBladesTriggered, SupportTriggeredSavageSnare, TriggeredSupportFromTheGraveIceFragment, TriggeredSupportTotemicAegis,
-TriggeredTitanicArrows, TriggeredViridisFang and ViridisWrathEntangle. None of the eight scores.
+TriggeredTitanicArrows, TriggeredViridisFang and ViridisWrathEntangle. None of the eight scores. Search: each of the seven is held by one gem, marked `[DNT` and without a crafting type, and
+of the 156 client tables that refer to effects, gem effects, gems or items only the gem tables and the effects' own level rows name them or their gem.
 
 A skill
 another opt-in scores (totem, trap, minion, curse, mark, warcry) stays in m of the score that does not take it. TheFlawedEdict and DarkTempest have an unused mark in their text but not
@@ -248,7 +249,7 @@ For the third part, in the stat index and by reading the functions named in the 
 the pulse of Solar Orb (0x1eae030) and Batwing Brume (0x1f221c0), the target list of Twister (0x1fafb80), `main_channelling_action_sustains_every_ms` (0x27f95f0). Orb of
 Storms: the interval and the limit were found, the start of the state that fires was not. The limits (`solar_orb_maximum_number_of_orbs` 0x27fa350,
 `virtual_batstorm_maximum_number_of_storms_allowed` 0x27629c0) also add the limit stats of the character, which are listed and not counted. 0x1eade10 ends the oldest Solar Orb over the
-limit. It counts the orbs of the actor the skill names, else of the caster; which one that is for a totem was not found.
+limit (0x275d7c0 sums the limit stats by kind of skill). It counts the orbs of the actor the skill names, else of the caster; which one that is for a totem was not found.
 
 ## Stat sets that deal no damage
 

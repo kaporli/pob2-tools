@@ -637,7 +637,8 @@ def test_duration_modifiers_set_the_hits_and_the_life_of_an_object(monkeypatch):
     got = [with_stats(s, (name, v)) for v in range(-84, 200, 7)]
     assert all(a.dps <= b.dps and a.rate >= b.rate for a, b in zip(got, got[1:]))  # never less damage, never more uses to pay
     tribute = ("skill_effect_duration_+%_per_10_tribute", 5)
-    assert with_stats(s, tribute).gaps["object"]["unread"] == [["t", *tribute]]  # no count of Tribute is declared
+    more = ("orb_skill_limit_+", 1)
+    assert with_stats(s, tribute, more).gaps["object"]["unread"] == [["t", *tribute], ["t", *more]]  # no count of Tribute is declared, the limit is the base
     monkeypatch.undo()
     assert "object" not in with_stats(opened(), (name, 50)).gaps
 
