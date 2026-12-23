@@ -22,13 +22,17 @@ RVAs of function starts; no code kept):
   Archon holds `plant_skill_damage_+%`, which the damage sum adds as an increase (0x26b0100): the keyword text says more, the client adds it.
 * A stage of Wind Dancer or Arctic Tomb is a factor of the Evasion Rating (0x2726dd0) or Armour (0x272b2b0); the element Elemental Conflux
   picked is a factor of that element's damage (0x26cf5e0, 0x26d1d80, 0x26d3c60); the Unbound buff one of elemental damage (0x26cd3c0).
+* Ice Bite, Innervate and Thrill of the Kill: the buff's row grants `non_skill_base_all_damage_%_to_gain_as_<type>`, which the gain sum (cold:
+  0x2660b20) adds for every hit, so Spells gain too. The stats for Attacks only are others; Combustion's buff holds such ones.
 * Repeat interval (0x27952e0): round half away of the interval / max(0, (100 + cooldown recovery) / 100).
 * Blessing of Lunaris: the percent x (100 + `warcry_buff_effect_+%`) / 100 (0x2828df0).
 
 Model choices (also in docs/specs/held-buffs.md):
 1. Archon cycle: gained, held for its duration, then the recovery period, then the wait for the next gaining event. Uptime = duration /
-   (duration + recovery + wait). The wait is 1 / rate for a chance per hit, half a period for an event that comes at a fixed period, and 0
-   when no source is declared: the best rate. A buff that needs Glory gathers it during the recovery period.
+   (duration + recovery + wait). The wait is 1 / rate for a chance per hit, the whole period for an event that comes at a fixed period (the
+   Mana spent counts from the end of the recovery: the client holds no code for the counter, and this is the lowest of the readings), the mean
+   of the first to come for several sources, and 0 when no source is declared: the best rate. A buff that needs Glory gathers it during the
+   recovery period.
 2. A timed buff that an event refreshes: a chance per hit leaves it up with 1 - (1 - chance) ^ (hits in its duration); a periodic event for
    min(1, duration / period).
 3. A buff the player uses is used again when it ends and is ready. Its use time is taken off the main skill. A use that lowers the damage per
@@ -163,6 +167,7 @@ class Axis:
     defence: list = field(default_factory=list)
     use_share: Fraction = Fraction(0)
     optional: bool = False
+    only: tuple = ()  # the only damage types the hit deals while the buff is up; () is every type
     life_per_s: Fraction = Fraction(0)
     minion_more: Fraction = Fraction(0)
     report: dict = field(default_factory=dict)
@@ -216,8 +221,21 @@ def archon_effect(raw, used=None):
             * max(Fraction(100 + total(raw, ARCHON_EFFECT_MORE, used), 100), Fraction(0)))
 
 
-def archon_cycle(snap, raw, kind, event=None, gather_s=Fraction(0), used=None):
-    """{"duration_s", "recovery_s", "wait_s", "uptime"} of one Archon kind (choice 1). event: what gives it, None for as soon as it can be
+def archon_wait(events):
+    """Mean seconds until the first of the events gives an Archon, None when none ever does (choice 1). A periodic event counts from the end of
+    the recovery and comes after its whole period; the others are one Poisson stream. More events never wait longer."""
+    rate = sum((e.rate for e in events if e.period_s is None), Fraction(0))
+    periods = [e.period_s for e in events if e.period_s is not None]
+    if not periods:
+        return 1 / rate if rate > 0 else None
+    period = min(periods)
+    if rate <= 0:
+        return period
+    return min(exact((1 - math.exp(-float(rate * period))) / float(rate)), period, 1 / rate)
+
+
+def archon_cycle(snap, raw, kind, events=None, gather_s=Fraction(0), used=None):
+    """{"duration_s", "recovery_s", "wait_s", "uptime"} of one Archon kind (choice 1). events: what gives it, None for as soon as it can be
     gained; gather_s: seconds of gathering that run during the recovery period."""
     a, category = snap["archon"], snap["buff_category"]
     increase = max(100 + total(raw, ARCHON_DURATION, used), 0)
@@ -227,10 +245,10 @@ def archon_cycle(snap, raw, kind, event=None, gather_s=Fraction(0), used=None):
     else:
         recovery = Fraction(a["recovery_ms"], 1000) / expiry_speed(raw, category["archon_delay"], delay=True, used=used)
     out = {"duration_s": duration, "recovery_s": recovery, "wait_s": Fraction(0), "uptime": Fraction(0)}
-    if event is not None:
-        if event.rate <= 0:
-            return {**out, "wait_s": None}
-        out["wait_s"] = event.period_s / 2 if event.period_s is not None else 1 / event.rate
+    if events is not None:
+        out["wait_s"] = archon_wait(events)
+        if out["wait_s"] is None:
+            return out
     recovery = max(recovery, gather_s)
     if duration > 0:
         out["uptime"] = duration / (duration + recovery + out["wait_s"])
@@ -417,6 +435,12 @@ def conversion_to(mods, target):
 READER = "held buffs model (opt-in, score_held_buffs)"
 TIMER = "read for the Archon buffs, the timed buff skills and the event supports of this model; not for Onslaught, flasks and other timed buffs"
 DECLARED = "the rate of the event is declared (Scenario.events)"
+KINDS_DECLARED = "scored for 2 of the 7 Archon kinds from the build (Elemental, Chayula); the others only when declared (Scenario.archon)"
+_CHARGES = "the charges held are declared, by default the maximum"
+DECLARED_SKILLS = {"PyromanticPactPlayer": "current Mana is declared, by default full", "ChargeRegulationPlayer": _CHARGES,
+                   "ChargedStaffPlayer": _CHARGES, "PinnacleOfPowerPlayer": _CHARGES, "AttritionPlayer": "scores only against a declared Rare or Unique enemy"}
+_AILMENTS = "needs the elemental ailment snapshot or a declared rate of the ailment"
+PARTIAL_SKILLS = {"ShockAndAwePlayer": _AILMENTS, "UnboundAvatarPlayer": _AILMENTS}
 COST_ONLY = "the higher cost is reported and raises the rate of a buff gained by spending Mana; the score has no Mana limit"
 NOT_IN_HIT = "the hit model reads none of the support's stats, so it reaches this score only as a declared support (Scenario.supports)"
 
@@ -448,20 +472,31 @@ SKILL_READ = {
 
 
 def skill_claims():
-    """{effect id: {stat id: (status, reader, reason)}} of the skills' own stats the score reads as numbers."""
-    return {e: {s: ("partial", READER, COST_ONLY) if s.endswith("_spell_mana_cost") else ("modeled", READER, "") for s in stats}
-            for e, stats in SKILL_READ.items()}
+    """{effect id: {stat id: (status, reader, reason)}} of the skills' own stats the score reads as numbers. modeled: only what the build gives
+    for every case. modeled_declared: the number rests on held charges, current Mana or the enemy's rarity, which the caller states."""
+    out = {}
+    for effect, stats in SKILL_READ.items():
+        status, reader, why = "modeled", READER, ""
+        if effect in DECLARED_SKILLS:
+            status, reader = "modeled_declared", f"{READER}; {DECLARED_SKILLS[effect]}; scenario input declared"
+        elif effect in PARTIAL_SKILLS:
+            status, why = "partial", PARTIAL_SKILLS[effect]
+        elif effect == "TimeOfNeedPlayer":
+            reader = f"{READER}: Life per second in the survival timeline (survives)"
+        out[effect] = {s: ("partial", READER, COST_ONLY) if s.endswith("_spell_mana_cost") else (status, reader, why) for s in stats}
+    return out
 
 
 def claims():
-    """{stat id: reader} of the mod and passive stats read for every Archon, whatever gives it."""
-    return {s: READER for s in (ARCHON_DURATION, ARCHON_EFFECT, ARCHON_EFFECT_MORE, ARCHON_NO_RECOVERY, EXPIRE_DELAY, ARCHON_CRIT, ARCHON_RESIST,
-                                "gain_archon_elemental_after_spending_100%_of_your_maximum_mana")}
+    """{stat id: reader} of the mod and passive stats read for every build that holds them."""
+    return {"gain_archon_elemental_after_spending_100%_of_your_maximum_mana": READER}
 
 
 def partial_claims():
     """{stat id: (reader, reason)}."""
-    return {EXPIRE_CATEGORY: (READER, TIMER), "gain_archon_elemental_when_energy_shield_recharge_starts": (READER, DECLARED),
+    return {**{s: (READER, KINDS_DECLARED) for s in (ARCHON_DURATION, ARCHON_EFFECT, ARCHON_EFFECT_MORE, ARCHON_NO_RECOVERY, EXPIRE_DELAY,
+                                                     ARCHON_CRIT, ARCHON_RESIST)},
+            EXPIRE_CATEGORY: (READER, TIMER), "gain_archon_elemental_when_energy_shield_recharge_starts": (READER, DECLARED),
             PLANT_GAIN: (READER, DECLARED)}
 
 

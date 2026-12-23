@@ -38,21 +38,32 @@ come from the elemental ailment model (`ClientScorer.score_elemental`, `TriggerS
 Modelled: Cast on Critical (a Critical Hit of the source skill), Fire Spell on Hit and Thundergod's Wrath (a Hit of a Melee Attack
 source), Cast on Shock, Cast on Freeze, Cast on Ignite and Cast on Elemental Ailment (the source's Shocks, Freezes and Ignites), Elemental
 Invocation (the same events, as an Invocation) and Reaper's Invocation (Melee kills; the kill rate is declared or derived from the dps, so its
-stats count as `partial`). Refused with a reason, not scored: every other Energy rule.
+stats count as `modeled_declared`). Added with the triggered skills (#329):
 
+| Gem | Energy | Event rate |
+|---|---|---|
+| Spellslinger | value / 100 per 10 ms of base cast time of a Spell cast (the text says value / 10 per 0.1 seconds: the same) | the source's uses |
+| Cast while Channelling | value per second (whole Energy, in id and text) | a Channelled source, all the time |
+| Cast on Block | value / 100 per Block | declared `block` per second |
+| Cast on Dodge | value / 100 per metre rolled | declared `dodge_roll_metres` per second |
+| Cast on Charm Use | value / 100 per charge used | declared `charm_charges` per second |
+| Barrier Invocation | 1 per N Energy Shield lost to a Hit | declared `energy_shield_lost` per second |
+
+These do not read Monster Power or the Ailment Threshold. A gain in small steps (metres, seconds, Energy Shield) loses no Energy at a
+trigger; a Block or a charge does (choice 4 below). Refused with a reason, not scored: every other Energy rule.
+
+* Curse on Block: the same Energy as Cast on Block, but its hidden support takes only skills that apply a Curse, which are no Spells that hit.
 * Ranged Attack on Shock, Freeze and Ignite, Arcane Archery: they trigger attacks (cost per attack time); the model scores triggered spells only.
-* Cast on Block, Dodge, Charm use, Death, Minion Death, Channelling, Barrier Invocation (Energy Shield lost), Dark Invocation (Darkness
-  gained), Feral Invocation (a clone that uses attacks), Manaforged Invocation (no description text for its Energy stat): the engine has no
+* Cast on Death, Cast on Minion Death (its number is a share of the Minion's defensiveness), Dark Invocation (Darkness gained), Feral Invocation (a clone that uses attacks), Manaforged Invocation (no description text for its Energy stat): the engine has no
   event model for them, or the triggered skill is not a spell the hit model scores.
 * Unit of the Energy stats ("centienergy"). The handlers in `skill_stat_descriptions.csd` divide most families by 100
   (`divide_by_one_hundred_2dp_if_required`: Cast on Critical, the Hit gems, Block, Ignite, Shock, Freeze, the Elemental and Reaper's
   Invocations), so a stat of 100 gives 1 Energy. A few handlers do not divide and show the raw value: Cast on Death
   (`cast_on_death_gain_X_centienergy_on_death` 100 beside a maximum of 100), Cast when Damage Taken (30), Cast when Stunned (50), Cast on
-  Melee Kill (300), Cast on Melee Stun (200, 1000); Spellslinger's handler divides by ten (`divide_by_ten_1dp_if_required`) a stat named
-  centienergy. The name and the shown unit disagree, so these stay refused. Searched for the rule that settles the unit: the full dump
+  Melee Kill (300), Cast on Melee Stun (200, 1000). The name and the shown unit disagree, so these stay refused. Searched for the rule that settles the unit: the full dump
   (`index.sqlite`: each stat id, "centienergy", "Cast when Damage Taken") holds the format strings above, `OngoingTriggerVariations` (each gem's
   Energy stats and the buffs that hold its Energy count, no unit) and `CharacterPanelStats` (the character panel rows), and no unit or scale. The executable (`PathOfExileSteam.exe`, build 27491293; `scripts/exe_stat_loads.py`, result
-  `docs/evidence/TRIGGERS/exe-stat-loads.json`) shows no code-immediate load (`mov edx, <Stats row + 1>`, the getter's call form) of any
+  counts in `docs/evidence/TRIGGERS/exe-stat-loads.json`) shows no code-immediate load (`mov edx, <Stats row + 1>`, the getter's call form) of any
   Energy gain stat: `cast_on_crit_...` 17534, `cast_on_shock_...` 17527, `cast_on_freeze_...` 17528, `cast_on_ignite_...` 17529,
   `cast_on_melee_kill_...` 17530, `cast_on_death_...` 17531, `cast_when_stunned_...` 17532, `cast_on_damage_taken_...` 17533,
   `cast_on_melee_stun_...` 17657 and 17658, `elemental_invocation_..._on_shock` 19468, `melee_kill_invocation_...` 19683,
@@ -61,7 +72,7 @@ stats count as `partial`). Refused with a reason, not scored: every other Energy
   (0x27c501b). No load in that form is what the scan shows, not proof the client never reads the stats; the Energy gain looks applied
   server-side. The refusal rests on the disagreement between the stat name and the unit its description shows. Crit, Shock, Freeze and
   Ignite have no such load either; they are modelled because their description divides by 100 as their name says.
-* A stat is only modelled when its text states the divisor 100 and its rule (`plan` refuses otherwise).
+* A stat is only modelled when its text states its divisor and its rule (`plan` refuses otherwise).
 
 Other triggers (the item and support granted `Triggered` skills such as Dreamer's Wrath, the Herald of Chayula additional effect) do not
 use Energy and each has its own condition; they are not in this change. Dreamer's Wrath is a `Triggerable` Attack with no hit damage of
@@ -81,7 +92,9 @@ the spell's other increased damage (100 + 400 percent is x6, not x10) and `trigg
    of a threshold is at most 100.
 2. The damage is the unmitigated landed hit: a Critical Hit (crit multiplier applied) for crit events, the hit averaged over crits for hits.
 3. Events per second are the source's use rate x strikes x hit chance (x crit chance), from the timed replay (`combat.uptime.trigger_rates`).
-4. The Energy beyond the maximum is lost (client text), so a trigger takes a whole number of events.
+4. The Energy beyond the maximum is lost, so a trigger takes a whole number of events. By the text of the trigger stat (`skill_stat_descriptions.csd`) the gem
+   loses all its Energy when it triggers. A steady gain (metres, seconds, Energy Shield) has no overflow because its steps are taken
+   as infinitely small: a model choice, the client states no step size (dump: "maximum Energy", "excess Energy"; the executable has no reader).
 5. Only base cast time sets the Energy cost: the Energy text says total use time modifiers count double; plain spells have none, and the model
    does not read such modifiers.
 6. All socketed spells fire on every trigger. A spell on cooldown is skipped for that trigger and its Energy is still spent. A spell with
@@ -91,8 +104,8 @@ the spell's other increased damage (100 + 400 percent is x6, not x10) and `trigg
    gem level and the supports in one pool, more and doubled multiply. Conditional ones ("if crit recently", "on full mana", "per spell crit
    recently") are not read.
 9. Enemy rarity and level are declared; Unique power is the client's fixed 20.
-10. Shocks per second = landed hits per second x the elemental model's chance to Shock per hit; Freezes per second = 1 / the elemental model's
-    freeze cycle (fill, held, immunity); Ignites per second = landed hits per second x the ailment model's chance to Ignite per hit. An Ignite's
+10. Shocks per second = landed hits per second x the elemental model's chance to Shock per hit; Freezes per second = the elemental
+    model's steady state of the freeze bar (`combat.poise_bar`); Ignites per second = landed hits per second x the ailment model's chance to Ignite per hit. An Ignite's
     damage for its Energy is the ailment model's damage of one Ignite before the enemy's mitigation (as choice 2 for hits).
 11. A gem with several events (Cast on Elemental Ailment) uses the mean Energy per event weighted by each event's rate, then choice 4.
 12. An Invocation keeps its Energy, so a trigger takes the mean Energy it pays over the Energy per event (no whole number of events). It is
@@ -104,11 +117,12 @@ the spell's other increased damage (100 + 400 percent is x6, not x10) and `trigg
 14. Energy Capacitor (`skill_maximum_energy_+%`) on a gem whose maximum is the total of its socketed skills is refused: the executable applies
     the increase to `generic_ongoing_trigger_maximum_energy`, and how the client sets that stat for such a gem is not in the client files.
     In the coverage map the stat is `partial` (Invocations only).
-15. Freeze-fed Energy (Cast on Freeze, the Freeze stats of Cast on Elemental Ailment and Elemental Invocation) is scored, but the Freeze rate
-    is the elemental ailment model's freeze cycle, which does not apply the client's `FreezeThresholdModifier` (500) and
-    `FreezeModifierDuration` (14 s) (docs/specs/elemental-ailments.md, choices 1 and 4). It is above the oracle's (0.179 against 0.0144
-    Freezes per second on `coea-fireball-frostbolt-rare-l20`), so Freeze-fed Energy is inflated and those stats are `partial` in the
-    coverage map until the elemental model settles freeze buildup (#344). Cast on Freeze's other numbers are `partial` with it.
+15. Freeze-fed Energy (Cast on Freeze, the Freeze stats of Cast on Elemental Ailment and Elemental Invocation) uses the Freeze rate of the
+    elemental ailment model, which applies the client's `FreezeThresholdModifier` (500 percent) for `FreezeModifierDuration` (14 s) per
+    Freeze, stacking (docs/specs/elemental-ailments.md). On `coea-fireball-frostbolt-rare-l20` it was 12 times the oracle's rate and is
+    now within 1 percent (one Freeze each 70.0 s against 69.6 s; the oracle keeps a fixed hit clock) once the engine is given the oracle's enemy, a
+    Unique boss with 938 percent Poise Threshold. Same algorithm and inputs, so not independent evidence. The stats
+    are counted modeled. How the server turns a hit into its share of the threshold stays a model choice of the elemental model.
 
 ## Oracle
 

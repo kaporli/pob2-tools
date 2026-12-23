@@ -13,9 +13,10 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from ..catalog.held_buffs import TYPE_OF
-from ..combat import ailments, aura_effects, curses, elemental, held_buffs as hb, incoming, leech, skill_timing_mods as tm, stun
+from ..catalog.hit_supports import _matches
+from ..combat import ailments, aura_effects, curses, elemental, held_buffs as hb, incoming, skill_timing_mods as tm, stun
 from ..domain.identity import content_hash
-from .curse_warcry_score import _plain, _sig
+from .curse_warcry_score import _plain
 
 NOT_MODELLED = (
     "ailment and buildup bonuses of the Archon buffs, Pinnacle of Power and the Unbound buff",
@@ -78,10 +79,11 @@ class _Model:
         tribute = dict(build.spirit_inputs).get("tribute")
         if tribute is not None:
             self.counts["tribute"] = tribute
-        self.held = dict(scenario.charges)
+        self.held, self.maximum = dict(scenario.charges), {}
         for c in hb.CHARGES:
-            if c not in self.held:
-                self.held[c] = max(self.snap["charges"][c] + hb.total(self.raw, hb.MAX_CHARGES[c]), 0)
+            self.maximum[c] = max(self.snap["charges"][c] + hb.total(self.raw, hb.MAX_CHARGES[c]), 0)
+            if self.held.setdefault(c, self.maximum[c]) > self.maximum[c]:
+                raise ValueError(f"{self.held[c]} {c} charges declared, the build holds at most {self.maximum[c]}")
         self.counts["endurance_charges"], self.counts["frenzy_charges"] = self.held["endurance"], self.held["frenzy"]
         self.mods = tm.read(self.raw, self.tags, self.attack, probe["flags"])
         self.extra_cost = 0
@@ -93,6 +95,17 @@ class _Model:
         if name not in self.events:
             self.events[name] = self._event(name)
         return self.events[name]
+
+    def support_event(self, sid, name):
+        """`event` for an event support. The build's own hits count only when the support can support the skill; else the event is one of another
+        skill, and its rate has to be declared."""
+        got = self.snap["supports"][sid]
+        if _matches(got["allowed"], got["excluded"], self.tags, sid):
+            return self.event(name)
+        declared = [self.event(n)[0] for n in (("shock", "electrocute") if name == "shock_or_electrocute" else (name,)) if n in dict(self.scenario.events)]
+        if declared:
+            return max(declared, key=lambda e: e.rate), ""
+        return None, "it cannot support this skill" + ("" if name == "mana" else ": declare the event's rate")
 
     def _event(self, name):
         declared = dict(self.scenario.events)
@@ -257,6 +270,8 @@ def _skill_axis(m, effect, level):
     if effect == "PinnacleOfPowerPlayer":
         charges = m.held["power"]
         refill = m.refill_s("power", charges)
+        if charges < m.maximum["power"]:  # the skill's text: usable only at maximum Power Charges
+            return hb.Axis(effect, report={"left_out": "it needs maximum Power Charges"})
         ready = None if refill is None or not charges else max(refill, m.cooldown_s(lv, skill["types"]))
         states = [(Fraction(1), [hb.row(src, names[1], "ElementalDamage", "MORE", m.mag(v[1] * charges))], [])]
         return _used_axis(m, effect, skill, m.lasts(effect, v[0], "elemental_power", skill["types"]), ready, states)
@@ -302,7 +317,7 @@ def _support_axis(m, sid, level):
         raise ValueError(f"{sid} has no level {level}")
     src = f"support:{sid}"
     if sid == hb.SURGE:
-        event, why = m.event("mana")
+        event, why = m.support_event(sid, "mana")
         if event is None or not m.spell:
             return hb.Axis(sid, report={"left_out": why or "only a Spell counts the Mana spent"})
         period = event.period_s * s[hb.SURGE_SHARE] / 100
@@ -316,7 +331,7 @@ def _support_axis(m, sid, level):
     if buff == "ice_bite" and m.build.rarity == "Unique":
         duration *= Fraction(max(100 + s[hb.VS_UNIQUE], 0), 100)
         m.skill_stats.append((sid, hb.VS_UNIQUE))
-    event, why = m.event(name)
+    event, why = m.support_event(sid, name)
     up = hb.event_uptime(duration, event)
     report = {"uptime": up, "duration_s": duration, "event": name, "event_rate": event.rate if event else None,
               "basis": event.basis if event else "", **({"left_out": why or "it never happens"} if not up else {})}
@@ -331,10 +346,10 @@ def _support_axis(m, sid, level):
     return hb.Axis(sid, [(up, *state)], report=report)
 
 
-def _archon_axis(m, kind, event, percent=None, gather=Fraction(0), source="", use=Fraction(0)):
+def _archon_axis(m, kind, events, percent=None, gather=Fraction(0), source="", use=Fraction(0)):
     """The `Axis` of one Archon kind."""
     used = []
-    cycle = hb.archon_cycle(m.snap, m.raw, kind, event, gather, used)
+    cycle = hb.archon_cycle(m.snap, m.raw, kind, events, gather, used)
     data = m.snap["archon"]["kinds"].get(kind)
     up = cycle["uptime"]
     if kind in SPELL_KINDS and m.attack:
@@ -342,16 +357,15 @@ def _archon_axis(m, kind, event, percent=None, gather=Fraction(0), source="", us
     factor = hb.archon_effect(m.raw, used)
     src, more = f"archon:{kind}", m.mag(data["percent"] if data else percent, factor)
     crit, resist = m.mag(hb.total(m.raw, hb.ARCHON_CRIT, used), factor), hb.total(m.raw, hb.ARCHON_RESIST, used)
-    rows, gain = [], []
+    rows, gain, only = [], [], ()  # only: the damage types the Archon still lets Spells deal
     if kind in TYPE_OF:
         conversion = tuple(m.probe["breakdown"].conversion)
         gain = list(hb.conversion_to(conversion, data["type"]))
         rows.append(hb.row(src, "", ELEMENT_ROW[data["type"]], "MORE", more, ("Spell",)))
-        rows += [hb.row(src, "", f"{t}Damage", "MORE", -100, ("Spell",)) for t in ("Physical", "Lightning", "Cold", "Fire", "Chaos")
-                 if t.lower() != data["type"]]
+        only = (data["type"],)
     elif kind == "elemental":
         rows.append(hb.row(src, "", "ElementalDamage", "MORE", more, ("Spell",)))
-        rows += [hb.row(src, "", f"{t}Damage", "MORE", -100, ("Spell",)) for t in ("Physical", "Chaos")]
+        only = curses.ELEMENTS
     elif kind == "chayula":
         rows += [hb.row(src, hb.SKILL_READ["ArchonOfChayulaPlayer"][0], f"{t}Damage", "MORE", more) for t in ("Physical", "Chaos")]
     elif kind == "nature" and "Plant" in m.tags:
@@ -366,7 +380,7 @@ def _archon_axis(m, kind, event, percent=None, gather=Fraction(0), source="", us
     share = Fraction(0)
     if use and up:
         share = min(use / (cycle["duration_s"] / up), Fraction(1))
-    return hb.Axis(f"archon:{kind}", [(up, rows, gain)] if up else [], defence, share, True, minion_more=up * more if kind == "undeath" else Fraction(0),
+    return hb.Axis(f"archon:{kind}", [(up, rows, gain)] if up else [], defence, share, True, only=tuple(only), minion_more=up * more if kind == "undeath" else Fraction(0),
                    report={**cycle, "uptime": up, "percent": more, "source": source})
 
 
@@ -380,7 +394,7 @@ def _archons(m, built, supports):
     events, why = [], []
     for source, stat, value in gains:
         name = hb.GAINS[stat]
-        event, reason = m.event(name)
+        event, reason = m.support_event(source[8:], name) if source.startswith("support:") else m.event(name)
         if event is None:
             why.append(f"{stat}: {reason}")
             continue
@@ -389,11 +403,15 @@ def _archons(m, built, supports):
             event = replace(event, chance=event.chance * chance)
         events.append(event)
         (m.skill_stats.append((source[8:], stat)) if source.startswith("support:") else m.consumed.append((source, stat, value)))
-    if events:  # several sources: their rates add
-        event = events[0] if len(events) == 1 else hb.Event(Fraction(1), sum(e.rate for e in events), None, "several sources")
-        out.append(_archon_axis(m, "elemental", event, source=event.basis))
+    declared = dict(m.scenario.events).get("archon")
+    declared = None if declared is None else [hb.Event(Fraction(1), hb.exact(declared), None, "declared")]
+    if m.scenario.archon == "elemental":  # one more source of the same Archon; without a rate it comes as soon as it can
+        events = None if declared is None else [*events, *declared]
+    if events is None or events:
+        out.append(_archon_axis(m, "elemental", events, source="declared" if events is None else ", ".join(e.basis for e in events)))
     if why:
         left.append({"buff": "archon:elemental", "left_out": "; ".join(why)})
+    nature = []
     plants = [r for r in m.raw if r[1] == hb.PLANT_GAIN and r[2] > 0]
     if plants:
         event, reason = m.event("overgrow")
@@ -402,11 +420,13 @@ def _archons(m, built, supports):
         else:
             m.consumed += plants
             chance = Fraction(min(sum(r[2] for r in plants), 100), 100)
-            out.append(_archon_axis(m, "nature", replace(event, chance=event.chance * chance), source=event.basis))
-    if m.scenario.archon is not None:
-        declared = dict(m.scenario.events).get("archon")
-        event = None if declared is None else hb.Event(Fraction(1), hb.exact(declared), None, "declared")
-        out.append(_archon_axis(m, m.scenario.archon, event, source="declared"))
+            nature = [replace(event, chance=event.chance * chance)]
+    if m.scenario.archon == "nature":
+        nature = None if declared is None else [*nature, *declared]
+    if nature is None or nature:
+        out.append(_archon_axis(m, "nature", nature, source="declared" if nature is None else ", ".join(e.basis for e in nature)))
+    if m.scenario.archon not in (None, "elemental", "nature"):
+        out.append(_archon_axis(m, m.scenario.archon, declared, source="declared"))
     for b in built:
         if b.effect != "ArchonOfChayulaPlayer":
             continue
@@ -427,12 +447,13 @@ def _archons(m, built, supports):
 
 
 def _joint(axes):
-    """[(probability, rows, gain)] over the independent axes; an axis' missing share is its off state."""
-    states = [(Fraction(1), (), ())]
+    """[(probability, rows, gain, only)] over the independent axes; an axis' missing share is its off state. One axis at most limits the damage
+    types: the Archon."""
+    states = [(Fraction(1), (), (), ())]
     for a in axes:
         off = 1 - sum((p for p, _, _ in a.states), Fraction(0))
-        own = [(p, tuple(r), tuple(g)) for p, r, g in a.states if p] + ([(off, (), ())] if off > 0 else [])
-        states = [(p * q, r + r2, g + g2) for p, r, g in states for q, r2, g2 in own]
+        own = [(p, tuple(r), tuple(g), a.only) for p, r, g in a.states if p] + ([(off, (), (), ())] if off > 0 else [])
+        states = [(p * q, r + r2, g + g2, o or o2) for p, r, g, o in states for q, r2, g2, o2 in own]
         if len(states) > hb.STATES_MAX:
             raise ValueError(f"more than {hb.STATES_MAX} joint states: leave some buffs out")
     return states
@@ -469,11 +490,11 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
 
     def dps_of(axes):
         out, states = Fraction(0), []
-        for p, rows, gain in _joint(axes):
-            key = (tuple(tuple(sorted(r.items(), key=lambda kv: kv[0])) for r in rows), gain)
+        for p, rows, gain, only in _joint(axes):
+            key = (tuple(tuple(sorted(r.items(), key=lambda kv: kv[0])) for r in rows), gain, only)
             if key not in cache:
-                got = community if not rows and not gain else scorer._score(
-                    replace(build, extra_rows=tuple(build.extra_rows) + rows, extra_gain=tuple(build.extra_gain) + gain), enemy)
+                got = community if not rows and not gain and not only else scorer._score(
+                    replace(build, extra_rows=tuple(build.extra_rows) + rows, extra_gain=tuple(build.extra_gain) + gain, only_types=only), enemy)
                 if got.status != "scored":
                     raise ValueError("a state was not scored: " + "; ".join(got.reasons))
                 cache[key] = got.dps
@@ -517,25 +538,15 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
         dps, share, states = best
         defence = [r for a in axes for r in a.defence]
         life = sum((a.life_per_s for a in axes), Fraction(0))
-        with_defence, after = community, probe
-        if defence:
-            after = {}
-            with_defence = scorer._score(replace(build, extra_defence_rows=tuple(build.extra_defence_rows) + tuple(defence)), enemy, after)
+        with_defence = community
+        if defence or life:  # the scorer's own survival timeline takes both, whichever recovery model is loaded
+            with_defence = scorer._score(replace(build, extra_defence_rows=tuple(build.extra_defence_rows) + tuple(defence),
+                                                 extra_life_per_s=build.extra_life_per_s + float(life)), enemy)
             if with_defence.status != "scored":
                 raise ValueError("the defences were not scored: " + "; ".join(with_defence.reasons))
     except ValueError as exc:
         return refuse(str(exc))
     survival = dict(with_defence.survival)
-    if life:
-        rec = survival.get("recovery") or {}
-        rates = {"life": float(rec.get("life_per_s", 0.0)) + float(life), "mana": float(rec.get("mana_per_s", 0.0)),
-                 "energy_shield": float(rec.get("energy_shield_per_s", 0.0))}
-        if after["enemy_hit"].hit_rate:
-            tl = leech.survives(after["pools"], after["enemy_hit"], scorer.rules, enemy.window_s, rates,
-                                float(rec.get("energy_shield_recharge_per_s", 0.0)), float(rec.get("energy_shield_recharge_delay_s", 0.0)))
-            survival["survives"] = tl["survives"]
-            survival["held_buffs"] = {"life_per_s": _sig(rates["life"]), "died_at_s": None if tl["died_at_s"] is None else _sig(tl["died_at_s"]),
-                                      "life_left": _sig(tl["life_left"])}
     mana = {}
     if m.extra_cost:
         rate = Fraction(probe["rate"])

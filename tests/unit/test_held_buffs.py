@@ -15,6 +15,7 @@ import test_skill_buffs as tsb  # noqa: E402
 from damage_fixtures import sets  # noqa: E402
 from hit4_fixtures import NODES, conversions2, passive_snapshot  # noqa: E402
 from test_client_score import bare, build, class_with  # noqa: E402
+from test_curse_warcry import POPUPS as CURSE_POPUPS  # noqa: E402
 from test_typed_hit6 import gear2  # noqa: E402
 
 from pob2opt.catalog import held_buffs as cat, hit_supports  # noqa: E402
@@ -25,19 +26,18 @@ from pob2opt.evaluation import client_score as cs  # noqa: E402
 
 
 def kind_text(word):
-    return (f"test: 25% more [{word}] Damage with [Spell|Spells], also Convert 100% of [ElementalDamage|Elemental] Damage with [Spell|Spells] to "
-            f"[{word}] - Cannot deal [{word}|Non-{word}] Damage with [Spell|Spells] - one non-instant [Attack] causes the buff to be removed")
+    return (f"Synthetic {word}: 25% more {word} for a Spell; 100% of Elemental by Spell to {word}; cannot hit Non-{word} by Spell; "
+            "non-instant Attack = removed")
 
 
 POPUPS = {
-    "Archon": "test: each Archon Buff lasts 10 seconds, then the recovery period (test) lasts 20 seconds",
+    "Archon": "Synthetic: it lasts 10 seconds; the recovery lasts 20 seconds",
     "FlameArchon": kind_text("Fire"), "IceArchon": kind_text("Cold"), "LightningArchon": kind_text("Lightning"),
-    "ElementalArchon": "test: 25% more [ElementalDamage|Elemental Damage] with [Spell|Spells], and Cannot deal [ElementalDamage|Non-Elemental] Damage with [Spell|Spells]",
-    "NatureArchon": "test: 25% more Damage with [Plant] things", "UndeadArchon": "test: 25% more [Undead] [Minion] Damage",
-    "Power": "Normal: 1 Magic: 2 Rare: 5 Unique monsters always have 20 Power", "Glory": "test: Glory once every 0.5 seconds per monster",
-    "UnboundFury": "test: [Ignite|Igniting] Enemies grants 1 Unbound Fury, and [Electrocute|Electrocuting] Enemies grants 6 Unbound Fury",
-    "Affinity": "test: maximum of 100 of each type", "ArcaneSurge": "test: grants 15% increased Cast Speed and (test) lasts for 8 seconds",
-    "HighMana": "test: 65% of your Maximum Mana or more"}
+    "ElementalArchon": "Synthetic: 25% more Elemental for a Spell; cannot hit Non-Elemental by Spell",
+    "NatureArchon": "Synthetic: 25% more Plant", "UndeadArchon": "Synthetic: 25% more Undead Minion",
+    "Power": CURSE_POPUPS["Power"], "Glory": "Synthetic: every 0.5 seconds per monster",
+    "UnboundFury": "Synthetic: Igniting = 1 Unbound Fury; Electrocuting = 6 Unbound Fury", "Affinity": "Synthetic: maximum of 100",
+    "ArcaneSurge": "Synthetic: 15% increased Cast Speed for 8 seconds", "HighMana": "Synthetic: 65% of your Maximum Mana"}
 OWN = {
     "ArchmagePlayer": (4, 610), "ArchonOfChayulaPlayer": (20, 100, 100), "ArcticTombPlayer": (10, 10, 870), "AttritionPlayer": (1, 59),
     "BlessingOfLunarisPlayer": (10000, 53), "ChargeRegulationPlayer": (19, 30, 20), "ChargedStaffPlayer": (6000, 1, 22),
@@ -61,7 +61,7 @@ def tables():
         levels.append({"GrantedEffect": n, "Level": 20, "Cooldown": COOLDOWN.get(effect, 0), "StoredUses": 1})
     for sid in (*cat.SUPPORTS, "SupportOfIgnitionPlayer"):
         stat = "support_stat" if sid in cat.SUPPORTS else "gain_archon_elemental_when_you_ignite_enemy_chance_%"
-        effects.append({"Id": sid, "IsSupport": True, "StatSet": len(sets_), "AdditionalStatSets": [], "ActiveSkill": None, "CastTime": 0})
+        effects.append({"Id": sid, "IsSupport": True, "AllowedActiveSkillTypes": [], "ExcludedActiveSkillTypes": [], "StatSet": len(sets_), "AdditionalStatSets": [], "ActiveSkill": None, "CastTime": 0})
         sets_.append({"Id": sid, "ImplicitStats": [], "ConstantStats": [ix[stat]], "ConstantStatsValues": [7]})
         per.append({"StatSet": len(sets_) - 1, "GemLevel": 1, "AdditionalStats": [], "AdditionalStatsValues": [], "FloatStats": [], "BaseResolvedValues": []})
     return {"Stats": [{"Id": s} for s in stats], "ActiveSkillType": [{"Id": "Buff"}], "GrantedEffects": effects, "GrantedEffectStatSets": sets_,
@@ -126,12 +126,29 @@ def test_the_archon_cycle():
     longer = hb.archon_cycle(snap, rows((hb.ARCHON_DURATION, 50), (hb.EXPIRE_DELAY, 100)), "flame")
     assert (longer["duration_s"], longer["recovery_s"], longer["uptime"]) == (15, 10, F(3, 5))
     assert hb.archon_cycle(snap, rows((hb.ARCHON_NO_RECOVERY, 1)), "flame")["uptime"] == 1
-    assert hb.archon_cycle(snap, [], "flame", hb.Event(F(1, 2), F(1, 5)))["uptime"] == F(10, 40)  # ten seconds of waiting
-    assert hb.archon_cycle(snap, [], "flame", hb.Event(period_s=F(20)))["uptime"] == F(10, 40)
+    assert hb.archon_cycle(snap, [], "flame", [hb.Event(F(1, 2), F(1, 5))])["uptime"] == F(10, 40)  # ten seconds of waiting
+    assert hb.archon_cycle(snap, [], "flame", [hb.Event(period_s=F(20))])["uptime"] == F(10, 50)  # the whole period after the recovery
     assert hb.archon_cycle(snap, [], "chayula", gather_s=F(40))["uptime"] == F(1, 5)  # Glory is gathered during the recovery
     # edges: no duration, no event
     assert hb.archon_cycle(snap, rows((hb.ARCHON_DURATION, -100)), "flame")["uptime"] == 0
-    assert hb.archon_cycle(snap, [], "flame", hb.Event(F(0), F(1)))["uptime"] == 0
+    assert hb.archon_cycle(snap, [], "flame", [hb.Event(F(0), F(1))])["uptime"] == 0
+
+
+def test_one_more_archon_source_never_waits_longer():
+    sources = [hb.Event(period_s=F(6)), hb.Event(period_s=F(40)), hb.Event(F(1, 4), F(2)), hb.Event(F(1), F(1, 10)), hb.Event(F(0), F(1))]
+    waits = {}
+    for n in range(1, 2 ** len(sources)):
+        got = hb.archon_wait([e for i, e in enumerate(sources) if n >> i & 1])
+        waits[n] = math.inf if got is None else got
+    assert waits[1] == 6 and waits[4] == 2 and waits[16] == math.inf
+    for n in waits:
+        for i in range(len(sources)):
+            if not n >> i & 1:
+                assert waits[n | 1 << i] <= waits[n]
+    rng, total, runs = random.Random(11), 0, 60000
+    for _ in range(runs):
+        total += min(6, rng.expovariate(0.5))
+    assert float(waits[5]) == pytest.approx(total / runs, abs=0.03)
 
 
 def test_the_archon_effect_adds_increases_and_multiplies_the_final_one():
@@ -344,13 +361,29 @@ def test_mana_spent_gives_elemental_archon_and_declared_events_give_the_rest():
     probe = {}
     s._score(spell(), bare(), probe)
     cost_per_s = probe["bound"].amount * probe["rate"]
-    assert cost_per_s and axis["wait_s"] == F(probe["totals"]["Mana"]) / cost_per_s / 2
+    assert cost_per_s and axis["wait_s"] == F(probe["totals"]["Mana"]) / cost_per_s
     recharge = tuple(rows((hb.ARCHON_EFFECT, 700), ("gain_archon_elemental_when_energy_shield_recharge_starts", 1)))
     none = held(s, spell(), hb.Scenario(stats=recharge))
     assert none.dps == none.community.dps and "declare" in none.buffs[0]["left_out"]
     assert held(s, spell(), hb.Scenario(stats=recharge, events=(("recharge", F(1, 10)),))).buffs[0]["wait_s"] == 10
     ignite = held(s, spell(), hb.Scenario(stats=tuple(rows((hb.ARCHON_EFFECT, 700))), supports=(("SupportOfIgnitionPlayer", 1),), events=(("ignite", 1),)))
     assert ignite.buffs[0]["wait_s"] == F(100, 7)  # a chance of 7%
+
+
+def test_every_combination_of_archon_sources_scores_at_least_its_parts():
+    s, strong = spell_scorer(), rows((hb.ARCHON_EFFECT, 700))
+    stats = [("gain_archon_elemental_after_spending_100%_of_your_maximum_mana", 1), ("gain_archon_elemental_when_energy_shield_recharge_starts", 1)]
+    dps = {}
+    for n in range(8):
+        for rate in (F(1, 100), F(1, 10), 2):
+            dps[n, rate] = held(s, spell(), hb.Scenario(
+                stats=tuple(strong + rows(*(x for i, x in enumerate(stats) if n >> i & 1))), events=(("recharge", rate), ("ignite", rate)),
+                supports=(("SupportOfIgnitionPlayer", 1),) if n & 4 else ())).dps
+    for n, rate in dps:
+        assert all(dps[n | 1 << i, rate] >= dps[n, rate] for i in range(3))
+    # a declared Elemental Archon with a slow source is one more source too
+    slow = held(s, spell(), hb.Scenario(archon="elemental", stats=tuple(strong + rows(stats[0])), events=(("archon", F(1, 1000)),)))
+    assert slow.dps >= dps[1, 2]
 
 
 def test_trinity_conflux_pinnacle_and_unbound_scale_the_elemental_part():
@@ -368,6 +401,16 @@ def test_trinity_conflux_pinnacle_and_unbound_scale_the_elemental_part():
     assert never.dps == base
     unbound = held(s, spell("UnboundAvatarPlayer"), hb.Scenario(events=(("ignite", 10), ("shock", 0), ("chill", 0), ("freeze", 0), ("electrocute", 0))))
     assert unbound.buffs[0]["ready_s"] == F(199, 10) and unbound.dps == base * (1 + F(1, 4) * F(99, 199))
+
+
+def test_pinnacle_of_power_needs_maximum_charges_and_more_than_the_maximum_is_refused():
+    s = spell_scorer()
+    for n in (0, 1, 2):
+        got = held(s, spell("PinnacleOfPowerPlayer"), hb.Scenario(charges=(("power", n),)))
+        assert got.dps == got.community.dps and "maximum Power Charges" in got.buffs[0]["left_out"]
+    assert held(s, spell("PinnacleOfPowerPlayer"), hb.Scenario(charges=(("power", 3),))).dps == held(s, spell("PinnacleOfPowerPlayer")).dps
+    got = s.score_held_buffs(spell(), bare(), hb.Scenario(charges=(("power", 4),)))
+    assert got.status == "refused" and "at most 3" in got.reasons[0]
 
 
 def test_archmage_and_the_pact_gain_damage_for_mana_and_cost_mana():
@@ -423,7 +466,7 @@ def test_stages_raise_evasion_and_armour_and_time_of_need_gives_life():
     assert dancer.survival["evasion"] == math.floor(base.survival["evasion"] * (1 + dancer.buffs[0]["more"] / 100) + 0.5)
     assert 0 < dancer.buffs[0]["more"] < 30 and dancer.dps == base.dps
     need = held(s, attack("TimeOfNeedPlayer"), hb.Scenario(stats=tuple(rows(("base_cooldown_speed_+%", 100)))))
-    assert need.buffs[0]["every_s"] == F(405, 100) and need.survival["held_buffs"]["life_per_s"] == pytest.approx(628 / 4.05)
+    assert need.buffs[0]["every_s"] == F(405, 100) and float(need.buffs[0]["life_per_s"]) == pytest.approx(628 / 4.05)
 
 
 def test_the_archon_of_chayula_gathers_glory_with_chaos_hits():
@@ -456,6 +499,17 @@ def test_ice_bite_lasts_longer_against_a_unique_and_practical_magic_and_arcane_s
     assert surge.dps > surge.community.dps and 0 < surge.buffs[0]["uptime"] <= 1
 
 
+def test_an_event_support_counts_the_own_hits_only_of_a_skill_it_supports():
+    s = spell_scorer()
+    scenario = dict(stats=tuple(rows((hb.ARCHON_EFFECT, 700))), supports=(("SupportOfIgnitionPlayer", 1), (hb.SURGE, 1), ("SupportInnervatePlayer", 1)))
+    for sid in ("SupportOfIgnitionPlayer", hb.SURGE, "SupportInnervatePlayer"):
+        s.held_buffs["supports"][sid]["allowed"] = ["Attack"]
+    got = held(s, spell(), hb.Scenario(**scenario))
+    assert got.dps == got.community.dps and sum("cannot support" in str(b.get("left_out")) for b in got.buffs) == 3
+    got = held(s, spell(), hb.Scenario(**scenario, events=(("ignite", 1), ("shock", 1))))  # another skill of the player makes them
+    assert got.dps > got.community.dps and sum("cannot support" in str(b.get("left_out")) for b in got.buffs) == 1
+
+
 def test_refusals():
     s = spell_scorer()
     for b, scenario, why in ((spell(buffs=(B.BuffSkill("TrinityPlayer", 20, uptime=0.5),)), None, "derives"),
@@ -480,11 +534,9 @@ def test_the_result_does_not_depend_on_the_order_of_the_buffs():
     assert held(s, spell(*names)).dps == held(s, spell(*reversed(names))).dps
 
 
-def test_a_multiplier_of_minus_100_removes_a_damage_type_and_less_is_refused():
-    ranges = {"fire": (10, 20), "cold": (3, 5)}
-    assert hit_supports.scale(ranges, set(), (), {}, more=((-100, ("fire",)),)) == {"fire": (0, 0), "cold": (3, 5)}
+def test_the_hit_model_still_refuses_a_multiplier_of_minus_100():
     with pytest.raises(ValueError, match="invalid more multiplier"):
-        hit_supports.scale(ranges, set(), (), {}, more=((-101, ("fire",)),))
+        hit_supports.scale({"fire": (10, 20)}, set(), (), {}, more=((-100, ("fire",)),))
 
 
 def test_claims_are_read_by_the_model():

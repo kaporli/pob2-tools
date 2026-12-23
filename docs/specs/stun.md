@@ -1,5 +1,8 @@
 # Stun, heavy stun, poise, daze and pin (#345, opt-in)
 
+This page describes the first model. With the action stats snapshot, which `from_client` loads with the stun hash, `score_stun` runs [the client
+rules](action-rules.md) (`+stun+control`): they reuse the parts below, and which damage pins and what happened recently follow from the build.
+
 Parent #80, #23, coverage package #324. The score had no crowd control. With the opt-in `ClientScorer(stun=).score_stun(build, enemy,
 scenario)` the community score gains the Heavy Stun the build deals (the share of time the enemy cannot act) and the Light Stun the
 build takes (the share of time the player cannot act or block). `score()`, `score_uptime()`, `score_ailments()` and every pinned digest
@@ -123,8 +126,8 @@ again with the enemy's hit rate times one minus its downtime and the player's bl
 8. The stunned player cannot act and cannot block for the stun, so dps and block fall by the stunned share. Evasion lowers the stun rate;
    a blocked hit still stuns. A hit that lands during a stun does not restart it (the share is `l*d / (1 + l*d)`): the client has a
    `cannot_be_stunned_while_stunned` mod stat but does not state the default, so this is a choice.
-9. Pin does not stop the enemy attacking (the popup says moving, being moved, evading). It is reported only, and its stats are
-   `partial` in the coverage map.
+9. Pin does not stop the enemy attacking (the popup says moving, being moved, evading). This model only reports it; with the action stats
+   snapshot a pinned enemy cannot evade and the dps rises (docs/specs/action-rules.md).
 10. Melee bonus. The LightStun and HeavyStun popups say that monster Melee Damage gets no bonus (only player Melee does); the Stun
     popup and `Monster.ot` (`melee_hit_damage_stun_multiplier_+%_final_from_ot` 33) say monster Melee gets 33 percent more. The model
     applies the 33 for a monster's melee hit on the player: the popup and the object file that carries the value agree, and the two

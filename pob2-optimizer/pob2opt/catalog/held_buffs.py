@@ -20,6 +20,7 @@ import re
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
 from . import curse_warcry, skill_charges, stat_text
+from .skill_buffs import _name
 
 SCHEMA = "catalog.held_buffs/1"
 KINDS = {"flame": "FlameArchon", "ice": "IceArchon", "lightning": "LightningArchon", "elemental": "ElementalArchon", "nature": "NatureArchon",
@@ -38,7 +39,8 @@ BUFFS = ("archon_fire", "archon_cold", "archon_lightning", "archon_elemental", "
          "archon_of_chayula", "ice_bite", "innervate_support", "fury", "stunning_magic_buff", "support_thrill_of_the_kill_buff", "fiery_demise",
          "elemental_power", "charged_staff_stack", "fulgurating_strikes", "blessing_of_lunaris", "ailment_bearer_buff")
 TABLES = (("Stats", ("Id",)),
-          ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AdditionalStatSets", "ActiveSkill", "CastTime")),
+          ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AdditionalStatSets", "ActiveSkill", "CastTime",
+                              "AllowedActiveSkillTypes", "ExcludedActiveSkillTypes")),
           ("GrantedEffectsPerLevel", ("GrantedEffect", "Level", "Cooldown", "StoredUses")),
           ("GrantedEffectStatSets", ("Id", "ImplicitStats", "ConstantStats", "ConstantStatsValues")),
           ("GrantedEffectStatSetsPerLevel", ("StatSet", "GemLevel", "AdditionalStats", "AdditionalStatsValues", "FloatStats",
@@ -62,39 +64,39 @@ def _find(popups, name, pattern):
 
 def archon(popups):
     """{"duration_ms", "recovery_ms", "kinds": {kind: {"percent", "type", "convert_percent"}}} from the Archon keyword texts."""
-    out = {"duration_ms": 1000 * int(_find(popups, "Archon", r"each Archon Buff lasts (\d+) seconds")[1]),
-           "recovery_ms": 1000 * int(_find(popups, "Archon", r"recovery period .*?lasts (\d+) seconds")[1]), "kinds": {}}
+    def percent(name, word):
+        return int(_find(popups, name, rf"(\d+)% more (?:\w+ ){{0,2}}{word}")[1])
+
+    out = {"duration_ms": 1000 * int(_find(popups, "Archon", r"lasts (\d+) seconds")[1]),
+           "recovery_ms": 1000 * int(_find(popups, "Archon", r"recovery .*?lasts (\d+) seconds")[1]), "kinds": {}}
     for kind, name in KINDS.items():
         if kind in TYPE_OF:
             word = TYPE_OF[kind].capitalize()
-            more = _find(popups, name, rf"(\d+)% more {word} Damage with Spell")
-            convert = _find(popups, name, rf"Convert (\d+)% of Elemental Damage with Spell\w* to {word}")
-            _find(popups, name, rf"Cannot deal Non-{word} Damage with Spell")
-            _find(popups, name, r"non-instant Attack causes .* to be removed")
-            out["kinds"][kind] = {"percent": int(more[1]), "type": TYPE_OF[kind], "convert_percent": int(convert[1])}
+            _find(popups, name, rf"[Cc]annot .*Non-{word} .*Spell")
+            _find(popups, name, r"non-instant Attack .*removed")
+            out["kinds"][kind] = {"percent": percent(name, rf"{word} .*Spell"), "type": TYPE_OF[kind],
+                                  "convert_percent": int(_find(popups, name, rf"(\d+)% of Elemental .*Spell\w* to {word}")[1])}
         elif kind == "elemental":
-            more = _find(popups, name, r"(\d+)% more Elemental Damage with Spell")
-            _find(popups, name, r"Cannot deal Non-Elemental Damage with Spell")
-            out["kinds"][kind] = {"percent": int(more[1]), "type": "elemental", "convert_percent": 0}
+            _find(popups, name, r"[Cc]annot .*Non-Elemental .*Spell")
+            out["kinds"][kind] = {"percent": percent(name, "Elemental .*Spell"), "type": "elemental", "convert_percent": 0}
         elif kind == "nature":
-            out["kinds"][kind] = {"percent": int(_find(popups, name, r"(\d+)% more Damage with Plant")[1]), "type": "plant", "convert_percent": 0}
+            out["kinds"][kind] = {"percent": percent(name, "Plant"), "type": "plant", "convert_percent": 0}
         else:
-            out["kinds"][kind] = {"percent": int(_find(popups, name, r"(\d+)% more Undead Minion Damage")[1]), "type": "minion",
-                                  "convert_percent": 0}
+            out["kinds"][kind] = {"percent": percent(name, "Undead Minion"), "type": "minion", "convert_percent": 0}
     return out
 
 
 def rules(popups):
     """The other numbers of the keyword texts."""
-    fury = _find(popups, "UnboundFury", r"Igniting Enemies grants (\d+) Unbound Fury.*Electrocuting Enemies grants (\d+) Unbound Fury")
-    surge = _find(popups, "ArcaneSurge", r"grants (\d+)% increased Cast Speed .*lasts for (\d+) seconds")
+    fury = _find(popups, "UnboundFury", r"Igniting .*?(\d+) Unbound Fury.*Electrocuting .*?(\d+) Unbound Fury")
+    surge = _find(popups, "ArcaneSurge", r"(\d+)% increased Cast Speed .*?(\d+) seconds")
     return {"power": curse_warcry.power(popups),
-            "glory_interval_ms": int(1000 * float(_find(popups, "Glory", r"Glory once every ([\d.]+) seconds per monster")[1])),
+            "glory_interval_ms": int(1000 * float(_find(popups, "Glory", r"every ([\d.]+) seconds per monster")[1])),
             "unbound_fury": {"chill": int(fury[1]), "shock": int(fury[1]), "ignite": int(fury[1]), "freeze": int(fury[2]),
                              "electrocute": int(fury[2])},
-            "affinity_maximum": int(_find(popups, "Affinity", r"maximum of (\d+) of each type")[1]),
+            "affinity_maximum": int(_find(popups, "Affinity", r"maximum of (\d+)")[1]),
             "arcane_surge": {"cast_speed": int(surge[1]), "duration_ms": 1000 * int(surge[2])},
-            "high_mana_percent": int(_find(popups, "HighMana", r"(\d+)% of your Maximum Mana or more")[1])}
+            "high_mana_percent": int(_find(popups, "HighMana", r"(\d+)% of your Maximum Mana")[1])}
 
 
 def build(t, popups, charges):
@@ -131,7 +133,8 @@ def build(t, popups, charges):
         if effect["IsSupport"]:
             got = levels(i, effect)
             if effect["Id"] in SUPPORTS or any(GAIN.match(s) for lv in got.values() for s in lv["stats"]):
-                supports[effect["Id"]] = {"levels": {lv: v["stats"] for lv, v in got.items()}}
+                supports[effect["Id"]] = {"allowed": _name(effect["AllowedActiveSkillTypes"], types),
+                                          "excluded": _name(effect["ExcludedActiveSkillTypes"], types), "levels": {lv: v["stats"] for lv, v in got.items()}}
         elif effect["Id"] in SKILLS:
             active = t["ActiveSkills"][effect["ActiveSkill"]]
             skills[effect["Id"]] = {"name": active["DisplayedName"] or effect["Id"], "cast_ms": effect["CastTime"],

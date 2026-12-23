@@ -16,7 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import p09_reference_run as ref  # noqa: E402
 
-from pob2opt.catalog import ailments as ailment_catalog, elemental_ailments, held_buffs as held_catalog, leech as leech_catalog, skill_buffs, stun as stun_catalog  # noqa: E402
+from pob2opt.catalog import ailments as ailment_catalog, aura_effects as aura_catalog, elemental_ailments, held_buffs as held_catalog, skill_buffs, stun as stun_catalog, sustain as sustain_catalog  # noqa: E402
 from pob2opt.combat import buffs, enemy_presets, held_buffs as hb  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
@@ -33,7 +33,7 @@ SWEEPS = {hb.ARCHON_DURATION: "archon", hb.ARCHON_EFFECT: "archon", hb.ARCHON_EF
 
 
 def scorer_of(install, tools):
-    snaps = {"buffs": skill_buffs, "leech": leech_catalog, "held_buffs": held_catalog, "elemental": elemental_ailments, "stun": stun_catalog,
+    snaps = {"buffs": skill_buffs, "sustain": sustain_catalog, "auras": aura_catalog, "held_buffs": held_catalog, "elemental": elemental_ailments, "stun": stun_catalog,
              "ailments": ailment_catalog}
     hashes = {k: content_hash(v.capture(install, tools)) for k, v in snaps.items()}
     base = {**ref.HASHES, **ref.V4_HASHES, **hashes}
@@ -48,7 +48,7 @@ def summary(out):
     return {"status": out.status, "dps": float(out.dps), "community_dps": float(out.community.dps), "using_share": float(out.using_share),
             "buffs": d["buffs"], "mana": d["mana"], "minion_dps": d["minion_dps"], "ehp": d["survival"]["ehp"],
             **{k: d["survival"].get(k) for k in ("armour", "evasion", "survives", "resistances")},
-            "held_buffs": d["survival"].get("held_buffs"), "states": len(out.states)}
+            "life_per_s": (d["survival"].get("recovery") or {}).get("life_per_s"), "states": len(out.states)}
 
 
 def rows_of(sc):
@@ -107,6 +107,14 @@ def rows_of(sc):
             hb.row("sweep", "", "Mana", "BASE", n),) if n else ()), enemy, hb.Scenario(supports=surge)).dps) for n in (0, 200, 1000, 5000)]
         out[f"mana cost: {name}"] = [float(sc.score_held_buffs(build, enemy, hb.Scenario(supports=surge, stats=(
             ("sweep", "base_mana_cost_-%", n),) if n else ())).dps) for n in (0, 25, 50, 90)]
+    every = tuple((e, F(1, 10)) for e in hb.EVENTS)
+    for sid in sc.held_buffs["supports"]:  # an event support the build wears: the hit model refuses it, or both readings agree
+        level = min(map(int, sc.held_buffs["supports"][sid]["levels"]))
+        worn_support = sc.score_held_buffs(arc(supports=((sid, level),)), enemy, hb.Scenario(events=every))
+        declared = sc.score_held_buffs(arc(), enemy, hb.Scenario(supports=((sid, level),), events=every))
+        out[f"arc wears {sid}"] = summary(worn_support)
+        if worn_support.status == "scored" and worn_support.dps > declared.dps:
+            wrong.append(f"arc wears {sid}")
     for stat, group in SWEEPS.items():
         for base, build, extra in ((("elemental archon", arc(), {"archon": "elemental", "minion_dps": 0}),) if group == "archon" else
                                    ((e, arc((e,)), {}) for e in ("PinnacleOfPowerPlayer", "BlessingOfLunarisPlayer", "UnboundAvatarPlayer"))):

@@ -1,0 +1,311 @@
+"""Triggered skills of items, passives and supports against the live client and the saved oracle outputs (#329).
+
+    python scripts/check_triggered_skills.py --install $game --tools $tools [--json docs/evidence/TRIGGERED/check.json]
+
+Two parts. Parity: each oracle row is scored by `evaluation.triggered_score` on the same plain build and a bare enemy, and the trigger
+rate, the damage of one trigger and the crit chance are compared. Sweep: every triggered skill with a rule is scored on the first of a
+few plain sources that sets it off; a skill that scores is listed with its rate and dps, the rest with the reason. The sweep must give
+exactly the skills in `combat.triggered_claims.VERIFIED`. The oracle is a test input, never engine data.
+"""
+import argparse
+import json
+from dataclasses import replace
+from pathlib import Path
+
+from check_trigger_skills import HASHES
+from pob2opt.catalog import (action_profiles, ailments, delivery, elemental_ailments, skill_conversions, skill_costs, skill_geometry,
+                             skill_timing, stun, triggered_effects as te, typed_v3)
+from pob2opt.combat import delivery as delivery_model, geometry, incoming, triggered as trd, triggered_claims as claims_module, uptime as up
+from pob2opt.combat.mitigation import Enemy
+from pob2opt.combat.support_eligibility import matches
+from pob2opt.domain.identity import content_hash
+from pob2opt.evaluation import client_score as cs, triggered_score as ts
+
+W = "Metadata/Items/Weapons/"
+STAFF, CLUB = W + "TwoHandWeapons/Staves/FourQuarterstaff1", W + "OneHandWeapons/OneHandMaces/FourOneHandMace1"
+SWORD, BOW = W + "TwoHandWeapons/TwoHandSwords/FourTwoHandSword1", W + "TwoHandWeapons/Bows/FourBow1"
+EVASION = 2000  # of the sweep's enemy, so that a skill that always hits shows
+AMULET = {"slot": "Amulet", "base_id": "Metadata/Items/Amulets/FourAmulet1", "mods": [{"mod_id": "Strength9", "values": [35]}, {"mod_id": "IncreasedPhysicalDamageReductionRating10", "values": [330]},
+          {"mod_id": "AddedFireDamage9", "values": [27, 40]}, {"mod_id": "UniqueBaseChanceToPoison1", "values": [25]}, {"mod_id": "UniqueGlobalChanceToBleed1", "values": [50]}]}
+# (class, source skill, weapon base), tried in this order.
+SOURCES = (("Witch", "FireballPlayer", None), ("Witch", "SparkPlayer", None), ("Monk", "IceStrikePlayer", STAFF), ("Warrior", "SunderPlayer", CLUB),
+           ("Warrior", "HaemorrhagePlayer", SWORD), ("Monk", "WaveOfFrostPlayer", STAFF),
+           ("Monk", "GaleStrikePlayer", STAFF), ("Ranger", "LightningArrowPlayer", BOW), ("Witch", "FlameblastPlayer", None),
+           ("Witch", "FirestormPlayer", None))
+WEAPONS = {"hollow-resonance-ice-strike": STAFF, "elemental-expression-ice-strike": STAFF, "blood-nova-sunder": CLUB, "crater-sunder": CLUB,
+           "brambleslam-sunder": CLUB}
+# The supported skill of a support that does not support the source: the first one whose client types it takes.
+OTHERS = ("DespairPlayer", "EntanglePlayer", "GasArrowPlayer", "ShadowstepPlayer", "CombatFrenzyPlayer", "LeapSlamPlayer",
+          "InfernalCryPlayer", "EyeOfWinterPlayer", "CorpseCloudPlayer")
+
+
+def enemy(evasion=0):
+    return cs.EnemyProfile("bare", Enemy(evasion=evasion), incoming.Hit((("physical", 50.0), ("lightning", 50.0)), 100, hit_rate=1 / 0.7), 10.0)
+
+
+def source(cls, skill, weapon, level=20, extra=(), **kw):
+    items = tuple(extra) + (({"slot": "Weapon 1", "base_id": weapon, "mods": [], "quality": 0},) if weapon else ())
+    return cs.Build(cls, 90, skill, level, items=items, rewards=None, **kw)
+
+
+def granting(snapshot, effect):
+    """What the build has to carry for the trigger, as declared stats: the switch, the linked flag, and the trigger stats of the
+    first granting modifier or passive that has one a rule reads."""
+    out = [(stat, 1, "granting modifier") for stat in (trd.SWITCHES.get(effect), trd.LINKED.get(effect)) if stat]
+    for g in snapshot["effects"][effect]["grants"]:
+        read = [(s, v[1], "granting modifier") for s, v in g["stats"].items() if s in trd.RULES]
+        if read:
+            return tuple(out + read)
+    return tuple(out)
+
+
+def specs(scorer, snapshot, effect):
+    """The `TriggeredSkill`s to try, one per support that grants the effect, at gem level 20 or the highest it has."""
+    entry = snapshot["effects"][effect]
+    level = 20 if 20 in entry["levels"] else max(entry["levels"])
+    supports = [g["id"] for g in entry["grants"] if g["kind"] == "support"] or [None]
+    for support in supports:
+        spec = ts.TriggeredSkill(effect, level, by=(support, 1) if support else None)
+        sup = snapshot["supports"].get(support)
+        if sup and any(trd.RULES[s].other for s in trd.RULES if trd.stat_value((sup,), s, 1) is not None):
+            tags = {n: set(scorer.replay.skill_tags(n)) for n in OTHERS}
+            for n in OTHERS:
+                if matches(sup["allowed"], tags[n]) and not (sup["excluded"] and matches(sup["excluded"], tags[n])):
+                    yield replace(spec, on=n)
+        else:
+            yield spec
+
+
+def score_one(scorer, snapshot, effect, rarity="unique"):
+    """((first scored `TriggeredResult` with a dps, the source, the spec, the scenario) or None, reasons of the sources that gave none)."""
+    base = ts.TriggeredScenario(rarity, 80, moving_share=1, assume_granted=True, pins=True, events=up.Scenario(
+        kill_rate=1, events={n: 1 for n in trd.DECLARED if n not in ("kill", "ms_moving")}, stats=granting(snapshot, effect)))
+    reasons = []
+    tries = [(spec, sc, part) for sc in (base, replace(base, state_uptime={s: 1 for s in trd.STATES})) for spec in specs(scorer, snapshot, effect)
+             for part in (None, 2)]  # 2: a skill whose first stat set has no damage; the states: another skill of the build keeps them up
+    for spec, sc, part in tries:
+        for cls, skill, weapon in SOURCES:
+            try:
+                src = source(cls, skill, weapon, extra=(AMULET,))
+                out = ts.score_triggered(scorer, snapshot, src, (replace(spec, part=part),), enemy(EVASION), sc)
+                why = "; ".join(out.reasons) or "never triggered"
+            except (ValueError, KeyError, IndexError) as exc:
+                out, why = None, f"{type(exc).__name__}: {exc}"
+            if out is not None and out.status == "scored" and out.triggered_dps:
+                return (out.skills[0], src, replace(spec, part=part), sc), reasons
+            reasons.append(f"{skill}: {why}")
+    return None, reasons
+
+
+def sweep(scorer, snapshot):
+    rows, found = {}, {}
+    for effect, entry in sorted(snapshot["effects"].items()):
+        if effect in trd.REFUSED or "Hit" not in entry["types"]:
+            rows[effect] = {"status": "refused", "reason": trd.REFUSED.get(effect, trd.NO_HIT)}
+            continue
+        got, reasons = score_one(scorer, snapshot, effect)
+        if got is None:
+            rows[effect] = {"status": "refused", "reason": " | ".join(dict.fromkeys(reasons))}
+            continue
+        r, src, _, _ = found[effect] = got
+        rows[effect] = {"status": "scored", "source": src.skill, "stat": r.trigger["stat"], "event": r.trigger["event"], "part": r.parts[0][0],
+                        "declared": r.declared, "rate": round(float(r.rate), 6), "hits": round(float(r.hits), 6),
+                        "damage": round(float(r.damage), 4), "dps": round(float(r.dps), 4)}
+    return rows, found
+
+
+def _with(parts, stat, change):
+    """Copies of the stat sets with the value of a stat changed: `change(value)`, None removes it."""
+    out = []
+    for p in parts:
+        p = {**p, "constants": dict(p["constants"]), "implicit": list(p["implicit"]), "levels": dict(p["levels"])}
+        if stat in p["constants"] or stat in p["implicit"]:
+            new = change(p["constants"].pop(stat, 1))
+            p["implicit"] = [s for s in p["implicit"] if s != stat]
+            if new is not None:
+                p["constants"][stat] = new
+        elif stat in p["levels"]:
+            rows = {k: change(v) for k, v in p["levels"].pop(stat).items() if v is not None}
+            if None not in rows.values():
+                p["levels"][stat] = rows
+        out.append(p)
+    return out
+
+
+CHANGES = (("half", lambda v: v // 2), ("double", lambda v: v * 2), ("twentyfold", lambda v: v * 20), ("one", lambda v: 1))
+
+
+def sensitivity(scorer, snapshot, claims, found):
+    """{"effect stat": what each change of the number does to the dps} for every number the claims module names, and the claims
+    whose number moves nothing. Events are tried at the sweep's rate and at 50 a second (a limit has to be within reach)."""
+    rows, bad = {}, []
+
+    def dps(snap, got, stats=None, busy=False):
+        _, src, spec, sc = got
+        events = sc.events
+        if stats is not None:
+            events = replace(events, stats=stats)
+        if busy:
+            events = replace(events, kill_rate=50, events={n: 50 for n in events.events})
+        out = ts.score_triggered(scorer, snap, src, (spec,), enemy(EVASION), replace(sc, events=events))
+        return out.triggered_dps if out.status == "scored" else None
+
+    def tried(key, got, change_of):
+        moved = {}
+        for busy in (False, True):
+            base = dps(snapshot, got, busy=busy)
+            for name, change in CHANGES:
+                try:
+                    new = change_of(change, busy)
+                except ValueError:
+                    new = None
+                if new != base:
+                    moved.setdefault(name, "not triggered" if not new else round(float(new / base), 4))
+        rows[key] = moved
+        if not any(isinstance(x, float) for x in moved.values()) and moved.get("half") != "not triggered":  # half of a flag is 0
+            bad.append(f"{key}: no change of the number moves the dps")
+
+    for effect, claim in claims["skills"].items():
+        entry = snapshot["effects"][effect]
+        for stat in claim["stats"]:
+            tried(f"{effect} {stat}", found[effect], lambda change, busy, e=effect, x=entry, s=stat: dps(
+                {**snapshot, "effects": {**snapshot["effects"], e: {**x, "parts": _with(x["parts"], s, change)}}}, found[e], busy=busy))
+    for support, stats in claims["supports"].items():
+        effect = next(e for e in found if any(g["kind"] == "support" and g["id"] == support for g in snapshot["effects"][e]["grants"]))
+        result, src, spec, sc = found[effect]
+        got = (result, src, replace(spec, by=(support, 1)), sc)  # two tiers of a support can grant the same skill
+        for stat in (s for s, (status, _) in stats.items() if status != "missing"):  # a flag has no number to change
+            tried(f"{support} {stat}", got, lambda change, busy, k=support, s=stat, g=got: dps(
+                {**snapshot, "supports": {**snapshot["supports"], k: _with([snapshot["supports"][k]], s, change)[0]}}, g, busy=busy))
+    for stat in (s for s, (status, _) in claims["mods"].items() if status != "missing"):
+        effect = next(e for e, got in found.items() if any(r[0] == stat for r in got[3].events.stats))
+        rows_ = found[effect][3].events.stats
+        tried(f"{effect} (modifier) {stat}", found[effect], lambda change, busy, e=effect, s=stat, old=rows_: dps(
+            snapshot, found[e], tuple(x for x in ((n, change(v) if n == s else v, w) for n, v, w in old) if x[1] is not None), busy))
+    return rows, bad
+
+
+# What an oracle row does not state, and why; the other values of the row are still compared.
+NOT_COMPARED = {
+    "elemental-expression-ice-strike": (("damage",), "the oracle scores the first stat set, which holds no element; the engine weighs the "
+                                                      "three elemental sets by the attributes"),
+    "elemental-storm-spark": (("damage",), "the oracle gives no damage for the skill"),
+    "crater-sunder": (("rate", "damage", "source_rate"), "the oracle finds no triggering skill, and the engine refuses it: Sunder does not leap"),
+}
+TOL = 0.002  # relative
+
+
+# The oracle rounds both ends of a hit's range to whole numbers: on a starting weapon that moves the average by up to half a point, times
+# the critical hit factor.
+HALF = 0.55
+
+
+def close(a, b, tol=TOL):
+    return a is not None and b is not None and abs(a - b) <= tol * max(abs(b), 1e-12)
+
+
+def parity(scorer, snapshot, oracle):
+    rows, bad = [], []
+    for r in oracle["rows"]:
+        effect, got = r["triggered"], r["out"].get("triggered", {})
+        support = support_of_row(snapshot, effect, r["supports"])
+        level = got.get("info", {}).get("level") or 20
+        src = replace(source(r["class"], r["source"][0], WEAPONS.get(r["id"]), r["source"][1]), nodes=tuple(r["nodes"]))
+        # Supports the hit model reads that are not the granting one stay out: these rows only have the granting support.
+        sc = ts.TriggeredScenario("unique", 80, assume_granted=True, events=up.Scenario(stats=granting(snapshot, effect)))
+        out = ts.score_triggered(scorer, snapshot, src, (ts.TriggeredSkill(effect, level, by=(support, 1) if support else None),), enemy(), sc)
+        row = {"id": r["id"], "effect": effect, "level": level}
+        rows.append(row)
+        skipped, why = NOT_COMPARED.get(r["id"], ((), ""))
+        if why:
+            row["not_compared"] = {"values": list(skipped), "reason": why}
+        if out.status != "scored":
+            row.update(status="refused", reasons=list(out.reasons))
+            if len(skipped) == 3:
+                continue
+            bad.append(f"{r['id']}: {out.reasons}")
+            continue
+        t = out.skills[0]
+        engine = {"rate": float(t.rate), "damage": float(t.damage), "source_rate": float(out.community.rate)}
+        theirs = {"rate": got.get("SkillTriggerRate"), "damage": got.get("AverageDamage"), "source_rate": r["out"]["source"].get("Speed")}
+        slack = HALF
+        if trd.stat_value(snapshot["effects"][effect]["parts"], "support_blood_nova_%_of_current_life_consumed", level):
+            # Both take 25% of the Life of their own build: the oracle's build also has the campaign rewards.
+            probe, slack = {}, 0.003  # each takes a whole number of Life
+            scorer._score(src, enemy(), probe)
+            engine["damage"] /= probe["totals"]["Life"]
+            theirs["damage"] /= got["Life"]
+        checks = {k: close(engine[k], theirs[k]) or (k == "damage" and abs(engine[k] - theirs[k]) <= slack) for k in engine if k not in skipped}
+        status = "ok" if all(checks.values()) else "mismatch"
+        row.update(status=status, checks=checks, engine=engine, oracle=theirs, hits=float(t.hits))
+        if status != "ok":
+            bad.append(f"{r['id']}: {status} {engine} {theirs}")
+    return rows, bad
+
+
+def support_of_row(snapshot, effect, supports):
+    return next((g["id"] for g in snapshot["effects"][effect]["grants"] if g["kind"] == "support" and g["id"] in supports), None)
+
+
+def layout(scorer, snapshot, found):
+    """The geometry claims: every scored skill outside `NO_GEOMETRY` is delivered to a declared layout of two targets."""
+    bad = []
+    places = (geometry.Place("a", 0, 0, 1), geometry.Place("b", 5, 0, 1))
+    for effect, (_, src, spec, sc) in found.items():
+        out = ts.score_triggered(scorer, snapshot, src, (spec,), enemy(EVASION), replace(sc, delivery=delivery_model.Scenario(places)))
+        if (out.status == "scored") != (effect not in claims_module.NO_GEOMETRY):
+            bad.append(f"{effect}: delivery {out.status} {out.reasons}")
+        elif out.status == "scored" and out.skills[0].all_targets_dps < out.triggered_dps:
+            bad.append(f"{effect}: the layout loses the primary target")
+    return bad
+
+
+def live_scorer(install, tools):
+    """The scorer of both checks, with the snapshots its models read."""
+    extra = {"elemental": elemental_ailments.capture(install, tools), "ailments": ailments.capture(install, tools),
+             "stun": stun.capture(install, tools), "delivery": delivery.capture(install, tools),
+             "skill_geometry": skill_geometry.capture(install, tools, 4), "cost": skill_costs.capture2(install, tools),
+             "timing": skill_timing.capture2(install, tools), "profile": action_profiles.capture2(install, tools),
+             "damage": typed_v3.capture(install, tools, "v3", links2=True), "conversions": skill_conversions.capture(install, tools, links2=True)}
+    return cs.from_client(install, tools, {**HASHES, **{k: content_hash(v) for k, v in extra.items()}}, links2=True)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--install", type=Path, required=True)
+    ap.add_argument("--tools", type=Path, required=True)
+    ap.add_argument("--oracle", type=Path, default=Path("docs/evidence/TRIGGERED/pob-oracle.json"))
+    ap.add_argument("--json", type=Path)
+    ap.add_argument("--empowering-json", type=Path, help="also run scripts/check_empowering.py on this scorer and write its rows here")
+    args = ap.parse_args(argv)
+    install, tools = args.install.resolve(), args.tools.resolve()
+    scorer = live_scorer(install, tools)
+    if args.empowering_json:
+        import check_empowering
+        from pob2opt.catalog import empowering
+        if check_empowering.report(scorer, empowering.capture(install, tools), args.empowering_json):
+            raise SystemExit("empowering check failed")
+    report(scorer, te.capture(install, tools), json.loads(args.oracle.read_text(encoding="utf-8")), args.json)
+
+
+def report(scorer, snapshot, oracle, path=None):
+    rows, bad = parity(scorer, snapshot, oracle)
+    swept, found = sweep(scorer, snapshot)
+    scored = {e for e, r in swept.items() if r["status"] == "scored"}
+    if scored != claims_module.VERIFIED:
+        bad.append(f"VERIFIED differs from the sweep: {sorted(scored ^ claims_module.VERIFIED)}")
+    moved, dead = sensitivity(scorer, snapshot, claims_module.modeled(snapshot), found)
+    bad += dead + layout(scorer, snapshot, found)
+    print(f"{len(rows)} oracle rows, {sum(r['status'] == 'ok' for r in rows)} ok; {len(scored)} of {len(swept)} triggered skills scored; "
+          f"{len(moved)} claimed numbers, {len(dead)} that move nothing")
+    for line in bad:
+        print("FAIL", line)
+    if path:
+        text = json.dumps({"snapshot": content_hash(snapshot), "parity": rows, "sweep": swept, "claimed_numbers": moved}, indent=1, sort_keys=True)
+        path.write_text(text + chr(10), encoding="utf-8", newline=chr(10))
+    if bad:
+        raise SystemExit("triggered skill check failed")
+
+
+if __name__ == "__main__":
+    main()

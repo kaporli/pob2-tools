@@ -6,119 +6,109 @@
    "stat": "cast_on_crit_gain_X_centienergy_per_monster_power_on_crit",
    "index": 17534,
    "byte_matches": 1,
-   "mov_edx_loads": []
+   "mov_edx_loads": 0
   },
   {
    "stat": "cast_on_shock_gain_X_centienergy_per_monster_power_on_shock",
    "index": 17527,
    "byte_matches": 0,
-   "mov_edx_loads": []
+   "mov_edx_loads": 0
   },
   {
    "stat": "cast_on_freeze_gain_X_centienergy_per_monster_power_on_freeze",
    "index": 17528,
    "byte_matches": 11,
-   "mov_edx_loads": []
+   "mov_edx_loads": 0
   },
   {
    "stat": "cast_on_ignite_gain_X_centienergy_per_monster_power_on_ignite",
    "index": 17529,
    "byte_matches": 1,
-   "mov_edx_loads": []
+   "mov_edx_loads": 0
   },
   {
    "stat": "cast_on_melee_kill_gain_X_centienergy_per_monster_power_on_melee_kill",
    "index": 17530,
    "byte_matches": 0,
-   "mov_edx_loads": []
+   "mov_edx_loads": 0
   },
   {
    "stat": "cast_on_death_gain_X_centienergy_on_death",
    "index": 17531,
    "byte_matches": 0,
-   "mov_edx_loads": []
+   "mov_edx_loads": 0
   },
   {
    "stat": "cast_when_stunned_gain_X_centienergy_when_stunned",
    "index": 17532,
    "byte_matches": 4,
-   "mov_edx_loads": []
+   "mov_edx_loads": 0
   },
   {
    "stat": "cast_on_damage_taken_gain_X_centienergy_when_hit",
    "index": 17533,
    "byte_matches": 1,
-   "mov_edx_loads": []
+   "mov_edx_loads": 0
   },
   {
    "stat": "cast_on_melee_stun_gain_X_centienergy_per_monster_power_on_stun",
    "index": 17657,
    "byte_matches": 3,
-   "mov_edx_loads": []
+   "mov_edx_loads": 0
   },
   {
    "stat": "cast_on_melee_stun_gain_X_centienergy_per_monster_power_on_heavy_stun",
    "index": 17658,
    "byte_matches": 0,
-   "mov_edx_loads": []
+   "mov_edx_loads": 0
   },
   {
    "stat": "elemental_invocation_gain_X_centienergy_per_monster_power_on_shock",
    "index": 19468,
    "byte_matches": 0,
-   "mov_edx_loads": []
+   "mov_edx_loads": 0
   },
   {
    "stat": "melee_kill_invocation_gain_X_centienergy_per_monster_power_on_melee_kill",
    "index": 19683,
    "byte_matches": 0,
-   "mov_edx_loads": []
+   "mov_edx_loads": 0
   },
   {
    "stat": "spellslinger_invocation_gain_X_centienergy_per_10ms_base_cast_time",
    "index": 22571,
    "byte_matches": 0,
-   "mov_edx_loads": []
+   "mov_edx_loads": 0
   },
   {
    "stat": "energy_generated_+%",
    "index": 18792,
    "byte_matches": 5,
-   "mov_edx_loads": [
-    "0x27c501b"
-   ]
+   "mov_edx_loads": 1
   },
   {
    "stat": "generic_ongoing_trigger_1_maximum_energy_per_Xms_total_cast_time",
    "index": 17524,
    "byte_matches": 4,
-   "mov_edx_loads": [
-    "0x27c4c0f"
-   ]
+   "mov_edx_loads": 1
   },
   {
    "stat": "generic_ongoing_trigger_maximum_energy",
    "index": 17525,
    "byte_matches": 2,
-   "mov_edx_loads": [
-    "0x281690b"
-   ]
+   "mov_edx_loads": 1
   },
   {
    "stat": "skill_maximum_energy_+%",
    "index": 20081,
    "byte_matches": 2,
-   "mov_edx_loads": [
-    "0x28168c5"
-   ]
+   "mov_edx_loads": 1
   },
   {
    "stat": "invocation_skill_maximum_energy_+%",
    "index": 23438,
    "byte_matches": 1,
-   "mov_edx_loads": [
-    "0x2816879"
-   ]
+   "mov_edx_loads": 1
   }
  ]
 }

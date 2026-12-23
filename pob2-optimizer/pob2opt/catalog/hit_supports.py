@@ -766,7 +766,7 @@ def scale(ranges: dict, tags: set, selected: tuple, index: dict, *,
                 lo, hi = lo * more, hi * more
         for v, types in extra_more:
             if types is None or name in types:
-                if v < -100:
+                if v <= -100:
                     raise ValueError("invalid more multiplier")
                 lo, hi = lo * Fraction(100 + v, 100), hi * Fraction(100 + v, 100)
         out[name] = (lo, hi)

@@ -10,7 +10,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(_
 import test_client_score as TS  # noqa: E402
 
 from pob2opt.catalog import skill_durations as sd  # noqa: E402
-from pob2opt.combat import skill_timing_mods as tm  # noqa: E402
+from pob2opt.combat import action_timing as at, skill_timing_mods as tm  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
@@ -20,7 +20,7 @@ def row(source, stat, value):
 
 
 def mods(*stats, tags=(), attack=False, flags=()):
-    return tm.read([("declared", s, v) for s, v in stats], set(tags), attack, flags)
+    return tm.read([("declared", s, v) for s, v in stats], set(tags) | (set() if attack else {"Spell"}), attack, flags)
 
 
 # ---------------------------------------------------------------- the model on its own
@@ -37,15 +37,30 @@ def test_a_spell_cooldown_stat_applies_to_a_cast_and_not_to_an_attack():
     stat = ("base_spell_cooldown_speed_+%", 25)
     assert mods(stat)["recovery_increase"] == 25
     assert mods(stat, attack=True)["recovery_increase"] == 0
+    assert tm.read([("declared", *stat)], {"Warcry"}, False)["recovery_increase"] == 0  # neither a spell nor an attack
 
 
-def test_duration_is_rounded_up_to_the_tick():
-    assert tm.TICK_MS == 33
-    assert tm.duration_ms(8000, 0) == 8019
-    assert tm.duration_ms(8000, 25) == 10032
+def test_duration_is_rounded_to_a_millisecond_without_a_tick():
+    assert tm.duration_ms(8000, 0) == 8000
+    assert tm.duration_ms(8000, 25) == 10000
+    assert tm.duration_ms(333, 50) == 500  # 499.5
     assert tm.duration_ms(0, 25) == 0
     with pytest.raises(ValueError):
         tm.duration_ms(8000, -101)
+
+
+def cost_mods(*pairs, flags=()):
+    return tm.read([("declared", s, v) for s, v in pairs], frozenset({"Spell"}), False, flags)
+
+
+def test_cost_efficiency_of_every_skill_lowers_the_cost():
+    assert tm.cost(100, cost_mods(("base_skill_cost_efficiency_+%", 20))) == {"mana": 83, "life": 0}
+
+
+def test_eldritch_battery_doubles_after_the_increases():
+    mods = cost_mods(("base_mana_cost_-%", -10), flags=("mana_cost_doubled",))
+    assert tm.cost(30, mods)["mana"] == 32  # the replay already doubled 15: 15 + trunc(1.5) = 16, doubled
+    assert tm.cost(30, cost_mods(flags=("mana_cost_doubled",)))["mana"] == 30
 
 
 def test_cost_increase_reduction_and_efficiency_match_the_oracle_rows():
@@ -210,7 +225,7 @@ def test_a_skill_without_a_cooldown_skips_the_cooldown_stats():
 def test_duration_and_cost_are_reported_per_use():
     sc = timing_scorer()
     out = sc.score_timing(TS.build(), TS.bare(), tm.Scenario(stats(("skill_effect_duration_+%", 25), ("base_mana_cost_efficiency_+%", 100))))
-    assert out.timing["duration"] == {"0": {"base_skill_effect_duration": {"base_ms": 6000, "increase": 25, "ms": 7524}}}
+    assert out.timing["duration"] == {"0": {"base_skill_effect_duration": {"base_ms": 6000, "increase": 25, "ms": 7500}}}
     cost = out.timing["cost"]
     assert cost["resource"] == "mana" and cost["paid"] > 0 and cost["mana"] == (cost["paid"] + 1) // 2  # 100% efficiency halves it
     assert out.dps == out.community.dps  # duration and cost do not change the damage per second
@@ -300,11 +315,16 @@ def test_added_uses_in_the_replay_are_validated():
 
 def test_the_coverage_map_claims_scored_stats_modeled_and_report_only_stats_partial():
     import coverage_map as cm
-    modeled, partial, skill = cm.timing_claims()
-    assert set(modeled) == {"base_cooldown_speed_+%", "base_spell_cooldown_speed_+%", "added_cooldown_count_if_not_instant"}
-    assert set(modeled) | set(partial) == set(tm.VOCAB) and not set(modeled) & set(partial)
+    modeled, partial, skill, declared = cm.timing_claims()
+    assert {"base_spell_cooldown_speed_+%", "added_cooldown_count_if_not_instant"} <= set(partial)  # each names a kind of skill
+    assert set(modeled) == {"base_cooldown_speed_+%", "base_cooldown_speed_+%_final",
+                            "support_cooldown_reduction_cooldown_recovery_+%", "base_cooldown_modifier_ms", "unique_cooldown_modifier_ms",
+                            "base_added_cooldown_count", "support_double_number_of_cooldown_uses", "support_triple_number_of_cooldown_uses"}
+    more, more_skill = at.claims(cm.skill_kind_counts())
+    assert set(modeled) | set(partial) | set(declared) == set(tm.VOCAB) | set(more) and not set(modeled) & set(partial)
+    assert set(declared) == {"base_cooldown_speed_+%_per_10_tribute"} and "travel_skill_cooldown_speed_+%" in partial
     assert "skill_effect_duration_+%" in partial and "base_mana_cost_-%" in partial
-    assert set(skill) == set(tm.DURATION_STATS)
+    assert set(skill) == set(tm.DURATION_STATS) | set(more_skill)
     # stats that need a state or a skill type the scorer cannot score are not claimed
     for stat in ("grenade_skill_cooldown_speed_+%", "warcry_cooldown_speed_+%", "base_mana_cost_efficiency_+%_while_on_low_mana"):
         assert stat not in modeled and stat not in partial

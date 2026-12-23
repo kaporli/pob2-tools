@@ -33,6 +33,7 @@ TABLES = (("GameConstants", ("Id", "Value", "Divisor")), ("KeywordPopups", ("Id"
           ("GrantedEffectsPerLevel", ("GrantedEffect", "Level", "CostMultiplier", "ReservationMultiplier")),
           ("SupportGemFamily", ("Id",)), ("SupportGems", ("SkillGem", "Family")), ("SkillGems", ("GemEffects",)),
           ("GemEffects", ("GrantedEffect", "AdditionalGrantedEffects")))
+FAMILY_TABLES = (("GrantedEffects", ("Id", "IsSupport")), *TABLES[-4:])  # what `families` reads
 
 # Engine vocabulary: stat id -> (role, scope). Scopes: "" any hit, "attack" and "spell" the skill's kind, "local" a hit of an attack with the
 # weapon that holds the stat.
@@ -239,6 +240,11 @@ def project_skills(tables, levels, parts):
         found = _hits(tables, ids, p["set_row"], p["stat_level_row"], rx)
         row(p["effect_id"], p["level"], p["part"], found + primary[p["effect_id"], p["level"]])
     return out
+
+
+def capture_families(install, tools, ids):
+    """`families` of the support effect ids, from the client."""
+    return families(read_files(install, tools, (), FAMILY_TABLES)[3]["tables"], ids)
 
 
 def capture(install, tools):
