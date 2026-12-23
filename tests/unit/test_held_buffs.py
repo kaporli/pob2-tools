@@ -48,9 +48,10 @@ OWN = {
     "ShockAndAwePlayer": (10000, 50, 500, 2, 47), "TimeOfNeedPlayer": (8100, 628, 1), "TrinityPlayer": (13, 3, 6, 8000, 10),
     "UnboundAvatarPlayer": (9900, 50, 100), "WindDancerPlayer": (3, 10, 1120),
     "MalicePlayer": (4000, 500), "LifeRemnantsPlayer": (3000, 400), "GhostDancePlayer": (10000, 120, 1), "ScavengedPlatingPlayer": (8000, 4, 10),
-    "BloodSacrificePlayer": (8000, 25, 1000, 130)}
+    "BloodSacrificePlayer": (8000, 25, 1000, 130), "SigilOfPowerPlayer": (10000, 4, 50, 14), "SacredGroundPlayer": (10000, 4, 35, 1000, 14, 1300),
+    "VirtuousBarrierPlayer": (1500, 2, 5, 5, 5)}
 KINDS = {"PinnacleOfPowerPlayer": ["Buff", "Instant"], "UnboundAvatarPlayer": ["Buff", "Instant"]}
-COOLDOWN = {"PinnacleOfPowerPlayer": 4000, "BlessingOfLunarisPlayer": 20000, "UnboundAvatarPlayer": 12000}
+COOLDOWN = {"PinnacleOfPowerPlayer": 4000, "BlessingOfLunarisPlayer": 20000, "UnboundAvatarPlayer": 12000, "SigilOfPowerPlayer": 10000, "SacredGroundPlayer": 10000}
 
 
 def tables():

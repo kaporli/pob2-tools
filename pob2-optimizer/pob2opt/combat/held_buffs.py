@@ -50,7 +50,7 @@ import re
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from . import curses, standing_buffs as standing
+from . import curses, gathered_buffs as gathered, standing_buffs as standing
 from .modifiers import rnd
 
 SCHEMA = "combat.held_buffs/1"
@@ -490,7 +490,7 @@ SKILL_READ = {
     "UnboundAvatarPlayer": ("base_skill_effect_duration", "ailment_bearer_elemental_damage_+%_final", "ailment_bearer_required_stacks_to_use"),
     "WindDancerPlayer": ("wind_dancer_maximum_number_of_stages", "wind_dancer_evasion_rating_+%_final_per_stage",
                          "wind_dancer_stages_gained_every_x_ms"),
-    **standing.SKILL_READ}
+    **standing.SKILL_READ, **gathered.SKILL_READ}
 
 
 def skill_claims():
@@ -506,12 +506,12 @@ def skill_claims():
         elif effect == "TimeOfNeedPlayer":
             reader = f"{READER}: Life per second in the survival timeline (survives)"
         out[effect] = {s: ("partial", READER, COST_ONLY) if s.endswith("_spell_mana_cost") else (status, reader, why) for s in stats}
-    return {**out, **standing.skill_claims(READER)}
+    return {**out, **standing.skill_claims(READER), **gathered.skill_claims(READER)}
 
 
 def claims():
     """{stat id: reader} of the mod and passive stats read for every build that holds them."""
-    return {"gain_archon_elemental_after_spending_100%_of_your_maximum_mana": READER}
+    return {"gain_archon_elemental_after_spending_100%_of_your_maximum_mana": READER, gathered.MOTES: READER}
 
 
 def partial_claims():

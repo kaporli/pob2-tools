@@ -32,8 +32,8 @@ POPUPS = ("Archon", *KINDS.values(), "Power", "Glory", "UnboundFury", "Affinity"
           "CorruptedBlood", "Recently")
 SKILLS = ("ArchmagePlayer", "ArchonOfChayulaPlayer", "ArcticTombPlayer", "AttritionPlayer", "BlessingOfLunarisPlayer", "BloodSacrificePlayer", "ChargeRegulationPlayer",
           "ChargedStaffPlayer", "ElementalConfluxPlayer", "GhostDancePlayer", "LifeRemnantsPlayer", "MalicePlayer", "PinnacleOfPowerPlayer",
-          "PyromanticPactPlayer", "ScavengedPlatingPlayer", "ShockAndAwePlayer", "TimeOfNeedPlayer",
-          "TrinityPlayer", "UnboundAvatarPlayer", "WindDancerPlayer")
+          "PyromanticPactPlayer", "SacredGroundPlayer", "ScavengedPlatingPlayer", "ShockAndAwePlayer", "SigilOfPowerPlayer", "TimeOfNeedPlayer",
+          "TrinityPlayer", "UnboundAvatarPlayer", "VirtuousBarrierPlayer", "WindDancerPlayer")
 SUPPORTS = ("SupportArcaneSurgePlayer", "SupportCombustionPlayer", "SupportIceBitePlayer", "SupportIceBitePlayerTwo", "SupportInnervatePlayer",
             "SupportOverpoweringFuryPlayer", "SupportPracticalMagicPlayer", "SupportPracticalMagicPlayerTwo", "SupportThrillOfTheKillPlayer",
             "SupportThrillOfTheKillPlayerTwo")

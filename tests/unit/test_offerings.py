@@ -1,14 +1,18 @@
 """The offerings of the minion score (#351, #330, opt-in): `combat.offerings` and `evaluation.offering_score`, on the synthetic player and the
 committed client snapshots of test_minion_score."""
 import dataclasses
+import sys
 from fractions import Fraction as F
+from pathlib import Path
 
 import pytest
-from test_minion_score import DATA, ENEMY, MODEL, REACH, SCORER, WARRIOR, ZOMBIE, build, ms  # noqa: F401
 
-from pob2opt.combat import incoming, leech, minion_mods as mm, offerings as of
-from pob2opt.combat.buffs import BuffSkill
-from pob2opt.evaluation import offering_score
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_minion_score import DATA, ENEMY, MODEL, REACH, SCORER, WARRIOR, ZOMBIE, build, ms  # noqa: E402
+
+from pob2opt.combat import incoming, leech, minion_mods as mm, offerings as of  # noqa: E402
+from pob2opt.combat.buffs import BuffSkill  # noqa: E402
+from pob2opt.evaluation import offering_score  # noqa: E402
 
 WARRIORS = "SummonSkeletalWarriorsPlayer"
 QUIET = dataclasses.replace(ENEMY, hit=dataclasses.replace(ENEMY.hit, damage=(("physical", 0.1),)))  # no minion dies of it
