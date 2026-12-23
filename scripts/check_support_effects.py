@@ -307,9 +307,8 @@ def sweep(sc, enemies, skills, eid, rows):
 # what a build may have of its own: (hit rows (name, kind), stats), at each of the values
 OWN = {"cooldown": ((), ("base_cooldown_speed_+%",), (-30, 50, 120, 288)), "speed": ((("Speed", "INC"),), (), (-20, 13, 50, 120)),
        "damage": ((("Damage", "INC"),), (), (40, 300)), "crit": ((("CritChance", "INC"), ("CritMultiplier", "INC")), (), (60, 400)),
-       "ailments": ((), ("base_chance_to_poison_on_hit_%", "base_chance_to_inflict_bleeding_%", "base_poison_duration_+%"), (20, 100)),
-       "elemental": ((), ("shock_chance_+%", "shock_effect_+%", "freeze_duration_+%"), (30, 150)),
-       "stun": ((), ("hit_damage_stun_multiplier_+%",), (50, 200))}
+       "ailments": ((), ("base_chance_to_poison_on_hit_%", "base_chance_to_inflict_bleeding_%"), (20, 100)),
+       "elemental": ((), ("shock_chance_+%", "shock_effect_+%"), (30, 150))}
 FLAGS = re.compile(r"^(never_|cannot_|active_skill_never|deal_no_|base_deal_no|global_cannot_crit$)")
 
 
@@ -325,7 +324,9 @@ def drawbacks(sc, enemy, skills, only, tries=3):
                 continue
             snap = {**sc.support_effects, "supports": {**sc.support_effects["supports"], eid: {**info, "levels": {level: {"stats": [[stat, value]], "cost_pct": 100}}}}}
             replay_supports, scored = sc.replay._supports, 0
-            for skill, items in preferred(sc, skills, f"{eid} {stat}"):
+            wanted = preferred(sc, skills, f"{eid} {stat}")
+            first = [s for s in wanted if sc.replay._timed._timing.get((s[0], 20), {}).get("cooldown_us")][:1]  # recovery needs a cooldown
+            for skill, items in first + [s for s in wanted if s not in first]:
                 try:
                     se.eligible(snap, sc.replay.skill_tags(skill), ((eid, int(level)),))
                 except ValueError:

@@ -428,7 +428,7 @@ DECLARED = {
     "support_unmoving_damage_multiplier_cap": "seconds spent stationary",
 }
 MANA = "reported in the recovery; it moves the survival only of a build whose mana is taken before life"
-LIFE = "moves the time of death in the recovery's timeline, not whether the build survives nor its time to death"
+LIFE = "moves only the timeline with recovery, and only against enemies 4 to 14 times weaker than the natural one of the level"
 PARTIAL = {
     "base_life_leech_from_physical_attack_damage_permyriad": LIFE, "support_vitality_life_regeneration_rate_per_minute_%": LIFE,
     "support_herbalism_life_recovery_+%_from_life_flasks": LIFE,

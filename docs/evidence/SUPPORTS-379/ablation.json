@@ -1346,7 +1346,7 @@
     "changed": [
      "died_at_s"
     ],
-    "claim": "modeled_declared",
+    "claim": "partial",
     "skill": "AbyssalLivingBomb"
    }
   },
@@ -1356,7 +1356,7 @@
     "changed": [
      "died_at_s"
     ],
-    "claim": "modeled_declared",
+    "claim": "partial",
     "skill": "AbyssalLivingBomb"
    }
   },
@@ -1692,7 +1692,7 @@
     "changed": [
      "died_at_s"
     ],
-    "claim": "modeled",
+    "claim": "partial",
     "skill": "ParryDaggerPlayer"
    }
   },
@@ -1702,7 +1702,7 @@
     "changed": [
      "died_at_s"
     ],
-    "claim": "modeled",
+    "claim": "partial",
     "skill": "ParryDaggerPlayer"
    }
   },
@@ -1712,7 +1712,7 @@
     "changed": [
      "died_at_s"
     ],
-    "claim": "modeled",
+    "claim": "partial",
     "skill": "ParryDaggerPlayer"
    }
   },
@@ -2808,7 +2808,7 @@
     "changed": [
      "died_at_s"
     ],
-    "claim": "modeled_declared",
+    "claim": "partial",
     "skill": "AbyssalLivingBomb"
    }
   },
@@ -2818,7 +2818,7 @@
     "changed": [
      "died_at_s"
     ],
-    "claim": "modeled_declared",
+    "claim": "partial",
     "skill": "AbyssalLivingBomb"
    }
   },

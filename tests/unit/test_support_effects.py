@@ -507,7 +507,8 @@ def test_a_loss_that_needs_an_undeclared_condition_is_shown(make):
     none = score(sc).dps
     got = score(sc, "A")  # a projectile is spectral or it is not: one of the two losses holds
     assert float(got.dps / none) == pytest.approx(0.7) and "not a spectral one" in got.assumptions[0][0] and got.assumptions[0][1] == got.dps
-    assert score(sc, "A", conditions=frozenset({SPECTRAL["spectral"][0]})).dps == got.dps
+    spectral = score(sc, "A", conditions=frozenset({SPECTRAL["spectral"][0]}))
+    assert spectral.dps == got.dps and spectral.assumptions == ()
     (text, dps), = score(sc, "B").assumptions
     assert "in weapon set one" in text and float(dps / none) == pytest.approx(0.85) and score(sc, "B").dps == none
     assert score(sc, "B", conditions=frozenset({"in weapon set one"})).assumptions == ()

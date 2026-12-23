@@ -436,8 +436,8 @@ def _assumptions(scorer, build, enemy, scenario, plan, tags, dps, held, own_shot
         out.append(("the projectile that hits is the skill's own, not a spectral one", score_supported(
             scorer, replace(build, conditions=build.conditions - {OWN_PROJECTILE} | {SPECTRAL}), enemy, scenario, assume=False).dps))
     for src, stat, value, need in _losses(scorer.support_effects, plan, build.conditions):
-        if own_shot and SPECTRAL in need:
-            continue  # said above
+        if own_shot and SPECTRAL in need or OWN_PROJECTILE in need:
+            continue  # said above, or the build declares a spectral projectile
         counted = any(n.startswith("per ") for n in need)  # a number, not a condition a build can declare
         out.append((f"{src}: {stat} {value} is off: not declared: {', '.join(need)}", None if counted else score_supported(
             scorer, replace(build, conditions=frozenset(build.conditions) | set(need)), enemy, scenario, assume=False).dps))

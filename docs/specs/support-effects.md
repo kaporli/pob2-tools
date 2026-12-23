@@ -132,12 +132,12 @@ method and a prepared build are refused too.
 `scripts/coverage_map.py` takes `combat.support_effects.claim` for each stat of a support that is not refused. `modeled`: the number moves a
 score output. `modeled_declared`: it needs a declared input (distance, seconds stationary or channelling, Perfect Timing, Ambushing, an active persistent skill). `partial`:
 the delivery stats (only against declared targets), mana leech and mana recovery (reported; they move a score only when mana is taken before life), life leech, life regeneration and life flask recovery
-(they move only the time of death in the timeline with recovery, not `survives` or `time_to_death`), recovery on kill (a declared kill rate)
+(they move only the timeline with recovery, and only against enemies 4 to 14 times weaker than the natural one), recovery on kill (a declared kill rate)
 and a stat that names a kind of skill the scorer refuses in part ("scored for n of m"). The conditions of hit rows follow the rule of the modifier rows.
 
 `scripts/check_support_effects.py` checks each claim on the real client: the score with the support against the score with that one stat left out, with the
 partner it needs (a chance source, damage of another type). `--drawbacks` scores each drawback alone against the same build without the support,
-over the build's own cooldown recovery, speed, damage, critical hits, ailment, Shock, Freeze and stun stats: none raises the dps. Only dps, kill dps, hits survived and time to death count, not a changed report.
+over the build's own cooldown recovery, speed, damage, critical hits, Poison and Bleeding chance and Shock stats: none raises the dps. Only dps, kill dps, hits survived and time to death count, not a changed report.
 The result is `docs/evidence/SUPPORTS-379/ablation.json`.
 
 ## Not covered
