@@ -894,6 +894,24 @@ class DamageReplay:
         return round3_module.take(rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions, req.counts,
                                   req.choices, req.enemy_states).intimidated_pct
 
+    def modifier_rows(self, req):
+        """(rows, skill level) of a request that `run` scored: the modifier rows its hit was bucketed from (nodes, items, jewels, supports, buffs
+        and `extra_rows`) and the level the skill has with the gem level rows."""
+        req = self._releveled(req)
+        rows = modifiers.collect(self._passives, self._gear, self._weapon_rows, req.nodes, req.items, jewels=req.jewels,
+                                 jewel_index=self._jewels, **self._options(req)).rows
+        if self._keystones is not None:
+            rows = keystones_catalog.read(self._keystones, rows).rows
+        if self._round3:
+            rows = round3_module.take(rows, self._tags[req.skill], "Attack" in self._tags[req.skill], req.conditions, req.counts,
+                                      req.choices, req.enemy_states).rest
+        distance = None if req.distance is None else int(Fraction(req.distance) * 10)
+        rows = list(rows)
+        for key in req.supports:
+            if key in self._supports and is_v3(self._supports[key]):
+                rows += v3_rows(key, self._supports[key], self.support_wording, distance)
+        return rows + (list(req.buffs.rows) if req.buffs else []) + [dict(r) for r in req.extra_rows], req.level
+
     def _releveled(self, req):
         """Round 3: the request at the skill level plus the gem level rows that apply (`+1 to Level of all Melee Skills`). A request
         the level prepass cannot read is returned as it is: `_resolve` refuses it with its own reason."""
@@ -930,6 +948,16 @@ class DamageReplay:
     def skill_tags(self, skill):
         """The client skill types of an effect id (empty when unknown)."""
         return self._tags.get(skill, frozenset())
+
+    def has_support(self, effect_id, level):
+        """Whether the support catalog of the hit holds this support (it refuses the others)."""
+        return (effect_id, level) in self._supports
+
+    def support_stats(self, effect_id, level):
+        """The stat ids the support catalog lists for a support: those the hit applies and those it leaves out. Empty when unknown."""
+        entry = self._supports.get((effect_id, level)) or {}
+        mods = [m["stat"] for m in entry.get("mods") or () if isinstance(m, dict) and "stat" in m]
+        return tuple(sorted({*mods, *entry.get("neutral", ()), *entry.get("ignored", ())}))
 
     def run(self, actor, targets, requests, limit_us, *, weapon_id=None, max_events=DEFAULT_MAX_EVENTS):
         if not _number(max_events):

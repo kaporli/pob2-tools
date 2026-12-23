@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(__file__).resolve().parent)]
-from test_client_score import ALL_V3, attack_engine, bare, build  # noqa: E402
+from test_client_score import ALL_V3, attack_engine, bare, build, v3_entry  # noqa: E402
 
 from pob2opt.catalog import ailments as cat  # noqa: E402
 from pob2opt.catalog import skill_dot as sd  # noqa: E402
@@ -15,22 +15,16 @@ from pob2opt.combat import ailments as am  # noqa: E402
 from pob2opt.combat.mitigation import Enemy  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
+# Own words around the key fragments the catalog reads, not the client's text.
 POPUPS = {
-    "Ailments": "Ailments are a family of common debuffs.",
-    "Bleeding": "Bleeding is an Ailment that deals Physical damage over time based on the Physical damage dealt by the inflicting "
-                "Hit. By default, Bleeding lasts 5 seconds on players and 8 seconds on non-players. The base Magnitude of Bleeding "
-                "is Physical damage per second equal to 30% of the [Premitigation|Pre-mitigation] Physical damage of the Hit. "
-                "Bleeding deals an extra 100% damage while the target is moving.",
-    "Ignite": "Ignite is an Ailment that deals Fire damage over time, and lasts for 5 seconds by default. The base Magnitude "
-              "of Ignite is [Fire] damage per second equal to 20% of the [Fire] damage dealt by the Hit.",
-    "Poison": "Poison is an Ailment that deals Chaos damage over time, and lasts 4 seconds by default. The base Magnitude of "
-              "Poison is Chaos damage per second equal to 20% of the [Premitigation|Pre-mitigation] [Physical] and Chaos damage.",
-    "Flammability": "The base Magnitude of Flammability is 1% chance to Ignite the target for every 5% of the target's Ailment "
-                    "Threshold dealt as Fire damage. Each instance of Flammability has its own independent duration, lasting 8 "
-                    "seconds by default.",
-    "Debuff": "Unless otherwise stated, Debuffs of the same type do not stack \u2014 only the copy with the strongest effect applies.",
-    "Withered": "Withered applies 5% increased Damage Over Time Taken, and can be inflicted up to 10 times.",
-    "Decay": "Decay is a Debuff.", "AilmentApplication": "x", "Aggravate": "x", "AggravateIgnite": "x",
+    "Ailments": "x",
+    "Bleeding": "Rate: 30% of the [Premitigation|x] source. Time: 8 seconds on non-players, 5 seconds on players. On the move: extra 100% damage.",
+    "Ignite": "Rate: 20% of the [Fire] source. Time: lasts for 5 seconds by default.",
+    "Poison": "Rate: 20% of the [Premitigation|x] source. Time: lasts 4 seconds by default.",
+    "Flammability": "Share: 1 for every 5% of the target's threshold, lasting 8 seconds by default.",
+    "Debuff": "Unless otherwise stated they do not stack: the strongest effect applies.",
+    "Withered": "It applies 5% increased Damage Over Time Taken, inflicted up to 10 times.",
+    "Decay": "x", "AilmentApplication": "x", "Aggravate": "x", "AggravateIgnite": "x",
 }
 CONSTANTS = {"IgniteHitDamagePercentPerMinute": (1200, 1), "BleedingHitDamagePercentPerMinute": (1800, 1),
              "PoisonHitDamagePercentPerMinute": (1200, 1), "BaseIgniteDuration": (5, 1), "BasePoisonDuration": (4, 1),
@@ -84,7 +78,7 @@ def test_the_snapshot_parses_the_popups_and_checks_them_against_the_constants():
     (dict(constants={"BaseBleedingDuration": (6, 1)}), "bleed_duration_other"),
     (dict(constants={"IgniteChanceMultiplier": (25, 1)}), "Flammability share"),
     (dict(popups={"Debuff": "Debuffs stack."}), "strongest-only"),
-    (dict(popups={"Withered": "Withered applies 5% increased Damage Over Time Taken, and can be inflicted up to 5 times."}), "Withered"),
+    (dict(popups={"Withered": "It applies 5% increased Damage Over Time Taken, inflicted up to 5 times."}), "Withered"),
 ])
 def test_the_snapshot_refuses_text_and_constants_that_disagree(over, match):
     with pytest.raises(ValueError, match=match):
@@ -101,11 +95,16 @@ def test_the_snapshot_refuses_a_missing_stat_and_a_missing_constant():
 # ---------------------------------------------------------------- chance, duration, stacking, magnitude
 
 def test_bleed_is_the_percent_of_the_physical_hit_for_the_expected_number_of_instances():
-    # 100 to 200 physical, 10% chance, 1 hit a second, 8 s: 0.8 instances held. 150 x 30% x 0.8 = 36 a second.
-    out = run("bleed", read(("base_chance_to_inflict_bleeding_%", 10)), hit([("physical", 100, 200)]))
-    assert out["chance_per_hit"] == F(1, 10) and out["duration_s"] == 8 and out["concurrent"] == F(4, 5)
-    assert out["max_stacks"] == 1 and out["stack_potential"] == F(4, 5) and out["roll_average"] == F(1, 2)
-    assert out["dps"] == 36 and out["per_second_of_source"] == F(3, 10)
+    # 100 to 200 physical, 10% chance, one hit in 8 s, 8 s: held a tenth of the time. 150 x 30% x 0.1 = 4.5 a second.
+    inp = read(("base_chance_to_inflict_bleeding_%", 10))
+    out = run("bleed", inp, hit([("physical", 100, 200)], rate=F(1, 8)))
+    assert out["chance_per_hit"] == F(1, 10) and out["duration_s"] == 8 and out["concurrent"] == out["active"] == F(1, 10)
+    assert out["max_stacks"] == 1 and out["dps"] == F(9, 2) and out["per_second_of_source"] == F(3, 10)
+    # One hit a second: 8 hits can hold one instance, which is there 1 - 0.9^8 of the time. Expected strongest roll: 100 of the time it
+    # is there plus 100 x (1 - (1 - 0.9^9) / 0.9) = 88.9 of the time.
+    out = run("bleed", inp, hit([("physical", 100, 200)]))
+    assert out["concurrent"] == F(4, 5) and out["active"] == pytest.approx(1 - 0.9 ** 8)
+    assert out["dps"] == pytest.approx(0.3 * 100 * (1 - 0.9 ** 8 + 1 - (1 - 0.9 ** 9) / 0.9))
 
 
 def test_bleed_and_poison_have_no_chance_of_their_own():
@@ -117,20 +116,20 @@ def test_bleed_and_poison_have_no_chance_of_their_own():
 
 def test_poison_takes_physical_and_chaos_and_a_resistance_and_damage_taken_apply():
     inp = read(("base_chance_to_poison_on_hit_%", 20))
-    h = hit([("physical", 50, 50), ("chaos", 100, 100), ("fire", 999, 999)])
-    # 150 source, 20% of it a second, 20% chance x 4 s = 0.8 held. 150 x 0.2 x 0.8 = 24.
-    assert run("poison", inp, h)["dps"] == 24
+    h = hit([("physical", 50, 50), ("chaos", 100, 100), ("fire", 999, 999)], rate=F(1, 4))
+    # 150 source, 20% of it a second, 20% chance of one hit in 4 s = 0.2 held. 150 x 0.2 x 0.2 = 6.
+    assert run("poison", inp, h)["dps"] == 6
     # 25% chaos resistance and 10% increased damage taken over time: x 0.75 x 1.1.
     sc = am.Scenario(dot_taken=(("a debuff", 10),))
-    assert run("poison", inp, h, sc, Enemy(resistances=(("chaos", 25),)))["dps"] == 24 * F(3, 4) * F(11, 10)
+    assert run("poison", inp, h, sc, Enemy(resistances=(("chaos", 25),)))["dps"] == 6 * F(3, 4) * F(11, 10)
 
 
 def test_ignite_chance_is_flammability_over_the_threshold_with_the_carry_of_earlier_hits():
     # Threshold 10000, 1000 fire: 1000 / 10000 x 20 = 2 percent. One hit a second for 8 s adds 2 x 7 = 14: 16 percent.
     out = run("ignite", read(), hit([("fire", 1000, 1000)]))
     assert out["chance_on_hit"] == 16 and out["flammability_carried_percent"] == 14 and out["flammability_threshold"] == 10000
-    # 0.16 x 5 s = 0.8 held. 1000 x 20% x 0.8 = 160.
-    assert out["dps"] == 160 and out["duration_s"] == 5
+    # 5 hits in 5 s, one held: there 1 - 0.84^5 of the time. 1000 x 20% of that.
+    assert out["dps"] == pytest.approx(200 * (1 - 0.84 ** 5)) and out["duration_s"] == 5
     # a slow skill: one hit every 10 seconds carries nothing (the earlier one has expired): 2 percent
     slow = run("ignite", read(), hit([("fire", 1000, 1000)], rate=F(1, 10)))
     assert slow["flammability_carried_percent"] == 0 and slow["chance_per_hit"] == F(1, 50)
@@ -162,21 +161,21 @@ def test_ignite_needs_the_enemy_level_and_a_level_in_the_table():
 
 
 def test_chance_increase_magnitude_duration_and_faster_follow_the_stat_roles():
-    h = hit([("physical", 100, 200)])
+    h = hit([("physical", 100, 200)], rate=F(1, 6))
     inp = read(("base_chance_to_inflict_bleeding_%", 10), ("ailment_chance_+%", 50), ("base_bleeding_effect_+%", 30),
                ("base_damaging_ailment_effect_+%", 20), ("base_bleed_duration_+%", 25), ("base_all_ailment_duration_+%", 25),
                ("damaging_ailments_deal_damage_+%_faster", 100))
     out = run("bleed", inp, h)
-    # chance 15 percent; duration 8 x 1.5 / 2 = 6 s; held 0.15 x 6 = 0.9; magnitude 1.5; faster x2:
-    # 150 x 0.3 x 1.5 x 2 x 0.9 = 121.5
-    assert out["chance_per_hit"] == F(3, 20) and out["duration_s"] == 6 and out["concurrent"] == F(9, 10)
-    assert out["magnitude_factor"] == F(3, 2) and out["dps"] == F(243, 2)
+    # chance 15 percent; duration 8 x 1.5 / 2 = 6 s; one hit in 6 s holds 0.15; magnitude 1.5; faster x2:
+    # 150 x 0.3 x 1.5 x 2 x 0.15 = 20.25
+    assert out["chance_per_hit"] == F(3, 20) and out["duration_s"] == 6 and out["concurrent"] == F(3, 20)
+    assert out["magnitude_factor"] == F(3, 2) and out["dps"] == F(81, 4)
 
 
 def test_bleed_deals_the_extra_percent_while_the_target_moves():
     inp = read(("base_chance_to_inflict_bleeding_%", 10))
-    h = hit([("physical", 100, 200)])
-    assert run("bleed", inp, h, am.Scenario(moving=True))["dps"] == 72
+    h = hit([("physical", 100, 200)], rate=F(1, 8))
+    assert run("bleed", inp, h, am.Scenario(moving=True))["dps"] == 9
     assert run("poison", read(("base_chance_to_poison_on_hit_%", 20)), hit([("chaos", 100, 100)]), am.Scenario(moving=True))["moving"] is False
 
 
@@ -184,11 +183,11 @@ def test_overlapping_instances_keep_the_strongest_and_the_stacks_stat_holds_more
     h = hit([("physical", 100, 200)])
     inp = read(("base_chance_to_inflict_bleeding_%", 100))
     out = run("bleed", inp, h)  # 8 instances in 8 s, one held: the strongest of 8 rolls sits at 8/9 of the range
-    assert out["concurrent"] == 8 and out["stack_potential"] == 8 and out["roll_average"] == F(8, 9)
-    assert out["dps"] == (100 + F(100) * F(8, 9)) * F(3, 10)
+    assert out["concurrent"] == 8 and out["stack_potential"] == 8 and out["active"] == 1
+    assert out["dps"] == pytest.approx((100 + 100 * 8 / 9) * 0.3)
     more = run("bleed", read(("base_chance_to_inflict_bleeding_%", 100), ("bleeding_stacks_up_to_x_times", 4)), h)
-    assert more["max_stacks"] == 4 and more["max_stacks_basis"].startswith("stat") and more["roll_average"] == F(13, 18)
-    assert more["dps"] == (100 + F(100) * F(13, 18)) * F(3, 10) * 4
+    assert more["max_stacks"] == 4 and more["max_stacks_basis"].startswith("stat") and more["active"] == 4
+    assert more["dps"] == pytest.approx((100 + 100 * 13 / 18) * 0.3 * 4)  # the top 4 of 8 rolls: 13/18 of the range on average
     declared = run("bleed", inp, h, am.Scenario(enemy_level=82, stack_limits=(("bleed", 3, "a unique"),)))
     assert declared["max_stacks"] == 3 and declared["max_stacks_basis"] == "declared: a unique"
     # a debuff the client lets only the strongest apply: the default, and the cap rises only with a stat or a declaration
@@ -257,18 +256,20 @@ def test_a_declared_limit_replaces_the_rest_and_the_debuff_rule_is_quoted_with_i
     assert declared["max_stacks"] == 7 and declared["max_stacks_basis"] == "declared: a unique"
     assert "Unless otherwise stated" in snap()["popups"]["Debuff"]
     with pytest.raises(ValueError, match="Unless otherwise stated"):
-        snap(popups={"Debuff": "Debuffs of the same type do not stack, only the copy with the strongest effect applies."})
+        snap(popups={"Debuff": "They do not stack: the strongest effect applies."})
 
 
 def test_crit_raises_the_source_damage_and_the_chance_of_a_crit_is_weighted():
     inp = read(("base_chance_to_inflict_bleeding_%", 10))
-    # 100 base, a crit multiplies by 2, 50% crit, same chance on both: source 100 x 0.5 + 200 x 0.5 = 150, 0.8 held, 0.3 -> 36
-    assert run("bleed", inp, hit([("physical", 100, 100)], crit=F(1, 2)))["dps"] == 36
+    # 100 base, a crit multiplies by 2, 50% crit, same chance on both: source 100 x 0.5 + 200 x 0.5 = 150, 0.1 held, 0.3 -> 4.5
+    assert run("bleed", inp, hit([("physical", 100, 100)], crit=F(1, 2), rate=F(1, 8)))["dps"] == F(9, 2)
+    # 8 hits in the duration: a crit instance (5% of the hits) wins whenever there is one, else a normal one.
+    assert run("bleed", inp, hit([("physical", 100, 100)], crit=F(1, 2)))["dps"] == pytest.approx(30 * (1 - 0.9 ** 8 + 1 - 0.95 ** 8))
 
 
 def test_hit_chance_scales_the_number_of_instances():
     inp = read(("base_chance_to_inflict_bleeding_%", 10))
-    assert run("bleed", inp, hit([("physical", 100, 200)], hit_chance=F(1, 2)))["dps"] == 18
+    assert run("bleed", inp, hit([("physical", 100, 200)], hit_chance=F(1, 2), rate=F(1, 8)))["dps"] == F(9, 4)
 
 
 def test_types_the_build_adds_contribute_to_an_ailment():
@@ -511,3 +512,50 @@ def test_all_rows_that_the_oracle_compared_agree():
     rows = json.loads((Path(__file__).resolve().parents[2] / "docs/evidence/ailments/oracle-rows.json").read_text(encoding="utf-8"))
     assert rows["rows"] and all(r["agree"] for r in rows["rows"])
     assert {r["ailment"] for r in rows["rows"]} >= {"ignite", "bleed", "poison", "chaos damage over time"}
+
+
+def test_the_unlimited_rows_of_the_full_vocabulary_are_read_too():
+    """#388: (1 + increased) x (1 + more) magnitude, each ailment's own faster damage, more ignite chance, whole poison multiplier."""
+    h, poison = hit([("physical", 100, 100)], rate=F(1, 10)), ("base_chance_to_poison_on_hit_%", 20)
+    out = run("poison", read(poison, ("base_poison_effect_+%", 50), ("active_skill_poison_effect_+%_final", 30)), h)
+    assert out["magnitude_factor"] == F(195, 100)
+    assert run("poison", read(poison, ("faster_poison_%", 20), ("damaging_ailments_deal_damage_+%_faster", 10)), h)["damage_rate_factor"] == F(13, 10)
+    assert [run("poison", read(poison, ("poison_chance_+%", x)), h)["chance_per_hit"] for x in (49, 50)] == [F(1, 5), F(2, 5)]
+    fire, base = hit([("fire", 100, 100)], rate=F(1, 10)), ("base_chance_to_ignite_%", 10)
+    plain = run("ignite", read(base), fire)["chance_per_hit"]
+    more = run("ignite", read(base, ("ailment_chance_+%", 50), ("active_skill_ignite_chance_+%_final", 30)), fire)["chance_per_hit"]
+    assert more == plain * F(195, 100)
+
+
+def test_a_limited_row_of_the_full_vocabulary_is_skipped_with_the_reason():
+    inp = read(("faster_burn_from_attacks_%", 20))
+    assert inp.skipped == [("amulet", "faster_burn_from_attacks_%", 20, "read by score_dot only")] and not inp.consumed
+
+
+def test_skill_damage_over_time_and_decay_take_the_multiplier_and_the_more_factors():
+    """#388: 100 base, 50 percent increased, 30 percent more: 195."""
+    row = {**ROW, "dot_per_minute": {"chaos": 6000}}
+    inc = ("damage_over_time_+%", 50)
+    for more in ("support_deliberation_damage_+%_final", "wand_mod_all_spell_damage_+%_final", "chaos_dot_multiplier_+"):
+        assert dot(read(inc, (more, 30)), row=row)[0]["dps"] == 195
+    assert dot(read(inc, ("wand_mod_all_spell_damage_+%_final", 30), spell=False), spell=False, row=row)[0]["dps"] == 150
+
+
+def test_the_stats_of_supports_are_named_and_those_of_jewels_are_read(monkeypatch):
+    sup = {**v3_entry("SupVenom", ("support_x_damage_+%_final", "Damage", "MORE", 30, None, (), (), None)), "ignored": ["base_poison_effect_+%", "art"]}
+    engine, costs = attack_engine((*ALL_V3, sup), "v3")
+    sc = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, ailments=snap())
+    chance = ("declared", "base_chance_to_poison_on_hit_%", 20)
+    b, scenario = build(supports=(("SupVenom", 1),)), am.Scenario(enemy_level=82, stats=(chance,))
+    out = sc.score_ailments(b, bare(), scenario)
+    assert out.status == "scored"
+    assert ("support:SupVenom", "base_poison_effect_+%", None, "a support's stat: read by score_dot only") in out.skipped
+    assert any("SupVenom base_poison_effect_+%" in n and "art" not in n.split("here: ")[1] for n in out.not_modelled)
+    assert not sc.score_ailments(build(), bare(), scenario).not_modelled
+    # Rows the caller gives for the support are read, so they are not named.
+    given = am.Scenario(enemy_level=82, stats=(chance, ("support:SupVenom", "base_poison_effect_+%", 50)))
+    more = sc.score_ailments(b, bare(), given)
+    assert not more.not_modelled and more.ailments["poison"]["magnitude_factor"] == F(3, 2)
+    monkeypatch.setattr(sc, "raw_stats", lambda build: [("jewel:7:m", "base_poison_effect_+%", 20)])
+    jewel = sc.score_ailments(b, bare(), scenario)
+    assert jewel.ailments["poison"]["magnitude_factor"] == F(6, 5) and jewel.ailments["poison"]["dps"] == out.ailments["poison"]["dps"] * F(6, 5)
