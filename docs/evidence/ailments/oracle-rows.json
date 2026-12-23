@@ -765,7 +765,7 @@
    "ailment": "chaos damage over time",
    "engine": {
     "decay_inflicted_per_second": 46.95,
-    "dps": 122.56125
+    "dps": 122.565
    },
    "overlap": false,
    "pob": {
