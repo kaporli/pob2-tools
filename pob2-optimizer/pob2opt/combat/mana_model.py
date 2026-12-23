@@ -114,11 +114,11 @@ def cost_per_use(paid, rows, attack, conditions=frozenset(), counts=None, double
 
 
 def report(constants, mana, rows, raw, flags, *, paid, drain_per_minute, rate, attack, physical_per_use, hit_pct,
-           conditions=frozenset(), counts=None, cost=None):
+           conditions=frozenset(), counts=None, cost=None, hits=1):
     """The mana sustain of one build and skill. mana: the pool (`defences()["Mana"]`), rows: the lexicon rows of the build,
     raw: `raw_stats` of it, flags: the keystone flags, paid: the Mana cost of one use from the replay, drain_per_minute: the
     ManaPerMinute cost (0 for none), rate: uses per second (Fraction), attack: the skill is an Attack, physical_per_use: the expected
-    physical damage of one use, hit_pct: hit chance in percent."""
+    physical damage of one use, hit_pct: hit chance in percent, hits: hits of one use on the target."""
     regen = regeneration(constants, mana, rows, flags, conditions, counts)
     if cost is None:
         per_use, cost_inc, cost_eff, left = cost_per_use(paid, rows, attack, conditions, counts, "mana_cost_doubled" in flags)
@@ -137,7 +137,7 @@ def report(constants, mana, rows, raw, flags, *, paid, drain_per_minute, rate, a
     if attack and not no_leech and leech_pct:
         leech_s = float(Fraction(physical_per_use) * rate * leech_pct / 100) * (1 + leech_inc / 100) * regen["recovery_factor"]
     gain_hit = sum(v for _, st, v in stats if st in GAIN)
-    gain_s = float(rate * Fraction(hit_pct, 100)) * gain_hit if attack and gain_hit else 0.0
+    gain_s = float(rate * hits * Fraction(hit_pct, 100)) * gain_hit if attack and gain_hit else 0.0
     total = regen["per_second"] + leech_s + gain_s
     sustains = cost_s <= total
     ratio = None if cost_s == 0 else total / cost_s

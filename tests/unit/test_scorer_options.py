@@ -81,5 +81,5 @@ def test_the_live_check_turns_on_every_option_of_from_client():
     used = {k for _, hashes, _ in live.OPTIONS.values() for k in hashes}
     alone = {k for name, (_, hashes, _) in live.OPTIONS.items() if name != "all" for k in hashes}
     assert used == alone == names
-    keywords = set(inspect.signature(cs.from_client).parameters) - {"install", "tools", "hashes", "threshold"}
+    keywords = set(inspect.signature(cs.from_client).parameters) - {"install", "tools", "hashes", "threshold", "read"}
     assert keywords == {k for name, (kw, _, _) in live.OPTIONS.items() if name != "all" for k in kw}

@@ -763,10 +763,11 @@ class ClientScorer:
         raw = list(raw) + [tuple(r) for r in build.extra_stats]
         attack = "Attack" in self.replay._tags[build.skill]
         bound, n = strikes[0][2], len(strikes)
+        lands = Fraction(bound.strikes) * self._hits(build)  # hits of one use, which pays its cost once
         _, _, paid = skill_cost(self, build, bound, flags, declared)
         out = mana_model.report(self.rules, d["Mana"], got.rows, raw, flags, paid=bound.amount, cost=paid,
                                 drain_per_minute=bound.rate_per_minute or 0, rate=rate, attack=attack,
-                                physical_per_use=sum(dict(b.after).get("physical", Fraction(0)) for _, b, _ in strikes) / n,
+                                physical_per_use=lands * sum(dict(b.after).get("physical", Fraction(0)) for _, b, _ in strikes) / n, hits=lands,
                                 hit_pct=sum(Fraction(b.hit_pct or 0) for _, b, _ in strikes) / n,
                                 conditions=build.conditions, counts=dict(build.counts))
         return {**{k: _sig(v) if isinstance(v, float) else v for k, v in out.items()}, "mind_over_matter": mom}
@@ -2056,8 +2057,6 @@ class ClientScorer:
             if counts.get(word, build.charges.charges) != build.charges.charges:
                 return self._finish(self._refused([f"charges: the build's count of {kind} Charges differs from the charge method"]))
             counts[word] = build.charges.charges
-            if self.mana:
-                return self._finish(self._refused(["mana: the mana report is not modelled with a charge method"]))
         if self.tree:
             try:
                 passives_catalog.check_tree(self.passives, tuple(build.nodes), self.tree, build.class_name, build.ascendancy)
