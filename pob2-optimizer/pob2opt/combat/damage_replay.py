@@ -1,4 +1,5 @@
 """Single connected base hits from validated client rows and timed actions."""
+from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
@@ -262,6 +263,7 @@ class DamageReplay:
         self.marks = None
         # #333, opt-in: weapon classes whose damage the hit model reads (the default refuses Crossbow, Talisman and TrapTool). Set by the deployables path.
         self.open_weapon_classes = frozenset()
+        self.deployed_skills = frozenset()  # #333, opt-in: the skills these two apply to
         self.no_damage = None  # #391: the stat sets that deal no damage (catalog.no_damage), set by `from_client`; None checks nothing
         self.open_skills = None  # #391, opt-in: a combat.open_skills.Open; weapon bases refused by default are read
         self.open_requirements = frozenset()  # #333, opt-in: weapon requirement names beyond `_SIMPLE` (Trap, Crossbow, Any Martial Weapon)
@@ -560,7 +562,7 @@ class DamageReplay:
         self._timed.enable_charges(snapshot)
 
     def enable_deployables(self, snapshot):
-        """Opt in to deployed skills (#333): `snapshot` is a validated catalog.deployables/2 and this engine was built from the
+        """Opt in to deployed skills (#333): `snapshot` is a validated catalog.deployables/3 and this engine was built from the
         promoted inputs (`catalog.deployables.captures`). The children of the snapshot's deployers resolve and time as their own
         effects, and the weapon requirement of each deployer (Crossbow, Trap, Any Martial Weapon) is read like a simple one."""
         names, classes, children = set(), set(), set()
@@ -576,6 +578,35 @@ class DamageReplay:
         self.open_requirements = frozenset(names - _SIMPLE)
         self.open_weapon_classes = frozenset(classes & {"Crossbow", "Talisman", "TrapTool"})
         self._timed.deployed = frozenset(children)
+        self.deployed_skills = frozenset(children)
+
+    @contextmanager
+    def deploying(self, skill, types, weapon=False):
+        """While a totem uses this socketed skill it has the client types `types` (its own and those the totem adds), so supports and modifiers
+        are judged by them. weapon: `enable_deployables` opens its weapon as for a child (#333). Alone the skill stays as it was."""
+        opened, own = self.deployed_skills, self._tags.get(skill)
+        self.deployed_skills = opened | {skill} if weapon else opened
+        self._tags[skill] = frozenset(types)
+        try:
+            yield
+        finally:
+            self.deployed_skills = opened
+            if own is None:
+                del self._tags[skill]
+            else:
+                self._tags[skill] = own
+
+    def required_classes(self, skill):
+        """(requirement id, item class ids) of the weapon requirement of an effect, or None without one."""
+        row = self._reqs.get((skill,))
+        if row is None or row["requirement_id"] is None:
+            return None
+        return row["requirement_id"], frozenset(c["class_id"] for c in row["allowed"])
+
+    def weapon_class(self, base):
+        """The item class id of a weapon base, None when it is not one."""
+        row = self._weapons.get((base,))
+        return None if row is None else row["class_id"]
 
     def enable_mana(self):
         """Opt-in mana model (#280): Mind Over Matter's flags are read. Used by `ClientScorer(mana=True)`."""
@@ -798,7 +829,7 @@ class DamageReplay:
             raise ValueError("unknown weapon base")
         if (attack or name is not None) and not req.base_damage:
             if (name not in _SIMPLE and not triggered
-                    and not (req.skill in self._timed.deployed and name in self.open_requirements)) or weapon is None:
+                    and not (req.skill in self.deployed_skills and name in self.open_requirements)) or weapon is None:
                 raise ValueError("missing weapon or unsupported requirement")
             if not (triggered and name is None) and not any((_number(choice["class_row"]), choice["class_id"]) ==
                        (_number(weapon["class_row"]), weapon["class_id"]) for choice in restriction["allowed"]):
@@ -808,7 +839,7 @@ class DamageReplay:
             lo, hi, weapon_us = 0, 0, 0
         elif attack:
             if (weapon["implicit_rows"] and not self._typed) or spell or (weapon["class_id"] in ("Crossbow", "Talisman", "TrapTool")
-                                                                  and not (req.skill in self._timed.deployed and weapon["class_id"] in self.open_weapon_classes)):
+                                                                  and not (req.skill in self.deployed_skills and weapon["class_id"] in self.open_weapon_classes)):
                 raise ValueError("weapon or skill needs additional damage rules")
             lo, hi = _number(weapon["damage_min"]), _number(weapon["damage_max"])
             weapon_us = _number(weapon["speed_us"])
