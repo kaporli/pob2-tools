@@ -138,6 +138,11 @@ NAMED_NOT_READ = {
     "local_item_found_rarity_+%_per_rune_or_soul_core",  # catalog/item_properties.py scales it into a rarity row nothing consumes
     "support_scouring_flame_ignite_art_variation",  # catalog/dot_rules.py lists it among the support stats that change no damage
     "dummy_stat_display_nothing",  # catalog/campaign_rewards.py MARKER_STATS: marks an event and changes nothing
+    # combat/minion_mods.py lists them among the stats that only change the skill panel or a frame
+    "display_statset_hide_usage_stats", "hide_minion_frame", "command_skill_no_command_marker",
+    # catalog/item_properties.py lists them among the stats of an item that no score needs
+    "local_item_allow_modification_while_corrupted", "local_force_corruption_outcome_two_enchants", "corrupted_gem_experience_gain_+%",
+    "skill_show_decay_indicator_when_enemies_have_X_decay",  # combat/ailments.py and dreamers_wrath_score.py print it in a note only
 }
 
 
@@ -165,9 +170,9 @@ def test_no_coverage_claim_names_a_classified_stat():
     assert set(ss.load()) & set().union(*claims) <= set(ss.HONOURED)
 
 
-def test_a_flag_the_engine_honours_keeps_the_claimed_units_and_settles_the_rest():
-    flag = "base_deal_no_damage"
-    assert set(ss.HONOURED) <= set(ss.load()) and flag in ss.HONOURED
+@pytest.mark.parametrize("flag", sorted(ss.HONOURED))
+def test_a_flag_the_engine_honours_keeps_the_claimed_units_and_settles_the_rest(flag):
+    assert flag in ss.load()
     units = [{"stat": flag, "entity": str(i), "status": s, "reader": "", "reason": "x"} for i, s in enumerate(("modeled", "partial", *ss.OPEN))]
     got = [u["status"] for u in ss.apply(units, claimed={flag})]
     assert got == ["modeled", "partial"] + ["non_scoring"] * len(ss.OPEN)
@@ -223,8 +228,22 @@ def test_a_unit_rule_reaches_only_the_entities_it_names():
         ss.apply([], {}, claimed=["a"], rules=[rule])
 
 
+def test_a_wording_rests_on_the_stat_that_states_the_rule():
+    import stat_status_build as build
+    rules = {(r["stat"], r["needs_unit"]): r["entities"] for r in ss.load_rules() if r["stat"] in build.CARRIED}
+    assert rules == {(s, c): ids for s, (_, carriers) in build.CARRIED.items() for c, ids in carriers.items()}
+
+
+def test_new_executable_evidence_holds_no_address():
+    import stat_status_build as build
+    for stat, e in ss.load().items():
+        for x in e["evidence"]:
+            if x["kind"] == "executable":
+                assert (stat in build.READERS) == any("0x" in r for r in x["ref"]), stat
+
+
 def test_every_placeholder_modifier_rule_names_what_it_searched():
-    rules = ss.load_rules()
+    rules = [r for r in ss.load_rules() if r["stat"] == "dummy_stat_display_nothing"]
     assert {r["status"] for r in rules} == set(ss.STATUSES)
     grant, server_rule = sorted(rules, key=lambda r: r["status"])
     assert not set(grant["entities"]) & set(server_rule["entities"])

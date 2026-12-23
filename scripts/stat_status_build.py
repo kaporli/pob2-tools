@@ -62,8 +62,6 @@ KEPT_OPEN = [
     ("not shown to feed item_found_rarity_+% (no reader in the stat index); it is the same quantity, which a converter reads, "
      "so it stays open", "item rarity", "description", None,
      ["local_item_found_rarity_+%_per_rune_or_soul_core", "local_display_item_found_rarity_+%_for_you_and_nearby_allies"]),
-    ("no reference in the stat index and no load of its index in the scan; one description entry, covering 133 units of one "
-     "skill, does not show it is panel-only", None, "description", None, ["display_statset_hide_usage_stats"]),
     ("no reference in the stat index and no load of its index in the scan; its description entries have no text", None,
      "description", None, ["display_generic_ongoing_trigger_hide_energy_stats"]),
     ("death handling (0x19b50f0) sets a flag from it; whether the body is destroyed is not established. Its description says "
@@ -95,8 +93,11 @@ UNNAMED_MOD_TYPE = "DummyStatDisplayNothing"
 
 # tables that carry a claim; a reference from any other table is not evidence
 VISUAL_TABLES = ("ItemisedVisualEffect", "SkillArtVariations", "DamageWhenHitEffects", "PreloadFromStats",
-                 "GameObjectTasksFromStats", "GroundEffectTypes")
+                 "GameObjectTasksFromStats", "GroundEffectTypes", "GenericSkillIndicator", "HudVisualsFromStat",
+                 "ItemVisualsReplacedWithStat", "MeleeTrailsAdditive")
 PANEL_TABLES = ("CharacterPanelStats",)
+PANEL = ("quality_hide_display_character_panel", "display_statset_hide_usage_stats",
+         "display_skill_poisons_without_hit")  # stats the panel table uses to show or hide a row
 # the reader functions that were read for each stat that rests on the executable; other loads of the index are not evidence
 READERS = {
     "base_skill_show_average_damage_instead_of_dps": ("0x275c4c0",), "base_deal_no_damage": ("0x2703bc0",),
@@ -220,6 +221,56 @@ GROUPS = [
       "muzzle_flash_animation_index"]),
     ("item look", ("executable",), "the reader loads ItemVisualIdentity",
      ["local_off_hand_visual_identity_override_hash"]),
+    ("skill panel flag: the character panel table lists it only as a condition that hides rows (use time, cooldown, reload). The stats behind "
+     "the rows are units of their own", ("table",), "", ["display_statset_hide_usage_stats"]),
+    ("enemy marker: the dump table of skill indicators maps the stat to a marker model over enemies that meet a condition; the condition's own "
+     "rule is not on this stat", ("table",), "",
+     ["active_skill_show_crush_range", "active_skill_show_freeze_range", "active_skill_show_overload_range",
+      "active_skill_show_assassins_mark_freeze_range", "active_skill_show_assassins_mark_overload_range",
+      "active_skill_show_assassins_mark_pin_range", "active_skill_show_primed_for_vipers_bite", "active_skill_show_stars_aligned"]),
+    ("enemy marker", ("executable",), "the calculation of a flag that the dump table of skill indicators (GenericSkillIndicator) maps to a marker "
+     "model; nothing else reads the flag than the fill of that marker",
+     ["active_skill_show_cull_range", "skill_show_decay_indicator_when_enemies_have_X_decay"]),
+    ("interface", ("executable",), "the readers draw the minion frames, the skill indicators, the command marker, the enemy life bar or its "
+     "category label",
+     ["hide_minion_frame", "disable_all_skill_indicators", "command_skill_no_command_marker", "can_see_monster_categories",
+      "unique_reveal_weakness_art_variation"]),
+    ("interface: it shows the categories of monsters, information without a number; it grants can_see_monster_categories, which only the "
+     "enemy life bar and label read", ("description",), "", ["skill_can_see_monster_categories"]),
+    ("wording: the line totals a value that the twelve connected nodes carry as base_physical_damage_reduction_rating_no_display (check_totals)",
+     ("description",), "", ["connected_notables_grant_armour_display"]),
+    ("wording: a heading above the node's other stats, or a note on a blank node that another choice comes first", ("description",), "",
+     ["dummy_description_black_venom_impales", "dummy_display_cadigans_forge", "dummy_master_at_arms_warband_required"]),
+    ("experience: it changes how fast a level is reached, not a number at a level", ("description", "executable"),
+     "the calculation of virtual_experience_gain_+%, which no other function reads", ["experience_gain_+%", "experience_gain_+%_per_5_levels"]),
+    ("experience of gems: it changes how fast a gem level is reached, not a number at a level", ("description",), "",
+     ["corrupted_gem_experience_gain_+%", "local_socketed_gems_in_blue_sockets_experience_gained_+%"]),
+    ("item crafting: which modifiers or corruption outcomes an item may take; the modifiers it then has carry any effect", ("description",), "",
+     ["item_generation_cannot_roll_attack_affixes", "item_generation_cannot_roll_caster_affixes",
+      "soul_core_cannot_roll_no_outcome_with_corruption", "local_force_corruption_outcome_two_enchants"]),
+    ("item crafting: which changes an item accepts; the modifiers it then has carry any effect", ("description", "executable"),
+     "the readers refuse a crafting action with an error code, or show the refusal in the item popup",
+     ["item_generation_cannot_change_prefixes", "item_generation_cannot_change_suffixes", "local_item_allow_modification_while_corrupted"]),
+    ("size in town: it changes the character's model size only in a town, hideout or heist hub, where no combat happens", ("executable",),
+     "the calculation of actor_scale_+%, which adds it only when the area is a town, hideout or heist hub",
+     ["demigods_virtue", "demigods_duty", "demigods_loyalty", "demigods_valor", "demigods_fortitude", "demigods_judgement",
+      "actor_scale_+%_in_town_hideout"]),
+    ("cosmetic line: the text names footprints and nothing else", ("description", "executable"), "the reader picks the footprint effect",
+     ["blood_footprints_from_item"]),
+    ("art choice: a dump table maps the stat to the look of the mana globe, an item model or a weapon trail", ("table",), "",
+     ["mana_globe_is_lava", "play_makoto_chaos_slash_effects_on_strikes"]),
+    ("art choice", ("executable",), "the readers pick an art variation or a cosmetic override of a skill, ailment, ground effect or minion",
+     ["electrocute_art_variation", "shock_art_variation", "use_unique_purple_shock_effect", "use_unique_blackflame_ignite_effect",
+      "ground_caustic_art_variation", "skill_stealth_art_variation", "base_skill_shade_duplicant_art_variation", "mace_fire_skills_are_blue",
+      "enable_grand_design_clip_handling"]),
+    ("hit effect look", ("executable",), "the readers pick or preload the effect shown on a hit (ItemisedVisualEffect, material colour)",
+     ["damage_hit_effect_index", "lightning_coil_replace_damage_hit_effect_index", "visual_hit_effect_physical_is_green"]),
+    ("visual effect", ("executable",), "the readers preload or attach an effect, a model or an animation name",
+     ["firewall_attached_projectile_effect_mtx", "enable_lioneyes_glow_task", "ignore_muzzle_flash_animation_name_override",
+      "visual_flaming_arrows", "local_sheath_displays_as_if_one_handed", "terrain_arrow_attachment_chance_reduction_+%"]),
+    ("sound or camera", ("executable",), "where the reader tests it, it only plays or skips a sound or a screen shake",
+     ["unique_rat_cage_chance_to_squeak_when_hit_by_fire_damage", "active_skill_disable_impact_audio",
+      "damage_does_not_screenshake_on_crit", "skill_does_not_play_block_sound"]),
 ]
 
 
@@ -243,26 +294,39 @@ def confirmed(stat, rvas):
     return [r for r in rvas if int(r, 16) not in funcs]
 
 
+def index_readers(stat):
+    """The functions the stat index lists for a stat that is not in READERS. Each needs a verdict in stat_status_walk.py, from
+    reading it, and the walk fails on one without: the repository holds no new list of ids with addresses."""
+    db = sqlite3.connect(f"file:{INDEX.as_posix()}?mode=ro", uri=True)
+    return [hex(f) for f, in db.execute("select distinct r.func from refs r join stats s on s.idx = r.stat where s.id = ? "
+                                        "and r.role != 'write' order by r.func", (stat,))]
+
+
+def counted(readers):
+    return f"{len(readers)} function{'s' * (len(readers) != 1)} of the stat index, verdicts in scripts/stat_status_walk.py"
+
+
 def build(scan, desc):
     out, bad = {}, []
     for reason, kinds, readers, stats in GROUPS:
         for stat in stats:
             found = scan[stat]
             getters = sorted({u["function"] for u in found["exe"] if u["getter"]})
-            names = PANEL_TABLES if stat == "quality_hide_display_character_panel" else VISUAL_TABLES if "table" in kinds else ()
+            names = PANEL_TABLES if stat in PANEL else VISUAL_TABLES if "table" in kinds else ()
             tables = sorted(t for t in found["tables"] if t.split(".")[0] in names)
             evidence = []
             if stat in desc:
                 evidence.append({"kind": "description", "ref": desc[stat][:3], "entries": len(desc[stat])})
             if tables:
                 evidence.append({"kind": "table", "ref": tables})
-            used = list(READERS.get(stat, ()))
+            used = list(READERS.get(stat) or (index_readers(stat) if "executable" in kinds else ()))
             # the scan names the unwind chunk, the index the function: with the index present it decides
+            # (for a stat outside READERS the walk's verdict on each function is the check)
             absent = confirmed(stat, used) if INDEX.is_file() else [r for r in used if r not in getters]
             if absent:
                 bad.append(f"{stat}: readers {absent} do not load it")
             if used:
-                ev = {"kind": "executable", "ref": used}
+                ev = {"kind": "executable", "ref": used if stat in READERS else [counted(used)]}
                 if readers:
                     ev["note"] = readers
                 evidence.append(ev)
@@ -422,6 +486,66 @@ def mod_rules(dump):
     ]
 
 
+def skill_grant_rules(dump, desc):
+    """Per-unit rules of the lines "Grants Skill: ..." on modifiers that carry nothing else and grant a skill."""
+    mods, granted = table(dump, "Mods"), {r["Mod"]["id"] for r in table(dump, "ModGrantedSkills")}
+    held = {}
+    for m in mods:
+        s = m["Stat1"] and m["Stat1"]["id"]
+        if s and s.startswith("dummy_display_conquerors_") and m["Id"] in granted and not any(m[f"Stat{n}"] for n in range(2, 9)):
+            held.setdefault(s, []).append(m["Id"])
+    return [{"stat": s, "status": "non_scoring", "entities": sorted(ids), "needs_unit": "<grants a skill>", "search": {"index": index_search(s)[0]},
+             "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
+             "evidence": [{"kind": "description", "ref": desc[s][:3], "entries": len(desc[s])},
+                          {"kind": "table", "ref": ["ModGrantedSkills.Mod"]}]} for s, ids in sorted(held.items())]
+
+
+# Stats that are a panel row or a wording of a rule another stat of the same entity states: {stat: (reason, {carrier: entities})}
+WITHOUT_HIT = "display_skill_poisons_without_hit"
+CARRIED = {
+    WITHOUT_HIT: ("skill panel flag: it shows the poison rows of a skill without a hit", {
+        "display_fake_attack_hit_gas_poison": ["AcidicConcoctionPlayer", "GasArrowPlayer", "PestilentVolleyPlayer", "ReleaseToxinsPlayer",
+                                               "ToxicGrenadePlayer"],
+        "display_fake_attack_hit_poison": ["PoisonBurstArrowPlayer"]}),
+    "local_jewel_display_radius_change": ("wording: the line says to which size the jewel's radius goes", {
+        "local_jewel_effect_base_radius": ["CraftedJewelRadiusExtraLargeSize", "JewelRadiusLargeSize", "JewelRadiusMediumSize"]}),
+    "display_additional_socketable_mods_for_idols": ("interface: only the function that writes an item's property lines reads it", {
+        "local_non_fox_idols_gain_additional_socketable_mods": ["soulcore:235:socketed"]}),
+}
+
+
+def carried_rules(scan, desc):
+    import stat_status_walk
+    known, out = stat_status_walk.verdicts(), []
+    for stat, (reason, carriers) in CARRIED.items():
+        tables = sorted(t for t in scan[stat]["tables"] if stat in PANEL and t.split(".")[0] in PANEL_TABLES)
+        readers = index_readers(stat)
+        if any(known.get(r) != "display" for r in readers) or not (tables or readers):
+            raise ValueError(f"{stat}: no panel row and no reader, or a reader that is not display: {readers}")
+        evidence = [{"kind": "description", "ref": desc[stat][:3], "entries": len(desc[stat])}] if stat in desc else []
+        evidence += [{"kind": "table", "ref": tables}] if tables else []
+        evidence += [{"kind": "executable", "ref": [counted(readers)]}] if readers else []
+        out += [{"stat": stat, "status": "non_scoring", "entities": ids, "needs_unit": carrier, "search": {"index": scan[stat]["index"]},
+                 "reason": f"{reason}; {carrier} on the same entity states the rule", "evidence": evidence}
+                for carrier, ids in carriers.items()]
+    return out
+
+
+# A line that totals what other nodes give: {node: (its stat, the stat of the other nodes, their id prefix and number)}
+TOTALS = {"AscendancyWarrior3Notable6_0": ("connected_notables_grant_armour_display", "base_physical_damage_reduction_rating_no_display",
+                                           "AscendancyWarrior3Notable6_", 12)}
+
+
+def check_totals(dump):
+    """The value a totalling line states for each connected node is the value each of those nodes carries."""
+    nodes = {r["Id"]: {s["id"]: r[f"Stat{n}Value"] for n, s in enumerate(r["Stats"][:5], 1)} for r in table(dump, "PassiveSkills")
+             if r["Id"].startswith(tuple(t[2] for t in TOTALS.values()))}
+    for node, (stat, part, prefix, count) in TOTALS.items():
+        given = [v.get(part) for x, v in nodes.items() if x != node and x.startswith(prefix)]
+        if given != [nodes[node][stat]] * count:
+            raise ValueError(f"{node}: {stat} {nodes[node][stat]} is not what its {count} nodes carry: {given}")
+
+
 def open_stats(collection, classified, desc, scan, kept):
     """{family: {bucket: [stat]}} of the unclassified, unmodeled stats of the four families. `combat` is to be assigned."""
     import coverage_map as cm
@@ -448,13 +572,15 @@ def main(argv=None):
     ap.add_argument("--list", action="store_true", help="print the classified stat ids (the scan input)")
     args = ap.parse_args(argv)
     if args.list:
-        print("\n".join(sorted([s for g in GROUPS for s in g[3]] + [s for g in KEPT_OPEN for s in g[4]] + SERVER_SIDE)))
+        print("\n".join(sorted([s for g in GROUPS for s in g[3]] + [s for g in KEPT_OPEN for s in g[4]] + SERVER_SIDE + list(CARRIED))))
         return
     scan = json.loads(args.scan.read_text(encoding="utf-8"))["stats"]
     desc = descriptions(args.dump)
     stats = {**build(scan, desc), **server_side(args.dump, desc)}
     kept = kept_open(scan, desc, stats)
-    OUT.write_text(json.dumps({"build": BUILD, "stats": stats, "open": kept, "units": mod_rules(args.dump)}, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    check_totals(args.dump)
+    rules = mod_rules(args.dump) + skill_grant_rules(args.dump, desc) + carried_rules(scan, desc)
+    OUT.write_text(json.dumps({"build": BUILD, "stats": stats, "open": kept, "units": rules}, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(len(stats), "stats classified")
     import stat_status_walk  # the guard reads the downstream walk, so it is rewritten with the data
     stat_status_walk.main([])
