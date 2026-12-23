@@ -48,7 +48,7 @@ the nodes and worn items and does not use the stat lexicon.
    factor and is recovered at the hit rate.
 6. Recovery rate (Life, Mana, Energy Shield) multiplies leech over time and regeneration, not instant leech, on hit or on kill. Mind Over Matter halves Mana recovery.
 7. Regeneration: Life = (flat / 60 + maximum x percent per minute / 6000) x (1 + regeneration and recovery increases); Mana = (maximum x client rate / 6000 +
-   flat / 60) x the same; Energy Shield recharge = maximum x client rate / 6000 x (1 + recharge increases) x (1 + recovery increases) after a delay of
+   flat / 60) x the same; Energy Shield recharge = maximum x client rate / 6000 x (1 + recharge increases + recovery increases), one sum (executable 0x2656f70), after a delay of
    (client delay - sooner) / (1 + faster start). Nothing is rounded (the existing recovery and mana models round to 0.1).
 8. On hit: a flat amount per landed hit. On kill: flat, per level and percent of maximum, times `Scenario.kill_rate` (declared; no client value). Average rates, not paced.
 9. Convert: life leech converted to energy shield leech moves its amount, speed and instants to Energy Shield (recovery rate of Energy Shield applies).
@@ -88,6 +88,7 @@ see `docs/evidence/COVERAGE-MAP/README.md`.
 
 ## What remains
 
-Leech overflow and excess to Energy Shield, the delay override, jewels and socketables as sources, conditional leech and regeneration stats, bleeding and
+The `+sustain` opt-in (`docs/specs/sustain.md`) reads leech overflow and excess to Energy Shield, the delay override, jewels and socketables as sources,
+conditional leech and regeneration stats and Life Recharge, on top of this model. Without it these stay out: leech overflow and excess to Energy Shield, the delay override, jewels and socketables as sources, conditional leech and regeneration stats, bleeding and
 ignite conditions, leech from thorns and minions, a paced (instance by instance) leech and a hit-by-hit timeline of the player's own hits, life recharge,
 ward, the real monster rarity rule for Leech Resistance and what a second hit does while an instance runs (a client rule, if any, is not in the client).

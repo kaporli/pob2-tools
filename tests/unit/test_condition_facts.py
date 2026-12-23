@@ -97,6 +97,7 @@ def test_block_from_the_shield_base_its_local_stats_and_the_global_ones():
     f = cond.Facts(KW, pools={"Block": 55, "OvercappedBlock": 14})
     assert derive("per 5% Chance to Block Attack Damage", f)[2]["count"] == 11
     assert derive("per 1% Chance to Block", f)[2]["count"] == 55
+    assert derive("per 2% Chance to Block Attack Damage", f)[2]["count"] == 55  # the row multiplies first (#372)
     assert derive("per Overcapped Block chance", f)[2]["count"] == 14
 
 
@@ -334,3 +335,17 @@ def test_missing_ward_and_unreserved_spirit_weight_the_score():
     off = float(sc._score(tcd.build(supports=b.supports, counts={"per 10 unreserved spirit": spirit_c["count"]}), tcd.bare()).dps)
     assert out.weighted_dps == pytest.approx(off * (1 + 0.5 * ward_c["uptime"]))
     assert sc.score(b, tcd.bare()).dps == out.community.dps  # the community score is unchanged
+
+
+def test_a_per_two_percent_block_row_reaches_the_score_multiplied_first():
+    text = entry("{0}% increased Damage per 2% Chance to Block [Attack] Damage")  # the counted part as the client words it (#372)
+    two = "per 2% Chance to Block Attack Damage"
+    assert two in client_stats.derive("s", ROW, text, client_stats.lexicon(4))["requires"]
+    row = tcd.v3_entry("SupBlock", ("x_block", "Damage", "INC", 3, None, (), (two,), None))
+    engine, costs = tcd.attack_engine((*tcd.ALL_V3, row), "v3")
+    sc = tcd.cs.ClientScorer(engine, costs, None, {"damage": "t"}, tcd.cs.THRESHOLD, uptime=tcd.tcu.snap())
+    sc.conditions, sc.monsters = KW, tcd.monster_stats.load(*tcd.monsters())
+    b = tcd.build(supports=(("SupBlock", 1),), items=(wear("Weapon 1", "bow1"), {"slot": "Weapon 2", "base_id": "shield1", "mods": ()}))
+    out = sc.score_uptime(b, tcd.bare(), up.Scenario(10, stats=(("additional_block_%", 24, "test"),)))
+    # block 25 + 24 = 49; 3 x 49 / 2 = 73 percent, where whole steps give 72 and the undivided count 147
+    assert out.weighted_dps == pytest.approx(float(out.community.dps) * 1.73)

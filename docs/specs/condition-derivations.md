@@ -126,11 +126,13 @@ A wording whose input is missing has uptime 0 and basis "no source" with the inp
     (`object_inherent_base_maximum_block_%_from_ot` in Character.ot: 50) plus `additional_maximum_block_%`; with `maximum_block_modifiers_apply_to_maximum_resistances_instead`
     (`UniqueMaximumBlockToMaximumResistances1`) the base alone (0x263c9c0). `cannot_block` does not enter: 0x263cb80 reads it (with no Energy Shield under
     `cannot_block_while_no_energy_shield`, and Heavy Stun) and only the chance rolled for a hit (0x263c340, 0x263c5f0) becomes 0; `block_%` and the overcap keep their value.
-    Read: the worn shield's base block and local stats, `additional_block_%`, `shield_block_%` with a shield held, `block_chance_+%` and `block_chance_+%_final`. The other increases
+    Read by `combat.block.counted`, the function the block score uses (#372): the worn shield's base block and local stats and every block stat without a condition; the ones for
+    dual wielding, a staff, claws or a focus only with the block snapshot attached. The other increases
     of 0x263b4f0 (sprinting, surrounded, per 10% current mana, after an active block, per 100 armour, tribute) and the other conditional block stats are not read: a floor. "Chance to
     Block" and "Chance to Block Attack Damage" read `block_%` (the client has one block chance for hits and `projectile_block_%` for projectiles); the handlers of
-    the per-block stats read `block_%`: seen in 0x26bf9c0 (spells, per 5%), 0x2673a60 (added physical), 0x265ff70 (gain as fire) and 0x26b0100 (shield skills, per 2%). The last one
-    multiplies before it divides (value x block / 2, truncated); the engine counts whole steps first, so it can be lower by less than one step's value. The opt-in defence model (`combat.defence_taken`, #316) is unchanged and still counts no shield base.
+    the per-block stats read `block_%`: seen in 0x26bf9c0 (spells, per 5%), 0x2673a60 (added physical), 0x265ff70 (gain as fire) and 0x26b0100 (shield skills, per 2%).
+    The two per 2% stats multiply before they divide (value x block / 2, truncated: 0x26b0100, 0x265ff70), so the count of a "per 2% Chance to Block" wording is the block chance and
+    `modifiers.Share` divides (#372): a count declared by hand for that wording is the block percent too, and `score` warns about it. The per 5% stats count whole steps first (0x26bf9c0, 0x26c2e00). The opt-in defence model (`combat.defence_taken`, #316) is unchanged and still counts no shield base.
 38. Runic Ward (#357): the pool is round((pieces + `base_maximum_ward` + Life x `base_maximum_life_%_to_gain_as_maximum_ward` / 100) x (1 + `maximum_ward_+%` / 100)), a piece
     being round(its base `ArmourTypes.Ward` plus its `local_ward`, times 1 + its `local_ward_+%` / 100) (the executable sends `local_ward_+%` through the item's local defence
     function, 0x2b5b420, the one its Armour goes through); regeneration is 5 percent of the maximum per second (KeywordPopups Ward) times

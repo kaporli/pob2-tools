@@ -1,8 +1,10 @@
 """Weapon bases and skills the hit takes only when asked (#391, opt-in, rule suffix `+open`). See docs/specs/open-skills.md.
 
-A base is opened when each of its implicit stats is read, or is known not to change the damage of one hit. Every stat that is
-skipped is listed in the score's `refused` rows, and counts as unread there. What the hit does not read of the skill itself is
-listed in `Score.gaps`. A stat that changes the hit and is not read keeps the base refused.
+A base is opened when each of its implicit stats is read, or does not change the hits of a use. Three kinds of stat are skipped:
+those the default hit skips too (`implicits._NEUTRAL`, no row, as by default), those of `BASE_STATS` (a `refused` row of the score, which
+counts as unread) and the hidden damage stats of the base, which the hit reads. A stat that changes a hit or adds hits and is not read
+keeps the base refused, such as the ancestral boost of Strikes and the repeated Final Strike. What the hit does not read of the skill
+itself is listed in `Score.gaps`.
 """
 from __future__ import annotations
 
@@ -12,23 +14,17 @@ from ..catalog.skill_conversions import AREA_STAT, STAT_MAP
 
 SUFFIX = "+open"
 LUCKY = {"physical_damage_is_lucky": "physical"}  # its text covers all physical hit damage, not the weapon's alone
-# Implicit stats of spear and one-handed sword bases that leave the damage of one hit as it is: {stat: what is left out}.
+# Implicit stats of spear and one-handed sword bases that leave the hits as they are: {stat: what is left out}.
 BASE_STATS = {
     "base_damage_%_deflected": "defence: damage prevented when you deflect",
     "leech_%_blood_loss_of_target_on_kill": "recovery on a killing blow",
-    "repeat_last_step_of_combo_attack": "the Final Strike can be done twice: the order of the steps, not the hit of one step",
-    "local_weapon_implicit_strikes_are_ancestral_boosted_once_every_x_ms":
-        "a boosted Strike is echoed by two ancestral spirits: extra hits, so the score of a Strike is too low",
     "base_item_found_rarity_+%": "item rarity",
     "local_readied_stance_movement_speed_penalty_+%_final": "movement speed while readied",
 }
-ALWAYS_HIT = frozenset({"global_always_hit", "base_skill_cannot_be_avoided_by_dodge_roll_or_evaded_or_blocked"})  # 0x275ce60: hit chance 100
-READ = frozenset(_STAT) | frozenset(STAT_MAP) | {AREA_STAT, no_damage.FLAG} | ALWAYS_HIT
-
-
-def partial_claims():
-    """{stat id: (reader, reason)} of the skill stats read for the coverage map. They count only for a stat set the hit scores."""
-    return {s: ("combat.open_skills", "read as a hit chance of 100, only for a stat set the hit model scores") for s in sorted(ALWAYS_HIT)}
+# Basic attacks for a weapon with something in the other hand. The client tables ask for the one weapon class only: they do not say what the
+# other hand must hold, nor which hand hits.
+UNSETTLED = frozenset({"MeleeSpearOffHandPlayer", "MeleeSwordShieldPlayer"})
+READ = frozenset(_STAT) | frozenset(STAT_MAP) | {AREA_STAT, no_damage.FLAG}
 
 
 class Open:
@@ -56,7 +52,7 @@ class Open:
             source = "base:" + base
             if stat in LUCKY:
                 applied.append((source, stat, "FLAG", 1))
-            elif stat not in implicits._CONVERSIONS and stat not in implicits._ADDED:
+            elif stat not in implicits._CONVERSIONS and stat not in implicits._ADDED and stat not in implicits._NEUTRAL:
                 refused.append((source, stat, BASE_STATS.get(stat, "a base stat the hit does not read")))
         return applied, refused
 
@@ -68,8 +64,10 @@ class Open:
         own = sets[part - 1]
         return frozenset(own[1]) | (frozenset(sets[0][1]) - frozenset(own[2]))
 
-    def always_hits(self, skill, part):
-        return bool(self.stats(skill, part) & ALWAYS_HIT)
+    @staticmethod
+    def check(skill):
+        if skill in UNSETTLED:
+            raise ValueError("the client tables do not say which weapons this attack needs and hits with")
 
     def gaps(self, skill, part):
         """The skill's own stats the hit does not read, for the scored stat set."""

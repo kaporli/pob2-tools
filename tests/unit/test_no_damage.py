@@ -49,7 +49,7 @@ def test_the_score_of_such_a_set_is_refused_and_names_the_other_sets():
     s.replay.no_damage = {"fire": [True, False, True, False]}
     got = s.score(build(), bare())
     assert got.status == "refused" and not got.dps
-    assert got.reasons == ("hit: stat set 1 deals no damage (base_deal_no_damage); stat sets without that flag: 2, 4",)
+    assert got.reasons == ("hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2, 4 (each can still be refused for its own reason)",)
     s.replay.no_damage = {"fire": [True]}
     assert "no other stat set" in s.score(build(), bare()).reasons[0]
 

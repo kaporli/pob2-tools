@@ -549,3 +549,8 @@ def test_the_squires_own_stats_change_how_long_it_lasts():
     assert dict(out.minion["survival"]["resistances"])["fire"] >= 30 and out.minion_dps == 0
     raw = sum(v for _, v in ENEMY.hit.damage)
     assert out.minion["survival"]["taken_per_hit"] < raw * 0.2
+
+
+def test_a_build_from_score_gems_refuses():
+    out = SCORER.score_minions(dataclasses.replace(build(), level_final=True), ENEMY, ms.Scenario("RaiseZombiePlayer", 10, ZOMBIE, enemy_level=20))
+    assert out.status == "refused" and "adds the gem levels itself" in out.reasons[0]

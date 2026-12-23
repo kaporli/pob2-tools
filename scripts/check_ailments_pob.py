@@ -149,6 +149,9 @@ def hit_input_none():
     return model.HitInput((), Fraction(1), Fraction(0), Fraction(1), Fraction(1))
 
 
+PER_MINUTE = 0.5 / 60  # the client rounds damage per minute to a whole number (docs/specs/dot-rules.md), PoB does not
+
+
 def close(a, b):
     return abs(a - b) <= 1e-9 * max(abs(a), abs(b), 1e-300)
 
@@ -194,7 +197,8 @@ def engine_side(snapshot, dot_snapshot, pob):
         ours = {"dps": float(sum(i["dps"] for i in items)), "decay_inflicted_per_second": float(decay["inflicted_per_second"])}
         theirs = {"dps": p["TotalDot"], "decay_inflicted_per_second": p["DecayInflicted"]}
         rows.append({"row": name, "ailment": "chaos damage over time", "overlap": False, "engine": ours, "pob": theirs,
-                     "agree": all(close(ours[k], theirs[k]) for k in ours)})
+                     "agree": abs(ours["dps"] - theirs["dps"]) <= PER_MINUTE
+                     and close(ours["decay_inflicted_per_second"], theirs["decay_inflicted_per_second"])})
     return rows
 
 

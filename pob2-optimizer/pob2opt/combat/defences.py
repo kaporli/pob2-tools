@@ -200,7 +200,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
             unsummed.append((r["source"], r["stat"], f"{r['name']} {r['kind']} not summed"))
         else:
             factor = modifiers.resolve(r, conditions, counts)[1]
-            use.append({**r, "value": r["value"] * factor} if factor != 1 else r)
+            use.append({**r, "value": r["value"] * factor} if factor != 1 or isinstance(factor, modifiers.Share) else r)
     refused = list(got.refused) + unsummed
     limits, effective = {}, {}
     if item_quality is not None:

@@ -21,7 +21,7 @@ from pob2opt.catalog import open_skills as catalog  # noqa: E402
 from pob2opt.catalog.implicits import weapon_ranges  # noqa: E402
 from pob2opt.combat import modifiers  # noqa: E402
 from pob2opt.combat.damage_replay import DamageReplay  # noqa: E402
-from pob2opt.combat.open_skills import BASE_STATS, Open  # noqa: E402
+from pob2opt.combat.open_skills import BASE_STATS, UNSETTLED, Open  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
@@ -107,16 +107,27 @@ def test_a_damage_range_that_starts_at_zero_is_kept_only_when_opened():
     assert set(modifiers.local_ranges(ranges, modifiers.NO_LOCAL, True)) == {"lightning", "physical"}
 
 
-def test_a_skill_that_always_hits_ignores_the_accuracy():
-    from pob2opt.combat.mitigation import Enemy
-    evasive = cs.EnemyProfile("evasive", Enemy(evasion=5000), bare().hit, 10.0)
-    normal, always = score(scorer(implicits=(), opened=snapshot()), evasive), score(scorer(implicits=(), opened=snapshot(("global_always_hit",))), evasive)
-    assert normal.hit_pct < 100 and always.hit_pct == 100
-    assert always.dps > normal.dps
+def test_a_stat_the_default_skips_is_no_row_so_a_ranked_base_stays_ranked():
+    sockets = ("Sockets", ("local_item_max_sockets_+", 1))
+    default, opened = score(scorer(implicits=(sockets,))), score(scorer(implicits=(sockets,), opened=snapshot()))
+    assert default.ranked and opened.ranked and opened.coverage == default.coverage == 1 and opened.dps == default.dps
+
+
+@pytest.mark.parametrize("stat", ["local_weapon_implicit_strikes_are_ancestral_boosted_once_every_x_ms", "repeat_last_step_of_combo_attack"])
+def test_a_base_stat_that_adds_hits_stays_refused(stat):
+    s = score(scorer(implicits=(("More", (stat, 1)),), opened=snapshot()))
+    assert s.status == "refused" and stat in s.reasons[0]
+
+
+def test_an_attack_whose_weapons_the_tables_do_not_settle_is_refused():
+    assert Open.check("MeleeSpearPlayer") is None
+    for skill in UNSETTLED:
+        with pytest.raises(ValueError, match="do not say which weapons"):
+            Open.check(skill)
 
 
 def test_gaps_name_the_stats_of_the_skill_the_hit_does_not_read():
-    s = score(scorer(opened=snapshot(("some_skill_stat", "global_always_hit"))))
+    s = score(scorer(opened=snapshot(("some_skill_stat", "base_deal_no_damage"))))
     assert s.gaps == {"skill": "fire", "part": 1, "set": "s", "unread": ["some_skill_stat"]} and s.as_dict()["gaps"] == s.gaps
     o = Open(snapshot(("a_stat", "b_stat"), own=("c_stat",), ignored=("a_stat",)))
     assert o.gaps("fire", 2)["unread"] == ["b_stat", "c_stat"]
@@ -173,13 +184,22 @@ def test_the_census_summary_follows_from_its_rows():
         assert s["skills_scored"] + sum(g["count"] for g in s["skills"].values()) == data["summary"]["total_skills"] == len(data["skills"])
         assert s["bases_scored"] + sum(s["bases"].values()) == data["summary"]["total_bases"] == len(data["bases"])
     spears = [r for r in data["bases"].values() if r["class"] == "Spear"]
-    assert spears and all(r["before"] != "scored" and r["after"] == "scored" for r in spears)
+    assert spears and all(r["before"] != "scored" for r in spears)
+    assert {r["after"].split()[-1] for r in spears if r["after"] != "scored"} == {
+        "local_weapon_implicit_strikes_are_ancestral_boosted_once_every_x_ms", "repeat_last_step_of_combo_attack"}
+    assert not data["summary"]["bases_no_longer_ranked"]
     assert {census.group_of(r["before"]) for r in spears} == {"weapon base: no stats", "invalid base weapon"}  # one starts at 0
+
+
+def test_the_always_hit_claim_states_the_census_counts():
+    from pob2opt.combat.block import SKILL_STATS
+    n = json.loads((ROOT / "docs/evidence/OPEN-SKILLS/census.json").read_text(encoding="utf-8"))["summary"]["always_hit"]
+    assert f"{n['default']} of {n['parts']} gem skill parts" in SKILL_STATS["global_always_hit"]
 
 
 def test_the_census_groups_drop_the_ids():
     assert census.group_of("hit: mod[1993]: no stats") == "weapon base: no stats"
-    assert census.group_of("hit: stat set 2 deals no damage (x); stat sets without that flag: 1") == "the stat set deals no damage"
+    assert census.group_of("hit: stat set 2 deals no damage (x); without that flag: 1") == "the stat set deals no damage"
     assert census.group_of("hit: skill damage conversion refused: x (y)") == "skill damage conversion refused"
     assert census.main_reason({"1": {"hit: a": ["Bow"], "hit: b": ["Claw", "Spear"]}}) == "b"
     assert census.main_reason({"1": {"hit: a": []}, "2": {"scored": []}}) == "scored"

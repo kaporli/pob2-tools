@@ -154,7 +154,8 @@ class _Run:
         self.sets = res.USE_SETS.get(use.skill, {1: "use"})
         if use.part is not None:
             self.sets = {use.part: self.sets.get(use.part, "use")}
-        built = replace(self.build, skill=use.skill, skill_level=use.level, supports=hit, part=min(self.sets), charges=None)
+        built = replace(self.build, skill=use.skill, skill_level=use.level, supports=hit, part=min(self.sets), charges=None,
+                        level_final=False)  # the declared level is the gem's own
         return self.skill_rows(use.skill, use.level) + rows, built, frozenset(tags)
 
     def use_damage(self, build, rows, tags, every_s=None):

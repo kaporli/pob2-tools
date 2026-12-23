@@ -217,6 +217,9 @@ def census(install, tools):
             row[when] = parts
         stats = {s for st in opened.skills.get(eid, ()) for s in st[1]}
         row["unread"] = {p: opened.gaps(eid, int(p))["unread"] for p, r in row["after"].items() if "scored" in r}
+        always = [str(n) for n, st in enumerate(opened.skills.get(eid, ()), 1) if "global_always_hit" in st[1]]
+        if always:
+            row["always_hit"] = always
         row["owner"] = "" if main_reason(row["after"]) == "scored" else owner_of(tags, stats, row["after"])
         if row["before"] == row["after"]:
             row["after"] = "as before"
@@ -235,8 +238,10 @@ def census(install, tools):
             switch(when == "after")
             s = run(scorer, attack, skills[attack]["level"], base=base)
             row[when] = reason_of(s)
+            if s.status == "scored":
+                row["ranked_" + when] = s.ranked
         if row["after"] == "scored":
-            row.update(ranked=s.ranked, unread={r[1]: r[2] for r in s.refused if r[0].startswith("base:")})
+            row.update( unread={r[1]: r[2] for r in s.refused if r[0].startswith("base:")})
         elif w["class_id"] in BASE_OWNERS:
             row["owner"] = BASE_OWNERS[w["class_id"]]
         weapons[base] = row
@@ -256,7 +261,7 @@ def summary(data):
             groups[main_reason(get(row))].append(eid)
         weapon = Counter(group_of(r[when]) for r in bases.values())
         out[when] = {"skills_scored": len(groups.pop("scored", ())), "bases_scored": weapon.pop("scored", 0),
-                     **({"bases_ranked": sum(r.get("ranked", False) for r in bases.values())} if when == "after" else {}),
+                     "bases_ranked": sum(r.get("ranked_" + when, False) for r in bases.values()),
                      "stat_sets_scored": sum("scored" in p for r in skills.values() for p in get(r).values()),
                      "skills": {g: {"count": len(v), "owners": dict(sorted(Counter(skills[e]["owner"] or "open" for e in v).items())),
                                     **({"requirements": dict(Counter(str(skills[e]["requirement"]) for e in v).most_common())}
@@ -267,6 +272,10 @@ def summary(data):
                                             sum(r["class"] == c for r in bases.values())] for c in sorted({r["class"] for r in bases.values()})}}
     out["total_skills"], out["total_bases"] = len(skills), len(bases)
     out["newly_scored"] = [e for e, r in skills.items() if main_reason(r["before"]) != "scored" and main_reason(after(r)) == "scored"]
+    out["bases_no_longer_ranked"] = [b for b, r in bases.items() if r.get("ranked_before") and not r.get("ranked_after")]
+    hits = [(r, p) for r in skills.values() for p in r.get("always_hit", ())]
+    out["always_hit"] = {"parts": len(hits), "default": sum("scored" in r["before"].get(p, ()) for r, p in hits),
+                         "open": sum("scored" in after(r).get(p, ()) for r, p in hits)}
     out["needs"] = dict(Counter(r["needs"] for r in skills.values() if "needs" in r).most_common())
     return out
 

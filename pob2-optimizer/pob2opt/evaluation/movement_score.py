@@ -189,7 +189,7 @@ def _travel_damage(scorer, build, enemy, sc, use_s):
     supports. A leg is one use: each hit after the first takes another one."""
     if not sc.charge_hits and sc.charge_delivery is None:
         return Fraction(0), 0.0, {"charge_hits": 0}
-    other = replace(build, skill=sc.skill[0], skill_level=sc.skill[1], supports=(), part=1)
+    other = replace(build, skill=sc.skill[0], skill_level=sc.skill[1], supports=(), part=1, level_final=False)
     if sc.charge_delivery is not None:
         got = scorer.score_delivery(other, enemy, sc.charge_delivery)
         if got.status != "scored":

@@ -301,3 +301,18 @@ def test_audit_fails_a_field_pob_does_not_report():
     pob = {"name": "s", "out": {k: v for k, v in full.items() if k != "Spirit"}}
     assert check_defences.compare(idx, PASSIVES, GEAR, scn, pob)["status"] == "mismatch"
     assert check_defences.compare(idx, PASSIVES, GEAR, scn, pob, {"Spirit"})["status"] == "ok"
+
+
+@pytest.mark.parametrize("block, more", [(2, 5), (3, 7), (55, 137)])
+def test_per_two_percent_block_multiplies_before_it_divides(block, more):
+    """5% per 2% block is 5 x block / 2, also where the count is a single step (#372)."""
+    from hit4_fixtures import passive_snapshot
+    two = "per 2% Chance to Block"
+    snap = passive_snapshot((1, [("base_maximum_life", 1000)]), (2, [("made_up", 5)]), (3, [("maximum_life_+%", 100)]),
+                            extra={"made_up": hand_stat_text.entry("made_up", "{0}% increased maximum Life per 2% Chance to Block")})
+    found = passives.load(snap, content_hash(snap))
+
+    def life(nodes, **kw):
+        return defences(index(), "Witch", 50, nodes, (), found, GEAR, **kw)["Life"]
+    plain = life((1,))
+    assert life((1, 2), counts={two: block}) == pytest.approx(plain + (life((1, 3)) - plain) * more / 100, abs=1)

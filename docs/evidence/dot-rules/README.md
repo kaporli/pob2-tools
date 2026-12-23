@@ -1,7 +1,7 @@
 # Damage over time rules evidence (#315)
 
 Kind of evidence: static reads of the client (Steam build 27491293) and a dev run of the engine on its data. No Path of Building data.
-Spec: `docs/specs/dot-rules.md`. Snapshot `catalog.dot_rules/1`: SHA-256 `7c6139a6e555a9fdea2e35d9a91a1b4416fd4dfb53de8667813347d4c1b99dcd`.
+Spec: `docs/specs/dot-rules.md`. Snapshot `catalog.dot_rules/1`: SHA-256 `52eb6a8398cd240d7fd1c7442135bf7163b8c3330726b25a3ce2eccc0961cc95`.
 
 ## Why so few units counted
 
@@ -65,15 +65,18 @@ both of the UNVEILED domain, which the coverage map leaves out, and two monster 
 | essence_drain | 719.0 | 264.2 | 0.0 | 454.8 | 0.0 | 0.125 to 0.125 |
 | essence_drain_swift_affliction | 855.4 | 264.2 | 0.0 | 591.2 | 0.0 | 0.125 to 0.182 |
 | essence_drain_withering_touch | 719.5 | 264.2 | 0.0 | 455.4 | 0.0 | 0.125 to 0.364 |
+| essence_drain_wand | 790.9 | 290.6 | 0.0 | 500.3 | 0.0 | 0.300 to 0.300 |
 | fireball | 378.1 | 370.6 | 7.5 | 0.0 | 0.0 | 0.125 to 0.875 |
 | fireball_ignite_supports | 352.2 | 333.5 | 18.7 | 0.0 | 0.0 | 0.222 to 0.917 |
-| fireball_swift_affliction_with_contagion | 472.4 | 370.6 | 7.8 | 93.9 | 0.0 | 0.125 to 0.818 |
+| fireball_swift_affliction_with_contagion | 472.4 | 370.6 | 7.8 | 93.9 | 0.0 | 0.125 to 0.750 |
 | flame_wall | 375.9 | 296.6 | 4.8 | 74.5 | 0.0 | 0.125 to 0.875 |
 | incinerate | refused: hit: missing payment components | | | | | |
 | soul_extraction_alone | refused: hit: no direct hit tag | | | | | |
-| soulrend_decay | 315.3 | 93.6 | 0.0 | 195.0 | 26.7 | 0.125 to 0.125 |
+| soulrend_decay | 315.3 | 93.6 | 0.0 | 195.0 | 26.7 | 0.125 to 0.111 |
 
 * Swift Affliction multiplies Essence Drain's damage over time by 1.3, its `support_rapid_decay_damage_over_time_+%_final`.
+* A wand with 10 percent more spell damage multiplies Essence Drain's hit and its damage over time by 1.1.
+* Coverage falls where a stat that may change the damage over time is not read (`DotScore.unread`): the spread stat of Contagion, in the two cases that list it.
 * The axe cases read a weapon's own bleeding chance (25 percent), a one handed row, a row per 12 Intelligence, a row per Power Charge and the
   Crimson Assault keystone (passive 9085).
 * The refusals come from the hit model: Contagion and Soul Extraction have no hit, Incinerate has no cost row it reads.
