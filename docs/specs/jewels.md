@@ -80,7 +80,8 @@ A mod is modeled when some plain base can roll it: 158 of 906. The rest: 472 uni
 
 `apply` turns the jewels into a copy of the passive index: every passive in a radius gets its new stats, what a jewel gives lands on its
 socket node, and the build goes on without jewels. A stat then scores on a jewel where it scores on a passive, in every score method.
-Magic and rare jewels, Time-Lost bases and radius affixes included, go the same way when the opt-in is on.
+Magic and rare jewels, Time-Lost bases of one attribute and radius affixes included, go the same way when the opt-in is on. The Time-Lost
+Diamond is refused for them like the Diamond (both carry every attribute tag and `not_for_sale`).
 
 ## Snapshot `catalog.unique_jewels/1`
 

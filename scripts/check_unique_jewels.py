@@ -34,19 +34,23 @@ def _proxy(rows):
 copyreg.pickle(MappingProxyType, lambda m: (_proxy, (dict(m),)))  # for --cache
 
 BASE = "Metadata/Items/Jewels/JewelStr"
+RADIUS_BASES = tuple(f"Metadata/Items/Jewels/JewelRadius{a}" for a in ("Str", "Dex", "Int"))
 RULES = (0x22BC4D0, 0x22CFA54)  # the jewel code: totals, passives in radius, conquered passives
 
 
 def build_scorer(install, tools):
     """The round 3 scorer with every opt-in a modeled jewel stat is read by, and one for deployed skills; ((scorer, deployed), pins)."""
     import p09_reference_run as ref
-    from pob2opt.catalog import (charge_sources, condition_keywords, curse_warcry, deployables, elemental_ailments, flasks, leech, skill_buffs,
-                                 spirit_reservation, stun, unique_jewels)
+    from pob2opt.catalog import (ailments, block, charge_sources, condition_keywords, curse_warcry, damage_conversion, deployables, dot_rules,
+                                 elemental_ailments, flasks, leech, minion_model, minion_stats, open_skills, skill_buffs, skill_dot,
+                                 spirit_reservation, stun, sustain, unique_jewels)
     from pob2opt.domain.identity import content_hash
     from pob2opt.evaluation import client_score as cs
     modules = {"unique_jewels": unique_jewels, "leech": leech, "conditions": condition_keywords, "uptime": charge_sources, "stun": stun,
                "elemental": elemental_ailments, "flasks": flasks, "spirit": spirit_reservation, "buffs": skill_buffs,
-               "curse_warcry": curse_warcry}
+               "curse_warcry": curse_warcry, "ailments": ailments, "skill_dot": skill_dot, "dot_rules": dot_rules, "block": block,
+               "damage_conversion": damage_conversion, "minions": minion_stats, "minion_model": minion_model, "open_skills": open_skills,
+               "sustain": sustain}
     pins = {k: content_hash(m.capture(install, tools)) for k, m in modules.items()}
     base = {**ref.HASHES, **ref.V4_HASHES, "charges": ref.CHARGES_HASH, "mages_legacy": ref.MAGES_LEGACY_HASH}
     del base["item_quality"]
@@ -121,9 +125,13 @@ def companions(sc, mod, socket):
     return mods, others
 
 
+AFFIXES = ("JewelRadiusLargeSize", "JewelRadiusSmallNodeEffect", "JewelRadiusNotableEffectNew", "JewelRadiusBlock",
+           "JewelRadiusParriedDebuffDuration", "JewelRadiusStunThresholdDuringParry")  # not unique; modeled with the same radius rules
+
+
 def every_mod(sc):
     index, base = sc.unique_jewels, sc.replay.jewel_index
-    return [m for m in list(base.values()) + list(index.mods.values()) if m.get("generation", "UNIQUE") == "UNIQUE"]
+    return [m for m in list(base.values()) + list(index.mods.values()) if m.get("generation", "UNIQUE") == "UNIQUE" or m["id"] in AFFIXES]
 
 
 def with_and_without(sc, mod, socket, stat, call, attribute="Int", alone=False, most=1300, skill="ArcPlayer", **extra):
@@ -137,6 +145,10 @@ def with_and_without(sc, mod, socket, stat, call, attribute="Int", alone=False, 
     for drop in (None, stat):
         held = [i for i, (x, _) in enumerate(mod["stats"]) if x != drop]
         j = jewel(socket, *mods, (mod["id"], [values[i] for i in held]))
+        if mod["id"] in AFFIXES:
+            from pob2opt.catalog import jewels as jewel_catalog
+            fits = [b for b in RADIUS_BASES if jewel_catalog._weight(mod, base.bases[b]["tags"]) > 0]
+            j = {"node": socket, "base_id": fits[0], "rarity": "Rare", "mods": j["mods"][len(mods):]}
         if timeless and drop not in (uj.CONQUERED, uj.BASE_RADIUS):
             j["conquered"] = declare(sc, mod, values, pick)
         store[mod["id"]] = {**mod, "stats": [mod["stats"][i] for i in held]}
@@ -277,7 +289,8 @@ WORN = re.compile(r"(?!while wielding a Staff$)(.*unarmed|.*wielding|.*holding|.
 def methods(sc, deployed):
     """[(name, scorer, call, build fields)]: every score method a modeled jewel stat is read by, as functions of a build that return the
     numbers of the score. "declared": the states the build's rows ask for hold (never what it wears or uses), and every counted state is 2."""
-    from pob2opt.combat import buffs, elemental, flasks, modifiers, spirit, stun, uptime
+    from pob2opt.combat import (block, buffs, dot_rules, dot_taken, elemental, flasks, minion_mods, modifiers, self_curses, spirit, stun, uptime)
+    from pob2opt.evaluation import minion_score
     enemy, kinds = enemy_of(sc), ("endurance", "frenzy", "power")
     counts = {k: (2, "audit") for k in ("curses", "poison_on_you")}
     amulet = {"slot": "Amulet", "base_id": "Metadata/Items/Amulets/FourAmuletB1a", "mods": [
@@ -313,6 +326,11 @@ def methods(sc, deployed):
         {"mod_id": m, "values": [sc.gear[m]["stats"][0][1][1]]} for m in ("FireResist8", "ColdResist8", "LightningResist8", "ChaosResist6")]}
         for slot in ("Amulet", "Ring 1", "Ring 2", "Helmet"))
     hits = enemy_of(deployed)
+    zombies = minion_score.Scenario("RaiseZombiePlayer", 19, enemy_level=82, conditions=frozenset({minion_mods.PRESENCE, minion_mods.COMPANION_NEAR}))
+    dots = dot_taken.Scenario(sources=tuple(dot_taken.Source(k, 50, duration_s=4, every_s=8) for k in dot_taken.AILMENTS))
+    cursed = self_curses.Scenario(curses=(("DespairPlayer", 10, None),))
+    strike = block.Scenario(hit_kind="strike", active_every=0)
+    buckler = {"slot": "Weapon 2", "base_id": next(b for b, r in sc.armour.items() if r["item_class"] == "Buckler"), "mods": []}
     return [("score", sc, lambda b: scored(sc.score(b, enemy)), {}),
             ("score_uptime", sc, lambda b: {"dps": weighted(b).weighted_dps}, {}),
             ("score, body armour", sc, lambda b: scored(sc.score(b, enemy)), {"items": (chest,)}),
@@ -326,6 +344,13 @@ def methods(sc, deployed):
             ("score, a Spirit skill", sc, lambda b: scored(sc.score(b, enemy)), {"reservations": (spirit.Reserve("HeraldOfIcePlayer", 1),)}),
             ("score_curses", sc, lambda b: scored(sc.score_curses(b, enemy)), {"buffs": (buffs.BuffSkill("DespairPlayer", 20),)}),
             ("score, life flask", sc, lambda b: scored(sc.score(b, enemy)), {"flasks": (flask,), "flask_scenario": flasks.Scenario(kill_rate=1.0)}),
+            ("score_dot", sc, lambda b: scored(sc.score_dot(b, enemy, dot_rules.Scenario(enemy_level=82))), {}),
+            ("score_dot_taken", sc, lambda b: scored(sc.score_dot_taken(b, enemy, dots)), {}),
+            ("score_cursed", sc, lambda b: scored(sc.score_cursed(b, enemy, cursed)), {}),
+            ("score_block", sc, lambda b: scored(sc.score_block(b, enemy, strike)), {}),
+            ("score_block, Parry", sc, lambda b: scored(sc.score_block(b, enemy, block.Scenario(hit_kind="strike"))), {"items": (buckler,)}),
+            ("score_minions", sc, lambda b: scored(sc.score_minions(b, enemy, zombies)), {}),
+            ("score_uptime, survival", sc, lambda b: scored(weighted(b)), {}),
             ("score_deployed", deployed, lambda b: scored(deployed.score_deployed(b, hits)), {"totem": True})]
 
 
@@ -403,8 +428,8 @@ def main(argv=None):
     if args.collection:
         import coverage_map
         units = coverage_map.analyse(json.loads(args.collection.read_text(encoding="utf-8")))["units"]
-        units = [u for u in units if u["group"] == "jewel unique" and u["status"] in ("modeled", "modeled_declared")]
-        lost = [(u["entity"], u["stat"]) for u in units if not got[u["entity"], u["stat"]][0]]
+        units = [u for u in units if (u["group"] == "jewel unique" or u["entity"] in AFFIXES or "unique jewel model" in u["reader"]) and u["status"] in ("modeled", "modeled_declared")]
+        lost = [(u["entity"], u["stat"]) for u in units if not got.get((u["entity"], u["stat"]), (None,))[0]]
         found = score_units(sc, [u for u in units if (u["entity"], u["stat"]) not in lost], got)
         second = prove(sc, deployed, [k for k, v in found.items() if v[0] != "number"], got)
         found = {k: second[k] if k in second else ["score", "ArcPlayer, first build", v[1]] for k, v in found.items()}

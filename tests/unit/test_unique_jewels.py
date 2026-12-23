@@ -226,6 +226,13 @@ def test_transformed_and_added_stats():
     assert after(small, SMALL)["damage_+%"] == 4 and set(small[2].passives) == {SMALL}
 
 
+def test_rare_jewels_take_the_time_lost_bases_of_one_attribute():
+    refused = lambda *tags: uj._affix_reasons([], {"name": "x", "tags": ["jewel", *tags]}, "Rare", base_index())
+    assert refused("strjewel") == refused("str_radius_jewel", "radius_jewel", "not_for_sale") == []
+    for tags in (("strjewel", "dexjewel", "not_for_sale"), ("str_radius_jewel", "dex_radius_jewel", "radius_jewel", "not_for_sale")):
+        assert refused(*tags) == ["x: not a regular drop base"]
+
+
 def test_attributes_swap_and_a_stat_of_both_doubles():
     assert uj._swap("base_strength", "Str", "Dex") == ("base_dexterity", 1)
     assert uj._swap("base_strength_and_dexterity", "Str", "Dex") == ("base_dexterity", 2)
@@ -417,8 +424,10 @@ def test_claims():
     assert kind["life", mods[2]["stats"][0]] == "partial" and "minion_maximum_energy_shield_+%" in got["life", mods[2]["stats"][0]][2]
     assert kind["slam", uj.BASE_RADIUS] == "missing" and kind["free", uj.DISCONNECTED] == "partial"
     assert kind["own", "minion_damage_+%"] == kind["stack", uj.STACKS] == "modeled"
-    odd = ("wand_damage_+%", "totem_damage_+%", "unarmed_melee_physical_damage_+%", "spell_staff_damage_+%")
+    odd = ("wand_damage_+%", "unarmed_melee_physical_damage_+%", "spell_staff_damage_+%")
     odd = uj.claims(tables, [{"id": "odd", "domain": "jewel", "kind": "unique", "stats": list(odd)}], seen, lambda s: ("modeled", "r", ""))
-    assert [v[0] for v in odd.values()] == ["partial", "partial", "partial", "modeled_declared"]  # no build, or not all of the kind
+    assert [v[0] for v in odd.values()] == ["partial", "partial", "modeled_declared"]  # no build, or not all of the kind
     assert [kind["time", s] for s in mods[3]["stats"]] == ["partial", "missing", "missing", "missing"]
+    never = [{"id": "JewelRadiusNotableEffect", "domain": "jewel", "kind": "suffix", "stats": [uj.EFFECT_KIND["small"]]}]
+    assert [v[0] for v in uj.claims(tables, never, seen, status).values()] == ["partial"]
     assert kind["ring", uj.NOTABLES[0]] == "modeled" and ("ring", "plain") not in got and not any(m == "belt" for m, _ in got)

@@ -502,7 +502,8 @@ def _check(n, jewel, index, base_index, build_nodes, no_unique=()):
 def _affix_reasons(mods, base, rarity, index):
     """The magic and rare rules of `catalog.jewels.resolve`, with radius bases and radius affixes allowed."""
     why, families, count = [], set(), {"PREFIX": 0, "SUFFIX": 0}
-    if "not_for_sale" in base["tags"]:
+    radius = sum(t.endswith("_radius_jewel") for t in base["tags"])  # Time-Lost bases carry not_for_sale all, and take their own affixes
+    if radius > 1 or "not_for_sale" in base["tags"] and not radius:  # one attribute each; those with all three are Diamonds, for uniques
         why.append(f"{base['name']}: not a regular drop base")
     for m in mods:
         if m.get("generation") not in count:
@@ -737,15 +738,11 @@ _NEVER = {SEED: "the client reads it for the jewel's text only; the draw uses an
 # Stats the map names a reader for that no build satisfies, or only some of the kind the stat names (scripts/check_unique_jewels.py tries
 # every weapon class and score method).
 _NO_WAND = ("partial", "the weapon catalog has no Wand base, so no build counts as holding one")
-_NO_SPEAR = ("partial", "no Spear is scored: the hit model refuses every Spear base")
-_NO_BUILD = {**dict.fromkeys(("damage_+%_with_one_handed_weapons", "one_handed_melee_attack_speed_+%", "one_handed_melee_critical_strike_chance_+%",
-                              "one_handed_melee_critical_strike_multiplier_+", "melee_damage_+%", "melee_weapon_critical_strike_multiplier_+",
-                              "melee_critical_strike_multiplier_+_while_wielding_shield"), _NO_SPEAR),
-             "totem_damage_+%": ("partial", "totems that use a socketed skill are not scored"),
-             **dict.fromkeys(("wand_damage_+%", "wand_attack_speed_+%", "wand_critical_strike_chance_+%", "wand_critical_strike_multiplier_+"), _NO_WAND),
+_NO_BUILD = {**dict.fromkeys(("wand_damage_+%", "wand_attack_speed_+%", "wand_critical_strike_chance_+%", "wand_critical_strike_multiplier_+"), _NO_WAND),
              "unarmed_melee_physical_damage_+%": ("partial", "the hit model refuses an attack without a weapon"),
              **dict.fromkeys(("cast_speed_+%_while_holding_staff", "spell_staff_damage_+%"),
                              ("modeled_declared", ""))}  # the weapon catalog has no Staff base either; the condition can be declared
+_NO_ROLL = {"JewelRadiusNotableEffect": "spawn weight 0 on every base, so no build carries it"}
 
 
 def _combine(stats, status, found="modeled"):
@@ -832,5 +829,7 @@ def claims(tables, mods, node_stats, status):
             c = best(s for s in others if s in known) if others else ("modeled", READER, "")
             got[BASE_RADIUS] = ((c[0], READER if c[0] != "missing" else "", c[2] and "the stat it is the radius of: " + c[2]) if c
                                 else ("missing", "", "the stat it is the radius of is not read"))
+        if m["id"] in _NO_ROLL:
+            got = {s: c and ("partial", c[1], _NO_ROLL[m["id"]]) for s, c in got.items()}
         out.update({(m["id"], s): c for s, c in got.items() if c})
     return out
