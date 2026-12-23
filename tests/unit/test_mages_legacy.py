@@ -74,7 +74,7 @@ def test_several_legacy_lines_expand_and_a_refusal_is_listed_once_per_item():
 def test_the_real_snapshot_reads_the_client_table():
     import os
     from pathlib import Path
-    install = Path("C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2")
+    install = Path(os.environ.get("POB2_CLIENT_INSTALL") or "C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2")
     tools = Path(os.environ.get("LOCALAPPDATA", "")) / "pob2-chayula-audit" / "client-v1"
     if not (install.is_dir() and tools.is_dir()):
         pytest.skip("no client install")
