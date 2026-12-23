@@ -39,12 +39,37 @@ RULES = {
     "virtual_parry_effect_duration_+%": (0x281C1D0, 0x281C330, ("virtual_skill_effect_duration_+%", "parry_skill_effect_duration_+%"), ()),
     "virtual_parry_duration_ms": (0x281C450, 0x281C690, ("additional_parry_duration_seconds", "parry_duration_ms_+"), (100.0, 0.5)),
     "player poise threshold": (0x2643BE0, 0x2643E10, ("is_player", "post_intermediary_maximum_life_for_thresholds"), (100.0, 0.5)),
+    "maximum_ward": (0x264C310, 0x264C81B, ("base_maximum_ward", "ward_+_per_armour_and_evasion_rating_on_body_armour",
+                     "ward_+_per_maximum_energy_shield_on_body_armour", "combined_maximum_ward_+%_final"), (100.0, 0.5)),
+    "Ward regeneration": (0x2657F80, 0x26585D4, ("base_ward_regeneration_per_minute", "maximum_ward", "combined_ward_regeneration_rate_+%_final"), (100.0,)),
+    "Ward regeneration increases": (0x2658770, 0x265893A, ("ward_regeneration_rate_+%", "ward_regeneration_rate_+%_if_have_crit_recently",
+                                    "ward_regeneration_rate_+%_while_sprinting"), ()),
+    "Ward regeneration more": (0x2658940, 0x2658BF5, ("ward_regeneration_rate_is_doubled",), ()),
+    "ward_cost": (0x27D38D0, 0x27D3C85, ("base_ward_cost_efficiency_+%", "cost_+%"), ()),
+    "Ward of an item per level": (0x2B5B6D0, 0x2B5B730, ("local_hand_wraps_ward_per_2_levels", "local_ward"), ()),
+    "item Armour": (0x27F6410, 0x27F6592, ("base_helmet_armour", "base_gloves_armour", "base_boots_armour",
+                    "base_body_armour_physical_damage_reduction_rating", "base_shield_physical_damage_reduction_rating"), ()),
+    "off hand least added physical damage": (0x26787E0, 0x2679997, ("off_hand_minimum_added_physical_damage_per_5_shield_armour",
+                                             "off_hand_minimum_added_physical_damage_per_5_shield_armour_and_evasion_rating"), ()),
+    "off hand most added physical damage": (0x26799A0, 0x267AB65, ("off_hand_maximum_added_physical_damage_per_5_shield_armour",
+                                            "off_hand_maximum_added_physical_damage_per_5_shield_armour_and_evasion_rating"), ()),
+    "main hand least added physical damage": (0x2673A60, 0x2674A41, (
+        "main_hand_attacks_with_this_weapon_minimum_added_physical_damage_per_1%_block_chance",
+        "quarterstaff_skills_minimum_added_physical_damage_per_1%_block_chance", "skill_is_quarterstaff_skill", "block_%"), ()),
+    "main hand most added physical damage": (0x2674A50, 0x2675A31, (
+        "main_hand_attacks_with_this_weapon_maximum_added_physical_damage_per_1%_block_chance",
+        "quarterstaff_skills_maximum_added_physical_damage_per_1%_block_chance", "skill_is_quarterstaff_skill", "block_%"), ()),
+    "damage gained as fire": (0x265FF70, 0x2660B12, ("non_skill_all_damage_%_to_gain_as_fire_+_per_1%_attack_block_chance",
+                              "non_skill_all_damage_%_to_gain_as_fire_+_per_2%_attack_block_chance", "block_%"), ()),
+    "dodge roll cannot avoid": (0x2802410, 0x2802449, ("keystone_bulwark", "base_dodge_roll_cannot_avoid_damage"), ()),
     "virtual_heavy_stun_threshold_+%": (0x27E1060, 0x27E11B0, ("heavy_stun_threshold_+%", "virtual_stun_threshold_+%"), ()),
 }
-# Registered or present in the Stats table, but loaded by no other function: {stat: loads that are its registration}.
+# Registered or present in the Stats table, but loaded by no other function: {stat: loads that are not a read}. The one of the Frenzy stat is
+# the number of a client text (0x25ac683 passes it to the text lookup 0x28386d0), the others are registrations.
 NO_READER = {"virtual_block_recovery_+%": 1, "parry_stun_threshold_+%_during_parry": 0, "block_%_damage_taken_from_elemental": 0,
              "base_damage_%_deflected_vs_crit": 0, "additional_block_chance_%_when_in_off_hand": 0, "energy_shield_gained_on_block": 0,
-             "active_block_light_stun_threshold_+%_final": 0}
+             "active_block_light_stun_threshold_+%_final": 0, "recover_X_ward_on_block": 0, "shock_attackers_for_4_seconds_on_block_%_chance": 0,
+             "chance_to_gain_frenzy_charge_on_block_%": 1, "parry_damage_+%": 0, "parry_physical_damage_%_to_convert_to_cold": 0}
 
 
 class Image:

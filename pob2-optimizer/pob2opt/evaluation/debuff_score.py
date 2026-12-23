@@ -197,6 +197,11 @@ def score_debuffs(scorer, build, enemy, scenario=None):
         pools, ehit = probe["pools"], probe["enemy_hit"]
         met = incoming.taken_per_hit(pools, ehit, rules=scorer.rules)
         blocks = (ehit.hit_rate or 0.0) * (1 - met.evade_chance / 100) * met.block_chance / 100
+        if scenario.block is not None:                        # the blocks and parries of `score_block` (#372), not the community block rate
+            blocked = scorer.score_block(build, enemy, scenario.block)
+            if blocked.status != "scored":
+                return refuse(*blocked.reasons)
+            blocks = blocked.defence["blocks_per_s"]
         dims, report = model.dimensions(inp, hit, enemy.enemy, scorer.rules, snap, rarity, blocks)
         pen, as_ = model.fixed(inp)
         states = model.joint(dims)

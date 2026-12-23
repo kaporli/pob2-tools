@@ -5,8 +5,9 @@ Client sources (docs/specs/condition-derivations.md, model choices 37 to 39):
   regenerates at a default rate of 5% per second". LowWard: "You are on Low Runic Ward if you have 35% of your maximum Runic Ward or less"
   (both parsed into `catalog.condition_keywords` /3).
 * ArmourTypes.Ward: the Ward of an armour base (`catalog.armour_bases`).
-* Stats read: `local_ward` and `local_ward_+%` (the item's own), `base_maximum_ward`, `base_maximum_life_%_to_gain_as_maximum_ward`,
-  `maximum_ward_+%`, `ward_regeneration_rate_+%`, `base_ward_regeneration_per_minute`.
+* Stats read: READ below. The maximum is 0x264c310, the regeneration 0x2657f80 with 0x2658770 and 0x2658940 (it also adds
+  `virtual_ward_recovery_rate_+%`, always 0: the client registers it with no input and a function that returns 0, 0xae670), the cost
+  0x27d38d0, the Ward of an item per level 0x2b5b6d0.
 * CostTypes Ward, WardPercent, WardPerMinute: what the main skill spends (`catalog.skill_costs`).
 
 The pool is not part of the survival model: Ward does not change Life, Energy Shield or the time to death, so default scores stay.
@@ -16,18 +17,21 @@ from __future__ import annotations
 import math
 
 READ = ("local_ward", "local_ward_+%", "base_maximum_ward", "base_maximum_life_%_to_gain_as_maximum_ward", "maximum_ward_+%",
-        "ward_regeneration_rate_+%", "base_ward_regeneration_per_minute")
-NOT_READ = ("ward_+_per_armour_and_evasion_rating_on_body_armour", "ward_+_per_maximum_energy_shield_on_body_armour",
-            "combined_maximum_ward_+%_final", "ward_rune_maximum_ward_+%_final", "local_hand_wraps_ward_per_2_levels",
-            "local_socketable_%_maximum_weapon_damage_to_gain_as_maximum_ward", "ward_regeneration_rate_is_doubled",
-            "ward_cost_+", "base_ward_cost_efficiency_+%", "ward_can_overcap", "cannot_recover_ward")
+        "ward_regeneration_rate_+%", "base_ward_regeneration_per_minute", "ward_rune_maximum_ward_+%_final", "ward_regeneration_rate_is_doubled",
+        "ward_+_per_armour_and_evasion_rating_on_body_armour", "ward_+_per_maximum_energy_shield_on_body_armour",
+        "local_hand_wraps_ward_per_2_levels", "base_ward_cost_efficiency_+%", "ward_regeneration_rate_+%_if_have_crit_recently",
+        "ward_regeneration_rate_+%_while_sprinting", "recover_X_ward_on_block")
+NOT_READ = ("local_socketable_%_maximum_weapon_damage_to_gain_as_maximum_ward", "ward_cost_+", "ward_can_overcap", "cannot_recover_ward",
+            "ward_regeneration_rate_+1%_final_per_x%_ward_lost_from_hits_up_to_100%", "ward_regeneration_rate_-1%_per_X_maximum_ward",
+            "base_ward_regeneration_per_minute_%", "recover_ward_as_well_as_mana_from_mana_regeneration")
+LOCAL = ("local_ward", "local_ward_+%", "local_hand_wraps_ward_per_2_levels")
 
 
 def _rnd(x):
     return math.floor(x + 0.5)
 
 
-def pool(stats, items, armour, life, keywords, cost=None, uses_per_s=0.0):
+def pool(stats, items, armour, life, keywords, cost=None, uses_per_s=0.0, *, level=0, item_defences=None, crit_recently=0.0, sprinting=False):
     """{"maximum", "regen_per_s", "spend_per_s", "cost_per_use", "uses_per_s", "low_pct", "pieces", "not_read"} of a build, or None
     without the /3 keywords snapshot.
 
@@ -37,15 +41,18 @@ def pool(stats, items, armour, life, keywords, cost=None, uses_per_s=0.0):
 
     Each worn armour piece gives round((base Ward + its local_ward) x (1 + its local_ward_+% / 100)), as the other local defences of an item
     (the executable sends local_ward_+% through the item's local defence function, 0x2b5b420, the one its Armour goes through).
-    The maximum is round((pieces + base_maximum_ward + Life x base_maximum_life_%_to_gain_as_maximum_ward / 100) x (1 + maximum_ward_+% / 100)).
-    Regeneration is the client's default percent of the maximum per second times (1 + ward_regeneration_rate_+% / 100), plus the flat
-    base_ward_regeneration_per_minute / 60."""
+    The maximum is round((pieces + base_maximum_ward + Life x base_maximum_life_%_to_gain_as_maximum_ward / 100 + the body armour gains) x
+    (1 + maximum_ward_+% / 100) x (1 + ward_rune_maximum_ward_+%_final / 100)); a body armour gain is its value for each whole 5 of the piece's
+    Armour and Evasion, or Energy Shield (item_defences: {slot: {"Armour", "Evasion", "EnergyShield"}}).
+    Regeneration is (the client's default percent of the maximum per second + base_ward_regeneration_per_minute / 60) x (1 + the increases /
+    100), doubled by ward_regeneration_rate_is_doubled. crit_recently: the share of time with a critical hit in the past 4 s. The cost of a use
+    is divided by 1 + base_ward_cost_efficiency_+% / 100. level: the character's, for the items that gain Ward per 2 levels."""
     if not keywords or "ward" not in keywords:
         return None
     from ..catalog import armour_bases
     pieces, local = [], {}
     for src, st, v in stats:
-        if st in ("local_ward", "local_ward_+%") and src.startswith("item:"):
+        if st in LOCAL and src.startswith("item:"):
             slot = src.split(":", 2)[1]
             local.setdefault(slot, {}).setdefault(st, 0)
             local[slot][st] += v
@@ -54,7 +61,7 @@ def pool(stats, items, armour, life, keywords, cost=None, uses_per_s=0.0):
         row = (armour_bases.find(armour, it["base_id"]) if armour is not None and slot in armour_bases.SLOT_CLASSES
                and isinstance(it.get("base_id"), str) else None)
         own = local.get(slot, {})
-        base = (row["ward"] if row else 0) + own.get("local_ward", 0)
+        base = (row["ward"] if row else 0) + own.get("local_ward", 0) + own.get("local_hand_wraps_ward_per_2_levels", 0) * level // 2
         if base:
             pieces.append([slot, _rnd(base * (1 + own.get("local_ward_+%", 0) / 100))])  # rounded per item, as its local defences
     total = {}
@@ -62,14 +69,22 @@ def pool(stats, items, armour, life, keywords, cost=None, uses_per_s=0.0):
         if st in READ and not st.startswith("local_"):
             total[st] = total.get(st, 0) + v
     base = sum(v for _, v in pieces) + total.get("base_maximum_ward", 0) + (life or 0) * total.get("base_maximum_life_%_to_gain_as_maximum_ward", 0) / 100
-    maximum = max(0, _rnd(base * max(0.0, 1 + total.get("maximum_ward_+%", 0) / 100)))
-    regen = maximum * keywords["ward"]["regen_pct_per_s"] / 100 * max(0.0, 1 + total.get("ward_regeneration_rate_+%", 0) / 100)
-    regen += total.get("base_ward_regeneration_per_minute", 0) / 60
+    body = (item_defences or {}).get("Body Armour", {})
+    base += int(body.get("Armour", 0) + body.get("Evasion", 0)) // 5 * total.get("ward_+_per_armour_and_evasion_rating_on_body_armour", 0)
+    base += int(body.get("EnergyShield", 0)) // 5 * total.get("ward_+_per_maximum_energy_shield_on_body_armour", 0)
+    maximum = max(0, _rnd(base * max(0.0, 1 + total.get("maximum_ward_+%", 0) / 100) * max(0.0, 1 + total.get("ward_rune_maximum_ward_+%_final", 0) / 100)))
+    inc = total.get("ward_regeneration_rate_+%", 0) + crit_recently * total.get("ward_regeneration_rate_+%_if_have_crit_recently", 0)
+    inc += total.get("ward_regeneration_rate_+%_while_sprinting", 0) if sprinting else 0
+    regen = maximum * keywords["ward"]["regen_pct_per_s"] / 100 + total.get("base_ward_regeneration_per_minute", 0) / 60
+    regen = max(0.0, regen * max(0.0, 1 + inc / 100)) * (2 if total.get("ward_regeneration_rate_is_doubled") else 1)
     cost = cost or {}
     per_use = cost.get("flat", 0) + cost.get("percent", 0) * maximum / 100
+    if per_use:
+        saved = 100 + total.get("base_ward_cost_efficiency_+%", 0)
+        per_use = per_use * 100 / saved if saved > 0 else math.inf  # 0x27d38d0: the largest number, so the skill cannot be paid
     spend = per_use * uses_per_s + cost.get("per_s", 0)
     return {"maximum": maximum, "regen_per_s": regen, "spend_per_s": spend, "cost_per_use": per_use, "uses_per_s": uses_per_s,
-            "low_pct": keywords["ward"]["low_pct"], "pieces": pieces,
+            "low_pct": keywords["ward"]["low_pct"], "pieces": pieces, "on_block": total.get("recover_X_ward_on_block", 0),
             "not_read": sorted({st for _, st, v in stats if v and st in NOT_READ})}
 
 

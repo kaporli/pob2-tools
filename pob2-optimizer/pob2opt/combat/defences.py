@@ -217,7 +217,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
         found = {it["slot"]: item_quality_catalog.limit(it, weapon_ids, item_quality, gear) for it in items}
         limits = {slot: f[2] for slot, f in found.items()}
         effective = {slot: f[1] for slot, f in found.items()}
-    slot_values = {"Armour": [], "Evasion": [], "EnergyShield": []}
+    slot_values, own = {"Armour": [], "Evasion": [], "EnergyShield": []}, {}
     worn = {it["slot"]: it for it in items if it["slot"] in armour_slots}
     for slot in ARMOUR_SLOTS:
         it = worn.get(slot)
@@ -232,8 +232,8 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
         if base["item_class"] not in armour_bases.SLOT_CLASSES[slot]:
             raise ValueError(f"item:{slot}: {it['base_id']} is a {base['item_class']}, not valid in {slot}")
         rows = local_rows.get(slot, [])
-        for name, value in item_defences(base, rows, effective.get(slot, it.get("quality", 0)),
-                                                None if item_quality is None else limits[slot]).items():
+        own[slot] = item_defences(base, rows, effective.get(slot, it.get("quality", 0)), None if item_quality is None else limits[slot])
+        for name, value in own[slot].items():
             slot_values[name].append(value if asc is None else asc.slot(name, slot, value))
         applied_local += [(r["source"], r["name"], r["kind"], r["value"]) for r in rows]
     counted = use + taken
@@ -316,6 +316,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     return {"Life": life, "Mana": mana, "EnergyShield": shield, "Spirit": spirit, "Armour": armour_total,
             "Evasion": evasion, "attributes": attrs, "resistances": res, "applied": applied,
             "ignored": ignored + reward_ignored, "refused": refused, "partial": list(got.partial) + (ks.partial if ks is not None else []),
+            "items": own,  # {slot: its own Armour, Evasion and Energy Shield} (#372)
             "enabled": enabled, **({} if r3 is None else {"armour_elemental": r3.armour_elemental}),
             **({} if mitigation is None else {"mitigation": mitigation}), **({"rolls": rolls} if rolls else {}),
             **({} if ks is None else {"keystones": {"flags": sorted(flags),

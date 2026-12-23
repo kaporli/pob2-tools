@@ -52,8 +52,8 @@ def death(landed, interval, overkill, taken):
     return landed - interval * overkill / total if total else landed
 
 
-def plain_death(pools, hit, rules):
-    """The timeline's death with no recovery, or None."""
+def plain_death(pools, hit, rules, reserve=0.0):
+    """The timeline's death with no recovery, or None. reserve: a pool behind Life that takes what would be fatal and is not refilled."""
     from . import incoming
     inc = incoming.taken_per_hit(pools, hit, rules=rules)
     taken = {k: v * inc.damage_chance / 100 for k, v in inc.taken.items()}
@@ -66,9 +66,10 @@ def plain_death(pools, hit, rules):
     mana = [float(pools.mana)] if pools.mana_share else None
     for _ in range(HITS_MAX):
         t += dt
-        life, es, overkill = incoming._reduce(life, es, dict(taken), mana, incoming._opt(pools, "bypass", ()))
-        if life <= 0:
+        total, es, overkill = incoming._reduce(life + reserve, es, dict(taken), mana, incoming._opt(pools, "bypass", ()))
+        if total <= 0:
             return death(t, dt, overkill, taken)
+        life, reserve = (max(total - reserve, 0.0), min(reserve, total)) if reserve else (total, 0.0)
         if any(gain):
             life, es = min(pools.life, life + gain[0]), min(pools.energy_shield, es + gain[2])
             if mana is not None:
@@ -76,9 +77,9 @@ def plain_death(pools, hit, rules):
     return None
 
 
-def aligned(pools, hit, rules, seconds, counted):
+def aligned(pools, hit, rules, seconds, counted, reserve=0.0):
     """The `Window` of a fight of `seconds` whose death without recovery `incoming.survival` counts at `counted` seconds."""
     if math.isinf(counted):
         return Window(seconds)
-    plain = plain_death(pools, hit, rules)
+    plain = plain_death(pools, hit, rules, reserve)
     return Window(seconds) if plain is None else Window(seconds, plain, counted)
