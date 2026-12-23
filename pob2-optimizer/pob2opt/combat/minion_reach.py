@@ -23,6 +23,7 @@ SURVIVAL = frozenset({"life_inc", "life_base", "life_final", "es_from_life", "ev
 SPIRIT = frozenset({"reservation_efficiency", "reservation_efficiency_undead"})
 HIT_FIELDS = frozenset({"damage_inc", "physical_inc", "crit_chance_inc", "crit_bonus_inc", "attack_speed_inc", "cast_speed_inc", "elemental_gain_chaos",
                         "damage_final", "physical_final", "unholy_might", "passed"})  # need a minion that deals damage
+COUNTS = frozenset({"skill_desired_amount_override", "skill_desired_initial_amount"})  # and the limit stats
 NAMED = 4  # up to this many missing kinds are named in the reason
 
 
@@ -72,6 +73,11 @@ class Reach:
     def has_dps(self, skill):
         return bool(self._used(skill))
 
+    def _each(self, skill):
+        """Whether every minion adds dps: a kind that only follows commands does not, a command is used by one of them."""
+        uses = self._uses(skill)
+        return bool(uses.default or uses.with_player)
+
     def _own(self, skill):
         """The monster's effects; None when it is unknown or uses effects the tables do not list (the player's gems)."""
         variety = self.data.variety_of(skill.id)
@@ -90,7 +96,7 @@ class Reach:
             return bool(attacks)
         damage = [e for e in own if me.deals_damage(self.data, self.model, e)]
         if field == "cast_speed_inc":
-            return any("Spell" in self.data.effects[e].types and e not in attacks for e in damage)
+            return any("Spell" in self.data.effects[e].types and e not in attacks and self.model["timing"].get(e, {}).get("cast_ms") for e in own)
         if field == "cooldown":
             return any(self.model["timing"][e]["cooldown_ms"] for e in own if e in self.model["timing"])
         if field == "command_cdr":
@@ -101,13 +107,15 @@ class Reach:
         """Whether the kind's number moves with a stat of the field."""
         if _survival(field):
             return self.has_life(skill)
+        if field in ("limit", "temporary_limit", "limit_inc"):
+            return self.has_dps(skill) and self._each(skill)
         if field == "command_cdr":
             uses = self._uses(skill)
             return uses is not None and any(self._read(e) for e in uses.commands)
         used = self._used(skill)
         if field.startswith("added_") or field == "attack_speed_inc":
             return any(not me.is_spell(self.model, e) for e in used)
-        if field == "cast_speed_inc":
+        if field == "cast_speed_inc":  # a minion that only heals casts faster too, which no number shows
             return any(me.is_spell(self.model, e) for e in used)
         if field == "cooldown":
             return any(self.model["timing"][e]["cooldown_ms"] for e in used)
@@ -189,6 +197,10 @@ class Reach:
         if not {"Minion", "CreatesMinion", "Companion"} & set(skill.types) and "skill_shade_base_maximum_life" in _stats(skill) \
                 and stat == "base_skill_effect_duration":
             return "modeled_declared", "the shades of Scenario.shades last this long"
+        if "CreatesMinion" not in skill.types:
+            return "partial", "read for the skills that make minions; this one has another use for it"
+        if stat in COUNTS and self.has_dps(skill) and not self._each(skill):
+            return "partial", "read, but the minions of this skill only follow commands, and one of them follows each"
         if self.has_life(skill) if _survival(field) else self.has_dps(skill):
             return status, why
         return "partial", "read, but the minion of this skill has " + (

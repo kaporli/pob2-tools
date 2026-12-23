@@ -258,8 +258,8 @@ def minion_reach():
     from pob2opt.domain.identity import content_hash
     snap = json.loads(MINION_SNAPSHOT.read_text(encoding="utf-8"))
     links = json.loads((MINION_SNAPSHOT.parent / "links.json").read_text(encoding="utf-8"))
-    model = json.loads((ROOT / "docs/evidence/MINION-SCORE/snapshot.json").read_text(encoding="utf-8"))
-    left_out = json.loads((ROOT / "docs/evidence/GEM-LEVELS/reach.json").read_text(encoding="utf-8"))["left_out"]
+    model = json.loads((MINION_SNAPSHOT.parents[1] / "MINION-SCORE/snapshot.json").read_text(encoding="utf-8"))
+    left_out = json.loads((MINION_SNAPSHOT.parents[1] / "GEM-LEVELS/reach.json").read_text(encoding="utf-8"))["left_out"]
     return Reach(minion_stats.load(snap, content_hash(snap)), [s["id"] for s in links["skills"] if s["summon"]],
                  minion_model.load(model, content_hash(model)), left_out)
 

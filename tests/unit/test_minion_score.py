@@ -257,12 +257,13 @@ def test_the_best_rate_is_found_between_the_ends():
 
 
 def test_the_commanded_minion_adds_no_basic_hit_to_the_ailments(monkeypatch):
-    """The hits that ignite, shock and stun are the basic attacks left after the command's use time."""
+    """The basic attacks left after the command's use time and the command's own hits ignite, shock and stun, each at its own rate."""
     rates, real = [], ms._on_enemy
-    monkeypatch.setattr(ms, "_on_enemy", lambda *a: rates.append(a[5]) or real(*a))
+    monkeypatch.setattr(ms, "_on_enemy", lambda *a: rates.append((a[4]["effect"], a[5])) or real(*a))
     out = score("SummonSkeletalSnipersPlayer", None, **SNIPE, force_command=True)
     attacks = 1 / out.minion["attack_s"]
-    assert rates == [attacks * (3 - out.command["uses_per_s"] * out.command["use_s"]), 3 * attacks]
+    left = attacks * (3 - out.command["uses_per_s"] * out.command["use_s"])
+    assert {("MinionMeleeBow", left), ("GasShotSkeletonSniperMinion", out.command["uses_per_s"]), ("MinionMeleeBow", 3 * attacks)} == set(rates)
 
 
 def test_an_effect_with_its_own_base_damage_is_refused():
@@ -429,7 +430,7 @@ def test_it_needs_its_snapshots_and_changes_no_other_score():
 
 # No case declares a variety: the client's link gives it. A stat claimed modeled must move a result without any declared state, count,
 # enemy level, command or shades.
-CASES = [("RaiseZombiePlayer", {}), ("WolfPackPlayer", {"count": 1}), ("SummonSkeletalWarriorsPlayer", {"count": 3}),
+CASES = [("SummonSkeletalFrostMagesPlayer", {"count": 2}), ("SummonSkeletalBrutesPlayer", {}), ("RaiseZombiePlayer", {}), ("WolfPackPlayer", {"count": 1}), ("SummonSkeletalWarriorsPlayer", {"count": 3}),
          ("SummonSkeletalSnipersPlayer", {"count": 3, "command": "GasShotSkeletonSniperMinion"}),
          ("RagingSpiritsPlayer", {}), ("RaiseZombiePlayer", {"shades": ("CreateShadePlayer", 1, ()), "enemy": FAST})]
 HELD = {"conditions": mm.CONDITIONS, "counts": {c: 100 for c in mm.COUNTS}, "enemy_level": 20}
@@ -485,6 +486,8 @@ def test_every_claimed_skill_stat_moves_a_result():
         users = [s for s in DATA.skills.values() if stat in dict(s.constants) or stat in s.implicit
                  or any(stat in dict(row) for _, row in s.level_stats)]
         assert users, stat
+        if stat in mm.COMMAND_SKILL:  # selects the effect: tests/unit/test_minion_effects.py
+            continue
         field, _ = mm.SKILL[stat]
         for s in users:
             level = next((dict(row) for _, row in s.level_stats if stat in dict(row)), {})
@@ -501,14 +504,15 @@ REACH = Reach(DATA, SUMMONS, MODEL, LEFT_OUT)
 
 
 def test_a_stat_is_partial_while_a_kind_it_reaches_is_not_scored():
-    assert len(REACH.kinds) == 53  # 62 summons less the 9 that make shades
-    assert REACH.status("minion_damage_+%") == ("partial", "scored for 20 of 53 minion kinds (8 have no known monster, 25 no weapon attack the score reads)")
-    assert REACH.status("minion_maximum_life_+%") == ("partial", "scored for 45 of 53 minion kinds (8 have no known monster)")
+    assert len(REACH.kinds) == 49  # 62 summons less 9 that make shades, 2 that make no minion and 2 no player can get
+    assert REACH.status("minion_damage_+%") == ("partial", "scored for 28 of 46 minion kinds (5 have no known monster, 13 no effect the score reads)")
+    assert REACH.status("minion_maximum_life_+%") == ("partial", "scored for 43 of 49 minion kinds (5 have no known monster, 1 no effect the score reads)")
     status, why = REACH.status("minion_damage_+%_per_rage", "modeled_declared", "declared")
-    assert status == "partial" and why.startswith("scored for 20 of 53") and why.endswith("; declared")
+    assert status == "partial" and why.startswith("scored for 28 of 46") and why.endswith("; declared")
     assert REACH.status("temporary_minion_limit_+")[1] == "scored for 4 of 5 minion kinds (not WardboundMinionsPlayer)"
     scored, kinds = REACH.of("minion_damage_+%")
-    assert "SummonFireDjinnPlayer" in kinds and "SummonFireDjinnPlayer" not in scored and "RaiseZombiePlayer" in scored
+    assert "SummonSpectrePlayer" in kinds and "SummonSpectrePlayer" not in scored and {"RaiseZombiePlayer", "SummonFireDjinnPlayer"} <= set(scored)
+    assert "SummonSkeletalClericsPlayer" not in kinds  # its effects deal no damage
 
 
 def test_a_stat_of_kinds_that_are_all_scored_stays_modeled():
@@ -529,7 +533,8 @@ def test_a_skills_own_stat_depends_on_its_own_minion():
     for skill, stat, status in (("RaiseZombiePlayer", "base_skill_effect_duration", "modeled"), ("BeetleSwarmPlayer", "base_skill_effect_duration", "partial"),
                                 ("AncestralSpiritsPlayer", "minion_1%_damage_+%_per_X_player_strength", "partial"),
                                 ("ManifestWeaponPlayer", "minion_1%_damage_+%_per_X_player_strength", "modeled"),
-                                ("SquireCompanionPlayer", "active_skill_minion_damage_taken_+%_final", "modeled")):
+                                ("SquireCompanionPlayer", "active_skill_minion_damage_taken_+%_final", "partial"),
+                                ("SummonSkeletalStormMagesPlayer", "skill_desired_amount_override", "modeled")):
         assert REACH.skill_status(skill, stat)[0] == status, (skill, stat)
 
 
@@ -538,18 +543,19 @@ def test_the_status_rises_by_itself_when_the_last_kind_is_scored():
     zombie = DATA.variety(ZOMBIE).effects
     varieties = {k: dataclasses.replace(v, effects=zombie) for k, v in DATA.varieties.items()}
     skills = {k: dataclasses.replace(s, variety=DATA.variety_of(k) or ZOMBIE) for k, s in DATA.skills.items()}
-    done = Reach(dataclasses.replace(DATA, varieties=varieties, skills=skills), SUMMONS, MODEL, LEFT_OUT)
+    model = {**MODEL, "effects": {**MODEL["effects"], "no_ai": []}}
+    done = Reach(dataclasses.replace(DATA, varieties=varieties, skills={k: dataclasses.replace(s, constants=()) if k == "SquireCompanionPlayer" else s
+                                                                        for k, s in skills.items()}), SUMMONS, model, LEFT_OUT)
     for stat in ("minion_damage_+%", "minion_maximum_life_+%", "minion_resummon_speed_+%", "companion_damage_+%", "minion_skill_gem_level_+"):
         assert done.status(stat) == ("modeled", ""), stat
     assert done.status("minion_damage_+%_per_rage", "modeled_declared", "declared") == ("modeled_declared", "declared")
 
 
-def test_the_squires_own_stats_change_how_long_it_lasts():
-    """Its skill makes it take 80 percent less damage and gives 30 percent elemental resistance (the exe's flag rule)."""
+def test_the_squires_survival_is_not_scored():
+    """The client turns its increased life into less damage taken by the monster difficulty, which the score does not read."""
     out = score("SquireCompanionPlayer", V + "Companions/SquirePlayerSummoned", count=1)
-    assert dict(out.minion["survival"]["resistances"])["fire"] >= 30 and out.minion_dps == 0
-    raw = sum(v for _, v in ENEMY.hit.damage)
-    assert out.minion["survival"]["taken_per_hit"] < raw * 0.2
+    assert out.minion["survival"] is None and out.dps_attacked is None and any("survival is not modeled" in n for n in out.notes)
+    assert out.player["companion_share_pct"] == 0
 
 
 def test_a_build_from_score_gems_refuses():
