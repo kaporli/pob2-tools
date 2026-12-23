@@ -12,17 +12,17 @@ import importlib
 import json
 import sys
 import traceback
+from dataclasses import fields, replace
 from fractions import Fraction as F
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import p09_reference_run as ref  # noqa: E402
 
-from pob2opt.combat import delivery, enemy_presets, flasks, geometry  # noqa: E402
+from pob2opt.combat import delivery, enemy_presets, flasks, geometry, incoming, leech  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
-SHIELD = "Metadata/Items/Armours/Shields/FourShieldStr1"
 # {hash name: (catalog module, extra capture arguments)} of the optional snapshots.
 SNAPSHOTS = {
     "ailments": ("ailments",), "auras": ("aura_effects",), "buffs": ("skill_buffs",), "charges": ("skill_charges",),
@@ -70,7 +70,10 @@ def build(**kw):
 
 
 def mitigation(sc, enemy):
-    got = sc.score(build(items=({"slot": "Weapon 2", "base_id": SHIELD, "mods": []},)), enemy)
+    """A passive that adds Block, against a hit that declares its source (a plain profile hit gets no block, nor does a shield base give any)."""
+    enemy = replace(enemy, hit=incoming.SourcedHit(**{f.name: getattr(enemy.hit, f.name) for f in fields(enemy.hit)}, source="strike"))
+    nodes = sorted(int(g) for g, n in sc.passives.items() if [s for s, _ in n["stats"]] == ["additional_block_%"])
+    got = sc.score(build(nodes=(nodes[0],)), enemy)
     return got.status == "scored" and got.rule.endswith("+defence") and got.survival["mitigation"]["block_chance"] > 0
 
 
@@ -81,7 +84,7 @@ def flask(sc, enemy):
 
 
 def delivered(sc, enemy):
-    places = tuple(geometry.Place(str(n), (10 * n, 0)) for n in range(1, 4))
+    places = tuple(geometry.Place(str(n), 10 * n, 0, 1) for n in range(1, 4))
     return sc.score_delivery(build(), enemy, delivery.Scenario(places)).status == "scored"
 
 
@@ -154,6 +157,7 @@ def check(install, tools, name):
     kwargs, names, probe = OPTIONS[name]
     try:
         sc = scorer(install, tools, kwargs, names)
+        sc.leech_scenario = leech.Scenario(enemy_level=82)  # the leech model refuses a scenario without it
         enemy = profile(sc)
         got = sc.score(build(), enemy)
         if got.status != "scored":
