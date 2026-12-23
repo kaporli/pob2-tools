@@ -29,6 +29,7 @@ class TimedRequest:
     cost_pct: object = 100  # support catalog v4: the supports' cost multipliers as a percent (int or Fraction, above 0); 100 changes nothing
     stored_add: int = 0  # #353, opt-in: cooldown uses added to a skill that has a cooldown (`combat.skill_timing_mods`)
     triggered_us: int | None = None  # #329, opt-in: the time between two uses of a Triggered skill (`combat.triggered`)
+    action_timing: object = None  # #353, opt-in: a combat.action_timing.Rules (the client's cooldown, stored uses and cost functions)
 
 
 @dataclass(frozen=True)
@@ -199,6 +200,8 @@ class TimedReplay:
             raise ValueError("invalid added cooldown uses")
         if request.stored_add and row["cooldown_us"] > 0:
             row = {**row, "stored_uses": row["stored_uses"] + request.stored_add}
+        if request.action_timing is not None:
+            row = request.action_timing.row(row)
         duration, cooldown, uses = resolve(row, request.kind, request.weapon_us, request.speed_pct, request.recovery_pct)
         if type(request.cost_mult) is not int or request.cost_mult < 1:
             raise ValueError("invalid cost multiplier")
@@ -208,6 +211,8 @@ class TimedReplay:
         # A percent other than 100 rounds the paid amount down to a whole number (a model choice, see docs/specs/client-score.md).
         amount = int(cost.amount * request.cost_mult * Fraction(pct) / 100)
         rate = None if cost.rate_per_minute is None else int(cost.rate_per_minute * request.cost_mult * Fraction(pct) / 100)
+        if request.action_timing is not None:
+            amount, rate = request.action_timing.cost(cost.amount, cost.rate_per_minute, request.cost_mult, pct)
         damage, before = a.damage, a.before_mitigation
         if use is not None:
             duration = use.duration_us(duration)

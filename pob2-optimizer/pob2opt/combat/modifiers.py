@@ -96,6 +96,21 @@ class Collected:
     inactive: list = field(default_factory=list)  # socketed Bonded lines not applied (and cores without a snapshot)
 
 
+def _bonded(passive_index, gear_index, nodes, character, ascendancy):
+    """Whether an allocated node applies the Bonded lines of socketed cores."""
+    soc = getattr(gear_index, "socketables", None)
+    return soc is not None and any(
+        soc.gate["stat"] == st for g in nodes for st, _ in passive_index[passives.resolve_node(passive_index, g, character, ascendancy)]["stats"])
+
+
+def socketed_stats(passive_index, gear_index, weapons, nodes, items, character=None, ascendancy=None):
+    """[(source, stat, value)] of the cores socketed in worn items, scaled and with the Bonded lines that apply, also of the stats the
+    lexicon refuses. Nothing without a `catalog.socketables` snapshot."""
+    if getattr(gear_index, "socketables", None) is None or not any(item.get("soul_cores") for item in items):
+        return []
+    return gear.item_modifiers(list(items), gear_index, weapons, bonded=_bonded(passive_index, gear_index, nodes, character, ascendancy))["socketed"]
+
+
 def collect(passive_index, gear_index, weapons, nodes, items, scope="hit", jewels=(), jewel_index=None,
             character=None, ascendancy=None, tree=""):
     """Rows from allocated nodes and worn items, local blocks and everything refused.
@@ -115,10 +130,7 @@ def collect(passive_index, gear_index, weapons, nodes, items, scope="hit", jewel
     if type(nodes) is not tuple or type(items) is not tuple:
         raise ValueError("nodes and items must be tuples")
     node_out = passives.node_modifiers(passive_index, nodes, character, ascendancy, tree)
-    soc = getattr(gear_index, "socketables", None)
-    bonded = soc is not None and any(
-        soc.gate["stat"] == st for g in nodes for st, _ in passive_index[passives.resolve_node(passive_index, g, character, ascendancy)]["stats"])
-    item_out = gear.item_modifiers(list(items), gear_index, weapons, scope, bonded=bonded)
+    item_out = gear.item_modifiers(list(items), gear_index, weapons, scope, bonded=_bonded(passive_index, gear_index, nodes, character, ascendancy))
     if jewels:
         if jewel_index is None:
             raise ValueError("jewels need a catalog.jewels snapshot")
@@ -225,6 +237,25 @@ def _class_skip(row, flags):
 # typed-hit/7: a `requires` entry that counts something ("per Frenzy Charge", "for each of your empty Charm slots") gives its
 # value per unit. It applies as value x count when the caller supplies the count for that wording.
 COUNTED = re.compile(r"\b(per|for each|for every)\b", re.I)
+# Wordings whose stat the client multiplies by the whole total before it divides by N (#372; exe 0x26b0100, 0x265ff70). Their count is the
+# total itself, not the number of whole steps.
+MULTIPLY_FIRST = re.compile(r"^per (2)% Chance to Block(?: Attack Damage)?$", re.I)
+
+
+class Share(int):
+    """The factor total / n of a MULTIPLY_FIRST row: value * Share(total, n) is value x total / n, truncated once.
+    Only for an int value: with a Fraction or a float it is the number of whole steps."""
+
+    def __new__(cls, total, n):
+        out = super().__new__(cls, total // n)
+        out.total, out.n = total, n
+        return out
+
+    def __rmul__(self, value):
+        if type(value) is not int:
+            return NotImplemented
+        whole = abs(value) * self.total // self.n
+        return whole if value >= 0 else -whole
 
 
 CAP = re.compile(r"\bup to (?:a maximum of )?(\d+)%", re.I)
@@ -246,7 +277,7 @@ def resolve(row, conditions, counts):
     """(reason, factor): why the row's `requires` keep it out ("" when none), and the factor on its value.
 
     Plain entries must be in `conditions` (verbatim). One counted entry needs its count in `counts`: the factor is the
-    count. A row with several counted entries is not modeled (their combination is not known)."""
+    count (a `Share` of it for a MULTIPLY_FIRST wording). A row with several counted entries is not modeled (their combination is not known)."""
     req = row.get("requires") or ()
     plain = [c for c in req if not is_counted(c)]
     counted = [c for c in req if is_counted(c)]
@@ -261,7 +292,8 @@ def resolve(row, conditions, counts):
         cap, value = CAP.search(counted[0]), row.get("value")
         if cap and type(value) is int and value > 0:  # "per Combo consumed, up to 40%": the row's total stops at the cap
             n = min(n, int(cap.group(1)) // value)
-        return "", n
+        first = MULTIPLY_FIRST.match(counted[0])
+        return "", Share(n, int(first.group(1))) if first else n
     return "", 1
 
 
@@ -351,9 +383,10 @@ def bucket(rows, tags, attack, extra=(), weapon_slots=(), weapon_flags=None, con
                 t, end = _FLAT[name]
                 b.flat.setdefault(t, [0, 0])[end] += value
         elif name in ("Speed", "Accuracy") and kind == "MORE" and (support_more and src.startswith("support:")
-                                                                   or src.startswith("deployed:")):
+                                                                   or src.startswith("deployed:") or src == "gem quality"):
             # Catalog v4: the supports' MORE Speed and MORE Accuracy rows (other sources keep the listed-not-guessed refusal below).
             # "deployed:" rows are the ones the deployables model (#333) gives the skill a totem uses.
+            # "gem quality" rows are the gem's own quality stats (#373).
             if name == "Accuracy" and not attack:
                 why = why or "spell hits cannot miss"
             if not why:

@@ -73,7 +73,8 @@ def score_deployed(scorer, build, enemy, scenario=None):
     if wrong:
         return _refused(["support: " + w for w in wrong], deployer=build.skill, kind=d["kind"], child=child)
     raw = scorer.raw_stats(build)
-    bonus, levels = deployables.level_bonus(snap, build.skill, raw)
+    # a resolved level (`score_gems`, #373) already holds the totem and trap level stats
+    bonus, levels = (0, ()) if build.level_final else deployables.level_bonus(snap, build.skill, raw)
     level = build.skill_level + bonus
     row = scorer.replay._timed.timing_row(build.skill, level)
     if row is None:
