@@ -447,6 +447,12 @@ def leech_claims():
     return leech.claims(), leech.partial_claims()
 
 
+def conversion_claims():
+    """{stat: (status, reader, reason)} of the opt-in conversion and penetration model and of damage taken as another type (#376)."""
+    from pob2opt.catalog import damage_conversion
+    return damage_conversion.claims(evaluated_condition, declared_condition, needs_mana_model)
+
+
 def charge_claims():
     """The charge and Rage stats the opt-in uptime score consumes (`combat.charge_economy`, `ClientScorer.score_uptime`, #363):
     (modeled, partial) as {stat id: reader} and {stat id: (reader, reason)}. Skill stats of the same ids are not claimed (the uptime
@@ -735,6 +741,7 @@ def analyse(data, lex_version=2):
     stun_modeled, stun_declared, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
+    claims_conversion = conversion_claims()
     from pob2opt.combat import dot_rules  # #315, opt-in (`ClientScorer.score_dot`): ailments and damage over time
     claims_dot, claims_dot_support = dot_rules.claims(), dot_rules.claims("supports")
     dot_skill, dot_support = ((data.get("dot_rules") or {}).get(k, {}) for k in ("skills", "supports"))
@@ -794,6 +801,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("partial", *claims_delivery_partial[stat])
             elif stat in claims_debuff:
                 memo[stat] = claims_debuff[stat]
+            elif stat in claims_conversion:
+                memo[stat] = claims_conversion[stat]
             elif stat in claims_itemprops and claims_itemprops[stat][0] == "modeled":
                 memo[stat] = claims_itemprops[stat]
             elif stat in dep["mod_stats"]:
@@ -853,6 +862,9 @@ def analyse(data, lex_version=2):
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit" and (s["id"], stat) in claims_debuff_skill and stat not in claims_skill:
                 st, rd, why = claims_debuff_skill[s["id"], stat]
+                ufam = family_of(stat, words.get(stat, ""))[0]
+            elif kind == "hit" and stat in claims_conversion and stat not in claims_skill:
+                st, rd, why = claims_conversion[stat]
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit":
                 st, rd, why = classify_skill_stat(stat, claims_skill)
@@ -937,6 +949,10 @@ def analyse(data, lex_version=2):
                 # consumed as a number by the opt-in trigger model (score_trigger), as the other opt-in models are; partial with its
                 # reason when the number is not settled for every build
                 st = "partial" if trig_why else "modeled"
+            converted = (s["id"] in data.get("conversion_supports", ()) and stat in claims_conversion and st == "missing"
+                         and (s["id"], stat) not in claims_debuff_support)
+            if converted:  # #376: a support only these stats kept out of the support catalog
+                st, _, trig_why = claims_conversion[stat]
             deployed = stat in dep["support_stats"] and st == "missing"
             charged = st == "missing" and not deployed and (stat in claims_charge or stat in claims_charge_partial)
             delivered = stat in claims_delivery_support and st == "missing" and not charged and not deployed
@@ -977,10 +993,11 @@ def analyse(data, lex_version=2):
                       else (claims_charge.get(stat) or claims_charge_partial[stat][0]) if charged
                       else claims_delivery_support[stat][0] if delivered
                       else claims_resource.get(stat) or claims_resource_partial[stat][0] if paid
+                      else claims_conversion[stat][1] if converted
                       else TRIGGER_READER if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
-                          "reader": reader if st in dot_rules.RANK else "",
-                          "reason": dot[2] if dot else "" if st == "modeled" else by_minions[2] if by_minions else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
+                          "reader": reader if converted or st in dot_rules.RANK else "",
+                          "reason": dot[2] if dot else (trig_why if converted else "") if st == "modeled" else by_minions[2] if by_minions else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
                                                                 else dep["support_stats"][stat][1] if deployed
                                                                 else claims_cw_support_partial[stat][1] if cursed
                                                                 else (claims_charge_partial[stat][1] if stat in claims_charge_partial
@@ -989,7 +1006,7 @@ def analyse(data, lex_version=2):
                                                                 else (claims_resource_partial[stat][1] if stat in claims_resource_partial
                                                                       else RESOURCE_SUPPORT) if paid
                                                                 else debuffed[2] if debuffed
-                                                                else trig_why if claimed else (why or kind)),
+                                                                else trig_why if claimed or converted else (why or kind)),
                           "family": family_of(stat, words.get(stat, ""))[0]})
         if (s["modeled"] or dot_support.get(s["id"]) == "split") and all(p == "modeled" for p in per):
             status, reason = "modeled", ""
@@ -1252,6 +1269,8 @@ def collect(install, tools):
     deployed = {"deployers": sorted(dsnap["deployers"]), "children": dep.children_of(dsnap),
                 "scored": {k: dep.scored_child(v) for k, v in sorted(dsnap["deployers"].items())}}
     survey = hs.survey_v3(T, client_sup, "v4")
+    from pob2opt.catalog import damage_conversion
+    conversion_supports = damage_conversion.admitted(survey, client_sup)
     supports = []
     for eid, v in sorted(survey.items()):
         stats, structural = sc.classify_support(eid, v, client_sup, "v4")
@@ -1301,7 +1320,7 @@ def collect(install, tools):
     # "entry": the gem file's wording first (supports, skills); "base": the stat's own wording, which the item and passive readers use.
     text_stats = {s: {"row": client["stats"].get(s), "entry": client_sup["text"].get(s), "base": client["text"].get(s)} for s in wanted}
     return {"schema": SCHEMA, "pins": pins, "excluded_mod_domains": {str(k): v for k, v in sorted(excluded.items())},
-            "triggers": triggers.modeled(got["triggers"]), "stats": text_stats, "skills": skills, "supports": supports, "mods": mods,
+            "triggers": triggers.modeled(got["triggers"]), "conversion_supports": conversion_supports, "stats": text_stats, "skills": skills, "supports": supports, "mods": mods,
             "nodes": nodes, "keystones": ks, "deployables": deployed, "auras": aura_collect(install, tools),
             "dot_rules": dot_rules.collect(inputs),
             "debuffs": debuff_collect(install, tools)}

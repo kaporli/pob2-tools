@@ -47,6 +47,15 @@ def matches(expression, have):
     return any(stack)
 
 
+def one_per_category(families, worn):
+    """Refuse two supports of one Support Gem Category (popup SupportGemCategory). families: {category: support ids}
+    (`catalog.debuffs.families`); worn: the support ids of the skill."""
+    worn = set(worn)
+    for family, members in families.items():
+        if len(worn & set(members)) > 1:
+            raise ValueError(f"a skill takes one support of the category {family}: " + ", ".join(sorted(worn & set(members))))
+
+
 def _accepts(info, own, minion):
     if info["gems_only"]:
         raise ValueError("a support that supports gems only is not modeled")
