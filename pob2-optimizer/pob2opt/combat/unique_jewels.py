@@ -742,7 +742,8 @@ _NO_BUILD = {**dict.fromkeys(("wand_damage_+%", "wand_attack_speed_+%", "wand_cr
              "unarmed_melee_physical_damage_+%": ("partial", "the hit model refuses an attack without a weapon"),
              **dict.fromkeys(("cast_speed_+%_while_holding_staff", "spell_staff_damage_+%"),
                              ("modeled_declared", ""))}  # the weapon catalog has no Staff base either; the condition can be declared
-_NO_ROLL = {"JewelRadiusNotableEffect": "spawn weight 0 on every base, so no build carries it"}
+_NO_EFFECT = {"JewelRadiusNotableEffect": "spawn weight 0 on every base, so no build carries it",
+              "MaximumMinionCountUnique__1__": "the client's range of this stat is 0 to 0 on this mod"}
 
 
 def _combine(stats, status, found="modeled"):
@@ -829,7 +830,7 @@ def claims(tables, mods, node_stats, status):
             c = best(s for s in others if s in known) if others else ("modeled", READER, "")
             got[BASE_RADIUS] = ((c[0], READER if c[0] != "missing" else "", c[2] and "the stat it is the radius of: " + c[2]) if c
                                 else ("missing", "", "the stat it is the radius of is not read"))
-        if m["id"] in _NO_ROLL:
-            got = {s: c and ("partial", c[1], _NO_ROLL[m["id"]]) for s, c in got.items()}
+        if m["id"] in _NO_EFFECT:
+            got = {s: ("partial", c[1], _NO_EFFECT[m["id"]]) if c and c[0] == "modeled" else c for s, c in got.items()}
         out.update({(m["id"], s): c for s, c in got.items() if c})
     return out

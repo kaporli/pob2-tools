@@ -180,7 +180,7 @@ def reach(sc):
         for stat in dict.fromkeys(s for s, _ in mod["stats"]):
             changed, why, first = Counter(), "", None
             for s in places if local else places[:1]:
-                for attribute, alone in [("Int", False), ("Str", False), ("Int", True)][:3 if stat in (*uj.THRESHOLDS, uj.COPY) else 1]:
+                for attribute, alone in [("Int", False), ("Str", False), ("Int", True)][:3 if {s for s, _ in mod["stats"]} & {*uj.THRESHOLDS, uj.COPY} else 1]:
                     before = sum(changed.values())
                     a, b = with_and_without(sc, mod, s, stat, changed_index, attribute, alone)
                     if isinstance(a, ValueError):
@@ -212,7 +212,7 @@ def numbers(sc):
         o = sc.score(build, enemy)
         if o.status != "scored":
             raise ValueError(str(list(o.reasons)[:2]))
-        s = o.as_dict()["survival"]
+        s = plain(o.as_dict()["survival"])
         return {"dps": float(o.dps), "damage": float(o.damage), **{k: s[k] for k in ("life", "energy_shield", "armour", "evasion", "resistances", "ehp")},
                 "recovery": s.get("recovery")}, Counter(tuple(map(str, a[:4])) for a in o.applied), Counter(map(tuple, sc.raw_stats(build)))
     return call
@@ -266,7 +266,7 @@ def cases(sc):
 
 
 REPORT = {"consumed", "skipped", "coverage", "moved", "not_modelled", "applied", "unapplied", "refused", "partial", "pins", "ranked", "states",
-          "conditions", "stats", "rows", "reasons"}  # what a score lists beside its numbers
+          "conditions", "stats", "rows", "reasons", "coverage_before", "stats_read", "skill_stats", "unread", "notes"}  # what a score lists beside its numbers
 
 
 def plain(x):
@@ -328,8 +328,9 @@ def methods(sc, deployed):
     hits = enemy_of(deployed)
     zombies = minion_score.Scenario("RaiseZombiePlayer", 19, enemy_level=82, conditions=frozenset({minion_mods.PRESENCE, minion_mods.COMPANION_NEAR}))
     dots = dot_taken.Scenario(sources=tuple(dot_taken.Source(k, 50, duration_s=4, every_s=8) for k in dot_taken.AILMENTS))
-    cursed = self_curses.Scenario(curses=(("DespairPlayer", 10, None),))
+    cursed = self_curses.Scenario(curses=(("DespairPlayer", 10, None), ("EnfeeblePlayer", 10, None)))
     strike = block.Scenario(hit_kind="strike", active_every=0)
+    leech = {"slot": "Ring 1", "base_id": amulet["base_id"], "mods": [{"mod_id": "CorruptionLifeLeech1", "values": [300]}]}
     buckler = {"slot": "Weapon 2", "base_id": next(b for b, r in sc.armour.items() if r["item_class"] == "Buckler"), "mods": []}
     return [("score", sc, lambda b: scored(sc.score(b, enemy)), {}),
             ("score_uptime", sc, lambda b: {"dps": weighted(b).weighted_dps}, {}),
@@ -344,12 +345,13 @@ def methods(sc, deployed):
             ("score, a Spirit skill", sc, lambda b: scored(sc.score(b, enemy)), {"reservations": (spirit.Reserve("HeraldOfIcePlayer", 1),)}),
             ("score_curses", sc, lambda b: scored(sc.score_curses(b, enemy)), {"buffs": (buffs.BuffSkill("DespairPlayer", 20),)}),
             ("score, life flask", sc, lambda b: scored(sc.score(b, enemy)), {"flasks": (flask,), "flask_scenario": flasks.Scenario(kill_rate=1.0)}),
-            ("score_dot", sc, lambda b: scored(sc.score_dot(b, enemy, dot_rules.Scenario(enemy_level=82))), {}),
+            ("score_dot", sc, lambda b: scored(sc.score_dot(b, enemy, dot_rules.Scenario(enemy_level=82, dot_skills=(("FlameWallPlayer", 20),)))), {}),
             ("score_dot_taken", sc, lambda b: scored(sc.score_dot_taken(b, enemy, dots)), {}),
             ("score_cursed", sc, lambda b: scored(sc.score_cursed(b, enemy, cursed)), {}),
             ("score_block", sc, lambda b: scored(sc.score_block(b, enemy, strike)), {}),
             ("score_block, Parry", sc, lambda b: scored(sc.score_block(b, enemy, block.Scenario(hit_kind="strike"))), {"items": (buckler,)}),
             ("score_minions", sc, lambda b: scored(sc.score_minions(b, enemy, zombies)), {}),
+            ("score, leech", sc, lambda b: scored(sc.score(b, enemy)), {"items": (leech,)}),
             ("score_uptime, survival", sc, lambda b: scored(weighted(b)), {}),
             ("score_deployed", deployed, lambda b: scored(deployed.score_deployed(b, hits)), {"totem": True})]
 
@@ -422,7 +424,7 @@ def main(argv=None):
             args.cache.write_bytes(pickle.dumps(((sc, deployed), pins)))
     got = reach(sc)
     result = {"pins": pins, "spectrum": spectrum(sc),
-              "reach": {f"{m} | {s}": [list(first) if first else None, what] for (m, s), (first, what) in got.items()}}
+              "reached": sum(1 for f, _ in got.values() if f), "not reached": {f"{m} | {s}": what for (m, s), (f, what) in got.items() if not f}}
     print("reached", sum(1 for f, _ in got.values() if f), "of", len(got))
     lost = []
     if args.collection:
