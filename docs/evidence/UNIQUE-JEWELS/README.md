@@ -1,7 +1,7 @@
 # Unique jewels evidence (#380)
 
 Spec: `docs/specs/jewels.md`, section "Unique and radius jewels". Steam build 27491293. Snapshot `catalog.unique_jewels/1`
-`8ed593a0e49e561d9afd0dfe1ca226a440631615f87bec63c349d4f6da03a72c` (captured from the client; not committed).
+`447f62bff4927eadb20c9d0ae11c032f41968143d60b68c6df5e34a717803b77` (captured from the client; not committed).
 
 | File | What it is |
 |---|---|
@@ -68,6 +68,24 @@ Wider kinds (attack, spell, area, an element) also hold skills the hit model ref
 
 Before this change the raw stats of `score_ailments`, `score_delivery`, `score_stun` and `score_elemental` left out `Build.jewels`.
 
+## With gem levels, ascendancy and item properties
+
+`together` in the audit: one Witch3 and one Warrior1 build with all the opt-ins on. Every rule is reached a second way that uses it once, and both
+numbers are equal.
+
+| Rule | Number | Second way |
+|---|---|---|
+| Prism of Belief, 3 levels of Arc | dps 519.55 | the gem at level 23 |
+| Phylactery, 100% effect | dps 519.55 | the same jewel in two other sockets |
+| maximum life per corrupted item | 1208 against 1197 life | the same change without jewels |
+| small passive effect 50%, a jewel's own stat | dps 483.72 | no effect: a socket is no small passive |
+| small passive effect 50%, 4 small passives with a radius stat of 2 | 12 | 8 x 1.5 |
+
+This case showed that the number on Prism of Belief is the table's `Index`, which starts at 1, not a row number.
+
+`score_trigger`, `score_triggered`, `score_empowered` and `score_impale` were run once on the live client with 12% spell damage on a jewel: the dps
+rises in all four, and an unknown unique name refuses all four.
+
 ## Grand Spectrum
 
 The first build with 0 to 3 jewels. The count comes from the jewels, so the gain is quadratic.
@@ -86,31 +104,31 @@ equal. The other 87 sets differ by 100 passives in all, each at most 5.1 from th
 
 ## Coverage
 
-One cached collection, the merge stack at f14400c3 (before) and this branch (after).
+One cached collection, main at af467e27 (before) and this branch (after).
 
 | | Before | After |
 |---|---|---|
-| `jewel unique` (622) | 220 modeled (35.37%), 4 declared, 50 partial, 9 conditional, 339 missing | 269 modeled (43.25%), 8 declared, 100 partial, 7 conditional, 238 missing |
-| mods (13217) | 6907 (52.26%) | 6968 (52.72%) |
-| overall (28867) | 11857 (41.07%) | 11918 (41.29%) |
+| `jewel unique` (622) | 220 modeled (35.37%), 4 declared, 50 partial, 9 conditional, 339 missing | 267 modeled (42.93%), 8 declared, 99 partial, 7 conditional, 241 missing |
+| mods (13217) | 6907 (52.26%) | 6966 (52.70%) |
+| overall (28867) | 11997 (41.56%) | 12056 (41.76%) |
 
-In the group 57 units are newly modeled and 8 are corrected down: +49. Outside it 12 are new: The Adorned and the granted notables on item
-uniques (5), radius size and effect of rare jewels (4), block and Parry in a radius (3). +61 in all.
+In the group 55 units are newly modeled and 8 are corrected down: +47. Outside it 12 are new: The Adorned and the granted notables on item
+uniques (5), radius size and effect of rare jewels (4), block and Parry in a radius (3). +59 in all. A radius counts as its worst stat does.
 
 | Family | Units | Before | After |
 |---|---|---|---|
-| area, range and geometry | 1033 | 360 (34.85%) | 411 (39.79%) |
+| area, range and geometry | 1033 | 360 (34.85%) | 409 (39.59%) |
 | item properties | 555 | 304 (54.77%) | 311 (56.04%) |
 | block, parry and active defence | 462 | 284 (61.47%) | 289 (62.55%) |
-| charges and resource economy | 1019 | 327 (32.09%) | 330 (32.38%) |
-| damage scaling and elemental rules | 2538 | 2186 (86.13%) | 2188 (86.21%) |
-| stun, pin and crowd control | 867 | 497 (57.32%) | 498 (57.44%) |
+| charges and resource economy | 1019 | 332 (32.58%) | 335 (32.88%) |
+| damage scaling and elemental rules | 2538 | 2199 (86.64%) | 2201 (86.72%) |
+| stun, pin and crowd control | 867 | 521 (60.09%) | 522 (60.21%) |
 | accuracy, hit chance and weapon rules | 1188 | 876 (73.74%) | 873 (73.48%) |
-| critical strikes | 425 | 356 (83.76%) | 354 (83.29%) |
-| skill timing | 1244 | 525 (42.20%) | 523 (42.04%) |
+| critical strikes | 425 | 359 (84.47%) | 357 (84.00%) |
+| skill timing | 1244 | 533 (42.85%) | 531 (42.68%) |
 | minions and companions | 1873 | 60 (3.20%) | 59 (3.15%) |
 
-The 51 units in "area, range and geometry" are jewel radius and passive effect stats, not skill areas.
+The 49 units in "area, range and geometry" are jewel radius and passive effect stats, not skill areas.
 
 ## Searches
 
@@ -130,6 +148,4 @@ The 51 units in "area, range and geometry" are jewel radius and passive effect s
 * A build that wears a Wand or a Staff scores, but it does not count as holding one: stats that name the class do not apply. Unarmed attacks are refused.
 * The Time-Lost Diamond is refused for rare jewels like the Diamond. The client flags every Time-Lost base `not_for_sale`, so this is a choice.
 * 37 radius affixes have spawn weight 0 on every base, so the model refuses them. Units other models count on them were left as they are.
-* `small_passives_effect_+%` (ascendancy rule) on top of a jewel's own effect percent multiplies: unverified.
-* `score_trigger`, `score_triggered`, `score_empowered` and `score_impale` score the build without the fold, where a unique or radius jewel is refused.
 * Stats the jewels give that no score reads (keystones, conquered passives, Elemental Hit, Ground Slam and more) stay missing or partial.

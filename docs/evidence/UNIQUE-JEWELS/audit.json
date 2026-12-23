@@ -295,20 +295,10 @@
    "Claw",
    "damage, dps"
   ],
-  "ClawPhysDamageAndEvasionPerDexUniqueJewel47 | local_jewel_effect_base_radius": [
-   "score, body armour",
-   "ArcPlayer",
-   "survival.evasion"
-  ],
   "ClawPhysDamageAndEvasionPerDexUniqueJewel47 | local_unique_jewel_evasion_rating_+%_per_X_dex_in_radius": [
    "score, body armour",
    "ArcPlayer",
    "survival.evasion"
-  ],
-  "ColdAndPhysicalNodesInRadiusSwapPropertiesUniqueJewel48_ | local_jewel_effect_base_radius": [
-   "score",
-   "CometPlayer",
-   "damage, dps"
   ],
   "ColdAndPhysicalNodesInRadiusSwapPropertiesUniqueJewel48_ | local_unique_jewel_cold_damage_increases_applies_to_physical_damage": [
    "score",
@@ -1395,26 +1385,10 @@
    "ArcPlayer, first build",
    "ehp, resistances"
   ],
-  "UniqueJewelRadiusMaxChaosResistance | base_maximum_chaos_damage_resistance_%": [
-   "score, capped resistances",
-   "ArcPlayer",
-   "survival.ehp, survival.hits, survival.resistances, survival.time_to_death"
-  ],
-  "UniqueJewelRadiusMaxColdResistance | base_maximum_cold_damage_resistance_%": [
-   "score, capped resistances",
-   "ArcPlayer",
-   "survival.ehp, survival.hits, survival.resistances, survival.time_to_death"
-  ],
-  "UniqueJewelRadiusMaxFireResistance | base_maximum_fire_damage_resistance_%": [
-   "score, capped resistances",
-   "ArcPlayer",
-   "survival.ehp, survival.hits, survival.resistances, survival.time_to_death"
-  ],
-  "UniqueJewelRadiusMaxLightningResistance | base_maximum_lightning_damage_resistance_%": [
-   "score, capped resistances",
-   "ArcPlayer",
-   "survival.ehp, survival.hits, survival.resistances, survival.time_to_death"
-  ],
+  "UniqueJewelRadiusMaxChaosResistance | base_maximum_chaos_damage_resistance_%": [],
+  "UniqueJewelRadiusMaxColdResistance | base_maximum_cold_damage_resistance_%": [],
+  "UniqueJewelRadiusMaxFireResistance | base_maximum_fire_damage_resistance_%": [],
+  "UniqueJewelRadiusMaxLightningResistance | base_maximum_lightning_damage_resistance_%": [],
   "UniqueJewelRadiusPercentDexterity | dexterity_+%": [
    "score",
    "Two Hand Sword",
@@ -1495,6 +1469,7 @@
  },
  "pins": {
   "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
+  "ascendancy": "4b7770fa12a81f1b6adf4147920560cb2c7aedc2639bdd5b2cad52ceb3ed0a1c",
   "block": "a3a987ba5ea998fbd04fd70dbc89c03c39c9467059b28a5b05dddb7b284ed49b",
   "buffs": "635f993d59f4eff61b729397ee4a521e2b8c1ea50c53a88ce0acb73a7f7d62d8",
   "conditions": "19b5090ca82f21d4b37c4233ec79114c228f6d47c6bc9034cd19ce144e9cc9f5",
@@ -1507,17 +1482,20 @@
   "dot_rules": "52eb6a8398cd240d7fd1c7442135bf7163b8c3330726b25a3ce2eccc0961cc95",
   "elemental": "dbbd7761d2ac8690c933dd171c7fdda83445ff525809cc4f20f18d68ae971118",
   "flasks": "ff125346e01afc05d3b2eedd53f7cbd811c29a035d21447e0e147a01a0912d25",
+  "gems": "7f210b9de7f3402b5a4e3870db0040e77b1e09c563556d9ad9ea1a51ad6b6081",
+  "item_properties": "333d9660643119633942726e138c945b68221c91f64ddec4d011e0be9b7d68e6",
   "leech": "75f6f87fa897cd884b74072d86afdb259ef4e2f6468e095d5787b1ecfb9ceaaf",
   "minion_model": "5722f27e00a7e11dd82c0a4a34d7b7907de8e5a7b58633defe9a20b5852acf62",
   "minions": "b6deba277d25270b639425d230c0938e483cdb45e5e4d22ad94217968b6b4ffa",
   "open_skills": "9660a739ed108844b92ad6b5e3e621d85c26f91931392aa388e8841b4d2e44bf",
   "profile": "44b7d9bec44a4126a43be8ca458904ec7aa1c5b6addb95452ffce9c85916bb0d",
   "skill_dot": "77afac2b047e941eaa2f714f694bcd639ca87d4cf4efbd0884b9cd9be7838094",
+  "socketables": "fee1659d0e927ef96c1c3c73fac02c7535576ff3b1023cc5eac40aedfea363c0",
   "spirit": "82718f2950d5dc259bd6173715460b4e85cb8780a6e8ad6e208dd0b71b106620",
   "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
   "sustain": "84c9a6371f3e27583bcfaf5fc49cd0395675904a1352bcf855cdffcbcae75638",
   "timing": "5455ef359fd052f24ce160bc280f57aa5ed5b427f6f4f0e73cba89baa46e435d",
-  "unique_jewels": "8ed593a0e49e561d9afd0dfe1ca226a440631615f87bec63c349d4f6da03a72c",
+  "unique_jewels": "447f62bff4927eadb20c9d0ae11c032f41968143d60b68c6df5e34a717803b77",
   "uptime": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f"
  },
  "reached": 614,
@@ -1781,6 +1759,62 @@
    {},
    {},
    {}
+  ]
+ },
+ "together": {
+  "a jewel is no small passive": [
+   [
+    483.7221818181818,
+    1225
+   ],
+   [
+    483.7221818181818,
+    1225
+   ]
+  ],
+  "corrupted items": [
+   [
+    1208,
+    1197
+   ],
+   [
+    1208,
+    1197
+   ]
+  ],
+  "plain": [
+   [
+    305.2,
+    1208
+   ],
+   [
+    305.2,
+    1225
+   ]
+  ],
+  "small passives with a radius stat": [
+   12,
+   12.0
+  ],
+  "the Phylactery's effect": [
+   [
+    519.5534545454545,
+    1208
+   ],
+   [
+    519.5534545454545,
+    1208
+   ]
+  ],
+  "the jewel's skill levels": [
+   [
+    519.5534545454545,
+    1208
+   ],
+   [
+    519.5534545454545,
+    1208
+   ]
   ]
  }
 }

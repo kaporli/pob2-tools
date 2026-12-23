@@ -330,7 +330,7 @@ def methods(sc, deployed):
     chest = {"slot": "Body Armour", "base_id": next(b for b, r in sc.armour.items() if r["item_class"] == "Body Armour" and r["armour"]), "mods": []}
     capped = tuple({"slot": slot, "base_id": amulet["base_id"], "mods": [
         {"mod_id": m, "values": [sc.gear[m]["stats"][0][1][1]]} for m in ("FireResist8", "ColdResist8", "LightningResist8", "ChaosResist6")]}
-        for slot in ("Amulet", "Ring 1", "Ring 2", "Helmet"))
+        for slot in ("Amulet", "Ring 1", "Ring 2"))
     hits = enemy_of(deployed)
     zombies = minion_score.Scenario("RaiseZombiePlayer", 19, enemy_level=82, conditions=frozenset({minion_mods.PRESENCE, minion_mods.COMPANION_NEAR}))
     dots = dot_taken.Scenario(sources=tuple(dot_taken.Source(k, 50, duration_s=4, every_s=8) for k in dot_taken.AILMENTS))
