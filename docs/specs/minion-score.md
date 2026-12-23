@@ -136,7 +136,7 @@ Base armour, evasion and the Energy Shield a type takes out of its life: `catalo
     (Skyfall, Werewolf Pack, Hatching Elementals): the notes list the four values of each.
 23. The Dead Ringer's file gives 1000 of each attribute. What its class would add (`starting_attribute_*`) is not in the monster's data: at most about 30 life of more than 2000.
 24. The highest count is the client's limit stat, else what the skill allows (Dead Ringer 1, Demon Magus 1, Skyfall 12, Hatching Elementals 12), else the number one use
-    makes. Minions that reserve Spirit also need free Spirit in the build, counted without the supports' multipliers. A higher count is refused. Without the `spirit` snapshot
+    makes. Minions that reserve Spirit also need free Spirit in the build, counted without the supports' multipliers. A higher declared count is refused; a default count without the Spirit is scored with a note. Without the `spirit` snapshot
     the pool is unknown, and the timed Azmerian Swarm has no stated limit: there a count above one use is named in the notes as not checked. A count of 0 scores the player alone.
 
 ## Coverage status

@@ -326,7 +326,9 @@ def test_a_count_is_bounded_by_the_free_spirit():
     s._spirit = lambda b, d: pool
     assert refused("SummonSpectrePlayer", raw, scorer=s, count=4) == "count 4 reserves 200 Spirit and the build has 150 free"
     assert s.score_minions(build(), ENEMY, ms.Scenario("SummonSpectrePlayer", 10, raw, count=3)).status == "scored"
-    assert refused("DeadRingerPlayer", scorer=s) == "count 1 reserves 200 Spirit and the build has 50 free"  # a limit does not replace the cost
+    assert refused("DeadRingerPlayer", scorer=s, count=1) == "count 1 reserves 200 Spirit and the build has 50 free"  # a limit does not replace the cost
+    out = s.score_minions(build(), ENEMY, ms.Scenario("DeadRingerPlayer", 10))
+    assert out.status == "scored" and "count 1 reserves 200 Spirit and the build has 50 free" in out.notes  # nobody declared the count
 
 
 def test_a_count_of_zero_is_no_minions():

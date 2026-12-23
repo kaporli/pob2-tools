@@ -432,9 +432,10 @@ ALLOWED = ("number_of_dead_ringers_allowed", "number_of_meta_demon_caster_allowe
            "maximum_hatching_elementals_allowed")  # limits a skill states itself, for minions without a limit stat of their type
 
 
-def _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count, notes):
+def _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count, declared, notes):
     """Refuses a count above what the build can have: the limit, or what the skill allows, and for minions that reserve Spirit what the free
-    Spirit pays (without the supports' multipliers). With none of these it is the number one use makes; a timed minion is then not bounded."""
+    Spirit pays (without the supports' multipliers). With none of these it is the number one use makes; a timed minion is then not bounded.
+    A default count (not `declared`) without the Spirit is scored with a note."""
     if limit is None:
         limit = next((stats[k] for k in ALLOWED if k in stats), None)
     if limit is not None and count > limit:
@@ -444,7 +445,10 @@ def _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count
         free = rep["pool"] - sum(e["reserved"] for e in rep["skills"] if e["effect"] != skill.id)
         need = spirit.reserve_one(scorer.spirit, spirit.Reserve(skill.id, gem_level, minions=count), scorer._buff_raw(build), max_life=d["Life"])[1]
         if count and need > free:
-            raise ValueError(f"count {count} reserves {need} Spirit and the build has {free} free")
+            why = f"count {count} reserves {need} Spirit and the build has {free} free"
+            if declared:
+                raise ValueError(why)
+            notes.append(why)
     elif limit is None and count > summon.initial:
         if summon.spirit:
             notes.append(f"count {count} is not checked: these minions reserve Spirit and the Spirit pool needs the spirit snapshot")
@@ -506,7 +510,7 @@ def _score(scorer, build, enemy, scenario, data, model, rule):
     count = scenario.count if scenario.count is not None else limit if limit is not None else summon.initial
     if type(count) is not int or count < 0:
         raise ValueError("count must be a whole number")
-    _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count, notes)
+    _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count, scenario.count is not None, notes)
     for effect in scenario.supports:
         if effect not in model["supports"]:
             notes.append(f"{effect}: no stat of it is read")
