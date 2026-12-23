@@ -687,7 +687,7 @@ NOT_LIGHT = tuple((re.compile(rx), family) for rx, family in (
      r"^dummy_display_weaponmaster_", "granted skills and slots"),
     (r"^local_weapon_implicit_hidden_%", "penetration and conversion"),
     (r"^local_weapon_implicit_hidden_added|facebreaker", "damage scaling and elemental rules"),
-    (r"^local_hidden_no_energy_shield$|^base_physical_damage_reduction_rating_no_display$", "life, mana and energy shield pools"),
+    (r"^local_hidden_no_energy_shield$", "life, mana and energy shield pools"),
     (r"cooldown|^display_attack_time_|^cyclone_blood_wave_scale", "skill timing: cooldown, duration, speed, cost"),
     (r"^display_charge_speed_is_move_speed$", "movement and travel"),
     (r"^dodge_roll_", "block, parry and active defence"),
@@ -695,7 +695,7 @@ NOT_LIGHT = tuple((re.compile(rx), family) for rx, family in (
     (r"^display_causes_shockwave|^light_radius_.*_apply_to_area", "area, range and geometry"),
     (r"^display_fake_attack_hit_ignite$|light_radius_.*_ignite", "ignite and burning"),
     (r"^display_fake_attack_hit_(gas_)?poison$", "bleeding and poison"),
-    (r"^display_skill_deals_thorns|elemental_damage_taken", "damage taken, reflect and thorns"),
+    (r"^display_skill_deals_thorns|elemental_damage_taken|^base_physical_damage_reduction_rating_no_display$", "damage taken, reflect and thorns"),
     (r"number_of_blade_pillars", "skill-specific parameters"),
 ))
 

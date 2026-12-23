@@ -13,11 +13,9 @@
   names, art and texts, no rule to record either way.
 
 A yes or no flag without a number that the engine applies itself is `non_scoring` too (`HONOURED` in `stat_status.py`):
-`base_deal_no_damage` and `display_statset_no_hit_damage`, where the engine gives no hit (`catalog/no_damage.py`, `combat/open_skills.py`,
-`catalog/deployables.py`). The walk of the first stops at `deal_no_damage`. Units a scoring path claims keep their status.
-
-An entry can name entities that stay open (`except`), with the reason: `RefutationPlayer` has its own text for
-`display_statset_no_hit_damage`, which states a mechanic.
+`base_deal_no_damage`, where the engine always gives no hit (`catalog/no_damage.py`). Its walk stops at `deal_no_damage`. Units a scoring
+path claims keep their status. `display_statset_no_hit_damage` stays missing: the default score gives such a stat set a hit, only the
+`open_skills` and deployables opt-ins refuse it.
 
 ## Rules per unit (#385)
 
@@ -94,7 +92,8 @@ Table evidence counts only from tables that map art (or lay out the character pa
 that was read; `scripts/stat_status_build.py` checks it loads the index, and against the stat index (#374) when that database is
 present. For a stat outside `READERS` the build takes the readers from the index and the check is the
 verdict each function needs in `stat_status_walk.py`: a function nobody read fails the walk. The entry holds their number and what
-they do, so the repository gets no new list of ids with addresses.
+they do, so the repository gets no new list of ids with addresses. Limits: a verdict holds for a function, not for a stat in
+it, so a new entry needs its own look. A reader that changes in a later client build is not detected: read them again then.
 
 Choices:
 

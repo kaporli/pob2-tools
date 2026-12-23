@@ -96,7 +96,7 @@ VISUAL_TABLES = ("ItemisedVisualEffect", "SkillArtVariations", "DamageWhenHitEff
                  "GameObjectTasksFromStats", "GroundEffectTypes", "GenericSkillIndicator", "HudVisualsFromStat",
                  "ItemVisualsReplacedWithStat", "MeleeTrailsAdditive")
 PANEL_TABLES = ("CharacterPanelStats",)
-PANEL = ("quality_hide_display_character_panel", "display_statset_hide_usage_stats", "display_statset_no_hit_damage",
+PANEL = ("quality_hide_display_character_panel", "display_statset_hide_usage_stats",
          "display_skill_poisons_without_hit")  # stats the panel table uses to show or hide a row
 # the reader functions that were read for each stat that rests on the executable; other loads of the index are not evidence
 READERS = {
@@ -223,8 +223,6 @@ GROUPS = [
      ["local_off_hand_visual_identity_override_hash"]),
     ("skill panel flag: the character panel table lists it only as a condition that hides rows (use time, cooldown, reload). The stats behind "
      "the rows are units of their own", ("table",), "", ["display_statset_hide_usage_stats"]),
-    ("no-hit flag: a yes or no without a number. The character panel table hides the hit rows for it, and the engine gives the stat set no "
-     "hit (combat/open_skills.py, catalog/deployables.py)", ("table",), "", ["display_statset_no_hit_damage"]),
     ("enemy marker: the dump table of skill indicators maps the stat to a marker model over enemies that meet a condition; the condition's own "
      "rule is not on this stat", ("table",), "",
      ["active_skill_show_crush_range", "active_skill_show_freeze_range", "active_skill_show_overload_range",
@@ -274,9 +272,6 @@ GROUPS = [
      ["unique_rat_cage_chance_to_squeak_when_hit_by_fire_damage", "active_skill_disable_impact_audio",
       "damage_does_not_screenshake_on_crit", "skill_does_not_play_block_sound"]),
 ]
-# {stat: {entity: why its own text gives the stat a rule there}}: these units stay missing
-EXCEPT = {"display_statset_no_hit_damage": {
-    "RefutationPlayer": "its own description of the stat states a mechanic (an automatic block and what it applies)"}}
 
 
 def descriptions(dump):
@@ -343,8 +338,6 @@ def build(scan, desc):
             out[stat] = {"status": "non_scoring", "reason": reason, "evidence": evidence,
                          "search": {"index": found["index"], "exe_mov_edx_functions": len(getters),
                                     "exe_other_immediates": sum(not u["getter"] for u in found["exe"])}}
-            if stat in EXCEPT:
-                out[stat]["except"] = EXCEPT[stat]
     if bad:
         raise ValueError("; ".join(bad))
     return out

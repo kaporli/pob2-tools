@@ -228,16 +228,6 @@ def test_a_unit_rule_reaches_only_the_entities_it_names():
         ss.apply([], {}, claimed=["a"], rules=[rule])
 
 
-def test_an_excepted_entity_keeps_its_unit_open():
-    stats = {"a": {**GOOD, "except": {"s2": "its own text states a rule"}}}
-    assert not ss.check(stats)
-    units = [{**unit("a", "missing"), "entity": x} for x in ("s1", "s2")]
-    assert [u["status"] for u in ss.apply(units, stats)] == ["non_scoring", "missing"]
-    for bad in ({" ": "why"}, {"s2": " "}):
-        assert ss.check({"a": {**GOOD, "except": bad}}), bad
-    assert set(ss.load()["display_statset_no_hit_damage"]["except"]) == {"RefutationPlayer"}
-
-
 def test_a_wording_rests_on_the_stat_that_states_the_rule():
     import stat_status_build as build
     rules = {(r["stat"], r["needs_unit"]): r["entities"] for r in ss.load_rules() if r["stat"] in build.CARRIED}

@@ -1165,33 +1165,6 @@
    },
    "status": "non_scoring"
   },
-  "display_statset_no_hit_damage": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "specific_skill_stat_descriptions/refutation.csd:3"
-     ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "CharacterPanelStats.StatsKeys3"
-     ]
-    }
-   ],
-   "except": {
-    "RefutationPlayer": "its own description of the stat states a mechanic (an automatic block and what it applies)"
-   },
-   "reason": "no-hit flag: a yes or no without a number. The character panel table hides the hit rows for it, and the engine gives the stat set no hit (combat/open_skills.py, catalog/deployables.py)",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 19711
-   },
-   "status": "non_scoring"
-  },
   "dps_display_statset_index": {
    "evidence": [
     {

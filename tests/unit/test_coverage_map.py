@@ -363,7 +363,7 @@ def test_every_minion_claim_names_a_stat_the_minion_module_applies():
     ("local_display_trigger_level_x_storm_cascade_on_attack", "triggers and meta skills"),
     ("local_display_nearby_enemies_cannot_crit", "auras, buffs and reservation"),
     ("local_weapon_implicit_hidden_%_base_damage_is_cold", "penetration and conversion"),
-    ("base_physical_damage_reduction_rating_no_display", "life, mana and energy shield pools"),
+    ("base_physical_damage_reduction_rating_no_display", "damage taken, reflect and thorns"),
     ("display_skill_hits_with_both_weapons_when_dual_wielding", "accuracy, hit chance and weapon rules"),
     ("local_display_summon_harbinger_x_on_equip", "granted skills and slots"),
     ("display_statset_hide_usage_stats", cm.LIGHT_FAMILY), ("light_radius_+%", cm.LIGHT_FAMILY), ("dummy_stat_display_nothing", cm.LIGHT_FAMILY),

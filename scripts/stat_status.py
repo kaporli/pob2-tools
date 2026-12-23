@@ -15,12 +15,13 @@ DATA = Path(__file__).resolve().parent / "stat_status.json"
 CLOSURE = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "STAT-CLASSIFICATION" / "closure.json"
 VERDICTS = ("display", "inventory", "crafting", "loot", "art", "sound", "no hit", "town", "experience")
 # Yes or no flags without a number that the engine applies itself. A unit a scoring path claims keeps its status, the rest are not work.
-HONOURED = {"base_deal_no_damage": "catalog/no_damage.py: a stat set with it gets no hit",
-            "display_statset_no_hit_damage": "combat/open_skills.py and catalog/deployables.py: a stat set with it gets no hit"}
+HONOURED = {"base_deal_no_damage": "catalog/no_damage.py: a stat set with it gets no hit"}
 NO_READER = ("no reference found", "input only")  # stat index statuses with no function that reads the stat
 # Stats looked at and left open because the evidence was too thin. None may be classified without removing it here.
 HELD = {
     "display_generic_ongoing_trigger_hide_energy_stats": "its description entries have no text and nothing reads it",
+    "display_statset_no_hit_damage": "a stat set with it deals no hit; the default score still gives it one, only the open_skills and "
+                                     "deployables opt-ins refuse it",
     "extra_gore": "0x19b50f0 (death handling) sets a flag from it; whether the body is destroyed is not established",
     **{s: "a client popup, buff or skill text names its mechanic" for s in (
         "active_skill_is_ignored_by_staggering_palm", "can_create_jagged_ground", "electric_spit_maximum_secondary_explosions",
@@ -76,8 +77,6 @@ def check(stats):
         if not evidence or any(x.get("kind") not in KINDS or not _filled(x.get("ref")) for x in evidence):
             bad.append(f"{stat}: no evidence, or evidence without a kind and a reference")
         # entities whose own text gives the stat a rule: they stay open
-        if any(not x.strip() or not _filled(why) for x, why in e.get("except", {}).items()):
-            bad.append(f"{stat}: an excepted entity without a name or a reason")
         # a server-side claim is a claim of absence: what was searched and what came out, in the dump and the executable
         if e.get("status") == "server_side":
             searches = e.get("searches") or {}
@@ -157,7 +156,7 @@ def apply(units, stats=None, claimed=(), closure=None, rules=()):
         raise ValueError("stat_status: these feed a stat that is read or still open: " + ", ".join(feeds[:10]))
     for u in units:
         e = stats.get(u["stat"])
-        if e and u["status"] in OPEN and u.get("entity") not in e.get("except", {}):
+        if e and u["status"] in OPEN:
             u["status"], u["reader"], u["reason"] = e["status"], "", e["reason"]
     held = {(u["stat"], u.get("entity")) for u in units}
     lost = sorted(x for (s, x), r in one.items() if r.get("needs_unit") and (s, x) in held and (r["needs_unit"], x) not in held)
