@@ -13,7 +13,7 @@ import test_client_score as tcs  # noqa: E402
 from hit4_fixtures import NODES, wear  # noqa: E402
 
 from pob2opt.catalog import ascendancy_rules as R  # noqa: E402
-from pob2opt.combat import ascendancy as A, incoming as I, modifiers  # noqa: E402
+from pob2opt.combat import ascendancy as A, client_rules, defences, incoming as I, modifiers  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 
 RULES = cc.RULES
@@ -325,6 +325,47 @@ def test_inevitable_and_concentration_multiply_the_hit(monkeypatch):
     assert silent.dps == off.dps and silent.coverage == off.coverage < on.coverage  # not declared, not read
     off, on = (scored(monkeypatch, {A.INEVITABLE: -50}, on=x) for x in (False, True))
     assert on.dps > off.dps
+
+
+def test_a_focus_effect_adds_to_the_increases_of_energy_shield(monkeypatch):
+    # Focus of 92 Energy Shield, 200% increased Energy Shield, 50% effect: 92 x (1 + 2 + 0.5)
+    p = plan(monkeypatch, {A.FOCUS: 50}, items=({"slot": "Weapon 2", "base_id": "f", "mods": []},))
+    monkeypatch.setattr(p, "_is_focus", lambda: True)
+    assert p.slot("EnergyShield", "Weapon 2", 92) == 92
+    sums = {("EnergyShield", "INC"): 200}
+    assert defences._pool(sums, ("EnergyShield",), 0, 0, 0, (92,), added=p.focus_shield()) == 322
+
+
+def test_the_evade_cap_beside_doubled_armour_applies_once_with_the_opt_in():
+    def got():
+        return modifiers.Collected([{"source": "passive:1", "stat": s, "name": s, "kind": "FLAG", "value": 1, "requires": ()}
+                                    for s in (client_rules.EVADE_50, client_rules.DOUBLE_ARMOUR)], {})
+    assert client_rules.rolls(got(), frozenset(), frozenset())[0] == {}
+    g = got()
+    assert client_rules.rolls(g, frozenset(), frozenset(), doubled_armour_read=True)[0] == {"evade_cap": 50}
+    assert client_rules.EVADE_50 not in A._KNOWN and [x["name"] for x in g.rows] == [client_rules.DOUBLE_ARMOUR]
+
+
+def test_the_assumptions_are_in_the_score(monkeypatch):
+    got = scored(monkeypatch, {A.JADE: 1, A.JADE_MAX: 10, A.UNLUCKY_DAMAGE: 1}).survival["ascendancy"]
+    assert set(got["assumptions"]) == {"jade", "unlucky_damage"} and got["jade_stacks"] == 10
+    got = scored(monkeypatch, {A.JADE: 1, A.JADE_MAX: 10}, counts={"Jade": 3}).survival["ascendancy"]
+    assert "assumptions" not in got and got["jade_stacks"] == 3
+
+
+@pytest.mark.parametrize("stats", ({A.BYPASS: 90}, {A.MANA_FIRST: 20}, {A.BYPASS: 90, A.MANA_FIRST: 20}))
+def test_with_the_damage_over_time_opt_in_no_pool_counts_twice(monkeypatch, stats):
+    """The hits-to-die count reads the order of the pools; the timeline of #392 runs on the real pools and reads the stats itself."""
+    import test_dot_taken as td
+    source, b = td.m.Scenario(sources=(td.m.Source("caustic_ground", 100),)), td.build(nodes=(19, 21, 60))
+    sc = td.scorer(monkeypatch, nodes=(*td.NODES, (60, list(stats.items()))))
+    off, plain = sc.score_dot_taken(b, td.bare(), source), sc.score(b, td.bare())
+    sc.ascendancy = SNAP
+    on, alone = sc.score_dot_taken(b, td.bare(), source), sc.score(b, td.bare())
+    assert (on.without_hits, on.survival, on.net) == (off.without_hits, off.survival, off.net)
+    assert on.community.digest == alone.digest and set(alone.survival["ascendancy"]["stats"]) == set(stats)
+    assert all(alone.survival[k] == plain.survival[k] for k in ("life", "energy_shield"))
+    assert alone.survival["ehp"] != plain.survival["ehp"]
 
 
 # ---------------------------------------------------------------- claims and snapshot

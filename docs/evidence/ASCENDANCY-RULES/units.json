@@ -48,10 +48,9 @@
    "graph_id": 4197,
    "group": "ascendancy notable",
    "node": "AscendancyDruid1Notable4",
-   "owner": 373,
-   "reason": "the node grants a skill; its hit, buff or minion is not scored from the node",
+   "reader": "gem level model (opt-in, score_gems)",
    "stat": "<grants a skill>",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 37782,
@@ -75,9 +74,10 @@
    "graph_id": 52374,
    "group": "ascendancy notable",
    "node": "AscendancyDruid1Notable6",
-   "reader": "combat/deployables.py (opt-in deployables model)",
+   "owner": 333,
+   "reason": "the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
    "stat": "number_of_additional_totems_allowed",
-   "status": "modeled"
+   "status": "partial"
   },
   {
    "graph_id": 52374,
@@ -116,19 +116,18 @@
    "graph_id": 62523,
    "group": "ascendancy notable",
    "node": "AscendancyDruid2Notable1",
-   "owner": 378,
-   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "reader": "enemy debuff model (opt-in, score_debuffs); scenario input declared",
    "stat": "enemies_in_presence_have_exposure",
-   "status": "missing"
+   "status": "modeled_declared"
   },
   {
    "graph_id": 62523,
    "group": "ascendancy notable",
    "node": "AscendancyDruid2Notable1",
    "owner": 376,
-   "reason": "damage gained as extra, converted, or ignoring resistance",
+   "reason": "the client does not compute which element is picked; a third of the percent to each is a model choice",
    "stat": "non_skill_base_all_damage_%_to_gain_as_random_element",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 28745,
@@ -151,25 +150,28 @@
    "graph_id": 58646,
    "group": "ascendancy notable",
    "node": "AscendancyDruid2Notable4",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "owner": 381,
+   "reason": "read for hits; the damage over time it also names is not read with them",
    "stat": "ascendancy_druid_shaman_elemental_damage_taken_+%_final_per_matching_adaptation",
-   "status": "modeled"
+   "status": "partial"
   },
   {
    "graph_id": 58646,
    "group": "ascendancy notable",
    "node": "AscendancyDruid2Notable4",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "owner": 381,
+   "reason": "read for hits; the damage over time it also names is not read with them",
    "stat": "ascendancy_shaman_reactive_growth_elemental_damage_taken_+%_final",
-   "status": "modeled"
+   "status": "partial"
   },
   {
    "graph_id": 58646,
    "group": "ascendancy notable",
    "node": "AscendancyDruid2Notable4",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "owner": 381,
+   "reason": "read for hits; the damage over time it also names is not read with them",
    "stat": "base_max_adaptations",
-   "status": "modeled"
+   "status": "partial"
   },
   {
    "graph_id": 58646,
@@ -184,23 +186,25 @@
    "graph_id": 61983,
    "group": "ascendancy notable",
    "node": "AscendancyDruid2Notable5",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "owner": 381,
+   "reason": "read for hits; the damage over time it also names is not read with them",
    "stat": "adaptation_duration_ms",
-   "status": "modeled"
+   "status": "partial"
   },
   {
    "graph_id": 61983,
    "group": "ascendancy notable",
    "node": "AscendancyDruid2Notable5",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "owner": 381,
+   "reason": "read for hits; the damage over time it also names is not read with them",
    "stat": "double_adaptation_effect",
-   "status": "modeled"
+   "status": "partial"
   },
   {
    "graph_id": 61983,
    "group": "ascendancy notable",
    "node": "AscendancyDruid2Notable5",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "reader": "combat/defence_taken.py, combat/incoming.py (opt-in defence stats, survival)",
    "stat": "physical_hit_and_dot_damage_%_taken_as_cold",
    "status": "modeled"
   },
@@ -208,7 +212,7 @@
    "graph_id": 61983,
    "group": "ascendancy notable",
    "node": "AscendancyDruid2Notable5",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "reader": "combat/defence_taken.py, combat/incoming.py (opt-in defence stats, survival)",
    "stat": "physical_hit_and_dot_damage_%_taken_as_fire",
    "status": "modeled"
   },
@@ -216,7 +220,7 @@
    "graph_id": 61983,
    "group": "ascendancy notable",
    "node": "AscendancyDruid2Notable5",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "reader": "combat/defence_taken.py, combat/incoming.py (opt-in defence stats, survival)",
    "stat": "physical_hit_and_dot_damage_%_taken_as_lightning",
    "status": "modeled"
   },
@@ -225,36 +229,35 @@
    "group": "ascendancy notable",
    "node": "AscendancyDruid2Notable6",
    "owner": 375,
-   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "reason": "a lower bound: counted against the inherent loss only, not while the loss is paused",
    "stat": "base_rage_regeneration_rate_per_minute_%",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 35762,
    "group": "ascendancy notable",
    "node": "AscendancyDruid2Notable6",
    "owner": 375,
-   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "reason": "conditional increases of the Mana regeneration rate are left out",
    "stat": "mana_regeneration_rate_modifiers_apply_to_rage_regeneration",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 35762,
    "group": "ascendancy notable",
    "node": "AscendancyDruid2Notable6",
    "owner": 381,
-   "reason": "Rage maximum and cost; no Rage timeline",
+   "reason": "read in the Rage count; the damage is not reduced when Rage does not pay for every use",
    "stat": "natures_sustenance_added_rage_cost",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 35762,
    "group": "ascendancy notable",
    "node": "AscendancyDruid2Notable6",
-   "owner": 381,
-   "reason": "Rage maximum and cost; no Rage timeline",
+   "reader": "combat/rage.py (opt-in Rage model, score_uptime)",
    "stat": "natures_sustenance_additional_maximum_rage",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 35762,
@@ -276,9 +279,10 @@
    "graph_id": 42253,
    "group": "ascendancy notable",
    "node": "AscendancyDruid2Notable8",
-   "reader": "Bonded lines of socketed augments (opt-in, combat.modifiers.collect)",
+   "owner": 381,
+   "reason": "needs the opt-in socketables",
    "stat": "ascendancy_shaman_gain_additional_socketable_mods",
-   "status": "modeled"
+   "status": "partial"
   },
   {
    "graph_id": 65349,
@@ -321,9 +325,9 @@
    "group": "ascendancy notable",
    "node": "AscendancyDuelist1Style1Choice1Notable2",
    "owner": 375,
-   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "reason": "read as a number, at a rate the scenario declares: kill",
    "stat": "gain_X_glory_when_an_enemy_is_killed",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 32805,
@@ -356,18 +360,17 @@
    "group": "ascendancy notable",
    "node": "AscendancyDuelist1Style1Choice1Notable3",
    "owner": 370,
-   "reason": "movement while using skills",
+   "reason": "changes the score only when the scenario declares a distance to cover during the fight and the skill can be used while moving",
    "stat": "deadeye_movement_speed_penalty_+%_final_while_performing_action",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 49122,
    "group": "ascendancy notable",
    "node": "AscendancyDuelist1Style1Choice1Notable3",
-   "owner": 315,
-   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "reader": "damage over time rules (opt-in, score_dot)",
    "stat": "master_at_arms_ignite_duration_+%_final",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 18378,
@@ -382,10 +385,9 @@
    "graph_id": 18378,
    "group": "ascendancy notable",
    "node": "AscendancyDuelist1Style1Choice2Notable2",
-   "owner": 315,
-   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "reader": "damage over time rules (opt-in, score_dot)",
    "stat": "number_of_additional_poison_stacks",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 18378,
@@ -400,10 +402,9 @@
    "graph_id": 18262,
    "group": "ascendancy notable",
    "node": "AscendancyDuelist1Style1Choice2Notable3",
-   "owner": 372,
-   "reason": "block, parry, guard, a barrier, or a shade that takes damage first",
+   "reader": "combat/block.py (opt-in ClientScorer.score_block)",
    "stat": "additional_block_%",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 18262,
@@ -579,9 +580,9 @@
    "group": "ascendancy notable",
    "node": "AscendancyDuelist1Style3Choice1Notable2_",
    "owner": 375,
-   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "reason": "read for the Darkness Ambushing attacks expend; missing: the other skills that spend Darkness (Cloak of Darkness, Nightmare)",
    "stat": "maximum_darkness",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 46444,
@@ -605,10 +606,9 @@
    "graph_id": 46444,
    "group": "ascendancy notable",
    "node": "AscendancyDuelist1Style3Choice2Notable2",
-   "owner": 372,
-   "reason": "block, parry, guard, a barrier, or a shade that takes damage first",
+   "reader": "combat/block.py (opt-in ClientScorer.score_block)",
    "stat": "parry_duration_ms_+",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 13437,
@@ -676,10 +676,9 @@
    "graph_id": 50042,
    "group": "ascendancy notable",
    "node": "AscendancyDuelist1ThreeWeaponSetsNode_",
-   "owner": 352,
-   "reason": "attribute requirements or which items may be worn",
+   "reader": "item properties (opt-in, catalog.item_properties)",
    "stat": "global_weapon_attribute_requirements_+%",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 52006,
@@ -749,9 +748,9 @@
    "group": "ascendancy notable",
    "node": "AscendancyDuelist2Notable9",
    "owner": 375,
-   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "reason": "read for the Glory skills whose own hit is scored; missing: Skyfall, Spear of Solaris, Starborn Onslaught, Mounted Charge and Nightmare (refused by the hit model), what the banners do (score_banner), and what Eclipse, Ancestral Cry, Apocalypse, Archon of Chayula, Shock and Awe and Walking Calamity do",
    "stat": "skill_glory_gain_per_2_seconds",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 9294,
@@ -870,10 +869,9 @@
    "graph_id": 47312,
    "group": "ascendancy notable",
    "node": "AscendancyHuntress1Notable7",
-   "owner": 332,
-   "reason": "a rule of flasks and charms",
+   "reader": "recovery model (combat/sustain.py, opt-in ClientScorer(sustain=))",
    "stat": "life_mana_flasks_restore_mana_life",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 63254,
@@ -1067,9 +1065,9 @@
    "group": "ascendancy notable",
    "node": "AscendancyHuntress2Notable8",
    "owner": 330,
-   "reason": "a rule of minions, companions or allies",
+   "reason": "scored for 7 of 18 minion kinds (5 have no known monster, 6 no weapon attack the score reads); the scenario declares the state, the count, the command or the shades it depends on",
    "stat": "companion_damage_+%_per_socketed_idol",
-   "status": "conditional"
+   "status": "partial"
   },
   {
    "graph_id": 56489,
@@ -1162,10 +1160,9 @@
    "graph_id": 4891,
    "group": "ascendancy notable",
    "node": "AscendancyHuntress3Notable3_",
-   "owner": 332,
-   "reason": "a rule of flasks and charms",
+   "reader": "recovery model (combat/sustain.py, opt-in ClientScorer(sustain=))",
    "stat": "primalist_charm_charges_gained_+%_final",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 18280,
@@ -1180,10 +1177,9 @@
    "graph_id": 62804,
    "group": "ascendancy notable",
    "node": "AscendancyHuntress3Notable5",
-   "owner": 315,
-   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "reader": "ailment model (opt-in, score_ailments)",
    "stat": "elemental_damage_can_inflict_bleeding",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 62804,
@@ -1278,36 +1274,35 @@
    "group": "ascendancy notable",
    "node": "AscendancyMercenary1Notable3",
    "owner": 375,
-   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "reason": "read for how often a banner can be placed (glory_rate), not in a dps: missing until the banner score calls it",
    "stat": "banners_gain_X_glory_per_second",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 10371,
    "group": "ascendancy notable",
    "node": "AscendancyMercenary1Notable3",
    "owner": 375,
-   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "reason": "read for the Glory skills whose own hit is scored; missing: Skyfall, Spear of Solaris, Starborn Onslaught, Mounted Charge and Nightmare (refused by the hit model), what the banners do (score_banner), and what Eclipse, Ancestral Cry, Apocalypse, Archon of Chayula, Shock and Awe and Walking Calamity do",
    "stat": "skills_maximum_glory_is_double_required_glory",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 44746,
    "group": "ascendancy notable",
    "node": "AscendancyMercenary1Notable4_",
-   "owner": 378,
-   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "reader": "crowd control rules (opt-in, score_stun)",
    "stat": "ascendancy_tactician_suppressing_fire_hit_damage_immobilisation_multiplier_+%_final",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 54838,
    "group": "ascendancy notable",
    "node": "AscendancyMercenary1Notable5",
    "owner": 378,
-   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "reason": "scored for 37 of 93 Projectile skills",
    "stat": "all_projectile_damage_can_pin",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 54838,
@@ -1322,10 +1317,9 @@
    "graph_id": 44371,
    "group": "ascendancy notable",
    "node": "AscendancyMercenary1Notable6",
-   "owner": 316,
-   "reason": "thorns, or deflection that only the opt-in defence stats read",
+   "reader": "combat/block.py (opt-in ClientScorer.score_block)",
    "stat": "base_deflection_rating_%_of_armour",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 44371,
@@ -1356,9 +1350,10 @@
    "graph_id": 32637,
    "group": "ascendancy notable",
    "node": "AscendancyMercenary1Notable7",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "owner": 381,
+   "reason": "read from an item; the passive that also doubles armour keeps it unread, since its other side is not read",
    "stat": "maximum_chance_to_evade_is_50%",
-   "status": "modeled"
+   "status": "partial"
   },
   {
    "graph_id": 32637,
@@ -1373,9 +1368,9 @@
    "group": "ascendancy notable",
    "node": "AscendancyMercenary1Notable8",
    "owner": 333,
-   "reason": "a rule of totems and other deployed skills",
+   "reason": "the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
    "stat": "ascendency_tactician_totem_skill_speed_+%_final",
-   "status": "conditional"
+   "status": "partial"
   },
   {
    "graph_id": 37523,
@@ -1390,9 +1385,10 @@
    "graph_id": 37523,
    "group": "ascendancy notable",
    "node": "AscendancyMercenary1Notable8",
-   "reader": "combat/deployables.py (opt-in deployables model)",
+   "owner": 333,
+   "reason": "the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
    "stat": "number_of_additional_totems_allowed",
-   "status": "modeled"
+   "status": "partial"
   },
   {
    "graph_id": 37523,
@@ -1416,10 +1412,9 @@
    "graph_id": 61973,
    "group": "ascendancy notable",
    "node": "AscendancyMercenary2Notable1",
-   "owner": 381,
-   "reason": "a kill threshold; the scorer has no time to kill",
+   "reader": "crowd control rules (opt-in, score_stun)",
    "stat": "kill_enemy_on_hit_if_under_10%_life",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 17646,
@@ -1436,7 +1431,7 @@
    "node": "AscendancyMercenary2Notable3_",
    "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
    "stat": "%_maximum_life_as_focus",
-   "status": "modeled"
+   "status": "modeled_declared"
   },
   {
    "graph_id": 3704,
@@ -1444,7 +1439,7 @@
    "node": "AscendancyMercenary2Notable3_",
    "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
    "stat": "drain_focus_%_of_damage_dealt_on_hit",
-   "status": "modeled"
+   "status": "modeled_declared"
   },
   {
    "graph_id": 3704,
@@ -1470,7 +1465,7 @@
    "node": "AscendancyMercenary2Notable4",
    "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
    "stat": "witchhunter_up_to_damage_+%_final_against_targets_with_missing_focus",
-   "status": "modeled"
+   "status": "modeled_declared"
   },
   {
    "graph_id": 38601,
@@ -1556,9 +1551,9 @@
    "group": "ascendancy notable",
    "node": "AscendancyMercenary3Notable4",
    "owner": 373,
-   "reason": "gem quality or levels, or a thrown weapon skill",
+   "reason": "the quality is resolved; the score reads the quality stat of 9 scored gems (of 528 quality stats)",
    "stat": "ascendancy_gemling_enable_thaumaturgy_quality_stats",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 58591,
@@ -1572,7 +1567,7 @@
    "graph_id": 58591,
    "group": "ascendancy notable",
    "node": "AscendancyMercenary3Notable5__",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "reader": "combat/client_rules.py (client functions)",
    "stat": "gemling_double_basic_attribute_bonuses",
    "status": "modeled"
   },
@@ -1589,7 +1584,7 @@
    "graph_id": 57819,
    "group": "ascendancy notable",
    "node": "AscendancyMercenary3Notable7",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "reader": "equipment counts (combat/equipment_counts.py, opt-in item properties)",
    "stat": "skills_gain_critical_strike_chance_+%_per_sockted_or_adjacent_blue_support_gem",
    "status": "modeled"
   },
@@ -1597,7 +1592,7 @@
    "graph_id": 57819,
    "group": "ascendancy notable",
    "node": "AscendancyMercenary3Notable7",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "reader": "equipment counts (combat/equipment_counts.py, opt-in item properties)",
    "stat": "skills_gain_damage_+%_per_sockted_or_adjacent_red_support_gem",
    "status": "modeled"
   },
@@ -1605,7 +1600,7 @@
    "graph_id": 57819,
    "group": "ascendancy notable",
    "node": "AscendancyMercenary3Notable7",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "reader": "equipment counts (combat/equipment_counts.py, opt-in item properties)",
    "stat": "skills_gain_skill_speed_+%_per_sockted_or_adjacent_green_support_gem",
    "status": "modeled"
   },
@@ -1647,27 +1642,27 @@
    "group": "ascendancy notable",
    "node": "AscendancyMonk1Notable1_",
    "owner": 375,
-   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "reason": "read for the finishers and Tempest Bell; missing: Mantra of Destruction, which spends Combo for a buff",
    "stat": "additional_combo_gain_on_hit",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 61586,
    "group": "ascendancy notable",
    "node": "AscendancyMonk1Notable2",
    "owner": 375,
-   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "reason": "a flag: it lets an attack that is not a Strike build Combo and holds no number",
    "stat": "can_gain_combo_from_any_attack_hit",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 61586,
    "group": "ascendancy notable",
    "node": "AscendancyMonk1Notable2",
    "owner": 375,
-   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "reason": "a flag: it only matters for a spender the scenario puts in the other weapon set",
    "stat": "share_combo_across_weapon_sets_and_weapon_types",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 19370,
@@ -1838,10 +1833,9 @@
    "graph_id": 7621,
    "group": "ascendancy notable",
    "node": "AscendancyMonk2Notable3",
-   "owner": 376,
-   "reason": "damage gained as extra, converted, or ignoring resistance",
+   "reader": "combat/damage_matrix.py (opt-in damage conversion and penetration model)",
    "stat": "non_skill_base_all_damage_%_to_gain_as_lightning",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 23587,
@@ -1856,10 +1850,9 @@
    "graph_id": 23587,
    "group": "ascendancy notable",
    "node": "AscendancyMonk2Notable4",
-   "owner": 376,
-   "reason": "damage gained as extra, converted, or ignoring resistance",
+   "reader": "combat/damage_matrix.py (opt-in damage conversion and penetration model)",
    "stat": "non_skill_base_all_damage_%_to_gain_as_cold",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 64031,
@@ -1883,10 +1876,9 @@
    "graph_id": 63713,
    "group": "ascendancy notable",
    "node": "AscendancyMonk2Notable6",
-   "owner": 376,
-   "reason": "damage gained as extra, converted, or ignoring resistance",
+   "reader": "combat/damage_matrix.py (opt-in damage conversion and penetration model)",
    "stat": "critical_strikes_ignore_positive_elemental_resistances",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 52448,
@@ -1954,9 +1946,9 @@
    "group": "ascendancy notable",
    "node": "AscendancyMonk3Notable3_",
    "owner": 354,
-   "reason": "leech, regeneration, recharge or recovery",
+   "reason": "read only for a skill of one kind (attack or spell)",
    "stat": "leech_also_recovers_based_on_chaos_damage_as_well",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 59759,
@@ -1978,7 +1970,7 @@
    "graph_id": 59759,
    "group": "ascendancy notable",
    "node": "AscendancyMonk3Notable4",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "reader": "combat/defence_taken.py, combat/incoming.py (opt-in defence stats, survival)",
    "stat": "physical_hit_and_dot_damage_%_taken_as_chaos",
    "status": "modeled"
   },
@@ -2139,9 +2131,9 @@
    "group": "ascendancy notable",
    "node": "AscendancyRanger3Notable1_",
    "owner": 370,
-   "reason": "movement while using skills",
+   "reason": "changes the score only when the scenario declares a distance to cover during the fight and the skill can be used while moving",
    "stat": "deadeye_movement_speed_penalty_+%_final_while_performing_action",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 24868,
@@ -2156,19 +2148,17 @@
    "graph_id": 29074,
    "group": "ascendancy notable",
    "node": "AscendancyRanger3Notable4",
-   "owner": 315,
-   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "reader": "damage over time rules (opt-in, score_dot)",
    "stat": "double_number_of_poison_you_can_inflict",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 29074,
    "group": "ascendancy notable",
    "node": "AscendancyRanger3Notable4",
-   "owner": 315,
-   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "reader": "damage over time rules (opt-in, score_dot)",
    "stat": "pathfinder_poison_duration_+%_final",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 40,
@@ -2226,19 +2216,17 @@
    "graph_id": 22050,
    "group": "ascendancy notable",
    "node": "AscendancyShadow1Notable3",
-   "owner": 315,
-   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "reader": "damage over time rules (opt-in, score_dot)",
    "stat": "cannot_poison_enemies_poisoned_by_non_necrotic_poison",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 22050,
    "group": "ascendancy notable",
    "node": "AscendancyShadow1Notable3",
-   "owner": 315,
-   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "reader": "damage over time rules (opt-in, score_dot)",
    "stat": "faster_poison_%",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 22050,
@@ -2290,9 +2278,9 @@
    "group": "ascendancy notable",
    "node": "AscendancyShadow1Notable8",
    "owner": 375,
-   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "reason": "read for the Darkness Ambushing attacks expend; missing: the other skills that spend Darkness (Cloak of Darkness, Nightmare)",
    "stat": "base_darkness_regeneration_per_minute",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 63282,
@@ -2414,9 +2402,10 @@
    "graph_id": 58418,
    "group": "ascendancy notable",
    "node": "AscendancyShadow2Notable6",
-   "reader": "timing model (opt-in, score_timing)",
+   "owner": 353,
+   "reason": "scored for 152 of 696 skills that are not instant",
    "stat": "added_cooldown_count_if_not_instant",
-   "status": "modeled"
+   "status": "partial"
   },
   {
    "graph_id": 58418,
@@ -2476,9 +2465,9 @@
    "group": "ascendancy notable",
    "node": "AscendancySorceress1Notable10",
    "owner": 375,
-   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "reason": "read for the skills that consume Infusions and are scored; missing: Comet, Spark, Ball Lightning, Frost Wall, Frost Darts, Ember Fusillade, Incinerate and Skyfall (refused by the hit model)",
    "stat": "chance_%_for_extra_infusion_on_infused_remnant_pickup",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 39204,
@@ -2493,7 +2482,7 @@
    "graph_id": 39204,
    "group": "ascendancy notable",
    "node": "AscendancySorceress1Notable2",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "reader": "recovery model (combat/sustain.py, opt-in ClientScorer(sustain=))",
    "stat": "base_damage_removed_from_mana_before_life_%",
    "status": "modeled"
   },
@@ -2520,9 +2509,9 @@
    "group": "ascendancy notable",
    "node": "AscendancySorceress1Notable4",
    "owner": 361,
-   "reason": "projectiles, aftershocks, splash, repeats or skill limits",
+   "reason": "read for the limit of totems and traps, not for the other skills with a limit",
    "stat": "elemental_skill_limit_+",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 2857,
@@ -2599,9 +2588,9 @@
    "group": "ascendancy notable",
    "node": "AscendancySorceress1Notable9",
    "owner": 375,
-   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "reason": "read for the Remnants that give Infusions only (Life, Mana and Ward Remnants are not modelled here)",
    "stat": "remnants_you_create_reappear_X_ms_after_being_collected",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 26638,
@@ -2634,9 +2623,10 @@
    "graph_id": 28153,
    "group": "ascendancy notable",
    "node": "AscendancySorceress2Notable4",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "owner": 381,
+   "reason": "read for hits; the damage over time it also names is not read with them",
    "stat": "chronomancer_damage_taken_+%_final",
-   "status": "modeled"
+   "status": "partial"
   },
   {
    "graph_id": 28153,
@@ -2810,7 +2800,7 @@
    "graph_id": 2810,
    "group": "ascendancy notable",
    "node": "AscendancySorceress3Notable3",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "reader": "recovery model (combat/sustain.py, opt-in ClientScorer(sustain=))",
    "stat": "elemental_damage_removed_from_mana_before_life_%",
    "status": "modeled"
   },
@@ -2956,19 +2946,17 @@
    "graph_id": 58704,
    "group": "ascendancy notable",
    "node": "AscendancyWarrior2Notable1",
-   "owner": 378,
-   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "reader": "enemy debuff model (opt-in, score_debuffs)",
    "stat": "armour_break_damage_%_dealt_as_armour_break",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 36659,
    "group": "ascendancy notable",
    "node": "AscendancyWarrior2Notable2",
-   "owner": 378,
-   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "reader": "enemy debuff model (opt-in, score_debuffs)",
    "stat": "fully_broken_armour_and_sundered_armour_you_inflict_applies_to_all_damage",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 36659,
@@ -2994,7 +2982,7 @@
    "node": "AscendancyWarrior2Notable3",
    "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
    "stat": "additional_physical_damage_reduction_%_per_jade",
-   "status": "modeled"
+   "status": "modeled_declared"
   },
   {
    "graph_id": 6127,
@@ -3011,7 +2999,7 @@
    "node": "AscendancyWarrior2Notable3",
    "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
    "stat": "max_jade_stacks",
-   "status": "modeled"
+   "status": "modeled_declared"
   },
   {
    "graph_id": 47097,
@@ -3044,9 +3032,10 @@
    "graph_id": 39411,
    "group": "ascendancy notable",
    "node": "AscendancyWarrior2Notable6",
-   "reader": "combat/deployables.py (opt-in deployables model)",
+   "owner": 333,
+   "reason": "the totems with a socketed skill are refused: Spell Totem, Mortar Cannon and Ancestral Warrior Totem; so is Izaro's Prototype (its pulse has no hit)",
    "stat": "number_of_additional_totems_allowed",
-   "status": "modeled"
+   "status": "partial"
   },
   {
    "graph_id": 39411,
@@ -3070,28 +3059,25 @@
    "graph_id": 23005,
    "group": "ascendancy notable",
    "node": "AscendancyWarrior2Notable8",
-   "owner": 372,
-   "reason": "block, parry, guard, a barrier, or a shade that takes damage first",
+   "reader": "combat/block.py (opt-in ClientScorer.score_block)",
    "stat": "block_chance_from_equipped_shield_is_%",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 52068,
    "group": "ascendancy notable",
    "node": "AscendancyWarrior2Notable9",
-   "owner": 372,
-   "reason": "block, parry, guard, a barrier, or a shade that takes damage first",
+   "reader": "combat/block.py (opt-in ClientScorer.score_block)",
    "stat": "base_block_%_damage_taken",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 52068,
    "group": "ascendancy notable",
    "node": "AscendancyWarrior2Notable9",
-   "owner": 372,
-   "reason": "block, parry, guard, a barrier, or a shade that takes damage first",
+   "reader": "combat/block.py (opt-in ClientScorer.score_block)",
    "stat": "maximum_block_chance_override",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 22541,
@@ -3166,7 +3152,7 @@
    "graph_id": 61039,
    "group": "ascendancy notable",
    "node": "AscendancyWarrior3Notable6_1",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "reader": "equipment counts (combat/equipment_counts.py, opt-in item properties)",
    "stat": "body_armour_grants_x_base_fire_damage_resistance_%",
    "status": "modeled"
   },
@@ -3214,10 +3200,9 @@
    "graph_id": 25438,
    "group": "ascendancy notable",
    "node": "AscendancyWarrior3Notable6_12_",
-   "owner": 315,
-   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "reader": "combat/dot_taken.py (opt-in damage over time taken, ClientScorer.score_dot_taken)",
    "stat": "body_armour_grants_unaffected_by_damaging_ailments",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 16276,
@@ -3232,9 +3217,9 @@
    "group": "ascendancy notable",
    "node": "AscendancyWarrior3Notable6_2",
    "owner": 375,
-   "reason": "Glory, Combo, Infusion, Remnant, Darkness, Valour or feather resource",
+   "reason": "read for the Glory skills whose own hit is scored; missing: Skyfall, Spear of Solaris, Starborn Onslaught, Mounted Charge and Nightmare (refused by the hit model), what the banners do (score_banner), and what Eclipse, Ancestral Cry, Apocalypse, Archon of Chayula, Shock and Awe and Walking Calamity do",
    "stat": "body_armour_grants_glory_generation_+%",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 20195,
@@ -3265,7 +3250,7 @@
    "graph_id": 49340,
    "group": "ascendancy notable",
    "node": "AscendancyWarrior3Notable6_4_",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "reader": "equipment counts (combat/equipment_counts.py, opt-in item properties)",
    "stat": "body_armour_grants_x_strength_+%",
    "status": "modeled"
   },
@@ -3281,7 +3266,7 @@
    "graph_id": 60913,
    "group": "ascendancy notable",
    "node": "AscendancyWarrior3Notable6_5",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "reader": "equipment counts (combat/equipment_counts.py, opt-in item properties)",
    "stat": "body_armour_grants_x_maximum_life_+%",
    "status": "modeled"
   },
@@ -3420,7 +3405,7 @@
    "graph_id": 18348,
    "group": "ascendancy notable",
    "node": "AscendancyWitch1Notable4",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "reader": "combat/defence_taken.py, combat/incoming.py (opt-in defence stats, survival)",
    "stat": "cold_hit_and_dot_damage_%_taken_as_fire",
    "status": "modeled"
   },
@@ -3428,7 +3413,7 @@
    "graph_id": 18348,
    "group": "ascendancy notable",
    "node": "AscendancyWitch1Notable4",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "reader": "combat/defence_taken.py, combat/incoming.py (opt-in defence stats, survival)",
    "stat": "lightning_hit_and_dot_damage_%_taken_as_fire",
    "status": "modeled"
   },
@@ -3436,7 +3421,7 @@
    "graph_id": 18348,
    "group": "ascendancy notable",
    "node": "AscendancyWitch1Notable4",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "reader": "combat/defence_taken.py, combat/incoming.py (opt-in defence stats, survival)",
    "stat": "physical_hit_and_dot_damage_%_taken_as_fire",
    "status": "modeled"
   },
@@ -3498,10 +3483,9 @@
    "graph_id": 34419,
    "group": "ascendancy notable",
    "node": "AscendancyWitch1Notable9",
-   "owner": 376,
-   "reason": "damage gained as extra, converted, or ignoring resistance",
+   "reader": "combat/damage_matrix.py (opt-in damage conversion and penetration model)",
    "stat": "non_skill_base_all_damage_%_to_gain_as_fire",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 52703,
@@ -3596,9 +3580,10 @@
    "graph_id": 56162,
    "group": "ascendancy notable",
    "node": "AscendancyWitch2Notable7",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "owner": 381,
+   "reason": "read for hits; the damage over time it also names is not read with them",
    "stat": "lose_%_of_life_loss_over_4_seconds_instead",
-   "status": "modeled"
+   "status": "partial"
   },
   {
    "graph_id": 31223,
@@ -3666,9 +3651,9 @@
    "group": "ascendancy notable",
    "node": "AscendancyWitch3Notable3",
    "owner": 330,
-   "reason": "a rule of minions, companions or allies",
+   "reason": "scored for 20 of 53 minion kinds (8 have no known monster, 25 no weapon attack the score reads); the scenario declares the state, the count, the command or the shades it depends on",
    "stat": "allies_in_presence_have_unholy_might_while_you_not_on_low_mana",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 26085,
@@ -3684,9 +3669,9 @@
    "group": "ascendancy notable",
    "node": "AscendancyWitch3Notable3",
    "owner": 354,
-   "reason": "leech, regeneration, recharge or recovery",
+   "reason": "Mana lost changes the survival only when damage is taken from Mana before Life",
    "stat": "mana_degeneration_%_per_minute_not_in_grace",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 2877,
@@ -3701,18 +3686,19 @@
    "graph_id": 33570,
    "group": "ascendancy notable",
    "node": "AscendancyWitch3Notable5",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "owner": 381,
+   "reason": "read for damage over time; the hits it also names are not",
    "stat": "base_all_damage_bypass_energy_shield_%",
-   "status": "modeled"
+   "status": "partial"
   },
   {
    "graph_id": 33570,
    "group": "ascendancy notable",
    "node": "AscendancyWitch3Notable5",
    "owner": 354,
-   "reason": "leech, regeneration, recharge or recovery",
+   "reason": "read; Mana reaches the survival only while damage is taken from Mana first",
    "stat": "no_inherent_mana_regeneration",
-   "status": "missing"
+   "status": "partial"
   },
   {
    "graph_id": 33570,
@@ -3727,9 +3713,10 @@
    "graph_id": 28431,
    "group": "ascendancy notable",
    "node": "AscendancyWitch3Notable6",
-   "reader": "ascendancy rules (opt-in, ClientScorer.ascendancy)",
+   "owner": 381,
+   "reason": "read for hits; the damage over time it also names is not read with them",
    "stat": "your_life_cannot_change_while_you_have_energy_shield",
-   "status": "modeled"
+   "status": "partial"
   },
   {
    "graph_id": 2516,
@@ -3795,10 +3782,9 @@
    "graph_id": 49547,
    "group": "keystone",
    "node": "passive_keystone_alternate_es_recovery",
-   "owner": 354,
-   "reason": "leech, regeneration, recharge or recovery",
+   "reader": "recovery model (combat/sustain.py, opt-in ClientScorer(sustain=))",
    "stat": "keystone_alternate_es_recovery",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 45202,
@@ -3857,10 +3843,9 @@
    "graph_id": 56349,
    "group": "keystone",
    "node": "passive_keystone_chaos_inoculation",
-   "owner": 315,
-   "reason": "no bleed model (the bleed immunity is not read)",
+   "reader": "combat/dot_taken.py (opt-in damage over time taken, ClientScorer.score_dot_taken)",
    "stat": "keystone_chaos_inoculation",
-   "status": "partial"
+   "status": "modeled"
   },
   {
    "graph_id": 33979,
@@ -3875,10 +3860,9 @@
    "graph_id": 9085,
    "group": "keystone",
    "node": "passive_keystone_crimson_dance_",
-   "owner": 315,
-   "reason": "a rule of bleeding, poison, ignite or corrupted blood",
+   "reader": "damage over time rules (opt-in, score_dot)",
    "stat": "keystone_crimson_assault",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 14793,
@@ -3919,10 +3903,9 @@
    "graph_id": 33404,
    "group": "keystone",
    "node": "passive_keystone_eternal_youth",
-   "owner": 354,
-   "reason": "leech, regeneration, recharge or recovery",
+   "reader": "recovery model (combat/sustain.py, opt-in ClientScorer(sustain=))",
    "stat": "keystone_eternal_youth",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 42680,
@@ -3946,7 +3929,7 @@
    "group": "keystone",
    "node": "passive_keystone_glancing_blows_",
    "owner": 381,
-   "reason": "the unlucky evade is read; the lucky deflect needs the opt-in defence stats",
+   "reason": "both lines are read only with the opt-in defence stats, together",
    "stat": "keystone_glancing_blows",
    "status": "partial"
   },
@@ -3954,10 +3937,9 @@
    "graph_id": 34497,
    "group": "keystone",
    "node": "passive_keystone_heartstopper",
-   "owner": 378,
-   "reason": "a debuff on the enemy: armour break, exposure, impale, pin, weakness, blind",
+   "reader": "combat/dot_taken.py (opt-in damage over time taken, ClientScorer.score_dot_taken)",
    "stat": "keystone_heartstopper",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 64601,
@@ -4015,10 +3997,9 @@
    "graph_id": 25100,
    "group": "keystone",
    "node": "passive_keystone_oasis",
-   "owner": 354,
-   "reason": "leech, regeneration, recharge or recovery",
+   "reader": "recovery model (combat/sustain.py, opt-in ClientScorer(sustain=))",
    "stat": "keystone_oasis",
-   "status": "missing"
+   "status": "modeled"
   },
   {
    "graph_id": 55048,
@@ -4112,10 +4093,9 @@
    "graph_id": 52,
    "group": "keystone",
    "node": "passive_keystone_zealots_oath",
-   "owner": 354,
-   "reason": "leech, regeneration, recharge or recovery",
+   "reader": "recovery model (combat/sustain.py, opt-in ClientScorer(sustain=))",
    "stat": "keystone_zealots_oath",
-   "status": "missing"
+   "status": "modeled"
   }
  ]
 }

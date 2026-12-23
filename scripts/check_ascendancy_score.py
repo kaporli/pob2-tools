@@ -5,7 +5,7 @@
 Every node that holds a stat of `combat.ascendancy.VOCAB` is allocated on synthetic level 90 builds (an attack, a spell with a focus, a
 Storm spell) in Normal armour with resistances near the cap, against a level 82 enemy and a weak, slow one that both hit with every damage
 type. First one node at a time, then, for the stats still without effect, with every such node of its ascendancy, then on builds of Energy
-Shield or Evasion only with low resistances. Then every item mod, jewel mod and augment line that holds a claimed stat, on Ring 2, in a
+Shield or Evasion only with low resistances. Then every item mod, jewel mod and augment line that holds one of them, on Ring 2, in a
 jewel socket or in a socket of a worn piece. Each stat is hidden from the rules and the build scored again: the difference is what that
 stat alone does. A stat is left alone after its first difference. One that no build changes is printed as DEAD: it must not be claimed as
 modeled. The builds are made from the client tables, not from a character.
@@ -85,7 +85,7 @@ def builds(sc, snap, enemy):
 
     def cores(build, core):
         return replace(build, items=tuple({**it, "soul_cores": [core]} if it["slot"] == "Helmet" else it for it in build.items))
-    counts = {"Red Support Gem Socketed": 9, "Green Support Gem Socketed": 9, "Blue Support Gem Socketed": 9}
+    counts = {"Red Support Gem Socketed": 9, "Green Support Gem Socketed": 9, "Blue Support Gem Socketed": 9, A.HITS_TO_KILL: 4}
     common = dict(level=90, rewards="all", enemy_level=82, distance=8, counts=counts, resistance_penalty=0, conditions=frozenset({"while on Low Life"}))
     plain = {**common, "conditions": frozenset()}
     focus = {"slot": "Weapon 2", "base_id": base_of(sc, "Focus", ("energy_shield",)), "mods": [mod_of(sc, "base_maximum_mana")]}
@@ -262,7 +262,10 @@ def main(argv=None):
     # small hits, for the small share that bypasses Energy Shield: the pool is counted in whole hits
     enemies["small"] = cs.profile(enemy_presets.natural(sc.monsters, sc.rules, 5), shares, F(1, 2), crit_chance=5, hit_rate=1, window_s=60.0)
     every = {**made, **single, **more_builds(sc, made, single)}
-    for label, stat, extend in holders(sc, known & claimed):
+    unclaimed = set()  # labels of the mods whose stat is only partial
+    for label, stat, extend in holders(sc, known):
+        if stat not in claimed:
+            unclaimed.add(f"{label} {stat}")
         if extend is None:
             sources[f"{label} {stat}"] = "refused: no jewel the scorer accepts can hold it"
             continue
@@ -280,7 +283,7 @@ def main(argv=None):
         print(("DEAD " if s in dead else "ok   ") + s, alive.get(s, ""))
     for label, got in sorted(sources.items()):
         print("ok   " if got else "DEAD ", label, got or "")
-    bad = [s for s in dead if s in claimed] + [label for label, got in sources.items() if not got]
+    bad = [s for s in dead if s in claimed] + [label for label, got in sources.items() if not got and label not in unclaimed]
     if args.json:
         args.json.write_text(json.dumps({"schema": "ascendancy-score-audit/1", "rule": sc.rule, "snapshot": content_hash(snap), "alive": alive, "dead": dead,
                                          "claimed_without_effect": bad, "mods": sources, "bonded_gate": bonded, "scores": rows}, indent=1, sort_keys=True, default=str) + "\n",

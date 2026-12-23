@@ -7,7 +7,6 @@
   "ascendancy_druid_shaman_elemental_damage_taken_+%_final_per_matching_adaptation": "node 58646 attack strong",
   "ascendancy_shaman_reactive_growth_elemental_damage_taken_+%_final": "node 58646 attack strong",
   "ascendancy_titan_damage_reduction_rating_from_body_armour_+%_final": "node 24807 attack strong",
-  "base_all_damage_bypass_energy_shield_%": "group Witch3 attack weak",
   "base_damage_removed_from_mana_before_life_%": "node 1946 attack strong",
   "base_max_adaptations": "node 58646 attack strong",
   "base_physical_damage_reduction_rating_no_display": "node 110 attack strong",
@@ -41,17 +40,14 @@
   "gain_X_adaptation_matching_type_when_hit_by_elemental_damage": "node 58646 attack strong",
   "gain_additional_crit_chance_from_%_chance_to_hit_over_100": "node 9294 attack strong",
   "gain_tailwind_stack_on_skill_use": "node 30 attack weak",
-  "gemling_double_basic_attribute_bonuses": "node 58591 attack strong",
   "halve_evasion_rating_from_body": "node 63254 spell strong",
   "hit_damage_remove_from_mana_before_life_while_mana_higher_than_life": "node 30904 attack strong",
-  "keystone_glancing_blows": "node 19288 attack strong",
   "keystone_pain_attunement": "node 55048 attack strong",
   "keystone_wildsurge_incantation": "node 49363 storm strong",
   "life_reserved_by_stat_only_for_midnight_bargain_and_infernalist_%": "node 24039 attack strong",
   "lightning_hit_and_dot_damage_%_taken_as_fire": "node 18348 attack strong",
   "lose_%_of_life_loss_over_4_seconds_instead": "node 56162 attack strong",
   "max_jade_stacks": "node 6127 attack strong",
-  "maximum_chance_to_evade_is_50%": "node 32637 evasion weak",
   "maximum_cold_resistance_+1_per_X_corresponding_support": "node 36728 attack strong",
   "maximum_fire_resistance_+1_per_X_corresponding_support": "node 36728 attack strong",
   "maximum_lightning_resistance_+1_per_X_corresponding_support": "node 36728 attack strong",
@@ -94,6 +90,7 @@
  "claimed_without_effect": [],
  "dead": [
   "ascendancy_beidats_gaze_mana_+_per_X_maximum_life",
+  "base_all_damage_bypass_energy_shield_%",
   "buildup_jade_every_x_ms",
   "cannot_use_non_normal_body_armour"
  ],
@@ -129,7 +126,6 @@
   "item mod UniqueDoubleArmourEffect1 double_armour_effect": "attack strong",
   "item mod UniqueEnemyAccuracyDistanceFalloff1 enemy_hits_against_you_have_distance_based_accuracy_falloff": "attack strong",
   "item mod UniqueLoreweaveVigilantView1 enemy_hits_against_you_have_distance_based_accuracy_falloff": "attack strong",
-  "item mod UniqueMaximumEvadeChanceOverride1 maximum_chance_to_evade_is_50%": "attack small",
   "item mod UniqueMaximumPhysicalReductionOverride1 maximum_physical_damage_reduction_is_50%": "attack weak",
   "item mod UniqueMutatedVaalDamageRemovedFromManaBeforeLife base_damage_removed_from_mana_before_life_%": "attack strong",
   "item mod UniquePainAttunement1 keystone_pain_attunement": "attack strong",
@@ -178,18 +174,18 @@
     "on": {
      "coverage": 0.925926,
      "dps": 973.979703,
-     "ehp": 27833.5703075,
-     "time_to_death": 468.474519256
+     "ehp": 28000.3396319,
+     "time_to_death": 471.281459876
     },
     "without_stat": {
      "adaptation_duration_ms": {
       "ehp": [
        30151.5160304,
-       27833.5703075
+       28000.3396319
       ],
       "time_to_death": [
        507.48850475,
-       468.474519256
+       471.281459876
       ]
      }
     }
@@ -205,7 +201,7 @@
     },
     "on": {
      "coverage": 0.826087,
-     "dps": 809.758722,
+     "dps": 755.513706,
      "ehp": 15498.5420847,
      "time_to_death": 13.9433774413
     },
@@ -213,47 +209,19 @@
      "%_maximum_life_as_focus": {
       "dps": [
        536.195961,
-       809.758722
+       755.513706
       ]
      },
      "drain_focus_%_of_damage_dealt_on_hit": {
       "dps": [
        536.195961,
-       809.758722
+       755.513706
       ]
      },
      "witchhunter_up_to_damage_+%_final_against_targets_with_missing_focus": {
       "dps": [
        536.195961,
-       809.758722
-      ]
-     }
-    }
-   }
-  },
-  "group Witch3": {
-   "attack weak": {
-    "off": {
-     "coverage": 0.653846,
-     "dps": 973.979703,
-     "ehp": 25349.0744751,
-     "time_to_death": 426.657282811
-    },
-    "on": {
-     "coverage": 0.769231,
-     "dps": 973.979703,
-     "ehp": 26626.2313416,
-     "time_to_death": 448.15346323
-    },
-    "without_stat": {
-     "base_all_damage_bypass_energy_shield_%": {
-      "ehp": [
-       26464.7220394,
-       26626.2313416
-      ],
-      "time_to_death": [
-       445.4350555,
-       448.15346323
+       755.513706
       ]
      }
     }
@@ -443,34 +411,6 @@
     }
    }
   },
-  "node 19288": {
-   "attack strong": {
-    "off": {
-     "coverage": 0.842105,
-     "dps": 536.195961,
-     "ehp": 15498.5420847,
-     "time_to_death": 13.9433774413
-    },
-    "on": {
-     "coverage": 0.894737,
-     "dps": 536.195961,
-     "ehp": 14750.0936006,
-     "time_to_death": 13.2700302547
-    },
-    "without_stat": {
-     "keystone_glancing_blows": {
-      "ehp": [
-       15498.5420847,
-       14750.0936006
-      ],
-      "time_to_death": [
-       13.9433774413,
-       13.2700302547
-      ]
-     }
-    }
-   }
-  },
   "node 1946": {
    "attack strong": {
     "off": {
@@ -536,7 +476,7 @@
      "time_to_death": 13.9433774413
     },
     "on": {
-     "coverage": 0.9,
+     "coverage": 0.85,
      "dps": 536.195961,
      "ehp": 11810.8425768,
      "time_to_death": 10.625711441
@@ -858,7 +798,7 @@
   "node 32637": {
    "attack strong": {
     "off": {
-     "coverage": 0.727273,
+     "coverage": 0.772727,
      "dps": 536.195961,
      "ehp": 15498.5420847,
      "time_to_death": 13.9433774413
@@ -898,32 +838,6 @@
       "time_to_death": [
        16.8907199299,
        15.7729516992
-      ]
-     }
-    }
-   },
-   "evasion weak": {
-    "off": {
-     "coverage": 0.705882,
-     "dps": 305.2,
-     "ehp": 14856.7413317,
-     "time_to_death": 250.057922006
-    },
-    "on": {
-     "coverage": 0.941176,
-     "dps": 305.2,
-     "ehp": 16954.336254,
-     "time_to_death": 285.363122236
-    },
-    "without_stat": {
-     "maximum_chance_to_evade_is_50%": {
-      "ehp": [
-       21771.9848832,
-       16954.336254
-      ],
-      "time_to_death": [
-       366.450298641,
-       285.363122236
       ]
      }
     }
@@ -1346,34 +1260,6 @@
       "time_to_death": [
        9.35795430695,
        10.5622262731
-      ]
-     }
-    }
-   }
-  },
-  "node 58591": {
-   "attack strong": {
-    "off": {
-     "coverage": 0.863636,
-     "dps": 536.195961,
-     "ehp": 15479.5149754,
-     "time_to_death": 13.9262595624
-    },
-    "on": {
-     "coverage": 0.909091,
-     "dps": 536.195961,
-     "ehp": 15565.1369673,
-     "time_to_death": 14.0032900175
-    },
-    "without_stat": {
-     "gemling_double_basic_attribute_bonuses": {
-      "ehp": [
-       15479.5149754,
-       15565.1369673
-      ],
-      "time_to_death": [
-       13.9262595624,
-       14.0032900175
       ]
      }
     }
