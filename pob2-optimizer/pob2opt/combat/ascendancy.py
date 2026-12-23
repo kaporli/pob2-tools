@@ -61,6 +61,7 @@ SMALL = "small_passives_effect_+%"
 JEWELLERY = "equipped_jewellery_effect_of_bonuses_+%"
 FOCUS = "focus_mod_effect_+%"
 PHYLACTERY = "phylactery_jewel_socket_effect_+%"
+PHYLACTERY_OWN = frozenset({"phylactery_can_only_contain_non_unique_jewel", "lich_mana_cost_+%_final_if_you_have_no_energy_shield"})  # of its passive
 SCALERS = (SMALL, JEWELLERY, FOCUS, PHYLACTERY)
 
 ELEMENTAL_EVASION = "elemental_damage_reduction_%_from_evasion_rating"
@@ -159,7 +160,7 @@ def unit_claim(status, reader, reason, mod_id="", stats=()):
     if mod_id.startswith("soulcore:"):
         return "partial", reader, "on an augment it also needs the opt-in socketables"
     if mod_id.startswith(REFUSED_MODS):
-        return "missing", "", "a radius or Conqueror jewel mod: the scorer refuses the jewel"
+        return "missing", "", "a Conqueror jewel mod: the scorer refuses the jewel"
     if any(mine in stats and other in stats for mine, other in SIDED.items()):
         return "missing", "", "its node also has a stat no model reads: one side is not scored alone"
     return status, reader, reason
@@ -736,7 +737,7 @@ class Plan:
 
 
 FALLOFF_FROM_M, FALLOFF_OVER_M, FALLOFF_PCT = 2, 10, -90  # executable constants (docs/specs/ascendancy-rules.md)
-REFUSED_MODS = ("JewelRadius", "Conqueror")
+REFUSED_MODS = ("Conqueror",)
 LOW_LIFE = frozenset({"while on Low Life", "on Low Life"})
 _KNOWN = frozenset(VOCAB)
 
@@ -761,7 +762,8 @@ def scaled_sources(snap, raw, items, armour):
         out.append((total[FOCUS], lambda s: s.startswith("item:Weapon 2:")))
     if total.get(PHYLACTERY):
         nodes = {src.split(":")[1] for src, _ in raw[PHYLACTERY]}
-        out.append((total[PHYLACTERY], lambda s: s.startswith(("jewel:", "item:Jewel ")) and s.replace("item:Jewel ", "jewel:").split(":")[1] in nodes))
+        out.append((total[PHYLACTERY], lambda s: s.startswith(("jewel:", "item:Jewel ")) and s.replace("item:Jewel ", "jewel:").split(":")[1] in nodes
+                    or s in {f"passive:{n}" for n in nodes}))  # `combat.unique_jewels` puts a jewel's stats on its socket's passive
     return out
 
 
@@ -776,5 +778,5 @@ def scaled_raw(snap, rows, items, armour):
     if not scaled:
         return []
     out = [(MARK + src, st, sum(excess(v, pct) for pct, match in scaled if match(src))) for src, st, v in rows
-           if st not in _KNOWN and type(v) is int]
+           if st not in _KNOWN and st not in PHYLACTERY_OWN and type(v) is int]
     return [r for r in out if r[2]]

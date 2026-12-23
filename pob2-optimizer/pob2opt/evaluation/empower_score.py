@@ -12,6 +12,7 @@ from fractions import Fraction
 
 from ..combat import empower as emp, skill_timing_mods as timing_mods
 from ..combat.warcries import EMPOWERED_INC, EMPOWERED_WORDS
+from ..combat.unique_jewels import folded
 from .client_score import Build, EnemyProfile
 
 
@@ -73,6 +74,7 @@ def _check(rule, spec, source, types, scenario):
         raise ValueError(f"{spec.skill}: declare the share of uses made inside it (EmpowerScenario.inside_share)")
 
 
+@folded
 def score_empowered(scorer, snapshot, source: Build, spec: EmpoweringSkill, enemy: EnemyProfile, scenario=EmpowerScenario()) -> EmpowerScore:
     """snapshot: `catalog.empowering`. source: the Build whose skill is Empowered."""
     probe, notes = {}, []
