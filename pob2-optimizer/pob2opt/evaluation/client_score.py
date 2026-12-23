@@ -2353,7 +2353,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     words, so a caller's lexicon conditions match them. The map is rebuilt from the client and must equal the hash; the score
     rule id gains `+support-wording` and the pins list the hash. round3: the round 3 rules (stat lexicon version 2, `combat.round3`); the
     score rule id gains `+round3`.
-    hit_rules (#388): critical hits rolled twice, double damage, the accuracy of an attack at a declared distance and damage that bypasses
+    hit_rules (#388): critical hits rolled twice, double damage, whole minimum and maximum damage, the accuracy of an attack at a declared distance and damage that bypasses
     Energy Shield are read (`combat.client_hits`, `combat.client_pools`); the rule gains "+hit-rules".
     defence_stats (#316, needs round3): damage taken, block, deflection, recoup and the other defence stat rows are read (stat lexicon
     version 4, `combat.defence_taken`); `hashes["constants"]` is then the hash of the client constants /3 snapshot; the rule id gains

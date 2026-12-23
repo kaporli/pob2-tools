@@ -27,6 +27,10 @@ the ones scored here. `consumed` lists the stats the model read in the row; the 
   of Winter and two item skills. Claimed as partial, as are Firestorm's Cold and Lightning Infusions (they swap its stat set).
 * Refused: Comet, Spark, Ball Lightning, Frost Wall, Frost Darts and Ember Fusillade (infused stat set), Incinerate and Skyfall (cost).
 
+The Glory rows moved by at most 0.2% when #401 replaced the duration rounding (up to the next server tick) by the client's own (nearest
+millisecond, 0x272e9a0): a Glory skill's effect ends slightly earlier. With the old rounding put back, the first record returns except
+for one unit in the fourth decimal of one row.
+
 ## exe-stat-index.json
 
 96 stats are read by the model. The index was searched by stat id for each. 23 have no reference: no code of the client loads them by name.

@@ -97,6 +97,22 @@ def test_a_weapon_that_rolls_twice(scorer):
     assert hits.NO_REROLL in [r[1] for r in alone.unapplied]  # nothing to turn off: the row stays unread
 
 
+def test_minimum_and_maximum_are_whole_numbers():
+    unit = 10_000
+    got = hits.whole({"fire": (F(24_999, 10), 14_999), "cold": (15_000, F(25_000)), "chaos": (-20_000, 4_999)})
+    assert got == {"fire": (0, unit), "cold": (2 * unit, 3 * unit), "chaos": (0, 0)}
+    assert all(type(x) is F for r in got.values() for x in r)
+
+
+def test_the_hit_works_on_the_whole_numbers_of_each_type():
+    # 13% more on 15 to 30: 16.95 to 33.9, whole 17 to 34. 5% critical hits for double damage: x 1.05
+    on, off = (score(make(on=x), extra_more=((13, None),)) for x in (True, False))
+    assert off.average_hit == F(1695 + 3390, 200) * F(105, 100) and on.average_hit == F(17 + 34, 2) * F(105, 100)
+    # more damage never lowers the hit
+    steps = [score(make(), extra_more=((n, None),)).average_hit for n in range(0, 12)]
+    assert steps == sorted(steps) and len(set(steps)) > 1
+
+
 def test_double_damage(scorer):
     base = score(scorer).average_hit
     # 1000 Strength and the class's own: 2 x 20%
