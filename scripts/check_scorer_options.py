@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import p09_reference_run as ref  # noqa: E402
 
-from pob2opt.combat import delivery, enemy_presets, flasks, geometry, incoming, leech, movement  # noqa: E402
+from pob2opt.combat import client_pools, delivery, enemy_presets, flasks, geometry, incoming, leech, movement  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
@@ -98,6 +98,14 @@ def travelled(sc, enemy):
     return free.status == slowed.status == "scored" and slowed.dps < free.dps
 
 
+def past_shield(sc, enemy):
+    """A passive that lets damage bypass Energy Shield is read."""
+    nodes = sorted(int(g) for g, n in sc.passives.items() if {client_pools.ALL} <= {s for s, _ in n["stats"]} and client_pools.MANA_FROM_LIFE not in dict(n["stats"]))
+    got = sc.score(build(nodes=(nodes[0],)), enemy)
+    return got.status == "scored" and "+hit-rules" in got.rule and client_pools.ALL not in {u[1] for u in (*got.refused, *got.partial)} and any(
+        a[0] == f"passive:{nodes[0]}" for a in got.applied)
+
+
 def worded(sc, enemy):
     return "+support-wording" in sc.score(build(), enemy).rule
 
@@ -121,6 +129,7 @@ OPTIONS = {
     "links2": ({**ROUND3, "links2": True}, (), None),
     "deployables": ({**V3, "deployables": True}, ("deployables",), None),
     "defence_stats": ({**ROUND3, "defence_stats": True}, (), mitigation),
+    "hit_rules": ({**ROUND3, "hit_rules": True}, (), past_shield),
     **{k: (ROUND3, (k,), None) for k in SNAPSHOTS if k not in ("deployables", "delivery", "skill_geometry", "flasks", "support_effects", "unique_jewels", "movement")},
     "unique_jewels": (ROUND3, ("jewels", "unique_jewels"), None),
     "flasks": (ROUND3, ("flasks",), flask),
@@ -128,7 +137,7 @@ OPTIONS = {
     "delivery": (ROUND3, ("delivery", "skill_geometry"), delivered),
     "support_effects": (ROUND3, ("gems", "ailments", "dot_rules", "elemental", "stun", "leech", "support_effects"), None),
     # everything that can be on together
-    "all": ({**ROUND3, "mana": True, "tree": "on-tree", "links2": True, "defence_stats": True},
+    "all": ({**ROUND3, "mana": True, "tree": "on-tree", "links2": True, "defence_stats": True, "hit_rules": True},
             tuple(k for k in SNAPSHOTS if k != "deployables"), mitigation),
 }
 
