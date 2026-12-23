@@ -758,6 +758,8 @@ def analyse(data, lex_version=2):
     stun_modeled, stun_declared, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
+    from pob2opt.combat import dot_taken  # #392, opt-in (`ClientScorer.score_dot_taken`): damage over time taken by the player
+    claims_dot_taken, claims_dot_taken_skill = dot_taken.claims(), dot_taken.skill_claims()
     claims_conversion = conversion_claims()
     from pob2opt.combat import dot_rules  # #315, opt-in (`ClientScorer.score_dot`): ailments and damage over time
     claims_dot, claims_dot_support = dot_rules.claims(), dot_rules.claims("supports")
@@ -926,6 +928,7 @@ def analyse(data, lex_version=2):
             else:
                 st, rd, why = "missing", "", f"{fam}: the engine has no {'delivery' if kind == 'delivery' else 'effect'} model"
                 ufam = fam
+            st, rd, why = dot_taken.better((st, rd, why), claims_dot_taken_skill.get(stat))
             on_first, whole = dot_skill.get(s["id"], ((), ()))
             if kind in ("hit", "effect") and stat in whole:
                 st, rd, why = dot_rules.better((st, rd, why), dot_rules.skill_claims(s["types"], kind == "hit", on_first).get(stat))
@@ -1075,6 +1078,7 @@ def analyse(data, lex_version=2):
                         st, why = "partial", "the scorer refuses the skills of a spear"
             if m["domain"] in ("item", "jewel"):  # the mods `ClientScorer.raw_stats` reads (no flask, rune or soul core)
                 st, rd, why = dot_rules.better((st, rd, why), claims_dot.get(stat))
+                st, rd, why = dot_taken.better((st, rd, why), claims_dot_taken.get(stat))
             unit("mods", m["id"], group, stat, st, rd, why)
         if m["granted"]:
             units.append({"category": "mods", "entity": m["id"], "group": group, "stat": "<grants a skill>", "status": "missing",
@@ -1091,6 +1095,7 @@ def analyse(data, lex_version=2):
                 if own:
                     st = "modeled"
                 st, rd, why = dot_rules.better((st, own or ("keystone rules" if st != "missing" else ""), k["reason"]), claims_dot.get(stat))
+                st, rd, why = dot_taken.better((st, rd, why), claims_dot_taken.get(stat))
                 units.append({"category": "passives", "entity": n["id"], "group": group, "stat": stat, "status": st,
                               "reader": rd, "reason": why,
                               "family": family_of(stat, k["reason"] + " " + words.get(stat, ""))[0]})
@@ -1109,6 +1114,7 @@ def analyse(data, lex_version=2):
                 (rd, why), st = stun_partial[stat], "partial"
             else:
                 st, rd, why = derived(stat)
+            st, rd, why = dot_taken.better((st, rd, why), claims_dot_taken.get(stat))
             st, rd, why = dot_rules.better((st, rd, why), claims_dot.get(stat))
             unit("passives", n["id"], group, stat, st, rd, why)
         if n["granted_skill"]:
@@ -1124,7 +1130,7 @@ def analyse(data, lex_version=2):
                claims_block, claims_block_partial, claims_block_skill,
                *claims_aura_skill.values(),
                {s for t in (claims_itemprops, claims_sustain, claims_sustain_own) for s, v in t.items() if v[0] in stat_status.READ},
-               *claims_wrath.values()]
+               *claims_wrath.values(), claims_dot_taken, claims_dot_taken_skill]
     stat_status.apply(units, claimed=set().union(*claimed))
     return {"units": units, "entities": entities}
 

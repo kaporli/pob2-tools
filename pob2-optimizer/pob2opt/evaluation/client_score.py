@@ -596,6 +596,11 @@ class ClientScorer:
         from . import deployed_score
         return deployed_score.score_deployed(self, build, enemy, scenario)
 
+    def score_dot_taken(self, build: Build, enemy: EnemyProfile, scenario=None):
+        """The survival of `build` under damage over time, declared or its own (#392, opt-in). See `evaluation.dot_taken_score`."""
+        from . import dot_taken_score
+        return dot_taken_score.score_dot_taken(self, build, enemy, scenario)
+
     def score_block(self, build: Build, enemy: EnemyProfile, scenario=None):
         """The community score with block, deflection, evasion caps, Runic Ward and Parry against a declared kind of enemy hit (#372,
         opt-in, `evaluation.block_score`; scenario: a `combat.block.Scenario`). Needs the block, conditions and stun snapshots."""
@@ -2086,7 +2091,8 @@ class ClientScorer:
                          resist={name: v["capped"] for name, v in d["resistances"].items()}, resistances=d["resistances"],
                          survival=survival,
                          ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes),
-                         pools=pools, enemy_hit=hit, spirit=free_spirit)
+                         pools=pools, enemy_hit=hit, spirit=free_spirit, taken_sums=d["mitigation"]["sums"] if defence else None,
+                         raw_pools=(life_pool, d["EnergyShield"]))
         ranked = cov >= self.threshold
         reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)
         return self._finish(Score(
