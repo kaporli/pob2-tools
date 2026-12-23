@@ -233,7 +233,7 @@ def _used_axis(m, name, skill, duration, ready_s, states, use=None):
                    report={"uptime": uptime, "duration_s": duration, "ready_s": ready_s, "use_s": use})
 
 
-def _skill_axis(m, effect, level):
+def _skill_axis(m, effect, level, defence=()):
     """The `Axis` of one buff skill, or None for the Archon of Chayula, which belongs to the Archon buffs."""
     skill = m.snap["skills"][effect]
     lv = skill["levels"].get(str(level))
@@ -247,7 +247,7 @@ def _skill_axis(m, effect, level):
     m.skill_stats += [(effect, n) for n in names]
     v = [s[n] for n in names]
     if effect in standing.sb.SKILL_READ:
-        return standing.axis(m, effect, skill, lv, v)
+        return standing.axis(m, effect, skill, lv, v, defence)
     if effect == "TrinityPlayer":
         gain, loss, more, delay, decay = v
         steps, counts = hb.trinity_steps(m.ranges, m.hits_per_s, gain, loss, delay, decay, m.snap["rules"]["affinity_maximum"])
@@ -542,7 +542,8 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
         m = _Model(scorer, build, enemy, scenario, community, probe)
         costly = ("ArchmagePlayer", "PyromanticPactPlayer")  # first: they raise the Mana cost the Mana events read
         order = sorted((b for b in built if b.effect != "ArchonOfChayulaPlayer"), key=lambda b: b.effect not in costly)
-        axes = [_skill_axis(m, b.effect, b.level) for b in order]
+        ghost = [b for b in order if b.effect == standing.sb.GHOST]  # last: it reads the Evasion the other buffs give, and moves no damage
+        axes = [_skill_axis(m, b.effect, b.level) for b in order if b not in ghost]
         axes += [_support_axis(m, sid, level) for sid, level in supports if sid in hb.SUPPORT_RULES or sid == hb.SURGE]
         archons, left = _archons(m, built, supports)
         best = dps_of(axes)
@@ -569,6 +570,7 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
             axes, best = [*axes, chosen], best_with
         dps, share, states = best
         defence = [r for a in axes for r in a.defence]
+        axes += [_skill_axis(m, b.effect, b.level, defence) for b in ghost]
         life, shield = (sum((getattr(a, n) for a in axes), Fraction(0)) for n in ("life_per_s", "energy_shield_per_s"))
         with_defence = community
         if defence or life or shield:  # the scorer's own survival timeline takes both, whichever recovery model is loaded

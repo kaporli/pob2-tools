@@ -1,6 +1,7 @@
 """The axes of the skills of `combat.standing_buffs` for `score_held_buffs`, and Withering Presence for `score_dot` (#351, opt-in)."""
 from __future__ import annotations
 
+from dataclasses import replace
 from fractions import Fraction
 
 from ..combat import aura_effects, held_buffs as hb, incoming, standing_buffs as sb
@@ -16,7 +17,7 @@ def near(scorer, build, raw, used=None):
         raise ValueError("Build.distance with a buff of the Presence needs the auras snapshot, which holds the Presence radius")
     tribute = dict(build.spirit_inputs).get("tribute", 0)
     if used is not None:
-        used += [r for r in raw if r[2] and (r[1] in aura_effects.MOD_DECLARED or r[1] == aura_effects.PRESENCE_PER_TRIBUTE and tribute)]
+        used += [r for r in raw if r[2] and (r[1] in aura_effects.MOD_PRESENCE or r[1] == aura_effects.PRESENCE_PER_TRIBUTE and tribute)]
     return sb.in_presence(hb.exact(build.distance), hb.exact(aura_effects.presence(scorer.auras, raw, tribute)["metres"]))
 
 
@@ -40,8 +41,19 @@ def withering(scorer, build, raw):
     return best, read
 
 
-def axis(m, effect, skill, lv, v):
-    """The `Axis` of one skill of `combat.standing_buffs.SKILL_READ`; v: its stats in that order."""
+def armed(m, rows):
+    """(Evasion, pools, enemy hit) of the build with the defence rows of its other held buffs, which Ghost Dance reads."""
+    if not rows:
+        return int(m.community.survival["evasion"]), m.probe["pools"], m.probe["enemy_hit"]
+    seen = {}
+    got = m.scorer._score(replace(m.build, extra_defence_rows=tuple(m.build.extra_defence_rows) + tuple(rows)), m.enemy, seen)
+    if got.status != "scored":
+        raise ValueError("the defences were not scored: " + "; ".join(got.reasons))
+    return int(got.survival["evasion"]), seen["pools"], seen["enemy_hit"]
+
+
+def axis(m, effect, skill, lv, v, defence=()):
+    """The `Axis` of one skill of `combat.standing_buffs.SKILL_READ`; v: its stats in that order; defence: the rows of the other axes."""
     rules, src = m.snap["rules"], f"buff:{effect}"
     if effect in (sb.MALICE, sb.SACRIFICE) and not near(m.scorer, m.build, m.raw, m.consumed):
         return hb.Axis(effect, report={"left_out": OUTSIDE})
@@ -55,12 +67,12 @@ def axis(m, effect, skill, lv, v):
         return hb.Axis(effect, life_per_s=rate * v[1], report={"remnants_per_s": rate, "life": v[1], "life_per_s": rate * v[1]})
     if effect == sb.GHOST:
         every = m.repeat_s(v[0], skill["types"], v[2])
-        ehit = m.probe["enemy_hit"]
-        landing = incoming.taken_per_hit(m.probe["pools"], ehit, rules=m.scorer.rules)
+        evasion, pools, ehit = armed(m, defence)
+        landing = incoming.taken_per_hit(pools, ehit, rules=m.scorer.rules)
         taken = hb.exact(ehit.hit_rate * (1 - landing.evade_chance / 100))
         up = sb.shroud_uptime(every, taken, rules["recently_s"])
-        per_s = int(m.community.survival["evasion"]) * Fraction(m.mag(v[1]), 6000) * up
-        return hb.Axis(effect, energy_shield_per_s=per_s, report={"every_s": every, "uptime": up, "energy_shield_per_s": per_s})
+        per_s = evasion * Fraction(m.mag(v[1]), 6000) * up
+        return hb.Axis(effect, energy_shield_per_s=per_s, report={"every_s": every, "uptime": up, "evasion": evasion, "energy_shield_per_s": per_s})
     if effect == sb.PLATING:
         event, why = m.event("armour_broken")
         lasts = m.lasts(effect, v[0], "scavenged_plating_stack", skill["types"])
@@ -74,6 +86,7 @@ def axis(m, effect, skill, lv, v):
     uptime, share = hb.use_cycle(lasts, Fraction(0), use)
     if not uptime:
         return hb.Axis(effect, optional=True, report={"uptime": uptime, "left_out": "it has no duration"})
-    rate = Fraction(most * v[3], 100)
-    return hb.Axis(effect, [(uptime, [], [])], [], share, True, life_per_s=-life / max(lasts, use), blood_per_s=rate,
-                   report={"uptime": uptime, "duration_s": lasts, "use_s": use, "life_sacrificed": life, "corrupted_blood_per_s": rate})
+    rate, loss = Fraction(most * v[3], 100), -life / max(lasts, use)
+    return hb.Axis(effect, [(uptime, [], [])], [], share, True, life_per_s=loss, blood_per_s=rate,
+                   report={"uptime": uptime, "duration_s": lasts, "use_s": use, "life_sacrificed": life, "life_per_s": loss,
+                           "corrupted_blood_per_s": rate, "not_counted": sb.BLOOD_LIMITS})

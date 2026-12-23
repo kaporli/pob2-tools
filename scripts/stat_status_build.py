@@ -99,7 +99,7 @@ VISUAL_TABLES = ("ItemisedVisualEffect", "SkillArtVariations", "DamageWhenHitEff
 PANEL_TABLES = ("CharacterPanelStats",)
 # the reader functions that were read for each stat that rests on the executable; other loads of the index are not evidence
 READERS = {
-    "base_skill_show_average_damage_instead_of_dps": ("0x275c4c0",),
+    "base_skill_show_average_damage_instead_of_dps": ("0x275c4c0",), "base_deal_no_damage": ("0x2703bc0",),
     "charge_elder_art_variation": ("0x282d780", "0x282da80", "0x282dee0"),
     "frenzy_charge_blood_coated_art_variation": ("0x282da80",), "frenzy_charge_blood_dance_art_variation": ("0x282da80",),
     "power_charge_redflare_conduit_art_variation": ("0x282dee0",),
@@ -190,6 +190,8 @@ GROUPS = [
     ("skill panel flag: its only reader turns it into the choice between the damage of a use and damage per second, and only the skill "
      "panel's damage lines read that choice", ("executable",), "the calculation of the choice; the walk lists what reads it",
      ["base_skill_show_average_damage_instead_of_dps"]),
+    ("no-damage flag: a yes or no without a number. It says that the stat set deals no damage, which the engine honours by giving no hit "
+     "(catalog/no_damage.py)", ("executable",), "the calculation of deal_no_damage, which returns 1 for it", ["base_deal_no_damage"]),
     ("skill panel flag: the character panel table lists it to pick the rows shown", ("table",), "",
      ["quality_hide_display_character_panel"]),
     ("cosmetic line: the text names a look or a glow and nothing else", ("description",), "",

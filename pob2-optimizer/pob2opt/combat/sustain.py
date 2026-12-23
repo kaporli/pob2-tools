@@ -387,9 +387,9 @@ class Plan:
 
 def _take(life, es, mana, guard, damage, shares):
     """One hit on the pools: Guard, Energy Shield, the Mana share, Life, chaos first (as `incoming._reduce`). Returns the pools and
-    {type: damage that left Energy Shield, Mana and Life}."""
+    {type: damage that left Energy Shield, Mana and Life} and the damage no pool could take."""
     from . import incoming
-    reached = {}
+    reached, overkill = {}, 0.0
     for kind in reversed(incoming.TYPES):
         rest = damage.get(kind)
         if not rest:
@@ -418,7 +418,8 @@ def _take(life, es, mana, guard, damage, shares):
                 life -= used
                 rest -= used
         reached[kind] = start - rest
-    return life, es, mana, guard, reached
+        overkill += rest
+    return life, es, mana, guard, reached, overkill
 
 
 def prevented(pools, hit, inc):
@@ -437,7 +438,9 @@ def prevented(pools, hit, inc):
 def survives(pools, hit, rules, window_s, plan):
     """The hits-to-die timeline of `leech.survives` with a `Plan`: same hits, same pools, same recharge rule. Returns {"survives",
     "died_at_s", "life_left", "energy_shield_left", "mana_left", "recouped"}."""
-    from . import incoming
+    from . import incoming, window as win
+    fight = win.of(window_s)
+    window_s = fight.end
     inc = incoming.taken_per_hit(pools, hit, rules=rules)
     taken = {k: v * inc.damage_chance / 100 for k, v in inc.taken.items()}
     taken = {k: v for k, v in taken.items() if v > 0}
@@ -498,16 +501,17 @@ def survives(pools, hit, rules, window_s, plan):
                 else:  # the larger buff stays, refreshed in proportion to the discarded one, not beyond its own duration
                     guard_end = p[0] + min(left + p[3] * new / old, p[3])
                 p[0] += p[1]
-        if t >= window_s:
-            return _end(True, None, life, es, mana, recouped)
+        ended = (life, es, mana)
         if guard_end <= t:
             guard = 0.0
         if plan.missing_life and life < top:
             life += (top - life) * min(plan.missing_life, 1.0)
         before = (life, es)
-        life, es, mana, guard, reached = _take(life, es, mana, guard, taken, shares)
-        if life <= 0:
-            return _end(False, t, 0.0, es, mana, recouped)
+        life, es, mana, guard, reached, overkill = _take(life, es, mana, guard, taken, shares)
+        if life <= 0 and fight.dies(win.death(t, dt, overkill, taken)):
+            return _end(False, end, 0.0, es, mana, recouped)
+        if life <= 0 or t >= window_s:
+            return _end(True, None, *ended, recouped)
         if (life, es) != before:
             ready = last + plan.delay_s
             if not (plan.recharge_holds_s and ready <= t <= ready + plan.recharge_holds_s):

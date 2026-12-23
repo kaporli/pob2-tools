@@ -13,7 +13,9 @@ from pathlib import Path
 DATA = Path(__file__).resolve().parent / "stat_status.json"
 # the downstream walk of each classified stat over the stat index, committed by scripts/stat_status_walk.py
 CLOSURE = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "STAT-CLASSIFICATION" / "closure.json"
-VERDICTS = ("display", "inventory", "crafting", "loot", "art", "sound")
+VERDICTS = ("display", "inventory", "crafting", "loot", "art", "sound", "no hit")
+# Yes or no flags without a number that the engine applies itself. A unit a scoring path claims keeps its status, the rest are not work.
+HONOURED = {"base_deal_no_damage": "catalog/no_damage.py: a stat set with it gets no hit"}
 NO_READER = ("no reference found", "input only")  # stat index statuses with no function that reads the stat
 # Stats looked at and left open because the evidence was too thin. None may be classified without removing it here.
 HELD = {
@@ -132,14 +134,14 @@ def load(path=DATA, closure=CLOSURE):
 
 
 def apply(units, stats=None, claimed=(), closure=None, rules=()):
-    """Give the units of classified stats their status. Raises when a scoring path reads a classified stat, or when a
+    """Give the units of classified stats their status. Raises when a scoring path reads a classified stat (`HONOURED` apart), or when a
     classified stat feeds a stat that a scoring path reads or that is still open."""
     if stats is None:
         stats, closure, rules = load(), read(CLOSURE), load_rules()
     claimed = set(claimed)
     named = {u["stat"] for u in units}
     one = {(r["stat"], x): r for r in rules for x in r["entities"]}
-    bad = sorted({u["stat"] for u in units if u["stat"] in stats and u["status"] in READ} | (set(stats) & claimed))
+    bad = sorted(({u["stat"] for u in units if u["stat"] in stats and u["status"] in READ} | (set(stats) & claimed)) - set(HONOURED))
     bad += sorted({f"{s} ({x})" for s, x in one if s in claimed}
                   | {f"{u['stat']} ({u['entity']})" for u in units
                      if (u["stat"], u.get("entity")) in one and u["status"] in READ})

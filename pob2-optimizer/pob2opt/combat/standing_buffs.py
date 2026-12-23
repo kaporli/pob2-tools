@@ -90,10 +90,15 @@ NEAR = "the enemy stands in the Presence unless Build.distance says otherwise"
 WITHER_READER = f"damage over time rules (opt-in, score_dot): Withered stacks of the aura; {NEAR}"
 
 
+BLOOD_LIMITS = ("doubles the hit damage only, not the Life lost to ailments and damage over time, and the limit of half the enemy's maximum "
+                "Life on the Corrupted Blood it carries is not applied")
+
+
 def skill_claims(reader):
     """{effect id: {stat id: (status, reader, reason)}}."""
     out = {e: {s: ("modeled", reader, "") for s in names} for e, names in SKILL_READ.items()}
-    out.update({e: {s: ("modeled", f"{reader}; {NEAR}", "") for s in SKILL_READ[e]} for e in (MALICE, SACRIFICE)})
+    out.update({e: {s: ("modeled", f"{reader}; {NEAR}", "") for s in SKILL_READ[e]} for e in (MALICE,)})
+    out[SACRIFICE] = {s: ("partial", f"{reader}; {NEAR}", BLOOD_LIMITS) for s in SKILL_READ[SACRIFICE]}
     out[REMNANTS] = {s: ("modeled_declared", f"{reader}; {REMNANTS_DECLARED}; scenario input declared", "") for s in SKILL_READ[REMNANTS]}
     out[PLATING] = {s: ("partial", reader, PLATING_EVENT) for s in SKILL_READ[PLATING]}
     out.update({e: {s: ("modeled", WITHER_READER, "") for s in (DURATION, WITHER_EVERY)} for e in WITHERING})

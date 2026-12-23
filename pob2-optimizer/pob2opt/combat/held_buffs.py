@@ -519,6 +519,8 @@ def partial_claims():
     return {EXPIRE_CATEGORY: (READER, TIMER)}
 
 
+MINION_ONLY = ("undeath",)  # kinds that raise no damage of the player
+MINION_WHY = "scales the declared minion_dps only: neither the dps nor score_minions takes it"
 ARCHON_WIDE = (ARCHON_DURATION, ARCHON_EFFECT, ARCHON_EFFECT_MORE, ARCHON_NO_RECOVERY, EXPIRE_DELAY, ARCHON_CRIT, ARCHON_RESIST)
 GAIN_STAT = re.compile(r"^(?:chance_%_to_)?gain_(?:archon_of_|archon_|)(fire|cold|lightning|elemental|nature|undeath)(?:_archon)?_")
 GAIN_KIND = {"fire": "flame", "cold": "ice"}
@@ -526,28 +528,29 @@ GAIN_KIND = {"fire": "flame", "cold": "ice"}
 
 def archon_kinds(stats):
     """({kind the stat ids can give: whether the score reads every one of its gain stats}). stats: every stat id a mod, passive, skill or
-    support of the client holds. The Archon of Chayula is a skill."""
+    support of the client holds. The Archon of Chayula is a skill. A kind of `MINION_ONLY` does not reach the score."""
     read = {*GAINS, *(s for own in PLAYER_GAINS.values() for s in own)}
     out = {"chayula": True} if SKILL_READ["ArchonOfChayulaPlayer"][0] in stats else {}
     for s in sorted(stats):
         m = GAIN_STAT.match(s)
         if m and "archon" in s:
             kind = GAIN_KIND.get(m[1], m[1])
-            out[kind] = out.get(kind, True) and s in read
+            out[kind] = out.get(kind, True) and s in read and kind not in MINION_ONLY
     return out
 
 
 def declared_claims(stats):
     """({stat id: (reader, reason)} scored with a declared rate, {stat id: (reader, reason)} partial) of the stats of every Archon and of the
-    gain stats whose event the caller states. The stats of every Archon are partial while a kind the build can gain is not read."""
+    gain stats whose event the caller states. The stats of every Archon are partial while a kind the build can gain does not reach the score."""
     kinds = archon_kinds(stats)
     done = sum(kinds.values())
     out = {s: (f"{READER}; {DECLARED}; scenario input declared", "") for s in
-           ("gain_archon_elemental_when_energy_shield_recharge_starts", *(s for own in PLAYER_GAINS.values() for s in own))}
+           ("gain_archon_elemental_when_energy_shield_recharge_starts", *(s for k, own in PLAYER_GAINS.items() if k not in MINION_ONLY for s in own))}
+    short = {s: (READER, MINION_WHY) for k in MINION_ONLY for s in PLAYER_GAINS[k]}
     if done == len(kinds):
-        why = f"{READER}: all {done} Archon kinds the client's stats can give; {DECLARED} for {' and '.join(sorted(PLAYER_GAINS))}; scenario input declared"
-        return {**out, **{s: (why, "") for s in ARCHON_WIDE}}, {}
-    return out, {s: (READER, f"scored for {done} of the {len(kinds)} Archon kinds the client's stats can give") for s in ARCHON_WIDE}
+        why = f"{READER}: all {done} Archon kinds the client's stats can give; {DECLARED} for {' and '.join(sorted(set(PLAYER_GAINS) - set(MINION_ONLY)))}; scenario input declared"
+        return {**out, **{s: (why, "") for s in ARCHON_WIDE}}, short
+    return out, {**short, **{s: (READER, f"scored for {done} of the {len(kinds)} Archon kinds the client's stats can give") for s in ARCHON_WIDE}}
 
 
 def support_claims():

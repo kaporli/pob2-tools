@@ -110,7 +110,7 @@ Method as `docs/specs/client-executable.md`; addresses in `catalog.client_execut
 | A granted recovery stat (`base_life_regeneration_rate_per_minute`, every stat of `catalog.leech.VOCAB`) | `combat.leech` raw stats: regeneration in the survival timeline | `+auras`, `leech=` (else listed "needs the leech model"; the coverage map counts it partial) |
 | `base_total_maximum_energy_shield_+` | Energy Shield after its modifiers | `+auras` |
 | Reserved Life (`Score.spirit["life_reserved_percent"]`) | the hits-to-die pool | `+auras`, `+spirit` |
-| Presence radius | `combat.conditions` presence check in `score_uptime` | `+auras`, a declared `Build.distance`, and a stat with a presence condition (condition keywords snapshot) or a buff of the Presence (`score_held_buffs`, `score_dot`); the coverage map counts the area stats as declared |
+| Presence radius | `combat.conditions` presence check in `score_uptime` | `+auras`, a declared `Build.distance`, and a stat with a presence condition (condition keywords snapshot) or a buff of the Presence (`score_held_buffs`, `score_dot`); partial in the coverage map: `score_debuffs` (`enemy_in_presence`), `score_resources` (`rares_in_presence`) and the allies of `score_minions` take a declared presence and do not read the radius |
 
 ## Server-side or not in the client (searched)
 

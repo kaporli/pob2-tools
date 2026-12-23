@@ -156,6 +156,13 @@
    "feeds": [],
    "read": false
   },
+  "base_deal_no_damage": {
+   "derived": [
+    "deal_no_damage"
+   ],
+   "feeds": [],
+   "read": true
+  },
   "base_pinned_art_variation": {
    "derived": [
     "virtual_pinned_art_variation"

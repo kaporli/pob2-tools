@@ -120,7 +120,7 @@ NOT_READ = {"hex_skill_duration_+%": "the client asks whether the skill is a Hex
             "skill_effect_duration_+%_if_killed_maimed_enemy_recently": "a kill of a Maimed enemy is not modelled",
             "skill_effect_duration_+%_while_affected_by_malevolence": "the state is not modelled",
             "skill_effect_duration_+%_while_dead": "the state is not modelled",
-            "blood_sacrament_duration_ms_+_per_100_life_sacrificed": "the sacrificed Life is not modelled",
+            "blood_sacrament_duration_ms_+_per_100_life_sacrificed": "Blood Sacrifice is no curse; score_held_buffs reads its duration",
             "totemified_skill_effect_duration_+%": "a curse cast by a totem is not modelled",
             "from_stealth_batswarm_duration_+%_final": "use from stealth is not modelled"}
 AURA = "curse_apply_as_aura"

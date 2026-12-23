@@ -390,9 +390,9 @@ def spirit_claims():
 def aura_mod_claims():
     """({stat id: reader}, {stat id: (reader, reason)}) of the mod and passive stats the opt-in aura effects (`combat.aura_effects`,
     ClientScorer auras=, #351) consume: the magnitude of aura rows and the effect of buffs on you (modeled); the Presence radius
-    (modeled_declared: it acts on the enemy's declared distance)."""
+    (partial: some readers of the Presence do not follow it)."""
     from pob2opt.combat import aura_effects
-    return aura_effects.claims(), aura_effects.declared_claims()
+    return aura_effects.claims(), aura_effects.partial_claims()
 
 
 def held_buff_claims():
@@ -808,7 +808,7 @@ def analyse(data, lex_version=2):
     claims_block, claims_block_partial, claims_block_skill = block_claims()
     from pob2opt.combat.block import READER as block_reader
     claims_skill = {**claims_spirit, **claims_elemental_skill, **claims_skill}
-    claims_aura_mod, claims_aura_declared = aura_mod_claims()
+    claims_aura_mod, claims_aura_partial = aura_mod_claims()
     claims_spirit = {**claims_spirit, **claims_aura_mod}  # mods and passives: the aura effects' magnitude and effect on self
     claims_timing_mod, claims_timing_partial, claims_timing_skill, claims_timing_declared = timing_claims()
     claims_movement, movement_skill, movement_support, movement_travel = movement_claims()
@@ -916,8 +916,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("partial", *claims_timing_partial[stat])
             elif stat in claims_spirit:
                 memo[stat] = ("modeled", claims_spirit[stat], "")
-            elif stat in claims_aura_declared:
-                memo[stat] = ("modeled_declared", *claims_aura_declared[stat])
+            elif stat in claims_aura_partial:
+                memo[stat] = ("partial", *claims_aura_partial[stat])
             elif stat in claims_leech:
                 memo[stat] = ("modeled", claims_leech[stat], "")
             elif stat in claims_leech_partial:
@@ -1282,7 +1282,7 @@ def analyse(data, lex_version=2):
                claims_delivery_skill, claims_delivery_support, claims_timing_mod, claims_timing_partial, claims_timing_skill,
                claims_elemental, claims_elemental_partial, claims_elemental_declared, claims_trigger, claims_minion_skill, claims_minion_mod, claims_timing_declared, stun_modeled, stun_declared, stun_partial, flask_own,
                flask_global, flask_part_own, flask_part_global, dep["stats"], dep["mod_stats"], dep["support_stats"],
-               claims_ailment, claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_spirit, claims_aura_mod, claims_aura_declared, claims_charge, claims_charge_partial,
+               claims_ailment, claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_spirit, claims_aura_mod, claims_aura_partial, claims_charge, claims_charge_partial,
                claims_gem, *claims_gem_support.values(),
                claims_block, claims_block_partial, claims_block_skill,
                *claims_aura_skill.values(), *held_skill.values(), held_mod, held_partial, held_declared, *held_support.values(),

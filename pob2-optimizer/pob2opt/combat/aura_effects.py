@@ -158,10 +158,12 @@ MOD_CLAIMS = {
     "aura_effect_+%": "aura and banner magnitude of the buff rows (hit and defences)",
     EFFECT_ON_SELF: "effect of buffs on you (hit and defence rows of buff skills)",
 }
-# The radius decides whether the enemy at a declared distance stands in the Presence: the presence conditions of `score_uptime` and the
+# Partial. The radius decides whether the enemy at a declared distance stands in the Presence: the presence conditions of `score_uptime` and the
 # buffs of the Presence in `score_held_buffs` (Malice, Blood Sacrifice, Attrition) and `score_dot` (Withering Presence).
-PRESENCE_DECLARED = "whether the enemy stands in the Presence (score_uptime, score_held_buffs, score_dot); its distance is declared (Build.distance)"
-MOD_DECLARED = {s: PRESENCE_DECLARED for s in ("presence_area_+%", "unique_double_presence_radius")}
+# Not followed: the declared `enemy_in_presence` of `score_debuffs`, the declared count of `score_resources` and the allies of `score_minions`.
+PRESENCE_READER = "whether the enemy at Build.distance stands in the Presence (score_uptime, score_held_buffs, score_dot)"
+PRESENCE_PARTIAL = "score_debuffs, score_resources and score_minions take a declared presence instead of the radius"
+MOD_PRESENCE = {s: PRESENCE_PARTIAL for s in ("presence_area_+%", "unique_double_presence_radius")}
 RECOVERY_PARTIAL = "a granted recovery stat reaches the score only with the leech model as well (leech=)"
 
 
@@ -170,9 +172,9 @@ def claims():
     return {s: f"{READER}: {why}" for s, why in MOD_CLAIMS.items()}
 
 
-def declared_claims():
-    """{stat id: (reader, reason)} of the mod and passive stats whose number acts on a state the caller declares."""
-    return {s: (f"{READER}: {why}; scenario input declared", "") for s, why in MOD_DECLARED.items()}
+def partial_claims():
+    """{stat id: (reader, reason)} of the stats of the Presence radius."""
+    return {s: (f"{READER}: {PRESENCE_READER}", why) for s, why in MOD_PRESENCE.items()}
 
 
 def skill_routes(buff_snap, snap, recovery_stats=()):
@@ -204,4 +206,4 @@ def skill_routes(buff_snap, snap, recovery_stats=()):
     return out
 
 
-__all__ = ["Effects", "presence", "effect_on_self", "defence_rows", "resolve", "claims", "declared_claims", "skill_routes", "MOD_CLAIMS", "MOD_DECLARED", "READER", "RECOVERY_PARTIAL"]
+__all__ = ["Effects", "presence", "effect_on_self", "defence_rows", "resolve", "claims", "partial_claims", "skill_routes", "MOD_CLAIMS", "MOD_PRESENCE", "READER", "RECOVERY_PARTIAL"]

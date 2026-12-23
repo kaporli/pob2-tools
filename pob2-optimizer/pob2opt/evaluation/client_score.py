@@ -19,7 +19,7 @@ from ..catalog import armour_bases, class_base, client_constants, gear, implicit
 from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
 from ..catalog import dot_rules as dot_rules_catalog
-from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, elemental_taken as elemental_taken_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers
+from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, elemental_taken as elemental_taken_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers, window as window_module
 from . import sustain_score
 from ..combat import ascendancy as ascendancy_module, client_rules, dot_damage
 from ..combat import damage_matrix, equipment_counts, flasks as flask_module, item_requirements
@@ -2121,7 +2121,7 @@ class ClientScorer:
         if asc is not None:
             asc.describe(pools, hit, s)
         lasts, floor = not s.dies_before, 1.0 if build.extra_life_per_s < 0 else None
-        if build.extra_life_per_s < 0 and lasts:  # #316: without a timeline, the Life spent over the window is gone from the start
+        if build.extra_life_per_s < 0 and lasts:  # #316: the Life spent over the window gone from the start, a floor for the timeline below
             spent = int(-build.extra_life_per_s * enemy.window_s)  # whole points
             lasts = not incoming.survival(replace(pools, life=max(pools.life - spent, 1)), hit, enemy.window_s, rules=self.rules).dies_before
         survival = {"life": d["Life"], "energy_shield": d["EnergyShield"], "armour": d["Armour"],
@@ -2130,10 +2130,13 @@ class ClientScorer:
                     "window_s": enemy.window_s}
         if d.get("rolls"):  # #388: the evade cap and extra rolls, so a replay of these pools (evaluation.workloads) meets the same chance
             survival["rolls"] = dict(d["rolls"])
+        # Every timeline below counts from the same time to death, so none answers otherwise than the search when nothing recovers.
+        opted = flask_rep is not None or self.leech is not None or build.extra_life_per_s or build.extra_energy_shield_per_s
+        fight = window_module.aligned(pools, hit, self.rules, enemy.window_s, s.time_to_death) if opted and hit.hit_rate else enemy.window_s
         if flask_rep is not None:
             # #332: the hits-to-die search becomes a timeline with the average flask recovery (the same answer with none).
             rates = flask_rep["rates"]
-            tl = flask_module.survives(pools, hit, self.rules, enemy.window_s, rates["life_per_s"] + build.extra_life_per_s, rates["mana_per_s"], floor,
+            tl = flask_module.survives(pools, hit, self.rules, fight, rates["life_per_s"] + build.extra_life_per_s, rates["mana_per_s"], floor,
                                        build.extra_energy_shield_per_s)
             survival["survives"] = tl["survives"]
             survival["flasks"] = self._flask_summary(flask_rep, tl)
@@ -2145,8 +2148,8 @@ class ClientScorer:
                                       "damage_chance": inc_hit.damage_chance,
                                       "recoup": (defence_taken.recoup_report(d["mitigation"]["sums"], s, self.rules.recoup_seconds)
                                                    if d["mitigation"]["sums"].recoup else {})}
-        if (build.extra_life_per_s > 0 or build.extra_energy_shield_per_s) and self.leech is None and flask_rep is None and hit.hit_rate:
-            survival["survives"] = leech_module.survives(pools, hit, self.rules, enemy.window_s,
+        if (build.extra_life_per_s or build.extra_energy_shield_per_s) and self.leech is None and flask_rep is None and hit.hit_rate:
+            survival["survives"] = leech_module.survives(pools, hit, self.rules, fight,
                                                          {"life": build.extra_life_per_s, "mana": 0.0,
                                                           "energy_shield": build.extra_energy_shield_per_s}, life_floor=floor)["survives"]
         if self.leech is not None:
@@ -2160,19 +2163,19 @@ class ClientScorer:
                 rates = {**rates, "life": rates["life"] + flask_rep["rates"]["life_per_s"], "mana": rates["mana"] + flask_rep["rates"]["mana_per_s"]}
             if build.extra_energy_shield_per_s:
                 rates = {**rates, "energy_shield": rates["energy_shield"] + build.extra_energy_shield_per_s}
-            moving = any(rates.values()) or build.extra_life_per_s > 0  # Life spent alone does not turn the search into a timeline
+            moving = any(rates.values()) or build.extra_life_per_s
             if build.extra_life_per_s:
                 rates = {**rates, "life": rates["life"] + build.extra_life_per_s}
             recharge = rep["recharge_per_second"] if d["EnergyShield"] else 0.0
             tl = sustain_report = None
             if sustained is not None:  # opt-in (`combat.sustain`): one timeline with recoup, conditional recovery, Guard and the rest
-                tl, sustain_report = sustained.finish(rep, rates, d, pools, hit, enemy.window_s, rate, bound, b.crit_pct,
+                tl, sustain_report = sustained.finish(rep, rates, d, pools, hit, fight, rate, bound, b.crit_pct,
                                                       self.replay.skill_tags(build.skill), flags)
                 recharge, rep["recharge_delay_s"] = sustain_report["recharge_per_s"], sustain_report["recharge_delay_s"]
                 if tl is not None:
                     survival["survives"] = tl["survives"]
             elif hit.hit_rate and (moving or recharge):
-                tl = leech_module.survives(pools, hit, self.rules, enemy.window_s, rates, recharge, rep["recharge_delay_s"], life_floor=floor)
+                tl = leech_module.survives(pools, hit, self.rules, fight, rates, recharge, rep["recharge_delay_s"], life_floor=floor)
                 survival["survives"] = tl["survives"]
             survival["recovery"] = {k: (_sig(v) if isinstance(v, float) else v) for k, v in
                                     {"life_per_s": rates["life"], "mana_per_s": rates["mana"], "energy_shield_per_s": rates["energy_shield"],

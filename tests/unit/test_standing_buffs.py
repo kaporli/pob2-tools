@@ -283,15 +283,50 @@ def test_undeath_and_nature_come_from_their_events():
 def test_the_archon_kinds_the_client_can_give_are_counted_from_its_stats():
     chayula = hb.SKILL_READ["ArchonOfChayulaPlayer"][0]
     given = {chayula, hb.PLANT_GAIN, *hb.PLAYER_GAINS["undeath"], *hb.GAINS}
-    assert hb.archon_kinds(given) == {k: True for k in ("chayula", "elemental", "nature", "undeath")}
+    assert hb.archon_kinds(given) == {"chayula": True, "elemental": True, "nature": True, "undeath": False}  # Undeath: minions only
     declared, partial = hb.declared_claims(given)
-    assert set(hb.ARCHON_WIDE) <= set(declared) and not partial and "all 4" in declared[hb.ARCHON_DURATION][0]
+    assert set(partial) == {*hb.ARCHON_WIDE, *hb.PLAYER_GAINS["undeath"]} and "3 of the 4" in partial[hb.ARCHON_DURATION][1]
+    assert hb.PLANT_GAIN in declared and not set(declared) & set(partial)
+    declared, partial = hb.declared_claims(given - set(hb.PLAYER_GAINS["undeath"]))
+    assert set(hb.ARCHON_WIDE) <= set(declared) and set(partial) == set(hb.PLAYER_GAINS["undeath"]) and "all 3" in declared[hb.ARCHON_DURATION][0]
     more = given | {"gain_archon_fire_when_you_ignite_enemy_chance_%"}
     assert hb.archon_kinds(more)["flame"] is False
     declared, partial = hb.declared_claims(more)
-    assert set(partial) == set(hb.ARCHON_WIDE) and "4 of the 5" in partial[hb.ARCHON_DURATION][1]
+    assert set(hb.ARCHON_WIDE) <= set(partial) and "3 of the 5" in partial[hb.ARCHON_DURATION][1]
     lightning = "gain_lightning_archon_after_spending_100%_of_your_maximum_mana"
     assert hb.archon_kinds({lightning}) == {"lightning": False} and hb.archon_kinds({"have_archon_undeath"}) == {}
+
+
+def test_ghost_dance_reads_the_evasion_the_other_buffs_give():
+    s = attack_scorer()
+    base = (hb.row("t", "", "Evasion", "BASE", 1000),)
+    alone, dancer = (held(s, replace(attack(name), extra_defence_rows=base)) for name in ("GhostDancePlayer", "WindDancerPlayer"))
+    for order in (("GhostDancePlayer", "WindDancerPlayer"), ("WindDancerPlayer", "GhostDancePlayer")):
+        both = held(s, replace(attack(*order), extra_defence_rows=base))
+        ghost = buff_of(both, "GhostDancePlayer")
+        assert ghost["evasion"] == dancer.survival["evasion"] == both.survival["evasion"] > alone.survival["evasion"]
+        assert ghost["energy_shield_per_s"] == ghost["evasion"] * F(2, 100) * ghost["uptime"]
+    assert buff_of(alone, "GhostDancePlayer")["evasion"] == alone.survival["evasion"]
+
+
+def test_ghost_dance_without_energy_shield_changes_no_survival():
+    s, preset, seen = attack_scorer(), tcs.enemy_presets.natural(tcs.monster_stats.load(*tcs.monsters()), tcs.cc.RULES, 50), set()
+    for rate in (0.77, 1, 1.7, 3.3):
+        for n in range(1, 41):
+            enemy = tcs.cs.profile(preset, {"physical": 1}, F(n, 40), crit_chance=0, hit_rate=rate)
+            plain, got = held(s, attack(), enemy=enemy), held(s, attack("GhostDancePlayer"), enemy=enemy)
+            assert plain.survival["energy_shield"] == 0 and buff_of(got, "GhostDancePlayer")["energy_shield_per_s"] > 0
+            assert got.survival["survives"] == plain.survival["survives"], (rate, n)
+            seen.add(plain.survival["survives"])
+    assert seen == {True, False}
+
+
+def test_blood_sacrifice_shows_the_life_it_costs_per_second():
+    s = spell_scorer()
+    s.held_buffs["skills"][sb.SACRIFICE]["cast_ms"] = 0
+    row = buff_of(held(s, spell(sb.SACRIFICE)), sb.SACRIFICE)
+    assert row["life_per_s"] == -row["life_sacrificed"] / F(row["duration_s"]) and row["life_per_s"] < 0
+    assert "half the enemy" in row["not_counted"]
 
 
 # ---------------------------------------------------------------- the catalog, inputs and claims
@@ -316,5 +351,5 @@ def test_ammunition_belongs_to_the_projectile_family_and_claims_name_their_input
     assert cm.skill_family(["HasReservation", "Buff"], [])[0] == "auras, buffs and reservation"
     claims = hb.skill_claims()
     assert {k[0] for k in claims["LifeRemnantsPlayer"].values()} == {"modeled_declared"}
-    assert {k[0] for k in claims["ScavengedPlatingPlayer"].values()} == {"partial"}
-    assert {k[0] for e in ("MalicePlayer", "GhostDancePlayer", "BloodSacrificePlayer", *sb.WITHERING) for k in claims[e].values()} == {"modeled"}
+    assert {k[0] for e in ("ScavengedPlatingPlayer", "BloodSacrificePlayer") for k in claims[e].values()} == {"partial"}
+    assert {k[0] for e in ("MalicePlayer", "GhostDancePlayer", *sb.WITHERING) for k in claims[e].values()} == {"modeled"}

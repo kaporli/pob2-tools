@@ -98,9 +98,11 @@ Choices:
     Sacrifice, Attrition and Withering Presence. A declared distance needs the `auras` snapshot, which holds the radius.
 16. **Life Remnants** are picked up unless `Scenario.remnants` gives a smaller share. Those of kills are not counted.
 17. **Ghost Dance** loses Shrouds as fast as they come or hits land, whichever is slower. The Shrouds held at the start are not counted.
+    The Evasion is that of the build with its other held buffs (`evasion` in the row).
 18. **Scavenged Plating** takes the armour break cycle of the debuff model, or a declared rate of `armour_broken`.
-19. **Blood Sacrifice.** Corrupted Blood is a steady rate. Only the hit damage is doubled, not ailments or damage over time. The Life
-    sacrificed is a loss per second in the survival timeline. The score decides on damage alone, so read the survival beside it.
+19. **Blood Sacrifice.** Corrupted Blood is a steady rate. The client doubles all Life lost to damage and lets an enemy carry Corrupted Blood
+    up to half its maximum Life. The model doubles the hit damage only and applies no such limit, so the skill's stats are partial. The Life
+    sacrificed is a loss per second in the survival timeline and `life_per_s` in the buff's row. The score decides on damage alone.
 20. **Two sources of Withering Presence** count once, the larger.
 
 The client's rules for these are the stat texts and keyword texts. The server applies the debuffs, the Remnants and the Shrouds.
@@ -119,9 +121,9 @@ listed with the reason and adds nothing.
 * Counted as declared, not modeled: Pyromantic Pact (current Mana), Charge Regulation, Charged Staff and Pinnacle of Power (held charges),
   Attrition (enemy rarity) and Life Remnants (the share picked up). Counted as partial: Shock and Awe and Unbound Avatar (they need the
   elemental ailment snapshot or a declared rate) and Scavenged Plating (the debuffs snapshot or a declared rate).
-* The seven stats that change every Archon count as declared. The coverage map lists the kinds a stat of the client can give
-  (`held_buffs.archon_kinds`): Elemental, Nature, Undeath and Chayula. All four are read, Nature and Undeath with the declared rate of the
-  player's action. When the client gains a source of another kind, the seven go back to partial by themselves.
+* The seven stats that change every Archon count as partial, and so do the two gain stats of the Archon of Undeath: it scales only the declared
+  `minion_dps`, not the dps, and `score_minions` does not take it. The coverage map lists the kinds a stat of the client can give
+  (`held_buffs.archon_kinds`): Elemental, Nature and Chayula reach the score, Undeath does not.
 * Life from Time of Need and Life Remnants, Energy Shield from Ghost Dance and the Life Blood Sacrifice takes go into the scorer's own
   survival timeline, whichever recovery models are loaded (flasks, leech, sustain).
 * The extra Mana cost of Archmage and Pyromantic Pact is reported (`mana`) and raises the rate of a buff gained by spending Mana. The score

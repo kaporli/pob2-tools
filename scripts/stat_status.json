@@ -376,6 +376,24 @@
    },
    "status": "non_scoring"
   },
+  "base_deal_no_damage": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the calculation of deal_no_damage, which returns 1 for it",
+     "ref": [
+      "0x2703bc0"
+     ]
+    }
+   ],
+   "reason": "no-damage flag: a yes or no without a number. It says that the stat set deals no damage, which the engine honours by giving no hit (catalog/no_damage.py)",
+   "search": {
+    "exe_mov_edx_functions": 5,
+    "exe_other_immediates": 1,
+    "index": 2858
+   },
+   "status": "non_scoring"
+  },
   "base_pinned_art_variation": {
    "evidence": [
     {

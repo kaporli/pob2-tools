@@ -12,6 +12,10 @@
   too: the build fails until the stat is either listed with why that text states no rule, or left missing. Name searches of the dump for `headhunter`, `insanity` and `Demigod` found buff
   names, art and texts, no rule to record either way.
 
+A yes or no flag without a number that the engine applies itself is `non_scoring` too (`HONOURED` in `stat_status.py`):
+`base_deal_no_damage`, where the engine gives no hit (`catalog/no_damage.py`). Its walk stops at `deal_no_damage`. Units a scoring path
+claims keep their status.
+
 ## Rules per unit (#385)
 
 `dummy_stat_display_nothing` says "display nothing", so each modifier that carries only it is decided by its own rows (the `units`
@@ -37,7 +41,7 @@ shows that no hit is affected, so they stay missing.
 `scripts/stat_status_walk.py` walks every classified stat downstream in the stat index: derived stats over any number of
 steps, the functions that read the stat or a derived one, and the declared converter stats. The full walk, with index numbers
 and function addresses, stays beside the index (`stat-closure.json`); `closure.json` holds ids only. Every
-derived stat and function has a verdict (display, inventory, loot, art, sound). `apply` fails when a classified stat feeds a stat a scorer
+derived stat and function has a verdict (display, inventory, loot, art, sound, no hit). `apply` fails when a classified stat feeds a stat a scorer
 claims or one that is still open. A function that reads a classified stat beside a converter stat is not a registration input:
 that link exists only where declared (`CONVERTERS` in `stat_status_build.py`).
 

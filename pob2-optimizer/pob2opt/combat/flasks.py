@@ -502,9 +502,11 @@ def survives(pools, hit, rules, window_s, life_per_s=0.0, mana_per_s=0.0, life_f
     """The hits-to-die search of `incoming.survival` as a timeline with recovery: a hit every 1 / (hit rate x (1 - evade chance)) seconds
     (the first after one interval), each taking its `taken_per_hit` damage after block and deflection, the pools refilling by the declared
     Life and Mana per second between hits (capped at the pool; Mana only for a pool that takes damage first). Returns {"survives",
-    "died_at_s", "life_left"}. With no recovery it gives the same answer as `incoming.survival`.
-    life_floor: as in `leech.survives`. energy_shield_per_s: what a buff regenerates (#351)."""
-    from . import incoming
+    "died_at_s", "life_left"}. With no recovery it gives the same answer as `incoming.survival`, always with a `window.aligned` window.
+    life_floor, window_s: as in `leech.survives`. energy_shield_per_s: what a buff regenerates (#351)."""
+    from . import incoming, window as win
+    fight = win.of(window_s)
+    window_s = fight.end
     inc = incoming.taken_per_hit(pools, hit, rules=rules)
     taken = {k: v * inc.damage_chance / 100 for k, v in inc.taken.items()}
     taken = {k: v for k, v in taken.items() if v > 0}
@@ -515,18 +517,23 @@ def survives(pools, hit, rules, window_s, life_per_s=0.0, mana_per_s=0.0, life_f
     mana = [float(pools.mana)] if pools.mana_share else None
     t = 0.0
     for _ in range(200_000):
+        step = min(t + dt, window_s) - t
         t += dt
-        if t >= window_s:
-            return {"survives": True, "died_at_s": None, "life_left": life}
+        before = life
         low = -math.inf if life_floor is None else min(life, life_floor)
-        life = min(pools.life, max(life + life_per_s * dt, low))
+        life = min(pools.life, max(life + life_per_s * step, low))
         if mana is not None:
-            mana[0] = min(pools.mana, mana[0] + mana_per_s * dt)
+            mana[0] = min(pools.mana, mana[0] + mana_per_s * step)
         if energy_shield_per_s:
-            es = min(pools.energy_shield, es + energy_shield_per_s * dt)
-        life, es, _ = incoming._reduce(life, es, dict(taken), mana)
+            es = min(pools.energy_shield, es + energy_shield_per_s * step)
+        healed = life
+        life, es, overkill = incoming._reduce(life, es, dict(taken), mana)
+        if life <= 0 and fight.dies(win.death(t, dt, overkill, taken)):
+            return {"survives": False, "died_at_s": min(t, window_s), "life_left": 0.0}
+        if t >= window_s:
+            return {"survives": True, "died_at_s": None, "life_left": before}
         if life <= 0:
-            return {"survives": False, "died_at_s": t, "life_left": 0.0}
+            return {"survives": True, "died_at_s": None, "life_left": healed}
         if any(gain):
             life = min(pools.life, life + gain[0])
             es = min(pools.energy_shield, es + gain[2])
