@@ -14,7 +14,7 @@ REC = {
               gl.CORRUPTED: {"gems": 3, "scored": 3, "by": {"main skill": 3}}, gl.JEWEL_LEVEL: {"gems": 2, "scored": 1, "by": {"main skill": 1}},
               "supported_fire": {"gems": 1, "scored": 1, "by": {"main skill": 1}}, SUP_MINION: {"gems": 6, "scored": 1, "by": {"main skill": 1}}},
     "sources": {"spell": ["mod/A", "X", "moves"], gl.CORRUPTED: ["mod/B", "X", "moves"], "sword": ["node/9", "X", "no score number moves"]},
-    "quality": {"a": {"gems": 5, "scored": 2, "read": True}, "b": {"gems": 7, "scored": 6, "read": False}},
+    "quality": {"a": {"gems": 5, "scored": 2, "read": True}, "b": {"gems": 4, "scored": 6, "read": False}, "c": {"gems": 3, "scored": 0, "read": True}},
     "supports": {"SupFire": ["supported_fire"], "SupMinion": [SUP_MINION], "SupStill": ["supported_fire"], "SupAll": [gl.SUPPORT_QUALITY]},
     "support_sources": {"SupFire": ["X", "moves"], "SupMinion": ["X", "moves"], "SupStill": ["X", "no score number moves"]},
     "grants": {"node/1": [["A", "modeled", ""]], "mod/M": [["A", "declared", ""]], "node/2": [["B", "", "no hit"]],
@@ -29,7 +29,7 @@ def test_stats_count_by_how_their_gems_are_scored():
     assert gc.stat_claims(REC)["sword"] == ("partial", gc.READER, "no real source of it moves the score (node/9: no score number moves)")
     assert got[gl.LINEAGE] == got[gl.SLOTS] == "partial"
     assert got[gl.JEWEL_LEVEL] == got[gl.JEWEL_SKILL] == "partial"  # unique jewels are refused by the jewel reader
-    assert got[gl.QUALITY] == "partial" and "reads 1 of 2 quality stats, on 2 of the 12" in gc.stat_claims(REC)[gl.QUALITY][2]
+    assert got[gl.QUALITY] == "partial" and "reads 1 of 3 quality stats, on 2 of the 12" in gc.stat_claims(REC)[gl.QUALITY][2]
 
 
 def test_supports_and_grants():

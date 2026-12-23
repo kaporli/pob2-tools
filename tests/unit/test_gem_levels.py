@@ -8,6 +8,7 @@ import pytest
 from pob2opt.catalog import gem_levels as catalog
 from pob2opt.combat import damage_replay, gem_levels as gl
 from pob2opt.combat.buffs import BuffSkill
+from pob2opt.combat.spirit import Reserve
 from pob2opt.domain.identity import content_hash
 from pob2opt.evaluation import client_score as cs, gem_score
 
@@ -385,6 +386,15 @@ def test_the_place_of_a_skill_inside_a_meta_gem_is_checked():
     assert gl.misplaced(snap, skills, [("s0", "m2")]) == ["m2 is not in the build"]
     with pytest.raises(ValueError):
         gl.Inputs(inside=(("s0", "m"), ("s0", "m2")))
+
+
+def test_a_main_skill_named_again_as_a_reservation_or_a_buff_counts_once(monkeypatch):
+    monkeypatch.setitem(SNAP["gems"]["SupFire"], "single", True)
+    supports = (("SupFire", 1),)
+    assert run(supports=supports, reservations=(Reserve("Fireball", 10, supports),))[1].dps == 11
+    assert run(supports=supports, buffs=(BuffSkill("Fireball", 10, supports=supports),))[1].dps == 11
+    refused = run(supports=supports, reservations=(Reserve("Despair", 5, supports),))[1]
+    assert "2 copies of a single-copy support" in refused.reasons[0]
 
 
 def test_a_support_listed_twice_refuses():

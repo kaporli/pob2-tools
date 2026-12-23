@@ -312,7 +312,8 @@ def socketing(snapshot, skills, raw, character_level):
     """What stops the build from socketing its supports: a list of reasons (empty when nothing does). skills: [(effect id, supports)]
     of every skill the build holds. Rules: six support positions, no two supports of one family in a skill (support_families), copies
     of a lineage support over all skills within 1 + `lineage_support_gem_limit_+`, one copy of a support the client marks as single,
-    and runeforged supports within the limit of the character level (a lineage support skips that test, so it is not counted)."""
+    and runeforged supports within the limit of the character level. The client counts the lineage ones too, but does not test the limit when
+    one is socketed: socketed last, it is never refused, so it is left out here."""
     extra = max(0, sum(v for _, st, v in raw if st == LINEAGE))
     out, copies, runeforged = [], {}, 0
     families = {s: g.get("family", ()) for s, g in snapshot["gems"].items()}

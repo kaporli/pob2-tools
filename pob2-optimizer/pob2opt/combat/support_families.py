@@ -3,7 +3,7 @@
 The client walks the supports already in the skill gem and refuses a new one that is the same SupportGems row as one of them, or
 that shares any entry of the Family list with one of them. A support can have two families: one shared family is enough. Lineage
 supports have families and follow the same rule. The client skips this whole test for a support without a family (15 rows). Such a
-support twice is still refused here, on the client text ItemErrorDuplicateSupportGemInSkill; no code that tests it was found.
+support twice is still refused here, as the client does for the same base item in two positions (0xb9a3f0, text ItemErrorDuplicateSupportGemInSkill).
 Limits over the whole character (lineage copies and others) are not part of this rule: see gem_levels.socketing.
 """
 

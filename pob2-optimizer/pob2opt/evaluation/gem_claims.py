@@ -46,7 +46,7 @@ def stat_claims(rec):
             "the pair is resolved, but only unique jewels carry it and the jewel reader refuses unique jewels")
     read = sum(r["scored"] for r in rec["quality"].values() if r["read"])
     total = sum(r["gems"] for r in rec["quality"].values())
-    kinds = sum(r["read"] for r in rec["quality"].values())
+    kinds = sum(1 for r in rec["quality"].values() if r["read"] and r["scored"])
     out[gl.QUALITY] = out[gl.ALT_QUALITY] = "partial", (
         f"the quality is resolved; the score reads {kinds} of {len(rec['quality'])} quality stats, on {read} of the {total} gem and stat pairs")
     out[gl.LINEAGE] = out[gl.SLOTS] = "partial", "a limit: it decides whether the build is accepted, it is not a number in the score"

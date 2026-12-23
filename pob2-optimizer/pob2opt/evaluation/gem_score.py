@@ -159,8 +159,11 @@ def resolve(scorer, build, inputs=None):
     inputs = inputs if inputs is not None else gl.Inputs()
     raw, quality = list(scorer.raw_stats(build)) + socket_stats(scorer, build), dict(inputs.quality)
     gem = carrier(snap, build.skill)
-    skills = [(gem, build.supports)] + [(b.effect, b.supports) for b in build.buffs]
-    skills += [(r.effect, r.supports) for r in build.reservations if r.effect not in {b.effect for b in build.buffs}]
+    skills, listed = [(gem, build.supports)], {gem, build.skill}  # one entry per skill: a buff or a reservation may name the main skill again
+    for effect, supports in [(b.effect, b.supports) for b in build.buffs] + [(r.effect, r.supports) for r in build.reservations]:
+        if effect not in listed:
+            listed.add(effect)
+            skills.append((effect, supports))
     held, inside = {effect for effect, _ in skills} - _free(scorer, build, inputs), {effect for effect, _ in inputs.inside}
     problems = gl.socketing(snap, skills, raw, build.level) + gl.misplaced(snap, skills, inputs.inside) + gl.slots(snap, held, raw, inside)
     problems += [f"{s} cannot support {effect}" for effect, supports in skills

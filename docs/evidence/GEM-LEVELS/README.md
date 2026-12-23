@@ -32,7 +32,7 @@ of m gems", with both numbers read from the record.
 - Level supports: all 10 that only carry level and quality stats move the score of a gem they fit.
 - Grants (skill per source): nodes 1 modeled, 98 not scored; base items 18 modeled, 1 deployed, 94 not scored; item mods 1 modeled, 17 declared, 1 deployed, 153 not scored. "declared" needs the level
   the item states.
-- Quality: the score reads 6 of 258 quality stats, on 9 of the 521 gem and stat pairs. The rest has no reader, or its gem is not scored.
+- Quality: the score reads 4 of 258 quality stats, on 9 of the 521 gem and stat pairs. Two more have a reader, but no scored gem. The rest has no reader, or its gem is not scored.
 
 ## Coverage
 
