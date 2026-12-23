@@ -625,6 +625,9 @@ class Plan:
             self.default = self._hit()
         except ValueError as exc:
             notes.append(str(exc))
+        rest = minion_effects.left_out(data, model, variety)
+        if rest and (self.default or variety in model["effects"]["no_ai"]):
+            notes.append("damage of the minion that is not read: " + "; ".join(rest))
         self.cooldown, self.with_player = [], []
         for effect in used.own if self.default else ():
             h = self._hit(effect)

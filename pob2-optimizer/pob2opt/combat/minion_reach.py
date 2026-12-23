@@ -168,12 +168,13 @@ class Reach:
         scored = kinds if field in SPIRIT else [s for s in kinds if self._moves(s, "" if mm.both_speeds(stat) else field)]
         return tuple(s.id for s in scored), tuple(s.id for s in kinds)
 
-    def reason(self, scored, kinds):
+    def reason(self, scored, kinds, survival=False):
         left = [k for k in kinds if k not in scored]
         if len(left) <= NAMED:
             return f"scored for {len(scored)} of {len(kinds)} minion kinds (not {', '.join(left)})"
         unknown = sum(self.data.variety_of(k) is None for k in left)
-        parts = [f"{unknown} have no known monster"] * bool(unknown) + [f"{len(left) - unknown} no effect the score reads"] * (len(left) > unknown)
+        unscored = "a survival it does not read" if survival else "no effect the score reads"
+        parts = [f"{unknown} have no known monster"] * bool(unknown) + [f"{len(left) - unknown} {unscored}"] * (len(left) > unknown)
         return f"scored for {len(scored)} of {len(kinds)} minion kinds ({', '.join(parts)})"
 
     def status(self, stat, status="modeled", why=""):
@@ -183,7 +184,7 @@ class Reach:
         found = self.of(stat)
         if found is None or found[1] and len(found[0]) == len(found[1]):
             return status, why
-        text = self.reason(*found) if found[1] else "no player summon skill makes this kind of minion"
+        text = self.reason(*found, _survival(self._field(stat)[0])) if found[1] else "no player summon skill makes this kind of minion"
         return "partial", text + (f"; {why}" if why else "")
 
     def skill_status(self, skill_id, stat, status="modeled", why=""):

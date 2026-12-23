@@ -80,7 +80,6 @@ def test_what_a_kind_does_all_the_time(skill, effect, ranges, seconds, crit):
 
 
 @pytest.mark.parametrize("skill, commands, effect, ranges, use, cooldown", [
-    # 67% of 50 is 33, spread 20%: 27 to 39, times 763%
     ("SupportingFirePlayer", (), "DeathFromAboveDaemonMinion", None, F(1), 10000),
     ("SummonSandDjinnPlayer", (), "KnifeThrowSandDjinn", {"physical": (0.8, 1.2, 1.79, 0.038)}, F(4, 5), None),
     ("SummonFireDjinnPlayer", (), "LivingBombFireDjinn", {"fire": (0.8, 1.2, 2.63, 0.038)}, F(3, 5), None),
@@ -99,9 +98,25 @@ def test_what_a_kind_does_on_command(skill, commands, effect, ranges, use, coold
         assert got == {kind: (by_hand(lo, eff, growth), by_hand(hi, eff, growth))}
         if kind != "physical":
             assert c["per_hit"] == F(sum(got[kind]), 2) * (1 + F(crit, 100))  # a critical hit deals twice the damage; no resistance
-    else:
-        assert c["per_hit"] == pytest.approx(F(27 + 39, 2) * F(763, 100), rel=0.02)
     assert not commands or c["dps_gain"] > 0
+
+
+@pytest.mark.parametrize("skill, effect, ranges", [
+    # 67% of 50 is 33, spread 20%: 27 to 39, times 763% is 206.01 to 297.57
+    ("SupportingFirePlayer", "DeathFromAboveDaemonMinion", {"physical": (206, 298)}),
+    # 140% is 70, 56 to 84, times 450% is 252 to 378, 60% of it fire
+    ("SummonFireDjinnPlayer", "FlameSliceFireDjinn", {"physical": (101, 151), "fire": (151, 227)}),
+    # 60 to 90 times 1000%, 70% of it chaos
+    ("SummonMistRavenPlayer", "MistRavenCommandDiveBomb", {"physical": (180, 270), "chaos": (420, 630)}),
+    # 240% is 120, spread 30%: 84 to 156, times 180% is 151.2 to 280.8
+    ("SummonSkeletalBrutesPlayer", "BoneshatterBruteMinion", {"physical": (151, 281)}),
+    # 97 to 145 times 700%
+    ("SummonAzmerianWolfPlayer", "WolfPackleaderDashAttack", {"physical": (679, 1015)})])
+def test_the_hit_of_a_weapon_effect(skill, effect, ranges):
+    s = DATA.skill(skill)
+    hit = ms.attack(DATA, MODEL, DATA.variety_of(skill), 20, mm.read(DATA, MODEL, s, []), ENEMY.enemy, SCORER.rules, skill=s, facts={},
+                    popups=MODEL["popups"], effect=effect)
+    assert {t: (a, b) for t, a, b in hit["ranges"]} == ranges
 
 
 def test_the_fire_djinn_strikes_with_the_player_and_its_bombs_go_off():
@@ -121,7 +136,9 @@ def test_a_cooldown_attack_is_used_once_per_cooldown_when_it_helps():
     per_s = out.minion_dps  # 180% of the hit in 1.75 / 1.2 s, the rest of the time the basic attack
     share = own["uses_per_s"] * F(1458334, 10 ** 6)
     assert per_s == pytest.approx(own["per_hit"] * own["uses_per_s"] + (1 - share) * out.minion["per_hit"] / out.minion["attack_s"], rel=1e-6)
-    assert "own_effects" not in score("WildProtectorPlayer").minion  # its slam is as strong as the faster basic attack
+    for skill in ("WildProtectorPlayer", "WolfPackPlayer"):  # their slam and leap take a time that depends on the stance and the distance
+        got = score(skill)
+        assert "own_effects" not in got.minion and any("depends on the distance or the stance" in n for n in got.notes)
 
 
 def test_a_minion_without_time_left_uses_the_strongest_attack_first():

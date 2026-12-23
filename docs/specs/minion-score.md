@@ -44,7 +44,7 @@ RVAs of the registered formulas; `scripts/exe_minion_formulas.py` lists the stat
 | minion damage final 0x27c5690 | the finals of the summon skill, Meat Shield and Feeding Frenzy (and others) are multiplied, then rounded once to a whole percent |
 | minion attack speed 0x27963d0, critical chance 0x27d8a20, critical bonus 0x27d8cf0 | additive; the "per recent attack critical hit" bonus stops at its cap stat |
 | added attack damage 0x282a8f0, 0x26aceb0 | flat added attack damage times the variety's `DamageMultiplier` (zombie 75%, wolf 70%), as for the base damage; the loader 0x21f4d20 sets both from one column. Not for a monster with `disable_default_attacker_monster_stats` (Squire and Chayula clone .ot files), whose attacks are not scored. The formula also takes `minion_added_damage_+%_final_from_skill`, which no skill, support, mod or passive of the dump grants: not read |
-| base spell damage 0x2b493b0, row choice 0x2b48c00 (skill loader 0x229ed00, monster creation 0x21f4d20 and 0x2b4a050) | value x 3.885209 x effectiveness x (1 + incremental x (L - 1)) x (1 + damage incremental)^(L - 1), rounded half away from zero, at least 1; L is the minion's level, the row is the last one it reaches. Checked on every row of the client that scales so: 25989 of 25990 give the client's own resolved value |
+| base spell damage 0x2b493b0, row choice 0x2b48c00 (skill loader 0x229ed00, monster creation 0x21f4d20 and 0x2b4a050) | value x 3.885209 x effectiveness x (1 + incremental x (L - 1)) x (1 + damage incremental)^(L - 1), rounded half away from zero, at least 1; L is the minion's level, the row is the last one it reaches. `scripts/check_spell_base.py` compares every value of the client that scales so with the client's own resolved value: 24410 of 24411 are equal |
 | spell damage total 0x266dab0 | reads neither the variety's damage percent (only 0x28297a0, 0x2829c60 and 0x282a8f0 do) nor added attack damage; the critical chance is the stat set's |
 | minion cast speed 0x27968d0 | additive, with every "attack and cast speed" stat; a stat for both counts once per use |
 | cooldown recovery (stat map) | `minion_cooldown_recovery_+%` for every effect of the minion, `minion_command_skill_cooldown_speed_+%` for commands only |
@@ -71,6 +71,8 @@ Base armour, evasion and the Energy Shield a type takes out of its life: `catalo
    from the player's dps. Several commands (`Scenario.commands`) share one player and the minions' time. Each is used at the rate, from never
    to every cooldown, that gives the most dps, set in the order of damage per second of the minion's time, of the player's time and of the whole gain; the
    best of the three counts. `force_command` uses them at every cooldown. Living Bomb also stops at three bombs per 3 s, its limit and its fuse.
+   Command skills have no cooldown of their own, and the effects they use share no cooldown group (`GrantedEffectsPerLevel.CooldownGroup` 66, none;
+   the raven's dive has one to itself).
    A weapon attack's multiplier scales base and added damage alike: 0x229ed00 writes it to `active_skill_attack_damage_+permyriad_final_from_gem`.
 4. Immobilisation buildup (popup Immobilised: frozen, pinned, heavy stunned, electrocuted) feeds the freeze, electrocute and stun models.
    The time the enemy is stopped lowers its hit rate.
@@ -86,9 +88,10 @@ Base armour, evasion and the Energy Shield a type takes out of its life: `catalo
     loads either stat (executable index: no reference), and the text says "for each".
 11. Conversion to cold after a revive (Crazed Minions) converts what the skill's own conversion leaves.
 12. Which effect a minion uses is decided by the server: the client's monster table names an AI file for each, and none of the 40 files is in the
-    client (`scripts/minion_ai_files.py`; no stat id or string of the executable holds a priority or a use chance). So: the default effect is the first
+    client (`scripts/minion_ai_files.py`). A search of the executable's strings for a skill priority, weight, selection or use chance finds none. So: the default effect is the first
     of the monster's list without a cooldown that the score reads; a weapon attack of its own with a cooldown is used once per cooldown when that raises
-    the dps, the strongest per second first. Real minions may do less.
+    the dps, the strongest per second first. Real minions may do less. An attack whose use time depends on the distance or the stance (the wolves' leap,
+    the bear's slam) is left out: the score has neither.
 13. A monster with the file NoAi.ais does nothing on its own. The djinn, the archers of Supporting Fire and the raven flock are such: they act on commands. When none is
     named the command of the summon's own gem is used, at its best rate. The Fire Djinn also strikes "whenever you use a damaging Skill" (client text):
     once per cooldown, at most as often as the player's scored skill is used.
@@ -111,7 +114,7 @@ kinds it reaches is not scored, and becomes `modeled` or `modeled_declared` by i
 |---|---|---|
 | damage, critical hits | its monster is known and the score reads an effect it uses alone, or the command of its own gem; kinds the client gives no damage (Clerics, Pain and Soul Offering) are not reached | 28 of 46 |
 | attack speed; cast speed | one of those effects is an attack; a spell | 25 of 37; 4 of 26 |
-| cooldown recovery; command cooldown | one of those effects has a cooldown; one of its commands is read | 8 of 31; 9 of 26 |
+| cooldown recovery; command cooldown | one of those effects has a cooldown; one of its commands is read | 6 of 31; 9 of 26 |
 | life, resistances, defences, recovery | its monster is known and its life is life (not the Squire) | 43 of 49 |
 | reservation efficiency | always: every kind has its Spirit cost | 48 of 48 |
 

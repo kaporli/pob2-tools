@@ -80,20 +80,23 @@ def capture(t, stats, wanted, varieties):
     return {"constants": constants, "spells": spells, "commands": {k: sorted(v) for k, v in sorted(commands.items())}, "no_ai": no_ai}
 
 
+def scaled(value, effectiveness, constants, level):
+    """A damage value of an effect at `level`: value x (base constant + incremental constant x (level - 1)) x effectiveness x (1 + incremental x
+    (level - 1)) x (1 + damage incremental)^(level - 1), rounded half away from zero; a result from -0.5 to 1 is 1."""
+    n, (base, inc, dmg) = level - 1, effectiveness
+    v = value * (constants[0] + constants[1] * n) * base * (1 + inc * n) * (1 + dmg) ** n
+    return 1 if -0.5 <= v <= 1 else int(floor(abs(v) + Fraction(1, 2))) * (1 if v > 0 else -1)
+
+
 def spell_base(model, effect, level):
     """({type: (min, max)}, critical chance percent) of a spell before modifiers for a minion of `level`; None when the effect has no base
-    spell damage. value x base constant x effectiveness x (1 + incremental x (level - 1)) x (1 + damage incremental)^(level - 1), rounded
-    half away from zero; a result from -0.5 to 1 is 1. The row is the last one the level reaches."""
+    spell damage. The row is the last one the level reaches."""
     e = model["effects"]["spells"].get(effect)
     if e is None:
         return None
     row = max((r for r in e["rows"] if r["level"] <= level), key=lambda r: r["level"], default=e["rows"][0])
-    c = {k: Fraction(v) for k, v in model["effects"]["constants"].items()}
-    base, inc, dmg = (Fraction(x) for x in e["effectiveness"])
-    n = level - 1
-    factor = ((c["SkillDamageBaseEffectiveness"] + c["SkillDamageIncrementalEffectiveness"] * n) * base * (1 + inc * n) * (1 + dmg) ** n)
+    constants, rates = [Fraction(model["effects"]["constants"][k]) for k in CONSTANTS], [Fraction(x) for x in e["effectiveness"]]
 
     def value(x):
-        v = Fraction(x) * factor
-        return 1 if Fraction(-1, 2) <= v <= 1 else int(floor(v + Fraction(1, 2)))
+        return scaled(Fraction(x), rates, constants, level)
     return {t: (value(d["min"]), value(d["max"])) for t, d in row["damage"].items()}, Fraction(row["crit"], 100)

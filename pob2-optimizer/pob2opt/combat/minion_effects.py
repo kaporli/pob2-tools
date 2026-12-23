@@ -21,6 +21,8 @@ WITH_PLAYER = frozenset({"FlameSliceFireDjinn"})
 USES_UP = {**{k: "the minion dies with it" for k in (
     "BeetleSwarmExplode", "CorpseBeetleExplode", "GSPlayerHellHoundSuicideExplode", "GSBoneOfferingExplosionMinion", "GSBaronWolfSummonDeathExplodeMinion")},
     "DestructiveLinkSkeletonBombadierMinion": "it kills another minion"}
+# Stats that change an attack's use time by the distance or the stance, which the score does not have.
+OWN_TIME = frozenset({"skill_added_attack_time_by_distance_ms", "bear_skills_additional_base_attack_time_when_performing_from_standing_stance"})
 # Stats of an effect's level that are no damage of their own.
 HARMLESS = frozenset({"number_of_chains", "apply_X_armour_break_on_hit"})
 NO_DAMAGE = "it deals no damage"
@@ -54,6 +56,8 @@ def refusal(data, model, effect):
         return "its cast time is the length of an animation, which the tables do not hold" if ANIMATION in e.implicit else ""
     if "Spell" in e.types or e.base_multiplier is None:
         return "a part of another effect"
+    if OWN_TIME & set(dict(e.constants)):
+        return "its use time depends on the distance or the stance"
     return ""
 
 
@@ -94,6 +98,12 @@ def uses(data, model, variety):
         why = "no effect the score reads (" + ("; ".join(tried) if tried else "the client lists no effect of its own: it uses the player's") + ")"
     own = tuple(e for e in read if cooldown[e] and not is_spell(model, e)) if default else ()
     return Uses(default, own, (), commands, why)
+
+
+def left_out(data, model, variety):
+    """["effect: reason"] of the damage a minion deals without a command that the score does not read."""
+    known = [e for e in data.variety(variety).effects if e in data.effects and COMMANDABLE not in data.effects[e].implicit]
+    return [f"{e}: {why}" for e in known for why in [refusal(data, model, e)] if why not in ("", NO_DAMAGE)]
 
 
 def command_effect(data, model, command_skill, variety):

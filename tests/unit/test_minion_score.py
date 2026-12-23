@@ -506,7 +506,7 @@ REACH = Reach(DATA, SUMMONS, MODEL, LEFT_OUT)
 def test_a_stat_is_partial_while_a_kind_it_reaches_is_not_scored():
     assert len(REACH.kinds) == 49  # 62 summons less 9 that make shades, 2 that make no minion and 2 no player can get
     assert REACH.status("minion_damage_+%") == ("partial", "scored for 28 of 46 minion kinds (5 have no known monster, 13 no effect the score reads)")
-    assert REACH.status("minion_maximum_life_+%") == ("partial", "scored for 43 of 49 minion kinds (5 have no known monster, 1 no effect the score reads)")
+    assert REACH.status("minion_maximum_life_+%") == ("partial", "scored for 43 of 49 minion kinds (5 have no known monster, 1 a survival it does not read)")
     status, why = REACH.status("minion_damage_+%_per_rage", "modeled_declared", "declared")
     assert status == "partial" and why.startswith("scored for 28 of 46") and why.endswith("; declared")
     assert REACH.status("temporary_minion_limit_+")[1] == "scored for 4 of 5 minion kinds (not WardboundMinionsPlayer)"
