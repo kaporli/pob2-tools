@@ -1084,15 +1084,27 @@ class DamageReplay:
     def _settle(self, opened, req):
         """Refuse a skill whose use needs what the request does not declare, or whose hits or use time the client data leaves open (#391).
         A triggered use is judged only when the default refuses the skill: its trigger has the rules for when it happens."""
+        new = self._opened_now(opened, req)
+        if new or req.triggered_us is None:
+            opened.settled(req.skill, req.level, req.part, self._tags[req.skill], req.charges, req.hand, new)
+
+    def unsettled(self, req):
+        """What the open skills rules miss of a skill the default takes too (`Open.keep_default`), () for any other and without them. req: skill,
+        level, part, charges, hand and triggered_us."""
+        opened = None if req.skill in self.deployed_skills else self.open_skills
+        if opened is None or req.triggered_us is not None or (req.skill,) not in self._reqs or self._opened_now(opened, req):
+            return ()
+        return tuple(opened.unsettled(req.skill, req.level, req.part, self._tags[req.skill], req.charges, req.hand, False))
+
+    def _opened_now(self, opened, req):
+        """Whether the default refuses the skill."""
         key = req.skill, req.level, req.part
         tags, conversions = self._tags[req.skill], self._conv_mods[key][1] if self._v4 and key in self._conv else ()
         if self.conversion is not None:
             conversions = conversion_vocab.settle(conversions)
         cost, group = self._timed.open_facts(req.skill, req.level) if req.triggered_us is None else (None, open_module.OWN_GROUP)
-        new = bool(opened.reasons(req.skill, self._reqs[(req.skill,)]["requirement_id"], cost, group,
-                                  tags if req.triggered_us is None else (), conversions))
-        if new or req.triggered_us is None:
-            opened.settled(req.skill, req.level, req.part, tags, req.charges, req.hand, new)
+        return bool(opened.reasons(req.skill, self._reqs[(req.skill,)]["requirement_id"], cost, group,
+                                   tags if req.triggered_us is None else (), conversions))
 
     def weapon_implicit_stats(self, weapon_id):
         """[(stat id, value)] of the fixed-roll implicit stats of a weapon base (a stat whose range is one value); [] for an unknown

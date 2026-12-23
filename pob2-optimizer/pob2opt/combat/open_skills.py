@@ -173,6 +173,9 @@ class Open:
         self.free = frozenset(snapshot["free"])
         self.grenades, self.combos = frozenset(snapshot["grenades"]), snapshot["combos"]
         self.forms, self.talisman_forms = snapshot["forms"], frozenset(snapshot["talisman_forms"])
+        # The standard mode (`evaluation.modes`): a skill the default takes keeps its number, what is not settled goes to `Score.gaps`, and
+        # `repeats` ({skill: interval_ms, lasts_ms, limit}, `catalog.repeats`) bounds the hits of one that only an interval keeps open.
+        self.keep_default, self.repeats = False, {}
 
     @staticmethod
     def _stats(worn, mods):
@@ -253,8 +256,14 @@ class Open:
         return why
 
     def settled(self, skill, level, part, tags, charges, hand, opened=True):
-        """Raise when a use needs something that is not declared, or when the client data leaves its hits or its time open. opened: the
-        default refuses the skill. One the default takes keeps its rules for channels and for two weapons."""
+        """Raise when `unsettled` gives a reason. With `keep_default` a skill the default takes keeps its number."""
+        why = self.unsettled(skill, level, part, tags, charges, hand, opened)
+        if why and (opened or not self.keep_default):
+            raise ValueError("skill is not settled: " + "; ".join(why))
+
+    def unsettled(self, skill, level, part, tags, charges, hand, opened=True):
+        """Why the score of the skill is not settled: a use needs something that is not declared, or the client data leaves its hits or its time
+        open. opened: the default refuses the skill. One the default takes keeps its rules for channels and for two weapons."""
         stats, primary = self.stats(skill, part), self.stats(skill, 1)
         steps = self.steps(skill)
         why = self.needs(skill, level, tags, charges, hand)
@@ -276,8 +285,7 @@ class Open:
             why.append("its ammunition comes back bolt by bolt")
         if (opened or steps) and hand is not None:
             why.append("its hits with two weapons are not traced")
-        if why:
-            raise ValueError("skill is not settled: " + "; ".join(sorted(set(why))))
+        return sorted(set(why))
 
     def conversions(self, refused):
         """(still refused, unread rows) of the refused conversion stats of a skill."""
@@ -325,6 +333,10 @@ class Open:
         interval and then after each one while it lasts (Solar Orb 0x1eae030, Batwing Brume 0x1f221c0), and no speed changes the interval.
         A use over the limit ends the oldest object, so the player waits with the next use for the last hit that one still has. lasts:
         milliseconds the object lasts, None for the skill's own base."""
+        if skill in self.repeats:
+            row = self.repeats[skill]
+            hits = row["lasts_ms"] // row["interval_ms"]
+            return hits, -(-1000 * hits * row["interval_ms"] // row["limit"])
         if skill not in catalog.PULSES:
             return None
         interval, most = (self.value(skill, s, level) for s in catalog.PULSES[skill])

@@ -14,6 +14,8 @@ def steps_of(scorer, build):
     """The stat set of every step when the scorer takes the build's skill as a combo, else ()."""
     if scorer.open_skills is None or build.triggered_us is not None or build.base_damage:
         return ()  # a triggered use is one use, and a declared base damage has no stat set
+    if build.hands and scorer.open_skills.keep_default:
+        return ()  # the steps with two weapons are not traced: one stat set, and `Score.gaps` says so
     steps = scorer.open_skills.steps(build.skill)
     return steps if build.part in steps else ()
 

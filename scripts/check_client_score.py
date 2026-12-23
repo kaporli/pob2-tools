@@ -109,7 +109,7 @@ def run_set(scorer, world, name, hits, defs, rewards, allow, maps):
             rows.append({**row, "status": "unmapped", "notes": [f"enemy level {level} not in the client table"]})
             continue
         preset = enemy_presets.natural(scorer.monsters, scorer.rules, level)
-        enemy = cs.EnemyProfile("pob scenario enemy", args["enemy"], pob_enemy_hit(preset, scorer.rules), 10.0)
+        enemy = cs.EnemyProfile("pob scenario enemy", args["enemy"], pob_enemy_hit(preset, scorer.rules), 10.0, level)
         sc = scorer.score(build, enemy)
         row["level"] = level
         if sc.status == "scored":
