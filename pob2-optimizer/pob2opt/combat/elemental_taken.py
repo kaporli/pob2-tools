@@ -9,7 +9,8 @@ Client rules (`catalog.elemental_ailments`; the executable's functions are liste
   (1 + flat freeze and ailment threshold / Life) x (1 + the increases of both); 2 seconds; the threshold modifier of a Freeze is the monster
   one; the bar loses 50 percent a second after 2 seconds without buildup (Character.ot);
 * avoidance is a chance that a hit does not apply the ailment; an immunity stops it;
-* the Chill on the player is a Slow, so Slowing Potency scales it.
+* the Chill on the player is a Slow (`combat.action_speed`, 0x2793450 and 0x2793040): its magnitude is a whole percent, Slowing Potency scales
+  it, the result is cut to a whole percent and no slow takes more than 75 percent of the speed.
 Effects: Shock raises the damage taken; Chill slows the player's actions and Freeze stops them, which lowers the player's dps.
 
 Engine choices: every landing hit of the enemy is average (its crits are in the average), a blocked hit applies nothing, the enemy is
@@ -21,9 +22,9 @@ from __future__ import annotations
 from dataclasses import replace
 from fractions import Fraction
 
-from . import incoming, poise_bar
+from . import action_speed, incoming, poise_bar
 from .ailments import TYPES
-from .elemental import NEVER_FULL, _frac, strongest
+from .elemental import NEVER_FULL, _frac, _round, strongest
 
 AILMENTS = ("shock", "chill", "freeze")
 SOURCE = {"shock": "lightning", "chill": "cold", "freeze": "cold"}
@@ -109,7 +110,8 @@ def taken(snapshot, inp, life, energy_shield, damage, hits_per_s):
     if possible:
         p = min(dealt["shock"] * _frac(c["ShockChanceMultiplier"]) / thr + inp.chance["shock"], Fraction(100)) / 100 * land["shock"]
         magnitude = _frac(c["BaseShockMagnitude"]) * _times(inp.effect_inc["shock"])
-        uptime, average = strongest([(p, magnitude)], rate * shock["duration_s"])
+        two = strongest([(p, magnitude)], rate * shock["duration_s"])
+        uptime, average = two["uptime"], two["first"]
         shock.update(applies=p > 0, chance_per_hit=p, magnitude_percent=magnitude, uptime=uptime)
         multiplier += average / 100
     # Chill
@@ -120,9 +122,10 @@ def taken(snapshot, inp, life, energy_shield, damage, hits_per_s):
         if inflicted < r["chill_minimum_percent"]:
             chill.update(reason="chill smaller than the minimum is ignored", magnitude_percent=inflicted)
         else:
-            potency = Fraction(0) if inp.no_potency else _times(inp.potency["chill"])
-            slow = min(inflicted * potency, Fraction(100))
-            uptime, average = strongest([(land["chill"], slow)], rate * chill["duration_s"])
+            potency = -100 if inp.no_potency else max(inp.potency["chill"], Fraction(-100))
+            slow = Fraction(min(int((100 + potency) * _round(inflicted) / 100), -action_speed.LOWEST))
+            two = strongest([(land["chill"], slow)], rate * chill["duration_s"])
+            uptime, average = two["uptime"], two["first"]
             chill.update(applies=True, magnitude_percent=inflicted, slow_percent=slow, uptime=uptime, reversed=inp.reversed)
             speed = 1 + average / 100 if inp.reversed else 1 - average / 100
     # Freeze

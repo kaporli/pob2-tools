@@ -330,7 +330,7 @@ class ElementalScore:
                 return [plain(i) for i in x]
             return x
         out = {k: plain(getattr(self, k)) for k in self.__dataclass_fields__ if k != "community"}
-        return {"schema": "evaluation.elemental_score/2", **out, "community_digest": self.community.digest}
+        return {"schema": "evaluation.elemental_score/3", **out, "community_digest": self.community.digest}
 
 @dataclass(frozen=True)
 class TimingScore:
@@ -1406,13 +1406,16 @@ class ClientScorer:
         esc = elemental_module.Scenario(enemy_level=build.enemy_level, rarity=build.rarity.lower())
         basis = "elemental model (combat.elemental, client rules)"
         try:
-            _, _, sh, ch, fr, el, _ = self._elemental(build, enemy, stats, probe, hit, esc)
+            given = [(f"declared:{label}", st, v) for st, v, label in (scenario.stats if scenario is not None else ())]
+            _, _, sh, ch, fr, el, _ = self._elemental(build, enemy, self._ailment_rows(build, probe, given), probe, hit, esc)
         except ValueError as exc:
             for name in ("shock", "chill", "freeze", "electrocute"):
                 out.setdefault(name, {"chance": None, "reason": str(exc)})
             return out
         if sh.get("applies"):
             out["shock"] = {"chance": min(1.0, float(sh["chance_per_hit"])), "duration_s": float(sh["duration_s"]), "basis": basis}
+            if sh.get("consuming_share"):   # the skill's own hits remove it before it ends
+                out["shock"].update(uptime=float(sh["uptime"]), basis=basis + ": share of time shocked")
         if ch.get("applies"):
             crit = float(hit.crit)
             share = (1 - crit) * (ch["magnitude_on_hit"] > 0) + crit * (ch["magnitude_on_crit"] > 0)  # a chill below the minimum is ignored
@@ -1427,6 +1430,13 @@ class ClientScorer:
         for name, res in (("shock", sh), ("chill", ch), ("freeze", fr), ("electrocute", el)):
             out.setdefault(name, {"chance": None, "reason": res.get("reason") or "no chance to inflict it from the build's damage"})
         return out
+
+    def _ailment_rows(self, build, probe, given):
+        """The one list of raw stats the elemental model reads, for `score_elemental` and the enemy states: nodes, items and jewels, the declared
+        rows, and the runes and cores (`raw_stats` has none)."""
+        from . import dot_score
+        hit_rows, _, left = self.replay.modifier_rows(probe["request"])
+        return list(self.raw_stats(build)) + list(given) + dot_score._socketed(hit_rows, left)
 
     def _elemental(self, build, enemy, rows, probe, hit, scenario):
         """`combat.elemental.inflicted` of the build's hits, on the damage after the enemy's mitigation."""
@@ -1721,9 +1731,11 @@ class ClientScorer:
         if community.status != "scored" or twice:
             refused = () if community.status == "scored" else ("community score refused",) + tuple(community.reasons)
             return ElementalScore(community, "refused", reasons=twice + refused, rule=rule)
+        if build.hands:
+            return ElementalScore(community, "refused", reasons=("elemental: strikes that alternate between two weapons (Build.hands) are not read",), rule=rule)
         ranges, crit_mult, crit_pct, hit_pct, rate = probe["ailment_hit"]
         hit = ailments_module.HitInput(tuple(ranges), Fraction(crit_mult), Fraction(crit_pct) / 100, Fraction(hit_pct, 100), Fraction(rate))
-        rows = list(self.raw_stats(build)) + given
+        rows = self._ailment_rows(build, probe, given)
         try:
             rows, inp, sh, ch, fr, el, stopped = self._elemental(build, enemy, rows, probe, hit, scenario)
         except ValueError as exc:
@@ -1764,7 +1776,7 @@ class ClientScorer:
                         "total_hits": total_hits, "window_s": enemy.window_s, "community_time_to_death": s["time_to_death"],
                         "community_survives": s["survives"]}
         not_modelled = tuple(f"{src} {stat}: {why}" for src, stat, _, why in skipped if not why.startswith("feeds"))
-        dps = community.dps * eff["damage_taken_multiplier"] * (suffered["player_output_factor"] if suffered else 1)
+        dps = community.dps * eff["damage_taken_multiplier"] * eff["consume_damage_multiplier"] * (suffered["player_output_factor"] if suffered else 1)
         out = ElementalScore(community, "scored", dps, community.dps, res, eff, survival,
                              tuple(consumed), tuple(skipped), tuple(moved), cov, cov >= self.threshold, not_modelled, (), rule,
                              taken=suffered)

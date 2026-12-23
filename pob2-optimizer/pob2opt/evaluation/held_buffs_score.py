@@ -137,7 +137,7 @@ class _Model:
                     if n in dict(self.scenario.events):
                         continue
                     if n == "shock":
-                        e = hb.Event(hb.exact(out.get("chance_per_hit", 0)), self.hits_per_s, None, "elemental ailment model")
+                        e = hb.Event(hb.exact(out.get("applied_per_hit", 0)), self.hits_per_s, None, "elemental ailment model")
                     elif n == "chill":
                         e = hb.Event(Fraction(1 if out["applies"] else 0), self.hits_per_s, None, "elemental ailment model")
                     else:

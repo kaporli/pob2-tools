@@ -374,6 +374,9 @@ def test_damaging_ailment_stats_are_not_in_the_shock_family():
     assert cm.family_of("support_x_+%_final", "more Damage with Damaging Ailments, freezes")[0] == "damage over time"
     assert cm.family_of("support_x_damage_over_time_+%_final", "more non-Ailment Damage over Time")[0] == "damage over time"
     assert cm.family_of("withered_on_hit_chance_%_for_every_100%_target_ailment_threshold")[0] == "bleeding and poison"
+    for stat in ("your_slam_aftershock_chance_%", "sunder_shockwave_limit_per_cascade", "frost_wall_maximum_life"):  # names, not ailments
+        assert cm.family_of(stat)[0] == "area, range and geometry"
+    assert cm.family_of("shock_effect_+%")[0] == cm.family_of("chance_%_to_create_shocking_ground_on_shock")[0] == cm.SHOCK_FAMILY
     assert cm.family_of("ailment_effect_+%")[0] == cm.family_of("non_damaging_ailment_effect_+%")[0] == cm.SHOCK_FAMILY
 
 
