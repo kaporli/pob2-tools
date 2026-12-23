@@ -133,15 +133,15 @@ def test_glory_from_hits_pays_for_the_spender(engine, plain):
 
 
 def test_a_stat_set_that_deals_no_damage_is_never_scored(engine):
-    engine.resources = {**SNAP, "no_damage": {"fire": {"none": [1], "sets": 3}}}
+    engine.replay.no_damage = {"fire": [True, False, False]}  # the hit model refuses it (catalog.no_damage)
     glory = res.Scenario("glory", res.Use("fire", 1), always_spend=True)
     try:
         # the client does not say which of the other sets a use triggers: refused, with their numbers
         for scenario in (glory, combo(["Finisher"]), replace(glory, spender=res.Use("fire", 1, part=1))):
             got = engine.score_resources(build(), bare(), scenario)
-            assert got.status == "refused" and "deals no damage" in got.reasons[0] and "[2, 3]" in got.reasons[0], got.reasons
+            assert got.status == "refused" and "deals no damage" in str(got.reasons) and "2, 3" in str(got.reasons), got.reasons
     finally:
-        engine.resources = SNAP
+        engine.replay.no_damage = None
 
 
 def test_a_use_takes_every_set_it_triggers_times_its_hits(engine, plain, monkeypatch):

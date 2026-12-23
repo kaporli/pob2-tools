@@ -1,6 +1,6 @@
 # Refused skills and weapon bases (#391): evidence
 
-Spec: `docs/specs/open-skills.md`. Base 110e5bb, Steam build 27491293. From the repository root, `PYTHONPATH` = `pob2-optimizer` and `scripts`:
+Spec: `docs/specs/open-skills.md`. Base 856ce70, Steam build 27491293. From the repository root, `PYTHONPATH` = `pob2-optimizer` and `scripts`:
 
 ```powershell
 python scripts/refused_skills.py --install $game --tools $tools --json docs/evidence/OPEN-SKILLS/census.json
