@@ -554,10 +554,10 @@ def ascendancy_claims():
 
 
 def block_claims():
-    """(modeled, partial, partial skill stats): the stats `ClientScorer.score_block` reads (#372, opt-in): block, deflection, evasion caps, Runic Ward
-    and Parry against a declared kind of enemy hit."""
-    from pob2opt.combat import block
-    return block.claims(), block.partial_claims(), block.skill_claims()
+    """({stat: (status, reader, reason)}, partial skill stats): the stats `ClientScorer.score_block` and `score_on_block` read (#372, opt-in):
+    block, deflection, evasion caps, Runic Ward, Parry, dodge rolls, and what blocks set off. A claim replaces only a lower status."""
+    from pob2opt.combat import block, on_block
+    return {**block.claims(), **on_block.claims()}, block.skill_claims()
 
 
 def sustain_claims(skills=()):
@@ -910,9 +910,10 @@ def analyse(data, lex_version=2):
     claims_spirit = spirit_claims()
     claims_aura_skill = aura_skill_claims(data.get("auras"))
     claims_delivery, claims_delivery_partial, claims_delivery_skill, claims_delivery_support = delivery_claims()
-    claims_block, claims_block_partial, claims_block_skill = block_claims()
+    claims_block, claims_block_skill = block_claims()
     claims_open = open_skill_claims()
-    from pob2opt.combat.block import READER as block_reader
+    from pob2opt.combat import block, on_block
+    block_readers = (block.READER, on_block.READER)
     claims_skill = {**claims_spirit, **claims_elemental_skill, **claims_skill}
     claims_aura_mod, claims_aura_partial = aura_mod_claims()
     claims_spirit = {**claims_spirit, **claims_aura_mod}  # mods and passives: the aura effects' magnitude and effect on self
@@ -1043,17 +1044,14 @@ def analyse(data, lex_version=2):
                 memo[stat] = claims_itemprops[stat]
             elif stat in dep["mod_stats"]:
                 memo[stat] = dep["mod_stats"][stat]
-            elif stat in claims_block:
-                memo[stat] = ("modeled", claims_block[stat], "")
-            elif stat in claims_block_partial:
-                memo[stat] = ("partial", *claims_block_partial[stat])
             elif k:  # a keystone granted by a node, an item or a jewel arrives as a FLAG row read by the keystone rules
                 memo[stat] = (({"modeled": "modeled", "partial": "partial"}.get(k["status"], "missing")),
                               "keystone rules" if k["status"] != "refused" else "", k["reason"])
             else:
                 memo[stat] = classify_derived(stat, rows, base_texts, lex)
-            if RANK.get(claims_ascendancy.get(stat, ("",))[0], 0) > RANK.get(memo[stat][0], 0):
-                memo[stat] = claims_ascendancy[stat]
+            for claims in (claims_block, claims_ascendancy):
+                if RANK.get(claims.get(stat, ("",))[0], 0) > RANK.get(memo[stat][0], 0):
+                    memo[stat] = claims[stat]
             if stat in minion_mod and (memo[stat][0] == "missing" or memo[stat][0] == "conditional" and minion_mod[stat][0] != "missing"):
                 # only what no other model reads
                 memo[stat] = minion_row(reach.status, stat, *minion_mod[stat])
@@ -1337,7 +1335,7 @@ def analyse(data, lex_version=2):
             else:
                 refused = m["domain"] == "jewel" and (m["kind"] == "unique" or "Radius" in m["id"])  # not claimed by the jewel model above
                 st, rd, why = without_defence3(stat) if refused and stat in claims_defence3 else derived(stat)
-                if st == "modeled" and rd == block_reader:
+                if st in ("modeled", "modeled_declared") and rd in block_readers:
                     if m["kind"] in ("socketed", "bonded"):
                         st, why = "partial", "score_block reads nodes, item mods and jewels; the stats of socketed augments only as declared rows"
                     elif m["id"].startswith("SpearImplicit"):
@@ -1360,10 +1358,9 @@ def analyse(data, lex_version=2):
             if n["kind"] == "keystone" and stat in keystone and stat not in claims_sustain:
                 k = keystone[stat]
                 st = {"modeled": "modeled", "partial": "partial"}.get(k["status"], "missing")
-                own = claims_block.get(stat)  # a keystone the keystone rules refuse and `score_block` reads (#372)
-                if own:
-                    st = "modeled"
-                st, rd, why = dot_rules.better((st, own or ("keystone rules" if st != "missing" else ""), k["reason"]), claims_dot.get(stat))
+                own = claims_block.get(stat, ("",))  # a keystone the keystone rules refuse and `score_block` reads (#372)
+                got = own if RANK.get(own[0], 0) > RANK.get(st, 0) else (st, "keystone rules" if st != "missing" else "", k["reason"])
+                st, rd, why = dot_rules.better(got, claims_dot.get(stat))
                 st, rd, why = dot_taken.better((st, rd, why), claims_dot_taken.get(stat))
                 if RANK.get(claims_ascendancy.get(stat, ("",))[0], 0) > RANK.get(st, 0):
                     st, rd, why = claims_ascendancy[stat]
@@ -1400,7 +1397,7 @@ def analyse(data, lex_version=2):
                flask_global, flask_part_own, flask_part_global, dep["stats"], dep["mod_stats"], dep["support_stats"],
                claims_ailment, claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_spirit, claims_aura_mod, claims_aura_partial, claims_charge, claims_charge_partial,
                claims_gem, *claims_gem_support.values(),
-               claims_block, claims_block_partial, claims_block_skill, claims_open,
+               claims_block, claims_block_skill, claims_open,
                *claims_aura_skill.values(), *held_skill.values(), held_mod, held_partial, held_declared, *held_support.values(),
                {s for t in (claims_itemprops, claims_sustain, claims_sustain_own) for s, v in t.items() if v[0] in stat_status.READ},
                *claims_wrath.values(), claims_dot_taken, claims_dot_taken_skill]

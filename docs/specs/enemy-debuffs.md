@@ -67,6 +67,7 @@ The client does not state these; each is one reading and is named here so that i
    up; rounding half up is the engine's convention for resistance taken off an enemy (`combat/buffs.py`). **Unverified:** the client
    function that scales and rounds an Exposure was not found.
 9. **Blind and Intimidate** lower the enemy's accuracy and damage in the survival model: the loss rates of the states are averaged.
+   Intimidate on block takes the community block rate, or the blocks of `score_block` when `Scenario.block` holds its scenario (`block.md`).
 10. **Evasion debuffs** multiply (Blind is "less", Maim "reduced", and no other evasion modifier of the enemy is known).
 11. **Effect stats** ("increased effect of Fully Broken Armour and Sundered Armour", "Exposure Effect") multiply the debuff's number. No client
    function loads either stat by name (`exe-stats.json`), so the form is read from the text.

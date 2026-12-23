@@ -836,8 +836,8 @@ class DamageReplay:
         if req.base_damage:
             # A triggered spell may carry its base damage too (a share of Life or Mana).
             if (not self._typed or not self._v4
-                    or (not (attack and "NonWeaponAttack" in self._tags[req.skill]) and (attack or not triggered))):
-                raise ValueError("a base damage needs an Attack with the NonWeaponAttack type and typed-hit/5 or later")
+                    or (not (attack and {"NonWeaponAttack", "ActiveBlock"} & self._tags[req.skill]) and (attack or not triggered))):
+                raise ValueError("a base damage needs an Attack with the NonWeaponAttack or ActiveBlock type and typed-hit/5 or later")
             weapon_id = None
         restriction = self._reqs[(req.skill,)]
         name = restriction["requirement_id"]

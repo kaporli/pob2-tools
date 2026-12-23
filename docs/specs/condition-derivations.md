@@ -127,8 +127,8 @@ A wording whose input is missing has uptime 0 and basis "no source" with the inp
     (`UniqueMaximumBlockToMaximumResistances1`) the base alone (0x263c9c0). `cannot_block` does not enter: 0x263cb80 reads it (with no Energy Shield under
     `cannot_block_while_no_energy_shield`, and Heavy Stun) and only the chance rolled for a hit (0x263c340, 0x263c5f0) becomes 0; `block_%` and the overcap keep their value.
     Read by `combat.block.counted`, the function the block score uses (#372): the worn shield's base block and local stats and every block stat without a condition; the ones for
-    dual wielding, a staff, claws or a focus only with the block snapshot attached. The other increases
-    of 0x263b4f0 (sprinting, surrounded, per 10% current mana, after an active block, per 100 armour, tribute) and the other conditional block stats are not read: a floor. "Chance to
+    dual wielding, a staff, claws or a focus only with the block snapshot attached, as the one per 100 Armour of the worn items. The other increases
+    of 0x263b4f0 (sprinting, surrounded, per 10% current mana, after an active block, tribute) and the other conditional block stats are not read: a floor. "Chance to
     Block" and "Chance to Block Attack Damage" read `block_%` (the client has one block chance for hits and `projectile_block_%` for projectiles); the handlers of
     the per-block stats read `block_%`: seen in 0x26bf9c0 (spells, per 5%), 0x2673a60 (added physical), 0x265ff70 (gain as fire) and 0x26b0100 (shield skills, per 2%).
     The two per 2% stats multiply before they divide (value x block / 2, truncated: 0x26b0100, 0x265ff70), so the count of a "per 2% Chance to Block" wording is the block chance and
@@ -136,13 +136,13 @@ A wording whose input is missing has uptime 0 and basis "no source" with the inp
 38. Runic Ward (#357): the pool is round((pieces + `base_maximum_ward` + Life x `base_maximum_life_%_to_gain_as_maximum_ward` / 100) x (1 + `maximum_ward_+%` / 100)), a piece
     being round(its base `ArmourTypes.Ward` plus its `local_ward`, times 1 + its `local_ward_+%` / 100) (the executable sends `local_ward_+%` through the item's local defence
     function, 0x2b5b420, the one its Armour goes through); regeneration is 5 percent of the maximum per second (KeywordPopups Ward) times
-    1 + `ward_regeneration_rate_+%` / 100, plus `base_ward_regeneration_per_minute` / 60. Ward falls only when the main skill spends it (CostTypes Ward per use, WardPercent of the
+    1 + `ward_regeneration_rate_+%` / 100, `base_ward_regeneration_per_minute` / 60 included (0x2657f80, corrected in #372; the other Ward stats: `block.md`). Ward falls only when the main skill spends it (CostTypes Ward per use, WardPercent of the
     maximum per use, WardPerMinute) or when a hit would be fatal (KeywordPopups Ward: it absorbs fatal damage instead of Life). Full: spending keeps it below full for spend /
     regeneration of the time (at most all of it); with enemy hits that kill within the window (the survival model's time to death T, which has no Ward), it is not full after T.
     Missing is 1 minus full. Low (35 percent, KeywordPopups LowWard): from the time the net loss (spend, plus after T the rate Life and Energy Shield were lost, less regeneration)
     takes the Ward to the threshold, or the dip of one use whose cost alone passes it; upper bounds. No Ward means none of the three holds. Ward is not added to the survival model
-    (the time to death and EHP stay), so default scores do not move. Not read (listed in the report): Ward per body armour defences, the final more multipliers, overcap, cost
-    modifiers.
+    (the time to death and EHP stay), so default scores do not move. Not read (listed in the report): overcap, added costs
+    of supports, regeneration per Ward lost.
 39. Life flask uses (#357): each worn Life flask starts the window full and is used whenever it holds the charges of a use and its recovery has ended (the flask model's use
     rule); its charges come back at the model's gain per second. "No Life Flask uses left" holds while no worn Life flask holds the charges of a use. A use needs its full charges; a
     free use chance lowers what it removes to the expected value. `flasks.Scenario.use_rate_cap` spaces the uses. With `derive_kills` the flask model runs again with the derived

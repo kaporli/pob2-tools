@@ -21,6 +21,7 @@ from ..catalog.passives import DEFENCE_NAMES
 from ..catalog import dot_rules as dot_rules_catalog
 from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, elemental_taken as elemental_taken_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers, open_skills as open_skills_module, paid_pools, window as window_module
 from . import sustain_score
+from ..combat import sustain as sustain_module
 from ..combat import ascendancy as ascendancy_module, client_hits, client_rules, dot_damage
 from ..combat import damage_matrix, equipment_counts, flasks as flask_module, item_requirements
 from ..combat import stun as stun_module, unique_jewels as unique_jewels_module
@@ -654,6 +655,12 @@ class ClientScorer:
         from . import block_score
         return block_score.score_block(self, build, enemy, scenario)
 
+    def score_on_block(self, build: Build, enemy: EnemyProfile, scenario=None, uptime=None):
+        """`score_block` with the charges, conditions, Shock and bonuses its blocks and parries give (#372, opt-in,
+        `evaluation.on_block_score`; uptime: a `combat.uptime.Scenario`). Needs the uptime snapshot too; the Shock the elemental one."""
+        from . import on_block_score
+        return on_block_score.score_on_block(self, build, enemy, scenario, uptime)
+
     def score_banner(self, build: Build, enemy: EnemyProfile, banner, scenario=None):
         """The dps of an attack build that places `banner` (a `combat.buffs.BuffSkill`) whenever its Glory is there (#333, opt-in; needs the
         skill buffs snapshot). See `evaluation.banner_score`."""
@@ -1284,7 +1291,9 @@ class ClientScorer:
                     pools[f"Slot:{item['slot']}:armour+evasion"] = row["armour"] + row["evasion"]
         pools.update(self._fact_pools(build, stats, kw, probe, flask_rep))
         from ..combat import ward as ward_module
-        ward = ward_module.pool(stats, build.items, self.armour, pools.get("Life"), kw, self._ward_cost(build), float(base.rate))
+        ward = ward_module.pool(stats, build.items, self.armour, pools.get("Life"), kw, self._ward_cost(build), float(base.rate),
+                                level=build.level, item_defences=probe.get("items"),
+                                sprinting="while sprinting" in {str(c).lower() for c in build.conditions})
         monster_life = None
         if self.monsters is not None and build.enemy_level in (self.monsters or {}):
             monster_life = float(self.monsters[build.enemy_level].life)
@@ -1331,7 +1340,7 @@ class ClientScorer:
             if self.block is not None:
                 from ..combat import block as block_module
                 state = block_module.worn(self.block, build.items, {w["base_id"]: w["class_id"] for w in self.weapons})
-            block = self._block(build, stats, kw, state)
+            block = self._block(build, stats, kw, state, sum(v["Armour"] for v in (probe.get("items") or {}).values()))
             if block is not None:
                 out["Block"], out["OvercappedBlock"] = block
         spirit = probe.get("spirit")
@@ -1353,7 +1362,7 @@ class ClientScorer:
         return out
 
     @staticmethod
-    def _block(build, stats, kw, state=None):
+    def _block(build, stats, kw, state=None, item_armour=0):
         """(block chance, overcapped block) in whole percent, or None without the base maximum: `combat.block.counted`, the function
         `score_block` uses. state: `combat.block.worn`, which needs the block snapshot; without it only a shield is known. The conditional
         block stats are not read: a floor."""
@@ -1362,7 +1371,7 @@ class ClientScorer:
             return None
         off = next((it for it in build.items if it.get("slot") == "Weapon 2"), None)
         shield = kw["shield_block"].get(off.get("base_id")) if off is not None else None
-        return block.counted(stats, shield, kw["block_max_base"], state)
+        return block.counted(stats, shield, kw["block_max_base"], state, item_armour)
 
     def _enemy_states(self, build, enemy, base, probe, stats, kw, scenario=None):
         """{state: {"chance", "duration_s", "basis", "reason"} or {"uptime", ...}} of the states the skill's hits put on the enemy.
@@ -2195,6 +2204,7 @@ class ClientScorer:
         if d.get("rolls"):  # #388: the evade cap and extra rolls, so a replay of these pools (evaluation.workloads) meets the same chance
             survival["rolls"] = dict(d["rolls"])
         # Every timeline below counts from the same time to death, so none answers otherwise than the search when nothing recovers.
+        again = None  # #372: runs the timeline once more for the pools and hit of `score_block`
         opted = flask_rep is not None or self.leech is not None or build.extra_life_per_s or build.extra_energy_shield_per_s
         fight = window_module.aligned(pools, hit, self.rules, enemy.window_s, s.time_to_death) if opted and hit.hit_rate else enemy.window_s
         if flask_rep is not None:
@@ -2204,6 +2214,7 @@ class ClientScorer:
                                        build.extra_energy_shield_per_s)
             survival["survives"] = tl["survives"]
             survival["flasks"] = self._flask_summary(flask_rep, tl)
+            again = sustain_module.steady(rates["life_per_s"] + build.extra_life_per_s, rates["mana_per_s"], build.extra_energy_shield_per_s)
         if defence:
             # Opt-in (#316): what block, deflection and damage taken did to the hit, and the recoup rows (reported, not in the hit count).
             # Block and deflection apply only to a hit that declares its kind (`incoming.SourcedHit`); a plain profile hit gets neither.
@@ -2216,6 +2227,7 @@ class ClientScorer:
             survival["survives"] = leech_module.survives(pools, hit, self.rules, fight,
                                                          {"life": build.extra_life_per_s, "mana": 0.0,
                                                           "energy_shield": build.extra_energy_shield_per_s}, life_floor=floor)["survives"]
+            again = sustain_module.steady(build.extra_life_per_s, 0.0, build.extra_energy_shield_per_s)
         if self.leech is not None:
             # Opt-in (#354): leech, regeneration, recovery on hit and on kill. The hits-to-die search becomes a timeline with them.
             sustained = None if self.sustain is None else sustain_score.Run(self, build, d["attributes"], flask_rep, conditions)
@@ -2237,11 +2249,12 @@ class ClientScorer:
                                                       self.replay.skill_tags(build.skill), flags, paid)
                 recharge, rep["recharge_delay_s"] = sustain_report["recharge_per_s"], sustain_report["recharge_delay_s"]
                 if tl is not None:
-                    survival["survives"] = tl["survives"]
+                    survival["survives"], again = tl["survives"], sustained.again
             elif hit.hit_rate and (moving or recharge):
                 flow = (rates, recharge) if paid is None else paid.flow(rates, recharge, rep["recharge_delay_s"])
                 tl = leech_module.survives(pools, hit, self.rules, fight, *flow, rep["recharge_delay_s"], life_floor=floor)
                 survival["survives"] = tl["survives"]
+                again = sustain_module.steady(flow[0]["life"], flow[0]["mana"], flow[0]["energy_shield"], flow[1], rep["recharge_delay_s"])
             survival["recovery"] = {k: (_sig(v) if isinstance(v, float) else v) for k, v in
                                     {"life_per_s": rates["life"], "mana_per_s": rates["mana"], "energy_shield_per_s": rates["energy_shield"],
                                      "energy_shield_recharge_per_s": recharge, "energy_shield_recharge_delay_s": rep["recharge_delay_s"]}.items()}
@@ -2273,7 +2286,8 @@ class ClientScorer:
                          survival=survival,
                          ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes * self._hits(build)),
                          pools=pools, enemy_hit=hit, spirit=free_spirit, taken_sums=d["mitigation"]["sums"] if defence else None,
-                         raw_pools=(life_pool, d["EnergyShield"]), ascendancy=asc, defence_applied=d["applied"],
+                         raw_pools=(life_pool, d["EnergyShield"]), ascendancy=asc, defence_applied=d["applied"], items=d["items"],
+                         recovery=again, spends=spend > 0 or drawn > 0,
                          mitigation=d["mitigation"]["fields"] if defence else {})
         ranked = cov >= self.threshold
         reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)

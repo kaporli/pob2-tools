@@ -429,6 +429,28 @@ class Plan:
     block_guard: float = 0.0  # Guard as a fraction of the blocked damage
 
 
+@dataclass(frozen=True)
+class Met:
+    """What the hits meet when the pools hold block and deflection as damage taken (`evaluation.block_score`). blocks: blocks per landing hit,
+    active ones included; blocked_share: {type: share of a blocked hit that is prevented}; deflect: (chance, share prevented), 0..1; pools, hit:
+    those before block and deflection; blocks_per_s: the rate of the block events; reserve: a pool behind Life that takes only what would be
+    fatal and that nothing here refills (Runic Ward)."""
+
+    blocks: float
+    blocked_share: dict
+    deflect: tuple
+    pools: object
+    hit: object
+    blocks_per_s: float = 0.0
+    reserve: float = 0.0
+
+
+def steady(life=0.0, mana=0.0, energy_shield=0.0, recharge=0.0, delay_s=0.0):
+    """The rerun of a timeline that has rates only: f(pools, hit, rules, window, met) -> (timeline, report)."""
+    p = Plan(life=float(life), mana=float(mana), energy_shield=float(energy_shield), recharge=float(recharge), delay_s=float(delay_s))
+    return lambda pools, hit, rules, window_s, met: (survives(pools, hit, rules, window_s, p, met), {})
+
+
 def _active(hits, secs, chance, start, end):
     """Seconds between start and end in which at least one of the hits less than `secs` ago was blocked, as an expected value."""
     marks = sorted({start, end, *(h + secs for h in hits if start < h + secs < end)})
@@ -485,22 +507,28 @@ def prevented(pools, hit, inc):
     return out
 
 
-def survives(pools, hit, rules, window_s, plan):
-    """The hits-to-die timeline of `leech.survives` with a `Plan`: same hits, same pools, same recharge rule. Returns {"survives",
-    "died_at_s", "life_left", "energy_shield_left", "mana_left", "recouped"}."""
+def survives(pools, hit, rules, window_s, plan, met=None):
+    """The hits-to-die timeline of `leech.survives` with a `Plan`: same hits, same pools, same recharge rule. met: a `Met`, for pools that
+    hold the block and deflection as damage taken. Returns {"survives", "died_at_s", "life_left", "energy_shield_left", "mana_left",
+    "recouped"}."""
     from . import incoming, window as win
     fight = win.of(window_s)
     window_s = fight.end
     inc = incoming.taken_per_hit(pools, hit, rules=rules)
     taken = {k: v * inc.damage_chance / 100 for k, v in inc.taken.items()}
     taken = {k: v for k, v in taken.items() if v > 0}
-    stopped = prevented(pools, hit, inc) if any(b == "prevented" for b, *_ in plan.recoup) else {}
-    stopped = {k: v * (1 - inc.block_chance / 100) for k, v in stopped.items()}  # a blocked hit prevents nothing
-    dc, de = inc.deflect_chance / 100, incoming._opt(pools, "deflect_effect", 0) / 100
-    blocked = {k: v * inc.block_chance / 100 * incoming._opt(pools, "block_effect", 100) / 100 for k, v in inc.taken.items()}
-    deflected = dc * (1 - de) / (1 - dc * de) if dc * de < 1 else 0.0
     block = inc.block_chance / 100
     gain = tuple(g * block for g in incoming._opt(pools, "block_gain", (0, 0, 0)))
+    dc, de = inc.deflect_chance / 100, incoming._opt(pools, "deflect_effect", 0) / 100
+    blocked = {k: v * block * incoming._opt(pools, "block_effect", 100) / 100 for k, v in inc.taken.items()}
+    source, reserve = (pools, hit, inc), 0.0
+    if met is not None:
+        source = (met.pools, met.hit, incoming.taken_per_hit(met.pools, met.hit, rules=rules))
+        blocked = {k: v * met.blocks * met.blocked_share.get(k, 0.0) for k, v in source[2].taken.items()}
+        block, (dc, de), reserve = min(met.blocks, 1.0), met.deflect, float(met.reserve)
+    stopped = prevented(*source) if any(b == "prevented" for b, *_ in plan.recoup) else {}
+    stopped = {k: v * (1 - block) for k, v in stopped.items()}  # a blocked hit prevents nothing
+    deflected = dc * (1 - de) / (1 - dc * de) if dc * de < 1 else 0.0
     dt = 1 / (hit.hit_rate * (1 - inc.evade_chance / 100))
     top, es_top = float(pools.life), float(pools.energy_shield)
     if plan.es_max is not None:
@@ -576,10 +604,11 @@ def survives(pools, hit, rules, window_s, plan):
             life += (top - life) * min(plan.missing_life, 1.0)
         mana_before = mana
         before = (life, es)
-        life, es, mana, guard, reached, overkill = _take(life, es, mana, guard, taken, shares, incoming._opt(pools, "bypass", ()))
-        if life <= 0 and fight.dies(win.death(t, dt, overkill, taken)):
+        total, es, mana, guard, reached, overkill = _take(life + reserve, es, mana, guard, taken, shares, incoming._opt(pools, "bypass", ()))
+        life, reserve = (max(total - reserve, 0.0), min(reserve, total)) if reserve else (total, 0.0)
+        if total <= 0 and fight.dies(win.death(t, dt, overkill, taken)):
             return _end(False, fight.shown(t), 0.0, es, mana, recouped)
-        if life <= 0 or t >= window_s:
+        if total <= 0 or t >= window_s:
             return _end(True, None, *ended, recouped)
         if (life, es) != before:
             ready = last + plan.delay_s
@@ -749,7 +778,7 @@ def plan(t, rep, rates, maxima, armour, rules, regen, event_rates, flask=None, a
 MANA_ONLY = "read; Mana reaches the survival only while damage is taken from Mana first"
 KILLS = "needs a declared kill rate (Scenario.kill_rate) or derive_kills"
 MANA_MODEL = "the condition is derived only with the opt-in mana model (ClientScorer(mana=True))"
-_CASE = {"blocked": "read; only a hit that declares its source can be blocked, the profile hit is plain",
+_CASE = {"blocked": "read; needs a hit that can be blocked: a source in the enemy profile, or score_block with this model on (a second opt-in)",
          "vampiric": "the Life leech of a boosted strike is read, its more Physical Damage is not in the hit",
          "deflected": "read; only a hit that declares its source can be deflected, the profile hit is plain",
          "uptime": "changes only the uptimes of score_uptime", "charges": "read only by score_uptime with a charge model",
