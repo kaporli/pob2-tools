@@ -1566,6 +1566,7 @@ class ClientScorer:
         (`effects["enemy_output_factor"]`). When the enemy profile has a hit, what it does to the player counts too
         (`combat.elemental_taken`, `taken`): Shock raises the damage taken, Chill and Freeze lower the dps. `score()` and every digest are
         unchanged. A refused community score refuses this one."""
+        from . import dot_score
         snap = self.elemental
         if snap is None:
             raise ValueError("score_elemental needs the elemental ailments snapshot (hashes={'elemental': ...})")
@@ -1576,7 +1577,13 @@ class ClientScorer:
             return ElementalScore(community, "refused", reasons=("community score refused",) + tuple(community.reasons), rule=rule)
         ranges, crit_mult, crit_pct, hit_pct, rate = probe["ailment_hit"]
         hit = ailments_module.HitInput(tuple(ranges), Fraction(crit_mult), Fraction(crit_pct) / 100, Fraction(hit_pct, 100), Fraction(rate))
-        rows = list(self.raw_stats(build)) + [tuple(r) for r in scenario.stats]
+        given = [tuple(r) for r in scenario.stats]
+        twice = dot_score._twice(build, replace(scenario, stats=())) + [   # the rule of score_dot; the build's supports are not read here
+            f"{src} {stat}: given twice" for src, stat in sorted({r[:2] for r in given if r[0].startswith("support:")
+                                                                  and sum(r[:2] == g[:2] for g in given) > 1})]
+        if twice:
+            return ElementalScore(community, "refused", reasons=tuple(twice), rule=rule)
+        rows = list(self.raw_stats(build)) + given
         try:
             rows, inp, sh, ch, fr, el, stopped = self._elemental(build, enemy, rows, probe, hit, scenario)
         except ValueError as exc:

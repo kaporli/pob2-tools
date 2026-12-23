@@ -184,17 +184,19 @@ CONDITION = {
     "ailment_duration_+%_vs_beasts": "enemy_beast",
     "hit_damage_freeze_multiplier_+%_with_empowered_attacks": "empowered",
 }
-# Read for a part of what they do: {stat id: what is missing}. A stat shared with Ignite, Bleeding, Poison, Stun or Pin is claimed whole only
-# by the reader of every part.
+# Read for a part of what they do, or for one kind of skill: {stat id: what is missing}. The stats of the build that Ignite, Bleeding and Poison
+# share are not here: `combat.dot_rules` reads that side, and its claims need this model's too (`ALSO_ELEMENTAL`).
 _SLOWS = "read for Chill; the other Slows are not modelled"
-_IGNITE = "read for Shock, Chill and Freeze; the Ignite side is in the damaging ailment model"
+_IGNITE = "read for Shock, Chill and Freeze on the player; the Ignite side is not read here"
+_KINDS = {"projectile": "projectiles", "spell": "spells", "fragment": "fragment skills", "quarterstaff": "quarterstaff attacks",
+          "one_handed_attack": "one-handed attacks"}
 PARTIAL = {
+    **{s: f"read only for: {_KINDS[k]}" for s, k in SCOPE.items() if k in _KINDS},
     "base_debuff_slow_magnitude_+%": _SLOWS, "base_slow_potency_+%": _SLOWS, "slows_have_no_potency_on_you": _SLOWS,
     **{s: _IGNITE for s in ("ailment_threshold_+%", "ailment_threshold_+", "add_%_maximum_energy_shield_to_ailment_threshold",
                             "avoid_all_elemental_status_%", "self_elemental_status_duration_-%", "base_all_ailment_duration_on_self_+%")},
-    "stun_and_ailment_threshold_+": "read for Shock, Chill and Freeze; the Stun and Ignite sides are in their own models",
+    "stun_and_ailment_threshold_+": "read for Shock, Chill and Freeze; the Stun and Ignite sides are not read here",
     "hit_damage_immobilisation_multiplier_+%": "read for Freeze and Electrocute; Heavy Stun and Pin are in the stun model",
-    "active_skill_never_freeze_shock_ignite": "read for Freeze and Shock; the Ignite side is in the damaging ailment model",
 }
 # The player side: what the enemy's hits do to the player. Roles: threshold_inc, threshold_add, threshold_es (percent of maximum Energy
 # Shield added), chance (added to the chance per hit), avoid, immune, duration_less, duration_inc, effect_inc, potency (Slowing
