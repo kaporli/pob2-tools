@@ -27,9 +27,12 @@ def counts(evidence):
 
 
 def claim(kind, kinds, status="modeled", why=""):
-    """(status, reason) of a stat that names the kind and whose rule claims `status`; None when no skill of the kind scores."""
+    """(status, reason) of a stat that names the kind and whose rule claims `status`; None when no skill of the kind scores. kinds None: the
+    counts are not known, so the stat is partial."""
     if kind is None:
         return status, why
+    if kinds is None:
+        return "partial", "scored for some of the " + LABEL.get(kind, kind + " skills") + (f"; {why}" if why else "")
     scored, skills = kinds[kind]
     if not scored:
         return None

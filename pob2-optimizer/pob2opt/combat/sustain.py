@@ -39,7 +39,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
-from ..catalog.sustain import (ALL_CORRUPTED, COMPLEMENT, FLASK_GLOBAL, FLASK_LOCAL, FULL, LOW, NONE_CORRUPTED, NOT_FULL, PER_4_STR, SOCKETS, STATIC, VOCAB,
+from ..catalog.sustain import (ALL_CORRUPTED, CHANNELLING, COMPLEMENT, FLASK_GLOBAL, FLASK_LOCAL, FULL, LOW, NONE_CORRUPTED, NOT_FULL, PER_4_STR, SOCKETS, STATIC, VOCAB,
                                is_flask_line)
 
 NO_CHARMS = ("cannot_use_charms", "keystone_oasis")
@@ -790,6 +790,15 @@ def _case(stat, spec):
     return ""
 
 
+def _kind(spec):
+    """The kind of skill a stat of VOCAB names (`skill_kinds`), None: every skill. The client has Mana leech, and leech of other damage types,
+    for attacks only."""
+    role, args, wording = spec
+    if role in ("leech_when", "leech_chaos") or args == ("mana_leech_also_es",):
+        return "Attack"
+    return "spell" if role == "leech_cast" or role == "event" and args[0] == "cast" else "Channel" if wording == CHANNELLING else None
+
+
 _MANA_FLASK = {"additive_modifiers_to_mana_regeneration_also_apply_to_mana_flask_recovery_amount", "the_eternal_spark_flask_mana_to_recover_+%_final",
                "mana_flask_recovery_is_instant_while_on_low_mana", "gain_X_mana_flask_charges_on_using_corpse", "life_recovery_from_flasks_also_recovers_mana_%"}
 _MANA_LOCAL = {"unique_local_flask_recovers_no_mana", "charm_recover_mana_equal_to_x%_of_life_flask_recovery_amount",
@@ -799,10 +808,10 @@ _UPTIME_ONLY = {"recharge_flasks_on_crit", "gain_flask_charge_on_crit_chance_%_w
 _CORPSE = {"gain_X_life_flask_charges_on_using_corpse"}
 
 
-def claims(own=False):
-    """{stat id: (status, reader, reason)} for the coverage map. own=True: the lines of a flask or charm (`FLASK_LOCAL`, and the
+def claims(own=False, kinds=None):
+    """{stat id: (status, reader, reason)} for the coverage map. kinds: `skill_kinds.counts` with "Attack". own=True: the lines of a flask or charm (`FLASK_LOCAL`, and the
     `combat.flasks` lines on item-domain mods), else the stats of the rest of the build."""
-    from . import flasks
+    from . import flasks, skill_kinds
     out = {}
     if own:
         for s, reader in flasks.claims(True).items():
@@ -821,7 +830,9 @@ def claims(own=False):
             if status is None:
                 continue
             why = case(s, spec) or (MANA_MODEL if _needs_mana_model(spec[2]) else "")
-            out[s] = ("partial", READER, why) if why else ("modeled_declared" if s in _CORPSE else status, READER, "")
+            got = skill_kinds.claim(_kind(spec) if table is VOCAB else None, kinds, "partial" if why else "modeled_declared" if s in _CORPSE else status, why)
+            if got:
+                out[s] = (got[0], READER, got[1])
     # `combat.leech` needs a declared kill rate; the averaged survival also takes the derived one.
     from ..catalog.leech import VOCAB as LEECH
     for s, spec in LEECH.items():

@@ -463,10 +463,14 @@ def test_the_coverage_claims_split_into_modeled_and_partial_and_leave_the_keysto
     modeled, partial = coverage_map.leech_claims()
     assert set(modeled) | set(partial) == set(cat.VOCAB) - {"keystone_vaal_pact"} and not set(modeled) & set(partial)
     assert all("combat/leech.py" in v for v in modeled.values()) and all("combat/leech.py" in v[0] for v in partial.values())
-    # a stat that needs a declared kill rate or Rage count, or a number of Mana alone, is partial
-    for stat in ("life_regeneration_rate_+%", "energy_shield_delay_-%", "base_life_leech_amount_+%", "base_cannot_leech_mana", PHYS_ATTACK, LOCAL,
-                 "local_life_gain_per_target", "base_life_gained_on_spell_hit"):
-        assert stat in modeled
+    # a stat that needs a declared kill rate or Rage count, or a number of Mana alone, is partial; so is one of a kind of skill the score refuses some of
+    of_a_kind = (PHYS_ATTACK, LOCAL, "local_life_gain_per_target", "base_life_gained_on_spell_hit")
+    every, some = ({"Attack": n, "spell": n} for n in ((5, 5), (3, 5)))
+    for stat in ("life_regeneration_rate_+%", "energy_shield_delay_-%", "base_life_leech_amount_+%", "base_cannot_leech_mana"):
+        assert stat in modeled and stat in lm.claims(every) and stat in lm.claims(some)
+    for stat in of_a_kind:
+        assert stat in lm.claims(every) and stat not in lm.claims(some) and "3 of 5" in lm.partial_claims(some)[stat][1]
+        assert stat in partial or stat in modeled  # by the recorded count of scored skills
     for stat in ("recover_%_maximum_life_on_kill", "local_mana_leech_from_physical_damage_permyriad", "mana_gain_per_target",
                  "life_leech_from_physical_attack_damage_permyriad_per_rage"):
         assert stat in partial

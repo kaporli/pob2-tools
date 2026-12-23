@@ -448,28 +448,40 @@ def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_de
 
 
 READER = "combat/leech.py (opt-in leech, regeneration and recovery, ClientScorer(leech=))"
-# Roles that need an input of the scenario, and Mana amounts. Every other role of VOCAB is read for each skill it applies to by its own text: an
-# attack stat for every attack the scorer takes, one weapon or a dual wield cycle, a local stat from the hand that strikes.
 _KILL = "needs a declared kill rate (Scenario.kill_rate)"
 _MANA = "read; Mana reaches the survival only while damage is taken from Mana first"
 _WHY = {"per_rage": "needs a declared Rage count (Scenario.rage)", "kill": _KILL, "kill_pct": _KILL, "kill_level": _KILL}
 
 
-def _why(spec):
-    if spec[0] in _WHY:
-        return _WHY[spec[0]]
-    if spec[0] == "vaal_pact":
-        return None  # the keystone is claimed with the keystones
-    return _MANA if spec[0] in ("amount", "hit", "also", "instead") and spec[1] == "mana" else ""
+def _kind(spec):
+    """The kind of skill a stat of VOCAB names ("Attack", "spell"), None: every skill. Types leeched too or instead, and a weapon's own stats,
+    belong to attack leech."""
+    if spec[0] in ("also", "instead", "instant_hand"):
+        return "Attack"
+    return {"attack": "Attack", "spell": "spell"}.get(spec[3 if spec[0] in ("amount", "any", "per_rage") else 2]) if spec[0] in (
+        "amount", "any", "per_rage", "hit") else None
 
 
-def claims():
-    """{stat id: reader} of the stats that change the survival whatever the scenario declares. The keystone is not claimed."""
+def _claims(kinds):
     from ..catalog.leech import VOCAB
-    return {s: READER for s, v in VOCAB.items() if _why(v) == ""}
+    from . import skill_kinds
+    out = {}
+    for stat, spec in VOCAB.items():
+        if spec[0] == "vaal_pact":
+            continue  # the keystone is claimed with the keystones
+        why = _WHY.get(spec[0], _MANA if spec[0] in ("amount", "hit", "also", "instead") and spec[1] == "mana" else "")
+        got = skill_kinds.claim(_kind(spec), kinds, "partial" if why else "modeled", why)
+        if got:
+            out[stat] = got
+    return out
 
 
-def partial_claims():
-    """{stat id: (reader, reason)} read only with a declared input, or a number of Mana alone."""
-    from ..catalog.leech import VOCAB
-    return {s: (READER, _why(v)) for s, v in VOCAB.items() if _why(v)}
+def claims(kinds=None):
+    """{stat id: reader} of the stats that change the survival of every skill they apply to, whatever the scenario declares. kinds: `skill_kinds.counts`
+    with "Attack". The Vaal Pact keystone is not claimed."""
+    return {s: READER for s, (status, _) in _claims(kinds).items() if status == "modeled"}
+
+
+def partial_claims(kinds=None):
+    """{stat id: (reader, reason)}: stats of a kind of skill the score refuses some of, that need a declared input, or that move Mana alone."""
+    return {s: (READER, why) for s, (status, why) in _claims(kinds).items() if status == "partial"}

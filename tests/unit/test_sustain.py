@@ -369,10 +369,11 @@ COMPANIONS = (("life_regeneration_rate_per_minute_%", 120), ("base_life_leech_fr
               ("life_mana_recoup_speed_+%_from_chance", 50), ("energy_shield_delay_-%", 60))
 WORDS = {w for t in (cat.VOCAB, cat.FLASK_GLOBAL) for _, _, w in t.values() if w}
 VALUE = {"energy_shield_recharge_delay_override_ms": 1000}
+ALL = {k: (1, 1) for k in ("Attack", "spell", "Channel")}  # as if every skill of the kinds scored
 FULL_POOL = {"life_regeneration_can_overcap_life", "life_leech_can_overcap_life", "life_leech_excess_goes_to_energy_shield", "keystone_zealots_oath"}
 
 
-@pytest.mark.parametrize("stat", sorted(s for s, c in sustain.claims().items() if s in cat.VOCAB and c[0] != "partial"))
+@pytest.mark.parametrize("stat", sorted(s for s, c in sustain.claims(kinds=ALL).items() if s in cat.VOCAB and c[0] != "partial"))
 def test_every_claimed_recovery_stat_changes_the_timeline(stat):
     small = incoming.Hit(accuracy=100, damage=(("physical", 60), ("fire", 40), ("cold", 20), ("lightning", 20)), hit_rate=1.0)
     hit = incoming.Hit(accuracy=100, damage=(("physical", 400), ("fire", 90), ("lightning", 40)), hit_rate=0.24)  # slower than the recharge delay
@@ -388,7 +389,7 @@ def test_every_claimed_recovery_stat_changes_the_timeline(stat):
     assert any(seen), stat
 
 
-@pytest.mark.parametrize("stat", sorted(s for s, c in sustain.claims().items() if s in cat.FLASK_GLOBAL and c[0] != "partial"))
+@pytest.mark.parametrize("stat", sorted(s for s, c in sustain.claims(kinds=ALL).items() if s in cat.FLASK_GLOBAL and c[0] != "partial"))
 def test_every_claimed_flask_stat_changes_the_report(stat):
     items = [worn("life"), worn("mana"), worn("charm"), worn("charm")]
     ctx = sustain.Context(tuple((w, 0.5) for w in WORDS), 3.0, (("crit", 0.4), ("corpse", 0.3)))
@@ -564,7 +565,10 @@ def test_derived_kills_give_the_flasks_and_their_charges_the_same_result_as_the_
 # ---------------------------------------------------------------- the coverage claims
 
 def test_the_claims_name_what_is_partial():
-    got, own = sustain.claims(), sustain.claims(own=True)
+    got, own = sustain.claims(kinds=ALL), sustain.claims(own=True)
+    some = sustain.claims(kinds={**ALL, "Channel": (13, 50)})
+    channel = "x%_of_damage_taken_while_channelling_recouped_as_life"
+    assert got[channel][0] == "modeled" and some[channel][0] == "partial" and "13 of 50" in some[channel][2]
     assert got["damage_taken_goes_to_life_over_4_seconds_%"][0] == "modeled"
     for s in ("recover_%_maximum_life_on_kill", "energy_shield_recharges_on_kill_%", "on_kill_effects_occur_twice", "flask_recovery_amount_%_to_recover_instantly",
               "energy_shield_recharges_on_block_%", "damage_blocked_%_recouped_as_mana", "your_strikes_are_vampirically_boosted", "damage_taken_goes_to_mana_%", "recover_%_maximum_mana_on_kill", "deflected_hit_damage_taken_%_recouped_as_life"):

@@ -335,10 +335,17 @@ def open_skill_claims():
     return open_skills.claims(json.loads(OPEN_SKILLS.read_text(encoding="utf-8"))["skills"])
 
 
-def skill_kind_counts():
-    """{kind of skill: (skills the community score takes, skills)} recorded on the live client by `check_action_rules.py`."""
+def skill_kind_counts(skills=()):
+    """{kind of skill: (skills the community score takes, skills)} recorded on the live client by `check_action_rules.py`. skills: the
+    collection's, which add "Attack": the player attacks, and those the record lists as scored under any kind."""
     from pob2opt.combat import skill_kinds
-    return skill_kinds.counts(json.loads(SKILL_KINDS.read_text(encoding="utf-8")))
+    evidence = json.loads(SKILL_KINDS.read_text(encoding="utf-8"))
+    out = skill_kinds.counts(evidence)
+    attacks = [s["id"] for s in skills if s["id"].endswith("Player") and "Attack" in s["types"]]
+    if attacks:
+        taken = {i for k in evidence["kinds"].values() for i in (*k["scored"], *k.get("open", ()))}
+        out["Attack"] = (sum(i in taken for i in attacks), len(attacks))
+    return out
 
 
 def stun_claims():
@@ -376,12 +383,13 @@ def timing_claims():
     reason)}) of the opt-in timing score (`combat.action_timing`, `combat.skill_timing_mods`, `ClientScorer.score_timing`, #353). Cooldown recovery
     and added cooldown uses change the rate and the dps: modeled (a skill stat without a reason too). The skill effect duration and the cost stats fill report fields (the cost also feeds the opt-in mana sustain check) and change
     no score number: partial. The stats that need a skill type the scorer cannot score or a state nothing evaluates are not claimed."""
-    from pob2opt.combat import action_timing, skill_timing_mods as tm
+    from pob2opt.combat import action_timing, paid_pools, skill_timing_mods as tm
     reader = "timing model (opt-in, score_timing)"
     why = "reported by the timing score, no score number uses it"
     more, more_skill = action_timing.claims(skill_kind_counts())  # the client's functions (#353)
     modeled = {s: reader for s, k in tm.VOCAB.items() if k in tm.SCORED_KINDS and more.get(s, ("modeled",))[0] == "modeled"}
     partial = {s: (reader, why) for s, k in tm.VOCAB.items() if k in tm.REPORTED_KINDS}
+    partial.update(paid_pools.claims())
     modeled.update({s: rd for s, (status, rd, _) in more.items() if status == "modeled" and s not in modeled})
     partial = {**{s: (rd, r) for s, (status, rd, r) in more.items() if status == "partial" and s not in modeled}, **partial}
     declared = {s: (rd, r) for s, (status, rd, r) in more.items() if status == "modeled_declared"}
@@ -509,12 +517,13 @@ NOT_SHOCK = ((re.compile(r"^withered_", re.I), "bleeding and poison"),
              (re.compile(r"(?<!non[-_ ])damaging[ _]ailment|damage[ _]over[ _]time", re.I), "damage over time"))
 
 
-def leech_claims():
+def leech_claims(skills=()):
     """{stat id: reader} the opt-in leech, regeneration and recovery model (`combat.leech`, `ClientScorer(leech=)`, #354) consumes from
-    the nodes and worn items: (modeled, partial) as {stat id: reader} and {stat id: (reader, reason)}. A stat read only for one scope, for the
-    striking weapon or with a declared kill rate is partial. Skill and support stats of the same ids and the Vaal Pact keystone are not claimed."""
+    the nodes and worn items: (modeled, partial) as {stat id: reader} and {stat id: (reader, reason)}. A stat of attacks or
+    spells is partial while the score refuses some of them (skills: the collection's), and so is one that needs a declared input. Skill and support stats of the same ids and the Vaal Pact keystone are not claimed."""
     from pob2opt.combat import leech
-    return leech.claims(), leech.partial_claims()
+    kinds = skill_kind_counts(skills) if skills else None
+    return leech.claims(kinds), leech.partial_claims(kinds)
 
 
 def defence3_claims(skills=()):
@@ -543,11 +552,11 @@ def block_claims():
     return block.claims(), block.partial_claims(), block.skill_claims()
 
 
-def sustain_claims():
+def sustain_claims(skills=()):
     """({stat id: (status, reader, reason)} of the rest of the build, the same of a flask's or charm's own lines): the opt-in recovery model
     (`combat.sustain`, #332, #354) and the counts a build's gear and gems fix (`combat.equipment_counts`, #352)."""
     from pob2opt.combat import equipment_counts, sustain
-    return {**sustain.claims(), **equipment_counts.claims()}, sustain.claims(own=True)
+    return {**sustain.claims(kinds=skill_kind_counts(skills) if skills else None), **equipment_counts.claims()}, sustain.claims(own=True)
 
 
 def conversion_claims():
@@ -826,8 +835,8 @@ def analyse(data, lex_version=2):
     claims_elemental, claims_elemental_partial, claims_elemental_skill, claims_elemental_declared = elemental_claims()
     claims_ailment = ailment_claims()
     claims_itemprops = itemprop_claims(data["stats"])
-    claims_leech, claims_leech_partial = leech_claims()
-    claims_sustain, claims_sustain_own = sustain_claims()
+    claims_leech, claims_leech_partial = leech_claims(data["skills"])
+    claims_sustain, claims_sustain_own = sustain_claims(data["skills"])
     claims_charge, claims_charge_partial = charge_claims()
     claims_defence3 = defence3_claims(data["skills"])
     claims_spirit = spirit_claims()

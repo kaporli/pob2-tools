@@ -2151,6 +2151,7 @@ class ClientScorer:
             hit = asc.enemy_hit(hit)
             pools = asc.pools(pools, d, hit, flags)
         strikes, uses = strikes or (((hand, b, bound),), rate)
+        pace = (probe or {}).get("pace", 1)
         mana_report = paid = None
         if self.mana:
             try:
@@ -2158,7 +2159,7 @@ class ClientScorer:
             except ValueError as exc:
                 return self._finish(self._refused(["mana: " + str(exc)]))
             if self.leech is not None:  # #353: the Life and Energy Shield the skill pays, once, in the recovery timeline
-                paid = paid_pools.of(mana_report, uses, (probe or {}).get("pace", 1))
+                paid = paid_pools.of(mana_report, uses, pace)
         s = incoming.survival(pools, hit, enemy.window_s, rules=self.rules)
         if asc is not None:
             asc.describe(pools, hit, s)
@@ -2199,7 +2200,7 @@ class ClientScorer:
             # Opt-in (#354): leech, regeneration, recovery on hit and on kill. The hits-to-die search becomes a timeline with them.
             sustained = None if self.sustain is None else sustain_score.Run(self, build, d["attributes"], flask_rep, conditions)
             try:
-                rep, rates = self._leech(build, d, strikes, uses, flags, aura.recovery if aura is not None else (), sustained)
+                rep, rates = self._leech(build, d, strikes, uses * pace, flags, aura.recovery if aura is not None else (), sustained)
             except ValueError as exc:
                 return self._finish(self._refused(["leech: " + str(exc)]))
             if flask_rep is not None:  # the flask recovery of #332 keeps counting beside it
@@ -2212,7 +2213,7 @@ class ClientScorer:
             recharge = rep["recharge_per_second"] if d["EnergyShield"] else 0.0
             tl = sustain_report = None
             if sustained is not None:  # opt-in (`combat.sustain`): one timeline with recoup, conditional recovery, Guard and the rest
-                tl, sustain_report = sustained.finish(rep, rates, d, pools, hit, fight, uses, bound, sum(x.crit_pct for _, x, _ in strikes) / len(strikes),
+                tl, sustain_report = sustained.finish(rep, rates, d, pools, hit, fight, uses * pace, bound, sum(x.crit_pct for _, x, _ in strikes) / len(strikes),
                                                       self.replay.skill_tags(build.skill), flags, paid)
                 recharge, rep["recharge_delay_s"] = sustain_report["recharge_per_s"], sustain_report["recharge_delay_s"]
                 if tl is not None:
@@ -2235,7 +2236,7 @@ class ClientScorer:
             survival["mana"] = mana_report
             if self.leech is not None:
                 # Sustain with the leech model: its Mana per second (regeneration, leech, on hit, on kill) against the skill's Mana cost.
-                cost = survival["mana"]["cost_per_second"]
+                cost = survival["mana"]["cost_per_second"] if pace == 1 else _sig(survival["mana"]["cost_per_second"] * float(pace))
                 gain = rates["mana"]
                 survival["recovery"]["mana_sustain"] = {"gain_per_s": _sig(gain), "cost_per_s": cost,
                                                         "ratio": None if not cost else _sig(gain / cost), "sustains": gain >= cost}
