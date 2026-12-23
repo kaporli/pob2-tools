@@ -42,14 +42,14 @@ def build_scorer(install, tools):
     """The round 3 scorer with every opt-in a modeled jewel stat is read by, and one for deployed skills; ((scorer, deployed), pins)."""
     import p09_reference_run as ref
     from pob2opt.catalog import (ailments, ascendancy_rules, block, charge_sources, condition_keywords, curse_warcry, damage_conversion, deployables, dot_rules,
-                                 elemental_ailments, flasks, gem_levels, item_properties, leech, minion_model, minion_stats, open_skills, skill_buffs, skill_dot,
+                                 elemental_ailments, flasks, gem_levels, item_properties, leech, minion_model, minion_monsters, minion_stats, open_skills, skill_buffs, skill_dot,
                                  socketables, spirit_reservation, stun, sustain, unique_jewels)
     from pob2opt.domain.identity import content_hash
     from pob2opt.evaluation import client_score as cs
     modules = {"unique_jewels": unique_jewels, "leech": leech, "conditions": condition_keywords, "uptime": charge_sources, "stun": stun,
                "elemental": elemental_ailments, "flasks": flasks, "spirit": spirit_reservation, "buffs": skill_buffs,
                "curse_warcry": curse_warcry, "ailments": ailments, "skill_dot": skill_dot, "dot_rules": dot_rules, "block": block,
-               "damage_conversion": damage_conversion, "minions": minion_stats, "minion_model": minion_model, "open_skills": open_skills,
+               "damage_conversion": damage_conversion, "minions": minion_stats, "minion_model": minion_model, "minion_monsters": minion_monsters, "open_skills": open_skills,
                "sustain": sustain, "gems": gem_levels, "ascendancy": ascendancy_rules, "socketables": socketables, "item_properties": item_properties}
     pins = {k: content_hash(m.capture(install, tools)) for k, m in modules.items()}
     base = {**ref.HASHES, **ref.V4_HASHES, "charges": ref.CHARGES_HASH, "mages_legacy": ref.MAGES_LEGACY_HASH}

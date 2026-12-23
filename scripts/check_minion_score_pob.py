@@ -17,13 +17,16 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "pob2-optimizer")]
 
 import check_minions_pob as base  # noqa: E402
 
-from pob2opt.catalog import client_constants, minion_model, minion_stats  # noqa: E402
+from pob2opt.catalog import client_constants, minion_model, minion_monsters, minion_stats  # noqa: E402
+from pob2opt.chayula.client import read_files  # noqa: E402
 from pob2opt.combat import minion_mods, minions as mn  # noqa: E402
 from pob2opt.combat.mitigation import Enemy  # noqa: E402
+from pob2opt.combat.modifiers import rnd  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import minion_score as ms  # noqa: E402
 
 MODEL = ROOT / "docs" / "evidence" / "MINION-SCORE" / "snapshot.json"
+MONSTERS = ROOT / "docs" / "evidence" / "MINION-MONSTERS" / "snapshot.json"
 P = "allies_in_presence_"
 # PoB wording of a custom modifier: the parent stats the engine reads for it.
 MODS = {
@@ -48,6 +51,50 @@ SCENARIOS = [(skill, 10, (m,)) for skill in ("Raise Zombie", "Wolf Pack") for m 
     (skill, level, mods) for skill in ("Skeletal Storm Mage", "Skeletal Frost Mage")
     for level, mods in ((1, ()), (10, ()), (20, ()), (10, ("minion_damage",)), (10, ("cast_speed",)), (10, ("both_speeds",)), (10, ("ally_fire", "ally_crit")))] + [
     ("Skeletal Storm Mage", level, mods, "DeathStormSkeletonStormMageMinion", 2) for level, mods in ((10, ()), (19, ("minion_damage", "both_speeds")))]
+# The minions whose monster is a choice: (gem id, client skill id, monster, gem level, mods), their pools only.
+W = "Metadata/Monsters/"
+CHOSEN = [(gem, skill, W + monster, level, mods)
+          for gem, skill, monsters in (("SkillGemSummonSpectre", "SummonSpectrePlayer", ("Ghouls/Ghoul", "Gargoyle/GargoyleGolemRed", "Skeletons/BoneRabble/BoneRabbleSquire",
+                                                                              "VaalHumanoids/VaalHumanoidShieldLegs/VallHumanoidShieldLegs")),
+                                       ("SkillGemSummonBeast", "SummonBeastPlayer", ("Wolves/Wolf1", "GoreCharger/GoreCharger")))
+          for monster in monsters for level, mods in ((1, ()), (10, ()), (19, ("minion_life", "ally_resist")))]
+
+
+def chosen_side(data, model, monsters, rules, skill_id, monster, level, mods):
+    """The pools of a chosen monster, with its own stats, as `minion_score` makes them."""
+    skill = data.skill(skill_id)
+    stats = {**dict(skill.constants), **dict(dict(skill.level_stats).get(level, ())), **{k: 1 for k in skill.implicit}}
+    facts = {"max_life": 1000, "strength": 0, "dexterity": 0, "evasion": 0}
+    m = minion_mods.read(data, model, skill, [("d", k, v) for x in mods for k, v in MODS[x][1]], (), facts, frozenset({minion_mods.PRESENCE}), {}, stats)
+    mine = ms._own(monsters, skill, ms.Scenario(skill_id, level, monster), monster, m, stats, [])
+    lvl = mn.minion_level(data, level)
+    pool = ms.pools(monsters.extend(data), monster, lvl, mine, rules, model["popups"], facts=facts)
+    return {"level": lvl, "life": pool.life, "energy_shield": pool.energy_shield, "armour": pool.armour, "evasion": pool.evasion, "spirit": 0, "duration": None,
+            "limit": None, **{f"{k}_resist": dict(pool.resistances).get(k, 0) for k in ("fire", "cold", "lightning", "chaos")}}
+
+
+def pob_resistances(install, tools):
+    """{monster: PoB's resistances of its type}: PoB exports the first resistance row of a type, the client's table lists them all."""
+    elements = ("Fire", "Cold", "Lightning", "Chaos")
+    t = read_files(install, tools, (), (("MonsterVarieties", ("Id", "MonsterType")), ("MonsterTypes", ("MonsterResistances",)),
+                                        ("MonsterResistances", tuple(f"{e}1" for e in elements))))[3]["tables"]
+    chosen = {monster for _, _, monster, _, _ in CHOSEN}
+    return {r["Id"]: {e.lower(): t["MonsterResistances"][t["MonsterTypes"][r["MonsterType"]]["MonsterResistances"][0]][f"{e}1"][0] for e in elements}
+            for r in t["MonsterVarieties"] if r["Id"] in chosen}
+
+
+def chosen_known(data, monster, level, mods, first):
+    """The known differences of a chosen monster: those of `check_minions_pob.known`, its life with the increased life, and the resistances."""
+    out = base.known(data, monster, level, lambda: {})
+    rows = [r for x in mods for r in MODS[x][1]]
+    total = out["life"][0] + out["energy_shield"][0]
+    share = data.variety(monster).es_from_life * data.base.energy_shield_share / 100
+    out["life"] = (rnd(Fraction(total * (100 + sum(v for k, v in rows if k == "minion_maximum_life_+%")), 100) * (100 - Fraction(share)) / 100),
+                   "PoB takes the Energy Shield share after the increased life; the client splits the base first (0x282ad80)")
+    gear = sum(v for k, v in rows if k == P + "resist_all_elements_%")
+    out.update({f"{e}_resist": (x + (gear if e != "chaos" else 0), "PoB reads tier 1 of the first resistance row of a monster type; the type lists more, one per element, and the engine reads tier 4, a choice")
+                for e, x in first.items()})
+    return out
 
 
 def engine_side(data, model, rules, name, level, mods, enemy, effect=None):
@@ -85,8 +132,22 @@ def main():
     rules = client_constants.load(consts, content_hash(consts))
     variants = [{**base.variant(n, lvl, ()), "name": f"{n} L{lvl} " + "+".join(m), "mods": "\n".join(MODS[x][0] for x in m),
                  "minion_skill": own[1] if own else None} for n, lvl, m, *own in SCENARIOS]
+    monsters = json.loads(MONSTERS.read_text(encoding="utf-8"))
+    monsters = minion_monsters.load(monsters, content_hash(monsters))
+    variants += [{"name": f"{skill} {monster} L{level}", "class": "Witch", "level": 90, "skill": skill, "gem": "Metadata/Items/Gems/" + gem, "skill_level": level, "mods": "\n".join(MODS[x][0] for x in mods),
+                  "monster": monster} for gem, skill, monster, level, mods in CHOSEN]
+    first = pob_resistances(args.install.resolve(), args.tools.resolve())
+    results = base.run_pob(variants, args.pob2_mcp, args.pob_root)
     rows, bad = [], 0
-    for (name, level, mods, *own), pob in zip(SCENARIOS, base.run_pob(variants, args.pob2_mcp, args.pob_root)):
+    for (_, skill, monster, level, mods), pob in zip(CHOSEN, results[len(SCENARIOS):]):
+        title = f"{skill} {monster.removeprefix(W)} L{level} " + "+".join(mods)
+        if "error" in pob or pob["type"] != monster:
+            raise SystemExit(f"{title}: {pob.get('error') or pob['type']}")
+        side = chosen_side(data, model, monsters, rules, skill, monster, level, mods)
+        fields = [f for f in base.compare(pob, side, chosen_known(monsters.extend(data), monster, pob["level"], mods, first[monster])) if f["field"] != "spirit"]
+        bad += sum(not f["ok"] and "known_difference" not in f for f in fields)
+        rows.append({"scenario": title, "fields": fields})
+    for (name, level, mods, *own), pob in zip(SCENARIOS, results):
         title = f"{name} L{level} " + "+".join(mods) + (f" {own[0]}" if own else "")
         if "error" in pob:
             raise SystemExit(f"{title}: {pob['error']}")

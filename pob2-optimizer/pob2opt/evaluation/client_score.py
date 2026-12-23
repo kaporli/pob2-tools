@@ -584,9 +584,10 @@ class ClientScorer:
     movement = None  # #370 (opt-in): the catalog.movement/2 snapshot, set by `from_client` for a "movement" hash
 
     minion_model = None  # #330 (opt-in): the catalog.minion_model/3 snapshot, set by `from_client` for a "minion_model" hash
+    minion_monsters = None  # #330 (opt-in): catalog.minion_monsters, set with it by a "minion_monsters" hash
 
     def score_minions(self, build: Build, enemy: EnemyProfile, scenario):
-        """The score of the build's minions with its own hit (#330, opt-in; needs the minions, minion_model, ailments, elemental and stun
+        """The score of the build's minions with its own hit (#330, opt-in; needs the minions, minion_model, minion_monsters, ailments, elemental and stun
         snapshots). `scenario` is an `evaluation.minion_score.Scenario`. See `evaluation.minion_score`."""
         from . import minion_score
         return minion_score.score_minions(self, build, enemy, scenario)
@@ -2515,7 +2516,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()) + (("sustain",) if sustain_snap else ()))
     extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras", "gems", "dot_rules", "block", "actions", "open_skills", "support_effects") if k in hashes)  # #315, #338, #351, #361, #372, #373, opt-in pins
-    extra += (("minion_model",) if "minion_model" in hashes else ())  # #330, opt-in
+    extra += tuple(k for k in ("minion_model", "minion_monsters") if k in hashes)  # #330, opt-in
     extra += ("damage_conversion",) if "damage_conversion" in hashes else ()  # #376, opt-in pin
     extra += ("resources",) if "resources" in hashes else ()  # #375, opt-in pin
     extra += ("curse_warcry",) if "curse_warcry" in hashes else ()  # #368, opt-in pin
@@ -2583,9 +2584,12 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         scorer.minions = minion_stats.load(minion_stats.capture(install, tools), hashes["minions"])
     if "minion_model" in hashes:  # #330, opt-in: the score of the minions (`score_minions`)
         from ..catalog import minion_model
-        if any(k not in hashes for k in ("minions", "ailments", "elemental", "stun")):
-            raise ValueError("the minion score also needs the minions, ailments, elemental and stun hashes")
+        if any(k not in hashes for k in ("minions", "minion_monsters", "ailments", "elemental", "stun")):
+            raise ValueError("the minion score also needs the minions, minion_monsters, ailments, elemental and stun hashes")
         scorer.minion_model = minion_model.load(minion_model.capture(install, tools), hashes["minion_model"])
+    if "minion_monsters" in hashes:
+        from ..catalog import minion_monsters
+        scorer.minion_monsters = minion_monsters.load(minion_monsters.capture(install, tools), hashes["minion_monsters"])
     if "spirit" in hashes:  # #351, opt-in: the Spirit pool, reservation and legality (`Build.reservations`, persistent buffs)
         from ..catalog import spirit_reservation
         scorer.spirit = spirit_reservation.load(spirit_reservation.capture(install, tools), hashes["spirit"])

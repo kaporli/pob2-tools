@@ -1,6 +1,6 @@
 -- Dev-only PoB 0.26.0 oracle runner for minions (#330). Runs each variant of MINION_IN (a JSON file) in the headless engine and
 -- writes MINION_OUT: the minion actor's life and attack outputs. A variant: {name, class, level, skill, skill_level, supports?,
--- mods?, minion_skill?}. `minion_skill`: the number of the minion's own skill. `mods` is the text of custom modifiers (one per line). Derived from pob_keystone_runner.lua.
+-- mods?, minion_skill?, monster?, gem?}. `minion_skill`: the number of the minion's own skill. `monster`: the id of the spectre or tamed beast, `gem` its gem id. `mods` is the text of custom modifiers (one per line). Derived from pob_keystone_runner.lua.
 local dkjson = require("dkjson")
 local function rc() build.buildFlag = true runCallback("OnFrame") end
 local function readAll(p) local f = assert(io.open(p, "rb")) local s = f:read("*a") f:close() return s end
@@ -43,10 +43,14 @@ function RunVariant(sc)
 	build.configTab.input.customMods = sc.mods or ""
 	build.configTab:BuildModList()
 	build.configTab:UpdateLevel()
-	local gid
-	for id, g in pairs(data.gems) do if g.name == sc.skill then gid = id end end
+	if sc.monster then
+		build.spectreList, build.beastList = { sc.monster }, { sc.monster }
+	end
+	local gid = sc.gem
+	for id, g in pairs(data.gems) do if not sc.gem and g.name == sc.skill then gid = id end end
 	local gems = { { nameSpec = sc.skill, gemId = gid, level = sc.skill_level or 1, quality = 0, enabled = true, count = 1, enableGlobal1 = true,
-		skillMinionSkill = sc.minion_skill, skillMinionSkillCalcs = sc.minion_skill } }
+		skillMinionSkill = sc.minion_skill, skillMinionSkillCalcs = sc.minion_skill,
+		skillMinion = sc.monster, skillMinionCalcs = sc.monster } }
 	for _, s in ipairs(sc.supports or {}) do
 		gems[#gems + 1] = { nameSpec = s, level = 1, quality = 0, enabled = true, count = 1, enableGlobal1 = true }
 	end

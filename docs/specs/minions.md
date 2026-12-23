@@ -79,9 +79,10 @@ left out: the row of Summon Bloodbound Courtesan points at the skeleton warrior,
 
 One conflict in the client: the art rows of Squire Companion and Summon Mercenary Companion name `Companions/SquirePlayerSummoned`, while the one row of
 `MercenaryCompanionVarieties` (Squire) names `SummonedMercenaryCompanionClone`. No code was found that ties that row to a skill, so the art row is
-used. Neither gets a dps here; if the clone is what spawns, their survival numbers are for the wrong monster.
+used. The object files decide it: the clone has no AI, is deleted on death and has no defences, while the skill's companion fights and revives
+(docs/specs/minion-score.md, choice 17).
 
-Unresolved, so declared (14): Summon Beast, Tame Beast and Soul Crystal (any monster), Grave Command, Ancestral Spirits (four monsters), Summon
+The monsters the declared ones can be are in `docs/evidence/MINION-MONSTERS/`. Unresolved, so declared (14): Summon Beast, Tame Beast and Soul Crystal (any monster), Grave Command, Ancestral Spirits (four monsters), Summon
 Bloodbound Courtesan, and Bloodstalker, Curtain Call, Duplicity, Into the Shadows, Shadow Assault, Shadow Extraction, Shadowstep, Shroud, whose
 rows name no monster art.
 
@@ -106,8 +107,8 @@ the variety is among PoB's candidates every time. The other 5 are Ancestral Spir
 
 * The variety of a skill no rule above resolves (`Data.variety_of`, `catalog.minion_links`, `minions.resolve_variety`); a declared variety always
   overrides the rule.
-* The enemy and the resistance tier (the five columns of a resistance row are not described; the minion rows hold the same value in
-  the first four).
+* The enemy and the resistance tier (four per row, not described; 4 is the default, as for enemies. All but three player summoned varieties hold the same value in
+  every tier; docs/specs/minion-score.md, choice 22).
 * The number of minions and the gem level.
 
 ## Base armour, evasion and Energy Shield

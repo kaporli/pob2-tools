@@ -3,8 +3,9 @@
     python scripts/check_minion_score.py --install <PoE2 Steam dir> --tools <client tools> --json docs/evidence/MINION-SCORE/real-score.json
 
 Zombies, skeletal snipers with their command (at its best rate and forced), a wolf pack, a djinn with shades, a spectre without a variety,
-and the kinds that cast, follow commands or have attacks with a cooldown, with and without the nodes, against the natural level 82 monster. No case declares a variety. The default score of the same builds is written
-beside them, what a change of each stat the last model step claims does to the dps (`moves`: every one must), and the player's dps with the companion state declared in the build, in the scenario and in both (`once`: all equal)."""
+and the kinds that cast, follow commands or have attacks with a cooldown, with and without the nodes, against the natural level 82 monster. Only the minions whose monster is a choice
+(spectre, tamed beast, bound undead, ancestral spirits) declare one; the Squire wears a declared piece of armour. The default score of the same builds is written
+beside them, what a change of each stat the last model steps claim does to the dps or the survival (`moves`: every one must), and the player's dps with the companion state declared in the build, in the scenario and in both (`once`: all equal)."""
 import argparse
 import json
 import sys
@@ -34,12 +35,20 @@ MORE = {"storm_mages": ("SummonSkeletalStormMagesPlayer", dict(count=4, commands
         "water_djinn": ("SummonWaterDjinnPlayer", dict(commands=("CommandWaterDjinnGroundBurstPlayer",))),
         "raven": ("SummonMistRavenPlayer", dict(commands=("CommandMistRavenPlayer",))),
         "wolf_leader": ("SummonAzmerianWolfPlayer", dict(commands=("CommandPackleaderPlayer",))), "supporting_fire": ("SupportingFirePlayer", {}),
-        "ravenous_swarm": ("RavenousSwarmPlayer", {}), "azmerian_swarm": ("AzmerianSwarmPlayer", {}), "manifestation": ("VerisiumManifestationPlayer", {})}
+        "ravenous_swarm": ("RavenousSwarmPlayer", {}), "azmerian_swarm": ("AzmerianSwarmPlayer", {}), "manifestation": ("VerisiumManifestationPlayer", {}),
+        "ghoul": ("SummonSpectrePlayer", dict(variety="Metadata/Monsters/Ghouls/Ghoul")),
+        "beast": ("SummonBeastPlayer", dict(variety="Metadata/Monsters/GoreCharger/GoreCharger",
+                                            kept_mods=("PlayerMonsterExtraEnergyShield1", "PlayerMonsterChaosResistance1"))),
+        "bound_undead": ("SoulCrystalPlayer", dict(variety="Metadata/Monsters/Hags/CreepyHag", kept_mods=("PlayerMonsterExtraArmour1",))),
+        "spirits": ("AncestralSpiritsPlayer", dict(variety="Metadata/Monsters/LeagueAncestral/AncestralTurtleTotemSpirit")),
+        "dead_ringer": ("DeadRingerPlayer", {}), "squire": ("SquireCompanionPlayer", dict(equipment=(("base_physical_damage_reduction_rating", 1000),)))}
 # (case, stat, value given by the scenario) and (case, stat, value the skill itself gets instead of its own)
 MOVES = (("frost_mages", "minion_cast_speed_+%", 25), ("frost_mages", "skeleton_cast_speed_+%", 25), ("frost_mages", "allies_in_presence_cast_speed_+%", 25),
          ("frost_mages", "you_and_allies_in_presence_cast_speed_+%", 25), ("frost_mages", "minion_attack_and_cast_speed_+%", 25),
          ("brutes", "skeleton_attack_speed_+%", 25), ("brutes", "minion_cooldown_recovery_+%", 50), ("storm_mages", "minion_command_skill_cooldown_speed_+%", 50),
-         ("fire_djinn", "minion_damage_+%", 50))
+         ("fire_djinn", "minion_damage_+%", 50), ("ghoul", "spectre_maximum_life_+%", 25), ("ghoul", "base_spectre_maximum_life_+%", 25),
+         ("spirits", "totem_life_+%", 25), ("spirits", "support_totem_life_+%_final", 25), ("squire", "minion_maximum_life_+%", 25),
+         *((c, "minion_maximum_life_+%", 25) for c in ("ghoul", "beast", "bound_undead", "spirits", "dead_ringer")))
 OWN = (("raven", "skill_desired_amount_override", 2), ("fire_djinn", "skill_desired_amount_override", 2), ("azmerian_swarm", "skill_desired_amount_override", 2),
        ("azmerian_swarm", "base_skill_effect_duration", 90000), ("azmerian_swarm", "active_skill_minion_1%_attack_speed_+%_per_X_player_dexterity", 1),
        ("supporting_fire", "minion_1%_damage_+%_per_X_player_strength", 5))
@@ -54,8 +63,11 @@ def _with(sc, skill, stat, value):
 
 
 def moves(sc, build, enemy, cases):
-    """{case and stat: [dps or damage per summon without, with]}; a claimed stat that moves nothing ends the run."""
-    number = lambda o: (o.status, str(o.minion_dps), str(o.damage_per_summon))  # noqa: E731
+    """{case and stat: [status, dps, damage per summon, life and damage taken without, with]}; a claimed stat that moves nothing ends the run."""
+    def number(o):
+        s = (o.minion or {}).get("survival") or {}
+        return o.status, str(o.minion_dps), str(o.damage_per_summon), str(s.get("life")), str(s.get("taken_per_hit"))
+
     base = {name: number(sc.score_minions(build, enemy, s)) for name, s in cases.items()}
     out = {}
     for name, stat, value in MOVES:
@@ -98,6 +110,7 @@ def main(argv=None):
     where = args.install.resolve(), args.tools.resolve()
     saved = lambda name: content_hash(json.loads((EVIDENCE / name / "snapshot.json").read_text(encoding="utf-8")))  # noqa: E731
     hashes = {**ref.HASHES, **ref.V4_HASHES, "minions": saved("MINIONS"), "minion_model": saved("MINION-SCORE"),
+              "minion_monsters": saved("MINION-MONSTERS"),
               **{k: content_hash(m.capture(*where)) for k, m in (("ailments", ailments), ("elemental", elemental_ailments), ("stun", stun))}}
     hashes.pop("item_quality", None)
     sc = cs.from_client(*where, hashes, supports="v4", passives="v4", round3=True)
