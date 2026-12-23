@@ -433,29 +433,25 @@ ALLOWED = ("number_of_dead_ringers_allowed", "number_of_meta_demon_caster_allowe
 
 
 def _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count, notes):
-    """Refuses a count above what the build can have: the limit; else what the skill allows; else, for minions that reserve Spirit, what the
-    free Spirit pays (without the supports' multipliers); else the number one use makes. A timed minion without any of these is not bounded."""
-    what = "active minions"
+    """Refuses a count above what the build can have: the limit, or what the skill allows, and for minions that reserve Spirit what the free
+    Spirit pays (without the supports' multipliers). With none of these it is the number one use makes; a timed minion is then not bounded."""
     if limit is None:
         limit = next((stats[k] for k in ALLOWED if k in stats), None)
-    if limit is None and summon.spirit:
-        if scorer.spirit is None:
-            if count > summon.initial:
-                notes.append(f"count {count} is not checked: these minions reserve Spirit and the Spirit pool needs the spirit snapshot")
-            return
+    if limit is not None and count > limit:
+        raise ValueError(f"count {count} is above the limit of {limit} active minions")
+    if summon.spirit and scorer.spirit is not None:
         rep = scorer._spirit(build, d)
         free = rep["pool"] - sum(e["reserved"] for e in rep["skills"] if e["effect"] != skill.id)
         need = spirit.reserve_one(scorer.spirit, spirit.Reserve(skill.id, gem_level, minions=count), scorer._buff_raw(build), max_life=d["Life"])[1]
-        if need > free:
+        if count and need > free:
             raise ValueError(f"count {count} reserves {need} Spirit and the build has {free} free")
-        return
-    if limit is None and summon.duration_us is None:
-        limit, what = summon.initial, "minions, the number one use makes"
-    if limit is None:
-        if count > summon.initial:
+    elif limit is None and count > summon.initial:
+        if summon.spirit:
+            notes.append(f"count {count} is not checked: these minions reserve Spirit and the Spirit pool needs the spirit snapshot")
+        elif summon.duration_us is not None:
             notes.append(f"count {count} is not checked: the client states no limit for these timed minions")
-    elif count > limit:
-        raise ValueError(f"count {count} is above the limit of {limit} {what}")
+        else:
+            raise ValueError(f"count {count} is above the {summon.initial} one use makes")
 
 
 def _limit_name(data, skill, stats):

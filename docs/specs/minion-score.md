@@ -132,12 +132,12 @@ Base armour, evasion and the Energy Shield a type takes out of its life: `catalo
 22. Left out of a monster's survival and named in the notes: life leech of its attacks (11 monsters) and chaos damage that does not count double against Energy Shield (4).
     Energy Shield recharge is not modeled for any minion, so a shield that starts empty stays empty. A resistance row holds four tiers, each a list of values with a list of levels; the snapshots' fifth column is the level list of the
     fourth. No table, stat or executable string says what selects a tier (`scripts/monster_resistance_tiers.py`). Tier 4 is read, at its first value: the baseline of the enemy
-    workloads (docs/specs/client-values.md). The tiers of 730 of the 1668 monsters that can be chosen differ, and of three player summoned ones (those of Skyfall, Werewolf
-    Pack and Hatching Elementals): the notes list the four values of each.
+    workloads (docs/specs/client-values.md). The tiers of 730 of the 1668 monsters that can be chosen differ, and of three player summoned ones
+    (Skyfall, Werewolf Pack, Hatching Elementals): the notes list the four values of each.
 23. The Dead Ringer's file gives 1000 of each attribute. What its class would add (`starting_attribute_*`) is not in the monster's data: at most about 30 life of more than 2000.
-24. The highest count is the client's limit stat; else what the skill allows (Dead Ringer 1, Demon Magus 1, Skyfall 12, Hatching Elementals 12); else, for minions that reserve
-    Spirit, what the build's free Spirit pays without the supports' multipliers; else the number one use makes. A higher count is refused. Without the `spirit` snapshot the pool is
-    unknown, and a timed minion may have no limit (Azmerian Swarm): a count above one use is then named in the notes as not checked. A count of 0 scores the player alone.
+24. The highest count is the client's limit stat, else what the skill allows (Dead Ringer 1, Demon Magus 1, Skyfall 12, Hatching Elementals 12), else the number one use
+    makes. Minions that reserve Spirit also need free Spirit in the build, counted without the supports' multipliers. A higher count is refused. Without the `spirit` snapshot
+    the pool is unknown, and the timed Azmerian Swarm has no stated limit: there a count above one use is named in the notes as not checked. A count of 0 scores the player alone.
 
 ## Coverage status
 

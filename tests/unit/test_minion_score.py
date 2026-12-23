@@ -305,8 +305,9 @@ def refused(skill, variety=None, player=None, scorer=None, **kw):
 
 
 def test_a_count_above_what_the_skill_allows_is_refused():
-    assert "limit of 1 minions, the number one use makes" in refused("SummonFireDjinnPlayer", count=2)
-    assert "limit of 1 minions" in refused("SummonBeastPlayer", count=5)
+    assert refused("SummonFireDjinnPlayer", count=2) == "count 2 is above the 1 one use makes"
+    assert refused("SummonBeastPlayer", count=5) == "count 5 is above the 1 one use makes"
+    assert "limit of 1 active minions" in refused("DeadRingerPlayer", count=2)
     assert "limit of 12 active minions" in refused("SkyfallPlayer", count=13)
     assert score("SkyfallPlayer", None, count=12).count == 12 and score("SkyfallPlayer", None).count == 1
     assert any("no limit for these timed minions" in n for n in score("AzmerianSwarmPlayer", None, count=3).notes)
@@ -319,12 +320,13 @@ def test_a_count_is_bounded_by_the_free_spirit():
     s = make()
     s.spirit = {"terms": tsr.SNAP["terms"],
                 "effects": {k: {"name": k, "support": False, "types": ["MultipleReservation"], "levels": {"10": [cost, 100]}, "stats": {}, "constants": {}}
-                            for k, cost in (("SummonSpectrePlayer", 50), ("Aura", 60))}}
+                            for k, cost in (("SummonSpectrePlayer", 50), ("DeadRingerPlayer", 200), ("Aura", 60))}}
     s._buff_raw = lambda b: []
     pool = {"pool": 210, "skills": [{"effect": "SummonSpectrePlayer", "reserved": 100}, {"effect": "Aura", "reserved": 60}]}
     s._spirit = lambda b, d: pool
     assert refused("SummonSpectrePlayer", raw, scorer=s, count=4) == "count 4 reserves 200 Spirit and the build has 150 free"
     assert s.score_minions(build(), ENEMY, ms.Scenario("SummonSpectrePlayer", 10, raw, count=3)).status == "scored"
+    assert refused("DeadRingerPlayer", scorer=s) == "count 1 reserves 200 Spirit and the build has 50 free"  # a limit does not replace the cost
 
 
 def test_a_count_of_zero_is_no_minions():
