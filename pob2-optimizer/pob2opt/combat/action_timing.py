@@ -223,7 +223,7 @@ def score(scorer, build, enemy, scenario):
         return refused("timing: dual wield (Build.hands) is not read")
     if community.status != "scored":
         return refused("community score refused", *community.reasons)
-    if not {"bound", "flags", "rate"} <= set(probe):
+    if not {"bound", "flags", "rate"} <= set(probe) or "steps" in probe:  # each step of a combo has its own time (#391)
         return refused("timing: the score gave no use timing")
     tags = scorer.replay.skill_tags(build.skill)
     attack = "Attack" in tags

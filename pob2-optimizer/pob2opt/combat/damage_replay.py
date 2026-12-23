@@ -817,6 +817,8 @@ class DamageReplay:
                     raise ValueError("stat set part: " + part["status"])
                 stat_row, multiplier, spell = part.get("stat_level_row", stat_row), part.get("multiplier_bp", 10000) if _ranged(req.base_damage) else 10000, {}
             else:
+                if opened is not None and "Attack" in self._tags[req.skill]:
+                    part = open_module.later_set(part, multiplier)
                 if part["status"] != "ok":
                     raise ValueError("stat set part: " + part["status"])
                 if DAMAGE_STATS.intersection(part["ignored"]):

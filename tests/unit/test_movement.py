@@ -826,6 +826,19 @@ def test_a_further_hit_of_a_leap_waits_for_its_cooldown(active, wait):
     assert three.travel["further_hits_s"] == pytest.approx(2 * each) and three.route["leg_s"] == pytest.approx(one.route["leg_s"] + 2 * each)
 
 
+def test_a_combo_moves_with_the_mean_time_of_its_steps(monkeypatch):
+    s, real = scorer(), tcs.cs.ClientScorer._score_one
+    plain = s.score_movement(build(), profile(), ROUTE)
+
+    def chain(self, b, enemy, probe=None, *a, **k):
+        out = real(self, b, enemy, probe, *a, **k)
+        if probe is not None and "bound" in probe:
+            probe.update(steps=(1, 1), bound=replace(probe["bound"], duration_us=1))  # the weakest step alone is much faster
+        return out
+    monkeypatch.setattr(tcs.cs.ClientScorer, "_score_one", chain)
+    assert s.score_movement(build(), profile(), ROUTE).dps == plain.dps
+
+
 def test_the_claims_cover_the_vocabulary_and_keep_scenario_stats_partial():
     claims = model.claims()
     assert set(claims) == set(catalog.VOCAB)
@@ -837,6 +850,12 @@ def test_the_claims_cover_the_vocabulary_and_keep_scenario_stats_partial():
     rolls = {s: claims[s] for s, (role, _, _) in catalog.VOCAB.items() if role.startswith("roll_")}
     assert len(rolls) == 4 and all(c[0] == "partial" and "mounts" in c[2] for c in rolls.values())
     assert set(model.skill_claims()) >= {catalog.ACTION, catalog.RAMP, catalog.LOCK, catalog.BLINK}
+
+
+def test_a_skills_own_movement_stat_counts_for_that_skill():
+    got = model.own_claims({"a": [catalog.RAMP]})
+    assert set(got) == {"a"} and got["a"][catalog.RAMP][0] == model.READER and "declare" in got["a"][catalog.RAMP][1]
+    assert "refuses this skill" in model.skill_claims()[catalog.RAMP][1]
 
 
 def test_a_moving_stat_is_partial_until_every_skill_with_it_is_scored():

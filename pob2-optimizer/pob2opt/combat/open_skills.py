@@ -7,7 +7,8 @@ keeps the base refused, such as the ancestral boost of Strikes and the repeated 
 itself is listed in `Score.gaps`.
 
 A skill the default refuses is opened by group (`Open.reasons`): the client lists no cost, a shared cooldown group, a Talisman or Crossbow,
-Frenzy Charges, or a stat that only looks like a damage conversion. With the snapshot every skill must pass `Open.settled`, also one the
+Frenzy Charges, or a stat that only looks like a damage conversion. A grenade is thrown with the worn crossbow, has its own stored uses and needs no bolt: its
+one hit is the blast. A combo is scored as its whole chain of steps (`Open.steps`, `evaluation.combo_score`). With the snapshot every skill must pass `Open.settled`, also one the
 default takes: a condition for its use that nothing declares, or hits and a use time the client tables leave open, refuse it.
 """
 from __future__ import annotations
@@ -47,6 +48,10 @@ BOLTS = "base_number_of_crossbow_bolts"  # on a crossbow base: more bolts per re
 UNSETTLED = frozenset({"MeleeSpearOffHandPlayer", "MeleeSwordShieldPlayer"})
 # Requirements the default hit does not take: a Talisman attack hits with the Talisman, a crossbow shot with the crossbow.
 WEAPONS = frozenset({"Talisman", "Crossbow"})
+MARTIAL = "Any Martial Weapon"  # a list of weapon classes like the ones the default takes; the worn weapon must be one of them
+# Skills that consume Power Charges but need none, and whose charges do not change the scored hit (their text): Wyvern Rend consumes one if it
+# can, for a buff, and those of Falling Thunder only fire projectiles.
+OPTIONAL_CHARGES = frozenset({"WyvernRendPlayer", "FallingThunderPlayer"})
 NO_COST = "missing payment components"
 OWN_GROUP = 66  # the cooldown group of a skill that shares its cooldown with no other
 FRENZY, FRENZY_COUNT = "SkillConsumesFrenzyChargesOnUse", "per Frenzy Charge"
@@ -69,13 +74,13 @@ STATES = {"LightningWarpPlayer": _CULL, "VileDisruptionPlayer": _CULL, "PowerSip
           "BladeVortexPlayer": "it needs Impales on enemies", "MagneticSalvoPlayer": "it needs arrows or bolts of other skills",
           "AbyssalPactPlayer": "it needs a Minion", "BunkerbusterPlayer": "it needs a reviving Minion", "KnifeInTheDarkPlayer": "it needs a Shade",
           "LivingBombPlayer": _LATER, "AbyssalLivingBomb": _LATER}
-# The scored hit itself comes again while the use lasts. One hit per use is no lower bound: Solar Orb, Orb of Storms and Thunderstorm allow one
-# object at a time, which a cast replaces before its next hit is due.
+# The scored hit itself comes again while the use lasts. One hit per use is no lower bound: Orb of Storms and Thunderstorm allow one object at a
+# time, which a cast replaces before its next hit is due. `catalog.PULSES` are the ones whose hits are known (`Open.pulses`).
 REPEATS = re.compile(r"_(hit|bolt|pulse)_(interval|frequency)_ms$")
 # Stats of a stat set that leave its hits or its use time open: {stat, or its start with a trailing *: why}.
 OPEN_ENDS = {
     "action_attack_or_cast_time_uses_animation_length": "its use time is the length of an animation",
-    "statset_index_for_*": "the steps of its combo use different stat sets",
+    "statset_index_for_*": "the steps of its combo use different stat sets, and how many steps it has is not known",
     "is_ice_crystal_explosion": "its crystals explode only when they are damaged or pushed",
     "crossbow_skill_has_no_ammo": "it can be fired only while another skill lasts",
     "damage_per_bloodstone_lance_+%_final": "it needs Bloodstone Lances on the enemy",
@@ -92,6 +97,8 @@ NOT_DAMAGE = frozenset({  # what they convert is no hit damage
     "active_skill_consume_enemy_fully_broken_armour_to_gain_hit_damage_stun_multiplier_+%", "exploit_debuff_attack_damage_to_convert_to_magnitude_%"})
 NOT_COUNTED = {  # extra damage in a state: the hit without it is scored, and the stat is an unread unit
     "twister_gain_%_elemental_damage_of_corresponding_type": "extra elemental damage after it passes elemental ground",
+    "wyvern_devour_base_all_damage_%_to_gain_as_lightning": "extra Lightning damage while it has the buff a Power Charge gives",
+    "sulphite_grenade_spire_mined_buff_non_skill_base_all_damage_%_to_gain_as_lightning": "extra Lightning damage of the buff its blast grants",
     "electrocuting_arrow_%_damage_gained_as_extra_lightning_on_debuffed_target": "extra Lightning damage to a target that has its debuff",
 }
 READER = "combat/open_skills.py (opt-in +open)"
@@ -101,12 +108,21 @@ CHOICES = {
     "bear_skills_additional_base_attack_time_when_performing_from_default_stance": "the slower stance is taken",
     "bear_skills_additional_base_attack_time_when_performing_from_standing_stance": "the slower stance is taken",
     "skill_minimum_use_time_ms": "not applied when a totem uses the skill"}
-READ = frozenset(_STAT) | frozenset(STAT_MAP) | {AREA_STAT, no_damage.FLAG} | catalog.USE_STATS
+READ = frozenset(_STAT) | frozenset(STAT_MAP) | {AREA_STAT, no_damage.FLAG} | (catalog.USE_STATS - {catalog.DURATION})
 
 
 def _round(x):
     """To the nearest whole number, a half away from zero, as the client does."""
     return int(x + Fraction(1, 2)) if x >= 0 else -int(-x + Fraction(1, 2))
+
+
+def later_set(part, primary_bp):
+    """The part row of an attack's later stat set with the client's multiplier (0x21cb160): the client adds the set's value to that of the
+    primary set, and takes the primary's away again when the set's own flag (`UseSetAttackMulti`) says so. A set without the flag and
+    without a value has the primary's."""
+    if part["use_set_attack_multi"] or part["status"] not in ("ok", "no damage evidence"):
+        return part
+    return {**part, "status": "ok", "multiplier_bp": part["multiplier_bp"] + primary_bp - 10000}
 
 
 def reload_ms(base_ms, speed_factor, more=0):
@@ -146,6 +162,7 @@ class Open:
         self.ammo = snapshot["ammo"]
         self.reload_ms = snapshot["reload_ms"]
         self.free = frozenset(snapshot["free"])
+        self.grenades, self.combos = frozenset(snapshot["grenades"]), snapshot["combos"]
         self.forms, self.talisman_forms = snapshot["forms"], frozenset(snapshot["talisman_forms"])
 
     @staticmethod
@@ -193,8 +210,12 @@ class Open:
 
     def weapon(self, skill, requirement):
         """Whether the skill hits with the weapon of a requirement the default does not take."""
-        return requirement in WEAPONS and (requirement != "Talisman" or self.forms.get(skill) in self.talisman_forms) and (
-            requirement != "Crossbow" or skill in self.ammo)
+        return requirement == MARTIAL or requirement in WEAPONS and (requirement != "Talisman" or self.forms.get(skill) in self.talisman_forms) and (
+            requirement != "Crossbow" or skill in self.ammo or skill in self.grenades)
+
+    def steps(self, skill):
+        """The stat set of each step of the skill's combo; empty for a skill without one."""
+        return tuple(self.combos.get(skill, ()))
 
     def check(self, skill, part=1):
         if skill in UNSETTLED:
@@ -226,13 +247,15 @@ class Open:
         """Raise when a use needs something that is not declared, or when the client data leaves its hits or its time open. opened: the
         default refuses the skill. One the default takes keeps its rules for channels and for two weapons."""
         stats, primary = self.stats(skill, part), self.stats(skill, 1)
+        steps = self.steps(skill)
         why = self.needs(skill, level, tags, charges, hand)
-        why += [text for key, text in OPEN_ENDS.items()
-               if any(s.startswith(key[:-1]) if key.endswith("*") else s == key for s in stats | (primary if key.endswith("*") else frozenset()))]
+        why += [text for key, text in OPEN_ENDS.items() if not (steps and key.startswith("statset_index")) and any(
+            s.startswith(key[:-1]) if key.endswith("*") else s == key for s in stats | (primary if key.endswith("*") else frozenset()))]
         if opened and "Channel" in tags:
             why.append("a channelled skill: the hits and the time of one use are not traced")
-        why += ["it hits again after an interval while it lasts" for s in stats if REPEATS.search(s)][:1]
-        if part > 1:
+        if skill not in catalog.PULSES:
+            why += ["it hits again after an interval while it lasts" for s in stats if REPEATS.search(s)][:1]
+        if part > 1 and part not in steps:
             need = LATER_SETS.get((skill, part))
             if need is None:
                 why.append(f"the client tables do not say when stat set {part} hits")
@@ -240,7 +263,7 @@ class Open:
                 why.append(f"stat set {part} needs {need} Frenzy Charge(s) consumed")
         if "crossbow_ammo_skill_passively_reloads_incrementally" in self.stats(self.ammo.get(skill), 1):
             why.append("its ammunition comes back bolt by bolt")
-        if opened and hand is not None:
+        if (opened or steps) and hand is not None:
             why.append("its hits with two weapons are not traced")
         if why:
             raise ValueError("skill is not settled: " + "; ".join(sorted(set(why))))
@@ -278,6 +301,17 @@ class Open:
         time = reload_ms(self.reload_ms[base_id], speed_factor, self.value(self.ammo[skill], "active_skill_reload_speed_+%_final", level))
         return -(-1000 * time // (bolts + more_bolts))
 
+    def pulses(self, skill, level):
+        """(hits of one use, microseconds from one use to the next) of a skill of `catalog.PULSES`, or None. Its object hits first after one
+        interval and then after each one while it lasts (Solar Orb 0x1eae030, Batwing Brume 0x1f221c0), and no speed changes the interval.
+        A use before the oldest object ends replaces it and adds no hit, so each one is used when one ends. Base duration."""
+        if skill not in catalog.PULSES:
+            return None
+        interval, most, lasts = (self.value(skill, s, level) for s in (*catalog.PULSES[skill], catalog.DURATION))
+        if interval < 1 or most < 1 or lasts < interval:
+            raise ValueError("the client states no interval, no limit or no duration for its hits")
+        return lasts // interval, -(-1000 * lasts // most)
+
     def frenzy(self, skill, level, method, maxima):
         """The `FrenzyUse` of a skill under the caller's `ChargeMethod`."""
         need = self.value(skill, "active_skill_requires_X_frenzy_charges", level)
@@ -291,7 +325,7 @@ class Open:
         sets = self.skills.get(skill)
         if not sets or not 1 <= part <= len(sets):
             return {"skill": skill, "part": part, "set": None, "unread": [], "note": "no such stat set in the snapshot"}
-        return {"skill": skill, "part": part, "set": sets[part - 1][0], "unread": sorted(self.stats(skill, part) - READ)}
+        return {"skill": skill, "part": part, "set": sets[part - 1][0], "unread": sorted(self.stats(skill, part) - READ - ({catalog.DURATION} if skill in catalog.PULSES else frozenset()))}
 
 
 def claims(census):
@@ -303,7 +337,7 @@ def claims(census):
         return any("scored" in p for p in parts.values())
 
     out = {}
-    for stat in sorted({s for row in census.values() for s in row.get("use", ())}):
+    for stat in sorted({s for row in census.values() for s in row.get("use", ())} - {catalog.DURATION}):  # it is read for `PULSES` only
         rows = [any(scores(census[e]) for e in row.get("loads", ()) if e in census) or scores(row) for row in census.values() if stat in row.get("use", ())]
         why = [f"scored for {sum(rows)} of {len(rows)} skills that have it"] if sum(rows) < len(rows) else []
         why += [CHOICES[stat]] if stat in CHOICES else []

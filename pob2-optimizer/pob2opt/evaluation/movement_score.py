@@ -445,7 +445,7 @@ def score_movement(scorer, build, enemy, sc) -> MovementScore:
         probe = {**own[0], **probe}
     hands = []
     for one, seen in scored:
-        period, bound = 1 / float(one.rate), seen.get("bound")
+        period, bound = 1 / float(one.rate), None if "steps" in seen else seen.get("bound")  # the steps of a combo: their mean time
         hands.append((min(period, bound.duration_us / 1e6) if bound is not None else period, period))
     life = sc.life
     if life is None:

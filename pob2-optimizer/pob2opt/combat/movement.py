@@ -469,9 +469,17 @@ def leap_claims():
     return {effect: {s: (READER, why) for s in stats} for effect in catalog.LEAPS}
 
 
-def skill_claims(moving=("", False)):
-    """{stat: (reader, reason)} of the stats of a skill that hits: read only in a case."""
-    return {**{s: (READER, f"{moving[0]}; {_ACTION}") for s in (catalog.ACTION, catalog.RAMP, catalog.LOCK)}, **travel_claims()}
+def skill_claims():
+    """{stat: (reader, reason)} of the stats of a skill that hits: read only in a case. A skill's own movement stats apply to that skill alone, so
+    what counts for them is that skill (`own_claims`)."""
+    why = "the hit model refuses this skill, or its route does not change with the stat"
+    return {**{s: (READER, why) for s in (catalog.ACTION, catalog.RAMP, catalog.LOCK)}, **travel_claims()}
+
+
+def own_claims(moves):
+    """{effect id: {stat: (reader, reason)}} of the skills' own movement stats that change the route number (`scripts/check_moving_skills.py`);
+    the distance to cover is declared by the scenario."""
+    return {effect: {s: (READER, _ACTION) for s in stats} for effect, stats in moves.items()}
 
 
 def support_claims():

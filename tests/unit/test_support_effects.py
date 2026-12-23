@@ -520,7 +520,8 @@ def test_a_stat_of_a_boost_names_the_skills_its_supports_can_support():
 def test_the_coverage_map_counts_the_opt_in_skills_apart(monkeypatch, tmp_path):
     import coverage_map as cm
     record = tmp_path / "real-score.json"
-    record.write_text(json.dumps({"kinds": {"spell": {"scored": ["aPlayer"], "open": ["bPlayer"], "skills": 2}}}), encoding="utf-8")
+    record.write_text(json.dumps({"kinds": {"spell": {"scored": ["aPlayer"], "open": ["bPlayer"], "skills": 2}},
+                                  "left_out": {"unused": [], "ammunition": [], "no_cost": [], "no_damage": []}}), encoding="utf-8")
     monkeypatch.setattr(cm, "SKILL_KINDS", record)
     stats = [s for s, _ in FIST] + ["spell_daze_on_critical_hit_dealing_physical_damage"]
     skills = [{"id": "aPlayer", "types": ["Slam"]}, {"id": "bPlayer", "types": ["Slam"]}]

@@ -4,7 +4,8 @@
 
 Every non-support effect of a gem row (the population of the coverage map) is scored with `ClientScorer.score` on a bare level 90
 build and a bare enemy: at gem level 20, or its highest level below that, once per stat set and per weapon class it can use, with
-the plainest base of the class. Every weapon base is scored with one named attack of its class. Both run twice: `before` with the
+the plainest base of the class. A skill for two weapons is scored with a pair of them (`Build.hands`), one that consumes Power Charges without
+any (`Build.charges` with 0). Every weapon base is scored with one named attack of its class. Both run twice: `before` with the
 default rules, `after` with the open skills snapshot. The reasons are the strings the code raises. The engine inputs hold the
 additional effects of gems too (`links2`), which the default inputs do not: there they are refused as unknown.
 The file holds client ids and reasons only.
@@ -22,9 +23,9 @@ from pob2opt.catalog import (action_profiles, aura_effects, curse_warcry, deploy
                              skill_charges, skill_costs, skill_dot, skill_timing, typed_v3)
 from pob2opt.chayula.client import read_files
 from pob2opt.combat import buffs, incoming
-from pob2opt.combat.charges import ChargeMethod
+from pob2opt.combat.charges import ChargeMethod, plan
 from pob2opt.combat.mitigation import Enemy
-from pob2opt.combat.open_skills import FRENZY, LATER_SETS
+from pob2opt.combat.open_skills import FRENZY, LATER_SETS, TWO_WEAPONS
 from pob2opt.domain.identity import content_hash
 from pob2opt.evaluation import client_score as cs
 
@@ -87,9 +88,30 @@ def item(base):
     return ({"slot": "Weapon 1", "base_id": base, "mods": [], "quality": 0},) if base else ()
 
 
-def run(scorer, skill, level, part=1, base=None, charges=None):
-    return scorer.score(cs.Build(CHARACTER, LEVEL, skill, level, items=item(base), part=part, rewards=None,
-                                 charges=None if charges is None else ChargeMethod("census", charges)), ENEMY)
+def build(skill, level, part=1, base=None, charges=None, pair=False):
+    """The bare build a skill is scored with. pair: with the base in both hands."""
+    items = item(base)
+    if pair:
+        items += tuple({**i, "slot": "Weapon 2"} for i in items)
+    return cs.Build(CHARACTER, LEVEL, skill, level, items=items, part=part, rewards=None, hands=("Weapon 1", "Weapon 2") if pair else (),
+                    charges=None if charges is None else ChargeMethod("census", charges))
+
+
+def run(scorer, *args, **given):
+    return scorer.score(build(*args, **given), ENEMY)
+
+
+def power_skill(replay, skill):
+    """Whether the default takes the skill with a count of Power Charges (`combat.charges`)."""
+    try:
+        return FRENZY not in replay.skill_tags(skill) and plan(replay._timed._charges, skill, ChargeMethod("census", 0)) is not None
+    except ValueError:
+        return False
+
+
+def declared(row, part):
+    """(charges, pair) a census row was scored with, for its open score."""
+    return row.get("frenzy_charges", {}).get(str(part), row.get("power_charges")), bool(row.get("two_weapons"))
 
 
 def reason_of(s):
@@ -98,7 +120,8 @@ def reason_of(s):
 
 
 def group_of(reason):
-    """The reason without ids: the key the groups are counted by."""
+    """The reason without ids: the key the groups are counted by. Of two weapons the first one's reason counts."""
+    reason = re.sub(r"^hand [^:]+: (hit: .*?); hand .*$", r"\1", reason)
     reason = re.sub(r"^hit: ", "", reason)
     reason = re.sub(r"^mod\[\d+\]: ", "weapon base: ", reason)
     reason = re.sub(r"((?:unmodeled hit modifier|unknown) stat) .*", r"\1", reason)
@@ -221,17 +244,22 @@ def census(install, tools):
         row = {"level": level, "granted_by": granted[eid][0], "role": granted[eid][1], "requirement": req["requirement_id"]}
         if eid in unused:
             row["out"] = unused[eid]
+        if power_skill(replay, eid):
+            row["power_charges"] = 0
+        if TWO_WEAPONS in tags:
+            row["two_weapons"] = True
         need = opened.value(eid, "active_skill_requires_X_frenzy_charges", level) if FRENZY in tags else None
         for when in ("before", "after"):
             switch(when == "after")
             parts = {}
             for part in range(1, sets + 1):
                 charges = None if need is None or when == "before" else max(need, LATER_SETS.get((eid, part), 0))
-                if charges:
+                if charges is not None:
                     row.setdefault("frenzy_charges", {})[str(part)] = charges
                 got = defaultdict(list)
                 for c in usable or [None]:
-                    got[reason_of(run(scorer, eid, level, part, bases.get(c), charges))].append(c)
+                    got[reason_of(run(scorer, eid, level, part, bases.get(c), charges if charges is not None else row.get("power_charges"),
+                                      pair=TWO_WEAPONS in tags))].append(c)
                 parts[str(part)] = {r: [c for c in cl if c] for r, cl in sorted(got.items())}
             row[when] = parts
         stats = {s for st in opened.skills.get(eid, ()) for s in st[1]}

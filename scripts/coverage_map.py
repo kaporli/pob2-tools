@@ -235,6 +235,7 @@ def skill_claims():
     return out
 
 
+MOVING_SKILLS = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "OPEN-SKILLS" / "moving.json"  # scripts/check_moving_skills.py
 OPEN_SKILLS = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "OPEN-SKILLS" / "census.json"  # scripts/refused_skills.py
 SKILL_KINDS = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "action-rules" / "real-score.json"
 MINION_SNAPSHOT = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "MINIONS" / "snapshot.json"
@@ -341,7 +342,8 @@ def skill_kind_counts(skills=()):
     from pob2opt.combat import skill_kinds
     evidence = json.loads(SKILL_KINDS.read_text(encoding="utf-8"))
     out = skill_kinds.counts(evidence)
-    attacks = [s["id"] for s in skills if s["id"].endswith("Player") and "Attack" in s["types"]]
+    left = {i for why in ("unused", "ammunition", "no_damage") for i in evidence["left_out"][why]}  # they deal no damage to leech
+    attacks = [s["id"] for s in skills if s["id"].endswith("Player") and "Attack" in s["types"] and s["id"] not in left]
     if attacks:
         taken = {i for k in evidence["kinds"].values() for i in (*k["scored"], *k.get("open", ()))}
         out["Attack"] = (sum(i in taken for i in attacks), len(attacks))
@@ -396,24 +398,36 @@ def timing_claims():
     return modeled, partial, {**more_skill, **{s: (reader, why) for s in tm.DURATION_STATS}}, declared
 
 
+NO_DAMAGE_SET = re.compile(r"hit: stat set \d+ deals no (hit )?damage")
+
+
 def scored_skills():
-    """The effect ids of the skills the hit model scores in every part, by default or with the open skills snapshot, each with at least one
-    kind of weapon, from the committed census of refused skills (#391); None without one."""
-    path = Path(__file__).resolve().parents[1] / "docs/evidence/OPEN-SKILLS/census.json"
-    if not path.is_file():
-        return None
-    skills = json.loads(path.read_text(encoding="utf-8"))["skills"]
-    ways = {i: (s["before"], s["after"] if isinstance(s["after"], dict) else s["before"]) for i, s in skills.items()}
-    return {i for i, (a, b) in ways.items() if a and all("scored" in a[p] or "scored" in b[p] for p in a)}
+    """(the effect ids of the skills the hit model scores in every part, those no player can get), from the committed census of refused skills
+    (#391); (None, ()) without one. A part counts as scored by default or with the open skills snapshot, with at least one kind of weapon. A stat
+    set the client marks as dealing no damage is no part to score."""
+    if not OPEN_SKILLS.is_file():
+        return None, frozenset()
+    skills = json.loads(OPEN_SKILLS.read_text(encoding="utf-8"))["skills"]
+    out = set()
+    for i, s in skills.items():
+        a, b = s["before"], s["after"] if isinstance(s["after"], dict) else s["before"]
+        hits = [p for p in a if not all(NO_DAMAGE_SET.match(r) for r in b[p])]
+        if hits and all("scored" in a[p] or "scored" in b[p] for p in hits):
+            out.add(i)
+    return out, frozenset(i for i, s in skills.items() if "out" in s)
 
 
 def movement_claims(skills=()):
     """({mod stat id: (status, reader, reason)}, {skill stat id: (reader, reason)}, {support stat id: (reader, reason)}, {stat id of a
-    travel skill, which may deal no damage: (reader, reason)}, {effect id of a leap: {stat id: (reader, reason)}}) of the opt-in movement
-    score (`combat.movement`, `score_movement`, #370). skills: the skills of the collection."""
+    travel skill, which may deal no damage: (reader, reason)}, {effect id of a leap: {stat id: (reader, reason)}}, {effect id: {stat id: (reader,
+    reason)}} of a skill's own stats that change its route) of the opt-in movement score (`combat.movement`, `score_movement`, #370). skills:
+    the skills of the collection."""
     from pob2opt.combat import movement
-    moving = movement.moving_skills([(s["id"], s["stats"]) for s in skills], scored_skills())
-    return movement.claims(moving), movement.skill_claims(moving), movement.support_claims(), movement.travel_claims(), movement.leap_claims()
+    scored, unused = scored_skills()
+    moving = movement.moving_skills([(s["id"], s["stats"]) for s in skills if s["id"] not in unused], scored)
+    recorded = json.loads(MOVING_SKILLS.read_text(encoding="utf-8"))["moves"]
+    return (movement.claims(moving), movement.skill_claims(), movement.support_claims(), movement.travel_claims(), movement.leap_claims(),
+            movement.own_claims(recorded))
 
 
 def spirit_claims():
@@ -488,8 +502,10 @@ def support_effect_claims(refusals, supports, kinds=None, skills=()):
     from pob2opt.combat import support_effects
     refusals = refusals or {}
     if kinds and skills:
-        recorded = json.loads(SKILL_KINDS.read_text(encoding="utf-8"))["kinds"]
+        evidence = json.loads(SKILL_KINDS.read_text(encoding="utf-8"))
+        recorded, left = evidence["kinds"], {*evidence["left_out"]["unused"], *evidence["left_out"]["ammunition"]}
         scored, opened = ({k for v in recorded.values() for k in v.get(by, ())} for by in ("scored", "open"))
+        skills = [s for s in skills if s["id"] not in left]
         kinds = {**{k: (*v[:2], len(recorded.get(k, {}).get("open", ()))) for k, v in kinds.items()},
                  **support_effects.supported_kinds({s["id"]: s["types"] for s in skills if s["id"].endswith("Player")}, scored, opened)}
     got = {s["id"]: {x: support_effects.claim(s["id"], x, refusals[s["id"]], s["stats"], kinds) for x in s["stats"]} for s in supports if s["id"] in refusals}
@@ -539,8 +555,10 @@ def defence3_claims(skills=()):
     set the use rate) and `score_hit_taken` (damage taken by state and kind of hit, Thorns). modeled_declared: needs a declared condition.
     skills: the collection's."""
     from pob2opt.combat import hit_taken, resource_pace, thorns
-    kinds = json.loads(SKILL_KINDS.read_text(encoding="utf-8"))["kinds"].values()
-    pace = resource_pace.claims({s["id"]: s["types"] for s in skills if s["id"].endswith("Player")}, set().union(*(k["scored"] for k in kinds)))
+    evidence = json.loads(SKILL_KINDS.read_text(encoding="utf-8"))
+    scored, opened = (set().union(*(k[by] for k in evidence["kinds"].values())) for by in ("scored", "open"))
+    left = {i for why in ("unused", "ammunition", "no_cost") for i in evidence["left_out"][why]}
+    pace = resource_pace.claims({s["id"]: s["types"] for s in skills if s["id"].endswith("Player")}, scored, opened, left)
     return {**pace, **hit_taken.claims(), **thorns.claims()}
 
 
@@ -917,7 +935,7 @@ def analyse(data, lex_version=2):
     claims_aura_mod, claims_aura_partial = aura_mod_claims()
     claims_spirit = {**claims_spirit, **claims_aura_mod}  # mods and passives: the aura effects' magnitude and effect on self
     claims_timing_mod, claims_timing_partial, claims_timing_skill, claims_timing_declared = timing_claims()
-    claims_movement, movement_skill, movement_support, movement_travel, movement_leap = movement_claims(data["skills"])
+    claims_movement, movement_skill, movement_support, movement_travel, movement_leap, movement_own = movement_claims(data["skills"])
     claims_timing_skill = {**movement_skill, **claims_timing_skill}  # stats of hit skills that are read only in a case: partial
     claims_delivery_support = {**movement_support, **claims_delivery_support}
     claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_cw_input = curse_warcry_claims(data["skills"])
@@ -1109,6 +1127,9 @@ def analyse(data, lex_version=2):
                 ufam = fam
             elif stat in movement_leap.get(s["id"], {}) and stat not in claims_skill:
                 st, (rd, why) = "partial", movement_leap[s["id"]][stat]
+                ufam = family_of(stat, words.get(stat, ""))[0]
+            elif kind == "hit" and stat in movement_own.get(s["id"], {}) and stat not in claims_skill:
+                st, (rd, why) = "modeled_declared", movement_own[s["id"]][stat]
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit" and stat in claims_elemental_partial and stat not in claims_skill:
                 st, (rd, why) = "partial", claims_elemental_partial[stat]

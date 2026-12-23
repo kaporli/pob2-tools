@@ -27,8 +27,9 @@ Everything was found on build 27491293. The list of functions and stats (`functi
   score through `fight_units`.
 * 215 of the player skills with these stats have -70%, a ramp of 160% per second and a lock of 50%; 45 have -50% with the same ramp and lock.
 * The contact point sets the multiplier to its goal at once. With a lock of 50% and the contact at 50% that changes nothing.
-* The hit model scores every part of 61 of the 248 skills that have them (`docs/evidence/OPEN-SKILLS/census.json`), so they stay partial. It
-  scores some part of 39 more (Fireball and Spark among them); those do not count.
+* On an item or passive these stats stay partial until every skill that has them is scored in every part that deals damage: 71 of 245
+  (`docs/evidence/OPEN-SKILLS/census.json`). A skill's own stat applies to that skill alone, so it counts when it changes the route of that skill:
+  300 stats of 103 skills (`docs/evidence/OPEN-SKILLS/moving.json`, `scripts/check_moving_skills.py`).
 
 ## Action speed and slows
 

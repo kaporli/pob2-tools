@@ -20,7 +20,7 @@ from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
 from ..catalog import dot_rules as dot_rules_catalog
 from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, elemental_taken as elemental_taken_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers, open_skills as open_skills_module, paid_pools, window as window_module
-from . import sustain_score
+from . import combo_score, sustain_score
 from ..combat import ascendancy as ascendancy_module, client_hits, client_rules, dot_damage
 from ..combat import damage_matrix, equipment_counts, flasks as flask_module, item_requirements
 from ..combat import stun as stun_module, unique_jewels as unique_jewels_module
@@ -1803,7 +1803,7 @@ class ClientScorer:
         community = self._score(build, enemy, probe)
         if community.status != "scored":
             return TimingScore(community, "refused", reasons=("community score refused",) + tuple(community.reasons), rule=rule)
-        if not {"bound", "flags", "rate"} <= set(probe):
+        if not {"bound", "flags", "rate"} <= set(probe) or "steps" in probe:  # each step of a combo has its own time (#391)
             return TimingScore(community, "refused", reasons=("timing: the score gave no use timing",), rule=rule)
         tags = self.replay.skill_tags(build.skill)
         attack = "Attack" in tags
@@ -1997,9 +1997,12 @@ class ClientScorer:
                              neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
                                                     if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
 
-    def _score_one(self, build: Build, enemy: EnemyProfile, probe=None, hand=None, strikes=None) -> Score:
+    def _score_one(self, build: Build, enemy: EnemyProfile, probe=None, hand=None, strikes=None, step=False) -> Score:
         """strikes: (((hand, its hit breakdown, its bound skill), ...), uses per second) of a dual wield cycle, for the recovery and cost reports.
-        probe gets what the score found; "declared" (cost rows) and "pace" (the share of the uses the pools pay for, `score_mana`) are read."""
+        probe gets what the score found; "declared" (cost rows) and "pace" (the share of the uses the pools pay for, `score_mana`) are read.
+        step: score one stat set of a combo alone (`combo_score`, which scores the chain of a combo skill, #391)."""
+        if not step and (steps := combo_score.steps_of(self, build)):
+            return combo_score.score(self, build, enemy, steps, probe, hand, strikes)
         if self.jewel_refusal:
             return self._finish(self._refused([self.jewel_refusal]))
         counts = dict(build.counts)
@@ -2361,7 +2364,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     the scorer's `leech_scenario` or the build's enemy level and rarity give the Leech Resistance; the rule id gains `+leech`) and
     "sustain" (catalog.sustain/1, #332, #352, #354: recoup, conditional recovery, Guard and the wider flask stats in one survival timeline; it
     carries its own leech and flask snapshots; the rule id gains `+sustain`).
-    "open_skills" (catalog.open_skills/2, #391: spear, one-handed sword, crossbow and Talisman bases and more skills are read, skipped base stats
+    "open_skills" (catalog.open_skills/3, #391: spear, one-handed sword, crossbow and Talisman bases and more skills are read, skipped base stats
     count as unread and `Score.gaps` lists the skill's stats the hit does not read; the rule id gains `+open`; docs/specs/open-skills.md).
     links2 (#313): cost, timing, profile and damage snapshots are the /2 captures (`gem_links2`: the additional effects of gems, such as
     Dreamer's Wrath, are replayable) and conversions is /3; the hashes are those of the /2 snapshots. Default False keeps every pin.

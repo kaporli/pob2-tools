@@ -1,0 +1,699 @@
+{
+ "schema": "evidence.moving_skills/1",
+ "moves": {
+  "AbyssalLivingBomb": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "AbyssalPactPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ArcPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ArohonguiBloodMoonPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "BallLightningPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "BladeConduitPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "BladeVortexPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "BlazingVortexPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "BoneBlastPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "BoneCagePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "BunkerbusterPlayer": [
+   "movement_speed_+%_final_while_performing_action"
+  ],
+  "CandlemakersIncineratePlayer": [
+   "movement_speed_+%_final_while_performing_action"
+  ],
+  "ClusterGrenadePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "CobraLashPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "CoilingBoltsPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "CorpseCloudPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "DarkPactPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "DetonateDeadPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "EarthrendPlayer": [
+   "movement_speed_+%_final_while_performing_action"
+  ],
+  "ElectrocutingArrowPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "EmberFusilladePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "EnervatingNovaPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "EntanglePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "EssenceDrainPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "EtherealKnivesPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ExplosiveGrenadePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ExplosiveSpearPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "FireballPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "FireboltPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "FirestormPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "FlameWallPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "FlameblastPlayer": [
+   "movement_speed_+%_final_while_performing_action"
+  ],
+  "FlashGrenadePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ForgeHammerPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "FreezingSalvoPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "FreezingShardsPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "FrostBombPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "FrostDartsPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "FrostWallPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "FrostboltPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "FungalTerrainPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "GaleStrikePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "GalvanicFieldBuffPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "GasArrowPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action"
+  ],
+  "GlacialCascadePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "GlacialLancePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "GuillotineDropPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "HammerOfTheGodsPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "HexblastPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "IceNovaPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "IceShotPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "IcestormPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "LightningArrowPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "LightningBoltPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "LightningRodPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "LightningSpearPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "LightningWarpPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "LivingBombPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "MeleeBowPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "MeleeCrossbowPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "MeleeGrenadeLauncherPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "MoltenForgeFallPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "MomentOfVulnerabilityPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "OilGrenadePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "OrbOfStormsPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ParryDaggerPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ParryQuarterstaffPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ParrySwordPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ParrySwordTwoHandPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "PhantasmalArrowPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "PoisonBurstArrowPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "PowerSiphonPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "RainOfArrowsPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "RainOfSteelPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "RedirectionPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "RollingMagmaPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "SandblastPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ScatteringCalamityPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ShardOfWinterPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ShockGrenadePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ShockchainArrowPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ShroudPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "SnapPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "SolarOrbPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "SoulrendPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "SparkPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "SpearThrowPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "StormLancePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "StormWavePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "StormcallerArrowPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "SulphiteGrenadePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ThrashingVinesPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ThunderstormPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "TornadoShotPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ToxicGrenadePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ToxicGrowthPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "UnearthPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "VileDisruptionPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "VineArrowPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "VolatileDeadPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "VolcanoPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "WeaponGrantedChaosboltPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "WhirlwindLancePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ]
+ },
+ "why": {
+  "AcidicConcoctionPlayer": "refused",
+  "AncestralCryPlayer": "refused",
+  "AnimusExchangePlayer": "refused",
+  "ApocalypsePlayer": "refused",
+  "ArchonOfChayulaPlayer": "refused",
+  "ArcticCyclonePlayer": "refused",
+  "ArmourPiercingBoltsPlayer": "community score refused; hit: unresolved primary stat level",
+  "ArtilleryBallistaPlayer": "refused",
+  "AscendancyConductiveRunesPlayer": "refused",
+  "AscendancyFragmentsOfThePastPlayer": "refused",
+  "AssassinsMarkPlayer": "refused",
+  "BarragePlayer": "refused",
+  "BitterDeadPlayer": "refused",
+  "BleedingConcoctionPlayer": "refused",
+  "BloodhoundsMarkPlayer": "refused",
+  "BloodstalkerPlayer": "refused",
+  "BoneOfferingPlayer": "refused",
+  "BonestormPlayer": "refused",
+  "BrinerotConduitPlayer": "refused",
+  "CandlemakersIncineratePlayer": "does not change with movement_speed_acceleration_+%_per_second_while_performing_action",
+  "ChayulasGraspPlayer": "refused",
+  "ClusterTrapThrowPlayer": "refused",
+  "CommandCorpseBeetleExplodePlayer": "refused",
+  "CommandDeathFromAbovePlayer": "refused",
+  "CommandFireDjinnFireRunesPlayer": "refused",
+  "CommandFireDjinnLivingBombPlayer": "refused",
+  "CommandFireDjinnMassFusillade": "refused",
+  "CommandFireDjinnMeteorPlayer": "refused",
+  "CommandInfernalHoundPlayer": "refused",
+  "CommandMadFlightPlayer": "refused",
+  "CommandMistRavenPlayer": "refused",
+  "CommandPackleaderPlayer": "refused",
+  "CommandSandDjinnExplosiveTeleportPlayer": "refused",
+  "CommandSandDjinnHandSlamPlayer": "refused",
+  "CommandSandDjinnKnifeThrowPlayer": "refused",
+  "CommandSkeletalArsonistPlayer": "refused",
+  "CommandSkeletalBrutesPlayer": "refused",
+  "CommandSkeletalFrostMagePlayer": "refused",
+  "CommandSkeletalReaversPlayer": "refused",
+  "CommandSkeletalSniperPlayer": "refused",
+  "CommandSkeletalStormMagePlayer": "refused",
+  "CommandSquireLeapSlamPlayer": "refused",
+  "CommandSquireShieldWallPlayer": "refused",
+  "CommandSquireWarcryPlayer": "refused",
+  "CommandWaterDjinnBubblePlayer": "refused",
+  "CommandWaterDjinnESRechargePlayer": "refused",
+  "CommandWaterDjinnGroundBurstPlayer": "refused",
+  "CommandWaterDjinnOasisPlayer": "refused",
+  "ConcussiveTrapThrowPlayer": "refused",
+  "ConductiveRunesPlayer": "refused",
+  "ConductivityPlayer": "refused",
+  "ContagionPlayer": "refused",
+  "ContingencyPlanPlayer": "refused",
+  "ConvalescenceActivePlayer": "refused",
+  "CorpsewadeCorpseCloudPlayer": "refused",
+  "CovenantOfBeidatPlayer": "refused",
+  "CovenantOfGhorrPlayer": "refused",
+  "CovenantOfKtashPlayer": "refused",
+  "CrossbowRequiemPlayer": "refused",
+  "CrushingEarthPlayer": "refused",
+  "CurseOfRepulsionPlayer": "refused",
+  "CyclonePlayer": "refused",
+  "DarkEffigyPlayer": "refused",
+  "DarkTempestPlayer": "refused",
+  "DespairPlayer": "refused",
+  "DetonateLivingPlayer": "refused",
+  "DetonatePlayer": "refused",
+  "DominatePlayer": "refused",
+  "DuplicityPlayer": "refused",
+  "EarthrendPlayer": "does not change with movement_speed_acceleration_+%_per_second_while_performing_action",
+  "EchoingStrikesPlayer": "refused",
+  "EclipsePlayer": "refused",
+  "ElectrocutionTrapThrowPlayer": "refused",
+  "ElementalWeaknessPlayer": "refused",
+  "EnfeeblePlayer": "refused",
+  "ExplosiveConcoctionPlayer": "refused",
+  "ExplosiveShotPlayer": "community score refused; hit: unresolved primary stat level",
+  "ExsanguinatePlayer": "refused",
+  "EyeOfWinterPlayer": "refused",
+  "FeastOfFleshPlayer": "refused",
+  "FireTrapThrowPlayer": "refused",
+  "FlameEffigyPlayer": "refused",
+  "FlameblastPlayer": "does not change with movement_speed_acceleration_+%_per_second_while_performing_action",
+  "FlammabilityPlayer": "refused",
+  "FortifyingCryPlayer": "refused",
+  "FragmentationRoundsPlayer": "community score refused; hit: unresolved primary stat level",
+  "FragmentsOfThePastPlayer": "refused",
+  "FreezingMarkPlayer": "refused",
+  "FreezingTrapThrowPlayer": "refused",
+  "FrostflameNovaPlayer": "refused",
+  "FulminatingConcoctionPlayer": "refused",
+  "GalvanicRoundsPlayer": "community score refused; hit: unresolved primary stat level",
+  "GlacialBoltPlayer": "community score refused; hit: unresolved primary stat level",
+  "GraveCommandPlayer": "refused",
+  "GravenStakesPlayer": "community score refused; hit: unresolved primary stat level",
+  "GrimFeastResummonPlayer": "refused",
+  "GrimPillarsPlayer": "refused",
+  "HailstormRoundsPlayer": "refused",
+  "HammerOfNgamahu": "does not change with movement_speed_+%_final_while_performing_action, movement_speed_acceleration_+%_per_second_while_performing_action, movement_speed_while_performing_action_locked_duration_%",
+  "HeraldOfChayulaActivePlayer": "refused",
+  "HeraldOfChayulaPlayer": "refused",
+  "HighVelocityRoundsPlayer": "community score refused; hit: unresolved primary stat level",
+  "HollowShellPlayer": "refused",
+  "HypothermiaPlayer": "refused",
+  "IceShardsPlayer": "community score refused; hit: unresolved primary stat level",
+  "IceTippedArrowsPlayer": "refused",
+  "IncendiaryShotPlayer": "community score refused; hit: unresolved primary stat level",
+  "IncineratePlayer": "refused",
+  "InevitableAgonyPlayer": "refused",
+  "InfernalCryPlayer": "refused",
+  "IntimidatePlayer": "refused",
+  "IronWardNovaPlayer": "refused",
+  "KineticOverloadPlayer": "refused",
+  "LeechBearerActivePlayer": "refused",
+  "MaligarosPerfectionPlayer": "refused",
+  "ManaDrainPlayer": "refused",
+  "ManaTempestPlayer": "refused",
+  "MantraOfDestructionPlayer": "refused",
+  "MeditatePlayer": "refused",
+  "MetaHollowFormPlayer": "refused",
+  "MetaMortarCannonPlayer": "refused",
+  "MutewindTempestPlayer": "refused",
+  "NightfallSoaringMidnightPlayer": "refused",
+  "NightmarePlayer": "refused",
+  "NullTrapThrowPlayer": "refused",
+  "PainOfferingPlayer": "refused",
+  "ParryPlayer": "refused",
+  "PerfectStrikePlayer": "does not change with movement_speed_+%_final_while_performing_action, movement_speed_acceleration_+%_per_second_while_performing_action, movement_speed_while_performing_action_locked_duration_%",
+  "PermafrostBoltsPlayer": "community score refused; hit: unresolved primary stat level",
+  "PlagueBearerNovaPlayer": "refused",
+  "PlasmaBlastPlayer": "refused",
+  "PoisonTrapThrowPlayer": "refused",
+  "PrimalAvatarPlayer": "refused",
+  "ProfaneRitualPlayer": "refused",
+  "RainOfBladesPlayer": "refused",
+  "RaiseHuskPlayer": "refused",
+  "RaiseZombiePlayer": "refused",
+  "RapidShotPlayer": "community score refused; hit: unresolved primary stat level",
+  "ReadiedStancePlayer": "refused",
+  "RedbladeForgePlayer": "refused",
+  "RefutationPlayer": "refused",
+  "ResonatingShieldPlayer": "refused",
+  "RitualSacrificePlayer": "refused",
+  "RunicReprievePlayer": "refused",
+  "SacredGroundPlayer": "refused",
+  "SavageFuryActivePlayer": "refused",
+  "SeismicCryPlayer": "refused",
+  "ShatteringConcoctionPlayer": "refused",
+  "ShieldBlockPlayer": "refused",
+  "ShieldThrowPlayer": "refused",
+  "ShockAndAwePlayer": "refused",
+  "ShockburstShardsPlayer": "community score refused; hit: unresolved primary stat level",
+  "ShrapnelTrapThrowPlayer": "refused",
+  "SiegeBallistaPlayer": "refused",
+  "SiegeCascadePlayer": "community score refused; hit: unresolved primary stat level",
+  "SigilOfPowerPlayer": "refused",
+  "SkewerPlayer": "does not change with movement_speed_+%_final_while_performing_action, movement_speed_acceleration_+%_per_second_while_performing_action",
+  "SlicingWindsPlayer": "refused",
+  "SnipersMarkPlayer": "refused",
+  "SoulExtractionPlayer": "refused",
+  "SoulOfferingPlayer": "refused",
+  "StaffConsecratePlayer": "refused",
+  "StormblastBoltsPlayer": "community score refused; hit: unresolved primary stat level",
+  "SummonMetaTotemSpellTotemPlayer": "refused",
+  "SuperchargedSlamPlayer": "does not change with movement_speed_+%_final_while_performing_action, movement_speed_acceleration_+%_per_second_while_performing_action, movement_speed_while_performing_action_locked_duration_%",
+  "TameBeastPlayer": "refused",
+  "TemporalChainsPlayer": "refused",
+  "TornadoPlayer": "refused",
+  "ToxicDomainPlayer": "refused",
+  "TriskelionCascadePlayer": "refused",
+  "TwisterPlayer": "refused",
+  "UniqueBreachLightningBoltPlayer": "refused",
+  "UniqueDuskVigilTriggeredBlazingClusterPlayer": "refused",
+  "UniqueEarthboundTriggeredSparkPlayer": "refused",
+  "UnleashPlayer": "refused",
+  "ViridisWrathEntanglePlayer": "refused",
+  "VoltaicBarrierPlayer": "refused",
+  "VoltaicMarkPlayer": "refused",
+  "VulnerabilityPlayer": "refused",
+  "WardboundMinionsPlayer": "refused",
+  "WeaverTrapThrowPlayer": "refused",
+  "WhispersOfTheDamnedPlayer": "refused",
+  "WitherPlayer": "refused",
+  "WolfArcticHowlPlayer": "refused",
+  "WolfPounceMarkPlayer": "refused",
+  "WyvernFlameBreathPlayer": "refused"
+ }
+}

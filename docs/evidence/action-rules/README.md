@@ -30,6 +30,8 @@ The sweep takes every skill level with a cost and each cost multiplier of catalo
 
 `real-score.json`, "kinds": of the player skills of each kind a stat names, how many the community score takes with some weapon (level 20, no other item).
 The coverage map reads these counts: such a stat is partial with "scored for n of m", modeled once all score, and not claimed while none does.
+"open" are the skills that score only with the open skills snapshot. "left_out" are the skills a count may not hold: those no player can get and the
+ammunition skills (which only load a shot) in no kind, those with an empty cost list not for costs, those whose every stat set deals no damage not for leech.
 
 ## Searches
 
