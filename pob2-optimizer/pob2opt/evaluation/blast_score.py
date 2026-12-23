@@ -5,7 +5,6 @@ A use is its own hit and the hit of a later stat set, one each on one target. `c
 from __future__ import annotations
 
 from dataclasses import replace
-from fractions import Fraction
 
 from ..catalog import open_skills as catalog
 from ..combat import blasts
