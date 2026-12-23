@@ -16,7 +16,7 @@ lexicon's reading; nothing in the lexicon or `catalog.passives` changes). With a
 
 The hit reads `accuracy_doubled`, `never_crit`, `damage_75_to_fire` and `fire_spell_fire_to_chaos` (`combat.modifiers.bucket`, `damage_replay`).
 `combat.defences.defences(..., keystone_index=...)` reads `life_is_1`, `chaos_immune`, `evasion_to_armour`, `no_mana`, `no_spirit`,
-`strength_life_halved`, `es_to_mana`, `damage_from_mana_first` and `mana_recovery_halved`. Chaos immunity removes chaos damage from the enemy hit in the survival numbers of `client_score`.
+`strength_life_halved`, `es_to_mana`, `damage_from_mana_first`, `mana_recovery_halved`, `evade_unlucky` and `deflect_lucky`. Chaos immunity removes chaos damage from the enemy hit in the survival numbers of `client_score`.
 The timed replay reads `mana_cost_doubled` (`catalog.keystones.COST_FLAGS`): `TimedRequest.cost_mult` multiplies the Mana and ManaPerMinute
 components, and the binding carries the paid amount. The legality checks read `two_handed_in_one_hand` and `weapon_requirements_tripled`
 (`LEGALITY_FLAGS`) from the build, not from modifier rows (below).
@@ -88,7 +88,7 @@ and says nothing on the unmodeled lines. The rule table is hand-written engine c
 
 ## Table
 
-165 keystone nodes in the client. 38 are on the default passive tree: 6 modeled, 4 partial, 28 refused. 2 more carry a character keystone id and are
+165 keystone nodes in the client. 38 are on the default passive tree: 6 modeled, 5 partial, 27 refused. 2 more carry a character keystone id and are
 not on the tree. 125 are atlas, league or map nodes.
 
 | Keystone | Stat | Status | Flags | Missing mechanic |
@@ -108,7 +108,7 @@ not on the tree. 125 are atlas, league or map nodes.
 | Emergency Aid (33255) | `keystone_emergency_aid` | refused | - | no companion or flask model |
 | Eternal Youth (33404) | `keystone_eternal_youth` | refused | - | no life recharge or flask model |
 | Giant's Blood (32349) | `keystone_giants_blood` | modeled | two_handed_in_one_hand, weapon_requirements_tripled, strength_life_halved | - |
-| Glancing Blows (19288) | `keystone_glancing_blows` | refused | - | no deflect model, and incoming rolls evade once (no unlucky roll) |
+| Glancing Blows (19288) | `keystone_glancing_blows` | partial | evade_unlucky, deflect_lucky | both lines are read only with the opt-in defence stats, together; without them the keystone is unapplied |
 | Heartstopper (34497) | `keystone_heartstopper` | refused | - | no damage over time taken model |
 | Hollow Palm Technique (64601) | `keystone_hollow_palm_technique` | refused | - | no unarmed or quarterstaff replacement attack model |
 | Indomitable Will (16498) | `keystone_add_mana_to_thresholds_instead_of_energy_shield` | refused | - | no stun or ailment threshold model |

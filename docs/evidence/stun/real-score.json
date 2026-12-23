@@ -84,6 +84,7 @@
    "coverage": "4/7",
    "coverage_before": "0",
    "dealt": {
+    "culling_share": "0",
     "daze": {
      "chance_per_hit": "0",
      "extra_buildup": "0",
@@ -105,7 +106,7 @@
     "landing_hits_per_s": "833333333333/1000000000000",
     "poise_threshold": "236905"
    },
-   "digest": "da6e04bbc4bfd5dd65cc2d0657aa5ffe1c75e45e3d4ce57b234b0e2dcebdb31e",
+   "digest": "30e288426949bca05985229e2df091992121bc5b3edde8c075d461cc0687af07",
    "dps": "29313972709/125000000",
    "enemy_downtime": "23280801207/12500000000000",
    "hit_dps": "14231/48",
@@ -137,7 +138,7 @@
    ],
    "player_stunned": "104505462713/500000000000",
    "reasons": [],
-   "rule": "client-score/1+round3+mages-legacy+options+stun",
+   "rule": "client-score/1+round3+mages-legacy+options+stun+control",
    "skipped": [],
    "states": {},
    "status": "scored",
@@ -159,6 +160,7 @@
     "stuns_per_s": "264239965057/500000000000",
     "threshold": "16983/10",
     "threshold_final_multiplier": "205695986023/100000000000",
+    "threshold_increase_recent": "0",
     "weighted_damage": "64615509/50000"
    }
   },
@@ -204,6 +206,7 @@
    "coverage": "4/7",
    "coverage_before": "0",
    "dealt": {
+    "culling_share": "0",
     "daze": {
      "chance_per_hit": "1/4",
      "extra_buildup": "1/2",
@@ -225,7 +228,7 @@
     "landing_hits_per_s": "833333333333/1000000000000",
     "poise_threshold": "1421430"
    },
-   "digest": "63a8bc746ae46926416177d40bd83ec7e94bc0dc2e11431791fd9dc5f652eddc",
+   "digest": "201bfa032362c5bd91ffe9a2f3aa3ae003e601e237f8b9fd09950a48270eb0dd",
    "dps": "29313972709/125000000",
    "enemy_downtime": "88145511057/200000000000000",
    "hit_dps": "14231/48",
@@ -257,7 +260,7 @@
    ],
    "player_stunned": "104505462713/500000000000",
    "reasons": [],
-   "rule": "client-score/1+round3+mages-legacy+options+stun",
+   "rule": "client-score/1+round3+mages-legacy+options+stun+control",
    "skipped": [],
    "states": {},
    "status": "scored",
@@ -279,6 +282,7 @@
     "stuns_per_s": "264239965057/500000000000",
     "threshold": "16983/10",
     "threshold_final_multiplier": "205695986023/100000000000",
+    "threshold_increase_recent": "0",
     "weighted_damage": "64615509/50000"
    }
   },
@@ -288,6 +292,7 @@
    "coverage": "1",
    "coverage_before": "1",
    "dealt": {
+    "culling_share": "0",
     "daze": {
      "chance_per_hit": "0",
      "extra_buildup": "0",
@@ -309,14 +314,14 @@
     "landing_hits_per_s": "833333333333/1000000000000",
     "poise_threshold": "236905"
    },
-   "digest": "f1ed7fdff46f05931c250516b1d6c34560e7d81093b74385ad8438f9de5ad4b7",
+   "digest": "7ee22b97f8ece30ed4014f6e01fb83675ec8fc27bc826a943060089f7a0815f3",
    "dps": "219975127977/1000000000",
    "enemy_downtime": "28740276359/20000000000000",
    "hit_dps": "14231/48",
    "moved": [],
    "player_stunned": "258041870361/1000000000000",
    "reasons": [],
-   "rule": "client-score/1+round3+mages-legacy+options+stun",
+   "rule": "client-score/1+round3+mages-legacy+options+stun+control",
    "skipped": [],
    "states": {},
    "status": "scored",
@@ -338,6 +343,7 @@
     "stuns_per_s": "347784949113/500000000000",
     "threshold": "1110",
     "threshold_final_multiplier": "119556989823/50000000000",
+    "threshold_increase_recent": "0",
     "weighted_damage": "64615509/50000"
    }
   },
@@ -373,6 +379,7 @@
    "coverage": "4/5",
    "coverage_before": "0",
    "dealt": {
+    "culling_share": "0",
     "daze": {
      "chance_per_hit": "1/2",
      "extra_buildup": "1/2",
@@ -403,11 +410,14 @@
      "per_hit": "0",
      "primed_uptime": "0",
      "reason": "no buildup",
-     "stuns": false
+     "stuns": false,
+     "types": [
+      "physical"
+     ]
     },
     "poise_threshold": "30"
    },
-   "digest": "d0d6b12d2bdb83994476e861dca32044c7a24423748658f4bcde91a13993d17b",
+   "digest": "d7aee451408d70dc54636116318bb4e2c0ffb4f9b12ebfb9940ee16855d5dece",
    "dps": "188371644673/500000000",
    "enemy_downtime": "739031843443/1000000000000",
    "hit_dps": "14231/48",
@@ -439,7 +449,7 @@
    ],
    "player_stunned": "258041870361/1000000000000",
    "reasons": [],
-   "rule": "client-score/1+round3+mages-legacy+options+stun",
+   "rule": "client-score/1+round3+mages-legacy+options+stun+control",
    "skipped": [],
    "states": {
     "dazed": {
@@ -475,6 +485,7 @@
     "stuns_per_s": "347784949113/500000000000",
     "threshold": "1110",
     "threshold_final_multiplier": "119556989823/50000000000",
+    "threshold_increase_recent": "0",
     "weighted_damage": "64615509/50000"
    }
   }

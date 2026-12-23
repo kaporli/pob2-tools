@@ -169,10 +169,10 @@
    "row": "freeze_duration"
   },
   {
-   "agree": false,
-   "differs": "the client's Ailment Application popup says modifiers to Ailment Application apply to Freeze buildup; PoB leaves them out",
+   "agree": true,
+   "differs": null,
    "engine": {
-    "buildup_per_hit_percent": 0.2144454528186404,
+    "buildup_per_hit_percent": 0.17870454401553365,
     "duration": 1.0
    },
    "kind": "freeze",
@@ -195,5 +195,5 @@
    "row": "chill_gate"
   }
  ],
- "snapshot": "afe95fe06b41b4a56049f3361fa6819e1f391cc0fe85d0a42a72e580ba1af57b"
+ "snapshot": "dbbd7761d2ac8690c933dd171c7fdda83445ff525809cc4f20f18d68ae971118"
 }

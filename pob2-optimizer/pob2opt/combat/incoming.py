@@ -16,9 +16,9 @@ import dataclasses
 from dataclasses import dataclass
 
 from ..catalog.client_constants import Constants
-from ..catalog.engine_constants import (ARMOUR_RATIO, CHAOS_ES_MULTIPLIER, DEFLECT_ACCURACY_OFFSET, DEFLECT_ACCURACY_SCALE,
-                                        DEFLECT_CHANCE_CAP, DEFLECT_RATING_SCALE, HITS_MAX_DAMAGE, HITS_MAX_ITERATIONS,
-                                        HITS_SPEEDUP, HITS_SPEEDUP_TRACKED, MAX_RESIST_CAP, RESIST_FLOOR)
+from ..catalog.engine_constants import (ARMOUR_RATIO, CHAOS_ES_MULTIPLIER, HITS_MAX_DAMAGE, HITS_MAX_ITERATIONS, HITS_SPEEDUP,
+                                        HITS_SPEEDUP_TRACKED, MAX_RESIST_CAP, RESIST_FLOOR)
+from . import client_rules
 
 TYPES = ("physical", "lightning", "cold", "fire", "chaos")  # the engine's type order
 ELEMENTS = ("lightning", "cold", "fire", "chaos")  # the resisted types
@@ -160,6 +160,19 @@ class MitigatedDefences(Defences):
     block_gain: tuple[float, float, float] = (0, 0, 0)
     # Recoup or gain on block is tracked: the hits-to-die search batches 4 hits at a time instead of 8.
     tracked: bool = False
+    # #388 (`client_rules.rolls`): the evade cap that replaces the client's default, and the extra evade and deflect rolls (1 lucky, -1 unlucky).
+    evade_cap: int | None = None
+    evade_rolls: int = 0
+    deflect_rolls: int = 0
+    # #381 (`combat.ascendancy`): armour counts `armour_factor` times; ratings added to the armour against physical damage, and against
+    # elemental damage; percent of the armour that also reduces chaos damage; a lower physical reduction cap; `order` (an
+    # `ascendancy.PoolOrder`) says which pool a hit takes from. Only `survival` reads `order`: a timeline runs on the real pools.
+    armour_factor: float = 1
+    physical_rating: float = 0
+    elemental_rating: float = 0
+    armour_chaos: float = 0
+    physical_cap: float = 100
+    order: object = None
 
     def __post_init__(self) -> None:
         Defences.__post_init__(self)
@@ -179,6 +192,13 @@ class MitigatedDefences(Defences):
             raise TypeError("block_gain must be a (life, mana, energy shield) tuple")
         for gain in self.block_gain:
             _num(gain, "block_gain", 0)
+        if self.evade_cap is not None and _int(self.evade_cap, "evade_cap") > 100:
+            raise ValueError("evade_cap must be at most 100")
+        if any(type(n) is not int or n not in (-1, 0, 1) for n in (self.evade_rolls, self.deflect_rolls)):
+            raise ValueError("evade_rolls and deflect_rolls must be -1, 0 or 1")
+        for name in ("armour_factor", "physical_rating", "elemental_rating", "armour_chaos"):
+            _num(getattr(self, name), name)
+        _num(self.physical_cap, "physical_cap", 0, 100)
 
 
 @dataclass(frozen=True)
@@ -220,7 +240,7 @@ def _opt(obj, name, default):
 class Incoming:
     """Result of one hit: `taken` per type if it lands, `expected` after the evade chance."""
 
-    evade_chance: int
+    evade_chance: float
     crit_effect: float
     physical_reduction: float
     taken: dict[str, float]
@@ -237,9 +257,13 @@ def monster_hit_chance(evasion: int, accuracy: int) -> int:
     return max(min(pob_round(raw), 100), 5)
 
 
-def evade_chance(evasion: int, accuracy: int, *, rules: Constants) -> int:
-    """100 - hit chance, 0 to the evade cap. It applies to melee, projectile and spell alike."""
-    return max(0, min(rules.evade_cap, 100 - monster_hit_chance(evasion, accuracy)))
+def evade_chance(evasion: int, accuracy: int, *, rules: Constants, cap: int | None = None, rolls: int = 0) -> float:
+    """100 - hit chance, 0 to the evade cap. It applies to melee, projectile and spell alike. cap replaces the client's default.
+    With an extra roll (`client_rules.evade`) the chance is not rounded: the sheet would show a lucky 99.75% as 100%."""
+    top = rules.evade_cap if cap is None else cap
+    if rolls:
+        return client_rules.evade(evasion, accuracy, top, rolls)
+    return max(0, min(top, 100 - monster_hit_chance(evasion, accuracy)))
 
 
 def armour_reduction(armour: int, raw: float) -> int:
@@ -254,12 +278,9 @@ def _resist_multiplier(resist: int, pen: int) -> float:
     return 1 - (max(resist - pen, 0) if resist > 0 else resist) / 100
 
 
-def deflect_chance(rating: float, accuracy: int) -> int:
-    """Percent chance a hit is deflected, 0 to DEFLECT_CHANCE_CAP."""
-    if rating < 1:
-        return 0
-    raw = accuracy / (accuracy + rating * DEFLECT_RATING_SCALE) * DEFLECT_ACCURACY_SCALE - DEFLECT_ACCURACY_OFFSET
-    return max(min(100 - pob_round(raw), DEFLECT_CHANCE_CAP), 0)
+def deflect_chance(rating: float, accuracy: int, rolls: int = 0) -> int:
+    """Percent chance a hit is deflected, truncated as the client does (`client_rules.deflect`)."""
+    return client_rules.deflect(rating, accuracy, rolls)
 
 
 def block_chance_of(defences: Defences, hit: Hit) -> float:
@@ -292,7 +313,13 @@ def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming
         raise TypeError("defences must be a Defences")
     if not isinstance(hit, Hit):
         raise TypeError("hit must be a Hit")
-    evade = evade_chance(defences.evasion, hit.accuracy, rules=rules)
+    evade = evade_chance(defences.evasion, hit.accuracy, rules=rules, cap=_opt(defences, "evade_cap", None),
+                         rolls=_opt(defences, "evade_rolls", 0))
+    # Armour ratings against physical, elemental and chaos damage (the opt-in rules of #381 add to them).
+    armour = defences.armour * _opt(defences, "armour_factor", 1)
+    ratings = {"physical": armour + _opt(defences, "physical_rating", 0), "chaos": armour * _opt(defences, "armour_chaos", 0) / 100}
+    physical_cap = min(rules.player_physical_cap, _opt(defences, "physical_cap", 100))
+    elemental = armour * defences.armour_elemental / 100 + _opt(defences, "elemental_rating", 0)
     crit = max(min(hit.crit_chance * (1 - evade / 100), 100), 0)
     crit_effect = 1 + crit / 100 * (hit.crit_bonus / 100)
     resist = dict(defences.resistances)
@@ -305,26 +332,28 @@ def taken_per_hit(defences: Defences, hit: Hit, *, rules: Constants) -> Incoming
         damage = raw.get(kind, 0) * crit_effect * (1 - hit.reduced_pct / 100)
         if kind == "physical":
             reduct = 0
-            if defences.armour > 0:
-                reduct = min(rules.player_physical_cap, armour_reduction(defences.armour, damage))
+            if ratings[kind] > 0:
+                reduct = min(physical_cap, armour_reduction(ratings[kind], damage))
             if _opt(defences, "reduction", 0):
-                reduct = min(rules.player_physical_cap, reduct + defences.reduction)
-            mult = 1 - max(min(rules.player_physical_cap, reduct - hit.overwhelm), 0) / 100
+                reduct = min(physical_cap, reduct + defences.reduction)
+            mult = 1 - max(min(physical_cap, reduct - hit.overwhelm), 0) / 100
             physical_reduction = 100 - mult * 100
             taken[kind] = max(damage * mult, 0)
         else:
             after = max(damage * _resist_multiplier(resist.get(kind, 0), pen.get(kind, 0)), 0)
-            if defences.armour_elemental and defences.armour > 0 and kind != "chaos":
+            rating = ratings.get(kind, elemental)
+            if rating > 0:
                 # Armour reduces the elemental hit as it reduces a physical one (the hit before resistance, with its share of the
                 # armour and the physical cap); resistance then applies to what is left.
-                reduct = min(rules.player_physical_cap,
-                             armour_reduction(defences.armour * defences.armour_elemental / 100, damage))
+                reduct = min(rules.player_physical_cap, armour_reduction(rating, damage))
                 after = max(damage * (1 - reduct / 100) * _resist_multiplier(resist.get(kind, 0), pen.get(kind, 0)), 0)
             taken[kind] = after
         if kind in multiplier:
             taken[kind] *= multiplier[kind]
     block = block_chance_of(defences, hit)
-    deflect = deflect_chance(_opt(defences, "deflection", 0), hit.accuracy) if _opt(hit, "source", "") in DEFLECTED else 0
+    deflect = 0
+    if _opt(hit, "source", "") in DEFLECTED:
+        deflect = deflect_chance(_opt(defences, "deflection", 0), hit.accuracy, _opt(defences, "deflect_rolls", 0))
     damage_chance = (1 - block * _opt(defences, "block_effect", 100) / 10000) * (1 - deflect * _opt(defences, "deflect_effect", 0) / 10000) * 100
     expected = sum(taken.values()) * (1 - evade / 100) * damage_chance / 100
     return Incoming(evade, crit_effect, physical_reduction, taken, expected, damage_chance, block, deflect)
@@ -343,6 +372,9 @@ def max_hit(defences: Defences, kind: str, penetration: int = 0, overwhelm: floa
         raise ValueError(f"unknown damage type: {kind}")
     if defences.armour_elemental and kind in ("lightning", "cold", "fire"):
         raise ValueError("armour that applies to elemental damage is not modeled in max_hit")
+    if any(_opt(defences, n, d) != d for n, d in (("armour_factor", 1), ("physical_rating", 0), ("elemental_rating", 0), ("armour_chaos", 0),
+                                                  ("physical_cap", 100), ("order", None))):
+        raise ValueError("the ascendancy rules are not modeled in max_hit")
     if _opt(defences, "taken_as", ()):
         raise ValueError("damage taken as another type is not modeled in max_hit")
     if _int(penetration, "penetration") > 100:
@@ -485,6 +517,8 @@ def survival(defences: Defences, hit: Hit, duration: float, *, rules: Constants)
         raise ValueError("hit_rate is required for survival")
     if _num(duration, "duration") <= 0:
         raise ValueError("duration must be positive")
+    if _opt(defences, "order", None) is not None:  # #381, opt-in: the order in which the pools pay
+        return defences.order.survival(dataclasses.replace(defences, order=None), hit, duration, rules)
     incoming = taken_per_hit(defences, hit, rules=rules)
     # Block and deflection are an expected share of the damage of every hit (the hit still counts as landing).
     through = {k: v * incoming.damage_chance / 100 for k, v in incoming.taken.items()}

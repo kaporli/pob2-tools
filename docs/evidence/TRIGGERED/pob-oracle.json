@@ -1,0 +1,734 @@
+{
+ "kind": "oracle",
+ "not_a_claim": "Path of Building outputs for plain builds with a triggered skill. Test oracle only, not engine data.",
+ "rows": [
+  {
+   "ascendancy": "",
+   "class": "Witch",
+   "id": "lightning-bolt-crit-spark",
+   "items": [
+    "Amulet"
+   ],
+   "level": 90,
+   "nodes": [],
+   "out": {
+    "source": {
+     "AverageDamage": 123.715,
+     "AverageHit": 123.715,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2,
+     "Dex": 7,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "Int": 15,
+     "Life": 1187,
+     "Mana": 441,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": null,
+     "Speed": 1.4285714285714,
+     "Str": 7,
+     "Time": 0.7,
+     "TotalDPS": 176.73571428571,
+     "TriggerRateCap": null,
+     "info": {
+      "id": "SparkPlayer",
+      "level": 20
+     }
+    },
+    "triggered": {
+     "AverageDamage": 17.05,
+     "AverageHit": 17.05,
+     "Cooldown": 0.5,
+     "CritChance": 10,
+     "CritMultiplier": 2,
+     "Dex": 7,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "Int": 15,
+     "Life": 1187,
+     "Mana": 441,
+     "PreEffectiveCritChance": 10,
+     "SkillTriggerRate": 0.12857142857143,
+     "Speed": 0.12857142857143,
+     "Str": 7,
+     "Time": 7.7777777777778,
+     "TotalDPS": 2.1921428571429,
+     "TriggerRateCap": 2,
+     "info": {
+      "id": "UniqueBreachLightningBoltPlayer",
+      "level": 3,
+      "message": "Lightning Bolt's Trigger: Spark"
+     }
+    }
+   },
+   "source": [
+    "SparkPlayer",
+    20
+   ],
+   "supports": [],
+   "triggered": "UniqueBreachLightningBoltPlayer",
+   "where": {
+    "source": {
+     "group": 1,
+     "level": 20,
+     "skill": 1
+    },
+    "triggered": {
+     "group": 2,
+     "level": 3,
+     "skill": 1
+    }
+   }
+  },
+  {
+   "ascendancy": "",
+   "class": "Witch",
+   "id": "lightning-bolt-crit-fireball",
+   "items": [
+    "Amulet"
+   ],
+   "level": 90,
+   "nodes": [],
+   "out": {
+    "source": {
+     "AverageDamage": 355.775,
+     "AverageHit": 355.775,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "Dex": 7,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "Int": 15,
+     "Life": 1187,
+     "Mana": 441,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": null,
+     "Speed": 0.83333333333333,
+     "Str": 7,
+     "Time": 1.2,
+     "TotalDPS": 296.47916666667,
+     "TriggerRateCap": null,
+     "info": {
+      "id": "FireballPlayer",
+      "level": 20
+     }
+    },
+    "triggered": {
+     "AverageDamage": 17.05,
+     "AverageHit": 17.05,
+     "Cooldown": 0.5,
+     "CritChance": 10,
+     "CritMultiplier": 2,
+     "Dex": 7,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "Int": 15,
+     "Life": 1187,
+     "Mana": 441,
+     "PreEffectiveCritChance": 10,
+     "SkillTriggerRate": 0.058333333333333,
+     "Speed": 0.058333333333333,
+     "Str": 7,
+     "Time": 17.142857142857,
+     "TotalDPS": 0.99458333333333,
+     "TriggerRateCap": 2,
+     "info": {
+      "id": "UniqueBreachLightningBoltPlayer",
+      "level": 3,
+      "message": "Lightning Bolt's Trigger: Fireball"
+     }
+    }
+   },
+   "source": [
+    "FireballPlayer",
+    20
+   ],
+   "supports": [],
+   "triggered": "UniqueBreachLightningBoltPlayer",
+   "where": {
+    "source": {
+     "group": 1,
+     "level": 20,
+     "skill": 1
+    },
+    "triggered": {
+     "group": 2,
+     "level": 3,
+     "skill": 1
+    }
+   }
+  },
+  {
+   "ascendancy": "",
+   "class": "Witch",
+   "id": "ember-use-spark",
+   "items": [
+    "Weapon 1"
+   ],
+   "level": 90,
+   "nodes": [],
+   "out": {
+    "source": {
+     "AverageDamage": 123.715,
+     "AverageHit": 123.715,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2,
+     "Dex": 7,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "Int": 15,
+     "Life": 1187,
+     "Mana": 441,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": null,
+     "Speed": 1.4285714285714,
+     "Str": 7,
+     "Time": 0.7,
+     "TotalDPS": 176.73571428571,
+     "TriggerRateCap": null,
+     "info": {
+      "id": "SparkPlayer",
+      "level": 20
+     }
+    },
+    "triggered": {
+     "AverageDamage": 16.05,
+     "AverageHit": 16.05,
+     "Cooldown": null,
+     "CritChance": 7,
+     "CritMultiplier": 2,
+     "Dex": 7,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "Int": 15,
+     "Life": 1187,
+     "Mana": 441,
+     "PreEffectiveCritChance": 7,
+     "SkillTriggerRate": 1.4285714285714,
+     "Speed": 1.4285714285714,
+     "Str": 7,
+     "Time": 0.7,
+     "TotalDPS": 22.928571428571,
+     "TriggerRateCap": null,
+     "info": {
+      "id": "UniqueDuskVigilTriggeredBlazingClusterPlayer",
+      "level": 3,
+      "message": "Ember Fusillade's Trigger: Spark"
+     }
+    }
+   },
+   "source": [
+    "SparkPlayer",
+    20
+   ],
+   "supports": [],
+   "triggered": "UniqueDuskVigilTriggeredBlazingClusterPlayer",
+   "where": {
+    "source": {
+     "group": 1,
+     "level": 20,
+     "skill": 1
+    },
+    "triggered": {
+     "group": 2,
+     "level": 3,
+     "skill": 1
+    }
+   }
+  },
+  {
+   "ascendancy": "Monk1",
+   "class": "Monk",
+   "id": "hollow-resonance-ice-strike",
+   "items": [
+    "Weapon 1"
+   ],
+   "level": 90,
+   "nodes": [
+    34081,
+    19370,
+    57449,
+    17356
+   ],
+   "out": {
+    "source": {
+     "AverageDamage": 19.25,
+     "AverageHit": null,
+     "Cooldown": null,
+     "CritChance": 10,
+     "CritMultiplier": 2,
+     "Dex": 11,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "Int": 11,
+     "Life": 1187,
+     "Mana": 433,
+     "PreEffectiveCritChance": 10,
+     "SkillTriggerRate": null,
+     "Speed": 1.96,
+     "Str": 7,
+     "Time": 0.51020408163265,
+     "TotalDPS": 37.73,
+     "TriggerRateCap": null,
+     "info": {
+      "id": "IceStrikePlayer",
+      "level": 20
+     }
+    },
+    "triggered": {
+     "AverageDamage": 19.25,
+     "AverageHit": null,
+     "Cooldown": 0.5,
+     "CritChance": 10,
+     "CritMultiplier": 2,
+     "Dex": 11,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "Int": 11,
+     "Life": 1187,
+     "Mana": 433,
+     "PreEffectiveCritChance": 10,
+     "SkillTriggerRate": 0.196,
+     "Speed": 0.196,
+     "Str": 7,
+     "Time": 5.1020408163265,
+     "TotalDPS": 3.773,
+     "TriggerRateCap": 2,
+     "info": {
+      "id": "HollowResonancePlayer",
+      "level": 20,
+      "message": "Hollow Resonance's Trigger: Ice Strike"
+     }
+    }
+   },
+   "source": [
+    "IceStrikePlayer",
+    20
+   ],
+   "supports": [],
+   "triggered": "HollowResonancePlayer",
+   "where": {
+    "source": {
+     "group": 1,
+     "level": 20,
+     "skill": 1
+    },
+    "triggered": {
+     "group": 2,
+     "level": 20,
+     "skill": 1
+    }
+   }
+  },
+  {
+   "ascendancy": "Monk2",
+   "class": "Monk",
+   "id": "elemental-expression-ice-strike",
+   "items": [
+    "Weapon 1"
+   ],
+   "level": 90,
+   "nodes": [
+    44357,
+    63713,
+    57181,
+    52448
+   ],
+   "out": {
+    "source": {
+     "AverageDamage": 19.95,
+     "AverageHit": null,
+     "Cooldown": null,
+     "CritChance": 10,
+     "CritMultiplier": 2.4,
+     "Dex": 11,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "Int": 11,
+     "Life": 1187,
+     "Mana": 433,
+     "PreEffectiveCritChance": 10,
+     "SkillTriggerRate": null,
+     "Speed": 1.96,
+     "Str": 7,
+     "Time": 0.51020408163265,
+     "TotalDPS": 39.102,
+     "TriggerRateCap": null,
+     "info": {
+      "id": "IceStrikePlayer",
+      "level": 20
+     }
+    },
+    "triggered": {
+     "AverageDamage": 10.83,
+     "AverageHit": null,
+     "Cooldown": 0.264,
+     "CritChance": 10,
+     "CritMultiplier": 2.4,
+     "Dex": 11,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "Int": 11,
+     "Life": 1187,
+     "Mana": 433,
+     "PreEffectiveCritChance": 10,
+     "SkillTriggerRate": 0.196,
+     "Speed": 0.196,
+     "Str": 7,
+     "Time": 5.1020408163265,
+     "TotalDPS": 2.12268,
+     "TriggerRateCap": 3.7878787878788,
+     "info": {
+      "id": "ElementalExpressionTriggeredPlayer",
+      "level": 20,
+      "message": "Elemental Expression's Trigger: Ice Strike"
+     }
+    }
+   },
+   "source": [
+    "IceStrikePlayer",
+    20
+   ],
+   "supports": [],
+   "triggered": "ElementalExpressionTriggeredPlayer",
+   "where": {
+    "source": {
+     "group": 1,
+     "level": 20,
+     "skill": 1
+    },
+    "triggered": {
+     "group": 2,
+     "level": 20,
+     "skill": 1
+    }
+   }
+  },
+  {
+   "ascendancy": "Sorceress1",
+   "class": "Sorceress",
+   "id": "elemental-storm-spark",
+   "items": [],
+   "level": 90,
+   "nodes": [
+    65413,
+    12882
+   ],
+   "out": {
+    "source": {
+     "AverageDamage": 125.758,
+     "AverageHit": 125.758,
+     "Cooldown": null,
+     "CritChance": 9,
+     "CritMultiplier": 2.2,
+     "Dex": 7,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "Int": 15,
+     "Life": 1187,
+     "Mana": 441,
+     "PreEffectiveCritChance": 9,
+     "SkillTriggerRate": null,
+     "Speed": 1.4285714285714,
+     "Str": 7,
+     "Time": 0.7,
+     "TotalDPS": 179.65428571429,
+     "TriggerRateCap": null,
+     "info": {
+      "id": "SparkPlayer",
+      "level": 20
+     }
+    },
+    "triggered": {
+     "AverageDamage": 0,
+     "AverageHit": 0,
+     "Cooldown": 3.003,
+     "CritChance": 0,
+     "CritMultiplier": 0,
+     "Dex": 7,
+     "HitChance": 100,
+     "HitSpeed": 4,
+     "Int": 15,
+     "Life": 1187,
+     "Mana": 441,
+     "PreEffectiveCritChance": 0,
+     "SkillTriggerRate": 0.09453781512605,
+     "Speed": 0.09453781512605,
+     "Str": 7,
+     "Time": 10.577777777778,
+     "TotalDPS": 0,
+     "TriggerRateCap": 0.33300033300033,
+     "info": {
+      "id": "ElementalStormPlayer",
+      "level": 20,
+      "message": "Elemental Storm's Trigger: Spark"
+     }
+    }
+   },
+   "source": [
+    "SparkPlayer",
+    20
+   ],
+   "supports": [],
+   "triggered": "ElementalStormPlayer",
+   "where": {
+    "source": {
+     "group": 1,
+     "level": 20,
+     "skill": 1
+    },
+    "triggered": {
+     "group": 2,
+     "level": 20,
+     "skill": 1
+    }
+   }
+  },
+  {
+   "ascendancy": "",
+   "class": "Warrior",
+   "id": "blood-nova-sunder",
+   "items": [
+    "Weapon 1"
+   ],
+   "level": 90,
+   "nodes": [],
+   "out": {
+    "source": {
+     "AverageDamage": 54.6,
+     "AverageHit": null,
+     "Cooldown": null,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "Dex": 7,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "Int": 7,
+     "Life": 1203,
+     "Mana": 424,
+     "PreEffectiveCritChance": 5,
+     "SkillTriggerRate": null,
+     "Speed": 0.71960297766749,
+     "Str": 15,
+     "Time": 1.3896551724138,
+     "TotalDPS": 39.290322580645,
+     "TriggerRateCap": null,
+     "info": {
+      "id": "SunderPlayer",
+      "level": 20
+     }
+    },
+    "triggered": {
+     "AverageDamage": 858.6,
+     "AverageHit": 858.6,
+     "Cooldown": 4.026,
+     "CritChance": 8,
+     "CritMultiplier": 2,
+     "Dex": 7,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "Int": 7,
+     "Life": 1203,
+     "Mana": 424,
+     "PreEffectiveCritChance": 8,
+     "SkillTriggerRate": 0.2398676592225,
+     "Speed": 0.2398676592225,
+     "Str": 15,
+     "Time": 4.1689655172414,
+     "TotalDPS": 205.95037220844,
+     "TriggerRateCap": 0.24838549428713,
+     "info": {
+      "id": "TriggeredBloodNovaPlayer",
+      "level": 20,
+      "message": "Blood Nova's Trigger: Sunder"
+     }
+    }
+   },
+   "source": [
+    "SunderPlayer",
+    20
+   ],
+   "supports": [
+    "SupportBloodNovaPlayer"
+   ],
+   "triggered": "TriggeredBloodNovaPlayer",
+   "where": {
+    "source": {
+     "group": 1,
+     "level": 20,
+     "skill": 1
+    },
+    "triggered": {
+     "group": 1,
+     "level": 20,
+     "skill": 2
+    }
+   }
+  },
+  {
+   "ascendancy": "",
+   "class": "Warrior",
+   "id": "crater-sunder",
+   "items": [
+    "Weapon 1"
+   ],
+   "level": 90,
+   "nodes": [],
+   "out": {
+    "source": {
+     "AverageDamage": 54.6,
+     "AverageHit": null,
+     "Cooldown": null,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "Dex": 7,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "Int": 7,
+     "Life": 1203,
+     "Mana": 424,
+     "PreEffectiveCritChance": 5,
+     "SkillTriggerRate": null,
+     "Speed": 0.71960297766749,
+     "Str": 15,
+     "Time": 1.3896551724138,
+     "TotalDPS": 39.290322580645,
+     "TriggerRateCap": null,
+     "info": {
+      "id": "SunderPlayer",
+      "level": 20
+     }
+    },
+    "triggered": {
+     "AverageDamage": 3.15,
+     "AverageHit": null,
+     "Cooldown": null,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "Dex": 7,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "Int": 7,
+     "Life": 1203,
+     "Mana": 424,
+     "PreEffectiveCritChance": 5,
+     "SkillTriggerRate": null,
+     "Speed": 1.45,
+     "Str": 15,
+     "Time": 0.68965517241379,
+     "TotalDPS": 4.5675,
+     "TriggerRateCap": null,
+     "info": {
+      "id": "TriggeredCraterPlayer",
+      "level": 1,
+      "message": "No Crater Triggering Skill Found"
+     }
+    }
+   },
+   "source": [
+    "SunderPlayer",
+    20
+   ],
+   "supports": [
+    "SupportCraterPlayer"
+   ],
+   "triggered": "TriggeredCraterPlayer",
+   "where": {
+    "source": {
+     "group": 1,
+     "level": 20,
+     "skill": 1
+    },
+    "triggered": {
+     "group": 1,
+     "level": 1,
+     "skill": 2
+    }
+   }
+  },
+  {
+   "ascendancy": "",
+   "class": "Warrior",
+   "id": "brambleslam-sunder",
+   "items": [
+    "Weapon 1"
+   ],
+   "level": 90,
+   "nodes": [],
+   "out": {
+    "source": {
+     "AverageDamage": 54.6,
+     "AverageHit": null,
+     "Cooldown": null,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "Dex": 7,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "Int": 7,
+     "Life": 1203,
+     "Mana": 424,
+     "PreEffectiveCritChance": 5,
+     "SkillTriggerRate": null,
+     "Speed": 0.71960297766749,
+     "Str": 15,
+     "Time": 1.3896551724138,
+     "TotalDPS": 39.290322580645,
+     "TriggerRateCap": null,
+     "info": {
+      "id": "SunderPlayer",
+      "level": 20
+     }
+    },
+    "triggered": {
+     "AverageDamage": 9.45,
+     "AverageHit": null,
+     "Cooldown": null,
+     "CritChance": 5,
+     "CritMultiplier": 2,
+     "Dex": 7,
+     "HitChance": 100,
+     "HitSpeed": null,
+     "Int": 7,
+     "Life": 1203,
+     "Mana": 424,
+     "PreEffectiveCritChance": 5,
+     "SkillTriggerRate": 0.71960297766749,
+     "Speed": 0.71960297766749,
+     "Str": 15,
+     "Time": 1.3896551724138,
+     "TotalDPS": 6.8002481389578,
+     "TriggerRateCap": null,
+     "info": {
+      "id": "TriggeredBrambleslamPlayer",
+      "level": 20,
+      "message": "Brambles's Trigger: Sunder"
+     }
+    }
+   },
+   "source": [
+    "SunderPlayer",
+    20
+   ],
+   "supports": [
+    "SupportBrambleslamPlayer"
+   ],
+   "triggered": "TriggeredBrambleslamPlayer",
+   "where": {
+    "source": {
+     "group": 1,
+     "level": 20,
+     "skill": 1
+    },
+    "triggered": {
+     "group": 1,
+     "level": 20,
+     "skill": 2
+    }
+   }
+  }
+ ]
+}

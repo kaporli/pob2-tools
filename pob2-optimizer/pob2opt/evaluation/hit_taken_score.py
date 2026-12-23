@@ -94,7 +94,7 @@ def score_hit_taken(scorer, build, enemy):
     terms = hit_taken.read(raw, source, build.conditions)
     if "chaos_immune" in probe["flags"]:
         terms.immune = ("chaos",)
-    walked = hit_taken.walk(pools, hit, terms, rules=scorer.rules, max_life=survival["life"], totals=probe["resist_total"])
+    walked = hit_taken.walk(pools, hit, terms, rules=scorer.rules, max_life=survival["life"], totals={k.lower(): (v["total"], v["max"]) for k, v in probe["resistances"].items()})
     evade = incoming.evade_chance(pools.evasion, hit.accuracy, rules=scorer.rules)
     total = walked.hits / (1 - evade / 100)
     time = total / hit.hit_rate

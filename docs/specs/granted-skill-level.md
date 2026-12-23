@@ -54,8 +54,9 @@ Level of the {0} Gem this is Socketed into" (a skill follows the level of its ge
 
 1. Ceiling: a node or base grant the natural maximum of the gem; an item-modifier grant the mod's level, or `source_level`.
 2. Base level: the highest gem level at or below the ceiling whose player level requirement the character meets (a character who meets none
-   is refused). **This clamp has no client text behind it. It is confirmed by PoB only**
-   character's skill at 18). It is on for node and base grants, which have no other source of a level, and off for item grants unless
+   is refused). The client does this in function 0x290bbe0 (the highest gem level up to the natural maximum whose
+   player level is met), called for the inherent skills of a base item from 0xb19530. Its use for node grants was not found: an inference
+   (`docs/specs/gem-levels.md`). It is on for node and base grants, which have no other source of a level, and off for item grants unless
    `item_gate=True` (the stated level then stands: Grasp of Darkness "Level 19" is 19 at character level 80, PoB clamps it to 18).
 3. Bonus: the level stats of the build that reach the skill (`raw_stats` of its nodes and items), then the level stats of its supports.
 4. The result must be a level the client has.

@@ -254,6 +254,9 @@ def _low_mana(facts, scenario, window_s):
         "note": "mana falls at the net cost rate from full; the share of the survival window at or below the threshold"}
 
 
+MULTIPLY_FIRST_POOL = ("Block", 2)  # the wordings of `modifiers.MULTIPLY_FIRST`
+
+
 def derive(info, facts, rates, scenario, window_s):
     """(uptime or None, basis, detail) of a derived condition. A count has uptime None and detail["count"]."""
     from . import condition_states
@@ -273,6 +276,9 @@ def derive(info, facts, rates, scenario, window_s):
         if total is None:
             return None, "no source", {"count": 0, "note": f"no {key[0]} total"}
         n = key[1]
+        if key == MULTIPLY_FIRST_POOL:
+            return None, "sources", {"count": int(total), "total": total, "per": n,
+                                     "note": "one pass: the total; the row multiplies by it before it divides (modifiers.MULTIPLY_FIRST)"}
         return None, "sources", {"count": int(total // n), "total": total, "per": n,
                                  "note": "one pass: the total of the build without the counted rows"}
     if family == "life":

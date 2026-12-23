@@ -11,6 +11,7 @@ Names, kinds and flags use the engine's row vocabulary (catalog.passives).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -318,7 +319,13 @@ def _stat_rows(stat, entry, lex):
     """Lexicon version 2: the rows listed for a stat id, when the stat's client text is the recorded one, else None."""
     given = lex.get("stat_rows", {}).get(stat)
     shown = [v for v in entry["variants"] if not NON_DISPLAY & set(v["modes"])]
-    if given is None or [stat_text.clean(v["text"]) for v in shown] != given.get("texts", [given.get("text")]):
+    if given is None:
+        return None
+    texts = [stat_text.clean(v["text"]) for v in shown]
+    if "sha256" in given:  # of the shown texts joined by newlines: the client text itself stays out of the repository
+        if hashlib.sha256("\n".join(texts).encode("utf-8")).hexdigest() != given["sha256"]:
+            return None
+    elif texts != given.get("texts", [given.get("text")]):
         return None
     # `factor`: the number the text states for a stat whose value is 1 ("+5 to any Attribute"); it multiplies the row value.
     return _result([_template(name, kind, tags) for name, kind, tags in given["rows"]], given.get("requires", ()),
