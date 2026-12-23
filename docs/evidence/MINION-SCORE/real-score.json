@@ -75,7 +75,7 @@
    "beast": {
     "command": null,
     "count": 1,
-    "digest": "3decdca4985be7ff2cb483a5bf0c347f2523b818653a3ccb1cf4e6b7d863c8e1",
+    "digest": "4056a25e83998f4ff58b8c6385b7ca73634ad8280b75b88178f6eab80d744afe",
     "dps": "14231/48",
     "dps_attacked": null,
     "minion": {
@@ -91,7 +91,7 @@
       "resistances": [
        [
         "cold",
-        30
+        15
        ],
        [
         "chaos",
@@ -99,7 +99,7 @@
        ]
       ],
       "seconds": 5.833333333,
-      "taken_per_hit": 623.3863247
+      "taken_per_hit": 649.2172497
      },
      "uptime_attacked": 0.28,
      "variety": "Metadata/Monsters/GoreCharger/GoreCharger"
@@ -111,7 +111,7 @@
    "bound_undead": {
     "command": null,
     "count": 1,
-    "digest": "09a38b1a942b66ac1a2805e5ffe6045d7cb2c6ac5f0797bbebe81e653f368c40",
+    "digest": "56f838552cb3e51da2772c822ecc55c048554c86d0fd20842f5d613145f5c8f4",
     "dps": "14231/48",
     "dps_attacked": null,
     "minion": {
@@ -127,15 +127,15 @@
       "resistances": [
        [
         "fire",
-        -30
+        -15
        ],
        [
         "cold",
-        75
+        30
        ]
       ],
       "seconds": 5.833333333,
-      "taken_per_hit": 602.7215846
+      "taken_per_hit": 654.3834348
      },
      "uptime_attacked": 0.28,
      "variety": "Metadata/Monsters/Hags/CreepyHag"
@@ -147,7 +147,7 @@
    "brutes": {
     "command": null,
     "count": 3,
-    "digest": "d00b14c2538a2f18c68a5d8de6d25274922d122ee1ad2a94744f91b8303f7df0",
+    "digest": "a613dcbe3a9c9f3753cefe1b9ec11a6e78a2a0bbb5a0e781a55c3f56ef2bd327",
     "dps": "50239358546345324377979/56195646707852190000",
     "dps_attacked": "3258247644561328915332190200487/6438289631185380868272450000",
     "minion": {
@@ -297,7 +297,7 @@
    "frost_mages": {
     "command": null,
     "count": 4,
-    "digest": "8490ade0409ed970896e48f6d6e63fe9c8b716579431759ab9543bd6b539e132",
+    "digest": "b5773bbb6e80e79f142fafc6d0471e77afb56a0f8e64ece15d3b58dc9033fc4f",
     "dps": "4901083/6000",
     "dps_attacked": "114079571809481/143385168000",
     "minion": {
@@ -626,7 +626,7 @@
     ],
     "count": 6,
     "damage_per_summon": null,
-    "digest": "4b2855de03d6556abb7bfaece6c5b186bcf16f7ec17b4c67be44378d1f4b3dea",
+    "digest": "bebc73d194b4c976d060aab96b7dd45767468a20812c115ee66be09f73591098",
     "dps": "374854453837/680056080",
     "dps_attacked": "1400087376774198107/3866069170706160",
     "duration_s": null,
@@ -673,6 +673,7 @@
     },
     "minion_dps": "3608999874/14167835",
     "notes": [
+     "count 6 is not checked: these minions reserve Spirit and the Spirit pool needs the spirit snapshot",
      "the command is not used: it adds no dps",
      "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
      "the minions always attack the one target in range"
@@ -720,7 +721,7 @@
     ],
     "count": 6,
     "damage_per_summon": null,
-    "digest": "1ab3c42bcc07e3afb1d1a921d6a8248208a88ed18eb42d323acc8979bbb81194",
+    "digest": "a2a80c63971083e0fede634add2a617390c78dd0d329d20813322c24b05e35f8",
     "dps": "58116342627567639197/131200265350788480",
     "dps_attacked": "32404143252326663196670380697/128324874168948128185261440",
     "duration_s": null,
@@ -767,6 +768,7 @@
     },
     "minion_dps": "33663438428381154637/131200265350788480",
     "notes": [
+     "count 6 is not checked: these minions reserve Spirit and the Spirit pool needs the spirit snapshot",
      "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
      "the minions always attack the one target in range"
     ],
@@ -799,7 +801,7 @@
     ],
     "count": 1,
     "damage_per_summon": null,
-    "digest": "46ad9e82582b54f96afc5d390eedb8bd9a24602234faca95f22fdb9d7a7b4c2a",
+    "digest": "682832cd71fbfb4ccb73a94adbf123ecb3ad2bfdc6f082adae14da1ac804f6cb",
     "dps": "14231/48",
     "dps_attacked": null,
     "duration_s": null,
@@ -813,8 +815,7 @@
     "minion": null,
     "minion_dps": null,
     "notes": [
-     "SummonSpectrePlayer: its monster is one of 1656 the client allows",
-     "SummonSpectrePlayer: the client names no variety for it; declare Scenario.variety for the minions' damage and survival",
+     "SummonSpectrePlayer: its monster is one of 1656 the client allows; declare Scenario.variety for its survival",
      "dps is the player's own part only",
      "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
      "the minions always attack the one target in range"
@@ -915,7 +916,7 @@
      "uses_per_s": "125/627"
     },
     "count": 4,
-    "digest": "626dc8d2e72619d74ae80e2824991383fb605edce33ac562d7ee2dabc7b975ba",
+    "digest": "4b1e0d0df94dea7bab1dddcf3a36b96a8f6af3f600871a9470bea4a3b8e82e36",
     "dps": "209377951106193255747091/184279218750000000000",
     "dps_attacked": "62928071999296604748680261634151/163805791097102343750000000000",
     "minion": {
@@ -1384,14 +1385,14 @@
      "None",
      "None",
      "3884",
-     "623.3863246848"
+     "649.2172497408"
     ],
     [
      "scored",
      "None",
      "None",
      "4855",
-     "623.3863246848"
+     "649.2172497408"
     ]
    ],
    "bound_undead minion_maximum_life_+%": [
@@ -1400,14 +1401,14 @@
      "None",
      "None",
      "1800",
-     "602.7215846400001"
+     "654.383434752"
     ],
     [
      "scored",
      "None",
      "None",
      "2250",
-     "602.7215846400001"
+     "654.383434752"
     ]
    ],
    "brutes minion_cooldown_recovery_+%": [
@@ -1787,7 +1788,7 @@
    "beast": {
     "command": null,
     "count": 1,
-    "digest": "b6822f54bb77b86d24465f581f2ac62a04fa4f1bf13711ade3eb6eb562b88737",
+    "digest": "5a74f45d866484793613b987a4a4f9f7939badd8fc4dc1aaf460f86577b3815d",
     "dps": "156541/480",
     "dps_attacked": null,
     "minion": {
@@ -1797,7 +1798,7 @@
       "burn_per_s": "0",
       "energy_shield": 1107,
       "evasion": 324,
-      "hits": 10.41666667,
+      "hits": 9.375,
       "life": 4428,
       "regeneration_per_s": "0",
       "resistances": [
@@ -1807,7 +1808,7 @@
        ],
        [
         "cold",
-        38
+        23
        ],
        [
         "lightning",
@@ -1818,10 +1819,10 @@
         50
        ]
       ],
-      "seconds": 7.291666667,
-      "taken_per_hit": 582.0568446
+      "seconds": 6.5625,
+      "taken_per_hit": 607.8877697
      },
-     "uptime_attacked": 0.3484162896,
+     "uptime_attacked": 0.3248945148,
      "variety": "Metadata/Monsters/GoreCharger/GoreCharger"
     },
     "minion_dps": null,
@@ -1831,7 +1832,7 @@
    "bound_undead": {
     "command": null,
     "count": 1,
-    "digest": "c2e3cf3020ad9dcbba08a22723f9062709435e741c8af32404203f9d51863053",
+    "digest": "9e4eaccf024f882b07d05f63e007fc02ccf57da3c89a44ef1fe728cea0a759c8",
     "dps": "156541/480",
     "dps_attacked": null,
     "minion": {
@@ -1841,27 +1842,27 @@
       "burn_per_s": "0",
       "energy_shield": 3341,
       "evasion": 324,
-      "hits": 9.375,
+      "hits": 8.333333333,
       "life": 2052,
       "regeneration_per_s": "0",
       "resistances": [
        [
         "fire",
-        -22
+        -7
        ],
        [
         "cold",
-        75
+        38
        ],
        [
         "lightning",
         8
        ]
       ],
-      "seconds": 6.5625,
-      "taken_per_hit": 575.1685979
+      "seconds": 5.833333333,
+      "taken_per_hit": 613.0539547
      },
-     "uptime_attacked": 0.3248945148,
+     "uptime_attacked": 0.2996108949,
      "variety": "Metadata/Monsters/Hags/CreepyHag"
     },
     "minion_dps": null,
@@ -1871,7 +1872,7 @@
    "brutes": {
     "command": null,
     "count": 3,
-    "digest": "5c98a2f0234510f955bb38ae7220a65dcbe5785de15ce7e209daa975fe14ef58",
+    "digest": "a0c8077b1328070e785e026e4ae8e4846c5707fcf8a5d50f858408836ffce7e6",
     "dps": "27405981293261911862317/24094671854192940000",
     "dps_attacked": "462736189170631557081245438651/667220183780272196654580000",
     "minion": {
@@ -2060,7 +2061,7 @@
    "frost_mages": {
     "command": null,
     "count": 4,
-    "digest": "18f44a1ef98be5fccf4019f31992180e6d9abd07f169d730fd23c9a1ce736063",
+    "digest": "774a533117133a63c841ab3001c4edc51dfee3545e084b32c6c710440430137b",
     "dps": "11649781/12000",
     "dps_attacked": "8159570441692351/8620390308000",
     "minion": {
@@ -2580,7 +2581,7 @@
     ],
     "count": 6,
     "damage_per_summon": null,
-    "digest": "1ce64589104c68f4ea9db78708adae5c985a9f772126ab977c03f8677940d286",
+    "digest": "f15c094091e8b4df663602c8925012cd02f9612b80f0cdd5a5634c0ae0b9e8ab",
     "dps": "123380215839/178222240",
     "dps_attacked": "193360186569934030277/450434012324402400",
     "duration_s": null,
@@ -2640,6 +2641,7 @@
     },
     "minion_dps": "6117854674/16708335",
     "notes": [
+     "count 6 is not checked: these minions reserve Spirit and the Spirit pool needs the spirit snapshot",
      "the command is not used: it adds no dps",
      "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
      "the minions always attack the one target in range"
@@ -2752,7 +2754,7 @@
     ],
     "count": 6,
     "damage_per_summon": null,
-    "digest": "7f0a2d80efe11742f0e3a49500930aecb4d3e517b38e3ffac278b05c4baf8965",
+    "digest": "f77cb5ff8474e62600be2d8b9f4a3b08d4d79759521724742930f5be1f59cf69",
     "dps": "3909496033923222191/7127400374962560",
     "dps_attacked": "1976852171363669113756703443/6982329502934784427524480",
     "duration_s": null,
@@ -2812,6 +2814,7 @@
     },
     "minion_dps": "2633235180183702389/7127400374962560",
     "notes": [
+     "count 6 is not checked: these minions reserve Spirit and the Spirit pool needs the spirit snapshot",
      "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
      "the minions always attack the one target in range"
     ],
@@ -2909,7 +2912,7 @@
     ],
     "count": 1,
     "damage_per_summon": null,
-    "digest": "46b8345286715a7da42b917dc1f2b08634a7aab23167b3222295202a9c368a07",
+    "digest": "8975be2c5e3bc726a961e56c9aeb73ccbcf9bba0e71f5898354ecb2a013675b5",
     "dps": "156541/480",
     "dps_attacked": null,
     "duration_s": null,
@@ -2923,8 +2926,7 @@
     "minion": null,
     "minion_dps": null,
     "notes": [
-     "SummonSpectrePlayer: its monster is one of 1656 the client allows",
-     "SummonSpectrePlayer: the client names no variety for it; declare Scenario.variety for the minions' damage and survival",
+     "SummonSpectrePlayer: its monster is one of 1656 the client allows; declare Scenario.variety for its survival",
      "dps is the player's own part only",
      "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
      "the minions always attack the one target in range"
@@ -3063,7 +3065,7 @@
      "uses_per_s": "500/2013"
     },
     "count": 4,
-    "digest": "eaab3553580591569cf164b52d896b2bd340f13b444e20fed2d9a584523464f9",
+    "digest": "e819a533b956b688502edf6e82bc39b935963d8618d6d9370bf94abc5137ee86",
     "dps": "438545018555424561748975039/303912675000000000000000",
     "dps_attacked": "28427497742325407082916213330054073/61301668602316725000000000000000",
     "minion": {

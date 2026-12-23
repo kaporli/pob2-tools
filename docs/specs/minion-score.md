@@ -8,16 +8,16 @@ other opt-in are unchanged. `combat/minions.py` (docs/specs/minions.md) keeps th
 ## Scenario
 
 The summon skill and gem level, its supports, the variety when the client names none, the number of minions (default: the limit, else what a
-use summons; a count above the limit is refused), the states and counts that hold (`minion_mods.CONDITIONS`, `COUNTS`), the command skills, the enemy level and an
+use summons; choice 24), the states and counts that hold (`minion_mods.CONDITIONS`, `COUNTS`), the command skills, the enemy level and an
 optional shade skill. `kept_mods` are the modifiers a tamed beast or bound undead kept from the rare monster it was, `equipment` the stat totals of the gear and the
 socketed gems of the Squire or the mercenary companion (its strength from gems as `base_strength`). A stat that names an undeclared state or count is skipped with that reason. A support the client does not have, or one
-listed twice, is refused; one with no stat the score reads is named in `notes`. A state of the player (a companion or ally in presence) that
+listed twice, is refused, as are kept modifiers and equipment the skill's minion cannot have; one with no stat the score reads is named in `notes`. A state of the player (a companion or ally in presence) that
 `Build.conditions` also declares counts once, in the ordinary score.
 
 The client names the variety of 46 of the 62 summon skills (docs/specs/minions.md). 28 of the 49 kinds a player can get deal damage the score
 reads with nothing declared, and the Water Djinn does with a declared command. The others get life, survival, limit and times but no dps.
 A skill whose monster is a choice takes only a monster the client allows: Summon Spectre one of 1656, Summon Beast a beast, Soul Crystal an undead,
-Ancestral Spirits one of four; Dead Ringer takes the one of the class. The survival of every one of them is scored, its damage is not. Without a variety the result still holds the damage, attack speed and life factors, the revive time, the limit, the duration, the shades and
+Ancestral Spirits one of four; Dead Ringer only the one of the class. Any other skill takes a player summoned variety only. The survival of every one of them is scored, its damage is not. Without a variety the result still holds the damage, attack speed and life factors, the revive time, the limit, the duration, the shades and
 the player's part.
 
 ## Result
@@ -130,9 +130,14 @@ Base armour, evasion and the Energy Shield a type takes out of its life: `catalo
 21. The client's text gives totem life modifiers to the ancestral spirits. No function reads the stat that says so, so the modifiers join the minion's life pool, as
     `combat/deployables.py` reads them for a totem. Which of the four spirits comes is drawn with the weights of `TotemDefenderVarieties`: the monster is declared.
 22. Left out of a monster's survival and named in the notes: life leech of its attacks (11 monsters) and chaos damage that does not count double against Energy Shield (4).
-    Energy Shield recharge is not modeled for any minion, so a shield that starts empty stays empty. Resistances that differ per tier (109 monsters, mostly bosses) use the first tier.
-    A captured rare monster may use another one: the client does not say what the tiers are.
+    Energy Shield recharge is not modeled for any minion, so a shield that starts empty stays empty. A resistance row holds four tiers, each a list of values with a list of levels; the snapshots' fifth column is the level list of the
+    fourth. No table, stat or executable string says what selects a tier (`scripts/monster_resistance_tiers.py`). Tier 4 is read, at its first value: the baseline of the enemy
+    workloads (docs/specs/client-values.md). The tiers of 730 of the 1668 monsters that can be chosen differ, and of three player summoned ones (those of Skyfall, Werewolf
+    Pack and Hatching Elementals): the notes list the four values of each.
 23. The Dead Ringer's file gives 1000 of each attribute. What its class would add (`starting_attribute_*`) is not in the monster's data: at most about 30 life of more than 2000.
+24. The highest count is the client's limit stat; else what the skill allows (Dead Ringer 1, Demon Magus 1, Skyfall 12, Hatching Elementals 12); else, for minions that reserve
+    Spirit, what the build's free Spirit pays without the supports' multipliers; else the number one use makes. A higher count is refused. Without the `spirit` snapshot the pool is
+    unknown, and a timed minion may have no limit (Azmerian Swarm): a count above one use is then named in the notes as not checked. A count of 0 scores the player alone.
 
 ## Coverage status
 
@@ -146,9 +151,12 @@ kinds it reaches is not scored, and becomes `modeled` or `modeled_declared` by i
 | damage, critical hits | its monster is known and the score reads an effect it uses alone, or the command of its own gem; kinds the client gives no damage (Clerics, Pain and Soul Offering) are not reached | 28 of 46 |
 | attack speed; cast speed | one of those effects is an attack; a spell | 25 of 37; 4 of 26 |
 | cooldown recovery; command cooldown | one of those effects has a cooldown; one of its commands is read | 6 of 31; 9 of 26 |
-| life, resistances, defences, recovery | the own stats of every monster it can be are read | 49 of 49 |
+| life, resistances, defences, recovery, damage taken by a companion first | the own stats of every monster it can be are read, and its damage is scored | 28 of 49 |
 | reservation efficiency | always: every kind has its Spirit cost | 48 of 48 |
 
+Survival is read for all 49 kinds, but moves the score through `dps_attacked` only: for the 21 kinds without scored damage it is report-only, and the reason says so.
+Clerics and the Pain and Soul Offering deal no damage in the client, so a survival stat that reaches them stays partial.
+A stat that reaches only kinds with a chosen monster (`spectre_*`) is `modeled_declared` at most.
 A stat of fewer kinds is counted over those (zombie stats: 1 of 1, so modeled). A stat of a skill's own row depends on that skill's minion alone, and the index of
 a command skill on the effect it selects. A number of minions is not scored for a kind that only follows commands: one of them follows each. A kind counts
 as scored with its main effects; its death effects and the ones the spec lists as refused are not modeled.

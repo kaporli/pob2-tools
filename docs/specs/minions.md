@@ -107,8 +107,8 @@ the variety is among PoB's candidates every time. The other 5 are Ancestral Spir
 
 * The variety of a skill no rule above resolves (`Data.variety_of`, `catalog.minion_links`, `minions.resolve_variety`); a declared variety always
   overrides the rule.
-* The enemy and the resistance tier (the five columns of a resistance row are not described; the minion rows hold the same value in
-  the first four).
+* The enemy and the resistance tier (four per row, not described; 4 is the default, as for enemies. All but three player summoned varieties hold the same value in
+  every tier; docs/specs/minion-score.md, choice 22).
 * The number of minions and the gem level.
 
 ## Base armour, evasion and Energy Shield

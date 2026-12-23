@@ -21,6 +21,6 @@ No table holds the length of an animation. The Fire Djinn's strike lasts its ani
 (`scripts/minion_animation_ends.py` reads it from the monster's .act and .ao files): the score takes that as a lower bound.
 
 The check against Path of Building compares 830 fields of 62 scenarios (weapon attacks, the storm and frost mages' spells, the storm mage's commanded spell, and the
-pools of four spectres and two beasts): 767 are equal, 63 are known
+pools of four spectres and two beasts): 758 are equal, 72 are known
 differences (the armour and evasion ratios of docs/specs/minions.md, and the rounding of the Energy Shield share, where the client drops the fraction, 0x282ad80;
-for the chosen monsters also the resistances: PoB reads the first resistance row of a type, the client's table lists one per element).
+for the chosen monsters also the resistances: PoB reads tier 1 of the first resistance row of a type; the client's table lists one per element, and the score reads tier 4, a choice).

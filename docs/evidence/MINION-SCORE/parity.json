@@ -2,7 +2,7 @@
  "schema": "check_minion_score_pob/2",
  "fields": 830,
  "mismatches": 0,
- "known_differences": 63,
+ "known_differences": 72,
  "rows": [
   {
    "scenario": "SummonSpectrePlayer Ghouls/Ghoul L1 ",
@@ -223,15 +223,16 @@
     {
      "field": "fire_resist",
      "pob": 30.0,
-     "engine": 30.0,
-     "ok": true
+     "engine": 15.0,
+     "ok": false,
+     "known_difference": "PoB reads tier 1 of the first resistance row of a monster type; the type lists more, one per element, and the engine reads tier 4, a choice"
     },
     {
      "field": "cold_resist",
      "pob": 0.0,
-     "engine": 30.0,
+     "engine": 15.0,
      "ok": false,
-     "known_difference": "PoB reads the first resistance row of a monster type; the type lists more, one per element"
+     "known_difference": "PoB reads tier 1 of the first resistance row of a monster type; the type lists more, one per element, and the engine reads tier 4, a choice"
     },
     {
      "field": "lightning_resist",
@@ -284,15 +285,16 @@
     {
      "field": "fire_resist",
      "pob": 30.0,
-     "engine": 30.0,
-     "ok": true
+     "engine": 15.0,
+     "ok": false,
+     "known_difference": "PoB reads tier 1 of the first resistance row of a monster type; the type lists more, one per element, and the engine reads tier 4, a choice"
     },
     {
      "field": "cold_resist",
      "pob": 0.0,
-     "engine": 30.0,
+     "engine": 15.0,
      "ok": false,
-     "known_difference": "PoB reads the first resistance row of a monster type; the type lists more, one per element"
+     "known_difference": "PoB reads tier 1 of the first resistance row of a monster type; the type lists more, one per element, and the engine reads tier 4, a choice"
     },
     {
      "field": "lightning_resist",
@@ -346,15 +348,16 @@
     {
      "field": "fire_resist",
      "pob": 42.0,
-     "engine": 42.0,
-     "ok": true
+     "engine": 27.0,
+     "ok": false,
+     "known_difference": "PoB reads tier 1 of the first resistance row of a monster type; the type lists more, one per element, and the engine reads tier 4, a choice"
     },
     {
      "field": "cold_resist",
      "pob": 12.0,
-     "engine": 42.0,
+     "engine": 27.0,
      "ok": false,
-     "known_difference": "PoB reads the first resistance row of a monster type; the type lists more, one per element"
+     "known_difference": "PoB reads tier 1 of the first resistance row of a monster type; the type lists more, one per element, and the engine reads tier 4, a choice"
     },
     {
      "field": "lightning_resist",
@@ -589,9 +592,9 @@
     {
      "field": "fire_resist",
      "pob": 0.0,
-     "engine": 30.0,
+     "engine": 15.0,
      "ok": false,
-     "known_difference": "PoB reads the first resistance row of a monster type; the type lists more, one per element"
+     "known_difference": "PoB reads tier 1 of the first resistance row of a monster type; the type lists more, one per element, and the engine reads tier 4, a choice"
     },
     {
      "field": "cold_resist",
@@ -602,8 +605,9 @@
     {
      "field": "lightning_resist",
      "pob": 30.0,
-     "engine": 30.0,
-     "ok": true
+     "engine": 15.0,
+     "ok": false,
+     "known_difference": "PoB reads tier 1 of the first resistance row of a monster type; the type lists more, one per element, and the engine reads tier 4, a choice"
     },
     {
      "field": "chaos_resist",
@@ -652,9 +656,9 @@
     {
      "field": "fire_resist",
      "pob": 0.0,
-     "engine": 30.0,
+     "engine": 15.0,
      "ok": false,
-     "known_difference": "PoB reads the first resistance row of a monster type; the type lists more, one per element"
+     "known_difference": "PoB reads tier 1 of the first resistance row of a monster type; the type lists more, one per element, and the engine reads tier 4, a choice"
     },
     {
      "field": "cold_resist",
@@ -665,8 +669,9 @@
     {
      "field": "lightning_resist",
      "pob": 30.0,
-     "engine": 30.0,
-     "ok": true
+     "engine": 15.0,
+     "ok": false,
+     "known_difference": "PoB reads tier 1 of the first resistance row of a monster type; the type lists more, one per element, and the engine reads tier 4, a choice"
     },
     {
      "field": "chaos_resist",
@@ -716,9 +721,9 @@
     {
      "field": "fire_resist",
      "pob": 12.0,
-     "engine": 42.0,
+     "engine": 27.0,
      "ok": false,
-     "known_difference": "PoB reads the first resistance row of a monster type; the type lists more, one per element"
+     "known_difference": "PoB reads tier 1 of the first resistance row of a monster type; the type lists more, one per element, and the engine reads tier 4, a choice"
     },
     {
      "field": "cold_resist",
@@ -729,8 +734,9 @@
     {
      "field": "lightning_resist",
      "pob": 42.0,
-     "engine": 42.0,
-     "ok": true
+     "engine": 27.0,
+     "ok": false,
+     "known_difference": "PoB reads tier 1 of the first resistance row of a monster type; the type lists more, one per element, and the engine reads tier 4, a choice"
     },
     {
      "field": "chaos_resist",
@@ -965,8 +971,9 @@
     {
      "field": "cold_resist",
      "pob": 30.0,
-     "engine": 30.0,
-     "ok": true
+     "engine": 15.0,
+     "ok": false,
+     "known_difference": "PoB reads tier 1 of the first resistance row of a monster type; the type lists more, one per element, and the engine reads tier 4, a choice"
     },
     {
      "field": "lightning_resist",
@@ -1025,8 +1032,9 @@
     {
      "field": "cold_resist",
      "pob": 30.0,
-     "engine": 30.0,
-     "ok": true
+     "engine": 15.0,
+     "ok": false,
+     "known_difference": "PoB reads tier 1 of the first resistance row of a monster type; the type lists more, one per element, and the engine reads tier 4, a choice"
     },
     {
      "field": "lightning_resist",
@@ -1086,8 +1094,9 @@
     {
      "field": "cold_resist",
      "pob": 42.0,
-     "engine": 42.0,
-     "ok": true
+     "engine": 27.0,
+     "ok": false,
+     "known_difference": "PoB reads tier 1 of the first resistance row of a monster type; the type lists more, one per element, and the engine reads tier 4, a choice"
     },
     {
      "field": "lightning_resist",
