@@ -28,7 +28,7 @@ words. Code: `combat/client_rules.py`, `combat/rage.py`, `combat/impale.py`, `co
 | Both rolls critical (`hit_rules`): p^2, the bonus counts twice | 0x2743bd0 | not read | 10%, bonus 150: x1.15 to x1.30 |
 | Double damage (`hit_rules`): per 500 Strength, against Full Life, on the weapon against Chilled | 0x27bc7b0 | not read | an expected x2 at the chance, before mitigation |
 | Part of the damage bypasses Energy Shield (`hit_rules`): all types, Chaos, hits while Energy Shield is below half (declared), or none | 0x2791bb0, 0x2791c10, 0x2791dc0, 0x27920a0 | only in the opt-in ascendancy and hits taken scores | that share of each hit goes to Life in every count and timeline |
-| Accuracy at a declared distance (`hit_rules`): x (1 + p x (distance - 2 m) / 10 m) beyond 2 m, p = min(0, round(-90 x (100 + increased penalty) / 100)); two stats turn it off | 0x270ba20, 0x2755970 | not read | 7 m: x0.55, with 50% reduced penalty x0.775 |
+| Accuracy at a declared distance (`hit_rules`): x (1 + p x (distance - 2 m) / 10 m) beyond 2 m, p = min(0, round(-90 x (100 + increased penalty) / 100)); two stats turn it off | 0x270ba20, 0x2755970, combat 0x2314e40 | not read | 7 m: x0.55, with 50% reduced penalty x0.775 |
 | Block chance against projectiles (opt-in defence stats): round((base + projectile base) x increased x more), one pool | 0x263bb20 | rounded base + unrounded part | 15 and 5, 10% increased: 22.5 to 22 |
 | Poise threshold (opt-in stun): trunc(level row x variety percent), then round(x rarity) | 0x282b9b0, 0x2643be0 | rounded down once | level 82, 138%, Unique: 1961573 to 1961568 |
 | Highest maximum resistance 90, for each type | 0x271e470, 0x271e5c0, 0x271eb00, 0x271f060 | the same, from the client text | source only; the override of the maximum skips the cap in both |
@@ -56,7 +56,7 @@ The rounding of the evade and deflect chance, their exponents and the factor 6 o
 * The last hit counts as the share of its damage a pool took, as everywhere in the engine. With bypass that leaves out the part Energy Shield could
   still hold, so the hits of a build that dies with Energy Shield left are up to one hit too high.
 * Accuracy at a distance: the client text (KeywordPopups Accuracy) says up to 90% less beyond 9 metres. The sheet functions reach 90% at 12 metres
-  and give 63% at 9; they put no limit on it. The engine follows the functions and stops at 90%. -90 is
+  and give 63% at 9. The combat function (0x2314e40) stops at 90%, so the stop is the client's own. The engine follows the functions. -90 is
   `accuracy_rating_+%_final_at_max_distance_scaled` in Character.ot. Without a declared distance nothing changes.
 * Calculated monsters are opt-in (`enemy_presets.calculated`, `workloads.load_data(..., base)`): they would move every pinned score and the digest.
   Energy Shield as a share of a monster's Life is not in the preset.

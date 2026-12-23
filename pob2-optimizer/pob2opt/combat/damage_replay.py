@@ -519,6 +519,15 @@ class DamageReplay:
         taken, _ = class_catalog.reward_rows(self._class, req.rewards)
         return [r for r in taken if r["name"] in class_catalog.ATTRIBUTES]
 
+    @staticmethod
+    def _accuracy(req, mods, base):
+        """The accuracy an attack is rolled with: `req.accuracy` when given, else `base` (class and attributes), with the modifiers and the
+        distance factor. mods None: the bare number."""
+        if mods is None:
+            return req.accuracy if req.accuracy is not None else base
+        final = mods.accuracy_exact(base) if req.accuracy is None else mods.accuracy(req.accuracy)
+        return final if mods.accuracy_far == 1 else max(int(final * mods.accuracy_far + Fraction(1, 2)), 0)
+
     def _crit_input(self, req, attack, weapon, mods=None, weapon_crit=None, rows=(), inherent=frozenset()):
         """Hit and base crit chance for one request. Attacks need an accuracy, spells always hit.
 
@@ -527,16 +536,11 @@ class DamageReplay:
         """
         evasion = req.enemy.evasion
         if attack and not req.always_hit:
-            if req.accuracy is not None:
-                final = req.accuracy if mods is None else mods.accuracy(req.accuracy)
-            elif req.character is not None:
-                final = mods.accuracy_exact(class_catalog.accuracy(
-                    self._class, *req.character, list(rows) + self._reward_attributes(req), inherent))
-            else:
+            if req.accuracy is None and req.character is None:
                 raise ValueError("accuracy required")
-            if mods is not None and mods.accuracy_far != 1:
-                final = max(int(final * mods.accuracy_far + Fraction(1, 2)), 0)
-            hit = hit_chance(final, evasion)
+            base = None if req.accuracy is not None else class_catalog.accuracy(
+                self._class, *req.character, list(rows) + self._reward_attributes(req), inherent)
+            hit = hit_chance(self._accuracy(req, mods, base), evasion)
         else:
             hit = 100
         row = self._crits[req.skill, req.level, req.part]
@@ -1013,6 +1017,8 @@ class DamageReplay:
                                      ("accuracy", class_catalog.accuracy(
                                          self._class, *req.character, list(char.rows) + self._reward_attributes(req), inherent)),
                                      ("incomplete", class_catalog.incomplete(char.refused, char.partial)))
+                if attack:
+                    character["accuracy"] = self._accuracy(req, mods, dict(character["base"])["accuracy"])
             details = resolve_hit(req, ranges, self._tags[req.skill], self._supports, meta,
                                   weapon["implicit_rows"] if attack and not req.base_damage else (), crit,
                                   increased=(tuple(mods.inc) if mods else ()) + tuple(req.extra_increased),

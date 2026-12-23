@@ -30,7 +30,9 @@ catalog): `Defences` (Life, EnergyShield, Armour, Evasion, elemental and chaos r
   (2250, 2256). PoB defaults are 5 and 30; the caller passes them.
 - Pools: life (PoB LifeRecoverable, at least 1) plus energy shield. A hit drains types in reverse list order
   (chaos, fire, cold, lightning, physical), each taking energy shield first, then life; chaos costs energy shield
-  double (591, `ChaosNotDoubleESDamage` omitted). The share that bypasses energy shield goes to life (opt-in `hit_rules`, `combat/client_pools.py`, #388). Damage left after life is overkill.
+  double (591, `ChaosNotDoubleESDamage` omitted). The share that bypasses energy shield goes to life (opt-in `hit_rules`, `combat/client_pools.py`, #388).
+  With it, a build that dies with energy shield left can show up to one hit too many: the last hit counts as the share of its damage a pool
+  took, and the part energy shield could still hold is left out. Damage left after life is overkill.
 - `survival`: `hits` is PoB `NumberOfDamagingHits`, the repeated-hit simulation with PoB's 8x batching,
   50 iterations, 1e8 damage cap and overkill subtraction. `total_hits = hits / (1 - evade / 100)`
   (`TotalNumberOfHits`). `ehp = total_hits * sum(raw damage)` (`TotalEHP`, raw before crit, penetration and

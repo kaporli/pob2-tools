@@ -547,13 +547,8 @@ class Plan:
             own = self.scorer.replay.base_crit_raw(request.skill, request.level, request.part)
             return Fraction(self.total(SPELL_CRIT) - own, 100) if own else 0
         if self.has(EXCESS_CRIT) and "Attack" in tags:
-            accuracy = dict(b.base).get("accuracy")
-            evasion = request.enemy.evasion
-            if accuracy is None:
-                return 0
-            sums = {k: sum(v for _, name, kind, v in b.applied if name == "Accuracy" and kind == k) for k in ("BASE", "INC")}
-            final = math.floor((accuracy + sums["BASE"]) * (1 + sums["INC"] / 100))
-            if final <= 0:
+            final, evasion = b.accuracy, request.enemy.evasion  # what the replay rolled with: "more" and the distance included
+            if not final or final <= 0:
                 return 0
             chance = math.floor(Fraction(final) * 125 / (final + Fraction(3 * evasion, 10)) + Fraction(1, 2))
             got = Fraction(max(chance - 100, 0) * self.total(EXCESS_CRIT), 100)

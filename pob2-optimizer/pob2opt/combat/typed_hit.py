@@ -45,6 +45,7 @@ class Breakdown:
     conditions: tuple = ()
     enabled: tuple = ()  # values are already times the count
     counts: tuple = ()  # (counted wording, count) of the enabled counted rows
+    accuracy: int | None = None  # the accuracy of an attack of a character after its modifiers and the distance factor
 
 
 @dataclass(frozen=True)

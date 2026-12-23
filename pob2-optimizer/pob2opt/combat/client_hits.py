@@ -13,9 +13,8 @@ Opt-in (`DamageReplay.hit_rules`, `from_client(hit_rules=True)`): without it the
   declares the enemy's state. The hit is doubled before mitigation (model choice: the function gives the chance only).
 * Accuracy at a distance (0x270ba20 the percent, 0x2755970 and siblings its use): the percent at full range is -90 (Character.ot) x (100 + the
   increased penalty) / 100, rounded half away, at most 0. Beyond 2 metres the accuracy is multiplied by 1 + percent x (distance - 2 m) / 10 m,
-  rounded half away, at least 0. Two stats turn it off, one of them the weapon's or its base's. It needs a declared distance. Model choice: the
-  functions put no limit on the share, it stops at 1 here (12 metres). The client's text gives 9 metres for the full 90%; the functions
-  give 63% there.
+  rounded half away, at least 0. Two stats turn it off, one of them the weapon's or its base's. It needs a declared distance. The combat function
+  0x2314e40 stops the share at 1 (12 metres). The client's text gives 9 metres for the full 90%; the functions give 63% there.
 """
 from __future__ import annotations
 

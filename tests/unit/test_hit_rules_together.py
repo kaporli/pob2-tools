@@ -15,7 +15,8 @@ import test_window as tw  # noqa: E402
 from hand_stat_text import entry  # noqa: E402
 from hit4_fixtures import passive_snapshot  # noqa: E402
 
-from pob2opt.combat import ascendancy as A, block, client_hits, client_pools as P, defence_taken, incoming as I, typed_hit  # noqa: E402
+from pob2opt.combat import ascendancy as A, block, client_hits, client_pools as P, defence_taken, incoming as I, modifiers, typed_hit  # noqa: E402
+from pob2opt.combat.damage_replay import DamageReplay  # noqa: E402
 
 RULES = ta.RULES
 TEXT = {P.ALL: "{0}% of all damage goes past the shield", P.CHAOS: "{0}% of chaos goes past the shield", P.NEVER: "Nothing goes past the shield",
@@ -202,7 +203,42 @@ def test_off_leaves_every_stat_unread():
     bare = tch.score(off, nodes=(tch.STR, tch.CRIT), conditions=kw["conditions"])
     assert (b.average_hit, b.hit_pct) == (bare.average_hit, bare.hit_pct) and a.average_hit > b.average_hit
     assert not {x[1] for x in b.applied} & {*stats, client_hits.TWICE} and b.coverage < a.coverage <= 1
-    assert a.rule != b.rule or a.digest != b.digest
+    # doubled against Full Life and two critical rolls (10%: x1.30 for x1.15); 7 m with the penalty stat costs accuracy
+    assert a.average_hit == b.average_hit * 2 * F(130, 115)
+    assert a.hit_pct == b.hit_pct == 100  # no evasion: the distance shows against an enemy that has some
+    evasive = tch.cs.EnemyProfile("evasive", tch.Enemy(evasion=500), tch.bare().hit, 10.0)
+    far, near = (s.score(tch.build(items=(tch.wear("Weapon 1", "bow1"),), distance=7), evasive).hit_pct for s in (on, off))
+    assert far < near
+
+
+def test_the_excess_hit_chance_uses_the_accuracy_the_replay_rolls_with(monkeypatch):
+    # over 100% near; a tenth of the accuracy at 12 metres is under 100%
+    def crit_add(stats, conditions=(), distance=None, hit_rules=True, asc=True):
+        nodes = (*td.NODES, (60, [("accuracy_rating", 5000), *stats.items()]))
+        with monkeypatch.context() as m:
+            sc = td.scorer(m, nodes=nodes)
+        sc.replay.hit_rules, sc.ascendancy = hit_rules, ta.SNAP if asc else None
+        enemy = tch.cs.EnemyProfile("evasive", tch.Enemy(evasion=500), tch.bare().hit, 10.0)
+        probe = {}
+        out = sc._score(replace(td.build(nodes=(60,)), distance=distance), enemy, probe)
+        assert out.status == "scored", out.reasons
+        return probe["crit_pct"], out.survival.get("ascendancy", {}).get("excess_hit_chance"), out.hit_pct
+    stats = {A.EXCESS_CRIT: 40}
+    near, far, off = crit_add(stats), crit_add(stats, distance=12), crit_add(stats, distance=12, hit_rules=False)
+    assert near[1] > 0 and near == off
+    base = crit_add(stats, distance=12, asc=False)
+    assert far[1] == 0 and far[0] == base[0]
+
+
+def test_the_excess_counts_more_accuracy_and_the_distance_by_hand(monkeypatch):
+    p, request = ta.plan(monkeypatch, {A.EXCESS_CRIT: 40}), SimpleNamespace(enemy=tch.Enemy(evasion=500), accuracy=None)
+
+    def rolled(base, **bucket):
+        return DamageReplay._accuracy(request, modifiers.Bucket(**bucket), base)
+    assert (rolled(2000), rolled(1000, acc_more=[100]), rolled(2000, accuracy_far=F(1, 10))) == (2000, 2000, 200)
+    # 2000 x 125 / 2150 = 116.3: 40% of 16. 200 x 125 / 350 = 71
+    assert p._crit_add(request, SimpleNamespace(accuracy=2000)) == F(64, 10)
+    assert p._crit_add(request, SimpleNamespace(accuracy=200)) == 0 == p._crit_add(request, SimpleNamespace(accuracy=None))
 
 
 def test_the_two_block_models_round_a_projectile_alike():
