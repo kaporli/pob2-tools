@@ -11,10 +11,10 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | non_scoring | server_side | Units |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 43.53% | 12565 | 1072 | 4202 | 133 | 23 | 46 | 1 | 9711 | 1053 | 61 | 28867 |
-| skills | 14.42% | 1094 | 181 | 761 | 0 | 0 | 0 | 0 | 4834 | 711 | 4 | 7585 |
+| overall (pooled) | 43.53% | 12565 | 1072 | 4209 | 132 | 23 | 46 | 1 | 9705 | 1053 | 61 | 28867 |
+| skills | 14.42% | 1094 | 181 | 767 | 0 | 0 | 0 | 0 | 4828 | 711 | 4 | 7585 |
 | supports | 25.13% | 389 | 39 | 219 | 0 | 23 | 46 | 1 | 815 | 16 | 0 | 1548 |
-| mods | 55.35% | 7315 | 191 | 2144 | 72 | 0 | 0 | 0 | 3124 | 314 | 57 | 13217 |
+| mods | 55.35% | 7315 | 191 | 2145 | 71 | 0 | 0 | 0 | 3124 | 314 | 57 | 13217 |
 | passives | 57.80% | 3767 | 661 | 1078 | 61 | 0 | 0 | 0 | 938 | 12 | 0 | 6517 |
 | balanced (mean of the four) | 38.18% | | | | | | | | | | | |
 | mechanic families (mean) | 40.42% | | | | | | | | | | | |
@@ -25,7 +25,7 @@ Discovered (modeled, non_scoring or server_side): 47.39%, 13679 of 28867 units. 
 
 | Category | Modeled | Partial | Missing | Total |
 |---|---|---|---|---|
-| skills | 3 | 442 | 274 | 719 |
+| skills | 3 | 443 | 273 | 719 |
 | supports | 122 | 264 | 399 | 785 |
 
 ## Groups
