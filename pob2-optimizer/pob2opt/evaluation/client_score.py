@@ -20,7 +20,7 @@ from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
 from ..catalog import dot_rules as dot_rules_catalog
 from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, elemental_taken as elemental_taken_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers, open_skills as open_skills_module, paid_pools, window as window_module
-from . import combo_score, sustain_score
+from . import blast_score, combo_score, sustain_score
 from ..combat import sustain as sustain_module
 from ..combat import ascendancy as ascendancy_module, client_hits, client_rules, dot_damage
 from ..combat import damage_matrix, equipment_counts, flasks as flask_module, item_requirements
@@ -723,7 +723,7 @@ class ClientScorer:
         return Score("refused", tuple(reasons), False, threshold=self.threshold, rule=self.rule, pins=self.pins, **extra)
 
     def _gaps(self, build):
-        return None if self.open_skills is None else self.open_skills.gaps(build.skill, build.part, build.skill_level, open_skills_module.object_lasts(self, build))
+        return blast_score.report(self, build, None if self.open_skills is None else self.open_skills.gaps(build.skill, build.part, build.skill_level, open_skills_module.object_lasts(self, build)))
 
     def _finish(self, score):
         return Score(**{**score.__dict__, "digest": content_hash(Score(**{**score.__dict__, "digest": ""}).as_dict())})
@@ -2003,7 +2003,7 @@ class ClientScorer:
                              speed_pct=build.speed_pct, extra_rows=build.extra_rows,
                              triggered_us=build.triggered_us, base_damage=build.base_damage, always_hit=build.always_hit, extra_gain=build.extra_gain, only_types=build.only_types,
                              recovery_pct=build.recovery_pct, stored_add=build.stored_add, action_timing=build.action_timing, cost_pct=build.cost_pct,
-                             level_final=build.level_final, support_effects=build.support_effects, lasts_ms=(open_skills_module.object_lasts(self, build) or (None,))[0],
+                             level_final=build.level_final, support_effects=build.support_effects, lasts_ms=(open_skills_module.object_lasts(self, build) or (blast_score.wait_ms(self, build),))[0],
                              neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
                                                     if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
 
@@ -2013,6 +2013,8 @@ class ClientScorer:
         step: score one stat set of a combo alone (`combo_score`, which scores the chain of a combo skill, #391)."""
         if not step and (steps := combo_score.steps_of(self, build)):
             return combo_score.score(self, build, enemy, steps, probe, hand, strikes)
+        if not step and (blast := blast_score.parts_of(self, build, hand)):
+            return blast_score.score(self, build, enemy, blast, probe, strikes)
         if self.jewel_refusal:
             return self._finish(self._refused([self.jewel_refusal]))
         counts = dict(build.counts)
@@ -2379,7 +2381,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     the scorer's `leech_scenario` or the build's enemy level and rarity give the Leech Resistance; the rule id gains `+leech`) and
     "sustain" (catalog.sustain/1, #332, #352, #354: recoup, conditional recovery, Guard and the wider flask stats in one survival timeline; it
     carries its own leech and flask snapshots; the rule id gains `+sustain`).
-    "open_skills" (catalog.open_skills/3, #391: spear, one-handed sword, crossbow and Talisman bases and more skills are read, skipped base stats
+    "open_skills" (catalog.open_skills/4, #391: spear, one-handed sword, crossbow and Talisman bases and more skills are read, skipped base stats
     count as unread and `Score.gaps` lists the skill's stats the hit does not read; the rule id gains `+open`; docs/specs/open-skills.md).
     links2 (#313): cost, timing, profile and damage snapshots are the /2 captures (`gem_links2`: the additional effects of gems, such as
     Dreamer's Wrath, are replayable) and conversions is /3; the hashes are those of the /2 snapshots. Default False keeps every pin.

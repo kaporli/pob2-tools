@@ -1,0 +1,328 @@
+{
+ "schema": "evidence.fused_skills/1",
+ "skills": {
+  "ClusterGrenadePlayer": {
+   "opened": true,
+   "hit": [
+    "active_skill_base_physical_damage_%_to_convert_to_fire",
+    "is_area_damage"
+   ],
+   "delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_secondary_area_of_effect_radius",
+    "projectiles_cannot_fork"
+   ],
+   "tried_hit": [
+    "active_skill_base_physical_damage_%_to_convert_to_fire",
+    "base_skill_detonation_time",
+    "is_area_damage"
+   ],
+   "tried_delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_secondary_area_of_effect_radius",
+    "base_number_of_projectiles",
+    "projectiles_cannot_fork"
+   ]
+  },
+  "DetonateDeadPlayer": {
+   "opened": false,
+   "hit": [
+    "is_area_damage",
+    "spell_maximum_base_fire_damage",
+    "spell_minimum_base_fire_damage"
+   ],
+   "delivery": [
+    "active_skill_base_area_of_effect_radius"
+   ],
+   "tried_hit": [
+    "is_area_damage",
+    "spell_maximum_base_fire_damage",
+    "spell_minimum_base_fire_damage"
+   ],
+   "tried_delivery": [
+    "active_skill_base_area_of_effect_radius"
+   ],
+   "corpse": true
+  },
+  "EarthquakePlayer": {
+   "opened": false,
+   "hit": [
+    "base_number_of_earthquakes_allowed",
+    "base_skill_detonation_time",
+    "is_area_damage"
+   ],
+   "delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_tertiary_area_of_effect_radius"
+   ],
+   "tried_hit": [
+    "base_number_of_earthquakes_allowed",
+    "base_skill_detonation_time",
+    "is_area_damage"
+   ],
+   "tried_delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_tertiary_area_of_effect_radius"
+   ]
+  },
+  "ExplosiveGrenadePlayer": {
+   "opened": true,
+   "hit": [
+    "active_skill_base_physical_damage_%_to_convert_to_fire",
+    "is_area_damage"
+   ],
+   "delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "base_number_of_projectiles",
+    "projectiles_cannot_fork"
+   ],
+   "tried_hit": [
+    "active_skill_base_physical_damage_%_to_convert_to_fire",
+    "base_skill_detonation_time",
+    "is_area_damage"
+   ],
+   "tried_delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "base_number_of_projectiles",
+    "projectiles_cannot_fork"
+   ]
+  },
+  "ExplosiveSpearPlayer": {
+   "opened": true,
+   "hit": [
+    "active_skill_base_physical_damage_%_to_convert_to_fire",
+    "base_number_of_remote_spear_mines_allowed",
+    "base_skill_detonation_time",
+    "is_area_damage"
+   ],
+   "delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_secondary_area_of_effect_radius",
+    "active_skill_base_tertiary_area_of_effect_radius"
+   ],
+   "tried_hit": [
+    "active_skill_base_physical_damage_%_to_convert_to_fire",
+    "base_number_of_remote_spear_mines_allowed",
+    "base_skill_detonation_time",
+    "is_area_damage"
+   ],
+   "tried_delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_secondary_area_of_effect_radius",
+    "active_skill_base_tertiary_area_of_effect_radius",
+    "base_projectiles_cannot_chain"
+   ]
+  },
+  "FlashGrenadePlayer": {
+   "opened": true,
+   "hit": [
+    "is_area_damage"
+   ],
+   "delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "projectiles_cannot_fork"
+   ],
+   "tried_hit": [
+    "base_skill_detonation_time",
+    "is_area_damage"
+   ],
+   "tried_delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "projectiles_cannot_fork"
+   ]
+  },
+  "FrostBombPlayer": {
+   "opened": false,
+   "hit": [
+    "base_maximum_number_of_frost_bombs",
+    "base_skill_detonation_time",
+    "is_area_damage",
+    "spell_maximum_base_cold_damage",
+    "spell_minimum_base_cold_damage"
+   ],
+   "delivery": [],
+   "tried_hit": [
+    "base_maximum_number_of_frost_bombs",
+    "base_skill_detonation_time",
+    "is_area_damage",
+    "spell_maximum_base_cold_damage",
+    "spell_minimum_base_cold_damage"
+   ],
+   "tried_delivery": []
+  },
+  "MeleeGrenadeLauncherPlayer": {
+   "opened": true,
+   "hit": [
+    "is_area_damage"
+   ],
+   "delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "projectiles_cannot_fork"
+   ],
+   "tried_hit": [
+    "base_skill_detonation_time",
+    "is_area_damage"
+   ],
+   "tried_delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "projectiles_cannot_fork"
+   ]
+  },
+  "OilGrenadePlayer": {
+   "opened": true,
+   "hit": [
+    "is_area_damage"
+   ],
+   "delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "projectiles_cannot_fork"
+   ],
+   "tried_hit": [
+    "active_skill_base_physical_damage_%_to_convert_to_fire",
+    "base_skill_detonation_time",
+    "is_area_damage"
+   ],
+   "tried_delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "projectiles_cannot_fork"
+   ]
+  },
+  "PestilentVolleyPlayer": {
+   "opened": false,
+   "hit": [
+    "active_skill_base_physical_damage_%_to_convert_to_fire",
+    "is_area_damage"
+   ],
+   "delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "base_number_of_projectiles",
+    "base_projectiles_cannot_chain"
+   ],
+   "tried_hit": [
+    "active_skill_base_physical_damage_%_to_convert_to_fire",
+    "base_skill_detonation_time",
+    "is_area_damage"
+   ],
+   "tried_delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "base_number_of_projectiles",
+    "base_projectiles_cannot_chain"
+   ]
+  },
+  "RollingMagmaPlayer": {
+   "opened": true,
+   "hit": [
+    "active_skill_base_physical_damage_%_to_convert_to_fire",
+    "is_area_damage"
+   ],
+   "delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "number_of_chains"
+   ],
+   "tried_hit": [
+    "active_skill_base_physical_damage_%_to_convert_to_fire",
+    "is_area_damage"
+   ],
+   "tried_delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "number_of_chains"
+   ]
+  },
+  "ShockGrenadePlayer": {
+   "opened": true,
+   "hit": [
+    "active_skill_base_physical_damage_%_to_convert_to_lightning",
+    "is_area_damage"
+   ],
+   "delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "projectiles_cannot_fork"
+   ],
+   "tried_hit": [
+    "active_skill_base_physical_damage_%_to_convert_to_lightning",
+    "base_skill_detonation_time",
+    "is_area_damage"
+   ],
+   "tried_delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "projectiles_cannot_fork"
+   ]
+  },
+  "SulphiteGrenadePlayer": {
+   "opened": true,
+   "hit": [
+    "active_skill_base_physical_damage_%_to_convert_to_lightning",
+    "is_area_damage"
+   ],
+   "delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "projectiles_cannot_fork"
+   ],
+   "tried_hit": [
+    "active_skill_base_physical_damage_%_to_convert_to_lightning",
+    "base_skill_detonation_time",
+    "is_area_damage"
+   ],
+   "tried_delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "projectiles_cannot_fork"
+   ]
+  },
+  "ThunderousLeapPlayer": {
+   "opened": true,
+   "hit": [
+    "active_skill_base_physical_damage_%_to_convert_to_lightning",
+    "is_area_damage"
+   ],
+   "delivery": [
+    "active_skill_base_area_of_effect_radius"
+   ],
+   "tried_hit": [
+    "active_skill_base_physical_damage_%_to_convert_to_lightning",
+    "is_area_damage"
+   ],
+   "tried_delivery": [
+    "active_skill_base_area_of_effect_radius"
+   ]
+  },
+  "ToxicGrenadePlayer": {
+   "opened": true,
+   "hit": [
+    "is_area_damage"
+   ],
+   "delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "projectiles_cannot_fork"
+   ],
+   "tried_hit": [
+    "active_skill_base_physical_damage_%_to_convert_to_fire",
+    "base_skill_detonation_time",
+    "is_area_damage"
+   ],
+   "tried_delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "projectiles_cannot_fork"
+   ]
+  },
+  "ToxicGrowthPlayer": {
+   "opened": false,
+   "hit": [
+    "is_area_damage"
+   ],
+   "delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_secondary_area_of_effect_radius",
+    "base_number_of_projectiles"
+   ],
+   "tried_hit": [
+    "base_skill_detonation_time",
+    "is_area_damage"
+   ],
+   "tried_delivery": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_secondary_area_of_effect_radius",
+    "base_number_of_projectiles"
+   ]
+  }
+ }
+}

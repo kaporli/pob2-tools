@@ -20,7 +20,7 @@ import re
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
 
-SCHEMA = "catalog.open_skills/3"
+SCHEMA = "catalog.open_skills/4"
 FAMILY = "DisplayOnlyCharacterSkill"
 LUCKY_SHA256 = "0dd0aefb2fe61a04e16d1c7ce8ec6210f2d1de12c09b0271557af8a4975c6eb3"  # the keyword text that says a lucky value is the better of two rolls
 AMMO, SHOT, GRENADE = "CrossbowAmmoSkill", "CrossbowSkill", "Grenade"
@@ -31,6 +31,12 @@ DURATION = "base_skill_effect_duration"  # kept for the skills of `PULSES` only:
 # Skills that place an object which hits again and again: {effect: (its interval, how many of them last at once)}. See docs/specs/open-skills.md.
 PULSES = {"SolarOrbPlayer": ("solar_orb_base_pulse_frequency_ms", "solar_orb_base_maximum_number_of_orbs"),
           "BatwingBrumePlayer": ("batwing_brume_batstorm_hit_interval_ms", "batstorm_maximum_number_of_storms_allowed")}
+# Skills that detonate after `FUSE`: {effect: (how many wait at once, None without a limit; the stat set that detonates, 1 for a skill whose only hit
+# is the detonation)}. The limit stats of the three: 0x2761f10, 0x27614b0, 0x27fbc60. See docs/specs/open-skills.md, "Delayed blasts".
+FUSE = "base_skill_detonation_time"  # kept for every skill: `Score.gaps` reports it
+FUSES = {"EarthquakePlayer": ("base_number_of_earthquakes_allowed", 2), "ExplosiveSpearPlayer": ("base_number_of_remote_spear_mines_allowed", 2),
+         "PestilentVolleyPlayer": (None, 2), "FrostBombPlayer": ("base_maximum_number_of_frost_bombs", 1)}
+FUSE_STATS = (FUSE, *(row[0] for row in FUSES.values() if row[0]))
 # The animation controllers of the player: on foot, and in the form that has a combo of its own.
 CONTROLLERS = {None: "metadata/characters/character.act", "Wolf": "metadata/monsters/werewolf/werewolfplayer.act"}
 UNUSED = "[DNT"  # how the description of a skill that is not in the game starts
@@ -41,7 +47,7 @@ USE_STATS = frozenset({
     "bear_skills_additional_base_attack_time_when_performing_from_standing_stance",
     "base_number_of_crossbow_bolts", "active_skill_reload_speed_+%_final", "active_skill_requires_X_frenzy_charges",
     "supplementary_stat_container_attack_speed_+%_final", *STEP_STATS, FINAL_STAT,
-    *(s for row in PULSES.values() for s in row), DURATION})
+    *(s for row in PULSES.values() for s in row), DURATION, *FUSE_STATS})
 _STATS = tuple(f"Stat{n}" for n in range(1, 9))
 TABLES = (("Stats", ("Id",)), ("ModFamily", ("Id",)), ("Mods", ("Id", "Families", "GrantedEffectsPerLevel") + _STATS),
           ("BaseItemTypes", ("Id", "Implicit_Mods")), ("WeaponTypes", ("BaseItemType", "ReloadTime")), ("ModGrantedSkills", ("Mod",)),
