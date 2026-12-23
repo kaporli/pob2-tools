@@ -16,6 +16,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import coverage_map
+import gem_reach_facts
 from check_trigger_skills import HASHES
 from pob2opt.catalog import (action_profiles, aura_effects, curse_warcry, deployables, minion_stats, open_skills as open_catalog, skill_buffs, skill_conversions,
                              skill_charges, skill_costs, skill_dot, skill_timing, typed_v3)
@@ -102,7 +103,7 @@ def group_of(reason):
     reason = re.sub(r"^mod\[\d+\]: ", "weapon base: ", reason)
     reason = re.sub(r"((?:unmodeled hit modifier|unknown) stat) .*", r"\1", reason)
     reason = re.sub(r"^stat set \d+ (deals no (?:hit )?damage).*", r"the stat set \1", reason)
-    reason = re.sub(r"^(opened skill is not settled): .*", r"\1", reason)
+    reason = re.sub(r"^(skill is not settled): .*", r"\1", reason)
     return re.sub(r"(skill damage conversion refused).*", r"\1", reason)
 
 
@@ -135,6 +136,12 @@ def grants(install, tools):
                     if e is not None and not t["GrantedEffects"][e]["IsSupport"]:
                         out.setdefault(t["GrantedEffects"][e]["Id"], (by_gem.get(gem, "gem"), role))
     return out
+
+
+def out_of_reach(install, tools, granted):
+    """{effect id: why a player cannot get it} by the rule of `gem_reach_facts` (#373)."""
+    facts = gem_reach_facts.read(install, tools, {e for e, (by, _) in granted.items() if by != "gem"}, dict.fromkeys(granted, GEM_LEVEL))
+    return {e: f["out"] for e, f in facts.items() if f["out"]}
 
 
 def owner_of(tags, stats, parts):
@@ -204,6 +211,7 @@ def census(install, tools):
     def switch(on):
         scorer.open_skills = replay.open_skills = opened if on else None
 
+    unused = out_of_reach(install, tools, granted)
     skills = {}
     for eid, tags in sorted(replay._tags.items()):
         level = max([lv for lv in levels[eid] if lv <= GEM_LEVEL] or [min(levels[eid], default=1)])
@@ -211,6 +219,8 @@ def census(install, tools):
         usable = [c["class_id"] for c in req["allowed"] if c["class_id"] in bases]
         sets = 1 + ((replay._levels.get((eid, level)) or {}).get("additional_sets") or 0)
         row = {"level": level, "granted_by": granted[eid][0], "role": granted[eid][1], "requirement": req["requirement_id"]}
+        if eid in unused:
+            row["out"] = unused[eid]
         need = opened.value(eid, "active_skill_requires_X_frenzy_charges", level) if FRENZY in tags else None
         for when in ("before", "after"):
             switch(when == "after")
@@ -281,8 +291,9 @@ def blocked_by(skills):
 
 
 def summary(data):
-    """Counts per group, before and after, with the owners and the weapon requirements of the refused skills."""
-    skills, bases, out = data["skills"], data["bases"], {}
+    """Counts per group, before and after, with the owners and the weapon requirements of the refused skills. A skill no player can get
+    ("out") is in no count."""
+    skills, bases, out = {e: r for e, r in data["skills"].items() if "out" not in r}, data["bases"], {}
     for when, get in (("before", lambda r: r["before"]), ("after", after)):
         groups = defaultdict(list)
         for eid, row in skills.items():
@@ -299,9 +310,12 @@ def summary(data):
                      "bases_by_class": {c: [sum(r[when] == "scored" for r in bases.values() if r["class"] == c),
                                             sum(r["class"] == c for r in bases.values())] for c in sorted({r["class"] for r in bases.values()})}}
     out["total_skills"], out["total_bases"] = len(skills), len(bases)
+    out["left_out"] = {"skills": len(data["skills"]) - len(skills), "scored": sorted(
+        e for e, r in data["skills"].items() if "out" in r and any("scored" in p for p in after(r).values()))}
+    out["refused_only_when_opened"] = [e for e, r in skills.items() if main_reason(r["before"]) == "scored" and main_reason(after(r)) != "scored"]
     out["newly_scored"] = [e for e, r in skills.items() if main_reason(r["before"]) != "scored" and main_reason(after(r)) == "scored"]
     out["bases_no_longer_ranked"] = [b for b, r in bases.items() if r.get("ranked_before") and not r.get("ranked_after")]
-    hits = [(r, p) for r in skills.values() for p in r.get("always_hit", ())]
+    hits = [(r, p) for r in data["skills"].values() for p in r.get("always_hit", ())]
     out["always_hit"] = {"parts": len(hits), "default": sum("scored" in r["before"].get(p, ()) for r, p in hits),
                          "open": sum("scored" in after(r).get(p, ()) for r, p in hits)}
     out["blocked_by"] = blocked_by(skills)

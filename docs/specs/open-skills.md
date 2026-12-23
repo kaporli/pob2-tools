@@ -48,11 +48,11 @@ the hit took the weapon damage for it.
 
 ## Skills
 
-A skill the default refuses is opened by group. Each opened skill must also pass the checks below.
+A skill the default refuses is opened by group. With the snapshot every skill must pass the checks below, also one the default takes.
 
 | Group | Opened when | Source |
 |---|---|---|
-| Talisman | the skill has a bear, wolf or wyvern form. It hits with the worn Talisman | `forms`, `talisman_forms` |
+| Talisman | the skill has a bear, wolf or wyvern form. It hits with the worn Talisman. Any Talisman takes any of the three forms: the weapon requirement names the one Talisman class, and no base names a form or grants a skill | `forms`, `talisman_forms` |
 | Crossbow | the skill is the shot of an ammunition skill, or the basic attack | `ammo` |
 | No cost | the client lists no cost type and no amount. An amount without a type, or the reverse, stays refused | `free` |
 | Cooldown group | the skill shares its cooldown with others. One skill is scored, so the group is its own | `GrantedEffectsPerLevel.CooldownGroup` |
@@ -63,19 +63,35 @@ Use time of an opened skill, in this order:
 
 1. The base attack time is the weapon's or the skill's own (0x27110c0). The level row's additional attack time, the time a bear skill adds in its
    stance and the time a leap adds by distance (0x1d85fa0) join it. All of it is divided by the attack speed.
-2. Wyvern Devour is slower or faster by distance (0x1ec0b80).
-3. `skill_minimum_use_time_ms` is the shortest time after speed (0x2759d80).
-4. A crossbow shot adds `reload time / bolts per reload`. The bolts are the ammunition skill's and the base's (0x27da710). The reload time
+2. `skill_minimum_use_time_ms` is the shortest time after speed (0x2759d80). A use by a totem does not take it.
+3. A crossbow shot adds `reload time / bolts per reload`. The bolts are the ammunition skill's and the base's (0x27da710). The reload time
    (0x2711b30, base 0x27118d0) is divided by the attack speed multiplier (0x2711c30) and the ammunition's own reload speed (0x2711e30), as a
    whole percent of at least -99, and rounded half away from zero.
 
 Frenzy Charges: a use without the charges the skill needs is refused. The charges are never free: `Score.charges` names them as the caller's
-assumption. The bonus the charges give the skill is not scored. Modifiers per Frenzy Charge on the build use the same count.
+assumption. The bonus the charges give the skill is not scored. Modifiers per Frenzy Charge on the build use the same count,
+as for Power Charges ([charge-skills.md](charge-skills.md), choice 3). The build's own maximum is not known where the charges are read: a count above the
+client's base maximum of 3 is accepted, and `Score.charges` says that the build must raise the maximum.
 
-An opened skill stays refused (`opened skill is not settled`) when it is channelled, hits again after an interval, lasts as long as an animation or a
-charge, is a step of a combo, needs Glory or Bloodstone Lances, reloads bolt by bolt, is fired only while another skill lasts, hits with two
-weapons, or when the scored stat set is a later one and no table says when it hits. One later set is known: the second of Spear Throw, which
-takes one Frenzy Charge. A stat set with `display_statset_no_hit_damage` is refused, which holds for the second sets of Gas Arrow and Ethereal Knives.
+### What refuses a use (`skill is not settled`)
+
+What the use needs and no input declares:
+
+| Need | Source |
+|---|---|
+| Glory, Combo or another state | client type `HasUsageCondition`. Met only by the Frenzy Charges a skill asks for by number |
+| a corpse. Wyvern Devour also takes an enemy that can be culled | client type `TargetsDestructibleCorpses` |
+| Ready Stance, a hit of the enemy, two weapons | client types `RequiresReadiedStance`, `ActiveBlock`, `DualWieldOnly` (met by `Build.hands`) |
+| an enemy that can be culled, is cursed, has an Ailment or an Impale or took enough damage; a Minion, a Shade, arrows of other skills | the text of 12 skills (`combat.open_skills.STATES`): no type or stat says it |
+
+What the tables leave open: hits again after an interval, a use as long as an animation or a charge, steps of a combo, Bloodstone Lances, a reload
+bolt by bolt, a shot only while another skill lasts, and a later stat set, as no table says when it hits. One later set is known: the second of Spear
+Throw, which takes one Frenzy Charge.
+
+Only a skill the default refuses is also refused for a channel or for two weapons. The default has rules for both (`channel duration`, `Build.hands`).
+A triggered use of a skill the default takes is not checked: its trigger has the rules for when it happens.
+
+A stat set with `display_statset_no_hit_damage` is refused, which holds for the second sets of Gas Arrow and Ethereal Knives.
 
 A later stat set has the stats of the primary set without its `IgnoredStats`, and its own.
 
@@ -91,7 +107,7 @@ A later stat set has the stats of the primary set without its `IgnoredStats`, an
   - The final physical part is lucky, for spells and for the other hand too (the stat is not local). Physical damage converted to another type
     gets no luck.
 
-- A leap is timed at its longest distance, a bear skill from its slower stance and Wyvern Devour at its slowest distance. The dps is a lower bound.
+- A leap is timed at its longest distance and a bear skill from its slower stance. Both take the longer time.
 - The reload is a share of every shot, as in a long fight. A short fight that ends before the last bolt is faster.
 - One use of a shot or a thrown spear is one hit on one target. More projectiles, splits, explosions of later stat sets and grounds are left out.
 - The time to take a form is left out: it is spent once.

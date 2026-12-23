@@ -78,7 +78,6 @@
   },
   "CreatesFissure": {
    "open": [
-    "BearLandslidePlayer",
     "MoltenCrashPlayer"
    ],
    "refusals": {
@@ -127,7 +126,6 @@
   },
   "Melee": {
    "open": [
-    "BearLandslidePlayer",
     "BearMaulPlayer",
     "BloodHuntPlayer",
     "ChannelledBloodiedBladePlayer",
@@ -141,19 +139,15 @@
     "LunarAssaultPlayer",
     "MeleeSpearPlayer",
     "MoltenCrashPlayer",
-    "PrimalStrikesPlayer",
     "RakePlayer",
     "RapidAssaultPlayer",
-    "SpearWindVortexPlayer",
     "ThunderousLeapPlayer",
     "VaultingImpactPlayer",
-    "ViridisWrathPlayer",
     "WhirlingSlashPlayer",
     "WindSerpentsFuryPlayer",
     "WingBlastPlayer",
     "WolfCrossSlashPlayer",
-    "WolfPouncePlayer",
-    "WyvernDevourPlayer"
+    "WolfPouncePlayer"
    ],
    "refusals": {
     "hit: missing weapon or unsupported requirement": 63,
@@ -239,8 +233,7 @@
     "DisengagePlayer",
     "MoltenCrashPlayer",
     "RakePlayer",
-    "TasaliosChargePlayer",
-    "WyvernDevourPlayer"
+    "TasaliosChargePlayer"
    ],
    "refusals": {
     "hit: missing weapon or unsupported requirement": 10,
@@ -286,7 +279,6 @@
     "LightningSpearPlayer",
     "MeleeCrossbowPlayer",
     "RollingMagmaPlayer",
-    "SpearOfSolarisPlayer",
     "SpearThrowPlayer",
     "SpiralVolleyPlayer",
     "StormLancePlayer",
@@ -380,7 +372,6 @@
   },
   "not instant": {
    "open": [
-    "BearLandslidePlayer",
     "BearMaulPlayer",
     "BloodHuntPlayer",
     "ChannelledBloodiedBladePlayer",
@@ -399,27 +390,22 @@
     "MeleeCrossbowPlayer",
     "MeleeSpearPlayer",
     "MoltenCrashPlayer",
-    "PrimalStrikesPlayer",
     "RainOfArrowsPlayer",
     "RakePlayer",
     "RapidAssaultPlayer",
     "RollingMagmaPlayer",
-    "SpearOfSolarisPlayer",
     "SpearThrowPlayer",
-    "SpearWindVortexPlayer",
     "SpiralVolleyPlayer",
     "StormLancePlayer",
     "TasaliosChargePlayer",
     "ThunderousLeapPlayer",
     "VaultingImpactPlayer",
-    "ViridisWrathPlayer",
     "WhirlingSlashPlayer",
     "WhirlwindLancePlayer",
     "WindSerpentsFuryPlayer",
     "WingBlastPlayer",
     "WolfCrossSlashPlayer",
-    "WolfPouncePlayer",
-    "WyvernDevourPlayer"
+    "WolfPouncePlayer"
    ],
    "refusals": {
     "hit: missing weapon or unsupported requirement": 124,

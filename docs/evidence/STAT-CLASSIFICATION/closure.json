@@ -156,9 +156,25 @@
    "feeds": [],
    "read": false
   },
+  "base_deal_no_damage": {
+   "derived": [
+    "deal_no_damage"
+   ],
+   "feeds": [],
+   "read": true
+  },
   "base_pinned_art_variation": {
    "derived": [
     "virtual_pinned_art_variation"
+   ],
+   "feeds": [],
+   "read": true
+  },
+  "base_skill_show_average_damage_instead_of_dps": {
+   "derived": [
+    "display_hundred_times_damage_per_skill_use",
+    "hundred_times_damage_per_second",
+    "skill_show_average_damage_instead_of_dps"
    ],
    "feeds": [],
    "read": true
@@ -691,12 +707,37 @@
    "feeds": [],
    "read": false
   },
+  "quality_display_active_skill_required_number_of_combo_stacks_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "quality_display_arsonist_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "quality_display_base_number_of_crossbow_bolts_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
   "quality_display_base_number_of_projectiles_is_gem": {
    "derived": [],
    "feeds": [],
    "read": false
   },
   "quality_display_base_skill_effect_duration_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "quality_display_contagion_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "quality_display_earthquake_is_gem": {
    "derived": [],
    "feeds": [],
    "read": false
@@ -716,7 +757,22 @@
    "feeds": [],
    "read": false
   },
+  "quality_display_freezing_mark_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "quality_display_herald_of_blood_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
   "quality_display_lightning_arrow_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "quality_display_mana_tempest_is_gem": {
    "derived": [],
    "feeds": [],
    "read": false
@@ -746,7 +802,22 @@
    "feeds": [],
    "read": false
   },
+  "quality_display_trinity_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "quality_display_warding_steel_is_gem": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
   "quality_hide_display_character_panel": {
+   "derived": [],
+   "feeds": [],
+   "read": false
+  },
+  "quality_stat_elemental_power_elemental_damage_+%_final_per_power_charge_is_gem": {
    "derived": [],
    "feeds": [],
    "read": false

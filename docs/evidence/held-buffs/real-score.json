@@ -209,6 +209,46 @@
    "survives": false,
    "using_share": 0.05
   },
+  "arc BloodSacrificePlayer": {
+   "armour": 0,
+   "buffs": [
+    {
+     "buff": "BloodSacrificePlayer",
+     "corrupted_blood_per_s": "15561/10",
+     "duration_s": "10",
+     "life_per_s": "-299/10",
+     "life_sacrificed": 299,
+     "not_counted": "doubles the hit damage only, not the Life lost to ailments and damage over time, and the limit of half the enemy's maximum Life on the Corrupted Blood it carries is not applied",
+     "uptime": "1",
+     "use_s": "1"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 549.36,
+   "ehp": 879.485680888,
+   "evasion": 7,
+   "life_per_s": -29.9,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 1,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.1
+  },
   "arc ChargeRegulationPlayer": {
    "armour": 0,
    "buffs": [
@@ -321,6 +361,115 @@
    "survives": false,
    "using_share": 0.0
   },
+  "arc GhostDancePlayer": {
+   "armour": 0,
+   "buffs": [
+    {
+     "buff": "GhostDancePlayer",
+     "energy_shield_per_s": "28/505",
+     "evasion": 7,
+     "every_s": "101/10",
+     "uptime": "40/101"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 879.485680888,
+   "evasion": 7,
+   "life_per_s": 0.0,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 1,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
+  "arc LifeRemnantsPlayer": {
+   "armour": 0,
+   "buffs": [
+    {
+     "buff": "LifeRemnantsPlayer",
+     "life": 410,
+     "life_per_s": "100",
+     "remnants_per_s": "10/41"
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 879.485680888,
+   "evasion": 7,
+   "life_per_s": 100.0,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 1,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
+  "arc MalicePlayer": {
+   "armour": 0,
+   "buffs": [
+    {
+     "buff": "MalicePlayer",
+     "duration_s": "4",
+     "mean_stacks": "400/51",
+     "uptime": 1
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 327.1607843137255,
+   "ehp": 879.485680888,
+   "evasion": 7,
+   "life_per_s": 0.0,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 1,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
   "arc PinnacleOfPowerPlayer": {
    "armour": 0,
    "buffs": [
@@ -378,6 +527,42 @@
     "cost_per_use": 135,
     "extra_base_cost": 54
    },
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 1,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
+  "arc ScavengedPlatingPlayer": {
+   "armour": 0,
+   "buffs": [
+    {
+     "buff": "ScavengedPlatingPlayer",
+     "left_out": "no Armour Break",
+     "mean_stacks": "0",
+     "more_armour": 0
+    }
+   ],
+   "community_dps": 305.2,
+   "dps": 305.2,
+   "ehp": 879.485680888,
+   "evasion": 7,
+   "life_per_s": 0.0,
+   "mana": {},
    "minion_dps": null,
    "resistances": [
     [
@@ -1753,6 +1938,208 @@
    ],
    "status": "refused"
   },
+  "claims": {
+   "BloodSacrificePlayer base_skill_effect_duration": [
+    [
+     576.4888888888889,
+     1000,
+     30
+    ],
+    [
+     553.8814814814815,
+     1000,
+     24
+    ]
+   ],
+   "BloodSacrificePlayer blood_sacrament_duration_ms_+_per_100_life_sacrificed": [
+    [
+     576.4888888888889,
+     1000,
+     30
+    ],
+    [
+     542.5777777777778,
+     1000,
+     21
+    ]
+   ],
+   "BloodSacrificePlayer blood_sacrament_enemies_in_presence_gain_%_of_your_maximum_life_as_corrupted_blood_per_second": [
+    [
+     576.4888888888889,
+     1000,
+     30
+    ],
+    [
+     493.51944444444445,
+     1000,
+     30
+    ]
+   ],
+   "BloodSacrificePlayer blood_sacrament_life_%_to_sacrifice": [
+    [
+     576.4888888888889,
+     1000,
+     30
+    ],
+    [
+     534.1,
+     1000,
+     37
+    ]
+   ],
+   "GhostDancePlayer base_cooldown_modifiable_repeat_interval_ms": [
+    [
+     305.2,
+     1000,
+     67
+    ],
+    [
+     305.2,
+     1000,
+     41
+    ]
+   ],
+   "GhostDancePlayer cooldown_recovery_modifiers_also_apply_to_repeat_interval": [
+    [
+     305.2,
+     1000,
+     67
+    ],
+    [
+     305.2,
+     1000,
+     58
+    ]
+   ],
+   "GhostDancePlayer skill_base_ghost_dance_grants_%_evasion_as_es_regeneration_per_minute_if_have_lost_ghost_dance_shroud_recently": [
+    [
+     305.2,
+     1000,
+     67
+    ],
+    [
+     305.2,
+     1000,
+     41
+    ]
+   ],
+   "LifeRemnantsPlayer life_remnants_gain_per_globe": [
+    [
+     305.2,
+     1000,
+     46
+    ],
+    [
+     305.2,
+     1000,
+     39
+    ]
+   ],
+   "LifeRemnantsPlayer life_remnants_spawn_remnant_on_hit_vs_enemy_every_X_ms": [
+    [
+     305.2,
+     1000,
+     46
+    ],
+    [
+     305.2,
+     1000,
+     39
+    ]
+   ],
+   "MalicePlayer base_skill_effect_duration": [
+    [
+     327.1607843137255,
+     1000,
+     38
+    ],
+    [
+     307.39607843137253,
+     1000,
+     38
+    ]
+   ],
+   "MalicePlayer critical_chance_against_aura_apply_brittle_every_x_ms": [
+    [
+     327.1607843137255,
+     1000,
+     38
+    ],
+    [
+     307.39607843137253,
+     1000,
+     38
+    ]
+   ],
+   "ScavengedPlatingPlayer base_skill_effect_duration": [
+    [
+     305.2,
+     1320,
+     39
+    ],
+    [
+     305.2,
+     1030,
+     38
+    ]
+   ],
+   "ScavengedPlatingPlayer scavenged_plating_armour_+%_final_per_stack": [
+    [
+     305.2,
+     1320,
+     39
+    ],
+    [
+     305.2,
+     1080,
+     38
+    ]
+   ],
+   "ScavengedPlatingPlayer scavenged_plating_maximum_stacks_display": [
+    [
+     305.2,
+     1320,
+     39
+    ],
+    [
+     305.2,
+     1030,
+     38
+    ]
+   ],
+   "TimeOfNeedPlayer cooldown_recovery_modifiers_also_apply_to_repeat_interval": [
+    [
+     305.2,
+     1000,
+     48
+    ],
+    [
+     305.2,
+     1000,
+     44
+    ]
+   ],
+   "UniqueWitheringPresencePlayer base_skill_effect_duration": true,
+   "UniqueWitheringPresencePlayer dot": [
+    "399.1166666666667",
+    "418.95821596244133",
+    4.225352112676056
+   ],
+   "UniqueWitheringPresencePlayer skill_withering_presence_frequency_ms": true,
+   "WitheringPresencePlayer base_skill_effect_duration": true,
+   "WitheringPresencePlayer dot": [
+    "399.1166666666667",
+    "418.95821596244133",
+    4.225352112676056
+   ],
+   "WitheringPresencePlayer skill_withering_presence_frequency_ms": true,
+   "presence area, doubled radius": [
+    true,
+    true
+   ],
+   "undeath command": 1071.4285714285713,
+   "undeath offering": 1071.4285714285713
+  },
   "mana cost: arcane surge": [
    350.9799042782079,
    350.9799042782079,
@@ -1981,6 +2368,46 @@
    "survives": false,
    "using_share": 0.0
   },
+  "staff BloodSacrificePlayer": {
+   "armour": 0,
+   "buffs": [
+    {
+     "buff": "BloodSacrificePlayer",
+     "corrupted_blood_per_s": "15561/10",
+     "duration_s": "10",
+     "life_per_s": "-299/10",
+     "life_sacrificed": 299,
+     "not_counted": "doubles the hit damage only, not the Life lost to ailments and damage over time, and the limit of half the enemy's maximum Life on the Corrupted Blood it carries is not applied",
+     "uptime": "1",
+     "use_s": "1"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 218.25793193345544,
+   "ehp": 879.485680888,
+   "evasion": 7,
+   "life_per_s": -29.9,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 1,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.1
+  },
   "staff ChargeRegulationPlayer": {
    "armour": 0,
    "buffs": [
@@ -2092,6 +2519,115 @@
    "survives": false,
    "using_share": 0.0
   },
+  "staff GhostDancePlayer": {
+   "armour": 0,
+   "buffs": [
+    {
+     "buff": "GhostDancePlayer",
+     "energy_shield_per_s": "28/505",
+     "evasion": 7,
+     "every_s": "101/10",
+     "uptime": "40/101"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 121.25440662969746,
+   "ehp": 879.485680888,
+   "evasion": 7,
+   "life_per_s": 0.0,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 1,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
+  "staff LifeRemnantsPlayer": {
+   "armour": 0,
+   "buffs": [
+    {
+     "buff": "LifeRemnantsPlayer",
+     "life": 410,
+     "life_per_s": "174250000/1549643",
+     "remnants_per_s": "425000/1549643"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 121.25440662969746,
+   "ehp": 879.485680888,
+   "evasion": 7,
+   "life_per_s": 112.44525352,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 1,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
+  "staff MalicePlayer": {
+   "armour": 0,
+   "buffs": [
+    {
+     "buff": "MalicePlayer",
+     "duration_s": "4",
+     "mean_stacks": "400/51",
+     "uptime": 1
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 128.53367462487665,
+   "ehp": 879.485680888,
+   "evasion": 7,
+   "life_per_s": 0.0,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 1,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
   "staff PinnacleOfPowerPlayer": {
    "armour": 0,
    "buffs": [
@@ -2135,6 +2671,42 @@
     {
      "buff": "PyromanticPactPlayer",
      "left_out": "the skill is not a non-channelling Spell"
+    }
+   ],
+   "community_dps": 121.25440662969746,
+   "dps": 121.25440662969746,
+   "ehp": 879.485680888,
+   "evasion": 7,
+   "life_per_s": 0.0,
+   "mana": {},
+   "minion_dps": null,
+   "resistances": [
+    [
+     "fire",
+     -50
+    ],
+    [
+     "cold",
+     -50
+    ],
+    [
+     "lightning",
+     -50
+    ]
+   ],
+   "states": 1,
+   "status": "scored",
+   "survives": false,
+   "using_share": 0.0
+  },
+  "staff ScavengedPlatingPlayer": {
+   "armour": 0,
+   "buffs": [
+    {
+     "buff": "ScavengedPlatingPlayer",
+     "left_out": "no Armour Break",
+     "mean_stacks": "0",
+     "more_armour": 0
     }
    ],
    "community_dps": 121.25440662969746,
@@ -2908,8 +3480,10 @@
   "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
   "auras": "a4d9dc609e240c42c3624972f0c9ec90c04646db15dd280654326c6162b09a21",
   "buffs": "635f993d59f4eff61b729397ee4a521e2b8c1ea50c53a88ce0acb73a7f7d62d8",
+  "debuffs": "5a5c78bce15fd116ca77aa4fe1b27f4384d1b43ec7fc94c46fb45d23ff5a83c2",
+  "dot_rules": "52eb6a8398cd240d7fd1c7442135bf7163b8c3330726b25a3ce2eccc0961cc95",
   "elemental": "dbbd7761d2ac8690c933dd171c7fdda83445ff525809cc4f20f18d68ae971118",
-  "held_buffs": "762b26f24ea973742b16c405a470714973af060e4e0d307a22dbd06bb6e23e15",
+  "held_buffs": "c8cd8ab93b48494e714e480613dbb0bca8ab57a184f58b8ff8f386da7e8b8b9b",
   "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
   "sustain": "84c9a6371f3e27583bcfaf5fc49cd0395675904a1352bcf855cdffcbcae75638"
  }

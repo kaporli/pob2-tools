@@ -1,6 +1,6 @@
 # Held buffs: Archon, timed, stacking and staged buffs (#351, opt-in)
 
-Buffs whose value depends on how long, how often or how strongly the player holds them: the Archon buffs, 15 buff and persistent skills, and
+Buffs whose value depends on how long, how often or how strongly the player holds them: the Archon buffs, 20 buff and persistent skills, and
 the supports that give the player a buff on an event. Auras that always hold are in `docs/specs/skill-buffs.md` and
 `docs/specs/aura-effects.md`. Parent #351.
 
@@ -13,7 +13,7 @@ digest is unchanged. Rules: `combat.held_buffs`. Rows, states and mixing: `evalu
 | Group | Read |
 |---|---|
 | Archon buffs (flame, ice, lightning, elemental, nature, undeath, Chayula) | duration, recovery period, percent and conversion from the keyword texts; `archon_duration_+%`, `archon_effect_on_you_+%` and its final form, `archon_delay_expires_x%_faster`, `archon_no_recovery_period`, the crit and resistance an Archon grants, the stats that give Elemental Archon |
-| Skills in `Build.buffs` | Archmage, Pyromantic Pact, Trinity, Elemental Conflux, Pinnacle of Power, Unbound Avatar, Charge Regulation, Attrition, Blessing of Lunaris, Archon of Chayula, Charged Staff, Shock and Awe, Wind Dancer, Arctic Tomb, Time of Need |
+| Skills in `Build.buffs` | Archmage, Pyromantic Pact, Trinity, Elemental Conflux, Pinnacle of Power, Unbound Avatar, Charge Regulation, Attrition, Blessing of Lunaris, Archon of Chayula, Charged Staff, Shock and Awe, Wind Dancer, Arctic Tomb, Time of Need, and those under Reserved buffs |
 | Event supports | Ice Bite, Innervate, Overpowering Fury, Combustion, Thrill of the Kill, Practical Magic, Arcane Surge; Arbiter's Ignition for its Archon |
 
 The numbers of skills and supports are their stat sets at the gem level. Every other constant comes from a client text or table, listed under
@@ -76,10 +76,42 @@ simplifications: the client states no rule for them. Where a client number enter
 13. **Whose hits.** The build's own hits feed an event support only when its skill type rules admit the skill. Otherwise another skill of the
     player carries it, and the event's rate is declared.
 
+## Reserved buffs
+
+Rules: `combat.standing_buffs`. Axes: `evaluation.standing_buffs_score`. The numbers are the skills' own stats and four texts of the client:
+KeywordPopups CriticalWeakness (percent and limit of a stack), CorruptedBlood (Life lost is doubled), Recently (4 seconds), and the
+description of Scavenged Plating (stacks by the enemy's rarity).
+
+| Skill | Rule | Hand example |
+|---|---|---|
+| Malice | mean stacks = min(10, duration / interval); each adds 1 percent to the total crit chance | 4 s at one per 0.51 s: 7.84 percent |
+| Withering Presence (`score_dot`) | duration / interval stacks beside those of the hits, at most 10 in all | 6 s at one per 1.42 s: 4.23 stacks |
+| Life Remnants | one per interval + mean time between hits, times the Life of one | 3 s and one hit a second: 0.25 a second |
+| Ghost Dance | 2 percent of Evasion as Energy Shield per second, for 4 s after each Shroud lost | one Shroud per 10 s: 40 percent of the time |
+| Scavenged Plating | stacks of the rarity per Fully Broken Armour, each with its own 8 s, at most 10 | 10 stacks every 16 s: 5 stacks, 20 percent more Armour |
+| Blood Sacrifice | adds min(dps, Corrupted Blood per second); loses the sacrificed Life and the use time once per duration | 1000 Life: 250 sacrificed, 10 s, 1300 a second |
+
+Choices:
+
+14. **Debuffs of an aura** run out one by one. Their duration takes the skill duration increases, not those of buffs on the player.
+15. **Presence.** The enemy stands in it unless `Build.distance` is larger than the build's Presence radius. This holds for Malice, Blood
+    Sacrifice, Attrition and Withering Presence. A declared distance needs the `auras` snapshot, which holds the radius.
+16. **Life Remnants** are picked up unless `Scenario.remnants` gives a smaller share. Those of kills are not counted.
+17. **Ghost Dance** loses Shrouds as fast as they come or hits land, whichever is slower. The Shrouds held at the start are not counted.
+    The Evasion is that of the build with its other held buffs (`evasion` in the row).
+18. **Scavenged Plating** takes the armour break cycle of the debuff model, or a declared rate of `armour_broken`.
+19. **Blood Sacrifice.** Corrupted Blood is a steady rate. The client doubles all Life lost to damage and lets an enemy carry Corrupted Blood
+    up to half its maximum Life. The model doubles the hit damage only and applies no such limit, so the skill's stats are partial. The Life
+    sacrificed is a loss per second in the survival timeline and `life_per_s` in the buff's row. The score decides on damage alone.
+20. **Two sources of Withering Presence** count once, the larger.
+
+The client's rules for these are the stat texts and keyword texts. The server applies the debuffs, the Remnants and the Shrouds.
+
 ## Events
 
 Shock, Chill, Ignite, Freeze, Electrocute and Heavy Stun come from the build's own elemental, stun and ailment scores when those snapshots are
-loaded. Kills, the start of Energy Shield recharge and overgrown plants are declared in `Scenario.events`. A buff whose event has no rate is
+loaded, and Fully Broken Armour from the debuff score. Kills, the start of Energy Shield recharge, overgrown plants, commands to minions and
+offerings are declared in `Scenario.events`. A buff whose event has no rate is
 listed with the reason and adds nothing.
 
 ## Limits
@@ -87,14 +119,19 @@ listed with the reason and adds nothing.
 * The hit model refuses a build that wears one of the event supports, so they reach the score only through `Scenario.supports`. Their stats
   count as partial.
 * Counted as declared, not modeled: Pyromantic Pact (current Mana), Charge Regulation, Charged Staff and Pinnacle of Power (held charges),
-  Attrition (enemy rarity). Counted as partial: Shock and Awe and Unbound Avatar (they need the elemental ailment snapshot or a declared
-  rate), and the seven stats that change every Archon, since five of the seven kinds are only declared.
-* Life from Time of Need goes into the scorer's own survival timeline, whichever recovery model is loaded.
+  Attrition (enemy rarity) and Life Remnants (the share picked up). Counted as partial: Shock and Awe and Unbound Avatar (they need the
+  elemental ailment snapshot or a declared rate) and Scavenged Plating (the debuffs snapshot or a declared rate).
+* The seven stats that change every Archon count as partial, and so do the two gain stats of the Archon of Undeath: it scales only the declared
+  `minion_dps`, not the dps, and `score_minions` does not take it. The coverage map lists the kinds a stat of the client can give
+  (`held_buffs.archon_kinds`): Elemental, Nature and Chayula reach the score, Undeath does not.
+* Life from Time of Need and Life Remnants, Energy Shield from Ghost Dance and the Life Blood Sacrifice takes go into the scorer's own
+  survival timeline, whichever recovery models are loaded (flasks, leech, sustain).
 * The extra Mana cost of Archmage and Pyromantic Pact is reported (`mana`) and raises the rate of a buff gained by spending Mana. The score
   has no Mana limit. These two stats count as partial.
 * More maximum Mana, or a lower Mana cost, can lower this score. Arcane Surge and one Elemental Archon count the Mana spent against the
   maximum, so both then come later (`mana` rows in the evidence). No other helpful stat of the sweeps lowers it.
-* Only Elemental Archon and the Archon of Chayula have a source this model derives. The other kinds are declared (`Scenario.archon`).
+* Only Elemental Archon and the Archon of Chayula have a rate this model derives. Flame, ice and lightning have gain stats nobody holds; they
+  are declared (`Scenario.archon`).
 * `HeldBuffScore.not_modelled` lists the parts that are not read: ailment bonuses of the Archon buffs, Pinnacle of Power and the Unbound buff,
   the tornado of the Archon of Chayula, Culling Strike of Attrition, the skills Wind Dancer and Arctic Tomb trigger.
 * `buff_time_passed_+%_only_buff_category` is not read for Onslaught, flasks and other timed buffs: partial.

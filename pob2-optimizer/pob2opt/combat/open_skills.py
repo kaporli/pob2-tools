@@ -7,8 +7,8 @@ keeps the base refused, such as the ancestral boost of Strikes and the repeated 
 itself is listed in `Score.gaps`.
 
 A skill the default refuses is opened by group (`Open.reasons`): the client lists no cost, a shared cooldown group, a Talisman or Crossbow,
-Frenzy Charges, or a stat that only looks like a damage conversion. Such a skill must also pass `Open.settled`: what the client tables do
-not say of its hits and its use time keeps it refused.
+Frenzy Charges, or a stat that only looks like a damage conversion. With the snapshot every skill must pass `Open.settled`, also one the
+default takes: a condition for its use that nothing declares, or hits and a use time the client tables leave open, refuse it.
 """
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ from fractions import Fraction
 from ..catalog import implicits, no_damage, open_skills as catalog
 from ..catalog.damage_levels import _STAT
 from ..catalog.skill_conversions import AREA_STAT, STAT_MAP
+from .charges import MAXIMUM_NOTE
 
 SUFFIX = "+open"
 LUCKY = {"physical_damage_is_lucky": "physical"}  # its text covers all physical hit damage, not the weapon's alone
@@ -51,6 +52,21 @@ OWN_GROUP = 66  # the cooldown group of a skill that shares its cooldown with no
 FRENZY, FRENZY_COUNT = "SkillConsumesFrenzyChargesOnUse", "per Frenzy Charge"
 FREE_CHARGES = "charges={} are the caller's assumption; the primary hit is scored, what the charges add to it is not"
 NO_HIT = "display_statset_no_hit_damage"
+CONDITION = "HasUsageCondition"  # the client type of a skill that can be used only in a state (Glory, Combo, charges, ...)
+# Client types of a skill that name what a use needs. No input declares these, so the use is refused.
+NEEDS = {
+    "TargetsDestructibleCorpses": "it needs a corpse",
+    "RequiresReadiedStance": "it needs Ready Stance",
+    "ActiveBlock": "it hits only in answer to an enemy's hit",
+}
+TWO_WEAPONS = "DualWieldOnly"
+# What else the text of a skill says its hit needs. No type or stat of the client says it: others with the same ones hit without it.
+_CULL, _LATER = "it hits only an enemy that can be culled", "it hits only once the enemy took enough damage"
+STATES = {"LightningWarpPlayer": _CULL, "VileDisruptionPlayer": _CULL, "PowerSiphonPlayer": _CULL,
+          "SnapPlayer": "it hits only an enemy with an Ailment it consumes", "HexblastPlayer": "it hits only a cursed enemy",
+          "BladeVortexPlayer": "it needs Impales on enemies", "MagneticSalvoPlayer": "it needs arrows or bolts of other skills",
+          "AbyssalPactPlayer": "it needs a Minion", "BunkerbusterPlayer": "it needs a reviving Minion", "KnifeInTheDarkPlayer": "it needs a Shade",
+          "LivingBombPlayer": _LATER, "AbyssalLivingBomb": _LATER}
 REPEATS = re.compile(r"_hit_interval_ms$|_hit_frequency_ms$")
 # Stats of a stat set that leave its hits or its use time open: {stat, or its start with a trailing *: why}.
 OPEN_ENDS = {
@@ -78,8 +94,7 @@ CHOICES = {
     "skill_added_attack_time_by_distance_ms": "a leap is timed at its longest distance",
     "bear_skills_additional_base_attack_time_when_performing_from_default_stance": "the slower stance is taken",
     "bear_skills_additional_base_attack_time_when_performing_from_standing_stance": "the slower stance is taken",
-    "wyvern_devour_near_target_attack_speed_+%_final": "the slowest distance is taken",
-    "wyvern_devour_far_target_attack_speed_+%_final": "the slowest distance is taken"}
+    "skill_minimum_use_time_ms": "not applied when a totem uses the skill"}
 READ = frozenset(_STAT) | frozenset(STAT_MAP) | {AREA_STAT, no_damage.FLAG} | catalog.USE_STATS
 
 
@@ -191,12 +206,23 @@ class Open:
                                       ("cooldown group", cooldown_group != OWN_GROUP), ("frenzy", FRENZY in tags),
                                       ("conversion", bool(conversions))) if on]
 
-    def settled(self, skill, part, tags, charges, hand):
-        """Raise when the client data leaves the hits or the use time of an opened skill open."""
+    def needs(self, skill, level, tags, charges, hand):
+        """What a use of the skill needs that the request does not declare."""
+        why = [text for tag, text in NEEDS.items() if tag in tags] + ([STATES[skill]] if skill in STATES else [])
+        if CONDITION in tags and not (charges is not None and self.value(skill, "active_skill_requires_X_frenzy_charges", level)):
+            why.append("it can be used only in a state that is not declared (Glory, Combo or charges)")
+        if TWO_WEAPONS in tags and hand is None:
+            why.append("it needs two weapons (Build.hands)")
+        return why
+
+    def settled(self, skill, level, part, tags, charges, hand, opened=True):
+        """Raise when a use needs something that is not declared, or when the client data leaves its hits or its time open. opened: the
+        default refuses the skill. One the default takes keeps its rules for channels and for two weapons."""
         stats, primary = self.stats(skill, part), self.stats(skill, 1)
-        why = [text for key, text in OPEN_ENDS.items()
+        why = self.needs(skill, level, tags, charges, hand)
+        why += [text for key, text in OPEN_ENDS.items()
                if any(s.startswith(key[:-1]) if key.endswith("*") else s == key for s in stats | (primary if key.endswith("*") else frozenset()))]
-        if "Channel" in tags:
+        if opened and "Channel" in tags:
             why.append("a channelled skill: the hits and the time of one use are not traced")
         why += ["it hits again after an interval while it lasts" for s in stats if REPEATS.search(s)][:1]
         if part > 1:
@@ -207,10 +233,10 @@ class Open:
                 why.append(f"stat set {part} needs {need} Frenzy Charge(s) consumed")
         if "crossbow_ammo_skill_passively_reloads_incrementally" in self.stats(self.ammo.get(skill), 1):
             why.append("its ammunition comes back bolt by bolt")
-        if hand is not None:
+        if opened and hand is not None:
             why.append("its hits with two weapons are not traced")
         if why:
-            raise ValueError("opened skill is not settled: " + "; ".join(sorted(set(why))))
+            raise ValueError("skill is not settled: " + "; ".join(sorted(set(why))))
 
     def conversions(self, refused):
         """(still refused, unread rows) of the refused conversion stats of a skill."""
@@ -225,10 +251,6 @@ class Open:
         stance = [v(f"bear_skills_additional_base_attack_time_when_performing_from_{s}_stance") for s in ("default", "standing")]
         base = v("active_skill_base_attack_time_override") * 1000 or weapon_us
         return base + 1000 * (max(stance) + v("skill_added_attack_time_by_distance_ms"))
-
-    def slowest_pct(self, skill, level):
-        """The skill's attack speed at the distance where it is slowest, as a percent (0x1ec0b80)."""
-        return 100 + min(0, *(self.value(skill, f"wyvern_devour_{d}_target_attack_speed_+%_final", level) for d in ("near", "far")))
 
     def min_time_us(self, skill, level):
         """The shortest time of a use, after speed (0x2759d80)."""
@@ -249,7 +271,8 @@ class Open:
         need = self.value(skill, "active_skill_requires_X_frenzy_charges", level)
         if method.charges < need:
             raise ValueError(f"the skill needs {need} Frenzy Charge(s) to be used")
-        return FrenzyUse(method.method, "Frenzy", method.charges, 1, maxima["max_frenzy_charges"], FREE_CHARGES.format(method.charges))
+        most, note = maxima["max_frenzy_charges"], FREE_CHARGES.format(method.charges)
+        return FrenzyUse(method.method, "Frenzy", method.charges, 1, most, note + (f"; {MAXIMUM_NOTE}" if method.charges > most else ""))
 
     def gaps(self, skill, part):
         """The skill's own stats the hit does not read, for the scored stat set."""
@@ -261,14 +284,15 @@ class Open:
 
 def claims(census):
     """{stat: (status, reader, reason)} of `catalog.USE_STATS` from the "skills" of the recorded census: modeled when each skill that has the
-    stat scores. An ammunition skill counts by the shot it loads."""
+    stat scores. An ammunition skill counts by the shot it loads. A skill no player can get ("out") does not count."""
+    census = {e: row for e, row in census.items() if "out" not in row}
     def scores(row):
         parts = row["before"] if row["after"] == "as before" else row["after"]
         return any("scored" in p for p in parts.values())
 
     out = {}
     for stat in sorted({s for row in census.values() for s in row.get("use", ())}):
-        rows = [any(scores(census[e]) for e in row.get("loads", ())) or scores(row) for row in census.values() if stat in row.get("use", ())]
+        rows = [any(scores(census[e]) for e in row.get("loads", ()) if e in census) or scores(row) for row in census.values() if stat in row.get("use", ())]
         why = [f"scored for {sum(rows)} of {len(rows)} skills that have it"] if sum(rows) < len(rows) else []
         why += [CHOICES[stat]] if stat in CHOICES else []
         if any(rows):

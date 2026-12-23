@@ -188,7 +188,8 @@ WARCRY_FAMILY = "curses, marks and warcries"
 # also carries `Hit` for the damage its effect deals: the engine models the hit of a cast skill, not a standing effect.
 STANDING = (
     ("curses, marks and warcries", {"AppliesCurse", "Mark", "Warcry"}),
-    ("auras, buffs and reservation", {"Herald", "Aura", "HasReservation", "ReservesManually", "Persistent", "OngoingSkill"}),
+    ("projectiles, chain and fork", {"ReservesManually"}),  # crossbow ammunition: loaded, fired by the crossbow's shot (#391, #353)
+    ("auras, buffs and reservation", {"Herald", "Aura", "HasReservation", "Persistent", "OngoingSkill"}),
 )
 EFFECTS = (
     ("auras, buffs and reservation", {"Buff", "Guard", "Link", "AffectsPresence", "Orb"}),
@@ -387,11 +388,24 @@ def timing_claims():
     return modeled, partial, {**more_skill, **{s: (reader, why) for s in tm.DURATION_STATS}}, declared
 
 
-def movement_claims():
+def scored_skills():
+    """The effect ids of the skills the hit model scores in every part, by default or with the open skills snapshot, each with at least one
+    kind of weapon, from the committed census of refused skills (#391); None without one."""
+    path = Path(__file__).resolve().parents[1] / "docs/evidence/OPEN-SKILLS/census.json"
+    if not path.is_file():
+        return None
+    skills = json.loads(path.read_text(encoding="utf-8"))["skills"]
+    ways = {i: (s["before"], s["after"] if isinstance(s["after"], dict) else s["before"]) for i, s in skills.items()}
+    return {i for i, (a, b) in ways.items() if a and all("scored" in a[p] or "scored" in b[p] for p in a)}
+
+
+def movement_claims(skills=()):
     """({mod stat id: (status, reader, reason)}, {skill stat id: (reader, reason)}, {support stat id: (reader, reason)}, {stat id of a
-    travel skill, which may deal no damage: (reader, reason)}) of the opt-in movement score (`combat.movement`, `score_movement`, #370)."""
+    travel skill, which may deal no damage: (reader, reason)}, {effect id of a leap: {stat id: (reader, reason)}}) of the opt-in movement
+    score (`combat.movement`, `score_movement`, #370). skills: the skills of the collection."""
     from pob2opt.combat import movement
-    return movement.claims(), movement.skill_claims(), movement.support_claims(), movement.travel_claims()
+    moving = movement.moving_skills([(s["id"], s["stats"]) for s in skills], scored_skills())
+    return movement.claims(moving), movement.skill_claims(moving), movement.support_claims(), movement.travel_claims(), movement.leap_claims()
 
 
 def spirit_claims():
@@ -403,8 +417,8 @@ def spirit_claims():
 
 def aura_mod_claims():
     """({stat id: reader}, {stat id: (reader, reason)}) of the mod and passive stats the opt-in aura effects (`combat.aura_effects`,
-    ClientScorer auras=, #351) consume: the magnitude of aura rows and the effect of buffs on you (modeled); the Presence radius (partial:
-    it changes a score only through a presence-conditioned stat, a declared distance and the condition keywords snapshot)."""
+    ClientScorer auras=, #351) consume: the magnitude of aura rows and the effect of buffs on you (modeled); the Presence radius
+    (partial: some readers of the Presence do not follow it)."""
     from pob2opt.combat import aura_effects
     return aura_effects.claims(), aura_effects.partial_claims()
 
@@ -414,6 +428,13 @@ def held_buff_claims():
     of the opt-in held buffs (`combat.held_buffs`, `ClientScorer.score_held_buffs`, #351)."""
     from pob2opt.combat import held_buffs
     return held_buffs.skill_claims(), held_buffs.claims(), held_buffs.partial_claims(), held_buffs.support_claims()
+
+
+def archon_claims(data):
+    """({stat: (reader, reason)} modeled_declared, {stat: (reader, reason)} partial) of the stats of every Archon kind, from the gain stats
+    the mods, passives, skills and supports of the collection hold."""
+    from pob2opt.combat import held_buffs
+    return held_buffs.declared_claims({s for group in ("mods", "nodes", "skills", "supports") for e in data[group] for s in e["stats"]})
 
 
 def aura_skill_claims(routes):
@@ -819,7 +840,7 @@ def analyse(data, lex_version=2):
     claims_aura_mod, claims_aura_partial = aura_mod_claims()
     claims_spirit = {**claims_spirit, **claims_aura_mod}  # mods and passives: the aura effects' magnitude and effect on self
     claims_timing_mod, claims_timing_partial, claims_timing_skill, claims_timing_declared = timing_claims()
-    claims_movement, movement_skill, movement_support, movement_travel = movement_claims()
+    claims_movement, movement_skill, movement_support, movement_travel, movement_leap = movement_claims(data["skills"])
     claims_timing_skill = {**movement_skill, **claims_timing_skill}  # stats of hit skills that are read only in a case: partial
     claims_delivery_support = {**movement_support, **claims_delivery_support}
     claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_cw_input = curse_warcry_claims(data["skills"])
@@ -838,6 +859,8 @@ def analyse(data, lex_version=2):
     stun_modeled, stun_declared, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     held_skill, held_mod, held_partial, held_support = held_buff_claims()
+    held_declared, more = archon_claims(data)
+    held_partial = {**held_partial, **more}
     claims_trigger = trigger_claims()
     support_reader, claims_support = support_effect_claims(data.get("support_effects"), data["supports"], skill_kind_counts())
     from pob2opt.combat import ascendancy as ascendancy_rules
@@ -884,6 +907,8 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", held_mod[stat], "")
             elif stat in held_partial:
                 memo[stat] = ("partial", *held_partial[stat])
+            elif stat in held_declared:
+                memo[stat] = ("modeled_declared", *held_declared[stat])
             elif stat in claims_elemental:
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_elemental_partial:
@@ -1005,6 +1030,9 @@ def analyse(data, lex_version=2):
             elif s["id"] in dep["deployers"] and stat in dep["stats"]:
                 st, rd, why = dep["stats"][stat]
                 ufam = fam
+            elif stat in movement_leap.get(s["id"], {}) and stat not in claims_skill:
+                st, (rd, why) = "partial", movement_leap[s["id"]][stat]
+                ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit" and stat in claims_elemental_partial and stat not in claims_skill:
                 st, (rd, why) = "partial", claims_elemental_partial[stat]
                 ufam = family_of(stat, words.get(stat, ""))[0]
@@ -1292,7 +1320,7 @@ def analyse(data, lex_version=2):
                claims_ailment, claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_spirit, claims_aura_mod, claims_aura_partial, claims_charge, claims_charge_partial,
                claims_gem, *claims_gem_support.values(),
                claims_block, claims_block_partial, claims_block_skill, claims_open,
-               *claims_aura_skill.values(), *held_skill.values(), held_mod, held_partial, *held_support.values(),
+               *claims_aura_skill.values(), *held_skill.values(), held_mod, held_partial, held_declared, *held_support.values(),
                {s for t in (claims_itemprops, claims_sustain, claims_sustain_own) for s, v in t.items() if v[0] in stat_status.READ},
                *claims_wrath.values(), claims_dot_taken, claims_dot_taken_skill]
     stat_status.apply(units, claimed=set().union(*claimed))

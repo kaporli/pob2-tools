@@ -1,6 +1,6 @@
 # Refused skills and weapon bases (#391): evidence
 
-Spec: `docs/specs/open-skills.md`. First part (#410) on c1b84d25, second part on efd3a536, Steam build 27491293. From the repository root, `PYTHONPATH` = `pob2-optimizer` and `scripts`:
+Spec: `docs/specs/open-skills.md`. First part (#410) on c1b84d25, second part on efd3a536 and 0087fc16, Steam build 27491293. From the repository root, `PYTHONPATH` = `pob2-optimizer` and `scripts`:
 
 ```powershell
 python scripts/refused_skills.py --install $game --tools $tools --json docs/evidence/OPEN-SKILLS/census.json
@@ -14,13 +14,20 @@ weapon class the skill can use with the plainest base of the class. A skill coun
 
 | | Total | Default | #410 | Now |
 |---|---|---|---|---|
-| Skills (non-support gem effects) | 965 | 162 | 176 | 222 |
-| Stat sets that score | | 212 | 239 | 284 |
+| Skills a player can get (non-support gem effects) | 901 | 148 | 161 | 154 |
+| Stat sets that score | | 195 | 221 | 155 |
 | Weapon bases | 456 | 191 | 244 | 298 |
 | of which spears | 37 | 0 | 33 | 33 |
 | of which one-handed swords | 27 | 1 | 21 | 21 |
 | of which crossbows | 38 | 0 | 0 | 23 |
 | of which Talismans | 31 | 0 | 0 | 31 |
+
+64 of the 965 effects are left out: the client marks their gem unused or as a playtest gem, no uncut gem makes them and nothing grants them (rule of
+`gem_reach_facts.py`, #373; `out` in the census). BladeNova, KnifeFlip, FlameSlice, BearLandslide, SpearWindVortex and ViridisWrath are among them.
+
+The snapshot opens 49 skills and refuses 43 the default takes (`refused_only_when_opened`): it checks every skill for what its use needs and for hits the
+tables leave open. 90 stat sets that score by default do not score with it, most of them later sets. 4 of the 43 are basic attacks with two
+weapons, which score with `Build.hands`; the census wears one weapon.
 
 Ranked on this bare build: 191 bases by default, 267 now. Every base that is ranked by default stays ranked (`bases_no_longer_ranked` is empty). The 31
 bases that score without a rank have one unread implicit, and with no other modifier worn that one unit puts the coverage at 0. Among spears and swords:
@@ -34,8 +41,7 @@ bases that score without a rank have one unread implicit, and with no other modi
 
 4 spears stay refused because their implicit adds hits that are not read: 2 with the ancestral boost of Strikes, 2 with the repeated Final Strike.
 
-`before` already has the default refusal of stat sets that deal no damage. Without it five more sets scored (217) and one more skill (163,
-`NightmarePlayer`): see below. 60 skills are new with the opt-in, 46 of them in the second part (`newly_scored`).
+`before` already has the default refusal of stat sets that deal no damage, see below.
 
 ## Reasons, ranked by the skills they block
 
@@ -44,37 +50,45 @@ raises another: the special timing and "not settled" rows were behind the cost a
 
 | Reason | Default | With `open_skills` |
 |---|---|---|
-| no direct hit tag | 360 | 360 |
-| missing weapon or unsupported requirement | 205 | 154 |
-| missing payment components | 65 | 10 |
-| skill damage conversion refused | 47 | 36 |
-| the stat set deals no damage | 45 | 43 |
-| weapon base: no stats | 45 | 0 |
-| no resolved spell damage | 42 | 41 |
-| stat set part: no damage evidence | 26 | 19 |
-| stat set part: invalid damage stats | 10 | 10 |
-| unsupported cost type, unit or amount | 10 | 10 |
-| requires a manual gem without special timing or activation rules | 9 | 52 |
-| the skill consumes charges | 9 | 3 |
+| no direct hit tag | 340 | 340 |
+| missing weapon or unsupported requirement | 197 | 138 |
+| missing payment components | 51 | 0 |
+| skill damage conversion refused | 46 | 37 |
+| the stat set deals no damage | 45 | 50 |
+| weapon base: no stats | 40 | 0 |
+| no resolved spell damage | 39 | 36 |
+| stat set part: no damage evidence | 23 | 21 |
+| unsupported cost type, unit or amount | 10 | 7 |
+| requires a manual gem without special timing or activation rules | 9 | 51 |
+| stat set part: invalid damage stats | 9 | 9 |
+| the skill consumes charges | 8 | 3 |
 | weapon or skill needs additional damage rules | 5 | 4 |
-| channel duration is unresolved | 4 | 4 |
-| stat set part: no stat level | 4 | 4 |
 | unresolved spell multiplier | 4 | 4 |
+| stat set part: no stat level | 3 | 3 |
 | unresolved primary stat level | 3 | 3 |
 | unsupported cooldown profile | 3 | 0 |
-| stat set part ignores damage stats | 2 | 2 |
-| opened skill is not settled | 0 | 52 |
+| channel duration is unresolved | 2 | 2 |
+| stat set part ignores damage stats | 2 | 4 |
+| skill is not settled | 0 | 123 |
 | the client tables do not say which weapons this attack needs and hits with | 0 | 2 |
 | the stat set deals no hit damage | 0 | 5 |
 
-The 46 skills of the second part by the first reason that refused their scored stat set in #410: the weapon 25 (15 crossbow, 10 Talisman), charges 12, no
-cost 4, cooldown group 3, a stat that only looks like a conversion 2. `summary.after.skills` groups the skills by their first reason.
+The 40 skills of the second part by the first reason that refused them in #410: the weapon 23 (15 crossbow, 8 Talisman), charges 11, cooldown group 3, a
+stat that only looks like a conversion 2, no cost 1. Five skills of #410 are refused now: ElementalSundering and Spearfield (later sets only),
+PrimalStrikes (combo), SpearOfSolaris (Glory), SpearWindVortex (unused gem).
 
-The 154 without a weapon the hit takes: 87 have no weapon requirement in the client (most are triggered), the others need a shield, no weapon, a trap or two
-weapons, or are ammunition skills. An ammunition skill has no damage of its own: its shot carries the bolts.
+An ammunition skill has no damage of its own: its shot carries the bolts.
 
 Refused bases now: 87 an unknown implicit stat, 41 an unmodeled hit modifier, 22 a class the hit does not take (TrapTool), 4 a crit modifier, 2 a base
 without damage, 1 several damage conversions, 1 fishing rod (no skill can use it).
+
+## Default scores to correct with engine/hit-rounding
+
+The default is unchanged here. It gives a dps to:
+
+- HammerOfTheGods and HammerOfNgamahu, which need Glory for each use. So do RainOfSteel and the second set of Sandblast. TempestBell needs Combo.
+- The second sets of GasArrow and EtherealKnives, which the client shows without hit damage.
+- The other skills of `refused_only_when_opened`, such as those that need a corpse.
 
 ## Hand calculations
 
@@ -89,18 +103,17 @@ the same dps for each.
 | Disengage | cooldown group | the cooldown of 1500 ms, 1518 ms in server ticks | 14.913 |
 | Bear Maul | Talisman | weapon time | 41.108 |
 | Furious Slam | Talisman | + 400 ms from the slower stance | 16.802 |
-| Wyvern Devour | Talisman | + 500 ms, at 85% speed | 29.621 |
 | Basic crossbow attack | crossbow | 625 + 800 / 7 bolts = 739.286 ms | 43.702 |
 | Armour Piercing Bolts | crossbow | + 800 / 21 bolts | 43.865 |
 | Siege Cascade | crossbow | + 1143 ms (one bolt, 30% less reload speed) | 6.548 |
 | Spear Throw, no charge | Frenzy Charges | weapon time | 32.105 |
 | Spear Throw, second set, 1 charge | Frenzy Charges | weapon time | 59.600 |
-| Viridi's Wrath, 3 charges | Frenzy Charges | weapon time | 72.274 |
+| Wind Serpent's Fury, 1 charge | Frenzy Charges | 625 / 0.4 = 1562.5 ms | 28.130 |
 | Electrocuting Arrow | looks like a conversion | weapon time | 25.998 |
 
 ## Skills without a hit of their own
 
-360 have no Hit type. `needs` in `census.json` says what each needs, `layers` which opt-in model of main takes it, and what that model leaves unread.
+360 of the 965 have no Hit type (340 of those a player can get). `needs` in `census.json` says what each needs, `layers` which opt-in model of main takes it, and what that model leaves unread.
 Only `Build.buffs` is run; for the other models it says that the skill is in their snapshot. `Build.buffs` with 0 rows means the skill is accepted
 there and nothing of it reaches the score. No skill without a hit is closed here.
 
@@ -128,13 +141,13 @@ words.
 
 ## Always hits
 
-33 gem skill parts have `global_always_hit`. The default scores 13 of them, the opt-in 16 (`always_hit` in `census.json`). The block score reads
+33 gem skill parts have `global_always_hit`. The default scores 13 of them, the opt-in 8 (`always_hit` in `census.json`). The block score reads
 the stat for the scored skill, the triggered, minion and Dreamer's Wrath scores for their own hits. `score()` uses the accuracy. No gem effect has `base_skill_cannot_be_avoided_by_dodge_roll_or_evaded_or_blocked`.
 
 ## Open
 
-- 360 skills without a hit of their own, and the attacks without a weapon requirement.
+- 340 skills without a hit of their own, and the attacks without a weapon requirement.
 - Shields, unarmed attacks, traps, off-hand weapons.
-- Channelled skills, repeated hits, steps of a combo and later stat sets (52 skills with a "not settled" part).
+- Channelled skills, repeated hits, steps of a combo and later stat sets (123 skills with a "not settled" part).
 - Costs in Life, Ward and Rage, and spells without resolved damage.
 - 15 crossbow bases with an implicit that is not read.

@@ -23,7 +23,7 @@ from pob2opt.catalog.implicits import weapon_ranges  # noqa: E402
 from pob2opt.combat import modifiers  # noqa: E402
 from pob2opt.combat.damage_replay import DamageReplay  # noqa: E402
 from pob2opt.combat.charges import ChargeMethod  # noqa: E402
-from pob2opt.combat.open_skills import BASE_STATS, FRENZY, NOT_COUNTED, NOT_DAMAGE, UNSETTLED, Open, claims, reload_ms  # noqa: E402
+from pob2opt.combat.open_skills import BASE_STATS, FRENZY, NOT_COUNTED, NOT_DAMAGE, STATES, UNSETTLED, Open, claims, reload_ms  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
 
@@ -193,12 +193,11 @@ def test_a_minimum_use_time_holds_after_speed_and_a_leap_takes_its_longest_dista
         assert s.rate == F(1000, time) and s.average_hit == PLAIN.average_hit
 
 
-def test_a_bear_attack_takes_the_slower_stance_and_a_wyvern_attack_the_slowest_distance():
-    o = Open(snapshot(values=values(**{"bear_skills_additional_base_attack_time_when_performing_from_default_stance": 400,
-                                       "wyvern_devour_near_target_attack_speed_+%_final": -15, "wyvern_devour_far_target_attack_speed_+%_final": 20})))
-    assert o.base_time_us("fire", 1, 500_000) == 900_000 and o.slowest_pct("fire", 1) == 85
+def test_a_bear_attack_takes_the_slower_stance():
+    o = Open(snapshot(values=values(bear_skills_additional_base_attack_time_when_performing_from_default_stance=400)))
+    assert o.base_time_us("fire", 1, 500_000) == 900_000
     o = Open(snapshot(values=values(bear_skills_additional_base_attack_time_when_performing_from_standing_stance=-333)))
-    assert o.base_time_us("fire", 1, 500_000) == 500_000 and o.slowest_pct("fire", 1) == 100
+    assert o.base_time_us("fire", 1, 500_000) == 500_000
 
 
 def test_a_talisman_attack_hits_with_the_talisman_in_a_form_it_gives():
@@ -241,11 +240,11 @@ def test_more_bolts_and_more_attack_speed_never_lower_the_score():
 FRENZY_TYPES = ("ConsumesCharges", FRENZY)
 
 
-def charged(n, need=0, maxima=True, **kw):
-    s = opened(tags=FRENZY_TYPES, values=values(active_skill_requires_X_frenzy_charges=need), **kw)
+def charged(n, need=0, maxima=True, tags=(), counts=None, **kw):
+    s = opened(tags=(*FRENZY_TYPES, *tags), values=values(active_skill_requires_X_frenzy_charges=need), **kw)
     if maxima:
         s.replay._timed._charges = {"character_maxima": {"max_frenzy_charges": 3}, "effects": {}}
-    return s.score(build(items=(wear("Weapon 1", "bow1"),), charges=None if n is None else ChargeMethod("test", n)), bare())
+    return s.score(build(items=(wear("Weapon 1", "bow1"),), charges=None if n is None else ChargeMethod("test", n), counts=counts or {}), bare())
 
 
 def test_frenzy_charges_are_the_callers_and_never_free():
@@ -254,6 +253,32 @@ def test_frenzy_charges_are_the_callers_and_never_free():
     assert "snapshot" in charged(0, maxima=False).reasons[0]
     none, two = charged(0), charged(2, need=2)
     assert none.dps == two.dps == PLAIN.dps and two.charges["charge_type"] == "Frenzy" and two.charges["charges"] == 2
+
+
+def test_the_charges_of_a_frenzy_skill_count_under_their_own_wording():
+    assert charged(2, counts={"per Frenzy Charge": 2, "per Power Charge": 1}).status == "scored"
+    assert "count of Frenzy Charges differs" in charged(2, counts={"per Frenzy Charge": 1}).reasons[0]
+    asked = []
+    s = opened(tags=FRENZY_TYPES)
+    s.replay._timed._charges = {"character_maxima": {"max_frenzy_charges": 3}, "effects": {}}
+    run = s.replay.run
+    s.replay.run = lambda *a, **k: (asked.extend(dict(r.counts) for r in a[2]), run(*a, **k))[1]
+    assert s.score(build(items=(wear("Weapon 1", "bow1"),), charges=ChargeMethod("test", 2)), bare()).status == "scored"
+    assert asked and all(c == {"per Frenzy Charge": 2} for c in asked)
+
+
+def test_more_charges_than_the_client_base_maximum_are_taken_and_named():
+    assert "above the client base maximum" not in charged(3).charges["note"]
+    many = charged(30)
+    assert many.dps == PLAIN.dps and "above the client base maximum" in many.charges["note"]
+
+
+def test_a_use_condition_is_met_only_by_the_charges_the_client_asks_for():
+    condition = {"tags": ("HasUsageCondition",)}
+    assert charged(2, need=2, **condition).status == "scored"
+    for s in (charged(2, **condition), score(opened(**condition))):
+        assert "state that is not declared" in s.reasons[0]
+    assert score(off(opened(**condition))).dps == PLAIN.dps
 
 
 def test_a_conversion_stat_that_is_no_damage_is_skipped_and_an_uncounted_gain_is_an_unread_unit():
@@ -270,22 +295,39 @@ def test_a_conversion_stat_that_is_no_damage_is_skipped_and_an_uncounted_gain_is
     ({"tags": ("Channel",)}, "channelled"), ({"stats": ("x_hit_interval_ms",)}, "hits again"),
     ({"stats": ("action_attack_or_cast_time_uses_animation_length",)}, "animation"), ({"stats": ("active_skill_requires_X_glory",)}, "Glory"),
     ({"stats": ("statset_index_for_final_animation_combo_index",)}, "combo"), ({"stats": ("shield_charge_base_movement_speed",)}, "travels")])
-def test_an_opened_skill_whose_hits_or_time_are_open_stays_refused(kw, why):
+def test_a_skill_whose_hits_or_time_are_open_is_refused(kw, why):
     s = score(opened(group=52, **kw))
     assert s.status == "refused" and "not settled" in s.reasons[0] and why in s.reasons[0]
-    if "stats" in kw:  # a skill the default takes is not judged by these rules
-        assert score(opened(**kw)).status == "scored"
+    if "stats" in kw:  # also one the default takes, whose own weapon base is the only thing opened
+        for implicits in ((), ((DISPLAY,),)):
+            assert why in score(opened(implicits=implicits, **kw)).reasons[0]
+        assert score(off(opened(**kw))).dps == PLAIN.dps
+
+
+@pytest.mark.parametrize("tag, why", [("TargetsDestructibleCorpses", "corpse"), ("RequiresReadiedStance", "Ready Stance"), ("ActiveBlock", "answer to an enemy"),
+                                      ("DualWieldOnly", "two weapons")])
+def test_what_a_use_needs_and_no_input_declares_refuses_it(tag, why):
+    s = opened(tags=(tag,))
+    assert why in score(s).reasons[0] and score(off(s)).dps == PLAIN.dps
+
+
+def test_a_state_only_the_text_names_and_a_channel_of_the_default():
+    o = Open(snapshot())
+    for skill in STATES:
+        with pytest.raises(ValueError, match="not settled"):
+            o.settled(skill, 1, 1, frozenset(), None, None)
+    o.settled("fire", 1, 1, frozenset({"Channel"}), None, "Weapon 1", opened=False)  # the default has rules for both
 
 
 def test_a_later_stat_set_of_an_opened_skill_needs_to_be_known():
     o = Open(snapshot())
     with pytest.raises(ValueError, match="do not say when stat set 2 hits"):
-        o.settled("fire", 2, frozenset(), None, None)
+        o.settled("fire", 1, 2, frozenset(), None, None)
     with pytest.raises(ValueError, match="needs 1 Frenzy"):
-        o.settled("SpearThrowPlayer", 2, frozenset(), ChargeMethod("test", 0), None)
-    o.settled("SpearThrowPlayer", 2, frozenset(), ChargeMethod("test", 1), None)
+        o.settled("SpearThrowPlayer", 1, 2, frozenset(), ChargeMethod("test", 0), None)
+    o.settled("SpearThrowPlayer", 1, 2, frozenset(), ChargeMethod("test", 1), None)
     with pytest.raises(ValueError, match="two weapons"):
-        o.settled("fire", 1, frozenset(), None, "Weapon 1")
+        o.settled("fire", 1, 1, frozenset(), None, "Weapon 1")
 
 
 def test_a_stat_set_that_shows_no_hit_damage_is_refused_only_when_opened():
@@ -301,6 +343,8 @@ def test_the_claims_follow_from_the_census():
     assert got["base_number_of_crossbow_bolts"][0] == got["active_skill_reload_speed_+%_final"][0] == "modeled"
     assert got["skill_minimum_use_time_ms"][0] == "partial" and "1 of 2" in got["skill_minimum_use_time_ms"][2]
     assert "active_skill_base_attack_time_override" not in got
+    got = claims({"a": {**row, "use": ["base_number_of_crossbow_bolts"]}, "b": {**no, "use": ["base_number_of_crossbow_bolts"], "out": "unused"}})
+    assert got["base_number_of_crossbow_bolts"][0] == "modeled"
 
 
 def mod(mid, family, stat=None, granted=()):
@@ -368,7 +412,7 @@ def test_the_census_summary_follows_from_its_rows():
     assert json.loads(json.dumps(census.summary(data))) == data["summary"]
     for when in ("before", "after"):
         s = data["summary"][when]
-        assert s["skills_scored"] + sum(g["count"] for g in s["skills"].values()) == data["summary"]["total_skills"] == len(data["skills"])
+        assert s["skills_scored"] + sum(g["count"] for g in s["skills"].values()) == data["summary"]["total_skills"] == len(data["skills"]) - data["summary"]["left_out"]["skills"]
         assert s["bases_scored"] + sum(s["bases"].values()) == data["summary"]["total_bases"] == len(data["bases"])
     spears = [r for r in data["bases"].values() if r["class"] == "Spear"]
     assert spears and all(r["before"] != "scored" for r in spears)

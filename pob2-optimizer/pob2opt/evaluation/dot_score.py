@@ -20,6 +20,7 @@ from ..catalog.hit_supports import _matches
 from ..combat import dot_damage, dot_rules as rules, modifiers, support_families
 from ..combat.ailments import ROW_NAMES as AILMENT_ROW_NAMES, HitInput
 from ..domain.identity import content_hash
+from .standing_buffs_score import withering
 
 SCHEMA = "evaluation.dot_score/1"
 SUFFIX = "+dot-rules"
@@ -223,7 +224,10 @@ def score_dot(scorer, build, enemy, scenario):
     inp = skills[0][2]
     r = ails["rules"]
     try:
-        wither, wither_rows = rules.withered(ails, r, inp, hit, scenario)
+        aura, aura_read = withering(scorer, build, common)
+        wither, wither_rows = rules.withered(ails, r, inp, hit, scenario, aura)
+        if aura:
+            wither["aura"] = {"stacks": aura, "read": aura_read}
         taken = sum((Fraction(v) for _, v in scenario.dot_taken), Fraction(0)) + wither["percent"]
         res = {n: rules.ailment(n, snap["rules"], ails, inp, hit, scenario, enemy.enemy, scorer.rules, taken) for n in rules.AILMENTS}
         dots = [d for key, stats, i, _ in skills for d in rules.skill_dot(key, stats, i, enemy.enemy, scorer.rules, taken)]
