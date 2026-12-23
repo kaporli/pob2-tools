@@ -106,6 +106,8 @@ def pools(scorer, args, enemy):
     snaps = scorer.snapshots
     derived = scorer.gear.derived
     nodes = sorted(n["graph_id"] for n in snaps["passives"]["nodes"] if n["stats"])
+    if scorer.tree:  # a node off the tree is refused
+        nodes = [g for g in nodes if g in scorer.passives.tree.nodes]
     fields = getattr(args, "pool_fields", None)
     if fields:
         nodes = [g for g in nodes if fields["nodes"].get(g, {}).get("tree_node")]
@@ -197,7 +199,7 @@ def run(scorer, args):
            for i, s in ranking[:5]]
     return {
         "scorer_pins": dict(scorer.pins), "class": args.class_name, "level": args.level, "skill": args.skill,
-        "skill_level": args.skill_level, "pool": args.pool, "pool_filter": args.pool_filter, "round3": args.round3, "attribute_choice": args.attribute_choice, "enemy_states": [list(s) if isinstance(s, tuple) else s for s in enemy_states(args)], "seed": args.seed, "conditions": sorted(args.condition), "coverage_rule": scorer.coverage_rule, "threshold": str(scorer.threshold),
+        "skill_level": args.skill_level, "pool": args.pool, "pool_filter": args.pool_filter, "round3": args.round3 or bool(scorer.mode), "attribute_choice": args.attribute_choice, "enemy_states": [list(s) if isinstance(s, tuple) else s for s in enemy_states(args)], "seed": args.seed, "conditions": sorted(args.condition), "coverage_rule": scorer.coverage_rule, "threshold": str(scorer.threshold),
         "enemy": enemy.name, "weapon_bases_of_class_and_modeled": bases, "product_size": total, "enumerated": min(total, args.budget), "legal": legal,
         "scored": len(scored), "ranked": len(ranked),
         "coverage_min_median_max": ([str(c[0]), str(c[len(c) // 2]), str(c[-1])] if (c := sorted(
