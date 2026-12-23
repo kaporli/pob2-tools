@@ -78,10 +78,14 @@ def two_weapons(builds):
 
 
 def in_totem(scorer, build):
-    """The dps of the totem that uses the skill, None when it does not take the skill."""
+    """The dps of the totem that uses the skill, None when the client does not let it. Any other refusal is an error, so no case drops out unseen."""
     s = scorer.score_deployed(replace(build, skill=TOTEM, part=1, charges=None, hands=(), speed_pct=FASTER), ENEMY, TOTEM_USES,
                               deployables.Socketed(build.skill, build.skill_level))
-    return s.dps if s.status == "scored" and s.dps else None
+    if s.status == "scored" and s.dps:
+        return s.dps
+    if any("does not take" in r for r in s.reasons):
+        return None
+    raise ValueError(f"{build.skill} in {TOTEM}: {s.reasons}")
 
 
 def stat_names(tree):

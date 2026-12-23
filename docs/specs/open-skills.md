@@ -163,7 +163,8 @@ longer than the delay (4 s), so the delay counts once cooldown recovery passes 5
 - Two weapons (`Build.hands`): the use time is the mean of the two (**model choice**). Earthquake hits with both each time; a skill that alternates counts
   the mean hit of the two. Without the snapshot Earthquake still alternates and reads no 30% less. About 40 other skills have the same two stats and still
   alternate: not covered yet.
-- `score_deployed` adds the aftershocks of Earthquake in a totem (`deployed["blast"]`), the only such skill a totem can use. The slam and the
+- `score_deployed` adds the aftershocks of Earthquake in a totem (`deployed["blast"]`). For another skill that leaves a blast it keeps the
+  use's own hit and names the gap. The slam and the
   aftershock do not ask who acts (0x1f07830, 0x1f08060). Whose limit counts was not found, so all totems of the character share one (**model choice**, the
   lower reading). A totem does not wait: `limit / (delay + time between two uses)` blasts a second, a lower bound that more speed never lowers.
 

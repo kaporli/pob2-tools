@@ -13,6 +13,7 @@ from ..combat import blasts, deployables
 from . import combo_score
 
 REPEATS = "not covered yet: whether a repeated hit leaves a blast of its own; the use counts one"
+IN_TOTEM = "not covered yet: the blast when a totem uses the skill; a use counts its own hit"
 IMPACT = "not covered yet: a hit of the projectile as it lands, none was found; the use counts its explosion alone"
 
 
@@ -133,10 +134,9 @@ def score(scorer, build, enemy, blast, probe=None):
 
 
 def in_totem(scorer, build):
-    """(the build of the use's own hit, its `Blast` or None) of a skill a totem uses. Earthquake is the only skill with a blast that a totem can use:
-    the others are of a type no totem takes, or need a weapon their totem does not."""
+    """(the build of the use's own hit, its `Blast` or None) of a skill a totem uses."""
     blast = None if getattr(scorer, "open_skills", None) is None else blast_of(scorer, build, True)
-    if blast is None or not blast.keeps_old or build.part not in (1, blast.part):
+    if blast is None or blast.part == 1 or build.part not in (1, blast.part):
         return build, None
     return replace(build, part=1), blast
 
@@ -144,8 +144,10 @@ def in_totem(scorer, build):
 def deployed(scorer, build, enemy, blast, rate, totems):
     """What the blasts add when totems use the skill: ("blast" of the report, damage per second of one totem, their `Score` or None). build, blast: of
     `in_totem`. rate: the uses per second of one totem. A totem does not wait. The totems share the character's limit (**model choice**, the lower
-    reading: whose list the blasts of a totem are on was not found)."""
+    reading: whose list the blasts of a totem are on was not found). Only the blast of Earthquake is scored; for another skill the report names the gap."""
     shown = {"part": blast.part, "fuse_ms": blast.fuse_ms, "limit": blast.most, "read": [list(r) for r in blast.read]}
+    if not blast.keeps_old:
+        return {**shown, "open": IMPACT if build.skill in blasts.ONE_HIT else IN_TOTEM}, Fraction(0), None
     after, many = scorer._score_one(replace(build, part=blast.part), enemy, step=True), max(totems, Fraction(1))
     if after.status != "scored":
         return {**shown, "blasts_per_second": Fraction(0), "open": "not covered yet: " + "; ".join(after.reasons)}, Fraction(0), None

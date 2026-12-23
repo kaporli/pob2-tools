@@ -240,7 +240,11 @@ def test_the_blasts_of_a_totem_share_one_limit(monkeypatch):
     assert shown["blasts_per_second"] == F(4) / (4 + F(1, 6)) / 3 and more == two * shown["blasts_per_second"]
     assert blast_score.deployed(s, own, bare(), blast, F(2), F(1, 2))[0]["blasts_per_second"] == F(4) / F(9, 2)  # while it stands it is one totem
     assert blast_score.in_totem(off(s), build(items=ITEMS))[1] is None
-    assert blast_score.in_totem(blasting(monkeypatch, keeps=False, tags=("UsedByTotem",)), build(items=ITEMS))[1] is None
+    other = blasting(monkeypatch, keeps=False, tags=("UsedByTotem",))
+    shown, more, after = blast_score.deployed(other, *blast_score.in_totem(other, build(items=ITEMS))[:1], bare(), Blast(2, 4000, 4, False), F(2), F(1))
+    assert (shown["open"], more, after) == (blast_score.IN_TOTEM, 0, None) and blast_score.in_totem(other, build(items=ITEMS))[1] is not None
+    bomb = blasting(monkeypatch, part=1, parts=(), tags=("UsedByTotem",))
+    assert blast_score.in_totem(bomb, build(items=ITEMS))[1] is None
 
 
 @pytest.mark.parametrize("use, fuse, most", [(F(1, 2), 4000, 4), (F(3, 5), 4000, 2), (F(7, 10), 2500, 1), (F(1, 3), 1500, 3), (F(2), 4000, 4)])
