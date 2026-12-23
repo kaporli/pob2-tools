@@ -60,7 +60,7 @@ def test_the_snapshot_holds_the_client_values():
 def test_a_popup_that_drops_a_rule_refuses_the_snapshot():
     popups = dict(catalog.POPUPS)
     actions = {k: {"effect": "x", "action_ms": 1} for k in catalog.ACTIONS}
-    args = dict(stat_ids=[*model.STATS, *catalog.ACTION_STATS, *catalog.SKILL_LISTS], offhand={"a": "Buckler", "b": "Targe"}, actions=actions,
+    args = dict(stat_ids=[*model.STATS, *catalog.ACTION_STATS, *catalog.SKILL_LISTS, *catalog.GRANTS], offhand={"a": "Buckler", "b": "Targe"}, actions=actions,
                 skills={s: [] for s in catalog.SKILL_LISTS}, csd_text="")
     assert catalog.build(SNAP["constants"], popups, **args)["schema"] == catalog.SCHEMA
     with pytest.raises(ValueError, match="Ward"):
@@ -241,8 +241,9 @@ def test_the_share_of_time_parried():
     assert model.active_plan(9, 1.0, 0.75, 50, 2.0, 1.0, 3.0, False) == model.active_plan(9, 1.0, 0.75, 0, 2.0, 1.0, 3.0, False)
 
 
-def test_the_number_of_parries_is_the_best_of_all():
+def test_the_number_of_parries_is_the_best_of_all(monkeypatch):
     """Against every n one by one. A bar that one Parry fills, a bar that never empties and a long debuff are among the cases."""
+    from pob2opt.evaluation import block_score
     sc = scorer()
     seen = set()
     for stats in ((), (("stun_threshold_+", 50),), (("parried_magnitude_+%", 300),), (("parry_skill_effect_duration_+%", 300),),
@@ -258,6 +259,10 @@ def test_the_number_of_parries_is_the_best_of_all():
 
     def plan(n):
         return {"every": n, "multiplier": (1 + 3.1 / n) * (1 - 3 / n), "downtime": 3 / n}
+    monkeypatch.setattr(block_score, "own_hit", lambda *a: 2.0 * float(score(base=BUCKLER, sc=sc).community.dps))   # the block's own hit: 2 s of dps
+    for stats in ((), (("stun_threshold_+", 100),), (("parry_applies_spell_damage_debuff_instead", 1), ("stun_threshold_+", 400))):
+        every = [(float(score(*stats, base=BUCKLER, sc=sc, active_every=n, active_level=1).dps), n) for n in (0, *range(2, 60), 120, 400)]
+        assert float(score(*stats, base=BUCKLER, sc=sc, active_level=1).dps) == pytest.approx(max(every)[0]), stats
     assert model.best_every(plan, 1.0, 3.1, 2.0, 0.5, 20.0)["every"] == max(range(20, 2000), key=lambda n: plan(n)["multiplier"])
     assert model.best_every(lambda n: {**plan(n), "multiplier": (1 + 2.9 / n) * (1 - 3 / n)}, 1.0, 2.9, 2.0, 0.5, 20.0) is None
 
@@ -268,6 +273,160 @@ def test_ward_stands_behind_life():
     assert model.ward_as_life(ward, 200, 1) == 100               # one hit takes it all
     assert model.ward_as_life(ward, 10, 1) == pytest.approx(10 * 95 / 5)  # 5 back between hits
     assert model.ward_as_life(ward, 4, 1) == math.inf
+
+
+def test_the_stats_that_change_the_ward_pool():
+    from pob2opt.combat import ward
+    def pool(*pairs, source="declared", **kw):
+        return ward.pool([("declared", "base_maximum_ward", 200), *rows(*pairs, source=source)], (), None, 1000, KW, **kw)
+    own = {"Body Armour": {"Armour": 304, "Evasion": 108, "EnergyShield": 59}}
+    assert pool()["maximum"] == 200 and pool()["regen_per_s"] == pytest.approx(10)
+    assert pool(("ward_+_per_armour_and_evasion_rating_on_body_armour", 1), item_defences=own)["maximum"] == 200 + 412 // 5
+    assert pool(("ward_+_per_maximum_energy_shield_on_body_armour", 2), item_defences=own)["maximum"] == 200 + 11 * 2
+    assert pool(("ward_rune_maximum_ward_+%_final", 10), ("maximum_ward_+%", 50))["maximum"] == 330
+    # the flat part is inside the increases (0x2657f80), and doubling is a more multiplier
+    assert pool(("base_ward_regeneration_per_minute", 300), ("ward_regeneration_rate_+%", 20))["regen_per_s"] == pytest.approx((10 + 5) * 1.2)
+    assert pool(("ward_regeneration_rate_is_doubled", 1), ("ward_regeneration_rate_+%", 20))["regen_per_s"] == pytest.approx(24)
+    assert pool(("ward_regeneration_rate_+%_if_have_crit_recently", 40), crit_recently=0.5)["regen_per_s"] == pytest.approx(12)
+    sprint = ("ward_regeneration_rate_+%_while_sprinting", 40)
+    assert pool(sprint)["regen_per_s"] == pytest.approx(10) and pool(sprint, sprinting=True)["regen_per_s"] == pytest.approx(14)
+    got = ward.pool(rows(("local_hand_wraps_ward_per_2_levels", 3), source="item:Gloves:m"), ({"slot": "Gloves", "base_id": "g"},), None, 0, KW, level=81)
+    assert got["maximum"] == 3 * 81 // 2
+    cost = pool(("base_ward_cost_efficiency_+%", 25), cost={"flat": 10, "percent": 5}, uses_per_s=2.0)
+    assert cost["cost_per_use"] == pytest.approx(16) and cost["spend_per_s"] == pytest.approx(32)
+
+
+def test_ward_recovered_on_block_works_as_regeneration():
+    ward = {"maximum": 100, "regen_per_s": 5.0, "spend_per_s": 0, "on_block": 4}
+    assert model.ward_as_life(ward, 10, 1, 0.5) == pytest.approx(10 * (100 - 7) / (10 - 7))
+    assert model.ward_as_life(ward, 9, 1, 1.0) == math.inf and model.ward_as_life(ward, 10, 1) == pytest.approx(10 * 95 / 5)
+
+
+def test_a_weapon_can_grant_its_own_parry():
+    classes = {"d": "Dagger", "s2": "Two Hand Sword", "q": "Warstaff", "s1": "One Hand Sword"}
+    def action(*pairs, main=None, off=None, skill=None):
+        items = [{"slot": s, "base_id": b} for s, b in (("Weapon 1", main), ("Weapon 2", off)) if b]
+        return model.worn(SNAP, items, classes, [(f"item:{slot}:implicit", st, 1) for slot, st in pairs], skill)["action"]
+    dagger, sword = "local_grants_skill_parry_dagger_if_offhand", "local_grants_skill_parry_two_handed_sword"
+    assert action(("Weapon 2", dagger), main="s1", off="d") == "parry_dagger" and action(("Weapon 1", dagger), main="d", off="d") is None
+    assert action(("Weapon 1", sword), main="s2") == "parry_two_hand" and action(main="s2") is None
+    assert action(main="s1", off="s1") == "parry_swords" and action(main="q", skill="redirection") == "redirection"
+    with pytest.raises(ValueError, match="Quarterstaff"):
+        action(main="s2", skill="redirection")
+    more = model.debuff(SNAP, read(), action=SNAP["actions"]["redirection"])[0]
+    assert more == 75 and model.debuff(SNAP, read(), action=SNAP["actions"]["parry"])[0] == 50
+
+
+def test_the_shield_adds_the_damage_of_its_own_rating():
+    assert SNAP["actions"]["parry"]["shield_damage"] == ["armour_evasion", 3, 4] and SNAP["actions"]["raise"]["shield_damage"] == ["armour", 3, 4]
+    assert "shield_damage" not in SNAP["actions"]["parry_swords"]
+
+
+def test_the_own_hit_of_a_parry_enters_the_cadence(monkeypatch):
+    from pob2opt.evaluation import block_score
+    sc = scorer()
+    # the synthetic catalog holds one skill: it stands for the Parry skill, at its multiplier of 100 percent
+    sc.block = {**SNAP, "actions": {**SNAP["actions"], "parry": {**SNAP["actions"]["parry"], "effect": "fire"}}}
+    sc.replay._tags = {**sc.replay._tags, "fire": sc.replay.skill_tags("fire") | {"ActiveBlock"}}
+    own = {"Weapon 2": {"Armour": 103, "Evasion": 252, "EnergyShield": 0}}
+    act = sc.block["actions"]["parry"]
+    plain = block_score.own_hit(sc, held(BUCKLER), profile(), act, 1, own, [])
+    half = block_score.own_hit(sc, held(BUCKLER), profile(), {**act, "shield_damage": ["armour", 3, 4]}, 1, own, [])
+    more = block_score.own_hit(sc, held(BUCKLER), profile(), act, 1, own, rows((model.PARRY_DAMAGE, 50)))
+    assert 0 < half < plain < more and block_score.own_hit(sc, held(BUCKLER), profile(), act, 1, {}, []) == 0
+    # A hit worth 5 s of the skill: with the debuff turned to spells (no help for an attack) the parries pay by it alone.
+    calm = (("base_cannot_be_stunned", 1), ("stun_threshold_+", 10 ** 6), ("parry_applies_spell_damage_debuff_instead", 1))
+    dps = float(score(*calm, base=BUCKLER).community.dps)
+    assert "every" not in score(*calm, base=BUCKLER, active_level=1).active
+    monkeypatch.setattr(block_score, "own_hit", lambda *a: 5 * dps)
+    got = score(*calm, base=BUCKLER, active_level=1)
+    # every second hit; the 1.4 s between two parries is less than the 2 s before the Stun bar empties, so it fills in the end
+    best = (0.7 * 2 - 0.75 + 5) / (0.7 * 2) * (1 - got.active["downtime"])
+    assert got.active["every"] == 2 and 0 < got.active["downtime"] < 0.01
+    assert got.active["multiplier"] == pytest.approx(best) and float(got.dps) == pytest.approx(dps * best, rel=1e-6)
+    assert got.active["own_damage"] == pytest.approx(5 * dps)
+    monkeypatch.setattr(block_score, "own_hit", lambda *a: sc.replay.unweighted_hit(None))  # raises, as for a skill the catalog lacks
+    unknown = score(base=BUCKLER, active_level=5)
+    assert unknown.status == "scored" and "not scored" in unknown.active["own_note"]
+    assert "own_note" not in score(base=BUCKLER).active and "own_note" not in score(base=BUCKLER, active_level=5, hit_kind="projectile").active
+
+
+def test_a_stunned_player_does_not_block():
+    import random
+    assert model.hits_while_stunned(0.5, 0.6, 1.0) == 0 and model.hits_while_stunned(0.5, 1.0, 1.0) == 0  # over before the next hit
+    assert model.hits_while_stunned(0.5, 1.2, 1.0) == pytest.approx(0.5)
+    assert model.hits_while_stunned(0.3, 1.0, 2.5) == pytest.approx(1 - 0.7 ** 2)
+    rng, until, met, n = random.Random(3), 0.0, 0, 100_000
+    for k in range(n):
+        met += until > k / 2.5 + 1e-9
+        if rng.random() < 0.3:
+            until = k / 2.5 + 1.0
+    assert met / n == pytest.approx(1 - 0.7 ** 2, abs=0.01)
+    half = ("additional_block_%", 50)
+    free, frozen = score(half), score(half, frozen_share=0.4)
+    assert frozen.defence["passive_block"] == pytest.approx(0.6 * free.defence["passive_block"])
+    assert score(half, ("base_cannot_be_stunned", 1)).defence["hits_while_stunned"] == 0
+    with pytest.raises(ValueError):
+        model.Scenario(frozen_share=1.5)
+
+
+def test_dodge_rolls_avoid_hits_and_cost_time():
+    roll = {"lock_end_ms": 350, "animation_ms": 600}
+    def dodge(*pairs, kind="strike", every=4):
+        return model.dodge(rows(*pairs), kind, every, 2.0, roll)       # a roll every 2 s
+    got = dodge()
+    assert (got["share"], got["kept"]) == (0.25, 0) and got["multiplier"] == pytest.approx(1 - 0.35 / 2)
+    assert dodge((model.ROLL_SPEED, 44))["cost_s"] == pytest.approx(0.35 / 1.2)
+    assert dodge(kind="spell")["kept"] == 1 and dodge((model.DODGE_ALL, 1), kind="spell")["kept"] == 0
+    held = dodge((model.BULWARK, 1), (model.DODGE_ALL, 1))
+    assert held["kept"] == pytest.approx(0.7) and held["used"] == {model.BULWARK}
+    assert dodge((model.ROLL_SLOWS, 2))["multiplier"] == pytest.approx((1 - 0.35 / 2) * (1 - 0.02 * 10))
+    with pytest.raises(ValueError):
+        dodge(every=1, kind="strike", *[(model.ROLL_SPEED, -60)])
+    sc = scorer()
+    assert score(sc=sc, roll_every=3).status == "refused"
+    sc.movement = {"dodge_roll": roll}
+    plain, rolled = score(sc=sc), score(sc=sc, roll_every=3)
+    assert rolled.dps < plain.dps and rolled.survival["total_hits"] == pytest.approx(1.5 * plain.survival["total_hits"], rel=0.02)
+    fast = scorer()
+    fast.movement = {"dodge_roll": roll, "armour_permyriad": {}}
+    quick = score(("base_movement_velocity_+%", 44), sc=fast, roll_every=3).defence["dodge_roll"]["cost_s"]
+    assert quick == pytest.approx(0.35 / 1.2) and rolled.defence["dodge_roll"]["cost_s"] == pytest.approx(0.35)
+    assert score(sc=sc, roll_every=3, hit_kind="spell").survival == score(sc=sc, hit_kind="spell").survival
+
+
+def test_the_damage_a_block_chance_gives():
+    low, high = model.WEAPON_ADDED
+    assert model.damage_of_block(rows((low, 1), (high, 2)), 25, True, False) == ({"min": 25, "max": 50}, {low, high})
+    assert model.damage_of_block(rows((low, 1), (high, 2)), 25, False, True) == ({"min": 0, "max": 0}, set())
+    assert model.damage_of_block(rows((low, 1), (high, 2), source="item:Weapon 2:m"), 25, True, False) == ({"min": 0, "max": 0}, set())
+    half, pair = ("additional_block_%", 50), ((low, 1), (high, 2))
+    plain, fed = score(half), score(half, *pair)
+    row = [{"source": "x", "stat": "x", "name": n, "kind": "BASE", "value": v, "damage_types": None, "tags_required": ("Attack",), "keywords_required": (),
+            "requires": ()} for n, v in (("PhysicalMin", 50), ("PhysicalMax", 100))]
+    by_hand = scorer().score(replace(build(), extra_rows=tuple(row)), profile()).dps
+    assert float(plain.dps) == pytest.approx(float(plain.community.dps)) and float(fed.dps) == pytest.approx(float(by_hand)) and fed.dps > 2 * plain.dps
+    assert score(half, *pair, hit_kind="spell").dps == fed.dps     # the chance counts, not the hits blocked
+    staff = score(half, (model.STAFF_ADDED[0], 1), (model.STAFF_ADDED[1], 2))
+    assert staff.dps == plain.dps and staff.skipped                # a bow skill
+
+
+def test_block_per_item_armour():
+    stat = ("block_chance_+X%_per_100_base_armour_on_armours", 2)
+    assert read(stat, item_armour=399)["inc"] == 6 and read(stat, item_armour=99).skipped
+    # the conditions count the same chance: 20 x (1 + 6 / 100) rounds to 21
+    assert cs.ClientScorer._block(build(), rows(("additional_block_%", 20), stat), KW, None, 399)[0] == 21 == model.counted(
+        rows(("additional_block_%", 20), stat), None, KW["block_max_base"], None, 399)[0]
+    sc = scorer()
+    one = sc._score_one
+
+    def armoured(b, e, probe=None, **kw):
+        out = one(b, e, probe, **kw)
+        if probe is not None:
+            probe["items"] = {"Body Armour": {"Armour": 1000, "Evasion": 0, "EnergyShield": 0}}
+        return out
+    sc._score_one = armoured
+    assert score(("additional_block_%", 20), stat, sc=sc).defence["block"]["chance"] == 24
 
 
 # ---- the score ---------------------------------------------------------------------------------------------------------------------
@@ -324,6 +483,10 @@ def test_gains_on_block_ward_and_deflection_reach_the_survival():
     warded = score(("base_maximum_ward", 200))
     assert warded.ward["maximum"] == 200 and warded.survival["total_hits"] > plain.survival["total_hits"]
     assert ("declared", "base_maximum_ward", 200) in warded.consumed
+    back = ("recover_X_ward_on_block", 5)
+    big = ("base_maximum_ward", 5000)  # a pool of more than one hit: what a block gives back counts between the hits
+    assert score(big, ("additional_block_%", 50), back).survival["total_hits"] > score(big, ("additional_block_%", 50)).survival["total_hits"]
+    assert ("declared", *back) not in score(("base_maximum_ward", 200), back).consumed
     off = score(("base_maximum_ward", 200), ("damage_cannot_be_taken_from_ward", 1))
     assert off.ward is None and off.survival == plain.survival
     flat = ("additional_deflection_rating", 5000)
@@ -429,9 +592,54 @@ def test_refusals_and_the_declared_kind():
 
 
 def test_the_claims_are_the_stats_the_model_reads():
-    modeled, partial = model.claims(), model.partial_claims()
-    assert not set(modeled) & set(partial) and set(partial) <= set(model.VOCAB)
-    assert "block_chance_+%" in modeled and "block_chance_+%_while_surrounded" in partial
+    got = model.claims()
+    assert {v[0] for v in got.values()} == {"modeled", "modeled_declared", "partial"} and all(why for status, _, why in got.values() if status != "modeled")
+    by = {s: v[0] for s, v in got.items()}
+    assert by["block_chance_+%"] == by["additional_block_%_while_not_cursed"] == by["recover_X_ward_on_block"] == "modeled"
+    # what the player does or holds is declared: a Parry, a dodge roll, sprinting, the level of the Parry gem
+    for s in ("parried_magnitude_+%", "block_chance_+%_if_blocked_with_active_block_recently", model.BULWARK, model.PARRY_DAMAGE,
+              "block_chance_+%_while_sprinting", "ward_regeneration_rate_+%_while_sprinting", "local_grants_skill_parry_two_handed_sword"):
+        assert by[s] == "modeled_declared", s
+    assert by["mana_gained_on_block"] == by["base_ward_cost_efficiency_+%"] == by[model.STAFF_ADDED[0]] == "partial"
+
+
+ELSEWHERE = {  # read from what the synthetic build does not have; the test that covers each
+    "ward_+_per_armour_and_evasion_rating_on_body_armour", "ward_+_per_maximum_energy_shield_on_body_armour", "local_hand_wraps_ward_per_2_levels",
+    "local_ward", "local_ward_+%",                                                         # test_the_stats_that_change_the_ward_pool, test_ward
+    "block_chance_+X%_per_100_base_armour_on_armours",                                     # test_block_per_item_armour
+    "local_grants_skill_parry_dagger_if_offhand", "local_grants_skill_parry_two_handed_sword",  # test_a_weapon_can_grant_its_own_parry
+    model.PARRY_DAMAGE, model.PARRY_COLD,                                                  # test_the_own_hit_of_a_parry_enters_the_cadence
+    "block_while_dual_wielding_%", "block_while_dual_wielding_claws_%", "additional_staff_block_%", "additional_block_chance_%_while_holding_focus"}  # NEEDS
+
+
+@pytest.mark.parametrize("stat", [s for s, v in sorted(model.claims().items()) if v[0] != "partial" and s not in ELSEWHERE])
+def test_every_claimed_stat_changes_the_score(stat):
+    """In at least one of the fights below, with everything else the same: a claim whose rule is taken out fails."""
+    sc = scorer()
+    sc.movement = {"dodge_roll": {"lock_end_ms": 350, "animation_ms": 600}, "armour_permyriad": {}}
+    base = (("additional_block_%", 5), ("life_gained_on_block", 3), ("additional_deflection_rating", 60), ("base_maximum_ward", 300), (model.WEAPON_ADDED[1], 40))
+    around = dict(conditions=model.CONDITIONS, charges=(("endurance", 2), ("frenzy", 2), ("power", 2)), current_mana_pct=50, missing_energy_shield=400)
+    fights = [(BUCKLER, dict(active_every=0)), (TOWER, dict(active_every=0)), *((BUCKLER, dict(active_every=n)) for n in (None, 2, 4, 6)),
+              (BUCKLER, dict(active_every=0, hit_kind="projectile")), (None, dict(roll_every=5)), (None, dict(roll_every=5, hit_kind="spell"))]
+    more = (("base_cannot_be_stunned", 1), ("additional_block_%", 60), ("base_maximum_ward", 9000), ("stun_threshold_+", 300))
+    pools = tuple({"source": "x", "stat": "x", "name": n, "kind": "BASE", "value": v, "damage_types": None, "tags_required": (), "keywords_required": (),
+                   "requires": ()} for n, v in (("Armour", 200), ("Evasion", 200), ("EnergyShield", 300)))
+    value = {"block_chance_from_equipped_shield_is_%": 5, "maximum_block_chance_override": 20, "parry_duration_ms_+": 1000, "local_no_block_chance": 1,
+             **dict.fromkeys((model.DODGE_ALL, model.BULWARK, model.ROLL_SLOWS, model.WARD_OFF, "base_block_chance_luck", "base_deflect_chance_luck",
+                              "cannot_block", "parry_applies_spell_damage_debuff_instead"), 1)}.get(stat, 30)
+    row = ("item:Weapon 2:m" if stat.startswith("local_") or stat.endswith("in_off_hand") else "declared", stat, value)
+
+    def got(worn, kw, *stats):
+        b = replace(held(worn) if worn else build(), extra_defence_rows=pools, spirit_inputs=(("tribute", 100),))
+        out = sc.score_block(b, profile(), model.Scenario(**{"hit_kind": "strike", **around, **kw, "stats": tuple(stats)}))
+        assert out.status == "scored", out.reasons
+        return out.dps, out.survival
+    for worn, kw in fights:
+        for extra in (None, *more):
+            stats = rows(*base, *(() if extra is None else (extra,)))
+            if got(worn, kw, *stats) != got(worn, kw, *stats, row):
+                return
+    raise AssertionError(stat)
 
 
 def test_the_stats_of_worn_items_and_their_units_are_read():
@@ -493,13 +701,16 @@ SWEEP = {"additional_block_%": 100, "block_chance_+%": 300, "additional_maximum_
          "base_maximum_ward": 1000, "maximum_ward_+%": 300, "ward_regeneration_rate_+%": 300, "life_gained_on_block": 100,
          "recover_%_of_maximum_life_on_block": 20, "energy_shield_gained_on_block": 100, "base_block_chance_luck": 1,
          "max_chance_to_block_attacks_if_not_blocked_recently": 1, "additional_maximum_block_%_if_blocked_with_active_block_recently": 50,
-         "parry_heavy_stun_poise_decay_rate_+%_if_youve_successfully_parried_recently": 200}
+         "parry_heavy_stun_poise_decay_rate_+%_if_youve_successfully_parried_recently": 200,
+         "recover_X_ward_on_block": 200, "ward_rune_maximum_ward_+%_final": 100, "ward_regeneration_rate_is_doubled": 1,
+         "ward_regeneration_rate_+%_if_have_crit_recently": 200,
+         "main_hand_attacks_with_this_weapon_maximum_added_physical_damage_per_1%_block_chance": 5}
 
 
 @pytest.mark.parametrize("every", [None, 0, 3])
 def test_more_of_a_helpful_stat_never_lowers_the_score(every):
     """dps never falls. The hits survived fall only where another number of Parries gives more dps, never at the number used before."""
-    sc, base = scorer(), (("additional_block_%", 30), ("base_deflection_rating_%_of_evasion_rating", 30), ("base_maximum_ward", 100))
+    sc, base = scorer(), (("additional_block_%", 30), ("base_deflection_rating_%_of_evasion_rating", 30), ("base_maximum_ward", 3000))
     for stat, top in SWEEP.items():
         before = None
         for v in sorted({top * k // 10 for k in range(11)}):

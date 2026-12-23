@@ -27,8 +27,17 @@ SHIELDS = OFF_HAND[:4]
 PARRY_SHIELDS = ("Buckler", "Targe")  # KeywordPopups ParryingShield
 SWORD = "One Hand Sword"
 # The active block skill of the worn items. The client states the item link in the popups only (Shield, Parry, TowerShield, CrestShield).
-ACTIONS = {"parry": "ParryPlayer", "parry_swords": "ParrySwordPlayer", "raise": "ShieldBlockPlayer"}
+# "redirection" is a Quarterstaff skill gem, "parry_dagger" and "parry_two_hand" come from a stat of the worn weapon (GRANTS).
+ACTIONS = {"parry": "ParryPlayer", "parry_swords": "ParrySwordPlayer", "raise": "ShieldBlockPlayer", "parry_dagger": "ParryDaggerPlayer",
+           "parry_two_hand": "ParrySwordTwoHandPlayer", "redirection": "RedirectionPlayer"}
+GRANTS = {"local_grants_skill_parry_dagger_if_offhand": ("Weapon 2", "parry_dagger"),
+          "local_grants_skill_parry_two_handed_sword": ("Weapon 1", "parry_two_hand")}
 ACTION_STATS = ("active_skill_heavy_stun_decay_after_action_delay_ms", "stun_threshold_+%_final_while_performing_action")
+MAGNITUDE = "parried_magnitude_+%"
+# Physical damage a shield's active block adds, (least, most) per 5 of the shield's own rating.
+SHIELD_DAMAGE = {"armour": ("off_hand_minimum_added_physical_damage_per_5_shield_armour", "off_hand_maximum_added_physical_damage_per_5_shield_armour"),
+                 "armour_evasion": ("off_hand_minimum_added_physical_damage_per_5_shield_armour_and_evasion_rating",
+                                    "off_hand_maximum_added_physical_damage_per_5_shield_armour_and_evasion_rating")}
 SKILL_LISTS = ("global_always_hit", "consume_parried_on_hit")
 # sha256 (16 digits) of the KeywordPopups definitions the model was read from; what each states is in docs/specs/block.md.
 POPUPS = {
@@ -44,7 +53,8 @@ DEFLECTED_PCT = 40  # the share the Deflect popup states
 TABLES = (("GameConstants", ("Id", "Value", "Divisor")), ("KeywordPopups", ("Id", "Definition")), ("Stats", ("Id",)),
           ("ItemClasses", ("Id",)), ("BaseItemTypes", ("Id", "ItemClass")),
           ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AdditionalStatSets")), ("GrantedEffectsPerLevel", ("GrantedEffect", "AttackTime")),
-          ("GrantedEffectStatSets", ("Id", "ImplicitStats", "ConstantStats", "ConstantStatsValues")))
+          ("GrantedEffectStatSets", ("Id", "ImplicitStats", "ConstantStats", "ConstantStatsValues")),
+          ("GrantedEffectStatSetsPerLevel", ("StatSet", "AdditionalStats", "AdditionalStatsValues")))
 
 
 def text_hash(text):
@@ -59,7 +69,7 @@ def build(constants, popups, stat_ids, offhand, actions, skills, csd_text, vocab
     if vocab is None:
         from ..combat.block import STATS as vocab
     known = set(stat_ids)
-    missing = [s for s in (*vocab, *ACTION_STATS, *SKILL_LISTS) if s not in known]
+    missing = [s for s in (*vocab, *ACTION_STATS, *SKILL_LISTS, *GRANTS) if s not in known]
     if missing:
         raise ValueError("stats missing from the client: " + ", ".join(missing))
     for name in CONSTANTS:
@@ -100,6 +110,9 @@ def capture(install, tools):
     times = {}
     for r in t["GrantedEffectsPerLevel"]:
         times.setdefault(r["GrantedEffect"], set()).add(r["AttackTime"])
+    levels = {}
+    for r in t["GrantedEffectStatSetsPerLevel"]:
+        levels.setdefault(r["StatSet"], []).append({ids[s]: v for s, v in zip(r["AdditionalStats"] or (), r["AdditionalStatsValues"] or ())})
     actions = {}
     for name, effect in ACTIONS.items():
         if effect not in index or len(times.get(index[effect], ())) != 1:
@@ -107,6 +120,14 @@ def capture(install, tools):
         row = sets[t["GrantedEffects"][index[effect]]["StatSet"]]
         own = {ids[s]: v for s, v in zip(row["ConstantStats"], row["ConstantStatsValues"])}
         actions[name] = {"effect": effect, "action_ms": next(iter(times[index[effect]])), **{s: own.get(s, 0) for s in ACTION_STATS}}
+        if own.get(MAGNITUDE):
+            actions[name][MAGNITUDE] = own[MAGNITUDE]
+        for rating, pair in SHIELD_DAMAGE.items():
+            found = {tuple(have.get(s) for s in pair) for have in [own, *levels.get(t["GrantedEffects"][index[effect]]["StatSet"], ())]} - {(None, None)}
+            if len(found) > 1:
+                raise ValueError(f"{effect}: the shield damage differs between levels")
+            if found:
+                actions[name]["shield_damage"] = [rating, *found.pop()]
     skills = {s: [] for s in SKILL_LISTS}
     for r in t["GrantedEffects"]:
         if r["IsSupport"] or r["StatSet"] is None:

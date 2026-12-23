@@ -163,7 +163,7 @@ def test_a_spend_that_goes_to_0_gives_the_community_survival(monkeypatch, kind):
     if kind == "recoup and guard":
         s = TSU.scorer(monkeypatch, (("damage_taken_goes_to_life_over_4_seconds_%", 40), ("base_life_regeneration_rate_per_minute", 600)))
         build, real = TSU.build(enemy_level=30), TSU.sustain.survives
-        monkeypatch.setattr(TSU.sustain, "survives", lambda p, h, r, w, plan: real(p, h, r, w, replace(plan, guard=((0.25, 60.0, 4.0),), guard_max=1e9)))
+        monkeypatch.setattr(TSU.sustain, "survives", lambda p, h, r, w, plan, met=None: real(p, h, r, w, replace(plan, guard=((0.25, 60.0, 4.0),), guard_max=1e9), met))
     else:
         engine, costs = TS.attack_engine()
         s = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, **({"leech": LEECH} if kind == "leech" else {}))

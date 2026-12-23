@@ -24,7 +24,7 @@
  },
  "pins": {
   "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
-  "block": "a3a987ba5ea998fbd04fd70dbc89c03c39c9467059b28a5b05dddb7b284ed49b",
+  "block": "8fa4913ceff9adc956a9b7e7399e42ddb963b4e95329e06354a417fe40a8fcd0",
   "charges": "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a",
   "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
   "conditions": "19b5090ca82f21d4b37c4233ec79114c228f6d47c6bc9034cd19ce144e9cc9f5",
@@ -48,7 +48,7 @@
    "active": {
     "action": "ParryPlayer"
    },
-   "community_digest": "05fabab744e05818a3afe237fd2d898507df5261d7d476b1b80ce064347ac16c",
+   "community_digest": "851a0b905c461dae6a9a55fa56f928c654b6c0294a13a36b2f20fb91d6f885c3",
    "community_total_hits": 1.01184137018,
    "consumed": [],
    "coverage": "1",
@@ -86,16 +86,19 @@
      "prevented": 40.0,
      "rating": 0
     },
+    "dodge_roll": null,
     "evade": 0.0,
+    "frozen_share": null,
     "gain_per_block": {
      "energy_shield": 0.0,
      "life": 0.0,
      "mana": 0.0
     },
     "hit_kind": "strike",
+    "hits_while_stunned": 0.0,
     "passive_block": 0.2
    },
-   "digest": "24fd4186e774828061077cb9a5d2c432fc6059ad36ab978915fbecd6fee176d7",
+   "digest": "f3195c5f5d0ba701a3728885d8605ad0dc8ff7cce676e6aeb80dc8acb1040bc6",
    "dps": "238238841743/10000000000",
    "dps_without": "222485711987/11243262500",
    "hit_pct": 84,
@@ -126,7 +129,7 @@
    "active": {
     "action": "ParryPlayer"
    },
-   "community_digest": "3dc27e6a33972860d24cca609c265020fb1e1dcf1804350e5badbcc5cbff5277",
+   "community_digest": "9b54bede87613b9e797d81ea642e6fdeddee67b2157f72224dcc3ac579467cee",
    "community_total_hits": 1.01184137018,
    "consumed": [
     [
@@ -170,16 +173,19 @@
      "prevented": 40.0,
      "rating": 0
     },
+    "dodge_roll": null,
     "evade": 0.0,
+    "frozen_share": null,
     "gain_per_block": {
      "energy_shield": 0.0,
      "life": 0.0,
      "mana": 0.0
     },
     "hit_kind": "strike",
+    "hits_while_stunned": 0.0,
     "passive_block": 0.23
    },
-   "digest": "a17991f54e8ecb61f1015d193028e7f3990cd14b0873826973df409df6653388",
+   "digest": "96034e0c9b14d38f3e031aa3dda0646f6eb7159e3678c3c24617e5f3f24204cf",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -217,7 +223,7 @@
    "active": {
     "action": "ParryPlayer"
    },
-   "community_digest": "bdd68c59f57c89008e23be70c024f8b6e521337d753c3b911f8e037b0988d15e",
+   "community_digest": "8acb8437e1a0e46d5c1afee8683345f2cfaf4cfeaddce0248e259df49c1ad73e",
    "community_total_hits": 1.01184137018,
    "consumed": [
     [
@@ -291,16 +297,19 @@
      "prevented": 43.0,
      "rating": 0
     },
+    "dodge_roll": null,
     "evade": 0.000607715453953,
+    "frozen_share": null,
     "gain_per_block": {
      "energy_shield": 0.0,
      "life": 5.0,
      "mana": 0.0
     },
     "hit_kind": "strike",
+    "hits_while_stunned": 0.0,
     "passive_block": 0.22
    },
-   "digest": "0b1fa5cffd18fe1837cdeb4e0875b410c47e8c8a3d460219847e12859664c4f1",
+   "digest": "bfad2401fc9bd2a8015a7c70b82472c8d8aeec7b00e140f6a4bdda9427b8d038",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -376,7 +385,7 @@
    "active": {
     "action": "ParryPlayer"
    },
-   "community_digest": "bb24d1b66166627b6229c0d9fccb3a782d9905b2d3dfe19300b2c97d4dd30eeb",
+   "community_digest": "8df88158423748a606cbc0aa5d2600c9bbeeabaa12e6898aec515aeb2c8beb23",
    "community_total_hits": 1.01184137018,
    "consumed": [],
    "coverage": "1",
@@ -414,16 +423,19 @@
      "prevented": 40.0,
      "rating": 0
     },
+    "dodge_roll": null,
     "evade": 0.0,
+    "frozen_share": null,
     "gain_per_block": {
      "energy_shield": 0.0,
      "life": 0.0,
      "mana": 0.0
     },
     "hit_kind": "strike",
+    "hits_while_stunned": 0.0,
     "passive_block": 0.2
    },
-   "digest": "d2054d9d2118a746018e3a8a092b329f40b75305617bd0622ed846bccbcd58bf",
+   "digest": "1f09463aff73668781aec80e6351727eac40a41b4764af073d73ac4b6a62357a",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -454,7 +466,7 @@
    "active": {
     "action": "ParryPlayer"
    },
-   "community_digest": "bdd68c59f57c89008e23be70c024f8b6e521337d753c3b911f8e037b0988d15e",
+   "community_digest": "8acb8437e1a0e46d5c1afee8683345f2cfaf4cfeaddce0248e259df49c1ad73e",
    "community_total_hits": 1.01184137018,
    "consumed": [
     [
@@ -528,16 +540,19 @@
      "prevented": 43.0,
      "rating": 0
     },
+    "dodge_roll": null,
     "evade": 0.000607715453953,
+    "frozen_share": null,
     "gain_per_block": {
      "energy_shield": 0.0,
      "life": 5.0,
      "mana": 0.0
     },
     "hit_kind": "projectile",
+    "hits_while_stunned": 0.0,
     "passive_block": 0.22
    },
-   "digest": "1db1267007200148357eb44163343cb62ad412058932aef5074fddc591c37e7e",
+   "digest": "a0fb6afbb5647b46af4eefe531e6a83037267818db886df2ea248dc44a2cc855",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -613,7 +628,7 @@
    "active": {
     "action": null
    },
-   "community_digest": "bdd68c59f57c89008e23be70c024f8b6e521337d753c3b911f8e037b0988d15e",
+   "community_digest": "8acb8437e1a0e46d5c1afee8683345f2cfaf4cfeaddce0248e259df49c1ad73e",
    "community_total_hits": 1.01184137018,
    "consumed": [
     [
@@ -646,16 +661,19 @@
      "physical": 1.0
     },
     "deflect": null,
+    "dodge_roll": null,
     "evade": 0.000607715453953,
+    "frozen_share": null,
     "gain_per_block": {
      "energy_shield": 0.0,
      "life": 5.0,
      "mana": 0.0
     },
     "hit_kind": "spell",
+    "hits_while_stunned": 0.0,
     "passive_block": 0.0
    },
-   "digest": "c5e28be786365536772d38835d3c73c02457206e3918cfde66a32ce3fb34c56f",
+   "digest": "e1611874bc79168bd1d2bccbd3c474b5650885bcb201fb0348f4f46ca5c55bb2",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -694,7 +712,7 @@
    "active": {
     "action": "ParryPlayer"
    },
-   "community_digest": "bdd68c59f57c89008e23be70c024f8b6e521337d753c3b911f8e037b0988d15e",
+   "community_digest": "8acb8437e1a0e46d5c1afee8683345f2cfaf4cfeaddce0248e259df49c1ad73e",
    "community_total_hits": 1.01184137018,
    "consumed": [
     [
@@ -768,16 +786,19 @@
      "prevented": 43.0,
      "rating": 0
     },
+    "dodge_roll": null,
     "evade": 0.000607715453953,
+    "frozen_share": null,
     "gain_per_block": {
      "energy_shield": 0.0,
      "life": 5.0,
      "mana": 0.0
     },
     "hit_kind": "strike",
+    "hits_while_stunned": 0.0,
     "passive_block": 0.22
    },
-   "digest": "0b1fa5cffd18fe1837cdeb4e0875b410c47e8c8a3d460219847e12859664c4f1",
+   "digest": "bfad2401fc9bd2a8015a7c70b82472c8d8aeec7b00e140f6a4bdda9427b8d038",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -853,7 +874,7 @@
    "active": {
     "action": "ParryPlayer"
    },
-   "community_digest": "7f4a0b90ef2345d968f157a9b8be1cca7d82a5eceaa3201e931915e040a27bcb",
+   "community_digest": "45895d4a78cd3e961b398e911d9940a0d2955b672112f98ea99ca9b6b9df956a",
    "community_total_hits": 1.10219941367,
    "consumed": [
     [
@@ -947,16 +968,19 @@
      "prevented": 43.0,
      "rating": 29
     },
+    "dodge_roll": null,
     "evade": 0.508174836636,
+    "frozen_share": null,
     "gain_per_block": {
      "energy_shield": 0.0,
      "life": 5.0,
      "mana": 0.0
     },
     "hit_kind": "projectile",
+    "hits_while_stunned": 0.0,
     "passive_block": 0.22
    },
-   "digest": "ad03dae1ca9d08eb5525ee07df465b64fc2502b66a2ace25d601e4bd975d1545",
+   "digest": "0c370669861cf23006f40d5809ec210310aec48e3dc707a10d77ca65ec4fb771",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -1051,7 +1075,7 @@
    "active": {
     "action": "ParryPlayer"
    },
-   "community_digest": "7f4a0b90ef2345d968f157a9b8be1cca7d82a5eceaa3201e931915e040a27bcb",
+   "community_digest": "45895d4a78cd3e961b398e911d9940a0d2955b672112f98ea99ca9b6b9df956a",
    "community_total_hits": 1.10219941367,
    "consumed": [
     [
@@ -1145,16 +1169,19 @@
      "prevented": 43.0,
      "rating": 29
     },
+    "dodge_roll": null,
     "evade": 0.508174836636,
+    "frozen_share": null,
     "gain_per_block": {
      "energy_shield": 0.0,
      "life": 5.0,
      "mana": 0.0
     },
     "hit_kind": "strike",
+    "hits_while_stunned": 0.0,
     "passive_block": 0.22
    },
-   "digest": "de0c3aba0e50fc53ef7de730b97c10a0bf0ee104b9073c122769429a4c8ddb72",
+   "digest": "1e2803dda3b5028a29ada2c3186bb4565056d6678dca2b56938c90ab9bae963a",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -1256,7 +1283,7 @@
     "per_block_pct": 99.2185622394,
     "seconds_to_heavy_stun": 8.2
    },
-   "community_digest": "aa4541f93616ad1a24cf7ef04ab5b1ef92b889ac25cbfc2faf0d2bcad8ee97e8",
+   "community_digest": "f4c92ea4c0a821f66b07660af13a614948eb92e40fd2781712fe2327da8cb9f8",
    "community_total_hits": 1.01184137018,
    "consumed": [
     [
@@ -1335,16 +1362,19 @@
      "prevented": 43.0,
      "rating": 0
     },
+    "dodge_roll": null,
     "evade": 7.46948122209e-05,
+    "frozen_share": null,
     "gain_per_block": {
      "energy_shield": 0.0,
      "life": 5.0,
      "mana": 0.0
     },
     "hit_kind": "strike",
+    "hits_while_stunned": 0.0,
     "passive_block": 0.197678571429
    },
-   "digest": "c3b009a17e36abe7e7eed926c341f11b3bc2b885dfb9bb8fbb023a9c5edc2e65",
+   "digest": "c2050ddb510d8e3396cfd757fc531830c1a19b845166b63f0038d3a3084e3a71",
    "dps": "116424083851/25000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,
@@ -1421,7 +1451,7 @@
    "active": {
     "action": "ShieldBlockPlayer"
    },
-   "community_digest": "aa4541f93616ad1a24cf7ef04ab5b1ef92b889ac25cbfc2faf0d2bcad8ee97e8",
+   "community_digest": "f4c92ea4c0a821f66b07660af13a614948eb92e40fd2781712fe2327da8cb9f8",
    "community_total_hits": 1.01184137018,
    "consumed": [
     [
@@ -1495,16 +1525,19 @@
      "prevented": 43.0,
      "rating": 0
     },
+    "dodge_roll": null,
     "evade": 0.000102022182546,
+    "frozen_share": null,
     "gain_per_block": {
      "energy_shield": 0.0,
      "life": 5.0,
      "mana": 0.0
     },
     "hit_kind": "strike",
+    "hits_while_stunned": 0.0,
     "passive_block": 0.27
    },
-   "digest": "a2aa750c928015c20073a04adcd8814d45cea59508dc3f3d95eacd307303c3a2",
+   "digest": "2615bcf391d5e7ce86d790a450e44b845bb9911561d09edf22057fd520bd3ba9",
    "dps": "791557565217/100000000000",
    "dps_without": "568932/71875",
    "hit_pct": 84,

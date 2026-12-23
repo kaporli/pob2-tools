@@ -1,0 +1,133 @@
+{
+ "bad": [],
+ "pins": {
+  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
+  "block": "8fa4913ceff9adc956a9b7e7399e42ddb963b4e95329e06354a417fe40a8fcd0",
+  "charges": "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a",
+  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
+  "conditions": "19b5090ca82f21d4b37c4233ec79114c228f6d47c6bc9034cd19ce144e9cc9f5",
+  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
+  "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
+  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
+  "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
+  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
+  "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
+  "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
+  "mages_legacy": "ee8775608e520e345f97bf39d8503db2f0cc277700f84f6c57038bebbf31d653",
+  "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
+  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+  "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
+  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
+  "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
+  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895",
+  "uptime": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f"
+ },
+ "rows": {
+  "X_armour_if_you_have_blocked_recently": {
+   "after": 2.298333425959858,
+   "before": 2.08918042916,
+   "consumed": true,
+   "digest": "57de54be972b539349a248d4d8cfa87b63a0215ec13d2c24960bb482951a4434",
+   "mod": "GainArmourIfBlockedRecentlyUnique__1"
+  },
+  "attack_speed_+%_if_have_blocked_recently": {
+   "after": 9.774132902435168,
+   "before": 7.915575652166088,
+   "consumed": true,
+   "digest": "721fa623b8a1354de809fa9777c39fc45550a0adb880fc94373cc51810422df1",
+   "mod": "UniqueDomhanWarrior4"
+  },
+  "block_chance_+X%_per_100_base_armour_on_armours": {
+   "after": 1.51389886171,
+   "before": 1.49227173512,
+   "consumed": true,
+   "digest": "4047a70a281c71e303226367244805a7e2c816bb5869a09f0482193bb5aa32ba",
+   "mod": "UniqueBlockChanceFromArmourOnEquipment1"
+  },
+  "critical_chance_luck_against_parry_debuffed_enemies": {
+   "after": 4.9814775646474,
+   "before": 4.79627329192763,
+   "consumed": true,
+   "digest": "1cf2f0a297a82ad19c9640585287c1370f08eff0fea8833d3bc8533606417af2",
+   "mod": null
+  },
+  "fire_penetration_%_if_you_have_blocked_recently": {
+   "after": 198.49307409290188,
+   "before": 156.6001556729226,
+   "consumed": true,
+   "digest": "ceaee2244577f0ad56d89106c46485bcd77b80525856c656c00eaf5de7a09e1d",
+   "mod": "FirePenetrationIfBlockedRecentlyUnique__1"
+  },
+  "main_hand_attacks_with_this_weapon_minimum_added_physical_damage_per_1%_block_chance": {
+   "after": 382.69450615081087,
+   "before": 7.915575652166088,
+   "consumed": true,
+   "digest": "7cff633182738f69b45c2224a87fdef97b5a0f0a4371d2abcd3022e9185efb1a",
+   "mod": "UniqueAddedPhysicalDamagePerGlobalBlockChance1"
+  },
+  "minimum_added_fire_damage_if_blocked_recently": {
+   "after": 305.2847356938491,
+   "before": 7.915575652166088,
+   "consumed": true,
+   "digest": "3a55e79fcb7173ba4bad600cf10c51f93e23f8d5b55f5e7abd23e27640f4bb41",
+   "mod": "AddedFireDamageIfBlockedRecentlyEssence1"
+  },
+  "own hit Buckler": {
+   "active": {
+    "action": "ParryPlayer",
+    "cost_s": 0.75,
+    "downtime": 0.535714285714,
+    "every": 2,
+    "gap_s": 1.4,
+    "multiplier": 2.62899055158,
+    "own_damage": 57.6049500657,
+    "per_block_pct": 162.00925166,
+    "seconds_to_heavy_stun": 2.6
+   },
+   "base": 192,
+   "dps": "208099735999/10000000000"
+  },
+  "own hit Targe": {
+   "active": {
+    "action": "ParryPlayer",
+    "cost_s": 0.75,
+    "downtime": 0.47619047619,
+    "every": 3,
+    "gap_s": 2.1,
+    "multiplier": 3.90026082435,
+    "own_damage": 104.543204727,
+    "per_block_pct": 158.859071767,
+    "seconds_to_heavy_stun": 3.3
+   },
+   "base": 277,
+   "dps": "308728096183/10000000000"
+  },
+  "own hit TowerShield": {
+   "active": {
+    "action": "ShieldBlockPlayer",
+    "cost_s": 0.55,
+    "downtime": 0.357142857143,
+    "every": 3,
+    "gap_s": 2.1,
+    "multiplier": 5.67376477424,
+    "own_damage": 134.440497796,
+    "per_block_pct": 95.6357672838,
+    "seconds_to_heavy_stun": 5.4
+   },
+   "base": 264,
+   "dps": "449111143031/10000000000"
+  },
+  "parry stats of weapon bases": [
+   "local_grants_skill_parry_dagger_if_offhand",
+   "local_grants_skill_parry_two_handed_sword",
+   "parry_duration_ms_+"
+  ],
+  "parry_successfully_parrying_projectile_gives_damage_+%_to_your_next_melee_attack": {
+   "after": 5.776844720499501,
+   "before": 4.79627329192763,
+   "consumed": true,
+   "digest": "2243556b6ed766ed66bfd436a6e5fc534661f0f40fd779614d1199dcc023eb03",
+   "mod": null
+  }
+ }
+}

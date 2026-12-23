@@ -24,7 +24,7 @@ from .spirit import _factor, f32, round_f32
 RULE = "block/1"
 READER = "combat/block.py (opt-in ClientScorer.score_block)"
 RECENTLY_S = 4            # KeywordPopups Recently
-MANA_CHUNK, ES_CHUNK, WARD_CHUNK = 10, 50, 10
+MANA_CHUNK, ES_CHUNK, WARD_CHUNK, ARMOUR_CHUNK = 10, 50, 10, 100
 CONDITIONS = frozenset({"surrounded", "sprinting", "moving", "companion_in_presence", "not_cursed", "low_life", "stealth_broken_recently",
                         "magic_barrier", "life_flask_past_8_s"})
 CHARGES = ("endurance", "frenzy", "power")
@@ -53,6 +53,7 @@ VOCAB = {
     "block_chance_+%_while_surrounded": ("block", "inc", "surrounded"),
     "block_chance_+%_while_sprinting": ("block", "inc", "sprinting"),
     "block_chance_+%_while_companion_in_presence": ("strike", "strike_inc", "companion_in_presence"),
+    "block_chance_+X%_per_100_base_armour_on_armours": ("block", "inc", "armour_chunks"),
     "block_chance_+%_if_blocked_with_active_block_recently": ("block", "inc", "active_recently"),
     "additional_block_chance_against_projectiles_%": ("projectile", "projectile_base", ""),
     "block_chance_+%_against_projectiles": ("projectile", "projectile_inc", ""),
@@ -110,8 +111,20 @@ STATS = tuple(sorted(VOCAB))
 FLAGS = frozenset({"local_none", "max_to_resistance", "max_if_not_recently", "cannot", "deflect_lucky", "always_deflect", "glancing", "cap_50",
                    "cannot_evade", "spell_debuff"})
 WARD_STATS = ("local_ward", "local_ward_+%", "base_maximum_ward", "base_maximum_life_%_to_gain_as_maximum_ward", "maximum_ward_+%",
-              "ward_regeneration_rate_+%", "base_ward_regeneration_per_minute")
+              "ward_regeneration_rate_+%", "base_ward_regeneration_per_minute", "ward_rune_maximum_ward_+%_final",
+              "ward_regeneration_rate_is_doubled", "ward_+_per_armour_and_evasion_rating_on_body_armour",
+              "ward_+_per_maximum_energy_shield_on_body_armour", "local_hand_wraps_ward_per_2_levels", "base_ward_cost_efficiency_+%",
+              "ward_regeneration_rate_+%_if_have_crit_recently", "ward_regeneration_rate_+%_while_sprinting", "recover_X_ward_on_block")
 WARD_OFF = "damage_cannot_be_taken_from_ward"
+WEAPON_ADDED = ("main_hand_attacks_with_this_weapon_minimum_added_physical_damage_per_1%_block_chance",
+                "main_hand_attacks_with_this_weapon_maximum_added_physical_damage_per_1%_block_chance")
+STAFF_ADDED = ("quarterstaff_skills_minimum_added_physical_damage_per_1%_block_chance",
+               "quarterstaff_skills_maximum_added_physical_damage_per_1%_block_chance")
+DAMAGE_STATS = (*WEAPON_ADDED, *STAFF_ADDED)
+ROLL_SPEED, DODGE_ALL, BULWARK = "dodge_roll_speed_+%", "dodge_roll_can_avoid_all_damage", "keystone_bulwark"
+ROLL_SLOWS = "unique_movement_speed_and_skill_speed_-%_final_per_number_of_times_dodge_rolled_in_past_20_seconds"
+ROLL_STATS, ROLL_WINDOW_S, BULWARK_LESS = (ROLL_SPEED, DODGE_ALL, BULWARK, ROLL_SLOWS), 20, 30
+PARRY_DAMAGE, PARRY_COLD = "parry_damage_+%", "parry_physical_damage_%_to_convert_to_cold"  # the active block's own hit
 SKILL_STATS = {  # stat of the scored skill: why the coverage map counts it as partial
     "global_always_hit": "read by the block score for the scored part; the default scores 13 of 33 gem skill parts that have it and refuses the rest",
     "consume_parried_on_hit": "read for the scored skill; the spear skills that have it need the open skills snapshot (#391)"}
@@ -127,7 +140,11 @@ class Scenario:
     blockable: False for a boss skill the client marks as unblockable. active_every: use the active block of the worn items (Parry, or Raise
     Shield) on every n-th enemy hit; 0 never; None: Parry as often as gives the most dps, Raise Shield never. active_wait_s: seconds spent
     ready before the hit comes, on top of the action. conditions: those that hold (CONDITIONS). charges: ((name, count), ...).
-    current_mana_pct, missing_energy_shield: for the stats counted per share of them. stats: extra (source, stat id, value) rows."""
+    current_mana_pct, missing_energy_shield: for the stats counted per share of them. frozen_share: the share of time the player is Frozen
+    and cannot block; None: what the elemental model gives for the enemy's hit, 0 without its snapshot. roll_every: dodge roll away from every
+    n-th enemy hit, 0 never. active_skill: "redirection", the Quarterstaff skill, in place of the active block the items grant. active_level:
+    the gem level of the active block, for the damage of its own hit (None: that hit is not scored). stats: extra (source, stat id, value)
+    rows."""
 
     hit_kind: str | None = None
     blockable: bool = True
@@ -137,6 +154,10 @@ class Scenario:
     charges: tuple = ()
     current_mana_pct: int | None = None
     missing_energy_shield: int | None = None
+    frozen_share: float | None = None
+    roll_every: int = 0
+    active_skill: str | None = None
+    active_level: int | None = None
     stats: tuple = ()
 
     def __post_init__(self):
@@ -146,6 +167,14 @@ class Scenario:
             raise ValueError("unknown block conditions: " + ", ".join(sorted(set(self.conditions) - CONDITIONS)))
         if self.active_every is not None and (type(self.active_every) is not int or self.active_every < 0):
             raise ValueError("active_every must be None or an int of at least 0")
+        if type(self.roll_every) is not int or self.roll_every < 0:
+            raise ValueError("roll_every must be an int of at least 0")
+        if self.frozen_share is not None and not 0 <= self.frozen_share <= 1:
+            raise ValueError("frozen_share must be None or in 0..1")
+        if self.active_skill not in (None, "redirection"):
+            raise ValueError("active_skill must be None or redirection")
+        if self.active_level is not None and (type(self.active_level) is not int or self.active_level < 1):
+            raise ValueError("active_level must be None or an int of at least 1")
         if not self.active_wait_s >= 0:
             raise ValueError("active_wait_s must be at least 0")
         if any(name not in CHARGES or type(n) is not int or n < 0 for name, n in self.charges):
@@ -158,14 +187,22 @@ class Scenario:
 
 # ---- what is worn ------------------------------------------------------------------------------------------------------------------
 
-def worn(snapshot, items, weapon_classes):
-    """The worn state the stats name. weapon_classes: {base id: item class id} of the weapon bases."""
-    from ..catalog.block import PARRY_SHIELDS, SHIELDS, SWORD
+def worn(snapshot, items, weapon_classes, stats=(), active_skill=None):
+    """The worn state the stats name. weapon_classes: {base id: item class id} of the weapon bases. stats: the raw rows, for a weapon that
+    grants its own Parry. active_skill: see `Scenario`."""
+    from ..catalog.block import GRANTS, PARRY_SHIELDS, SHIELDS, SWORD
     at = {it.get("slot"): it.get("base_id") for it in items}
     main, off = weapon_classes.get(at.get("Weapon 1")), weapon_classes.get(at.get("Weapon 2"))
     other = snapshot["offhand"].get(at.get("Weapon 2"))
     shield = other in SHIELDS
     action = ("parry" if other in PARRY_SHIELDS else "raise" if shield else "parry_swords" if main == off == SWORD else None)
+    for source, stat, value in stats:
+        if stat in GRANTS and value and source.startswith(f"item:{GRANTS[stat][0]}:") and GRANTS[stat][1] in snapshot["actions"]:
+            action = GRANTS[stat][1]
+    if active_skill == "redirection":
+        if main != "Warstaff":
+            raise ValueError("Redirection needs a Quarterstaff")
+        action = active_skill
     return {"shield": shield, "off_hand_class": other or off, "off_hand": at.get("Weapon 2") is not None, "dual": bool(main and off),
             "claws": main == off == "Claw", "staff": main == "Warstaff", "focus": other == "Focus", "action": action,
             "off_hand_base": at.get("Weapon 2")}
@@ -189,11 +226,13 @@ class Inputs:
         self.rows.append((part, tuple(row)))
 
 
-def read(stats, state, scenario, *, energy_shield=0, ward_maximum=0, active_recently=False):
-    """`Inputs` of the raw rows [(source, stat id, value)]. A row whose need is not met is skipped with the reason."""
+def read(stats, state, scenario, *, energy_shield=0, ward_maximum=0, active_recently=False, item_armour=0):
+    """`Inputs` of the raw rows [(source, stat id, value)]. A row whose need is not met is skipped with the reason. item_armour: the Armour
+    of the worn armour pieces and the shield, each with its local modifiers and quality (0x27f6410)."""
     out = Inputs()
     charges = dict(scenario.charges)
-    counts = {**{c: charges.get(c, 0) for c in CHARGES}, "ward_chunks": int(ward_maximum) // WARD_CHUNK}
+    counts = {**{c: charges.get(c, 0) for c in CHARGES}, "ward_chunks": int(ward_maximum) // WARD_CHUNK,
+              "armour_chunks": max(0, int(item_armour) // ARMOUR_CHUNK)}
     if scenario.current_mana_pct is not None:
         counts["mana_chunks"] = int(scenario.current_mana_pct) // MANA_CHUNK
     if scenario.missing_energy_shield is not None:
@@ -209,7 +248,7 @@ def read(stats, state, scenario, *, energy_shield=0, ward_maximum=0, active_rece
             if not source.startswith("item:Weapon 2:"):
                 out.skipped.append((*row, "not on the off hand item"))
                 continue
-        elif need in ("mana_chunks", "missing_es_chunks", "ward_chunks") or need in CHARGES:
+        elif need in ("mana_chunks", "missing_es_chunks", "ward_chunks", "armour_chunks") or need in CHARGES:
             n = counts.get(need, 0)
             if not n:
                 out.skipped.append((*row, f"no count of {need} given"))
@@ -263,11 +302,11 @@ def block_chance(inp, state, kind, shield_base, base_max):
     return {"chance": chance, "maximum": top, "uncapped": uncapped, "effective": rolled[0], "effective_maximum": rolled[1]}
 
 
-def counted(stats, shield_base, base_max, state=None):
+def counted(stats, shield_base, base_max, state=None, item_armour=0):
     """(block chance, overcapped block) in percent, as other stats count them (0x263c250, 0x263c760). state: see `worn`; without it only a
-    shield is known (shield_base: its block, None without one). Conditional stats are left out."""
+    shield is known (shield_base: its block, None without one). item_armour: see `read`. Conditional stats are left out."""
     state = state or {**dict.fromkeys(("shield", "dual", "staff", "claws", "focus"), False), "shield": shield_base is not None}
-    got = block_chance(read(stats, state, Scenario()), state, "strike", shield_base, base_max)
+    got = block_chance(read(stats, state, Scenario(), item_armour=item_armour), state, "strike", shield_base, base_max)
     return got["chance"], max(0, got["uncapped"] - got["maximum"])
 
 
@@ -301,11 +340,14 @@ def evasion_chance(inp, natural, luck=0):
 
 # ---- Parry -------------------------------------------------------------------------------------------------------------------------
 
-def debuff(snapshot, inp, stats=(), counts=None):
+def debuff(snapshot, inp, stats=(), counts=None, action=None):
     """(percent more damage taken, seconds, duration rows read) of the Parried debuff (0x281c690, 0x281c450). The duration takes the increases
-    and multipliers every skill duration shares (`effect_duration.terms` of the raw rows `stats`; counts: attributes, tribute, charges)."""
+    and multipliers every skill duration shares (`effect_duration.terms` of the raw rows `stats`; counts: attributes, tribute, charges).
+    action: the active block, whose stat set can hold a magnitude of its own."""
+    from ..catalog.block import MAGNITUDE
     c = snapshot["constants"]
-    more = round_f32(f32(f32(float(c["ParryBaseDamageTakenPluspercentFinalMagnitude"])) * _factor(inp["magnitude"])))
+    magnitude = inp["magnitude"] + (action or {}).get(MAGNITUDE, 0)
+    more = round_f32(f32(f32(float(c["ParryBaseDamageTakenPluspercentFinalMagnitude"])) * _factor(magnitude)))
     base = c["ParryBaseDurationMS"] + 1000 * inp["duration_s"]
     if base <= 0:
         return more, 0.0, []
@@ -360,6 +402,56 @@ def parried_window(more, duration_s, use_s, once):
     return window if more and window >= use_s - 1e-9 else 0.0
 
 
+def dodge(stats, kind, every, hits_per_s, roll, moving=0.0):
+    """What rolling away from every `every`-th enemy hit does. roll: the movement snapshot's "dodge_roll" (its lock is the time no other action
+    can start). moving: percent of all movement speed, which shortens the roll as the route model has it. A strike or a projectile is avoided
+    (0x27f9fc0), every hit with DODGE_ALL; with Bulwark none is (0x2802410), but the hit deals less. Returns {"share", "kept": share of a
+    hit's damage taken in a roll, "multiplier": of the dps, "cost_s", "used": stat ids}."""
+    total = {}
+    for _, stat, value in stats:
+        if stat in ROLL_STATS:
+            total[stat] = total.get(stat, 0) + value
+    gap = every / hits_per_s
+    faster = (1 + total.get(ROLL_SPEED, 0) / 100) * (1 + moving / 100)
+    if faster <= 0:
+        raise ValueError("the dodge roll never ends")
+    cost = roll["lock_end_ms"] / 1000 / math.sqrt(faster)
+    if cost >= gap:
+        raise ValueError("the dodge roll takes longer than the hits it meets")
+    used = {ROLL_SPEED}
+    if total.get(BULWARK):
+        kept = 1 - BULWARK_LESS / 100
+        used.add(BULWARK)
+    else:
+        avoided = kind in ("strike", "projectile", "spell_projectile")
+        if total.get(DODGE_ALL) and not avoided:
+            avoided = True
+            used.add(DODGE_ALL)
+        kept = 0.0 if avoided else 1.0
+    slower = 1.0
+    if total.get(ROLL_SLOWS):
+        slower = max(0.0, 1 - total[ROLL_SLOWS] * (ROLL_WINDOW_S / gap) / 100)
+        used.add(ROLL_SLOWS)
+    return {"share": 1 / every, "kept": kept, "multiplier": (1 - cost / gap) * slower, "cost_s": cost, "used": used & set(total)}
+
+
+def damage_of_block(stats, chance, weapon, staff):
+    """({"min", "max"} added physical damage, stat ids used) that a block chance in whole percent gives (0x2673a60, 0x2674a50). weapon: the
+    hit is an attack of the main hand; staff: the skill is a Quarterstaff skill. The weapon's own stat counts from the main hand item only."""
+    def total(stat):
+        return sum(v for src, st, v in stats if st == stat and not (stat in WEAPON_ADDED and src.startswith("item:Weapon 2:")))
+    pairs = [p for p, holds in ((WEAPON_ADDED, weapon), (STAFF_ADDED, staff)) if holds]
+    added = {k: sum(total(p[i]) for p in pairs) * chance for i, k in enumerate(("min", "max"))}
+    return added, {s for p in pairs for s in p if total(s) and chance}
+
+
+def hits_while_stunned(chance, duration_s, hits_per_s):
+    """Share of the enemy's hits that land while the player is Light Stunned by an earlier one. chance: 0..1 per hit; the hits come at an even
+    pace, so a Stun shorter than the time between two hits is over before the next."""
+    covered = math.ceil(duration_s * hits_per_s - 1e-9) - 1
+    return 1 - (1 - min(max(chance, 0.0), 1.0)) ** covered if covered > 0 else 0.0
+
+
 def active_plan(every, hits_per_s, cost_s, more, duration_s, sure, use_s, once):
     """Damage multiplier of the skill when every `every`-th enemy hit is met with the active block, None when there is no time left to attack.
     cost_s: seconds one active block takes from attacking; more: percent more damage while Parried (0: no debuff that helps); sure: the
@@ -377,7 +469,7 @@ def active_plan(every, hits_per_s, cost_s, more, duration_s, sure, use_s, once):
 def best_every(plan, hits_per_s, gain_s, window_s, cost_s, settle_s):
     """The plan with the most dps over every n, None when none beats never parrying.
 
-    gain_s: seconds of dps one debuff adds less the time it costs. Without a Stun an n that leaves room for the whole window gives
+    gain_s: seconds of dps one debuff and the block's own hit add, less the time it costs. Without a Stun an n that leaves room for the whole window gives
     1 + gain / cycle, which falls with n, so the search ends when that is no better than the best found. From settle_s between two blocks
     on, the bar either never fills (the first such n is the best of them) or fills every k blocks, which costs D / cycle seconds:
     (1 + gain / cycle)(1 - D / cycle) has its one peak at cycle = 2 gain D / (gain - D), and nothing above 1 when D >= gain."""
@@ -413,23 +505,25 @@ def best_every(plan, hits_per_s, gain_s, window_s, cost_s, settle_s):
 
 def evaluate(snapshot, stats, state, scenario, *, kind, shield_base, base_max, life, energy_shield, armour, evasion, natural_evade,
              evade_luck=0, accuracy, crit_chance, crit_bonus, hits_per_s, ward_pool, player_stun, threshold, attack, sure, use_s, once,
-             counts=None):
+             counts=None, item_armour=0, own_s=0.0, off_share=0.0):
     """Everything the enemy hit of `kind` meets, and the active block that is chosen. Pure.
 
     natural_evade, evade_luck: see `evasion_chance`. player_stun: see `stun_bar`; plus "weighted": the stun damage of one hit. threshold: a
-    function of extra percent of Stun Threshold. sure: damage multiplier of a hit that cannot be evaded. Returns a dict; `factors` is the
+    function of extra percent of Stun Threshold. item_armour: see `read`. own_s: the damage of the active block's own hit, as seconds of the
+    skill's dps. off_share: share of the enemy's hits that find the player Stunned or Frozen, who cannot block.
+    sure: damage multiplier of a hit that cannot be evaded. Returns a dict; `factors` is the
     share of each damage type a landing hit keeps, `blocks_per_landing` the blocks a landing hit stands for (active ones included), `blocks_per_s`
     the same per second, `blocked_share` the share of each type a block prevents."""
     maximum_ward = ward_pool["maximum"] if ward_pool else 0
     source = {"strike": "strike", "projectile": "projectile", "spell_projectile": "projectile"}.get(kind)
     can_block = source is not None and scenario.blockable
-    kw = {"energy_shield": energy_shield, "ward_maximum": maximum_ward}
+    kw = {"energy_shield": energy_shield, "ward_maximum": maximum_ward, "item_armour": item_armour}
     first = read(stats, state, scenario, **kw)
     action = snapshot["actions"][state["action"]] if state["action"] and can_block and "cannot" not in first.flags else None
     parries = bool(action) and state["action"] != "raise"
     evade = evasion_chance(first, natural_evade, evade_luck)
 
-    more, duration, lasting = debuff(snapshot, first, stats, counts)
+    more, duration, lasting = debuff(snapshot, first, stats, counts, action)
     helped = parries and (attack != ("spell_debuff" in first.flags))
     cost_s = (action["action_ms"] / 1000 + scenario.active_wait_s) if action else 0
 
@@ -444,7 +538,7 @@ def evaluate(snapshot, stats, state, scenario, *, kind, shield_base, base_max, l
         per *= 1 - evade / 100  # the client: evasion is an equal chance to avoid this buildup
         inp = read(stats, state, scenario, active_recently=parries and gap <= RECENTLY_S, **kw)
         bar = stun_bar(player_stun, per, gap, inp["decay_inc"], action)
-        return {"every": every, "gap_s": gap, "cost_s": cost_s, "multiplier": gain * float(1 - bar["downtime"]), "per_block_pct": per,
+        return {"every": every, "gap_s": gap, "cost_s": cost_s, "multiplier": (gain + own_s / gap) * float(1 - bar["downtime"]), "per_block_pct": per,
                 "downtime": float(bar["downtime"]), "seconds_to_heavy_stun": None if bar["fill_s"] is None else float(bar["fill_s"])}
 
     chosen = None
@@ -454,9 +548,9 @@ def evaluate(snapshot, stats, state, scenario, *, kind, shield_base, base_max, l
         chosen = plan(scenario.active_every)
         if chosen is None:
             raise ValueError("the active block takes longer than the hits it meets: no time left to attack")
-    elif scenario.active_every is None and helped:
-        window_s = parried_window(more, duration, use_s, once)
-        chosen = best_every(plan, hits_per_s, window_s * ((1 + more / 100) * (sure if attack else 1.0) - 1) - cost_s, window_s, cost_s,
+    elif scenario.active_every is None and (helped or parries and own_s):
+        window_s = parried_window(more if helped else 0, duration, use_s, once)
+        chosen = best_every(plan, hits_per_s, window_s * ((1 + more / 100) * (sure if attack else 1.0) - 1) - cost_s + own_s, window_s, cost_s,
                             settle(player_stun, first["decay_inc"], action))
     recently = chosen is not None and chosen["gap_s"] <= RECENTLY_S
     inp = read(stats, state, scenario, active_recently=recently, **kw)
@@ -472,7 +566,7 @@ def evaluate(snapshot, stats, state, scenario, *, kind, shield_base, base_max, l
         passive = block["effective"] / 100
         if "max_if_not_recently" in inp.flags and not recently and "cannot" not in inp.flags:
             passive = renewal(passive, block["effective_maximum"] / 100, window)
-        passive *= 1 - down
+        passive *= (1 - down) * (1 - off_share)
     keep = {t: _clamp((inp["taken"] + (inp["taken_elemental"] if t in ELEMENTAL else 0)) / 100, 0, 1) for t in ALL_TYPES}
 
     deflect = None
@@ -504,20 +598,22 @@ def evaluate(snapshot, stats, state, scenario, *, kind, shield_base, base_max, l
     return {"block": block, "deflect": deflect, "evade": evade, "lands": lands, "passive_block": passive, "active_share": active,
             "factors": factors, "blocks_per_landing": blocks, "blocks_per_s": blocks * lands * hits_per_s,
             "blocked_share": {t: 1 - keep[t] for t in ALL_TYPES}, "gains": gains, "consumed": consumed, "skipped": skipped,
+            "pace": (1 - chosen["cost_s"] / chosen["gap_s"]) * (1 - down) if chosen else 1.0,  # share of the time left for the skill
             "active": {"action": action["effect"] if action else None, **(chosen or {})},
             "parried": {"more_pct": more, "duration_s": duration, "helps": helped} if parries else None,
             "multiplier": chosen["multiplier"] if chosen else 1.0}
 
 
-def ward_as_life(ward_pool, per_landing, landings_per_s):
+def ward_as_life(ward_pool, per_landing, landings_per_s, blocks_per_landing=0.0):
     """Extra Life that stands for the Runic Ward behind it: the Ward takes the hits that would be fatal while it regenerates between them.
-    per_landing: damage one landing hit deals after block and deflection. inf when it regenerates faster than the hits take it."""
+    per_landing: damage one landing hit deals after block and deflection. Each block gives back `on_block` of the pool. inf when it
+    regenerates faster than the hits take it."""
     maximum = ward_pool["maximum"] if ward_pool else 0
     if maximum <= 0 or per_landing <= 0:
         return 0.0
     if maximum <= per_landing:
         return float(maximum)
-    back = max(ward_pool["regen_per_s"] - ward_pool["spend_per_s"], 0) / landings_per_s
+    back = max((ward_pool["regen_per_s"] - ward_pool["spend_per_s"]) / landings_per_s + ward_pool.get("on_block", 0) * blocks_per_landing, 0)
     if back >= per_landing:
         return math.inf
     return per_landing * (maximum - back) / (per_landing - back)
@@ -526,16 +622,26 @@ def ward_as_life(ward_pool, per_landing, landings_per_s):
 # ---- coverage claims (scripts/coverage_map.py imports them) --------------------------------------------------------------------------
 
 _CASE = "applies only when the scenario declares its condition or count"
+_CHOICE = "applies while the player parries or raises a shield, a choice of the player"
+_ROLL = "applies when the player dodge rolls away from hits (Scenario.roll_every), a choice of the player"
+_OWN = "the own hit of a Parry: needs its gem level (Scenario.active_level) and a player who parries"
 PER_TRIBUTE = "parry_skill_effect_duration_+%_per_10_tribute"
 # Read by `client_rules` (#388), whose claims hold for the community score too; here only so that they are not counted twice.
 SHARED = {client_rules.EVADE_50, client_rules.CANNOT_EVADE, client_rules.DEFLECT_LUCKY_STEALTH, client_rules.DEFLECT_LUCKY_LOW_LIFE,
           "keystone_glancing_blows"}
+NOT_CURSED = "additional_block_%_while_not_cursed"     # what the enemy does to the player is a scenario input
+DECLARED = {
+    **{s: _CASE for s, (_, _, need) in VOCAB.items() if need in CONDITIONS | set(CHARGES) | {"mana_chunks", "missing_es_chunks"} and s != NOT_CURSED},
+    **{s: _CHOICE for s, (part, _, need) in VOCAB.items() if part in ("parry", "parry_stun") or need == "active_recently"},
+    **dict.fromkeys((DODGE_ALL, BULWARK, ROLL_SLOWS), _ROLL), **dict.fromkeys((PARRY_DAMAGE, PARRY_COLD), _OWN), PER_TRIBUTE: _CHOICE,
+    "ward_regeneration_rate_+%_while_sprinting": _CASE,
+}
 PARTIAL = {
-    **{s: _CASE for s, (_, _, need) in VOCAB.items() if need in CONDITIONS | set(CHARGES) | {"mana_chunks", "missing_es_chunks"}},
     **{s: "comes from a buff or link the engine does not read: a declared row only" for s in (
         "override_maximum_block_%_from_bulwark_link", "override_block_%_from_bulwark_link", "unique_merit_of_service_block_%_override",
         "block_chance_+%_final")},
-    **{s: "read while the build parries or the scenario declares active blocks" for s, (_, _, need) in VOCAB.items() if need == "active_recently"},
+    **dict.fromkeys(STAFF_ADDED, "read for the Quarterstaff skills the scorer scores; it refuses the others"),
+    "base_ward_cost_efficiency_+%": "applies only to a skill that costs Runic Ward",
     "additional_block_chance_%_when_in_off_hand": "no function of the client loads it: that it adds to the block chance is its text only",
     "mana_gained_on_block": "a survival number only while Mana takes damage before Life",
     "mana_%_gained_on_block": "a survival number only while Mana takes damage before Life",
@@ -545,12 +651,15 @@ PARTIAL = {
 
 
 def claims():
-    """{stat id: reader} of the mod and passive stats `score_block` turns into a different survival or dps."""
-    return {s: READER for s in sorted({*VOCAB, *WARD_STATS, WARD_OFF} - {"skill_effect_duration_+%"} - SHARED) if s not in PARTIAL}
-
-
-def partial_claims():
-    return {s: (READER, why) for s, why in sorted(PARTIAL.items()) if s not in SHARED}
+    """{stat id: (status, reader, reason)} of the mod and passive stats `score_block` turns into a different survival or dps."""
+    from ..catalog.block import GRANTS
+    own = {**dict.fromkeys(GRANTS, _CHOICE), **DECLARED}
+    out = {}
+    for s in sorted({*VOCAB, *WARD_STATS, *DAMAGE_STATS, *own, WARD_OFF} - {"skill_effect_duration_+%"} - SHARED):
+        status, why = ("partial", PARTIAL[s]) if s in PARTIAL else ("modeled_declared", own[s]) if s in own else ("modeled", "")
+        why = why or ("a curse on the player is a scenario input" if s == NOT_CURSED else "")
+        out[s] = (status, READER, why)
+    return out
 
 
 def skill_claims():
@@ -569,9 +678,9 @@ ROW_NAMES = {
 }
 
 
-def ward_state(stats, items, armour, life, keywords, cost, rate):
+def ward_state(stats, items, armour, life, keywords, cost, rate, **more):
     """The Runic Ward pool (`combat.ward`), None without one or when no damage is taken from it."""
     if any(st == WARD_OFF and v for _, st, v in stats):
         return None
-    got = ward.pool(stats, items, armour, life, keywords, cost, rate)
+    got = ward.pool(stats, items, armour, life, keywords, cost, rate, **more)
     return got if got and got["maximum"] > 0 else None

@@ -112,7 +112,7 @@ Recovery that arrives on a full pool is lost, and a timer waits for a whole use.
 * A partly instant flask recovery (`flask_recovery_amount_%_to_recover_instantly`, its Low Life form and the flask's own
   `local_flask_recovery_amount_%_to_recover_instantly`, counted as modeled before): it averages to the same rate. A fully instant flask has no effect time,
   which changes the uptimes.
-* Deflected-hit recoup, and everything on block: the scorer's profile hit does not declare its source.
+* Deflected-hit recoup, and everything on block: the profile hit of `score` does not declare its source. `score_block` declares it (`block.md`, Recovery).
 * Leech stats of attacks, recovery and leech per spell cast, recoup while channelling: "scored for n of m" skills of the kind (`skill_kinds`).
 * Vampiric strikes: the leech is read, the more damage is not.
 
@@ -126,7 +126,8 @@ array. That does not prove the client never reads them. Their effect is taken fr
 
 ## Open
 
-* `score_block` (#407) counts hits without a recovery timeline, so the recovery on block of this page does not reach it. Ward (#357).
+* Recovery of Runic Ward in the timeline: `score_block` spends Ward as a reserve (`block.md`). Whether a second block starts a second recovery over
+  seconds: the client does not settle it.
 * Recoup against enemies with Open Weakness; movement speed applied to the recharge rate.
 * Flask lines: ailment, curse and bleeding removal, Onslaught, possession, ground effects, minion and companion recovery, stats that exist on supports only,
   `non_unique_life_flasks_always_applied...`.

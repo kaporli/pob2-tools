@@ -154,6 +154,113 @@
     "0.5": true
    }
   },
+  "maximum_ward": {
+   "stats": {
+    "base_maximum_ward": true,
+    "ward_+_per_armour_and_evasion_rating_on_body_armour": true,
+    "ward_+_per_maximum_energy_shield_on_body_armour": true,
+    "combined_maximum_ward_+%_final": true
+   },
+   "constants": {
+    "100.0": true,
+    "0.5": true
+   }
+  },
+  "Ward regeneration": {
+   "stats": {
+    "base_ward_regeneration_per_minute": true,
+    "maximum_ward": true,
+    "combined_ward_regeneration_rate_+%_final": true
+   },
+   "constants": {
+    "100.0": true
+   }
+  },
+  "Ward regeneration increases": {
+   "stats": {
+    "ward_regeneration_rate_+%": true,
+    "ward_regeneration_rate_+%_if_have_crit_recently": true,
+    "ward_regeneration_rate_+%_while_sprinting": true
+   },
+   "constants": {}
+  },
+  "Ward regeneration more": {
+   "stats": {
+    "ward_regeneration_rate_is_doubled": true
+   },
+   "constants": {}
+  },
+  "ward_cost": {
+   "stats": {
+    "base_ward_cost_efficiency_+%": true,
+    "cost_+%": true
+   },
+   "constants": {}
+  },
+  "Ward of an item per level": {
+   "stats": {
+    "local_hand_wraps_ward_per_2_levels": true,
+    "local_ward": true
+   },
+   "constants": {}
+  },
+  "item Armour": {
+   "stats": {
+    "base_helmet_armour": true,
+    "base_gloves_armour": true,
+    "base_boots_armour": true,
+    "base_body_armour_physical_damage_reduction_rating": true,
+    "base_shield_physical_damage_reduction_rating": true
+   },
+   "constants": {}
+  },
+  "off hand least added physical damage": {
+   "stats": {
+    "off_hand_minimum_added_physical_damage_per_5_shield_armour": true,
+    "off_hand_minimum_added_physical_damage_per_5_shield_armour_and_evasion_rating": true
+   },
+   "constants": {}
+  },
+  "off hand most added physical damage": {
+   "stats": {
+    "off_hand_maximum_added_physical_damage_per_5_shield_armour": true,
+    "off_hand_maximum_added_physical_damage_per_5_shield_armour_and_evasion_rating": true
+   },
+   "constants": {}
+  },
+  "main hand least added physical damage": {
+   "stats": {
+    "main_hand_attacks_with_this_weapon_minimum_added_physical_damage_per_1%_block_chance": true,
+    "quarterstaff_skills_minimum_added_physical_damage_per_1%_block_chance": true,
+    "skill_is_quarterstaff_skill": true,
+    "block_%": true
+   },
+   "constants": {}
+  },
+  "main hand most added physical damage": {
+   "stats": {
+    "main_hand_attacks_with_this_weapon_maximum_added_physical_damage_per_1%_block_chance": true,
+    "quarterstaff_skills_maximum_added_physical_damage_per_1%_block_chance": true,
+    "skill_is_quarterstaff_skill": true,
+    "block_%": true
+   },
+   "constants": {}
+  },
+  "damage gained as fire": {
+   "stats": {
+    "non_skill_all_damage_%_to_gain_as_fire_+_per_1%_attack_block_chance": true,
+    "non_skill_all_damage_%_to_gain_as_fire_+_per_2%_attack_block_chance": true,
+    "block_%": true
+   },
+   "constants": {}
+  },
+  "dodge roll cannot avoid": {
+   "stats": {
+    "keystone_bulwark": true,
+    "base_dodge_roll_cannot_avoid_damage": true
+   },
+   "constants": {}
+  },
   "virtual_heavy_stun_threshold_+%": {
    "stats": {
     "heavy_stun_threshold_+%": true,
@@ -195,6 +302,31 @@
   },
   "active_block_light_stun_threshold_+%_final": {
    "index": 18021,
+   "loads": 0,
+   "registration": 0
+  },
+  "recover_X_ward_on_block": {
+   "index": 26029,
+   "loads": 0,
+   "registration": 0
+  },
+  "shock_attackers_for_4_seconds_on_block_%_chance": {
+   "index": 6535,
+   "loads": 0,
+   "registration": 0
+  },
+  "chance_to_gain_frenzy_charge_on_block_%": {
+   "index": 6701,
+   "loads": 1,
+   "registration": 1
+  },
+  "parry_damage_+%": {
+   "index": 21220,
+   "loads": 0,
+   "registration": 0
+  },
+  "parry_physical_damage_%_to_convert_to_cold": {
+   "index": 21999,
    "loads": 0,
    "registration": 0
   }

@@ -101,14 +101,22 @@ class Run:
         met = incoming.taken_per_hit(pools, hit, rules=self.scorer.rules) if hit.hit_rate else None
         events = self.event_rates(rate, bound, crit_pct, skill_tags)
         events["block"] = hit.hit_rate * (1 - met.evade_chance / 100) * met.block_chance / 100 if met else 0.0
-        plan, report = sustain.plan(self.terms, rep, rates, maxima, pools.armour, self.scorer.sustain.rules, self.scorer.leech["regen"],
-                                    events, flask, active, flags, getattr(scenario, "monster_power", 1.0))
+        given = dict(rates)
+
+        def run(pools, hit, rules, window_s, met=None):
+            """(plan, timeline or None, report). met: the `sustain.Met` of `score_block`, whose blocks replace those of the pools."""
+            plan, report = sustain.plan(self.terms, rep, given, maxima, pools.armour, self.scorer.sustain.rules, self.scorer.leech["regen"],
+                                        events if met is None else {**events, "block": met.blocks_per_s}, flask, active, flags,
+                                        getattr(scenario, "monster_power", 1.0))
+            tl = sustain.survives(pools, hit, rules, window_s, plan if paid is None else paid.plan(plan), met) if hit.hit_rate else None
+            if tl is not None:
+                report["recouped"] = tl["recouped"]
+                report["mana_left"] = tl["mana_left"]
+            report["recharge_per_s"], report["recharge_delay_s"] = plan.recharge, plan.delay_s
+            return plan, tl, report
+        self.again = lambda *a: run(*a)[1:]
+        plan, tl, report = run(pools, hit, self.scorer.rules, window_s)
         rates.update(life=plan.life, mana=plan.mana, energy_shield=plan.energy_shield)
-        tl = sustain.survives(pools, hit, self.scorer.rules, window_s, plan if paid is None else paid.plan(plan)) if hit.hit_rate else None
-        if tl is not None:
-            report["recouped"] = tl["recouped"]
-            report["mana_left"] = tl["mana_left"]
-        report["recharge_per_s"], report["recharge_delay_s"] = plan.recharge, plan.delay_s
         return tl, report
 
 
