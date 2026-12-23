@@ -27,6 +27,8 @@ from .typed_hit import CritInput, expected
 ELEMENTS = ("fire", "cold", "lightning")
 RESISTANCES = ELEMENTS + ("chaos",)
 TICK_MS = _TICK_US // 1000  # the server tick (33 ms): a skill duration is a whole number of ticks
+RESISTANCE_TIERS = 4  # each element of a MonsterResistances row: four lists of values, each with a list of levels; the snapshot's fifth column is the
+RESISTANCE_TIER = 4   # level list of the fourth (scripts/monster_resistance_tiers.py). No file or function names a tier: 4 is a choice, the enemy's too
 UNIT = 10000  # `scale` ranges are in ten thousandths
 
 # parent stat -> (field, via). via "minion": the client's minion stat map (directly or through the virtual namesake) decides
@@ -180,10 +182,10 @@ def base_pool(data, variety_id, level):
     return data.base.pool(_level_row(data, level).ally_life * v.life_multiplier // 100, v.es_from_life)
 
 
-def defences(data, variety_id, level, rules, collected=None, *, tier=1):
+def defences(data, variety_id, level, rules, collected=None, *, tier=RESISTANCE_TIER):
     """Life, armour, evasion and resistances of a minion. Armour and evasion: `data.base` (the type's ratio adds to the
-    level's value). Life: `base_pool`, plus flat life, times the increased life; the result is rounded down. `tier`: the resistance column (the
-    client does not say what the five columns mean; the minion rows hold the same value in the first four)."""
+    level's value). Life: `base_pool`, plus flat life, times the increased life; the result is rounded down. `tier`: the resistance tier
+    (`RESISTANCE_TIER`; most player summoned varieties hold the same value in all four)."""
     v, c = data.variety(variety_id), collected or Collected((), (), ())
     base, shield = base_pool(data, variety_id, level)
     base += c.get("life_base")

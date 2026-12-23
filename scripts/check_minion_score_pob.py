@@ -92,7 +92,7 @@ def chosen_known(data, monster, level, mods, first):
     out["life"] = (rnd(Fraction(total * (100 + sum(v for k, v in rows if k == "minion_maximum_life_+%")), 100) * (100 - Fraction(share)) / 100),
                    "PoB takes the Energy Shield share after the increased life; the client splits the base first (0x282ad80)")
     gear = sum(v for k, v in rows if k == P + "resist_all_elements_%")
-    out.update({f"{e}_resist": (x + (gear if e != "chaos" else 0), "PoB reads the first resistance row of a monster type; the type lists more, one per element")
+    out.update({f"{e}_resist": (x + (gear if e != "chaos" else 0), "PoB reads tier 1 of the first resistance row of a monster type; the type lists more, one per element, and the engine reads tier 4, a choice")
                 for e, x in first.items()})
     return out
 

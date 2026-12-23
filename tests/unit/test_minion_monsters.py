@@ -253,10 +253,10 @@ def test_an_own_stat_nobody_reads_refuses_the_monster_and_its_kinds():
     assert out.status == "refused" and "some_new_stat" in out.reasons[0]
     reach = Reach(DATA, t.SUMMONS, t.MODEL, s.minion_monsters, t.LEFT_OUT)
     status, why = reach.status("minion_maximum_life_+%")
-    assert status == "partial" and why == "scored for 48 of 49 minion kinds (not SummonSpectrePlayer)"
-    assert reach.status("spectre_maximum_life_+%")[0] == "partial" and t.REACH.status("spectre_maximum_life_+%")[0] == "modeled"
+    assert status == "partial" and why == "scored for 28 of 49 minion kinds: 20 report-only, 1 with a survival the score does not read"
+    assert "a survival the score does not read" in reach.status("spectre_maximum_life_+%")[1]
     lone = dataclasses.replace(M, own={k: v for k, v in M.own.items() if k != WOLF})
-    assert Reach(DATA, t.SUMMONS, t.MODEL, lone, t.LEFT_OUT).status("companion_maximum_life_+%")[0] == "partial"
+    assert "1 with a survival" in Reach(DATA, t.SUMMONS, t.MODEL, lone, t.LEFT_OUT).status("companion_maximum_life_+%")[1]
     unread = [k for k in M.own if own.refusal(M.own[k])]
     assert unread == []
 
@@ -272,9 +272,59 @@ def test_a_monster_with_stances_is_scored_without_one():
     assert any("without a stance" in n and "base_damage_taken_+%" in n for n in minion("SummonSpectrePlayer", praying).notes)
 
 
-def test_resistances_that_differ_per_tier_are_named():
-    assert any("differ per tier" in n for n in minion("SummonBeastPlayer", V + "GreatWhiteOne/GreatWhiteOneCampaignSTANDALONE").notes)
-    assert not any("differ per tier" in n for n in minion("SummonBeastPlayer", WOLF).notes)
+def test_resistances_that_differ_per_tier_are_named_and_read_at_the_stated_tier():
+    from pob2opt.evaluation import workloads
+    assert {mn.RESISTANCE_TIER} == {w.value("resistance_tier") for w in workloads.BY_ID.values()}  # one choice for minions and enemies
+    for skill, monster in (("SummonBeastPlayer", V + "GreatWhiteOne/GreatWhiteOneCampaignSTANDALONE"), ("WerewolfPackPlayer", None)):
+        out = minion(skill, monster)
+        name = monster or out.minion["variety"]
+        rows = (M.varieties.get(name) or DATA.varieties[name]).resistances
+        assert any(n.startswith(name) and "differ per tier" in n and "tier 4 is read, a choice" in n for n in out.notes)
+        assert dict(out.minion["survival"]["resistances"]) == {e: min(x[3], 75) for e, x in rows if x[3]}
+        assert any(x[3] != x[0] for _, x in rows)
+    allowed = {v for s in t.REACH.kinds for v in M.choices(s)}
+    differ = {v for v in allowed if any(len(set(x[:4])) > 1 for _, x in M.varieties[v].resistances)}
+    assert (len(differ), sum(any(len(set(x[:3])) > 1 for _, x in M.varieties[v].resistances) for v in allowed)) == (730, 109)
+    only = next(v for v in sorted(differ & M.free) if all(len(set(x[:3])) == 1 for _, x in M.varieties[v].resistances))
+    assert any("differ per tier" in n for n in minion("SummonSpectrePlayer", only).notes)
+    # the fifth column holds the levels of the fourth tier's values, the first of which is 0: not a tier that differs
+    assert all(x[4] == 0 for v in M.varieties.values() for _, x in v.resistances)
+    for skill in ("SummonBeastPlayer", "SummonSkeletalStormMagesPlayer"):
+        assert not any("differ per tier" in n for n in minion(skill, WOLF if skill == "SummonBeastPlayer" else None).notes)
+
+
+def test_the_tier_search_reads_a_row_as_four_pairs():
+    sys.path.insert(0, str(t.ROOT / "scripts"))
+    import monster_resistance_tiers as mt
+    fire = [[75], [0], [60], [0], [50], [0], [30, 30, 50, 90], [0, 45, 64, 76]]
+    row = ["Major"] + fire + [[0], [0]] * 12
+    assert mt.pairs(row)["Fire"][3] == ([30, 30, 50, 90], [0, 45, 64, 76]) and mt.pairs_hold([row])
+    assert mt.first_values([row], [0, 0])[0] == ("Fire", [150, 120, 100, 60])
+    assert not mt.pairs_hold([["Major"] + fire[:-1] + [[0, 45, 64]] + [[0], [0]] * 12])
+
+
+# ---- what a scenario cannot declare --------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("skill, variety, kw, why", [
+    ("RaiseZombiePlayer", WOLF, {}, "unknown"), ("RaiseZombiePlayer", GHOUL, {}, "unknown"), ("SummonFireDjinnPlayer", WOLF, {}, "unknown"),
+    ("SummonBeastPlayer", None, dict(kept_mods=("x",)), "unknown kept modifier 'x'"),
+    ("SummonBeastPlayer", None, dict(kept_mods=("PlayerMonsterExtraArmour1",)), "kept_mods need Scenario.variety"),
+    ("SummonSpectrePlayer", None, dict(kept_mods=("PlayerMonsterExtraArmour1",)), "keeps no modifiers"),
+    ("SummonSpectrePlayer", GHOUL, dict(kept_mods=("PlayerMonsterExtraArmour1",)), "keeps no modifiers"),
+    ("SummonSpectrePlayer", None, dict(equipment=(("foo", 1),)), "has no equipment"),
+    ("SquireCompanionPlayer", None, dict(equipment=(("foo", 1),)), "equipment: not read: foo"),
+])
+def test_what_the_minion_cannot_have_is_refused(skill, variety, kw, why):
+    out = t.SCORER.score_minions(build(), t.ENEMY, ms.Scenario(skill, 10, variety, **kw))
+    assert out.status == "refused" and why in out.reasons[0]
+
+
+def test_a_dead_ringer_of_another_class_is_refused():
+    mine = M.dead_ringers[build().class_name]
+    other = next(v for c, v in sorted(M.dead_ringers.items()) if v != mine)
+    assert minion("DeadRingerPlayer", mine).minion["variety"] == minion("DeadRingerPlayer", None).minion["variety"] == mine
+    out = t.SCORER.score_minions(build(), t.ENEMY, ms.Scenario("DeadRingerPlayer", 10, other))
+    assert out.status == "refused" and f"for the class {build().class_name}" in out.reasons[0]
 
 
 def test_the_life_stats_of_spectres_reach_spectres_only():

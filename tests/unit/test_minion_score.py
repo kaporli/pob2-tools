@@ -14,6 +14,7 @@ import test_ailments as ta  # noqa: E402
 import test_client_score as tcs  # noqa: E402
 import test_elemental_ailments as te  # noqa: E402
 import test_jewels as tj  # noqa: E402
+import test_spirit_reservation as tsr  # noqa: E402
 import test_stun as ts  # noqa: E402
 from test_client_score import attack_engine, build, profile  # noqa: E402
 from test_minions import DATA, V, ZOMBIE  # noqa: E402
@@ -297,6 +298,42 @@ def test_a_count_above_the_limit_is_refused():
     assert score(count=10).count == 10
 
 
+def refused(skill, variety=None, player=None, scorer=None, **kw):
+    out = (scorer or SCORER).score_minions(player or build(), ENEMY, ms.Scenario(skill, 10, variety, **kw))
+    assert out.status == "refused", (skill, variety, kw)
+    return out.reasons[0]
+
+
+def test_a_count_above_what_the_skill_allows_is_refused():
+    assert "limit of 1 minions, the number one use makes" in refused("SummonFireDjinnPlayer", count=2)
+    assert "limit of 1 minions" in refused("SummonBeastPlayer", count=5)
+    assert "limit of 12 active minions" in refused("SkyfallPlayer", count=13)
+    assert score("SkyfallPlayer", None, count=12).count == 12 and score("SkyfallPlayer", None).count == 1
+    assert any("no limit for these timed minions" in n for n in score("AzmerianSwarmPlayer", None, count=3).notes)
+
+
+def test_a_count_is_bounded_by_the_free_spirit():
+    raw = "Metadata/Monsters/Wolves/Wolf1"
+    assert any("count 99 is not checked" in n for n in score("SummonSpectrePlayer", raw, count=99).notes)  # no Spirit pool loaded
+    assert not any("not checked" in n for n in score("SummonSpectrePlayer", raw).notes)
+    s = make()
+    s.spirit = {"terms": tsr.SNAP["terms"],
+                "effects": {k: {"name": k, "support": False, "types": ["MultipleReservation"], "levels": {"10": [cost, 100]}, "stats": {}, "constants": {}}
+                            for k, cost in (("SummonSpectrePlayer", 50), ("Aura", 60))}}
+    s._buff_raw = lambda b: []
+    pool = {"pool": 210, "skills": [{"effect": "SummonSpectrePlayer", "reserved": 100}, {"effect": "Aura", "reserved": 60}]}
+    s._spirit = lambda b, d: pool
+    assert refused("SummonSpectrePlayer", raw, scorer=s, count=4) == "count 4 reserves 200 Spirit and the build has 150 free"
+    assert s.score_minions(build(), ENEMY, ms.Scenario("SummonSpectrePlayer", 10, raw, count=3)).status == "scored"
+
+
+def test_a_count_of_zero_is_no_minions():
+    for skill, variety in (("RaiseZombiePlayer", None), ("SummonSpectrePlayer", "Metadata/Monsters/Wolves/Wolf1")):
+        out = score(skill, variety, count=0)
+        assert (out.count, out.minion, out.minion_dps, out.dps, out.dps_attacked) == (0, None, 0, out.player_dps, out.player_dps), skill
+        assert any("no minion is active" in n for n in out.notes)
+
+
 def test_a_duration_of_nothing_leaves_no_minion():
     for less in (-100, -150):
         out = score("RaiseZombiePlayer", None, ("base_minion_duration_+%", less))
@@ -433,7 +470,7 @@ def test_without_a_variety_the_factors_times_and_limits_are_scored():
                 supports=("SupportFeedingFrenzyPlayer",))
     assert out.factors == {"damage": F(195, 100) * F(5, 4), "attack_speed": 1, "life": F(6, 5)} and out.revive_s == 6
     assert out.minion is None and out.minion_dps is None and out.dps == out.player_dps
-    assert any("names no variety" in n for n in out.notes)
+    assert any("declare Scenario.variety for its survival" in n for n in out.notes) and not any("damage and survival" in n for n in out.notes)
 
 
 def test_the_client_link_gives_the_variety():
@@ -533,7 +570,10 @@ REACH = Reach(DATA, SUMMONS, MODEL, MONSTERS, LEFT_OUT)
 def test_a_stat_is_partial_while_a_kind_it_reaches_is_not_scored():
     assert len(REACH.kinds) == 49  # 62 summons less 9 that make shades, 2 that make no minion and 2 no player can get
     assert REACH.status("minion_damage_+%") == ("partial", "scored for 28 of 46 minion kinds (5 have no known monster, 13 no effect the score reads)")
-    assert REACH.status("minion_maximum_life_+%") == ("modeled", "")  # every monster a kind can have
+    # survival is read for every monster a kind can have, but moves the score through the dps of the kind only
+    assert REACH.status("minion_maximum_life_+%") == ("partial", "report-only for 21 of 49 minion kinds: their damage is not scored")
+    assert REACH.status("spectre_maximum_life_+%")[1] == "report-only for 1 of 1 minion kinds (SummonSpectrePlayer): their damage is not scored"
+    assert REACH.status("companion_takes_%_damage_before_you")[0] == "partial"
     status, why = REACH.status("minion_damage_+%_per_rage", "modeled_declared", "declared")
     assert status == "partial" and why.startswith("scored for 28 of 46") and why.endswith("; declared")
     assert REACH.status("temporary_minion_limit_+")[1] == "scored for 4 of 5 minion kinds (not WardboundMinionsPlayer)"
@@ -560,9 +600,32 @@ def test_a_skills_own_stat_depends_on_its_own_minion():
     for skill, stat, status in (("RaiseZombiePlayer", "base_skill_effect_duration", "modeled"), ("BeetleSwarmPlayer", "base_skill_effect_duration", "partial"),
                                 ("AncestralSpiritsPlayer", "minion_1%_damage_+%_per_X_player_strength", "partial"),
                                 ("ManifestWeaponPlayer", "minion_1%_damage_+%_per_X_player_strength", "modeled"),
-                                ("SquireCompanionPlayer", "active_skill_minion_damage_taken_+%_final", "modeled"),
+                                ("SquireCompanionPlayer", "active_skill_minion_damage_taken_+%_final", "partial"),
                                 ("SummonSkeletalStormMagesPlayer", "skill_desired_amount_override", "modeled")):
         assert REACH.skill_status(skill, stat)[0] == status, (skill, stat)
+
+
+def test_a_level_that_sets_unscored_damage_is_partial():
+    for skill, stat in (("SquireCompanionPlayer", "mercenary_companion_level_equals_player_level_minus_1"),
+                        ("SummonMercenaryCompanionPlayer", "mercenary_companion_level")):
+        assert REACH.skill_status(skill, stat) == ("partial", "report-only: the level also sets the damage, which is not scored")
+
+
+class Damaging(Reach):
+    """As if the damage of every kind were scored."""
+
+    def has_dps(self, skill):
+        return True
+
+
+def test_survival_claims_rise_with_the_damage_and_a_chosen_monster_stays_declared():
+    done = Damaging(DATA, SUMMONS, MODEL, MONSTERS, LEFT_OUT)
+    for stat in ("minion_maximum_life_+%", "companion_maximum_life_+%", "zombie_maximum_life_+"):
+        assert done.status(stat) == ("modeled", ""), stat
+    assert done.status("spectre_maximum_life_+%") == ("modeled_declared", "Scenario.variety names the monster, which the player chooses")
+    assert done.skill_status("SquireCompanionPlayer", "mercenary_companion_level_equals_player_level_minus_1") == ("modeled", "")
+    assert done.skill_status("AncestralSpiritsPlayer", "display_modifiers_to_totem_life_effect_these_minions")[0] == "modeled_declared"
+    assert done.skill_status("DeadRingerPlayer", "active_skill_minion_life_+%_final")[0] == "modeled"  # the class names it
 
 
 def test_the_status_rises_by_itself_when_the_last_kind_is_scored():

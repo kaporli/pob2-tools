@@ -5,7 +5,9 @@ stat moves, and `partial` with the count while one does not. Everything is compu
 last kind it reaches is scored.
 
 * A stat of a minion's life, defences or recovery needs the kind's survival: its monster is known, or it is one of those the client allows
-  and the score reads the own stats of every one of them (`minion_own.refusal`). One monster it refuses leaves the kind unscored.
+  and the score reads the own stats of every one of them (`minion_own.refusal`). One monster it refuses leaves the kind unscored. It moves
+  the score through the kind's dps while attacked, so without a scored dps the kind is report-only.
+* A stat that only reaches kinds whose monster the player chooses is `modeled_declared` at most: Scenario.variety names the monster.
 * A reservation stat needs the Spirit cost, which every kind has.
 * Every other stat (damage, speed, crit, limit, count, duration, revive, gem level) moves the score through the kind's dps: its monster is known
   and `minion_effects.uses` finds an effect the score reads, one of its own or the command of its own gem. A minion the client gives no
@@ -25,6 +27,7 @@ SPIRIT = frozenset({"reservation_efficiency", "reservation_efficiency_undead"})
 HIT_FIELDS = frozenset({"damage_inc", "physical_inc", "crit_chance_inc", "crit_bonus_inc", "attack_speed_inc", "cast_speed_inc", "elemental_gain_chaos",
                         "damage_final", "physical_final", "unholy_might", "passed"})  # need a minion that deals damage
 COUNTS = frozenset({"skill_desired_amount_override", "skill_desired_initial_amount"})  # and the limit stats
+CHOICE = "Scenario.variety names the monster, which the player chooses"
 NAMED = 4  # up to this many missing kinds are named in the reason
 
 
@@ -55,6 +58,10 @@ class Reach:
         """Whether the survival of every monster the minion can be is scored."""
         found = self.possible(skill)
         return bool(found) and all(v in self.monsters.own and not minion_own.refusal(self.monsters.own[v]) for v in found)
+
+    def _chosen(self, skill):
+        """Whether the player chooses the monster, so the score needs it declared. A Dead Ringer's follows from the class."""
+        return bool(self.monsters.choices(skill)) and skill.minion_type != "DeadRinger"
 
     def _uses(self, skill):
         variety = self.data.variety_of(skill.id)
@@ -108,7 +115,7 @@ class Reach:
     def _moves(self, skill, field):
         """Whether the kind's number moves with a stat of the field."""
         if _survival(field):
-            return self.has_life(skill)
+            return self.has_life(skill) and self.has_dps(skill)
         if field in ("limit", "temporary_limit", "limit_inc"):
             return self.has_dps(skill) and self._each(skill)
         if field == "command_cdr":
@@ -172,11 +179,17 @@ class Reach:
 
     def reason(self, scored, kinds, survival=False):
         left = [k for k in kinds if k not in scored]
-        if len(left) <= NAMED:
+        named = f" ({', '.join(left)})" if len(left) <= NAMED else ""
+        if survival:
+            report = sum(self.has_life(self.data.skill(k)) for k in left)
+            if report == len(left):
+                return f"report-only for {report} of {len(kinds)} minion kinds{named}: their damage is not scored"
+            return (f"scored for {len(scored)} of {len(kinds)} minion kinds{named}: {report} report-only, {len(left) - report} with a survival "
+                    "the score does not read")
+        if named:
             return f"scored for {len(scored)} of {len(kinds)} minion kinds (not {', '.join(left)})"
-        unknown = sum(not self.possible(self.data.skill(k)) if survival else self.data.variety_of(k) is None for k in left)
-        unscored = "a survival it does not read" if survival else "no effect the score reads"
-        parts = [f"{unknown} have no known monster"] * bool(unknown) + [f"{len(left) - unknown} {unscored}"] * (len(left) > unknown)
+        unknown = sum(self.data.variety_of(k) is None for k in left)
+        parts = [f"{unknown} have no known monster"] * bool(unknown) + [f"{len(left) - unknown} no effect the score reads"] * (len(left) > unknown)
         return f"scored for {len(scored)} of {len(kinds)} minion kinds ({', '.join(parts)})"
 
     def status(self, stat, status="modeled", why=""):
@@ -184,10 +197,17 @@ class Reach:
         if status not in ("modeled", "modeled_declared"):
             return status, why
         found = self.of(stat)
-        if found is None or found[1] and len(found[0]) == len(found[1]):
+        if found is None:
             return status, why
+        if found[1] and len(found[0]) == len(found[1]):
+            choice = self._field(stat)[0] not in SPIRIT and all(self._chosen(self.data.skill(k)) for k in found[1])
+            return self._declared(status, why) if choice else (status, why)
         text = self.reason(*found, _survival(self._field(stat)[0])) if found[1] else "no player summon skill makes this kind of minion"
         return "partial", text + (f"; {why}" if why else "")
+
+    @staticmethod
+    def _declared(status, why):
+        return ("modeled_declared", CHOICE) if status == "modeled" else (status, why)
 
     def skill_status(self, skill_id, stat, status="modeled", why=""):
         """The same for a stat of one skill: it reaches that skill's own minion only."""
@@ -204,10 +224,15 @@ class Reach:
             return "partial", "read for the skills that make minions; this one has another use for it"
         if stat in COUNTS and self.has_dps(skill) and not self._each(skill):
             return "partial", "read, but the minions of this skill only follow commands, and one of them follows each"
-        if self.has_life(skill) if _survival(field) else self.has_dps(skill):
-            return status, why
+        survival = _survival(field)
+        if self.has_dps(skill) and (self.has_life(skill) or not survival):
+            return self._declared(status, why) if self._chosen(skill) else (status, why)
+        if survival and self.has_life(skill):
+            return "partial", "report-only: " + ("the level also sets the damage, which is not scored" if field == "level" else
+                                                  "the damage of this skill's minion is not scored")
+        unknown = not self.possible(skill) if survival else self.data.variety_of(skill.id) is None
         return "partial", "read, but the minion of this skill has " + (
-            "no known monster" if (not self.possible(skill) if _survival(field) else self.data.variety_of(skill.id) is None) else "a survival the score does not read" if _survival(field) else "no effect the score reads")
+            "no known monster" if unknown else "a survival the score does not read" if survival else "no effect the score reads")
 
     def _command_status(self, command_skill, why):
         """The index stat of a command skill selects the effect the score reads, unless that effect is refused."""
