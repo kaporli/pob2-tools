@@ -7,7 +7,7 @@ PYTHONPATH="pob2-optimizer;scripts" python scripts/check_held_buffs_score.py --i
 ```
 
 `real-score.json` holds a level 90 Witch with Arc and a level 90 Monk with a quarterstaff and Tempest Flurry, both against a Unique level 82
-enemy: the 20 skills, every Archon kind and every event support one at a time, and the stat sweeps. The script fails when a case is refused or
+enemy: the 23 skills, every Archon kind and every event support one at a time, and the stat sweeps. The script fails when a case is refused or
 when more of a helpful stat lowers the damage per second. Result: every case scored, every sweep flat or rising.
 
 The builds have no gear or passives besides the quarterstaff, so read the numbers as ratios. Arc deals 305.2 damage per second alone.

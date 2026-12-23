@@ -50,7 +50,7 @@ import re
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from . import curses, standing_buffs as standing
+from . import curses, gathered_buffs as gathered, standing_buffs as standing
 from .modifiers import rnd
 
 SCHEMA = "combat.held_buffs/1"
@@ -121,7 +121,8 @@ class Scenario:
     the build's hits where a model gives it, and "archon" is the rate of the declared kind's source. charges: ((type, held), ...), else the
     maximum. charge_rates: ((type, gained per second), ...). mana_percent: current Mana as a percent of the maximum. minion_dps: damage per
     second of the build's Undead minions, which the Archon of Undeath raises. remnants: share of the Life Remnants picked up. supports: ((effect id, level), ...) event supports that are not in
-    `Build.supports`. stats: extra (source, stat id, value) rows."""
+    `Build.supports`. stats: extra (source, stat id, value) rows. skill_gems: effect ids of the build's skill gems that are not its skill, its
+    `buffs` or its `reservations`; they set the most Motes of Virtuous Barrier."""
 
     archon: str | None = None
     events: tuple = ()
@@ -132,8 +133,11 @@ class Scenario:
     remnants: object = 1
     supports: tuple = ()
     stats: tuple = ()
+    skill_gems: tuple = ()
 
     def __post_init__(self):
+        if len(set(self.skill_gems)) != len(self.skill_gems):
+            raise ValueError("skill_gems: each skill once")
         if self.archon is not None and self.archon not in ARCHON_BUFF or self.archon == "chayula":
             raise ValueError(f"archon must be one of {sorted(set(ARCHON_BUFF) - {'chayula'})}")
         for name, pairs, known in (("events", self.events, EVENTS), ("charges", self.charges, CHARGES), ("charge_rates", self.charge_rates, CHARGES)):
@@ -490,7 +494,7 @@ SKILL_READ = {
     "UnboundAvatarPlayer": ("base_skill_effect_duration", "ailment_bearer_elemental_damage_+%_final", "ailment_bearer_required_stacks_to_use"),
     "WindDancerPlayer": ("wind_dancer_maximum_number_of_stages", "wind_dancer_evasion_rating_+%_final_per_stage",
                          "wind_dancer_stages_gained_every_x_ms"),
-    **standing.SKILL_READ}
+    **standing.SKILL_READ, **gathered.SKILL_READ}
 
 
 def skill_claims():
@@ -506,7 +510,7 @@ def skill_claims():
         elif effect == "TimeOfNeedPlayer":
             reader = f"{READER}: Life per second in the survival timeline (survives)"
         out[effect] = {s: ("partial", READER, COST_ONLY) if s.endswith("_spell_mana_cost") else (status, reader, why) for s in stats}
-    return {**out, **standing.skill_claims(READER)}
+    return {**out, **standing.skill_claims(READER), **gathered.skill_claims(READER)}
 
 
 def claims():
@@ -546,6 +550,7 @@ def declared_claims(stats):
     done = sum(kinds.values())
     out = {s: (f"{READER}; {DECLARED}; scenario input declared", "") for s in
            ("gain_archon_elemental_when_energy_shield_recharge_starts", *(s for k, own in PLAYER_GAINS.items() if k not in MINION_ONLY for s in own))}
+    out[gathered.MOTES] = (f"{READER}; {gathered.GEMS}", "")
     short = {s: (READER, MINION_WHY) for k in MINION_ONLY for s in PLAYER_GAINS[k]}
     if done == len(kinds):
         why = f"{READER}: all {done} Archon kinds the client's stats can give; {DECLARED} for {' and '.join(sorted(set(PLAYER_GAINS) - set(MINION_ONLY)))}; scenario input declared"
