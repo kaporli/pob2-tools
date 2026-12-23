@@ -1180,7 +1180,7 @@ def analyse(data, lex_version=2):
     def on_passive(stat):
         return (("modeled", flask_global[stat], "") if stat in flask_global else ("partial", *flask_part_global[stat]) if stat in flask_part_global
                 else ("modeled", stun_modeled[stat], "") if stat in stun_modeled else ("partial", *stun_partial[stat]) if stat in stun_partial
-                else derived(stat))
+                else without_defence3(stat) if stat in claims_defence3 else derived(stat))  # the jewel audit does not run those two scores
     claims_jewel = jewel_claims(data, on_passive)  # #380
 
     # mods
