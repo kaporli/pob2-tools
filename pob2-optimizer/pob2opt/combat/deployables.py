@@ -142,7 +142,8 @@ TOTEM_CONDITION = "while you have a Totem"
 # skill deals no damage itself. Read as flags by `catalog.deployables`, so a deployer is recognised by its types and these.
 KIND_FLAGS = ("is_hazard", "base_deal_no_damage", "base_skill_summons_ballista_totems", "base_skill_summons_melee_attacking_totems",
               "skill_used_by_totem", "skill_used_by_melee_totem", "base_skill_is_ballistified", "supported_by_spell_totem",
-              "skill_disabled_unless_cloned", ADDS_COOLDOWN, "muzzle_flash_animation_index", "ignore_muzzle_flash_animation_name_override")
+              "skill_disabled_unless_cloned", ADDS_COOLDOWN)
+LOOKS = "muzzle_flash"  # in the id of the stats that only choose an animation
 # What the coverage map may claim. The deployers `score_deployed` scores (docs/evidence/DEPLOYABLES/README.md). The four from Spell Totem on
 # take the socketed skill as an input.
 SCORED_DEPLOYERS = ("DarkEffigyPlayer", "FlameEffigyPlayer", "ShockwaveTotemPlayer", "SiegeBallistaPlayer", "ArtilleryBallistaPlayer",
@@ -580,7 +581,7 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
         applied.append((src, st, v, "crit" if st in CRIT else "damage"))
     seen = {(src, st) for src, st, *_ in applied + unapplied}
     unapplied += [(src, st, "support stat the deployables model does not read") for src, st, _ in sup
-                  if (src, st) not in seen and st not in KIND_FLAGS]
+                  if (src, st) not in seen and st not in KIND_FLAGS and LOOKS not in st]
     return Plan(effect, kind, level, child, duration, cooldown, stored, limit, dur, arming, rearm_pct, rearm_us, manual,
                 throws, life, guard, per_totem, age, near, tuple(rows), tuple(charges), idle, child_recovery, tuple(applied), tuple(unapplied))
 
