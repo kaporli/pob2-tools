@@ -3,8 +3,8 @@
 `build` is scored as always when its skill is a hit the engine scores (the player's own part); `scenario.skill` is the skill that makes the
 minions. One minion is resolved with the parent's modifiers (`combat.minion_mods`), then:
 
-* dps: the player's hit plus every minion's weapon attacks, the strongest ignite, bleed and poison of their hits, and one commanded minion's
-  command attack, with the shock and electrocution of the minions' hits on the target;
+* dps: the player's hit plus what every minion does (`Plan`: its attack or spell, its own cooldown attacks, the player's commands), the
+  strongest ignite, bleed and poison of their hits, with the shock and electrocution of those hits on the target;
 * survival: hits and seconds one minion lasts against `enemy.hit` with its recovery;
 * dps_attacked: the same dps while the enemy hits the minions one after the other, with the client's shared revive timer (reviving
   minions) or one loss per kill (the others);
