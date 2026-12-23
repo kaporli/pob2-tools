@@ -336,11 +336,11 @@ def stun_claims():
 
 
 def elemental_claims():
-    """{stat id: reader} the opt-in elemental ailment model (`combat.elemental`, `ClientScorer.score_elemental`, #344) consumes: the
-    shock, chill, freeze and electrocute stats of the vocabulary. The stats the client names but the model does not read
-    (`catalog.elemental_ailments.UNMODELLED`) are not claimed."""
-    from pob2opt.catalog import elemental_ailments
-    return {s: "elemental ailment model (opt-in, score_elemental)" for s in elemental_ailments.VOCAB}
+    """({stat id: reader}, {stat id: (reader, reason)}, {skill stat id: reader}, {stat id: (reader, reason)} for the stats whose condition the
+    scenario declares: `modeled_declared`) of the opt-in elemental ailment model
+    (`combat.elemental`, `combat.elemental_taken`, `ClientScorer.score_elemental`, #344)."""
+    from pob2opt.combat import elemental
+    return elemental.claims(), elemental.partial_claims(), elemental.skill_claims(), elemental.declared_claims()
 
 
 ANY_ATTRIBUTE = "display_passive_attribute_text"  # "+5 to any Attribute": the attribute is the player's declared choice
@@ -731,7 +731,7 @@ def analyse(data, lex_version=2):
     rows = {k: v["row"] for k, v in data["stats"].items()}
     words = {k: _english(v) for k, v in texts.items()}
     claims_skill, claims_gear = skill_claims(), gear_claims()
-    claims_elemental = elemental_claims()
+    claims_elemental, claims_elemental_partial, claims_elemental_skill, claims_elemental_declared = elemental_claims()
     claims_ailment = ailment_claims()
     claims_itemprops = itemprop_claims(data["stats"])
     claims_leech, claims_leech_partial = leech_claims()
@@ -742,7 +742,7 @@ def analyse(data, lex_version=2):
     claims_delivery, claims_delivery_partial, claims_delivery_skill, claims_delivery_support = delivery_claims()
     claims_block, claims_block_partial, claims_block_skill = block_claims()
     from pob2opt.combat.block import READER as block_reader
-    claims_skill = {**claims_spirit, **claims_elemental, **claims_skill}
+    claims_skill = {**claims_spirit, **claims_elemental_skill, **claims_skill}
     claims_aura_mod, claims_aura_partial = aura_mod_claims()
     claims_spirit = {**claims_spirit, **claims_aura_mod}  # mods and passives: the aura effects' magnitude and effect on self
     claims_timing_mod, claims_timing_partial, claims_timing_skill, claims_timing_declared = timing_claims()
@@ -796,6 +796,10 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_ailment[stat], "")
             elif stat in claims_elemental:
                 memo[stat] = ("modeled", claims_elemental[stat], "")
+            elif stat in claims_elemental_partial:
+                memo[stat] = ("partial", *claims_elemental_partial[stat])
+            elif stat in claims_elemental_declared:
+                memo[stat] = ("modeled_declared", *claims_elemental_declared[stat])
             elif stat in claims_trigger:
                 memo[stat] = ("modeled", claims_trigger[stat], "")
             elif stat in tdone["mods"]:
@@ -867,7 +871,7 @@ def analyse(data, lex_version=2):
     from pob2opt.combat import triggers, warcries
     trig = data.get("triggers") or {"skills": [], "supports": [], "stats": []}
     # Only a stat `score_trigger` consumes as a number for every build counts as modeled (as for the other opt-in models). A stat whose
-    # number is not settled for every build (a declared kill rate, the Freeze rate, Energy Capacitor outside Invocations) is partial with
+    # number is not settled for every build (a declared kill rate, Energy Capacitor outside Invocations) is partial with
     # its reason, and so are the numbers of a gem whose every event is such; the flags that only recognise the rule stay missing.
     trig_numbers, trig_partial = set(trig.get("numbers", ())), dict(trig.get("partial", {}))
     not_settled = lambda why: "modeled_declared" if why in triggers.DECLARED_REASONS else "partial"  # noqa: E731
@@ -904,6 +908,9 @@ def analyse(data, lex_version=2):
             elif s["id"] in dep["deployers"] and stat in dep["stats"]:
                 st, rd, why = dep["stats"][stat]
                 ufam = fam
+            elif kind == "hit" and stat in claims_elemental_partial and stat not in claims_skill:
+                st, (rd, why) = "partial", claims_elemental_partial[stat]
+                ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit" and stat in claims_timing_skill and stat not in claims_skill:
                 rd, why = claims_timing_skill[stat]
                 st = "partial" if why else "modeled"
@@ -1160,7 +1167,7 @@ def analyse(data, lex_version=2):
     claimed = [claims_client,
                claims_skill, claims_gear, claims_leech_partial, claims_leech, claims_delivery, claims_delivery_partial,
                claims_delivery_skill, claims_delivery_support, claims_timing_mod, claims_timing_partial, claims_timing_skill,
-               claims_elemental, claims_trigger, claims_minion_skill, claims_minion_mod, claims_timing_declared, stun_modeled, stun_declared, stun_partial, flask_own,
+               claims_elemental, claims_elemental_partial, claims_elemental_declared, claims_trigger, claims_minion_skill, claims_minion_mod, claims_timing_declared, stun_modeled, stun_declared, stun_partial, flask_own,
                flask_global, flask_part_own, flask_part_global, dep["stats"], dep["mod_stats"], dep["support_stats"],
                claims_ailment, claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_spirit, claims_aura_mod, claims_aura_partial, claims_charge, claims_charge_partial,
                claims_gem, *claims_gem_support.values(),

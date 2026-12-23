@@ -14,7 +14,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from pob2opt.catalog import ailments as ailments_catalog, elemental_ailments, trigger_skills as ts
-from pob2opt.combat import incoming, uptime as up
+from pob2opt.combat import elemental as elemental_model, incoming, uptime as up
 from pob2opt.combat.mitigation import Enemy
 from pob2opt.domain.identity import content_hash
 from pob2opt.evaluation import client_score as cs, trigger_score as tr
@@ -38,11 +38,10 @@ SKILLS = {"Cast on Critical": "MetaCastOnCritPlayer", "Fire Spell on Hit": "Meta
           "Cast on Elemental Ailment": "MetaCastOnElementalAilmentPlayer", "Elemental Invocation": "MetaElementalInvocationPlayer",
           "Frostbolt": "FrostboltPlayer"}
 # Rows where the oracle and the engine differ for a stated reason outside the trigger rules. A listed row that agrees fails (stale).
-KNOWN = {
-    "coea-fireball-frostbolt-rare-l20": "the Freeze rate: the oracle raises the Freeze threshold by 500 percent for 14 s per Freeze "
-                                        "(FreezeThresholdModifier, FreezeModifierDuration); the engine's elemental ailment model does not "
-                                        "apply them, as the client states neither their unit nor where they apply (docs/specs/elemental-ailments.md)",
-}
+KNOWN = {}
+# The oracle's configured power does not change its enemy, which stays its default boss: Unique, `MonsterVarieties.PoiseThreshold` 938 percent. It
+# only matters for Freezes, whose bar it is.
+ORACLE_ENEMY = {"rarity": "unique", "poise_percent": 938}
 WEAPON = "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace1"  # "Wooden Club"
 RARITY = {20: "Unique", 5: "Rare"}
 TOL = 1e-3  # relative: the oracle prints 14 significant digits, the engine is exact; the first two rows differ by rounding only
@@ -78,7 +77,8 @@ def main(argv=None):
         source = build(*(r["source"] if picked == r["source"][0] else (picked, 20)))
         spells = tuple(build(n, lv) for n, lv in r["spells"])
         supports = tuple((SKILLS[n], lv) for n, lv in r["supports"])
-        scenario = tr.TriggerScenario(RARITY[r["power"]], r["enemy_level"])
+        scenario = tr.TriggerScenario(RARITY[r["power"]], r["enemy_level"],
+                                      elemental=elemental_model.Scenario(enemy_level=r["enemy_level"], **ORACLE_ENEMY))
         out = tr.score_trigger(scorer, snapshot, SKILLS[r["meta"]], source, spells, enemy, scenario, meta_level=r["meta_level"],
                                supports=supports)
         row = {"id": r["id"], "status": "refused" if out.triggered_dps is None else "scored", "reasons": list(out.reasons)}

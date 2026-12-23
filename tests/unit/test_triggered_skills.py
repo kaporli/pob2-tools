@@ -4,6 +4,7 @@ import copy
 import random
 import sys
 import time
+from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
 from types import MappingProxyType
@@ -303,6 +304,22 @@ def test_models_a_trigger_needs_are_named():
         assert out.status == "refused" and why in out.reasons[0], out.reasons
 
 
+def test_a_trigger_against_a_frozen_enemy_takes_the_frozen_share():
+    """One use per landed hit times the share of time frozen of the shared Freeze bar (#344)."""
+    import test_marks_player_curses as tm
+    from pob2opt.combat import elemental
+    cold = tcs.build(extra_gain=(("DamageGainAsCold", 100),), extra_more=((900, None),), enemy_level=1)
+    sc = scorer("boom")
+    sc.elemental = tm.ELEMENTAL
+    scenario = ts.TriggeredScenario("rare", 1, assume_granted=True)
+    froze = sc.score_elemental(cold, tcs.bare(), elemental.Scenario(enemy_level=1, rarity="rare")).ailments["freeze"]
+    snap = snapshot(boom=effect({"trigger_on_hit_vs_frozen_enemy_%": 100}))
+    always, share = (one(snap, source=cold, scenario=x, sc=sc) for x in (replace(scenario, state_uptime={"frozen": 1}), scenario))
+    assert share.status == always.status == "scored", (share.reasons, always.reasons)
+    assert 0 < froze["downtime"] < 1
+    assert share.skills[0].rate == pytest.approx(float(always.skills[0].rate * froze["downtime"]), rel=1e-9)
+
+
 def test_a_support_with_two_versions_triggers_the_matching_one():
     stat = "support_trigger_mana_flare_on_crit"
     grant = [{"kind": "support", "id": "Sup", "stats": {}}]
@@ -439,7 +456,7 @@ def test_a_skill_shorter_than_its_first_hit_deals_nothing():
 def test_claims_follow_what_the_rate_rests_on():
     assert claims.verdict(trd.Rule("crit"))[0] == "modeled"
     assert claims.verdict(trd.Rule("life_flask"))[0] == claims.verdict(trd.Rule("hit", other=True))[0] == "modeled_declared"
-    assert claims.verdict(trd.Rule("hit", state="frozen"))[0] == "partial"
+    assert claims.verdict(trd.Rule("hit", state="frozen"))[0] == "modeled"  # the shared Freeze bar (#344)
 
 
 def test_only_a_verified_skill_is_claimed_and_only_the_stats_read(monkeypatch):

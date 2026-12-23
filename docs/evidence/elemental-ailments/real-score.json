@@ -5,18 +5,33 @@
   "level": 90,
   "nodes": [
    419,
+   1091,
+   1247,
+   10041,
    10097,
+   10208,
    10267,
    10354,
+   10774,
+   11066,
    11337,
    11882,
+   12174,
    12337,
+   12998,
+   13307,
+   13515,
    13673,
+   13701,
    13783,
+   13799,
+   13856,
    14724,
    14890,
    15083,
    17268,
+   17867,
+   22784,
    37164,
    38329,
    47270
@@ -30,7 +45,7 @@
   "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
   "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
   "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
-  "elemental": "afe95fe06b41b4a56049f3361fa6819e1f391cc0fe85d0a42a72e580ba1af57b",
+  "elemental": "dbbd7761d2ac8690c933dd171c7fdda83445ff525809cc4f20f18d68ae971118",
   "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
   "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
   "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
@@ -47,21 +62,23 @@
     "chill": {
      "action_speed_factor": "1",
      "applies": false,
-     "reason": "chill smaller than the minimum is ignored"
+     "reason": "chill smaller than the minimum is ignored",
+     "source_average": "180"
     },
     "electrocute": {
      "applies": false,
-     "damage_taken_multiplier": 1,
      "downtime": "0",
+     "events_per_s": "0",
      "reason": "no lightning damage allowed to build Electrocution"
     },
     "freeze": {
      "applies": true,
-     "buildup_per_hit_percent": "1936872/5922625",
-     "downtime": "5/311",
+     "buildup_per_hit_percent": "1725192/5922625",
+     "downtime": "13939051/1000000000",
      "duration_s": "4",
-     "hits_to_fill": 306,
-     "time_to_fill_s": "1224/5"
+     "events_per_s": "3484763/1000000000",
+     "source_average": "180",
+     "time_to_fill_s": "1376/5"
     },
     "shock": {
      "applies": false,
@@ -108,16 +125,6 @@
      8
     ],
     [
-     "passive:11882",
-     "ailment_chance_+%",
-     10
-    ],
-    [
-     "passive:13783",
-     "ailment_chance_+%",
-     10
-    ],
-    [
      "passive:38329",
      "freeze_duration_+%",
      -20
@@ -131,19 +138,84 @@
      "passive:47270",
      "freeze_duration_+%",
      20
+    ],
+    [
+     "passive:1091",
+     "chill_effectiveness_on_self_+%",
+     -10
+    ],
+    [
+     "passive:1247",
+     "ailment_threshold_+%",
+     15
+    ],
+    [
+     "passive:10041",
+     "ailment_threshold_+%",
+     8
+    ],
+    [
+     "passive:10208",
+     "add_%_maximum_energy_shield_to_ailment_threshold",
+     8
+    ],
+    [
+     "passive:10774",
+     "base_slow_potency_+%",
+     -8
+    ],
+    [
+     "passive:11066",
+     "base_slow_potency_+%",
+     -8
+    ],
+    [
+     "passive:12998",
+     "freeze_threshold_+%",
+     60
+    ],
+    [
+     "passive:12998",
+     "base_self_freeze_duration_-%",
+     25
+    ],
+    [
+     "passive:13307",
+     "add_%_maximum_energy_shield_to_ailment_threshold",
+     8
+    ],
+    [
+     "passive:13515",
+     "shocked_effect_on_self_+%",
+     -40
+    ],
+    [
+     "passive:13701",
+     "freeze_threshold_+%",
+     10
+    ],
+    [
+     "passive:13701",
+     "chill_effectiveness_on_self_+%",
+     -5
+    ],
+    [
+     "passive:22784",
+     "shocked_effect_on_self_+%",
+     -10
     ]
    ],
-   "coverage": "4/11",
-   "coverage_before": "1/22",
-   "digest": "10a8cca2b64baeb0de338a222c0d44dc7e922fa10dc29375d375c6c387b41aae",
-   "dps": "252",
+   "coverage": "8/23",
+   "coverage_before": "1/46",
+   "digest": "487bf69553dbc3ae3b7b724b5aeea9d2fef41a394cc3dc4e730e32b5c415f897",
+   "dps": "37424027803576097439/237031250000000000",
    "effects": {
     "damage_taken_multiplier": "1",
-    "downtime_basis": "freeze and electrocute are independent: 1 - (1 - freeze) x (1 - electrocute)",
+    "downtime_basis": "share of time frozen or electrocuted, both bars simulated together",
     "enemy_action_speed": "1",
-    "enemy_downtime": "5/311",
-    "enemy_output_factor": "306/311",
-    "jolt_multiplier": "1"
+    "enemy_downtime": "13939051/1000000000",
+    "enemy_output_factor": "986060949/1000000000",
+    "jolt_damage_taken_percent": "0"
    },
    "hit_dps": "252",
    "moved": [
@@ -158,18 +230,6 @@
      "hit_damage_freeze_multiplier_+%",
      8,
      "unapplied row FreezeBuildup"
-    ],
-    [
-     "passive:11882",
-     "ailment_chance_+%",
-     10,
-     "unapplied row AilmentChance"
-    ],
-    [
-     "passive:13783",
-     "ailment_chance_+%",
-     10,
-     "unapplied row AilmentChance"
     ],
     [
      "passive:38329",
@@ -188,6 +248,66 @@
      "freeze_duration_+%",
      20,
      "unapplied row FreezeDuration"
+    ],
+    [
+     "passive:1091",
+     "chill_effectiveness_on_self_+%",
+     -10,
+     "unapplied row ChillEffectOnYou"
+    ],
+    [
+     "passive:1247",
+     "ailment_threshold_+%",
+     15,
+     "unapplied row ElementalAilmentThreshold"
+    ],
+    [
+     "passive:10041",
+     "ailment_threshold_+%",
+     8,
+     "unapplied row ElementalAilmentThreshold"
+    ],
+    [
+     "passive:10208",
+     "add_%_maximum_energy_shield_to_ailment_threshold",
+     8,
+     "unapplied row AilmentThresholdFromEnergyShield"
+    ],
+    [
+     "passive:10774",
+     "base_slow_potency_+%",
+     -8,
+     "unapplied row SlowPotencyOnYou"
+    ],
+    [
+     "passive:11066",
+     "base_slow_potency_+%",
+     -8,
+     "unapplied row SlowPotencyOnYou"
+    ],
+    [
+     "passive:12998",
+     "freeze_threshold_+%",
+     60,
+     "unapplied row FreezeThreshold"
+    ],
+    [
+     "passive:13307",
+     "add_%_maximum_energy_shield_to_ailment_threshold",
+     8,
+     "unapplied row AilmentThresholdFromEnergyShield"
+    ],
+    [
+     "passive:13701",
+     "freeze_threshold_+%",
+     10,
+     "unapplied row FreezeThreshold"
+    ],
+    [
+     "passive:13701",
+     "chill_effectiveness_on_self_+%",
+     -5,
+     "unapplied row ChillEffectOnYou"
     ]
    ],
    "not_modelled": [],
@@ -213,6 +333,18 @@
      "feeds chill: not inflicted"
     ],
     [
+     "passive:11882",
+     "ailment_chance_+%",
+     10,
+     "feeds shock: not inflicted"
+    ],
+    [
+     "passive:12174",
+     "ailment_effect_+%",
+     10,
+     "feeds shock, chill: not inflicted"
+    ],
+    [
      "passive:12337",
      "shock_chance_+%",
      30,
@@ -223,6 +355,24 @@
      "chill_duration_+%",
      25,
      "feeds chill: not inflicted"
+    ],
+    [
+     "passive:13783",
+     "ailment_chance_+%",
+     10,
+     "feeds shock: not inflicted"
+    ],
+    [
+     "passive:13799",
+     "base_debuff_slow_magnitude_+%",
+     4,
+     "feeds chill: not inflicted"
+    ],
+    [
+     "passive:13856",
+     "ailment_effect_+%",
+     12,
+     "feeds shock, chill: not inflicted"
     ],
     [
      "passive:14724",
@@ -261,21 +411,508 @@
      "feeds shock: not inflicted"
     ],
     [
+     "passive:17867",
+     "base_debuff_slow_magnitude_+%",
+     7,
+     "feeds chill: not inflicted"
+    ],
+    [
      "passive:37164",
      "non_damaging_ailment_effect_+%",
      10,
      "feeds shock, chill: not inflicted"
+    ],
+    [
+     "skill:FrostboltPlayer",
+     "active_skill_chill_effect_+%_final",
+     195,
+     "feeds chill: not inflicted"
     ]
    ],
    "status": "scored",
    "survival": {
     "community_survives": false,
     "community_time_to_death": 0.69822446237,
-    "enemy_hit_rate": 1.405604042259991,
+    "enemy_hit_rate": 1.4086584985714286,
     "survives": false,
-    "time_to_death": 0.709633358814,
+    "time_to_death": 0.676658897488,
+    "total_hits": 0.95318130658,
+    "window_s": 10.0
+   },
+   "taken": {
+    "action_speed_factor": "663338127/948125000",
+    "chill": {
+     "ailment": "chill",
+     "applies": true,
+     "avoid_percent": "0",
+     "damage": "7179501/25000",
+     "duration_s": "2",
+     "faced": true,
+     "magnitude_percent": "40683839/1137750",
+     "reason": "",
+     "reversed": false,
+     "slow_percent": "284786873/9481250",
+     "uptime": "1"
+    },
+    "damage_taken_multiplier": "1308071600314335040551/1250000000000000000000",
+    "freeze": {
+     "ailment": "freeze",
+     "applies": true,
+     "avoid_percent": "0",
+     "buildup_per_hit_percent": "4786334/178525",
+     "damage": "7179501/25000",
+     "duration_s": "3/2",
+     "events_per_s": "17413427/250000000",
+     "faced": true,
+     "first_s": "4000000000/1408658499",
+     "reason": "",
+     "share": "104480561/1000000000"
+    },
+    "frozen_share": "104480561/1000000000",
+    "hits_per_s": "1408658499/1000000000",
+    "player_output_factor": "594032187358350753/948125000000000000",
+    "shock": {
+     "ailment": "shock",
+     "applies": true,
+     "avoid_percent": "0",
+     "chance_per_hit": "2393167/22755000",
+     "damage": "7179501/25000",
+     "duration_s": "4",
+     "faced": true,
+     "magnitude_percent": "10",
+     "reason": "",
+     "uptime": "58071600314335040551/125000000000000000000"
+    },
+    "threshold": "13653/20"
+   }
+  },
+  "cold_chill_freeze_rare": {
+   "ailments": {
+    "chill": {
+     "action_speed_factor": "1",
+     "applies": false,
+     "reason": "chill smaller than the minimum is ignored",
+     "source_average": "180"
+    },
+    "electrocute": {
+     "applies": false,
+     "downtime": "0",
+     "events_per_s": "0",
+     "reason": "no lightning damage allowed to build Electrocution"
+    },
+    "freeze": {
+     "applies": true,
+     "buildup_per_hit_percent": "61614/475925",
+     "downtime": "6345661/1000000000",
+     "duration_s": "4",
+     "events_per_s": "317283/200000000",
+     "source_average": "180",
+     "time_to_fill_s": "3092/5"
+    },
+    "shock": {
+     "applies": false,
+     "chance_per_hit": "0",
+     "damage_taken_multiplier": "1",
+     "reason": "no lightning damage"
+    }
+   },
+   "community_survival": {
+    "armour": 0,
+    "ehp": 776.100429048,
+    "energy_shield": 0,
+    "evasion": 7,
+    "hits": 0.997463517671,
+    "life": 1110,
+    "resistances": [
+     [
+      "fire",
+      -60
+     ],
+     [
+      "cold",
+      -60
+     ],
+     [
+      "lightning",
+      -60
+     ]
+    ],
+    "survives": false,
+    "time_to_death": 0.69822446237,
     "total_hits": 0.997463517671,
     "window_s": 10.0
+   },
+   "consumed": [
+    [
+     "passive:10097",
+     "hit_damage_freeze_multiplier_+%",
+     15
+    ],
+    [
+     "passive:10267",
+     "hit_damage_freeze_multiplier_+%",
+     8
+    ],
+    [
+     "passive:38329",
+     "freeze_duration_+%",
+     -20
+    ],
+    [
+     "passive:47270",
+     "hit_damage_freeze_multiplier_+%",
+     40
+    ],
+    [
+     "passive:47270",
+     "freeze_duration_+%",
+     20
+    ],
+    [
+     "passive:1091",
+     "chill_effectiveness_on_self_+%",
+     -10
+    ],
+    [
+     "passive:1247",
+     "ailment_threshold_+%",
+     15
+    ],
+    [
+     "passive:10041",
+     "ailment_threshold_+%",
+     8
+    ],
+    [
+     "passive:10208",
+     "add_%_maximum_energy_shield_to_ailment_threshold",
+     8
+    ],
+    [
+     "passive:10774",
+     "base_slow_potency_+%",
+     -8
+    ],
+    [
+     "passive:11066",
+     "base_slow_potency_+%",
+     -8
+    ],
+    [
+     "passive:12998",
+     "freeze_threshold_+%",
+     60
+    ],
+    [
+     "passive:12998",
+     "base_self_freeze_duration_-%",
+     25
+    ],
+    [
+     "passive:13307",
+     "add_%_maximum_energy_shield_to_ailment_threshold",
+     8
+    ],
+    [
+     "passive:13515",
+     "shocked_effect_on_self_+%",
+     -40
+    ],
+    [
+     "passive:13701",
+     "freeze_threshold_+%",
+     10
+    ],
+    [
+     "passive:13701",
+     "chill_effectiveness_on_self_+%",
+     -5
+    ],
+    [
+     "passive:22784",
+     "shocked_effect_on_self_+%",
+     -10
+    ]
+   ],
+   "coverage": "8/23",
+   "coverage_before": "1/46",
+   "digest": "e5556918381ad5b1b3b9b6cdc856d4428c8e1c6d7f837afb6ef2151c4ae9feac",
+   "dps": "292369090038894099/1851806640625000",
+   "effects": {
+    "damage_taken_multiplier": "1",
+    "downtime_basis": "share of time frozen or electrocuted, both bars simulated together",
+    "enemy_action_speed": "1",
+    "enemy_downtime": "6345661/1000000000",
+    "enemy_output_factor": "993654339/1000000000",
+    "jolt_damage_taken_percent": "0"
+   },
+   "hit_dps": "252",
+   "moved": [
+    [
+     "passive:10097",
+     "hit_damage_freeze_multiplier_+%",
+     15,
+     "unapplied row FreezeBuildup"
+    ],
+    [
+     "passive:10267",
+     "hit_damage_freeze_multiplier_+%",
+     8,
+     "unapplied row FreezeBuildup"
+    ],
+    [
+     "passive:38329",
+     "freeze_duration_+%",
+     -20,
+     "unapplied row FreezeDuration"
+    ],
+    [
+     "passive:47270",
+     "hit_damage_freeze_multiplier_+%",
+     40,
+     "unapplied row FreezeBuildup"
+    ],
+    [
+     "passive:47270",
+     "freeze_duration_+%",
+     20,
+     "unapplied row FreezeDuration"
+    ],
+    [
+     "passive:1091",
+     "chill_effectiveness_on_self_+%",
+     -10,
+     "unapplied row ChillEffectOnYou"
+    ],
+    [
+     "passive:1247",
+     "ailment_threshold_+%",
+     15,
+     "unapplied row ElementalAilmentThreshold"
+    ],
+    [
+     "passive:10041",
+     "ailment_threshold_+%",
+     8,
+     "unapplied row ElementalAilmentThreshold"
+    ],
+    [
+     "passive:10208",
+     "add_%_maximum_energy_shield_to_ailment_threshold",
+     8,
+     "unapplied row AilmentThresholdFromEnergyShield"
+    ],
+    [
+     "passive:10774",
+     "base_slow_potency_+%",
+     -8,
+     "unapplied row SlowPotencyOnYou"
+    ],
+    [
+     "passive:11066",
+     "base_slow_potency_+%",
+     -8,
+     "unapplied row SlowPotencyOnYou"
+    ],
+    [
+     "passive:12998",
+     "freeze_threshold_+%",
+     60,
+     "unapplied row FreezeThreshold"
+    ],
+    [
+     "passive:13307",
+     "add_%_maximum_energy_shield_to_ailment_threshold",
+     8,
+     "unapplied row AilmentThresholdFromEnergyShield"
+    ],
+    [
+     "passive:13701",
+     "freeze_threshold_+%",
+     10,
+     "unapplied row FreezeThreshold"
+    ],
+    [
+     "passive:13701",
+     "chill_effectiveness_on_self_+%",
+     -5,
+     "unapplied row ChillEffectOnYou"
+    ]
+   ],
+   "not_modelled": [],
+   "reasons": [],
+   "rule": "client-score/1+round3+mages-legacy+options+elemental",
+   "skipped": [
+    [
+     "passive:419",
+     "non_damaging_ailment_effect_+%",
+     10,
+     "feeds shock, chill: not inflicted"
+    ],
+    [
+     "passive:10354",
+     "shock_chance_+%",
+     15,
+     "feeds shock: not inflicted"
+    ],
+    [
+     "passive:11337",
+     "chill_effect_+%",
+     15,
+     "feeds chill: not inflicted"
+    ],
+    [
+     "passive:11882",
+     "ailment_chance_+%",
+     10,
+     "feeds shock: not inflicted"
+    ],
+    [
+     "passive:12174",
+     "ailment_effect_+%",
+     10,
+     "feeds shock, chill: not inflicted"
+    ],
+    [
+     "passive:12337",
+     "shock_chance_+%",
+     30,
+     "feeds shock: not inflicted"
+    ],
+    [
+     "passive:13673",
+     "chill_duration_+%",
+     25,
+     "feeds chill: not inflicted"
+    ],
+    [
+     "passive:13783",
+     "ailment_chance_+%",
+     10,
+     "feeds shock: not inflicted"
+    ],
+    [
+     "passive:13799",
+     "base_debuff_slow_magnitude_+%",
+     4,
+     "feeds chill: not inflicted"
+    ],
+    [
+     "passive:13856",
+     "ailment_effect_+%",
+     12,
+     "feeds shock, chill: not inflicted"
+    ],
+    [
+     "passive:14724",
+     "shock_duration_+%",
+     20,
+     "feeds shock: not inflicted"
+    ],
+    [
+     "passive:14890",
+     "chill_effect_+%",
+     10,
+     "feeds chill: not inflicted"
+    ],
+    [
+     "passive:14890",
+     "chill_duration_+%",
+     10,
+     "feeds chill: not inflicted"
+    ],
+    [
+     "passive:15083",
+     "shock_effect_+%",
+     25,
+     "feeds shock: not inflicted"
+    ],
+    [
+     "passive:15083",
+     "shock_duration_+%",
+     25,
+     "feeds shock: not inflicted"
+    ],
+    [
+     "passive:17268",
+     "shock_effect_+%",
+     15,
+     "feeds shock: not inflicted"
+    ],
+    [
+     "passive:17867",
+     "base_debuff_slow_magnitude_+%",
+     7,
+     "feeds chill: not inflicted"
+    ],
+    [
+     "passive:37164",
+     "non_damaging_ailment_effect_+%",
+     10,
+     "feeds shock, chill: not inflicted"
+    ],
+    [
+     "skill:FrostboltPlayer",
+     "active_skill_chill_effect_+%_final",
+     195,
+     "feeds chill: not inflicted"
+    ]
+   ],
+   "status": "scored",
+   "survival": {
+    "community_survives": false,
+    "community_time_to_death": 0.69822446237,
+    "enemy_hit_rate": 1.4195061985714286,
+    "survives": false,
+    "time_to_death": 0.671319990973,
+    "total_hits": 0.952942888411,
+    "window_s": 10.0
+   },
+   "taken": {
+    "action_speed_factor": "663338127/948125000",
+    "chill": {
+     "ailment": "chill",
+     "applies": true,
+     "avoid_percent": "0",
+     "damage": "7179501/25000",
+     "duration_s": "2",
+     "faced": true,
+     "magnitude_percent": "40683839/1137750",
+     "reason": "",
+     "reversed": false,
+     "slow_percent": "284786873/9481250",
+     "uptime": "1"
+    },
+    "damage_taken_multiplier": "1308398868653817007851/1250000000000000000000",
+    "freeze": {
+     "ailment": "freeze",
+     "applies": true,
+     "avoid_percent": "0",
+     "buildup_per_hit_percent": "4786334/178525",
+     "damage": "7179501/25000",
+     "duration_s": "3/2",
+     "events_per_s": "69666219/1000000000",
+     "faced": true,
+     "first_s": "4000000000/1419506199",
+     "reason": "",
+     "share": "816401/7812500"
+    },
+    "frozen_share": "816401/7812500",
+    "hits_per_s": "1419506199/1000000000",
+    "player_output_factor": "4640779206966573/7407226562500000",
+    "shock": {
+     "ailment": "shock",
+     "applies": true,
+     "avoid_percent": "0",
+     "chance_per_hit": "2393167/22755000",
+     "damage": "7179501/25000",
+     "duration_s": "4",
+     "faced": true,
+     "magnitude_percent": "10",
+     "reason": "",
+     "uptime": "58398868653817007851/125000000000000000000"
+    },
+    "threshold": "13653/20"
    }
   },
   "lightning_electrocute": {
@@ -287,24 +924,27 @@
     },
     "electrocute": {
      "applies": true,
-     "buildup_per_hit_percent": "2425577/5922625",
-     "damage_taken_multiplier": "149489077/146667570",
-     "downtime": "2821507/14666757",
-     "duration_s": "5",
-     "time_to_fill_s": "59226250/2821507"
+     "buildup_per_hit_percent": "428043/1184525",
+     "downtime": "106140889/1000000000",
+     "duration_s": "4",
+     "events_per_s": "13267611/500000000",
+     "source_average": "308",
+     "time_to_fill_s": "748/31"
     },
     "freeze": {
      "applies": false,
      "downtime": "0",
+     "events_per_s": "0",
      "reason": "no cold damage"
     },
     "shock": {
      "applies": true,
      "chance_per_hit": "276969/142606000",
-     "damage_taken_multiplier": "1572646273597/1562500000000",
+     "damage_taken_multiplier": "12617694111241/12500000000000",
      "duration_s": "58/5",
-     "magnitude_percent": "32",
-     "uptime": "10146273597/500000000000"
+     "magnitude_percent": "232/5",
+     "source_average": "308",
+     "uptime": "4058417629/200000000000"
     }
    },
    "community_survival": {
@@ -350,6 +990,11 @@
      10
     ],
     [
+     "passive:12174",
+     "ailment_effect_+%",
+     10
+    ],
+    [
      "passive:12337",
      "shock_chance_+%",
      30
@@ -358,6 +1003,11 @@
      "passive:13783",
      "ailment_chance_+%",
      10
+    ],
+    [
+     "passive:13856",
+     "ailment_effect_+%",
+     12
     ],
     [
      "passive:14724",
@@ -398,19 +1048,89 @@
      "declared",
      "hit_damage_electrocute_multiplier_+%",
      50
+    ],
+    [
+     "skill:ArcPlayer",
+     "shock_effect_+%",
+     50
+    ],
+    [
+     "passive:1091",
+     "chill_effectiveness_on_self_+%",
+     -10
+    ],
+    [
+     "passive:1247",
+     "ailment_threshold_+%",
+     15
+    ],
+    [
+     "passive:10041",
+     "ailment_threshold_+%",
+     8
+    ],
+    [
+     "passive:10208",
+     "add_%_maximum_energy_shield_to_ailment_threshold",
+     8
+    ],
+    [
+     "passive:10774",
+     "base_slow_potency_+%",
+     -8
+    ],
+    [
+     "passive:11066",
+     "base_slow_potency_+%",
+     -8
+    ],
+    [
+     "passive:12998",
+     "freeze_threshold_+%",
+     60
+    ],
+    [
+     "passive:12998",
+     "base_self_freeze_duration_-%",
+     25
+    ],
+    [
+     "passive:13307",
+     "add_%_maximum_energy_shield_to_ailment_threshold",
+     8
+    ],
+    [
+     "passive:13515",
+     "shocked_effect_on_self_+%",
+     -40
+    ],
+    [
+     "passive:13701",
+     "freeze_threshold_+%",
+     10
+    ],
+    [
+     "passive:13701",
+     "chill_effectiveness_on_self_+%",
+     -5
+    ],
+    [
+     "passive:22784",
+     "shocked_effect_on_self_+%",
+     -10
     ]
    ],
-   "coverage": "9/22",
-   "coverage_before": "1/22",
-   "digest": "86b3663453986b049d028cc13c4a99468ce539ff36cc13b9d165d4d2f63d6e87",
-   "dps": "1084152693268138520076343098541/3429747463282031250000000000",
+   "coverage": "21/46",
+   "coverage_before": "1/46",
+   "digest": "653fd9c42b83b1a683d1755947303729da25031d33dfdc7ee93e3404171a47f2",
+   "dps": "730718456496389358021937618784589/3703613281250000000000000000000",
    "effects": {
-    "damage_taken_multiplier": "9946354984111362569507734849/9603292897189687500000000000",
-    "downtime_basis": "freeze and electrocute are independent: 1 - (1 - freeze) x (1 - electrocute)",
+    "damage_taken_multiplier": "3204177069529/3125000000000",
+    "downtime_basis": "share of time frozen or electrocuted, both bars simulated together",
     "enemy_action_speed": "1",
-    "enemy_downtime": "2821507/14666757",
-    "enemy_output_factor": "11845250/14666757",
-    "jolt_multiplier": "296156647/293335140"
+    "enemy_downtime": "106140889/1000000000",
+    "enemy_output_factor": "893859111/1000000000",
+    "jolt_damage_taken_percent": "106140889/200000000"
    },
    "hit_dps": "1526/5",
    "moved": [
@@ -427,6 +1147,12 @@
      "unapplied row AilmentChance"
     ],
     [
+     "passive:12174",
+     "ailment_effect_+%",
+     10,
+     "unapplied row AilmentMagnitude"
+    ],
+    [
      "passive:12337",
      "shock_chance_+%",
      30,
@@ -437,6 +1163,12 @@
      "ailment_chance_+%",
      10,
      "unapplied row AilmentChance"
+    ],
+    [
+     "passive:13856",
+     "ailment_effect_+%",
+     12,
+     "unapplied row AilmentMagnitude"
     ],
     [
      "passive:14724",
@@ -461,6 +1193,66 @@
      "shock_effect_+%",
      15,
      "unapplied row ShockMagnitude"
+    ],
+    [
+     "passive:1091",
+     "chill_effectiveness_on_self_+%",
+     -10,
+     "unapplied row ChillEffectOnYou"
+    ],
+    [
+     "passive:1247",
+     "ailment_threshold_+%",
+     15,
+     "unapplied row ElementalAilmentThreshold"
+    ],
+    [
+     "passive:10041",
+     "ailment_threshold_+%",
+     8,
+     "unapplied row ElementalAilmentThreshold"
+    ],
+    [
+     "passive:10208",
+     "add_%_maximum_energy_shield_to_ailment_threshold",
+     8,
+     "unapplied row AilmentThresholdFromEnergyShield"
+    ],
+    [
+     "passive:10774",
+     "base_slow_potency_+%",
+     -8,
+     "unapplied row SlowPotencyOnYou"
+    ],
+    [
+     "passive:11066",
+     "base_slow_potency_+%",
+     -8,
+     "unapplied row SlowPotencyOnYou"
+    ],
+    [
+     "passive:12998",
+     "freeze_threshold_+%",
+     60,
+     "unapplied row FreezeThreshold"
+    ],
+    [
+     "passive:13307",
+     "add_%_maximum_energy_shield_to_ailment_threshold",
+     8,
+     "unapplied row AilmentThresholdFromEnergyShield"
+    ],
+    [
+     "passive:13701",
+     "freeze_threshold_+%",
+     10,
+     "unapplied row FreezeThreshold"
+    ],
+    [
+     "passive:13701",
+     "chill_effectiveness_on_self_+%",
+     -5,
+     "unapplied row ChillEffectOnYou"
     ]
    ],
    "not_modelled": [],
@@ -492,6 +1284,12 @@
      "feeds chill: not inflicted"
     ],
     [
+     "passive:13799",
+     "base_debuff_slow_magnitude_+%",
+     4,
+     "feeds chill: not inflicted"
+    ],
+    [
      "passive:14890",
      "chill_effect_+%",
      10,
@@ -501,6 +1299,12 @@
      "passive:14890",
      "chill_duration_+%",
      10,
+     "feeds chill: not inflicted"
+    ],
+    [
+     "passive:17867",
+     "base_debuff_slow_magnitude_+%",
+     7,
      "feeds chill: not inflicted"
     ],
     [
@@ -526,11 +1330,57 @@
    "survival": {
     "community_survives": false,
     "community_time_to_death": 0.69822446237,
-    "enemy_hit_rate": 1.1537510108257547,
+    "enemy_hit_rate": 1.2769415871428573,
     "survives": false,
-    "time_to_death": 0.864539669575,
-    "total_hits": 0.997463517671,
+    "time_to_death": 0.748731052818,
+    "total_hits": 0.956085818929,
     "window_s": 10.0
+   },
+   "taken": {
+    "action_speed_factor": "663338127/948125000",
+    "chill": {
+     "ailment": "chill",
+     "applies": true,
+     "avoid_percent": "0",
+     "damage": "7179501/25000",
+     "duration_s": "2",
+     "faced": true,
+     "magnitude_percent": "40683839/1137750",
+     "reason": "",
+     "reversed": false,
+     "slow_percent": "284786873/9481250",
+     "uptime": "1"
+    },
+    "damage_taken_multiplier": "1304097783277365691063/1250000000000000000000",
+    "freeze": {
+     "ailment": "freeze",
+     "applies": true,
+     "avoid_percent": "0",
+     "buildup_per_hit_percent": "4786334/178525",
+     "damage": "7179501/25000",
+     "duration_s": "3/2",
+     "events_per_s": "13178069/200000000",
+     "faced": true,
+     "first_s": "4000000000/1276941587",
+     "reason": "",
+     "share": "49417759/500000000"
+    },
+    "frozen_share": "49417759/500000000",
+    "hits_per_s": "1276941587/1000000000",
+    "player_output_factor": "298888379804402607/474062500000000000",
+    "shock": {
+     "ailment": "shock",
+     "applies": true,
+     "avoid_percent": "0",
+     "chance_per_hit": "2393167/22755000",
+     "damage": "7179501/25000",
+     "duration_s": "4",
+     "faced": true,
+     "magnitude_percent": "10",
+     "reason": "",
+     "uptime": "54097783277365691063/125000000000000000000"
+    },
+    "threshold": "13653/20"
    }
   },
   "lightning_shock": {
@@ -542,22 +1392,24 @@
     },
     "electrocute": {
      "applies": false,
-     "damage_taken_multiplier": 1,
      "downtime": "0",
+     "events_per_s": "0",
      "reason": "no lightning damage allowed to build Electrocution"
     },
     "freeze": {
      "applies": false,
      "downtime": "0",
+     "events_per_s": "0",
      "reason": "no cold damage"
     },
     "shock": {
      "applies": true,
      "chance_per_hit": "276969/142606000",
-     "damage_taken_multiplier": "1572646273597/1562500000000",
+     "damage_taken_multiplier": "12617694111241/12500000000000",
      "duration_s": "58/5",
-     "magnitude_percent": "32",
-     "uptime": "10146273597/500000000000"
+     "magnitude_percent": "232/5",
+     "source_average": "308",
+     "uptime": "4058417629/200000000000"
     }
    },
    "community_survival": {
@@ -603,6 +1455,11 @@
      10
     ],
     [
+     "passive:12174",
+     "ailment_effect_+%",
+     10
+    ],
+    [
      "passive:12337",
      "shock_chance_+%",
      30
@@ -611,6 +1468,11 @@
      "passive:13783",
      "ailment_chance_+%",
      10
+    ],
+    [
+     "passive:13856",
+     "ailment_effect_+%",
+     12
     ],
     [
      "passive:14724",
@@ -636,19 +1498,89 @@
      "passive:37164",
      "non_damaging_ailment_effect_+%",
      10
+    ],
+    [
+     "skill:ArcPlayer",
+     "shock_effect_+%",
+     50
+    ],
+    [
+     "passive:1091",
+     "chill_effectiveness_on_self_+%",
+     -10
+    ],
+    [
+     "passive:1247",
+     "ailment_threshold_+%",
+     15
+    ],
+    [
+     "passive:10041",
+     "ailment_threshold_+%",
+     8
+    ],
+    [
+     "passive:10208",
+     "add_%_maximum_energy_shield_to_ailment_threshold",
+     8
+    ],
+    [
+     "passive:10774",
+     "base_slow_potency_+%",
+     -8
+    ],
+    [
+     "passive:11066",
+     "base_slow_potency_+%",
+     -8
+    ],
+    [
+     "passive:12998",
+     "freeze_threshold_+%",
+     60
+    ],
+    [
+     "passive:12998",
+     "base_self_freeze_duration_-%",
+     25
+    ],
+    [
+     "passive:13307",
+     "add_%_maximum_energy_shield_to_ailment_threshold",
+     8
+    ],
+    [
+     "passive:13515",
+     "shocked_effect_on_self_+%",
+     -40
+    ],
+    [
+     "passive:13701",
+     "freeze_threshold_+%",
+     10
+    ],
+    [
+     "passive:13701",
+     "chill_effectiveness_on_self_+%",
+     -5
+    ],
+    [
+     "passive:22784",
+     "shocked_effect_on_self_+%",
+     -10
     ]
    ],
-   "coverage": "9/22",
-   "coverage_before": "1/22",
-   "digest": "abdbbbe6bff70258144ffefb0ecad546719241e4402c84c87f181b97483c4452",
-   "dps": "1199929106754511/3906250000000",
+   "coverage": "21/46",
+   "coverage_before": "1/46",
+   "digest": "82afee6f5bde8551acde179fdb01ed2f109e55601fdef3e5b2a72bbd619323f5",
+   "dps": "5718574369103835885828188457229569/29628906250000000000000000000000",
    "effects": {
-    "damage_taken_multiplier": "1572646273597/1562500000000",
-    "downtime_basis": "freeze and electrocute are independent: 1 - (1 - freeze) x (1 - electrocute)",
+    "damage_taken_multiplier": "12617694111241/12500000000000",
+    "downtime_basis": "share of time frozen or electrocuted, both bars simulated together",
     "enemy_action_speed": "1",
     "enemy_downtime": "0",
     "enemy_output_factor": "1",
-    "jolt_multiplier": "1"
+    "jolt_damage_taken_percent": "0"
    },
    "hit_dps": "1526/5",
    "moved": [
@@ -665,6 +1597,12 @@
      "unapplied row AilmentChance"
     ],
     [
+     "passive:12174",
+     "ailment_effect_+%",
+     10,
+     "unapplied row AilmentMagnitude"
+    ],
+    [
      "passive:12337",
      "shock_chance_+%",
      30,
@@ -675,6 +1613,12 @@
      "ailment_chance_+%",
      10,
      "unapplied row AilmentChance"
+    ],
+    [
+     "passive:13856",
+     "ailment_effect_+%",
+     12,
+     "unapplied row AilmentMagnitude"
     ],
     [
      "passive:14724",
@@ -699,6 +1643,66 @@
      "shock_effect_+%",
      15,
      "unapplied row ShockMagnitude"
+    ],
+    [
+     "passive:1091",
+     "chill_effectiveness_on_self_+%",
+     -10,
+     "unapplied row ChillEffectOnYou"
+    ],
+    [
+     "passive:1247",
+     "ailment_threshold_+%",
+     15,
+     "unapplied row ElementalAilmentThreshold"
+    ],
+    [
+     "passive:10041",
+     "ailment_threshold_+%",
+     8,
+     "unapplied row ElementalAilmentThreshold"
+    ],
+    [
+     "passive:10208",
+     "add_%_maximum_energy_shield_to_ailment_threshold",
+     8,
+     "unapplied row AilmentThresholdFromEnergyShield"
+    ],
+    [
+     "passive:10774",
+     "base_slow_potency_+%",
+     -8,
+     "unapplied row SlowPotencyOnYou"
+    ],
+    [
+     "passive:11066",
+     "base_slow_potency_+%",
+     -8,
+     "unapplied row SlowPotencyOnYou"
+    ],
+    [
+     "passive:12998",
+     "freeze_threshold_+%",
+     60,
+     "unapplied row FreezeThreshold"
+    ],
+    [
+     "passive:13307",
+     "add_%_maximum_energy_shield_to_ailment_threshold",
+     8,
+     "unapplied row AilmentThresholdFromEnergyShield"
+    ],
+    [
+     "passive:13701",
+     "freeze_threshold_+%",
+     10,
+     "unapplied row FreezeThreshold"
+    ],
+    [
+     "passive:13701",
+     "chill_effectiveness_on_self_+%",
+     -5,
+     "unapplied row ChillEffectOnYou"
     ]
    ],
    "not_modelled": [],
@@ -730,6 +1734,12 @@
      "feeds chill: not inflicted"
     ],
     [
+     "passive:13799",
+     "base_debuff_slow_magnitude_+%",
+     4,
+     "feeds chill: not inflicted"
+    ],
+    [
      "passive:14890",
      "chill_effect_+%",
      10,
@@ -739,6 +1749,12 @@
      "passive:14890",
      "chill_duration_+%",
      10,
+     "feeds chill: not inflicted"
+    ],
+    [
+     "passive:17867",
+     "base_debuff_slow_magnitude_+%",
+     7,
      "feeds chill: not inflicted"
     ],
     [
@@ -766,12 +1782,68 @@
     "community_time_to_death": 0.69822446237,
     "enemy_hit_rate": 1.4285714285714286,
     "survives": false,
-    "time_to_death": 0.69822446237,
-    "total_hits": 0.997463517671,
+    "time_to_death": 0.666920616635,
+    "total_hits": 0.95274373805,
     "window_s": 10.0
+   },
+   "taken": {
+    "action_speed_factor": "663338127/948125000",
+    "chill": {
+     "ailment": "chill",
+     "applies": true,
+     "avoid_percent": "0",
+     "damage": "7179501/25000",
+     "duration_s": "2",
+     "faced": true,
+     "magnitude_percent": "40683839/1137750",
+     "reason": "",
+     "reversed": false,
+     "slow_percent": "284786873/9481250",
+     "uptime": "1"
+    },
+    "damage_taken_multiplier": "1308672360985751161121/1250000000000000000000",
+    "freeze": {
+     "ailment": "freeze",
+     "applies": true,
+     "avoid_percent": "0",
+     "buildup_per_hit_percent": "4786334/178525",
+     "damage": "7179501/25000",
+     "duration_s": "3/2",
+     "events_per_s": "69690461/1000000000",
+     "faced": true,
+     "first_s": "4000000000/1428571429",
+     "reason": "",
+     "share": "104535691/1000000000"
+    },
+    "frozen_share": "104535691/1000000000",
+    "hits_per_s": "1428571429/1000000000",
+    "player_output_factor": "593995617527409243/948125000000000000",
+    "shock": {
+     "ailment": "shock",
+     "applies": true,
+     "avoid_percent": "0",
+     "chance_per_hit": "2393167/22755000",
+     "damage": "7179501/25000",
+     "duration_s": "4",
+     "faced": true,
+     "magnitude_percent": "10",
+     "reason": "",
+     "uptime": "58672360985751161121/125000000000000000000"
+    },
+    "threshold": "13653/20"
    }
   },
   "nodes": {
+   "add_%_maximum_energy_shield_to_ailment_threshold": [
+    [
+     "10208",
+     8
+    ],
+    [
+     "13307",
+     8
+    ]
+   ],
    "ailment_chance_+%": [
     [
      "11882",
@@ -780,6 +1852,46 @@
     [
      "13783",
      10
+    ]
+   ],
+   "ailment_effect_+%": [
+    [
+     "12174",
+     10
+    ],
+    [
+     "13856",
+     12
+    ]
+   ],
+   "ailment_threshold_+%": [
+    [
+     "10041",
+     8
+    ],
+    [
+     "1247",
+     15
+    ]
+   ],
+   "base_debuff_slow_magnitude_+%": [
+    [
+     "13799",
+     4
+    ],
+    [
+     "17867",
+     7
+    ]
+   ],
+   "base_slow_potency_+%": [
+    [
+     "10774",
+     -8
+    ],
+    [
+     "11066",
+     -8
     ]
    ],
    "chill_duration_+%": [
@@ -802,6 +1914,16 @@
      10
     ]
    ],
+   "chill_effectiveness_on_self_+%": [
+    [
+     "1091",
+     -10
+    ],
+    [
+     "13701",
+     -5
+    ]
+   ],
    "freeze_duration_+%": [
     [
      "38329",
@@ -810,6 +1932,16 @@
     [
      "47270",
      20
+    ]
+   ],
+   "freeze_threshold_+%": [
+    [
+     "12998",
+     60
+    ],
+    [
+     "13701",
+     10
     ]
    ],
    "hit_damage_freeze_multiplier_+%": [
@@ -860,6 +1992,16 @@
     [
      "17268",
      15
+    ]
+   ],
+   "shocked_effect_on_self_+%": [
+    [
+     "13515",
+     -40
+    ],
+    [
+     "22784",
+     -10
     ]
    ]
   }

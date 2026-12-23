@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
-from ..combat import elemental as elemental_module, marks as M
+from ..combat import elemental as elemental_module, marks as M, stun
 from ..combat.ailments import HitInput
 from ..domain.identity import content_hash
 from .curse_warcry_score import _plain, _skill, average_survival, row, with_taken
@@ -50,7 +50,7 @@ class MarkScore:
         return {"schema": "evaluation.mark_score/1", **out, "community_digest": self.community.digest}
 
 
-def _fill(scorer, build, probe, raw, stats, effect):
+def _fill(scorer, build, enemy, probe, raw, stats, effect):
     """(name, hits, hit rate): the ailment that activates the mark first, its whole hits and the landing hits per second."""
     if scorer.elemental is None or build.enemy_level is None:
         raise ValueError("a mark that activates on Freeze or Electrocute needs the elemental ailments snapshot (hashes={'elemental': ...}) and Build.enemy_level")
@@ -68,8 +68,10 @@ def _fill(scorer, build, probe, raw, stats, effect):
             inp.buildup_inc[name] += M.scaled(stats[M.IMMOBILISE_INC], effect)
     names = (("freeze",) if M.FREEZE_MORE in stats else ("electrocute",) if M.ELECTROCUTE_INC in stats else ("freeze", "electrocute"))
     found = []
+    freeze, electrocute, _ = elemental_module.buildup(scorer.elemental, inp, hit, esc,
+                                                      stun.hit_averages(hit.ranges, hit.crit_multiplier, enemy.enemy, scorer.rules))
     for name in names:
-        got = (elemental_module.freeze(scorer.elemental, inp, hit, esc) if name == "freeze" else elemental_module.electrocute(scorer.elemental, inp, hit, esc))
+        got = freeze if name == "freeze" else electrocute
         if got["applies"] and got["buildup_per_hit_percent"] > 0:
             found.append((M.hits_to_activate(got["buildup_per_hit_percent"], got["primed_at_percent"][RARITY_AT.index(rarity)]), name))
     if not found:
@@ -158,7 +160,7 @@ def score_mark(scorer, build, enemy, scenario):
             info.update(activated_by="a crit", chance_per_hit=q, crit_bonus_more_pct=extra, extra_damage_per_activation=bonus)
             read += [M.CRIT_BONUS]
         else:
-            name, hits, landing = _fill(scorer, build, p_marked, raw, stats, effect)
+            name, hits, landing = _fill(scorer, build, enemy, p_marked, raw, stats, effect)
             acts, time, first = M.by_hits(hits, landing, duration, most)
             soonest = max(cooldown, use + time)
             info.update(activated_by=name if acts else None, hits_to_activate=hits)
