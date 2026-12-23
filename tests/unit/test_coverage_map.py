@@ -159,9 +159,24 @@ def test_conditions_are_modeled_only_when_the_uptime_model_evaluates_them(result
 
 def test_a_row_is_modeled_only_with_a_traced_scoring_path(result):
     mana = find(result, "mods", "M3", "base_maximum_mana")
-    assert mana["status"] == "partial" and "opt-in" in mana["reason"]
+    # #316: the opt-in Mana score paces the skill with the pool, but no deployed skill and none the community score refuses
+    assert mana["status"] == "partial" and "score_mana" in mana["reader"] and mana["reason"].startswith("scored for ")
     spirit = find(result, "mods", "M3", "base_spirit")
     assert spirit["status"] == "modeled" and "Spirit and reservation model" in spirit["reader"]  # #351: the opt-in spirit model reads it
+
+
+def test_stats_of_radius_and_unique_jewels_are_not_claimed():
+    """`catalog.jewels` refuses those jewels, whatever model reads the stat (#316)."""
+    data = collection()
+    stat = "thorns_damage_+%"
+    data["stats"][stat] = {"row": srow(stat), "entry": None}
+    for name, kind in (("JewelThorns", "prefix"), ("JewelRadiusThorns", "prefix"), ("ThornsUniqueJewel", "unique")):
+        data["mods"].append({"id": name, "domain": "jewel", "kind": kind, "stats": [stat], "granted": False})
+    got = cm.analyse(data)
+    assert find(got, "mods", "JewelThorns", stat)["status"] == "modeled"
+    for name in ("JewelRadiusThorns", "ThornsUniqueJewel"):
+        unit = find(got, "mods", name, stat)
+        assert unit["status"] == "missing" and "score_hit_taken" not in unit["reader"]
 
 
 def test_a_herald_is_a_standing_effect_not_a_hit_skill(result):

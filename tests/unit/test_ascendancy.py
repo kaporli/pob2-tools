@@ -181,6 +181,16 @@ def test_adaptations_and_jade(monkeypatch):
     assert dict(out.taken)["cold"] == pytest.approx(0.9 * (1 - 0.2 * 2.25))  # 0.45 hits a second for 5 s, 20% each
 
 
+def test_the_shaman_damage_taken_counts_once_beside_the_defence_stats(monkeypatch):
+    p = plan(monkeypatch, {A.ELEMENTAL_TAKEN: -20})
+    source = p.raw[A.ELEMENTAL_TAKEN][0][0]
+    p.names[source, A.ELEMENTAL_TAKEN] = {"text:elemental_damage_taken"}
+    before = I.mitigated(I.Defences(1000), taken=(("fire", 0.8),))
+    read = {"applied": [(source, "text:elemental_damage_taken", "MORE", -20)], "Mana": 0}
+    assert p.pools(before, read, hit(fire=100), ()).taken == before.taken
+    assert dict(p.pools(I.Defences(1000), {"applied": [], "Mana": 0}, hit(fire=100), ()).taken)["fire"] == pytest.approx(0.8)
+
+
 def test_jade_is_declared_or_assumed_at_its_maximum(monkeypatch):
     stats = {A.JADE: 1, A.JADE_MAX: 10}
     for counts, stacks in (({}, 10), ({"Jade": 4}, 4), ({"Jade": 0}, 0), ({"Jade": 50}, 10)):
