@@ -91,6 +91,8 @@ class HitRequest:
     always_hit: bool = False  # #329, opt-in: the skill's stat set says `global_always_hit`: no accuracy roll
     # #329, opt-in: conversion and gain rows ((row name, whole percent), ...) another skill gives this use (`combat.empower`, `combat.warcries`).
     extra_gain: tuple = ()
+    # #351, opt-in: the only damage types the hit deals, as a buff that forbids the others says (`combat.held_buffs`). () is every type.
+    only_types: tuple = ()
     level_final: bool = False  # #373, opt-in: `level` already holds the gem level stats (`combat.gem_levels`); round 3 adds none
     action_timing: object = None  # #353, opt-in: a `combat.action_timing.Rules`
     # #378, opt-in: the cost multiplier, as a percent, of supports another model reads (they are not in `supports`). 100 changes nothing.
@@ -930,6 +932,8 @@ class DamageReplay:
                     if not ranges:
                         raise ValueError("no fire damage after Avatar of Fire")
                 character["conversion"] = tuple(conv_mods) if matrix is None else matrix.rows()
+            if req.only_types:
+                ranges = {t: r if t in req.only_types else (0, 0) for t, r in ranges.items()}
             # A base damage hit always hits (client stat global_always_hit): the crit input is the spell one, which has no accuracy.
             crit = (self._crit_input(req, attack and (not req.base_damage or _ranged(req.base_damage)), weapon, mods, weapon_crit, char.rows if char else (),
                                      inherent if char else frozenset())

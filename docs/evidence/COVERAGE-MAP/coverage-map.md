@@ -11,39 +11,39 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | non_scoring | server_side | Units |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 41.00% | 11836 | 839 | 4135 | 223 | 30 | 65 | 2 | 11295 | 381 | 61 | 28867 |
-| skills | 13.88% | 1053 | 130 | 698 | 7 | 0 | 0 | 0 | 5575 | 118 | 4 | 7585 |
-| supports | 15.57% | 241 | 14 | 193 | 1 | 30 | 65 | 2 | 996 | 6 | 0 | 1548 |
-| mods | 52.26% | 6907 | 120 | 2133 | 127 | 0 | 0 | 0 | 3617 | 256 | 57 | 13217 |
-| passives | 55.78% | 3635 | 575 | 1111 | 88 | 0 | 0 | 0 | 1107 | 1 | 0 | 6517 |
-| balanced (mean of the four) | 34.37% | | | | | | | | | | | |
-| mechanic families (mean) | 38.93% | | | | | | | | | | | |
+| overall (pooled) | 41.07% | 11857 | 850 | 4210 | 221 | 30 | 65 | 2 | 11190 | 381 | 61 | 28867 |
+| skills | 14.15% | 1073 | 141 | 704 | 7 | 0 | 0 | 0 | 5538 | 118 | 4 | 7585 |
+| supports | 15.57% | 241 | 14 | 217 | 1 | 30 | 65 | 2 | 972 | 6 | 0 | 1548 |
+| mods | 52.26% | 6907 | 120 | 2144 | 127 | 0 | 0 | 0 | 3606 | 256 | 57 | 13217 |
+| passives | 55.79% | 3636 | 575 | 1145 | 86 | 0 | 0 | 0 | 1074 | 1 | 0 | 6517 |
+| balanced (mean of the four) | 34.44% | | | | | | | | | | | |
+| mechanic families (mean) | 38.97% | | | | | | | | | | | |
 
-Discovered (modeled, non_scoring or server_side): 42.53%, 12278 of 28867 units. skills 15.49%, supports 15.96%, mods 54.63%, passives 55.79%.
+Discovered (modeled, non_scoring or server_side): 42.61%, 12299 of 28867 units. skills 15.75%, supports 15.96%, mods 54.63%, passives 55.81%.
 
 ## Entities
 
 | Category | Modeled | Partial | Missing | Total |
 |---|---|---|---|---|
-| skills | 3 | 389 | 327 | 719 |
-| supports | 49 | 246 | 490 | 785 |
+| skills | 3 | 402 | 314 | 719 |
+| supports | 49 | 256 | 480 | 785 |
 
 ## Groups
 
 | Category | Group | Coverage | Units |
 |---|---|---|---|
 | skills | ascendancy delivery | 2.99% | 268 |
-| skills | ascendancy effect | 2.58% | 194 |
+| skills | ascendancy effect | 4.12% | 194 |
 | skills | ascendancy hit | 30.30% | 33 |
 | skills | ascendancy trigger | 33.33% | 6 |
 | skills | ascendancy triggered | 33.33% | 60 |
 | skills | gem delivery | 2.28% | 1182 |
-| skills | gem effect | 3.37% | 832 |
+| skills | gem effect | 4.69% | 832 |
 | skills | gem hit | 22.45% | 3082 |
 | skills | gem trigger | 36.00% | 50 |
 | skills | gem triggered | 0.00% | 7 |
 | skills | item delivery | 2.69% | 335 |
-| skills | item effect | 1.23% | 326 |
+| skills | item effect | 3.07% | 326 |
 | skills | item hit | 22.03% | 581 |
 | skills | item trigger | 21.74% | 23 |
 | skills | item triggered | 20.38% | 260 |
@@ -82,7 +82,7 @@ Discovered (modeled, non_scoring or server_side): 42.53%, 12278 of 28867 units. 
 | passives | ascendancy notable | 28.34% | 434 |
 | passives | ascendancy small | 67.95% | 234 |
 | passives | keystone | 34.21% | 38 |
-| passives | notable | 51.72% | 1951 |
+| passives | notable | 51.77% | 1951 |
 | passives | small | 60.40% | 3859 |
 | passives | socket | 0.00% | 1 |
 
@@ -93,7 +93,7 @@ Discovered (modeled, non_scoring or server_side): 42.53%, 12278 of 28867 units. 
 | damage scaling and elemental rules | 86.13% | 2186 | 2538 | 86.13% |
 | minions and companions | 3.20% | 60 | 1873 | 3.47% |
 | life, mana and energy shield pools | 68.69% | 1097 | 1597 | 68.69% |
-| auras, buffs and reservation | 14.34% | 219 | 1527 | 14.60% |
+| auras, buffs and reservation | 15.74% | 240 | 1525 | 16.00% |
 | light, visuals and other utility | 0.95% | 12 | 1266 | 20.06% |
 | skill timing: cooldown, duration, speed, cost | 42.20% | 525 | 1244 | 42.28% |
 | accuracy, hit chance and weapon rules | 73.74% | 876 | 1188 | 73.74% |
@@ -112,7 +112,7 @@ Discovered (modeled, non_scoring or server_side): 42.53%, 12278 of 28867 units. 
 | traps and mines | 1.41% | 9 | 637 | 2.83% |
 | penetration and conversion | 65.53% | 403 | 615 | 65.53% |
 | movement and travel | 21.01% | 121 | 576 | 21.01% |
-| item properties | 54.97% | 304 | 553 | 54.97% |
+| item properties | 54.77% | 304 | 555 | 54.77% |
 | map, atlas and league content | 31.43% | 154 | 490 | 58.98% |
 | block, parry and active defence | 61.47% | 284 | 462 | 61.47% |
 | granted skills and slots | 3.67% | 16 | 436 | 3.67% |
@@ -131,7 +131,7 @@ Discovered (modeled, non_scoring or server_side): 42.53%, 12278 of 28867 units. 
 | Rank | Work package | Stats | Units | Skills / supports / mods / passives | Most common reason |
 |---|---|---|---|---|---|
 | 1 | minions and companions | 638 | 1808 | 618 / 129 / 649 / 412 | minions and companions: the minion model does not read this stat |
-| 2 | auras, buffs and reservation | 582 | 1304 | 933 / 46 / 192 / 133 | auras, buffs and reservation: the engine has no effect model |
+| 2 | auras, buffs and reservation | 562 | 1281 | 913 / 46 / 192 / 130 | auras, buffs and reservation: the engine has no effect model |
 | 3 | triggers and meta skills | 439 | 983 | 725 / 213 / 23 / 22 | triggers and meta skills: the engine has no delivery model |
 | 4 | charges and resource economy | 361 | 692 | 161 / 100 / 263 / 168 | no engine reader for this skill stat |
 | 5 | totems, ballistae and banners | 257 | 654 | 332 / 59 / 65 / 198 | totems, ballistae and banners: the engine has no delivery model |
@@ -144,7 +144,7 @@ Discovered (modeled, non_scoring or server_side): 42.53%, 12278 of 28867 units. 
 | 12 | bleeding and poison | 194 | 355 | 65 / 37 / 176 / 77 | open subject |
 | 13 | area, range and geometry | 186 | 673 | 298 / 42 / 198 / 135 | no engine reader for this skill stat |
 | 14 | flasks and charms | 181 | 288 | 9 / 21 / 193 / 65 | item-local stat |
-| 15 | item properties | 178 | 249 | 1 / 34 / 176 / 38 | item-local stat |
+| 15 | item properties | 180 | 251 | 1 / 34 / 176 / 40 | item-local stat |
 | 16 | light, visuals and other utility | 166 | 1012 | 143 / 9 / 534 / 326 | no reason |
 | 17 | leech, regeneration and recovery | 158 | 483 | 7 / 21 / 377 / 78 | needs a declared kill rate (Scenario.kill_rate) or derive_kills |
 | 18 | granted skills and slots | 139 | 420 | 4 / 2 / 338 / 76 | item-local stat |
