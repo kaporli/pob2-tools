@@ -11,21 +11,21 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | non_scoring | server_side | Units |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 43.34% | 12512 | 960 | 4092 | 179 | 23 | 46 | 2 | 10611 | 381 | 61 | 28867 |
-| skills | 14.29% | 1084 | 171 | 696 | 7 | 0 | 0 | 0 | 5505 | 118 | 4 | 7585 |
+| overall (pooled) | 43.36% | 12517 | 960 | 4126 | 179 | 23 | 46 | 2 | 10572 | 381 | 61 | 28867 |
+| skills | 14.36% | 1089 | 171 | 730 | 7 | 0 | 0 | 0 | 5466 | 118 | 4 | 7585 |
 | supports | 25.13% | 389 | 36 | 191 | 1 | 23 | 46 | 2 | 854 | 6 | 0 | 1548 |
 | mods | 54.91% | 7258 | 145 | 2124 | 97 | 0 | 0 | 0 | 3280 | 256 | 57 | 13217 |
 | passives | 58.02% | 3781 | 608 | 1081 | 74 | 0 | 0 | 0 | 972 | 1 | 0 | 6517 |
-| balanced (mean of the four) | 38.09% | | | | | | | | | | | |
-| mechanic families (mean) | 41.22% | | | | | | | | | | | |
+| balanced (mean of the four) | 38.10% | | | | | | | | | | | |
+| mechanic families (mean) | 41.23% | | | | | | | | | | | |
 
-Discovered (modeled, non_scoring or server_side): 44.87%, 12954 of 28867 units. skills 15.90%, supports 25.52%, mods 57.28%, passives 58.03%.
+Discovered (modeled, non_scoring or server_side): 44.89%, 12959 of 28867 units. skills 15.97%, supports 25.52%, mods 57.28%, passives 58.03%.
 
 ## Entities
 
 | Category | Modeled | Partial | Missing | Total |
 |---|---|---|---|---|
-| skills | 3 | 412 | 304 | 719 |
+| skills | 3 | 433 | 283 | 719 |
 | supports | 122 | 256 | 407 | 785 |
 
 ## Groups
@@ -37,9 +37,9 @@ Discovered (modeled, non_scoring or server_side): 44.87%, 12954 of 28867 units. 
 | skills | ascendancy hit | 30.30% | 33 |
 | skills | ascendancy trigger | 33.33% | 6 |
 | skills | ascendancy triggered | 33.33% | 60 |
-| skills | gem delivery | 2.71% | 1182 |
+| skills | gem delivery | 2.88% | 1182 |
 | skills | gem effect | 4.69% | 832 |
-| skills | gem hit | 22.45% | 3082 |
+| skills | gem hit | 22.55% | 3082 |
 | skills | gem trigger | 36.00% | 50 |
 | skills | gem triggered | 0.00% | 7 |
 | skills | item delivery | 3.88% | 335 |
@@ -95,9 +95,9 @@ Discovered (modeled, non_scoring or server_side): 44.87%, 12954 of 28867 units. 
 | life, mana and energy shield pools | 75.58% | 1207 | 1597 | 75.58% |
 | auras, buffs and reservation | 16.72% | 255 | 1525 | 16.98% |
 | light, visuals and other utility | 0.95% | 12 | 1266 | 20.06% |
-| skill timing: cooldown, duration, speed, cost | 42.68% | 531 | 1244 | 42.77% |
+| skill timing: cooldown, duration, speed, cost | 42.93% | 534 | 1244 | 43.01% |
 | accuracy, hit chance and weapon rules | 73.48% | 873 | 1188 | 73.48% |
-| triggers and meta skills | 15.15% | 177 | 1168 | 15.84% |
+| triggers and meta skills | 15.24% | 178 | 1168 | 15.92% |
 | leech, regeneration and recovery | 56.17% | 619 | 1102 | 56.17% |
 | shock, freeze, chill and electrocute | 56.07% | 591 | 1054 | 56.07% |
 | area, range and geometry | 39.59% | 409 | 1033 | 39.59% |
@@ -109,7 +109,7 @@ Discovered (modeled, non_scoring or server_side): 44.87%, 12954 of 28867 units. 
 | curses, marks and warcries | 25.52% | 172 | 674 | 25.52% |
 | totems, ballistae and banners | 11.00% | 74 | 673 | 11.44% |
 | bleeding and poison | 48.03% | 317 | 660 | 48.03% |
-| traps and mines | 1.73% | 11 | 637 | 3.14% |
+| traps and mines | 1.88% | 12 | 637 | 3.30% |
 | penetration and conversion | 67.15% | 413 | 615 | 67.15% |
 | movement and travel | 21.01% | 121 | 576 | 21.01% |
 | item properties | 56.04% | 311 | 555 | 56.04% |
@@ -132,12 +132,12 @@ Discovered (modeled, non_scoring or server_side): 44.87%, 12954 of 28867 units. 
 |---|---|---|---|---|---|
 | 1 | minions and companions | 636 | 1768 | 614 / 126 / 633 / 395 | minions and companions: the minion model does not read this stat |
 | 2 | auras, buffs and reservation | 552 | 1266 | 913 / 31 / 192 / 130 | auras, buffs and reservation: the engine has no effect model |
-| 3 | triggers and meta skills | 439 | 983 | 725 / 213 / 23 / 22 | triggers and meta skills: the engine has no delivery model |
+| 3 | triggers and meta skills | 438 | 982 | 724 / 213 / 23 / 22 | triggers and meta skills: the engine has no delivery model |
 | 4 | charges and resource economy | 357 | 684 | 161 / 95 / 260 / 168 | no engine reader for this skill stat |
 | 5 | totems, ballistae and banners | 247 | 596 | 325 / 54 / 55 / 162 | totems, ballistae and banners: the engine has no delivery model |
-| 6 | skill timing: cooldown, duration, speed, cost | 237 | 712 | 425 / 41 / 128 / 118 | reported by the timing score, no score number uses it |
+| 6 | skill timing: cooldown, duration, speed, cost | 236 | 709 | 422 / 41 / 128 / 118 | reported by the timing score, no score number uses it |
 | 7 | shock, freeze, chill and electrocute | 226 | 463 | 69 / 52 / 174 / 168 | open subject |
-| 8 | traps and mines | 225 | 617 | 517 / 18 / 38 / 44 | traps and mines: the engine has no delivery model |
+| 8 | traps and mines | 224 | 616 | 516 / 18 / 38 / 44 | traps and mines: the engine has no delivery model |
 | 9 | projectiles, chain and fork | 218 | 829 | 389 / 85 / 235 / 120 | no engine reader for this skill stat |
 | 10 | curses, marks and warcries | 203 | 502 | 258 / 39 / 121 / 84 | curses, marks and warcries: not read by the opt-in curse, mark and warcry models |
 | 11 | stun, pin and crowd control | 191 | 345 | 86 / 48 / 119 / 92 | no engine reader for this skill stat |

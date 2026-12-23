@@ -18,10 +18,12 @@ from pathlib import Path
 import coverage_map
 from check_trigger_skills import HASHES
 from pob2opt.catalog import (action_profiles, aura_effects, curse_warcry, deployables, minion_stats, open_skills as open_catalog, skill_buffs, skill_conversions,
-                             skill_costs, skill_dot, skill_timing, typed_v3)
+                             skill_charges, skill_costs, skill_dot, skill_timing, typed_v3)
 from pob2opt.chayula.client import read_files
 from pob2opt.combat import buffs, incoming
+from pob2opt.combat.charges import ChargeMethod
 from pob2opt.combat.mitigation import Enemy
+from pob2opt.combat.open_skills import FRENZY, LATER_SETS
 from pob2opt.domain.identity import content_hash
 from pob2opt.evaluation import client_score as cs
 
@@ -84,8 +86,9 @@ def item(base):
     return ({"slot": "Weapon 1", "base_id": base, "mods": [], "quality": 0},) if base else ()
 
 
-def run(scorer, skill, level, part=1, base=None):
-    return scorer.score(cs.Build(CHARACTER, LEVEL, skill, level, items=item(base), part=part, rewards=None), ENEMY)
+def run(scorer, skill, level, part=1, base=None, charges=None):
+    return scorer.score(cs.Build(CHARACTER, LEVEL, skill, level, items=item(base), part=part, rewards=None,
+                                 charges=None if charges is None else ChargeMethod("census", charges)), ENEMY)
 
 
 def reason_of(s):
@@ -98,7 +101,8 @@ def group_of(reason):
     reason = re.sub(r"^hit: ", "", reason)
     reason = re.sub(r"^mod\[\d+\]: ", "weapon base: ", reason)
     reason = re.sub(r"((?:unmodeled hit modifier|unknown) stat) .*", r"\1", reason)
-    reason = re.sub(r"^stat set \d+ (deals no damage).*", r"the stat set \1", reason)
+    reason = re.sub(r"^stat set \d+ (deals no (?:hit )?damage).*", r"the stat set \1", reason)
+    reason = re.sub(r"^(opened skill is not settled): .*", r"\1", reason)
     return re.sub(r"(skill damage conversion refused).*", r"\1", reason)
 
 
@@ -185,7 +189,8 @@ def census(install, tools):
     snaps = {"cost": skill_costs.capture2(install, tools), "timing": skill_timing.capture2(install, tools),
              "profile": action_profiles.capture2(install, tools), "damage": typed_v3.capture(install, tools, "v3", links2=True),
              "conversions": skill_conversions.capture(install, tools, links2=True), "buffs": skill_buffs.capture(install, tools),
-             "auras": aura_effects.capture(install, tools), "open_skills": open_catalog.capture(install, tools)}
+             "auras": aura_effects.capture(install, tools), "charges": skill_charges.capture(install, tools),
+             "open_skills": open_catalog.capture(install, tools)}
     pins = {**HASHES, **{k: content_hash(v) for k, v in snaps.items()}}
     scorer = cs.from_client(install, tools, pins, links2=True)
     replay, opened = scorer.replay, scorer.open_skills
@@ -206,17 +211,26 @@ def census(install, tools):
         usable = [c["class_id"] for c in req["allowed"] if c["class_id"] in bases]
         sets = 1 + ((replay._levels.get((eid, level)) or {}).get("additional_sets") or 0)
         row = {"level": level, "granted_by": granted[eid][0], "role": granted[eid][1], "requirement": req["requirement_id"]}
+        need = opened.value(eid, "active_skill_requires_X_frenzy_charges", level) if FRENZY in tags else None
         for when in ("before", "after"):
             switch(when == "after")
             parts = {}
             for part in range(1, sets + 1):
+                charges = None if need is None or when == "before" else max(need, LATER_SETS.get((eid, part), 0))
+                if charges:
+                    row.setdefault("frenzy_charges", {})[str(part)] = charges
                 got = defaultdict(list)
                 for c in usable or [None]:
-                    got[reason_of(run(scorer, eid, level, part, bases.get(c)))].append(c)
+                    got[reason_of(run(scorer, eid, level, part, bases.get(c), charges))].append(c)
                 parts[str(part)] = {r: [c for c in cl if c] for r, cl in sorted(got.items())}
             row[when] = parts
         stats = {s for st in opened.skills.get(eid, ()) for s in st[1]}
         row["unread"] = {p: opened.gaps(eid, int(p))["unread"] for p, r in row["after"].items() if "scored" in r}
+        use = sorted({s for part in opened.values.get(eid, {}).values() for s in part})
+        if use:
+            row["use"] = use
+        if opened.loads(eid):
+            row["loads"] = opened.loads(eid)
         always = [str(n) for n, st in enumerate(opened.skills.get(eid, ()), 1) if "global_always_hit" in st[1]]
         if always:
             row["always_hit"] = always
@@ -252,6 +266,20 @@ def after(row):
     return row["before"] if row["after"] == "as before" else row["after"]
 
 
+def blocked_by(skills):
+    """[[reason, skills it blocks before, skills it blocks after], ...] over all stat sets and weapons, most first. A skill counts for each of its reasons, and only
+    while no stat set of it scores."""
+    out = {}
+    for n, get in enumerate((lambda r: r["before"], after)):
+        for row in skills.values():
+            parts = get(row)
+            if any("scored" in p for p in parts.values()):
+                continue
+            for g in {group_of(r) for p in parts.values() for r in p}:
+                out.setdefault(g, [0, 0])[n] += 1
+    return [[g, *v] for g, v in sorted(out.items(), key=lambda x: (-x[1][0], x[0]))]
+
+
 def summary(data):
     """Counts per group, before and after, with the owners and the weapon requirements of the refused skills."""
     skills, bases, out = data["skills"], data["bases"], {}
@@ -276,6 +304,7 @@ def summary(data):
     hits = [(r, p) for r in skills.values() for p in r.get("always_hit", ())]
     out["always_hit"] = {"parts": len(hits), "default": sum("scored" in r["before"].get(p, ()) for r, p in hits),
                          "open": sum("scored" in after(r).get(p, ()) for r, p in hits)}
+    out["blocked_by"] = blocked_by(skills)
     out["needs"] = dict(Counter(r["needs"] for r in skills.values() if "needs" in r).most_common())
     return out
 

@@ -1,6 +1,6 @@
 # Refused skills and weapon bases (#391): evidence
 
-Spec: `docs/specs/open-skills.md`. Base c1b84d25, Steam build 27491293. From the repository root, `PYTHONPATH` = `pob2-optimizer` and `scripts`:
+Spec: `docs/specs/open-skills.md`. First part (#410) on c1b84d25, second part on efd3a536, Steam build 27491293. From the repository root, `PYTHONPATH` = `pob2-optimizer` and `scripts`:
 
 ```powershell
 python scripts/refused_skills.py --install $game --tools $tools --json docs/evidence/OPEN-SKILLS/census.json
@@ -12,16 +12,18 @@ weapon class the skill can use with the plainest base of the class. A skill coun
 
 ## Counts
 
-| | Total | Before | After |
-|---|---|---|---|
-| Skills (non-support gem effects) | 965 | 162 | 176 |
-| Stat sets that score | | 212 | 239 |
-| Weapon bases | 456 | 191 | 244 |
-| of which spears | 37 | 0 | 33 |
-| of which one-handed swords | 27 | 1 | 21 |
+| | Total | Default | #410 | Now |
+|---|---|---|---|---|
+| Skills (non-support gem effects) | 965 | 162 | 176 | 222 |
+| Stat sets that score | | 212 | 239 | 284 |
+| Weapon bases | 456 | 191 | 244 | 298 |
+| of which spears | 37 | 0 | 33 | 33 |
+| of which one-handed swords | 27 | 1 | 21 | 21 |
+| of which crossbows | 38 | 0 | 0 | 23 |
+| of which Talismans | 31 | 0 | 0 | 31 |
 
-Ranked on this bare build: 191 bases before, 238 after. Every base that is ranked by default stays ranked (`bases_no_longer_ranked` is empty). The 6
-bases that score without a rank have one unread implicit, and with no other modifier worn that one unit puts the coverage at 0:
+Ranked on this bare build: 191 bases by default, 267 now. Every base that is ranked by default stays ranked (`bases_no_longer_ranked` is empty). The 31
+bases that score without a rank have one unread implicit, and with no other modifier worn that one unit puts the coverage at 0. Among spears and swords:
 
 | Implicit stat | Bases |
 |---|---|
@@ -33,32 +35,68 @@ bases that score without a rank have one unread implicit, and with no other modi
 4 spears stay refused because their implicit adds hits that are not read: 2 with the ancestral boost of Strikes, 2 with the repeated Final Strike.
 
 `before` already has the default refusal of stat sets that deal no damage. Without it five more sets scored (217) and one more skill (163,
-`NightmarePlayer`): see the last findings. 14 skills are new with the opt-in.
+`NightmarePlayer`): see below. 60 skills are new with the opt-in, 46 of them in the second part (`newly_scored`).
 
-## Groups of refused skills
+## Reasons, ranked by the skills they block
 
-By the first reason, which hides later ones. "Other branch" follows the skill's client types.
+A skill counts once for each reason that any of its stat sets and weapon classes gives (`blocked_by`). A reason hides the later ones, so opening one
+raises another: the special timing and "not settled" rows were behind the cost and the weapon.
 
-| Reason | Before | After | After, no other branch |
+| Reason | Default | With `open_skills` |
+|---|---|---|
+| no direct hit tag | 360 | 360 |
+| missing weapon or unsupported requirement | 205 | 154 |
+| missing payment components | 65 | 10 |
+| skill damage conversion refused | 47 | 36 |
+| the stat set deals no damage | 45 | 43 |
+| weapon base: no stats | 45 | 0 |
+| no resolved spell damage | 42 | 41 |
+| stat set part: no damage evidence | 26 | 19 |
+| stat set part: invalid damage stats | 10 | 10 |
+| unsupported cost type, unit or amount | 10 | 10 |
+| requires a manual gem without special timing or activation rules | 9 | 52 |
+| the skill consumes charges | 9 | 3 |
+| weapon or skill needs additional damage rules | 5 | 4 |
+| channel duration is unresolved | 4 | 4 |
+| stat set part: no stat level | 4 | 4 |
+| unresolved spell multiplier | 4 | 4 |
+| unresolved primary stat level | 3 | 3 |
+| unsupported cooldown profile | 3 | 0 |
+| stat set part ignores damage stats | 2 | 2 |
+| opened skill is not settled | 0 | 52 |
+| the client tables do not say which weapons this attack needs and hits with | 0 | 2 |
+| the stat set deals no hit damage | 0 | 5 |
+
+Opened: the weapon (15 crossbow and 10 Talisman skills score), the cost of skills the client lists without one, the base without stats, the shared cooldown
+group, Frenzy Charges, and the stats that only look like conversions. `summary.after.skills` groups the skills by their first reason.
+
+The 154 without a weapon the hit takes: 87 have no weapon requirement in the client (most are triggered), the others need a shield, no weapon, a trap or two
+weapons, or are ammunition skills. An ammunition skill has no damage of its own: its shot carries the bolts.
+
+Refused bases now: 87 an unknown implicit stat, 41 an unmodeled hit modifier, 22 a class the hit does not take (TrapTool), 4 a crit modifier, 2 a base
+without damage, 1 several damage conversions, 1 fishing rod (no skill can use it).
+
+## Hand calculations
+
+From the client rows with plain arithmetic, level 20, the plainest base of the class, a bare enemy. `dps = mean hit x crit x hit chance / time`. The engine gives
+the same dps for each.
+
+| Skill | Reason opened | Time of one use | dps |
 |---|---|---|---|
-| no direct hit tag | 360 | 360 | 136 |
-| missing weapon or unsupported requirement | 194 | 194 | 62 |
-| missing payment components | 61 | 63 | 29 |
-| the stat set deals no damage | 45 | 43 | 35 |
-| no resolved spell damage | 42 | 42 | 12 |
-| skill damage conversion refused | 37 | 37 | 14 |
-| weapon base: no stats | 25 | 0 | 0 |
-| the skill consumes charges | 9 | 16 | 14 |
-| manual gem without special timing | 8 | 8 | 0 |
-| unsupported cost type, unit or amount | 8 | 8 | 5 |
-| unsupported cooldown profile | 3 | 5 | 4 |
-| channel duration is unresolved | 4 | 4 | 3 |
-| unresolved spell multiplier | 4 | 4 | 0 |
-| unresolved primary stat level | 3 | 3 | 1 |
-| weapons of the attack not settled | 0 | 2 | 2 |
-
-Refused bases after: 91 of a class the hit does not take (Crossbow 38, Talisman 31, TrapTool 22), 72 an unknown implicit stat, 41 an unmodeled hit
-modifier, 4 a crit modifier, 2 a base without damage, 1 several damage conversions, 1 fishing rod (no skill can use it).
+| Leap Slam | no cost | 833 + 650 + 500 (distance) = 1983 ms | 30.907 |
+| Thunderous Leap | no cost | 625 + 1100 = 1725 ms | 19.131 |
+| Tasalio's Charge | no cost | weapon time | 25.796 |
+| Disengage | cooldown group | the cooldown of 1500 ms, 1518 ms in server ticks | 14.913 |
+| Bear Maul | Talisman | weapon time | 41.108 |
+| Furious Slam | Talisman | + 400 ms from the slower stance | 16.802 |
+| Wyvern Devour | Talisman | + 500 ms, at 85% speed | 29.621 |
+| Basic crossbow attack | crossbow | 625 + 800 / 7 bolts = 739.286 ms | 43.702 |
+| Armour Piercing Bolts | crossbow | + 800 / 21 bolts | 43.865 |
+| Siege Cascade | crossbow | + 1143 ms (one bolt, 30% less reload speed) | 6.548 |
+| Spear Throw, no charge | no cost | weapon time | 32.105 |
+| Spear Throw, second set, 1 charge | Frenzy Charges | weapon time | 59.600 |
+| Viridi's Wrath, 3 charges | Frenzy Charges | weapon time | 72.274 |
+| Electrocuting Arrow | looks like a conversion | weapon time | 25.998 |
 
 ## Skills without a hit of their own
 
@@ -90,11 +128,13 @@ words.
 
 ## Always hits
 
-33 gem skill parts have `global_always_hit`. The default scores 13 of them, the opt-in 15 (`always_hit` in `census.json`). The block score reads
+33 gem skill parts have `global_always_hit`. The default scores 13 of them, the opt-in 16 (`always_hit` in `census.json`). The block score reads
 the stat for the scored skill, the triggered, minion and Dreamer's Wrath scores for their own hits. `score()` uses the accuracy. No gem effect has `base_skill_cannot_be_avoided_by_dodge_roll_or_evaded_or_blocked`.
 
 ## Open
 
-- Spear and bow skills that consume Frenzy Charges (the charge model reads Power Charges only).
-- Attacks without a weapon requirement (90), Crossbow (28) and Talisman (21) skills.
-- The rest of the groups above.
+- 360 skills without a hit of their own, and the attacks without a weapon requirement.
+- Shields, unarmed attacks, traps, off-hand weapons.
+- Channelled skills, repeated hits, steps of a combo and later stat sets (52 skills with a "not settled" part).
+- Costs in Life, Ward and Rage, and spells without resolved damage.
+- 15 crossbow bases with an implicit that is not read.

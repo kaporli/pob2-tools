@@ -2,7 +2,7 @@
 
 The opt-in has the rule suffix `+open`. Census: `scripts/refused_skills.py`, result and counts in `docs/evidence/OPEN-SKILLS/`.
 
-`from_client(hashes={..., "open_skills": <hash>})` loads `catalog.open_skills/1`. Without it every score, rule id and digest is as before, except for
+`from_client(hashes={..., "open_skills": <hash>})` loads `catalog.open_skills/2`. Without it every score, rule id and digest is as before, except for
 the next section.
 
 ## Default: a stat set that deals no damage
@@ -24,6 +24,11 @@ the hit took the weapon damage for it.
 | `display_only` | `Mods`, `ModFamily`, `BaseItemTypes.Implicit_Mods`, `WeaponTypes`, `ModGrantedSkills` | Weapon implicits with no stat, no granted effect, no granted skill and only the family `DisplayOnlyCharacterSkill`. They print the skill the class gives. A weapon implicit without stats that does not fit this stops the capture |
 | `skills` | `GemEffects`, `GrantedEffects`, `GrantedEffectStatSets`, `GrantedEffectStatSetsPerLevel` | The stat ids of every stat set of every non-support gem effect, with the ids a later set ignores |
 | `lucky_rolls` | `KeywordPopups.Lucky` | 2. The wording is pinned by hash |
+| `values` | the stat set tables | The constant and the value per level of the stats the use time, the bolts and the needs are read from |
+| `ammo` | `GemEffects` | {crossbow shot: the ammunition skill of the same gem effect} |
+| `reload_ms` | `WeaponTypes.ReloadTime` | The reload time of each crossbow base |
+| `free` | `GrantedEffects.CostTypes`, `GrantedEffectsPerLevel.CostAmounts` | Effects with no cost type and no cost amount. Skills whose text starts with the `[DNT` mark are left out |
+| `forms`, `talisman_forms` | `ActiveSkills`, `CharacterShapeShiftBasicSkills` | The form of a skill, and the forms that attack with the Talisman: bear, wolf, wyvern |
 
 ## Rules
 
@@ -41,6 +46,37 @@ the hit took the weapon damage for it.
    what the other hand must hold, or which hand hits.
 8. `Score.gaps` lists every stat of the scored stat set that the hit does not read. It is a report: it does not lower the coverage.
 
+## Skills
+
+A skill the default refuses is opened by group. Each opened skill must also pass the checks below.
+
+| Group | Opened when | Source |
+|---|---|---|
+| Talisman | the skill has a bear, wolf or wyvern form. It hits with the worn Talisman | `forms`, `talisman_forms` |
+| Crossbow | the skill is the shot of an ammunition skill, or the basic attack | `ammo` |
+| No cost | the client lists no cost type and no amount. An amount without a type, or the reverse, stays refused | `free` |
+| Cooldown group | the skill shares its cooldown with others. One skill is scored, so the group is its own | `GrantedEffectsPerLevel.CooldownGroup` |
+| Frenzy Charges | the caller passes `Build.charges` | `ActiveSkillTypes`, `active_skill_requires_X_frenzy_charges` |
+| Stat that looks like a conversion | it converts no hit damage, or it only adds damage in a state (then the hit without it is scored) | the stat sets |
+
+Use time of an opened skill, in this order:
+
+1. The base attack time is the weapon's or the skill's own (0x27110c0). The level row's additional attack time, the time a bear skill adds in its
+   stance and the time a leap adds by distance (0x1d85fa0) join it. All of it is divided by the attack speed.
+2. Wyvern Devour is slower or faster by distance (0x1ec0b80).
+3. `skill_minimum_use_time_ms` is the shortest time after speed (0x2759d80).
+4. A crossbow shot adds `reload time / bolts per reload`. The bolts are the ammunition skill's and the base's (0x27da710). The reload time
+   (0x2711b30, base 0x27118d0) is divided by the attack speed multiplier (0x2711c30) and the ammunition's own reload speed (0x2711e30), as a
+   whole percent of at least -99, and rounded half away from zero.
+
+Frenzy Charges: a use without the charges the skill needs is refused. The charges are never free: `Score.charges` names them as the caller's
+assumption. The bonus the charges give the skill is not scored. Modifiers per Frenzy Charge on the build use the same count.
+
+An opened skill stays refused (`opened skill is not settled`) when it is channelled, hits again after an interval, lasts as long as an animation or a
+charge, is a step of a combo, needs Glory or Bloodstone Lances, reloads bolt by bolt, is fired only while another skill lasts, hits with two
+weapons, or when the scored stat set is a later one and no table says when it hits. One later set is known: the second of Spear Throw, which
+takes one Frenzy Charge. A stat set with `display_statset_no_hit_damage` is refused, which holds for the second sets of Gas Arrow and Ethereal Knives.
+
 A later stat set has the stats of the primary set without its `IgnoredStats`, and its own.
 
 `global_always_hit` is not read here: the block score reads it for the scored skill (docs/specs/block.md). `gaps` lists it.
@@ -55,7 +91,15 @@ A later stat set has the stats of the primary set without its `IgnoredStats`, an
   - The final physical part is lucky, for spells and for the other hand too (the stat is not local). Physical damage converted to another type
     gets no luck.
 
+- A leap is timed at its longest distance, a bear skill from its slower stance and Wyvern Devour at its slowest distance. The dps is a lower bound.
+- The reload is a share of every shot, as in a long fight. A short fight that ends before the last bolt is faster.
+- One use of a shot or a thrown spear is one hit on one target. More projectiles, splits, explosions of later stat sets and grounds are left out.
+- The time to take a form is left out: it is spent once.
+- Extra damage in a state (Twister on elemental ground, Electrocuting Arrow on a target with its debuff) is left out and is an unread `skill:<id>` unit.
+
 ## Not modeled
 
+- What consumed Frenzy Charges add to the skill, and how the build gains them (docs/specs/charge-skills.md).
+- Dodge rolls and moves that reload a crossbow, and a cooldown shared with a second skill.
 - Lucky physical damage in the ailment and stun scores: they use the plain range.
 - Damage stats of a skill that only `gaps` shows, such as more damage at a distance (Rake) or in the first half second of a hazard (Spearfield).

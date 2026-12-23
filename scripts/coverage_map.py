@@ -234,6 +234,7 @@ def skill_claims():
     return out
 
 
+OPEN_SKILLS = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "OPEN-SKILLS" / "census.json"  # scripts/refused_skills.py
 SKILL_KINDS = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "action-rules" / "real-score.json"
 MINION_SNAPSHOT = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "MINIONS" / "snapshot.json"
 MINION_FAMILY = "minions and companions"
@@ -325,6 +326,12 @@ def flask_claims():
     the global ones from items, passives and jewels."""
     from pob2opt.combat import flasks
     return flasks.claims(True), flasks.claims(False), flasks.partial_claims(True), flasks.partial_claims(False)
+
+
+def open_skill_claims():
+    """{stat: (status, reader, reason)} of the stats the opt-in of #391 reads for the time and the needs of a use, from the recorded census."""
+    from pob2opt.combat import open_skills
+    return open_skills.claims(json.loads(OPEN_SKILLS.read_text(encoding="utf-8"))["skills"])
 
 
 def skill_kind_counts():
@@ -806,6 +813,7 @@ def analyse(data, lex_version=2):
     claims_aura_skill = aura_skill_claims(data.get("auras"))
     claims_delivery, claims_delivery_partial, claims_delivery_skill, claims_delivery_support = delivery_claims()
     claims_block, claims_block_partial, claims_block_skill = block_claims()
+    claims_open = open_skill_claims()
     from pob2opt.combat.block import READER as block_reader
     claims_skill = {**claims_spirit, **claims_elemental_skill, **claims_skill}
     claims_aura_mod, claims_aura_partial = aura_mod_claims()
@@ -1057,6 +1065,8 @@ def analyse(data, lex_version=2):
                 st, rd, why = dot_rules.better((st, rd, why), dot_rules.skill_claims(s["types"], kind == "hit", on_first).get(stat))
             if st == "missing" and stat in claims_resource_skill.get(s["id"], {}):
                 st, rd, why = claims_resource_skill[s["id"]][stat]
+            if st == "missing" and stat in claims_open:
+                st, rd, why = claims_open[stat]
             per.append(st)
             units.append({"category": "skills", "entity": s["id"], "group": f"{s.get('source', 'gem')} {kind}", "stat": stat,
                           "status": st, "reader": rd, "reason": why, "family": ufam})
@@ -1281,7 +1291,7 @@ def analyse(data, lex_version=2):
                flask_global, flask_part_own, flask_part_global, dep["stats"], dep["mod_stats"], dep["support_stats"],
                claims_ailment, claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_spirit, claims_aura_mod, claims_aura_partial, claims_charge, claims_charge_partial,
                claims_gem, *claims_gem_support.values(),
-               claims_block, claims_block_partial, claims_block_skill,
+               claims_block, claims_block_partial, claims_block_skill, claims_open,
                *claims_aura_skill.values(), *held_skill.values(), held_mod, held_partial, *held_support.values(),
                {s for t in (claims_itemprops, claims_sustain, claims_sustain_own) for s, v in t.items() if v[0] in stat_status.READ},
                *claims_wrath.values(), claims_dot_taken, claims_dot_taken_skill]

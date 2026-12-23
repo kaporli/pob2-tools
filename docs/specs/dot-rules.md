@@ -125,6 +125,7 @@ not searched for: unverified.
   snapshot and the coverage map leave out.
 * Skill damage over time: the rows of `DotScore.unread` (above). `score_ailments` reads no row with a condition for it and names those it has.
 * `score_ailments` does not read the stats of supports; it names them.
+* A main or listed stat set with damage over time of its own and the no-damage flag is refused: the flag stops damage over time too (0x2705030).
 * Strikes that alternate hands (`Build.hands`) are refused. Area damage does not reach skill damage over time.
 * The caps of counted rows: the hit model uses whole steps under the cap, the client the smaller of the cap and the product (4 percent each up to 50:
   48 or 50). Damage over time follows the client; the hit model is unchanged.

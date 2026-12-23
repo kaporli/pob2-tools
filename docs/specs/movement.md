@@ -137,6 +137,8 @@ cannot be modified, Rampage the weapon's time plus 500 ms at 30% less attack spe
 * Slows on the player, action speed, rage, poison and chest terms, movement speed of buffs, forms, mounts and minions.
 * Unwavering Stance's halved sprint bonus, and the roll that starts a sprint.
 * Penalties while a shield is raised or a weapon is readied (0x26424a0 reads them).
-* Leap Slam, Rake, Rending Dash and the other leaps and dashes: their time and distance rules were not traced.
+* Leap Slam, Rake, Rending Dash and the other leaps and dashes: their distance rules were not traced. With `open_skills` the hits of Leap Slam,
+  Thunderous Leap, Vaulting Impact, Molten Crash, Disengage, Wolf Pounce and Wyvern Devour score, a leap at its longest distance
+  (docs/specs/open-skills.md). No route uses that time.
 * The cooldown travel skills share: one travel skill per route.
 * Socketed stats whose scaled value is a fraction, as in the hit model.

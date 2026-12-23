@@ -7,6 +7,7 @@
  },
  "kinds": {
   "AppliesCurse": {
+   "open": [],
    "refusals": {
     "hit: no direct hit tag": 10
    },
@@ -14,6 +15,7 @@
    "skills": 10
   },
   "Channel": {
+   "open": [],
    "refusals": {
     "hit: missing weapon or unsupported requirement": 20,
     "hit: no direct hit tag": 8,
@@ -37,8 +39,9 @@
    "skills": 50
   },
   "Chaos": {
+   "open": [],
    "refusals": {
-    "hit: missing weapon or unsupported requirement": 8,
+    "hit: missing weapon or unsupported requirement": 6,
     "hit: no direct hit tag": 16,
     "hit: no resolved spell damage": 4
    },
@@ -66,6 +69,7 @@
    "skills": 51
   },
   "CommandableMinion": {
+   "open": [],
    "refusals": {
     "hit: no direct hit tag": 13
    },
@@ -73,6 +77,10 @@
    "skills": 13
   },
   "CreatesFissure": {
+   "open": [
+    "BearLandslidePlayer",
+    "MoltenCrashPlayer"
+   ],
    "refusals": {
     "hit: missing weapon or unsupported requirement": 6
    },
@@ -90,6 +98,7 @@
    "skills": 15
   },
   "Grenade": {
+   "open": [],
    "refusals": {
     "hit: missing weapon or unsupported requirement": 7,
     "hit: no direct hit tag": 1,
@@ -99,6 +108,7 @@
    "skills": 9
   },
   "Guard": {
+   "open": [],
    "refusals": {
     "hit: no direct hit tag": 1
    },
@@ -106,6 +116,7 @@
    "skills": 1
   },
   "Mark": {
+   "open": [],
    "refusals": {
     "hit: no direct hit tag": 3,
     "hit: skill damage conversion refused: freezing_mark_damage_buff_damage_%_to_gain_as_cold (no unconditional engine stat mapping)": 1,
@@ -115,9 +126,38 @@
    "skills": 6
   },
   "Melee": {
+   "open": [
+    "BearLandslidePlayer",
+    "BearMaulPlayer",
+    "BloodHuntPlayer",
+    "ChannelledBloodiedBladePlayer",
+    "ChannelledSandScourPlayer",
+    "CullTheWeakPlayer",
+    "DisengagePlayer",
+    "ElementalSiphonPlayer",
+    "FangsOfFrostPlayer",
+    "FuriousSlamPlayer",
+    "LeapSlamPlayer",
+    "LunarAssaultPlayer",
+    "MeleeSpearPlayer",
+    "MoltenCrashPlayer",
+    "PrimalStrikesPlayer",
+    "RakePlayer",
+    "RapidAssaultPlayer",
+    "SpearWindVortexPlayer",
+    "ThunderousLeapPlayer",
+    "VaultingImpactPlayer",
+    "ViridisWrathPlayer",
+    "WhirlingSlashPlayer",
+    "WindSerpentsFuryPlayer",
+    "WingBlastPlayer",
+    "WolfCrossSlashPlayer",
+    "WolfPouncePlayer",
+    "WyvernDevourPlayer"
+   ],
    "refusals": {
-    "hit: missing weapon or unsupported requirement": 69,
-    "hit: no direct hit tag": 3,
+    "hit: missing weapon or unsupported requirement": 63,
+    "hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)": 7,
     "hit: unresolved primary stat level": 14
    },
    "scored": [
@@ -136,7 +176,6 @@
     "ExecutePlayer",
     "FangsOfAgnarDividePlayer",
     "ForgeHammerPlayer",
-    "FrozenLocusPlayer",
     "GaleStrikePlayer",
     "GlacialCascadePlayer",
     "HaemorrhagePlayer",
@@ -169,8 +208,6 @@
     "PerforatePlayer",
     "RedirectionPlayer",
     "RendingDashPlayer",
-    "RollingSlamPlayer",
-    "SandblastPlayer",
     "ShadowAssaultPlayer",
     "ShadowExtractionPlayer",
     "ShadowThiefSlashPlayer",
@@ -185,7 +222,6 @@
     "SunderPlayer",
     "SuperchargedSlamPlayer",
     "TearThroughRealityPlayer",
-    "TempestBellPlayer",
     "TempestFlurryPlayer",
     "UniqueRendingDashPlayer",
     "ViperStrikePlayer",
@@ -198,6 +234,14 @@
    "skills": 163
   },
   "Movement": {
+   "open": [
+    "BloodHuntPlayer",
+    "DisengagePlayer",
+    "MoltenCrashPlayer",
+    "RakePlayer",
+    "TasaliosChargePlayer",
+    "WyvernDevourPlayer"
+   ],
    "refusals": {
     "hit: missing weapon or unsupported requirement": 10,
     "hit: skill damage conversion refused: twister_gain_%_elemental_damage_of_corresponding_type (no unconditional engine stat mapping)": 2
@@ -210,18 +254,21 @@
    "skills": 15
   },
   "Persistent": {
+   "open": [],
    "refusals": {
-    "hit: missing weapon or unsupported requirement": 14,
     "hit: no direct hit tag": 157,
+    "hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)": 12,
     "hit: unresolved primary stat level": 10
    },
    "scored": [],
    "skills": 196
   },
   "Plant": {
+   "open": [],
    "refusals": {
-    "hit: missing weapon or unsupported requirement": 2,
-    "hit: no resolved spell damage": 1
+    "hit: missing weapon or unsupported requirement": 1,
+    "hit: no resolved spell damage": 1,
+    "hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage": 1
    },
    "scored": [
     "EntanglePlayer",
@@ -232,9 +279,22 @@
    "skills": 7
   },
   "Projectile": {
+   "open": [
+    "ElectrocutingArrowPlayer",
+    "ExplosiveSpearPlayer",
+    "GlacialLancePlayer",
+    "LightningSpearPlayer",
+    "MeleeCrossbowPlayer",
+    "RollingMagmaPlayer",
+    "SpearOfSolarisPlayer",
+    "SpearThrowPlayer",
+    "SpiralVolleyPlayer",
+    "StormLancePlayer",
+    "WhirlwindLancePlayer"
+   ],
    "refusals": {
     "hit: channel duration is unresolved": 2,
-    "hit: missing weapon or unsupported requirement": 39,
+    "hit: missing weapon or unsupported requirement": 37,
     "hit: unresolved primary stat level": 5
    },
    "scored": [
@@ -279,6 +339,7 @@
    "skills": 93
   },
   "ThrowsTrap": {
+   "open": [],
    "refusals": {
     "hit: no direct hit tag": 9
    },
@@ -286,6 +347,14 @@
    "skills": 9
   },
   "Travel": {
+   "open": [
+    "DisengagePlayer",
+    "LeapSlamPlayer",
+    "MoltenCrashPlayer",
+    "ThunderousLeapPlayer",
+    "VaultingImpactPlayer",
+    "WolfPouncePlayer"
+   ],
    "refusals": {
     "hit: missing payment components": 1,
     "hit: missing weapon or unsupported requirement": 13,
@@ -300,6 +369,7 @@
    "skills": 21
   },
   "Warcry": {
+   "open": [],
    "refusals": {
     "hit: missing weapon or unsupported requirement": 2,
     "hit: no direct hit tag": 2,
@@ -309,8 +379,50 @@
    "skills": 9
   },
   "not instant": {
+   "open": [
+    "BearLandslidePlayer",
+    "BearMaulPlayer",
+    "BloodHuntPlayer",
+    "ChannelledBloodiedBladePlayer",
+    "ChannelledSandScourPlayer",
+    "CullTheWeakPlayer",
+    "DisengagePlayer",
+    "ElectrocutingArrowPlayer",
+    "ElementalSiphonPlayer",
+    "ExplosiveSpearPlayer",
+    "FangsOfFrostPlayer",
+    "FuriousSlamPlayer",
+    "GlacialLancePlayer",
+    "LeapSlamPlayer",
+    "LightningSpearPlayer",
+    "LunarAssaultPlayer",
+    "MeleeCrossbowPlayer",
+    "MeleeSpearPlayer",
+    "MoltenCrashPlayer",
+    "PrimalStrikesPlayer",
+    "RainOfArrowsPlayer",
+    "RakePlayer",
+    "RapidAssaultPlayer",
+    "RollingMagmaPlayer",
+    "SpearOfSolarisPlayer",
+    "SpearThrowPlayer",
+    "SpearWindVortexPlayer",
+    "SpiralVolleyPlayer",
+    "StormLancePlayer",
+    "TasaliosChargePlayer",
+    "ThunderousLeapPlayer",
+    "VaultingImpactPlayer",
+    "ViridisWrathPlayer",
+    "WhirlingSlashPlayer",
+    "WhirlwindLancePlayer",
+    "WindSerpentsFuryPlayer",
+    "WingBlastPlayer",
+    "WolfCrossSlashPlayer",
+    "WolfPouncePlayer",
+    "WyvernDevourPlayer"
+   ],
    "refusals": {
-    "hit: missing weapon or unsupported requirement": 164,
+    "hit: missing weapon or unsupported requirement": 124,
     "hit: no direct hit tag": 274,
     "hit: unresolved primary stat level": 32
    },
@@ -363,7 +475,6 @@
     "FrostDartsPlayer",
     "FrostWallPlayer",
     "FrostboltPlayer",
-    "FrozenLocusPlayer",
     "GaleStrikePlayer",
     "GasArrowPlayer",
     "GlacialCascadePlayer",
@@ -406,7 +517,6 @@
     "MoltenBlastPlayer",
     "MoltenForgeFallPlayer",
     "MomentOfVulnerabilityPlayer",
-    "NightmarePlayer",
     "OrbOfStormsPlayer",
     "ParryDaggerPlayer",
     "ParryQuarterstaffPlayer",
@@ -422,8 +532,6 @@
     "ReapPlayer",
     "RedirectionPlayer",
     "RendingDashPlayer",
-    "RollingSlamPlayer",
-    "SandblastPlayer",
     "ScatteringCalamityPlayer",
     "ShadowAssaultPlayer",
     "ShadowExtractionPlayer",
@@ -448,7 +556,6 @@
     "SunderPlayer",
     "SuperchargedSlamPlayer",
     "TearThroughRealityPlayer",
-    "TempestBellPlayer",
     "TempestFlurryPlayer",
     "ThrashingVinesPlayer",
     "ThunderstormPlayer",
@@ -471,6 +578,7 @@
    "skills": 696
   },
   "projectile spell": {
+   "open": [],
    "refusals": {
     "hit: channel duration is unresolved": 2,
     "hit: no resolved spell damage": 2,
@@ -499,10 +607,11 @@
    "skills": 30
   },
   "spell": {
+   "open": [],
    "refusals": {
     "hit: missing payment components": 11,
     "hit: no direct hit tag": 64,
-    "hit: no resolved spell damage": 13
+    "hit: no resolved spell damage": 11
    },
    "scored": [
     "AbyssalPactPlayer",
