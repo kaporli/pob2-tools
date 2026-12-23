@@ -1,0 +1,1712 @@
+{
+ "alive": {
+  "%_maximum_life_as_focus": "group Mercenary2 attack strong",
+  "adaptation_duration_ms": "group Druid2 attack weak",
+  "additional_physical_damage_reduction_%_per_jade": "node 6127 attack strong",
+  "ascendancy_beidats_hand_energy_shield_+_per_X_maximum_life": "node 24039 attack strong",
+  "ascendancy_druid_shaman_elemental_damage_taken_+%_final_per_matching_adaptation": "node 58646 attack strong",
+  "ascendancy_shaman_reactive_growth_elemental_damage_taken_+%_final": "node 58646 attack strong",
+  "ascendancy_titan_damage_reduction_rating_from_body_armour_+%_final": "node 24807 attack strong",
+  "base_damage_removed_from_mana_before_life_%": "node 1946 attack strong",
+  "base_max_adaptations": "node 58646 attack strong",
+  "base_physical_damage_reduction_rating_no_display": "node 110 attack strong",
+  "base_should_have_arcane_surge_from_stat": "node 8867 spell strong",
+  "base_spell_critical_strike_chance_override_permyriad": "node 26383 storm strong",
+  "body_armour_grants_armour_%_applies_to_fire_cold_lightning_damage": "node 13772 attack strong",
+  "body_armour_grants_base_armour_applies_to_chaos_damage": "node 64962 attack strong",
+  "body_armour_grants_x_base_fire_damage_resistance_%": "node 61039 energy_shield strong",
+  "body_armour_grants_x_base_self_critical_strike_multiplier_-%": "node 110 attack strong",
+  "body_armour_grants_x_maximum_life_+%": "node 60913 attack strong",
+  "body_armour_grants_x_physical_damage_taken_%_as_fire": "node 9997 attack strong",
+  "body_armour_grants_x_strength_+%": "node 49340 attack strong",
+  "chaos_damage_resistance_is_doubled": "node 59759 attack strong",
+  "chronomancer_damage_taken_+%_final": "node 28153 attack strong",
+  "chronomancer_take_%_of_hit_damage_4_seconds_after_being_hit": "node 28153 attack strong",
+  "cold_hit_and_dot_damage_%_taken_as_fire": "node 18348 attack strong",
+  "critical_chance_vs_self_is_unlucky": "node 34313 attack strong",
+  "current_energy_shield_%_as_physical_damage_reduction": "node 56857 energy_shield strong",
+  "damage_taken_from_hits_is_unlucky": "node 34313 attack strong",
+  "double_adaptation_effect": "group Druid2 attack strong",
+  "double_armour_effect": "node 32637 attack strong",
+  "double_evasion_rating_from_gloves_helmets_boots": "node 63254 attack strong",
+  "drain_focus_%_of_damage_dealt_on_hit": "group Mercenary2 attack strong",
+  "elemental_damage_reduction_%_from_evasion_rating": "node 40 attack strong",
+  "elemental_damage_removed_from_mana_before_life_%": "node 2810 attack strong",
+  "enemy_hits_against_you_have_distance_based_accuracy_falloff": "node 32637 attack strong",
+  "equipped_jewellery_effect_of_bonuses_+%": "node 7068 attack strong",
+  "evasion_rating_also_reduces_physical_damage": "node 65173 attack strong",
+  "focus_mod_effect_+%": "node 20701 spell strong",
+  "gain_%_life_from_body_es": "node 31223 attack strong",
+  "gain_X_adaptation_matching_type_when_hit_by_elemental_damage": "node 58646 attack strong",
+  "gain_additional_crit_chance_from_%_chance_to_hit_over_100": "node 9294 attack strong",
+  "gain_tailwind_stack_on_skill_use": "node 30 attack weak",
+  "halve_evasion_rating_from_body": "node 63254 spell strong",
+  "hit_damage_remove_from_mana_before_life_while_mana_higher_than_life": "node 30904 attack strong",
+  "keystone_pain_attunement": "node 55048 attack strong",
+  "keystone_wildsurge_incantation": "node 49363 storm strong",
+  "life_reserved_by_stat_only_for_midnight_bargain_and_infernalist_%": "node 24039 attack strong",
+  "lightning_hit_and_dot_damage_%_taken_as_fire": "node 18348 attack strong",
+  "lose_%_of_life_loss_over_4_seconds_instead": "node 56162 attack strong",
+  "max_jade_stacks": "node 6127 attack strong",
+  "maximum_cold_resistance_+1_per_X_corresponding_support": "node 36728 attack strong",
+  "maximum_fire_resistance_+1_per_X_corresponding_support": "node 36728 attack strong",
+  "maximum_lightning_resistance_+1_per_X_corresponding_support": "node 36728 attack strong",
+  "maximum_physical_damage_reduction_is_50%": "node 32637 attack strong",
+  "modifiers_to_fire_resistance_also_apply_to_cold_lightning_resistance_at_%_value": "node 57959 energy_shield strong",
+  "modifiers_to_maximum_fire_resistance_apply_to_maximum_cold_and_lightning_resistance": "node 48537 attack strong",
+  "no_self_critical_strike_multiplier_if_red_support_count_highest": "node 30996 attack strong",
+  "oracle_hits_eventually_crit_with_critical_strike_multiplier_+%_final_per_failed_roll": "node 55135 attack strong",
+  "phylactery_jewel_socket_effect_+%": "node 17788 attack strong",
+  "physical_damage_is_lucky": "node 13437 attack strong",
+  "physical_hit_and_dot_damage_%_taken_as_chaos": "node 59759 attack strong",
+  "physical_hit_and_dot_damage_%_taken_as_cold": "node 61983 attack strong",
+  "physical_hit_and_dot_damage_%_taken_as_fire": "node 11392 attack strong",
+  "physical_hit_and_dot_damage_%_taken_as_lightning": "node 61983 attack strong",
+  "real_weapon_attack_added_physical_damage_%_of_weapon_item_accuracy": "node 41008 attack strong",
+  "resist_all_elements_%_per_socketed_non_idol_augment": "node 56489 energy_shield strong",
+  "skills_gain_critical_strike_chance_+%_per_sockted_or_adjacent_blue_support_gem": "node 57819 attack strong",
+  "skills_gain_damage_+%_per_sockted_or_adjacent_red_support_gem": "node 57819 attack strong",
+  "skills_gain_skill_speed_+%_per_sockted_or_adjacent_green_support_gem": "node 57819 attack strong",
+  "small_passives_effect_+%": "node 30115 attack strong",
+  "witchhunter_up_to_damage_+%_final_against_targets_with_missing_focus": "group Mercenary2 attack strong",
+  "your_life_cannot_change_while_you_have_energy_shield": "node 28431 attack strong"
+ },
+ "bonded_gate": {
+  "augment": "Metadata/Items/SoulCores/RuneAccuracy",
+  "unread_with": [],
+  "with": {
+   "coverage": 0.894737,
+   "dps": 245.7,
+   "ehp": 11395.9732881,
+   "time_to_death": 10.2524712324
+  },
+  "without": {
+   "coverage": 0.875,
+   "dps": 245.7,
+   "ehp": 11342.9959357,
+   "time_to_death": 10.2048097674
+  }
+ },
+ "claimed_without_effect": [],
+ "dead": [
+  "ascendancy_beidats_gaze_mana_+_per_X_maximum_life",
+  "base_all_damage_bypass_energy_shield_%",
+  "buildup_jade_every_x_ms",
+  "cannot_use_non_normal_body_armour"
+ ],
+ "mods": {
+  "augment bonded Metadata/Items/SoulCores/RuneOfTheAncients21 base_damage_removed_from_mana_before_life_%": "attack strong",
+  "augment bonded Metadata/Items/SoulCores/RuneOlrothsLegacyTwistedEmpyrean base_damage_removed_from_mana_before_life_%": "maul strong",
+  "augment stats Metadata/Items/SoulCores/IdolStoat base_all_damage_bypass_energy_shield_%": "eternal small",
+  "augment stats Metadata/Items/SoulCores/RuneOlrothsLegacyCrownofThorns keystone_pain_attunement": "attack strong",
+  "augment stats Metadata/Items/SoulCores/RuneSpecial25 base_damage_removed_from_mana_before_life_%": "attack strong",
+  "item mod BodyArmourImplicitDamageRemovedFromManaBeforeLife1 base_damage_removed_from_mana_before_life_%": "attack strong",
+  "item mod ChaosResistDoubledUnique__1 chaos_damage_resistance_is_doubled": "attack strong",
+  "item mod CorruptionUpgradeDamageRemovedFromManaBeforeLife base_damage_removed_from_mana_before_life_%": "attack strong",
+  "item mod DamageRemovedFromManaBeforeLife1 base_damage_removed_from_mana_before_life_%": "attack strong",
+  "item mod DamageRemovedFromManaBeforeLife2 base_damage_removed_from_mana_before_life_%": "attack strong",
+  "item mod DamageRemovedFromManaBeforeLife3 base_damage_removed_from_mana_before_life_%": "attack strong",
+  "item mod DamageRemovedFromManaBeforeLife4 base_damage_removed_from_mana_before_life_%": "attack strong",
+  "item mod DamageRemovedFromManaBeforeLifeTestMod base_damage_removed_from_mana_before_life_%": "attack strong",
+  "item mod GenesisTreeRingDamageTakenFromManaBeforeLifeCrafted base_damage_removed_from_mana_before_life_%": "attack strong",
+  "item mod NonChaosDamageBypassEnergyShieldPercentUnique__1 base_all_damage_bypass_energy_shield_%": "eternal weak",
+  "item mod PainAttunement keystone_pain_attunement": "attack strong",
+  "item mod PassageUniqueKurgalDamageTakenFromManaBeforeLife base_damage_removed_from_mana_before_life_%": "attack strong",
+  "item mod PassageUniqueKurgalHybridManaPercentTakenBeforeLife base_damage_removed_from_mana_before_life_%": "attack strong",
+  "item mod SpearImplicitPhysicalDamageLucky1 physical_damage_is_lucky": "attack strong",
+  "item mod SvalinnVerisiumImplicitManaBeforeLife1 base_damage_removed_from_mana_before_life_%": "attack strong",
+  "item mod UniqueAccuracyOver100 gain_additional_crit_chance_from_%_chance_to_hit_over_100": "attack strong",
+  "item mod UniqueDamageBypassEnergyShieldPercent1 base_all_damage_bypass_energy_shield_%": "eternal small",
+  "item mod UniqueDamageRemovedFromManaBeforeLife1 base_damage_removed_from_mana_before_life_%": "attack strong",
+  "item mod UniqueDamageRemovedFromManaBeforeLife2 base_damage_removed_from_mana_before_life_%": "attack strong",
+  "item mod UniqueDamageRemovedFromManaBeforeLife3 base_damage_removed_from_mana_before_life_%": "attack strong",
+  "item mod UniqueDomhanSiro4 skills_gain_damage_+%_per_sockted_or_adjacent_red_support_gem": "attack strong",
+  "item mod UniqueDomhanSiro5 skills_gain_skill_speed_+%_per_sockted_or_adjacent_green_support_gem": "attack strong",
+  "item mod UniqueDomhanSiro6 skills_gain_critical_strike_chance_+%_per_sockted_or_adjacent_blue_support_gem": "attack strong",
+  "item mod UniqueDoubleArmourEffect1 double_armour_effect": "attack strong",
+  "item mod UniqueEnemyAccuracyDistanceFalloff1 enemy_hits_against_you_have_distance_based_accuracy_falloff": "attack strong",
+  "item mod UniqueLoreweaveVigilantView1 enemy_hits_against_you_have_distance_based_accuracy_falloff": "attack strong",
+  "item mod UniqueMaximumPhysicalReductionOverride1 maximum_physical_damage_reduction_is_50%": "attack weak",
+  "item mod UniqueMutatedVaalDamageRemovedFromManaBeforeLife base_damage_removed_from_mana_before_life_%": "attack strong",
+  "item mod UniquePainAttunement1 keystone_pain_attunement": "attack strong",
+  "item mod UniquePhysicalDamageTakenAsFire1 physical_hit_and_dot_damage_%_taken_as_fire": "attack strong",
+  "item mod UniqueStatLifeReservation1 life_reserved_by_stat_only_for_midnight_bargain_and_infernalist_%": "attack strong",
+  "jewel mod JewelDamagefromMana base_damage_removed_from_mana_before_life_%": "attack strong",
+  "jewel mod JewelRadiusDamagefromMana base_damage_removed_from_mana_before_life_%": "refused: no jewel the scorer accepts can hold it"
+ },
+ "rule": "client-score/1+round3+quality+socketables+options+ascendancy",
+ "schema": "ascendancy-score-audit/1",
+ "scores": {
+  "group Druid2": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.592593,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.925926,
+     "dps": 536.195961,
+     "ehp": 19122.5264347,
+     "time_to_death": 17.203721631
+    },
+    "without_stat": {
+     "double_adaptation_effect": {
+      "ehp": [
+       18236.558753,
+       19122.5264347
+      ],
+      "time_to_death": [
+       16.4066542863,
+       17.203721631
+      ]
+     }
+    }
+   },
+   "attack weak": {
+    "off": {
+     "coverage": 0.592593,
+     "dps": 973.979703,
+     "ehp": 24350.6597545,
+     "time_to_death": 409.852688536
+    },
+    "on": {
+     "coverage": 0.925926,
+     "dps": 973.979703,
+     "ehp": 28000.3396319,
+     "time_to_death": 471.281459876
+    },
+    "without_stat": {
+     "adaptation_duration_ms": {
+      "ehp": [
+       30151.5160304,
+       28000.3396319
+      ],
+      "time_to_death": [
+       507.48850475,
+       471.281459876
+      ]
+     }
+    }
+   }
+  },
+  "group Mercenary2": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.695652,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.826087,
+     "dps": 755.513706,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "without_stat": {
+     "%_maximum_life_as_focus": {
+      "dps": [
+       536.195961,
+       755.513706
+      ]
+     },
+     "drain_focus_%_of_damage_dealt_on_hit": {
+      "dps": [
+       536.195961,
+       755.513706
+      ]
+     },
+     "witchhunter_up_to_damage_+%_final_against_targets_with_missing_focus": {
+      "dps": [
+       536.195961,
+       755.513706
+      ]
+     }
+    }
+   }
+  },
+  "node 110": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.8,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.85,
+     "dps": 536.195961,
+     "ehp": 16169.8557594,
+     "time_to_death": 14.547329729
+    },
+    "without_stat": {
+     "base_physical_damage_reduction_rating_no_display": {
+      "ehp": [
+       15720.6930994,
+       16169.8557594
+      ],
+      "time_to_death": [
+       14.1432372365,
+       14.547329729
+      ]
+     },
+     "body_armour_grants_x_base_self_critical_strike_multiplier_-%": {
+      "ehp": [
+       15941.3575728,
+       16169.8557594
+      ],
+      "time_to_death": [
+       14.341759654,
+       14.547329729
+      ]
+     }
+    }
+   }
+  },
+  "node 11392": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.85,
+     "dps": 588.55135,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.9,
+     "dps": 588.55135,
+     "ehp": 15811.4775784,
+     "time_to_death": 14.2249121612
+    },
+    "without_stat": {
+     "physical_hit_and_dot_damage_%_taken_as_fire": {
+      "ehp": [
+       15498.5420847,
+       15811.4775784
+      ],
+      "time_to_death": [
+       13.9433774413,
+       14.2249121612
+      ]
+     }
+    }
+   }
+  },
+  "node 13437": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.761905,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.809524,
+     "dps": 603.055922,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "without_stat": {
+     "physical_damage_is_lucky": {
+      "dps": [
+       536.195961,
+       603.055922
+      ]
+     }
+    }
+   }
+  },
+  "node 13772": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.8,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.9,
+     "dps": 536.195961,
+     "ehp": 18644.8626583,
+     "time_to_death": 16.7739878994
+    },
+    "without_stat": {
+     "body_armour_grants_armour_%_applies_to_fire_cold_lightning_damage": {
+      "ehp": [
+       15941.3575728,
+       18644.8626583
+      ],
+      "time_to_death": [
+       14.341759654,
+       16.7739878994
+      ]
+     }
+    }
+   }
+  },
+  "node 17788": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.772727,
+     "dps": 536.195961,
+     "ehp": 15665.7506413,
+     "time_to_death": 14.0938078498
+    },
+    "on": {
+     "coverage": 0.818182,
+     "dps": 536.195961,
+     "ehp": 15836.5557778,
+     "time_to_death": 14.2474739478
+    },
+    "without_stat": {
+     "phylactery_jewel_socket_effect_+%": {
+      "ehp": [
+       15665.7506413,
+       15836.5557778
+      ],
+      "time_to_death": [
+       14.0938078498,
+       14.2474739478
+      ]
+     }
+    }
+   }
+  },
+  "node 18348": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.761905,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.904762,
+     "dps": 536.195961,
+     "ehp": 16793.0027103,
+     "time_to_death": 15.1079484692
+    },
+    "without_stat": {
+     "cold_hit_and_dot_damage_%_taken_as_fire": {
+      "ehp": [
+       16667.5882016,
+       16793.0027103
+      ],
+      "time_to_death": [
+       14.9951183835,
+       15.1079484692
+      ]
+     },
+     "lightning_hit_and_dot_damage_%_taken_as_fire": {
+      "ehp": [
+       16667.5882016,
+       16793.0027103
+      ],
+      "time_to_death": [
+       14.9951183835,
+       15.1079484692
+      ]
+     }
+    }
+   }
+  },
+  "node 1946": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.842105,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.894737,
+     "dps": 536.195961,
+     "ehp": 16116.9231372,
+     "time_to_death": 14.4997085059
+    },
+    "without_stat": {
+     "base_damage_removed_from_mana_before_life_%": {
+      "ehp": [
+       15498.5420847,
+       16116.9231372
+      ],
+      "time_to_death": [
+       13.9433774413,
+       14.4997085059
+      ]
+     }
+    }
+   }
+  },
+  "node 20701": {
+   "spell strong": {
+    "off": {
+     "coverage": 0.85,
+     "dps": 245.7,
+     "ehp": 14057.3439809,
+     "time_to_death": 12.6467929614
+    },
+    "on": {
+     "coverage": 0.9,
+     "dps": 245.7,
+     "ehp": 13926.3021171,
+     "time_to_death": 12.5289001842
+    },
+    "without_stat": {
+     "focus_mod_effect_+%": {
+      "ehp": [
+       14057.3439809,
+       13926.3021171
+      ],
+      "time_to_death": [
+       12.6467929614,
+       12.5289001842
+      ]
+     }
+    }
+   }
+  },
+  "node 24039": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.8,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.85,
+     "dps": 536.195961,
+     "ehp": 11810.8425768,
+     "time_to_death": 10.625711441
+    },
+    "without_stat": {
+     "ascendancy_beidats_hand_energy_shield_+_per_X_maximum_life": {
+      "ehp": [
+       10586.3766988,
+       11810.8425768
+      ],
+      "time_to_death": [
+       9.52411170292,
+       10.625711441
+      ]
+     },
+     "life_reserved_by_stat_only_for_midnight_bargain_and_infernalist_%": {
+      "ehp": [
+       16535.4685461,
+       11810.8425768
+      ],
+      "time_to_death": [
+       14.8762559631,
+       10.625711441
+      ]
+     }
+    }
+   }
+  },
+  "node 24807": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.842105,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.894737,
+     "dps": 536.195961,
+     "ehp": 16172.3917406,
+     "time_to_death": 14.5496112431
+    },
+    "without_stat": {
+     "ascendancy_titan_damage_reduction_rating_from_body_armour_+%_final": {
+      "ehp": [
+       15498.5420847,
+       16172.3917406
+      ],
+      "time_to_death": [
+       13.9433774413,
+       14.5496112431
+      ]
+     }
+    }
+   }
+  },
+  "node 26383": {
+   "storm strong": {
+    "off": {
+     "coverage": 0.888889,
+     "dps": 97.773,
+     "ehp": 14451.6050764,
+     "time_to_death": 13.0014928574
+    },
+    "on": {
+     "coverage": 0.944444,
+     "dps": 103.155,
+     "ehp": 14451.6050764,
+     "time_to_death": 13.0014928574
+    },
+    "without_stat": {
+     "base_spell_critical_strike_chance_override_permyriad": {
+      "dps": [
+       97.773,
+       103.155
+      ]
+     }
+    }
+   }
+  },
+  "node 2810": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.842105,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.894737,
+     "dps": 536.195961,
+     "ehp": 18175.0221271,
+     "time_to_death": 16.3512924079
+    },
+    "without_stat": {
+     "elemental_damage_removed_from_mana_before_life_%": {
+      "ehp": [
+       15498.5420847,
+       18175.0221271
+      ],
+      "time_to_death": [
+       13.9433774413,
+       16.3512924079
+      ]
+     }
+    }
+   }
+  },
+  "node 28153": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.8,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.9,
+     "dps": 536.195961,
+     "ehp": 16832.3832276,
+     "time_to_death": 15.1433774413
+    },
+    "without_stat": {
+     "chronomancer_damage_taken_+%_final": {
+      "ehp": [
+       15498.5420847,
+       16832.3832276
+      ],
+      "time_to_death": [
+       13.9433774413,
+       15.1433774413
+      ]
+     },
+     "chronomancer_take_%_of_hit_damage_4_seconds_after_being_hit": {
+      "ehp": [
+       15498.5420847,
+       16832.3832276
+      ],
+      "time_to_death": [
+       13.9433774413,
+       15.1433774413
+      ]
+     }
+    }
+   }
+  },
+  "node 28431": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.842105,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.894737,
+     "dps": 536.195961,
+     "ehp": 15707.8402871,
+     "time_to_death": 14.1316741093
+    },
+    "without_stat": {
+     "your_life_cannot_change_while_you_have_energy_shield": {
+      "ehp": [
+       15498.5420847,
+       15707.8402871
+      ],
+      "time_to_death": [
+       13.9433774413,
+       14.1316741093
+      ]
+     }
+    }
+   }
+  },
+  "node 30": {
+   "attack weak": {
+    "off": {
+     "coverage": 0.842105,
+     "dps": 973.979703,
+     "ehp": 24350.6597545,
+     "time_to_death": 409.852688536
+    },
+    "on": {
+     "coverage": 0.894737,
+     "dps": 1032.419341,
+     "ehp": 26060.9128997,
+     "time_to_death": 438.638432196
+    },
+    "without_stat": {
+     "gain_tailwind_stack_on_skill_use": {
+      "dps": [
+       973.979703,
+       1032.419341
+      ],
+      "ehp": [
+       24350.6597545,
+       26060.9128997
+      ],
+      "time_to_death": [
+       409.852688536,
+       438.638432196
+      ]
+     }
+    }
+   }
+  },
+  "node 30115": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.842105,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.894737,
+     "dps": 536.195961,
+     "ehp": 15894.9401953,
+     "time_to_death": 14.2999999186
+    },
+    "without_stat": {
+     "small_passives_effect_+%": {
+      "ehp": [
+       15498.5420847,
+       15894.9401953
+      ],
+      "time_to_death": [
+       13.9433774413,
+       14.2999999186
+      ]
+     }
+    }
+   }
+  },
+  "node 30904": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.857143,
+     "dps": 536.195961,
+     "ehp": 13266.0279261,
+     "time_to_death": 11.9348796493
+    },
+    "on": {
+     "coverage": 0.904762,
+     "dps": 536.195961,
+     "ehp": 15542.9386731,
+     "time_to_death": 13.9833191588
+    },
+    "without_stat": {
+     "hit_damage_remove_from_mana_before_life_while_mana_higher_than_life": {
+      "ehp": [
+       13266.0279261,
+       15542.9386731
+      ],
+      "time_to_death": [
+       11.9348796493,
+       13.9833191588
+      ]
+     }
+    }
+   }
+  },
+  "node 30996": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.761905,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.809524,
+     "dps": 536.195961,
+     "ehp": 15720.6930994,
+     "time_to_death": 14.1432372365
+    },
+    "without_stat": {
+     "no_self_critical_strike_multiplier_if_red_support_count_highest": {
+      "ehp": [
+       15498.5420847,
+       15720.6930994
+      ],
+      "time_to_death": [
+       13.9433774413,
+       14.1432372365
+      ]
+     }
+    }
+   }
+  },
+  "node 31223": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.842105,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.894737,
+     "dps": 536.195961,
+     "ehp": 16288.1671209,
+     "time_to_death": 14.6537694161
+    },
+    "without_stat": {
+     "gain_%_life_from_body_es": {
+      "ehp": [
+       15498.5420847,
+       16288.1671209
+      ],
+      "time_to_death": [
+       13.9433774413,
+       14.6537694161
+      ]
+     }
+    }
+   }
+  },
+  "node 32637": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.772727,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.909091,
+     "dps": 536.195961,
+     "ehp": 17532.1766006,
+     "time_to_death": 15.7729516992
+    },
+    "without_stat": {
+     "double_armour_effect": {
+      "ehp": [
+       16558.1667895,
+       17532.1766006
+      ],
+      "time_to_death": [
+       14.8966766048,
+       15.7729516992
+      ]
+     },
+     "enemy_hits_against_you_have_distance_based_accuracy_falloff": {
+      "ehp": [
+       16410.2210309,
+       17532.1766006
+      ],
+      "time_to_death": [
+       14.7635761144,
+       15.7729516992
+      ]
+     },
+     "maximum_physical_damage_reduction_is_50%": {
+      "ehp": [
+       18774.6143125,
+       17532.1766006
+      ],
+      "time_to_death": [
+       16.8907199299,
+       15.7729516992
+      ]
+     }
+    }
+   }
+  },
+  "node 34313": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.8,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.9,
+     "dps": 536.195961,
+     "ehp": 17075.1934732,
+     "time_to_death": 15.3618234657
+    },
+    "without_stat": {
+     "critical_chance_vs_self_is_unlucky": {
+      "ehp": [
+       16846.0539775,
+       17075.1934732
+      ],
+      "time_to_death": [
+       15.1556764321,
+       15.3618234657
+      ]
+     },
+     "damage_taken_from_hits_is_unlucky": {
+      "ehp": [
+       15709.4352873,
+       17075.1934732
+      ],
+      "time_to_death": [
+       14.133109063,
+       15.3618234657
+      ]
+     }
+    }
+   }
+  },
+  "node 36728": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.761905,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.904762,
+     "dps": 536.195961,
+     "ehp": 16531.7782237,
+     "time_to_death": 14.8729359374
+    },
+    "without_stat": {
+     "maximum_cold_resistance_+1_per_X_corresponding_support": {
+      "ehp": [
+       16172.3917406,
+       16531.7782237
+      ],
+      "time_to_death": [
+       14.5496112431,
+       14.8729359374
+      ]
+     },
+     "maximum_fire_resistance_+1_per_X_corresponding_support": {
+      "ehp": [
+       16172.3917406,
+       16531.7782237
+      ],
+      "time_to_death": [
+       14.5496112431,
+       14.8729359374
+      ]
+     },
+     "maximum_lightning_resistance_+1_per_X_corresponding_support": {
+      "ehp": [
+       16172.3917406,
+       16531.7782237
+      ],
+      "time_to_death": [
+       14.5496112431,
+       14.8729359374
+      ]
+     }
+    }
+   }
+  },
+  "node 40": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.842105,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.894737,
+     "dps": 536.195961,
+     "ehp": 16630.3283174,
+     "time_to_death": 14.9615972545
+    },
+    "without_stat": {
+     "elemental_damage_reduction_%_from_evasion_rating": {
+      "ehp": [
+       15498.5420847,
+       16630.3283174
+      ],
+      "time_to_death": [
+       13.9433774413,
+       14.9615972545
+      ]
+     }
+    }
+   }
+  },
+  "node 41008": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.842105,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.894737,
+     "dps": 1650.894038,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "without_stat": {
+     "real_weapon_attack_added_physical_damage_%_of_weapon_item_accuracy": {
+      "dps": [
+       536.195961,
+       1650.894038
+      ]
+     }
+    }
+   }
+  },
+  "node 48537": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.842105,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.894737,
+     "dps": 536.195961,
+     "ehp": 16655.149703,
+     "time_to_death": 14.9839279967
+    },
+    "without_stat": {
+     "modifiers_to_maximum_fire_resistance_apply_to_maximum_cold_and_lightning_resistance": {
+      "ehp": [
+       15498.5420847,
+       16655.149703
+      ],
+      "time_to_death": [
+       13.9433774413,
+       14.9839279967
+      ]
+     }
+    }
+   }
+  },
+  "node 49340": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.8,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.9,
+     "dps": 536.195961,
+     "ehp": 15964.190104,
+     "time_to_death": 14.3623011086
+    },
+    "without_stat": {
+     "body_armour_grants_x_strength_+%": {
+      "ehp": [
+       15941.3575728,
+       15964.190104
+      ],
+      "time_to_death": [
+       14.341759654,
+       14.3623011086
+      ]
+     }
+    }
+   }
+  },
+  "node 49363": {
+   "storm strong": {
+    "off": {
+     "coverage": 0.888889,
+     "dps": 97.773,
+     "ehp": 14451.6050764,
+     "time_to_death": 13.0014928574
+    },
+    "on": {
+     "coverage": 0.944444,
+     "dps": 146.6595,
+     "ehp": 14451.6050764,
+     "time_to_death": 13.0014928574
+    },
+    "without_stat": {
+     "keystone_wildsurge_incantation": {
+      "dps": [
+       97.773,
+       146.6595
+      ]
+     }
+    }
+   }
+  },
+  "node 55048": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.842105,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.894737,
+     "dps": 699.863261,
+     "ehp": 15389.791129,
+     "time_to_death": 13.8455388438
+    },
+    "without_stat": {
+     "keystone_pain_attunement": {
+      "dps": [
+       536.195961,
+       699.863261
+      ],
+      "ehp": [
+       15498.5420847,
+       15389.791129
+      ],
+      "time_to_death": [
+       13.9433774413,
+       13.8455388438
+      ]
+     }
+    }
+   }
+  },
+  "node 55135": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.842105,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.894737,
+     "dps": 566.747477,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "without_stat": {
+     "oracle_hits_eventually_crit_with_critical_strike_multiplier_+%_final_per_failed_roll": {
+      "dps": [
+       536.195961,
+       566.747477
+      ]
+     }
+    }
+   }
+  },
+  "node 56162": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.842105,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.894737,
+     "dps": 536.195961,
+     "ehp": 16054.3092276,
+     "time_to_death": 14.4433774413
+    },
+    "without_stat": {
+     "lose_%_of_life_loss_over_4_seconds_instead": {
+      "ehp": [
+       15498.5420847,
+       16054.3092276
+      ],
+      "time_to_death": [
+       13.9433774413,
+       14.4433774413
+      ]
+     }
+    }
+   }
+  },
+  "node 56489": {
+   "energy_shield strong": {
+    "off": {
+     "coverage": 0.75,
+     "dps": 305.2,
+     "ehp": 10401.6870563,
+     "time_to_death": 9.35795430695
+    },
+    "on": {
+     "coverage": 0.8125,
+     "dps": 305.2,
+     "ehp": 10037.5906906,
+     "time_to_death": 9.03039233215
+    },
+    "without_stat": {
+     "resist_all_elements_%_per_socketed_non_idol_augment": {
+      "ehp": [
+       10401.6870563,
+       10037.5906906
+      ],
+      "time_to_death": [
+       9.35795430695,
+       9.03039233215
+      ]
+     }
+    }
+   }
+  },
+  "node 56857": {
+   "energy_shield strong": {
+    "off": {
+     "coverage": 0.857143,
+     "dps": 305.2,
+     "ehp": 10401.6870563,
+     "time_to_death": 9.35795430695
+    },
+    "on": {
+     "coverage": 0.928571,
+     "dps": 305.2,
+     "ehp": 10449.1403741,
+     "time_to_death": 9.40064603353
+    },
+    "without_stat": {
+     "current_energy_shield_%_as_physical_damage_reduction": {
+      "ehp": [
+       10401.6870563,
+       10449.1403741
+      ],
+      "time_to_death": [
+       9.35795430695,
+       9.40064603353
+      ]
+     }
+    }
+   }
+  },
+  "node 57819": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.761905,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.904762,
+     "dps": 752.811979,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "without_stat": {
+     "skills_gain_critical_strike_chance_+%_per_sockted_or_adjacent_blue_support_gem": {
+      "dps": [
+       741.855672,
+       752.811979
+      ]
+     },
+     "skills_gain_damage_+%_per_sockted_or_adjacent_red_support_gem": {
+      "dps": [
+       577.145446,
+       752.811979
+      ]
+     },
+     "skills_gain_skill_speed_+%_per_sockted_or_adjacent_green_support_gem": {
+      "dps": [
+       710.199392,
+       752.811979
+      ]
+     }
+    }
+   }
+  },
+  "node 57959": {
+   "energy_shield strong": {
+    "off": {
+     "coverage": 0.857143,
+     "dps": 305.2,
+     "ehp": 10401.6870563,
+     "time_to_death": 9.35795430695
+    },
+    "on": {
+     "coverage": 0.928571,
+     "dps": 305.2,
+     "ehp": 11740.276636,
+     "time_to_death": 10.5622262731
+    },
+    "without_stat": {
+     "modifiers_to_fire_resistance_also_apply_to_cold_lightning_resistance_at_%_value": {
+      "ehp": [
+       10401.6870563,
+       11740.276636
+      ],
+      "time_to_death": [
+       9.35795430695,
+       10.5622262731
+      ]
+     }
+    }
+   }
+  },
+  "node 58646": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.727273,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.909091,
+     "dps": 536.195961,
+     "ehp": 16958.8910349,
+     "time_to_death": 15.2571911212
+    },
+    "without_stat": {
+     "ascendancy_druid_shaman_elemental_damage_taken_+%_final_per_matching_adaptation": {
+      "ehp": [
+       16290.4383956,
+       16958.8910349
+      ],
+      "time_to_death": [
+       14.6558127851,
+       15.2571911212
+      ]
+     },
+     "ascendancy_shaman_reactive_growth_elemental_damage_taken_+%_final": {
+      "ehp": [
+       16172.3917406,
+       16958.8910349
+      ],
+      "time_to_death": [
+       14.5496112431,
+       15.2571911212
+      ]
+     },
+     "base_max_adaptations": {
+      "ehp": [
+       16290.4383956,
+       16958.8910349
+      ],
+      "time_to_death": [
+       14.6558127851,
+       15.2571911212
+      ]
+     },
+     "gain_X_adaptation_matching_type_when_hit_by_elemental_damage": {
+      "ehp": [
+       16290.4383956,
+       16958.8910349
+      ],
+      "time_to_death": [
+       14.6558127851,
+       15.2571911212
+      ]
+     }
+    }
+   }
+  },
+  "node 59759": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.809524,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.904762,
+     "dps": 536.195961,
+     "ehp": 18553.260672,
+     "time_to_death": 16.6915774983
+    },
+    "without_stat": {
+     "chaos_damage_resistance_is_doubled": {
+      "ehp": [
+       16410.308688,
+       18553.260672
+      ],
+      "time_to_death": [
+       14.7636549757,
+       16.6915774983
+      ]
+     },
+     "physical_hit_and_dot_damage_%_taken_as_chaos": {
+      "ehp": [
+       16716.2709913,
+       18553.260672
+      ],
+      "time_to_death": [
+       15.0389162135,
+       16.6915774983
+      ]
+     }
+    }
+   }
+  },
+  "node 60913": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.8,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.9,
+     "dps": 536.195961,
+     "ehp": 17976.7146369,
+     "time_to_death": 16.172883615
+    },
+    "without_stat": {
+     "body_armour_grants_x_maximum_life_+%": {
+      "ehp": [
+       15941.3575728,
+       17976.7146369
+      ],
+      "time_to_death": [
+       14.341759654,
+       16.172883615
+      ]
+     }
+    }
+   }
+  },
+  "node 61039": {
+   "energy_shield strong": {
+    "off": {
+     "coverage": 0.8,
+     "dps": 305.2,
+     "ehp": 10401.6870563,
+     "time_to_death": 9.35795430695
+    },
+    "on": {
+     "coverage": 0.933333,
+     "dps": 305.2,
+     "ehp": 12449.7291133,
+     "time_to_death": 11.2004904152
+    },
+    "without_stat": {
+     "body_armour_grants_x_base_fire_damage_resistance_%": {
+      "ehp": [
+       10693.3176405,
+       12449.7291133
+      ],
+      "time_to_death": [
+       9.62032190813,
+       11.2004904152
+      ]
+     }
+    }
+   }
+  },
+  "node 6127": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.761905,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.857143,
+     "dps": 536.195961,
+     "ehp": 16655.149703,
+     "time_to_death": 14.9839279967
+    },
+    "without_stat": {
+     "additional_physical_damage_reduction_%_per_jade": {
+      "ehp": [
+       15498.5420847,
+       16655.149703
+      ],
+      "time_to_death": [
+       13.9433774413,
+       14.9839279967
+      ]
+     },
+     "max_jade_stacks": {
+      "ehp": [
+       15498.5420847,
+       16655.149703
+      ],
+      "time_to_death": [
+       13.9433774413,
+       14.9839279967
+      ]
+     }
+    }
+   }
+  },
+  "node 61983": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.695652,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.826087,
+     "dps": 536.195961,
+     "ehp": 16482.9398833,
+     "time_to_death": 14.8289981651
+    },
+    "without_stat": {
+     "physical_hit_and_dot_damage_%_taken_as_cold": {
+      "ehp": [
+       16201.7427238,
+       16482.9398833
+      ],
+      "time_to_death": [
+       14.5760170712,
+       14.8289981651
+      ]
+     },
+     "physical_hit_and_dot_damage_%_taken_as_lightning": {
+      "ehp": [
+       16201.7427238,
+       16482.9398833
+      ],
+      "time_to_death": [
+       14.5760170712,
+       14.8289981651
+      ]
+     }
+    }
+   }
+  },
+  "node 63254": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.8,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.9,
+     "dps": 536.195961,
+     "ehp": 16371.7495296,
+     "time_to_death": 14.7289649452
+    },
+    "without_stat": {
+     "double_evasion_rating_from_gloves_helmets_boots": {
+      "ehp": [
+       15498.5420847,
+       16371.7495296
+      ],
+      "time_to_death": [
+       13.9433774413,
+       14.7289649452
+      ]
+     }
+    }
+   },
+   "spell strong": {
+    "off": {
+     "coverage": 0.85,
+     "dps": 245.7,
+     "ehp": 14057.3439809,
+     "time_to_death": 12.6467929614
+    },
+    "on": {
+     "coverage": 0.95,
+     "dps": 245.7,
+     "ehp": 14537.6782678,
+     "time_to_death": 13.0789292374
+    },
+    "without_stat": {
+     "halve_evasion_rating_from_body": {
+      "ehp": [
+       14876.3080157,
+       14537.6782678
+      ],
+      "time_to_death": [
+       13.3835799821,
+       13.0789292374
+      ]
+     }
+    }
+   }
+  },
+  "node 64962": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.8,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.9,
+     "dps": 536.195961,
+     "ehp": 17353.6327065,
+     "time_to_death": 15.612323371
+    },
+    "without_stat": {
+     "body_armour_grants_base_armour_applies_to_chaos_damage": {
+      "ehp": [
+       15941.3575728,
+       17353.6327065
+      ],
+      "time_to_death": [
+       14.341759654,
+       15.612323371
+      ]
+     }
+    }
+   }
+  },
+  "node 65173": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.85,
+     "dps": 536.195961,
+     "ehp": 15334.8177145,
+     "time_to_death": 13.7960816069
+    },
+    "on": {
+     "coverage": 0.9,
+     "dps": 536.195961,
+     "ehp": 16001.5489195,
+     "time_to_death": 14.3959112419
+    },
+    "without_stat": {
+     "evasion_rating_also_reduces_physical_damage": {
+      "ehp": [
+       15334.8177145,
+       16001.5489195
+      ],
+      "time_to_death": [
+       13.7960816069,
+       14.3959112419
+      ]
+     }
+    }
+   }
+  },
+  "node 7068": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.842105,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.894737,
+     "dps": 536.195961,
+     "ehp": 17611.0440296,
+     "time_to_death": 15.8439053621
+    },
+    "without_stat": {
+     "equipped_jewellery_effect_of_bonuses_+%": {
+      "ehp": [
+       15498.5420847,
+       17611.0440296
+      ],
+      "time_to_death": [
+       13.9433774413,
+       15.8439053621
+      ]
+     }
+    }
+   }
+  },
+  "node 8867": {
+   "spell strong": {
+    "off": {
+     "coverage": 0.894737,
+     "dps": 245.7,
+     "ehp": 14057.3439809,
+     "time_to_death": 12.6467929614
+    },
+    "on": {
+     "coverage": 0.947368,
+     "dps": 282.554923,
+     "ehp": 14057.3439809,
+     "time_to_death": 12.6467929614
+    },
+    "without_stat": {
+     "base_should_have_arcane_surge_from_stat": {
+      "dps": [
+       245.7,
+       282.554923
+      ]
+     }
+    }
+   }
+  },
+  "node 9294": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.842105,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.894737,
+     "dps": 540.336173,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "without_stat": {
+     "gain_additional_crit_chance_from_%_chance_to_hit_over_100": {
+      "dps": [
+       536.195961,
+       540.336173
+      ]
+     }
+    }
+   }
+  },
+  "node 9997": {
+   "attack strong": {
+    "off": {
+     "coverage": 0.8,
+     "dps": 536.195961,
+     "ehp": 15498.5420847,
+     "time_to_death": 13.9433774413
+    },
+    "on": {
+     "coverage": 0.9,
+     "dps": 536.195961,
+     "ehp": 17677.5450313,
+     "time_to_death": 15.9037334777
+    },
+    "without_stat": {
+     "body_armour_grants_x_physical_damage_taken_%_as_fire": {
+      "ehp": [
+       15941.3575728,
+       17677.5450313
+      ],
+      "time_to_death": [
+       14.341759654,
+       15.9037334777
+      ]
+     }
+    }
+   }
+  }
+ },
+ "snapshot": "4b7770fa12a81f1b6adf4147920560cb2c7aedc2639bdd5b2cad52ceb3ed0a1c"
+}

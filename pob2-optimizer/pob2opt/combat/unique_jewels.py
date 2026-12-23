@@ -25,6 +25,7 @@ BASE_RADIUS, RING, INNER_GAP = ("local_jewel_effect_base_radius", "local_jewel_v
 DISCONNECTED = "local_unique_jewel_nearby_disconnected_passives_can_be_allocated"
 AROUND_KEYSTONE = "local_unique_jewel_disconnected_passives_can_be_allocated_around_keystone_hash"
 VOICES, STACKS = "unique_jewel_grants_x_voices_jewel_sockets", "number_of_stackable_unique_jewels"
+NO_UNIQUE = "phylactery_can_only_contain_non_unique_jewel"  # on a socket's own passive (0xb15880)
 SKILL, SKILL_LEVEL = "unique_jewel_specific_skill_level_+_skill", "unique_jewel_specific_skill_level_+_level"
 NOTABLES = tuple(f"unique_jewel_grants_notable_hash_{n}" for n in (1, 2, 3))
 RADIUS_INCREASE = "ascendancy_non_unique_jewel_radius_+%"
@@ -424,7 +425,7 @@ def _voices(base_index, node):
     return socket["sinister"] and socket["id"].startswith("voices_")
 
 
-def _check(n, jewel, index, base_index, build_nodes):
+def _check(n, jewel, index, base_index, build_nodes, no_unique=()):
     """Reasons one jewel is refused, and its resolved form."""
     why = []
     if not isinstance(jewel, dict) or not {"node", "base_id", "rarity", "mods"} <= set(jewel):
@@ -449,6 +450,8 @@ def _check(n, jewel, index, base_index, build_nodes):
         why.append(f"node {node} is not a jewel socket")
     elif base_index.sockets[node]["anointment_only"] and not _voices(base_index, node):
         why.append(f"socket {node} comes from an anointment, out of scope")
+    elif jewel.get("rarity") == "Unique" and node in no_unique:
+        why.append(f"socket {node} holds no unique jewel")
     stats, granted, seen, affixes = {}, {SMALL: [], NOTABLE: []}, set(), []
     if why:
         return why, None
@@ -525,8 +528,9 @@ def apply(index, base_index, passives, build, options=None):
     jewel may be `corrupted`. Raises ValueError with every reason a jewel is refused."""
     options = options or {}
     allocated, reasons, jewels = set(build.nodes), [], []
+    no_unique = {g for g in allocated if g in passives and any(s == NO_UNIQUE for s, _ in passives[g]["stats"])}
     for n, jewel in enumerate(build.jewels):
-        why, got = _check(n, jewel, index, base_index, allocated)
+        why, got = _check(n, jewel, index, base_index, allocated, no_unique)
         if got and any(j["node"] == got["node"] for j in jewels):
             why.append(f"socket {got['node']} holds more than one jewel")
         reasons += [f"jewels[{n}] (node {jewel['node']}): {w}" for w in why]
@@ -759,22 +763,17 @@ def _combine(stats, status, found="modeled"):
     return "missing", "", f"applied; no score reads the {names} it gives"
 
 
-def claims(tables, mods, node_stats, status, no_minion_score=frozenset()):
+def claims(tables, mods, node_stats, status):
     """{(mod id, stat): (status, reader, reason)}: every stat of a unique mod of the jewel domain, and the jewel-only stats of any
     other mod.
 
     tables: `catalog.unique_jewels.claim_tables`. mods: the coverage map's mod rows. node_stats: every stat a passive has. status:
-    a stat's claim on a passive, which is where the model puts it. no_minion_score: the stats the minion model claims, when no
-    ClientScorer path scores a minion with the build's stats."""
+    a stat's claim on a passive, which is where the model puts it."""
     def on_passive(stat):
         got = status(stat)
-        if stat in no_minion_score and got[0] == "modeled":
-            return "partial", got[1], "no ClientScorer path scores a minion with the build's stats"
         if stat in _NO_BUILD and got[0] == "modeled":
             return _NO_BUILD[stat][0], got[1], _NO_BUILD[stat][1]
         if got[0] == "conditional" and stat.endswith("_per_stackable_unique_jewel") and ";" not in got[2]:
-            if stat.startswith("minion_"):
-                return "partial", READER, "no ClientScorer path scores a minion with the build's stats"
             return "modeled", READER, ""  # the count is the number of Grand Spectrum jewels in the build
         return got
 
@@ -809,8 +808,7 @@ def claims(tables, mods, node_stats, status, no_minion_score=frozenset()):
         if stat in ALLOCATION:
             return "partial", READER, "decides what the build may allocate or socket, no number"
         if stat in (SKILL, SKILL_LEVEL):
-            got = on_passive(stat)
-            return got if got[0] == "modeled" else ("partial", READER, "reaches the build's stats; the gem level model (#373) has to read it")
+            return on_passive(stat)  # the gem level model reads the pair
         if stat == TO_MINIONS:
             return "partial", READER, "the passives stop counting for the player; what the minions gain is not scored"
         if stat in SCALES:

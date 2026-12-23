@@ -287,6 +287,13 @@ def test_the_level_pair_of_a_skill_stays_a_pair_per_jewel():
         apply(unique(("USkill", (2, 3))))
 
 
+def test_a_socket_that_holds_no_unique_jewel():
+    own = passives(**{f"n{SOCKET_A}": [[uj.NO_UNIQUE, 1]]})
+    with pytest.raises(ValueError, match="holds no unique jewel"):
+        apply(unique(("UNotable", NOTABLE)), pas=own)
+    assert after(apply(jewel(rarity="Magic", mods=[("JAttack", [11])]), pas=own), SOCKET_A)["attack_damage_+%"] == 11
+
+
 def test_corrupted_magic_jewels_give_more():
     adorned = unique(("UAdorned", 50), node=SOCKET_B)
     rare = jewel(rarity="Magic", mods=[("JAttack", [11])])
@@ -404,12 +411,12 @@ def test_claims():
     mods += [{"id": "ring", "domain": "item", "kind": "unique", "stats": ["plain", uj.NOTABLES[0]]}, {"id": "belt", "domain": "item", "kind": "unique", "stats": ["plain"]}]
     tables = {"transforms": [], "grants": [], "conquest": CONQUEST, "conquerors": {"time": 1}}
     seen = {"cold_damage_+%", "maximum_life_+%", "minion_maximum_life_+%"}
-    got = uj.claims(tables, copy.deepcopy(mods), seen, status, frozenset({"minion_damage_+%"}))
+    got = uj.claims(tables, copy.deepcopy(mods), seen, status)
     kind = {k: v[0] for k, v in got.items()}
     assert kind["fire", mods[0]["stats"][0]] == kind["fire", uj.BASE_RADIUS] == kind["implicit", uj.BASE_RADIUS] == kind["own", "plain"] == "modeled"
     assert kind["life", mods[2]["stats"][0]] == "partial" and "minion_maximum_energy_shield_+%" in got["life", mods[2]["stats"][0]][2]
     assert kind["slam", uj.BASE_RADIUS] == "missing" and kind["free", uj.DISCONNECTED] == "partial"
-    assert kind["own", "minion_damage_+%"] == "partial" and kind["stack", uj.STACKS] == "modeled"
+    assert kind["own", "minion_damage_+%"] == kind["stack", uj.STACKS] == "modeled"
     odd = ("wand_damage_+%", "totem_damage_+%", "unarmed_melee_physical_damage_+%", "spell_staff_damage_+%")
     odd = uj.claims(tables, [{"id": "odd", "domain": "jewel", "kind": "unique", "stats": list(odd)}], seen, lambda s: ("modeled", "r", ""))
     assert [v[0] for v in odd.values()] == ["partial", "partial", "partial", "modeled_declared"]  # no build, or not all of the kind

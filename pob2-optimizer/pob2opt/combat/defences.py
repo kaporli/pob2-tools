@@ -12,7 +12,7 @@ from ..catalog import armour_bases, class_base, keystones
 from ..catalog.item_quality import PER_QUALITY_PCT
 from ..catalog.engine_constants import MAX_RESIST_CAP, RESIST_FLOOR
 from ..catalog.passives import DEFENCE_NAMES
-from . import defence_taken, modifiers, round3 as round3_module
+from . import client_rules, defence_taken, modifiers, round3 as round3_module
 
 # Resistance penalties and the base maximum (75) come from the client constants on the class index
 # (HideoutResistPenalties, Character.ot). The cap 90 and floor -200 have no client source: catalog.engine_constants.
@@ -76,14 +76,15 @@ def more_factor(mores, names):
     return result
 
 
-def _pool(sums, names, base, inc, minimum, slots=(), mores=None):
+def _pool(sums, names, base, inc, minimum, slots=(), mores=None, added=0):
     """With no conversion, extra or total:
     max(round(sum(slot * mult * more) + base * mult * more), minimum), mult = 1 + inc / 100 (one product
     per slot, unrounded), more = more_factor over names. Names are the row names whose BASE, INC and MORE are
-    summed. slots: the item defences in slot order."""
+    summed. slots: the item defences in slot order. added: what an increase of one slot alone adds (more still applies)."""
     base += sum(sums.get((n, "BASE"), 0) for n in names)
     inc += sum(sums.get((n, "INC"), 0) for n in names)
     mult, more, total = 1 + inc / 100, more_factor(mores or {}, names), 0
+    total += added * more
     for value in slots:
         total += value * mult * more
     return max(_rnd(total + base * mult * more), minimum)
@@ -119,7 +120,7 @@ def item_defences(base, rows, quality=0, max_quality=None):
 def defences(index, class_name, level, nodes, items, passives, gear, resistance_penalty=-60, rewards="all",
              weapons=(), armour=None, conditions=frozenset(), counts=None, jewels=(), jewel_index=None,
              keystone_index=None, round3=False, choices=(), ascendancy=None, item_quality=None, defence_stats=False, rules=None,
-             extra_rows=()):
+             extra_rows=(), asc=None):
     """Life, Mana, EnergyShield, Spirit, Armour, Evasion, attributes and resistances of a character.
 
     index: the class base index (class_base.load). passives, gear: the passive and gear mod indexes.
@@ -158,6 +159,8 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     deflect effect (default: the class index's constants). Without it nothing changes and the key is absent.
     extra_rows (opt-in, #351): rows of the shape of `client_stats.rows` from another source (the buff rows of persistent skills,
     `combat.aura_effects.defence_rows`); they count like node rows. Empty: nothing changes.
+    asc (opt-in, #381): the `combat.ascendancy.Plan` of the build; its hooks change the slot values, the inherent attribute bonuses, the
+    pool bases and the resistances. None: nothing changes.
     """
     counts = {} if counts is None else counts
     modifiers.check_inputs(conditions, counts)
@@ -167,10 +170,13 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     row, level = class_base._class(index, class_name), class_base._level(level, index)
     got = modifiers.collect(passives, gear, weapons, nodes, items, scope="all", jewels=jewels, jewel_index=jewel_index,
                             **modifiers.options_of(passives, class_name, ascendancy))
+    ks = keystones.read(keystone_index, got.rows, defence_stats) if keystone_index is not None else None
+    flags = ks.flags if ks is not None else frozenset()
+    inherent, client_rows = client_rules.inherent(got, client_rules.INHERENT)  # #388
+    rolls, roll_rows = client_rules.rolls(got, flags, conditions, defence_stats, **({} if asc is None else {"doubled_armour_read": True}))
+    client_rows += roll_rows
     r3 = round3_module.defence_rows(got.rows, conditions, counts, choices) if round3 else None
     dt = defence_taken.split(got.rows if r3 is None else r3.rest, conditions, counts) if defence_stats else None
-    ks = keystones.read(keystone_index, got.rows) if keystone_index is not None else None
-    flags = ks.flags if ks is not None else frozenset()
     taken, reward_ignored = class_base.reward_rows(index, rewards)
     weapon_ids = {w["base_id"] for w in weapons}
     armour_slots = {it["slot"] for it in items
@@ -197,7 +203,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
             unsummed.append((r["source"], r["stat"], f"{r['name']} {r['kind']} not summed"))
         else:
             factor = modifiers.resolve(r, conditions, counts)[1]
-            use.append({**r, "value": r["value"] * factor} if factor != 1 else r)
+            use.append({**r, "value": r["value"] * factor} if factor != 1 or isinstance(factor, modifiers.Share) else r)
     refused = list(got.refused) + unsummed
     limits, effective = {}, {}
     if item_quality is not None:
@@ -224,7 +230,7 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
         rows = local_rows.get(slot, [])
         for name, value in item_defences(base, rows, effective.get(slot, it.get("quality", 0)),
                                                 None if item_quality is None else limits[slot]).items():
-            slot_values[name].append(value)
+            slot_values[name].append(value if asc is None else asc.slot(name, slot, value))
         applied_local += [(r["source"], r["name"], r["kind"], r["value"]) for r in rows]
     counted = use + taken
     attrs = class_base.attributes(index, class_name, [r for r in counted if r["name"] in class_base.ATTRIBUTES])
@@ -236,14 +242,16 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     # life_per_strength is 2, so the engine gives exactly 1 life per Strength; the text does not settle the rounding of an odd
     # constant. Checked by the oracle: oracle.txt rows */keystone_giants_blood (Life 699 to 684 on mace_strike_phys_pct).
     per_strength = k["life_per_strength"] / 2 if "strength_life_halved" in flags else k["life_per_strength"]
-    life = _pool(s, ("Life",), row["base_life"] + c.life_per_level * level + per_strength * attrs["Str"], 0, 1, mores=mo)
-    mana_base = row["base_mana"] + c.mana_per_level * level + k["mana_per_intelligence"] * attrs["Int"]
+    life_add = 0 if asc is None else asc.base_life()
+    life = _pool(s, ("Life",), row["base_life"] + c.life_per_level * level + per_strength * client_rules.life_points(attrs, inherent) + life_add, 0, 1, mores=mo)
+    mana_add, shield_add = (0, 0) if asc is None else (asc.per_life("Mana", life), asc.per_life("EnergyShield", life))
+    mana_base = row["base_mana"] + c.mana_per_level * level + k["mana_per_intelligence"] * client_rules.mana_points(attrs, inherent) + mana_add
     if "es_to_mana" in flags:
         # Eldritch Battery (engine model choice): the client text says 100% of maximum Energy Shield converts to maximum Mana.
         # The energy shield base (each worn slot's value and the flat rows) joins the mana base before the mana modifiers, so
         # mana increases and more rows scale it, and energy shield increases and more rows do not carry over; the text does
         # not settle that order. Checked by the oracle: oracle.txt rows */keystone_eldritch_battery (Mana 336 to 347).
-        mana_base += sum(slot_values["EnergyShield"]) + s.get(("EnergyShield", "BASE"), 0)
+        mana_base += sum(slot_values["EnergyShield"]) + s.get(("EnergyShield", "BASE"), 0) + shield_add
     mana = _pool(s, ("Mana",), mana_base, 0, 1, mores=mo)
     spirit = _pool(s, ("Spirit",), 0, 0, 1, mores=mo)
     # 1378-1457: BASE of Armour and ArmourAndEvasion, INC of the same names (Defences is not a modeled name).
@@ -259,8 +267,11 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
     else:
         armour_total = _pool(s, ("Armour", "ArmourAndEvasion"), 0, 0, 0, slot_values["Armour"], mo)
         evasion = _pool(s, ("Evasion", "ArmourAndEvasion"), c.base_evasion_rating, 0, 0, slot_values["Evasion"], mo)
-    shield = 0 if "es_to_mana" in flags else _pool(s, ("EnergyShield",), 0, 0, 0, slot_values["EnergyShield"], mo)
+    shield = 0 if "es_to_mana" in flags else _pool(s, ("EnergyShield",), shield_add, 0, 0, slot_values["EnergyShield"], mo,
+                                                       0 if asc is None else asc.focus_shield())
     res = {}
+    if asc is not None:
+        asc.resistances(s, counted)
     for name in RESISTS:
         elemental = name in ELEMENTS
         names = (f"{name}Resist",) + (("ElementalResist",) if elemental else ())
@@ -271,12 +282,14 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
         # 934-948: total = base * max(1 + inc / 100, 0), truncated toward zero (m_modf); 951-967: max, floor, overcap.
         inc = max(1 + sum(s.get((n, "INC"), 0) for n in names) / 100, 0)
         total = math.trunc(base * inc)
+        if asc is not None:
+            total = asc.resist_total(name, total)
         top = math.trunc(min(RESIST_CAP, c.player_max_resist + sum(s.get((n, "BASE"), 0) for n in maxes)))
         if r3 is not None and f"{name}ResistMax" in r3.max_resist:
             top = r3.max_resist[f"{name}ResistMax"]
         res[name] = {"total": total, "max": top, "capped": max(min(total, top), RESIST_FLOOR),
                      "overcap": max(0, total - top)}
-    applied = [(r["source"], r["name"], r["kind"], r["value"]) for r in use] + applied_local
+    applied = [(r["source"], r["name"], r["kind"], r["value"]) for r in use] + applied_local + client_rows
     mitigation = None
     if dt is not None:
         applied += [(src, name, kind, value) for src, _, name, kind, value in dt.applied]
@@ -300,6 +313,6 @@ def defences(index, class_name, level, nodes, items, passives, gear, resistance_
             "Evasion": evasion, "attributes": attrs, "resistances": res, "applied": applied,
             "ignored": ignored + reward_ignored, "refused": refused, "partial": list(got.partial) + (ks.partial if ks is not None else []),
             "enabled": enabled, **({} if r3 is None else {"armour_elemental": r3.armour_elemental}),
-            **({} if mitigation is None else {"mitigation": mitigation}),
+            **({} if mitigation is None else {"mitigation": mitigation}), **({"rolls": rolls} if rolls else {}),
             **({} if ks is None else {"keystones": {"flags": sorted(flags),
                                                     "immune": ["chaos"] if "chaos_immune" in flags else []}})}

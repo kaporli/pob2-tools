@@ -1,0 +1,679 @@
+{
+ "all_skill_gem_level_+": {
+  "by_tags": 715,
+  "granted": {
+   "examples": [],
+   "gems": 715,
+   "only_tags": 0,
+   "only_types": 0
+  },
+  "round3": {
+   "examples": [],
+   "gems": 715,
+   "only_tags": 0,
+   "only_types": 0
+  }
+ },
+ "attack_skill_gem_level_+": {
+  "by_tags": 335,
+  "granted": {
+   "examples": [
+    "AncestralCryPlayer",
+    "AncestralWarriorTotemPlayer",
+    "ArcaneParryPlayer"
+   ],
+   "gems": 304,
+   "only_tags": 31,
+   "only_types": 0
+  },
+  "round3": {
+   "examples": [
+    "AncestralCryPlayer",
+    "AncestralWarriorTotemPlayer",
+    "ArcaneParryPlayer"
+   ],
+   "gems": 304,
+   "only_tags": 31,
+   "only_types": 0
+  }
+ },
+ "aura_skill_gem_level_+": {
+  "by_tags": 20,
+  "granted": {
+   "examples": [
+    "DefianceBannerReservationPlayer",
+    "DreadBannerReservationPlayer",
+    "WarBannerReservationPlayer"
+   ],
+   "gems": 17,
+   "only_tags": 3,
+   "only_types": 0
+  }
+ },
+ "bow_skill_gem_level_+": {
+  "by_tags": 0,
+  "granted": {
+   "examples": [
+    "BlazingVortexPlayer",
+    "DetonatingArrowPlayer",
+    "ElectrocutingArrowPlayer"
+   ],
+   "gems": 23,
+   "only_tags": 0,
+   "only_types": 23
+  }
+ },
+ "chaos_skill_gem_level_+": {
+  "by_tags": 55,
+  "granted": {
+   "examples": [
+    "ArchonOfChayulaPlayer",
+    "ExplosiveTransmutationPlayer",
+    "PlagueBearerPlayer"
+   ],
+   "gems": 51,
+   "only_tags": 4,
+   "only_types": 0
+  }
+ },
+ "chaos_spell_skill_gem_level_+": {
+  "by_tags": 20,
+  "granted": {
+   "examples": [
+    "DarkEffigyPlayer",
+    "ExplosiveTransmutationPlayer"
+   ],
+   "gems": 18,
+   "only_tags": 2,
+   "only_types": 0
+  },
+  "round3": {
+   "examples": [
+    "DarkEffigyPlayer",
+    "ExplosiveTransmutationPlayer"
+   ],
+   "gems": 18,
+   "only_tags": 2,
+   "only_types": 0
+  }
+ },
+ "cold_skill_gem_level_+": {
+  "by_tags": 98,
+  "granted": {
+   "examples": [
+    "ApocalypsePlayer",
+    "CommandWaterDjinnGroundBurstPlayer",
+    "CrossbowRequiemAmmoPlayer"
+   ],
+   "gems": 86,
+   "only_tags": 12,
+   "only_types": 0
+  },
+  "round3": {
+   "examples": [
+    "ApocalypsePlayer",
+    "CommandWaterDjinnGroundBurstPlayer",
+    "CrossbowRequiemAmmoPlayer"
+   ],
+   "gems": 86,
+   "only_tags": 12,
+   "only_types": 0
+  }
+ },
+ "cold_spell_skill_gem_level_+": {
+  "by_tags": 37,
+  "granted": {
+   "examples": [
+    "ApocalypsePlayer",
+    "BlessingOfLunarisPlayer",
+    "ExplosiveTransmutationPlayer"
+   ],
+   "gems": 31,
+   "only_tags": 6,
+   "only_types": 0
+  },
+  "round3": {
+   "examples": [
+    "ApocalypsePlayer",
+    "BlessingOfLunarisPlayer",
+    "ExplosiveTransmutationPlayer"
+   ],
+   "gems": 31,
+   "only_tags": 6,
+   "only_types": 0
+  }
+ },
+ "corrupted_skill_gem_level_+": {
+  "by_tags": 715,
+  "granted": "refused: keyword 'Corrupted' is no skill type"
+ },
+ "corrupted_spell_skill_gem_level_+": {
+  "by_tags": 176,
+  "granted": "refused: keyword 'Corrupted' is no skill type"
+ },
+ "crossbow_skill_gem_level_+": {
+  "by_tags": 0,
+  "granted": "refused: keyword 'Crossbow' is no skill type"
+ },
+ "curse_skill_gem_level_+": {
+  "by_tags": 10,
+  "granted": "refused: keyword 'Curse' is no skill type"
+ },
+ "despair_gem_level_+": {
+  "by_tags": 1,
+  "granted": {
+   "examples": [],
+   "gems": 1,
+   "only_tags": 0,
+   "only_types": 0
+  }
+ },
+ "dexterity_skill_gem_level_+": {
+  "by_tags": 200,
+  "granted": {
+   "examples": [],
+   "gems": 200,
+   "only_tags": 0,
+   "only_types": 0
+  },
+  "round3": {
+   "examples": [
+    "AbyssalLivingBomb",
+    "AbyssalPactPlayer",
+    "AcidicConcoctionPlayer"
+   ],
+   "gems": 715,
+   "only_tags": 0,
+   "only_types": 515
+  }
+ },
+ "elemental_skill_gem_level_+": {
+  "by_tags": 253,
+  "granted": "refused: keyword 'ElementalDamage' is no skill type"
+ },
+ "elemental_weakness_gem_level_+": {
+  "by_tags": 1,
+  "granted": {
+   "examples": [],
+   "gems": 1,
+   "only_tags": 0,
+   "only_types": 0
+  }
+ },
+ "enfeeble_gem_level_+": {
+  "by_tags": 1,
+  "granted": {
+   "examples": [],
+   "gems": 1,
+   "only_tags": 0,
+   "only_types": 0
+  }
+ },
+ "fire_skill_gem_level_+": {
+  "by_tags": 111,
+  "granted": {
+   "examples": [
+    "ApocalypsePlayer",
+    "BlackPowderBlitzReservationPlayer",
+    "ChargedflameReservationPlayer"
+   ],
+   "gems": 95,
+   "only_tags": 16,
+   "only_types": 0
+  },
+  "round3": {
+   "examples": [
+    "ApocalypsePlayer",
+    "BlackPowderBlitzReservationPlayer",
+    "ChargedflameReservationPlayer"
+   ],
+   "gems": 95,
+   "only_tags": 16,
+   "only_types": 0
+  }
+ },
+ "fire_spell_skill_gem_level_+": {
+  "by_tags": 37,
+  "granted": {
+   "examples": [
+    "ApocalypsePlayer",
+    "ExplosiveTransmutationPlayer",
+    "FlameEffigyPlayer"
+   ],
+   "gems": 32,
+   "only_tags": 5,
+   "only_types": 0
+  },
+  "round3": {
+   "examples": [
+    "ApocalypsePlayer",
+    "ExplosiveTransmutationPlayer",
+    "FlameEffigyPlayer"
+   ],
+   "gems": 32,
+   "only_tags": 5,
+   "only_types": 0
+  }
+ },
+ "grenade_skill_gem_level_+": {
+  "by_tags": 9,
+  "granted": {
+   "examples": [],
+   "gems": 9,
+   "only_tags": 0,
+   "only_types": 0
+  }
+ },
+ "hazard_skill_gem_level_+": {
+  "by_tags": 19,
+  "granted": {
+   "examples": [
+    "CommandFireDjinnFireRunesPlayer",
+    "CulturalBannerKalguurPlayer",
+    "IceShardsAmmoPlayer"
+   ],
+   "gems": 15,
+   "only_tags": 4,
+   "only_types": 0
+  }
+ },
+ "herald_skill_gem_level_+": {
+  "by_tags": 10,
+  "granted": {
+   "examples": [],
+   "gems": 10,
+   "only_tags": 0,
+   "only_types": 0
+  }
+ },
+ "intelligence_skill_gem_level_+": {
+  "by_tags": 244,
+  "granted": {
+   "examples": [],
+   "gems": 244,
+   "only_tags": 0,
+   "only_types": 0
+  },
+  "round3": {
+   "examples": [
+    "AcidicConcoctionPlayer",
+    "AlchemistsBoonPlayer",
+    "AlignFatePlayer"
+   ],
+   "gems": 715,
+   "only_tags": 0,
+   "only_types": 471
+  }
+ },
+ "lightning_skill_gem_level_+": {
+  "by_tags": 94,
+  "granted": {
+   "examples": [
+    "ApocalypsePlayer",
+    "ChargedflameReservationPlayer",
+    "CulturalBannerKalguurPlayer"
+   ],
+   "gems": 85,
+   "only_tags": 9,
+   "only_types": 0
+  },
+  "round3": {
+   "examples": [
+    "ApocalypsePlayer",
+    "ChargedflameReservationPlayer",
+    "CulturalBannerKalguurPlayer"
+   ],
+   "gems": 85,
+   "only_tags": 9,
+   "only_types": 0
+  }
+ },
+ "lightning_spell_skill_gem_level_+": {
+  "by_tags": 31,
+  "granted": {
+   "examples": [
+    "ApocalypsePlayer",
+    "ExplosiveTransmutationPlayer",
+    "ImbuedAttacksPlayer"
+   ],
+   "gems": 28,
+   "only_tags": 3,
+   "only_types": 0
+  },
+  "round3": {
+   "examples": [
+    "ApocalypsePlayer",
+    "ExplosiveTransmutationPlayer",
+    "ImbuedAttacksPlayer"
+   ],
+   "gems": 28,
+   "only_tags": 3,
+   "only_types": 0
+  }
+ },
+ "link_skill_gem_level_+": {
+  "by_tags": 2,
+  "granted": {
+   "examples": [],
+   "gems": 2,
+   "only_tags": 0,
+   "only_types": 0
+  }
+ },
+ "mark_skill_gem_level_+": {
+  "by_tags": 7,
+  "granted": {
+   "examples": [
+    "WolfPouncePlayer"
+   ],
+   "gems": 6,
+   "only_tags": 1,
+   "only_types": 0
+  }
+ },
+ "melee_skill_gem_level_+": {
+  "by_tags": 182,
+  "granted": {
+   "examples": [
+    "AncestralCryPlayer",
+    "ArcaneParryPlayer",
+    "CulturalBannerKaruiPlayer"
+   ],
+   "gems": 166,
+   "only_tags": 16,
+   "only_types": 0
+  },
+  "round3": {
+   "examples": [
+    "AncestralCryPlayer",
+    "ArcaneParryPlayer",
+    "CulturalBannerKaruiPlayer"
+   ],
+   "gems": 166,
+   "only_tags": 16,
+   "only_types": 0
+  }
+ },
+ "minion_skill_gem_level_+": {
+  "by_tags": 64,
+  "granted": {
+   "examples": [
+    "TriggeredSkitteringStoneOnSlamPlayer",
+    "WolfPouncePlayer"
+   ],
+   "gems": 62,
+   "only_tags": 2,
+   "only_types": 0
+  },
+  "round3": {
+   "examples": [
+    "TriggeredSkitteringStoneOnSlamPlayer",
+    "WolfPouncePlayer"
+   ],
+   "gems": 62,
+   "only_tags": 2,
+   "only_types": 0
+  }
+ },
+ "nova_skill_gem_level_+": {
+  "by_tags": 27,
+  "granted": {
+   "examples": [
+    "IronWardPlayer",
+    "IzarosPrototypePlayer",
+    "PlagueBearerPlayer"
+   ],
+   "gems": 22,
+   "only_tags": 5,
+   "only_types": 0
+  }
+ },
+ "physical_skill_gem_level_+": {
+  "by_tags": 144,
+  "granted": {
+   "examples": [
+    "ArchonOfChayulaPlayer",
+    "ArmourPiercingBoltsAmmoPlayer",
+    "BlackPowderBlitzReservationPlayer"
+   ],
+   "gems": 127,
+   "only_tags": 17,
+   "only_types": 0
+  }
+ },
+ "physical_spell_skill_gem_level_+": {
+  "by_tags": 39,
+  "granted": {
+   "examples": [
+    "CulturalBannerVaalPlayer",
+    "CurseOfRepulsionPlayer",
+    "ExplosiveTransmutationPlayer"
+   ],
+   "gems": 36,
+   "only_tags": 3,
+   "only_types": 0
+  },
+  "round3": {
+   "examples": [
+    "CulturalBannerVaalPlayer",
+    "CurseOfRepulsionPlayer",
+    "ExplosiveTransmutationPlayer"
+   ],
+   "gems": 36,
+   "only_tags": 3,
+   "only_types": 0
+  }
+ },
+ "plant_skill_gem_level_+": {
+  "by_tags": 9,
+  "granted": {
+   "examples": [
+    "TriggeredAcceleratedGrowthOnDrenchPlayer",
+    "ViridisWrathPlayer"
+   ],
+   "gems": 7,
+   "only_tags": 2,
+   "only_types": 0
+  }
+ },
+ "projectile_skill_gem_level_+": {
+  "by_tags": 134,
+  "granted": {
+   "examples": [
+    "AncestralCryPlayer",
+    "ArmourPiercingBoltsAmmoPlayer",
+    "ArtilleryBallistaPlayer"
+   ],
+   "gems": 94,
+   "only_tags": 40,
+   "only_types": 0
+  },
+  "round3": {
+   "examples": [
+    "AncestralCryPlayer",
+    "ArmourPiercingBoltsAmmoPlayer",
+    "ArtilleryBallistaPlayer"
+   ],
+   "gems": 94,
+   "only_tags": 40,
+   "only_types": 0
+  }
+ },
+ "raise_spectre_gem_level_+": {
+  "by_tags": 1,
+  "granted": {
+   "examples": [],
+   "gems": 1,
+   "only_tags": 0,
+   "only_types": 0
+  }
+ },
+ "raise_zombie_gem_level_+": {
+  "by_tags": 1,
+  "granted": {
+   "examples": [],
+   "gems": 1,
+   "only_tags": 0,
+   "only_types": 0
+  }
+ },
+ "slam_skill_gem_level_+": {
+  "by_tags": 38,
+  "granted": {
+   "examples": [
+    "AncestralCryPlayer",
+    "CulturalBannerKaruiPlayer",
+    "NightfallSoaringMidnightPlayer"
+   ],
+   "gems": 34,
+   "only_tags": 4,
+   "only_types": 0
+  }
+ },
+ "spell_skill_gem_level_+": {
+  "by_tags": 176,
+  "granted": {
+   "examples": [
+    "BlessingOfLunarisPlayer",
+    "BlinkReservationPlayer",
+    "ConvalescencePlayer"
+   ],
+   "gems": 164,
+   "only_tags": 12,
+   "only_types": 0
+  },
+  "round3": {
+   "examples": [
+    "BlessingOfLunarisPlayer",
+    "BlinkReservationPlayer",
+    "ConvalescencePlayer"
+   ],
+   "gems": 164,
+   "only_tags": 12,
+   "only_types": 0
+  }
+ },
+ "storm_skill_gem_level_+": {
+  "by_tags": 13,
+  "granted": {
+   "examples": [
+    "ApocalypsePlayer",
+    "ArchonOfChayulaPlayer"
+   ],
+   "gems": 11,
+   "only_tags": 2,
+   "only_types": 0
+  }
+ },
+ "strength_skill_gem_level_+": {
+  "by_tags": 158,
+  "granted": {
+   "examples": [],
+   "gems": 158,
+   "only_tags": 0,
+   "only_types": 0
+  },
+  "round3": {
+   "examples": [
+    "AbyssalLivingBomb",
+    "AbyssalPactPlayer",
+    "AcidicConcoctionPlayer"
+   ],
+   "gems": 715,
+   "only_tags": 0,
+   "only_types": 557
+  }
+ },
+ "strike_skill_gem_level_+": {
+  "by_tags": 90,
+  "granted": {
+   "examples": [
+    "NightmarePlayer"
+   ],
+   "gems": 89,
+   "only_tags": 1,
+   "only_types": 0
+  }
+ },
+ "summon_skeleton_gem_level_+": {
+  "by_tags": 8,
+  "granted": {
+   "examples": [],
+   "gems": 8,
+   "only_tags": 0,
+   "only_types": 0
+  }
+ },
+ "sword_skill_gem_level_+": {
+  "by_tags": 44,
+  "granted": "refused: keyword 'Sword' is no skill type"
+ },
+ "temporal_chains_gem_level_+": {
+  "by_tags": 1,
+  "granted": {
+   "examples": [],
+   "gems": 1,
+   "only_tags": 0,
+   "only_types": 0
+  }
+ },
+ "totem_skill_gem_level_+": {
+  "by_tags": 10,
+  "granted": "refused: keyword 'Totem' is no skill type"
+ },
+ "trap_skill_gem_level_+": {
+  "by_tags": 11,
+  "granted": "refused: keyword 'Trap' is no skill type",
+  "round3": {
+   "examples": [
+    "ClusterTrapThrowPlayer",
+    "ConcussiveTrapThrowPlayer",
+    "ContingencyPlanPlayer"
+   ],
+   "gems": 0,
+   "only_tags": 11,
+   "only_types": 0
+  }
+ },
+ "vaal_skill_gem_level_+": {
+  "by_tags": 0,
+  "granted": {
+   "examples": [],
+   "gems": 0,
+   "only_tags": 0,
+   "only_types": 0
+  }
+ },
+ "vulnerability_gem_level_+": {
+  "by_tags": 1,
+  "granted": {
+   "examples": [],
+   "gems": 1,
+   "only_tags": 0,
+   "only_types": 0
+  }
+ },
+ "warcry_skill_gem_level_+": {
+  "by_tags": 11,
+  "granted": {
+   "examples": [
+    "CommandSquireWarcryPlayer",
+    "SummonSkeletalBrutesPlayer"
+   ],
+   "gems": 9,
+   "only_tags": 2,
+   "only_types": 0
+  }
+ },
+ "wind_skill_gem_level_+": {
+  "by_tags": 15,
+  "granted": {
+   "examples": [
+    "ConcussiveTrapThrowPlayer"
+   ],
+   "gems": 14,
+   "only_tags": 1,
+   "only_types": 0
+  }
+ }
+}

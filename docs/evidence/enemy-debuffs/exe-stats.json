@@ -1,0 +1,446 @@
+{
+ "%_chance_to_blind_on_critical_strike": {
+  "index": 4588,
+  "status": "read in code"
+ },
+ "active_skill_consume_enemy_fully_broken_armour_to_gain_damage_+%_final": {
+  "index": 17744,
+  "status": "no reference found"
+ },
+ "all_exposure_on_hit_for_duration_ms": {
+  "index": 24339,
+  "status": "no reference found"
+ },
+ "all_exposure_on_hit_magnitude": {
+  "index": 23645,
+  "status": "no reference found"
+ },
+ "apply_X_armour_break_on_hit": {
+  "index": 17588,
+  "status": "read in code"
+ },
+ "armour_break_+%_on_critical_strikes": {
+  "index": 28621,
+  "status": "no reference found"
+ },
+ "armour_break_amount_+%": {
+  "index": 18714,
+  "status": "read in code"
+ },
+ "armour_break_and_sundered_armour_duration_+%": {
+  "index": 18927,
+  "status": "read in code"
+ },
+ "armour_break_damage_%_dealt_as_armour_break": {
+  "index": 19882,
+  "status": "no reference found"
+ },
+ "armour_break_equal_to_%_physical_damage_dealt_spells": {
+  "index": 23980,
+  "status": "no reference found"
+ },
+ "armour_break_fire_damage_%_dealt_as_armour_break": {
+  "index": 22677,
+  "status": "no reference found"
+ },
+ "armour_break_physical_damage_%_dealt_as_armour_break": {
+  "index": 19119,
+  "status": "read in code"
+ },
+ "armour_break_physical_damage_%_dealt_as_armour_break_to_self": {
+  "index": 28483,
+  "status": "no reference found"
+ },
+ "armour_break_physical_damage_%_dealt_as_armour_break_vs_parried_enemies": {
+  "index": 21855,
+  "status": "no reference found"
+ },
+ "armour_break_taken_+%": {
+  "index": 26600,
+  "status": "no reference found"
+ },
+ "arrow_projectiles_return_if_they_have_pierced_a_fully_armour_broken_target": {
+  "index": 25827,
+  "status": "read in code"
+ },
+ "attacks_chance_to_blind_on_hit_%": {
+  "index": 6312,
+  "status": "read in code"
+ },
+ "base_inflict_cold_exposure_on_hit_%_chance": {
+  "index": 9856,
+  "status": "read in code"
+ },
+ "base_inflict_fire_exposure_on_hit_%_chance": {
+  "index": 9858,
+  "status": "read in code"
+ },
+ "base_inflict_lightning_exposure_on_hit_%_chance": {
+  "index": 9857,
+  "status": "read in code"
+ },
+ "base_intimidate_effect_+%": {
+  "index": 28617,
+  "status": "read in code"
+ },
+ "base_reduce_enemy_cold_resistance_%": {
+  "index": 584,
+  "status": "read in code"
+ },
+ "base_reduce_enemy_fire_resistance_%": {
+  "index": 583,
+  "status": "read in code"
+ },
+ "base_reduce_enemy_lightning_resistance_%": {
+  "index": 585,
+  "status": "read in code"
+ },
+ "blind_duration_+%": {
+  "index": 976,
+  "status": "no reference found"
+ },
+ "blind_effect_+%": {
+  "index": 13670,
+  "status": "read in code"
+ },
+ "body_armour_grants_x_physical_damage_taken_%_as_fire": {
+  "index": 21420,
+  "status": "read in code"
+ },
+ "boosted_skills_%_chance_to_intimidate_on_hit": {
+  "index": 27976,
+  "status": "no reference found"
+ },
+ "broken_armour_and_sundered_armour_debuff_effect_+%": {
+  "index": 21863,
+  "status": "no reference found"
+ },
+ "cannot_break_armour": {
+  "index": 19196,
+  "status": "no reference found"
+ },
+ "chance_to_crush_on_hit_%": {
+  "index": 13309,
+  "status": "read in code"
+ },
+ "chance_to_intimidate_on_hit_%": {
+  "index": 7589,
+  "status": "no reference found"
+ },
+ "chaos_damage_%_dealt_as_armour_break": {
+  "index": 23156,
+  "status": "no reference found"
+ },
+ "cold_exposure_you_inflict_lowers_cold_resistance_by_extra_%": {
+  "index": 13993,
+  "status": "no reference found"
+ },
+ "consume_enemy_fully_broken_armour_to_guarantee_crit": {
+  "index": 17594,
+  "status": "no reference found"
+ },
+ "critical_strike_damage_+%_against_enemies_with_fully_broken_armour": {
+  "index": 28620,
+  "status": "read in code"
+ },
+ "crushed_target_%_physical_damage_taken_as_armour_break": {
+  "index": 25984,
+  "status": "no reference found"
+ },
+ "crushing_blow": {
+  "index": 18035,
+  "status": "read in code"
+ },
+ "damage_+%_against_enemies_with_fully_broken_armour": {
+  "index": 17592,
+  "status": "read in code"
+ },
+ "effect_of_initimidate_applied_by_boosted_skills_+%": {
+  "index": 27981,
+  "status": "read in code"
+ },
+ "empowered_skills_treat_enemy_resistances_as_negated_on_elemental_damage_hit_%_chance": {
+  "index": 28152,
+  "status": "read in code"
+ },
+ "enemies_in_presence_are_blinded": {
+  "index": 19714,
+  "status": "read in code"
+ },
+ "enemies_in_presence_have_exposure": {
+  "index": 19553,
+  "status": "no reference found"
+ },
+ "enemies_you_fully_armour_break_count_as_on_full_life": {
+  "index": 27646,
+  "status": "no reference found"
+ },
+ "exposure_effect_+%": {
+  "index": 20019,
+  "status": "no reference found"
+ },
+ "exposure_effect_on_self_+%_final_from_rarity": {
+  "index": 23555,
+  "status": "no reference found"
+ },
+ "exposure_you_inflict_lowers_affected_resistance_by_extra_%": {
+  "index": 12143,
+  "status": "no reference found"
+ },
+ "final_strike_apply_X_armour_break_on_hit": {
+  "index": 28947,
+  "status": "read in code"
+ },
+ "fire_damage_+%_per_10%_armour_break": {
+  "index": 22678,
+  "status": "read in code"
+ },
+ "fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_cold_and_lightning_damage": {
+  "index": 25717,
+  "status": "no reference found"
+ },
+ "fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_cold_damage": {
+  "index": 26632,
+  "status": "no reference found"
+ },
+ "fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_fire_damage": {
+  "index": 22903,
+  "status": "no reference found"
+ },
+ "fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_lightning_damage": {
+  "index": 26633,
+  "status": "no reference found"
+ },
+ "fully_broken_armour_and_sundered_armour_you_inflict_applies_to_all_damage": {
+  "index": 24354,
+  "status": "no reference found"
+ },
+ "global_apply_X_armour_break_on_crit": {
+  "index": 27647,
+  "status": "read in code"
+ },
+ "global_chance_to_blind_on_hit_%": {
+  "index": 972,
+  "status": "read in code"
+ },
+ "global_maim_on_hit": {
+  "index": 3625,
+  "status": "read in code"
+ },
+ "hinder_duration_+%": {
+  "index": 19016,
+  "status": "no reference found"
+ },
+ "hits_against_self_have_armour_break_physical_damage_%_dealt_as_armour_break": {
+  "index": 28490,
+  "status": "read in code"
+ },
+ "hits_ignore_enemy_chaos_resistance_if_all_elder_items_equipped": {
+  "index": 11743,
+  "status": "read in code"
+ },
+ "hits_ignore_enemy_chaos_resistance_if_all_shaper_items_equipped": {
+  "index": 8244,
+  "status": "read in code"
+ },
+ "hits_ignore_enemy_fire_resistance": {
+  "index": 22679,
+  "status": "read in code"
+ },
+ "hits_treat_enemy_cold_resistance_as_x%": {
+  "index": 21111,
+  "status": "read in code"
+ },
+ "hits_treat_enemy_fire_resistance_as_x%": {
+  "index": 21112,
+  "status": "read in code"
+ },
+ "hits_treat_enemy_lightning_resistance_as_x%": {
+  "index": 21113,
+  "status": "read in code"
+ },
+ "immune_to_exposure": {
+  "index": 16195,
+  "status": "no reference found"
+ },
+ "inflict_all_exposure_on_hit": {
+  "index": 13102,
+  "status": "no reference found"
+ },
+ "inflict_lightning_exposure_on_crit": {
+  "index": 20210,
+  "status": "no reference found"
+ },
+ "inflict_sundered_armour_on_knock_back": {
+  "index": 27990,
+  "status": "no reference found"
+ },
+ "intimidate_enemy_on_block_for_duration_ms": {
+  "index": 20858,
+  "status": "no reference found"
+ },
+ "local_always_maim_on_crit": {
+  "index": 19042,
+  "status": "no reference found"
+ },
+ "local_apply_X_armour_break_on_crit": {
+  "index": 17621,
+  "status": "no reference found"
+ },
+ "local_apply_X_armour_break_on_hit": {
+  "index": 18948,
+  "status": "no reference found"
+ },
+ "local_apply_elemental_exposure_on_full_armour_break": {
+  "index": 25037,
+  "status": "no reference found"
+ },
+ "local_armour_break_damage_%_dealt_as_armour_break": {
+  "index": 21303,
+  "status": "no reference found"
+ },
+ "local_chance_%_to_inflict_sundered_armour_on_hit": {
+  "index": 28010,
+  "status": "no reference found"
+ },
+ "local_chance_to_blind_on_hit_%": {
+  "index": 969,
+  "status": "no reference found"
+ },
+ "local_crush_on_hit": {
+  "index": 17522,
+  "status": "no reference found"
+ },
+ "local_inflict_exposure_on_hit_%_chance": {
+  "index": 21481,
+  "status": "no reference found"
+ },
+ "local_maim_on_hit_%": {
+  "index": 5990,
+  "status": "no reference found"
+ },
+ "maim_on_hit_%": {
+  "index": 5126,
+  "status": "read in code"
+ },
+ "melee_physical_damage_taken_%_to_deal_to_attacker": {
+  "index": 1073,
+  "status": "no reference found"
+ },
+ "object_inherent_armour_break_amount_+%_final_against_magic_monsters": {
+  "index": 17646,
+  "status": "no reference found"
+ },
+ "object_inherent_armour_break_amount_+%_final_against_normal_monsters": {
+  "index": 17645,
+  "status": "no reference found"
+ },
+ "permanently_intimidate_enemy_on_block": {
+  "index": 4946,
+  "status": "no reference found"
+ },
+ "physical_damage_taken_%_as_chaos": {
+  "index": 1049,
+  "status": "read in code"
+ },
+ "physical_damage_taken_%_as_cold": {
+  "index": 1047,
+  "status": "read in code"
+ },
+ "physical_damage_taken_%_as_fire": {
+  "index": 1046,
+  "status": "read in code"
+ },
+ "physical_damage_taken_%_as_lightning": {
+  "index": 1048,
+  "status": "read in code"
+ },
+ "physical_damage_taken_+": {
+  "index": 1162,
+  "status": "read in code"
+ },
+ "physical_damage_taken_+%": {
+  "index": 535,
+  "status": "read in code"
+ },
+ "physical_damage_taken_+%_per_rage": {
+  "index": 27643,
+  "status": "read in code"
+ },
+ "physical_damage_taken_+%_while_moving": {
+  "index": 4919,
+  "status": "read in code"
+ },
+ "physical_damage_taken_+_vs_beasts": {
+  "index": 2213,
+  "status": "read in code"
+ },
+ "projectiles_pierce_enemies_with_fully_broken_armour": {
+  "index": 23355,
+  "status": "read in code"
+ },
+ "reduce_enemy_chaos_resistance_with_weapons_%": {
+  "index": 3705,
+  "status": "read in code"
+ },
+ "reduce_enemy_elemental_resistance_%": {
+  "index": 586,
+  "status": "read in code"
+ },
+ "skill_base_oil_exposure_-_to_total_elemental_resistance": {
+  "index": 17754,
+  "status": "no reference found"
+ },
+ "skill_effect_duration_is_sundered_armour_duration": {
+  "index": 23695,
+  "status": "read in code"
+ },
+ "spells_chance_to_hinder_on_hit_%": {
+  "index": 6314,
+  "status": "read in code"
+ },
+ "support_demolisher_physical_damage_taken_+%_on_fully_armour_breaking_up_to_20%": {
+  "index": 23127,
+  "status": "no reference found"
+ },
+ "support_gem_consume_enemy_fully_broken_armour_to_gain_damage_+%_final": {
+  "index": 17593,
+  "status": "no reference found"
+ },
+ "support_hits_inflict_sundered_armour_on_hit": {
+  "index": 28011,
+  "status": "no reference found"
+ },
+ "support_increased_armour_break_armour_break_amount_+%_final": {
+  "index": 18509,
+  "status": "read in code"
+ },
+ "support_knights_ferocity_crush_on_hit_ms": {
+  "index": 25985,
+  "status": "no reference found"
+ },
+ "support_seraphs_heart_enemy_hits_%_chance_to_treat_all_resistances_as_90%": {
+  "index": 25846,
+  "status": "no reference found"
+ },
+ "thorns_damage_is_lucky_against_enemies_with_fully_broken_armour": {
+  "index": 25220,
+  "status": "no reference found"
+ },
+ "treat_enemy_resistances_as_negated_on_elemental_damage_hit_%_chance": {
+  "index": 16554,
+  "status": "read in code"
+ },
+ "unique_shield_window_of_paradise_apply_elemental_exposure_while_raised": {
+  "index": 20521,
+  "status": "no reference found"
+ },
+ "volatility_physical_damage_taken_%_as_cold": {
+  "index": 24426,
+  "status": "no reference found"
+ },
+ "vulnerability_gem_level_+": {
+  "index": 21513,
+  "status": "no reference found"
+ }
+}

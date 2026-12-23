@@ -18,8 +18,30 @@ kept in the repo.
 * Reading a stat is `mov edx, <index>` then a call to one getter. Derived stats are registered with `mov edx, <index>` and a call
   to one registrar, with the calculating function as `r8` and the stat ids it reads as an array. Finding a stat's registrar gives its
   formula; finding the immediate for a dependency gives its readers.
-* `GameConstants` rows are loaded by name in one function (0x2b150c0 on) into globals. `DefaultMaxEvadeChancePercent` and
-  `BasePercentDamageDeflected` have no reader through a rip-relative load (searched .text); the client does not use them there.
+* `GameConstants` rows are loaded by name in one function (0x2b12d40) into one struct (0x4d61d30). Readers call an accessor (0x2b19330) and use a field
+  offset, so a search for rip-relative references to a field finds none. `scripts/exe_formula_scan.py --constant` lists the readers.
+  `DefaultMaxEvadeChancePercent` (+0x198) and `BasePercentDamageDeflected` (+0x19c, 0x27f8520) do have readers.
+
+### Stat index (#374)
+
+`scripts/exe_stat_index.py` indexes every stat reference of the executable in one pass (about 3 minutes, one process, under 400 MB) into a
+SQLite file outside the repo, with queries by stat, function and calculating function. Counts, limits and the recall check:
+`docs/evidence/EXE-STAT-INDEX/README.md`. Facts it rests on:
+
+* The getter is 0x2b74a70 (stat in edx, checked against 30152 = rows + 1). Around it: a cached getter for calculating functions
+  (0x26397e0, 0x2639860 as a flag), sorted stat lists (get 0x29252b0, has 0x2925360, set 0x2925410, add 0x2925680; the search step is
+  0x29252a0), an item getter (0x2b60d80), a component writer (0x2b74d50), a virtual getter in vtable slot 0 of the stats object, and one at
+  offset 0x78 of an object that holds it (0xee5da0).
+* The registrar is 0x26398f0: derived stat in edx, calculating function in r8, {begin, end} of the input stats behind r9. 5270 calls, one per
+  static initialiser. With r8 = 0 (953 calls) it is a link, not a formula: the recalculation (0x2b75640) leaves the stat's own value, stops
+  when that is 0, and otherwise goes on to what uses the stat. When a stat is registered twice (15 stats) the later initialiser sets the
+  function; only `virtual_global_apply_X_armour_break_on_crit` has two different ones (none, then 0x27fde90).
+* A second function, 0x2639a20 (derived stat in ecx, input in edx), adds one input at run time. Three functions call it over table rows
+  (0x2639ad0, 0x2783980, 0x27ec2b0), so some stats have more inputs than their registration names: the stats named by 23 columns of
+  `WieldableClasses`; those of `TriggerStats`, for `skill_number_of_triggers` and three trigger flags; and those of a table
+  `DropReplacementRecipes`, for three item replacement stats. The client does not ship that last table.
+* The stats with a calculating function are exactly those with `IsVirtual` in `Stats`: 4317 of 4317.
+* 35 derived stats share the function 0x12f4b0, which returns 0: the client registers them and does not calculate them.
 
 ## Results
 
@@ -31,7 +53,7 @@ kept in the repo.
 | Resistance cap | found: maximum resistance = min(sum, 90) (fire read; the other elements not read one by one) | function 0x271e470; `mov ecx, 0x5a` at instruction RVA 0x271e59c |
 | Block cap | no 90 clamp in the code read, and none in the data. Maximum block = base (50, Character.ot `object_inherent_base_maximum_block_%_from_ot`) + `combined_additional_maximum_block_%`, or the override stats `maximum_block_chance_override` and the bulwark one; block = min(uncapped, maximum). No 90 or 95 immediate in 0x263b000 to 0x263d000. | functions 0x263c9c0, 0x263ca90, 0x263c190 |
 | Block chance (#357) | found: the shield's block is (base + `local_additional_block_chance_%`) * (100 + `local_block_chance_+%`) / 100 in integers, 0 with `local_no_block_chance`; the uncapped chance rounds half away from zero; `block_%` = the bulwark link's override, else `unique_merit_of_service_block_%_override`, else min(uncapped, maximum); `overcapped_block_%` = max(0, uncapped - maximum); the maximum as in "Block cap", the base alone with `maximum_block_modifiers_apply_to_maximum_resistances_instead`; the per-block stats read `block_%`; `cannot_block` zeroes only the rolled chance | functions 0x2b72760, 0x263b4f0, 0x263c250, 0x263c190, 0x263c760, 0x263ca90, 0x263c9c0, 0x263cb80, 0x263c340; used by `ClientScorer._block` (`docs/specs/condition-derivations.md`, model choice 37) |
-| Deflect chance | found: min(0.95, max(0, 1.5 * (1 - A / (A + 0.12 * B)))), A the accuracy, B the deflection rating, 0 if B is 0, truncated after 100 times. Equals the engine's `100 - round(A/(A+0.12B)*150 - 50)` before rounding. | function 0x2b94f10: 0.12f at data RVA 0x3bd57b4 (instruction 0x2b94f53), 1.5f at 0x3bd5da8 (instruction 0x2b94f67); callers 0x2757130, 0x2757370 |
+| Deflect chance | found: min(0.95, max(0, 1.5 * (1 - A / (A + 0.12 * B)))), A the accuracy, B the deflection rating, 0 if B is 0, truncated after 100 times. The engine computes the same (`combat.client_rules.deflect`). | function 0x2b94f10: 0.12f at data RVA 0x3bd57b4 (instruction 0x2b94f53), 1.5f at 0x3bd5da8 (instruction 0x2b94f67); callers 0x2757130, 0x2757370 |
 | Deflect: always, rolls | `always_deflect` gives 100; `total_extra_deflect_rolls` n gives 1-(1-p)^(n+1) (n>0) or p^(abs(n)+1) (n<0) | function 0x2757370 |
 | Deflect cap 95 | found: 0.95 as the immediate 0x3f733333 | instruction RVA 0x2b94f32 |
 | Armour display | the sheet estimate rounds half away from zero; physical reduction uses the reference physical damage stat | function 0x2758640 |
@@ -40,8 +62,9 @@ kept in the repo.
 | Withered hit values | found in data: `KeywordPopups` Withered text (5% per stack, 10 stacks, read by `catalog.client_values`) and BuffDefinitions stats; per-hit values beyond that unresolved, searched: dump + exe (the exe only has duration and chance stats, 0x27b3040, 0x27ec660) | |
 | Per-variety monster Power | by rarity: found in data (`KeywordPopups` Power, read by `client_values`: normal 1, magic 2, rare 5, unique 20). Per variety: unresolved, searched: dump + exe | |
 | Engulf trigger rate | found in data: `KeywordPopups`/`ActiveSkills` text and the stat set `EngulfedInDarknessFromHitWithChaosSkillsPlayer` (read by `client_values`, `engulf_extra_consumes`); the rate itself is unresolved, searched: dump + exe (only `cannot_be_engulfed_in_darkness` and `consume_engulfed_in_darkness_on_hit` are registered stats) | |
-| Skill-to-minion variety link | partly found (#356). Data: `spectre_monster_variety_hash` is `MonsterVarieties.HASH16` (5 exile skills; the exe looks it up as a 16 bit value in `MonsterVarieties.dat`, function 0x21b11a0), `display_minion_monster_type` keys `DisplayMinionMonsterType` (one row, Ancestral Warrior; the exe returns 0 for a value with no row in the skill panel life, function 0x276d310, so 1, 2, 8, 20 are display groups), `Characters` columns (Dead Ringer by class), `SpectreOverrides`. Not found for the other 59 gem skills: no table, column, hash, text file or exe string names a player summoned variety; the server spawns the minion. Not a skill link: `SummonedSpecificMonsters` (read with `alternate_minion`), `SkillTotemVariations` (totem skills), `MercenaryCompanionVarieties`, `MinionGemLevelScaling`. Wired in `catalog.minion_links`; record in docs/specs/minions.md. | |
+| Skill-to-minion variety link | found for 48 of 62 gem skills (#356, #330). Data: the skill's `SkillArtVariations` row lists `MonsterVarietiesArtVariations` rows, whose first variety is the minion (45 skills; read by 0x1c0f5a0, 0x1c22e50, 0x22fb020, 0x21c7a60); `spectre_monster_variety_hash` is `MonsterVarieties.HASH16` (5 exile skills; the exe looks it up as a 16 bit value in `MonsterVarieties.dat`, function 0x21b11a0), `display_minion_monster_type` keys `DisplayMinionMonsterType` (one row, Ancestral Warrior; the exe returns 0 for a value with no row in the skill panel life, function 0x276d310, so 1, 2, 8, 20 are display groups), `Characters` columns (Dead Ringer by class), `SpectreOverrides`. The other 14 name none (any monster, or a row without monster art); the server spawns the minion. Not a skill link: `SummonedSpecificMonsters` (read with `alternate_minion`), `SkillTotemVariations` (totem skills), `MercenaryCompanionVarieties`, `MinionGemLevelScaling`. Wired in `catalog.minion_links`; record in docs/specs/minions.md. | |
 | Item-granted skill level | found in data, wired (#339): see below. | |
+| Gem level, quality and support rules | found (#373): which level stats reach a gem, the clamps, the cap, supports that copy the gem's level, coloured support thresholds. `docs/specs/gem-levels.md` | functions 0x290d420, 0x290c760, 0x290a980, 0x290ab70 |
 
 For every target both sides were searched: the data dump (`client_dump.py search` over `index.sqlite`: tables, text files, stat
 descriptions; e.g. `MonsterVarieties.AttackSpeed` is a plain i32 column, 1500 most common, with no unit text; `MonsterResistances` has
@@ -67,9 +90,8 @@ Block: `defence_taken.block_chances` and `fields` no longer clamp the maximum to
 restores it, and `scripts/check_defence_taken.py` passes it, so no #326/#316 evidence row changes. A default engine build with a
 maximum block above 90 now keeps it (opt-in path only). `flasks.apply_defences` follows the same rule (no clamp; `reference_block_cap=True` or `block_max` clamps).
 
-Difference left as is: the sheet's deflect estimate truncates (`cvttss2si`) where the engine rounds, and the sheet's armour
-estimate rounds half away from zero. The engine rounds both. A change would be a new opt-in version; the sheet value is only an
-estimate (`chance_to_deflect_%_estimate`), so the engine keeps its checked rounding. No value changed, so no pinned digest moved.
+The sheet's deflect estimate truncates (`cvttss2si`) and the engine does the same since #388 (`combat.client_rules.deflect`). It is read
+only with the opt-in defence stats, so no pinned digest moved. The sheet's armour estimate rounds half away from zero, as the engine does.
 
 ## Wired
 

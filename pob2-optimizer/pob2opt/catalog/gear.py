@@ -117,7 +117,7 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots:
     weapon_ids = {_str(w.get("base_id") if isinstance(w, dict) else None, "weapon.base_id")
                   for w in _list(weapons, "weapons")}
     rows, refusals, local, slots = [], [], {}, set()
-    partial, inactive, limits = {}, [], {}
+    partial, inactive, limits, socketed = {}, [], {}, []
     soc = getattr(index, "socketables", None)
     props = getattr(index, "itemprops", None)
     for n, item in enumerate(_list(items, "items")):
@@ -201,7 +201,7 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots:
                 inactive.append({"source": f"item:{slot}", "reason": "no socketables snapshot: socketed cores are not applied"})
             else:
                 _socketed(soc, item, ctx, slot, base_id, index, block, is_armour, scope, bonded, rows, refusals, partial,
-                          inactive, limits, _list(_field(item, "mods", ctx), ctx + ".mods"))
+                          inactive, limits, _list(_field(item, "mods", ctx), ctx + ".mods"), socketed)
         if block is not None:
             for t, pair in block["added"].items():
                 if None in pair:
@@ -211,11 +211,11 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots:
         if count > limit:
             raise ValueError(f"socketed cores: {key} used {count} times, the client limit is {limit}")
     return {"rows": rows, "local": {s: b for s, b in local.items() if b is not None},
-            "refusals": refusals, "partial": partial, "inactive": inactive}
+            "refusals": refusals, "partial": partial, "inactive": inactive, "socketed": socketed}
 
 
 def _socketed(soc, item, ctx, slot, base_id, index, block, is_armour, scope, bonded, rows, refusals, partial, inactive,
-              limits, mods):
+              limits, mods, socketed):
     """Rows of the cores socketed in one item (`item["soul_cores"]`: client base item ids, in socket order).
 
     Each core gives the stats of its `SoulCoreStats` rows whose category holds the item class; a Rune's or Idol's Bonded stats
@@ -258,6 +258,8 @@ def _socketed(soc, item, ctx, slot, base_id, index, block, is_armour, scope, bon
             unlock_source.add(n)
     props = getattr(index, "itemprops", None)
     extra = sum(v for st, v in stats if st == item_properties.SOCKETED_EFFECT) if props is not None else 0
+    # Soul Cores of an item with a `SOUL_CORE_ALSO` stat read the rows of that class too (item properties).
+    also = [c for st, v in stats if props is not None and st in props.vocab and v and (c := item_properties.SOUL_CORE_ALSO.get(st)) and c not in classes]
     scale = {typ: 100 + extra + sum(v for st, v in stats if st == soc.effect.get(typ)) for typ in soc.body["types"]}
     for n, core_id in enumerate(cores):
         if core_id not in soc.cores:
@@ -272,7 +274,7 @@ def _socketed(soc, item, ctx, slot, base_id, index, block, is_armour, scope, bon
             key, limit = found
             limits[key] = (limits.get(key, (0, limit))[0] + 1, limit)
         percent = scale.get(core["type"], 100)
-        matching = soc.rows_for(core_id, classes)
+        matching = soc.rows_for(core_id, classes + also if core["type"] == "SoulCore" else classes)
         if not matching:
             raise ValueError(f"{ctx}: {core['name']} has no stats for the item class {cls} (the client: this core cannot be socketed in this item class)")
         # Bonded lines: the node gate (Runes and Idols), and per item the Idol unlock of another core (an Idol other than its source).
@@ -296,6 +298,7 @@ def _socketed(soc, item, ctx, slot, base_id, index, block, is_armour, scope, bon
                                          "reason": f"effect {percent}% gives a fractional value; the client gives no rounding"})
                         refused_by.setdefault(source, []).append(stat)
                         continue
+                    socketed.append((source, stat, scaled))  # whatever the lexicon makes of it
                     mod_rows, mod_local, mod_refused = [], [], []
                     if stat in _LOCAL_ARMOUR and scope == "all" and is_armour:
                         mod_rows += [{"source": source, "stat": stat, "name": name, "kind": k, "value": scaled,
