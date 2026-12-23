@@ -31,7 +31,7 @@ captures).
 | `catalog.skill_conversions/3` | `e03249d4c8c4a4c9b2cf35ff152e83d6a6a6cdfaa5dc68b902c4c359966bddf8` |
 | `catalog.ailments/1` | `91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc` |
 | `catalog.skill_dot/2` | `77afac2b047e941eaa2f714f694bcd639ca87d4cf4efbd0884b9cd9be7838094` |
-| `catalog.granted_skills/2` | `8a926262bd1e8795ffbc9ff187c0719c137cddd44a95a0a00786df40aa3a555c` |
+| `catalog.granted_skills/2` | `e6696a551809ae83a245d23aba9367c90673e15bc02a951dee9003ed9986640a` |
 | `catalog.dreamers_wrath/1` | `2317fb7d6dee5a16b0c29c5500d710b26449492be25a7058415cde059b8c7212` |
 
 The scorer is `from_client(..., supports="v4", passives="v4", round3=True, links2=True)` with these and the reference run's other pins. No default

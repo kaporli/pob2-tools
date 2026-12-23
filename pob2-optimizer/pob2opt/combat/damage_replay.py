@@ -267,7 +267,7 @@ class DamageReplay:
         self.open_weapon_classes = frozenset()
         self.deployed_skills = frozenset()  # #333, opt-in: the skills these two apply to
         self.no_damage = None  # #391: the stat sets that deal no damage (catalog.no_damage), set by `from_client`; None checks nothing
-        # #388, opt-in (`combat.client_hits`, `combat.client_pools`): critical hits rolled twice, double damage, accuracy at a distance and,
+        # #388, opt-in (`combat.client_hits`, `combat.client_pools`): critical hits rolled twice, double damage, whole damage, accuracy at a distance and,
         # in the defences, damage that bypasses Energy Shield. False leaves those stats unread.
         self.hit_rules = False
         self.open_requirements = frozenset()  # #333, opt-in: weapon requirement names beyond `_SIMPLE` (Trap, Crossbow, Any Martial Weapon)
@@ -1036,7 +1036,7 @@ class DamageReplay:
                                   increased=(tuple(mods.inc) if mods else ()) + tuple(req.extra_increased),
                                   more=(tuple(mods.more) if mods else ()) + tuple(req.extra_more), character=character, scope=scope,
                                   rules=self._rules,
-                                  lucky=lucky)
+                                  lucky=lucky, whole=client_hits.whole if self.hit_rules else None)
             before = int(sum(dict(details.before).values()))
             # typed-hit/3 judges positivity on the unscaled range, before supports, hit chance and crit.
             # Earlier rules keep their floored expected value so their results do not change.
