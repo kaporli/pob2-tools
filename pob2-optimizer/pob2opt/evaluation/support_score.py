@@ -389,6 +389,7 @@ def score_supported(scorer, build: Build, enemy: EnemyProfile, scenario: Scenari
     culled = _f(st.dealt["culling_share"])  # the share `combat.crowd_control` reads, of every source: nothing here reads a Culling Strike
     if scenario.uptime is None:
         hit_dps *= _control(st, culled, stunned)
+    hit_dps *= _f(el.effects["consume_damage_multiplier"])
     dps = hit_dps * taken * (1 - stunned) + ail
     kill = dps / (1 - culled)
     delivered, reached = {}, ()

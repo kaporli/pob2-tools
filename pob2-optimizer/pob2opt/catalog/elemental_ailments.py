@@ -63,6 +63,10 @@ TABLES = (("GameConstants", ("Id", "Value", "Divisor")),
 #   always applies), never (the ailment never applies), freeze_chance (chance that a hit freezes outright), effect_inc and effect_more
 #   (magnitude), effect_inc_crit (magnitude of critical hits), min_effect (a floor on the magnitude), duration_inc, duration_more,
 #   buildup_inc, buildup_more, can (a damage type that contributes), enable (electrocute buildup is allowed from the damage),
+#   max_add (added to the maximum Shock magnitude; SHOCK_MAXIMUM_FLAGS: a flag's fixed amount), max_override (replaces the maximum Chill
+#   magnitude), second (two instances of the build's ailment count), primed (applies the state to Primed enemies), full_percent (percent of
+#   the bar at which the state is applied), consume (hits consume it), consume_more (final damage of a hit that consumes it; for Shock per 5
+#   percent of its magnitude), consumptions (more consumptions of one Freeze),
 #   taken (increased damage taken while the enemy has the ailment), taken_magnitude (the enemy takes damage increased by the magnitude).
 # SCOPE limits a stat to a hit kind, LOCAL to the worn weapon, CONDITION names a condition the scenario must declare.
 _E = ("shock", "chill")
@@ -148,6 +152,25 @@ VOCAB = {
     "electrocuted_enemy_damage_taken_+%": ("taken", ("electrocute",)),
     "frozen_monsters_take_increased_damage": ("taken", ("freeze",)),
     "enemies_chilled_by_hits_take_damage_increased_by_chill_effect": ("taken_magnitude", ("chill",)),
+    "shock_maximum_magnitude_+": ("max_add", "shock"),
+    "shock_maximum_magnitude_is_60%": ("max_add", "shock"),
+    "unique_voltaxic_rift_shock_maximum_magnitude_override": ("max_add", "shock"),
+    "elementalist_chill_maximum_magnitude_override": ("max_override", "chill"),
+    "freezing_bolt_chill_maximum_magnitude_override": ("max_override", "chill"),
+    "can_apply_additional_shock": ("second", ("shock",)),
+    "can_apply_additional_chill": ("second", ("chill",)),
+    "has_freeze_cull": ("primed", ("freeze",)),
+    "active_skill_can_overload": ("primed", ("electrocute",)),
+    "crowd_control_effects_are_triggered_at_%_poise_threshold_instead": ("full_percent", ("freeze", "electrocute")),
+    "freeze_consumptions_+": ("consumptions", ("freeze",)),
+    "freeze_consumptions_+_vs_rare_enemies": ("consumptions", ("freeze",)),
+    "freeze_consumptions_+_vs_unique_enemies": ("consumptions", ("freeze",)),
+    "base_consume_enemy_freeze_on_hit": ("consume", ("freeze",)),
+    "base_consume_enemy_shock_on_hit": ("consume", ("shock",)),
+    "active_skill_consume_enemy_freeze_to_gain_damage_+%_final": ("consume_more", "freeze"),
+    "support_active_skill_consume_enemy_freeze_to_gain_damage_+%_final": ("consume_more", "freeze"),
+    "consume_enemy_shock_to_gain_damage_+%_final_per_5%_increased_damage_taken_from_shock": ("consume_more", "shock"),
+    "lightning_conduit_damage_+%_final_per_5%_increased_damage_taken_from_shock": ("consume_more", "shock"),
     "all_damage_can_shock": ("can", ("shock", "all")),
     "fire_damage_can_shock": ("can", ("shock", "fire")),
     "cold_damage_can_shock": ("can", ("shock", "cold")),
@@ -176,7 +199,10 @@ SCOPE = {
     "quarterstaff_hit_damage_freeze_multiplier_+%": "quarterstaff",
     "fragment_skill_hit_damage_freeze_multiplier_+%": "fragment",
     "ailment_chance_+%_vs_rare_or_unique_enemy": "rare_or_unique",
+    "freeze_consumptions_+_vs_rare_enemies": "rare",
+    "freeze_consumptions_+_vs_unique_enemies": "unique",
 }
+SHOCK_MAXIMUM_FLAGS = {"shock_maximum_magnitude_is_60%": 10, "unique_voltaxic_rift_shock_maximum_magnitude_override": 40}  # executable, 0x27cba80
 LOCAL = frozenset({"local_all_damage_can_electrocute", "local_hits_with_this_weapon_shock_as_though_damage_+%_final"})
 CONDITION = {
     "elemental_ailment_chance_+%_if_youve_shapeshifted_to_animal_recently": "shapeshifted_to_animal_recently",
@@ -184,20 +210,30 @@ CONDITION = {
     "ailment_duration_+%_vs_beasts": "enemy_beast",
     "hit_damage_freeze_multiplier_+%_with_empowered_attacks": "empowered",
 }
-# Read for a part of what they do, or for one kind of skill: {stat id: what is missing}. The stats of the build that Ignite, Bleeding and Poison
+# Read for a part of what they do, or for some skills only: {stat id: what is missing}. The stats of the build that Ignite, Bleeding and Poison
 # share are not here: `combat.dot_rules` reads that side, and its claims need this model's too (`ALSO_ELEMENTAL`).
 _SLOWS = "read for Chill; the other Slows are not modelled"
 _IGNITE = "read for Shock, Chill and Freeze on the player; the Ignite side is not read here"
 _KINDS = {"projectile": "projectiles", "spell": "spells", "fragment": "fragment skills", "quarterstaff": "quarterstaff attacks",
           "one_handed_attack": "one-handed attacks"}
+_CONSUMES = "read for the damage of a consuming hit and the time the Freeze or Shock lasts; what else a skill gains by consuming is not read"
 PARTIAL = {
     **{s: f"read only for: {_KINDS[k]}" for s, k in SCOPE.items() if k in _KINDS},
+    **{s: _CONSUMES for s, (role, _) in VOCAB.items() if role in ("consume", "consumptions")},
+    "has_freeze_cull": "read for the skill's own Freeze buildup; a skill that builds none cannot use another skill's",
+    "active_skill_consume_enemy_freeze_to_gain_damage_+%_final": "read for a Freeze of the skill or a declared one, but the hit model refuses the stat "
+                                                                 "set that holds it (Glacial Cascade's second)",
+    "active_skill_can_overload": "read for the skill's own Electrocute buildup; a skill that builds none cannot use another skill's",
+    "crowd_control_effects_are_triggered_at_%_poise_threshold_instead": "read for Freeze and Electrocute; not for Heavy Stun and Pin",
     "base_debuff_slow_magnitude_+%": _SLOWS, "base_slow_potency_+%": _SLOWS, "slows_have_no_potency_on_you": _SLOWS,
     **{s: _IGNITE for s in ("ailment_threshold_+%", "ailment_threshold_+", "add_%_maximum_energy_shield_to_ailment_threshold",
                             "avoid_all_elemental_status_%", "self_elemental_status_duration_-%", "base_all_ailment_duration_on_self_+%")},
     "stun_and_ailment_threshold_+": "read for Shock, Chill and Freeze; the Stun and Ignite sides are not read here",
     "hit_damage_immobilisation_multiplier_+%": "read for Freeze and Electrocute; Heavy Stun and Pin are in the stun model",
 }
+# Read whole once the scenario declares the Freeze or Shock another skill of the player supplies (or the skill applies it itself).
+DECLARED = {s: "the Freeze or Shock the hits consume is the skill's own or a declared one of another skill (supplied)"
+            for s, (role, _) in VOCAB.items() if role == "consume_more" and s not in PARTIAL}
 # The player side: what the enemy's hits do to the player. Roles: threshold_inc, threshold_add, threshold_es (percent of maximum Energy
 # Shield added), chance (added to the chance per hit), avoid, immune, duration_less, duration_inc, effect_inc, potency (Slowing
 # Potency), no_potency, reversed (the Chill speeds the player up).
@@ -241,9 +277,6 @@ SELF_VOCAB = {
 }
 # Stats the client names whose value or rule it does not state in a readable form. Read, reported as not modelled with the reason.
 UNMODELLED = {
-    "can_apply_additional_shock": "a second Shock: the client names the buff `additional_shock`, its value is in no readable table",
-    "can_apply_additional_chill": "a second Chill: the buff `additional_chill` has its own slow stat, its value is in no readable table",
-    "shock_maximum_magnitude_+": "no base maximum of Shock magnitude is stated by the client",
     "freeze_buildup_+%_if_chilled": "only the buff `winterblast_freeze_buildup` grants it, without a value in a readable table; the "
                                     "executable adds it to the target's freeze threshold, so its sign is not settled either",
 }

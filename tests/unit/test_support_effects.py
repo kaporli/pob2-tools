@@ -264,6 +264,13 @@ def test_a_poison_support_adds_ailment_damage(make):
     assert b.dps == b.hit_dps * b.damage_taken_multiplier * (1 - b.player_stunned) + b.ailment_dps
 
 
+def test_the_hits_that_consume_a_freeze_deal_their_bonus_in_the_supported_score(make):
+    eat = ("item:x", "active_skill_consume_enemy_freeze_to_gain_damage_+%_final", 200)
+    sc, scn = make(), Scenario(enemy_level=50, elemental=em.Scenario(enemy_level=50, supplied=(("freeze", F(1, 10)),)))
+    plain, out = score(sc, scn=scn), score(sc, scn=scn, extra_stats=(eat,))
+    assert out.hit_dps == plain.hit_dps * F(11, 10) and out.dps == plain.dps * F(11, 10)
+
+
 def test_a_stunned_enemy_hits_less_often_in_the_survival(make):
     stat = "support_overpower_hit_damage_stun_multiplier_+%_final"
     sc = make(A=support((stat, 400)))

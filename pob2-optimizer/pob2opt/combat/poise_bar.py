@@ -9,6 +9,8 @@ Client rules (executable, build 27491293; RVAs in docs/specs/elemental-ailments.
   They add up, and each runs out on its own timer, which starts at the trigger (it runs while the state is held);
 * a bar does not build while its own state is held: Freeze while the target is frozen, Electrocute while it is electrocuted. Freeze is
   evaluated before Electrocute;
+* a hit adds whole points: they are rounded after the division, so a bar of few points moves in steps;
+* a hit that triggers "Primed" enemies applies the state at 40, 50, 60 or 70 percent of the bar (`Bar.full`), checked after its own points;
 * a bar that got no buildup for `poise_decay_delay_ms` loses `poise_decay_%_per_second` of its maximum a second.
 
 Engine choices: the bars are followed hit by hit, with whole hits: a hit lands or not, crits or not, freezes outright or not. The time
@@ -43,7 +45,8 @@ class Bar:
     """One bar. hits: ((chance per event, percent of the bar it builds without modifiers, chance that it applies the state outright), ...) for
     each kind of event that can happen; what is left of the chance builds nothing. Bars that run together list the same kinds in the same
     order. held: seconds the state lasts; modifier: percent stored at the trigger, for modifier_s seconds; immune: seconds after the state
-    in which the bar does not build; decay: percent of the bar lost a second after `delay` seconds without buildup."""
+    in which the bar does not build; decay: percent of the bar lost a second after `delay` seconds without buildup; full: percent of the
+    bar at which a hit applies the state; points: the bar's maximum in points, 0 for no rounding."""
 
     name: str
     held: Fraction
@@ -53,6 +56,8 @@ class Bar:
     immune: Fraction = _ZERO
     decay: Fraction = _ZERO
     delay: Fraction = _ZERO
+    full: Fraction = Fraction(100)
+    points: int = 0
 
     def average(self, interval):
         """(share of events that build, their average percent, their chance to apply the state, percent lost between two of them)."""
@@ -68,7 +73,7 @@ class Bar:
         land, gain, chance, lost = self.average(interval)
         if not land:
             return None
-        hits = 1 if gain >= 100 else 1 - (gain - 100) // (gain - lost) if gain > lost else None
+        hits = 1 if gain >= self.full else 1 - (gain - self.full) // (gain - lost) if gain > lost else None
         if chance:   # the expected hit of the first success, or the hit that fills the bar when none came before it
             miss = _ZERO if hits is None else Fraction(str(round(float(1 - chance) ** hits, 12)))
             hits = (1 - miss) / chance
@@ -94,7 +99,8 @@ def _follow(bars, interval):
             upto += float(weight)
             rows.append((upto, float(gain), float(chance)))
         kinds.append(rows)
-    rule = [(float(b.held + b.immune), float(b.modifier), float(b.modifier_s), float(b.decay), float(b.delay)) for b in bars]
+    rule = [(float(b.held + b.immune), float(b.modifier), float(b.modifier_s), float(b.decay), float(b.delay), float(b.full) - 1e-9, b.points)
+            for b in bars]
     count = range(len(bars))
     value, opens, last = [0.0] * len(bars), [0.0] * len(bars), [0.0] * len(bars)
     pool, log, t, phase = [], [], interval, 0
@@ -110,15 +116,18 @@ def _follow(bars, interval):
                 continue
             if not gain and not chance:
                 continue
-            held, modifier, modifier_s, decay, delay = rule[i]
+            held, modifier, modifier_s, decay, delay, full, points = rule[i]
             factor = 1.0
             for end, more in pool:
                 if end > t:
                     factor += more / 100
             idle = t - last[i] - delay
             had = max(value[i] - decay * idle, 0.0) if idle > 0 else value[i]
-            value[i], last[i] = had + gain / factor, t
-            if value[i] >= 100 - 1e-9 or (chance and _OUTRIGHT[(hit + i * 1361) % _DRAWS] < chance):
+            gain /= factor
+            if points:
+                gain = int(gain * points / 100 + 0.5) * 100 / points
+            value[i], last[i] = had + gain, t
+            if value[i] >= full or (chance and _OUTRIGHT[(hit + i * 1361) % _DRAWS] < chance):
                 value[i], opens[i], triggered = 0.0, t + held, True
                 pool = [p for p in pool if p[0] > t] + [(t + modifier_s, modifier)]
                 log.append((i, t))
