@@ -11,21 +11,21 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | non_scoring | server_side | Units |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 42.80% | 12354 | 882 | 4162 | 196 | 23 | 46 | 2 | 10760 | 381 | 61 | 28867 |
-| skills | 14.15% | 1073 | 141 | 704 | 7 | 0 | 0 | 0 | 5538 | 118 | 4 | 7585 |
+| overall (pooled) | 42.82% | 12360 | 887 | 4179 | 181 | 23 | 46 | 2 | 10747 | 381 | 61 | 28867 |
+| skills | 14.20% | 1077 | 146 | 706 | 7 | 0 | 0 | 0 | 5527 | 118 | 4 | 7585 |
 | supports | 24.61% | 381 | 30 | 205 | 1 | 23 | 46 | 2 | 854 | 6 | 0 | 1548 |
-| mods | 54.26% | 7172 | 129 | 2097 | 111 | 0 | 0 | 0 | 3395 | 256 | 57 | 13217 |
-| passives | 57.20% | 3728 | 582 | 1156 | 77 | 0 | 0 | 0 | 973 | 1 | 0 | 6517 |
-| balanced (mean of the four) | 37.56% | | | | | | | | | | | |
-| mechanic families (mean) | 40.72% | | | | | | | | | | | |
+| mods | 54.28% | 7174 | 129 | 2109 | 99 | 0 | 0 | 0 | 3393 | 256 | 57 | 13217 |
+| passives | 57.20% | 3728 | 582 | 1159 | 74 | 0 | 0 | 0 | 973 | 1 | 0 | 6517 |
+| balanced (mean of the four) | 37.57% | | | | | | | | | | | |
+| mechanic families (mean) | 40.73% | | | | | | | | | | | |
 
-Discovered (modeled, non_scoring or server_side): 44.33%, 12796 of 28867 units. skills 15.75%, supports 25.00%, mods 56.63%, passives 57.22%.
+Discovered (modeled, non_scoring or server_side): 44.35%, 12802 of 28867 units. skills 15.81%, supports 25.00%, mods 56.65%, passives 57.22%.
 
 ## Entities
 
 | Category | Modeled | Partial | Missing | Total |
 |---|---|---|---|---|
-| skills | 3 | 402 | 314 | 719 |
+| skills | 3 | 408 | 308 | 719 |
 | supports | 122 | 256 | 407 | 785 |
 
 ## Groups
@@ -42,7 +42,7 @@ Discovered (modeled, non_scoring or server_side): 44.33%, 12796 of 28867 units. 
 | skills | gem hit | 22.45% | 3082 |
 | skills | gem trigger | 36.00% | 50 |
 | skills | gem triggered | 0.00% | 7 |
-| skills | item delivery | 2.69% | 335 |
+| skills | item delivery | 3.88% | 335 |
 | skills | item effect | 3.07% | 326 |
 | skills | item hit | 22.03% | 581 |
 | skills | item trigger | 21.74% | 23 |
@@ -73,7 +73,7 @@ Discovered (modeled, non_scoring or server_side): 44.33%, 12796 of 28867 units. 
 | mods | jewel implicit | 0.00% | 1 |
 | mods | jewel prefix | 60.00% | 180 |
 | mods | jewel suffix | 56.19% | 226 |
-| mods | jewel unique | 35.69% | 622 |
+| mods | jewel unique | 36.01% | 622 |
 | mods | reforged prefix | 0.00% | 21 |
 | mods | reforged suffix | 0.00% | 21 |
 | mods | rune bonded | 62.81% | 441 |
@@ -91,7 +91,7 @@ Discovered (modeled, non_scoring or server_side): 44.33%, 12796 of 28867 units. 
 | Family | Coverage | Modeled | Units | Discovered |
 |---|---|---|---|---|
 | damage scaling and elemental rules | 86.64% | 2199 | 2538 | 86.64% |
-| minions and companions | 3.20% | 60 | 1873 | 3.47% |
+| minions and companions | 3.52% | 66 | 1873 | 3.79% |
 | life, mana and energy shield pools | 75.58% | 1207 | 1597 | 75.58% |
 | auras, buffs and reservation | 16.72% | 255 | 1525 | 16.98% |
 | light, visuals and other utility | 0.95% | 12 | 1266 | 20.06% |
@@ -130,7 +130,7 @@ Discovered (modeled, non_scoring or server_side): 44.33%, 12796 of 28867 units. 
 
 | Rank | Work package | Stats | Units | Skills / supports / mods / passives | Most common reason |
 |---|---|---|---|---|---|
-| 1 | minions and companions | 638 | 1808 | 618 / 129 / 649 / 412 | minions and companions: the minion model does not read this stat |
+| 1 | minions and companions | 639 | 1802 | 614 / 129 / 647 / 412 | minions and companions: the minion model does not read this stat |
 | 2 | auras, buffs and reservation | 552 | 1266 | 913 / 31 / 192 / 130 | auras, buffs and reservation: the engine has no effect model |
 | 3 | triggers and meta skills | 439 | 983 | 725 / 213 / 23 / 22 | triggers and meta skills: the engine has no delivery model |
 | 4 | charges and resource economy | 358 | 687 | 161 / 95 / 263 / 168 | no engine reader for this skill stat |
