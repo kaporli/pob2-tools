@@ -580,7 +580,7 @@ def test_refusals_state_what_is_missing():
 def test_a_stat_counts_as_modeled_only_when_the_build_alone_settles_it():
     c = dr.claims()
     assert c["base_poison_effect_+%"][0] == c["poison_duration_+%_with_over_150_intelligence"][0] == "modeled"
-    assert c["bleed_on_hit_with_attacks_%"][0] == c["local_poison_on_hit_%"][0] == "modeled"  # every attack, with either hand
+    assert c["bleed_on_hit_with_attacks_%"][0] == c["local_poison_on_hit_%"][0] == "partial"  # some attacks are refused
     assert c["poison_duration_+%_per_power_charge"][0] == c["base_poison_effect_+%_while_poisoned"][0] == "modeled_declared"
     assert all(status in ("modeled", "modeled_declared", "partial") and (status == "modeled" or why) for status, _, why in c.values())
 
@@ -608,7 +608,7 @@ def test_a_stat_of_all_ailments_is_partial_until_the_elemental_model_reads_it_to
 
 
 # Stats read in full for the damaging ailments, `partial` or not for the elemental ones.
-READ = sorted(s for s in cat.VOCAB if s in dr.claims() and dr.status_of(cat.VOCAB[s])[0] != "partial")
+READ = sorted(s for s in cat.VOCAB if s in dr.claims())
 
 
 @pytest.mark.parametrize("stat", READ)

@@ -563,7 +563,9 @@ COMPANION = "the caller lists the skill and part whose damage over time holds (S
 
 def status_of(rule):
     """(coverage status, reason) of a rule: `modeled` when the build alone settles it, `modeled_declared` when the caller declares its
-    condition, count or enemy. A stat for one kind of skill or for the hits of its weapon is read for every skill and hand the hit model scores."""
+    condition, count or enemy, `partial` when it is read for one kind of skill only."""
+    if rule.scope:
+        return "partial", ("read for hits with the weapon that carries it" if rule.scope == "weapon" else f"read only for: {rule.scope}")
     if rule.when:
         return "modeled_declared", f"the caller declares: {rule.when}"
     if rule.per and rule.per[0] in DECLARED_COUNTS:
@@ -622,9 +624,7 @@ def skill_claims(types, hit, first):
     for stat, rule in cat.VOCAB.items() if hit else ():
         if rule.scope in ROW_SCOPES:
             continue
-        status, why = status_of(rule)
-        if rule.scope and not own.scope(rule.scope, ""):
-            status, why = "partial", f"the skill's own types do not say that it holds: {rule.scope}"
+        status, why = status_of(replace(rule, scope="") if rule.scope and own.scope(rule.scope, "") else rule)
         out[stat] = _both(stat, (status, READER, why), elemental) if stat in first else ("partial", READER, "read only when the build scores the later part that holds it")
     return out
 
