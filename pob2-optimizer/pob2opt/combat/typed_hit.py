@@ -45,6 +45,7 @@ class Breakdown:
     conditions: tuple = ()
     enabled: tuple = ()  # values are already times the count
     counts: tuple = ()  # (counted wording, count) of the enabled counted rows
+    accuracy: int | None = None  # the accuracy of an attack of a character after its modifiers and the distance factor
 
 
 @dataclass(frozen=True)
@@ -53,6 +54,17 @@ class CritInput:
     hit_pct: int
     base_crit_pct: Fraction
     multiplier: Fraction
+    # #388 (`client_hits`): the part of base_crit_pct that is double critical (the critical bonus counts twice), and the chance in percent
+    # to deal double damage.
+    double_crit_pct: Fraction = Fraction(0)
+    double_damage_pct: Fraction = Fraction(0)
+
+    @property
+    def average_multiplier(self):
+        """The multiplier of a critical hit on average: `multiplier` unless some are double critical."""
+        if not self.double_crit_pct or not self.base_crit_pct:
+            return self.multiplier
+        return self.multiplier + (self.multiplier - 1) * self.double_crit_pct / self.base_crit_pct
 
 
 def expected(before, enemy, crit, rules):
@@ -65,9 +77,30 @@ def expected(before, enemy, crit, rules):
     c = crit.base_crit_pct / 100 * h
     plain = mitigate(before, for_hit(enemy, False), rules)
     heavy = mitigate({k: v * crit.multiplier for k, v in before.items()}, for_hit(enemy, True), rules)
+    if crit.double_crit_pct or crit.double_damage_pct:
+        return _outcomes(before, enemy, crit, rules, h, c)
     weight = 1 - c + c * crit.multiplier
     return ({k: h * weight * v for k, v in before.items()},
             {k: h * ((1 - c) * plain[k] + c * heavy[k]) for k in before}, c * 100)
+
+
+def _outcomes(before, enemy, crit, rules, h, c):
+    """`expected` with double critical hits and double damage: every outcome is mitigated on its own (armour depends on the hit's size)."""
+    twice = crit.double_crit_pct / 100 * h
+    kinds = ((1 - c, Fraction(1), False), (c - twice, crit.multiplier, True), (twice, 2 * crit.multiplier - 1, True))
+    double = crit.double_damage_pct / 100
+    raw, after = {k: Fraction(0) for k in before}, {k: Fraction(0) for k in before}
+    for chance, factor, critical in kinds:
+        for share, size in ((1 - double, 1), (double, 2)):
+            weight = chance * share
+            if not weight:
+                continue
+            hit = {k: v * factor * size for k, v in before.items()}
+            left = mitigate(hit, for_hit(enemy, critical), rules)
+            for k in before:
+                raw[k] += h * weight * hit[k]
+                after[k] += h * weight * left[k]
+    return raw, after, c * 100
 
 
 def resolve_hit(req, ranges, tags, supports, meta, implicit_rows, crit=None, *, increased=(), more=(),
@@ -84,7 +117,7 @@ def resolve_hit(req, ranges, tags, supports, meta, implicit_rows, crit=None, *, 
         if entry.get("cannot_crit"):
             trace.append((eid, level, "global_cannot_crit", "FLAG", 1))
             if crit is not None:
-                crit = replace(crit, base_crit_pct=Fraction(0))
+                crit = replace(crit, base_crit_pct=Fraction(0), double_crit_pct=Fraction(0))
     trace = tuple(trace)
     before = {name: (lo + hi) / 20000 for name, (lo, hi) in scaled.items()}
     for name, rolls in (lucky or {}).items():  # #391, opt-in: the mean of the best of n even rolls is n / (n + 1) of the way up
@@ -119,5 +152,5 @@ def resolve_hit(req, ranges, tags, supports, meta, implicit_rows, crit=None, *, 
     return Breakdown(tuple((k, lo / 10000, hi / 10000) for k, (lo, hi) in sorted(scaled.items())),
                      tuple(sorted(before.items())), tuple(sorted(after.items())), trace,
                      meta["offset_ms"], tuple(implicit_rows), tuple(plan),
-                     *((crit.hit_pct, crit.base_crit_pct, effective, crit.multiplier) if crit else ()),
+                     *((crit.hit_pct, crit.base_crit_pct, effective, crit.average_multiplier) if crit else ()),
                      **(character or {}))

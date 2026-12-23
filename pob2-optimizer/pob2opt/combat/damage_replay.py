@@ -15,7 +15,8 @@ from .mitigation import Enemy
 from .typed_hit import Breakdown, CritInput, FollowUp, resolve_hit
 from ..catalog import item_quality as item_quality_catalog
 from ..catalog import damage_conversion as conversion_vocab
-from . import ascendancy as ascendancy_module, buffs as buffs_module, client_rules, conversion, damage_matrix, modifiers, open_skills as open_module, round3 as round3_module
+from . import ascendancy as ascendancy_module, buffs as buffs_module, client_hits, client_rules, conversion, damage_matrix, modifiers, open_skills as open_module
+from . import round3 as round3_module
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TimedReplay, TimedRequest, TimedReport
 
@@ -58,8 +59,8 @@ class HitRequest:
     ascendancy: str | None = None
     # #298, opt-in: a combat.charges.ChargeMethod for a skill that consumes charges (needs `enable_charges`). Default None refuses it.
     charges: object = None
-    # Catalog v4: the distance to the target in metres (int or Fraction, whole tenths). A support whose damage scales with distance
-    # (Close Combat) applies only when it is declared. Default None keeps every earlier result.
+    # The distance to the target in metres (int or Fraction, whole tenths). Declared, an attack beyond 2 metres loses accuracy (#388, opt-in `hit_rules`), and
+    # with catalog v4 a support whose damage scales with distance (Close Combat) applies. Default None keeps every earlier result.
     distance: object = None
     # #329 (opt-in): extra damage rows, ((percent, None), ...) for every damage type, joining the build's own increased and more
     # pools (a meta gem's hidden support gives the spells it triggers increased and more damage). Default () changes nothing.
@@ -265,6 +266,9 @@ class DamageReplay:
         self.open_weapon_classes = frozenset()
         self.deployed_skills = frozenset()  # #333, opt-in: the skills these two apply to
         self.no_damage = None  # #391: the stat sets that deal no damage (catalog.no_damage), set by `from_client`; None checks nothing
+        # #388, opt-in (`combat.client_hits`, `combat.client_pools`): critical hits rolled twice, double damage, accuracy at a distance and,
+        # in the defences, damage that bypasses Energy Shield. False leaves those stats unread.
+        self.hit_rules = False
         self.open_requirements = frozenset()  # #333, opt-in: weapon requirement names beyond `_SIMPLE` (Trap, Crossbow, Any Martial Weapon)
         if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1",
                                                                 "catalog.typed_damage/2", "catalog.typed_damage/3", "catalog.typed_damage/4")
@@ -515,6 +519,15 @@ class DamageReplay:
         taken, _ = class_catalog.reward_rows(self._class, req.rewards)
         return [r for r in taken if r["name"] in class_catalog.ATTRIBUTES]
 
+    @staticmethod
+    def _accuracy(req, mods, base):
+        """The accuracy an attack is rolled with: `req.accuracy` when given, else `base` (class and attributes), with the modifiers and the
+        distance factor. mods None: the bare number."""
+        if mods is None:
+            return req.accuracy if req.accuracy is not None else base
+        final = mods.accuracy_exact(base) if req.accuracy is None else mods.accuracy(req.accuracy)
+        return final if mods.accuracy_far == 1 else max(int(final * mods.accuracy_far + Fraction(1, 2)), 0)
+
     def _crit_input(self, req, attack, weapon, mods=None, weapon_crit=None, rows=(), inherent=frozenset()):
         """Hit and base crit chance for one request. Attacks need an accuracy, spells always hit.
 
@@ -523,14 +536,11 @@ class DamageReplay:
         """
         evasion = req.enemy.evasion
         if attack and not req.always_hit:
-            if req.accuracy is not None:
-                final = req.accuracy if mods is None else mods.accuracy(req.accuracy)
-            elif req.character is not None:
-                final = mods.accuracy_exact(class_catalog.accuracy(
-                    self._class, *req.character, list(rows) + self._reward_attributes(req), inherent))
-            else:
+            if req.accuracy is None and req.character is None:
                 raise ValueError("accuracy required")
-            hit = hit_chance(final, evasion)
+            base = None if req.accuracy is not None else class_catalog.accuracy(
+                self._class, *req.character, list(rows) + self._reward_attributes(req), inherent)
+            hit = hit_chance(self._accuracy(req, mods, base), evasion)
         else:
             hit = 100
         row = self._crits[req.skill, req.level, req.part]
@@ -547,10 +557,15 @@ class DamageReplay:
         if mods is None:
             return CritInput(hit, Fraction(min(raw, 10000), 100), Fraction(100 + self._rules.player_crit_bonus, 100))
         base = weapon_crit if attack and own is None and weapon_crit is not None else Fraction(raw, 100)
-        chance, multiplier = mods.crit_chance(base + req.crit_add), mods.multiplier(self._rules.player_crit_bonus)
-        if req.crit_reroll_less:
+        chance, multiplier, double = mods.crit_chance(base + req.crit_add), mods.multiplier(self._rules.player_crit_bonus), Fraction(0)
+        if mods.crit_twice:
+            chance, double = client_hits.twice(chance)
+        if req.crit_reroll_less and mods.crit_reroll:
+            # A failed attempt is one whose rolls (both, with two) are no critical hit: the share of double critical hits stays (#388).
+            share = double / chance if chance else Fraction(0)
             chance, multiplier = ascendancy_module.inevitable(chance, multiplier, req.crit_reroll_less)
-        return CritInput(hit, chance, multiplier)
+            double = chance * share
+        return CritInput(hit, chance, multiplier, double, Fraction(mods.double_damage_pct))
 
     def base_crit_raw(self, skill, level, part=1):
         """The base critical chance of a stat set in hundredths of a percent, None when it has none of its own (a weapon attack)."""
@@ -860,11 +875,11 @@ class DamageReplay:
             weapon_us = 0
         details = before = None
         support_rows = []
+        dm = None if req.distance is None or not (self._v3 or self.hit_rules) else Fraction(req.distance) * 10
+        if dm is not None and (isinstance(req.distance, bool) or req.distance < 0 or dm.denominator != 1):
+            raise ValueError("distance must be a nonnegative number of metres in tenths")
         cost_pct = req.cost_pct
         if self._v3:
-            dm = None if req.distance is None else Fraction(req.distance) * 10
-            if dm is not None and (isinstance(req.distance, bool) or req.distance < 0 or dm.denominator != 1):
-                raise ValueError("distance must be a nonnegative number of metres in tenths")
             for key in req.supports:
                 entry = self._supports.get(key)
                 if entry is not None and is_v3(entry):
@@ -897,9 +912,9 @@ class DamageReplay:
             if req.base_damage:
                 raw = _base_damage(req.base_damage)
             else:
-                bases = self.open_skills
-                raw = spell if not attack else weapon_ranges(weapon, self._mods, req.neutral_weapon_stats) if bases is None else (
-                    weapon_ranges(weapon, self._mods, req.neutral_weapon_stats | bases.neutral, bases.display))
+                bases, neutral = self.open_skills, req.neutral_weapon_stats | (client_hits.IMPLICIT if self.hit_rules else frozenset())
+                raw = spell if not attack else weapon_ranges(weapon, self._mods, neutral) if bases is None else (
+                    weapon_ranges(weapon, self._mods, neutral | bases.neutral, bases.display))
             mods = character = weapon_crit = lucky = None
             if self._v4:
                 local = block is not None and attack
@@ -912,11 +927,21 @@ class DamageReplay:
                 if attack and not req.base_damage and req.character is not None:
                     inherent, more_rows = client_rules.inherent(char, client_rules.ACCURACY_STATS)
                     client_rows += more_rows
+                hit_fields = {}
+                if self.hit_rules:
+                    hand = (block["slot"] if local else "Weapon 1") if attack and not req.base_damage else None
+                    strength = (None if req.character is None or not client_hits.reads_strength(char) else class_catalog.attributes(
+                        self._class, req.character[0], list(char.rows) + self._reward_attributes(req))["Str"])
+                    hit_fields, more_rows = client_hits.read(char, hand, self.weapon_implicit_stats(weapon_id) if hand else (), strength,
+                                                             req.conditions, None if dm is None else int(dm), bool(req.crit_reroll_less))
+                    client_rows += more_rows
                 mods = modifiers.bucket(char.rows + support_rows, scope if scope is not None else self._tags[req.skill], attack,
                                         modifiers.local_accuracy_row(block) if local else (),
                                         tuple(char.local), self.weapon_flags(weapon, attack), req.conditions, req.counts,
                                         ks, self._v4_supports or effects is not None, effects is not None)
                 mods.crit_bonus = crit_bonus
+                for name, value in hit_fields.items():
+                    setattr(mods, name, value)
                 mods.applied += client_rows
                 if r3 is not None:
                     mods.applied += r3.applied
@@ -1001,6 +1026,8 @@ class DamageReplay:
                                      ("accuracy", class_catalog.accuracy(
                                          self._class, *req.character, list(char.rows) + self._reward_attributes(req), inherent)),
                                      ("incomplete", class_catalog.incomplete(char.refused, char.partial)))
+                if attack:
+                    character["accuracy"] = self._accuracy(req, mods, dict(character["base"])["accuracy"])
             details = resolve_hit(req, ranges, self._tags[req.skill], self._supports, meta,
                                   weapon["implicit_rows"] if attack and not req.base_damage else (), crit,
                                   increased=(tuple(mods.inc) if mods else ()) + tuple(req.extra_increased),

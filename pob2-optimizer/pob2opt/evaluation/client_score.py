@@ -21,7 +21,7 @@ from ..catalog.passives import DEFENCE_NAMES
 from ..catalog import dot_rules as dot_rules_catalog
 from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, elemental_taken as elemental_taken_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers, open_skills as open_skills_module, paid_pools, window as window_module
 from . import sustain_score
-from ..combat import ascendancy as ascendancy_module, client_rules, dot_damage
+from ..combat import ascendancy as ascendancy_module, client_hits, client_rules, dot_damage
 from ..combat import damage_matrix, equipment_counts, flasks as flask_module, item_requirements
 from ..combat import stun as stun_module, unique_jewels as unique_jewels_module
 from ..combat.damage_replay import DamageReplay, HitRequest
@@ -73,7 +73,7 @@ class Build:
     charges: object = None  # #298, opt-in: a combat.charges.ChargeMethod for a skill that consumes charges (needs the charges snapshot)
     extra_increased: tuple = ()  # #329 (opt-in): ((percent, None), ...) extra increased damage of every type, in the build's own pool
     extra_more: tuple = ()  # #329 (opt-in): ((percent, None), ...) extra more damage multipliers
-    distance: object = None  # support catalog v4: metres to the target, for supports whose damage scales with distance
+    distance: object = None  # metres to the target: accuracy at a distance (#388) and, support catalog v4, damage that scales with distance
     buffs: tuple = ()  # #320, opt-in: `combat.buffs.BuffSkill` values (buff and persistent skills the build keeps up); needs the buffs snapshot
     flasks: tuple = ()  # #332, opt-in: worn `combat.flasks.Item`s (flasks and charms); needs `ClientScorer(flasks=)`, the rule id gains `+flasks`
     flask_scenario: object = None  # #332: a `combat.flasks.Scenario` (kills per second, rarity mix, charm trigger events); default Scenario()
@@ -451,6 +451,7 @@ def coverage_of(hit_lists, defence_lists, reward_ignored, defence_read=False):
     all_refused = sorted({tuple(r) for r in list(refused) + list(d_refused)})
     all_partial = sorted({(s, tuple(st)) for s, st in list(partial) + list(d_partial)})
     all_refused, all_partial = client_rules.settle(applied, all_refused, all_partial)  # #388: read by the other consumer
+    all_refused, all_partial = client_hits.settle(applied, all_refused, all_partial)
     unread = _unread(all_refused, all_partial)
     if defence_read:
         unread = {(src, st) for src, st in unread if not (
@@ -498,6 +499,7 @@ class ClientScorer:
                      + ("+flasks" if flasks is not None else "")
                      + ("+leech" if leech is not None else "")
                      + ("+sustain" if sustain is not None else "")
+                     + ("+hit-rules" if getattr(replay, "hit_rules", False) else "")
                      + ("+conversion" if getattr(replay, "conversion", None) is not None else "")
                      + {"": "", "on-tree": "+tree", "connected": "+tree-connected"}[tree])
         # #303 (opt-in): "on-tree" refuses a build that allocates a node off the passive tree; "connected" also one not joined
@@ -2048,7 +2050,7 @@ class ClientScorer:
                             item_quality=self.replay.item_quality, defence_stats=defence, rules=self.rules,
                             extra_rows=(tuple(aura.defence_rows) if aura is not None else ()) + tuple(build.extra_defence_rows)
                             + (() if rules is None else tuple(rules.defence_rows)),
-                            asc=rules)
+                            asc=rules, hit_rules=getattr(self.replay, "hit_rules", False))
         try:
             run = lambda r: self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [r], WINDOW_US)  # noqa: E731
             res = run(request) if asc is None else asc.run(request, run, totals, enemy)
@@ -2299,7 +2301,7 @@ def support_wording_hash(wording):
 
 
 def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", coverage="rows", support_wording=None, round3=False,
-                mana=False, passives="v2", tree="", links2=False, defence_stats=False, deployables=False):
+                mana=False, passives="v2", tree="", links2=False, defence_stats=False, deployables=False, hit_rules=False):
     """A ClientScorer from a Steam install and the reader tools, every snapshot pinned to a given SHA-256.
 
     hashes: {name: hash} for PIN_KEYS, and optionally "jewels" (catalog.jewels/1, #247), "keystones" (catalog.keystones/1,
@@ -2313,6 +2315,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     words, so a caller's lexicon conditions match them. The map is rebuilt from the client and must equal the hash; the score
     rule id gains `+support-wording` and the pins list the hash. round3: the round 3 rules (stat lexicon version 2, `combat.round3`); the
     score rule id gains `+round3`.
+    hit_rules (#388): critical hits rolled twice, double damage, the accuracy of an attack at a declared distance and damage that bypasses
+    Energy Shield are read (`combat.client_hits`, `combat.client_pools`); the rule gains "+hit-rules".
     defence_stats (#316, needs round3): damage taken, block, deflection, recoup and the other defence stat rows are read (stat lexicon
     version 4, `combat.defence_taken`); `hashes["constants"]` is then the hash of the client constants /3 snapshot; the rule id gains
     `+defence`; `survival["mitigation"]` reports the chances and the recoup rows.
@@ -2385,6 +2389,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
                           jewels=(jewel_snap, hashes["jewels"]) if jewel_snap is not None else None,
                           keystones=(keystone_snap, hashes["keystones"]) if keystone_snap is not None else None, round3=round3,
                           defence_stats=defence_stats, enemy_states=(states_snap, hashes["enemy_states"]) if states_snap is not None else None)
+    replay.hit_rules = bool(hit_rules)
     replay.no_damage = no_damage.load(no_damage.capture(install, tools), inputs[6]["sources"])
     if "damage_conversion" in hashes:  # #376, opt-in: two step conversion, gain as extra, penetration (`combat.damage_matrix`)
         from ..catalog import damage_conversion

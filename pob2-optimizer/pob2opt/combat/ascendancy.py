@@ -251,6 +251,14 @@ class PoolOrder:
             return pools
         share = self.bypass / 100
         eternal = self.eternal and shield > 0
+        own = dict(incoming._opt(pools, "bypass", ()))
+        if own:
+            # `client_pools.bypass` (#388) read the stats per damage type and `incoming.survival` applies them to each hit. Only with a Life
+            # that cannot change does the order apply them instead: the share of what Energy Shield would pay.
+            cost = {k: v * (incoming.CHAOS_ES_MULTIPLIER if k == "chaos" else 1) for k, v in dealt.items()}
+            share = sum(v * own.get(k, 0) for k, v in cost.items()) / sum(cost.values()) / 100 if eternal else 0
+            if eternal:
+                pools = replace(pools, bypass=())
         if share and shield > 0:
             if eternal:
                 shield = shield / (1 - share) if share < 1 else shield  # what bypasses finds a Life that cannot change
@@ -539,13 +547,8 @@ class Plan:
             own = self.scorer.replay.base_crit_raw(request.skill, request.level, request.part)
             return Fraction(self.total(SPELL_CRIT) - own, 100) if own else 0
         if self.has(EXCESS_CRIT) and "Attack" in tags:
-            accuracy = dict(b.base).get("accuracy")
-            evasion = request.enemy.evasion
-            if accuracy is None:
-                return 0
-            sums = {k: sum(v for _, name, kind, v in b.applied if name == "Accuracy" and kind == k) for k in ("BASE", "INC")}
-            final = math.floor((accuracy + sums["BASE"]) * (1 + sums["INC"] / 100))
-            if final <= 0:
+            final, evasion = b.accuracy, request.enemy.evasion  # what the replay rolled with: "more" and the distance included
+            if not final or final <= 0:
                 return 0
             chance = math.floor(Fraction(final) * 125 / (final + Fraction(3 * evasion, 10)) + Fraction(1, 2))
             got = Fraction(max(chance - 100, 0) * self.total(EXCESS_CRIT), 100)
@@ -682,7 +685,7 @@ class Plan:
         fields = {}
         if self.has(ETERNAL) and self.total(ETERNAL):
             fields["eternal"] = True
-        if self.has(BYPASS):
+        if self.has(BYPASS) and not getattr(self.scorer.replay, "hit_rules", False):  # else `client_pools` reads it into the pools
             fields["bypass"] = min(max(self.total(BYPASS), 0), 100)
         if d["Mana"] > 0 and "damage_from_mana_first" not in d.get("keystones", {}).get("flags", ()):
             if self.has(MANA_WHILE_HIGHER) and self.total(MANA_WHILE_HIGHER):

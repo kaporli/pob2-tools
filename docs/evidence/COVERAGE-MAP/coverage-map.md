@@ -11,15 +11,15 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | non_scoring | server_side | Units |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 43.53% | 12565 | 967 | 4142 | 179 | 23 | 46 | 2 | 10112 | 770 | 61 | 28867 |
+| overall (pooled) | 43.54% | 12568 | 973 | 4143 | 179 | 23 | 46 | 2 | 10102 | 770 | 61 | 28867 |
 | skills | 14.42% | 1094 | 173 | 754 | 7 | 0 | 0 | 0 | 5046 | 507 | 4 | 7585 |
 | supports | 25.13% | 389 | 36 | 191 | 1 | 23 | 46 | 2 | 854 | 6 | 0 | 1548 |
-| mods | 55.20% | 7296 | 147 | 2121 | 97 | 0 | 0 | 0 | 3243 | 256 | 57 | 13217 |
-| passives | 58.09% | 3786 | 611 | 1076 | 74 | 0 | 0 | 0 | 969 | 1 | 0 | 6517 |
-| balanced (mean of the four) | 38.21% | | | | | | | | | | | |
-| mechanic families (mean) | 41.47% | | | | | | | | | | | |
+| mods | 55.22% | 7299 | 151 | 2122 | 97 | 0 | 0 | 0 | 3235 | 256 | 57 | 13217 |
+| passives | 58.09% | 3786 | 613 | 1076 | 74 | 0 | 0 | 0 | 967 | 1 | 0 | 6517 |
+| balanced (mean of the four) | 38.22% | | | | | | | | | | | |
+| mechanic families (mean) | 41.49% | | | | | | | | | | | |
 
-Discovered (modeled, non_scoring or server_side): 46.41%, 13396 of 28867 units. skills 21.16%, supports 25.52%, mods 57.57%, passives 58.11%.
+Discovered (modeled, non_scoring or server_side): 46.42%, 13399 of 28867 units. skills 21.16%, supports 25.52%, mods 57.59%, passives 58.11%.
 
 ## Entities
 
@@ -65,10 +65,10 @@ Discovered (modeled, non_scoring or server_side): 46.41%, 13396 of 28867 units. 
 | mods | idol bonded | 51.22% | 82 |
 | mods | idol socketed | 31.03% | 87 |
 | mods | item corrupted | 68.97% | 116 |
-| mods | item implicit | 38.83% | 376 |
+| mods | item implicit | 39.10% | 376 |
 | mods | item prefix | 75.80% | 2041 |
 | mods | item suffix | 52.29% | 1287 |
-| mods | item unique | 51.42% | 6865 |
+| mods | item unique | 51.45% | 6865 |
 | mods | jewel corrupted | 63.64% | 11 |
 | mods | jewel implicit | 0.00% | 1 |
 | mods | jewel prefix | 62.78% | 180 |
@@ -114,10 +114,10 @@ Discovered (modeled, non_scoring or server_side): 46.41%, 13396 of 28867 units. 
 | movement and travel | 23.09% | 133 | 576 | 23.26% |
 | item properties | 56.04% | 311 | 555 | 56.04% |
 | map, atlas and league content | 32.45% | 159 | 490 | 60.00% |
-| block, parry and active defence | 62.55% | 289 | 462 | 62.55% |
+| block, parry and active defence | 62.99% | 291 | 462 | 62.99% |
 | critical strikes | 84.89% | 382 | 450 | 84.89% |
 | granted skills and slots | 3.67% | 16 | 436 | 3.67% |
-| attributes and requirements | 96.74% | 416 | 430 | 96.74% |
+| attributes and requirements | 96.98% | 417 | 430 | 96.98% |
 | damage over time | 43.67% | 162 | 371 | 44.20% |
 | ignite and burning | 67.30% | 249 | 370 | 67.30% |
 | other | 8.72% | 32 | 367 | 16.62% |
@@ -152,7 +152,7 @@ Discovered (modeled, non_scoring or server_side): 46.41%, 13396 of 28867 units. 
 | 20 | accuracy, hit chance and weapon rules | 119 | 315 | 112 / 7 / 154 / 42 | no engine reader for this skill stat |
 | 21 | damage scaling and elemental rules | 119 | 243 | 60 / 12 / 90 / 81 | no reason |
 | 22 | damage over time | 109 | 207 | 103 / 15 / 70 / 19 | damage over time: the engine has no effect model |
-| 23 | block, parry and active defence | 108 | 173 | 36 / 19 / 99 / 19 | score_block reads nodes, item mods and jewels; the stats of socketed augments only as declared rows |
+| 23 | block, parry and active defence | 107 | 171 | 36 / 19 / 97 / 19 | score_block reads nodes, item mods and jewels; the stats of socketed augments only as declared rows |
 | 24 | map, atlas and league content | 103 | 196 | 9 / 12 / 156 / 19 | open subject |
 | 25 | other | 98 | 306 | 165 / 26 / 71 / 44 | no engine reader for this skill stat |
 | 26 | ignite and burning | 92 | 121 | 28 / 13 / 70 / 10 | open subject |
@@ -164,4 +164,4 @@ Discovered (modeled, non_scoring or server_side): 46.41%, 13396 of 28867 units. 
 | 32 | movement and travel | 42 | 442 | 375 / 6 / 21 / 40 | every part scored for N of the N skills with these stats; changes the score only when the scenario declares a distance to cover during the fight and the skill can be used while moving |
 | 33 | critical strikes | 35 | 68 | 0 / 7 / 52 / 9 | open subject |
 | 34 | skill gem levels and support slots | 26 | 244 | 0 / 0 / 242 / 2 | scored for N of N gems |
-| 35 | attributes and requirements | 10 | 14 | 1 / 0 / 12 / 1 | item-local stat |
+| 35 | attributes and requirements | 9 | 13 | 1 / 0 / 11 / 1 | item-local stat |

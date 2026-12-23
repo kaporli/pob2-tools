@@ -41,8 +41,8 @@ were not re-checked here. What it gives:
 
 * Poise threshold: function 0x2643be0 takes the maximum Life as the base for players, minions and grandminions and the stat
   `virtual_base_poise_threshold` for everything else, times the rarity final (`poise_threshold_+%_final_from_rarity`); the monster base
-  is function 0x282b9b0. This matches `poise_threshold` (the level row of `DefaultMonsterStats`, times the variety percent, times the
-  rarity final). That `virtual_base_poise_threshold` is that table's row is not read from the executable: the reference rows agree.
+  is function 0x282b9b0. `poise_threshold` follows it: the level row of `DefaultMonsterStats` times the variety percent,
+  truncated, times the rarity final, rounded (#388). The flat `base_poise_threshold` has no source. That `virtual_base_poise_threshold` is that table's row is not read from the executable: the reference rows agree.
 * Player stun threshold: functions 0x27df4d0 and 0x27e0c50 (the flat parts), then `virtual_stun_threshold_+%_final` in function
   0x27e1490, which multiplies `(100 + a) / 100`, `(100 + b) / 100` and `(100 + 50 N) / 100`; N is
   `number_of_times_stunned_in_past_duration_from_ot` over the 4000 ms of `x_ms_for_number_of_times_stunned_in_past_duration_from_ot`

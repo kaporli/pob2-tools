@@ -182,6 +182,7 @@ def score_dot_taken(scorer, build, enemy, scenario=None):
     defences = replace(defences, life=life, energy_shield=shield)
     if getattr(defences, "order", None) is not None:
         defences = replace(defences, order=None)  # the hits-to-die search would count the order of the pools a second time
+    # `bypass` (#388) stays: it is about hits, and the search and the timeline both apply it. Damage over time reads its own stats.
     rec, known = _recovery(community.survival, shield)
 
     def alone(phases):

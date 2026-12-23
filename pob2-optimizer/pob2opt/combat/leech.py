@@ -432,7 +432,7 @@ def survives(pools, hit, rules, window_s, rates, recharge_per_s=0.0, recharge_de
             if mana is not None:
                 mana[0] = min(pools.mana, mana[0] + rates["mana"] * step)
         before = (life, es)
-        life, es, overkill = incoming._reduce(life, es, dict(taken), mana)
+        life, es, overkill = incoming._reduce(life, es, dict(taken), mana, incoming._opt(pools, "bypass", ()))
         if life <= 0 and fight.dies(win.death(t, dt, overkill, taken)):
             return {"survives": False, "died_at_s": fight.shown(t), "life_left": 0.0, "energy_shield_left": es}
         if life <= 0 or t >= window_s:

@@ -121,6 +121,9 @@ def test_block_chance_rounds_caps_and_follows_the_override():
     assert top == 60 and chances == {"strike": 30, "projectile": 30}
     big = dt.split([row("BlockChance", "BASE", 80), row("BlockProjectileChance", "BASE", 20)]).mitigation
     assert dt.block_chances(big, 50)[0] == {"strike": 50, "projectile": 50}
+    # one pool rounded once (client 0x263bb20): (15 + 5) x 1.1 = 22, not round(16.5) + 5.5
+    pool = dt.split([row("BlockChance", "BASE", 15), row("BlockProjectileChance", "BASE", 5), row("BlockChance", "INC", 10)]).mitigation
+    assert dt.block_chances(pool, 50)[0] == {"strike": 17, "projectile": 22}
     capped = dt.split([row("BlockChance", "BASE", 99), row("BlockChanceMax", "BASE", 90)]).mitigation
     assert dt.block_chances(capped, 50)[1] == 140  # no client clamp (#339): 50 + 90
     assert dt.block_chances(capped, 50, reference_cap=True)[1] == 90
