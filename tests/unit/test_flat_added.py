@@ -131,11 +131,11 @@ def test_the_map_keeps_other_rows_without_a_consumer_missing(monkeypatch):
         assert cm.classify_derived("x", {}, {}, None) == ("missing", "", f"no consumer for {name}")
 
 
-def test_a_unique_jewel_with_flat_damage_is_partial(monkeypatch):
+def test_flat_damage_on_a_unique_jewel_counts_like_on_an_item(monkeypatch):
     monkeypatch.setattr(C, "derive", lambda *a, **k: result("FireMin", ("Attack",)))
     from test_coverage_map import collection
     data, stat = collection(), "attack_minimum_added_fire_damage"
     data["mods"] = [{"id": k, "domain": d, "kind": "unique", "stats": [stat], "granted": False} for k, d in (("J", "jewel"), ("I", "item"))]
     data["stats"][stat] = {"row": {"Id": stat, **ROW, "Semantic": 1}, "entry": None}
     got = {u["entity"]: u["status"] for u in cm.analyse(data)["units"] if u["stat"] == stat}
-    assert got == {"J": "partial", "I": "modeled"}
+    assert got == {"J": "modeled", "I": "modeled"}  # the unique jewel model puts it on the socket (#380)

@@ -36,6 +36,7 @@ SNAPSHOTS = {
     "damage_conversion": ("damage_conversion",), "debuffs": ("debuffs",), "dot_rules": ("dot_rules",), "gems": ("gem_levels",),
     "held_buffs": ("held_buffs",), "minion_model": ("minion_model",), "movement": ("movement",), "open_skills": ("open_skills",),
     "resources": ("resources",), "support_effects": ("support_effects",), "sustain": ("sustain",),
+    "unique_jewels": ("unique_jewels",),
 }
 ROUND3 = {"supports": "v4", "passives": "v4", "round3": True}
 V3 = {"supports": "v3", "passives": "v2"}
@@ -114,7 +115,8 @@ OPTIONS = {
     "links2": ({**ROUND3, "links2": True}, (), None),
     "deployables": ({**V3, "deployables": True}, ("deployables",), None),
     "defence_stats": ({**ROUND3, "defence_stats": True}, (), mitigation),
-    **{k: (ROUND3, (k,), None) for k in SNAPSHOTS if k not in ("deployables", "delivery", "skill_geometry", "flasks", "support_effects")},
+    **{k: (ROUND3, (k,), None) for k in SNAPSHOTS if k not in ("deployables", "delivery", "skill_geometry", "flasks", "support_effects", "unique_jewels")},
+    "unique_jewels": (ROUND3, ("jewels", "unique_jewels"), None),
     "flasks": (ROUND3, ("flasks",), flask),
     "delivery": (ROUND3, ("delivery", "skill_geometry"), delivered),
     "support_effects": (ROUND3, ("gems", "ailments", "dot_rules", "elemental", "stun", "leech", "support_effects"), None),

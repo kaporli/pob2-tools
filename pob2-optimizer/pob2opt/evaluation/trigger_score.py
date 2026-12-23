@@ -15,6 +15,7 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from ..combat import ailments as ailments_module, elemental as elemental_module, triggers as trg, uptime as up
+from ..combat.unique_jewels import folded
 from .client_score import Build, EnemyProfile
 
 
@@ -124,6 +125,7 @@ def _ignite(scorer, source, enemy, scenario, plan):
     return per, damage, "landed hits per second x chance to Ignite per hit; the Ignite's damage before the enemy's mitigation (ailment model)"
 
 
+@folded
 def score_trigger(scorer, snapshot, meta, source: Build, spells, enemy: EnemyProfile, scenario: TriggerScenario, *,
                   meta_level, supports=()) -> TriggerScore:
     """meta: the meta gem effect id at `meta_level`. source: the Build of the skill that causes the events (its nodes, items and

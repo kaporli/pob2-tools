@@ -386,6 +386,15 @@ def test_claims_are_disjoint_and_known():
     assert A.GATE in p and A.GATE not in A._KNOWN  # read by `modifiers.collect`, not by a plan
 
 
+def test_the_phylactery_scales_a_folded_jewel_once():
+    rows = [("passive:7", A.PHYLACTERY, 50), ("passive:7", "damage_+%", 10), ("passive:8", "damage_+%", 10)]
+    assert A.scaled_raw({"small_passives": []}, rows, (), None) == [(A.MARK + "passive:7", "damage_+%", 5)]
+    rows[1] = ("jewel:7:x", "damage_+%", 10)
+    assert A.scaled_raw({"small_passives": []}, rows, (), None) == [(A.MARK + "jewel:7:x", "damage_+%", 5)]
+    own = [("passive:7", s, 1000) for s in A.PHYLACTERY_OWN]
+    assert A.scaled_raw({"small_passives": []}, rows[:1] + own, (), None) == []
+
+
 def test_the_claim_of_a_unit():
     own, other = ("modeled", A.READER, ""), ("modeled", "another reader", "")
     assert A.unit_claim(*own, "item:x", (A.BYPASS,)) == own

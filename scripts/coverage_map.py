@@ -211,7 +211,6 @@ SCORED = {
     # #402: flat added damage. The lexicon marks these rows `no consumer`, the hit reads them (scripts/check_flat_added_score.py)
     **{t + end: "combat/modifiers.py (hit model)" for t in ("Physical", "Fire", "Cold", "Lightning", "Chaos") for end in ("Min", "Max")},
 }
-UNIQUE_JEWEL_FLAT = re.compile(r"^(attack|spell|global)_(minimum|maximum)_added_[a-z]+_damage$")
 TRIGGER_READER = "energy trigger model (opt-in, score_trigger)"
 OPT_IN = {"Mana": "combat/mana_model.py (opt-in mana model; the default scorer does not pay mana)"}
 UNSCORED = {"Spirit": "the Spirit pool is computed by combat/defences.py; only the opt-in spirit model (combat/spirit.py) reads it"}
@@ -424,6 +423,14 @@ def aura_collect(install, tools):
     from pob2opt.catalog import aura_effects as aura_catalog, leech, skill_buffs
     from pob2opt.combat import aura_effects
     return aura_effects.skill_routes(skill_buffs.capture(install, tools), aura_catalog.capture(install, tools), tuple(leech.VOCAB))
+
+
+def jewel_claims(data, status):
+    """{(mod id, stat): (status, reader, reason)} of the opt-in unique jewel model (`combat.unique_jewels`). status: a stat on a passive."""
+    from pob2opt.combat import unique_jewels
+    if not data.get("jewels"):
+        return {}
+    return unique_jewels.claims(data["jewels"], data["mods"], {s for n in data["nodes"] for s in n["stats"]}, status)
 
 
 def support_effect_claims(refusals, supports, kinds=None):
@@ -1170,11 +1177,19 @@ def analyse(data, lex_version=2):
         entities.append({"category": "supports", "entity": s["id"], "name": s["name"], "status": status, "reason": reason,
                          "family": ""})
 
+    def on_passive(stat):
+        return (("modeled", flask_global[stat], "") if stat in flask_global else ("partial", *flask_part_global[stat]) if stat in flask_part_global
+                else ("modeled", stun_modeled[stat], "") if stat in stun_modeled else ("partial", *stun_partial[stat]) if stat in stun_partial
+                else without_defence3(stat) if stat in claims_defence3 else derived(stat))  # the jewel audit does not run those two scores
+    claims_jewel = jewel_claims(data, on_passive)  # #380
+
     # mods
     for m in data["mods"]:
         group = f"{m['domain']} {m['kind']}"
         for stat in m["stats"]:
-            if stat in claims_gear:
+            if (m["id"], stat) in claims_jewel:
+                st, rd, why = claims_jewel[m["id"], stat]
+            elif stat in claims_gear:
                 st, rd, why = "modeled", claims_gear[stat], ""
             elif stat in (flask_own if m["domain"] == "flask" else flask_global):
                 st, rd, why = "modeled", (flask_own if m["domain"] == "flask" else flask_global)[stat], ""
@@ -1190,15 +1205,11 @@ def analyse(data, lex_version=2):
             elif stat in stun_partial:
                 (rd, why), st = stun_partial[stat], "partial"
             else:
-                refused = m["domain"] == "jewel" and (m["kind"] == "unique" or "Radius" in m["id"])  # `catalog.jewels` refuses these jewels
+                refused = m["domain"] == "jewel" and (m["kind"] == "unique" or "Radius" in m["id"])  # not claimed by the jewel model above
                 st, rd, why = without_defence3(stat) if refused and stat in claims_defence3 else derived(stat)
-                if m["domain"] == "jewel" and m["kind"] == "unique" and UNIQUE_JEWEL_FLAT.match(stat):
-                    st, why = "partial", "flat added damage of a unique jewel: the hit refuses unique jewels (#380)"
                 if st == "modeled" and rd == block_reader:
                     if m["kind"] in ("socketed", "bonded"):
                         st, why = "partial", "score_block reads nodes, item mods and jewels; the stats of socketed augments only as declared rows"
-                    elif m["domain"] == "jewel" and (m["kind"] == "unique" or "Radius" in m["id"]):
-                        st, why = "partial", "the scorer refuses radius and unique jewels"
                     elif m["id"].startswith("SpearImplicit"):
                         st, why = "partial", "the scorer refuses the skills of a spear"
             st, rd, why = ascendancy_rules.unit_claim(st, rd, why, m["id"])
@@ -1366,7 +1377,7 @@ def live_pins(install, tools):
 
 def collect(install, tools):
     """Read the client with the engine's captures and reduce everything `analyse` needs. Returns a JSON-able dict."""
-    from pob2opt.catalog import client_stats, gear, hit_supports as hs, keystones, passives
+    from pob2opt.catalog import client_stats, gear, hit_supports as hs, keystones, passives, unique_jewels as unique_catalog
     from pob2opt.catalog import empowering, triggered_effects
     from pob2opt.catalog.passive_tree import UNUSED_PREFIX
     from pob2opt.combat import dot_rules, empower_claims, triggered_claims, triggers
@@ -1503,8 +1514,8 @@ def collect(install, tools):
             "triggered": triggered_claims.modeled(triggered_effects.capture(install, tools)),
             "empowering": empower_claims.modeled(empowering.capture(install, tools)),
             "dot_rules": dot_rules.collect(inputs),
-            "debuffs": debuff_collect(install, tools),
-            "support_effects": support_collect(install, tools)}
+            "debuffs": debuff_collect(install, tools), "support_effects": support_collect(install, tools),
+            "jewels": unique_catalog.claim_tables(install, tools)}
 
 
 def pinned(data):
