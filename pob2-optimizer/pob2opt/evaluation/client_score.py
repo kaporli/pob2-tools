@@ -23,7 +23,7 @@ from ..combat import spirit as spirit_module, ailments as ailments_module, charg
 from . import sustain_score
 from ..combat import ascendancy as ascendancy_module, client_rules, dot_damage
 from ..combat import damage_matrix, equipment_counts, flasks as flask_module, item_requirements
-from ..combat import stun as stun_module
+from ..combat import stun as stun_module, unique_jewels as unique_jewels_module
 from ..combat.damage_replay import DamageReplay, HitRequest
 from ..combat.defences import defences
 from ..combat.encounter import Actor, Target
@@ -574,10 +574,12 @@ class ClientScorer:
     actions = None  # #345, #353, #361: the catalog.action_stats/1 snapshot, set by `from_client` with the stun, durations or delivery hash
     delivery = None  # #361 (opt-in): the catalog.delivery/1 snapshot, set by `from_client` for a "delivery" hash
     open_skills = None  # #391 (opt-in): a combat.open_skills.Open, set by `from_client` for an "open_skills" hash
+    unique_jewels = None  # #380 (opt-in): the catalog.unique_jewels/1 index, set by `from_client` for a "unique_jewels" hash
+    jewel_refusal, jewel_report = "", None  # #380: set on the copy that scores a build whose jewels are folded into the passives
     skill_geometry = None  # #361 (opt-in): the catalog.skill_geometry/4 snapshot, set with it (hash "skill_geometry")
     movement = None  # #370 (opt-in): the catalog.movement/1 snapshot, set by `from_client` for a "movement" hash
 
-    minion_model = None  # #330 (opt-in): the catalog.minion_model/2 snapshot, set by `from_client` for a "minion_model" hash
+    minion_model = None  # #330 (opt-in): the catalog.minion_model/3 snapshot, set by `from_client` for a "minion_model" hash
 
     def score_minions(self, build: Build, enemy: EnemyProfile, scenario):
         """The score of the build's minions with its own hit (#330, opt-in; needs the minions, minion_model, ailments, elemental and stun
@@ -1950,6 +1952,8 @@ class ClientScorer:
                                                     if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
 
     def _score_one(self, build: Build, enemy: EnemyProfile, probe=None, hand=None) -> Score:
+        if self.jewel_refusal:
+            return self._finish(self._refused([self.jewel_refusal]))
         counts = dict(build.counts)
         if build.charges is not None:
             # Charges are assumed present, so every "per Power Charge" row counts them; a different count is a contradiction.
@@ -2235,6 +2239,9 @@ def rank(entries, seed=0):
     return ranking, excluded, report
 
 
+unique_jewels_module.install(ClientScorer)
+
+
 def support_wording_hash(wording):
     """SHA-256 of a `hit_supports.game_requires` map."""
     return content_hash({k: list(v) for k, v in sorted(wording.items())})
@@ -2273,6 +2280,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     `score_uptime`, and reserved Life leaves the hits-to-die pool; `Score.auras` reports it; the rule id gains `+auras`) and
     "flasks" (catalog.flasks/1, #332: a build may carry `combat.flasks.Item`s; the flask effects change the pools, the flask recovery the
     survival timeline and `score_uptime` takes the flask uptimes; the rule id gains `+flasks`).
+    "unique_jewels" (catalog.unique_jewels/1, #380, needs "jewels": every jewel of a build, unique and radius jewels included, is folded
+    into the passives; the rule id gains `+unique-jewels` when the build has jewels) and
     "ascendancy" (catalog.ascendancy_rules/1, #381: one-off rules of ascendancy notables and keystones on the hit, the defence totals, the
     pools and the time to death, `combat.ascendancy`; `survival["ascendancy"]` lists the stats used; the rule id gains `+ascendancy`),
     "leech" (catalog.leech/1, #354: leech, regeneration, recovery on hit and on kill in `survival["recovery"]` and in the survival timeline;
@@ -2426,6 +2435,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     extra += ("ascendancy",) if "ascendancy" in hashes else ()  # #381, opt-in pin
     extra += ("debuffs",) if "debuffs" in hashes else ()  # #378, opt-in pin
     extra += ("movement",) if "movement" in hashes else ()  # #370, opt-in pin
+    extra += ("unique_jewels",) if "unique_jewels" in hashes else ()  # #380, opt-in pin
 
     pins = {k: hashes[k] for k in PIN_KEYS + extra}
     if support_wording:
@@ -2521,6 +2531,13 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "debuffs" in hashes:  # #378, opt-in: Armour Break, Exposure and other debuffs on the enemy (`score_debuffs`)
         from ..catalog import debuffs as debuffs_catalog
         scorer.debuffs = debuffs_catalog.load(debuffs_catalog.capture(install, tools), hashes["debuffs"])
+    if "unique_jewels" in hashes:  # #380, opt-in: unique and radius jewels, folded into the passives (`combat.unique_jewels`)
+        from ..catalog import unique_jewels as unique_catalog
+        if jewel_snap is None:
+            raise ValueError("unique jewels need the jewels hash")
+        scorer.unique_jewels = unique_catalog.load(unique_catalog.capture(install, tools), hashes["unique_jewels"],
+                                                  4 if defence_stats else 2 if round3 else 1)
+        unique_catalog.check_pairing(scorer.unique_jewels, replay.jewel_index, scorer.passives)
     if "elemental" in hashes:  # #344, opt-in: shock, chill, freeze and electrocute (`score_elemental`)
         from ..catalog import elemental_ailments
         scorer.elemental = elemental_ailments.load(elemental_ailments.capture(install, tools), hashes["elemental"])

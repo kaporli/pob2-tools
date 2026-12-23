@@ -243,7 +243,7 @@ class Effect:
     @property
     def basic_attack(self):
         """An attack with no stat of its own at its level and a zero set multiplier: the minion's weapon hit at its full damage."""
-        return "Attack" in self.types and not self.level_stats and self.base_multiplier == 0
+        return "Attack" in self.types and "Spell" not in self.types and not self.level_stats and self.base_multiplier == 0
 
 
 @dataclass(frozen=True)

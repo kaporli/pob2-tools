@@ -37,6 +37,7 @@ SKILLS = {  # PoB gem name: (client skill id, client variety id)
     "Ravenous Swarm": ("RavenousSwarmPlayer", V + "Daemon/RavenousSwarmPlayer/RavenousSwarmPlayerSummoned"),
     "Wolf Pack": ("WolfPackPlayer", V + "Wolves/WolfCompanionPlayerSummoned"),
     "Rhoa Mount": ("RhoaMountPlayer", V + "RhoaPlayerSummoned/RhoaPlayerSummoned"),
+    "Skeletal Frost Mage": ("SummonSkeletalFrostMagesPlayer", V + "Skeletons/PlayerSummoned/SkeletonFrostMagePlayerSummoned"),
     "Skeletal Storm Mage": ("SummonSkeletalStormMagesPlayer", V + "Skeletons/PlayerSummoned/SkeletonStormMagePlayerSummoned_"),
 }
 # PoB wording of a custom modifier and the parent stat the engine reads for it.
@@ -127,14 +128,18 @@ def known(data, variety, level, side):
     with mock.patch.object(mn, "base_hit", _late_hit):
         late = {f: x for f, x in side().items() if f == "average_hit" or f.endswith(("_min", "_max"))}
     why = "PoB multiplies the level table's value by the type's percent; the client adds the type's ratio on top (0x282b440, 0x282b0f0)"
-    return {"armour": (rnd(Fraction(row.armour * (v.armour or 100), 100)), why), "evasion": (rnd(Fraction(row.evasion * (v.evasion or 100), 100)), why),
+    total = row.ally_life * v.life_multiplier // 100
+    shield = rnd(Fraction(total * int(v.es_from_life * data.base.energy_shield_share / 100), 100))
+    split = "PoB rounds the Energy Shield share of a type; the client drops the fraction (0x282ad80)"
+    return {"life": (total - shield, split), "energy_shield": (shield, split), "armour": (rnd(Fraction(row.armour * (v.armour or 100), 100)), why), "evasion": (rnd(Fraction(row.evasion * (v.evasion or 100), 100)), why),
             **{f: (x, "PoB rounds the base hit once per end; the client drops the fraction at every step (0x28297a0, 0x2829c60)") for f, x in late.items()}}
 
 
 def compare(pob, eng, expected=()):
     """[(field, pob, engine, ok)] for the fields both sides hold. `expected`: see `known`."""
     expected = dict(expected)
-    m, mh, p = pob["minion"], pob["minion"].get("MainHand", {}), pob["player"]
+    m, p = pob["minion"], pob["player"]
+    mh = m.get("MainHand") or m  # a spell's hit is on the output itself
     rows = [("level", pob["level"], eng["level"], 0), ("life", m["Life"], eng["life"], 0), ("armour", m["Armour"], eng["armour"], 0),
             ("evasion", m["Evasion"], eng["evasion"], 0), ("energy_shield", m["EnergyShield"], eng["energy_shield"], 0),
             ("spirit", p.get("SpiritReserved"), eng["spirit"] or 0, 0)]
@@ -144,7 +149,7 @@ def compare(pob, eng, expected=()):
         rows.append(("duration", p["Duration"], eng["duration"], Fraction(1, 10**6)))
     if "ActiveMinionLimit" in p and eng["limit"] is not None:
         rows.append(("limit", p["ActiveMinionLimit"], eng["limit"], 0))
-    if mh and "speed" in eng:
+    if "Speed" in mh and "speed" in eng:
         rows += [("speed", mh["Speed"], eng["speed"], Fraction(1, 10**5)), ("crit_pct", mh["CritChance"], eng["crit_pct"], Fraction(1, 10**6)),
                  ("crit_multiplier", mh["CritMultiplier"], eng["crit_multiplier"], Fraction(1, 10**6))]
         for t in ("physical", "fire", "cold", "lightning", "chaos"):

@@ -1,0 +1,1836 @@
+{
+ "modeled units": {
+  "AccuracyAndCritsJewel | accuracy_rating_+%": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "AccuracyAndCritsJewel | critical_strike_chance_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "AddedLightningDamagePerDexInRadiusUniqueJewel53 | attack_maximum_added_lightning_damage": [
+   "score_minions",
+   "Two Hand Sword",
+   "dps, player_dps"
+  ],
+  "AddedLightningDamagePerDexInRadiusUniqueJewel53 | attack_minimum_added_lightning_damage": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "AddedLightningDamagePerDexInRadiusUniqueJewel53 | local_jewel_effect_base_radius": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "AddedLightningDamagePerDexInRadiusUniqueJewel53 | local_unique_jewel_one_additional_maximum_lightning_damage_per_X_dex": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "AdditionalBlockUnique__1 | additional_block_%": [
+   "score_block",
+   "ArcPlayer",
+   "survival.ehp, survival.hits, survival.time_to_death, survival.total_hits"
+  ],
+  "AdditionalCurseOnSelfUniqueCorruptedJewel13 | number_of_additional_curses_allowed_on_self": [
+   "score_cursed",
+   "ArcPlayer",
+   "survival.time_to_death, survival.total_hits"
+  ],
+  "AllAttributesJewel | additional_all_attributes": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life, recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "AllAttributesPerAssignedKeystoneUniqueJewel32 | all_attributes_+%_per_assigned_keystone": [
+   "score, conditions declared",
+   "ArcPlayer",
+   "survival.ehp, survival.hits, survival.life, survival.recovery.mana_per_s"
+  ],
+  "AllDamageUnique__1 | damage_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "AllResistancePerStackableJewelUnique__1 | elemental_resistance_%_per_stackable_unique_jewel": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, resistances"
+  ],
+  "AllResistancePerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, resistances"
+  ],
+  "AllResistancesJewel | base_resist_all_elements_%": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, resistances"
+  ],
+  "AreaDamageJewel | area_damage_+%": [
+   "score",
+   "CometPlayer",
+   "damage, dps"
+  ],
+  "ArmourEnergyShieldJewel | maximum_energy_shield_+%": [
+   "score, body armour",
+   "ArcPlayer",
+   "survival.ehp, survival.energy_shield, survival.hits, survival.recovery.energy_shield_recharge_per_s"
+  ],
+  "ArmourEnergyShieldJewel | physical_damage_reduction_rating_+%": [
+   "score, body armour",
+   "ArcPlayer",
+   "survival.armour, survival.ehp, survival.hits, survival.time_to_death"
+  ],
+  "ArmourEvasionJewel | evasion_rating_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "evasion"
+  ],
+  "ArmourEvasionJewel | physical_damage_reduction_rating_+%": [
+   "score, body armour",
+   "ArcPlayer",
+   "survival.armour, survival.ehp, survival.hits, survival.time_to_death"
+  ],
+  "AttackAndCastSpeedJewel | attack_and_cast_speed_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "dps"
+  ],
+  "AttackAndCastSpeedJewelUniqueJewel43 | attack_and_cast_speed_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "dps"
+  ],
+  "AttackDamageUniqueJewel42 | attack_damage_+%": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "AttackSpeedJewel | attack_speed_+%": [
+   "score",
+   "Two Hand Sword",
+   "dps"
+  ],
+  "AvoidChillJewel | base_avoid_chill_%": [
+   "score_elemental",
+   "ArcPlayer",
+   "dps"
+  ],
+  "AvoidFreezeJewel | base_avoid_freeze_%": [
+   "score_elemental",
+   "ArcPlayer",
+   "dps"
+  ],
+  "AvoidIgniteJewel | base_avoid_ignite_%": [
+   "score_dot_taken",
+   "ArcPlayer",
+   "survival.died_at_s, without_hits.if_none_avoided, without_hits.life_left"
+  ],
+  "AvoidShockJewel | base_avoid_shock_%": [
+   "score_elemental",
+   "ArcPlayer",
+   "survival.time_to_death, survival.total_hits"
+  ],
+  "AvoidStunJewel | base_avoid_stun_%": [
+   "score_stun",
+   "ArcPlayer",
+   "dps"
+  ],
+  "AxeAttackSpeedJewel | axe_attack_speed_+%": [
+   "score",
+   "One Hand Axe",
+   "dps"
+  ],
+  "AxeDamageJewel | axe_damage_+%": [
+   "score",
+   "One Hand Axe",
+   "damage, dps"
+  ],
+  "BleedChanceAndDurationForJewel__ | base_bleed_duration_+%": [
+   "score_dot",
+   "Two Hand Sword",
+   "ailment_dps, dps"
+  ],
+  "BleedDurationOnYouJewel | self_bleed_duration_+%": [
+   "score_dot_taken",
+   "ArcPlayer",
+   "without_hits.life_left"
+  ],
+  "BlockDualWieldingJewel | block_while_dual_wielding_%": [
+   "score_block",
+   "ArcPlayer, two weapons",
+   "survival.ehp, survival.hits, survival.time_to_death, survival.total_hits"
+  ],
+  "BlockShieldJewel | shield_block_%": [
+   "score_block, Parry",
+   "ArcPlayer",
+   "survival.ehp, survival.hits, survival.time_to_death, survival.total_hits"
+  ],
+  "BlockStaffJewel | additional_staff_block_%": [
+   "score_block",
+   "Warstaff",
+   "survival.ehp, survival.hits, survival.time_to_death, survival.total_hits"
+  ],
+  "BowAttackSpeedJewel | bow_attack_speed_+%": [
+   "score",
+   "Bow",
+   "dps"
+  ],
+  "BowDamageJewel | bow_damage_+%": [
+   "score",
+   "Bow",
+   "damage, dps"
+  ],
+  "BurningArrowThresholdJewelUnique__1 | fire_dot_multiplier_+": [
+   "score_dot",
+   "ArcPlayer",
+   "dot_dps, dps"
+  ],
+  "BurningDamageForJewel | burn_damage_+%": [
+   "score_dot",
+   "ArcPlayer",
+   "dot_dps, dps"
+  ],
+  "CastSpeedJewel | base_cast_speed_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "dps"
+  ],
+  "ChanceToFreezeJewel | base_chance_to_freeze_%": [
+   "score_elemental",
+   "ArcPlayer",
+   "dps, survival.enemy_hit_rate, survival.time_to_death, survival.total_hits"
+  ],
+  "ChanceToFreezeUnique__2 | base_chance_to_freeze_%": [
+   "score_elemental",
+   "ArcPlayer",
+   "dps, survival.enemy_hit_rate, survival.time_to_death, survival.total_hits"
+  ],
+  "ChanceToIgniteJewel_ | base_chance_to_ignite_%": [
+   "score_dot",
+   "FireballPlayer",
+   "ailment_dps, dps"
+  ],
+  "ChanceToShockJewel | base_chance_to_shock_%": [
+   "score_elemental",
+   "ArcPlayer",
+   "dps"
+  ],
+  "ChaosCritChanceJewel | chaos_critical_strike_chance_+%": [
+   "score_uptime",
+   "EssenceDrainPlayer",
+   "dps"
+  ],
+  "ChaosCritMultiplier | chaos_critical_strike_multiplier_+": [
+   "score_uptime",
+   "EssenceDrainPlayer",
+   "dps"
+  ],
+  "ChaosDamageAsPortionOfColdDamageUnique__1 | non_skill_base_cold_damage_%_to_gain_as_chaos": [
+   "score",
+   "CometPlayer",
+   "damage, dps"
+  ],
+  "ChaosDamageAsPortionOfFireDamageUnique__1 | non_skill_base_fire_damage_%_to_gain_as_chaos": [
+   "score",
+   "FireballPlayer",
+   "damage, dps"
+  ],
+  "ChaosDamageAsPortionOfLightningDamageUnique__1 | non_skill_base_lightning_damage_%_to_gain_as_chaos": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "ChaosDamageIncreasedPerIntUniqueJewel2 | local_jewel_effect_base_radius": [
+   "score",
+   "EssenceDrainPlayer",
+   "damage, dps"
+  ],
+  "ChaosDamageIncreasedPerIntUniqueJewel2 | local_unique_jewel_chaos_damage_+%_per_10_int_in_radius": [
+   "score",
+   "EssenceDrainPlayer",
+   "damage, dps"
+  ],
+  "ChaosDamageJewel | chaos_damage_+%": [
+   "score",
+   "EssenceDrainPlayer",
+   "damage, dps"
+  ],
+  "ChaosGemCastSpeedJewel | cast_speed_for_chaos_skills_+%": [
+   "score_uptime",
+   "EssenceDrainPlayer",
+   "dps"
+  ],
+  "ChaosResistanceJewel | base_chaos_damage_resistance_%": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, resistances"
+  ],
+  "ChaosResistancePerPoisonOnSelfUnique__1 | chaos_damage_resistance_%_per_poison_stack": [
+   "score, conditions declared",
+   "ArcPlayer",
+   "survival.ehp, survival.hits, survival.resistances, survival.time_to_death"
+  ],
+  "ChillAndShockEffectOnYouJewel | shocked_chilled_effect_on_self_+%": [
+   "score_elemental",
+   "ArcPlayer",
+   "dps, survival.time_to_death, survival.total_hits"
+  ],
+  "ChillEffectOnYouJewel | chill_effectiveness_on_self_+%": [
+   "score_elemental",
+   "ArcPlayer",
+   "dps"
+  ],
+  "ClawAttackSpeedJewel | claw_attack_speed_+%": [
+   "score",
+   "Claw",
+   "dps"
+  ],
+  "ClawDamageJewel | claw_damage_+%": [
+   "score",
+   "Claw",
+   "damage, dps"
+  ],
+  "ClawPhysDamageAndEvasionPerDexUniqueJewel47 | local_unique_jewel_evasion_rating_+%_per_X_dex_in_radius": [
+   "score, body armour",
+   "ArcPlayer",
+   "survival.evasion"
+  ],
+  "ColdAndPhysicalNodesInRadiusSwapPropertiesUniqueJewel48_ | local_unique_jewel_cold_damage_increases_applies_to_physical_damage": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "ColdCritChanceJewel | cold_critical_strike_chance_+%": [
+   "score_uptime",
+   "CometPlayer",
+   "dps"
+  ],
+  "ColdCritMultiplier | cold_critical_strike_multiplier_+": [
+   "score_uptime",
+   "CometPlayer",
+   "dps"
+  ],
+  "ColdDamageJewel | cold_damage_+%": [
+   "score",
+   "CometPlayer",
+   "damage, dps"
+  ],
+  "ColdGemCastSpeedJewel | cast_speed_for_cold_skills_+%": [
+   "score_uptime",
+   "CometPlayer",
+   "dps"
+  ],
+  "ColdResistanceJewel | base_cold_damage_resistance_%": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, resistances"
+  ],
+  "CorruptedMagicJewelModEffectUnique__1 | local_unique_jewel_passive_jewel_socket_mod_effect_+%_with_corrupted_magic_jewel_socketed": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "CritChanceWithAxeJewel | axe_critical_strike_chance_+%": [
+   "score",
+   "One Hand Axe",
+   "damage, dps"
+  ],
+  "CritChanceWithBowJewel | bow_critical_strike_chance_+%": [
+   "score",
+   "Bow",
+   "damage, dps"
+  ],
+  "CritChanceWithClawJewel | claw_critical_strike_chance_+%": [
+   "score",
+   "Claw",
+   "damage, dps"
+  ],
+  "CritChanceWithDaggerJewel | dagger_critical_strike_chance_+%": [
+   "score",
+   "Dagger",
+   "damage, dps"
+  ],
+  "CritChanceWithMaceJewel | mace_critical_strike_chance_+%": [
+   "score_uptime, conditions declared",
+   "ArcPlayer",
+   "dps"
+  ],
+  "CritChanceWithStaffJewel | quarterstaff_critical_strike_chance_+%": [
+   "score",
+   "Warstaff",
+   "damage, dps"
+  ],
+  "CritChanceWithSwordJewel | sword_critical_strike_chance_+%": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "CritMultiplierWithAxeJewel | axe_critical_strike_multiplier_+": [
+   "score",
+   "One Hand Axe",
+   "damage, dps"
+  ],
+  "CritMultiplierWithBowJewel | bow_critical_strike_multiplier_+": [
+   "score",
+   "Bow",
+   "damage, dps"
+  ],
+  "CritMultiplierWithClawJewel | claw_critical_strike_multiplier_+": [
+   "score",
+   "Claw",
+   "damage, dps"
+  ],
+  "CritMultiplierWithDaggerJewel | critical_strike_multiplier_with_dagger_+": [
+   "score",
+   "Dagger",
+   "damage, dps"
+  ],
+  "CritMultiplierWithMaceJewel | mace_critical_strike_multiplier_+": [
+   "score_uptime, conditions declared",
+   "ArcPlayer",
+   "dps"
+  ],
+  "CritMultiplierWithStaffJewel | quarterstaff_critical_strike_multiplier_+": [
+   "score",
+   "Warstaff",
+   "damage, dps"
+  ],
+  "CritMultiplierWithSwordJewel | sword_critical_strike_multiplier_+": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "CriticalStrikeChanceJewel | critical_strike_chance_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "CriticalStrikeChancePerStackableJewelUnique__1 | critical_strike_chance_+%_per_stackable_unique_jewel": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "CriticalStrikeChancePerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "CriticalStrikeMultiplierJewel | base_critical_strike_multiplier_+": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "CurseCastSpeedJewel_ | curse_cast_speed_+%": [
+   "score_curses",
+   "ArcPlayer",
+   "rotation_dps"
+  ],
+  "CurseEffectOnYouJewel | curse_effect_on_self_+%": [
+   "score_cursed",
+   "ArcPlayer",
+   "dps"
+  ],
+  "CurseEffectivenessUniqueJewel45 | curse_effect_+%": [
+   "score_curses",
+   "EssenceDrainPlayer",
+   "dps, rotation_dps"
+  ],
+  "DaggerAttackSpeedJewel | dagger_attack_speed_+%": [
+   "score",
+   "Dagger",
+   "dps"
+  ],
+  "DaggerDamageJewel | dagger_damage_+%": [
+   "score",
+   "Dagger",
+   "damage, dps"
+  ],
+  "DamageJewel | damage_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "DamageOverTimeJewel | damage_over_time_+%": [
+   "score_dot",
+   "ArcPlayer",
+   "dot_dps, dps"
+  ],
+  "DamageOverTimeUnique___1 | damage_over_time_+%": [
+   "score_dot",
+   "ArcPlayer",
+   "dot_dps, dps"
+  ],
+  "DexterityIntelligenceJewel | additional_dexterity_and_intelligence": [
+   "score",
+   "ArcPlayer, first build",
+   "recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "DexterityJewel | additional_dexterity": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "DexterityUniqueJewel13 | additional_dexterity": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "DexterityUniqueJewel36 | additional_dexterity": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "DualWieldingAttackSpeedJewel | attack_speed_while_dual_wielding_+%": [
+   "score_uptime",
+   "Dagger, two weapons",
+   "dps"
+  ],
+  "DualWieldingCastSpeedJewel | cast_speed_while_dual_wielding_+%": [
+   "score_uptime",
+   "ArcPlayer, two weapons",
+   "dps"
+  ],
+  "DualWieldingCritMultiplierJewel | global_critical_strike_multiplier_while_dual_wielding_+": [
+   "score_uptime",
+   "ArcPlayer, two weapons",
+   "dps"
+  ],
+  "DualWieldingMeleeDamageJewel | damage_while_dual_wielding_+%": [
+   "score_uptime",
+   "Dagger, two weapons",
+   "dps"
+  ],
+  "DualWieldingSpellDamageJewel_ | spell_damage_+%_while_dual_wielding": [
+   "score_uptime",
+   "ArcPlayer, two weapons",
+   "dps"
+  ],
+  "ElementalCritChanceJewel | elemental_critical_strike_chance_+%": [
+   "score_uptime",
+   "ArcPlayer",
+   "dps"
+  ],
+  "ElementalCritMultiplier | elemental_critical_strike_multiplier_+": [
+   "score_uptime",
+   "ArcPlayer",
+   "dps"
+  ],
+  "ElementalDamageUniqueJewel10 | elemental_damage_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "ElementalDamageUniqueJewel_1 | elemental_damage_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "EnduranceChargeDurationJewel | endurance_charge_duration_+%": [
+   "score_uptime, charges on kill",
+   "ArcPlayer",
+   "dps"
+  ],
+  "EnergyShieldAndManaJewel | maximum_energy_shield_+%": [
+   "score, body armour",
+   "ArcPlayer",
+   "survival.ehp, survival.energy_shield, survival.hits, survival.recovery.energy_shield_recharge_per_s"
+  ],
+  "EnergyShieldDelayJewel | energy_shield_delay_-%": [
+   "score",
+   "ArcPlayer, first build",
+   "recovery.energy_shield_recharge_delay_s, recovery.regeneration.energy_shield.delay_s, recovery.regeneration.energy_shield.faster_percent, recovery.sustain.recharge_delay_s"
+  ],
+  "EnergyShieldInRadiusIncreasesArmourUniqueJewel50 | local_jewel_effect_base_radius": [
+   "score, body armour",
+   "ArcPlayer",
+   "survival.armour, survival.ehp, survival.energy_shield, survival.hits"
+  ],
+  "EnergyShieldInRadiusIncreasesArmourUniqueJewel50 | local_unique_jewel_energy_shield_increases_applies_to_armour_doubled": [
+   "score, body armour",
+   "ArcPlayer",
+   "survival.armour, survival.ehp, survival.energy_shield, survival.hits"
+  ],
+  "EnergyShieldJewel | maximum_energy_shield_+%": [
+   "score, body armour",
+   "ArcPlayer",
+   "survival.ehp, survival.energy_shield, survival.hits, survival.recovery.energy_shield_recharge_per_s"
+  ],
+  "EnergyShieldRateJewel | energy_shield_recharge_rate_+%": [
+   "score, body armour",
+   "ArcPlayer",
+   "survival.recovery.energy_shield_recharge_per_s, survival.recovery.regeneration.energy_shield.per_second, survival.recovery.sustain.recharge_per_s"
+  ],
+  "EvasionEnergyShieldJewel | evasion_rating_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "evasion"
+  ],
+  "EvasionEnergyShieldJewel | maximum_energy_shield_+%": [
+   "score, body armour",
+   "ArcPlayer",
+   "survival.ehp, survival.energy_shield, survival.hits, survival.recovery.energy_shield_recharge_per_s"
+  ],
+  "FasterAilmentDamageJewel | damaging_ailments_deal_damage_+%_faster": [
+   "score_dot",
+   "FireballPlayer",
+   "ailment_dps, dps"
+  ],
+  "FireColdResistanceJewel | fire_and_cold_damage_resistance_%": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, resistances"
+  ],
+  "FireCritChanceJewel | fire_critical_strike_chance_+%": [
+   "score_uptime",
+   "FireballPlayer",
+   "dps"
+  ],
+  "FireCritMultiplier | fire_critical_strike_multiplier_+": [
+   "score_uptime",
+   "FireballPlayer",
+   "dps"
+  ],
+  "FireDamageJewel | fire_damage_+%": [
+   "score_dot",
+   "ArcPlayer",
+   "dot_dps, dps"
+  ],
+  "FireGemCastSpeedJewel | cast_speed_for_fire_skills_+%": [
+   "score_uptime",
+   "FireballPlayer",
+   "dps"
+  ],
+  "FireResistanceJewel | base_fire_damage_resistance_%": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, resistances"
+  ],
+  "FlaskDurationJewel | flask_duration_+%": [
+   "score, life flask",
+   "ArcPlayer",
+   "survival.flasks.items, survival.flasks.uptime.any, survival.flasks.uptime.life"
+  ],
+  "FlaskLifeRecoveryRateUniqueJewel46 | flask_life_to_recover_+%": [
+   "score, life flask",
+   "ArcPlayer",
+   "survival.flasks.life_per_s, survival.recovery.life_per_s"
+  ],
+  "FreezeChanceAndDurationJewel | base_chance_to_freeze_%": [
+   "score_elemental",
+   "ArcPlayer",
+   "dps, survival.enemy_hit_rate, survival.time_to_death, survival.total_hits"
+  ],
+  "FreezeChanceAndDurationJewel | freeze_duration_+%": [
+   "score_elemental",
+   "ArcPlayer",
+   "dps, survival.enemy_hit_rate, survival.time_to_death, survival.total_hits"
+  ],
+  "FreezeDurationJewel | chill_and_freeze_duration_+%": [
+   "score_elemental",
+   "CometPlayer",
+   "dps, survival.enemy_hit_rate, survival.time_to_death, survival.total_hits"
+  ],
+  "FrenzyChargeDurationJewel | base_frenzy_charge_duration_+%": [
+   "score_uptime, charges on kill",
+   "ArcPlayer",
+   "dps"
+  ],
+  "IgniteChanceAndDurationJewel | base_chance_to_ignite_%": [
+   "score_dot",
+   "FireballPlayer",
+   "ailment_dps, dps"
+  ],
+  "IgniteChanceAndDurationJewel | ignite_duration_+%": [
+   "score_dot",
+   "FireballPlayer",
+   "ailment_dps, dps"
+  ],
+  "IgniteDurationJewel | ignite_duration_+%": [
+   "score_dot",
+   "FireballPlayer",
+   "ailment_dps, dps"
+  ],
+  "IgniteDurationOnYouJewel | base_self_ignite_duration_-%": [
+   "score_dot_taken",
+   "ArcPlayer",
+   "without_hits.life_left"
+  ],
+  "IncreasedAccuracyJewel | accuracy_rating": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "IncreasedArmourJewel | physical_damage_reduction_rating_+%": [
+   "score, body armour",
+   "ArcPlayer",
+   "survival.armour, survival.ehp, survival.hits, survival.time_to_death"
+  ],
+  "IncreasedArmourWhileBleedingUnique__1 | armour_+%_while_bleeding": [
+   "score, conditions declared",
+   "ArcPlayer",
+   "survival.armour, survival.ehp, survival.hits, survival.time_to_death"
+  ],
+  "IncreasedChanceToIgniteUnique__1 | base_chance_to_ignite_%": [
+   "score_dot",
+   "FireballPlayer",
+   "ailment_dps, dps"
+  ],
+  "IncreasedChaosDamageUniqueCorruptedJewel2 | chaos_damage_+%": [
+   "score",
+   "EssenceDrainPlayer",
+   "damage, dps"
+  ],
+  "IncreasedChaosDamageUnique__3 | chaos_damage_+%": [
+   "score",
+   "EssenceDrainPlayer",
+   "damage, dps"
+  ],
+  "IncreasedDamagePerCurseOnSelfCorruptedJewel13_ | damage_+%_per_active_curse_on_self": [
+   "score, conditions declared",
+   "ArcPlayer",
+   "damage, dps"
+  ],
+  "IncreasedDamagePerCurseOnSelfUniqueCorruptedJewel8 | damage_+%_per_active_curse_on_self": [
+   "score, conditions declared",
+   "ArcPlayer",
+   "damage, dps"
+  ],
+  "IncreasedDamagePerStackableJewelUnique__1 | elemental_damage_+%_per_stackable_unique_jewel": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "IncreasedDamagePerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "IncreasedDamageToChilledEnemies1 | hit_damage_+%_vs_chilled_enemies": [
+   "score_uptime, conditions declared",
+   "ArcPlayer",
+   "dps"
+  ],
+  "IncreasedDamageWhileLeechingLifeUniqueJewel19 | damage_+%_while_leeching": [
+   "score_uptime, conditions declared",
+   "ArcPlayer",
+   "dps"
+  ],
+  "IncreasedDefensesJewel | global_armour_evasion_energy_shield_+%": [
+   "score, body armour",
+   "ArcPlayer",
+   "survival.armour, survival.ehp, survival.energy_shield, survival.evasion"
+  ],
+  "IncreasedEnergyShieldJewel_ | base_maximum_energy_shield": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, energy_shield, recovery.energy_shield_recharge_per_s, recovery.regeneration.energy_shield.base, recovery.regeneration.energy_shield.per_second, recovery.sustain.recharge_per_s"
+  ],
+  "IncreasedEvasionJewel | evasion_rating_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "evasion"
+  ],
+  "IncreasedFlaskEffectUniqueJewel45 | flask_effect_+%": [
+   "score, life flask",
+   "ArcPlayer",
+   "survival.ehp, survival.hits, survival.resistances, survival.time_to_death"
+  ],
+  "IncreasedLifeAndManaJewel | base_maximum_life": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "IncreasedLifeJewel | base_maximum_life": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "IncreasedManaRegenJewel | mana_regeneration_rate_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "recovery.mana_per_s, recovery.regeneration.mana.increase, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "IntelligenceJewel | additional_intelligence": [
+   "score",
+   "ArcPlayer, first build",
+   "recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "IntelligenceUniqueJewel11 | additional_intelligence": [
+   "score",
+   "ArcPlayer, first build",
+   "recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "IntelligenceUniqueJewel35 | additional_intelligence": [
+   "score",
+   "ArcPlayer, first build",
+   "recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "JewelDexToInt | local_jewel_effect_base_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "JewelDexToInt | local_jewel_nearby_passives_dex_to_int": [
+   "score",
+   "ArcPlayer, first build",
+   "recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "JewelDexToIntUniqueJewel11 | local_jewel_effect_base_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "JewelDexToIntUniqueJewel11 | local_jewel_nearby_passives_dex_to_int": [
+   "score",
+   "ArcPlayer, first build",
+   "recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "JewelDexToStr | local_jewel_effect_base_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "JewelDexToStr | local_jewel_nearby_passives_dex_to_str": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "JewelDexToStrUniqueJewel37 | local_jewel_effect_base_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "JewelDexToStrUniqueJewel37 | local_jewel_nearby_passives_dex_to_str": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "JewelEffectBaseRadiusUnique__1 | local_jewel_effect_base_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "JewelIntToDex | local_jewel_effect_base_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "JewelIntToDex | local_jewel_nearby_passives_int_to_dex": [
+   "score",
+   "ArcPlayer, first build",
+   "recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "JewelIntToDexUniqueJewel36 | local_jewel_effect_base_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "JewelIntToDexUniqueJewel36 | local_jewel_nearby_passives_int_to_dex": [
+   "score",
+   "ArcPlayer, first build",
+   "recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "JewelIntToStr | local_jewel_effect_base_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life, recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "JewelIntToStr | local_jewel_nearby_passives_int_to_str": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life, recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "JewelIntToStrUniqueJewel34 | local_jewel_effect_base_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life, recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "JewelIntToStrUniqueJewel34 | local_jewel_nearby_passives_int_to_str": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life, recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "JewelRadiusBlock | block_chance_+%": [
+   "score_block, Parry",
+   "ArcPlayer",
+   "survival.ehp, survival.hits, survival.time_to_death, survival.total_hits"
+  ],
+  "JewelRadiusImplicitLarge | local_jewel_effect_base_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "JewelRadiusImplicitMedium | local_jewel_effect_base_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "JewelRadiusLargeSize | local_jewel_effect_base_radius": [
+   "score_uptime",
+   "ArcPlayer",
+   "dps"
+  ],
+  "JewelRadiusLargeSize | local_jewel_small_passive_in_radius_effect_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps, recovery.energy_shield_recharge_delay_s, recovery.mana_per_s, recovery.regeneration.energy_shield.delay_s, recovery.regeneration.energy_shield.faster_percent, recovery.regeneration.life.increase, recovery.regeneration.mana.increase, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s, recovery.sustain.recharge_delay_s"
+  ],
+  "JewelRadiusNotableEffectNew | local_jewel_notable_passive_in_radius_effect_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps, ehp, recovery.energy_shield_recharge_delay_s, recovery.regeneration.energy_shield.delay_s, recovery.regeneration.energy_shield.faster_percent, recovery.sustain.recharge_delay_s, resistances"
+  ],
+  "JewelRadiusParriedDebuffDuration | parry_skill_effect_duration_+%": [
+   "score_block, Parry",
+   "Two Hand Sword",
+   "dps, survival.ehp, survival.hits, survival.time_to_death"
+  ],
+  "JewelRadiusSmallNodeEffect | local_jewel_small_passive_in_radius_effect_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps, recovery.energy_shield_recharge_delay_s, recovery.mana_per_s, recovery.regeneration.energy_shield.delay_s, recovery.regeneration.energy_shield.faster_percent, recovery.regeneration.life.increase, recovery.regeneration.mana.increase, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s, recovery.sustain.recharge_delay_s"
+  ],
+  "JewelRadiusStunThresholdDuringParry | parry_stun_threshold_+%_during_parry": [
+   "score_block, Parry",
+   "Two Hand Sword",
+   "dps, survival.ehp, survival.hits, survival.time_to_death"
+  ],
+  "JewelRingRadiusValuesUnique__1 | local_jewel_variable_ring_radius_value": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "JewelRingRadiusValuesUnique__2 | local_jewel_variable_ring_radius_value": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "JewelStrToDex | local_jewel_effect_base_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "JewelStrToDex | local_jewel_nearby_passives_str_to_dex": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "JewelStrToDexUniqueJewel13 | local_jewel_effect_base_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "JewelStrToDexUniqueJewel13 | local_jewel_nearby_passives_str_to_dex": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "JewelStrToInt | local_jewel_effect_base_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life, recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "JewelStrToInt | local_jewel_nearby_passives_str_to_int": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life, recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "JewelStrToIntUniqueJewel35 | local_jewel_effect_base_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life, recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "JewelStrToIntUniqueJewel35 | local_jewel_nearby_passives_str_to_int": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life, recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "LifeAndEnergyShieldJewel | maximum_energy_shield_+%": [
+   "score, body armour",
+   "ArcPlayer",
+   "survival.ehp, survival.energy_shield, survival.hits, survival.recovery.energy_shield_recharge_per_s"
+  ],
+  "LifeAndEnergyShieldJewel | maximum_life_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "LifePerIntelligenceInRadusUniqueJewel52 | local_jewel_effect_base_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "LifePerIntelligenceInRadusUniqueJewel52 | local_unique_jewel_additional_life_per_X_int_in_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "LifeRecoupJewel | damage_taken_goes_to_life_over_4_seconds_%": [
+   "score",
+   "ArcPlayer, first build",
+   "recovery.sustain.read, recovery.sustain.recoup, recovery.sustain.recouped.life"
+  ],
+  "LifeRegenerationRatePercentageUniqueJewel24 | life_regeneration_rate_per_minute_%": [
+   "score",
+   "ArcPlayer, first build",
+   "recovery.life_per_s, recovery.regeneration.life.base, recovery.regeneration.life.per_second, recovery.sustain.life_regeneration_per_s"
+  ],
+  "LightningCritChanceJewel | lightning_critical_strike_chance_+%": [
+   "score_uptime",
+   "ArcPlayer",
+   "dps"
+  ],
+  "LightningCritMultiplier | lightning_critical_strike_multiplier_+": [
+   "score_uptime",
+   "ArcPlayer",
+   "dps"
+  ],
+  "LightningDamageJewel | lightning_damage_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "LightningGemCastSpeedJewel_ | cast_speed_for_lightning_skills_+%": [
+   "score_uptime",
+   "ArcPlayer",
+   "dps"
+  ],
+  "LightningResistanceJewel | base_lightning_damage_resistance_%": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, resistances"
+  ],
+  "MaceAttackSpeedJewel | mace_attack_speed_+%": [
+   "score_uptime",
+   "One Hand Mace",
+   "dps"
+  ],
+  "MaceDamageJewel | mace_damage_+%": [
+   "score",
+   "One Hand Mace",
+   "damage, dps"
+  ],
+  "MaximumLifePerStackableJewelUnique__1 | maximum_life_+%_per_stackable_unique_jewel": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "MaximumLifePerStackableJewelUnique__1 | number_of_stackable_unique_jewels": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "MeleeCritMultiplier | melee_weapon_critical_strike_multiplier_+": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "MeleeDamageJewel_ | melee_damage_+%": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "OneHandCritMultiplierJewel_ | one_handed_melee_critical_strike_multiplier_+": [
+   "score",
+   "Dagger",
+   "damage, dps"
+  ],
+  "OneHandedCritChanceJewel | one_handed_melee_critical_strike_chance_+%": [
+   "score",
+   "Dagger",
+   "damage, dps"
+  ],
+  "OneHandedMeleeAttackSpeedJewel | one_handed_melee_attack_speed_+%": [
+   "score",
+   "Dagger",
+   "dps"
+  ],
+  "OneHandedMeleeDamageJewel | damage_+%_with_one_handed_weapons": [
+   "score",
+   "Dagger",
+   "damage, dps"
+  ],
+  "PassiveEffectivenessJewelUnique__1_ | local_jewel_effect_base_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps, ehp, life, recovery.energy_shield_recharge_delay_s, recovery.mana_per_s, recovery.regeneration.energy_shield.delay_s, recovery.regeneration.energy_shield.faster_percent, recovery.regeneration.life.increase, recovery.regeneration.mana.base, recovery.regeneration.mana.increase, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s, recovery.sustain.recharge_delay_s, resistances"
+  ],
+  "PassiveEffectivenessJewelUnique__1_ | local_unique_jewel_non_keystone_passive_in_radius_effect_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps, recovery.energy_shield_recharge_delay_s, recovery.mana_per_s, recovery.regeneration.energy_shield.delay_s, recovery.regeneration.energy_shield.faster_percent, recovery.regeneration.life.increase, recovery.regeneration.mana.base, recovery.regeneration.mana.increase, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s, recovery.sustain.recharge_delay_s"
+  ],
+  "PassiveEffectivenessJewelUnique__1_ | local_unique_jewel_notable_passive_in_radius_does_nothing": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps, ehp, life, recovery.energy_shield_recharge_delay_s, recovery.regeneration.energy_shield.delay_s, recovery.regeneration.energy_shield.faster_percent, recovery.sustain.recharge_delay_s, resistances"
+  ],
+  "PercentIncreasedAccuracyJewel | accuracy_rating_+%": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "PercentIncreasedAccuracyJewelUnique__1 | accuracy_rating_+%": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "PercentIncreasedLifeAndManaJewel | maximum_life_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "PercentIncreasedLifeJewel | maximum_life_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "PhysicalDamageJewel | physical_damage_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "PhysicalDamagePercentUnique___1 | physical_damage_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "PhysicalDamageWhileHoldingAShield | attack_damage_+%_while_holding_a_shield": [
+   "score_uptime",
+   "Dagger, shield",
+   "dps"
+  ],
+  "PoisonChanceAndDurationForJewel | base_chance_to_poison_on_hit_%": [
+   "score_dot",
+   "EssenceDrainPlayer",
+   "ailment_dps, dps"
+  ],
+  "PoisonChanceAndDurationForJewel | base_poison_duration_+%": [
+   "score_dot",
+   "EssenceDrainPlayer",
+   "ailment_dps, dps"
+  ],
+  "PoisonDurationOnYouJewel | self_poison_duration_+%": [
+   "score_dot_taken",
+   "ArcPlayer",
+   "without_hits.life_left"
+  ],
+  "PowerChargeDurationJewel_ | power_charge_duration_+%": [
+   "score_uptime, charges on kill",
+   "ArcPlayer",
+   "dps"
+  ],
+  "ProjectileDamageJewel | projectile_damage_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "ProjectileDamageJewelUniqueJewel41 | projectile_damage_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "ReducedLifeLeechRateUniqueJewel19 | base_life_leech_rate_+%": [
+   "score, leech",
+   "Two Hand Sword",
+   "survival.recovery.leech.life.duration_s, survival.recovery.leech.life.instances, survival.recovery.leech.life.max_rate, survival.recovery.leech.life.over_time_rate"
+  ],
+  "ReducedMaximumFrenzyChargesUniqueCorruptedJewel16 | max_frenzy_charges": [
+   "score_uptime, charges on kill",
+   "ArcPlayer",
+   "dps"
+  ],
+  "ReducedMaximumPowerChargesUniqueCorruptedJewel18 | max_power_charges": [
+   "score_uptime, charges on kill",
+   "ArcPlayer",
+   "dps"
+  ],
+  "ShieldAttackSpeedJewel | attack_speed_+%_while_holding_shield": [
+   "score_uptime",
+   "Dagger, shield",
+   "dps"
+  ],
+  "ShieldCastSpeedJewel | cast_speed_+%_while_holding_shield": [
+   "score_uptime",
+   "ArcPlayer, shield",
+   "dps"
+  ],
+  "ShieldCritChanceJewel | critical_strike_chance_while_wielding_shield_+%": [
+   "score_uptime",
+   "ArcPlayer, shield",
+   "dps"
+  ],
+  "ShieldCritMultiplierJewel | melee_critical_strike_multiplier_+_while_wielding_shield": [
+   "score_uptime",
+   "Dagger, shield",
+   "dps"
+  ],
+  "ShieldSpellDamageJewel | spell_damage_+%_while_holding_shield": [
+   "score_uptime",
+   "ArcPlayer, shield",
+   "dps"
+  ],
+  "ShockChanceAndDurationJewel | base_chance_to_shock_%": [
+   "score_elemental",
+   "ArcPlayer",
+   "dps"
+  ],
+  "ShockChanceAndDurationJewel | shock_duration_+%": [
+   "score_elemental",
+   "ArcPlayer",
+   "dps"
+  ],
+  "ShockDurationJewel | shock_duration_+%": [
+   "score_elemental",
+   "ArcPlayer",
+   "dps"
+  ],
+  "ShockEffectOnYouJewel | shocked_effect_on_self_+%": [
+   "score_elemental",
+   "ArcPlayer",
+   "survival.time_to_death, survival.total_hits"
+  ],
+  "SpellCritChanceJewel | spell_critical_strike_chance_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "SpellCritMultiplier | base_spell_critical_strike_multiplier_+": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "SpellDamageJewel | spell_damage_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "SpellDamageWithNoManaReservedUniqueJewel30 | spell_damage_+%_while_no_mana_reserved": [
+   "score_uptime",
+   "ArcPlayer",
+   "dps"
+  ],
+  "StaffAttackSpeedJewel | quarterstaff_attack_speed_+%": [
+   "score",
+   "Warstaff",
+   "dps"
+  ],
+  "StaffCastSpeedJewel | cast_speed_+%_while_holding_staff": [
+   "score_uptime, conditions declared",
+   "ArcPlayer",
+   "dps"
+  ],
+  "StaffDamageJewel | quarterstaff_damage_+%": [
+   "score",
+   "Warstaff",
+   "damage, dps"
+  ],
+  "StaffSpellDamageJewel | spell_staff_damage_+%": [
+   "score_uptime, conditions declared",
+   "ArcPlayer",
+   "dps"
+  ],
+  "StrengthDexterityJewel | additional_strength_and_dexterity": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "StrengthIntelligenceJewel | additional_strength_and_intelligence": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life, recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "StrengthJewel | additional_strength": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "StrengthUniqueJewel34 | additional_strength": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "StrengthUniqueJewel37 | additional_strength": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "StunRecoveryJewel | base_stun_recovery_+%": [
+   "score_stun",
+   "ArcPlayer",
+   "dps"
+  ],
+  "SwordAttackSpeedJewel | sword_attack_speed_+%": [
+   "score",
+   "Two Hand Sword",
+   "dps"
+  ],
+  "SwordDamageJewel | sword_damage_+%": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "TwoHandCritMultiplierJewel | two_handed_melee_critical_strike_multiplier_+": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "TwoHandedCritChanceJewel | two_handed_melee_critical_strike_chance_+%": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "TwoHandedMeleeAttackSpeedJewel | two_handed_melee_attack_speed_+%": [
+   "score",
+   "Two Hand Sword",
+   "dps"
+  ],
+  "TwoHandedMeleeDamageJewel | damage_+%_with_two_handed_weapons": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "UniqueJewelGrantedPassive1 | unique_jewel_grants_notable_hash_1": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "UniqueJewelGrantedPassive2 | unique_jewel_grants_notable_hash_2": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "UniqueJewelGrantedPassive3 | unique_jewel_grants_notable_hash_3": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "UniqueJewelRadiusAllocatedNonNotablesGrantNothing | local_jewel_allocated_non_notable_passives_in_radius_grant_nothing": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps, recovery.energy_shield_recharge_delay_s, recovery.mana_per_s, recovery.regeneration.energy_shield.delay_s, recovery.regeneration.energy_shield.faster_percent, recovery.regeneration.life.increase, recovery.regeneration.mana.base, recovery.regeneration.mana.increase, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s, recovery.sustain.recharge_delay_s"
+  ],
+  "UniqueJewelRadiusChaosResistance | base_chaos_damage_resistance_%": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, resistances"
+  ],
+  "UniqueJewelRadiusColdResistance | base_cold_damage_resistance_%": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, resistances"
+  ],
+  "UniqueJewelRadiusDamageAsChaos | non_skill_base_all_damage_%_to_gain_as_chaos": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "UniqueJewelRadiusDamageAsCold | non_skill_base_all_damage_%_to_gain_as_cold": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "UniqueJewelRadiusDamageAsFire | non_skill_base_all_damage_%_to_gain_as_fire": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "UniqueJewelRadiusDamageAsLightning | non_skill_base_all_damage_%_to_gain_as_lightning": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps"
+  ],
+  "UniqueJewelRadiusFireResistance | base_fire_damage_resistance_%": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, resistances"
+  ],
+  "UniqueJewelRadiusFreezeDurationOnSelf | base_self_freeze_duration_-%": [
+   "score_elemental",
+   "ArcPlayer",
+   "dps"
+  ],
+  "UniqueJewelRadiusGrantStatsFromNonNotables | local_jewel_copy_stats_from_unallocated_non_notable_passives_in_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps, recovery.energy_shield_recharge_delay_s, recovery.mana_per_s, recovery.regeneration.energy_shield.delay_s, recovery.regeneration.energy_shield.faster_percent, recovery.regeneration.life.increase, recovery.regeneration.mana.increase, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s, recovery.sustain.recharge_delay_s"
+  ],
+  "UniqueJewelRadiusGrantStatsFromNonNotables | local_jewel_effect_base_radius": [
+   "score",
+   "ArcPlayer, first build",
+   "damage, dps, recovery.energy_shield_recharge_delay_s, recovery.mana_per_s, recovery.regeneration.energy_shield.delay_s, recovery.regeneration.energy_shield.faster_percent, recovery.regeneration.life.increase, recovery.regeneration.mana.increase, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s, recovery.sustain.recharge_delay_s"
+  ],
+  "UniqueJewelRadiusIgniteDurationOnSelf | base_self_ignite_duration_-%": [
+   "score_dot_taken",
+   "ArcPlayer",
+   "without_hits.life_left"
+  ],
+  "UniqueJewelRadiusIncreasedLife | base_maximum_life": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "UniqueJewelRadiusLife | maximum_life_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "UniqueJewelRadiusLightningResistance | base_lightning_damage_resistance_%": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, resistances"
+  ],
+  "UniqueJewelRadiusMaxChaosResistance | base_maximum_chaos_damage_resistance_%": [
+   "score, capped resistances",
+   "ArcPlayer",
+   "survival.ehp, survival.hits, survival.resistances, survival.time_to_death"
+  ],
+  "UniqueJewelRadiusMaxColdResistance | base_maximum_cold_damage_resistance_%": [
+   "score, capped resistances",
+   "ArcPlayer",
+   "survival.ehp, survival.hits, survival.resistances, survival.time_to_death"
+  ],
+  "UniqueJewelRadiusMaxFireResistance | base_maximum_fire_damage_resistance_%": [
+   "score, capped resistances",
+   "ArcPlayer",
+   "survival.ehp, survival.hits, survival.resistances, survival.time_to_death"
+  ],
+  "UniqueJewelRadiusMaxLightningResistance | base_maximum_lightning_damage_resistance_%": [
+   "score, capped resistances",
+   "ArcPlayer",
+   "survival.ehp, survival.hits, survival.resistances, survival.time_to_death"
+  ],
+  "UniqueJewelRadiusPercentDexterity | dexterity_+%": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ],
+  "UniqueJewelRadiusPercentIntelligence | intelligence_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "recovery.mana_per_s, recovery.regeneration.mana.base, recovery.regeneration.mana.per_second, recovery.sustain.mana_regeneration_per_s"
+  ],
+  "UniqueJewelRadiusPercentStrenth | strength_+%": [
+   "score",
+   "ArcPlayer, first build",
+   "ehp, life"
+  ],
+  "UniqueJewelRadiusShockDurationOnSelf | base_self_shock_duration_-%": [
+   "score_elemental",
+   "ArcPlayer",
+   "survival.time_to_death, survival.total_hits"
+  ],
+  "UniqueJewelRadiusSpirit | base_spirit": [
+   "score, four Spirit skills",
+   "ArcPlayer",
+   "damage, dps"
+  ],
+  "UniqueMutatedVaalCorruptedRareJewelModEffect | local_unique_jewel_passive_jewel_socket_mod_effect_+%_with_corrupted_rare_jewel_socketed": [
+   "score",
+   "Two Hand Sword",
+   "damage, dps"
+  ]
+ },
+ "not reached": {
+  "BarrageThresholdUnique__1 | local_jewel_effect_base_radius": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "BurningArrowThresholdJewelUnique__1 | dummy_stat_display_nothing": "",
+  "ChanceForSpectersToGainSoulEaterOnKillUnique__1 | local_jewel_effect_base_radius": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "ChanceForSpectersToGainSoulEaterOnKillUnique__1 | local_unique_jewel_spectres_gain_soul_eater_on_kill_%_chance_with_50_int_in_radius": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "DexterityAndIntelligenceGiveStrengthMeleeBonusInRadiusUniqueJewel55 | local_jewel_effect_base_radius": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "ElementalHitDisableFireUniqueJewel_1 | local_jewel_effect_base_radius": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "ElementalHitDisableFireUniqueJewel_1 | local_unique_jewel_elemental_hit_50%_less_fire_damage_per_40_int_and_dex": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "ElementalHitDisableFireUniqueJewel_1 | local_unique_jewel_elemental_hit_cannot_roll_fire_damage_with_40_int_+_dex_in_radius": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "LegionEternalEmpireJewel_ | dummy_stat_display_nothing": "",
+  "LegionKaruiJewel | dummy_stat_display_nothing": "",
+  "LegionMarakethJewel__ | dummy_stat_display_nothing": "",
+  "LegionTemplarJewel | dummy_stat_display_nothing": "",
+  "LegionVaalJewel_ | dummy_stat_display_nothing": "",
+  "MaximumMinionCountUnique__1__ | base_number_of_skeletons_allowed": "",
+  "MaximumMinionCountUnique__1__ | base_number_of_zombies_allowed": "",
+  "SkillEffectDurationThresholdJewel | spark_skill_effect_duration_+%": "",
+  "StealRareModUniqueJewel3 | local_jewel_effect_base_radius": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "SummonSkeletonsThresholdUnique__1 | local_jewel_effect_base_radius": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "SummonSkeletonsThresholdUnique__1 | local_unique_jewel_with_50_int_in_radius_summon_X_melee_skeletons_as_mage_skeletons": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusAbyssal | local_is_alternate_tree_jewel": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusAbyssal | local_unique_jewel_alternate_tree_internal_revision": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusAbyssal | local_unique_jewel_alternate_tree_seed": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusAbyssal | local_unique_jewel_break_timeless_jewel_calculators": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusEternal | local_is_alternate_tree_jewel": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusEternal | local_unique_jewel_alternate_tree_seed": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusEternal | local_unique_jewel_break_timeless_jewel_calculators": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusKalguur | local_is_alternate_tree_jewel": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusKalguur | local_unique_jewel_alternate_tree_internal_revision": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusKalguur | local_unique_jewel_alternate_tree_seed": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusKalguur | local_unique_jewel_break_timeless_jewel_calculators": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusKarui | local_is_alternate_tree_jewel": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusKarui | local_unique_jewel_alternate_tree_seed": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusKarui | local_unique_jewel_break_timeless_jewel_calculators": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusMaraketh | local_is_alternate_tree_jewel": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusMaraketh | local_unique_jewel_alternate_tree_internal_revision": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusMaraketh | local_unique_jewel_alternate_tree_seed": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusMaraketh | local_unique_jewel_break_timeless_jewel_calculators": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusTemplar | local_is_alternate_tree_jewel": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusTemplar | local_unique_jewel_alternate_tree_internal_revision": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusTemplar | local_unique_jewel_alternate_tree_seed": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusTemplar | local_unique_jewel_break_timeless_jewel_calculators": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusVaal | local_is_alternate_tree_jewel": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusVaal | local_unique_jewel_alternate_tree_internal_revision": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusVaal | local_unique_jewel_alternate_tree_seed": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel",
+  "UniqueJewelAlternateTreeInRadiusVaal | local_unique_jewel_break_timeless_jewel_calculators": "jewel refused: jewels[0] (node 17788): socket 17788 holds no unique jewel"
+ },
+ "pins": {
+  "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
+  "ascendancy": "4b7770fa12a81f1b6adf4147920560cb2c7aedc2639bdd5b2cad52ceb3ed0a1c",
+  "block": "a3a987ba5ea998fbd04fd70dbc89c03c39c9467059b28a5b05dddb7b284ed49b",
+  "buffs": "635f993d59f4eff61b729397ee4a521e2b8c1ea50c53a88ce0acb73a7f7d62d8",
+  "conditions": "19b5090ca82f21d4b37c4233ec79114c228f6d47c6bc9034cd19ce144e9cc9f5",
+  "conversions": "e03249d4c8c4a4c9b2cf35ff152e83d6a6a6cdfaa5dc68b902c4c359966bddf8",
+  "cost": "aad87e09cebaff1d3d155d21732156e5f338643a851f094ce299a92a429c8f34",
+  "curse_warcry": "5ef288027a4f7c3829433ccf9d2ab53207d521d57a1f960ac90f4f6920ef745a",
+  "damage": "886676c678f7308681ea4548b67a5a66033b9f73355f8558b89c1946f01066d4",
+  "damage_conversion": "59f5472b192f1205de9c03231d82d930a04b0352e37b7091b2594714142625f4",
+  "deployables": "c331f5f35947c60021fa49a67b713a7b776a13d80c299383052998a0930651f9",
+  "dot_rules": "52eb6a8398cd240d7fd1c7442135bf7163b8c3330726b25a3ce2eccc0961cc95",
+  "elemental": "dbbd7761d2ac8690c933dd171c7fdda83445ff525809cc4f20f18d68ae971118",
+  "flasks": "ff125346e01afc05d3b2eedd53f7cbd811c29a035d21447e0e147a01a0912d25",
+  "gems": "7f210b9de7f3402b5a4e3870db0040e77b1e09c563556d9ad9ea1a51ad6b6081",
+  "item_properties": "333d9660643119633942726e138c945b68221c91f64ddec4d011e0be9b7d68e6",
+  "leech": "75f6f87fa897cd884b74072d86afdb259ef4e2f6468e095d5787b1ecfb9ceaaf",
+  "minion_model": "5722f27e00a7e11dd82c0a4a34d7b7907de8e5a7b58633defe9a20b5852acf62",
+  "minions": "b6deba277d25270b639425d230c0938e483cdb45e5e4d22ad94217968b6b4ffa",
+  "open_skills": "9660a739ed108844b92ad6b5e3e621d85c26f91931392aa388e8841b4d2e44bf",
+  "profile": "44b7d9bec44a4126a43be8ca458904ec7aa1c5b6addb95452ffce9c85916bb0d",
+  "skill_dot": "77afac2b047e941eaa2f714f694bcd639ca87d4cf4efbd0884b9cd9be7838094",
+  "socketables": "fee1659d0e927ef96c1c3c73fac02c7535576ff3b1023cc5eac40aedfea363c0",
+  "spirit": "82718f2950d5dc259bd6173715460b4e85cb8780a6e8ad6e208dd0b71b106620",
+  "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
+  "sustain": "84c9a6371f3e27583bcfaf5fc49cd0395675904a1352bcf855cdffcbcae75638",
+  "timing": "5455ef359fd052f24ce160bc280f57aa5ed5b427f6f4f0e73cba89baa46e435d",
+  "unique_jewels": "447f62bff4927eadb20c9d0ae11c032f41968143d60b68c6df5e34a717803b77",
+  "uptime": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f"
+ },
+ "reached": 614,
+ "spectrum": {
+  "AllResistancePerStackableJewelUnique__1": [
+   {
+    "ehp": 879.485680888,
+    "resistances": [
+     [
+      "fire",
+      -50
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ]
+   },
+   {
+    "ehp": 911.944730622,
+    "resistances": [
+     [
+      "fire",
+      -43
+     ],
+     [
+      "cold",
+      -43
+     ],
+     [
+      "lightning",
+      -43
+     ]
+    ]
+   },
+   {
+    "ehp": 1025.48725637,
+    "resistances": [
+     [
+      "fire",
+      -22
+     ],
+     [
+      "cold",
+      -22
+     ],
+     [
+      "lightning",
+      -22
+     ]
+    ]
+   },
+   {
+    "ehp": 1294.0063634,
+    "resistances": [
+     [
+      "fire",
+      13
+     ],
+     [
+      "cold",
+      13
+     ],
+     [
+      "lightning",
+      13
+     ]
+    ]
+   }
+  ],
+  "ArmourPerStackableJewelUnique__1": [
+   {},
+   {},
+   {},
+   {}
+  ],
+  "AvoidElementalAilmentsPerStackableJewelUnique__1": [
+   {},
+   {},
+   {},
+   {}
+  ],
+  "CriticalStrikeChancePerStackableJewelUnique__1": [
+   {
+    "damage": 335.72,
+    "dps": 305.2
+   },
+   {
+    "damage": 342.65,
+    "dps": 311.5
+   },
+   {
+    "damage": 363.44,
+    "dps": 330.4
+   },
+   {
+    "damage": 398.09,
+    "dps": 361.9
+   }
+  ],
+  "IncreasedDamagePerStackableJewelUnique__1": [
+   {
+    "damage": 335.72,
+    "dps": 305.2
+   },
+   {
+    "damage": 386.078,
+    "dps": 350.98
+   },
+   {
+    "damage": 537.152,
+    "dps": 488.32
+   },
+   {
+    "damage": 788.942,
+    "dps": 717.22
+   }
+  ],
+  "ManaPerStackableJewelUnique__1": [
+   {},
+   {},
+   {},
+   {}
+  ],
+  "MaximumLifePerStackableJewelUnique__1": [
+   {
+    "ehp": 879.485680888,
+    "life": 1197
+   },
+   {
+    "ehp": 921.365951407,
+    "life": 1254
+   },
+   {
+    "ehp": 1047.00676296,
+    "life": 1425
+   },
+   {
+    "ehp": 1256.40811555,
+    "life": 1710
+   }
+  ],
+  "MinimumEnduranceChargesPerStackableJewelUnique__1": [
+   {},
+   {},
+   {},
+   {}
+  ],
+  "MinimumFrenzyChargesPerStackableJewelUnique__1": [
+   {},
+   {},
+   {},
+   {}
+  ],
+  "MinimumPowerChargesPerStackableJewelUnique__1": [
+   {},
+   {},
+   {},
+   {}
+  ],
+  "MinionCriticalStrikeMultiplierPerStackableJewelUnique__1": [
+   {},
+   {},
+   {},
+   {}
+  ],
+  "UniqueAllResistancePerStackableJewel1": [
+   {
+    "ehp": 879.485680888,
+    "resistances": [
+     [
+      "fire",
+      -50
+     ],
+     [
+      "cold",
+      -50
+     ],
+     [
+      "lightning",
+      -50
+     ]
+    ]
+   },
+   {
+    "ehp": 907.161803714,
+    "resistances": [
+     [
+      "fire",
+      -44
+     ],
+     [
+      "cold",
+      -44
+     ],
+     [
+      "lightning",
+      -44
+     ]
+    ]
+   },
+   {
+    "ehp": 1001.73079483,
+    "resistances": [
+     [
+      "fire",
+      -26
+     ],
+     [
+      "cold",
+      -26
+     ],
+     [
+      "lightning",
+      -26
+     ]
+    ]
+   },
+   {
+    "ehp": 1212.37512085,
+    "resistances": [
+     [
+      "fire",
+      4
+     ],
+     [
+      "cold",
+      4
+     ],
+     [
+      "lightning",
+      4
+     ]
+    ]
+   }
+  ],
+  "UniqueMaximumLifePerStackableJewel1": [
+   {
+    "ehp": 879.485680888,
+    "life": 1197
+   },
+   {
+    "ehp": 896.384737413,
+    "life": 1220
+   },
+   {
+    "ehp": 946.3471654,
+    "life": 1288
+   },
+   {
+    "ehp": 1030.10770644,
+    "life": 1402
+   }
+  ],
+  "UniqueMaximumSpiritPerStackableJewel1": [
+   {},
+   {},
+   {},
+   {}
+  ]
+ },
+ "together": {
+  "a jewel is no small passive": [
+   [
+    483.7221818181818,
+    1225
+   ],
+   [
+    483.7221818181818,
+    1225
+   ]
+  ],
+  "corrupted items": [
+   [
+    1208,
+    1197
+   ],
+   [
+    1208,
+    1197
+   ]
+  ],
+  "plain": [
+   [
+    305.2,
+    1208
+   ],
+   [
+    305.2,
+    1225
+   ]
+  ],
+  "small passives with a radius stat": [
+   12,
+   12.0
+  ],
+  "the Phylactery's effect": [
+   [
+    519.5534545454545,
+    1208
+   ],
+   [
+    519.5534545454545,
+    1208
+   ]
+  ],
+  "the jewel's skill levels": [
+   [
+    519.5534545454545,
+    1208
+   ],
+   [
+    519.5534545454545,
+    1208
+   ]
+  ]
+ }
+}

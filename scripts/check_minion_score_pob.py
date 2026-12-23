@@ -38,14 +38,19 @@ MODS = {
                   ((P + "attack_minimum_added_fire_damage", 10), (P + "attack_maximum_added_fire_damage", 20))),
     "ally_resist": ("Allies in your Presence have +12% to all Elemental Resistances", ((P + "resist_all_elements_%", 12),)),
     "minion_damage": ("Minions deal 50% increased Damage", (("minion_damage_+%", 50),)),
+    "cast_speed": ("Minions have 20% increased Cast Speed", (("minion_cast_speed_+%", 20),)),
+    "both_speeds": ("Minions have 20% increased Attack and Cast Speed", (("minion_attack_and_cast_speed_+%", 20),)),
     "minion_life": ("Minions have 33% increased maximum Life", (("minion_maximum_life_+%", 33),)),
 }
 SCENARIOS = [(skill, 10, (m,)) for skill in ("Raise Zombie", "Wolf Pack") for m in MODS] + [
     ("Wolf Pack", 10, ("companion_damage", "minion_damage", "ally_damage", "ally_fire", "companion_chaos")),
-    ("Raise Zombie", 10, ("minion_damage", "ally_damage", "ally_fire", "ally_crit", "ally_bonus"))]
+    ("Raise Zombie", 10, ("minion_damage", "ally_damage", "ally_fire", "ally_crit", "ally_bonus"))] + [
+    (skill, level, mods) for skill in ("Skeletal Storm Mage", "Skeletal Frost Mage")
+    for level, mods in ((1, ()), (10, ()), (20, ()), (10, ("minion_damage",)), (10, ("cast_speed",)), (10, ("both_speeds",)), (10, ("ally_fire", "ally_crit")))] + [
+    ("Skeletal Storm Mage", level, mods, "DeathStormSkeletonStormMageMinion", 2) for level, mods in ((10, ()), (19, ("minion_damage", "both_speeds")))]
 
 
-def engine_side(data, model, rules, name, level, mods, enemy):
+def engine_side(data, model, rules, name, level, mods, enemy, effect=None):
     skill_id, variety = base.SKILLS[name]
     skill = data.skill(skill_id)
     stats = {**dict(skill.constants), **dict(dict(skill.level_stats).get(level, ())), **{k: 1 for k in skill.implicit}}
@@ -55,10 +60,10 @@ def engine_side(data, model, rules, name, level, mods, enemy):
     got.sums.update(puppet_stacks=0, souls=0, puppet_damage=0, puppet_speed=0)
     lvl = mn.minion_level(data, level)
     pool = ms.pools(data, variety, lvl, got, rules, model["popups"], facts=facts)
-    hit = ms.attack(data, model, variety, lvl, got, enemy, rules, skill=skill, facts=facts, popups=model["popups"])
+    hit = ms.attack(data, model, variety, lvl, got, enemy, rules, skill=skill, facts=facts, popups=model["popups"], effect=effect)
     out = {"level": lvl, "life": pool.life, "energy_shield": pool.energy_shield, "armour": pool.armour, "evasion": pool.evasion, "spirit": 0, "duration": None, "limit": None, **{f"{k}_resist": dict(pool.resistances).get(k, 0)
                                                                          for k in ("fire", "cold", "lightning", "chaos")},
-           "speed": Fraction(10 ** 6, hit["use_us"]), "crit_pct": hit["crit_pct"], "crit_multiplier": hit["crit_multiplier"],
+           "speed": ms.most_uses(data, hit, got)[0], "crit_pct": hit["crit_pct"], "crit_multiplier": hit["crit_multiplier"],
            "average_hit": hit["per_hit"]}
     for t, lo, hi in hit["ranges"]:
         out[f"{t}_min"], out[f"{t}_max"] = lo, hi
@@ -78,18 +83,18 @@ def main():
     data, model = minion_stats.load(raw, content_hash(raw)), minion_model.load(model, content_hash(model))
     consts = client_constants.capture(args.install.resolve(), args.tools.resolve())
     rules = client_constants.load(consts, content_hash(consts))
-    variants = [{**base.variant(n, lvl, ()), "name": f"{n} L{lvl} " + "+".join(m), "mods": "\n".join(MODS[x][0] for x in m)}
-                for n, lvl, m in SCENARIOS]
+    variants = [{**base.variant(n, lvl, ()), "name": f"{n} L{lvl} " + "+".join(m), "mods": "\n".join(MODS[x][0] for x in m),
+                 "minion_skill": own[1] if own else None} for n, lvl, m, *own in SCENARIOS]
     rows, bad = [], 0
-    for (name, level, mods), pob in zip(SCENARIOS, base.run_pob(variants, args.pob2_mcp, args.pob_root)):
-        title = f"{name} L{level} " + "+".join(mods)
+    for (name, level, mods, *own), pob in zip(SCENARIOS, base.run_pob(variants, args.pob2_mcp, args.pob_root)):
+        title = f"{name} L{level} " + "+".join(mods) + (f" {own[0]}" if own else "")
         if "error" in pob:
             raise SystemExit(f"{title}: {pob['error']}")
         e = pob["enemy"]
         enemy = Enemy(armour=int(e["armour"]), resistances=tuple((n, int(e[n])) for n in ("fire", "cold", "lightning", "chaos")))
-        side = partial(engine_side, data, model, rules, name, level, mods, enemy)
+        side = partial(engine_side, data, model, rules, name, level, mods, enemy, own[0] if own else None)
         fields = [f for f in base.compare(pob, side(), base.known(data, base.SKILLS[name][1], pob["level"], side)) if f["field"] != "spirit"]
-        missing = {"life", "evasion", "fire_resist", "speed", "crit_pct", "physical_min", "average_hit"} - {f["field"] for f in fields}
+        missing = {"life", "evasion", "fire_resist", "speed", "crit_pct", "average_hit"} - {f["field"] for f in fields}
         if missing:  # a check that compares nothing must not pass
             raise SystemExit(f"{title}: PoB gave no {sorted(missing)}")
         bad += sum(not f["ok"] and "known_difference" not in f for f in fields)

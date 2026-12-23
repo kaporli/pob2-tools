@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from ..combat import impale as imp, mana_model, modifiers
+from ..combat.unique_jewels import folded
 from .client_score import Build, EnemyProfile
 
 
@@ -55,6 +56,7 @@ def source_from_breakdown(name, breakdown, rate, stats, *, attack, spell):
                       Fraction(breakdown.crit_multiplier), attack, spell, hit_physical=mean("physical"))
 
 
+@folded
 def score_impale(scorer, build: Build, enemy: EnemyProfile, scenario: imp.Scenario, snapshot, *, hits_per_use=1,
                  stat_set=None, stats=(), two_handed=False, pinned=False) -> ImpaleScore:
     """stat_set: the skill stat set to read the impale stats of (default: the build's skill id). stats: declared extra

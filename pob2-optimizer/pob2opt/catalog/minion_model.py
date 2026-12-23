@@ -8,6 +8,7 @@ Sources, all read from the installed client:
 * GameConstants BaseShadeLifetimeMs, BaseMaximumNumberOfShadesLimit.
 * GrantedEffects.CastTime, GrantedEffectsPerLevel Cooldown, StoredUses, AttackSpeedMultiplier of the effects of the varieties of
   `catalog.minion_stats` and of the command skills.
+* `catalog.minion_effects`: spell base damage, commands and varieties without an AI.
 * GrantedEffectStatSets of the supports that carry one of `SUPPORT_STATS`, and the ids of all supports.
 """
 from __future__ import annotations
@@ -17,9 +18,10 @@ import re
 from ..chayula.client import read_files
 from ..combat.curses import SKILL_FINAL, SKILL_INC
 from ..domain.identity import content_hash
+from . import minion_effects
 from .minion_stats import ART_TABLES, VARIETY_MARK, linked_varieties
 
-SCHEMA = "catalog.minion_model/2"
+SCHEMA = "catalog.minion_model/3"
 CHARACTER_OT = "metadata/characters/character.ot"
 OT_STATS = ("global_resummon_time_ms", "global_companion_resummon_time_ms", "base_presence_radius")
 CONSTANTS = ("BaseShadeLifetimeMs", "BaseMaximumNumberOfShadesLimit")
@@ -27,14 +29,15 @@ TABLES = (
     ("Stats", ("Id",)),
     ("GameConstants", ("Id", "Value", "Divisor")),
     ("KeywordPopups", ("Id", "Definition")),
-    ("MonsterVarieties", ("Id", "GrantedEffects")),
+    ("MonsterVarieties", ("Id", "GrantedEffects", "AISFile")),
     ("GrantedEffects", ("Id", "IsSupport", "StatSet", "CastTime", "ActiveSkill", "MinionType")),
     ("ActiveSkills", ("Id", "ActiveSkillTypes", "DisplayedName")),
     ("ActiveSkillType", ("Id",)),
     ("MinionType", ("Id",)),
     *ART_TABLES,
     ("GrantedEffectsPerLevel", ("GrantedEffect", "Level", "Cooldown", "StoredUses", "AttackSpeedMultiplier")),
-    ("GrantedEffectStatSets", ("Id", "ImplicitStats", "ConstantStats", "ConstantStatsValues")),
+    ("GrantedEffectStatSets", ("Id", "ImplicitStats", "ConstantStats", "ConstantStatsValues", *minion_effects.SET_COLUMNS)),
+    *minion_effects.TABLES,
 )
 # popup id -> ((name, pattern), ...); each pattern's groups are the integers the text states
 POPUPS = {
@@ -104,7 +107,8 @@ def build(t, ot_text):
     kinds = [r["Id"] for r in t["ActiveSkillType"]]
     effects = t["GrantedEffects"]
     linked = set(linked_varieties(t).values())
-    wanted = {e for i, r in enumerate(t["MonsterVarieties"]) if VARIETY_MARK in r["Id"] or i in linked for e in r["GrantedEffects"]}
+    varieties = [r for i, r in enumerate(t["MonsterVarieties"]) if VARIETY_MARK in r["Id"] or i in linked]
+    wanted = {e for r in varieties for e in r["GrantedEffects"]}
     for i, g in enumerate(effects):
         if g["ActiveSkill"] is not None and "CommandsMinions" in {kinds[x] for x in t["ActiveSkills"][g["ActiveSkill"]]["ActiveSkillTypes"]}:
             wanted.add(i)
@@ -126,7 +130,8 @@ def build(t, ot_text):
         if got:
             supports[g["Id"]] = got
     return {"schema": SCHEMA, "ot": ot, "constants": constants, "popups": popup_values({r["Id"]: r["Definition"] for r in t["KeywordPopups"]}),
-            "timing": timing, "supports": supports, "support_ids": sorted(g["Id"] for g in effects if g["IsSupport"])}
+            "timing": timing, "effects": minion_effects.capture(t, stats, wanted, varieties), "supports": supports,
+            "support_ids": sorted(g["Id"] for g in effects if g["IsSupport"])}
 
 
 def capture(install, tools):

@@ -42,8 +42,7 @@ def stat_claims(rec):
     """{stat id: (status, reader, reason)} of the build's stats (mods and passive nodes)."""
     out = {s: _level(s, row) for s, row in rec["stats"].items() if not s.startswith("supported_") and row["gems"]}
     if gl.JEWEL_LEVEL in out:
-        out[gl.JEWEL_SKILL] = out[gl.JEWEL_LEVEL] = "partial", (
-            "the pair is resolved, but only unique jewels carry it and the jewel reader refuses unique jewels")
+        out[gl.JEWEL_SKILL] = out[gl.JEWEL_LEVEL]  # one pair: the first stat names the gem of the second
     read = sum(r["scored"] for r in rec["quality"].values() if r["read"])
     total = sum(r["gems"] for r in rec["quality"].values())
     kinds = sum(1 for r in rec["quality"].values() if r["read"] and r["scored"])
