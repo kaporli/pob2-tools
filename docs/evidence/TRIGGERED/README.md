@@ -14,7 +14,9 @@ Specs: `docs/specs/triggered-skills.md`, `docs/specs/heralds-and-events.md`. Ste
 * Damage of one explosion: 11 of 12 agree (whole-number rounding of a hit's range aside). Herald of Ash is not compared: PoB gives no damage without an Overkill amount.
 * What should help never lowers the dps of the new skills (`helpful`): events, amounts, state shares, quality, use speed, damage, recovery, duration, the chance to keep Surges,
   faster Ignites for Herald of Ash. Faster Ignites do lower Fiery Death: the enemy is Ignited for less time when it dies.
-  More projectiles lower a Surge's dps while Surges are scarce, because each projectile takes one (0x1d07710); with Surges to spare they do not.
+  More projectiles than Surges lower the dps: the one that lands may carry none (0x1d07710). The check asks that this ratio explains the whole drop.
+* Geometry (`undelivered`): every claimed radius, chain and projectile number is changed under three layouts. 22 numbers of 19 skills move no hit and are not claimed
+  (`NOT_DELIVERED`), 20 of them on skills claimed before. The second radius of Byrnaba's tornados is the range in which they look for enemies to chase (0x1e55600).
 * Loadouts (`loadouts`): a better mace raises Herald of Ice and leaves the Spell of Byrnaba's tornado alone (a `Build` holds one weapon set, so a weapon swap is two builds); two
   weapons and a totem as the source are refused as not covered yet, and the two-weapon source keeps its own score.
 * Executable, heralds and events: `chance_to_not_consume_instilling_%` is read at 0x1d07f00 in 0x1d07710 and the limit of one Surge a use at 0x1d101c6 in 0x1d10000. No reference
@@ -22,13 +24,13 @@ Specs: `docs/specs/triggered-skills.md`, `docs/specs/heralds-and-events.md`. Ste
   `trigger_bone_shrapnel_explosion_on_killing_pinned_enemy` and the Energy per dead Minion.
 * Executable, first part: of the 75 stats of `triggered-skills.md` the rules read, 65 have no reference in the code and 10 are read: 8 as on or off switches,
   `base_number_of_runic_aftershocks_allowed` as a limit and the interval of Lundara's Gale as a number. "No reference found" means the static index finds no code that names the stat, not proof that the client never uses it.
-* 116 claimed numbers, every one moves the dps. The 52 flags (a stat that only switches a trigger on or names its event) are not claimed.
+* 114 claimed numbers, every one moves the dps. The 52 flags (a stat that only switches a trigger on or names its event) are not claimed.
 
 ## Repeat
 
 ```powershell
 $env:PYTHONPATH = "$PWD\pob2-optimizer;$PWD\scripts"
-$game = 'C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2'; $tools = "$env:LOCALAPPDATA/pob2-chayula-audit/client-v1"
+$game = '<client folder of build 27491293>'; $tools = "$env:LOCALAPPDATA/pob2-chayula-audit/client-v1"
 python -m pob2opt.catalog.triggered_effects --install $game --tools $tools   # 156 effects, 8c7f1435523e8fd1c1aa193ade191770c1de1e394aed1994d6f02d278a32f2e8
 python scripts/triggered_oracle.py --pob-root <PoB 2e216b1 checkout> --mcp <pob2-mcp checkout> --out <absolute path>/pob-oracle.json
 python -m pob2opt.catalog.event_effects --install $game --tools $tools

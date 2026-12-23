@@ -154,6 +154,7 @@ LIMITS = ("number_of_tornados_allowed", "geyser_base_limit", "base_number_of_run
 # Trigger stats that only name the event: a value above 0 makes the trigger certain, and no number is read.
 ON_OFF = frozenset(s for s, r in RULES.items() if not r.percent and r.event not in ("interval", "ms_moving")
                    and s not in (*COUNTS, *MIN_INTERVAL, *LIMITS, ev.THUNDER, ev.ASH, ev.PER_UNITS))
+BEFORE_THE_END = (ev.STORM_TICK,)  # it ends before the hit that would fall on its last moment (0x1e548b0)
 ONE_PER_TARGET = ("grounding_shocks_pulse_delay_ms",)  # the skill's description: at most one on a target
 FINAL_DAMAGE = "active_skill_damage_+%_final"
 FINAL_VS_UNIQUE = "active_skill_damage_+%_final_vs_unique_enemies"
@@ -474,7 +475,7 @@ def hits_per_trigger(entry, level, part=1, *, rows=(), counts=None, pin_s=None, 
             raise ValueError(f"{stat} without a duration")
         else:
             total, why = lasts, "its duration"
-        hits = Fraction(total // every)
+        hits = Fraction(max(math.ceil(total / every) - 1, 0) if stat in BEFORE_THE_END else total // every)
         if stat in ONE_PER_TARGET:
             limit, held_at_once = Fraction(1000) / total, 1
         if held_at_once and hits:  # those that exist hit once an interval each, so that a longer duration never gives less

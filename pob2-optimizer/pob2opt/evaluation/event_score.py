@@ -54,13 +54,12 @@ def surges(events, plan, entry, stats):
     total = sum(supply.values(), Fraction(0))
     if not total:
         return trd.Stream(Fraction(0), "nothing on the build gives this Surge"), ()
-    if trd.stat_value(entry["parts"], ev.ONE_PROJECTILE, plan.level):
-        count, why = Fraction(trd.stat_value(entry["parts"], ev.ONE_PROJECTILE, plan.level)), "projectiles a use that take one"
-    else:
-        count, why = projectiles(events, events.scenario, plan.effect)
+    limit = trd.stat_value(entry["parts"], ev.ONE_PROJECTILE, plan.level) or None
+    count, why = projectiles(events, events.scenario, plan.effect)
     keep = sum(v for _, s, v in stats if s == ev.KEEP_SURGE)
-    got = ev.surge_rate(total, keep, events.uses, count)
-    basis = f"{float(total):.4g} Surges per second from {event}, {float(count):g} {why}, {float(events.uses):.4g} uses per second"
+    got = ev.surge_rate(total, keep, events.uses, count, limit)
+    basis = (f"{float(total):.4g} Surges per second from {event}, {float(count):g} {why}, "
+             f"{'all' if limit is None else f'at most {limit}'} of them with a Surge, one lands on the target (inferred), {float(events.uses):.4g} uses per second")
     return trd.Stream(got, basis), tuple((part, x / total) for part, x in sorted(supply.items()))
 
 
@@ -84,9 +83,15 @@ def unscaled(scorer, entry, spec, part, scenario, enemy):
     return total, notes
 
 
+def unread_supports(scorer, spec):
+    """Notes that name the stats of the supports of a skill whose damage does not pass the hit model."""
+    return tuple(f"not covered yet: {sid} on this skill ({', '.join(scorer.replay.support_stats(sid, level)) or 'its stats'})" for sid, level in spec.supports)
+
+
 def ash_ignite(scorer, entry, spec, part, source, scenario, enemy, stats, rate):
     """The ailment row of the Ignite of Herald of Ash, or None for a stat set without it, and notes. The Ignite is that of a hit that deals
-    the percent of the declared Overkill damage as fire, always ignites and does not crit; the build's Ignite modifiers apply."""
+    the percent of the declared Overkill damage as fire, always ignites and does not crit. The client text calls that damage unscalable, so
+    damage modifiers do not apply; the build's modifiers of the Ignite itself do."""
     percent = trd.stat_value((entry["parts"][part - 1],), ev.IGNITES, spec.level)
     if percent is None:
         return None, ()

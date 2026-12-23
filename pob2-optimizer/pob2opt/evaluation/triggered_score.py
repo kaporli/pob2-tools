@@ -20,6 +20,7 @@ from . import event_score
 from .client_score import Build, EnemyProfile
 
 ELEMENTS = ("fire", "lightning", "cold")
+OTHER_TARGETS = "not covered yet: the other targets of the layout, for damage outside the hit model (all_targets_dps is the primary target's)"
 BY_TOTEM = frozenset({"SummonsTotem", "UsedByTotem"})  # client types: the totem hits and kills, not the player
 _ATTRIBUTES = {"Strength": "Str", "Intelligence": "Int", "Dexterity": "Dex"}
 
@@ -55,7 +56,8 @@ class TriggeredScenario:
     lands on its primary target (needs the delivery and skill geometry snapshots). assume_granted: do not ask the build for the node or
     modifier that grants the skill. pool_share: {"Life" or "Mana": share 0..1} left when a skill that consumes a percent of it triggers
     (default 1). state_uptime: {state of `combat.triggered.STATES`: share 0..1} of a target state another skill of the build keeps up, in
-    place of what the source gives; the trigger is then declared. amounts: {name of `combat.event_rules.AMOUNTS`: value}, the mean over the
+    place of what the source gives; the trigger is then declared. For Herald of Ash "overkilled": the share of kills whose Overkill reaches
+    its threshold. amounts: {name of `combat.event_rules.AMOUNTS`: value}, the mean over the
     events that count, for skills whose damage is a share of it; "projectiles": those a use of the source fires, for a Surge."""
 
     rarity: str
@@ -90,7 +92,7 @@ class TriggeredResult:
     declared: bool  # the event rate is declared, not derived from the build
     notes: tuple = ()
     ailments: tuple = ()  # ((ailment, dps, instances held at most or None for no limit), ...), the strongest stat set of each
-    all_targets_dps: Fraction | None = None  # hits on every target of the declared layout (`TriggeredScenario.delivery`)
+    all_targets_dps: Fraction | None = None  # hits, and the Ignite of Herald of Ash, on every target of the declared layout (`TriggeredScenario.delivery`)
 
     def as_dict(self):
         return {"effect": self.effect, "level": self.level, "trigger": self.trigger, "events": str(self.events), "basis": self.basis,
@@ -203,7 +205,7 @@ class _Events:
         if state == "shocked":
             got = self.elemental("shock")
             return (Fraction(got["uptime"]) if got else Fraction(0)), "Shocked share of the elemental ailment model"
-        if state in ("blood_loss", "detonated"):
+        if state in ("blood_loss", "detonated", "overkilled"):
             return event_score.state(self.scenario, state)
         got = self.ailment({"ignited": "ignite", "bleeding": "bleed", "poisoned": "poison"}[state])
         if not got:
@@ -305,6 +307,11 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
     entry = snapshot["effects"].get(spec.effect)
     if entry is None:
         raise ValueError(f"{spec.effect}: not a triggered skill of the client")
+    if spec.supports:
+        try:
+            scorer.replay.check_supports(spec.effect, spec.supports)
+        except ValueError as exc:
+            raise ValueError(f"{spec.effect}: {exc}") from exc
     support, support_level = spec.by or (None, 1)
     if support is None and not scenario.assume_granted and trd.granted(snapshot, spec.effect, source.nodes, source.items) is None:
         raise ValueError(f"{spec.effect}: no node or item modifier of the build grants it")
@@ -344,9 +351,10 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
         stream = trd.Stream(min(stream.events * chance, events.uses), stream.basis + f" x {chance} later uses, at most the use rate")
         chance, why = Fraction(1), ""
     stream = stream.thinned(chance, why)
-    if plan.stat == ev.ASH and not ev.ash_ready(event_score.amount(scenario, "overkill", spec.effect),
-                                                event_score.amount(scenario, ev.MONSTER_LIFE, spec.effect), plan.value):
-        stream = trd.Stream(Fraction(0), f"the declared overkill is under {plan.value}% of the declared monster_life")
+    if plan.stat == ev.ASH and ev.MONSTER_LIFE in scenario.amounts and not ev.ash_ready(
+            event_score.amount(scenario, "overkill", spec.effect), event_score.amount(scenario, ev.MONSTER_LIFE, spec.effect), plan.value):
+        raise ValueError(f"{spec.effect}: not possible in the game: the declared overkill, a mean over the kills that reach {plan.value}% "
+                         "of the enemy's maximum Life, is under that share of the declared monster_life")
     if plan.stat == ev.THUNDER:
         count = plan.value + trd.quality_value(entry, ev.THUNDER, spec.quality)
         stream = trd.Stream(ev.next_hits(stream.events, count, events.trials * events.hit_p), stream.basis + f"; the next {count} landed hits each strike")
@@ -358,6 +366,9 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
                                Fraction(0), Fraction(0), parts, declared, notes + ("never triggered",))
     declared = declared or any(trd.stat_value(entry["parts"], s, spec.level) is not None for s in (*ev.SCALED, *ev.UNSCALED, ev.IGNITES))
     notes += (f"not covered yet: {ev.GAPS[spec.effect]}",) if spec.effect in ev.GAPS else ()
+    chase = trd.stat_value(entry["parts"], ev.CHASE, spec.level)
+    if chase:
+        notes += (f"inferred: the target stays in it for all its hits, and it chases enemies for its first {chase / 1000:g} s only",)
     dps = hit_sum = damage_sum = everyone = Fraction(0)
     ailments = []
     counted = {"strength": int(events.probe["totals"]["Str"]), "intelligence": int(events.probe["totals"]["Int"]),
@@ -377,18 +388,24 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
         if not landing:  # shorter than the time to its first hit
             notes += (basis,)
             continue
-        ignite, said = event_score.ash_ignite(scorer, entry, spec, part, source, scenario, enemy, stats, landing)
+        ignite, said = event_score.ash_ignite(scorer, entry, spec, part, source, scenario, enemy, stats, dealing * share)
         if ignite:  # it deals no hit
             ailments.append(ignite)
-            notes += said
+            notes += said + event_score.unread_supports(scorer, spec)
+            if spec.hits is not None:
+                notes += ("declared hits per trigger add nothing: only the strongest Ignite counts",)
+            if scenario.delivery is not None:
+                everyone += ignite[1]
+                notes += (OTHER_TARGETS,)
             continue
         fixed, said = event_score.unscaled(scorer, entry, spec, part, scenario, enemy)
         notes += said
         if spec.effect in ev.ONLY_UNSCALED:
             dps, hit_sum, damage_sum = dps + landing * fixed, hit_sum + share * hits, damage_sum + share * fixed
             everyone += landing * fixed
+            notes += event_score.unread_supports(scorer, spec)
             if scenario.delivery is not None:
-                notes += ("not covered yet: the other targets of the layout, for damage without a stat set of its own",)
+                notes += (OTHER_TARGETS,)
             continue
         notes += tuple(f"not covered yet: {what}" for stat, what in ev.NOT_READ.items() if trd.stat_value((entry["parts"][part - 1],), stat, spec.level))
         built = replace(source, skill=spec.effect, skill_level=spec.level, supports=tuple(spec.supports), part=part, charges=None,
@@ -466,7 +483,7 @@ def score_triggered(scorer, snapshot, source: Build, skills, enemy: EnemyProfile
     if missed and not results:
         return TriggeredScore(community, "refused", reasons=tuple(missed))
     try:
-        recent = trd.recent_uptime(r.rate for r in results)
+        recent = trd.recent_uptime(r.rate for r in results if "Triggered" in snapshot["effects"][r.effect]["types"])  # a herald is no Triggered Skill
         source_dps = community.dps
         if recent and trd.RECENT_WORDS not in source.conditions:
             with_words = scorer._score(replace(source, conditions=frozenset(source.conditions) | {trd.RECENT_WORDS}), enemy)

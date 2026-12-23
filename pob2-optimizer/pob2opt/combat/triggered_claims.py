@@ -48,6 +48,19 @@ NO_GEOMETRY = frozenset({
     "EternalScreamsPlayer", "GeminiSurgePlayer", "ReleaseToxinsPlayer", "TriggeredCatalysingDischargePlayer", "ValakosChargePlayer"})
 # Scored without the hit path: no layout, so no geometry stat is claimed either.
 NO_LAYOUT = frozenset({*ev.ONLY_UNSCALED, "HeraldOfAshPlayer", "UniqueHeraldOfAshPlayer"})
+# Geometry stats the layout does not use for a skill (`check_triggered_skills.undelivered` changes each of them and sees no hit gained or lost).
+_SECOND, _FIRST = "active_skill_base_secondary_area_of_effect_radius", "active_skill_base_area_of_effect_radius"
+NOT_DELIVERED = {
+    **{e: (_SECOND,) for e in ("ByrnabasTornadoColdPlayer", "ByrnabasTornadoLightningPlayer", "TriggeredAcceleratedGrowthOnDrenchPlayer",
+                               "TriggeredDeadlyResolvePlayer", "TriggeredExplosiveGrowthPlayer", "TriggeredExplosiveGrowthPlayerTwo", "TriggeredLunarBombardmentPlayer",
+                               "TriggeredMoonbeamFromPowerChargePlayer", "TriggeredSevirasWrathBeamPlayer")},
+    **{e: (_FIRST,) for e in ("TriggeredFleshChunksOnKillPlayer", "TriggeredIceFragmentsOnHitPlayer", "TriggeredMoltenShowerPlayer", "TriggeredSupportDismemberPlayer",
+                              "TriggeredSupportGougePlayer", "TriggeredVolcanicEruptionPlayer")},
+    "ElementalExpressionTriggeredPlayer": (_FIRST, "base_number_of_projectiles"), "TrapConduitBeamPlayer": ("number_of_chains",),
+    "TriggeredExplosiveRetreatPlayer": (_FIRST, _SECOND), "UniqueDuskVigilTriggeredBlazingClusterPlayer": (_FIRST, "number_of_chains")}
+UNUSED_WHY = "not covered yet: no hit of the declared layout depends on it for this skill"
+CHASE_WHY = "not covered yet: the range in which the tornado looks for an enemy to chase (0x1e55600); its movement is not modelled"
+ASH_WHY = "only checks the declared mean Overkill: the share of the kills that reach the threshold is declared"
 MANA_WHY = "the Mana left at a trigger is declared: what each trigger takes is not paid from the pool"
 
 
@@ -137,7 +150,9 @@ def modeled(snapshot):
         for switch in (trd.SWITCHES.get(effect), trd.LINKED.get(effect)):
             if switch:
                 add(mods, switch, (status, why))
-        skills[effect] = {"status": status, "reason": why, "geometry": effect not in NO_GEOMETRY | NO_LAYOUT, "hit": effect not in NO_LAYOUT, "stats": sorted(stats - FLAGS),
+        skills[effect] = {"status": status, "reason": why, "geometry": effect not in NO_GEOMETRY | NO_LAYOUT, "hit": effect not in NO_LAYOUT, "stats": sorted(stats - FLAGS - {ev.ASH}),
+                          "partial": {ev.ASH: ASH_WHY} if ev.ASH in stats else {},
+                          "undelivered": {s: CHASE_WHY if ev.CHASE in keys else UNUSED_WHY for s in NOT_DELIVERED.get(effect, ())},
                           "flags": sorted(stats & FLAGS)}
     # A support or modifier that also grants a skill the model refuses: its stats are read for some of their cases only.
     for effect, entry in sorted(snapshot["effects"].items()):
@@ -160,6 +175,10 @@ def skill_stat(claim, stat, hit, delivered):
         return claim["status"], READER, claim["reason"]
     if stat in claim.get("flags", ()):
         return "missing", "", FLAG_WHY
+    if stat in claim.get("partial", ()):
+        return "partial", READER, claim["partial"][stat]
+    if stat in claim.get("undelivered", ()):
+        return "missing", "", claim["undelivered"][stat]
     geometry = stat in skill_geometry.STATS_4 + skill_geometry.FLAGS
     damage = stat in damage_levels._STAT or stat in skill_conversions.STAT_MAP or stat == skill_conversions.AREA_STAT
     if stat in hit and claim.get("hit", True) and (damage or (geometry and claim["geometry"])):

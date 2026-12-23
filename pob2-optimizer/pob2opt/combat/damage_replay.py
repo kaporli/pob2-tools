@@ -8,7 +8,7 @@ from ..domain.identity import content_hash
 from ..catalog import enemy_states as enemy_states_catalog
 from ..catalog import class_base as class_catalog, client_constants, gear as gear_catalog, jewels as jewels_catalog, keystones as keystones_catalog, no_damage, passives as passives_catalog, skill_conversions
 from ..catalog.implicits import weapon_ranges
-from ..catalog.hit_supports import is_v3, v3_rows
+from ..catalog.hit_supports import is_v3, scale as scale_supports, v3_rows
 from ..catalog.stat_sets import DAMAGE_STATS, STATUSES
 from .encounter import Action, Result
 from .mitigation import Enemy
@@ -1218,6 +1218,13 @@ class DamageReplay:
     def has_support(self, effect_id, level):
         """Whether the support catalog of the hit holds this support (it refuses the others)."""
         return (effect_id, level) in self._supports or self.conversion is not None and (effect_id, level) in self.conversion.supports
+
+    def check_supports(self, skill, supports):
+        """Refuse (ValueError) what the hit refuses in the supports of a skill: one it does not know, one twice, one of other skill types."""
+        rest, tags = tuple(tuple(key) for key in supports), self._tags[skill]
+        if self.conversion is not None:
+            rest, _ = damage_matrix.split_supports(self.conversion.supports, self._supports, rest, tags, self.conversion.families)
+        scale_supports({}, tags, rest, self._supports)
 
     def support_stats(self, effect_id, level):
         """The stat ids the support catalog lists for a support: those the hit applies and those it leaves out. Empty when unknown."""

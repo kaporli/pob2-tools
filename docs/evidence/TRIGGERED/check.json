@@ -31,28 +31,28 @@
    "one": 0.024
   },
   "ByrnabasTornadoColdPlayer archon_of_chayula_tornado_attack_interval_ms": {
-   "double": 0.5,
-   "half": 2.0,
-   "one": 200.0,
-   "twentyfold": 0.0333
+   "double": 0.4828,
+   "half": 2.0345,
+   "one": 206.8621,
+   "twentyfold": 0.0345
   },
   "ByrnabasTornadoColdPlayer base_skill_effect_duration": {
-   "double": 2.0,
-   "half": 0.5,
+   "double": 2.0345,
+   "half": 0.4828,
    "one": "not triggered",
-   "twentyfold": 20.0
+   "twentyfold": 20.6552
   },
   "ByrnabasTornadoLightningPlayer archon_of_chayula_tornado_attack_interval_ms": {
-   "double": 0.5,
-   "half": 2.0,
-   "one": 200.0,
-   "twentyfold": 0.0333
+   "double": 0.4828,
+   "half": 2.0345,
+   "one": 206.8621,
+   "twentyfold": 0.0345
   },
   "ByrnabasTornadoLightningPlayer base_skill_effect_duration": {
-   "double": 2.0,
-   "half": 0.5,
+   "double": 2.0345,
+   "half": 0.4828,
    "one": "not triggered",
-   "twentyfold": 20.0
+   "twentyfold": 20.6552
   },
   "ChaosSpearTriggerChaosSurgePlayer (modifier) gain_X_instilling_chaos_when_any_charge_is_consumed": {
    "double": 2.0,
@@ -128,8 +128,9 @@
    "one": 0.01
   },
   "GeminiSurgePlayer surge_can_apply_to_X_number_of_projectiles_per_skill_use": {
-   "double": 0.5,
-   "twentyfold": 0.05
+   "double": 2.0,
+   "half": 5.0,
+   "twentyfold": 5.0
   },
   "GeyserPlayer base_skill_effect_duration": {
    "double": 2.0,
@@ -161,10 +162,6 @@
    "half": 0.4898,
    "one": 0.0204,
    "twentyfold": 20.0
-  },
-  "HeraldOfAshPlayer herald_of_ash_overkill_threshold_%": {
-   "double": "not triggered",
-   "twentyfold": "not triggered"
   },
   "HeraldOfBloodPlayer global_always_hit": {
    "half": 0.9346
@@ -564,10 +561,6 @@
    "one": 0.0204,
    "twentyfold": 20.0
   },
-  "UniqueHeraldOfAshPlayer herald_of_ash_overkill_threshold_%": {
-   "double": "not triggered",
-   "twentyfold": "not triggered"
-  },
   "UniqueHeraldOfIcePlayer global_always_hit": {
    "half": 0.6088
   },
@@ -949,9 +942,9 @@
   "ByrnabasTornadoColdPlayer": {
    "damage": 119.28,
    "declared": false,
-   "dps": 596.4,
+   "dps": 576.52,
    "event": "interval",
-   "hits": 30.0,
+   "hits": 29.0,
    "part": 1,
    "rate": 0.166667,
    "source": "FireballPlayer",
@@ -961,9 +954,9 @@
   "ByrnabasTornadoLightningPlayer": {
    "damage": 116.085,
    "declared": false,
-   "dps": 580.425,
+   "dps": 561.0775,
    "event": "interval",
-   "hits": 30.0,
+   "hits": 29.0,
    "part": 1,
    "rate": 0.166667,
    "source": "FireballPlayer",

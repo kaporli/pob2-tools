@@ -8,11 +8,13 @@ docs/specs/heralds-and-events.md):
    (`TriggeredScenario.events`), and which of them are Frozen, Shocked or Bleeding is the uptime of that state.
 2. Herald of Thunder: the killing blow readies the next N Attack Hits, and a new kill readies N again, never more (inferred: the client
    shows no stack of it). The bolts strike the target of the hit.
-3. An amount the build does not state (Overkill, Blood Loss, Life of the corpse) is declared as the mean over the events that count.
+3. An amount the build does not state (Overkill, Blood Loss, Life of the corpse) is declared as the mean over the events that count. For
+   Herald of Ash those are the kills whose Overkill reaches the threshold, and their share of all kills is the declared state "overkilled".
 4. "Unscalable" damage takes no modifier of the build and does not crit (the second part is inferred); the target's armour and
    resistances apply to it on its own, not on the sum with the rest of the hit.
-5. A Surge rides one projectile, one of each use lands on the target, and a use never gets more than it has. Supply and use are steady: what the
-   limit on stored Surges loses in a burst is not counted.
+5. A use takes a Surge per projectile, or up to the limit of the skill, and the client deals them out to its projectiles at random (0x1d07710).
+   One projectile of each use lands on the target (inferred), so of n projectiles with k Surges it carries one with k / n. A use never gets
+   more than it has. Supply and use are steady: what the limit on stored Surges loses in a burst is not counted.
 """
 from __future__ import annotations
 
@@ -46,8 +48,9 @@ BLOOD, ASH = "display_herald_of_blood_behaviour", "herald_of_ash_overkill_thresh
 SURGE = {"chance_to_be_triggered_by_amazon_infusion_%": "charge_spent", "chance_to_be_triggered_by_chaos_spear_%": "charge_spent",
          "chance_to_be_triggered_by_reload_infusion_%": "reload"}  # and the declared event that fills it
 DECLARED = ("totem_death", "charge_spent", "reload")
-# Shares no model gives. Blood Loss: 1 with a declared amount unless `state_uptime` says less. A detonated gas cloud: always declared.
-STATES = ("poisoned", "blood_loss", "detonated")
+# Shares no model gives. Blood Loss: 1 with a declared amount unless `state_uptime` says less. A detonated gas cloud and the share
+# of kills whose Overkill reaches the threshold of Herald of Ash: always declared.
+STATES = ("poisoned", "blood_loss", "detonated", "overkilled")
 PRIMARY_INTERVAL = "base_cooldown_modifiable_repeat_interval_ms"  # of the gem's primary skill, which triggers the scored one
 PRIMARY_RECOVERY = "cooldown_recovery_modifiers_also_apply_to_repeat_interval"  # 0x27952e0
 
@@ -55,7 +58,7 @@ RULES = {
     ICE: Rule("kill", needs=("Attack",), state="frozen", bars=NOT_HERALD),
     THUNDER: Rule("kill", needs=("Attack",), state="shocked", bars=NOT_HERALD),
     BLOOD: Rule("kill", state="blood_loss"),
-    ASH: Rule("kill", needs=("Attack",), bars=NOT_HERALD),
+    ASH: Rule("kill", needs=("Attack",), state="overkilled", bars=NOT_HERALD),
     PRIMARY_INTERVAL: Rule("interval"),
     PER_UNITS: Rule("units_travelled"),
     **{stat: Rule("surge", True, needs=("Attack", "Projectile"), bars=("Melee",)) for stat in SURGE},
@@ -100,6 +103,7 @@ GAPS = {  # what a scored skill also does and the score leaves out
     "CorpsewadeCorpseCloudPlayer": "the Necrotic Poison of its cloud (each step is taken to have a corpse to consume)",
     "TriggeredHaemocrystalsPlayer": "more than one crystal hitting the target", "TriggeredBloodMoonCrystalPlayer": "more than one crystal hitting the target",
     "PlagueBurstPlayer": "its cap at a share of the enemy's maximum Life and its growing area"}
+CHASE = "archon_of_chayula_chase_enemies_for_ms"
 NOT_READ = {"additional_base_critical_strike_chance": "its base chance of a Critical Hit"}  # a skill that has it scores without crits
 # Skills whose hit is only the unscalable part: their stat set has no damage of its own.
 ONLY_UNSCALED = ("TriggeredHaemocrystalsPlayer", "TriggeredBloodMoonCrystalPlayer", "UniqueAtziriHeraldPlayer")
@@ -123,15 +127,14 @@ def surge_supply(effect, stats, rate):
     return out
 
 
-def surge_rate(supply, keep_pct, uses, projectiles):
-    """Blasts per second on the target (choice 5). keep_pct: the chance that a use consumes none, rolled once a use.
-    projectiles: those of a use that take a Surge; one of them lands on the target."""
+def surge_rate(supply, keep_pct, uses, projectiles, limit=None):
+    """Blasts per second on the target (choice 5). keep_pct: the chance that a use consumes none, rolled once a use. projectiles: those of
+    a use. limit: how many of them can take a Surge (None: all)."""
     keep = Fraction(min(max(keep_pct, 0), 100), 100)
     if not uses or not supply:
         return Fraction(0)
-    if keep == 1:
-        return Fraction(uses)
-    return min(Fraction(supply) / ((1 - keep) * projectiles), Fraction(uses))
+    most = Fraction(uses) * (projectiles if limit is None else min(limit, projectiles))
+    return (most if keep == 1 else min(Fraction(supply) / (1 - keep), most)) / projectiles
 
 
 def ash_ready(overkill, monster_life, threshold_pct):
