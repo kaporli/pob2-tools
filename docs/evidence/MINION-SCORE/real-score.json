@@ -23,7 +23,7 @@
   "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
   "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
   "minion_model": "114e8a8cd3e27e51773709c8ffad759b49a94ec5113021b9290487f72887617f",
-  "minion_monsters": "76a3e7d418650782ffacfa17184ed281159ca5af659f22d36453f4b3e677e06f",
+  "minion_monsters": "002e41474b8460c8a671ad50cd16d7a5bfa6b1a9046e6ad774c136b738b24911",
   "minions": "b6deba277d25270b639425d230c0938e483cdb45e5e4d22ad94217968b6b4ffa",
   "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
   "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
@@ -75,7 +75,7 @@
    "beast": {
     "command": null,
     "count": 1,
-    "digest": "4056a25e83998f4ff58b8c6385b7ca73634ad8280b75b88178f6eab80d744afe",
+    "digest": "bac2f4d09efcf1b26c3aecb558bde689d24cfb6b1723c91346a4b63c118f68d3",
     "dps": "14231/48",
     "dps_attacked": null,
     "minion": {
@@ -91,7 +91,7 @@
       "resistances": [
        [
         "cold",
-        15
+        30
        ],
        [
         "chaos",
@@ -99,7 +99,7 @@
        ]
       ],
       "seconds": 5.833333333,
-      "taken_per_hit": 649.2172497
+      "taken_per_hit": 623.3863247
      },
      "uptime_attacked": 0.28,
      "variety": "Metadata/Monsters/GoreCharger/GoreCharger"
@@ -111,7 +111,7 @@
    "bound_undead": {
     "command": null,
     "count": 1,
-    "digest": "56f838552cb3e51da2772c822ecc55c048554c86d0fd20842f5d613145f5c8f4",
+    "digest": "ca5badb12f4e320e93fbac2af0875aa4f8e4b7ba36e05121bc4b44e6b1195158",
     "dps": "14231/48",
     "dps_attacked": null,
     "minion": {
@@ -127,15 +127,15 @@
       "resistances": [
        [
         "fire",
-        -15
+        -30
        ],
        [
         "cold",
-        30
+        50
        ]
       ],
       "seconds": 5.833333333,
-      "taken_per_hit": 654.3834348
+      "taken_per_hit": 645.7731264
      },
      "uptime_attacked": 0.28,
      "variety": "Metadata/Monsters/Hags/CreepyHag"
@@ -219,7 +219,7 @@
     "status": "scored"
    },
    "default": {
-    "digest": "8cb7e8b055117088aa34000dd1be40e044957253278c9b9dcff28762ff2459d2",
+    "digest": "41f2d499a1bcab285f2d704bec296eaed9bcc0b0d30492d1ab9a258cbe87048e",
     "dps": "14231/48"
    },
    "fire_djinn": {
@@ -1385,14 +1385,14 @@
      "None",
      "None",
      "3884",
-     "649.2172497408"
+     "623.3863246848"
     ],
     [
      "scored",
      "None",
      "None",
      "4855",
-     "649.2172497408"
+     "623.3863246848"
     ]
    ],
    "bound_undead minion_maximum_life_+%": [
@@ -1401,14 +1401,14 @@
      "None",
      "None",
      "1800",
-     "654.383434752"
+     "645.7731264"
     ],
     [
      "scored",
      "None",
      "None",
      "2250",
-     "654.383434752"
+     "645.7731264"
     ]
    ],
    "brutes minion_cooldown_recovery_+%": [
@@ -1788,7 +1788,7 @@
    "beast": {
     "command": null,
     "count": 1,
-    "digest": "5a74f45d866484793613b987a4a4f9f7939badd8fc4dc1aaf460f86577b3815d",
+    "digest": "bb05c02ed1bd3f36ad43985b8163b68f2ee7126036ac19c0f67219ac596ca789",
     "dps": "156541/480",
     "dps_attacked": null,
     "minion": {
@@ -1798,7 +1798,7 @@
       "burn_per_s": "0",
       "energy_shield": 1107,
       "evasion": 324,
-      "hits": 9.375,
+      "hits": 10.41666667,
       "life": 4428,
       "regeneration_per_s": "0",
       "resistances": [
@@ -1808,7 +1808,7 @@
        ],
        [
         "cold",
-        23
+        38
        ],
        [
         "lightning",
@@ -1819,10 +1819,10 @@
         50
        ]
       ],
-      "seconds": 6.5625,
-      "taken_per_hit": 607.8877697
+      "seconds": 7.291666667,
+      "taken_per_hit": 582.0568446
      },
-     "uptime_attacked": 0.3248945148,
+     "uptime_attacked": 0.3484162896,
      "variety": "Metadata/Monsters/GoreCharger/GoreCharger"
     },
     "minion_dps": null,
@@ -1832,7 +1832,7 @@
    "bound_undead": {
     "command": null,
     "count": 1,
-    "digest": "9e4eaccf024f882b07d05f63e007fc02ccf57da3c89a44ef1fe728cea0a759c8",
+    "digest": "822f3046a0d7f2d720a1bb886e895a2204fe524b7c52593061e50c4056e72aa6",
     "dps": "156541/480",
     "dps_attacked": null,
     "minion": {
@@ -1848,11 +1848,11 @@
       "resistances": [
        [
         "fire",
-        -7
+        -22
        ],
        [
         "cold",
-        38
+        58
        ],
        [
         "lightning",
@@ -1860,7 +1860,7 @@
        ]
       ],
       "seconds": 5.833333333,
-      "taken_per_hit": 613.0539547
+      "taken_per_hit": 604.4436463
      },
      "uptime_attacked": 0.2996108949,
      "variety": "Metadata/Monsters/Hags/CreepyHag"
@@ -1970,7 +1970,7 @@
     "status": "scored"
    },
    "default": {
-    "digest": "c1f1dda14c1715539b9c0a0ffcf6016082928ce000133c7e164849aa5225eca4",
+    "digest": "c7ce9fe5564d06dc2de33998856b8fd24cb06ceec8daeabee16a67fb6a7eec1c",
     "dps": "14231/48"
    },
    "fire_djinn": {

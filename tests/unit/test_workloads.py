@@ -108,6 +108,9 @@ def test_a_snapshot_with_another_hash_is_refused():
         w.load_data(monsters(), (changed, content_hash(changed)))
     with pytest.raises(ValueError, match="stale"):
         monster_varieties.load(vsnap, "0" * 64)
+    short = {**vsnap, "resistances": [{**r, "fire": r["fire"][:4]} for r in vsnap["resistances"]]}
+    with pytest.raises(ValueError, match="invalid row"):
+        monster_varieties.load(short, content_hash(short))
 
 
 # ---------------------------------------------------------------- client values reach the workload

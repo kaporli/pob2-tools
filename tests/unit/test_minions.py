@@ -1,5 +1,6 @@
 """Minions summoned by player skills (#330): client snapshot, minion modifiers, the basic attack through the hit and timed models,
 summon count, duration and spirit reservation. The values come from the committed client snapshot (docs/evidence/MINIONS)."""
+import dataclasses
 import json
 import sys
 from fractions import Fraction as F
@@ -112,6 +113,14 @@ def test_monster_base_constants_are_checked():
 def test_life_rounds_down_before_and_after_the_increase():
     c = mn.collect(DATA, [("minion_maximum_life_+%", 30)])
     assert mn.defences(DATA, SPIRIT, 20, cc.RULES, c).life == 287  # floor(886 x 25% = 221.5) = 221, x 1.3 = 287.3
+
+
+def test_defences_read_the_resistances_of_the_rarity():
+    from pob2opt.catalog import monster_resistances as mr
+    v = dataclasses.replace(DATA.variety(ZOMBIE), resistances=mr.cells([{"fire": [75, 60, 50, [30, 90], [0, 76]], **{e: [0] * 5 for e in ("cold", "lightning", "chaos")}}]))
+    data = dataclasses.replace(DATA, varieties={**DATA.varieties, ZOMBIE: v})
+    assert dict(mn.defences(data, ZOMBIE, 38, cc.RULES).resistances)["fire"] == 75
+    assert [dict(mn.defences(data, ZOMBIE, 38, cc.RULES, rarity=r).resistances)["fire"] for r in mr.RARITIES] == [75, 60, 50, 60]
 
 
 def test_resistances_add_and_cap():
