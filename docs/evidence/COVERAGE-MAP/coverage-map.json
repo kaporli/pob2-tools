@@ -9,9 +9,9 @@
    },
    "by_status": {
     "conditional": 56,
-    "missing": 851,
+    "missing": 848,
     "modeled_declared": 83,
-    "partial": 746
+    "partial": 749
    },
    "examples": [
     "%_chance_to_apply_hounded_by_wisps_on_hit",
@@ -92,9 +92,9 @@
     "conditional": 5,
     "gate": 2,
     "ignored": 6,
-    "missing": 811,
+    "missing": 809,
     "modeled_declared": 87,
-    "partial": 6
+    "partial": 8
    },
    "examples": [
     "%_chance_to_trigger_skill_on_parry",
@@ -108,7 +108,7 @@
    "top_reasons": [
     [
      "triggers and meta skills: the engine has no delivery model",
-     375
+     373
     ],
     [
      "not read by the triggered skill model",
@@ -131,9 +131,9 @@
     "supports": 95
    },
    "by_status": {
-    "missing": 437,
+    "missing": 434,
     "modeled_declared": 30,
-    "partial": 217
+    "partial": 220
    },
    "examples": [
     "%_attack_damage_per_glory_consumed_for_6_seconds_up_to_100",
@@ -147,7 +147,7 @@
    "top_reasons": [
     [
      "no engine reader for this skill stat",
-     148
+     145
     ],
     [
      "open subject",
@@ -210,9 +210,9 @@
     "supports": 41
    },
    "by_status": {
-    "missing": 358,
+    "missing": 347,
     "modeled_declared": 11,
-    "partial": 338
+    "partial": 349
    },
    "examples": [
     "abyssal_wasting_infinite_duration",
@@ -234,7 +234,7 @@
     ],
     [
      "no engine reader for this skill stat",
-     134
+     123
     ]
    ],
    "unlocks_stats": 235,
@@ -250,9 +250,9 @@
    },
    "by_status": {
     "conditional": 1,
-    "missing": 715,
+    "missing": 695,
     "modeled_declared": 21,
-    "partial": 198
+    "partial": 218
    },
    "examples": [
     "%_chance_for_crossbow_reload_to_be_instant",
@@ -270,7 +270,7 @@
     ],
     [
      "projectiles, chain and fork: the engine has no effect model",
-     106
+     86
     ],
     [
      "read only for a skill of the kind the stat names (attack, spell, bow, lightning, grenade, melee)",
@@ -570,10 +570,10 @@
     "supports": 42
    },
    "by_status": {
-    "missing": 432,
+    "missing": 431,
     "modeled_declared": 15,
     "neutral": 11,
-    "partial": 167
+    "partial": 168
    },
    "examples": [
     "action_attack_or_cast_time_uses_animation_length",
@@ -587,7 +587,7 @@
    "top_reasons": [
     [
      "no engine reader for this skill stat",
-     294
+     293
     ],
     [
      "read only for a skill of the kind the stat names (attack, spell, bow, lightning, grenade, melee)",
@@ -1995,12 +1995,12 @@
     "conditional": 7,
     "gate": 0,
     "ignored": 0,
-    "missing": 5086,
+    "missing": 5046,
     "modeled": 1094,
     "modeled_declared": 173,
     "neutral": 0,
     "non_scoring": 507,
-    "partial": 714,
+    "partial": 754,
     "server_side": 4
    },
    "coverage": 0.144232,
@@ -2009,9 +2009,9 @@
    "distinct_stats": 1872,
    "entities": {
     "coverage": 0.004172,
-    "missing": 293,
+    "missing": 274,
     "modeled": 3,
-    "partial": 423,
+    "partial": 442,
     "total": 719
    },
    "groups": {
@@ -2105,12 +2105,12 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 1018,
+      "missing": 1016,
       "modeled": 32,
       "modeled_declared": 27,
       "neutral": 0,
       "non_scoring": 81,
-      "partial": 24,
+      "partial": 26,
       "server_side": 0
      },
      "coverage": 0.027073,
@@ -2122,12 +2122,12 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 614,
+      "missing": 595,
       "modeled": 45,
       "modeled_declared": 32,
       "neutral": 0,
       "non_scoring": 93,
-      "partial": 48,
+      "partial": 67,
       "server_side": 0
      },
      "coverage": 0.054087,
@@ -2139,12 +2139,12 @@
       "conditional": 7,
       "gate": 0,
       "ignored": 0,
-      "missing": 1750,
+      "missing": 1734,
       "modeled": 692,
       "modeled_declared": 16,
       "neutral": 0,
       "non_scoring": 151,
-      "partial": 463,
+      "partial": 479,
       "server_side": 3
      },
      "coverage": 0.22453,
@@ -2207,12 +2207,12 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 257,
+      "missing": 256,
       "modeled": 14,
       "modeled_declared": 2,
       "neutral": 0,
       "non_scoring": 44,
-      "partial": 9,
+      "partial": 10,
       "server_side": 0
      },
      "coverage": 0.042945,
@@ -2224,12 +2224,12 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 339,
+      "missing": 337,
       "modeled": 128,
       "modeled_declared": 3,
       "neutral": 0,
       "non_scoring": 25,
-      "partial": 86,
+      "partial": 88,
       "server_side": 0
      },
      "coverage": 0.22031,
@@ -2671,12 +2671,12 @@
    "conditional": 179,
    "gate": 2,
    "ignored": 46,
-   "missing": 10152,
+   "missing": 10112,
    "modeled": 12565,
    "modeled_declared": 967,
    "neutral": 23,
    "non_scoring": 770,
-   "partial": 4102,
+   "partial": 4142,
    "server_side": 61
   },
   "coverage": 0.435272,
