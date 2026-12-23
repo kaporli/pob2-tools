@@ -160,13 +160,18 @@ function reads the last three; the ids and stat texts say what they do.
 Choices:
 
 25. Each offering is used once a period, and the periods are searched: never, or as often as gives the most dps, once for `dps` and once for `dps_attacked`. Bone Offering is
-    therefore not cast in `dps` unless a stat asks for two offerings. `Scenario.force_offerings` uses each as soon as its spike is gone.
+    therefore not cast in `dps` unless a stat asks for two offerings. `Scenario.force_offerings` makes a new one as soon as the spike is gone, Bone Offering also sooner when that
+    gives more. When two different offerings are active follows from the uses, so that condition cannot be declared for a build with offerings.
 26. A use takes its cast time from the player. The offerings lack the client's Spell type, so cast speed does not shorten it.
 27. The offering impales one of these minions when they are reviving Skeletons. It is out of the fight while the spike stands and for its revive time (at Bone Offering: for the
     whole period and the revive time), which is a lower bound: the client does not state what becomes of the Skeleton. `Scenario.other_skeletons`: the Skeletons are those of another
     skill and cost these minions nothing. Without either the offerings are not used, and the notes say so.
 28. The enemy leaves the spikes alone unless `Scenario.offerings_hit` says that its hits reach every spike too (an enemy input). A destroyed spike ends the buff.
+    The spike of Bone Offering shields itself, as its description says: at 600 damage a hit it stands for 5.6 s instead of 2.8 s in the synthetic test. Whether that shield also covers
+    the spikes of the other offerings is not stated, so they get none.
 29. The buffs are up independently of each other. The first new shield of Bone Offering comes a whole period after the first hit.
+    Its shield absorbs only a hit above 5% of the maximum life. More minion life can take a hit below that, and `dps_attacked` then falls a little (1.45% at most in the sweeps). That is
+    the client's rule; the notes say so.
 30. One spike of each offering. All minions are in its area. `offerings_only_buff_you` and `offerings_also_buff_you` refuse the score: who gets the buffs is then not modeled.
 
 `minion`, `factors`, `ailments`, `effects` and `command` in the result are those without the buffs.

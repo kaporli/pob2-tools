@@ -109,23 +109,32 @@ The client's rules for these are the stat texts and keyword texts. The server ap
 
 ## Buffs that grow
 
-Rules: `combat.gathered_buffs`. Axes: `evaluation.gathered_buffs_score`. The numbers are the skills' own stats; gem level 20 in the table.
+Rules: `combat.gathered_buffs`. Axes: `evaluation.gathered_buffs_score`. The numbers are the skills' own stats; gem level 20 in the table. A change of the snapshot: `catalog.held_buffs/2` adds the supports of the Sigils and the attribute percents of the gems.
 
 | Skill | Rule | Hand example |
 |---|---|---|
 | Sigil of Power | 14 percent more spell damage per Stage; a Stage per 50 percent of the maximum Mana spent, at most 4 | a Stage a second for 10 s: 3 Stages on average |
 | Rite of Restoration (client id SacredGroundPlayer) | 14 percent more Armour, Evasion and Energy Shield and 1300 Life a minute per Stage; a Stage per 35 percent | 3 Stages: 42 percent, 65 Life a second |
-| Virtuous Barrier | a Mote every 1.525 s, a hit takes one; per Mote 2 percent Life, or 5 percent Armour, Evasion and Energy Shield | the steady state of the three counts |
+| Virtuous Barrier | a Mote every 1.525 s, a hit takes one; per Mote 2 percent Life, or 5 percent Armour, Evasion and Energy Shield | two Strength gems and one of Dexterity and Intelligence: at most 7, 4 and 4 |
 
 Choices:
 
 21. **A Sigil** starts without a Stage, gains at most one a second (0x27dc830, 0x27cd6a0), and is made again when it ends. The player stands in it, so its stats count as declared.
-    It is a thing on the ground: neither buff duration nor the expiry speed of buffs reaches its duration. It is made only when it raises the damage per second.
-22. **Rite of Restoration** raises no damage. It is made, and its use time paid, only when the build does not survive the fight without it and does so, or takes more hits, with it.
-23. **Virtuous Barrier.** A Mote's type is random; one of a type the build already holds the most of is lost. A hit that is not evaded takes one held Mote at random. The most of
-    a type is `base_maximum_number_of_gemling_barrier_stacks` of the passive (3). The client adds more for the attributes of the
-    socketed gems (0x272df10, 0x272dfd0, 0x272e090). SkillGems has the attribute percents of a gem, but how the client turns them into that number was not found, and a build does
-    not list every socketed gem, so it is left out. That is a lower bound, and the skill counts as partial. The hits are those of the enemy against the build without the Motes.
+    It is a thing on the ground: neither buff duration nor the expiry speed of buffs reaches its duration (unverified). Sigil of Power is made only when it raises the damage per second.
+    **Cheaper skills and more maximum Mana lower its value.** That is the client's rule: a Stage takes a share of the maximum Mana, spent. The report of the buff says so.
+    Supports: the most Stages less `skill_X_fewer_maximum_stages`, at least 1 (0x27cd6a0); `skill_X_minimum_stages` holds from the start, and the first Stage gained is one it already had
+    (0x1db9320 raises the count to the minimum in the same way for another skill). Duration, cast speed and cooldown recovery of a support count. Every other stat of a support is listed under
+    `not_covered_yet`. A support the client does not have, or that cannot support the skill, is refused.
+22. **One Sigil at a time.** Sigil of Power and Rite of Restoration hold the same limit stat, `base_number_of_sigil_of_power_allowed` 1, and are the same client action (CircleOfPower). The
+    keyword text Limit says that skills with the same type of Limit count together and that a new effect removes the oldest. The code that removes it is not in the client. So Sigil of Power
+    stands when it raises the damage per second, else the Rite. `virtual_total_limit_+` and doubled Limits are not read: a player gets no second Sigil from this score.
+    **Rite of Restoration** raises no damage. A Rite in the build is always made and its use time paid: no rate weighs damage against survival, so the build decides by having it or not. A rule
+    that made it only when needed would drop it, and its survival, as soon as a little more Life is enough.
+23. **Virtuous Barrier.** A Mote's type is random; one of a type the build already holds the most of is lost. A hit that is not evaded takes one held Mote at random. The most of a type is
+    `base_maximum_number_of_gemling_barrier_stacks` of the passive (3) plus twice the attribute percents of the skill gems over 100, rounded (0x272df10, 0x272dfd0, 0x272e090). The percents are
+    those of SkillGems, and the sum over the gems is what the skill's text says: one for each skill that requires the attribute, two for a skill with a single attribute. No client function that
+    fills the ratio stats was found. The score counts the build's skill, `buffs` and `reservations`, and the gems declared in `Scenario.skill_gems`; without that input the Motes are a lower
+    bound. A skill counts once, supports do not count. The hits are those of the enemy against the build without the Motes.
 24. The Life and Mana regeneration rate of its blue Motes needs the recovery model and is not read.
 
 ## Events

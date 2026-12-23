@@ -10,7 +10,8 @@ python scripts/check_offerings_pob.py --pob2-mcp <pob2-mcp> --pob-root <PoB chec
 
 `real-score.json`: a level 90 Witch with Fireball and ten (or three) Skeletal Warriors or Snipers, each offering alone and all three, with her own
 Skeletons on the spikes or those of another skill, with and without enemy hits on the spikes; sweeps of seven stats; and Sigil of Power, Rite of
-Restoration and Virtuous Barrier. The script fails when a case is refused, when an offering or more of a helpful stat lowers a score, or when a
+Restoration and Virtuous Barrier, also with a support, with both Sigils and with more skill gems. More maximum Mana and cheaper skills lower Sigil of
+Power by the client's rule: two rows show it and are no failure. The script fails when a case is refused, when an offering or more of a helpful stat lowers a score, or when a
 claimed stat moves nothing.
 
 Path of Building 0.26.0 is a check only. Pain Offering on four kinds of minions and Soul Offering at levels 1 and 20, and Sigil of Power at 1 to 4

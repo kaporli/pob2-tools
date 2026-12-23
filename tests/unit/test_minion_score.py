@@ -503,6 +503,7 @@ CASES = [("SummonSkeletalFrostMagesPlayer", {"count": 2}), ("SummonSkeletalBrute
          ("SummonSkeletalWarriorsPlayer", {"count": 6, "player": build(buffs=(BuffSkill("PainOfferingPlayer", 10),))}),
          ("SummonSkeletalWarriorsPlayer", {"count": 6, "player": build(buffs=(BuffSkill("PainOfferingPlayer", 10),)), "offerings_hit": True})]
 HIT_SPIKES = set(mm.SPIKE_LIFE)  # move the score with the enemy input offerings_hit only
+DECIDED = {"conditions": mm.CONDITIONS - {mm.OFFERINGS}}  # a build with offerings decides that one itself
 HELD = {"conditions": mm.CONDITIONS, "counts": {c: 100 for c in mm.COUNTS}, "enemy_level": 20}
 WITH = {"minion_life_recovery_rate_+%": ("minion_life_regeneration_rate_per_minute_%", 600)}  # what a stat needs beside it
 WITH.update({f"minion_base_maximum_{e}_damage_resistance_%": ("minion_elemental_resistance_%", 90) for e in mm.ELEMENTS})
@@ -521,7 +522,7 @@ def result(case, stats, held):
     key = (case, stats, held)
     if key not in _seen:
         skill, kw = CASES[case]
-        o = score(skill, kw.get("variety"), *stats, **{**{k: v for k, v in kw.items() if k != "variety"}, **(HELD if held else {"enemy_level": None})})
+        o = score(skill, kw.get("variety"), *stats, **{**{k: v for k, v in kw.items() if k != "variety"}, **(HELD if held else {"enemy_level": None}), **(DECIDED if held and "player" in kw else {})})
         s = o.minion["survival"]
         _seen[key] = (o.dps, o.dps_attacked, o.damage_per_summon, o.limit, o.revive_s, s["seconds"], s["taken_per_hit"], s["life"], o.spirit,
                       o.player["time_to_death"])

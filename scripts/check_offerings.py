@@ -1,4 +1,4 @@
-"""Dev run of the offerings of the minion score and of the held buffs that grow (#351, opt-in) on the real client snapshots, in about a minute.
+"""Dev run of the offerings of the minion score and of the held buffs that grow (#351, opt-in) on the real client snapshots. The scores take about 15 s, loading the client more.
 
     python scripts/check_offerings.py --install <PoE2 Steam dir> --tools <client tools> --json docs/evidence/OFFERINGS/real-score.json
 
@@ -103,8 +103,8 @@ def grown_rows(sc, enemy):
     arc = lambda names=(), **kw: cs.Build("Witch", 90, "ArcPlayer", 20, rewards="all", enemy_level=82, rarity="Unique",  # noqa: E731
                                           buffs=tuple(BuffSkill(n, 20) for n in names), **kw)
 
-    def run(build, stats=(), foe=enemy):
-        return sc.score_held_buffs(build, foe, hb.Scenario(stats=tuple(("sweep", k, v) for k, v in stats)))
+    def run(build, stats=(), foe=enemy, **kw):
+        return sc.score_held_buffs(build, foe, hb.Scenario(stats=tuple(("sweep", k, v) for k, v in stats), **kw))
 
     def row(got):
         return {"status": got.status, "reasons": list(got.reasons)} if got.status != "scored" else {
@@ -118,15 +118,26 @@ def grown_rows(sc, enemy):
     cases = {"arc sigil": (arc((gb.SIGIL,)), enemy), "arc rite": (arc((gb.RITE,)), enemy), "arc rite, short fight": (arc((gb.RITE,)), short),
              "arc barrier without the passive": (arc((gb.BARRIER,)), enemy), "gemling": (merc, enemy),
              "gemling barrier": (replace(merc, buffs=(BuffSkill(gb.BARRIER, 20),)), enemy)}
+    nadir = lambda e: replace(arc(), buffs=(BuffSkill(e, 20, (("SupportNadirPlayer", 1),)),))  # noqa: E731
+    cases.update({"arc sigil, Nadir": (nadir(gb.SIGIL), enemy), "arc rite, Nadir": (nadir(gb.RITE), enemy), "arc sigil and rite": (arc(gb.PLACED), enemy)})
     got = {k: run(b, foe=foe) for k, (b, foe) in cases.items()}
+    got["gemling barrier, more gems"] = run(cases["gemling barrier"][0], skill_gems=("SigilOfPowerPlayer", "SacredGroundPlayer", "ArchmagePlayer", "ShieldWallPlayer"))
     out.update({k: row(g) for k, g in got.items()})
     wrong += [k for k, g in got.items() if g.status != "scored"]
+    stages = lambda k: next(b["maximum_stages"] for b in got[k].buffs if b["buff"] in gb.PLACED)  # noqa: E731
+    wrong += [k for k in ("arc sigil, Nadir", "arc rite, Nadir") if stages(k) != 3]
+    wrong += [] if got["arc sigil and rite"].dps == got["arc sigil"].dps and got["arc sigil and rite"].survival == got["arc sigil"].survival else ["both Sigils at once"]
+    bad = sc.score_held_buffs(replace(arc(), buffs=(BuffSkill(gb.SIGIL, 20, (("NoSuchSupport", 1),)),)), enemy)
+    wrong += [] if bad.status == "refused" else ["an unknown support is taken"]
+    wrong += [] if got["gemling barrier, more gems"].survival["ehp"] >= got["gemling barrier"].survival["ehp"] else ["more gems lower the Barrier"]
     wrong += [] if got["gemling barrier"].survival["ehp"] > got["gemling"].survival["ehp"] else ["the barrier gives nothing"]
     for stat in GROWN:
         values = [float(run(arc((gb.SIGIL,)), ((stat, n),) if n else ()).dps) for n in STEPS]
         out[f"sweep {stat}: sigil"] = values
         if any(b < a - 1e-9 for a, b in zip(values, values[1:])):
             wrong.append(f"sweep {stat}: sigil")
+    for stat in ("maximum_mana_+%", "base_mana_cost_-%"):  # not a failure: the client counts the Mana spent, as a share of the maximum
+        out[f"client rule, {stat}: sigil"] = [float(run(arc((gb.SIGIL,)), ((stat, n),) if n else ()).dps) for n in STEPS]
     moved, kept = {}, sc.held_buffs
     foes = [cs.profile(enemy_presets.natural(sc.monsters, sc.rules, 82), {"physical": 1}, F(n, 8), crit_chance=0, hit_rate=1, window_s=30) for n in range(1, 65)]
 

@@ -50,9 +50,10 @@ class Scenario:
     shades: ((skill id, gem level, support ids) | None). stats: ((source, stat id, value), ...) stats that are on no node or item.
     kept_mods: the modifiers a tamed beast or bound undead kept from the rare monster it was (ids of `Monsters.kept_mods`, at most four).
     equipment: ((stat id, value), ...) totals of the gear and socketed gems of a companion that has some; only stats of `combat.minion_own.READS`.
-    Offerings in `Build.buffs` (`evaluation.offering_score`) are each used at the rate that gives the most (never included). force_offerings: as
-    soon as the spike is gone instead. other_skeletons: they impale Skeletons of another skill; else one of these minions, when they are
-    reviving Skeletons. offerings_hit: the enemy's hits also reach every spike, so the spikes can be destroyed."""
+    Offerings in `Build.buffs` (`evaluation.offering_score`) are each used at the rate that gives the most (never included). force_offerings:
+    a new one as soon as the spike is gone (Bone Offering: or sooner). other_skeletons: they impale Skeletons of another skill; else one of these minions, when they are
+    reviving Skeletons. offerings_hit: the enemy's hits also reach every spike, so the spikes can be destroyed. The offerings decide when two
+    different ones are active, so that condition cannot be declared with them."""
 
     skill: str
     gem_level: int

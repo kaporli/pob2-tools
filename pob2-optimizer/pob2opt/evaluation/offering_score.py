@@ -21,6 +21,14 @@ NAMES = {PAIN: "Pain Offering", SOUL: "Soul Offering", BONE: "Bone Offering"}
 TWO = "minion_damage_+%_while_you_have_at_least_two_different_active_offerings"
 
 
+def _shield(scorer, seen, facts, popups, b):
+    """The defences of a minion with the first and with the second final of Bone Offering's buff b. seen: what its plain defences came from."""
+    mine = seen["mine"]
+    return [ms.pools(seen["data"], seen["variety"], seen["level"], replace(mine, lists={**mine.lists, "taken_final": [*mine.lists.get("taken_final", ()), b[st]]}),
+                     scorer.rules, popups, facts=facts, resist=seen.get("resist"), tankier=seen.get("tankier", 0), rarity=seen["rarity"])
+            for st in (offerings.GUARD, offerings.AFTER)]
+
+
 def spike(scorer, b, rows, facts, scenario, data, model, enemy_hit, away, notes):
     """(the `offerings.Spike` of the `BuffSkill` b, rows read, rows skipped, its report)."""
     if (b.stacks, b.uptime, b.rate, b.collect) != (None,) * 4:
@@ -37,6 +45,12 @@ def spike(scorer, b, rows, facts, scenario, data, model, enemy_hit, away, notes)
         minion_level = ms._level(data, None, stats, level)
         pool = ms.pools(data, variety, minion_level, m, scorer.rules, model["popups"], facts=facts, rarity=minions.rarity(skill))
         died, _ = ms.lasts(pool, m, enemy_hit, scorer.rules, facts)
+        if b.effect == BONE and died is not None:  # its description: the spike shields itself. One shield, for as long as it stands
+            guarded, after = _shield(scorer, {"data": data, "variety": variety, "level": minion_level, "mine": m, "rarity": minions.rarity(skill)}, facts,
+                                     model["popups"], values)
+            regen, recovery, burn = ms.recovery_rates(pool, m, facts)
+            died = offerings.shield_death(pool, guarded, after, enemy_hit, scorer.rules, ms.LONG_S, (float(regen * recovery), float(burn)),
+                                          float(m.get("recoup") * recovery), values, 2 * ms.LONG_S, 2 * ms.LONG_S)
         if died is not None:
             safe = model["popups"]["Recently"]["seconds"] if m.get("offering_safe") else 0
             stands = min(stands, Fraction(died).limit_denominator(10 ** 6) + safe)
@@ -48,10 +62,7 @@ def spike(scorer, b, rows, facts, scenario, data, model, enemy_hit, away, notes)
 def _shielded(scorer, seen, s, facts, popups, recoup):
     """period -> the share of the minions alive while the enemy attacks them, with Bone Offering used every period."""
     mine, rules = seen["mine"], scorer.rules
-    state = lambda x: ms.pools(seen["data"], seen["variety"], seen["level"], replace(mine, lists={**mine.lists, "taken_final": [  # noqa: E731
-        *mine.lists.get("taken_final", ()), x]}), rules, popups, facts=facts, resist=seen["resist"], tankier=seen["tankier"],
-                               rarity=seen["rarity"])
-    guarded, after = state(s.buff[offerings.GUARD]), state(s.buff[offerings.AFTER])
+    guarded, after = _shield(scorer, seen, facts, popups, s.buff)
     regen, recovery, burn = ms.recovery_rates(seen["pool"], mine, facts)
     return lambda period: offerings.shield_death(seen["pool"], guarded, after, seen["hit"], rules, ms.LONG_S, (float(regen * recovery), float(burn)),
                                                  float(recoup * recovery), s.buff, float(period), float(s.stands_s))
@@ -62,6 +73,8 @@ def score(scorer, build, enemy, scenario, data, model, rule):
     used = [b for b in build.buffs if b.effect in offerings.READ]
     if len({b.effect for b in used}) < len(used):
         raise ValueError("an offering is in Build.buffs twice")
+    if minion_mods.OFFERINGS in scenario.conditions:
+        raise ValueError(f"the scenario declares {minion_mods.OFFERINGS!r}, and the offerings of the build decide when that is so")
     build = replace(build, buffs=tuple(b for b in build.buffs if b.effect not in offerings.READ))
     rule += "+offerings"
     base_seen = ms.Held()
@@ -87,7 +100,7 @@ def score(scorer, build, enemy, scenario, data, model, rule):
     names = list(spikes)
     choices = {n: [(p, *spikes[n].at(p)) for p in spikes[n].periods()] for n in names}
     if scenario.force_offerings:
-        choices = {n: [(s.full(), *s.at(s.full()))] if s.stands_s > 0 else choices[n] for n, s in spikes.items()}
+        choices = {n: [(p, *s.at(p)) for p in s.periods() if p is not None and p <= s.full()] if s.stands_s > 0 else choices[n] for n, s in spikes.items()}
     top_busy = min(sum((max(c[2] for c in choices[n]) for n in names), Fraction(0)), Fraction(1))
     top_away = min(sum((max(c[3] for c in choices[n]) for n in names), Fraction(0)), Fraction(count))
     two = any(st == TWO and v for _, st, v in rows)
@@ -177,6 +190,8 @@ def score(scorer, build, enemy, scenario, data, model, rule):
 
     unused = [NAMES[n] for n, a, b in zip(names, plain[1], hit[1]) if a[0] is None and b[0] is None]
     notes += [f"{n} is not used: it adds no dps, attacked or not" for n in unused]
+    if hit[1] and BONE in names and hit[1][names.index(BONE)][0] is not None:
+        notes.append("Bone Offering absorbs only a hit above its share of the minion's maximum life, so more minion life can lower dps_attacked")
     notes.append("minion, factors, ailments, effects, command and damage_per_summon are those without the buffs of the offerings")
     exact = lambda x: Fraction(x).limit_denominator(10 ** 9)  # noqa: E731
     report = {"skills": reports, "dps": uses(plain[1]), "dps_attacked": uses(hit[1]), "dps_without": base.dps, "dps_attacked_without": base.dps_attacked}

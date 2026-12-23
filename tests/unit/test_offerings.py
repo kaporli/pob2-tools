@@ -98,6 +98,59 @@ def test_two_offerings_at_once_are_the_state_a_stat_asks_for():
     assert float(got.minion_dps) == pytest.approx(float(same.minion_dps))
 
 
+def test_two_offerings_cannot_be_declared_when_the_build_decides():
+    kw = dict(stats=(("minion_damage_+%_while_you_have_at_least_two_different_active_offerings", 100),), other_skeletons=True, conditions=frozenset({mm.OFFERINGS}))
+    for names in ((of.PAIN,), (of.PAIN, of.BONE)):
+        assert "the offerings of the build decide" in offer(*names, status="refused", **kw).reasons[0]
+    assert offer(**kw).dps > offer().dps  # without an offering in the build it is a declared state, as before
+
+
+def test_the_spike_of_bone_offering_shields_itself():
+    hit = dataclasses.replace(ENEMY, hit=dataclasses.replace(ENEMY.hit, damage=(("physical", 330.0),)))
+    kw = dict(other_skeletons=True, offerings_hit=True, enemy=hit)
+    every = 1 / 0.71  # seconds between two hits that are not evaded
+    got = offer(of.BONE, **kw).offerings["skills"][of.BONE]
+    # 871 life: the first hit is absorbed, two come 25% lower within the 3 s after it, the fifth kills
+    assert got["spike_life"] == 871 and got["spike_dies_after_s"] == pytest.approx(5 * every)
+    weak = offer(of.BONE, stats=(("offering_spells_effect_+%", -100),), **kw).offerings["skills"][of.BONE]  # absorbed, then three whole ones
+    assert weak["spike_dies_after_s"] == pytest.approx(4 * every)
+
+
+def test_a_negative_effect_leaves_nothing_of_a_buff():
+    stats = dict(DATA.skill(of.PAIN).level_stats)[20]
+    values = {**dict(DATA.skill(of.PAIN).constants), **dict(stats)}
+    assert of.buff(of.PAIN, values, -300) == of.buff(of.PAIN, values, -100) == {of.SPEED: 0, of.DAMAGE: 0}
+
+
+def test_the_skeletons_away_do_not_share_the_deaths(monkeypatch):
+    """The share alive is that of the Skeletons left in the fight, not of all of them."""
+    seen, real = [], ms.uptime
+    monkeypatch.setattr(ms, "uptime", lambda count, *a: seen.append(count) or real(count, *a))
+    got = offer(of.PAIN, count=10, force_offerings=True)
+    away = got.offerings["dps_attacked"][of.PAIN]["skeletons_away"]
+    assert away == F(9, 4) and int(10 - away) in seen
+    assert offer(of.PAIN, other_skeletons=True, force_offerings=True).offerings["dps_attacked"][of.PAIN]["skeletons_away"] == 0
+
+
+def test_a_forced_bone_offering_is_never_worse_for_a_longer_spike():
+    for damage in (10.0, 200.0, 600.0):
+        enemy = dataclasses.replace(ENEMY, hit=dataclasses.replace(ENEMY.hit, damage=(("physical", damage),)))
+        last = 0
+        for v in (0, 10, 25, 50, 100, 200, 400):
+            got = offer(of.BONE, stats=(("offering_duration_+%", v),), other_skeletons=True, force_offerings=True, enemy=enemy)
+            assert got.dps_attacked >= last * F(999999, 1000000) and got.offerings["dps_attacked"][of.BONE]["uptime"] == 1, (damage, v)
+            last = got.dps_attacked
+
+
+def test_more_minion_life_can_keep_the_shield_from_absorbing():
+    """The client's threshold: a hit of 5% of the life or less is not absorbed, and the notes say so."""
+    assert die(100, life=1500) > 0 and die(60, life=1000, period=1.0) is None  # 51 a hit is above 5% of 1000
+    assert die(60, life=1100, period=1.0) is not None  # and not above 5% of 1100
+    got = offer(of.BONE, other_skeletons=True)
+    assert any("more minion life can lower dps_attacked" in n for n in got.notes)
+    assert not any("absorbs only" in n for n in offer(of.BONE, other_skeletons=True, enemy=QUIET).notes)
+
+
 def test_the_spike_can_be_destroyed():
     whole, hit = (offer(of.PAIN, other_skeletons=True, offerings_hit=x).offerings["skills"][of.PAIN] for x in (False, True))
     assert whole["stands_s"] == 6 and "spike_life" not in whole and 0 < hit["stands_s"] < 6

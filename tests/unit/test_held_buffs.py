@@ -54,6 +54,11 @@ KINDS = {"PinnacleOfPowerPlayer": ["Buff", "Instant"], "UnboundAvatarPlayer": ["
 COOLDOWN = {"PinnacleOfPowerPlayer": 4000, "BlessingOfLunarisPlayer": 20000, "UnboundAvatarPlayer": 12000, "SigilOfPowerPlayer": 10000, "SacredGroundPlayer": 10000}
 
 
+# {effect: the attribute percents of its gems}: a variant without attributes does not count, two different ones leave the effect out
+GEMS = {"ArchmagePlayer": [(0, 0, 100)], "ArcticTombPlayer": [(25, 0, 75), (0, 0, 0)], "ChargedStaffPlayer": [(0, 50, 50)], "AttritionPlayer": [(100, 0, 0)],
+        "MalicePlayer": [(0, 100, 0)], "TrinityPlayer": [(100, 0, 0), (0, 100, 0)], "VirtuousBarrierPlayer": [(0, 0, 0)], "SupportInnervatePlayer": [(100, 0, 0)]}
+
+
 def tables():
     stats = sorted({s for names in hb.SKILL_READ.values() for s in names} | {"flag_stat", "support_stat", *hb.GAINS})
     ix = {n: i for i, n in enumerate(stats)}
@@ -72,7 +77,9 @@ def tables():
         per.append({"StatSet": len(sets_) - 1, "GemLevel": 1, "AdditionalStats": [], "AdditionalStatsValues": [], "FloatStats": [], "BaseResolvedValues": []})
     return {"Stats": [{"Id": s} for s in stats], "ActiveSkillType": [{"Id": "Buff"}], "GrantedEffects": effects, "GrantedEffectStatSets": sets_,
             "GrantedEffectStatSetsPerLevel": per, "GrantedEffectsPerLevel": levels, "ActiveSkills": active,
-            "BuffDefinitions": [{"Id": b, "BuffCategory": 1} for b in cat.BUFFS]}
+            "BuffDefinitions": [{"Id": b, "BuffCategory": 1} for b in cat.BUFFS],
+            "GemEffects": [{"GrantedEffect": next(i for i, e in enumerate(effects) if e["Id"] == n)} for n in GEMS],
+            "SkillGems": [{"GemEffects": [n], **dict(zip(cat.ATTRIBUTES, p))} for n, rows in enumerate(GEMS.values()) for p in rows]}
 
 
 CHARGES = {"power": 3, "frenzy": 3, "endurance": 3}
@@ -100,6 +107,9 @@ def test_the_snapshot_reads_the_archons_the_rules_and_the_skills():
     trinity = snap["skills"]["TrinityPlayer"]["levels"]["20"]["stats"]
     assert [trinity[s] for s in hb.SKILL_READ["TrinityPlayer"]] == list(OWN["TrinityPlayer"])
     assert snap["skills"]["PinnacleOfPowerPlayer"]["levels"]["20"]["cooldown_ms"] == 4000
+    assert snap["gems"] == {"ArchmagePlayer": [0, 0, 100], "ArcticTombPlayer": [25, 0, 75], "AttritionPlayer": [100, 0, 0], "ChargedStaffPlayer": [0, 50, 50],
+                            "MalicePlayer": [0, 100, 0], "VirtuousBarrierPlayer": [0, 0, 0]}
+    assert snap["sigil_supports"]["SupportInnervatePlayer"] == {"allowed": [], "excluded": [], "levels": {"1": {"support_stat": 7}}}
     assert "SupportOfIgnitionPlayer" in snap["supports"]  # by its stat, whatever its name
     assert cat.load(snap, content_hash(snap)) is snap
     with pytest.raises(ValueError):
@@ -527,7 +537,7 @@ def test_refusals():
         got = s.score_held_buffs(b, bare(), scenario)
         assert got.status == "refused" and why in got.reasons[0] and got.dps is None
     for bad in (dict(archon="chayula"), dict(archon="x"), dict(events=(("shock", -1),)), dict(events=(("x", 1),)), dict(charges=(("power", 1.5),)),
-                dict(mana_percent=101), dict(minion_dps=-1), dict(events=(("shock", 1), ("shock", 2)))):
+                dict(mana_percent=101), dict(minion_dps=-1), dict(events=(("shock", 1), ("shock", 2))), dict(skill_gems=("x", "x"))):
         with pytest.raises(ValueError):
             hb.Scenario(**bad)
     with pytest.raises(TypeError):

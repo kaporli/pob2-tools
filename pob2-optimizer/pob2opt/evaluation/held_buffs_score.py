@@ -233,7 +233,7 @@ def _used_axis(m, name, skill, duration, ready_s, states, use=None):
                    report={"uptime": uptime, "duration_s": duration, "ready_s": ready_s, "use_s": use})
 
 
-def _skill_axis(m, effect, level, defence=()):
+def _skill_axis(m, effect, level, defence=(), supports=()):
     """The `Axis` of one buff skill, or None for the Archon of Chayula, which belongs to the Archon buffs."""
     skill = m.snap["skills"][effect]
     lv = skill["levels"].get(str(level))
@@ -249,7 +249,7 @@ def _skill_axis(m, effect, level, defence=()):
     if effect in standing.sb.SKILL_READ:
         return standing.axis(m, effect, skill, lv, v, defence)
     if effect in gathered.gb.SKILL_READ:
-        return gathered.axis(m, effect, skill, lv, v)
+        return gathered.axis(m, effect, skill, lv, v, supports)
     if effect == "TrinityPlayer":
         gain, loss, more, delay, decay = v
         steps, counts = hb.trinity_steps(m.ranges, m.hits_per_s, gain, loss, delay, decay, m.snap["rules"]["affinity_maximum"])
@@ -494,6 +494,7 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
     scenario = scenario or hb.Scenario()
     if not isinstance(scenario, hb.Scenario):
         raise TypeError("scenario must be a combat.held_buffs.Scenario")
+    whole_build = build
     placed = tuple(b for b in build.buffs if b.effect in gathered.gb.PLACED)  # no buff skills in the client, so the buff layer has none of them
     if placed:
         build = replace(build, buffs=tuple(b for b in build.buffs if b not in placed))
@@ -547,11 +548,12 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
             if b.uptime is not None or b.rate is not None or b.stacks is not None or b.collect is not None:
                 raise ValueError(f"{b.effect}: this model derives how long the buff is held; a declared uptime, rate or count is refused")
         m = _Model(scorer, build, enemy, scenario, community, probe)
+        m.whole_build = whole_build  # with the Sigils: their gems count
         costly = ("ArchmagePlayer", "PyromanticPactPlayer")  # first: they raise the Mana cost the Mana events read
         order = sorted((b for b in built if b.effect != "ArchonOfChayulaPlayer"), key=lambda b: b.effect not in costly)
         ghost = [b for b in order if b.effect == standing.sb.GHOST]  # last: it reads the Evasion the other buffs give, and moves no damage
-        rites = [b for b in order if b.effect == gathered.gb.RITE]  # after it: used only when the build does not survive without
-        axes = [_skill_axis(m, b.effect, b.level) for b in order if b not in ghost and b not in rites]
+        rites = [b for b in order if b.effect == gathered.gb.RITE]  # after it: it raises no damage and shares its Limit with Sigil of Power
+        axes = [_skill_axis(m, b.effect, b.level, supports=b.supports) for b in order if b not in ghost and b not in rites]
         axes += [_support_axis(m, sid, level) for sid, level in supports if sid in hb.SUPPORT_RULES or sid == hb.SURGE]
         archons, left = _archons(m, built, supports)
         best = dps_of(axes)
@@ -594,9 +596,11 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
                 raise ValueError("the defences were not scored: " + "; ".join(got.reasons))
             return got
 
-        axes, added = gathered.rites(rites, axes, left, survival_of, lambda b: _skill_axis(m, b.effect, b.level))
-        if added:
-            dps, share, states = dps_of(axes)
+        for b in rites:
+            axes, added, out_of_use = gathered.rite(b, axes, lambda b: _skill_axis(m, b.effect, b.level, supports=b.supports))
+            left += [out_of_use] if out_of_use else []
+            if added:
+                dps, share, states = dps_of(axes)
         with_defence = survival_of(axes)
     except ValueError as exc:
         return refuse(str(exc))

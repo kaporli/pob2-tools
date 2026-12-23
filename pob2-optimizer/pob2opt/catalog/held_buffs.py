@@ -11,7 +11,9 @@ The snapshot keeps:
 * the category of each buff (`BuffDefinitions.BuffCategory`), which decides whether "Buffs on you expire faster" reaches it;
 * the base maximum of each charge type (Character.ot), monster Power by rarity and the Glory interval (keyword texts Power and Glory), the
   Unbound Fury an Elemental Ailment gives (UnboundFury), the most Affinity of one type (Affinity), Arcane Surge (ArcaneSurge) and High Mana
-  (HighMana).
+  (HighMana);
+* for the two Sigils (`PLACED`) every support of the client: the skill types it asks for and refuses, and its stats per level when it can support one;
+* the attribute percents of every skill gem (SkillGems), which set the most Motes of Virtuous Barrier.
 
 `combat.held_buffs` holds the rules. A keyword text that is not the recorded wording refuses the snapshot.
 """
@@ -22,9 +24,10 @@ import re
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
 from . import curse_warcry, skill_charges, stat_text
+from .hit_supports import _matches
 from .skill_buffs import _name
 
-SCHEMA = "catalog.held_buffs/1"
+SCHEMA = "catalog.held_buffs/2"
 KINDS = {"flame": "FlameArchon", "ice": "IceArchon", "lightning": "LightningArchon", "elemental": "ElementalArchon", "nature": "NatureArchon",
          "undeath": "UndeadArchon"}
 TYPE_OF = {"flame": "fire", "ice": "cold", "lightning": "lightning"}
@@ -34,6 +37,8 @@ SKILLS = ("ArchmagePlayer", "ArchonOfChayulaPlayer", "ArcticTombPlayer", "Attrit
           "ChargedStaffPlayer", "ElementalConfluxPlayer", "GhostDancePlayer", "LifeRemnantsPlayer", "MalicePlayer", "PinnacleOfPowerPlayer",
           "PyromanticPactPlayer", "SacredGroundPlayer", "ScavengedPlatingPlayer", "ShockAndAwePlayer", "SigilOfPowerPlayer", "TimeOfNeedPlayer",
           "TrinityPlayer", "UnboundAvatarPlayer", "VirtuousBarrierPlayer", "WindDancerPlayer")
+PLACED = ("SigilOfPowerPlayer", "SacredGroundPlayer")
+ATTRIBUTES = ("StrengthRequirementPercent", "DexterityRequirementPercent", "IntelligenceRequirementPercent")
 SUPPORTS = ("SupportArcaneSurgePlayer", "SupportCombustionPlayer", "SupportIceBitePlayer", "SupportIceBitePlayerTwo", "SupportInnervatePlayer",
             "SupportOverpoweringFuryPlayer", "SupportPracticalMagicPlayer", "SupportPracticalMagicPlayerTwo", "SupportThrillOfTheKillPlayer",
             "SupportThrillOfTheKillPlayerTwo")
@@ -53,6 +58,8 @@ TABLES = (("Stats", ("Id",)),
           ("ActiveSkills", ("Id", "DisplayedName", "Description", "ActiveSkillTypes")),
           ("ActiveSkillType", ("Id",)),
           ("BuffDefinitions", ("Id", "BuffCategory")),
+          ("GemEffects", ("GrantedEffect",)),
+          ("SkillGems", ("GemEffects", *ATTRIBUTES)),
           ("KeywordPopups", ("Id", "Definition")))
 
 
@@ -116,6 +123,23 @@ def rules(popups):
             "high_mana_percent": int(_find(popups, "HighMana", r"(\d+)% of your Maximum Mana")[1])}
 
 
+def gem_percents(t):
+    """{effect id: [Strength, Dexterity, Intelligence percent]} of the skill gems. A gem without attributes has zeros; an effect of gems with
+    different attributes is left out."""
+    found = {}
+    for g in t["SkillGems"]:
+        for ref in g["GemEffects"] or ():
+            effect = t["GrantedEffects"][t["GemEffects"][ref]["GrantedEffect"]]
+            if not effect["IsSupport"]:
+                found.setdefault(effect["Id"], set()).add(tuple(g[a] for a in ATTRIBUTES))
+    out = {}
+    for effect, rows in sorted(found.items()):
+        some = {r for r in rows if any(r)} or rows
+        if len(some) == 1:
+            out[effect] = list(*some)
+    return out
+
+
 def build(t, popups, charges):
     """The snapshot body from decoded tables `t`, {popup id: definition} and the base charge maxima {type: n}."""
     stats = [r["Id"] for r in t["Stats"]]
@@ -145,10 +169,12 @@ def build(t, popups, charges):
                             "stored_uses": row["StoredUses"] if row else 0}
         return out
 
-    skills, supports, more = {}, {}, {}
+    skills, supports, more, every = {}, {}, {}, {}
     for i, effect in enumerate(t["GrantedEffects"]):
         if effect["IsSupport"]:
             got = levels(i, effect)
+            every[effect["Id"]] = {"allowed": _name(effect["AllowedActiveSkillTypes"], types), "excluded": _name(effect["ExcludedActiveSkillTypes"], types),
+                                   "levels": {lv: v["stats"] for lv, v in got.items()}}
             if effect["Id"] in SUPPORTS or any(GAIN.match(s) for lv in got.values() for s in lv["stats"]):
                 supports[effect["Id"]] = {"allowed": _name(effect["AllowedActiveSkillTypes"], types),
                                           "excluded": _name(effect["ExcludedActiveSkillTypes"], types), "levels": {lv: v["stats"] for lv, v in got.items()}}
@@ -161,11 +187,15 @@ def build(t, popups, charges):
     missing = sorted((set(SKILLS) - set(skills)) | (set(SUPPORTS) - set(supports)))
     if missing:
         raise ValueError(f"not in the client: {missing}")
+    for sid, s in every.items():
+        if not any(_matches(s["allowed"], s["excluded"], set(skills[e]["types"]), sid) for e in PLACED):
+            s["levels"] = {}
     category = {r["Id"]: r["BuffCategory"] for r in t["BuffDefinitions"] if r["Id"] in BUFFS}
     if set(category) != set(BUFFS):
         raise ValueError(f"buffs not in the client: {sorted(set(BUFFS) - set(category))}")
     return {"schema": SCHEMA, "archon": archon(popups), "rules": {**rules(popups), **more}, "charges": dict(charges),
-            "skills": dict(sorted(skills.items())), "supports": dict(sorted(supports.items())), "buff_category": dict(sorted(category.items()))}
+            "skills": dict(sorted(skills.items())), "supports": dict(sorted(supports.items())), "buff_category": dict(sorted(category.items())),
+            "sigil_supports": dict(sorted(every.items())), "gems": gem_percents(t)}
 
 
 def capture(install, tools):
@@ -186,7 +216,7 @@ def capture(install, tools):
 def load(snapshot, digest):
     """The snapshot itself; a changed or hand-edited one is refused."""
     if (not isinstance(snapshot, dict) or snapshot.get("schema") != SCHEMA or content_hash(snapshot) != digest
-            or not isinstance(snapshot.get("skills"), dict) or not snapshot["skills"]):
+            or not isinstance(snapshot.get("skills"), dict) or not snapshot["skills"] or not snapshot.get("gems") or not snapshot.get("sigil_supports")):
         raise ValueError("invalid or stale held buffs snapshot")
     return snapshot
 
