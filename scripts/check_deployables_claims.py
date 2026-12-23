@@ -1,6 +1,6 @@
 """Score every stat the deployables model claims with and without it (#333): the numbers behind `combat.deployables` claims.
 
-Eight deployers, four with a socketed skill, and two more for the stats only they show. A claimed stat must change the dps of every totem,
+Seven deployers, three with a socketed skill, and two more for the stats only they show. A claimed stat must change the dps of every totem,
 ballista or trap of its kind; the ones it cannot change are named in STILL with the client rule, and must not move. A stat claimed without a
 declared input is scored under the default scenario (BIND: with a build whose placements bind, for the stats of placement and duration). A
 stat that needs a declared input must do nothing by default and act when the scenario declares it. The deployers' own stats are raised in
@@ -11,13 +11,14 @@ the snapshot itself. The banner rows do the same for `combat.banners`: Earthquak
 import argparse
 import copy
 import json
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
 from check_deployables_pob import DEFAULT_PINS, WEAPONS
 
 LEVEL = 10
-BASES = {**{k: v[1] for k, v in WEAPONS.items()}, "bow": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow1"}
+BASES = {**{k: v[1] for k, v in WEAPONS.items()}}
 VALUE = {"number_of_additional_totems_allowed": 1, "additional_ballista_totems_allowed": 1, "base_number_of_traps_allowed": 1,
          "totem_skill_gem_level_+": 1, "trap_skill_gem_level_+": 1, "hazard_skill_gem_level_+": 1, "trap_skill_added_cooldown_count": 1,
          "base_limit_+": 1, "elemental_skill_limit_+": 1, "additional_melee_attacking_totems_allowed": 1,
@@ -25,14 +26,13 @@ VALUE = {"number_of_additional_totems_allowed": 1, "additional_ballista_totems_a
          "trap_implicit_trap_rearm_time_override_ms": 4000, "totem_duration_+%": 20, "totem_elemental_resistance_%": -20,
          "totems_regenerate_%_life_per_minute": 300}
 # (deployer, class, weapon, socketed skill)
-DARK, SHOCK, SIEGE, SPELL, WARRIOR, CANNON, BOW, IZARO, TRAP = (
+DARK, SHOCK, SIEGE, SPELL, WARRIOR, CANNON, IZARO, TRAP = (
     "DarkEffigyPlayer", "ShockwaveTotemPlayer", "SiegeBallistaPlayer", "SummonMetaTotemSpellTotemPlayer", "AncestralWarriorTotemPlayer",
-    "MetaMortarCannonPlayer", "SummonMetaTotemBallistaPlayer", "IzarosPrototypePlayer", "FireTrapThrowPlayer")
+    "MetaMortarCannonPlayer", "IzarosPrototypePlayer", "FireTrapThrowPlayer")
 # (deployer, class, weapon, socketed skill)
 SUBJECTS = ((DARK, "Witch", None, None), (SHOCK, "Warrior", "mace", None), (SIEGE, "Mercenary", "crossbow", None),
             (SPELL, "Witch", None, "FireboltPlayer"), (WARRIOR, "Warrior", "mace", "EarthquakePlayer"),
-            (CANNON, "Mercenary", "crossbow", "ExplosiveGrenadePlayer"), (BOW, "Ranger", "bow", "LightningArrowPlayer"),
-            (IZARO, "Ranger", "trap", TRAP), (TRAP, "Ranger", "trap", None))
+            (CANNON, "Mercenary", "crossbow", "ExplosiveGrenadePlayer"), (IZARO, "Ranger", "trap", TRAP), (TRAP, "Ranger", "trap", None))
 ELEMENTAL = ("FlameEffigyPlayer", "Witch", None, None)  # the only totem scored with an elemental type
 # A build in which the time to place a totem is what limits their number: a large limit and a short duration.
 BIND = {"number_of_additional_totems_allowed": 40, "totem_duration_+%": -90}
@@ -45,16 +45,16 @@ NOT_A_CANNON_SPEED = "the cooldown of the grenade is longer than the attack time
 WAITING = "traps set off at once leave the limit free: it binds once they wait for an enemy"
 LEVEL_OF_GEM = "raises the totem gem, not the socketed one: only its limit at some levels and its life"
 _SPEED = {IZARO: NO_HIT, CANNON: NOT_A_CANNON_SPEED}
-_ATTACK, _CAST = {DARK: SPELLS, SPELL: SPELLS, **_SPEED}, {**dict.fromkeys((SHOCK, SIEGE, WARRIOR, BOW), ATTACKS), **_SPEED}
+_ATTACK, _CAST = {DARK: SPELLS, SPELL: SPELLS, **_SPEED}, {**dict.fromkeys((SHOCK, SIEGE, WARRIOR), ATTACKS), **_SPEED}
 STILL = {**dict.fromkeys(("totem_skill_attack_speed_+%", "totems_attack_speed_+%_per_active_totem", "attack_speed_+%_while_totem_active"), _ATTACK),
          **dict.fromkeys(("totem_skill_cast_speed_+%", "totems_spells_cast_speed_+%_per_active_totem"), _CAST),
          "ascendency_tactician_totem_skill_speed_+%_final": _SPEED, "ballista_attack_speed_+%": {CANNON: NOT_A_CANNON_SPEED},
          **dict.fromkeys(("number_of_additional_totems_allowed", "number_of_totems_allowed_is_1"), {WARRIOR: FIXED}),
          "base_limit_+": {WARRIOR: FIXED, TRAP: WAITING},
          **dict.fromkeys(("base_number_of_traps_allowed", "trap_implicit_trap_rearm_time_override_ms"), {TRAP: WAITING}),
-         "totem_skill_gem_level_+": {IZARO: NO_HIT, **dict.fromkeys((SPELL, WARRIOR, CANNON, BOW), LEVEL_OF_GEM)},
+         "totem_skill_gem_level_+": {IZARO: NO_HIT, **dict.fromkeys((SPELL, WARRIOR, CANNON), LEVEL_OF_GEM)},
          "summon_totem_cast_speed_+%": {CANNON: COOLDOWN},
-         "additional_melee_attacking_totems_allowed": dict.fromkeys((DARK, SPELL, IZARO, SIEGE, CANNON, BOW, WARRIOR), OTHER_KIND),
+         "additional_melee_attacking_totems_allowed": dict.fromkeys((DARK, SPELL, IZARO, SIEGE, CANNON, WARRIOR), OTHER_KIND),
          "additional_attacking_totems_allowed": {**dict.fromkeys((DARK, SPELL, IZARO), OTHER_KIND), WARRIOR: FIXED},
          **dict.fromkeys(("totem_damage_+%", "totem_damage_+%_per_10_devotion", "totem_damage_+%_per_rage",
                           "totem_damage_+%_per_active_curse_on_self", "damage_+%_final_per_totem_in_radius_from_support_greatwood"), {IZARO: NO_HIT}),
@@ -87,7 +87,7 @@ def main(argv=None):
     scorer._buff_raw = lambda build: buff_raw(build) + extra
     declared = {dep.HITS: dep.Scenario(hits_per_second=6), dep.WAIT: dep.Scenario(wait_us=30 * 10 ** 6), dep.NEAR: dep.Scenario(totems_near=2),
                 dep.RAGE: dep.Scenario(counts={"rage": 20}), dep.CURSES: dep.Scenario(counts={"curses_on_self": 2}),
-                dep.CHARGES: dep.Scenario(charges_per_s={"endurance": 1})}
+                dep.CHARGES: dep.Scenario(charges_per_s={"power": 1, "endurance": 1})}
 
     known = {}
 
@@ -99,6 +99,8 @@ def main(argv=None):
 
     def score(subject, scenario, stats, supports, nodes):
         eff, cls, weapon, inner = subject
+        if scenario.charges_per_s is None:  # the other stats are judged with totems that stand
+            scenario = replace(scenario, charges_per_s={"power": 10, "endurance": 10})
         items = ({"slot": "Weapon 1", "base_id": BASES[weapon], "mods": []},) if weapon else ()
         extra[:] = [("probe", s, v) for s, v in stats]
         r = scorer.score_deployed(cs.Build(cls, 50, eff, LEVEL, nodes, items, supports, None), enemy, scenario,
@@ -195,7 +197,7 @@ def main(argv=None):
             if d["kind"] == "trap" or stat not in {**d["constants"], **d["levels"][str(LEVEL)]["stats"]}:
                 continue
             has.append(subject[0])
-            for out, scenario in ((got, dep.Scenario()), *(((later, declared[needs]),) if needs else ())):
+            for out, scenario in ((got, dep.Scenario(charges_per_s={}) if needs == dep.CHARGES else dep.Scenario()), *(((later, declared[needs]),) if needs else ())):
                 raised = copy.deepcopy(d)
                 held = raised["constants"] if stat in d["constants"] else raised["levels"][str(LEVEL)]["stats"]
                 held[stat] += (30 if "resistance" in stat else 1 if held[stat] < 10 else -2 if stat == dep.FIXED_LIMIT else

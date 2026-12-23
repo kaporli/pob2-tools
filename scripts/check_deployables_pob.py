@@ -164,7 +164,7 @@ def pob_side(pob_root, mcp, scns):
 
 def engine_side(install, tools, pins, scns):
     from pob2opt.combat import enemy_presets, incoming
-    from pob2opt.combat.deployables import Socketed
+    from pob2opt.combat.deployables import Scenario, Socketed
     from pob2opt.combat.mitigation import Enemy
     from pob2opt.evaluation import client_score as cs
     hashes = dict(DEFAULT_PINS)
@@ -181,7 +181,7 @@ def engine_side(install, tools, pins, scns):
         if s["mods"]:
             items.append({"slot": "Amulet", "base_id": "a", "mods": [{"mod_id": MODS[m][0], "values": [MODS[m][1]]} for m in s["mods"]]})
         build = cs.Build(s["class"], 50, s["deployer"], s["level"], (), tuple(items), tuple((e, lv) for e, _, lv in s["supports"]), None)
-        r = scorer.score_deployed(build, enemy, None, Socketed(s["inner"], s["level"]) if s.get("inner") else None)
+        r = scorer.score_deployed(build, enemy, Scenario(charges_per_s={"power": 10, "endurance": 10}), Socketed(s["inner"], s["level"]) if s.get("inner") else None)
         rows.append({**s, "status": r.status, "reasons": list(r.reasons), "engine": r.as_dict() if r.status == "scored" else None,
                      "pins": {k: v for k, v in hashes.items() if k in pins}})
     return rows

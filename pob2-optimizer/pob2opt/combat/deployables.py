@@ -17,14 +17,16 @@ executable are listed with their addresses in docs/specs/deployables.md.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from fractions import Fraction
+from numbers import Real
 
 from ..catalog import deployables as catalog
 from . import effect_duration, rage, skill_timing_mods as tm, support_eligibility
 from .timing import resolve
 
-RULE = "deployables/4"
+RULE = "deployables/5"
 READER = "combat/deployables.py (opt-in deployables model)"
 
 # Client stat ids this model reads and the role of each. The roles are engine vocabulary; the ids and values are the client's.
@@ -160,7 +162,7 @@ _DURATION = "read for the duration of a totem, not for the other skills with a d
 # Splintering Totem is refused, so what its support says is read only on other supports.
 REFUSED_SUPPORTS = {SPLINTERS: "the scorer refuses a totem with this support: how long the pieces stand is not traced"}
 HITS, WAIT, NEAR = "how often a totem is hit", "how long a trap waits for an enemy", "how many totems stand near the supported one"
-CHARGES, RAGE, CURSES = "the charges per second", "the Rage of the character", "the curses on the character"
+CHARGES, RAGE, CURSES = "the charges per second (or the charge sources snapshot)", "the Rage of the character", "the curses on the character"
 # scripts/check_deployables_claims.py scores each stat with and without it: without a declared input it changes the dps under the default
 # scenario, with one it does so only when the input is given.
 MOD_CLAIMS = {
@@ -191,37 +193,58 @@ SUPPORT_CLAIMS = {
     **dict.fromkeys((ANY_LIMIT, DOUBLE_LIMIT[0]), (TOTEMS + TRAPS, _LIMIT, "")),
     **dict.fromkeys(DURATION_FINALS, (TOTEMS + TRAPS, _DURATION, "")),
 }
+# The stats that name the kind of skill gem in a totem.
+NAMES_GEM = {**dict.fromkeys((*TOTEM_ATTACK_SPEED, *ATTACK_SPEED_PER_TOTEM, *BALLISTA_ATTACK_SPEED), "Attack"),
+             **dict.fromkeys((*TOTEM_CAST_SPEED, *CAST_SPEED_PER_TOTEM), "Spell")}
 # A deployer's own stats.
-DEPLOYER_CLAIMS = {**dict.fromkeys(("base_number_of_totems_allowed", "base_totem_duration", FIXED_LIMIT, IDLE, CHARGES_ANY, CHARGE_DURATION,
-                                    CHARGE_DAMAGE), ""),
-                   CHARGES_ENDURANCE: CHARGES, **dict.fromkeys((*TOTEM_RESIST, *TOTEM_CHAOS_RESIST, CHARGE_LIFE), HITS)}
+DEPLOYER_CLAIMS = {**dict.fromkeys(("base_number_of_totems_allowed", "base_totem_duration", FIXED_LIMIT, IDLE), ""),
+                   **dict.fromkeys((CHARGES_ANY, CHARGES_ENDURANCE, CHARGE_DURATION, CHARGE_DAMAGE), CHARGES), **dict.fromkeys((*TOTEM_RESIST, *TOTEM_CHAOS_RESIST, CHARGE_LIFE), HITS)}
 
 
-def _claim(kinds, why, needs, of_kind):
-    """(status, reader, reason) of a claim. of_kind: {kind: [(deployer, whether it is scored)]} of the client."""
+def _claim(kinds, why, needs, of_kind, inside=None, names_gem=""):
+    """(status, reader, reason) of a claim. of_kind: {kind: [(deployer, whether it is scored)]} of the client. inside: {deployer: {"Attack" or
+    "Spell": {"admitted", "scored"}}} of the socketed skills. A refused gem inside is the hit model's gap, so it leaves the claim of a totem stat
+    alone, but a stat that names that kind of gem (`names_gem`) is partial."""
     all_ = [x for k in kinds for x in of_kind.get(k, ())]
     refused = sorted(d for d, scored in all_ if not scored)
     if refused:
         why = "; ".join(x for x in (why, f"scored with {len(all_) - len(refused)} of {len(all_)} such skills, not with {', '.join(refused)}") if x)
     if why or not all_:
         return "partial", READER, why or "the client has no such skill"
-    return ("modeled_declared", READER, "scenario input declared: " + needs) if needs else ("modeled", READER, "")
+    note = "" if kinds == TRAPS else gems_inside(inside, [d for d, _ in all_])
+    if names_gem:
+        gaps = [d for d, by in (inside or {}).items() if d in dict(all_) and by.get(names_gem, {"scored": 0, "admitted": 0})["scored"] < by.get(
+            names_gem, {"admitted": 0})["admitted"]]
+        if inside is None or gaps:
+            return "partial", READER, f"names the {names_gem} skills in a totem: {gems_inside(inside, gaps, names_gem)}"
+    return ("modeled_declared", READER, "; ".join(x for x in ("scenario input declared: " + needs, note) if x)) if needs else ("modeled", READER, note)
+
+
+def gems_inside(inside, deployers, kind=None):
+    """"gems inside: <totem> n of m scored, ..." of the totems that take a socketed skill, from the survey (`inside`)."""
+    if inside is None:
+        return "gems inside not counted for this client"
+    rows = [(d, inside[d][kind] if kind else {k: sum(v[k] for v in inside[d].values()) for k in ("scored", "admitted")}) for d in sorted(deployers)
+            if d in inside and (kind is None or kind in inside[d])]
+    return "gems inside scored: " + ", ".join(f"{d} {n['scored']} of {n['admitted']}" for d, n in rows) if rows else ""
 
 
 def claims(info):
     """What the coverage map may count: {"deployers", "children"} (sets of effect ids) and "stats" (a deployer's own), "mod_stats" and
     "support_stats", {stat: (status, reader, reason)}, and "refused_supports" {the stat that marks such a support: reason}. `info` is {"deployers": [...], "kinds": {deployer: "totem", "ballista" or "trap"},
-    "scored": {deployer: the child the score reads}}; only the scored child of these deployers counts. None gives no claims."""
+    "scored": {deployer: the child the score reads}, "unused": [deployers whose gem the client marks unused, not counted], "inside": see `_claim`};
+    only the scored child of these deployers counts. None gives no claims."""
     if not info:
         return {"deployers": set(), "children": set(), "stats": {}, "mod_stats": {}, "support_stats": {}, "refused_supports": {}}
-    deployers = set(SCORED_DEPLOYERS) & set(info["deployers"])
+    unused, inside = set(info.get("unused", ())), info.get("inside")
+    deployers = set(SCORED_DEPLOYERS) & set(info["deployers"]) - unused
     of_kind = {}
-    for d in info["deployers"]:
+    for d in sorted(set(info["deployers"]) - unused):
         of_kind.setdefault(info["kinds"][d], []).append((d, d in deployers))
     return {"deployers": deployers, "children": {info["scored"][d] for d in deployers if info["scored"].get(d)},
-            "stats": {s: _claim(TOTEMS, "", needs, of_kind) for s, needs in DEPLOYER_CLAIMS.items()},
-            "mod_stats": {s: _claim(*c, of_kind) for s, c in MOD_CLAIMS.items()},
-            "support_stats": {s: _claim(*c, of_kind) for s, c in SUPPORT_CLAIMS.items()}, "refused_supports": REFUSED_SUPPORTS}
+            "stats": {s: _claim(TOTEMS, "", needs, of_kind, inside) for s, needs in DEPLOYER_CLAIMS.items()},
+            "mod_stats": {s: _claim(*c, of_kind, inside, NAMES_GEM.get(s, "")) for s, c in MOD_CLAIMS.items()},
+            "support_stats": {s: _claim(*c, of_kind, inside, NAMES_GEM.get(s, "")) for s, c in SUPPORT_CLAIMS.items()}, "refused_supports": REFUSED_SUPPORTS}
 
 
 @dataclass(frozen=True)
@@ -232,7 +255,8 @@ class Scenario:
     totems_near: allied totems near a totem supported by Greatwood.
     counts: what the duration terms per a count need (`combat.curses.COUNTS`), {"strength": 150, ...}, and "rage" and "curses_on_self" for
     the totem damage per Rage and per curse; a term without its count is unread.
-    charges_per_s: {"power": x, "endurance": y}, the charges the character has to spend on totems that cost charges (None: enough)."""
+    charges_per_s: {"power": x, "endurance": y}, the charges the character has to spend on totems that cost charges. None: what the charge model
+    finds in the build when the scorer has the charge sources snapshot, else none."""
 
     totems: int | None = None
     wait_us: int = 0
@@ -240,6 +264,11 @@ class Scenario:
     totems_near: int = 0
     counts: dict | None = None
     charges_per_s: dict | None = None
+
+    def __post_init__(self):
+        for kind, x in (self.charges_per_s or {}).items():
+            if kind not in ("power", "endurance") or isinstance(x, bool) or not isinstance(x, Real) or not 0 <= x < math.inf:
+                raise ValueError("charges_per_s: {power|endurance: a rate of 0 or more per second}")
 
 
 @dataclass(frozen=True)
@@ -326,12 +355,18 @@ def meta_support(snapshot, effect):
     return next((c["effect"] for c in children if c["effect"] in snapshot["supports"]), None)
 
 
-def refused_socketed(snapshot, effect, skill, types):
-    """[reason] when the client's type lists do not admit the socketed skill, whose client types are `types`."""
+def refused_socketed(snapshot, effect, skill, types, classes=None):
+    """[reason] when the client does not admit the socketed skill, whose client types are `types`: the type lists, and the weapon restriction of
+    the totem's support against the item classes of the skill's own weapon requirement (`classes`; None: it has no requirement, and the client then
+    does not look, 0x2b634f0)."""
     entry = snapshot["supports"][meta_support(snapshot, effect)]
     if not types:
         return [f"{skill} is not a skill in the client"]
-    return [] if _admits(entry, set(types)) else [f"{effect} does not take {skill}: the client's skill types do not admit it"]
+    if not _admits(entry, set(types)):
+        return [f"{effect} does not take {skill}: the client's skill types do not admit it"]
+    if entry["weapons"] and classes is not None and not classes & set(entry["weapons"]):
+        return [f"{effect} does not take {skill}: it takes skills for {' or '.join(entry['weapons'])}"]
+    return []
 
 
 def socketed_types(snapshot, effect, types):
@@ -340,13 +375,40 @@ def socketed_types(snapshot, effect, types):
 
 def charge_mixes(snapshot, effect, stats=()):
     """[(("power", n), ("endurance", n))]: the ways to pay one placement. () for a deployer that costs no charges. With Ancestral Bond the
-    client asks no charges of Spell Totem."""
+    client asks no charges of Spell Totem (0x1c1a6b0), so it consumes none and gets no bonus."""
     own = snapshot["deployers"][effect]["constants"]
     if own.get(CHARGES_ENDURANCE):
         return [(("power", 0), ("endurance", own[CHARGES_ENDURANCE]))]
     n = own.get(CHARGES_ANY, 0)
-    free = [()] if any(st == ANCESTRAL_BOND[0] and v for _, st, v in stats) else []
-    return [(("power", n - e), ("endurance", e)) for e in range(n + 1)] + free if n else [()]
+    if not n or any(st == ANCESTRAL_BOND[0] and v for _, st, v in stats):
+        return [()]
+    return [(("power", n - e), ("endurance", e)) for e in range(n + 1)]
+
+
+def batches_per_s(n, gains_per_s, more_pct, duration_s, maximum, regular=False):
+    """Charges per second a character can spend `n` at a time, from none. A gain gives one charge and `more_pct` percent of another; all are lost
+    when no gain comes for `duration_s`. regular: the gains come at even times, else at random. The mean time to n solves the chain
+    E(k) = wait + P(next gain in time) x E(k + gained) + P(not) x E(0)."""
+    if n <= 0 or gains_per_s <= 0 or maximum < n or duration_s <= 0:
+        return 0.0
+    if regular:
+        in_time = 1.0 if 1 / gains_per_s <= duration_s else 0.0
+        wait = 1 / gains_per_s
+    else:
+        in_time = -math.expm1(-gains_per_s * duration_s)
+        wait = in_time / gains_per_s
+    extra = max(more_pct, 0) / 100
+    whole = int(extra)
+    part = extra - whole
+    steps = [(0.0, 0.0)] * (n + whole + 2)  # (a, b) of E(k) = a + b x E(0)
+
+    def after(k):
+        return tuple((1 - part) * x + part * y for x, y in zip(steps[min(k + 1 + whole, n)], steps[min(k + 2 + whole, n)]))
+    for k in range(n - 1, 0, -1):
+        a, b = after(k)
+        steps[k] = (wait + in_time * a, in_time * b + 1 - in_time)
+    a, b = after(0)
+    return n * (1 - b) / (1 / gains_per_s + a)
 
 
 def refused_supports(snapshot, effect, supports, types=()):
@@ -493,9 +555,12 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
             grenade = GRENADE_COOLDOWN if "Grenade" in socketed["types"] else ()
             faster = sum(take(grenade, "cooldown recovery"))
             mine = [r for r in allstats if r[0] not in child_only]
-            recovery_pct = tm.recovery_pct(tm.read(mine, frozenset(d["types"]), attack)) + faster
+            declared = recovery_pct - 100 + faster
+            recovery_pct = tm.recovery_pct(tm.read(mine, frozenset(d["types"]), attack)) + declared
             mods = tm.read(allstats, frozenset(socketed["types"]), child_attack)
-            child_recovery = tm.recovery_pct(mods) + faster
+            child_recovery = tm.recovery_pct(mods) + declared
+            if min(recovery_pct, child_recovery) <= 0:
+                raise ValueError("cooldown recovery must leave a positive percent")
             applied += [(src, st, v, "cooldown recovery") for src, st, v in mods["consumed"] if tm.VOCAB[st] == "recovery"]
         duration, cooldown, stored = resolve(timing_row, "attack" if attack else "cast", weapon_us if attack else 0,
                                              speed_pct + inc, recovery_pct)
@@ -622,10 +687,10 @@ def deployed(plan_, scenario=Scenario(), hit=(), maximum=75):
             raise ValueError(f"totems: 0 to {plan_.limit}")
         life = lifetime_us(plan_, scenario, hit, maximum)
         every, why = max((Fraction(plan_.place_us), "duration"), (Fraction(plan_.cooldown_us), "cooldown"))
-        for charge, n in plan_.charges if scenario.charges_per_s is not None else ():
-            have = Fraction(scenario.charges_per_s.get(charge, 0)).limit_denominator(10 ** 6)
+        for charge, n in plan_.charges:
+            have = Fraction((scenario.charges_per_s or {}).get(charge, 0)).limit_denominator(10 ** 6)
             if n and not have:
-                return {"totems": Fraction(0), "lifetime_us": life, "limited_by": "charges"}
+                return {"totems": Fraction(0), "lifetime_us": life, "limited_by": "charges", "charges_per_s": {c: Fraction(0) for c, _ in plan_.charges}}
             if n and n * 10 ** 6 / have > every:
                 every, why = n * 10 ** 6 / have, "charges"
         keep = life * plan_.throws / every
@@ -650,12 +715,14 @@ def deployed(plan_, scenario=Scenario(), hit=(), maximum=75):
             "triggers_per_trap": (thrown + rearmed) / thrown if thrown else 1 + chance, "limited_by": limited}
 
 
-def pulses(snapshot, effect, level, stats=()):
-    """(seconds between two pulses, damage percent of what a pulse sets off) of a detonator totem."""
+def pulses(snapshot, effect, level, stats=(), recovery_pct=100):
+    """(seconds between two pulses, damage percent of what a pulse sets off) of a detonator totem. recovery_pct: the declared cooldown recovery."""
     d = snapshot["deployers"][effect]
     child = next(c for c in d["children"] if not c["support"])
     own = {**child["constants"], **child["levels"][str(level)]["stats"]}
-    recovery = tm.recovery_pct(tm.read(list(stats), frozenset(child["types"]), False))
+    recovery = tm.recovery_pct(tm.read(list(stats), frozenset(child["types"]), False)) + recovery_pct - 100
+    if recovery <= 0:
+        raise ValueError("cooldown recovery must leave a positive percent")
     return Fraction(_half_away(Fraction(own[PULSE_EVERY] * 100, recovery)), 1000), own.get(PULSE_DAMAGE, 0)
 
 

@@ -1,8 +1,15 @@
 {
  "level": 10,
+ "steam_build": "27491293",
  "totems": {
   "AncestralWarriorTotemPlayer": {
    "admitted": 37,
+   "kinds": {
+    "Attack": {
+     "admitted": 37,
+     "scored": 11
+    }
+   },
    "refused": {
     "ArmourPiercingBoltsPlayer": {
      "reasons": [
@@ -166,6 +173,7 @@
   },
   "IzarosPrototypePlayer": {
    "admitted": 9,
+   "kinds": {},
    "refused": {
     "PoisonTrapThrowPlayer": {
      "reasons": [
@@ -185,6 +193,12 @@
   },
   "MetaMortarCannonPlayer": {
    "admitted": 8,
+   "kinds": {
+    "Attack": {
+     "admitted": 8,
+     "scored": 7
+    }
+   },
    "refused": {
     "SulphiteGrenadePlayer": {
      "reasons": [
@@ -198,6 +212,12 @@
   },
   "SummonMetaTotemBallistaPlayer": {
    "admitted": 58,
+   "kinds": {
+    "Attack": {
+     "admitted": 58,
+     "scored": 23
+    }
+   },
    "refused": {
     "ArmourPiercingBoltsPlayer": {
      "reasons": [
@@ -415,6 +435,12 @@
   },
   "SummonMetaTotemSpellTotemPlayer": {
    "admitted": 71,
+   "kinds": {
+    "Spell": {
+     "admitted": 71,
+     "scored": 45
+    }
+   },
    "refused": {
     "BitterDeadPlayer": {
      "reasons": [

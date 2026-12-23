@@ -1,4 +1,4 @@
-"""Score a totem, ballista or trap skill (#333, opt-in). Rule `deployables/4`.
+"""Score a totem, ballista or trap skill (#333, opt-in). Rule `deployables/5`.
 
 `build.skill` is the deployer's client effect id (for example `SiegeBallistaPlayer`). The skill it deploys (its child) is scored
 through the ordinary hit and timed models at the same level (with the gem levels the build adds to totem or trap skills), with the
@@ -7,7 +7,8 @@ or throw timing, limits and duration around it (`combat.deployables`). See docs/
 
 A totem that uses a socketed skill (Spell Totem, Mortar Cannon, Ancestral Warrior Totem) takes it as `socketed`, a
 `combat.deployables.Socketed`. `build.supports` are the supports in the same gem: each one applies to the totem, to the socketed skill or to
-both, as the client's skill types say. Izaro's Prototype takes the trap skill whose traps it sets off the same way (`_score_detonator`). When a placement costs any mix of charges, the mix with the most dps is taken.
+both, as the client's skill types say. Izaro's Prototype takes the trap skill whose traps it sets off the same way (`_score_detonator`). When a placement costs any mix of charges, the mix with the most dps is taken, and
+totems are placed only as often as the character has the charges (`_supply`).
 """
 from __future__ import annotations
 
@@ -70,9 +71,43 @@ def score_deployed(scorer, build, enemy, scenario=None, socketed=None):
         return _score_detonator(scorer, build, enemy, scenario or deployables.Scenario(), socketed)
     if socketed is not None and socketed.supports:
         return _refused(["the supports of a socketed skill are the ones in the totem's gem: list them in build.supports"], deployer=build.skill)
+    scenario = scenario or deployables.Scenario()
     mixes = deployables.charge_mixes(snap, build.skill, scorer.raw_stats(build))
-    scores = [_score(scorer, build, enemy, scenario, socketed, m) for m in mixes]
+    if mixes == [()]:
+        return _score(scorer, build, enemy, scenario, socketed)
+    basis, rates = _supply(scorer, build, enemy, scenario)
+    scores = []
+    for mix in mixes:
+        have = rates(mix)
+        s = _score(scorer, build, enemy, replace(scenario, charges_per_s=have), socketed, mix)
+        if s.status == "scored":
+            why = () if s.dps else ("no totem: the character has no charges for it (Scenario.charges_per_s)",)
+            s = _finish(replace(s, reasons=why, deployed={**s.deployed, "charge_supply": {"basis": basis, "per_s": have}}))
+        scores.append(s)
     return max(scores, key=lambda s: -1 if s.dps is None else s.dps)
+
+
+def _supply(scorer, build, enemy, scenario):
+    """(where the charges come from, {charge: per second} of a mix as a function). The scenario's, else the charge model's: the charges
+    the build gains over time, spent a placement at a time. Charges from hits, kills or hits taken depend on what else the character does: declare them."""
+    from ..combat import uptime
+    if scenario.charges_per_s is not None:
+        return "declared", lambda mix: {c: scenario.charges_per_s.get(c, 0) for c, _ in mix}
+    snap = scorer.uptime
+    if snap is None:
+        return "none: not declared, and the scorer has no charge sources snapshot", lambda mix: {c: 0 for c, _ in mix}
+    given = uptime.Scenario(enemy_hits=False, stats=tuple((st, v, src) for src, st, v in build.extra_stats))
+    stats, missing = scorer._uptime_stats(build, given, snap)
+    if missing:
+        return "none: the charge model refuses: " + missing[0], lambda mix: {c: 0 for c, _ in mix}
+    rates = uptime.trigger_rates(0.0, 0, 0, False, given, enemy.hit.hit_rate, False, uptime.enabled_triggers(stats, snap))
+
+    def per_s(charge, n):
+        state = uptime.charge_state(charge, stats, snap, rates, given)
+        gains = [stream.events for stream, *_ in state.streams if stream.kind == "periodic"]
+        got = deployables.batches_per_s(n, sum(gains), state.more_pct, state.duration_s, state.maximum, len(gains) == 1)
+        return Fraction(got).limit_denominator(10 ** 6)
+    return "charge model (charges gained over time)", lambda mix: {c: per_s(c, n) for c, n in mix}
 
 
 def _score_detonator(scorer, build, enemy, scenario, trap):
@@ -95,7 +130,7 @@ def _score_detonator(scorer, build, enemy, scenario, trap):
         return _refused([f"{build.skill}: no level {level}"], deployer=build.skill, kind=kind)
     try:
         plan = deployables.plan(snap, build.skill, level, row, 0, raw, tuple(build.supports), build.speed_pct, counts=scenario.counts)
-        every, less = deployables.pulses(snap, build.skill, level, raw + deployables.support_stats(snap, build.supports))
+        every, less = deployables.pulses(snap, build.skill, level, raw + deployables.support_stats(snap, build.supports), build.recovery_pct)
         hit = tuple((t, v * (1 + enemy.hit.crit_chance / 100 * enemy.hit.crit_bonus / 100)) for t, v in enemy.hit.damage)
         out = deployables.deployed(plan, scenario, hit if scenario.hits_per_second else (), scorer.rules.monster_max_resist)
     except ValueError as exc:
@@ -147,7 +182,8 @@ def _score(scorer, build, enemy, scenario, socketed, charges=()):
         if not meta:
             return _refused([f"{build.skill} has a skill of its own, not a socketed one"], deployer=build.skill, kind=d["kind"])
         types = scorer.replay.skill_tags(socketed.skill)
-        wrong = deployables.refused_socketed(snap, build.skill, socketed.skill, types)
+        needs = scorer.replay.required_classes(socketed.skill)
+        wrong = deployables.refused_socketed(snap, build.skill, socketed.skill, types, needs and needs[1])
         timing = scorer.replay._timed.timing_row(socketed.skill, socketed.level)
         if wrong or timing is None:
             return _refused(wrong or [f"{socketed.skill}: no level {socketed.level}"], deployer=build.skill, kind=d["kind"])
@@ -170,6 +206,9 @@ def _score(scorer, build, enemy, scenario, socketed, charges=()):
     if row is None:
         return _refused([f"{build.skill}: no level {level}"], deployer=build.skill, kind=d["kind"], child=child)
     weapon = next((i["base_id"] for i in build.items if i["slot"] == "Weapon 1"), None)
+    needs = scorer.replay.required_classes(build.skill)
+    if needs and scorer.replay.weapon_class(weapon) not in needs[1]:
+        return _refused([f"{build.skill} needs another weapon ({needs[0]})"], deployer=build.skill, kind=d["kind"], child=child)
     implicit = scorer.replay.weapon_implicit_stats(weapon) if weapon else []
     # the trap tool's rearm and limit implicits are read by the plan; the hit does not need them
     neutral = frozenset(st for st, _ in implicit if st in deployables.TRAP_IMPLICIT)
@@ -180,13 +219,13 @@ def _score(scorer, build, enemy, scenario, socketed, charges=()):
     if hit:  # an enemy hit is worth its crits on average
         hit = tuple((t, v * (1 + enemy.hit.crit_chance / 100 * enemy.hit.crit_bonus / 100)) for t, v in hit)
     maximum = scorer.rules.monster_max_resist if scenario.hits_per_second else 75
-    # a grenade is an attack with the crossbow of the cannon: only its use by the cannon opens the weapon
-    opened = scorer.replay.deploying if "Grenade" in types else nullcontext
+    def used():  # in the totem the skill has the types the totem adds; a grenade is an attack with the crossbow, which only the cannon opens
+        return nullcontext() if socketed is None else scorer.replay.deploying(child, types, "Grenade" in types)
     try:
-        with opened(child):
+        with used():
             treq, _ = scorer.replay.resolve(scorer._request(first, enemy, dict(build.counts)))
         stats = raw + [(f"weapon:{weapon}", st, v) for st, v in implicit if st in neutral]
-        plan = deployables.plan(snap, build.skill, level, row, treq.weapon_us, stats, own, build.speed_pct, weapon=weapon,
+        plan = deployables.plan(snap, build.skill, level, row, treq.weapon_us, stats, own, build.speed_pct, build.recovery_pct, weapon=weapon,
                                 counts=scenario.counts, socketed=inner, charges=charges)
     except ValueError as exc:
         return _refused(["plan: " + str(exc)], deployer=build.skill, kind=d["kind"], child=child)
@@ -198,7 +237,7 @@ def _score(scorer, build, enemy, scenario, socketed, charges=()):
     if plan.kind != "trap" and out["totems"] >= 1:  # a totem is up whenever its skill is used
         conditions = frozenset(conditions) | {deployables.TOTEM_CONDITION}
     rows = tuple(plan.rows) + deployables.standing_rows(plan, out, scenario) + tuple(build.extra_rows)
-    with opened(child):
+    with used():
         sc = scorer._score_one(replace(first, conditions=conditions, extra_rows=rows, recovery_pct=plan.child_recovery_pct), enemy)
     if sc.status != "scored":
         return _refused(["child " + child + ": " + r for r in sc.reasons], deployer=build.skill, kind=d["kind"], child=child)

@@ -282,13 +282,19 @@ def resource_claims():
     return resources.claims(), resources.partial_claims(), resources.skill_claims(), resources.UNREACHED_SUPPORTS
 
 
-def deployed_claims(info, skills=()):
+SOCKETED = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "DEPLOYABLES" / "socketed.json"  # scripts/deployables_socketed_survey.py
+
+
+def deployed_claims(info, skills=(), steam_build=None):
     """What the opt-in deployables model reads (`combat.deployables.claims`, docs/specs/deployables.md). `info` is the collection's
-    `deployables` (None: no claims); the kind of each deployer comes from the types and stats of its row in `skills`."""
+    `deployables` (None: no claims); the kind of each deployer comes from the types and stats of its row in `skills`, and the
+    counts of the socketed skills from the recorded survey of the same client build."""
     from pob2opt.catalog.deployables import kind_of
     from pob2opt.combat import deployables
     rows = {s["id"]: kind_of(s["types"], s["stats"]) for s in skills}
-    return deployables.claims(info and {**info, "kinds": {d: rows[d] for d in info["deployers"]}})
+    survey = json.loads(SOCKETED.read_text(encoding="utf-8"))
+    inside = {d: t["kinds"] for d, t in survey["totems"].items() if t["kinds"]} if survey["steam_build"] == steam_build else None
+    return deployables.claims(info and {**info, "inside": inside, "kinds": {d: rows[d] for d in info["deployers"]}})
 
 
 def banner_claims():
@@ -799,7 +805,7 @@ def analyse(data, lex_version=2):
     claims_timing_skill = {**movement_skill, **claims_timing_skill}  # stats of hit skills that are read only in a case: partial
     claims_delivery_support = {**movement_support, **claims_delivery_support}
     claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_cw_input = curse_warcry_claims(data["skills"])
-    dep = deployed_claims(data.get("deployables"), data["skills"])
+    dep = deployed_claims(data.get("deployables"), data["skills"], data["pins"]["steam_build"])
     claims_banner_mod, claims_banner_skill = banner_claims()
     dep["mod_stats"].update(claims_banner_mod)
     flask_own, flask_global, flask_part_own, flask_part_global = flask_claims()
@@ -1153,7 +1159,7 @@ def analyse(data, lex_version=2):
                       else triggered_claims.READER if trigd else TRIGGER_READER if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if converted or st in dot_rules.RANK else "",
-                          "reason": held[1] if held else dot[2] if dot else own_why if own else (trig_why if converted else "") if st == "modeled" else by_minions[2] if by_minions else levels[2] if levels else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
+                          "reason": held[1] if held else dot[2] if dot else own_why if own else (trig_why if converted else dep["support_stats"][stat][2] if deployed else "") if st == "modeled" else by_minions[2] if by_minions else levels[2] if levels else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
                                                                 else (refused or dep["support_stats"][stat][2]) if deployed
                                                                 else claims_cw_support_partial[stat][1] if cursed
                                                                 else (claims_charge_partial[stat][1] if stat in claims_charge_partial
@@ -1448,7 +1454,8 @@ def collect(install, tools):
     from pob2opt.catalog import deployables as dep
     dsnap = dep.capture(install, tools)
     deployed = {"deployers": sorted(dsnap["deployers"]), "children": dep.children_of(dsnap),
-                "scored": {k: dep.scored_child(v) for k, v in sorted(dsnap["deployers"].items())}}
+                "scored": {k: dep.scored_child(v) for k, v in sorted(dsnap["deployers"].items())},
+                "unused": sorted(k for k, v in dsnap["deployers"].items() if v["unused"])}
     survey = hs.survey_v3(T, client_sup, "v4")
     from pob2opt.catalog import damage_conversion
     conversion_supports = damage_conversion.admitted(survey, client_sup)

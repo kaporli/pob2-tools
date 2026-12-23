@@ -1,6 +1,6 @@
 # Totems, ballistae, traps and banners (#333)
 
-Opt-in. Rules `deployables/4` and `banners/3`. Every number comes from the client. Path of Building (PoB) 0.26.0 is an oracle only. Evidence:
+Opt-in. Rules `deployables/5` and `banners/3`. Every number comes from the client. Path of Building (PoB) 0.26.0 is an oracle only. Evidence:
 `docs/evidence/DEPLOYABLES/`. Code: `catalog/deployables.py` (reader), `combat/deployables.py` (plan), `evaluation/deployed_score.py`
 (`ClientScorer.score_deployed`), `combat/banners.py` and `evaluation/banner_score.py` (`ClientScorer.score_banner`),
 `combat/effect_duration.py` (the duration rule), `scripts/check_deployables_pob.py` (oracle), `scripts/check_deployables_claims.py` (every
@@ -42,8 +42,8 @@ snapshots and pinned digests are unchanged. `client_score.from_client(..., deplo
 * lifts the refusal of the deployer's weapon requirement and class (Crossbow, TrapTool; `Any Martial Weapon`), a trap tool's
   display-only implicit mod (`TrapImplicitDisplay...`, no stats) is skipped, and `TrapTool` gets weapon flags (`Trap`, two-handed,
   ranged);
-* opens the crossbow in the same way for a grenade while a Mortar Cannon uses it (`DamageReplay.deploying`). The same grenade as a main skill
-  is refused as before, with or without the opt-in;
+* gives a socketed skill the types the totem adds while the totem uses it (`DamageReplay.deploying`), so supports and modifiers are judged by
+  them, and opens the crossbow in the same way for a grenade in a Mortar Cannon. The same skill as a main skill is judged as before;
 * lets the timed replay bind a child although its types say it is triggered (`Triggered`, `InbuiltTrigger`, `TriggersOtherSkill`,
   `TotemCastsAlone`).
 
@@ -77,6 +77,7 @@ stat: such a stat follows its client text. The searches behind each "no code" he
 | Totem damage increase = `totem_damage_+%` + (Devotion / 10, cut) x the stat per 10 Devotion + curses on the character x the stat per curse + Rage x the stat per Rage. Rage here = Rage x (100 + `rage_effect_+%`) / 100, cut, and 0 with `keystone_druidic_rage` | 0x26ae760, 0x27bdeb0 |
 | Spell Totem: `support_spell_totem_cast_speed_+%_final` on the speed; what a totem got from its charges multiplies the damage of its spell, its duration and its life | 0x2713aa0, 0x1d79e40, 0x26b76a0, 0x276b430, 0x26460a0 |
 | Charges asked for one placement; none of the skill that takes either kind with `keystone_ancestral_bond` | 0x1c1a6b0 |
+| A support with `SupportWeaponRestrictions` takes a skill only when its weapon requirement shares a class with them; a skill without a requirement is let in | 0x2b634f0 |
 | Mortar Cannon: 50% less attack speed and 50% less damage of the grenade; the grenade's own cooldown is added to the cannon's (1 s). `grenade_skill_cooldown_speed_+%` joins the recovery sum | 0x270e500, 0x26b76a0, 0x2795240, 0x2793f50 |
 | Ancestral Warrior Totem: the limit is fixed (`non_modifiable_totem_limit`, 10); after each use the totem pauses for 50% of the use time | 0x276c360, 0x1c60570, 0x1c606b0, 0x1d858a0 |
 | Izaro's Prototype: time between pulses = base x 100 / (100 + cooldown recovery), rounded half away from zero. A pulse sets off each armed trap and hazard near the totem, and adds 100 points of rearm chance, so what it sets off always rearms. Until the totem ends nothing else sets them off | 0x27952e0, 0x1e31d20, 0x23e2f80, 0x1e32080, 0x1ed2320 |
@@ -131,17 +132,24 @@ refused:
 | Totem | Takes | Of its own |
 |---|---|---|
 | Spell Totem | a spell that can be used by a totem; no triggered, persistent, meta or cooldown skill | 25% less cast speed |
-| Ancestral Warrior Totem | an attack that can be used by a totem; also no channelled one | one use per 150% of the use time |
+| Ancestral Warrior Totem | an attack that can be used by a totem, for a two-handed mace (`SupportWeaponRestrictions`, the only such support here); also no channelled one | one use per 150% of the use time |
 | Mortar Cannon (a ballista) | a grenade | 50% less attack speed, 50% less damage, 200 points of cooldown recovery on the grenade |
 | Bow totem (a ballista; its gem is marked unused in the client) | a ranged attack without a cooldown | |
 
 * The level, the damage and the speed are the socketed skill's, through the ordinary hit and timed models, with the types the support adds.
   `totem_skill_gem_level_+` raises the totem's gem only (engine choice: no code names the stat).
+* The totem's own weapon requirement holds: a mace for Ancestral Warrior Totem, a crossbow for Mortar Cannon and the unused bow totem. The bow
+  attacks the unused totem admits cannot be used with a crossbow, so it scores none.
 * Charges. One Spell Totem costs 3 charges, Power and Endurance in any mix: 20% more damage per Power Charge, 20% more duration and life per
   Endurance Charge. Every mix is scored and the best dps is kept (report `plan["charges"]`). An Ancestral Warrior Totem costs 3 Endurance
   Charges. No code names the stats of the gem per charge, so what they give follows its text; the results on the totem are read by code.
-* The charges are there when a totem is placed unless `Scenario.charges_per_s` ({"power": x, "endurance": y}) says how many come per second;
-  then totems are placed at most that often. The report gives what the totems spend (`deployed["charges_per_s"]`).
+* With `keystone_ancestral_bond` Spell Totem asks for no charges, so none are consumed and it gets no bonus.
+* No charges are assumed. `Scenario.charges_per_s` ({"power": x, "endurance": y}) declares how many come per second. Without it the charge model
+  gives what the build gains over time (`charge_sources`, a scorer with the `uptime` hash): the mean time to gain the charges of one placement, with
+  the client's expiry and maximum (`batches_per_s`). Charges from hits, kills or hits taken depend on what else the character does and have to be
+  declared. Without either no totem stands and the dps is 0. Totems are placed at most as often as the charges allow, and the charges are not
+  shared with other skills (engine choice). The report names the source (`deployed["charge_supply"]`) and what the totems spend
+  (`deployed["charges_per_s"]`).
 * Mortar Cannon is placed at most once per 1 s + the grenade's cooldown, both shortened by its cooldown recovery. The cannon throws at the
   grenade's steady rate: attack time or cooldown, the slower. The stored uses of the grenade are an opening burst of each cannon and are not
   scored, which is on the low side.
@@ -176,7 +184,8 @@ Of a deployed skill (`deployables.Scenario`):
   replaced when it dies.
 * `totems_near`: allied totems near one supported by Greatwood, default 0.
 * `counts`: the attributes, Tribute and charges the duration terms per a count need, and the Rage and curses of the totem damage, default none.
-* `charges_per_s`: the charges for totems that cost some, default enough.
+* `charges_per_s`: the charges for totems that cost some, default what the charge model finds, else none. A negative rate is refused.
+* `Build.recovery_pct`, the declared cooldown recovery, adds to the build's own: throwing a trap, Mortar Cannon and its grenade, the pulses of Izaro's Prototype.
 * Stored uses are an opening burst: reported, not scored. Payment is not scored (unlimited mana), as in `client-score.md`.
 
 ## Banners (`combat/banners.py`)
@@ -235,22 +244,23 @@ Not compared, with the reason:
 ## Coverage claims
 
 `combat.deployables.claims` and `combat.banners.claims`. A stat of a kind of skill is modeled when every skill of that kind in the client is
-scored. The claims count them from the client's deployers: 10 of 10 totems, 4 of them ballistae, and 7 of 9 traps. A new totem in a later build
-that nothing scores turns the totem stats partial again.
+scored. The claims count them from the client's deployers: 9 of 9 totems, 3 of them ballistae, and 7 of 9 traps. A gem the client marks as unused is
+not counted (the bow totem). A new totem in a later build that nothing scores turns the totem stats partial again.
 
-Which gems the totems with a socketed skill score (`scripts/deployables_socketed_survey.py`, `docs/evidence/DEPLOYABLES/socketed.json`, level 10): Spell
-Totem 45 of 71 spells, Ancestral Warrior Totem 11 of 37 attacks, Mortar Cannon 7 of 8 grenades, the unused bow totem 23 of 58 attacks, Izaro's Prototype
-7 of 9 traps. Every gem left is refused by the score of the skill itself, in or out of a totem: curses and other spells without a hit, crossbow
-and spear attacks, skills that consume charges or have a cost or conversion the hit model does not read. Most refusals of
-Ancestral Warrior Totem (20 of 26) and the bow totem (21 of 35) are weapon requirements the hit model does not read; a totem opens a weapon for
-its own child and for the grenade of a Mortar Cannon only. No other refusal comes from a rule of the totem.
+A gem inside a totem that the hit model refuses is a gap of the hit model and leaves the totem stats alone. The reason of each claim names the counts,
+read from the survey (`scripts/deployables_socketed_survey.py`, `docs/evidence/DEPLOYABLES/socketed.json`, level 10, one client build): Spell Totem 45 of
+71 spells, Ancestral Warrior Totem 7 of 15 attacks, Mortar Cannon 7 of 8 grenades. Izaro's Prototype sets off 7 of 9 traps. A stat that names the kind
+of gem in a totem (attack speed, cast speed, ballista attack speed) is partial while some of those gems are refused.
 
-* Modeled: the totem and ballista stats, and the deployers' own stats that change the default score. The 65 units that went partial in #394 are
-  modeled again.
+Every refused gem is refused outside the totem too: curses and other spells without a hit, skills that consume charges or have a cost, a cooldown, a
+conversion or a weapon requirement the hit model does not read.
+
+* Modeled: the totem and ballista stats that name no kind of gem, and the deployers' own stats that change the default score.
 * `modeled_declared` (not in the coverage number): what needs a declared input. Life, resistances and regeneration of a totem (hits on it),
-  Greatwood (totems near), the damage per Rage and per curse, the Endurance Charges of Ancestral Warrior Totem (charges per second).
-* Partial: trap stats (Weaver Trap and Poison Trap are refused); hazard stats, also for the hazards that are not traps; limit and duration stats
-  of every skill, read for totems and traps only; `attack_speed_+%_while_totem_active`, read for the totem's skill only; the banner stats.
+  Greatwood (totems near), the damage per Rage and per curse, the charge stats of Spell Totem and Ancestral Warrior Totem (charges per second).
+* Partial: the stats of the attack, cast and ballista attack speed of a totem's skill; trap stats (Weaver Trap and Poison Trap are refused); hazard
+  stats, also for the hazards that are not traps; limit and duration stats of every skill, read for totems and traps only;
+  `attack_speed_+%_while_totem_active`, read for the totem's skill only; the banner stats.
 
 Numbers: `docs/evidence/DEPLOYABLES/README.md`.
 

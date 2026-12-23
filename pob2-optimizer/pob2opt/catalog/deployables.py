@@ -22,7 +22,7 @@ import re
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
 
-SCHEMA = "catalog.deployables/2"
+SCHEMA = "catalog.deployables/3"  # /3: the weapon restriction of the supports, the gems the client marks unused
 TOTEM, TRAP, BALLISTA = "SummonsTotem", "ThrowsTrap", "TotemsAreBallistae"
 BALLISTA_FLAG = "base_skill_summons_ballista_totems"
 DEPLOYER_TYPES = (TOTEM, TRAP)
@@ -34,7 +34,11 @@ LIMIT_WORDS = re.compile(r"^base_limit_\+$|^skill_has_double_limit$|^support_(re
 TABLES = (
     ("Stats", ("Id",)),
     ("GrantedEffects", ("Id", "IsSupport", "StatSet", "ActiveSkill", "CastTime", "AllowedActiveSkillTypes", "AddedActiveSkillTypes",
-                        "ExcludedActiveSkillTypes", "CannotBeSupported")),
+                        "ExcludedActiveSkillTypes", "CannotBeSupported", "SupportWeaponRestrictions")),
+    ("WieldableClasses", ("ItemClass",)),
+    ("ItemClasses", ("Id",)),
+    ("SkillGems", ("BaseItemType", "GemEffects")),
+    ("BaseItemTypes", ("Name",)),
     ("GrantedEffectStatSets", ("Id", "ImplicitStats", "ConstantStats", "ConstantStatsValues")),
     ("GrantedEffectStatSetsPerLevel", ("StatSet", "GemLevel", "AdditionalStats", "AdditionalStatsValues", "FloatStats",
                                        "FloatStatsValues")),
@@ -59,6 +63,9 @@ def _stat_map(stats, ids, values):
             raise ValueError("stat reference out of range")
         out[stats[s]] = v
     return out
+
+
+UNUSED = "[DNT-UNUSED]"  # the client's own mark in the name of a gem no player can have
 
 
 MINE_STAT = re.compile(r"(^|_)mines?(_|$)")
@@ -164,8 +171,10 @@ def build(tables):
                 "constants": _stat_map(stats, s["ConstantStats"], s["ConstantStatsValues"]), "levels": levels}
 
     varieties = totem_varieties(tables)
+    unused = {g for r in tables["SkillGems"] for g in r["GemEffects"] or ()
+              if type(r["BaseItemType"]) is int and (tables["BaseItemTypes"][r["BaseItemType"]]["Name"] or "").startswith(UNUSED)}
     deployers, children_seen = {}, {}
-    for g in tables["GemEffects"]:
+    for gi, g in enumerate(tables["GemEffects"]):
         row = g["GrantedEffect"]
         if type(row) is not int or not 0 <= row < len(effects) or effects[row]["IsSupport"]:
             continue
@@ -173,7 +182,7 @@ def build(tables):
         if not types & set(DEPLOYER_TYPES):
             continue
         d = body(row)
-        d["gem"] = g["Id"]
+        d["gem"], d["unused"] = g["Id"], gi in unused
         d["kind"] = kind_of(types, ())
         if d["kind"] != "trap":
             d["totem"] = varieties.get(actives[effects[row]["ActiveSkill"]]["SkillTotemId"])
@@ -198,7 +207,8 @@ def build(tables):
             continue
         b.update(allowed=[kinds[t] for t in e["AllowedActiveSkillTypes"]],
                  excluded=[kinds[t] for t in e["ExcludedActiveSkillTypes"]],
-                 added=sorted(kinds[t] for t in e["AddedActiveSkillTypes"]))
+                 added=sorted(kinds[t] for t in e["AddedActiveSkillTypes"]),
+                 weapons=[tables["ItemClasses"][tables["WieldableClasses"][w]["ItemClass"]]["Id"] for w in e["SupportWeaponRestrictions"]])
         supports[e["Id"]] = b
 
     rows = {r["Id"]: r for r in tables["GameConstants"]}

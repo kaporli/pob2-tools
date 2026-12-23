@@ -562,7 +562,7 @@ class DamageReplay:
         self._timed.enable_charges(snapshot)
 
     def enable_deployables(self, snapshot):
-        """Opt in to deployed skills (#333): `snapshot` is a validated catalog.deployables/2 and this engine was built from the
+        """Opt in to deployed skills (#333): `snapshot` is a validated catalog.deployables/3 and this engine was built from the
         promoted inputs (`catalog.deployables.captures`). The children of the snapshot's deployers resolve and time as their own
         effects, and the weapon requirement of each deployer (Crossbow, Trap, Any Martial Weapon) is read like a simple one."""
         names, classes, children = set(), set(), set()
@@ -581,14 +581,32 @@ class DamageReplay:
         self.deployed_skills = frozenset(children)
 
     @contextmanager
-    def deploying(self, skill):
-        """While a totem uses this socketed skill, `enable_deployables` opens its weapon as for a child (#333). Alone the skill stays as it was."""
-        held = self.deployed_skills
-        self.deployed_skills = held | {skill}
+    def deploying(self, skill, types, weapon=False):
+        """While a totem uses this socketed skill it has the client types `types` (its own and those the totem adds), so supports and modifiers
+        are judged by them. weapon: `enable_deployables` opens its weapon as for a child (#333). Alone the skill stays as it was."""
+        opened, own = self.deployed_skills, self._tags.get(skill)
+        self.deployed_skills = opened | {skill} if weapon else opened
+        self._tags[skill] = frozenset(types)
         try:
             yield
         finally:
-            self.deployed_skills = held
+            self.deployed_skills = opened
+            if own is None:
+                del self._tags[skill]
+            else:
+                self._tags[skill] = own
+
+    def required_classes(self, skill):
+        """(requirement id, item class ids) of the weapon requirement of an effect, or None without one."""
+        row = self._reqs.get((skill,))
+        if row is None or row["requirement_id"] is None:
+            return None
+        return row["requirement_id"], frozenset(c["class_id"] for c in row["allowed"])
+
+    def weapon_class(self, base):
+        """The item class id of a weapon base, None when it is not one."""
+        row = self._weapons.get((base,))
+        return None if row is None else row["class_id"]
 
     def enable_mana(self):
         """Opt-in mana model (#280): Mind Over Matter's flags are read. Used by `ClientScorer(mana=True)`."""

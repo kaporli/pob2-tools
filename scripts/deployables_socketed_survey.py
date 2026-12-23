@@ -1,7 +1,8 @@
 """Which skills the totems with a socketed skill score (#333).
 
 For each such totem: every player skill whose client types the totem's support admits, scored in the totem with each weapon until one works.
-A refused skill is scored on its own as well: refused there too, the reason is the hit model's; scored there, it is the totem model's.
+A refused skill is scored on its own as well: refused there too, the reason is the hit model's; scored there, it is the totem model's, or the
+totem needs another weapon than the skill. Totems that cost charges get enough of them.
 
     python scripts/deployables_socketed_survey.py --install GAME --tools TOOLS --pin cost=H ... --pin deployables=H --json out.json
 """
@@ -58,27 +59,33 @@ def main(argv=None):
         named = [r for r in reasons if "weapon" not in r]
         return None, sorted(set(named or reasons))
 
+    PAID = dep.Scenario(charges_per_s={"power": 10, "endurance": 10})
     out = {}
     for totem in TOTEMS:
         d = snap["deployers"][totem]
         if dep.DETONATOR in d["implicit"]:
             taken = sorted(k for k, v in snap["deployers"].items() if v["kind"] == "trap")
         else:
-            taken = [k for k in players if not dep.refused_socketed(snap, totem, k, tags[k])]
-        rows, count = {}, Counter()
+            taken = [k for k in players if not dep.refused_socketed(snap, totem, k, tags[k], (scorer.replay.required_classes(k) or (None, None))[1])]
+        rows, count, by_kind = {}, Counter(), {}
         for skill in taken:
-            got, why = best(lambda base, skill=skill: scorer.score_deployed(build(totem, base), enemy, None, dep.Socketed(skill, LEVEL)))
+            got, why = best(lambda base, skill=skill: scorer.score_deployed(build(totem, base), enemy, PAID, dep.Socketed(skill, LEVEL)))
+            if skill not in snap["deployers"]:  # a trap under the detonator is no gem inside it
+                mine = by_kind.setdefault("Spell" if "Spell" in tags[skill] else "Attack", {"admitted": 0, "scored": 0})
+                mine["admitted"] += 1
+                mine["scored"] += bool(got)
             if got:
                 count["scored"] += 1
                 continue
             alone = scorer.score_deployed if skill in snap["deployers"] else lambda b, e: scorer._score_one(b, e)
-            whose = "totem" if best(lambda base, skill=skill, alone=alone: alone(build(skill, base), enemy))[0] else "skill"
-            count["refused by the " + whose + " model"] += 1
-            rows[skill] = {"refused_by": whose + " model", "reasons": why[:3]}
-        out[totem] = {"admitted": len(taken), **count, "refused": rows}
-        print(totem, len(taken), dict(count))
+            works = best(lambda base, skill=skill, alone=alone: alone(build(skill, base), enemy))[0]
+            whose = "skill model" if not works else "weapon of the totem" if all("weapon" in r for r in why) else "totem model"
+            count["refused by the " + whose] += 1
+            rows[skill] = {"refused_by": whose, "reasons": why[:3]}
+        out[totem] = {"admitted": len(taken), **count, "kinds": by_kind, "refused": rows}
+        print(totem, len(taken), dict(count), by_kind)
     if args.json:
-        args.json.write_text(json.dumps({"level": LEVEL, "totems": out}, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        args.json.write_text(json.dumps({"level": LEVEL, "steam_build": snap["sources"]["steam_build"], "totems": out}, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return 1 if any(t.get("refused by the totem model") for t in out.values()) else 0
 
 
