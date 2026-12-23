@@ -119,7 +119,7 @@ CHOICES = {
     "skill_minimum_use_time_ms": "not applied when a totem uses the skill",
     NEED_FRENZY: "it decides whether the skill can be used, the score does not change with it"}
 LINKS2 = "the shot also needs the links2 snapshots"  # the effect is an additional one of its gem (`gem_links2`), which another opt-in loads
-READ = frozenset(_STAT) | frozenset(STAT_MAP) | {AREA_STAT, no_damage.FLAG} | (catalog.USE_STATS - {catalog.DURATION, catalog.FUSE})
+READ = frozenset(_STAT) | frozenset(STAT_MAP) | {AREA_STAT, no_damage.FLAG} | (catalog.USE_STATS - {catalog.DURATION, catalog.FUSE, catalog.DUAL_DAMAGE})
 
 
 def _round(x):
@@ -340,8 +340,8 @@ class Open:
 
     def blast_wait_us(self, skill, level, between_ms, tags):
         """Microseconds from one use to the next of a skill whose only hit goes off after a delay (`catalog.FUSES` with stat set 1): a use before a
-        place is free removes the oldest, which does not go off (0x1cec6d0, 0x1cecef0). 0 for any other skill and for a totem, whose limit is not
-        traced. between_ms: `combat.blasts.between_uses_ms` with the rows of the build, None for the skill's own base."""
+        place is free removes the oldest, which does not go off (0x1cec6d0, 0x1cecef0). 0 for any other skill and for a totem, which
+        does not wait. between_ms: `combat.blasts.between_uses_ms` with the rows of the build, None for the skill's own base."""
         stat, part = catalog.FUSES.get(skill, (None, 0))
         if part != 1 or TOTEM in tags:
             return 0
@@ -405,10 +405,10 @@ def reads(row, stat, census):
 def claims(census):
     """{effect id: {stat: (status, reader, reason)}} of `catalog.USE_STATS` from the "skills" of the recorded census. The stats are the skill's
     own and apply to it alone, so each skill counts for itself, and one no player can get ("out") does not count. The duration is read for the
-    length of a placed object only: not claimed. `combat.blasts` claims the detonation time and its limits."""
+    length of a placed object only: not claimed. `combat.blasts` claims the detonation time, its limits and the factor for two weapons."""
     out = {}
     for effect, row in census.items():
-        got = {s for s in row.get("use", ()) if s != catalog.DURATION and s not in catalog.FUSE_STATS and reads(row, s, census)}
+        got = {s for s in row.get("use", ()) if s not in (catalog.DURATION, catalog.DUAL_DAMAGE, *catalog.FUSE_STATS) and reads(row, s, census)}
         if not got or "out" in row:
             continue
         second = LINKS2 if all(r["role"] == "additional" for r in (_shots(row, census) if "loads" in row else [row])) else ""

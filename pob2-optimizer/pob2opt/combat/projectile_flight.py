@@ -229,7 +229,7 @@ def _chance(pct):
     return Fraction(min(max(pct, 0), 100), 100)
 
 
-def evaluate(snapshot, geo_snapshot, effect_id, level, part, supports, rows, types, scenario, split_range_units=60):
+def evaluate(snapshot, geo_snapshot, effect_id, level, part, supports, rows, types, scenario, split_range_units=60, single=False):
     """As `combat.delivery.evaluate`, with the flight rules. rows: the build's rows and those of `catalog.action_stats.rows`."""
     types = set(types) | set((geo_snapshot.get("skill_types") or {}).get("active", {}).get(effect_id, ()))
     if "Projectile" not in types:
@@ -256,7 +256,7 @@ def evaluate(snapshot, geo_snapshot, effect_id, level, part, supports, rows, typ
     near = frozenset(n for n in at if dist(at[n], scenario.origin) <= NEAR_UNITS)
     within = {n: tuple(sorted((m for m in at if m != n and dist(at[n], at[m]) <= split_range_units),
                               key=lambda m: (dist(at[n], at[m]), m))) for n in at}
-    outs = delivery.outcomes(geom, inp, flags, "projectiles_cannot_fork" in geo_flags, len(places))
+    outs = delivery.outcomes(geom, inp, flags, "projectiles_cannot_fork" in geo_flags, len(places), single)
     always = "always_pierce" in flags or inp.sums["always_pierce"] > 0
     returns = Fraction(0) if got["projectiles_cannot_return"] else (
         Fraction(1) if got["projectiles_return"] or got["attack_projectiles_return"] else _chance(got[RETURN]))

@@ -98,6 +98,7 @@ class Build:
     base_damage: tuple = ()  # #329, opt-in (`score_triggered`): `HitRequest.base_damage` of a triggered attack without a weapon
     always_hit: bool = False  # #329, opt-in (`score_triggered`): `HitRequest.always_hit`
     extra_gain: tuple = ()  # #329, #368, opt-in (`score_empowered`, `score_warcry`): `HitRequest.extra_gain`, the only place it is applied
+    hits_per_use: int = 1  # #333: the hits of one use on one target; `blast_score` sets it for a skill that hits with both weapons
     support_effects: object = None  # #379, opt-in: a `combat.support_effects.HitEffects`; `score_supported` makes it from the supports
     extra_stats: tuple = ()  # #379, opt-in: (source, stat, value) rows the character has beside its nodes, items and jewels (persistent supports)
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
@@ -779,8 +780,8 @@ class ClientScorer:
 
     @staticmethod
     def _hits(build):
-        """Hits of one use on the target from the supports (#379): 1 without them."""
-        return build.support_effects.hits if build.support_effects is not None else 1
+        """Hits of one use on the target: `Build.hits_per_use` times those the supports add (#379)."""
+        return build.hits_per_use * (build.support_effects.hits if build.support_effects is not None else 1)
 
     @staticmethod
     def _plain(x):
@@ -1568,8 +1569,8 @@ class ClientScorer:
         takes fewer (#379); None is the build's. `score()` and every digest stay as they were."""
         if self.delivery is None or self.skill_geometry is None:
             raise ValueError("score_delivery needs the delivery and skill geometry snapshots (hashes 'delivery', 'skill_geometry')")
-        rule = self.rule + "+delivery"
-        community = self._score(build, enemy)
+        rule, probe = self.rule + "+delivery", {}
+        community = self._score(build, enemy, probe)
         if community.status != "scored":
             return DeliveryScore(community, "refused", reasons=("community score refused",) + tuple(community.reasons), rule=rule)
         types = self.replay.skill_tags(build.skill)
@@ -1581,9 +1582,11 @@ class ClientScorer:
         flight = projectile_flight.of(scenario, types) if self.actions is not None or isinstance(scenario, projectile_flight.Scenario) else None
         if flight is not None:  # the client's own order of flight events
             scenario, rows, rule, evaluate = flight, rows + self._action_rows(build, scenario.stats, supports), rule + "+flight", projectile_flight.evaluate
+        each = self.delivery, self.skill_geometry, build.skill, build.skill_level, build.part, build.supports if supports is None else supports, rows, types, scenario
         try:
-            got = evaluate(self.delivery, self.skill_geometry, build.skill, build.skill_level, build.part,
-                           build.supports if supports is None else supports, rows, types, scenario)
+            got, cap = evaluate(*each), delivery_module.shot_cap(self.delivery, build.skill, build.part, community.rate, probe.get("bound"))
+            if cap is not None:  # a grenade: each projectile needs a use of the cooldown
+                got = delivery_module.held_back(got, evaluate(*each, single=True), cap, self.delivery["stats"])
         except ValueError as exc:
             return DeliveryScore(community, "refused", reasons=(str(exc),), rule=rule)
         cov, moved = self._coverage_with_ailments(community, got["consumed"], delivery_module.ROW_NAMES)
@@ -1594,6 +1597,8 @@ class ClientScorer:
                         "local weapon delivery stats and conditional delivery stats: not read")
         if evaluate is projectile_flight.evaluate:
             not_modelled = projectile_flight.NOT_MODELLED + not_modelled[2:]
+        if cap is not None:
+            not_modelled += ("the time between the grenades of one attack: not covered yet",)
         out = DeliveryScore(community, "scored", community.dps * hits["primary"], community.dps * hits["total"], got["mode"],
                             hits, got["expected"], got["radius_units"], got["shotgun"], got["consumed"], got["skipped"], moved,
                             cov, cov >= self.threshold, not_modelled, (), rule)
@@ -1948,18 +1953,21 @@ class ClientScorer:
         scaled = [] if self.ascendancy is None else ascendancy_module.scaled_raw(self.ascendancy, rows, build.items, self.armour)
         return rows + scaled + [tuple(r) for r in build.extra_stats]
 
-    def _score_hands(self, build: Build, enemy: EnemyProfile, probe=None) -> Score:
+    def _score_hands(self, build: Build, enemy: EnemyProfile, probe=None, step=False, uses=None) -> Score:
         """Dual wield (opt-in, `Build.hands`): the skill's strikes alternate between the hands, so the build is scored once per hand
         (that hand's local stats; the other weapon's global rows apply to both) and one use of each hand is one cycle:
         damage per use is the mean of the hands, the rate the cycle's uses per second, dps their product. A skill that hits with
-        both hands at once (an Ambush) is a different rule and is not modelled here. Coverage units are counted once over the hands."""
+        both hands at once (an Ambush) is a different rule and is not modelled here. Coverage units are counted once over the hands.
+        step: score the stat set alone (`_score_one`). uses: the uses per second of the recovery and cost reports, None for those of the cycle."""
+        if not step and (blast := blast_score.parts_of(self, build)):
+            return blast_score.score(self, build, enemy, blast, probe)
         if self.coverage_rule != "rows":
             return self._finish(self._refused(["hands: dual wield is scored with the rows coverage rule only"]))
         if len(set(build.hands)) != len(build.hands) or any(h not in gear.WEAPON_SLOTS for h in build.hands) or len(build.hands) < 2:
             return self._finish(self._refused(["hands: need two or more distinct weapon slots"]))
         given = {k: v for k, v in (probe or {}).items() if k in ("declared", "pace")}
         probes = [dict(given) for _ in build.hands]
-        per = [self._score_one(build, enemy, probes[n], hand=h) for n, h in enumerate(build.hands)]
+        per = [self._score_one(build, enemy, probes[n], hand=h, step=step) for n, h in enumerate(build.hands)]
         bad = [s for s in per if s.status != "scored"]
         if bad:
             return self._finish(self._refused(["hand " + h + ": " + "; ".join(s.reasons) for h, s in zip(build.hands, per)
@@ -1968,7 +1976,7 @@ class ClientScorer:
         cycle = sum((1 / s.rate for s in per), Fraction(0))  # one use of each hand
         if self.leech is not None or self.mana:  # one recovery and cost report for the cycle, the mean of the hands' (`_leech`)
             strikes = tuple((h, p["breakdown"], p["bound"]) for h, p in zip(build.hands, probes))
-            per = [replace(s, survival=self._score_one(build, enemy, p, hand=h, strikes=(strikes, n / cycle)).survival)
+            per = [replace(s, survival=self._score_one(build, enemy, p, hand=h, strikes=(strikes, uses or n / cycle), step=step).survival)
                    for h, s, p in zip(build.hands, per, probes)]
         if any(s.survival != per[0].survival for s in per):
             return self._finish(self._refused(["hands: the defences differ between the hands"]))
@@ -2013,8 +2021,8 @@ class ClientScorer:
         step: score one stat set of a combo alone (`combo_score`, which scores the chain of a combo skill, #391)."""
         if not step and (steps := combo_score.steps_of(self, build)):
             return combo_score.score(self, build, enemy, steps, probe, hand, strikes)
-        if not step and (blast := blast_score.parts_of(self, build, hand)):
-            return blast_score.score(self, build, enemy, blast, probe, strikes)
+        if not step and (blast := blast_score.parts_of(self, build)):
+            return blast_score.score(self, build, enemy, blast, probe)
         if self.jewel_refusal:
             return self._finish(self._refused([self.jewel_refusal]))
         counts = dict(build.counts)

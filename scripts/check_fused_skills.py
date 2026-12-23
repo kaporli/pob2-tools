@@ -6,11 +6,13 @@ The coverage map files a skill of the client types DetonatesAfterTime or Detonat
 census (`refused_skills.py`) scores, by default or with the open skills snapshot, this changes one stat of the skill in the loaded snapshots and
 scores it again:
 
-  hit       `ClientScorer.score`: weapon and spell damage, conversions, the area flag, the detonation time and the limit of the blasts that wait
+  hit       `ClientScorer.score`: weapon and spell damage, conversions, the area flag, the detonation time and the limit of the blasts that wait. The
+            time and the limit must also change the score with two weapons and `score_deployed` of a totem, for a skill that can have them
   delivery  `ClientScorer.score_delivery` on a row of targets, for the radii and the projectile, chain and fork stats
 
 The record lists, per skill, whether its score needs the open skills snapshot and which stats change a number. `combat.blasts.gate` reads it for the
-coverage map. It also sweeps the speed, the fuse and the limit of the delayed blasts: no sweep may lower a score. The file holds client ids only.
+coverage map. "default_only": what changes only the score of a stat set the snapshot refuses. It also sweeps the speed, the fuse and the limit of the
+delayed blasts, and the projectiles and the recovery of the grenades: no sweep may lower a score. The file holds client ids only.
 """
 import argparse
 import json
@@ -21,8 +23,8 @@ from pathlib import Path
 import coverage_map
 import refused_skills as census
 from check_trigger_skills import HASHES
-from pob2opt.catalog import delivery as delivery_catalog, open_skills, skill_charges, skill_conversions, skill_geometry
-from pob2opt.combat import blasts, delivery, geometry
+from pob2opt.catalog import delivery as delivery_catalog, deployables as deployables_catalog, open_skills, skill_charges, skill_conversions, skill_geometry
+from pob2opt.combat import blasts, delivery, deployables, geometry
 from pob2opt.combat.mitigation import Enemy
 from pob2opt.domain.identity import content_hash
 from pob2opt.evaluation import client_score as cs
@@ -36,7 +38,9 @@ PLACES = tuple(geometry.Place(f"t{n}", x, 0, 1) for n, x in enumerate(range(0, 7
 WAYS = (*(("area", r, ()) for r in RADII), *(("contact", "primary", more) for more in (
     (), (("way", "number_of_chains", 2),), (("way", "number_of_additional_projectiles", 2),), (("way", "attack_projectiles_fork", 1),))))
 AREA = ("attack_area_damage_+%", "spell_area_damage_+%")
-SETS = {}  # the stat sets of the open skills snapshot, filled by `measure`
+SETS, WEAPON_CLASS = {}, {}  # the stat sets of the open skills snapshot and {base: class}, filled by `measure`
+PAIRED = ("One Hand Mace", "Dagger", "Claw", "One Hand Sword", "One Hand Axe")  # the classes a player wears two of
+TOTEM, TOTEM_USES = "AncestralWarriorTotemPlayer", deployables.Scenario(charges_per_s={"endurance": 5, "power": 5})
 FASTER = 400  # percent cooldown recovery: a skill that waits for its cooldown is not held back by the limit of its blasts without it
 
 
@@ -62,6 +66,22 @@ def deliver(scorer, builds):
 
 def hit(scorer, builds):
     return [(s.dps if s.status == "scored" else s.reasons) for s in (scorer.score(b, ENEMY) for b in builds)]
+
+
+def two_weapons(builds):
+    """The first build with its weapon in both hands, with a fast attack so the limit binds. Empty for a weapon that is not worn twice."""
+    one = builds[0]
+    if one.hands:
+        return []
+    items = [i for i in one.items if WEAPON_CLASS.get(i["base_id"]) in PAIRED]
+    return [replace(one, items=(*items, *({**i, "slot": "Weapon 2"} for i in items)), hands=("Weapon 1", "Weapon 2"), speed_pct=FASTER)] if items else []
+
+
+def in_totem(scorer, build):
+    """The dps of the totem that uses the skill, None when it does not take the skill."""
+    s = scorer.score_deployed(replace(build, skill=TOTEM, part=1, charges=None, hands=(), speed_pct=FASTER), ENEMY, TOTEM_USES,
+                              deployables.Socketed(build.skill, build.skill_level))
+    return s.dps if s.status == "scored" and s.dps else None
 
 
 def stat_names(tree):
@@ -124,12 +144,18 @@ def hit_moves(scorer, skill, level, builds, opened):
             compare(f"spell_{end}_base_{kind}_damage")
     replay._levels = kept
     if opened:
-        kept = scorer.open_skills.values
-        for stat in open_skills.FUSE_STATS:
+        kept, pairs = scorer.open_skills.values, two_weapons(builds) if skill in open_skills.FUSES else []
+        totem = in_totem(scorer, builds[0]) if skill in open_skills.FUSES else None
+        with_two = hit(scorer, pairs)
+        for stat in (*open_skills.FUSE_STATS, open_skills.DUAL_DAMAGE):
             if scorer.open_skills.value(skill, stat, level):
                 own = {p: {k: ({**v, "base": 2 * v["base"] + 1} if k == stat else v) for k, v in stats.items()} for p, stats in kept[skill].items()}
                 scorer.open_skills.values = {**kept, skill: own}
-                compare(stat)
+                cases = [hit(scorer, pairs) != with_two] if pairs else []
+                if stat != open_skills.DUAL_DAMAGE:  # it is for two weapons alone
+                    cases += [hit(scorer, builds) != base, *([in_totem(scorer, builds[0]) != totem] if totem is not None else [])]
+                tried.append(stat)
+                moved += [stat] * (bool(cases) and all(cases))
         scorer.open_skills.values = kept
     return sorted(moved), sorted(tried)
 
@@ -171,15 +197,32 @@ def sweep(scorer, builds):
         if limit:
             falls(f"part {b.part}: limit", [scorer.score(replace(b, extra_stats=(("sweep", "base_limit_+", n),)), ENEMY).dps for n in range(6)])
         blast = blasts.of(opened, skill, b.skill_level, (), scorer.replay.skill_tags(skill), b.charges)
-        if blast.part > 1:
+        if b.hands or skill in blasts.ONE_HIT:
+            falls(f"part {b.part}: attack speed", [scorer.score(replace(b, speed_pct=p), ENEMY).dps for p in range(60, 700, 9)])
+        elif blast.part > 1:
             one, two = (scorer._score_one(replace(b, part=p), ENEMY, step=True).damage for p in (1, blast.part))
             worth = []
             for us in range(1_500_000, 150_000, -7_300):
                 uses, more = blasts.pace(Fraction(us, 10 ** 6), blast, one, two)
                 worth.append(uses * one + more * two)
             falls(f"part {b.part}: attack speed", worth)
+    if in_totem(scorer, builds[0]) is not None:
+        falls("totem: shorter fuse", [in_totem(scorer, replace(builds[0], extra_stats=(("sweep", "skill_detonation_time_+%", -p),))) for p in range(0, 100, 7)])
+        falls("totem: limit", [in_totem(scorer, replace(builds[0], extra_stats=(("sweep", "base_limit_+", n),))) for n in range(6)])
     opened.values = kept
     return bad
+
+
+def grenade_sweep(scorer, build):
+    """The sweeps of a grenade that lower the dps over the row of targets: more projectiles, faster recovery, faster attacks."""
+    def total(b, extra):
+        return scorer.score_delivery(b, ENEMY, delivery.Scenario(PLACES, stats=(("sweep", "number_of_additional_projectiles", extra),) if extra else ())).total_dps
+
+    ways = {"projectiles": lambda n: total(replace(build, recovery_pct=900), n), "recovery": lambda n: total(replace(build, recovery_pct=100 + 97 * n), 3),
+            "attack speed": lambda n: total(replace(build, recovery_pct=900, speed_pct=60 + 23 * n), 3)}
+    got = {name: [way(n) for n in range(16)] for name, way in ways.items()}
+    free = [name for name, v in got.items() if any(b < a for a, b in zip(v, v[1:]))]
+    return free + (["projectiles are free"] if total(build, 4) != total(build, 0) else [])
 
 
 def scorer_sets(skill):
@@ -190,27 +233,36 @@ def measure(scorer, skills):
     """{effect id: {"opened", "hit", "delivery", "tried_hit", "tried_delivery"}} and the sweeps that lower a score."""
     opened, bases, nodes, out, bad = scorer.open_skills, census.plain_bases(scorer.replay), area_nodes(scorer), {}, {}
     SETS.update(opened.skills)
+    WEAPON_CLASS.update({b: c for c, b in bases.items()})
     for skill in population(scorer.replay._tags, skills):
         row = skills[skill]
         default = any("scored" in p for p in row["before"].values())
         after = census.after(row)
         corpse = default and not any("scored" in p for p in after.values())
-        hits, tried, lands, tried_delivery = set(), set(), set(), set()
+        hits, tried, lands, tried_delivery = {}, set(), set(), set()
+        kept = {p: got for p, got in row["before"].items() if corpse or "scored" in after.get(p, ())}  # without the sets the snapshot refuses
         for on, parts in ((False, row["before"]), (True, after)):
             scorer.open_skills = scorer.replay.open_skills = opened if on else None
             builds = builds_of(scorer, skill, row, parts, bases, nodes, on)
             if not builds:
                 continue
             moved, all_ = hit_moves(scorer, skill, row["level"], builds, on)
-            hits |= set(moved)
+            hits[on] = set(moved)
             tried |= set(all_)
             if on is not default:  # the delivery model is the one opt-in of a skill the default scores
                 moved, all_ = geometry_moves(scorer, skill, builds[::2])
                 lands |= set(moved)
                 tried_delivery |= set(all_)
-            if on and skill in open_skills.FUSES and (found := sweep(scorer, builds[::2])):
+                if default and kept != parts and (rest := builds_of(scorer, skill, row, kept, bases, nodes, on)):
+                    hits["lost"] = lands - set(geometry_moves(scorer, skill, rest[::2])[0])
+                    lands -= hits["lost"]
+            if on and skill in open_skills.FUSES and (found := sweep(scorer, builds[::2] + two_weapons(builds))):
                 bad[skill] = found
-        out[skill] = {"opened": not default, "hit": sorted(hits), "delivery": sorted(lands), "tried_hit": sorted(tried),
+            if on and "Grenade" in scorer.replay._tags[skill] and (found := grenade_sweep(scorer, builds[0])):
+                bad[skill] = found
+        reach = hits[True] if True in hits else hits.get(False, set())
+        lost = (hits.get(False, set()) - reach) | hits.get("lost", set())
+        out[skill] = {"opened": not default, "hit": sorted(reach), "default_only": sorted(lost), "delivery": sorted(lands), "tried_hit": sorted(tried),
                       "tried_delivery": sorted(tried_delivery), **({"corpse": True} if corpse else {})}
     scorer.open_skills = scorer.replay.open_skills = opened
     return out, bad
@@ -225,7 +277,9 @@ def main(argv=None):
     where = args.install.resolve(), args.tools.resolve()
     snaps = {"charges": skill_charges.capture(*where), "open_skills": open_skills.capture(*where), "delivery": delivery_catalog.capture(*where),
              "skill_geometry": skill_geometry.capture(*where, 4)}
+    deployed = deployables_catalog.capture(*where)
     scorer = cs.from_client(*where, {**HASHES, **{k: content_hash(v) for k, v in snaps.items()}})
+    scorer.deployables = deployed
     found, bad = measure(scorer, json.loads(CENSUS.read_text(encoding="utf-8"))["skills"])
     for skill, row in found.items():
         print(skill, "opened" if row["opened"] else "default", "| hit:", *row["hit"], "| delivery:", *row["delivery"])

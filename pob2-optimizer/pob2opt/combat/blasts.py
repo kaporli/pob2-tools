@@ -21,6 +21,8 @@ MODS = frozenset(INCREASES) | {FINAL, ANY_LIMIT, *TYPE_LIMITS, *DOUBLE_LIMIT, *O
 # A use at the limit makes no new blast and leaves the ones that wait (0x1f07830). For the others no reader of the limit was found, or a new one
 # removes the oldest: the player then makes no more than the limit allows.
 KEEPS_OLD = frozenset({"EarthquakePlayer"})
+# The one hit of a use is that of the later set: the knife changes to it as it lands (0x1f9ad20) and only its explosion was found to hit (0x1f9b000).
+ONE_HIT = frozenset({"PestilentVolleyPlayer"})
 INFUSED = {"ExplosiveSpearPlayer": 3}  # the set that explodes at once in place of the delayed one, for a Frenzy Charge consumed (its text)
 
 
@@ -52,9 +54,9 @@ def limit(base, rows, types):
     return max(total * (2 if any(st in DOUBLE_LIMIT for _, st, _ in used) else 1), 0), used
 
 
-def of(opened, skill, level, rows, types, charges=None):
-    """The `Blast` of a skill of `catalog.FUSES`, else None. A totem is left out: whose limit its uses count toward is not traced."""
-    if skill not in catalog.FUSES or TOTEM in types:
+def of(opened, skill, level, rows, types, charges=None, deployed=False):
+    """The `Blast` of a skill of `catalog.FUSES`, else None. deployed: whether a totem uses it (`evaluation.blast_score.deployed`)."""
+    if skill not in catalog.FUSES or (TOTEM in types) is not deployed:
         return None
     stat, part = catalog.FUSES[skill]
     if charges is not None and charges.charges and skill in INFUSED:
@@ -91,6 +93,12 @@ def pace(use_s, blast, hit, after):
     return max(ways, key=lambda w: (w[0] * hit + w[1] * after, w[0]))
 
 
+def unwaited(use_s, blast):
+    """Blasts per second of uses that never wait and leave nothing at the limit, as a totem's. A place that is free again is taken at most one use
+    later, so this is a lower bound; it never falls with faster uses, a shorter fuse or a higher limit."""
+    return min(1 / use_s, blast.most / (Fraction(blast.fuse_ms, 1000) + use_s)) if blast.most is not None else 1 / use_s
+
+
 # --- what the coverage map may claim -------------------------------------------------------------------------------------------------
 
 FAMILY = "traps and mines"  # where the map files the client types DetonatesAfterTime and Detonator
@@ -100,6 +108,7 @@ SAME = "read, but the score of this skill does not change with it"
 REPORTED = "reported (Score.gaps): it delays the first blast; no limit depends on it, so no rate changes"
 GEOMETRY = "skill geometry"  # the map's reader for what `score_delivery` reads
 UNPLACED = "the delivery score refuses this skill, so no score changes with it"
+DEFAULT_ONLY = "moves only a stat set the open skills snapshot refuses: not covered yet when its hits land"
 CORPSE = "scored by default without the corpse the skill needs; the open skills snapshot refuses it"
 
 
@@ -122,6 +131,8 @@ def gate(record, stat, status, reader, reason):
     open skills snapshot is partial."""
     if stat in record["hit"]:
         got = "modeled", READER if status == "missing" else reader, ""
+    elif stat in record.get("default_only", ()):
+        got = "partial", reader, DEFAULT_ONLY
     elif stat == catalog.FUSE:
         got = "partial", READER, REPORTED
     elif status not in ("modeled", "modeled_declared", "partial"):

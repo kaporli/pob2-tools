@@ -79,8 +79,10 @@ VOCAB = {
 }
 ROLES = ("projectiles", "projectiles_surpass", "projectiles_two_chance", "pierce", "pierce_surpass", "always_pierce", "chains",
          "chain_chance", "fork", "forks", "fork_chance", "fork_extra_chance", "area_inc")
-# Skill stats read per effect and part. always_pierce: the skill's projectiles pierce every target.
-SKILL_FLAGS = ("projectiles_can_shotgun", "always_pierce")
+# Skill stats read per effect and part. always_pierce: the skill's projectiles pierce every target. SHOTS: the skill fires its projectiles one after
+# the other, and each needs a free use of its cooldown (0x1cf5410). The grenades have both.
+SHOTS = ("projectiles_crossbow_barrage", "crossbow_barrage_uses_manual_cooldown_each_time")
+SKILL_FLAGS = ("projectiles_can_shotgun", "always_pierce", *SHOTS)
 # Skill types that gate the model: a projectile skill; one whose projectile count is not modified; one that cannot chain.
 GATE_TYPES = ("Projectile", "ProjectilesNumberModifiersNotApplied", "CannotChain")
 

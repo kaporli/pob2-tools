@@ -112,11 +112,13 @@ def test_a_skill_that_is_nothing_but_its_blast_waits_for_a_free_place():
 
 def test_which_blast_a_use_leaves():
     held = N(value=lambda skill, stat, level, part=1: {catalog.FUSE: 2500}.get(stat, 3))
-    of = lambda skill, types=frozenset(), charges=None: blasts.of(held, skill, 20, [], types, charges)  # noqa: E731
+    of = lambda skill, types=frozenset(), charges=None, **kw: blasts.of(held, skill, 20, [], types, charges, **kw)  # noqa: E731
     assert of("EarthquakePlayer") == Blast(2, 2500, 3, True) and of("ExplosiveSpearPlayer", charges=N(charges=0)) == Blast(2, 2500, 3, False)
     assert of("ExplosiveSpearPlayer", charges=N(charges=1)) == Blast(3, 0, None, False)
     assert of("PestilentVolleyPlayer") == Blast(2, 2500, None, False) and of("FrostBombPlayer") == Blast(1, 2500, 3, False)
-    assert of("OtherPlayer") is None and of("EarthquakePlayer", frozenset({"UsedByTotem"})) is None
+    totem = frozenset({"UsedByTotem"})
+    assert of("OtherPlayer") is None and of("EarthquakePlayer", totem) is None and of("EarthquakePlayer", deployed=True) is None
+    assert of("EarthquakePlayer", totem, deployed=True) == Blast(2, 2500, 3, True)
 
 
 # --- the score ----------------------------------------------------------------------------------------------------------------------------
@@ -156,10 +158,110 @@ def test_a_repeated_hit_leaves_one_blast_and_the_gap_is_named(monkeypatch):
     assert got.dps == 3 * one + two and got.gaps["blast"]["open"] == blast_score.REPEATS and "open" not in score(s).gaps["blast"]
 
 
-def test_the_default_two_weapons_a_totem_and_a_trigger_leave_the_blast_out(monkeypatch):
+PAIR = dict(items=(wear("Weapon 1", "bow1"), wear("Weapon 2", "bow1")), hands=("Weapon 1", "Weapon 2"))
+
+
+def paired(monkeypatch, both=True, **kw):
+    """The test skill with a weapon class worn in both hands. both: a use hits with both weapons, at 30% less."""
+    monkeypatch.setitem(catalog.FUSES, "fire", (MOST, 2))
+    s = blasting(monkeypatch, weapon="One Hand Sword", **kw)
+    if both:
+        s.open_skills.values["fire"]["1"][catalog.DUAL_DAMAGE] = {"base": -30, "levels": {}}
+        s.open_skills.skills["fire"][0][1].extend([catalog.BOTH_WEAPONS, catalog.DUAL_DAMAGE])
+    return s
+
+
+def test_a_use_that_hits_with_both_weapons_leaves_the_blast_of_both(monkeypatch):
+    s = paired(monkeypatch)
+    one, two = hits(s)
+    got = [s.score(build(part=p, **PAIR), bare()) for p in (1, 2)]
+    assert got[0].status == "scored", got[0].reasons
+    assert got[0].dps == got[1].dps and got[0].rate == 2 and float(got[0].dps) == pytest.approx(1.4 * float(2 * one + two))
+    shown = got[0].gaps["blast"]
+    assert shown["uses_per_second"] == 2 and shown["blasts_per_second"] == 1 == F(4 * 1000, shown["fuse_ms"]) and shown["both_weapons_more_pct"] == -30
+    assert not {catalog.BOTH_WEAPONS, catalog.DUAL_DAMAGE, catalog.FUSE, MOST} & set(got[0].gaps["unread"])
+    single = score(s)  # one weapon: neither rule applies
+    assert single.dps == 2 * one + two and {catalog.BOTH_WEAPONS, catalog.DUAL_DAMAGE} <= set(single.gaps["unread"])
+
+
+def test_a_skill_that_alternates_its_weapons_leaves_one_blast_a_use_under_one_limit(monkeypatch):
+    s = paired(monkeypatch, both=False)
+    one, two = hits(s)
+    for part in (1, 2):
+        got = s.score(build(part=part, **PAIR), bare())
+        assert got.dps == 2 * one + two and got.gaps["blast"]["blasts_per_second"] == 1 and "both_weapons_more_pct" not in got.gaps["blast"]
+    assert s.score(build(extra_stats=(("t", blasts.ANY_LIMIT, 4),), **PAIR), bare()).dps == 2 * (one + two)
+    assert "blast" not in (off(s).score(build(**PAIR), bare()).gaps or {})
+
+
+def test_the_reports_of_two_weapons_take_the_pace_the_player_keeps(monkeypatch):
+    s, probe, plain = paired(monkeypatch), {}, {}
+    s._score(build(**PAIR), bare(), plain)
+    monkeypatch.setattr(blasts, "pace", lambda *a: (F(1, 2), F(1, 2)))  # the player waits
+    s._score(build(**PAIR), bare(), probe)
+    assert probe["rate"] == F(1, 2) and len(probe["hands"]) == 2
+    landing = lambda p: [q["ailment_hit"][4] * share for _, q, share in p["hands"]]  # noqa: E731
+    assert landing(plain) == [2, 2] and landing(probe) == [F(1, 2), F(1, 2)]  # each use hits once with each weapon
+
+
+def test_recovery_with_two_weapons_follows_the_pace_the_player_keeps(monkeypatch):
+    from pob2opt.combat.leech import Scenario as LeechScenario
+    from test_leech import SNAP as LEECH
+    s, seen = paired(monkeypatch), []
+    monkeypatch.setattr(blasts, "pace", lambda *a: (F(1, 2), F(1, 2)))
+    monkeypatch.setattr(s, "leech", LEECH)
+    monkeypatch.setattr(s, "leech_scenario", LeechScenario(enemy_level=30))
+    real = s._leech
+    s._leech = lambda b, d, strikes, rate, *a, **k: seen.append((rate, len(strikes))) or real(b, d, strikes, rate, *a, **k)
+    got = s.score(build(**PAIR), bare())
+    assert got.status == "scored", got.reasons
+    assert seen[-1] == (F(1, 2), 2)
+
+
+def test_a_skill_whose_one_hit_is_its_explosion_counts_that_set_once_and_names_the_gap(monkeypatch):
+    s = blasting(monkeypatch, most=None)
+    monkeypatch.setattr(blasts, "ONE_HIT", frozenset({"fire"}))
+    _, two = hits(s)
+    for part in (1, 2):
+        got = s.score(build(items=ITEMS, part=part), bare())
+        assert got.dps == 2 * two and got.gaps["blast"]["open"] == blast_score.IMPACT and got.gaps["blast"]["blasts_per_second"] == 2
+    assert blast_score.IMPACT.startswith("not covered yet") and "PestilentVolleyPlayer" in {k for k, (most, _) in catalog.FUSES.items() if most is None}
+
+
+def test_the_blasts_of_a_totem_share_one_limit(monkeypatch):
+    s = blasting(monkeypatch, tags=("UsedByTotem",))
+    one, two = hits(s)
+    for part in (1, 2):
+        own, blast = blast_score.in_totem(s, build(items=ITEMS, part=part))
+        assert own.part == 1 and blast.most == 4
+    shown, more, after = blast_score.deployed(s, own, bare(), blast, F(1, 2), F(1, 2))  # 2 s a use, less than one totem on average
+    assert (shown["blasts_per_second"], more, after.damage) == (F(1, 2), two / 2, two) and one != two
+    shown, more, _ = blast_score.deployed(s, own, bare(), blast, F(2), F(3))
+    assert shown["blasts_per_second"] == F(4) / (4 + F(1, 6)) / 3 and more == two * shown["blasts_per_second"]
+    assert blast_score.in_totem(off(s), build(items=ITEMS))[1] is None
+    assert blast_score.in_totem(blasting(monkeypatch, keeps=False, tags=("UsedByTotem",)), build(items=ITEMS))[1] is None
+
+
+@pytest.mark.parametrize("use, fuse, most", [(F(1, 2), 4000, 4), (F(3, 5), 4000, 2), (F(7, 10), 2500, 1), (F(1, 3), 1500, 3), (F(2), 4000, 4)])
+def test_the_blasts_of_a_totem_are_a_lower_bound_of_what_a_simulation_counts(use, fuse, most):
+    got = blasts.unwaited(use, Blast(2, fuse, most, True))
+    assert 0.75 * simulated(use, F(fuse, 1000), most) < got <= simulated(use, F(fuse, 1000), most) * 1.001
+
+
+def test_a_faster_totem_a_shorter_fuse_or_a_higher_limit_never_lower_its_blasts():
+    made = lambda use, fuse, most: blasts.unwaited(use, Blast(2, fuse, most, True))  # noqa: E731
+    for got in ([made(F(ms, 1000), 4000, 3) for ms in range(2000, 100, -7)], [made(F(3, 5), fuse, 3) for fuse in range(6000, 0, -37)],
+                [made(F(3, 5), 4000, most) for most in range(9)]):
+        assert got == sorted(got)
+    assert made(F(1, 2), 4000, None) == 2
+
+
+def test_the_factor_for_two_weapons_is_kept_for_the_skills_with_a_blast_and_is_no_read_of_the_hit():
+    assert catalog.DUAL_DAMAGE in catalog.USE_STATS and catalog.DUAL_DAMAGE not in open_skills.READ
+
+
+def test_the_default_a_totem_and_a_trigger_leave_the_blast_out(monkeypatch):
     s = blasting(monkeypatch)
-    one, _ = hits(s)
-    assert s._score_one(build(items=ITEMS), bare(), hand="Weapon 1").dps == 2 * one
     trigger = blasting(monkeypatch, tags=("Triggered",))
     assert "blast" not in with_stats(trigger, triggered_us=500_000).gaps
     totem = blasting(monkeypatch, tags=("UsedByTotem",))
@@ -245,6 +347,7 @@ def test_a_stat_counts_as_modeled_only_when_a_score_with_one_opt_in_moved():
     assert ask(second, "moves")[0] == "modeled" and ask(second, "reach") == ("partial", "r", blasts.SECOND)
     assert ask(second, "reach", "modeled_declared")[0] == "partial" and ask(second, "reach", "partial")[2] == blasts.SECOND + "; why"
     assert ask({**ROW, "corpse": True}, "moves") == ("partial", "r", blasts.CORPSE)
+    assert ask({**ROW, "default_only": ["still"]}, "still") == ("partial", "r", blasts.DEFAULT_ONLY)
 
 
 def test_the_fuse_stats_are_claimed_by_the_skills_they_reach():
