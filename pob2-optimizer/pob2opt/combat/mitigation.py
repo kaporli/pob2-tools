@@ -12,7 +12,8 @@ RESISTED = ("fire", "cold", "lightning", "chaos")
 
 @dataclass(frozen=True)
 class Enemy:
-    """Armour, evasion and explicit effective resistances (unlisted elements are 0)."""
+    """Armour, evasion and resistances (unlisted elements are 0). A resistance can be above the maximum: exposure is subtracted first, then the
+    maximum applies (0x271f680, 0x271f8f0)."""
 
     armour: int = 0
     resistances: tuple[tuple[str, int], ...] = ()
@@ -42,8 +43,8 @@ class Enemy:
                 raise ValueError(f"duplicate resistance: {name}")
             if type(value) is not int:
                 raise TypeError("resistance value must be an int")
-            if value < -200:
-                raise ValueError("resistance must be at least -200")
+            if not -200 <= value <= 200:
+                raise ValueError("resistance must be in [-200, 200]")
             seen.add(name)
 
 
@@ -53,9 +54,6 @@ def mitigate(damage: dict[str, Fraction], enemy: Enemy, rules: Constants) -> dic
         raise TypeError("enemy must be an Enemy")
     if not isinstance(rules, Constants):
         raise TypeError("rules must be client Constants")
-    for name, value in enemy.resistances:
-        if value > rules.monster_max_resist:
-            raise ValueError(f"resistance must be in [-200, {rules.monster_max_resist}]")
     if getattr(enemy, "negate_pct", None):  # #376 (opt-in): a chance that the hit counts the elemental resistances negated
         out = {}
         for p, state in enemy.negations():

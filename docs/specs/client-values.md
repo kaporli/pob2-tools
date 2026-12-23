@@ -57,7 +57,7 @@ Difficulty, Constants, Stat, Power, Resist, AttackSpeed, AttackTime. The client 
 | Armour ratio 10 (`ARMOUR_RATIO`) | The `Armour` popup says reduction is proportional to the hit and better against small hits, with no ratio. Not found. Declared. |
 | Resistance floor -200 (`RESIST_FLOOR`) | No text or stat gives a lowest resistance (the popups give the cap, the uncapped and overcapped terms and the Penetration floor 0). Declared. |
 | Hit solver limits (`HITS_*`) | Engine search limits, not game values. |
-| MonsterResistances tier columns (`Fire1` to `Fire4`; a tier-4 cell can hold 4 values) | No table references the tiers and no text names them. The values are read; the meaning stays a declared choice (tier 4 baseline, for enemies and minions). `Fire5` is not a tier: each tier is a list of values and an equally long list of levels, and it is the level list of tier 4 (0, 45, 64, 76; chaos 0, 30, 45, 50). That a value applies from its level on is an inference; the first value is read. Search: `scripts/monster_resistance_tiers.py`. |
+| MonsterResistances columns `Fire1` to `Fire5` (same for the other elements) | Four pairs per element: a list of values and an equally long list of levels. `Fire1` to `Fire4` are the values, `Fire5` is the level list of `Fire4` (0, 45, 64, 76; chaos 0, 30, 45, 50); the other three level lists hold 0 only. No table, text or function found names the four or reads a cell (only the loader 0x2990da0). Two choices, in one reader (`catalog.monster_resistances`): the four are the rarities Normal, Magic, Rare, Unique, the order of the client's `Rarity` table and of the stat `monster_rarity`, by which 0x2820b10 picks one of four stats; and a value between two levels is on a line (15 at both 0 and 45 would say nothing in steps). Search: `scripts/monster_resistance_tiers.py`. |
 | MonsterVarieties `AttackSpeed` unit | Stated nowhere. Consistent with milliseconds (1000 and 1500 sit among the player `GrantedEffectsPerLevel.AttackTime` values, which are ms), so it stays read as milliseconds. Inference only. |
 | Withered fire and chaos hit lines | The buff lists `fire_damage_taken_+%_from_hits` and `chaos_damage_taken_+%_from_hits` with no values; the client text says Damage Over Time only. The engine's chaos-only hit application is a model choice; it now has a client per-stack number but not a client target. |
 | Engulf trigger rate | The skill triggers on each hit with a Chaos skill (`trigger_engulfed_in_darkness_on_hit_with_chaos_skills`); no chance, cooldown or rate is stated (`GrantedEffectsPerLevel` has none, and no passive grants it through `PassiveSkills.Stats`). |
@@ -66,16 +66,20 @@ Difficulty, Constants, Stat, Power, Resist, AttackSpeed, AttackTime. The client 
 
 ## Moved digests
 
-None. Old paths kept where a digest would have moved:
+One: `catalog.minion_monsters` is `/2`, digest `002e4147...` (`/1` was `76a3e7d4...`, no old path kept: it held only the first value of a resistance list).
+Old paths kept where a digest would have moved:
 
 * Workload set `p09-model-workloads/2` (set hash `fd80e081...`) is kept unchanged for its pinned evidence (`docs/evidence/P09-MODEL`, the
   protocol suites): `WORKLOADS`, `BY_ID` and `workload_set()` are still /2. It lists `rarity_life_pct` 100 with 150 and 300.
-* Workload set `p09-model-workloads/3` is new and is the default for new runs (`workloads.DEFAULT_SET_VERSION`, `WORKLOADS_3`, `BY_ID_3`,
-  `workload_set(SET_VERSION_3)`, `python -m pob2opt.evaluation.workloads --write f` writes /3 unless `--set` names /2). It replaces
+* Workload set `p09-model-workloads/3` (`WORKLOADS_3`, `BY_ID_3`, `workload_set(SET_VERSION_3)`) is kept unchanged. It replaces
   `rarity_life_pct` by `rarity` (normal, with alternatives magic, rare, unique): life x1, x2.48, x8, x29 and damage x1, x1, x1, x0.65 as
   more multipliers, from the client Mods rows. Set hash `c691296eb479c95d95e52666f43f40569ce4e80be08a02848f083c71845bb0fb`; workloads
   `p09-model-clear-dense` `dcec4afe...`, `p09-model-clear-spread` `a33e4f6d...`, `p09-model-boss-open` `0c9edb03...`,
   `p09-model-boss-phased` `9e7b2612...` (full values in `tests/unit/test_workloads.py`). The workload scorer in `run` reads
   `wl.set_version` and the rarity of the workload it is given; the scorer has no other default.
+* Workload set `p09-model-workloads/4` is the default for new runs (`workloads.DEFAULT_SET_VERSION`, `WORKLOADS_4`, `BY_ID_4`; `python -m
+  pob2opt.evaluation.workloads --write f` writes it unless `--set` names another). It is /3 with the resistances of the workload's rarity at its
+  monster level; /2 and /3 read the unique value at its first level whatever the rarity. Set hash
+  `777035b04540d507bf8f437d1b28642c1e38d9ed68f65b1db49e4b4a87e912b5` (workload hashes in `tests/unit/test_workloads.py`).
 * `catalog.charge_sources/2` is unchanged (`base_duration` null) and still accepted; `/3` adds `base_duration`. A new capture is `/3` (hash `800cff61a54871bc1fd37ca60e00bc7efaec36dbfa0b1b83c2d1e6a3fc83436a`); the `/2` capture hash in condition-uptime.md is the old path.
 * `catalog.class_base/3` constants are equal, so its hashes are unchanged.

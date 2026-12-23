@@ -66,10 +66,9 @@ def test_values_change_what_the_engine_computes():
     assert mitigate({"physical": F(10)}, Enemy(10**9), cc.RULES) == {"physical": F(5, 2)}
 
 
-@pytest.mark.parametrize("value", (76, 101))
-def test_enemy_resistance_above_the_monster_cap_is_refused(value):
-    with pytest.raises(ValueError):
-        mitigate({"fire": 1}, Enemy(0, (("fire", value),)), cc.RULES)
+@pytest.mark.parametrize("value", (75, 76, 101))
+def test_enemy_resistance_above_the_monster_cap_counts_as_the_cap(value):
+    assert mitigate({"fire": 100}, Enemy(0, (("fire", value),)), cc.RULES) == {"fire": 25}
 
 
 def test_typed_replay_needs_client_constants(monkeypatch):

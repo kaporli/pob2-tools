@@ -32,7 +32,7 @@ Build 27491293, hash `6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653dda
 | player physical reduction cap 90 | Misc.lua 287 | Character.ot `maximum_physical_damage_reduction_%` | replaced, equal (`incoming`) |
 | monster physical reduction cap 75 (`ARMOUR_CAP`) | monsterConstants | Monster.ot `maximum_physical_damage_reduction_%` | replaced, equal (`mitigation`) |
 | player base maximum resistance 75 (`RESIST_MAX`) | Misc.lua 286, CalcSetup 27-30 | Character.ot `base_maximum_all_resistances_%` | replaced, equal (`defences`) |
-| monster maximum resistance 75 (`BASE_RESIST_CAP`) | monsterConstants | Monster.ot `base_maximum_all_resistances_%` | replaced, equal; checked in `mitigate`, no longer in `Enemy()` |
+| monster maximum resistance 75 (`BASE_RESIST_CAP`) | monsterConstants | Monster.ot `base_maximum_all_resistances_%` | replaced, equal; applied in `mitigate` after exposure, so an `Enemy` can hold more |
 | player crit damage bonus 100 (`CRIT_BONUS`) | characterConstants | Character.ot `base_critical_hit_damage_bonus` | replaced, equal (`damage_replay`) |
 | monster crit damage bonus 30 | ConfigOptions enemyCritDamage | Monster.ot `base_critical_hit_damage_bonus` | replaced in the incoming audit; `Hit.crit_bonus` stays an input |
 | evade cap 95 (`EVADE_CAP`) | gameConstants, Misc.lua 124 | GameConstants `DefaultMaxEvadeChancePercent` | replaced, equal |
