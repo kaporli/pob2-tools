@@ -255,3 +255,14 @@ def test_a_conversion_per_level_counts_the_level_of_the_character():
 
     rows = [("mod", "stat", "GAIN", 1, ("per Level", "while on Low Life")), ("mod", "other", "INC", 1, ("per Power Charge",))]
     assert damage_replay.counted(rows, {"per Power Charge": 3}, 90) == (("per Level", 90), ("per Power Charge", 3))
+
+
+def test_a_blast_that_is_not_counted_is_a_gap_that_errs_low():
+    from pob2opt.evaluation import blast_score
+
+    alone = refusals.with_open(None, blast_score.IMPACT)
+    assert alone["kind"] == refusals.NOT_COVERED and alone["hits_err"] == "low" and not alone["missing"][0].startswith(refusals.NOT_COVERED)
+    high = {"kind": refusals.NOT_COVERED, "missing": ["it needs a corpse"], "hits_err": "high"}
+    both = refusals.with_open(high, blast_score.REPEATS)
+    assert both["hits_err"] == "unknown" and both["missing"][0] == "it needs a corpse" and len(both["missing"]) == 2
+    assert refusals.with_open(high, None) is high

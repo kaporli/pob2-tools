@@ -79,6 +79,17 @@ def not_covered(skill, reasons, bounded=()):
     return {"kind": NOT_COVERED, "missing": list(reasons), "hits_err": errs(skill, reasons, bounded)}
 
 
+def with_open(gap, note):
+    """The gap of a score whose blast report (`blast_score`) leaves something open. note: its "open" text, None without one. The blast that is not
+    counted could only add damage, so the count of hits errs low, unless the skill has a gap of its own that errs otherwise."""
+    if note is None:
+        return gap
+    missing = note.removeprefix(NOT_COVERED + ": ")
+    if gap is None:
+        return {"kind": NOT_COVERED, "missing": [missing], "hits_err": "low"}
+    return {**gap, "missing": [*gap["missing"], missing], "hits_err": "low" if gap["hits_err"] == "low" else "unknown"}
+
+
 def weaponless(scorer, build):
     """Whether the build's skill needs a weapon the engine reads and the build wears none."""
     from ..catalog import gear

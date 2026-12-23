@@ -5,7 +5,7 @@ analysis only). No Path of Building data is used.
 
 | File | What |
 |---|---|
-| `delivery-snapshot.json` | `catalog.delivery/1`, SHA-256 `3ccd44c8c0ec53b88e1540c3f2c00370f6fe7e546144485c4f0426c5012538cf`: the popup rules, the 28 vocabulary stats with their client wording, the skill flags per stat set of 150 effects (15 `projectiles_can_shotgun`, 135 `always_pierce`) |
+| `delivery-snapshot.json` | `catalog.delivery/1`, SHA-256 `7c53c4c71e5a7964970d3777155cd25ec2c00335018f3ff7d8d1d0456268f135`: the popup rules, the 28 vocabulary stats with their client wording, the skill flags per stat set of 174 effects (15 `projectiles_can_shotgun`, 135 `always_pierce`, 25 `projectiles_crossbow_barrage`, 11 of them with `crossbow_barrage_uses_manual_cooldown_each_time`) |
 
 The geometry the model uses is the pinned `catalog.skill_geometry/4` snapshot (`e235ab94...`, `docs/evidence/P07/geometry-2e216b1/skill_geometry_4.json`).
 
@@ -15,7 +15,7 @@ The geometry the model uses is the pinned `catalog.skill_geometry/4` snapshot (`
 python -m pob2opt.catalog.delivery --install <PoE2 Steam dir> --tools <client tools> --out delivery.json
 ```
 
-`from_client(..., hashes={..., "delivery": "3ccd44c8...", "skill_geometry": "e235ab94..."})` enables `ClientScorer.score_delivery`.
+`from_client(..., hashes={..., "delivery": "7c53c4c7...", "skill_geometry": "e235ab94..."})` enables `ClientScorer.score_delivery`.
 
 ## Client sources
 

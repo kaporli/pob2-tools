@@ -1,6 +1,6 @@
 # Standard mode (#388): evidence
 
-Spec: `docs/specs/standard-mode.md`. Main f6083475, Steam build 27491293. From the repository root, `PYTHONPATH` = `pob2-optimizer` and `scripts`:
+Spec: `docs/specs/standard-mode.md`. Main b2c2b153, Steam build 27491293. From the repository root, `PYTHONPATH` = `pob2-optimizer` and `scripts`:
 
 ```
 python scripts/check_standard_mode.py --install <PoE2 Steam dir> --tools <client tools> --causes --stats --json docs/evidence/STANDARD-MODE/reference.json
@@ -54,8 +54,8 @@ other stat of the node does ask for a body armour. The function was not read aga
 
 ## Skills
 
-The 965 skills of `docs/evidence/OPEN-SKILLS/census.json`, each stat set with a weapon the census used: 211 scored without a gap, 37 scored with one, 717 refused.
-The refused runs are 1714 "not covered yet" and 233 "not possible in the game".
+The 965 skills of `docs/evidence/OPEN-SKILLS/census.json`, each stat set with a weapon the census used: 210 scored without a gap, 38 scored with one, 717 refused.
+The refused runs are 1712 "not covered yet" and 233 "not possible in the game".
 
 All 32 skills of `refused_only_when_opened` keep a number with a gap. By `hits_err`, a stat set other than the first is named:
 
@@ -64,6 +64,11 @@ All 32 skills of `refused_only_when_opened` keep a number with a gap. By `hits_e
 | high | 20 | AbyssalLivingBomb, AbyssalPact, BladeVortex, Bunkerbuster, DetonateDead, HammerOfNgamahu, HammerOfTheGods, Hexblast, LightningWarp, LivingBomb, MagneticSalvo, ParryDagger, ParryQuarterstaff, ParrySword, ParrySwordTwoHand, PowerSiphon, RainOfSteel, Redirection, Snap, VileDisruption |
 | low | 2 | BallLightning, OrbOfStorms |
 | unknown | 19 | BladeVortex (set 2), BladeVortex (set 3), CorpseCloud (set 2), FangsOfAgnarDivide, FangsOfAgnarDivide (set 2), FangsOfAgnarDivide (set 3), FrostWall, FrozenLocus (set 2), FungalTerrain (set 2), GalvanicFieldBuff (set 2), HammerOfNgamahu (set 2), HammerOfNgamahu (set 3), MagneticSalvo (set 2), Sandblast (set 2), TempestBell (set 2), TempestBell (set 3), Thunderstorm, VolatileDead (set 2), VolatileDead (set 3) |
+
+The delayed blasts of #436 come with the open skills snapshot (`docs/evidence/FUSED-SKILLS/README.md`), so these numbers differ from the minimal scorer: Earthquake adds its
+blast (level 20, two-hand mace: 104.5 dps, 16.5 for the slam alone), Explosive Spear scores (56.9, refused by the minimal scorer), Pestilent Volley and Frost
+Bomb keep their number on a bare build. What that report leaves open (the hit of the projectile as it lands, the blasts of a repeated hit) is a gap here too, and errs low. No scenario of
+the reference uses one of the four.
 
 ## No stat read twice
 
@@ -97,8 +102,8 @@ before the others see it: item properties, socketables, Mage's Legacy).
 ## Client build
 
 Every pin of the mode is of build 27491293. Steam queued build 27615557 on 2026-12-23, and the engine reads no client while an update is pending. The last
-runs (both digests, the default command of `check_client_score.py`, item properties, unique jewels, triggered skills) therefore read a local copy of build 27491293.
-`check_item_properties_score.py` with its own scorer gives the same file on this branch and on main f6083475.
+runs therefore read a local copy of build 27491293. `check_item_properties_score.py` with its own scorer gives the same file on this branch and on main f6083475. The single
+model checks and the probe on equipped builds ran before the join with b2c2b153, `reference.json` and both digests after it.
 
 ## Open
 

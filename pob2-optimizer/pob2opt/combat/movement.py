@@ -483,7 +483,7 @@ def own_claims(moves, opened=frozenset()):
     """{effect id: {stat: (status, reader, reason)}} of the skills' own movement stats that change the route number (`scripts/check_moving_skills.py`);
     the distance to cover is declared by the scenario. opened: the skills that score only with the open skills snapshot, a second
     opt-in, so their stats stay partial."""
-    second = "the hit of this skill needs the open skills snapshot (open_skills), a second opt-in"
+    second = "only with open_skills on"
     return {effect: {s: ("partial", READER, second) if effect in opened else ("modeled_declared", READER, _ACTION) for s in stats} for effect, stats in moves.items()}
 
 

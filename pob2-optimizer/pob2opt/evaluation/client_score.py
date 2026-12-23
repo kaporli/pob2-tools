@@ -20,7 +20,7 @@ from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
 from ..catalog import dot_rules as dot_rules_catalog
 from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, elemental_taken as elemental_taken_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers, open_skills as open_skills_module, paid_pools, window as window_module
-from . import combo_score, refusals as refusals_module, sustain_score
+from . import blast_score, combo_score, refusals as refusals_module, sustain_score
 from ..combat import sustain as sustain_module
 from ..combat import ascendancy as ascendancy_module, client_hits, client_rules, dot_damage
 from ..combat import damage_matrix, equipment_counts, flasks as flask_module, item_requirements
@@ -99,6 +99,7 @@ class Build:
     base_damage: tuple = ()  # #329, opt-in (`score_triggered`): `HitRequest.base_damage` of a triggered attack without a weapon
     always_hit: bool = False  # #329, opt-in (`score_triggered`): `HitRequest.always_hit`
     extra_gain: tuple = ()  # #329, #368, opt-in (`score_empowered`, `score_warcry`): `HitRequest.extra_gain`, the only place it is applied
+    hits_per_use: int = 1  # #333: the hits of one use on one target; `blast_score` sets it for a skill that hits with both weapons
     support_effects: object = None  # #379, opt-in: a `combat.support_effects.HitEffects`; `score_supported` makes it from the supports
     extra_stats: tuple = ()  # #379, opt-in: (source, stat, value) rows the character has beside its nodes, items and jewels (persistent supports)
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
@@ -739,7 +740,7 @@ class ClientScorer:
         return Score("refused", tuple(reasons), False, threshold=self.threshold, rule=self.rule, pins=self.pins, **extra)
 
     def _gaps(self, build, unchecked=()):
-        out = None if self.open_skills is None else self.open_skills.gaps(build.skill, build.part, build.skill_level, open_skills_module.object_lasts(self, build))
+        out = blast_score.report(self, build, None if self.open_skills is None else self.open_skills.gaps(build.skill, build.part, build.skill_level, open_skills_module.object_lasts(self, build)))
         if self.mode and out is not None:
             missing = self.replay.unsettled(HitRequest(0, build.skill, build.skill_level, "target", part=build.part, charges=build.charges,
                                                        triggered_us=build.triggered_us, hand=build.hands[0] if build.hands else None))
@@ -809,8 +810,8 @@ class ClientScorer:
 
     @staticmethod
     def _hits(build):
-        """Hits of one use on the target from the supports (#379): 1 without them."""
-        return build.support_effects.hits if build.support_effects is not None else 1
+        """Hits of one use on the target: `Build.hits_per_use` times those the supports add (#379)."""
+        return build.hits_per_use * (build.support_effects.hits if build.support_effects is not None else 1)
 
     @staticmethod
     def _plain(x):
@@ -1598,8 +1599,8 @@ class ClientScorer:
         takes fewer (#379); None is the build's. `score()` and every digest stay as they were."""
         if self.delivery is None or self.skill_geometry is None:
             raise ValueError("score_delivery needs the delivery and skill geometry snapshots (hashes 'delivery', 'skill_geometry')")
-        rule = self.rule + "+delivery"
-        community = self._score(build, enemy)
+        rule, probe = self.rule + "+delivery", {}
+        community = self._score(build, enemy, probe)
         if community.status != "scored":
             return DeliveryScore(community, "refused", reasons=("community score refused",) + tuple(community.reasons), rule=rule)
         types = self.replay.skill_tags(build.skill)
@@ -1611,9 +1612,11 @@ class ClientScorer:
         flight = projectile_flight.of(scenario, types) if self.actions is not None or isinstance(scenario, projectile_flight.Scenario) else None
         if flight is not None:  # the client's own order of flight events
             scenario, rows, rule, evaluate = flight, rows + self._action_rows(build, scenario.stats, supports), rule + "+flight", projectile_flight.evaluate
+        each = self.delivery, self.skill_geometry, build.skill, build.skill_level, build.part, build.supports if supports is None else supports, rows, types, scenario
         try:
-            got = evaluate(self.delivery, self.skill_geometry, build.skill, build.skill_level, build.part,
-                           build.supports if supports is None else supports, rows, types, scenario)
+            got, cap = evaluate(*each), delivery_module.shot_cap(self.delivery, build.skill, build.part, community.rate, probe.get("bound"))
+            if cap is not None:  # a grenade: each projectile needs a use of the cooldown
+                got = delivery_module.held_back(got, evaluate(*each, single=True), cap, self.delivery["stats"])
         except ValueError as exc:
             return DeliveryScore(community, "refused", reasons=(str(exc),), rule=rule)
         cov, moved = self._coverage_with_ailments(community, got["consumed"], delivery_module.ROW_NAMES)
@@ -1624,6 +1627,8 @@ class ClientScorer:
                         "local weapon delivery stats and conditional delivery stats: not read")
         if evaluate is projectile_flight.evaluate:
             not_modelled = projectile_flight.NOT_MODELLED + not_modelled[2:]
+        if cap is not None:
+            not_modelled += ("the time between the grenades of one attack: not covered yet",)
         out = DeliveryScore(community, "scored", community.dps * hits["primary"], community.dps * hits["total"], got["mode"],
                             hits, got["expected"], got["radius_units"], got["shotgun"], got["consumed"], got["skipped"], moved,
                             cov, cov >= self.threshold, not_modelled, (), rule)
@@ -1982,18 +1987,21 @@ class ClientScorer:
         scaled = [] if self.ascendancy is None else ascendancy_module.scaled_raw(self.ascendancy, rows, build.items, self.armour)
         return rows + scaled + [tuple(r) for r in build.extra_stats]
 
-    def _score_hands(self, build: Build, enemy: EnemyProfile, probe=None) -> Score:
+    def _score_hands(self, build: Build, enemy: EnemyProfile, probe=None, step=False, uses=None) -> Score:
         """Dual wield (opt-in, `Build.hands`): the skill's strikes alternate between the hands, so the build is scored once per hand
         (that hand's local stats; the other weapon's global rows apply to both) and one use of each hand is one cycle:
         damage per use is the mean of the hands, the rate the cycle's uses per second, dps their product. A skill that hits with
-        both hands at once (an Ambush) is a different rule and is not modelled here. Coverage units are counted once over the hands."""
+        both hands at once (an Ambush) is a different rule and is not modelled here. Coverage units are counted once over the hands.
+        step: score the stat set alone (`_score_one`). uses: the uses per second of the recovery and cost reports, None for those of the cycle."""
+        if not step and (blast := blast_score.parts_of(self, build)):
+            return blast_score.score(self, build, enemy, blast, probe)
         if self.coverage_rule == "defence-read":
             return self._finish(self._refused(["hands: dual wield is scored with the rows coverage rule only, or the settled one"]))
         if len(set(build.hands)) != len(build.hands) or any(h not in gear.WEAPON_SLOTS for h in build.hands) or len(build.hands) < 2:
             return self._finish(self._refused(["hands: need two or more distinct weapon slots"]))
         given = {k: v for k, v in (probe or {}).items() if k in ("declared", "pace")}
         probes = [dict(given) for _ in build.hands]
-        per = [self._score_one(build, enemy, probes[n], hand=h) for n, h in enumerate(build.hands)]
+        per = [self._score_one(build, enemy, probes[n], hand=h, step=step) for n, h in enumerate(build.hands)]
         bad = [s for s in per if s.status != "scored"]
         if bad:
             return self._finish(self._refused(["hand " + h + ": " + "; ".join(s.reasons) for h, s in zip(build.hands, per)
@@ -2002,7 +2010,7 @@ class ClientScorer:
         cycle = sum((1 / s.rate for s in per), Fraction(0))  # one use of each hand
         if self.leech is not None or self.mana:  # one recovery and cost report for the cycle, the mean of the hands' (`_leech`)
             strikes = tuple((h, p["breakdown"], p["bound"]) for h, p in zip(build.hands, probes))
-            per = [replace(s, survival=self._score_one(build, enemy, p, hand=h, strikes=(strikes, n / cycle)).survival)
+            per = [replace(s, survival=self._score_one(build, enemy, p, hand=h, strikes=(strikes, uses or n / cycle), step=step).survival)
                    for h, s, p in zip(build.hands, per, probes)]
         if any(s.survival != per[0].survival for s in per):
             return self._finish(self._refused(["hands: the defences differ between the hands"]))
@@ -2037,7 +2045,7 @@ class ClientScorer:
                              speed_pct=build.speed_pct, extra_rows=build.extra_rows,
                              triggered_us=build.triggered_us, base_damage=build.base_damage, always_hit=build.always_hit, extra_gain=build.extra_gain, only_types=build.only_types,
                              recovery_pct=build.recovery_pct, stored_add=build.stored_add, action_timing=build.action_timing, cost_pct=build.cost_pct,
-                             level_final=build.level_final, support_effects=build.support_effects, lasts_ms=(open_skills_module.object_lasts(self, build) or (None,))[0],
+                             level_final=build.level_final, support_effects=build.support_effects, lasts_ms=(open_skills_module.object_lasts(self, build) or (blast_score.wait_ms(self, build),))[0],
                              neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
                                                     if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
 
@@ -2047,6 +2055,8 @@ class ClientScorer:
         step: score one stat set of a combo alone (`combo_score`, which scores the chain of a combo skill, #391)."""
         if not step and (steps := combo_score.steps_of(self, build)):
             return combo_score.score(self, build, enemy, steps, probe, hand, strikes)
+        if not step and (blast := blast_score.parts_of(self, build)):
+            return blast_score.score(self, build, enemy, blast, probe)
         if self.jewel_refusal:
             return self._finish(self._refused([self.jewel_refusal]))
         counts = dict(build.counts)
@@ -2413,7 +2423,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     the scorer's `leech_scenario` or the build's enemy level and rarity give the Leech Resistance; the rule id gains `+leech`) and
     "sustain" (catalog.sustain/1, #332, #352, #354: recoup, conditional recovery, Guard and the wider flask stats in one survival timeline; it
     carries its own leech and flask snapshots; the rule id gains `+sustain`).
-    "open_skills" (catalog.open_skills/3, #391: spear, one-handed sword, crossbow and Talisman bases and more skills are read, skipped base stats
+    "open_skills" (catalog.open_skills/4, #391: spear, one-handed sword, crossbow and Talisman bases and more skills are read, skipped base stats
     count as unread and `Score.gaps` lists the skill's stats the hit does not read; the rule id gains `+open`; docs/specs/open-skills.md).
     links2 (#313): cost, timing, profile and damage snapshots are the /2 captures (`gem_links2`: the additional effects of gems, such as
     Dreamer's Wrath, are replayable) and conversions is /3; the hashes are those of the /2 snapshots. Default False keeps every pin.
