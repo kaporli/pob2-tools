@@ -35,11 +35,11 @@ of m gems", with both numbers read from the record.
 
 ## Coverage
 
-Both sides from one cached collection. "Before" is `scripts/coverage_map.py` of main 116ce3d; it gives main's recorded number.
+Both sides from one cached collection. "Before" is `scripts/coverage_map.py` of main 856ce70; it gives main's recorded number.
 
 | | Units | Before | After |
 |---|---|---|---|
-| overall | 28867 | 9220 modeled + 230 declared (31.94%, 32.74% with declared) | 9232 + 244 (31.98%, 32.83%) |
+| overall | 28867 | 10277 modeled + 660 declared (35.60%, 37.89% with declared) | 10289 + 674 (35.64%, 37.98%) |
 | skill gem levels and support slots | 255 | 1 (0.39%) | 1, 253 partial, 1 missing (0.39%) |
 | granted skills and slots | 439 | 15 (3.42%) | 16 + 14 declared, 1 partial, 408 missing (3.64%, 6.83%) |
 
