@@ -29,7 +29,7 @@ Everything was found on build 27491293. The list of functions and stats (`functi
 * The contact point sets the multiplier to its goal at once. With a lock of 50% and the contact at 50% that changes nothing.
 * On an item or passive these stats stay partial until every skill that has them is scored in every part that deals damage: 71 of 245
   (`docs/evidence/OPEN-SKILLS/census.json`). A skill's own stat applies to that skill alone, so it counts when it changes the route of that skill:
-  300 stats of 103 skills (`docs/evidence/OPEN-SKILLS/moving.json`, `scripts/check_moving_skills.py`).
+  243 stats of 84 skills. 57 more, of 19 skills, need the open skills snapshot for the hit too and stay partial (`docs/evidence/OPEN-SKILLS/moving.json`, `scripts/check_moving_skills.py`).
 
 ## Action speed and slows
 

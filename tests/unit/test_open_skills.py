@@ -371,16 +371,17 @@ def test_a_stat_set_that_shows_no_hit_damage_is_refused_only_when_opened():
     assert "no hit damage" in score(s).reasons[0] and score(off(s)).dps == PLAIN.dps
 
 
-def test_the_claims_follow_from_the_census():
-    row = {"before": {"1": {"scored": []}}, "after": "as before"}
+def test_a_use_stat_counts_for_the_skill_whose_score_reads_it():
+    least, bolts, own = "skill_minimum_use_time_ms", "base_number_of_crossbow_bolts", OWN_SPEED
+    row = {"before": {"1": {"scored": []}, "2": {"hit: x": []}}, "after": "as before"}
     no = {"before": {"1": {"hit: x": []}}, "after": "as before"}
-    got = claims({"a": {**row, "use": ["skill_minimum_use_time_ms", "active_skill_reload_speed_+%_final"]}, "b": {**no, "use": ["skill_minimum_use_time_ms"]},
-                  "load": {**no, "use": ["base_number_of_crossbow_bolts"], "loads": ["a"]}, "c": {**no, "use": ["active_skill_base_attack_time_override"]}})
-    assert got["base_number_of_crossbow_bolts"][0] == got["active_skill_reload_speed_+%_final"][0] == "modeled"
-    assert got["skill_minimum_use_time_ms"][0] == "partial" and "1 of 2" in got["skill_minimum_use_time_ms"][2]
-    assert "active_skill_base_attack_time_override" not in got
-    got = claims({"a": {**row, "use": ["base_number_of_crossbow_bolts"]}, "b": {**no, "use": ["base_number_of_crossbow_bolts"], "out": "unused"}})
-    assert got["base_number_of_crossbow_bolts"][0] == "modeled"
+    got = claims({"a": {**row, "use": {least: [1], own: [1, 2]}}, "b": {**no, "use": {least: [1]}}, "load": {**no, "use": {bolts: [1]}, "loads": ["a"]},
+                  "empty": {**no, "use": {bolts: [1]}, "loads": ["b"]}, "later": {**row, "use": {own: [2]}}})
+    assert {k: {s: c[0] for s, c in v.items()} for k, v in got.items()} == {"a": {least: "partial", own: "modeled"}, "load": {bolts: "modeled"}}
+    steps = {**row, "use": {STEP2: [1], catalog.STEP_STATS[1]: [1], LAST: [1]}}
+    assert set(claims({"a": {**steps, "steps": [1, 1, 2]}})["a"]) == {STEP2, LAST}  # the third of three steps is the last one
+    assert set(claims({"a": {**steps, "steps": [1, 1, 1, 2]}})["a"]) == {STEP2, catalog.STEP_STATS[1], LAST}
+    assert not claims({"a": steps, "b": {**steps, **no, "steps": [1, 2]}})
 
 
 def mod(mid, family, stat=None, granted=()):
@@ -594,8 +595,8 @@ def test_the_duration_is_read_only_of_a_skill_whose_hits_follow_it(monkeypatch):
     assert Open(snapshot(stats)).gaps("fire", 1)["unread"] == sorted(stats)
     monkeypatch.setitem(catalog.PULSES, "fire", ("a", "b"))
     assert Open(snapshot(stats)).gaps("fire", 1)["unread"] == ["some_skill_stat"]
-    row = {"before": {"1": {"scored": []}}, "after": "as before", "use": [catalog.DURATION]}
-    assert catalog.DURATION not in claims({"a": row})
+    row = {"before": {"1": {"scored": []}}, "after": "as before", "use": {catalog.DURATION: [1]}}
+    assert not claims({"a": row})
 
 
 def test_the_skills_no_count_may_hold():
@@ -620,13 +621,15 @@ def test_the_coverage_map_counts_the_skills_a_stat_can_apply_to(monkeypatch, tmp
             "d": {"before": {"1": ok, "2": no}, "after": "as before"}, "e": {"before": {"1": still}, "after": "as before"}, "f": {"before": {"1": no}, "after": "as before", "out": "unused"}}
     kinds = {"kinds": {"spell": {"scored": ["aPlayer"], "open": ["bPlayer"], "skills": 2}},
              "left_out": {"unused": ["fPlayer"], "ammunition": ["loadPlayer"], "no_cost": ["bPlayer"], "no_damage": ["ePlayer"]}}
-    for name, record in (("OPEN_SKILLS", {"skills": rows}), ("SKILL_KINDS", kinds), ("MOVING_SKILLS", {"moves": {"a": ["x"]}})):
+    for name, record in (("OPEN_SKILLS", {"skills": rows}), ("SKILL_KINDS", kinds), ("MOVING_SKILLS", {"moves": {"a": ["x"], "b": ["x"]}})):
         (tmp_path / name).write_text(json.dumps(record), encoding="utf-8")
         monkeypatch.setattr(cm, name, tmp_path / name)
-    assert cm.scored_skills() == ({"a", "b", "c"}, {"f"})  # e has no part to score, d one that is refused
+    assert cm.scored_skills() == ({"a", "b", "c"}, {"b"}, {"f"})  # e has no part to score, d one that is refused
     ramp = "movement_speed_acceleration_+%_per_second_while_performing_action"
-    assert "movement_speed_penalty_+%_while_performing_action" in (c := cm.movement_claims([{"id": k, "stats": [ramp]} for k in "abcf"])[0])
-    assert c["movement_speed_penalty_+%_while_performing_action"][0] == "modeled_declared"  # f does not count
+    penalty = "movement_speed_penalty_+%_while_performing_action"
+    claims_, *_, own = cm.movement_claims([{"id": k, "stats": [ramp]} for k in "acf"])
+    assert claims_[penalty][0] == "modeled_declared" and {k: v["x"][0] for k, v in own.items()} == {"a": "modeled_declared", "b": "partial"}  # f does not count
+    assert cm.movement_claims([{"id": k, "stats": [ramp]} for k in "abc"])[0][penalty][0] == "partial"  # b needs a second opt-in
     skills = [{"id": k + "Player", "types": ["Attack"]} for k in ("a", "b", "c", "e", "f", "load")]
     assert cm.skill_kind_counts(skills)["Attack"] == (2, 3)
     cost = cm.defence3_claims(skills)["attack_mana_cost_+%"]
@@ -680,7 +683,8 @@ def test_the_group_table_simulates_only_the_records():
     assert k["kinds"]["spell"]["open"] == ["aPlayer"] and m["moves"] == {"aPlayer": [g.OWN[0]]}
     assert g.main_reason(c["skills"]["aPlayer"]["after"]) == "scored" and g.main_reason(c["skills"]["bPlayer"]["after"]) == "refused"
     assert kinds["kinds"]["spell"]["open"] == ["bPlayer"]  # the records themselves stay
-    assert g.compare({1: ("partial", "a"), 2: ("partial", "b"), 3: ("partial", "c")}, {1: ("modeled", ""), 2: ("partial", "d"), 3: ("partial", "c")}) == (1, 1)
+    assert g.compare({1: ("partial", "a"), 2: ("partial", "scored for 1 of 4 x"), 3: ("partial", "c"), 4: ("partial", "for 1 of the 2 y")},
+                     {1: ("modeled", ""), 2: ("partial", "scored for 3 of 4 x"), 3: ("partial", "c"), 4: ("partial", "for 2 of the 2 y, 1 more")}) == (1, 2, 3, 1)
 
 
 def test_the_census_groups_drop_the_ids():

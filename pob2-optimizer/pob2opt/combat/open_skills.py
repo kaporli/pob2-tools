@@ -328,19 +328,29 @@ class Open:
         return {"skill": skill, "part": part, "set": sets[part - 1][0], "unread": sorted(self.stats(skill, part) - READ - ({catalog.DURATION} if skill in catalog.PULSES else frozenset()))}
 
 
-def claims(census):
-    """{stat: (status, reader, reason)} of `catalog.USE_STATS` from the "skills" of the recorded census: modeled when each skill that has the
-    stat scores. An ammunition skill counts by the shot it loads. A skill no player can get ("out") does not count."""
-    census = {e: row for e, row in census.items() if "out" not in row}
-    def scores(row):
-        parts = row["before"] if row["after"] == "as before" else row["after"]
-        return any("scored" in p for p in parts.values())
+def reads(row, stat, census):
+    """Whether the score of the skill reads its own use stat: a scored stat set has it, the shot an ammunition skill loads scores, or a step
+    of the combo takes its set from it. row: the skill's row of the recorded census."""
+    def scored(r):
+        parts = r["before"] if r["after"] == "as before" else r["after"]
+        return {int(p) for p, got in parts.items() if "scored" in got}
 
+    if "loads" in row:
+        return any(scored(census[e]) for e in row["loads"] if e in census)
+    mine, sets = scored(row), row["use"][stat]
+    if stat in catalog.STEP_STATS:  # the last step has its own stat
+        return bool(mine) and catalog.STEP_STATS.index(stat) + 2 < len(row.get("steps", ()))
+    if stat == catalog.FINAL_STAT:
+        return bool(mine) and bool(row.get("steps"))
+    return bool(mine if 1 in sets else mine & set(sets))
+
+
+def claims(census):
+    """{effect id: {stat: (status, reader, reason)}} of `catalog.USE_STATS` from the "skills" of the recorded census. The stats are the skill's
+    own and apply to it alone, so each skill counts for itself. The duration is read for the length of a placed object only: not claimed."""
     out = {}
-    for stat in sorted({s for row in census.values() for s in row.get("use", ())} - {catalog.DURATION}):  # it is read for `PULSES` only
-        rows = [any(scores(census[e]) for e in row.get("loads", ()) if e in census) or scores(row) for row in census.values() if stat in row.get("use", ())]
-        why = [f"scored for {sum(rows)} of {len(rows)} skills that have it"] if sum(rows) < len(rows) else []
-        why += [CHOICES[stat]] if stat in CHOICES else []
-        if any(rows):
-            out[stat] = "partial" if why else "modeled", READER, "; ".join(why)
+    for effect, row in census.items():
+        got = {s for s in row.get("use", ()) if s != catalog.DURATION and reads(row, s, census)}
+        if got:
+            out[effect] = {s: ("partial" if s in CHOICES else "modeled", READER, CHOICES.get(s, "")) for s in sorted(got)}
     return out

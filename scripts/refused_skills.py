@@ -264,9 +264,11 @@ def census(install, tools):
             row[when] = parts
         stats = {s for st in opened.skills.get(eid, ()) for s in st[1]}
         row["unread"] = {p: opened.gaps(eid, int(p))["unread"] for p, r in row["after"].items() if "scored" in r}
-        use = sorted({s for part in opened.values.get(eid, {}).values() for s in part})
-        if use:
-            row["use"] = use
+        own = opened.values.get(eid, {})
+        if own:
+            row["use"] = {s: [int(p) for p in sorted(own) if s in own[p]] for s in sorted({s for part in own.values() for s in part})}
+        if opened.steps(eid):
+            row["steps"] = list(opened.steps(eid))
         if opened.loads(eid):
             row["loads"] = opened.loads(eid)
         always = [str(n) for n, st in enumerate(opened.skills.get(eid, ()), 1) if "global_always_hit" in st[1]]

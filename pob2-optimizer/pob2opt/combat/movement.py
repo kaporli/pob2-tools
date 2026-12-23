@@ -422,13 +422,16 @@ ROW_NAMES.update({"ignore_armour_movement_penalties": ("ignore_armour_movement_p
                   "dodge_roll_speed_+%": ("text:percent:faster_dodge_roll",)})
 
 
-def moving_skills(skills, scored):
+def moving_skills(skills, scored, opened=frozenset()):
     """(how many of the skills with an action movement stat the hit model scores in every part, whether it is all of them). skills:
-    [(effect id, its stats)]. scored: the ids of the skills it scores in every part, or None when no census is at hand."""
+    [(effect id, its stats)]. scored: the ids of the skills it scores in every part, or None when no census is at hand.
+    opened: those of them that need the open skills snapshot, a second opt-in, so they never complete the count."""
     mine = {i for i, stats in skills if {catalog.ACTION, catalog.RAMP, catalog.LOCK} & set(stats)}
     if scored is None:
         return f"the hit model refuses some of the {len(mine)} skills with these stats", False
-    return f"every part scored for {len(mine & set(scored))} of the {len(mine)} skills with these stats", mine <= set(scored)
+    more = len(mine & set(scored) & set(opened))
+    return (f"every part scored for {len(mine & set(scored))} of the {len(mine)} skills with these stats"
+            + (f", {more} of them only with the open skills snapshot (open_skills)" if more else "")), mine <= set(scored) - set(opened)
 
 
 def claims(moving=("", False)):
@@ -476,10 +479,12 @@ def skill_claims():
     return {**{s: (READER, why) for s in (catalog.ACTION, catalog.RAMP, catalog.LOCK)}, **travel_claims()}
 
 
-def own_claims(moves):
-    """{effect id: {stat: (reader, reason)}} of the skills' own movement stats that change the route number (`scripts/check_moving_skills.py`);
-    the distance to cover is declared by the scenario."""
-    return {effect: {s: (READER, _ACTION) for s in stats} for effect, stats in moves.items()}
+def own_claims(moves, opened=frozenset()):
+    """{effect id: {stat: (status, reader, reason)}} of the skills' own movement stats that change the route number (`scripts/check_moving_skills.py`);
+    the distance to cover is declared by the scenario. opened: the skills that score only with the open skills snapshot, a second
+    opt-in, so their stats stay partial."""
+    second = "the hit of this skill needs the open skills snapshot (open_skills), a second opt-in"
+    return {effect: {s: ("partial", READER, second) if effect in opened else ("modeled_declared", READER, _ACTION) for s in stats} for effect, stats in moves.items()}
 
 
 def support_claims():

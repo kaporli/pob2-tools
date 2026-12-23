@@ -854,7 +854,8 @@ def test_the_claims_cover_the_vocabulary_and_keep_scenario_stats_partial():
 
 def test_a_skills_own_movement_stat_counts_for_that_skill():
     got = model.own_claims({"a": [catalog.RAMP]})
-    assert set(got) == {"a"} and got["a"][catalog.RAMP][0] == model.READER and "declare" in got["a"][catalog.RAMP][1]
+    assert set(got) == {"a"} and got["a"][catalog.RAMP][:2] == ("modeled_declared", model.READER) and "declare" in got["a"][catalog.RAMP][2]
+    assert model.own_claims({"a": [catalog.RAMP]}, {"a"})["a"][catalog.RAMP][0] == "partial"  # a second opt-in
     assert "refuses this skill" in model.skill_claims()[catalog.RAMP][1]
 
 
@@ -864,4 +865,6 @@ def test_a_moving_stat_is_partial_until_every_skill_with_it_is_scored():
     some, every = model.moving_skills(skills, {"a"}), model.moving_skills(skills, {"a", "b"})
     assert some == ("every part scored for 1 of the 2 skills with these stats", False) and every[1] is True
     assert model.claims(some)[penalty][0] == "partial" and some[0] in model.claims(some)[penalty][2]
+    second = model.moving_skills(skills, {"a", "b"}, {"b"})
+    assert second == ("every part scored for 2 of the 2 skills with these stats, 1 of them only with the open skills snapshot (open_skills)", False)
     assert model.claims(every)[penalty][0] == "modeled_declared" and not model.moving_skills(skills, None)[1]

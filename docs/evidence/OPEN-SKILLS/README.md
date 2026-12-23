@@ -104,48 +104,48 @@ without damage, 1 several damage conversions, 1 fishing rod (no skill can use it
 ## What a group of refused skills blocks
 
 Skills that are not persistent and that were refused with the snapshot of #422, by the first reason. "Units that move": the coverage units that would change their
-status if the snapshot took the group and nothing else. "Closer": partial units that would count more skills. Both are computed from the recorded
-evidence (`scripts/open_skill_groups.py`). An upper bound for the skills without a hit, whose movement stats are taken as if they had a score. Gem level units are not simulated.
+status if the snapshot took the group and nothing else. "Closer": partial units that would count more skills, then how many more they count together, which ranks
+the groups. All computed from the recorded evidence (`scripts/open_skill_groups.py`). An upper bound for the skills without a hit, whose movement stats are taken as if they had a score. Gem level units are not simulated.
 
-| Reason | Refused before | Refused now | Units that move | Units that come closer |
-| --- | --- | --- | --- | --- |
-| no direct hit tag | 187 | 187 | 39 | 435 |
-| missing weapon or unsupported requirement | 136 | 128 | 54 | 505 |
-| requires a manual gem without special timing or activation rules | 47 | 47 | 0 | 506 |
-| the stat set deals no damage | 36 | 36 | 32 | 507 |
-| no resolved spell damage | 31 | 31 | 3 | 431 |
-| skill damage conversion refused | 22 | 20 | 25 | 539 |
-| a channelled skill: the hits and the time of one use are not traced | 15 | 15 | 4 | 544 |
-| it hits again after an interval while it lasts | 13 | 11 | 10 | 502 |
-| it hits only in answer to an enemy's hit | 9 | 9 | 12 | 484 |
-| it needs a corpse | 7 | 7 | 3 | 508 |
-| the steps of its combo use different stat sets | 7 | 0 | 17 | 455 |
-| unsupported cost type, unit or amount | 7 | 7 | 9 | 514 |
-| it can be used only in a state that is not declared (Glory, Combo or charges) | 6 | 6 | 3 | 480 |
-| it needs two weapons (Build.hands) | 5 | 1 | 0 | 445 |
-| unresolved spell multiplier | 4 | 4 | 0 | 0 |
-| it hits only an enemy that can be culled | 3 | 3 | 0 | 0 |
-| the skill consumes charges | 3 | 1 | 2 | 528 |
-| the stat set deals no hit damage | 3 | 3 | 3 | 461 |
-| channel duration is unresolved | 2 | 2 | 3 | 526 |
-| it hits only once the enemy took enough damage | 2 | 2 | 0 | 0 |
-| its use time is the length of an animation | 2 | 2 | 0 | 0 |
-| the client tables do not say which weapons this attack needs and hits with | 2 | 2 | 0 | 445 |
-| it can be fired only while another skill lasts | 1 | 1 | 0 | 0 |
-| it hits only a cursed enemy | 1 | 1 | 0 | 0 |
-| it hits only an enemy with an Ailment it consumes | 1 | 1 | 0 | 29 |
-| it lasts as long as it travels, and how often it hits is not traced | 1 | 1 | 1 | 447 |
-| it needs Bloodstone Lances on the enemy | 1 | 1 | 0 | 84 |
-| it needs Impales on enemies | 1 | 1 | 0 | 29 |
-| it needs a Minion | 1 | 1 | 0 | 0 |
-| it needs a reviving Minion | 1 | 1 | 0 | 0 |
-| it needs arrows or bolts of other skills | 1 | 1 | 0 | 0 |
-| its ammunition comes back bolt by bolt | 1 | 1 | 4 | 16 |
-| its crystals explode only when they are damaged or pushed | 1 | 1 | 0 | 29 |
-| the hits its charges add are not traced | 1 | 1 | 0 | 445 |
-| unresolved primary stat level | 1 | 1 | 0 | 0 |
-| what this change opened | 25 | 0 | 56 | 490 |
-| all | 562 | 537 | 200 | 537 |
+| Reason | Refused before | Refused now | Units that move | Units closer | Skills counted more, over all units | Units that then count all |
+|---|---|---|---|---|---|---|
+| no direct hit tag | 187 | 187 | 41 | 430 | 36522 | 0 |
+| missing weapon or unsupported requirement | 136 | 128 | 19 | 505 | 12593 | 0 |
+| skill damage conversion refused | 22 | 20 | 24 | 526 | 8044 | 0 |
+| the stat set deals no damage | 36 | 36 | 0 | 507 | 6266 | 0 |
+| a channelled skill: the hits and the time of one use are not traced | 15 | 15 | 2 | 525 | 4690 | 0 |
+| no resolved spell damage | 31 | 31 | 3 | 431 | 2362 | 0 |
+| unsupported cost type, unit or amount | 7 | 7 | 0 | 514 | 2129 | 0 |
+| it hits only in answer to an enemy's hit | 9 | 9 | 0 | 484 | 1936 | 0 |
+| requires a manual gem without special timing or activation rules | 47 | 47 | 0 | 506 | 1915 | 0 |
+| it needs a corpse | 7 | 7 | 1 | 507 | 1720 | 0 |
+| it can be used only in a state that is not declared (Glory, Combo or charges) | 6 | 6 | 3 | 480 | 914 | 0 |
+| channel duration is unresolved | 2 | 2 | 0 | 526 | 891 | 0 |
+| the steps of its combo use different stat sets | 7 | 0 | 18 | 445 | 890 | 0 |
+| the client tables do not say which weapons this attack needs and hits with | 2 | 2 | 0 | 445 | 890 | 0 |
+| the skill consumes charges | 3 | 1 | 0 | 528 | 887 | 0 |
+| it hits again after an interval while it lasts | 13 | 11 | 7 | 502 | 730 | 9 |
+| the stat set deals no hit damage | 3 | 3 | 3 | 461 | 463 | 0 |
+| it lasts as long as it travels, and how often it hits is not traced | 1 | 1 | 1 | 447 | 447 | 0 |
+| it needs two weapons (Build.hands) | 5 | 1 | 0 | 445 | 445 | 0 |
+| the hits its charges add are not traced | 1 | 1 | 1 | 440 | 440 | 0 |
+| it needs Bloodstone Lances on the enemy | 1 | 1 | 0 | 84 | 84 | 0 |
+| it hits only an enemy with an Ailment it consumes | 1 | 1 | 0 | 29 | 29 | 0 |
+| it needs Impales on enemies | 1 | 1 | 0 | 29 | 29 | 0 |
+| its crystals explode only when they are damaged or pushed | 1 | 1 | 0 | 29 | 29 | 0 |
+| its ammunition comes back bolt by bolt | 1 | 1 | 2 | 0 | 0 | 0 |
+| it can be fired only while another skill lasts | 1 | 1 | 0 | 0 | 0 | 0 |
+| it hits only a cursed enemy | 1 | 1 | 0 | 0 | 0 | 0 |
+| it hits only an enemy that can be culled | 3 | 3 | 0 | 0 | 0 | 0 |
+| it hits only once the enemy took enough damage | 2 | 2 | 0 | 0 | 0 | 0 |
+| it needs a Minion | 1 | 1 | 0 | 0 | 0 | 0 |
+| it needs a reviving Minion | 1 | 1 | 0 | 0 | 0 | 0 |
+| it needs arrows or bolts of other skills | 1 | 1 | 0 | 0 | 0 | 0 |
+| its use time is the length of an animation | 2 | 2 | 0 | 0 | 0 | 0 |
+| unresolved primary stat level | 1 | 1 | 0 | 0 | 0 | 0 |
+| unresolved spell multiplier | 4 | 4 | 0 | 0 | 0 | 0 |
+| what this change opened | 25 | 0 | 45 | 490 | 6174 | 0 |
+| all | 562 | 537 | 90 | 533 | 84925 | 26 |
 
 Few units move because the snapshot is a second opt-in: a stat that needs it stays partial by the counting rule, even with every skill scored. What moves are the
 stats of the skill itself.
@@ -165,8 +165,9 @@ This removes scored skills too: attacks went from 129 of 302 to 136 of 238, skil
 another opt-in scores (totem, trap, minion, curse, mark, warcry) stays in m of the score that does not take it. TheFlawedEdict and DarkTempest have an unused mark in their text but not
 on the gem: they stay.
 
-A skill's own movement stats apply to that skill alone. They no longer wait for the other skills: `moving.json` records which ones change the route of
-their skill (300 stats of 103 skills).
+A skill's own movement and use stats apply to that skill alone, so they no longer wait for the other skills. `moving.json` records which movement stats change
+the route of their skill: 243 stats of 84 skills by default, and 57 of 19 skills that need the snapshot too and stay partial. A use stat counts when a scored
+stat set, the shot of the ammunition or a step of the combo reads it (`use` and `steps` in the census); the 11 of refused skills or sets are missing now.
 
 ## Default scores to correct with engine/hit-rounding
 

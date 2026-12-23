@@ -331,7 +331,7 @@ def flask_claims():
 
 
 def open_skill_claims():
-    """{stat: (status, reader, reason)} of the stats the opt-in of #391 reads for the time and the needs of a use, from the recorded census."""
+    """{effect id: {stat: (status, reader, reason)}} of the skills' own stats the opt-in of #391 reads for the time and the needs of a use, from the recorded census."""
     from pob2opt.combat import open_skills
     return open_skills.claims(json.loads(OPEN_SKILLS.read_text(encoding="utf-8"))["skills"])
 
@@ -402,32 +402,36 @@ NO_DAMAGE_SET = re.compile(r"hit: stat set \d+ deals no (hit )?damage")
 
 
 def scored_skills():
-    """(the effect ids of the skills the hit model scores in every part, those no player can get), from the committed census of refused skills
-    (#391); (None, ()) without one. A part counts as scored by default or with the open skills snapshot, with at least one kind of weapon. A stat
+    """(the effect ids of the skills the hit model scores in every part, those of them that need the open skills snapshot, those no player can get), from the committed census of refused skills
+    (#391); (None, (), ()) without one. A part counts as scored by default or with the open skills snapshot, with at least one kind of weapon. A stat
     set the client marks as dealing no damage is no part to score."""
     if not OPEN_SKILLS.is_file():
-        return None, frozenset()
+        return None, frozenset(), frozenset()
     skills = json.loads(OPEN_SKILLS.read_text(encoding="utf-8"))["skills"]
-    out = set()
+    out, second = set(), set()
     for i, s in skills.items():
         a, b = s["before"], s["after"] if isinstance(s["after"], dict) else s["before"]
         hits = [p for p in a if not all(NO_DAMAGE_SET.match(r) for r in b[p])]
         if hits and all("scored" in a[p] or "scored" in b[p] for p in hits):
             out.add(i)
-    return out, frozenset(i for i, s in skills.items() if "out" in s)
+            if not all("scored" in a[p] for p in hits):
+                second.add(i)
+    return out, frozenset(second), frozenset(i for i, s in skills.items() if "out" in s)
 
 
 def movement_claims(skills=()):
     """({mod stat id: (status, reader, reason)}, {skill stat id: (reader, reason)}, {support stat id: (reader, reason)}, {stat id of a
-    travel skill, which may deal no damage: (reader, reason)}, {effect id of a leap: {stat id: (reader, reason)}}, {effect id: {stat id: (reader,
+    travel skill, which may deal no damage: (reader, reason)}, {effect id of a leap: {stat id: (reader, reason)}}, {effect id: {stat id: (status, reader,
     reason)}} of a skill's own stats that change its route) of the opt-in movement score (`combat.movement`, `score_movement`, #370). skills:
     the skills of the collection."""
     from pob2opt.combat import movement
-    scored, unused = scored_skills()
-    moving = movement.moving_skills([(s["id"], s["stats"]) for s in skills if s["id"] not in unused], scored)
+    scored, opened, unused = scored_skills()
+    moving = movement.moving_skills([(s["id"], s["stats"]) for s in skills if s["id"] not in unused], scored, opened)
     recorded = json.loads(MOVING_SKILLS.read_text(encoding="utf-8"))["moves"]
+    census = json.loads(OPEN_SKILLS.read_text(encoding="utf-8"))["skills"]
+    default = {i for i, s in census.items() if any("scored" in p for p in s["before"].values())}  # `check_moving_skills.py` tries this first
     return (movement.claims(moving), movement.skill_claims(), movement.support_claims(), movement.travel_claims(), movement.leap_claims(),
-            movement.own_claims(recorded))
+            movement.own_claims(recorded, frozenset(recorded) - default))
 
 
 def spirit_claims():
@@ -1129,7 +1133,7 @@ def analyse(data, lex_version=2):
                 st, (rd, why) = "partial", movement_leap[s["id"]][stat]
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit" and stat in movement_own.get(s["id"], {}) and stat not in claims_skill:
-                st, (rd, why) = "modeled_declared", movement_own[s["id"]][stat]
+                st, rd, why = movement_own[s["id"]][stat]
                 ufam = family_of(stat, words.get(stat, ""))[0]
             elif kind == "hit" and stat in claims_elemental_partial and stat not in claims_skill:
                 st, (rd, why) = "partial", claims_elemental_partial[stat]
@@ -1194,8 +1198,8 @@ def analyse(data, lex_version=2):
                 st, rd, why = dot_rules.better((st, rd, why), dot_rules.skill_claims(s["types"], kind == "hit", on_first).get(stat))
             if st == "missing" and stat in claims_resource_skill.get(s["id"], {}):
                 st, rd, why = claims_resource_skill[s["id"]][stat]
-            if st == "missing" and stat in claims_open:
-                st, rd, why = claims_open[stat]
+            if st == "missing" and stat in claims_open.get(s["id"], {}):
+                st, rd, why = claims_open[s["id"]][stat]
             per.append(st)
             units.append({"category": "skills", "entity": s["id"], "group": f"{s.get('source', 'gem')} {kind}", "stat": stat,
                           "status": st, "reader": rd, "reason": why, "family": ufam})
@@ -1421,7 +1425,7 @@ def analyse(data, lex_version=2):
                flask_global, flask_part_own, flask_part_global, dep["stats"], dep["mod_stats"], dep["support_stats"],
                claims_ailment, claims_cw, claims_cw_partial, claims_cw_support, claims_cw_support_partial, claims_spirit, claims_aura_mod, claims_aura_partial, claims_charge, claims_charge_partial,
                claims_gem, *claims_gem_support.values(),
-               claims_block, claims_block_partial, claims_block_skill, claims_open,
+               claims_block, claims_block_partial, claims_block_skill, *claims_open.values(),
                *claims_aura_skill.values(), *held_skill.values(), held_mod, held_partial, held_declared, *held_support.values(),
                {s for t in (claims_itemprops, claims_sustain, claims_sustain_own) for s, v in t.items() if v[0] in stat_status.READ},
                *claims_wrath.values(), claims_dot_taken, claims_dot_taken_skill]

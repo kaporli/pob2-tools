@@ -3,8 +3,8 @@
 
 Groups the player skills that are not persistent and that the hit model refused with the open skills snapshot of an older census, by the reason
 of the refusal. For every group the coverage map is computed again as if the open skills snapshot took the group and nothing else, from the
-recorded evidence and a cached collection. A unit that changes its status "moves"; a partial unit whose reason changes (more of its skills are
-scored) "comes closer". The gem level claims come from a check on the client and are not simulated.
+recorded evidence and a cached collection. A unit that changes its status "moves"; a partial unit that counts more
+skills "comes closer". The groups are ranked by how many more skills all units count together. The gem level claims come from a check on the client and are not simulated.
 
   python scripts/open_skill_groups.py --before <older census.json> --cache <directory with collection.json> [--md table.md]
 """
@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import re
 import sys
 import tempfile
 from collections import defaultdict
@@ -26,6 +27,7 @@ from refused_skills import after, group_of, main_reason  # noqa: E402
 from pob2opt.catalog import movement  # noqa: E402
 from pob2opt.combat import skill_kinds  # noqa: E402
 
+COUNT = re.compile(r"(\d+) of (?:the )?(\d+)")  # "scored for n of m" in a reason
 OWN = (movement.ACTION, movement.RAMP, movement.LOCK)
 
 
@@ -77,10 +79,11 @@ def units(data, records, where):
 
 
 def compare(old, new):
-    """(units that change status, partial units whose reason changes)."""
+    """(units that change status, partial units that count more skills, how many more skills they count together, those that then count all)."""
     changed = [k for k in old if old[k] != new.get(k)]
-    moved = sum(old[k][0] != new[k][0] for k in changed)
-    return moved, sum(old[k][0] == new[k][0] == "partial" for k in changed)
+    counts = [(COUNT.search(old[k][1]), COUNT.search(new[k][1])) for k in changed if old[k][0] == new[k][0] == "partial"]
+    more = [(int(a[1]), int(b[1]), int(b[2])) for a, b in counts if a and b and int(b[1]) > int(a[1])]
+    return sum(old[k][0] != new[k][0] for k in changed), len(more), sum(b - a for a, b, _ in more), sum(b == m for _, b, m in more)
 
 
 def main(argv=None):
@@ -97,19 +100,17 @@ def main(argv=None):
     was = groups(old, types)
     now = {s for g in groups(census, types).values() for s in g}
     opened = sorted({s for g in was.values() for s in g} - now)
-    lines = ["| Reason | Refused before | Refused now | Units that move | Units that come closer |", "| --- | --- | --- | --- | --- |"]
+    lines = ["| Reason | Refused before | Refused now | Units that move | Units closer | Skills counted more, over all units | Units that then count all |", "|---|---|---|---|---|---|---|"]
     with tempfile.TemporaryDirectory() as where:
         def run(scored=()):
             return units(data, world(census, kinds, moving, types, stats, scored, opened), where)
-        base = run()
+        base, rows = run(), []
         for reason, skills in sorted(was.items(), key=lambda x: (-len(x[1]), x[0])):
-            moved, closer = compare(base, run(skills))
-            lines.append(f"| {reason} | {len(skills)} | {sum(s in now for s in skills)} | {moved} | {closer} |")
-            print(lines[-1], flush=True)
-        moved, closer = compare(base, run(opened))
-        lines.append(f"| what this change opened | {len(opened)} | 0 | {moved} | {closer} |")
-        moved, closer = compare(base, run([s for g in was.values() for s in g]))
-        lines.append(f"| all | {sum(map(len, was.values()))} | {len(now)} | {moved} | {closer} |")
+            rows.append((reason, len(skills), sum(s in now for s in skills), *compare(base, run(skills))))
+            print(*rows[-1], sep=" | ", flush=True)
+        lines += [f"| {' | '.join(map(str, r))} |" for r in sorted(rows, key=lambda r: (-r[5], -r[3], r[0]))]
+        for name, skills, left in (("what this change opened", opened, 0), ("all", [s for g in was.values() for s in g], len(now))):
+            lines.append(f"| {name} | {len(skills)} | {left} | " + " | ".join(map(str, compare(base, run(skills)))) + " |")
     print("\n".join(lines[-2:]))
     if args.md:
         args.md.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
