@@ -121,8 +121,14 @@ Diamond is refused for them like the Diamond (both carry every attribute tag and
   (`scripts/check_unique_jewels.py --exe`) and no row in a client table but `Mods` and `ModType`: the rule is their text.
 * `unique_jewel_grants_notable_hash_1` to `3` go through the code of passives a mod grants by id (0x2ad6230, called at 0x2ace9eb). That a notable the build already
   has counts once is a choice.
-* For `..._one_additional_maximum_lightning_damage_per_X_dex` the client also adds what the stat already holds in the list it writes to (0x22c8385). Not
-  reproduced: it matters only when something else put the same stat there first.
+* `..._one_additional_maximum_lightning_damage_per_X_dex`: the client first adds the jewel's own stats to the socket's list, then the term plus
+  what the list already holds of that stat (0x22c8385). So the maximum lightning damage on the jewel itself counts twice.
+* Two jewels with the same attribute swap over one passive: each takes the passive's own attribute (0x22be720, 0x22c5580; the changes add up in one
+  entry per passive, 0x2925680). 15 Strength becomes -15 Strength and 30 Dexterity.
+* A refused jewel refuses the build in every score: `combat.unique_jewels.folded` wraps every public `ClientScorer` method that takes a build, and
+  `score_trigger`, `score_triggered`, `score_empowered` and `score_impale`. A method that has no refusal of its own raises the reason. This also
+  holds without the opt-in, with the default jewel rules.
+* The spells of `score_trigger` need the passives and jewels of the source: they are one build.
 * Passives applied to minions stop counting for the player. What the minions gain is not scored.
 * An unallocated attribute passive has no attribute, so it counts for no threshold and is not copied.
 * Refused: a passive in the radius of two timeless jewels, Zarokh's Gift (an anointed socket), Heroic Tragedy and Undying Hate notables that a jewel names by hash

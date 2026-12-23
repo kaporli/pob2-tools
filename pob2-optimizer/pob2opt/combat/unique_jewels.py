@@ -731,6 +731,8 @@ def folded(fn):
         if getattr(scorer, "unique_jewels", None) is None:
             why = _plain_refusal(scorer, build)
         else:
+            if "spells" in call.arguments:  # builds of the same character with another skill, scored on the source's passives
+                call.arguments["spells"] = tuple(_same_jewels(scorer, build, b) for b in call.arguments["spells"])
             call.arguments[first], call.arguments[name] = scorer, _ = view(scorer, build)
             why = scorer.jewel_refusal
         if not why:
@@ -747,6 +749,12 @@ def folded(fn):
 
 
 BUILD = ("build", "source")  # the parameter of a score that is the build
+
+
+def _same_jewels(scorer, source, other):
+    if tuple(other.jewels) != tuple(source.jewels) or set(other.nodes) != set(source.nodes) or dict(other.choices) != dict(source.choices):
+        raise ValueError(f"{other.skill}: a skill of the same build needs the source's passives and jewels")
+    return view(scorer, other)[1]
 
 
 def _plain_refusal(scorer, build):

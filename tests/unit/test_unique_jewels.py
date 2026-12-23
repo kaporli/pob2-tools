@@ -455,6 +455,19 @@ def test_a_score_that_forgets_the_refusal_still_refuses():
     assert sc.score_new(bare(), build=good).dps == 1 and sc.score_uptime(bad).weighted_dps is None
 
 
+def test_the_spells_of_a_trigger_are_folded_with_the_source():
+    @uj.folded
+    def score_x(scorer, source, spells):
+        return SimpleNamespace(status="scored", jewels=[b.jewels for b in (source, *spells)], node=scorer.passives[SOCKET_A]["stats"])
+    sc = scorer()
+    sc.unique_jewels = index()
+    held = build(nodes=(SOCKET_A,), jewels=(unique(("JUnique", 35)),))
+    out = score_x(sc, held, (held,))
+    assert out.jewels == [(), ()] and ["damage_+%", 35] in out.node
+    with pytest.raises(ValueError, match="needs the source's passives and jewels"):
+        score_x(sc, held, (build(nodes=(SOCKET_A,)),))
+
+
 def test_every_score_function_reads_the_build_through_the_fold():
     """A score of `evaluation` is a method of the scorer, or folds the jewels itself."""
     found = set()
