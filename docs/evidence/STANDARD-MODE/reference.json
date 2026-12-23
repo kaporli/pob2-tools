@@ -1784,12 +1784,7 @@
  "schema": "standard-mode-check/1",
  "skills": {
   "bad": [],
-  "is": {
-   "gap": 38,
-   "refused": 717,
-   "scored": 210
-  },
-  "only_minimal": {
+  "gap": {
    "AbyssalLivingBomb": {
     "1": {
      "hits_err": "high",
@@ -1858,6 +1853,26 @@
      "hits_err": "high",
      "missing": [
       "it needs a corpse"
+     ]
+    }
+   },
+   "ElementalSunderingPlayer": {
+    "2": {
+     "hits_err": "unknown",
+     "missing": [
+      "the client tables do not say when stat set 2 hits"
+     ]
+    },
+    "3": {
+     "hits_err": "unknown",
+     "missing": [
+      "the client tables do not say when stat set 3 hits"
+     ]
+    },
+    "4": {
+     "hits_err": "unknown",
+     "missing": [
+      "the client tables do not say when stat set 4 hits"
      ]
     }
    },
@@ -1958,6 +1973,21 @@
      ]
     }
    },
+   "KnifeInTheDarkPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it needs a Shade"
+     ]
+    },
+    "2": {
+     "hits_err": "unknown",
+     "missing": [
+      "it needs a Shade",
+      "the client tables do not say when stat set 2 hits"
+     ]
+    }
+   },
    "LightningWarpPlayer": {
     "1": {
      "hits_err": "high",
@@ -2029,6 +2059,26 @@
      ]
     }
    },
+   "PestilentVolleyPlayer": {
+    "1": {
+     "hits_err": "low",
+     "missing": [
+      "a hit of the projectile as it lands, none was found; the use counts its explosion alone"
+     ]
+    },
+    "2": {
+     "hits_err": "low",
+     "missing": [
+      "a hit of the projectile as it lands, none was found; the use counts its explosion alone"
+     ]
+    },
+    "4": {
+     "hits_err": "unknown",
+     "missing": [
+      "the client tables do not say when stat set 4 hits"
+     ]
+    }
+   },
    "PowerSiphonPlayer": {
     "1": {
      "hits_err": "high",
@@ -2069,6 +2119,45 @@
      "hits_err": "high",
      "missing": [
       "it hits only an enemy with an Ailment it consumes"
+     ]
+    }
+   },
+   "SpearOfSolarisPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it can be used only in a state that is not declared (Glory, Combo or charges)",
+      "it needs Glory for each use"
+     ]
+    },
+    "2": {
+     "hits_err": "unknown",
+     "missing": [
+      "it can be used only in a state that is not declared (Glory, Combo or charges)",
+      "the client tables do not say when stat set 2 hits"
+     ]
+    },
+    "3": {
+     "hits_err": "unknown",
+     "missing": [
+      "it can be used only in a state that is not declared (Glory, Combo or charges)",
+      "the client tables do not say when stat set 3 hits"
+     ]
+    }
+   },
+   "SpearfieldPlayer": {
+    "2": {
+     "hits_err": "unknown",
+     "missing": [
+      "the client tables do not say when stat set 2 hits"
+     ]
+    }
+   },
+   "SpinningThrowPlayer": {
+    "1": {
+     "hits_err": "unknown",
+     "missing": [
+      "it hits again after an interval while it lasts"
      ]
     }
    },
@@ -2120,6 +2209,11 @@
      ]
     }
    }
+  },
+  "is": {
+   "gap": 38,
+   "refused": 717,
+   "scored": 210
   },
   "refused_runs": {
    "not covered yet": 1712,

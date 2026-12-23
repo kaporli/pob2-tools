@@ -88,7 +88,7 @@ def skills(scorer):
         if out[skill]["is"] != "gap":
             bad.append(f"{skill}: {out[skill]['is']}")
     return {"skills": len(out), "is": dict(sorted(Counter(r["is"] for r in out.values()).items())), "refused_runs": dict(sorted(kinds.items())),
-            "only_minimal": {s: out[s]["gaps"] for s in data["summary"]["refused_only_when_opened"] if "gaps" in out[s]}, "bad": bad}
+            "gap": {s: r["gaps"] for s, r in out.items() if r["is"] == "gap"}, "bad": bad}  # no run without a gap; the coverage map reads it
 
 
 class Without:

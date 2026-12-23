@@ -99,6 +99,28 @@ before the others see it: item properties, socketables, Mage's Legacy).
 | not finished in 9 minutes | support effects |
 | not run this way | elemental score, charge skills |
 
+## Coverage map
+
+`units.json` is the output of `python scripts/check_second_options.py --install <PoE2 Steam dir> --tools <client tools> --json docs/evidence/STANDARD-MODE/units.json`
+(20 seconds). It scores, in the standard mode, a build with and without each stat that was partial for a second option: 17 mod and node stats and 129 own stats of
+41 skills move a score, 44 move none. Every unit that goes up was run this way, not a sample. Rule: `docs/specs/standard-mode.md`. On the collection of main b2c2b153:
+
+| | Units | |
+|---|---|---|
+| up | 142 | 85 to modeled, 57 to modeled_declared |
+| down to partial | 224 | of 34 of the 38 skills with a gap; the other 4 had no modeled unit |
+| modeled | 12663 to 12596 of 28867 | 43.87% to 43.63% |
+| modeled_declared | 1313 to 1298 | |
+
+Up, by model: movement 57 (declared, the player's route is), skill geometry 23, open skills 17, mana 11, conditions 11, marks 9, held buffs 8, damage conversion 2,
+glancing blows 2, damage taken over time 1, client rules 1.
+
+The figure falls because the skills with a gap counted as modeled before: the minimal scorer gives them a number and says nothing of what is missing.
+
+Still partial although a second option is named in the reason, because the reason names more: scored for n of m skills, gems, minions or marks; read for one kind of skill or
+use only; a report field (timing); a declared kill rate or presence; Mana that reaches the survival only through Mind Over Matter. 13 units of the opened grenade and
+spear skills are partial with "only with open_skills on" alone: their stat moved no score or was not tried (ailment chances and multipliers, projectile counts).
+
 ## Client build
 
 Every pin of the mode is of build 27491293. Steam queued build 27615557 on 2026-12-23, and the engine reads no client while an update is pending. The last
@@ -110,4 +132,4 @@ model checks and the probe on equipped builds ran before the join with b2c2b153,
 * `global_always_hit` on a skill outside the block score and the triggered ones.
 * The armour of node 25438 without a body armour.
 * The 32 skills above, and the 717 refused ones.
-* The coverage map still counts a second option as a reason for partial. A following change.
+* A stat whose reason for partial names more than a second option, see the coverage map above.

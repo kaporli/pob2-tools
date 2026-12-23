@@ -42,6 +42,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pob2-optimizer"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import standard_units  # noqa: E402
 import stat_status  # noqa: E402
 
 SCHEMA = "coverage_map/1"
@@ -1457,6 +1458,7 @@ def analyse(data, lex_version=2):
                *claims_aura_skill.values(), *held_skill.values(), held_mod, held_partial, held_declared, *held_support.values(),
                {s for t in (claims_itemprops, claims_sustain, claims_sustain_own) for s, v in t.items() if v[0] in stat_status.READ},
                *claims_wrath.values(), claims_dot_taken, claims_dot_taken_skill]
+    standard_units.apply(units)
     stat_status.apply(units, claimed=set().union(*claimed))
     return {"units": units, "entities": entities}
 

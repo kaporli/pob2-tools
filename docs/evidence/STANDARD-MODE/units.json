@@ -1,0 +1,334 @@
+{
+ "schema": "evidence.second_options/1",
+ "mode": "standard/1",
+ "pins": "2c2c771d0a2b90558447e67362f15fe4d2286d4c5a841f1e2e08e14e78fa9580",
+ "stats": {
+  "ascendancy_beidats_gaze_mana_+_per_X_maximum_life": [
+   "node",
+   "36564"
+  ],
+  "attack_damage_+%_while_not_on_low_mana": [
+   "mod",
+   "UniqueAttackDamageNotOnLowMana1"
+  ],
+  "attack_speed_+%_while_not_on_low_mana": [
+   "node",
+   "29306"
+  ],
+  "attack_speed_+%_while_on_full_mana": [
+   "mod",
+   "UniqueIncreasedAttackSpeedFullMana1"
+  ],
+  "base_damage_taken_+%": [
+   "mod",
+   "AxeImplicitDamageTaken1"
+  ],
+  "base_maximum_mana": [
+   "node",
+   "27049"
+  ],
+  "cast_speed_+%_while_on_full_mana": [
+   "node",
+   "37543"
+  ],
+  "gain_no_inherent_bonus_from_intelligence": [
+   "mod",
+   "UniqueNoManaPerIntelligence1"
+  ],
+  "keystone_glancing_blows": [
+   "node",
+   "19288"
+  ],
+  "maximum_mana_+%": [
+   "node",
+   "9654"
+  ],
+  "non_skill_all_damage_%_to_gain_as_chaos_per_3_life_cost": [
+   "mod",
+   "UniqueDamageGainedAsChaosPerCost1"
+  ],
+  "oracle_maximum_mana_+%_final": [
+   "node",
+   "30904"
+  ],
+  "skill_speed_+%_while_on_full_mana": [
+   "mod",
+   "UniqueIncreasedSkillSpeedFullMana1"
+  ],
+  "spell_damage_+%_per_200_mana_spent_recently": [
+   "mod",
+   "SpellDamagePer200ManaSpentRecentlyUnique__1__"
+  ],
+  "spell_damage_+%_with_spells_that_cost_life": [
+   "node",
+   "39130"
+  ],
+  "spells_gain_%_physical_damage_if_they_cost_life": [
+   "mod",
+   "UniqueSpellsThatCostLifeGainDamageAsExtraPhys1"
+  ],
+  "vivisection_maximum_mana_+%_final": [
+   "mod",
+   "UniqueMutatedVaalVivisectionPriceMana"
+  ]
+ },
+ "skills": {
+  "ArmourPiercingBoltsAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "AssassinsMarkPlayer": [
+   "apply_X_critical_weakness_when_your_marks_activate",
+   "base_skill_effect_duration",
+   "critical_weakness_effect_+%"
+  ],
+  "ClusterGrenadePlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "active_skill_base_secondary_area_of_effect_radius",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%",
+   "projectiles_cannot_fork"
+  ],
+  "ElectrocutingArrowPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ExplosiveGrenadePlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%",
+   "projectiles_cannot_fork"
+  ],
+  "ExplosiveShotAmmoPlayer": [
+   "active_skill_reload_speed_+%_final",
+   "base_number_of_crossbow_bolts"
+  ],
+  "ExplosiveSpearPlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "active_skill_base_secondary_area_of_effect_radius",
+   "active_skill_base_tertiary_area_of_effect_radius",
+   "base_number_of_remote_spear_mines_allowed",
+   "base_skill_detonation_time",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "FlashGrenadePlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%",
+   "projectiles_cannot_fork"
+  ],
+  "FragmentationRoundsAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "FreezingMarkPlayer": [
+   "base_secondary_skill_effect_duration",
+   "base_skill_effect_duration",
+   "freezing_mark_damage_buff_damage_%_to_gain_as_cold"
+  ],
+  "GalvanicRoundsAmmoPlayer": [
+   "active_skill_reload_speed_+%_final",
+   "base_number_of_crossbow_bolts"
+  ],
+  "GlacialBoltAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "GlacialLancePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "GravenStakesAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "GravenStakesPlayer": [
+   "base_number_of_projectiles"
+  ],
+  "GuillotineDropPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "HighVelocityRoundsAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "IceShardsAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "IncendiaryShotAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "LightningSpearPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "MeleeCrossbowPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "MeleeGrenadeLauncherPlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%",
+   "projectiles_cannot_fork"
+  ],
+  "OilGrenadePlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%",
+   "projectiles_cannot_fork"
+  ],
+  "PermafrostBoltsAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "RainOfArrowsPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "RapidShotAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "RollingMagmaPlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%",
+   "number_of_chains"
+  ],
+  "ShockAndAwePlayer": [
+   "active_skill_hundred_times_generates_glory_per_shock",
+   "active_skill_requires_X_glory",
+   "base_skill_effect_duration",
+   "skill_buff_maximum_added_attack_lightning_damage_to_grant",
+   "skill_buff_minimum_added_attack_lightning_damage_to_grant"
+  ],
+  "ShockGrenadePlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%",
+   "projectiles_cannot_fork"
+  ],
+  "ShockburstShardsAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "SiegeCascadeAmmoPlayer": [
+   "active_skill_reload_speed_+%_final",
+   "base_number_of_crossbow_bolts"
+  ],
+  "SpearThrowPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "StormLancePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "StormblastBoltsAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "SulphiteGrenadePlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%",
+   "projectiles_cannot_fork"
+  ],
+  "ThunderousLeapPlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "is_area_damage"
+  ],
+  "ToxicGrenadePlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%",
+   "projectiles_cannot_fork"
+  ],
+  "UnboundAvatarPlayer": [
+   "ailment_bearer_elemental_damage_+%_final",
+   "ailment_bearer_required_stacks_to_use",
+   "base_skill_effect_duration"
+  ],
+  "UnloadAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "VoltaicMarkPlayer": [
+   "base_secondary_skill_effect_duration",
+   "base_skill_effect_duration",
+   "thaumaturgist_mark_damage_buff_damage_%_to_gain_as_lightning"
+  ],
+  "WhirlwindLancePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ]
+ },
+ "no_move": [
+  "AssassinsMarkPlayer: modifiers_to_mark_effect_also_apply_to_critical_weakness",
+  "AssassinsMarkPlayer: skill_buff_grants_enemy_immobilisation_buildup_+%",
+  "ClusterGrenadePlayer: active_skill_base_physical_damage_%_to_convert_to_fire",
+  "ClusterGrenadePlayer: base_number_of_projectiles",
+  "ClusterGrenadePlayer: base_skill_detonation_time",
+  "ExplosiveGrenadePlayer: active_skill_base_physical_damage_%_to_convert_to_fire",
+  "ExplosiveGrenadePlayer: base_number_of_projectiles",
+  "ExplosiveGrenadePlayer: base_skill_detonation_time",
+  "ExplosiveShotPlayer: active_skill_base_area_of_effect_radius",
+  "ExplosiveShotPlayer: active_skill_base_physical_damage_%_to_convert_to_fire",
+  "ExplosiveShotPlayer: is_area_damage",
+  "ExplosiveSpearPlayer: active_skill_base_physical_damage_%_to_convert_to_fire",
+  "ExplosiveSpearPlayer: base_projectiles_cannot_chain",
+  "FlashGrenadePlayer: base_skill_detonation_time",
+  "FreezingMarkPlayer: freezing_mark_hit_damage_freeze_multiplier_+%_final",
+  "GravenStakesPlayer: active_skill_base_area_of_effect_radius",
+  "GravenStakesPlayer: base_skill_detonation_time",
+  "GravenStakesPlayer: is_area_damage",
+  "HailstormRoundsAmmoPlayer: active_skill_reload_speed_+%_final",
+  "HailstormRoundsAmmoPlayer: base_number_of_crossbow_bolts",
+  "MeleeGrenadeLauncherPlayer: base_skill_detonation_time",
+  "OilGrenadePlayer: active_skill_base_physical_damage_%_to_convert_to_fire",
+  "OilGrenadePlayer: base_skill_detonation_time",
+  "PlasmaBlastAmmoPlayer: base_number_of_crossbow_bolts",
+  "RollingMagmaPlayer: active_skill_base_physical_damage_%_to_convert_to_fire",
+  "ScavengedPlatingPlayer: base_skill_effect_duration",
+  "ScavengedPlatingPlayer: scavenged_plating_armour_+%_final_per_stack",
+  "ScavengedPlatingPlayer: scavenged_plating_maximum_stacks_display",
+  "ShockGrenadePlayer: active_skill_base_physical_damage_%_to_convert_to_lightning",
+  "ShockGrenadePlayer: base_skill_detonation_time",
+  "SulphiteGrenadePlayer: active_skill_base_physical_damage_%_to_convert_to_lightning",
+  "SulphiteGrenadePlayer: base_skill_detonation_time",
+  "ThunderousLeapPlayer: active_skill_base_physical_damage_%_to_convert_to_lightning",
+  "ToxicGrenadePlayer: active_skill_base_physical_damage_%_to_convert_to_fire",
+  "ToxicGrenadePlayer: base_skill_detonation_time",
+  "VoltaicMarkPlayer: thaumaturgist_mark_hit_damage_electrocute_multiplier_+%",
+  "base_skill_cost_life_instead_of_mana_%",
+  "base_skill_gain_life_cost_%_of_mana_cost",
+  "damage_blocked_%_recouped_as_mana",
+  "energy_shield_%_to_lose_on_block",
+  "energy_shield_recharges_on_block_%",
+  "gain_guard_equal_to_%_of_damage_blocked_on_block",
+  "recover_energy_shield_equal_to_%_of_armour_rating_over_4_seconds_on_block",
+  "regenerate_%_armour_as_life_over_1_second_on_block"
+ ]
+}

@@ -14,7 +14,7 @@ that claims it or the reason it is not read, and a mechanic family. Only `modele
 | Status | Meaning |
 |---|---|
 | modeled | an engine reader applies it and a scoring path reads the result |
-| partial | scored only in an opt-in model (Mana), a mix of statuses, or a partly modeled keystone |
+| partial | scored for some builds or skills only, a report field, a mix of statuses, a partly modeled keystone, or a skill the standard mode scores with a gap (`docs/specs/standard-mode.md`) |
 | conditional | the row is scored but needs a condition that nothing evaluates |
 | neutral, ignored, gate | support stats the catalog v4 sets apart: not applied, so not modeled |
 | missing | no template, no consumer, no scoring path, or no reader |
@@ -39,7 +39,8 @@ and unused ascendancies.
 
 The rule for every reader: a stat is `modeled` only when a `ClientScorer` path consumes it (the hit, defence or survival path, in the default
 scorer or in an opt-in one such as `score_uptime`, `mana=` or `flasks=`). A stat an opt-in reader reads that no scoring path consumes in
-full is `partial` with the reader and the reason named.
+full is `partial` with the reader and the reason named. A second option is no reason for `partial` when both options are in the standard mode and
+a score there was seen to move with the stat (`scripts/standard_units.py`).
 
 1. Skill stats: a stat is modeled when an engine skill reader names it: the damage levels (`damage_levels._STAT`), the conversions
    (`skill_conversions.STAT_MAP`, the area flag), the geometry (`skill_geometry.STATS_4` and `FLAGS`) and the charges
