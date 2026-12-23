@@ -173,6 +173,18 @@ def score_trigger(scorer, snapshot, meta, source: Build, spells, enemy: EnemyPro
             (n, basis), dmg = elem[g.event], Fraction(0)
         elif g.event == "ignite":
             n, dmg, basis = ignite
+        elif g.event == "cast":
+            if "Spell" not in tags or entry is None:
+                return _refused(community, f"{source.skill} is not a Spell: {plan.meta} gains no Energy from it", plan.as_dict())
+            n, basis, dmg = Fraction(base.rate), "use rate of the source, one gain per 10 ms of its base cast time", Fraction(entry["cast_ms"], 10)
+        elif g.event == "channelling":
+            if "Channel" not in tags:
+                return _refused(community, f"{source.skill} is not Channelled: {plan.meta} gains no Energy from it", plan.as_dict())
+            n, basis, dmg = Fraction(1), "seconds of Channelling: the source is Channelled all the time", Fraction(1)
+        elif g.event in trg.DECLARED_EVENTS:
+            if g.event not in events_scenario.events:
+                return _refused(community, f"{plan.meta}: the rate of {g.event!r} is not known: declare it (TriggerScenario.events)", plan.as_dict())
+            n, basis, dmg = Fraction(str(events_scenario.events[g.event])), "declared", Fraction(1)
         else:  # kill
             n, basis, dmg = Fraction(rates["kill"].events), rates["kill"].basis, Fraction(0)
         e = trg.energy_per_event(plan, pw, ail, dmg, more, gain=g)

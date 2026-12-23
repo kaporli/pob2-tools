@@ -518,12 +518,12 @@ def curse_warcry_claims(skills):
     """(modeled, partial, support modeled, support partial, by scenario input) stat claims of the opt-in curse, mark and warcry models (`combat.curses`, `combat.marks`,
     `combat.self_curses`, `combat.warcries`; `ClientScorer.score_curses`, `score_mark`, `score_cursed`, `score_warcry`, #368). A stat is modeled when the model
     applies it to everything its own text names; one read for only a part of it, or only when declared, is partial with the reason; one that acts on curses the
-    enemy keeps on the player is modeled, with that scenario input as the reason. skills: the skills of the collection, for the stats that act on every mark."""
+    enemy keeps on the player is modeled, with that scenario input as the reason. skills: the skills of the collection, for the stats that act on every mark or warcry."""
     from pob2opt.combat import curses, marks, self_curses, warcries
     (cm, cp), (km, kp), (wm, wp) = curses.support_claims(), marks.support_claims(), warcries.support_claims()
-    every_mark, some_marks = marks.claims(skills)
-    return ({**curses.claims(), **every_mark, **self_curses.claims(), **warcries.claims()},
-            {**curses.partial_claims(), **some_marks, **self_curses.partial_claims(), **warcries.partial_claims()}, {**cm, **km, **wm},
+    (every_mark, some_marks), (every_cry, some_cries) = marks.claims(skills), warcries.claims(skills)
+    return ({**curses.claims(), **every_mark, **self_curses.claims(), **every_cry},
+            {**curses.partial_claims(), **some_marks, **self_curses.partial_claims(), **some_cries}, {**cm, **km, **wm},
             {**cp, **kp, **self_curses.support_claims()[1], **wp}, self_curses.scenario_claims())
 
 
@@ -766,6 +766,9 @@ def analyse(data, lex_version=2):
     stun_modeled, stun_declared, stun_partial = stun_claims()
     claims_wrath = wrath_claims()
     claims_trigger = trigger_claims()
+    from pob2opt.combat import empower_claims, triggered_claims
+    edone = data.get("empowering") or {"skills": {}}  # the opt-in empowering skill model (score_empowered)
+    tdone = data.get("triggered") or {"skills": {}, "supports": {}, "mods": {}}  # the opt-in triggered skill model (score_triggered)
     claims_gem, claims_gem_support, claims_grant = gem_claims()
     from pob2opt.combat import dot_taken  # #392, opt-in (`ClientScorer.score_dot_taken`): damage over time taken by the player
     claims_dot_taken, claims_dot_taken_skill = dot_taken.claims(), dot_taken.skill_claims()
@@ -795,6 +798,9 @@ def analyse(data, lex_version=2):
                 memo[stat] = ("modeled", claims_elemental[stat], "")
             elif stat in claims_trigger:
                 memo[stat] = ("modeled", claims_trigger[stat], "")
+            elif stat in tdone["mods"]:
+                got, why = tdone["mods"][stat]
+                memo[stat] = (got, triggered_claims.READER if got != "missing" else "", why)
             elif stat in claims_gem:
                 memo[stat] = claims_gem[stat]
             elif stat in claims_resource:
@@ -858,11 +864,13 @@ def analyse(data, lex_version=2):
                       "reader": reader, "reason": reason, "family": _derived_unit_family(stat, words, status, reason)})
 
     # skills
+    from pob2opt.combat import triggers, warcries
     trig = data.get("triggers") or {"skills": [], "supports": [], "stats": []}
     # Only a stat `score_trigger` consumes as a number for every build counts as modeled (as for the other opt-in models). A stat whose
     # number is not settled for every build (a declared kill rate, the Freeze rate, Energy Capacitor outside Invocations) is partial with
     # its reason, and so are the numbers of a gem whose every event is such; the flags that only recognise the rule stay missing.
     trig_numbers, trig_partial = set(trig.get("numbers", ())), dict(trig.get("partial", {}))
+    not_settled = lambda why: "modeled_declared" if why in triggers.DECLARED_REASONS else "partial"  # noqa: E731
     trig_flags, trig_partial_gems = set(trig.get("flags", ())), dict(trig.get("partial_gems", {}))
     for s in data["skills"]:
         fam, kind = skill_family(s["types"], s["stats"])
@@ -870,20 +878,28 @@ def analyse(data, lex_version=2):
             kind = "trigger"  # a meta gem the energy trigger model plans (combat.triggers): its stats are read there or not
         elif s["id"] in dep["children"]:
             kind = "hit"  # the opt-in deployables model scores the skill a totem or a trap uses
+        elif kind != "hit" and s["id"] in tdone["skills"]:
+            kind = "triggered"  # scored by the opt-in triggered skill model
         per, first = [], len(units)
         cw_modeled, cw_partial = curse_warcry_skill_claims(s["types"], s["stats"])
         for stat in s["stats"]:
             if kind == "trigger":
                 if stat in trig_partial:
-                    st, rd, why = "partial", TRIGGER_READER, trig_partial[stat]
+                    st, rd, why = not_settled(trig_partial[stat]), TRIGGER_READER, trig_partial[stat]
                 elif stat in trig_numbers and s["id"] in trig_partial_gems:
-                    st, rd, why = "partial", TRIGGER_READER, trig_partial_gems[s["id"]]
+                    st, rd, why = not_settled(trig_partial_gems[s["id"]]), TRIGGER_READER, trig_partial_gems[s["id"]]
                 elif stat in trig_numbers:
                     st, rd, why = "modeled", TRIGGER_READER, ""
                 elif stat in trig_flags:
                     st, rd, why = "missing", "", "rule flag: the energy trigger model recognises the rule by it and consumes no number"
                 else:
                     st, rd, why = "missing", "", "not read by the energy trigger model"
+                ufam = fam
+            elif kind == "triggered":
+                st, rd, why = triggered_claims.skill_stat(tdone["skills"][s["id"]], stat, claims_skill, claims_delivery_skill)
+                ufam = fam
+            elif stat in edone["skills"].get(s["id"], {}):
+                st, rd, why = edone["skills"][s["id"]][stat][0], empower_claims.READER, edone["skills"][s["id"]][stat][1]
                 ufam = fam
             elif s["id"] in dep["deployers"] and stat in dep["stats"]:
                 st, rd, why = dep["stats"][stat]
@@ -912,8 +928,8 @@ def analyse(data, lex_version=2):
                 st, rd, why = "modeled", cw_modeled[stat], ""
                 ufam = fam
             elif kind == "effect" and stat in cw_partial:
-                st, (rd, why) = "partial", cw_partial[stat]
-                ufam = fam
+                rd, why = cw_partial[stat]
+                st, ufam = "modeled_declared" if why in warcries.DECLARED_REASONS else "partial", fam
             elif stat in claims_aura_skill.get(s["id"], {}):
                 st, rd, why = claims_aura_skill[s["id"]][stat]
                 ufam = fam
@@ -951,9 +967,9 @@ def analyse(data, lex_version=2):
         if s["id"] in dep["deployers"]:
             status = "modeled" if per and all(p == "modeled" for p in per) else ("partial" if "modeled" in per else "missing")
             reason = "" if status == "modeled" else "stats that only recognise the skill, and movement and defence stats, are not consumed as numbers"
-        elif kind in ("hit", "trigger"):
+        elif kind in ("hit", "trigger", "triggered"):
             status = "modeled" if per and all(p == "modeled" for p in per) else (
-                "partial" if ("modeled" in per or "partial" in per) else "missing")
+                "partial" if {"modeled", "partial", "modeled_declared"} & set(per) else "missing")
             reason = "" if status == "modeled" else next((u["reason"] for u in units[first:] if u["status"] != "modeled"),
                                                          "no damage stat the engine reads")
             if not per:
@@ -964,6 +980,8 @@ def analyse(data, lex_version=2):
             status, reason = "partial", f"{fam}: some stats are read by the opt-in curse and warcry models"
         elif s["id"] in claims_aura_skill and ("modeled" in per or "partial" in per):
             status, reason = "partial", f"{fam}: some stats are read by the opt-in aura effects"
+        elif s["id"] in edone["skills"] and {"modeled", "modeled_declared"} & set(per):
+            status, reason = "partial", f"{fam}: some stats are read by the opt-in empowering skill model"
         elif s["id"] in claims_banner_skill and "modeled" in per:
             status, reason = "partial", f"{fam}: some stats are read by the opt-in banner model"
         elif s["id"] in claims_wrath and "modeled" in per:
@@ -988,7 +1006,10 @@ def analyse(data, lex_version=2):
             if claimed:
                 # consumed as a number by the opt-in trigger model (score_trigger), as the other opt-in models are; partial with its
                 # reason when the number is not settled for every build
-                st = "partial" if trig_why else "modeled"
+                st = not_settled(trig_why) if trig_why else "modeled"
+            trigd = tdone["supports"].get(s["id"], {}).get(stat) if st in ("missing", "ignored") else None
+            if trigd and (trigd[0] != "missing" or st == "missing"):  # the trigger stat of a support, read by the opt-in triggered skill model
+                st, claimed, trig_why = trigd[0], True, trigd[1]
             converted = (s["id"] in data.get("conversion_supports", ()) and stat in claims_conversion and st == "missing"
                          and (s["id"], stat) not in claims_debuff_support)
             if converted:  # #376: a support only these stats kept out of the support catalog
@@ -1037,7 +1058,7 @@ def analyse(data, lex_version=2):
                       else claims_delivery_support[stat][0] if delivered
                       else claims_resource.get(stat) or claims_resource_partial[stat][0] if paid
                       else claims_conversion[stat][1] if converted
-                      else TRIGGER_READER if claimed else "support catalog v4")
+                      else triggered_claims.READER if trigd else TRIGGER_READER if claimed else "support catalog v4")
             units.append({"category": "supports", "entity": s["id"], "group": "support", "stat": stat, "status": st,
                           "reader": reader if converted or st in dot_rules.RANK else "",
                           "reason": dot[2] if dot else (trig_why if converted else "") if st == "modeled" else by_minions[2] if by_minions else levels[2] if levels else (f"{st}: counted apart, not applied" if st in SUPPORT_BUCKETS
@@ -1252,8 +1273,9 @@ def live_pins(install, tools):
 def collect(install, tools):
     """Read the client with the engine's captures and reduce everything `analyse` needs. Returns a JSON-able dict."""
     from pob2opt.catalog import client_stats, gear, hit_supports as hs, keystones, passives
+    from pob2opt.catalog import empowering, triggered_effects
     from pob2opt.catalog.passive_tree import UNUSED_PREFIX
-    from pob2opt.combat import dot_rules, triggers
+    from pob2opt.combat import dot_rules, empower_claims, triggered_claims, triggers
     from pob2opt.chayula.client import read_files, read_tables
     import supports_ceiling as sc
 
@@ -1384,6 +1406,8 @@ def collect(install, tools):
     return {"schema": SCHEMA, "pins": pins, "excluded_mod_domains": {str(k): v for k, v in sorted(excluded.items())},
             "triggers": triggers.modeled(got["triggers"]), "conversion_supports": conversion_supports, "stats": text_stats, "skills": skills, "supports": supports, "mods": mods,
             "nodes": nodes, "keystones": ks, "deployables": deployed, "auras": aura_collect(install, tools),
+            "triggered": triggered_claims.modeled(triggered_effects.capture(install, tools)),
+            "empowering": empower_claims.modeled(empowering.capture(install, tools)),
             "dot_rules": dot_rules.collect(inputs),
             "debuffs": debuff_collect(install, tools)}
 

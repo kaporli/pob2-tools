@@ -93,9 +93,12 @@ class Build:
     action_timing: object = None  # #353 (`score_timing` with an action_timing.Scenario): a `combat.action_timing.Rules`
     spirit_inputs: tuple = ()  # #351: declared counts the build does not hold, ((name, n), ...) with name in `combat.spirit.DECLARED` (tribute, idols, unique_jewels)
     reservations: tuple = ()  # #351, opt-in: `combat.spirit.Reserve` values (persistent skills that reserve Spirit); needs the spirit snapshot
+    triggered_us: int | None = None  # #329, opt-in (`score_triggered`): the time between two uses of a Triggered skill
+    base_damage: tuple = ()  # #329, opt-in (`score_triggered`): `HitRequest.base_damage` of a triggered attack without a weapon
+    always_hit: bool = False  # #329, opt-in (`score_triggered`): `HitRequest.always_hit`
+    extra_gain: tuple = ()  # #329, #368, opt-in (`score_empowered`, `score_warcry`): `HitRequest.extra_gain`, the only place it is applied
     hands: tuple = ()  # opt-in dual wield: the weapon slots a strike alternates between, e.g. ("Weapon 1", "Weapon 2"); see `_score_hands`
     sustain: object = None  # #354: the `combat.sustain.Context` `score_uptime` sets for its averaged survival; None reads `conditions`
-    extra_gain: tuple = ()  # #368 (`score_warcry`): ((conversion row name, percent), ...) gain-as rows of the hit, as a buff's gain joins it
     cost_pct: object = 100  # #378 (`score_debuffs`): cost multiplier (percent) of supports another model reads; 100 changes nothing
 
 
@@ -621,7 +624,7 @@ class ClientScorer:
         from . import banner_score
         return banner_score.score_banner(self, build, enemy, banner, scenario)
 
-    curse_warcry = None  # #368 (opt-in): the catalog.curse_warcry/3 snapshot, set by `from_client` for a "curse_warcry" hash
+    curse_warcry = None  # #368 (opt-in): the catalog.curse_warcry/4 snapshot, set by `from_client` for a "curse_warcry" hash
 
     def score_curses(self, build: Build, enemy: EnemyProfile, scenario=None):
         """The score of `build` with the duration, activation delay, casting time and uptime of its curses and their enemy effects (#368, opt-in;
@@ -1878,6 +1881,7 @@ class ClientScorer:
                              enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
                              distance=build.distance, hand=hand, buffs=buffs, extra_increased=build.extra_increased, extra_more=build.extra_more,
                              speed_pct=build.speed_pct, extra_rows=build.extra_rows,
+                             triggered_us=build.triggered_us, base_damage=build.base_damage, always_hit=build.always_hit, extra_gain=build.extra_gain,
                              recovery_pct=build.recovery_pct, stored_add=build.stored_add, action_timing=build.action_timing, cost_pct=build.cost_pct,
                              level_final=build.level_final,
                              neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
@@ -1927,10 +1931,6 @@ class ClientScorer:
                 aura = aura_effects.resolve(self.auras, self.buffs, applied_buffs, tuple(LEECH_VOCAB), self._buff_uptimes(build))
             except ValueError as exc:
                 return self._finish(self._refused(["auras: " + str(exc)]))
-        if build.extra_gain:  # #368, opt-in: the warcry's gain-as of its empowered uses joins the hit as a buff's gain does
-            from ..combat import buffs as buffs_module
-            applied_buffs = (buffs_module.Applied(gain=tuple(build.extra_gain)) if applied_buffs is None
-                             else replace(applied_buffs, gain=tuple(applied_buffs.gain) + tuple(build.extra_gain)))
         request = self._request(build, enemy, counts, hand, applied_buffs, conditions)
         try:
             res = self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [request], WINDOW_US)

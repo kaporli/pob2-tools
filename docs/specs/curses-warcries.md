@@ -7,9 +7,9 @@ Coverage family "curses, marks and warcries". Four methods of `ClientScorer`, al
 * `score_mark(build, enemy, combat.marks.Scenario)`: hash `curse_warcry`, and `elemental` for the marks that activate on Freeze or Electrocute; rule suffix `+mark`.
 * `score_cursed(build, enemy, combat.self_curses.Scenario)`: curses on the player. Hash `curse_warcry`; rule suffix `+cursed`.
 
-Code: `catalog/curse_warcry.py` (snapshot `catalog.curse_warcry/3`), `combat/curses.py`, `combat/warcries.py`, `combat/marks.py`, `combat/self_curses.py`,
+Code: `catalog/curse_warcry.py` (snapshot `catalog.curse_warcry/4`), `combat/curses.py`, `combat/warcries.py`, `combat/marks.py`, `combat/self_curses.py`,
 `evaluation/curse_warcry_score.py`, `evaluation/mark_score.py`, `evaluation/self_curse_score.py`. Check: `scripts/check_curse_warcry.py`. Evidence:
-`docs/evidence/curses-warcries/`. Tests: `tests/unit/test_curse_warcry.py`, `tests/unit/test_marks_player_curses.py`.
+`docs/evidence/curses-warcries/`. Whole empowered uses, shared with `empowering.md`: `combat/empowered_uses.py`. Tests: `tests/unit/test_curse_warcry.py`, `tests/unit/test_marks_player_curses.py`, `tests/unit/test_empowered_uses.py`.
 
 ## Client data
 
@@ -21,6 +21,11 @@ Code: `catalog/curse_warcry.py` (snapshot `catalog.curse_warcry/3`), `combat/cur
 | Less slow on Magic, Rare and Unique (15, 30, 50 percent) and the floor of 25 percent of base speed | KeywordPopups `Slow` (parsed) |
 | Power per rarity: normal 1, magic 2, rare 5, unique 20 | KeywordPopups `Power` (parsed) |
 | A warcry empowers Melee skills; the kind (Attack or Slam) | KeywordPopups `Warcry`; the skill's own text of `warcry_empowers_per_X_monster_power` |
+| A warcry whose own text empowers "subsequent Attacks" empowers any Attack: Whispers of the Damned, Ferocious Roar | ActiveSkills `Description`. Executable: 0x1dba020 asks for Melee, 0x1dba0a0 does not |
+| Gem quality of a warcry | GrantedEffectQualityStats, thousandths of the value per percent, cut |
+| Seismic Cry: one more aftershock, `seismic_cry_slam_skill_aftershock_damage_+%_final`; an aftershock deals the damage of the impact unless its skill says otherwise | the stats' texts; KeywordPopups `Aftershock`; `active_skill_aftershock_damage_+%_final` of the slam |
+| `base_skill_effect_duration` is no limit on the empowered uses | it is the time enemies stay destabilised (`infernal_cry.csd`) or linked (`whispers_of_the_damned.csd`); Seismic Cry has no such stat. Read by nothing, claimed by nothing |
+| Empowered attacks: `empowered_attack_damage_+%` joins the increased damage of all types | 0x26b0100, only when the hit is an Empowered Attack |
 | Skills no warcry empowers | stat `cannot_be_empowered_by_warcries` (implicit stat of the stat set) |
 | Intimidate (10 percent increased damage taken, 10 reduced dealt), Critical Weakness, one curse per target | KeywordPopups (parsed) |
 | When a mark activates and what it gives | texts and stats of the mark skills; `BuffDefinitions` of the marks |
@@ -59,9 +64,14 @@ Static analysis, build 27491293, RVAs of function starts, stats by Stats row + 1
 3. A curse effect is scaled and rounded to a whole number, half away from 0, as the client does. The rarity of the enemy is part of that scale, as in `combat.buffs`.
    A slow is lessened by rarity once more (Slow text) and stops at the floor.
 4. Damage is the time average over the curse states. Survival runs once, with the enemy's hit rate and damage at their time average.
-5. The warcry is used again once it is off cooldown and its empowered attacks are spent. Cycle = max(cooldown, use time + empowered uses / rate).
+5. The warcry is used again once it is off cooldown and its empowered attacks are spent. Cycle = max(cooldown, use time + empowered uses / rate), averaged over
+   the whole numbers of uses. When this scores below never using the warcry, it is not used: `dps` is the better of the two, `used` says which,
+   `rotation_dps` is the score with the warcry. `Scenario.forced` scores the rotation in any case.
 6. The warcry counts the declared enemies (`combat.geometry.Layout`) within its radius of the player.
-7. The chance of 3 more empowered attacks is its expected value; a chance p not to count one divides the count by 1 - p.
+7. The chance of 3 more empowered attacks is two cases. A chance not to count one is rolled per attack, so the uses until the count is spent are a negative
+   binomial. **The uses never outlast the window**: one use of the warcry empowers at most the whole uses that fit in `EnemyProfile.window_s` after it. This is what
+   bounds a chance of 100%, where the count is never spent. The client states no time limit for the empowered attacks of a warcry (Empowered popup, dump searches
+   `exert`, `empower`; no warcry has `base_osm_duration`, the time other empowering skills state).
 8. The strongest curse under the limit is still the one `combat.buffs` picks by per-type resistance. Declare `Build.curses` to pick another, such as Elemental Weakness.
 
 9. Curse on hit: every landing hit applies the curse with its chance, at the level its stat states, with the curse's own delay and duration and no cast. Uptime is the
@@ -101,7 +111,12 @@ declared, no declared Power Charge use, a state or skill kind outside the model)
 ## Coverage claims
 
 * `modeled`: a stat that changes the score of any main skill beside a curse or a mark. `scripts/check_curse_warcry.py` has a row for each.
-* Warcries: `score_warcry` scores only a main skill the warcry empowers (a Melee Attack or Slam), so every warcry stat it reads is `partial`.
+* Infernal Cry, Whispers of the Damned, Seismic Cry: their own Power, cap, gain and aftershock stats are `modeled_declared`. Every kind of skill they empower is
+  scored; the enemies in range, their rarity and (Seismic) that one is Heavy Stunned are declared. Their radius is `partial`: it is read for the enemies counted, not for what the warcry itself does to them.
+* The other warcries: `partial`. What Intimidating Cry (its shockwave), Arctic Howl (its added cold) and Ferocious Roar (its broken Armour) give the attacks they
+  empower is not scored; Ancestral Cry and Fortifying Cry are refused.
+* The modifiers of every warcry (Power, count, chance, speed, cooldown, area): `partial`, "scored for n of m warcries", counted from the collection. They become
+  `modeled` by themselves when every warcry is scored, except the chance to keep the count, which other empowering skills use too.
 * The stats that act on every mark are `partial`, "scored for n of m marks", counted from the collection: a mark counts as scored when the model claims its own stats.
   Skills whose name the client marks as unused are left out (the Witch Hunter mark). They become `modeled` by themselves when every mark is scored.
 * The stats that change a curse on the player are `modeled` with the scenario input they need as the reason: which curses the enemy or the map keeps on the player.
@@ -114,7 +129,7 @@ declared, no declared Power Charge use, a state or skill kind outside the model)
 * Curses: Curse of Repulsion's detonation, Hexblast's use of a curse, the slower expiry under Temporal Chains, spreading, Dark Whispers, Pacify, curse effect in the last half of
   the duration. A build with `coil_of_undoing_curse_magnitude_+%_final` is refused: the resistance part of a curse is scaled in `combat.buffs`, whose lexicon is pinned.
 * Curses on block and `you_are_cursed_with_despair`: the client states no level.
-* Warcry buffs and debuffs other than the empowered gain-as: Intimidate, Lunar Blessing, guard, rage, Arctic Howl's added cold, explosions, aftershocks, recovery.
+* Warcry buffs and debuffs other than the empowered gain-as: Intimidate, Lunar Blessing, guard, rage, Arctic Howl's added cold, explosions, the hit of the warcry itself, recovery.
 * Ancestral Cry and Fortifying Cry (no `warcry_empowers_per_X_monster_power`: refused), the empowered uses from endurance charges and ice crystals.
 * Warcry and mark supports: the snapshot has none; their stats count only when declared in `Scenario.stats`.
 * Hex Master: refused by the keystone rules (`docs/specs/keystones.md`), as before.

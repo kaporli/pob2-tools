@@ -1,6 +1,6 @@
 # Curses and warcries (#368)
 
-Spec: `docs/specs/curses-warcries.md`. Steam build 27491293. `catalog.curse_warcry/3` hash: see `snapshot` in `real-score.json`.
+Spec: `docs/specs/curses-warcries.md`. Steam build 27491293. `catalog.curse_warcry/4` hash: see `snapshot` in `real-score.json`.
 
 | File | What |
 |---|---|
@@ -50,7 +50,7 @@ Same cached collection for both, with the unused skills marked from the client d
 
 * The units of 7 warcry skills (115) moved here from "triggers and meta skills": they carry `EmpowersOtherSkill` but are used by hand. That lowers this family's
   share from 13/559 to 13/674 before any claim, and raises the triggers family's share with nothing newly modeled there.
-* A stat is `modeled` when `score_curses` applies it for any main skill. Warcry stats are all `partial`: the main skill must be a Melee Attack or Slam.
+* A stat is `modeled` when `score_curses` applies it for any main skill. Warcry stats: see "Coverage claims" in the spec (#329 changed them).
 * `score_curses` needs two snapshots, `curse_warcry` and `buffs`. `curse_effect_+%` and the curse limit already act in `score()` with `buffs` alone.
 * `empowered_attack_damage_+%` is read for the empowered uses and stays `modeled_declared` in the map.
 

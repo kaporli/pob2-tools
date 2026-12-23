@@ -28,6 +28,7 @@ class TimedRequest:
     charges: object = None  # #298, opt-in: a combat.charges.ChargeMethod; needed by (and only valid for) a ConsumesCharges skill
     cost_pct: object = 100  # support catalog v4: the supports' cost multipliers as a percent (int or Fraction, above 0); 100 changes nothing
     stored_add: int = 0  # #353, opt-in: cooldown uses added to a skill that has a cooldown (`combat.skill_timing_mods`)
+    triggered_us: int | None = None  # #329, opt-in: the time between two uses of a Triggered skill (`combat.triggered`)
     action_timing: object = None  # #353, opt-in: a combat.action_timing.Rules (the client's cooldown, stored uses and cost functions)
 
 
@@ -164,6 +165,8 @@ class TimedReplay:
                 raise ValueError("manual timing and cost overrides are excluded")
         if type(a.stored_uses) is not int or a.stored_uses != 1:
             raise ValueError("manual stored uses are excluded")
+        if request.triggered_us is not None:
+            return self._bind_triggered(request)
         key = a.skill, request.level
         cost = self._costs.get(key, "missing skill level")
         if isinstance(cost, str):
@@ -220,6 +223,19 @@ class TimedReplay:
         return bound, TimedBinding(a.skill, request.level, cost.level_row, amount,
                                    rate, duration, cooldown, uses,
                                    None if use is None else use.as_dict(), 1 if use is None else use.strikes)
+
+    def _bind_triggered(self, request):
+        """A Triggered skill (client type) at the rate of its trigger: one use every `triggered_us`, which already holds the cooldown.
+        Nothing is cast (client text: a Triggered Skill occurs without an attack or cast time) and no cost is taken (model choice)."""
+        a = request.action
+        if not _isint(request.triggered_us, 1):
+            raise ValueError("triggered_us must be a positive whole number of microseconds")
+        if "Triggered" not in self._profiles[a.skill][1]:
+            raise ValueError("a trigger period needs a skill of the client type Triggered")
+        if request.charges is not None or a.secondary:
+            raise ValueError("a triggered skill with a charge method or secondary hits is not modelled")
+        return (replace(a, duration_us=request.triggered_us),
+                TimedBinding(a.skill, request.level, self._timing[a.skill, request.level]["level_row"], 0, None, request.triggered_us, 0, 1))
 
     def run(self, actor, targets, requests, limit_us, *, max_events=DEFAULT_MAX_EVENTS):
         if not _isint(max_events, 1):
