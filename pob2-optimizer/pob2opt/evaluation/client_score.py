@@ -577,7 +577,7 @@ class ClientScorer:
     unique_jewels = None  # #380 (opt-in): the catalog.unique_jewels/1 index, set by `from_client` for a "unique_jewels" hash
     jewel_refusal, jewel_report = "", None  # #380: set on the copy that scores a build whose jewels are folded into the passives
     skill_geometry = None  # #361 (opt-in): the catalog.skill_geometry/4 snapshot, set with it (hash "skill_geometry")
-    movement = None  # #370 (opt-in): the catalog.movement/1 snapshot, set by `from_client` for a "movement" hash
+    movement = None  # #370 (opt-in): the catalog.movement/2 snapshot, set by `from_client` for a "movement" hash
 
     minion_model = None  # #330 (opt-in): the catalog.minion_model/2 snapshot, set by `from_client` for a "minion_model" hash
 

@@ -171,7 +171,7 @@ def attack_use(scorer, build, enemy, sc):
     speed, basis, local = 100, "cannot be modified", None
     if not attack["fixed_speed"]:
         speed = 100 + more
-        other = replace(build, skill=effect, skill_level=level, supports=(), part=1, charges=None, hands=())
+        other = replace(build, skill=effect, skill_level=level, supports=(), part=1, charges=None, hands=(), level_final=False)
         try:
             local, percent = scorer.replay.attack_speed(scorer._request(other, enemy, dict(build.counts)))
             speed, basis = Fraction(speed * percent, 100), "modifiers"

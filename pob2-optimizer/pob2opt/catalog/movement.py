@@ -124,7 +124,7 @@ VOCAB = {
     "slow_potency_+%_while_totem_active": ("slow_potency", "while you have a Totem", r"Slowing Potency .* while you have a Totem$"),
     "slows_have_no_potency_on_you": ("slow_immune", "", r"unaffected by Slows$"),
     "slows_have_no_potency_on_you_while_sprinting": ("slow_immune", "while Sprinting", r"unaffected by Slows while Sprinting$"),
-    "action_speed_cannot_be_reduced_below_base": ("action_floor", "", r"^Cannot be Slowed$"),
+    "action_speed_cannot_be_reduced_below_base": ("action_floor", "", r"^Action Speed .* below base value$"),
 }
 
 

@@ -41,8 +41,8 @@ Presence popup's 4 metres.
 
 ## Client rules
 
-Executable, Steam build 27491293, static analysis. `scripts/exe_movement_scan.py` checks that each function loads the stats named here
-(`docs/evidence/MOVEMENT/exe-scan.json`).
+Executable, Steam build 27491293, static analysis. `scripts/exe_movement_scan.py` checks that each function loads the stats named here;
+its output stays outside the repository.
 
 | Rule | RVA |
 |---|---|
@@ -101,8 +101,8 @@ cannot be modified, Rampage the weapon's time plus 500 ms at 30% less attack spe
   cannot Sprint".
 * `roll`: one roll after another. The last one is cut when the leg ends, but lasts at least until its lock ends; the rest of the leg is
   walked when that is faster.
-* `blink` (effect id, level): used when ready if faster than walking the distance it covers, walking in between. Cooldown recovery and
-  added uses as in [skill-timing.md](skill-timing.md).
+* `blink` (effect id, level): used when ready if faster than walking the distance it covers, walking in between. Cooldown and stored
+  uses by the client rules of [action-rules.md](action-rules.md), with the skill's own stats when the action stats snapshot is loaded.
 * `charge` (effect id, level): one attack time to start, then the leg at the charge's speed; at least its minimum channel time together.
   `charge_hits` uses of the skill land on the target, scored for this build without supports: the first on arrival, each further one
   after another attack time. The start takes the attack speed of the build and the weapon's local attack speed. With `charge_delivery`, a `combat.delivery.Scenario`, the hits of one use on its primary target count instead
@@ -160,14 +160,15 @@ cannot be modified, Rampage the weapon's time plus 500 ms at 30% less attack spe
 
 ## Not modeled
 
-* Charge hits on the real client: the hit model refuses Shield Charge, Stampede and Rampage (#391), so a scenario with `charge_hits` or
-  `charge_delivery` is refused for them. Their travel is scored.
+* Hits of a charge or a leap on the real client: the hit model refuses all eight skills (`docs/evidence/OPEN-SKILLS/census.json`), so a
+  scenario with `charge_hits` or `charge_delivery` is refused for them. Their travel is scored.
 * Wyvern Devour, Righteous Descent, Disengage, Escape Shot, Wave of Frost, Rake, Rending Dash and other dashes: their time or distance has
   rules of its own that were not traced.
 * Dodge rolls of the bear, wolf, demon and wyvern forms and of mounts: they have their own animations. Movement speed of mounts.
-* Movement speed per 5 Rage, per chest and while poisoned; sprint speed per persistent minion; roll distance while Surrounded; the green
+* Movement speed of Tailwind; movement speed per 5 Rage, per chest and while poisoned; sprint speed per persistent minion; roll distance while Surrounded; the green
   support gem penalty; penalties while a shield is raised or a weapon is readied (0x26424a0 reads them); Agility.
-* Slows from the enemy profile: they are declared, not derived. The Chill of PR #400 is not fed in.
+* Slows from the enemy profile: they are declared, not derived. `score_elemental` applies an enemy Chill to the damage in its own
+  score; it is not added here, so no Chill counts twice.
 * `support_tangmazu_sprint_speed_+%`: no reference in the executable.
 * Two travel skills in one route, where the shared cooldown would matter.
 * Socketed stats whose scaled value is a fraction, as in the hit model.

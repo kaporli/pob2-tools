@@ -6,7 +6,8 @@ stats the rule names.
 A stat is loaded as a 32-bit immediate, its `Stats` data row + 1 (docs/specs/client-executable.md). For each function (start RVA and
 length, with the parts its exception table lists after it, Steam build 27491293) the scan looks for the index of each stat inside it as the immediate of a register move (opcodes
 0xB8 to 0xBF) and reports the RVA of the first one. Read only: the file is opened for reading, nothing is run or written but the
-optional JSON: --json the functions with the number of stats found, --full the RVA of each load, for a folder outside the repository. The virtual functions of the travel actions are read from their vtables. Exit code 1 when a stat or a slot is not
+optional JSON: --json the functions with the number of stats found, --full the RVA of each load. Both go to a folder outside the
+repository. The virtual functions of the travel actions are read from their vtables. Exit code 1 when a stat or a slot is not
 found, as after a client update.
 """
 import argparse
