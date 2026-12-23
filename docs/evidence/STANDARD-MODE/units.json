@@ -330,5 +330,269 @@
   "gain_guard_equal_to_%_of_damage_blocked_on_block",
   "recover_energy_shield_equal_to_%_of_armour_rating_over_4_seconds_on_block",
   "regenerate_%_armour_as_life_over_1_second_on_block"
- ]
+ ],
+ "gap": {
+  "AbyssalLivingBomb": {
+   "1": [
+    "it hits only once the enemy took enough damage"
+   ]
+  },
+  "AbyssalPactPlayer": {
+   "1": [
+    "it needs a Minion"
+   ]
+  },
+  "BallLightningPlayer": {
+   "1": [
+    "it hits again after an interval while it lasts"
+   ]
+  },
+  "BladeVortexPlayer": {
+   "1": [
+    "it needs Impales on enemies"
+   ],
+   "2": [
+    "it needs Impales on enemies",
+    "the client tables do not say when stat set 2 hits"
+   ],
+   "3": [
+    "it needs Impales on enemies",
+    "the client tables do not say when stat set 3 hits"
+   ]
+  },
+  "BunkerbusterPlayer": {
+   "1": [
+    "it needs a reviving Minion"
+   ]
+  },
+  "CorpseCloudPlayer": {
+   "2": [
+    "it needs a corpse",
+    "the client tables do not say when stat set 2 hits"
+   ]
+  },
+  "DetonateDeadPlayer": {
+   "1": [
+    "it needs a corpse"
+   ]
+  },
+  "ElementalSunderingPlayer": {
+   "2": [
+    "the client tables do not say when stat set 2 hits"
+   ],
+   "3": [
+    "the client tables do not say when stat set 3 hits"
+   ],
+   "4": [
+    "the client tables do not say when stat set 4 hits"
+   ]
+  },
+  "FangsOfAgnarDividePlayer": {
+   "1": [
+    "its use time is the length of an animation"
+   ],
+   "2": [
+    "its use time is the length of an animation",
+    "the client tables do not say when stat set 2 hits"
+   ],
+   "3": [
+    "its use time is the length of an animation",
+    "the client tables do not say when stat set 3 hits"
+   ]
+  },
+  "FrostWallPlayer": {
+   "1": [
+    "its crystals explode only when they are damaged or pushed"
+   ]
+  },
+  "FrozenLocusPlayer": {
+   "2": [
+    "its crystals explode only when they are damaged or pushed",
+    "the client tables do not say when stat set 2 hits"
+   ]
+  },
+  "FungalTerrainPlayer": {
+   "2": [
+    "the client tables do not say when stat set 2 hits"
+   ]
+  },
+  "GalvanicFieldBuffPlayer": {
+   "2": [
+    "the client tables do not say when stat set 2 hits"
+   ]
+  },
+  "HammerOfNgamahu": {
+   "1": [
+    "it can be used only in a state that is not declared (Glory, Combo or charges)",
+    "it needs Glory for each use"
+   ],
+   "2": [
+    "it can be used only in a state that is not declared (Glory, Combo or charges)",
+    "it needs Glory for each use",
+    "the client tables do not say when stat set 2 hits"
+   ],
+   "3": [
+    "it can be used only in a state that is not declared (Glory, Combo or charges)",
+    "it needs Glory for each use",
+    "the client tables do not say when stat set 3 hits"
+   ]
+  },
+  "HammerOfTheGodsPlayer": {
+   "1": [
+    "it can be used only in a state that is not declared (Glory, Combo or charges)",
+    "it needs Glory for each use"
+   ]
+  },
+  "HexblastPlayer": {
+   "1": [
+    "it hits only a cursed enemy"
+   ]
+  },
+  "KnifeInTheDarkPlayer": {
+   "1": [
+    "it needs a Shade"
+   ],
+   "2": [
+    "it needs a Shade",
+    "the client tables do not say when stat set 2 hits"
+   ]
+  },
+  "LightningWarpPlayer": {
+   "1": [
+    "it hits only an enemy that can be culled"
+   ]
+  },
+  "LivingBombPlayer": {
+   "1": [
+    "it hits only once the enemy took enough damage"
+   ]
+  },
+  "MagneticSalvoPlayer": {
+   "1": [
+    "it needs arrows or bolts of other skills"
+   ],
+   "2": [
+    "it needs arrows or bolts of other skills",
+    "the client tables do not say when stat set 2 hits"
+   ]
+  },
+  "OrbOfStormsPlayer": {
+   "1": [
+    "it hits again after an interval while it lasts"
+   ]
+  },
+  "ParryDaggerPlayer": {
+   "1": [
+    "it hits only in answer to an enemy's hit"
+   ]
+  },
+  "ParryQuarterstaffPlayer": {
+   "1": [
+    "it hits only in answer to an enemy's hit"
+   ]
+  },
+  "ParrySwordPlayer": {
+   "1": [
+    "it hits only in answer to an enemy's hit"
+   ]
+  },
+  "ParrySwordTwoHandPlayer": {
+   "1": [
+    "it hits only in answer to an enemy's hit"
+   ]
+  },
+  "PestilentVolleyPlayer": {
+   "1": [
+    "a hit of the projectile as it lands, none was found; the use counts its explosion alone"
+   ],
+   "2": [
+    "a hit of the projectile as it lands, none was found; the use counts its explosion alone"
+   ],
+   "4": [
+    "the client tables do not say when stat set 4 hits"
+   ]
+  },
+  "PowerSiphonPlayer": {
+   "1": [
+    "it hits only an enemy that can be culled"
+   ]
+  },
+  "RainOfSteelPlayer": {
+   "1": [
+    "it can be used only in a state that is not declared (Glory, Combo or charges)",
+    "it needs Glory for each use"
+   ]
+  },
+  "RedirectionPlayer": {
+   "1": [
+    "it hits only in answer to an enemy's hit"
+   ]
+  },
+  "SandblastPlayer": {
+   "2": [
+    "it can be used only in a state that is not declared (Glory, Combo or charges)",
+    "it hits again after an interval while it lasts",
+    "the client tables do not say when stat set 2 hits"
+   ]
+  },
+  "SnapPlayer": {
+   "1": [
+    "it hits only an enemy with an Ailment it consumes"
+   ]
+  },
+  "SpearOfSolarisPlayer": {
+   "1": [
+    "it can be used only in a state that is not declared (Glory, Combo or charges)",
+    "it needs Glory for each use"
+   ],
+   "2": [
+    "it can be used only in a state that is not declared (Glory, Combo or charges)",
+    "the client tables do not say when stat set 2 hits"
+   ],
+   "3": [
+    "it can be used only in a state that is not declared (Glory, Combo or charges)",
+    "the client tables do not say when stat set 3 hits"
+   ]
+  },
+  "SpearfieldPlayer": {
+   "2": [
+    "the client tables do not say when stat set 2 hits"
+   ]
+  },
+  "SpinningThrowPlayer": {
+   "1": [
+    "it hits again after an interval while it lasts"
+   ]
+  },
+  "TempestBellPlayer": {
+   "2": [
+    "it can be used only in a state that is not declared (Glory, Combo or charges)",
+    "the client tables do not say when stat set 2 hits"
+   ],
+   "3": [
+    "it can be used only in a state that is not declared (Glory, Combo or charges)",
+    "the client tables do not say when stat set 3 hits"
+   ]
+  },
+  "ThunderstormPlayer": {
+   "1": [
+    "it hits again after an interval while it lasts"
+   ]
+  },
+  "VileDisruptionPlayer": {
+   "1": [
+    "it hits only an enemy that can be culled"
+   ]
+  },
+  "VolatileDeadPlayer": {
+   "2": [
+    "it needs a corpse",
+    "the client tables do not say when stat set 2 hits"
+   ],
+   "3": [
+    "it needs a corpse",
+    "the client tables do not say when stat set 3 hits"
+   ]
+  }
+ }
 }

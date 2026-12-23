@@ -6,7 +6,8 @@ A stat counts when a score moves with it: the same build is scored with its carr
 with another value in a copy of the snapshot). A score is the dps, the EHP or the time to death, never a report field. The skills that detonate
 after a delay are measured by `check_fused_skills.measure`, with the scorer of the mode; the script fails when a sweep there lowers a score.
 `scripts/standard_units.py` reads the record for the coverage map: only a stat in `stats` or `skills` loses the "second option" ground for partial.
-A stat that was tried and moves nothing is in `no_move`; it stays partial. The record holds client ids only.
+A stat that was tried and moves nothing is in `no_move`; it stays partial. `gap`: the skills of the census that the mode never scores without a
+gap, with what is missing. The record holds client ids only.
 
 Spec: docs/specs/standard-mode.md.
 """
@@ -21,6 +22,7 @@ from pathlib import Path
 import check_fused_skills as fused
 import check_moving_skills as moving
 import check_scorer_options as options
+import check_standard_mode as standard
 import refused_skills as census
 from pob2opt.combat import buffs, incoming, marks, uptime
 from pob2opt.domain.identity import content_hash
@@ -260,7 +262,9 @@ def main(argv=None):
             still.append(f"{skill}: {stat}")
     print(len(stats), "stats and", sum(map(len, own.values())), "own stats of", len(own), "skills move a score. No move:", *still, sep="\n  ")
     if args.json:
-        out = {"schema": SCHEMA, "mode": modes.MODE, "pins": content_hash(modes.HASHES), "stats": dict(sorted(stats.items())), "skills": {k: sorted(v) for k, v in sorted(own.items())}, "no_move": sorted(still)}
+        rows = json.loads(standard.CENSUS.read_text(encoding="utf-8"))["skills"]
+        gap = {k: {part: g["missing"] for part, g in r["gaps"].items()} for k, r in sorted(standard.states_of(b.sc, rows)[0].items()) if r["is"] == "gap"}
+        out = {"schema": SCHEMA, "mode": modes.MODE, "pins": content_hash(modes.HASHES), "stats": dict(sorted(stats.items())), "skills": {k: sorted(v) for k, v in sorted(own.items())}, "no_move": sorted(still), "gap": gap}
         args.json.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 

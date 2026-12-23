@@ -102,8 +102,8 @@ before the others see it: item properties, socketables, Mage's Legacy).
 ## Coverage map
 
 `units.json` is the output of `python scripts/check_second_options.py --install <PoE2 Steam dir> --tools <client tools> --json docs/evidence/STANDARD-MODE/units.json`
-(20 seconds). It scores, in the standard mode, a build with and without each stat that was partial for a second option: 17 mod and node stats and 129 own stats of
-41 skills move a score, 44 move none. Every unit that goes up was run this way, not a sample. Rule: `docs/specs/standard-mode.md`. On the collection of main b2c2b153:
+(under a minute; a new pin needs it again, a unit test checks that). It scores, in the standard mode, a build with and without each stat that was partial for a second option: 17 mod and node stats and 129 own stats of
+41 skills move a score, 44 move none. It also names the skills that the mode never scores without a gap. Every unit that goes up was run this way, not a sample. Rule: `docs/specs/standard-mode.md`. On the collection of main b2c2b153:
 
 | | Units | |
 |---|---|---|

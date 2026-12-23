@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "pob2-optimizer")]
 import standard_units as su  # noqa: E402
 
+from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import modes  # noqa: E402
 
 OPEN = "only with open_skills on"
@@ -21,7 +22,7 @@ def unit(reason=OPEN, category="skills", entity="Boom", stat="s", status="partia
 
 
 def run(u, stats=(), skills=None, gaps=None, on=ON):
-    out = su.apply([u], {"stats": stats, "skills": skills or {}}, gaps or {}, on)
+    out = su.apply([u], {"stats": stats, "skills": skills or {}, "gap": gaps or {}}, on)
     return u["status"], len(out["up"]), len(out["down"])
 
 
@@ -55,7 +56,7 @@ def test_a_movement_stat_becomes_declared():
 
 
 def test_a_skill_with_a_gap_is_not_covered_and_does_not_move_up():
-    gaps = {"Boom": {"1": {"missing": ["a", "b"]}, "2": {"missing": ["b"]}}}
+    gaps = {"Boom": {"1": ["a", "b"], "2": ["b"]}}
     for status in ("modeled", "modeled_declared"):
         u = unit("", status=status)
         assert run(u, gaps=gaps) == ("partial", 0, 1) and u["reason"].endswith("(a; b)")
@@ -64,11 +65,14 @@ def test_a_skill_with_a_gap_is_not_covered_and_does_not_move_up():
     assert run(unit("", "mods", status="modeled"), gaps=gaps) == ("modeled", 0, 0)  # only a skill has the gap
 
 
-def test_the_records_are_of_the_mode_and_every_ground_names_its_options():
-    units, reference = su.read("units.json"), su.read("reference.json")
-    assert units["mode"] == reference["mode"] == modes.MODE and units["pins"] == reference["pins"]
-    assert len(reference["skills"]["gap"]) == reference["skills"]["is"]["gap"]
+def test_the_record_is_of_the_present_mode():
+    """After a new pin or option, run scripts/check_second_options.py with --json again (under a minute): the map must not rest on an older measurement."""
+    record = su.read()
+    assert record["mode"] == modes.MODE and record["pins"] == content_hash(modes.HASHES)
     census = json.loads((ROOT / "docs/evidence/OPEN-SKILLS/census.json").read_text(encoding="utf-8"))
-    assert set(census["summary"]["refused_only_when_opened"]) <= set(reference["skills"]["gap"])
+    assert set(census["summary"]["refused_only_when_opened"]) <= set(record["gap"]) and not set(record["gap"]) & set(record["skills"])
+
+
+def test_every_ground_names_options_of_the_mode():
     for _, needs, status, _ in su.GROUNDS:
         assert set(needs) <= su.options() and status in ("modeled", "modeled_declared")

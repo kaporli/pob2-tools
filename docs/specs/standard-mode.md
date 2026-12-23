@@ -103,9 +103,9 @@ compare scorers: `refused_skills.py`, `deployables_socketed_survey.py` and `p09_
   recorded that a score of the mode moves with the stat (`docs/evidence/STANDARD-MODE/units.json`). The whole reason must match one of `GROUNDS`. A
   reason that names anything else as well (scored for n of m, a kind of skill, a report field, a missing rule) keeps the unit partial. A stat of the
   movement model becomes `modeled_declared`, because the player's route is declared.
-* Down: the modeled units of a skill that the mode never scores without a gap (`skills.gap` of `reference.json`) are partial, with the gap as the reason.
+* Down: the modeled units of a skill that the mode never scores without a gap (`gap` of the same record) are partial, with the gap as the reason.
 
-Both records name the hash of the pins they were made with. A new pin needs both scripts again.
+The record names the hash of the pins it was made with, and a unit test fails when `modes.HASHES` is newer: run `check_second_options.py` again then.
 
 ## Not done here
 

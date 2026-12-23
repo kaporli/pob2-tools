@@ -66,11 +66,11 @@ def reference(minimal, standard):
     return {"scenarios": len(old), "minimal": count(old), "standard": count(new), "changed": changed}
 
 
-def skills(scorer):
-    """What the mode says of every skill of the census, at the level, stat sets, weapons and charges of its row."""
-    data = json.loads(CENSUS.read_text(encoding="utf-8"))
-    bases, out, kinds, bad = census.plain_bases(scorer.replay), {}, Counter(), []
-    for skill, row in data["skills"].items():
+def states_of(scorer, rows):
+    """({effect id: {"is": the best state of its runs, "gaps": {stat set: gap}}}, the kinds of the refusals), at the level, stat sets, weapons and
+    charges of its census row. "gap": no run is scored without one."""
+    bases, out, kinds = census.plain_bases(scorer.replay), {}, Counter()
+    for skill, row in rows.items():
         states, gaps = set(), {}
         for part, before in row["before"].items():
             charges, pair = census.declared(row, part)
@@ -84,11 +84,16 @@ def skills(scorer):
                     kinds.update({r["kind"] for r in got.refusals})
                     states.add("refused")
         out[skill] = {"is": next(s for s in ("scored", "gap", "refused") if s in states), **({"gaps": gaps} if gaps else {})}
-    for skill in data["summary"]["refused_only_when_opened"]:
-        if out[skill]["is"] != "gap":
-            bad.append(f"{skill}: {out[skill]['is']}")
+    return out, kinds
+
+
+def skills(scorer):
+    """What the mode says of every skill of the census."""
+    data = json.loads(CENSUS.read_text(encoding="utf-8"))
+    out, kinds = states_of(scorer, data["skills"])
+    bad = [f"{s}: {out[s]['is']}" for s in data["summary"]["refused_only_when_opened"] if out[s]["is"] != "gap"]
     return {"skills": len(out), "is": dict(sorted(Counter(r["is"] for r in out.values()).items())), "refused_runs": dict(sorted(kinds.items())),
-            "gap": {s: r["gaps"] for s, r in out.items() if r["is"] == "gap"}, "bad": bad}  # no run without a gap; the coverage map reads it
+            "only_minimal": {s: out[s]["gaps"] for s in data["summary"]["refused_only_when_opened"] if "gaps" in out[s]}, "bad": bad}
 
 
 class Without:
