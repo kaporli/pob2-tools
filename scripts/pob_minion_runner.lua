@@ -1,6 +1,7 @@
 -- Dev-only PoB 0.26.0 oracle runner for minions (#330). Runs each variant of MINION_IN (a JSON file) in the headless engine and
 -- writes MINION_OUT: the minion actor's life and attack outputs. A variant: {name, class, level, skill, skill_level, supports?,
--- mods?, minion_skill?, monster?, gem?}. `minion_skill`: the number of the minion's own skill. `monster`: the id of the spectre or tamed beast, `gem` its gem id. `mods` is the text of custom modifiers (one per line). Derived from pob_keystone_runner.lua.
+-- mods?, minion_skill?, monster?, gem?}. `minion_skill`: the number of the minion's own skill. `monster`: the id of the spectre or tamed beast, `gem` its gem id. `mods` is the text of custom modifiers (one per line). `others`: more
+-- skills ({name, level}, ...), each in its own group; `config`: {config option: value}; `player`: the skill needs no minion, and `own` is the player's output. Derived from pob_keystone_runner.lua.
 local dkjson = require("dkjson")
 local function rc() build.buildFlag = true runCallback("OnFrame") end
 local function readAll(p) local f = assert(io.open(p, "rb")) local s = f:read("*a") f:close() return s end
@@ -41,6 +42,7 @@ function RunVariant(sc)
 	build.characterLevelAutoMode = false
 	build.characterLevel = sc.level
 	build.configTab.input.customMods = sc.mods or ""
+	for k, v in pairs(sc.config or {}) do build.configTab.input[k] = v end
 	build.configTab:BuildModList()
 	build.configTab:UpdateLevel()
 	if sc.monster then
@@ -57,11 +59,21 @@ function RunVariant(sc)
 	local g = { label = "main", enabled = true, gemList = gems }
 	table.insert(build.skillsTab.socketGroupList, g)
 	build.skillsTab:ProcessSocketGroup(g)
-	build.mainSocketGroup = #build.skillsTab.socketGroupList
+	local main_group = #build.skillsTab.socketGroupList
+	for _, other in ipairs(sc.others or {}) do
+		local id
+		for k, d in pairs(data.gems) do if d.name == other[1] then id = k end end
+		assert(id, "no gem " .. other[1])
+		local extra = { label = other[1], enabled = true, gemList = { { nameSpec = other[1], gemId = id, level = other[2], quality = 0, enabled = true, count = 1, enableGlobal1 = true } } }
+		table.insert(build.skillsTab.socketGroupList, extra)
+		build.skillsTab:ProcessSocketGroup(extra)
+	end
+	build.mainSocketGroup = main_group
 	build.itemsTab:UpdateSockets()
 	rc()
 	rc()
 	local env = build.calcsTab.mainEnv
+	if sc.player then return { own = pick(build.calcsTab.mainOutput) } end
 	local m = env.player.mainSkill and env.player.mainSkill.minion
 	assert(m, "no minion on the main skill")
 	local out = m.output or {}
