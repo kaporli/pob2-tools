@@ -42,15 +42,15 @@
   },
   {
    "by_category": {
-    "mods": 193,
-    "passives": 130,
+    "mods": 190,
+    "passives": 129,
     "skills": 670,
     "supports": 31
    },
    "by_status": {
     "conditional": 13,
     "ignored": 4,
-    "missing": 827,
+    "missing": 823,
     "modeled_declared": 40,
     "partial": 140
    },
@@ -70,15 +70,15 @@
     ],
     [
      "open subject",
-     101
+     97
     ],
     [
      "score_debuffs, score_resources and score_minions take a declared presence instead of the radius",
      58
     ]
    ],
-   "unlocks_stats": 536,
-   "unlocks_units": 1024,
+   "unlocks_stats": 535,
+   "unlocks_units": 1020,
    "work": "aura, herald, buff and persistent effects with reservation and magnitude"
   },
   {
@@ -124,13 +124,13 @@
   },
   {
    "by_category": {
-    "mods": 262,
+    "mods": 261,
     "passives": 169,
     "skills": 161,
     "supports": 96
    },
    "by_status": {
-    "missing": 438,
+    "missing": 437,
     "modeled_declared": 30,
     "partial": 220
    },
@@ -157,8 +157,8 @@
      45
     ]
    ],
-   "unlocks_stats": 361,
-   "unlocks_units": 688,
+   "unlocks_stats": 360,
+   "unlocks_units": 687,
    "work": "power, frenzy, endurance and other charges, rage, infusion, remnants, combo, glory"
   },
   {
@@ -169,9 +169,9 @@
     "supports": 47
    },
    "by_status": {
-    "missing": 399,
+    "missing": 396,
     "modeled_declared": 11,
-    "partial": 379
+    "partial": 382
    },
    "examples": [
     "abyssal_wasting_infinite_duration",
@@ -529,9 +529,9 @@
    },
    "by_status": {
     "ignored": 9,
-    "missing": 220,
+    "missing": 218,
     "modeled_declared": 21,
-    "partial": 82
+    "partial": 84
    },
    "examples": [
     "%_chance_to_cause_bleeding_enemies_to_flee_on_hit",
@@ -642,15 +642,15 @@
   },
   {
    "by_category": {
-    "mods": 377,
+    "mods": 374,
     "passives": 78,
     "skills": 7,
     "supports": 21
    },
    "by_status": {
-    "missing": 129,
+    "missing": 116,
     "modeled_declared": 14,
-    "partial": 340
+    "partial": 350
    },
    "examples": [
     "abyssal_wasting_instant_life_leech_%",
@@ -667,16 +667,16 @@
      141
     ],
     [
-     "read only for a skill of that scope (attack or spell) and, for a local stat, from the striking weapon",
-     114
+     "read; Mana reaches the survival only while damage is taken from Mana first",
+     81
     ],
     [
-     "open subject",
-     59
+     "scored for N of N Attack skills",
+     79
     ]
    ],
-   "unlocks_stats": 158,
-   "unlocks_units": 483,
+   "unlocks_stats": 156,
+   "unlocks_units": 480,
    "work": "life, mana and energy shield leech, regeneration, recoup, recharge and gain on kill"
   },
   {
@@ -764,9 +764,9 @@
     "supports": 12
    },
    "by_status": {
-    "missing": 172,
+    "missing": 171,
     "modeled_declared": 79,
-    "partial": 3
+    "partial": 4
    },
    "examples": [
     "active_skill_base_number_of_rapid_fire_repeats",
@@ -803,9 +803,9 @@
     "supports": 7
    },
    "by_status": {
-    "missing": 299,
+    "missing": 298,
     "modeled_declared": 16,
-    "partial": 3
+    "partial": 4
    },
    "examples": [
     "%_maximum_life_as_focus",
@@ -823,7 +823,7 @@
     ],
     [
      "item-local stat",
-     96
+     95
     ],
     [
      "open subject",
@@ -1001,10 +1001,10 @@
    },
    "by_status": {
     "ignored": 5,
-    "missing": 94,
+    "missing": 93,
     "modeled_declared": 9,
     "neutral": 1,
-    "partial": 13
+    "partial": 14
    },
    "examples": [
     "active_skill_compounding_ignites",
@@ -1386,17 +1386,17 @@
     "conditional": 78,
     "gate": 0,
     "ignored": 0,
-    "missing": 3227,
-    "modeled": 7308,
+    "missing": 3207,
+    "modeled": 7315,
     "modeled_declared": 159,
     "neutral": 0,
     "non_scoring": 256,
-    "partial": 2132,
+    "partial": 2145,
     "server_side": 57
    },
-   "coverage": 0.552924,
-   "discovered": 0.576606,
-   "discovered_units": 7621,
+   "coverage": 0.553454,
+   "discovered": 0.577136,
+   "discovered_units": 7628,
    "distinct_stats": 3681,
    "groups": {
     "abyssaleye socketed": {
@@ -1625,12 +1625,12 @@
       "conditional": 1,
       "gate": 0,
       "ignored": 0,
-      "missing": 165,
+      "missing": 164,
       "modeled": 147,
       "modeled_declared": 1,
       "neutral": 0,
       "non_scoring": 1,
-      "partial": 61,
+      "partial": 62,
       "server_side": 0
      },
      "coverage": 0.390957,
@@ -1659,16 +1659,16 @@
       "conditional": 1,
       "gate": 0,
       "ignored": 0,
-      "missing": 172,
-      "modeled": 673,
+      "missing": 171,
+      "modeled": 674,
       "modeled_declared": 4,
       "neutral": 0,
       "non_scoring": 9,
       "partial": 428,
       "server_side": 0
      },
-     "coverage": 0.522922,
-     "modeled": 673,
+     "coverage": 0.523699,
+     "modeled": 674,
      "units": 1287
     },
     "item unique": {
@@ -1676,16 +1676,16 @@
       "conditional": 44,
       "gate": 0,
       "ignored": 0,
-      "missing": 2142,
-      "modeled": 3533,
+      "missing": 2128,
+      "modeled": 3539,
       "modeled_declared": 117,
       "neutral": 0,
       "non_scoring": 213,
-      "partial": 760,
+      "partial": 768,
       "server_side": 56
      },
-     "coverage": 0.514639,
-     "modeled": 3533,
+     "coverage": 0.515513,
+     "modeled": 3539,
      "units": 6865
     },
     "jewel corrupted": {
@@ -1744,12 +1744,12 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 29,
+      "missing": 28,
       "modeled": 133,
       "modeled_declared": 4,
       "neutral": 0,
       "non_scoring": 0,
-      "partial": 60,
+      "partial": 61,
       "server_side": 0
      },
      "coverage": 0.588496,
@@ -1812,12 +1812,12 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 38,
+      "missing": 36,
       "modeled": 290,
       "modeled_declared": 3,
       "neutral": 0,
       "non_scoring": 0,
-      "partial": 110,
+      "partial": 112,
       "server_side": 0
      },
      "coverage": 0.657596,
@@ -1829,12 +1829,12 @@
       "conditional": 2,
       "gate": 0,
       "ignored": 0,
-      "missing": 62,
+      "missing": 61,
       "modeled": 224,
       "modeled_declared": 3,
       "neutral": 0,
       "non_scoring": 14,
-      "partial": 89,
+      "partial": 90,
       "server_side": 0
      },
      "coverage": 0.568528,
@@ -1859,7 +1859,7 @@
      "units": 91
     }
    },
-   "modeled": 7308,
+   "modeled": 7315,
    "units": 13217
   },
   "passives": {
@@ -1867,17 +1867,17 @@
     "conditional": 61,
     "gate": 0,
     "ignored": 0,
-    "missing": 963,
-    "modeled": 3788,
+    "missing": 957,
+    "modeled": 3789,
     "modeled_declared": 625,
     "neutral": 0,
     "non_scoring": 1,
-    "partial": 1079,
+    "partial": 1084,
     "server_side": 0
    },
-   "coverage": 0.581249,
-   "discovered": 0.581402,
-   "discovered_units": 3789,
+   "coverage": 0.581402,
+   "discovered": 0.581556,
+   "discovered_units": 3790,
    "distinct_stats": 1595,
    "groups": {
     "ascendancy notable": {
@@ -1885,16 +1885,16 @@
       "conditional": 4,
       "gate": 0,
       "ignored": 0,
-      "missing": 227,
-      "modeled": 131,
+      "missing": 224,
+      "modeled": 132,
       "modeled_declared": 17,
       "neutral": 0,
       "non_scoring": 1,
-      "partial": 54,
+      "partial": 56,
       "server_side": 0
      },
-     "coverage": 0.301843,
-     "modeled": 131,
+     "coverage": 0.304147,
+     "modeled": 132,
      "units": 434
     },
     "ascendancy small": {
@@ -1936,12 +1936,12 @@
       "conditional": 20,
       "gate": 0,
       "ignored": 0,
-      "missing": 439,
+      "missing": 438,
       "modeled": 1044,
       "modeled_declared": 124,
       "neutral": 0,
       "non_scoring": 0,
-      "partial": 324,
+      "partial": 325,
       "server_side": 0
      },
      "coverage": 0.53511,
@@ -1953,12 +1953,12 @@
       "conditional": 37,
       "gate": 0,
       "ignored": 0,
-      "missing": 260,
+      "missing": 258,
       "modeled": 2438,
       "modeled_declared": 474,
       "neutral": 0,
       "non_scoring": 0,
-      "partial": 650,
+      "partial": 652,
       "server_side": 0
      },
      "coverage": 0.63177,
@@ -1983,7 +1983,7 @@
      "units": 1
     }
    },
-   "modeled": 3788,
+   "modeled": 3789,
    "units": 6517
   },
   "skills": {
@@ -2444,10 +2444,10 @@
    "units": 430
   },
   "auras, buffs and reservation": {
-   "coverage": 0.189557,
-   "discovered": 0.267525,
-   "discovered_units": 374,
-   "modeled": 265,
+   "coverage": 0.192418,
+   "discovered": 0.270386,
+   "discovered_units": 378,
+   "modeled": 269,
    "units": 1398
   },
   "bleeding and poison": {
@@ -2465,10 +2465,10 @@
    "units": 471
   },
   "charges and resource economy": {
-   "coverage": 0.327468,
-   "discovered": 0.327468,
-   "discovered_units": 335,
-   "modeled": 335,
+   "coverage": 0.328446,
+   "discovered": 0.328446,
+   "discovered_units": 336,
+   "modeled": 336,
    "units": 1023
   },
   "conditions and enemy states": {
@@ -2542,10 +2542,10 @@
    "units": 554
   },
   "leech, regeneration and recovery": {
-   "coverage": 0.561706,
-   "discovered": 0.561706,
-   "discovered_units": 619,
-   "modeled": 619,
+   "coverage": 0.564428,
+   "discovered": 0.564428,
+   "discovered_units": 622,
+   "modeled": 622,
    "units": 1102
   },
   "life, mana and energy shield pools": {
@@ -2662,24 +2662,24 @@
   }
  },
  "overall": {
-  "balanced": 0.382424,
+  "balanced": 0.382595,
   "by_status": {
    "conditional": 139,
    "gate": 1,
    "ignored": 46,
-   "missing": 10053,
-   "modeled": 12579,
+   "missing": 10027,
+   "modeled": 12587,
    "modeled_declared": 1004,
    "neutral": 23,
    "non_scoring": 770,
-   "partial": 4191,
+   "partial": 4209,
    "server_side": 61
   },
-  "coverage": 0.435757,
-  "discovered": 0.464544,
-  "discovered_units": 13410,
-  "families_mean": 0.420408,
-  "modeled": 12579,
+  "coverage": 0.436034,
+  "discovered": 0.464821,
+  "discovered_units": 13418,
+  "families_mean": 0.420595,
+  "modeled": 12587,
   "units": 28867
  },
  "pins": {
