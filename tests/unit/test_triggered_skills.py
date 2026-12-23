@@ -4,6 +4,7 @@ import copy
 import random
 import sys
 import time
+from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
 from types import MappingProxyType
@@ -301,6 +302,22 @@ def test_models_a_trigger_needs_are_named():
                       ("trigger_on_hit_vs_frozen_enemy_%", "elemental ailments snapshot")):
         out = one(snapshot(boom=effect({stat: 100})))
         assert out.status == "refused" and why in out.reasons[0], out.reasons
+
+
+def test_a_trigger_against_a_frozen_enemy_takes_the_frozen_share():
+    """One use per landed hit times the share of time frozen of the shared Freeze bar (#344)."""
+    import test_marks_player_curses as tm
+    from pob2opt.combat import elemental
+    cold = tcs.build(extra_gain=(("DamageGainAsCold", 100),), extra_more=((900, None),), enemy_level=1)
+    sc = scorer("boom")
+    sc.elemental = tm.ELEMENTAL
+    scenario = ts.TriggeredScenario("rare", 1, assume_granted=True)
+    froze = sc.score_elemental(cold, tcs.bare(), elemental.Scenario(enemy_level=1, rarity="rare")).ailments["freeze"]
+    snap = snapshot(boom=effect({"trigger_on_hit_vs_frozen_enemy_%": 100}))
+    always, share = (one(snap, source=cold, scenario=x, sc=sc) for x in (replace(scenario, state_uptime={"frozen": 1}), scenario))
+    assert share.status == always.status == "scored", (share.reasons, always.reasons)
+    assert 0 < froze["downtime"] < 1
+    assert share.skills[0].rate == pytest.approx(float(always.skills[0].rate * froze["downtime"]), rel=1e-9)
 
 
 def test_a_support_with_two_versions_triggers_the_matching_one():

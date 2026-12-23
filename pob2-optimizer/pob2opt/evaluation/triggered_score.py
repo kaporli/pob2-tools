@@ -194,7 +194,7 @@ class _Events:
             return Fraction(self.pin()["downtime"]), "Pinned share of the stun model"
         if state == "frozen":
             got = self.elemental("freeze")
-            return (Fraction(got["uptime"]) if got else Fraction(0)), "Frozen share of the elemental ailment model"
+            return (Fraction(got["downtime"]) if got else Fraction(0)), "Frozen share of the elemental ailment model"
         if state == "shocked":
             got = self.elemental("shock")
             return (Fraction(got["uptime"]) if got else Fraction(0)), "Shocked share of the elemental ailment model"
