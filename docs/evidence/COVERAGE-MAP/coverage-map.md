@@ -11,22 +11,22 @@ Steam build 27491293, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | non_scoring | server_side | Units |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 39.62% | 11437 | 701 | 3708 | 224 | 30 | 68 | 2 | 12255 | 381 | 61 | 28867 |
+| overall (pooled) | 39.62% | 11438 | 715 | 4012 | 224 | 30 | 68 | 2 | 11936 | 381 | 61 | 28867 |
 | skills | 11.91% | 903 | 39 | 713 | 7 | 0 | 0 | 0 | 5801 | 118 | 4 | 7585 |
-| supports | 14.60% | 226 | 5 | 184 | 1 | 30 | 68 | 2 | 1026 | 6 | 0 | 1548 |
-| mods | 51.21% | 6769 | 101 | 1800 | 127 | 0 | 0 | 0 | 4107 | 256 | 57 | 13217 |
-| passives | 54.30% | 3539 | 556 | 1011 | 89 | 0 | 0 | 0 | 1321 | 1 | 0 | 6517 |
+| supports | 14.60% | 226 | 5 | 194 | 1 | 30 | 68 | 2 | 1016 | 6 | 0 | 1548 |
+| mods | 51.21% | 6769 | 115 | 2086 | 127 | 0 | 0 | 0 | 3807 | 256 | 57 | 13217 |
+| passives | 54.32% | 3540 | 556 | 1019 | 89 | 0 | 0 | 0 | 1312 | 1 | 0 | 6517 |
 | balanced (mean of the four) | 33.01% | | | | | | | | | | | |
-| mechanic families (mean) | 37.82% | | | | | | | | | | | |
+| mechanic families (mean) | 37.83% | | | | | | | | | | | |
 
-Discovered (modeled, non_scoring or server_side): 41.15%, 11879 of 28867 units. skills 13.51%, supports 14.99%, mods 53.58%, passives 54.32%.
+Discovered (modeled, non_scoring or server_side): 41.15%, 11880 of 28867 units. skills 13.51%, supports 14.99%, mods 53.58%, passives 54.33%.
 
 ## Entities
 
 | Category | Modeled | Partial | Missing | Total |
 |---|---|---|---|---|
 | skills | 3 | 345 | 371 | 719 |
-| supports | 49 | 226 | 510 | 785 |
+| supports | 49 | 235 | 501 | 785 |
 
 ## Groups
 
@@ -75,7 +75,7 @@ Discovered (modeled, non_scoring or server_side): 41.15%, 11879 of 28867 units. 
 | mods | rune bonded | 59.64% | 441 |
 | mods | rune socketed | 50.51% | 394 |
 | mods | soulcore socketed | 45.05% | 91 |
-| passives | ascendancy notable | 17.51% | 434 |
+| passives | ascendancy notable | 17.74% | 434 |
 | passives | ascendancy small | 67.95% | 234 |
 | passives | keystone | 34.21% | 38 |
 | passives | notable | 50.44% | 1951 |
@@ -111,7 +111,7 @@ Discovered (modeled, non_scoring or server_side): 41.15%, 11879 of 28867 units. 
 | item properties | 54.69% | 303 | 554 | 54.69% |
 | map, atlas and league content | 31.43% | 154 | 490 | 58.98% |
 | block, parry and active defence | 61.47% | 284 | 462 | 61.47% |
-| granted skills and slots | 3.44% | 15 | 436 | 3.44% |
+| granted skills and slots | 3.67% | 16 | 436 | 3.67% |
 | attributes and requirements | 96.74% | 416 | 430 | 96.74% |
 | critical strikes | 82.31% | 349 | 424 | 82.31% |
 | damage over time | 42.86% | 159 | 371 | 42.86% |
@@ -143,7 +143,7 @@ Discovered (modeled, non_scoring or server_side): 41.15%, 11879 of 28867 units. 
 | 15 | item properties | 180 | 251 | 1 / 34 / 176 / 40 | item-local stat |
 | 16 | light, visuals and other utility | 167 | 1024 | 143 / 9 / 534 / 338 | no reason |
 | 17 | leech, regeneration and recovery | 158 | 483 | 7 / 21 / 377 / 78 | needs a declared kill rate (Scenario.kill_rate) or derive_kills |
-| 18 | granted skills and slots | 139 | 421 | 4 / 2 / 338 / 77 | item-local stat |
+| 18 | granted skills and slots | 139 | 420 | 4 / 2 / 338 / 76 | item-local stat |
 | 19 | damage scaling and elemental rules | 130 | 352 | 154 / 25 / 92 / 81 | no engine reader for this skill stat |
 | 20 | damage taken, reflect and thorns | 130 | 347 | 47 / 11 / 244 / 45 | open subject |
 | 21 | skill-specific parameters | 126 | 271 | 108 / 28 / 119 / 16 | no engine reader for this skill stat |
@@ -159,5 +159,5 @@ Discovered (modeled, non_scoring or server_side): 41.15%, 11879 of 28867 units. 
 | 31 | armour break and enemy debuffs | 56 | 100 | 21 / 12 / 59 / 8 | damage taken needs two opt-ins (roundN and defence_stats), and from_client cannot build a scorer with both (#N notes) |
 | 32 | movement and travel | 44 | 455 | 376 / 6 / 28 / 45 | changes the score only when the scenario declares a distance to cover during the fight and the skill can be used while moving |
 | 33 | critical strikes | 40 | 75 | 0 / 10 / 52 / 13 | open subject |
-| 34 | skill gem levels and support slots | 35 | 254 | 0 / 10 / 242 / 2 | no consumer for SkillLevel |
+| 34 | skill gem levels and support slots | 35 | 254 | 0 / 10 / 242 / 2 | scored for N of N gems |
 | 35 | attributes and requirements | 10 | 14 | 1 / 0 / 12 / 1 | open subject |
