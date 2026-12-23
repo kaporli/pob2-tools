@@ -848,14 +848,14 @@
     ],
     "count": 1,
     "damage_per_summon": null,
-    "digest": "2b63514cde96b119ec6e6972d8c722fb4e38321905c0a348a8380aebeb2f90e3",
-    "dps": "40237237915/118387104",
-    "dps_attacked": "20467206500458487/67759917283360",
+    "digest": "91dd132a90f34094c62a3d6f5ee39ab0c1d0f2434343407ebdebd7da9d98a480",
+    "dps": "51373735/151584",
+    "dps_attacked": "22803883825469/75526851162",
     "duration_s": null,
     "effects": {
      "damage_taken_multiplier": "1",
      "enemy_action_speed": "1",
-     "heavy_stun_share": "353117423288/1248997507327653",
+     "heavy_stun_share": "1492278984/4798642467179",
      "immobilised_share": "0"
     },
     "factors": {
@@ -870,13 +870,6 @@
      "crit_pct": "5",
      "effect": "MeleeAtAnimationSpeedWolfCompanion",
      "level": 38,
-     "own_effects": [
-      {
-       "effect": "WolfLeapAttackMinion",
-       "per_hit": "2144079/63160",
-       "uses_per_s": "1000/7029"
-      }
-     ],
      "per_hit": "2144079/63160",
      "ranges": [
       [
@@ -894,14 +887,15 @@
       "life": 1759,
       "regeneration_per_s": "0",
       "resistances": [],
-      "seconds": 2.211151454,
+      "seconds": 2.211213958,
       "taken_per_hit": 720.7376606
      },
-     "uptime_attacked": 0.1284720235,
+     "uptime_attacked": 0.1284751885,
      "variety": "Metadata/Monsters/Wolves/WolfCompanionPlayerSummoned"
     },
-    "minion_dps": "1712642659/39462368",
+    "minion_dps": "2144079/50528",
     "notes": [
+     "damage of the minion that is not read: WolfLeapAttackMinion: its use time depends on the distance or the stance",
      "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
      "the minions always attack the one target in range"
     ],
@@ -909,7 +903,7 @@
      "companion_share_pct": 10,
      "increased_damage": 0,
      "survives": false,
-     "time_to_death": 1.400395921,
+     "time_to_death": 1.400435507,
      "time_to_death_alone": 0.7,
      "window_s": 10.0
     },
@@ -934,7 +928,7 @@
      "uses_per_s": "200/3003"
     },
     "count": 1,
-    "digest": "ec02cc7c7dfc5345fb9f123487670928b94509701c48a951337fd92638b62782",
+    "digest": "32ade2bca41f510d699eac379747ebe65ef75230a50999e88a5f805fc4e515d7",
     "dps": "24295764055372493929233838167608235282407/11044240410069283925976772590000000000",
     "dps_attacked": "5893075102858373053688170395045653251807027493789/6792458766290485978537229409146472210000000000",
     "minion": {
@@ -2602,14 +2596,14 @@
     ],
     "count": 1,
     "damage_per_summon": null,
-    "digest": "3d76b192758114186eccf25ae8cf7efe1d4e59bded6e745a152f73a2fcc12264",
-    "dps": "162322177319227/415339673760",
-    "dps_attacked": "10809397375226534022803/32252007156698276640",
+    "digest": "9ae9aef22b7176699be7c47faa80cadb49a7df713d7cd3e803053d28aa3953c6",
+    "dps": "161056946441/413626080",
+    "dps_attacked": "137748010568446375301/411244975703933280",
     "duration_s": null,
     "effects": {
      "damage_taken_multiplier": "1",
      "enemy_action_speed": "1",
-     "heavy_stun_share": "5816847942966936/13816406661960850841",
+     "heavy_stun_share": "910447322424/1966212796210069",
      "immobilised_share": "0"
     },
     "factors": {
@@ -2624,13 +2618,6 @@
      "crit_pct": "5",
      "effect": "MeleeAtAnimationSpeedWolfCompanion",
      "level": 38,
-     "own_effects": [
-      {
-       "effect": "WolfLeapAttackMinion",
-       "per_hit": "1308113969/25851630",
-       "uses_per_s": "1000/7029"
-      }
-     ],
      "per_hit": "1308113969/25851630",
      "ranges": [
       [
@@ -2661,14 +2648,15 @@
         8
        ]
       ],
-      "seconds": 2.211457362,
+      "seconds": 2.211550366,
       "taken_per_hit": 679.8447437
      },
-     "uptime_attacked": 0.1395433077,
+     "uptime_attacked": 0.1395483573,
      "variety": "Metadata/Monsters/Wolves/WolfCompanionPlayerSummoned"
     },
-    "minion_dps": "1343433046163/20766983688",
+    "minion_dps": "1308113969/20681304",
     "notes": [
+     "damage of the minion that is not read: WolfLeapAttackMinion: its use time depends on the distance or the stance",
      "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
      "the minions always attack the one target in range"
     ],
@@ -2676,7 +2664,7 @@
      "companion_share_pct": 10,
      "increased_damage": 10,
      "survives": false,
-     "time_to_death": 1.400589663,
+     "time_to_death": 1.400648565,
      "time_to_death_alone": 0.7,
      "window_s": 10.0
     },
@@ -2708,7 +2696,7 @@
      "uses_per_s": "250/3003"
     },
     "count": 1,
-    "digest": "a4a42729f24d6bca8d614870e423f81b0c8ba7c62ef165083cb2ec102dbd2946",
+    "digest": "ce1344988f319632842f5e4a631fa621010780c419aba3e6949217dd9246e0b8",
     "dps": "1313171055810811246673699688057585729995519231/399100876210892970061101075211290000000000",
     "dps_attacked": "1771252479571958145234056311053246156493337453016649/1310418414614112747148870431278839042716000000000",
     "minion": {
