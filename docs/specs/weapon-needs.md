@@ -17,7 +17,8 @@ The client judges each hand on its own (0x229cab0, joined in 0x229c250).
 4. `RequiresOffHandNotWeapon`: not with an attack weapon in the off hand.
 5. A Talisman in the main hand takes no skill without a form, an attack or a spell, whichever rule reads its row (0x229c250: the client marks it unusable in the current form). Exempt:
    `usable_with_talisman`, what 0x27c4930 lets through (`usable_while_shapeshifted`, always instant, a number of triggers, persistent) and the types `UsableWhileShapeshifted`,
-   `Persistent` and `Instant`. Not for a trigger, nor for a spell a meta gem sets off. A totem, trap or mine is not judged: whether the check holds for the skill that places it is not read.
+   `Persistent` and `Instant`. It is the last reason: a skill refused for another one keeps that. Not for a trigger, nor for a spell a meta gem sets off. A totem, trap or
+   mine is not judged: whether the check holds for the skill that places it is not read.
 6. No hand allows it: "not possible in the game". Four modifiers let a hand use what its row does not list, and no rule reads what it then gives: "not covered yet" (`lifted`).
    `keystone_hollow_palm_technique` (empty hands for Warstaff skills), Facebreaker (empty hands for One Hand Mace skills), `keystone_feral` (an attack weapon for Talisman skills) and
    `keystone_trarthan_rebellion_technique` (any attack weapon for the type `Grenade`). In build 27491293 `keystone_feral` takes any class in the hand, in 27615557 only attack weapons.
