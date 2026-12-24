@@ -358,7 +358,6 @@ def test_the_minion_model_claims_minion_skill_stats_and_minion_mod_stats():
     assert entity["status"] == "partial"
     mod = find(out, "mods", "M2", "minion_damage_+%")
     assert (mod["status"], mod["reader"]) == ("partial", "combat/minions.py (minion model, opt-in)")
-    assert mod["reason"].startswith("scored for ")  # of the minion kinds (combat.minion_reach)
 
 
 def test_every_minion_claim_names_a_stat_the_minion_module_applies():

@@ -1,33 +1,34 @@
 {
  "pins": {
-  "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
-  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
-  "buffs": "635f993d59f4eff61b729397ee4a521e2b8c1ea50c53a88ce0acb73a7f7d62d8",
-  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
-  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
-  "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
-  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
-  "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
-  "elemental": "bc25ae4f59390f9e0a8a786a3c054da976bb7e876f775fd2f4b6153803b1eca3",
-  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
-  "held_buffs": "9dd5ea2e5b790d0f0bc2d4fcf8bdb2659597892e5cae6648ecb98e508f8aa798",
-  "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
-  "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
-  "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
-  "minion_model": "db962dae85373784aa8fe1fae83d1787b0b7dec9cfbafd398bdae90d39c295ce",
-  "minion_monsters": "002e41474b8460c8a671ad50cd16d7a5bfa6b1a9046e6ad774c136b738b24911",
-  "minions": "b6deba277d25270b639425d230c0938e483cdb45e5e4d22ad94217968b6b4ffa",
-  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
-  "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
-  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
-  "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
-  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
+  "ailments": "9a4fd5bfb9f5ac8edb6ef9c5bbd9fbfeb2d547462efbfa90da546299e0347121",
+  "armour": "61c6edb9b56ec1e48458da8c34884ee776041c0558ccf16ca876b7ba51e62979",
+  "buffs": "c56ae63de195ae0a58000a3742a622548e64fd513956d774d39aa4a662012d39",
+  "class_base": "33133acfce5c5bb0e0f3ab57a3a462be491a8eb89971ee25921e8cd613c1f585",
+  "constants": "cad35cfa66ce4821e286b5b8fe60118eb48e0feaa0d9ba512534fad31633784b",
+  "conversions": "5a22437f897763289c564b0c9dc3a23ed8bb9caf39627d1bdacc0f4a1f213908",
+  "cost": "f5ae5fb6975fe34ec46c413f3fbc665ed22cac8e75210ac058e5208c8b88ec72",
+  "damage": "11653592315a7395f717346b78aa51349b4cfe1c21a0855c60ddeff1a38abbc5",
+  "elemental": "4b20e80f069700c0729e23a40187d69758012a07c8bacfced83fa98c6e332fe9",
+  "gear": "2041852ca9b26637ac885b7ee27a152f3c1fa753f531fb5ea99334986d29da9c",
+  "held_buffs": "5a27948785785f0aaf4769f98d77d4ea635c7ece390a8769f975f18c7a7d074c",
+  "jewels": "093d6027ba1ec5ca805758473668beb515a7f85c82a7afcc4dc5dd79dd8d5710",
+  "keystones": "96ee8ec712630400362489c28d6527fcc631e2dedb440215b1d7f105b21ad7bb",
+  "marks": "b6f0a2adbdd7c99aed0ea0cfe55c0fbb7df0b2289456d36cb388c80db716dc51",
+  "minion_model": "99ab1eba69107a2f610a19e846b8458dd9f0c3fa05afa7445918f3077591f20b",
+  "minion_monsters": "20f623763bec483bc6b95908e7ec6773b942b92e0b2b0e63695580459090c886",
+  "minion_skills": "72a402d5a5ef964440dc10b2b36b592f70ae43efb8daac2b8173c1298faec7e8",
+  "minions": "13b3c8ffd35da5585695df0cf3ac1bc30dd431e5e1e8019e70c8f04c34acf8c4",
+  "monsters": "14782cbc86c68b01d1776adb11aec4cb7083c70c9aa07e7f111857705e4faed3",
+  "passives": "c665a109125b7ee65609a5542f638afca3f00fe0f1ef89d81cdd751b78a07db1",
+  "profile": "919b7157e6f017c7442d8768e38527c71ebb8ba0474d0a03dabfa90afbb2a86b",
+  "stun": "e429c539989060111c197f3d10184055e05a6fbd71c389b642e9e22fdc5879d8",
+  "timing": "52efb5a59dbf6c379f6981773ad88de326e1c1edb60f232a3054e2e208652d14"
  },
  "rows": {
   "grown_rows": {
    "arc": {
     "buffs": [],
-    "digest": "571d1d49726278fd7c571a79ff8431fbc720d7cb02e0e8449202693ee0dd136a",
+    "digest": "24abb14257477c787cd3cf5ead391e911d8d716ff5ee3fc73b264ecc7cccbee8",
     "dps": 305.2,
     "ehp": 879.485680888,
     "survives": false
@@ -57,7 +58,7 @@
       ]
      }
     ],
-    "digest": "1d5e33f6b24e543718a192028751fe82c0cbf0615d297e468d04d4eb3661498d",
+    "digest": "671944b53e1e9c9ff05b711ef758504a6ad39366487d988e8b37bffe38d8e28a",
     "dps": 305.2,
     "ehp": 879.485680888,
     "survives": false
@@ -77,7 +78,7 @@
       "use_s": "3/5"
      }
     ],
-    "digest": "0c1f9ef25c27b8356da2987d5b0ed5f23b89b2aedb40442e0599a011471d39ee",
+    "digest": "0694229a52cc8cb03a7bdceda732b87644cb7f3acf209a06b707a44dc3886ca5",
     "dps": 289.81176470588235,
     "ehp": 879.485680888,
     "survives": false
@@ -97,7 +98,7 @@
       "use_s": "3/5"
      }
     ],
-    "digest": "c0da73f450de3e7b39e69ba4536adb8c98b6a86f762326023e0600d7baf46bf5",
+    "digest": "377d3cc0db23576cf69ebb35001555aedbc374fabef0ab430e941cc84d44ad5c",
     "dps": 289.81176470588235,
     "ehp": 879.485680888,
     "survives": false
@@ -117,7 +118,7 @@
       "use_s": "3/5"
      }
     ],
-    "digest": "e2387eada11732e8aa9b0607883256a325bea52eedd4005541d576fe8be18c66",
+    "digest": "58770c5f08ac96f45b03a384a0aedd590f7a2f08217e61ef066c76d575d791e1",
     "dps": 289.81176470588235,
     "ehp": 879.485680888,
     "survives": true
@@ -135,7 +136,7 @@
       "use_s": "3/5"
      }
     ],
-    "digest": "dd4b347ac87aefe53c76fa479984d4041d4722f20ac2771897aba4cc78262eff",
+    "digest": "08696305fd137df37fb33f9549c689a31219c57b1d78ddb6c5fe3ae89ce58d79",
     "dps": 350.27445444059975,
     "ehp": 879.485680888,
     "survives": false
@@ -166,7 +167,7 @@
       "use_s": "3/5"
      }
     ],
-    "digest": "2f3d3a78956ceca5e4d07fd5b5ef4c4dcc7e7b2e31badf07105ceb3118ba392d",
+    "digest": "db890018eea322be13519edce68b771d115ce69796c7167d317e1fe6bd376efc",
     "dps": 350.27445444059975,
     "ehp": 879.485680888,
     "survives": false
@@ -184,7 +185,7 @@
       "use_s": "3/5"
      }
     ],
-    "digest": "d47269f66e3939feaa287ada006ce9ab0bd7ab189b514e720cea56e4aaa0bb5d",
+    "digest": "f661d011b716d3890f9f40f4a1e2f75e2c7a71e2716a9499a7fdeea78c1e8132",
     "dps": 360.4841630142253,
     "ehp": 879.485680888,
     "survives": false
@@ -449,7 +450,7 @@
    ],
    "gemling": {
     "buffs": [],
-    "digest": "bf5540f473f750985678f2f5b736bdbb6434acc912261bf656c59c346829bad4",
+    "digest": "d47db9e2f26818c0cc662c5de6e2a4a36ae39f843f359f24673bd14667a8a967",
     "dps": 305.2,
     "ehp": 885.363613593,
     "survives": false
@@ -478,7 +479,7 @@
       ]
      }
     ],
-    "digest": "b22a6fae53b896da30cb4d0e736a6ec8baedddf893f9c8a52a405f7bbde6324e",
+    "digest": "7a09444bbe806c4cb6923397e3b86763a9f65377db7febaf00ba0fb0382809be",
     "dps": 305.2,
     "ehp": 894.180512649,
     "survives": false
@@ -511,7 +512,7 @@
       ]
      }
     ],
-    "digest": "88f63dd748ba2c822547c3ea10234ae2d4d70a74a45891d53b6aac5dbf65d927",
+    "digest": "c08cb2e65f6d0023d5dd40a3106d006dbf652831c6423273418accf26b4f8e21",
     "dps": 305.2,
     "ehp": 894.180512649,
     "survives": false
@@ -551,9 +552,9 @@
   },
   "offering_rows": {
    "SummonSkeletalSnipersPlayer, other, all": {
-    "digest": "f028094504315923484e4fdd8507a7a411f5d05449ffb251a5729d1d29fb02bb",
+    "digest": "a30e81d30512aee2c3d60f94f7fafdc628aec05271cd4fc90fd157bb896580f0",
     "dps": "813693509755/525056463",
-    "dps_attacked": "1094516078959/910159669",
+    "dps_attacked": "2026617923790/964710541",
     "minion_dps": "119081261614/102224821",
     "offerings": {
      "dps": {
@@ -606,6 +607,7 @@
         "bone_offering_damage_taken_+%_final_after_shield_loss": -25,
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
+       "explosion": "89704079406/95269265",
        "gem_level": 20,
        "stands_s": "8",
        "use_s": "3/5"
@@ -633,9 +635,9 @@
     "status": "scored"
    },
    "SummonSkeletalSnipersPlayer, other, bone": {
-    "digest": "bf45fbcc6234435d7e3d211fd83bf585bf97f164573cc4740582536e70b92adc",
+    "digest": "41d7775da26bea134cd60cd267a0e1852f102c5d6fa350f03084eca60e6d763f",
     "dps": "526744601998/730542235",
-    "dps_attacked": "521080456805/904130471",
+    "dps_attacked": "209356228473/122292572",
     "minion_dps": "391825875039/922913473",
     "offerings": {
      "dps": {
@@ -648,10 +650,10 @@
      },
      "dps_attacked": {
       "BoneOfferingPlayer": {
-       "player_share": "1/100",
+       "player_share": "1",
        "skeletons_away": "0",
-       "uptime": "2/15",
-       "uses_per_s": "1/60"
+       "uptime": "1",
+       "uses_per_s": "5/3"
       }
      },
      "dps_attacked_without": "52101364058387351/117806646418608",
@@ -664,6 +666,7 @@
         "bone_offering_damage_taken_+%_final_after_shield_loss": -25,
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
+       "explosion": "89704079406/95269265",
        "gem_level": 20,
        "stands_s": "8",
        "use_s": "3/5"
@@ -674,9 +677,9 @@
     "status": "scored"
    },
    "SummonSkeletalSnipersPlayer, other, hit, all": {
-    "digest": "e907a2bed851765601a5835559cb597117d1199a479e46ed55036e61b2652d2f",
+    "digest": "f1c2471284ef8bb06ff2fcc5fe4a6efb5b5cf874c33ac9461aac8ef96cb76b56",
     "dps": "686733696767/564091729",
-    "dps_attacked": "304946430932/369382529",
+    "dps_attacked": "209356228473/122292572",
     "minion_dps": "119081261614/102224821",
     "offerings": {
      "dps": {
@@ -701,16 +704,16 @@
      },
      "dps_attacked": {
       "BoneOfferingPlayer": {
-       "player_share": "1/100",
-       "skeletons_away": "0",
-       "uptime": "7/192",
-       "uses_per_s": "1/60"
-      },
-      "PainOfferingPlayer": {
-       "player_share": "144/175",
+       "player_share": "1",
        "skeletons_away": "0",
        "uptime": "1",
-       "uses_per_s": "48/35"
+       "uses_per_s": "5/3"
+      },
+      "PainOfferingPlayer": {
+       "player_share": "0",
+       "skeletons_away": "0",
+       "uptime": "0",
+       "uses_per_s": "0"
       },
       "SoulOfferingPlayer": {
        "player_share": "0",
@@ -729,6 +732,7 @@
         "bone_offering_damage_taken_+%_final_after_shield_loss": -25,
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
+       "explosion": "89704079406/95269265",
        "gem_level": 20,
        "spike_dies_after_s": 2.1875,
        "spike_life": 871,
@@ -762,9 +766,9 @@
     "status": "scored"
    },
    "SummonSkeletalSnipersPlayer, other, hit, bone": {
-    "digest": "ab288808f68d3d2028cb03ff55210dc2ee5c45bb6676d14df29919467f9cb817",
+    "digest": "6095d0be90f441d79f1846519784ec6b2fa5729f9ac9ce864e2c3b195936fdf6",
     "dps": "526744601998/730542235",
-    "dps_attacked": "521080456805/904130471",
+    "dps_attacked": "209356228473/122292572",
     "minion_dps": "391825875039/922913473",
     "offerings": {
      "dps": {
@@ -777,10 +781,10 @@
      },
      "dps_attacked": {
       "BoneOfferingPlayer": {
-       "player_share": "1/100",
+       "player_share": "1",
        "skeletons_away": "0",
-       "uptime": "7/192",
-       "uses_per_s": "1/60"
+       "uptime": "1",
+       "uses_per_s": "5/3"
       }
      },
      "dps_attacked_without": "52101364058387351/117806646418608",
@@ -793,6 +797,7 @@
         "bone_offering_damage_taken_+%_final_after_shield_loss": -25,
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
+       "explosion": "89704079406/95269265",
        "gem_level": 20,
        "spike_dies_after_s": 2.1875,
        "spike_life": 871,
@@ -963,9 +968,9 @@
     "status": "scored"
    },
    "SummonSkeletalSnipersPlayer, own, all": {
-    "digest": "1ec6aaf16e840b7f579f8fea392e61e9d08ed9aab8a0e6e68c2935f06782e572",
+    "digest": "835d48c7ea7184eef7c8c9c47701f57a797e76786c2c6db22b454b95bf7cc9c8",
     "dps": "1053266029371/900515639",
-    "dps_attacked": "70085037033/109567442",
+    "dps_attacked": "638682202335/966743824",
     "minion_dps": "564842227563/625659994",
     "offerings": {
      "dps": {
@@ -990,16 +995,16 @@
      },
      "dps_attacked": {
       "BoneOfferingPlayer": {
-       "player_share": "1/100",
-       "skeletons_away": "9/8",
-       "uptime": "2/15",
-       "uses_per_s": "1/60"
+       "player_share": "3/5",
+       "skeletons_away": "17/2",
+       "uptime": "1",
+       "uses_per_s": "1"
       },
       "PainOfferingPlayer": {
-       "player_share": "3/40",
-       "skeletons_away": "27/16",
-       "uptime": "3/4",
-       "uses_per_s": "1/8"
+       "player_share": "0",
+       "skeletons_away": "0",
+       "uptime": "0",
+       "uses_per_s": "0"
       },
       "SoulOfferingPlayer": {
        "player_share": "0",
@@ -1018,6 +1023,7 @@
         "bone_offering_damage_taken_+%_final_after_shield_loss": -25,
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
+       "explosion": "89704079406/95269265",
        "gem_level": 20,
        "stands_s": "8",
        "use_s": "3/5"
@@ -1045,9 +1051,9 @@
     "status": "scored"
    },
    "SummonSkeletalSnipersPlayer, own, bone": {
-    "digest": "2cab0f942bb896b362348a8d26507dfda358fa10fa80ad1476ef30981b5d9e5e",
+    "digest": "4be209952bb83e7971736e7f301841bcfc0d63d958df5707a4543b8d44b61521",
     "dps": "526744601998/730542235",
-    "dps_attacked": "377234759755/735251764",
+    "dps_attacked": "638682202335/966743824",
     "minion_dps": "391825875039/922913473",
     "offerings": {
      "dps": {
@@ -1060,10 +1066,10 @@
      },
      "dps_attacked": {
       "BoneOfferingPlayer": {
-       "player_share": "1/100",
-       "skeletons_away": "9/8",
-       "uptime": "2/15",
-       "uses_per_s": "1/60"
+       "player_share": "3/5",
+       "skeletons_away": "17/2",
+       "uptime": "1",
+       "uses_per_s": "1"
       }
      },
      "dps_attacked_without": "52101364058387351/117806646418608",
@@ -1076,6 +1082,7 @@
         "bone_offering_damage_taken_+%_final_after_shield_loss": -25,
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
+       "explosion": "89704079406/95269265",
        "gem_level": 20,
        "stands_s": "8",
        "use_s": "3/5"
@@ -1086,7 +1093,7 @@
     "status": "scored"
    },
    "SummonSkeletalSnipersPlayer, own, few, all": {
-    "digest": "f3b2a9e864392964e0aa9e15ce904960b4cf093e1289201de27d45b88e9c7f54",
+    "digest": "ceda27f45ba85a366848038396a615fb816c077b4e8a68ae77adc00042d1aa0a",
     "dps": "53137740977/113264282",
     "dps_attacked": "191522262805/432824243",
     "minion_dps": "28904727682/907769303",
@@ -1141,6 +1148,7 @@
         "bone_offering_damage_taken_+%_final_after_shield_loss": -25,
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
+       "explosion": "89704079406/95269265",
        "gem_level": 20,
        "stands_s": "8",
        "use_s": "3/5"
@@ -1168,7 +1176,7 @@
     "status": "scored"
    },
    "SummonSkeletalSnipersPlayer, own, few, bone": {
-    "digest": "7d5c45b88144b91b54cd442082e9cbab68ace43da195b6fc6175ab071d9e66cb",
+    "digest": "5b0a1e955fde880feaceecd1dcb3b6bdf75cb2fc9e49d9bf99bca5c6266cc991",
     "dps": "247188683147/583205200",
     "dps_attacked": "318047265133/991029736",
     "minion_dps": "85839982151/673963284",
@@ -1199,6 +1207,7 @@
         "bone_offering_damage_taken_+%_final_after_shield_loss": -25,
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
+       "explosion": "89704079406/95269265",
        "gem_level": 20,
        "stands_s": "8",
        "use_s": "3/5"
@@ -1363,9 +1372,9 @@
     "status": "scored"
    },
    "SummonSkeletalWarriorsPlayer, other, all": {
-    "digest": "b5a11bb6d40755cc5826e6e77cce507f8a22a036f6d579d829e350e95a2f354f",
+    "digest": "3959e90c960378c1655b48dcdec8741a2f4ecaf7f83fbbdd452f0566de6939f7",
     "dps": "784076984189/678100451",
-    "dps_attacked": "540588455914/557976791",
+    "dps_attacked": "241833074453/139401795",
     "minion_dps": "737055759632/955410591",
     "offerings": {
      "dps": {
@@ -1390,10 +1399,10 @@
      },
      "dps_attacked": {
       "BoneOfferingPlayer": {
-       "player_share": "1/100",
+       "player_share": "3/5",
        "skeletons_away": "0",
-       "uptime": "2/15",
-       "uses_per_s": "1/60"
+       "uptime": "1",
+       "uses_per_s": "1"
       },
       "PainOfferingPlayer": {
        "player_share": "1/10",
@@ -1402,10 +1411,10 @@
        "uses_per_s": "1/6"
       },
       "SoulOfferingPlayer": {
-       "player_share": "1/6",
+       "player_share": "1/24",
        "skeletons_away": "0",
-       "uptime": "1",
-       "uses_per_s": "1/6"
+       "uptime": "1/4",
+       "uses_per_s": "1/24"
       }
      },
      "dps_attacked_without": "8419819587054197/18070515770448",
@@ -1418,6 +1427,7 @@
         "bone_offering_damage_taken_+%_final_after_shield_loss": -25,
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
+       "explosion": "89704079406/95269265",
        "gem_level": 20,
        "stands_s": "8",
        "use_s": "3/5"
@@ -1445,9 +1455,9 @@
     "status": "scored"
    },
    "SummonSkeletalWarriorsPlayer, other, bone": {
-    "digest": "090274f0902fde0182e6b19ae2b72c6c99f9ce5390f77b1a93323b8d8fff8b90",
+    "digest": "82bbbd3ea42e368f843f75cda7cb86784c420e6ea0c277d2c4dd2fd7bcb1b15c",
     "dps": "280365416455/440862847",
-    "dps_attacked": "455031016090/823127161",
+    "dps_attacked": "1416566622027/870330121",
     "minion_dps": "2144079/6316",
     "offerings": {
      "dps": {
@@ -1460,10 +1470,10 @@
      },
      "dps_attacked": {
       "BoneOfferingPlayer": {
-       "player_share": "1/100",
+       "player_share": "1",
        "skeletons_away": "0",
-       "uptime": "2/15",
-       "uses_per_s": "1/60"
+       "uptime": "1",
+       "uses_per_s": "5/3"
       }
      },
      "dps_attacked_without": "8419819587054197/18070515770448",
@@ -1476,6 +1486,7 @@
         "bone_offering_damage_taken_+%_final_after_shield_loss": -25,
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
+       "explosion": "89704079406/95269265",
        "gem_level": 20,
        "stands_s": "8",
        "use_s": "3/5"
@@ -1486,9 +1497,9 @@
     "status": "scored"
    },
    "SummonSkeletalWarriorsPlayer, other, hit, all": {
-    "digest": "bb57645f95c21c169df0f67b839dadd38c0d2e6e68b0e1f909cbcd93679e32af",
+    "digest": "738a6b9e8ea9afb28f26be3f73571a76eef722f44c231bbf964f318992e873dd",
     "dps": "291346872059/353587619",
-    "dps_attacked": "324256817277/507595952",
+    "dps_attacked": "1416566622027/870330121",
     "minion_dps": "737055759632/955410591",
     "offerings": {
      "dps": {
@@ -1513,16 +1524,16 @@
      },
      "dps_attacked": {
       "BoneOfferingPlayer": {
-       "player_share": "1/100",
-       "skeletons_away": "0",
-       "uptime": "7/192",
-       "uses_per_s": "1/60"
-      },
-      "PainOfferingPlayer": {
-       "player_share": "144/175",
+       "player_share": "1",
        "skeletons_away": "0",
        "uptime": "1",
-       "uses_per_s": "48/35"
+       "uses_per_s": "5/3"
+      },
+      "PainOfferingPlayer": {
+       "player_share": "0",
+       "skeletons_away": "0",
+       "uptime": "0",
+       "uses_per_s": "0"
       },
       "SoulOfferingPlayer": {
        "player_share": "0",
@@ -1541,6 +1552,7 @@
         "bone_offering_damage_taken_+%_final_after_shield_loss": -25,
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
+       "explosion": "89704079406/95269265",
        "gem_level": 20,
        "spike_dies_after_s": 2.1875,
        "spike_life": 871,
@@ -1574,9 +1586,9 @@
     "status": "scored"
    },
    "SummonSkeletalWarriorsPlayer, other, hit, bone": {
-    "digest": "f1d5f93c8aa22c25eb8dd3b25f4e4c1bd373e76a03081c6c83ca381b0d4f9f26",
+    "digest": "0ccc7ef9799526f296524ece92a28323d4a7f24a5110b8dcf4cc4c1839d7c014",
     "dps": "280365416455/440862847",
-    "dps_attacked": "447053437406/808696141",
+    "dps_attacked": "1416566622027/870330121",
     "minion_dps": "2144079/6316",
     "offerings": {
      "dps": {
@@ -1589,10 +1601,10 @@
      },
      "dps_attacked": {
       "BoneOfferingPlayer": {
-       "player_share": "1/100",
+       "player_share": "1",
        "skeletons_away": "0",
-       "uptime": "7/192",
-       "uses_per_s": "1/60"
+       "uptime": "1",
+       "uses_per_s": "5/3"
       }
      },
      "dps_attacked_without": "8419819587054197/18070515770448",
@@ -1605,6 +1617,7 @@
         "bone_offering_damage_taken_+%_final_after_shield_loss": -25,
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
+       "explosion": "89704079406/95269265",
        "gem_level": 20,
        "spike_dies_after_s": 2.1875,
        "spike_life": 871,
@@ -1775,9 +1788,9 @@
     "status": "scored"
    },
    "SummonSkeletalWarriorsPlayer, own, all": {
-    "digest": "54bc451991e5f9815838d99410b2c134a427b428e203dc997992ddbb693e5caa",
+    "digest": "940de7cae4e63b096c924198d99a302ec1be6f1ce242588f872de38cc01e7949",
     "dps": "24368564281/28181249",
-    "dps_attacked": "579793568867/987306149",
+    "dps_attacked": "603351570477/852247868",
     "minion_dps": "578344596710/967330067",
     "offerings": {
      "dps": {
@@ -1802,16 +1815,16 @@
      },
      "dps_attacked": {
       "BoneOfferingPlayer": {
-       "player_share": "1/100",
-       "skeletons_away": "9/8",
-       "uptime": "2/15",
-       "uses_per_s": "1/60"
+       "player_share": "3/5",
+       "skeletons_away": "17/2",
+       "uptime": "1",
+       "uses_per_s": "1"
       },
       "PainOfferingPlayer": {
-       "player_share": "3/40",
-       "skeletons_away": "27/16",
-       "uptime": "3/4",
-       "uses_per_s": "1/8"
+       "player_share": "0",
+       "skeletons_away": "0",
+       "uptime": "0",
+       "uses_per_s": "0"
       },
       "SoulOfferingPlayer": {
        "player_share": "0",
@@ -1830,6 +1843,7 @@
         "bone_offering_damage_taken_+%_final_after_shield_loss": -25,
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
+       "explosion": "89704079406/95269265",
        "gem_level": 20,
        "stands_s": "8",
        "use_s": "3/5"
@@ -1857,9 +1871,9 @@
     "status": "scored"
    },
    "SummonSkeletalWarriorsPlayer, own, bone": {
-    "digest": "ca4ff94c8de9a44d55b0bf86291b7881f68a30c65f79591245d378f365ce0037",
+    "digest": "5933c3e5e42f444b59a0793a63f0cba69fb19ee3bf0a38918a5ea582d8285dd3",
     "dps": "280365416455/440862847",
-    "dps_attacked": "460335671915/910026844",
+    "dps_attacked": "603351570477/852247868",
     "minion_dps": "2144079/6316",
     "offerings": {
      "dps": {
@@ -1872,10 +1886,10 @@
      },
      "dps_attacked": {
       "BoneOfferingPlayer": {
-       "player_share": "1/100",
-       "skeletons_away": "9/8",
-       "uptime": "2/15",
-       "uses_per_s": "1/60"
+       "player_share": "3/5",
+       "skeletons_away": "17/2",
+       "uptime": "1",
+       "uses_per_s": "1"
       }
      },
      "dps_attacked_without": "8419819587054197/18070515770448",
@@ -1888,6 +1902,7 @@
         "bone_offering_damage_taken_+%_final_after_shield_loss": -25,
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
+       "explosion": "89704079406/95269265",
        "gem_level": 20,
        "stands_s": "8",
        "use_s": "3/5"
@@ -1898,7 +1913,7 @@
     "status": "scored"
    },
    "SummonSkeletalWarriorsPlayer, own, few, all": {
-    "digest": "a8417f9a078619b649ee10f47ae0225958edf80479efe47da890fec394ee1804",
+    "digest": "a59f77826442a22bf86d7b8cbc9b82e7ee0c8326cf0752e5991ed81175985717",
     "dps": "238977642104/516410449",
     "dps_attacked": "71363350435/161069583",
     "minion_dps": "6432237/252640",
@@ -1953,6 +1968,7 @@
         "bone_offering_damage_taken_+%_final_after_shield_loss": -25,
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
+       "explosion": "89704079406/95269265",
        "gem_level": 20,
        "stands_s": "8",
        "use_s": "3/5"
@@ -1980,9 +1996,9 @@
     "status": "scored"
    },
    "SummonSkeletalWarriorsPlayer, own, few, bone": {
-    "digest": "0024cd57f46504748365998f0c9adae6a9f87a0d2a6e26c3b62a03ed79fbfdf7",
+    "digest": "9bdfb691afd97d44f10871c083f63b24561fc0311be3145a5d769e4f88e31199",
     "dps": "80247702307/201465651",
-    "dps_attacked": "278541681761/858495447",
+    "dps_attacked": "148691722729/449990106",
     "minion_dps": "6432237/63160",
     "offerings": {
      "dps": {
@@ -1995,10 +2011,10 @@
      },
      "dps_attacked": {
       "BoneOfferingPlayer": {
-       "player_share": "0",
-       "skeletons_away": "0",
-       "uptime": "0",
-       "uses_per_s": "0"
+       "player_share": "3/20",
+       "skeletons_away": "23/8",
+       "uptime": "1",
+       "uses_per_s": "1/4"
       }
      },
      "dps_attacked_without": "2415962063493631/7446255147600",
@@ -2011,6 +2027,7 @@
         "bone_offering_damage_taken_+%_final_after_shield_loss": -25,
         "bone_offering_hit_threshold_%_of_maximum_life": 5
        },
+       "explosion": "89704079406/95269265",
        "gem_level": 20,
        "stands_s": "8",
        "use_s": "3/5"
@@ -2177,52 +2194,52 @@
    "claims": {
     "BoneOfferingPlayer base_skill_effect_duration": [
      [
-      613.7110885713532,
-      533.5365340118955
+      1110.6061809738956,
+      1162.5126737271094
      ],
      [
-      458.0595260713532,
-      444.2707559383183
+      274.1940763052209,
+      962.3652973635533
      ]
     ],
     "BoneOfferingPlayer bone_offering_after_shield_loss_buff_duration_ms": [
      [
-      613.7110885713532,
-      533.5365340118955
+      1110.6061809738956,
+      1162.5126737271094
      ],
      [
-      613.7110885713532,
-      500.3168573479136
+      1110.6061809738956,
+      1129.5730556483113
      ]
     ],
     "BoneOfferingPlayer bone_offering_damage_taken_+%_final": [
      [
-      613.7110885713532,
-      533.5365340118955
+      1110.6061809738956,
+      1162.5126737271094
      ],
      [
-      613.7110885713532,
-      604.6074103238537
+      1110.6061809738956,
+      1096.412203377042
      ]
     ],
     "BoneOfferingPlayer bone_offering_damage_taken_+%_final_after_shield_loss": [
      [
-      613.7110885713532,
-      533.5365340118955
+      1110.6061809738956,
+      1162.5126737271094
      ],
      [
-      613.7110885713532,
-      584.7224738187648
+      1110.6061809738956,
+      1208.0225460653437
      ]
     ],
     "BoneOfferingPlayer bone_offering_hit_threshold_%_of_maximum_life": [
      [
-      613.7110885713532,
-      533.5365340118955
+      1110.6061809738956,
+      1162.5126737271094
      ],
      [
-      613.7110885713532,
-      500.3168573479136
+      1110.6061809738956,
+      1017.5957263903658
      ]
     ],
     "PainOfferingPlayer base_skill_effect_duration": [
@@ -2279,365 +2296,365 @@
    "sweep minion_attack_speed_+%, other skeletons": [
     [
      823.9736246505848,
-     638.8089109051839
+     1627.6198971481995
     ],
     [
      883.7758884964411,
-     684.5308067765332
+     1661.2562329345894
     ],
     [
      973.4800446854662,
-     753.1257083688566
+     1711.7128289429957
     ],
     [
      1122.9857601267058,
-     867.4799912307657
+     1795.812128907278
     ],
     [
      1421.9982546583528,
-     1096.301728091237
+     1964.0310103173788
     ],
     [
      2020.0234670245702,
-     1554.3831451740302
+     2300.5420678964715
     ]
    ],
    "sweep minion_attack_speed_+%, own skeletons": [
     [
      635.9470260713532,
-     505.84845375726087
+     707.9531590884543
     ],
     [
      669.893774670361,
-     527.1035468002934
+     711.0348471961395
     ],
     [
      720.8139909225249,
-     558.993504790149
+     715.6581426591853
     ],
     [
      805.6807011729293,
-     612.1624495324945
+     743.2116738167472
     ],
     [
      975.4148854760397,
-     718.5718924697022
+     808.1129803518347
     ],
     [
      1314.8807080776435,
-     931.6661093470681
+     942.7462346742475
     ]
    ],
    "sweep minion_damage_+%, other skeletons": [
     [
      823.9736246505848,
-     638.8089109051839
+     1627.6198971481995
     ],
     [
      907.992385570609,
-     703.0326499981492
+     1830.4054788184133
     ],
     [
      1037.6019380673865,
-     802.123829124633
+     2137.483974443602
     ],
     [
      1271.5575585776458,
-     981.0724048185857
+     2678.168362403244
     ],
     [
      1787.0585506799262,
-     1375.8658728480975
+     3875.664587952005
     ],
     [
      2943.6221941816966,
-     2274.7153577999798
+     6426.474862185873
     ]
    ],
    "sweep minion_damage_+%, own skeletons": [
     [
      635.9470260713532,
-     505.84845375726087
+     707.9531590884543
     ],
     [
      672.518569674647,
-     528.7471724990318
+     783.5901423112083
     ],
     [
      728.7381476050831,
-     563.9569704955434
+     897.943720115926
     ],
     [
      844.0966617382978,
-     636.2378614561759
+     1094.0747598485552
     ],
     [
      1182.5656869063585,
-     848.564295314439
+     1538.1567892124278
     ],
     [
      2000.090207629579,
-     1362.8632835010358
+     2405.01099793823
     ]
    ],
    "sweep minion_maximum_life_+%, other skeletons": [
     [
      823.9736246505848,
-     638.8089109051839
+     1627.6198971481995
     ],
     [
      823.9736246505848,
-     681.5063772957836
+     1627.6198971481995
     ],
     [
      823.9736246505848,
-     681.5063772957836
+     1627.6198971481995
     ],
     [
      823.9736246505848,
-     715.1048867978654
+     1627.6198971481995
     ],
     [
      945.9536246505847,
-     867.8527072545495
+     1628.6188196171272
     ],
     [
      945.9536246505847,
-     905.7577564042432
+     1640.0956813073908
     ]
    ],
    "sweep minion_maximum_life_+%, own skeletons": [
     [
      635.9470260713532,
-     505.84845375726087
+     707.9531590884543
     ],
     [
      635.9470260713532,
-     526.6918674768887
+     763.0640694715806
     ],
     [
      635.9470260713532,
-     526.6918674768887
+     763.0640694715806
     ],
     [
      635.9470260713532,
-     555.7724715118954
+     804.9194024793653
     ],
     [
      644.7309118264174,
-     574.5609007802925
+     858.1536936386334
     ],
     [
      644.7309118264174,
-     608.4414806924116
+     926.8128902913805
     ]
    ],
    "sweep minion_resummon_speed_+%, other skeletons": [
     [
      823.9736246505848,
-     638.8089109051839
+     1627.6198971481995
     ],
     [
      823.9736246505848,
-     670.2998424325373
+     1627.6198971481995
     ],
     [
      823.9736246505848,
-     686.9575256871242
+     1627.6198971481995
     ],
     [
      823.9736246505848,
-     721.5155341105676
+     1627.6198971481995
     ],
     [
      823.9736246505848,
-     757.867742338038
+     1627.6198971481995
     ],
     [
      823.9736246505848,
-     789.6732944504624
+     1627.6198971481995
     ]
    ],
    "sweep minion_resummon_speed_+%, own skeletons": [
     [
      635.9470260713532,
-     505.84845375726087
+     707.9531590884543
     ],
     [
      635.9470260713532,
-     521.5127861333044
+     939.5317889056681
     ],
     [
      635.9470260713532,
-     530.0172619267214
+     1039.0029551887844
     ],
     [
      635.9470260713532,
-     547.4093674334576
+     1310.783228370492
     ],
     [
      635.9470260713532,
-     574.5609007802925
+     1381.5056990798016
     ],
     [
      637.6691871240432,
-     605.6317400160744
+     1452.2281697891112
     ]
    ],
    "sweep offering_duration_+%, other skeletons": [
     [
      823.9736246505848,
-     638.8089109051839
+     1627.6198971481995
     ],
     [
      823.9736246505848,
-     638.8089109051839
+     1627.6198971481995
     ],
     [
      823.9736246505848,
-     638.8089109051839
+     1627.6198971481995
     ],
     [
      823.9736246505848,
-     638.8089109051839
+     1627.6198971481995
     ],
     [
      823.9736246505848,
-     638.8089109051839
+     1627.6198971481995
     ],
     [
      823.9736246505848,
-     638.8089109051839
+     1627.6198971481995
     ]
    ],
    "sweep offering_duration_+%, own skeletons": [
     [
      635.9470260713532,
-     505.84845375726087
+     707.9531590884543
     ],
     [
      635.9470260713532,
-     505.84845375726087
+     707.9531590884543
     ],
     [
      635.9470260713532,
-     505.84845375726087
+     707.9531590884543
     ],
     [
      635.9470260713532,
-     505.84845375726087
+     707.9531590884543
     ],
     [
      635.9470260713532,
-     505.84845375726087
+     707.9531590884543
     ],
     [
      635.9470260713532,
-     505.84845375726087
+     707.9531590884543
     ]
    ],
    "sweep offering_life_+%, other skeletons": [
     [
      823.9736246505848,
-     638.8089109051839
+     1627.6198971481995
     ],
     [
      823.9736246505848,
-     638.8089109051839
+     1627.6198971481995
     ],
     [
      823.9736246505848,
-     638.8089109051839
+     1627.6198971481995
     ],
     [
      823.9736246505848,
-     638.808910905184
+     1627.6198971481995
     ],
     [
      945.9536246505847,
-     760.7889109051839
+     1627.6198971481995
     ],
     [
      945.9536246505847,
-     760.788910905184
+     1627.6198971481995
     ]
    ],
    "sweep offering_life_+%, own skeletons": [
     [
      635.9470260713532,
-     505.84845375726087
+     707.9531590884543
     ],
     [
      635.9470260713532,
-     505.84845375726087
+     707.9531590884543
     ],
     [
      635.9470260713532,
-     505.84845375726087
+     707.9531590884543
     ],
     [
      635.9470260713532,
-     505.8484537572608
+     707.9531590884543
     ],
     [
      644.7309118264174,
-     505.84845375726087
+     707.9531590884543
     ],
     [
      644.7309118264174,
-     505.84845375726087
+     707.9531590884543
     ]
    ],
    "sweep offering_spells_effect_+%, other skeletons": [
     [
      823.9736246505848,
-     638.8089109051839
+     1627.6198971481995
     ],
     [
      876.5121754741679,
-     678.939056064481
+     1627.6198971481995
     ],
     [
      987.0549758099422,
-     763.3741718842069
+     1627.6198971481995
     ],
     [
      1184.477933722642,
-     984.6126986733499
+     1627.6198971481995
     ],
     [
      1640.5233758064303,
-     1441.3871746341404
+     1722.3977254273377
     ],
     [
      2817.521876699543,
-     2660.7389662668456
+     2886.573628639747
     ]
    ],
    "sweep offering_spells_effect_+%, own skeletons": [
     [
      635.9470260713532,
-     505.84845375726087
+     707.9531590884543
     ],
     [
      635.9470260713532,
-     505.84845375726087
+     707.9531590884543
     ],
     [
      635.9470260713532,
-     505.84845375726087
+     707.9531590884543
     ],
     [
      642.649445588431,
-     526.6918674768887
+     763.0640694715806
     ],
     [
      703.2462785042724,
-     537.3496116056511
+     804.9194024793653
     ],
     [
      925.424572684619,
-     674.0981677204179
+     926.8128902913805
     ]
    ]
   }

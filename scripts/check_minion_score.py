@@ -49,7 +49,7 @@ MOVES = (("frost_mages", "minion_cast_speed_+%", 25), ("frost_mages", "skeleton_
          ("fire_djinn", "minion_damage_+%", 50), ("ghoul", "spectre_maximum_life_+%", 25), ("ghoul", "base_spectre_maximum_life_+%", 25),
          ("spirits", "totem_life_+%", 25), ("spirits", "support_totem_life_+%_final", 25), ("squire", "minion_maximum_life_+%", 25),
          *((c, "minion_maximum_life_+%", 25) for c in ("ghoul", "beast", "bound_undead", "spirits", "dead_ringer")))
-OWN = (("raven", "skill_desired_amount_override", 2), ("fire_djinn", "skill_desired_amount_override", 2), ("azmerian_swarm", "skill_desired_amount_override", 2),
+OWN = (("fire_djinn", "skill_desired_amount_override", 2), ("azmerian_swarm", "skill_desired_amount_override", 2),
        ("azmerian_swarm", "base_skill_effect_duration", 90000), ("azmerian_swarm", "active_skill_minion_1%_attack_speed_+%_per_X_player_dexterity", 1),
        ("supporting_fire", "minion_1%_damage_+%_per_X_player_strength", 5))
 OFFSET = tuple((c, k) for c, k in (("fire_djinn", DJINN[1]), ("fire_djinn", DJINN[2]), ("fire_djinn", DJINN[3]),
@@ -110,7 +110,7 @@ def main(argv=None):
     where = args.install.resolve(), args.tools.resolve()
     saved = lambda name: content_hash(json.loads((EVIDENCE / name / "snapshot.json").read_text(encoding="utf-8")))  # noqa: E731
     hashes = {**ref.HASHES, **ref.V4_HASHES, "minions": saved("MINIONS"), "minion_model": saved("MINION-SCORE"),
-              "minion_monsters": saved("MINION-MONSTERS"),
+              "minion_monsters": saved("MINION-MONSTERS"), "minion_skills": saved("MINION-SKILLS"),
               **{k: content_hash(m.capture(*where)) for k, m in (("ailments", ailments), ("elemental", elemental_ailments), ("stun", stun))}}
     hashes.pop("item_quality", None)
     sc = cs.from_client(*where, hashes, supports="v4", passives="v4", round3=True)

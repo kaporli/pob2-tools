@@ -4,6 +4,7 @@ Rules, from the client's skill rows, texts and the executable (docs/specs/minion
 * An offering impales one of the player's Skeletons on a spike, a minion with its own life (MonsterVarieties OfferingSpike). Its buff lasts
   as long as the spike: the skill's duration, or until the spike is destroyed. One spike of each offering at a time, so a new use replaces it.
 * Pain: increased damage, and attack and cast speed, of minions. Soul: increased spell damage of the player.
+* The spike of Bone Offering holds the explosion of the shields as its own effect, so it deals it, with its level and modifiers.
 * Bone: a shield on each minion. While it holds, hits deal a final percent less; a hit above a percent of the minion's maximum life is
   absorbed whole and removes the shield, and another final percent applies for some time after that. Both finals are among those the client
   rounds together (0x276fb00). A new use gives a new shield.
@@ -25,6 +26,7 @@ SPEED, DAMAGE, SPELL = "pain_offering_attack_and_cast_speed_+%", "pain_offering_
 GUARD, AFTER = "bone_offering_damage_taken_+%_final", "bone_offering_damage_taken_+%_final_after_shield_loss"
 THRESHOLD, LINGER = "bone_offering_hit_threshold_%_of_maximum_life", "bone_offering_after_shield_loss_buff_duration_ms"
 DURATION = "base_skill_effect_duration"
+EXPLOSION = "GSBoneOfferingExplosionMinion"
 READ = {PAIN: (SPEED, DAMAGE), SOUL: (SPELL,), BONE: (GUARD, AFTER, THRESHOLD, LINGER)}
 SCALED = frozenset({SPEED, DAMAGE, SPELL, GUARD, AFTER})  # what the effect of offerings scales
 # Stats that change who gets the buffs (an ascendancy passive has the first): not modeled, so the offerings are refused with them.
@@ -75,6 +77,16 @@ class Spike:
         stands = min(self.stands_s, period)
         held = period if self.skill == BONE else stands
         return stands / period, self.use_s / period, Fraction(0) if self.away_s is None else (held + self.away_s) / period
+
+
+def explosions_per_s(plain, guarded, hit, rules, bone, period, stands):
+    """Explosions a second of Bone Offering's shields while the enemy hits minions: one per use when a hit is above the threshold and comes while the spike
+    stands. A minion that dies leaves the next one with a shield of its own, which is left out."""
+    inc = incoming.taken_per_hit(guarded, hit, rules=rules)
+    lands = hit.hit_rate * (1 - inc.evade_chance / 100)
+    if lands <= 0 or 1 / lands > stands or sum(v for v in inc.taken.values() if v > 0) * inc.damage_chance <= bone[THRESHOLD] * plain.life:
+        return 0.0
+    return 1 / max(float(period), 1 / lands)
 
 
 def shield_death(plain, guarded, after, hit, rules, limit_s, rates, recoup, bone, period, stands):
