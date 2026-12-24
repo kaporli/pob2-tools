@@ -116,5 +116,7 @@ A larger Guard can end later than a smaller one that is used up, and Jade and th
 ## Not modelled
 
 * Magma Barrier: its interval and the Endurance Charge. Heart of Ice: its own Chill. Bastion of Light: its Consecrated Ground.
+* Minions (`score_minions`): of these buffs only Transience reaches them, once, through the player's cooldown recovery on the interval of Beetle Swarm and Corpse Beetles.
+  Its aura on the minions' own cooldowns, Warmth on minions, and the lower thresholds of Overwhelming Presence and Heart of Ice for the hits of minions are not counted.
 * Leylines, Oaksworn Flame: density, distance, radius. Power Leylines: the charges are held as declared.
 * Hollow Shell, Iron Ward's nova, Refutation, Runic Reprieve, and buffs with hits or objects of their own (Midnight Star, Hollow Focus, Queen's Procession).

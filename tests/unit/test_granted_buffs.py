@@ -81,6 +81,14 @@ def test_quality_that_raises_an_auras_magnitude_reaches_what_it_grants():
     assert of_(0) == {grant.ENEMY_STUN: -20, grant.ENEMY_AILMENT: -10} and of_(20) == {grant.ENEMY_STUN: -24, grant.ENEMY_AILMENT: -12}
 
 
+def test_no_granted_stat_is_one_the_minion_score_reads_for_minions():
+    """The minions' own model passes on the stats it reads; a granted one among them would reach a minion beside the player."""
+    from pob2opt.combat import minion_mods
+    assert not {granted for own in grant.GRANTS.values() for _, granted, _ in own} & {*minion_mods.READS, *minion_mods.PASSED}
+    rows = granting_scorer("TransiencePlayer").raw_stats(spell("TransiencePlayer"))
+    assert [r[2] for r in rows if r[1] == "base_cooldown_speed_+%"] == [OWN["TransiencePlayer"][0]]  # once, for the interval of Beetle Swarm
+
+
 def test_the_drain_that_empties_the_mana_is_named():
     assert grant.assumed(spell("SirensScalesPlayer")) == (grant.EMPTY_POOL,) and grant.assumed(spell("WarmthPlayer")) == ()
     s = granting_scorer("SirensScalesPlayer", types=("Buff",))

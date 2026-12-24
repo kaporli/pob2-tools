@@ -38,6 +38,7 @@ def scorer_of(*where):
     saved = lambda name: content_hash(json.loads((EVIDENCE / name / "snapshot.json").read_text(encoding="utf-8")))  # noqa: E731
     live = {"ailments": ailments, "elemental": elemental_ailments, "stun": stun, "buffs": skill_buffs, "held_buffs": held_catalog}
     hashes = {**ref.HASHES, **ref.V4_HASHES, "minions": saved("MINIONS"), "minion_model": saved("MINION-SCORE"), "minion_monsters": saved("MINION-MONSTERS"),
+              "minion_skills": saved("MINION-SKILLS"),
               **{k: content_hash(m.capture(*where)) for k, m in live.items()}}
     hashes.pop("item_quality", None)
     return cs.from_client(*where, hashes, supports="v4", passives="v4", round3=True)
@@ -83,6 +84,8 @@ def offering_rows(sc, enemy):
     moved, kept = {}, sc.minions
     for effect, stats in of.skill_claims().items():
         forced = dict(other_skeletons=True, force_offerings=True)  # whatever the player's own damage is worth beside it
+        if effect == of.BONE:  # minions worth more than a new explosion, so that what comes after the shield counts
+            forced = dict(force_offerings=True, skill="SummonSkeletalReaversPlayer", stats=(("minion_attack_speed_+%", 300), ("minion_maximum_life_+%", 200)))
         plain = run((effect,), **forced)
         for stat in [s for s, c in stats.items() if c[0] == "modeled"]:
             try:

@@ -105,6 +105,7 @@ class HitRequest:
     cost_pct: object = 100
     own_stats: tuple = ()  # (source, stat, value) rows of a coin the damage conversion model reads (`combat.coins.HIT`)
     lasts_ms: int | None = None  # #391, opt-in: how long the object the skill places lasts (`open_skills.Open.lasts`)
+    attacker: object = None  # #330: the `weapon_needs.Source` a minion that uses this gem hits with, in place of any worn weapon
 
 
 @dataclass(frozen=True)
@@ -1109,6 +1110,8 @@ class DamageReplay:
     def _hand_source(self, req, opened, char):
         """(what the attack hits with in place of a worn weapon, why no hand can use it), both None when the weapon check of `_resolve` decides (#391,
         standard mode, `weapon_needs`). A triggered skill with a base damage of its own is held to its requirement row too, whichever rule reads the row."""
+        if req.attacker is not None:
+            return req.attacker, None
         restriction, tags = self._reqs.get((req.skill,)), self._tags[req.skill]
         if opened is None and self.open_skills is not None and self.open_skills.hands is not None and req.skill in weapon_needs.DEPLOYED:
             return None, ValueError("skill is not settled: " + weapon_needs.DEPLOYED[req.skill])

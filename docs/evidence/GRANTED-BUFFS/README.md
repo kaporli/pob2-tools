@@ -19,12 +19,12 @@ A score is (dps, effective pool, hits, second of death, Life left, Energy Shield
 
 ## Coverage
 
-On the collection of main 143823f9, 28979 units:
+On the collection of main 143823f9 with the claims of main 0b91c0d4, 28979 units:
 
 | | modeled | declared | partial | missing |
 |---|---|---|---|---|
-| before | 12336 | 1382 | 4551 | 9399 |
-| after | 12349 | 1398 | 4572 | 9349 |
+| before | 12359 | 1405 | 4517 | 9387 |
+| after | 12372 | 1421 | 4538 | 9337 |
 
 51 units move, each with its run in `proof.json`: 13 from missing to modeled, 15 to declared, 22 to partial, and one of Berserk from partial to declared. None falls.
 Partial because an assumption of the spec carries the number: Self Sacrifice, Sorcery Ward, Siren's Scales, Feast of Flesh. Partial because the uses are chosen from a grid, and
@@ -91,6 +91,12 @@ One more is between two steps of the pairs: Demon Form with Self Sacrifice, 20% 
 up to three it is 371.0 to 374.6.
 
 Feast of Flesh no longer falls with its duration: 236.8 dps and dead at 19.36 s at 0, 50 and 100%, against half the hit (without it 296.5 and 12.83 s).
+
+## With the minions of #445
+
+After joining main 0b91c0d4: both digests, the skill census and the 1356 runs give the same as before the join. 46 summon skills, chosen monsters, gem minions and Clerics among them, up to
+three scenarios each, with none and each of the 21 buffs, against two enemies: 3740 runs on main and here, 3212 of them scored, the rest refused on both. Two change: Beetle Swarm with Transience, 0.833 to 0.975 beetles a second, 17%
+once, on whole milliseconds. The other buffs change no minion number.
 
 ## PoB 0.26.0
 

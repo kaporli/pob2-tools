@@ -1,0 +1,1685 @@
+{
+ "gems": {
+  "ChayulaClonePlayer": {
+   "kinds": {
+    "attack": {
+     "admitted": 34,
+     "scored": 21
+    },
+    "spell": {
+     "admitted": 1,
+     "scored": 0
+    }
+   },
+   "refused": {
+    "BonespearFieldPlayer": {
+     "alone": "refused",
+     "why": "socketed BonespearFieldPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "BrinerotConduitPlayer": {
+     "alone": "refused",
+     "why": "socketed BrinerotConduitPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "FlickerStrikePlayer": {
+     "alone": "refused",
+     "why": "socketed FlickerStrikePlayer: hit: the skill consumes charges: pass an explicit charge method (charges=ChargeMethod(...))"
+    },
+    "FrozenLocusPlayer": {
+     "alone": "refused",
+     "why": "socketed FrozenLocusPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "MetaHollowFormPlayer": {
+     "alone": "refused",
+     "why": "socketed MetaHollowFormPlayer: hit: no direct hit tag"
+    },
+    "MountedChargePlayer": {
+     "alone": "refused",
+     "why": "socketed MountedChargePlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced; it can be used only in a state that is not declared (Glory, Combo or charges); it needs Glory for each use"
+    },
+    "MutewindTempestPlayer": {
+     "alone": "refused",
+     "why": "socketed MutewindTempestPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "RedbladeForgePlayer": {
+     "alone": "refused",
+     "why": "socketed RedbladeForgePlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "ShockwaveTotemPlayer": {
+     "alone": "refused",
+     "why": "socketed ShockwaveTotemPlayer: hit: no direct hit tag"
+    },
+    "TempestBellPlayer": {
+     "alone": "refused",
+     "why": "socketed TempestBellPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2, 3 (each can still be refused for its own reason)"
+    },
+    "TriggeredBuriedBladeFromFrenzyChargePlayer": {
+     "alone": "refused",
+     "why": "socketed TriggeredBuriedBladeFromFrenzyChargePlayer: hit: requires a manual gem without special timing or activation rules"
+    },
+    "TriggeredCraterFromEnduranceChargePlayer": {
+     "alone": "refused",
+     "why": "socketed TriggeredCraterFromEnduranceChargePlayer: hit: requires a manual gem without special timing or activation rules"
+    },
+    "TriggeredImpalingBladeOnStunPlayer": {
+     "alone": "refused",
+     "why": "socketed TriggeredImpalingBladeOnStunPlayer: hit: requires a manual gem without special timing or activation rules"
+    },
+    "WeaponmasterTriggeredBladePillarPlayer": {
+     "alone": "refused",
+     "why": "socketed WeaponmasterTriggeredBladePillarPlayer: hit: requires a manual gem without special timing or activation rules"
+    }
+   }
+  },
+  "DeadRingerPlayer": {
+   "kinds": {
+    "spell": {
+     "admitted": 115,
+     "scored": 52
+    }
+   },
+   "refused": {
+    "AnimusExchangePlayer": {
+     "alone": "refused",
+     "why": "socketed AnimusExchangePlayer: hit: no direct hit tag"
+    },
+    "BarragePlayer": {
+     "alone": "refused",
+     "why": "socketed BarragePlayer: hit: no direct hit tag"
+    },
+    "BitterDeadPlayer": {
+     "alone": "refused",
+     "why": "socketed BitterDeadPlayer: hit: no resolved spell damage"
+    },
+    "BlinkSandPlayer": {
+     "alone": "refused",
+     "why": "socketed BlinkSandPlayer: hit: no direct hit tag"
+    },
+    "BloodstalkerPlayer": {
+     "alone": "refused",
+     "why": "socketed BloodstalkerPlayer: hit: no direct hit tag"
+    },
+    "BonestormPlayer": {
+     "alone": "refused",
+     "why": "socketed BonestormPlayer: hit: the skill consumes charges: pass an explicit charge method (charges=ChargeMethod(...))"
+    },
+    "ChayulaCloneBodySwapPlayer": {
+     "alone": "refused",
+     "why": "socketed ChayulaCloneBodySwapPlayer: hit: requires a manual gem without special timing or activation rules"
+    },
+    "ChayulasGraspPlayer": {
+     "alone": "refused",
+     "why": "socketed ChayulasGraspPlayer: hit: no resolved spell damage"
+    },
+    "ConductivityPlayer": {
+     "alone": "refused",
+     "why": "socketed ConductivityPlayer: hit: no direct hit tag"
+    },
+    "ContagionPlayer": {
+     "alone": "refused",
+     "why": "socketed ContagionPlayer: hit: no direct hit tag"
+    },
+    "CorpseCloudPlayer": {
+     "alone": "refused",
+     "why": "socketed CorpseCloudPlayer: hit: no resolved spell damage"
+    },
+    "CovenantOfBeidatPlayer": {
+     "alone": "refused",
+     "why": "socketed CovenantOfBeidatPlayer: hit: skill damage conversion refused: skill_buff_grants_non_skill_base_all_damage_%_to_gain_as_physical_against_pinned_enemies_per_undead_minion_sacrificed (no unconditional engine stat mapping)"
+    },
+    "CovenantOfGhorrPlayer": {
+     "alone": "refused",
+     "why": "socketed CovenantOfGhorrPlayer: hit: no direct hit tag"
+    },
+    "CovenantOfKtashPlayer": {
+     "alone": "refused",
+     "why": "socketed CovenantOfKtashPlayer: hit: no direct hit tag"
+    },
+    "CurseOfRepulsionPlayer": {
+     "alone": "refused",
+     "why": "socketed CurseOfRepulsionPlayer: hit: no direct hit tag"
+    },
+    "DarkTempestPlayer": {
+     "alone": "refused",
+     "why": "socketed DarkTempestPlayer: hit: skill damage conversion refused: non_skill_base_all_damage_%_to_gain_as_cold_with_spells_from_buff (conditional stat)"
+    },
+    "DespairPlayer": {
+     "alone": "refused",
+     "why": "socketed DespairPlayer: hit: no direct hit tag"
+    },
+    "DetonateLivingPlayer": {
+     "alone": "refused",
+     "why": "socketed DetonateLivingPlayer: hit: unsupported cost type, unit or amount"
+    },
+    "DetonatePlayer": {
+     "alone": "refused",
+     "why": "socketed DetonatePlayer: hit: no direct hit tag"
+    },
+    "DominatePlayer": {
+     "alone": "refused",
+     "why": "socketed DominatePlayer: hit: no direct hit tag"
+    },
+    "ElementalWeaknessPlayer": {
+     "alone": "refused",
+     "why": "socketed ElementalWeaknessPlayer: hit: no direct hit tag"
+    },
+    "EmpoweredMedallionPlayer": {
+     "alone": "refused",
+     "why": "socketed EmpoweredMedallionPlayer: hit: no direct hit tag"
+    },
+    "EncaseInJadePlayer": {
+     "alone": "refused",
+     "why": "socketed EncaseInJadePlayer: hit: no direct hit tag"
+    },
+    "EnfeeblePlayer": {
+     "alone": "refused",
+     "why": "socketed EnfeeblePlayer: hit: no direct hit tag"
+    },
+    "EternalMarchPlayer": {
+     "alone": "refused",
+     "why": "socketed EternalMarchPlayer: hit: no direct hit tag"
+    },
+    "ExsanguinatePlayer": {
+     "alone": "refused",
+     "why": "socketed ExsanguinatePlayer: hit: unsupported cost type, unit or amount"
+    },
+    "EyeOfWinterPlayer": {
+     "alone": "refused",
+     "why": "socketed EyeOfWinterPlayer: hit: skill damage conversion refused: eye_of_winter_damage_%_to_gain_as_element_per_ground_effect_type (no unconditional engine stat mapping)"
+    },
+    "FeastOfFleshPlayer": {
+     "alone": "refused",
+     "why": "socketed FeastOfFleshPlayer: hit: no direct hit tag"
+    },
+    "FlammabilityPlayer": {
+     "alone": "refused",
+     "why": "socketed FlammabilityPlayer: hit: no direct hit tag"
+    },
+    "FrostflameNovaPlayer": {
+     "alone": "refused",
+     "why": "socketed FrostflameNovaPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "FungalTerrainPlayer": {
+     "alone": "refused",
+     "why": "socketed FungalTerrainPlayer: hit: no resolved spell damage"
+    },
+    "GalvanicFieldBuffPlayer": {
+     "alone": "refused",
+     "why": "socketed GalvanicFieldBuffPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "GrimPillarsPlayer": {
+     "alone": "refused",
+     "why": "socketed GrimPillarsPlayer: hit: unsupported cost type, unit or amount"
+    },
+    "HollowShellPlayer": {
+     "alone": "refused",
+     "why": "socketed HollowShellPlayer: hit: no direct hit tag"
+    },
+    "HolyflameLinkPlayer": {
+     "alone": "refused",
+     "why": "socketed HolyflameLinkPlayer: hit: no direct hit tag"
+    },
+    "HypothermiaPlayer": {
+     "alone": "refused",
+     "why": "socketed HypothermiaPlayer: hit: no direct hit tag"
+    },
+    "IceTippedArrowsPlayer": {
+     "alone": "refused",
+     "why": "socketed IceTippedArrowsPlayer: hit: skill damage conversion refused: shearing_bolts_non_skill_base_physical_damage_%_to_convert_to_cold (no unconditional engine stat mapping)"
+    },
+    "ImbuedAttacksPlayer": {
+     "alone": "refused",
+     "why": "socketed ImbuedAttacksPlayer: hit: no direct hit tag"
+    },
+    "IncineratePlayer": {
+     "alone": "refused",
+     "why": "socketed IncineratePlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced"
+    },
+    "InevitableAgonyPlayer": {
+     "alone": "refused",
+     "why": "socketed InevitableAgonyPlayer: hit: no direct hit tag"
+    },
+    "ManaDrainPlayer": {
+     "alone": "refused",
+     "why": "socketed ManaDrainPlayer: hit: no direct hit tag"
+    },
+    "ManaTempestPlayer": {
+     "alone": "refused",
+     "why": "socketed ManaTempestPlayer: hit: skill damage conversion refused: non_skill_base_all_damage_%_to_gain_as_lightning_with_spells_from_buff (conditional stat)"
+    },
+    "MeditatePlayer": {
+     "alone": "refused",
+     "why": "socketed MeditatePlayer: hit: no direct hit tag"
+    },
+    "PoweredByVerisiumPlayer": {
+     "alone": "refused",
+     "why": "socketed PoweredByVerisiumPlayer: hit: no direct hit tag"
+    },
+    "ProfaneRitualPlayer": {
+     "alone": "refused",
+     "why": "socketed ProfaneRitualPlayer: hit: no direct hit tag"
+    },
+    "ReflectionPlayer": {
+     "alone": "refused",
+     "why": "socketed ReflectionPlayer: hit: no direct hit tag"
+    },
+    "RefutationPlayer": {
+     "alone": "refused",
+     "why": "socketed RefutationPlayer: hit: no direct hit tag"
+    },
+    "RunicReprievePlayer": {
+     "alone": "refused",
+     "why": "socketed RunicReprievePlayer: hit: no direct hit tag"
+    },
+    "SacredGroundPlayer": {
+     "alone": "refused",
+     "why": "socketed SacredGroundPlayer: hit: no direct hit tag"
+    },
+    "ShadowstepPlayer": {
+     "alone": "refused",
+     "why": "socketed ShadowstepPlayer: hit: no direct hit tag"
+    },
+    "SigilOfPowerPlayer": {
+     "alone": "refused",
+     "why": "socketed SigilOfPowerPlayer: hit: no direct hit tag"
+    },
+    "SoulExtractionPlayer": {
+     "alone": "refused",
+     "why": "socketed SoulExtractionPlayer: hit: no direct hit tag"
+    },
+    "StaffConsecratePlayer": {
+     "alone": "refused",
+     "why": "socketed StaffConsecratePlayer: hit: no direct hit tag"
+    },
+    "TemporalChainsPlayer": {
+     "alone": "refused",
+     "why": "socketed TemporalChainsPlayer: hit: no direct hit tag"
+    },
+    "TheStarsAnswerPlayer": {
+     "alone": "refused",
+     "why": "socketed TheStarsAnswerPlayer: hit: no direct hit tag"
+    },
+    "TimeFreezePlayer": {
+     "alone": "refused",
+     "why": "socketed TimeFreezePlayer: hit: no direct hit tag"
+    },
+    "TimeSnapPlayer": {
+     "alone": "refused",
+     "why": "socketed TimeSnapPlayer: hit: no direct hit tag"
+    },
+    "TornadoPlayer": {
+     "alone": "refused",
+     "why": "socketed TornadoPlayer: hit: no direct hit tag"
+    },
+    "TriskelionCascadePlayer": {
+     "alone": "refused",
+     "why": "socketed TriskelionCascadePlayer: hit: no direct hit tag"
+    },
+    "UnleashPlayer": {
+     "alone": "refused",
+     "why": "socketed UnleashPlayer: hit: no direct hit tag"
+    },
+    "VolatileDeadPlayer": {
+     "alone": "refused",
+     "why": "socketed VolatileDeadPlayer: hit: no resolved spell damage"
+    },
+    "VulnerabilityPlayer": {
+     "alone": "refused",
+     "why": "socketed VulnerabilityPlayer: hit: no direct hit tag"
+    },
+    "WitherPlayer": {
+     "alone": "refused",
+     "why": "socketed WitherPlayer: hit: no direct hit tag"
+    }
+   }
+  },
+  "DemonMagusPlayer": {
+   "kinds": {
+    "spell": {
+     "admitted": 115,
+     "scored": 52
+    }
+   },
+   "refused": {
+    "AnimusExchangePlayer": {
+     "alone": "refused",
+     "why": "socketed AnimusExchangePlayer: hit: no direct hit tag"
+    },
+    "BarragePlayer": {
+     "alone": "refused",
+     "why": "socketed BarragePlayer: hit: no direct hit tag"
+    },
+    "BitterDeadPlayer": {
+     "alone": "refused",
+     "why": "socketed BitterDeadPlayer: hit: no resolved spell damage"
+    },
+    "BlinkSandPlayer": {
+     "alone": "refused",
+     "why": "socketed BlinkSandPlayer: hit: no direct hit tag"
+    },
+    "BloodstalkerPlayer": {
+     "alone": "refused",
+     "why": "socketed BloodstalkerPlayer: hit: no direct hit tag"
+    },
+    "BonestormPlayer": {
+     "alone": "refused",
+     "why": "socketed BonestormPlayer: hit: the skill consumes charges: pass an explicit charge method (charges=ChargeMethod(...))"
+    },
+    "ChayulaCloneBodySwapPlayer": {
+     "alone": "refused",
+     "why": "socketed ChayulaCloneBodySwapPlayer: hit: requires a manual gem without special timing or activation rules"
+    },
+    "ChayulasGraspPlayer": {
+     "alone": "refused",
+     "why": "socketed ChayulasGraspPlayer: hit: no resolved spell damage"
+    },
+    "ConductivityPlayer": {
+     "alone": "refused",
+     "why": "socketed ConductivityPlayer: hit: no direct hit tag"
+    },
+    "ContagionPlayer": {
+     "alone": "refused",
+     "why": "socketed ContagionPlayer: hit: no direct hit tag"
+    },
+    "CorpseCloudPlayer": {
+     "alone": "refused",
+     "why": "socketed CorpseCloudPlayer: hit: no resolved spell damage"
+    },
+    "CovenantOfBeidatPlayer": {
+     "alone": "refused",
+     "why": "socketed CovenantOfBeidatPlayer: hit: skill damage conversion refused: skill_buff_grants_non_skill_base_all_damage_%_to_gain_as_physical_against_pinned_enemies_per_undead_minion_sacrificed (no unconditional engine stat mapping)"
+    },
+    "CovenantOfGhorrPlayer": {
+     "alone": "refused",
+     "why": "socketed CovenantOfGhorrPlayer: hit: no direct hit tag"
+    },
+    "CovenantOfKtashPlayer": {
+     "alone": "refused",
+     "why": "socketed CovenantOfKtashPlayer: hit: no direct hit tag"
+    },
+    "CurseOfRepulsionPlayer": {
+     "alone": "refused",
+     "why": "socketed CurseOfRepulsionPlayer: hit: no direct hit tag"
+    },
+    "DarkTempestPlayer": {
+     "alone": "refused",
+     "why": "socketed DarkTempestPlayer: hit: skill damage conversion refused: non_skill_base_all_damage_%_to_gain_as_cold_with_spells_from_buff (conditional stat)"
+    },
+    "DespairPlayer": {
+     "alone": "refused",
+     "why": "socketed DespairPlayer: hit: no direct hit tag"
+    },
+    "DetonateLivingPlayer": {
+     "alone": "refused",
+     "why": "socketed DetonateLivingPlayer: hit: unsupported cost type, unit or amount"
+    },
+    "DetonatePlayer": {
+     "alone": "refused",
+     "why": "socketed DetonatePlayer: hit: no direct hit tag"
+    },
+    "DominatePlayer": {
+     "alone": "refused",
+     "why": "socketed DominatePlayer: hit: no direct hit tag"
+    },
+    "ElementalWeaknessPlayer": {
+     "alone": "refused",
+     "why": "socketed ElementalWeaknessPlayer: hit: no direct hit tag"
+    },
+    "EmpoweredMedallionPlayer": {
+     "alone": "refused",
+     "why": "socketed EmpoweredMedallionPlayer: hit: no direct hit tag"
+    },
+    "EncaseInJadePlayer": {
+     "alone": "refused",
+     "why": "socketed EncaseInJadePlayer: hit: no direct hit tag"
+    },
+    "EnfeeblePlayer": {
+     "alone": "refused",
+     "why": "socketed EnfeeblePlayer: hit: no direct hit tag"
+    },
+    "EternalMarchPlayer": {
+     "alone": "refused",
+     "why": "socketed EternalMarchPlayer: hit: no direct hit tag"
+    },
+    "ExsanguinatePlayer": {
+     "alone": "refused",
+     "why": "socketed ExsanguinatePlayer: hit: unsupported cost type, unit or amount"
+    },
+    "EyeOfWinterPlayer": {
+     "alone": "refused",
+     "why": "socketed EyeOfWinterPlayer: hit: skill damage conversion refused: eye_of_winter_damage_%_to_gain_as_element_per_ground_effect_type (no unconditional engine stat mapping)"
+    },
+    "FeastOfFleshPlayer": {
+     "alone": "refused",
+     "why": "socketed FeastOfFleshPlayer: hit: no direct hit tag"
+    },
+    "FlammabilityPlayer": {
+     "alone": "refused",
+     "why": "socketed FlammabilityPlayer: hit: no direct hit tag"
+    },
+    "FrostflameNovaPlayer": {
+     "alone": "refused",
+     "why": "socketed FrostflameNovaPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "FungalTerrainPlayer": {
+     "alone": "refused",
+     "why": "socketed FungalTerrainPlayer: hit: no resolved spell damage"
+    },
+    "GalvanicFieldBuffPlayer": {
+     "alone": "refused",
+     "why": "socketed GalvanicFieldBuffPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "GrimPillarsPlayer": {
+     "alone": "refused",
+     "why": "socketed GrimPillarsPlayer: hit: unsupported cost type, unit or amount"
+    },
+    "HollowShellPlayer": {
+     "alone": "refused",
+     "why": "socketed HollowShellPlayer: hit: no direct hit tag"
+    },
+    "HolyflameLinkPlayer": {
+     "alone": "refused",
+     "why": "socketed HolyflameLinkPlayer: hit: no direct hit tag"
+    },
+    "HypothermiaPlayer": {
+     "alone": "refused",
+     "why": "socketed HypothermiaPlayer: hit: no direct hit tag"
+    },
+    "IceTippedArrowsPlayer": {
+     "alone": "refused",
+     "why": "socketed IceTippedArrowsPlayer: hit: skill damage conversion refused: shearing_bolts_non_skill_base_physical_damage_%_to_convert_to_cold (no unconditional engine stat mapping)"
+    },
+    "ImbuedAttacksPlayer": {
+     "alone": "refused",
+     "why": "socketed ImbuedAttacksPlayer: hit: no direct hit tag"
+    },
+    "IncineratePlayer": {
+     "alone": "refused",
+     "why": "socketed IncineratePlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced"
+    },
+    "InevitableAgonyPlayer": {
+     "alone": "refused",
+     "why": "socketed InevitableAgonyPlayer: hit: no direct hit tag"
+    },
+    "ManaDrainPlayer": {
+     "alone": "refused",
+     "why": "socketed ManaDrainPlayer: hit: no direct hit tag"
+    },
+    "ManaTempestPlayer": {
+     "alone": "refused",
+     "why": "socketed ManaTempestPlayer: hit: skill damage conversion refused: non_skill_base_all_damage_%_to_gain_as_lightning_with_spells_from_buff (conditional stat)"
+    },
+    "MeditatePlayer": {
+     "alone": "refused",
+     "why": "socketed MeditatePlayer: hit: no direct hit tag"
+    },
+    "PoweredByVerisiumPlayer": {
+     "alone": "refused",
+     "why": "socketed PoweredByVerisiumPlayer: hit: no direct hit tag"
+    },
+    "ProfaneRitualPlayer": {
+     "alone": "refused",
+     "why": "socketed ProfaneRitualPlayer: hit: no direct hit tag"
+    },
+    "ReflectionPlayer": {
+     "alone": "refused",
+     "why": "socketed ReflectionPlayer: hit: no direct hit tag"
+    },
+    "RefutationPlayer": {
+     "alone": "refused",
+     "why": "socketed RefutationPlayer: hit: no direct hit tag"
+    },
+    "RunicReprievePlayer": {
+     "alone": "refused",
+     "why": "socketed RunicReprievePlayer: hit: no direct hit tag"
+    },
+    "SacredGroundPlayer": {
+     "alone": "refused",
+     "why": "socketed SacredGroundPlayer: hit: no direct hit tag"
+    },
+    "ShadowstepPlayer": {
+     "alone": "refused",
+     "why": "socketed ShadowstepPlayer: hit: no direct hit tag"
+    },
+    "SigilOfPowerPlayer": {
+     "alone": "refused",
+     "why": "socketed SigilOfPowerPlayer: hit: no direct hit tag"
+    },
+    "SoulExtractionPlayer": {
+     "alone": "refused",
+     "why": "socketed SoulExtractionPlayer: hit: no direct hit tag"
+    },
+    "StaffConsecratePlayer": {
+     "alone": "refused",
+     "why": "socketed StaffConsecratePlayer: hit: no direct hit tag"
+    },
+    "TemporalChainsPlayer": {
+     "alone": "refused",
+     "why": "socketed TemporalChainsPlayer: hit: no direct hit tag"
+    },
+    "TheStarsAnswerPlayer": {
+     "alone": "refused",
+     "why": "socketed TheStarsAnswerPlayer: hit: no direct hit tag"
+    },
+    "TimeFreezePlayer": {
+     "alone": "refused",
+     "why": "socketed TimeFreezePlayer: hit: no direct hit tag"
+    },
+    "TimeSnapPlayer": {
+     "alone": "refused",
+     "why": "socketed TimeSnapPlayer: hit: no direct hit tag"
+    },
+    "TornadoPlayer": {
+     "alone": "refused",
+     "why": "socketed TornadoPlayer: hit: no direct hit tag"
+    },
+    "TriskelionCascadePlayer": {
+     "alone": "refused",
+     "why": "socketed TriskelionCascadePlayer: hit: no direct hit tag"
+    },
+    "UnleashPlayer": {
+     "alone": "refused",
+     "why": "socketed UnleashPlayer: hit: no direct hit tag"
+    },
+    "VolatileDeadPlayer": {
+     "alone": "refused",
+     "why": "socketed VolatileDeadPlayer: hit: no resolved spell damage"
+    },
+    "VulnerabilityPlayer": {
+     "alone": "refused",
+     "why": "socketed VulnerabilityPlayer: hit: no direct hit tag"
+    },
+    "WitherPlayer": {
+     "alone": "refused",
+     "why": "socketed WitherPlayer: hit: no direct hit tag"
+    }
+   }
+  },
+  "HydraPlayer": {
+   "kinds": {
+    "spell": {
+     "admitted": 98,
+     "scored": 43
+    }
+   },
+   "refused": {
+    "AnimusExchangePlayer": {
+     "alone": "refused",
+     "why": "socketed AnimusExchangePlayer: hit: no direct hit tag"
+    },
+    "BitterDeadPlayer": {
+     "alone": "refused",
+     "why": "socketed BitterDeadPlayer: hit: no resolved spell damage"
+    },
+    "BlazingGlarePlayer": {
+     "alone": "refused",
+     "why": "socketed BlazingGlarePlayer: hit: requires a manual gem without special timing or activation rules"
+    },
+    "ByrnabasTornadoColdPlayer": {
+     "alone": "refused",
+     "why": "socketed ByrnabasTornadoColdPlayer: hit: requires a manual gem without special timing or activation rules"
+    },
+    "ByrnabasTornadoLightningPlayer": {
+     "alone": "refused",
+     "why": "socketed ByrnabasTornadoLightningPlayer: hit: requires a manual gem without special timing or activation rules"
+    },
+    "ConductivityPlayer": {
+     "alone": "refused",
+     "why": "socketed ConductivityPlayer: hit: no direct hit tag"
+    },
+    "ContagionPlayer": {
+     "alone": "refused",
+     "why": "socketed ContagionPlayer: hit: no direct hit tag"
+    },
+    "CorpseCloudPlayer": {
+     "alone": "refused",
+     "why": "socketed CorpseCloudPlayer: hit: no resolved spell damage"
+    },
+    "CorpsewadeCorpseCloudPlayer": {
+     "alone": "refused",
+     "why": "socketed CorpsewadeCorpseCloudPlayer: hit: skill is not settled: it needs a corpse"
+    },
+    "CurseOfRepulsionPlayer": {
+     "alone": "refused",
+     "why": "socketed CurseOfRepulsionPlayer: hit: no direct hit tag"
+    },
+    "CurtainCallPlayer": {
+     "alone": "refused",
+     "why": "socketed CurtainCallPlayer: hit: no direct hit tag"
+    },
+    "DespairPlayer": {
+     "alone": "refused",
+     "why": "socketed DespairPlayer: hit: no direct hit tag"
+    },
+    "DetonateLivingPlayer": {
+     "alone": "refused",
+     "why": "socketed DetonateLivingPlayer: hit: unsupported cost type, unit or amount"
+    },
+    "DominatePlayer": {
+     "alone": "refused",
+     "why": "socketed DominatePlayer: hit: no direct hit tag"
+    },
+    "ElementalStormPlayer": {
+     "alone": "refused",
+     "why": "socketed ElementalStormPlayer: hit: no resolved spell damage"
+    },
+    "ElementalWeaknessPlayer": {
+     "alone": "refused",
+     "why": "socketed ElementalWeaknessPlayer: hit: no direct hit tag"
+    },
+    "EnfeeblePlayer": {
+     "alone": "refused",
+     "why": "socketed EnfeeblePlayer: hit: no direct hit tag"
+    },
+    "EternalManaTempestPlayer": {
+     "alone": "refused",
+     "why": "socketed EternalManaTempestPlayer: hit: skill damage conversion refused: non_skill_base_all_damage_%_to_gain_as_lightning_with_spells_from_buff (conditional stat)"
+    },
+    "EternalMarchPlayer": {
+     "alone": "refused",
+     "why": "socketed EternalMarchPlayer: hit: no direct hit tag"
+    },
+    "EternalScreamsPlayer": {
+     "alone": "refused",
+     "why": "socketed EternalScreamsPlayer: hit: requires a manual gem without special timing or activation rules"
+    },
+    "ExsanguinatePlayer": {
+     "alone": "refused",
+     "why": "socketed ExsanguinatePlayer: hit: unsupported cost type, unit or amount"
+    },
+    "EyeOfWinterPlayer": {
+     "alone": "refused",
+     "why": "socketed EyeOfWinterPlayer: hit: skill damage conversion refused: eye_of_winter_damage_%_to_gain_as_element_per_ground_effect_type (no unconditional engine stat mapping)"
+    },
+    "FeastOfFleshPlayer": {
+     "alone": "refused",
+     "why": "socketed FeastOfFleshPlayer: hit: no direct hit tag"
+    },
+    "FlammabilityPlayer": {
+     "alone": "refused",
+     "why": "socketed FlammabilityPlayer: hit: no direct hit tag"
+    },
+    "FrostflameNovaPlayer": {
+     "alone": "refused",
+     "why": "socketed FrostflameNovaPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "GalvanicFieldBuffPlayer": {
+     "alone": "refused",
+     "why": "socketed GalvanicFieldBuffPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "GeyserPlayer": {
+     "alone": "refused",
+     "why": "socketed GeyserPlayer: hit: skill is not settled: it hits again after an interval while it lasts"
+    },
+    "GrimPillarsPlayer": {
+     "alone": "refused",
+     "why": "socketed GrimPillarsPlayer: hit: unsupported cost type, unit or amount"
+    },
+    "HollowShellPlayer": {
+     "alone": "refused",
+     "why": "socketed HollowShellPlayer: hit: no direct hit tag"
+    },
+    "HypothermiaPlayer": {
+     "alone": "refused",
+     "why": "socketed HypothermiaPlayer: hit: no direct hit tag"
+    },
+    "InevitableAgonyPlayer": {
+     "alone": "refused",
+     "why": "socketed InevitableAgonyPlayer: hit: no direct hit tag"
+    },
+    "IntoTheShadowsPlayer": {
+     "alone": "refused",
+     "why": "socketed IntoTheShadowsPlayer: hit: no direct hit tag"
+    },
+    "PoweredByVerisiumPlayer": {
+     "alone": "refused",
+     "why": "socketed PoweredByVerisiumPlayer: hit: no direct hit tag"
+    },
+    "ProfaneRitualPlayer": {
+     "alone": "refused",
+     "why": "socketed ProfaneRitualPlayer: hit: no direct hit tag"
+    },
+    "RefutationPlayer": {
+     "alone": "refused",
+     "why": "socketed RefutationPlayer: hit: no direct hit tag"
+    },
+    "SacredGroundPlayer": {
+     "alone": "refused",
+     "why": "socketed SacredGroundPlayer: hit: no direct hit tag"
+    },
+    "SigilOfPowerPlayer": {
+     "alone": "refused",
+     "why": "socketed SigilOfPowerPlayer: hit: no direct hit tag"
+    },
+    "SkyfallPlayer": {
+     "alone": "refused",
+     "why": "socketed SkyfallPlayer: hit: unsupported cost type, unit or amount"
+    },
+    "SpiritsOfSoleraiPlayer": {
+     "alone": "refused",
+     "why": "socketed SpiritsOfSoleraiPlayer: hit: no direct hit tag"
+    },
+    "StaffConsecratePlayer": {
+     "alone": "refused",
+     "why": "socketed StaffConsecratePlayer: hit: no direct hit tag"
+    },
+    "SummonSpiritOfNgamahuPlayer": {
+     "alone": "refused",
+     "why": "socketed SummonSpiritOfNgamahuPlayer: hit: no direct hit tag"
+    },
+    "TemporalChainsPlayer": {
+     "alone": "refused",
+     "why": "socketed TemporalChainsPlayer: hit: no direct hit tag"
+    },
+    "TornadoPlayer": {
+     "alone": "refused",
+     "why": "socketed TornadoPlayer: hit: no direct hit tag"
+    },
+    "TriggeredAbyssalApparitionPlayer": {
+     "alone": "refused",
+     "why": "socketed TriggeredAbyssalApparitionPlayer: hit: no direct hit tag"
+    },
+    "TriggeredAcceleratedGrowthOnDrenchPlayer": {
+     "alone": "refused",
+     "why": "socketed TriggeredAcceleratedGrowthOnDrenchPlayer: hit: requires a manual gem without special timing or activation rules"
+    },
+    "TriggeredBloodMoonCrystalPlayer": {
+     "alone": "refused",
+     "why": "socketed TriggeredBloodMoonCrystalPlayer: hit: no resolved spell damage"
+    },
+    "TriggeredBoneShrapnelOnPinPlayer": {
+     "alone": "refused",
+     "why": "socketed TriggeredBoneShrapnelOnPinPlayer: hit: requires a manual gem without special timing or activation rules"
+    },
+    "TriggeredElementalDischargeOnConsumeIgnitePlayer": {
+     "alone": "refused",
+     "why": "socketed TriggeredElementalDischargeOnConsumeIgnitePlayer: hit: requires a manual gem without special timing or activation rules"
+    },
+    "UniqueBreachLightningBoltPlayer": {
+     "alone": "refused",
+     "why": "socketed UniqueBreachLightningBoltPlayer: hit: requires a manual gem without special timing or activation rules"
+    },
+    "UniqueDuskVigilTriggeredBlazingClusterPlayer": {
+     "alone": "refused",
+     "why": "socketed UniqueDuskVigilTriggeredBlazingClusterPlayer: hit: requires a manual gem without special timing or activation rules"
+    },
+    "UniqueEarthboundTriggeredSparkPlayer": {
+     "alone": "refused",
+     "why": "socketed UniqueEarthboundTriggeredSparkPlayer: hit: requires a manual gem without special timing or activation rules"
+    },
+    "ValakosChargePlayer": {
+     "alone": "refused",
+     "why": "socketed ValakosChargePlayer: hit: no resolved spell damage"
+    },
+    "VolatileDeadPlayer": {
+     "alone": "refused",
+     "why": "socketed VolatileDeadPlayer: hit: no resolved spell damage"
+    },
+    "VulnerabilityPlayer": {
+     "alone": "refused",
+     "why": "socketed VulnerabilityPlayer: hit: no direct hit tag"
+    },
+    "WardboundMinionsPlayer": {
+     "alone": "refused",
+     "why": "socketed WardboundMinionsPlayer: hit: no direct hit tag"
+    }
+   }
+  },
+  "SpiritVesselPlayer": {
+   "kinds": {
+    "attack": {
+     "admitted": 16,
+     "scored": 11
+    },
+    "spell": {
+     "admitted": 3,
+     "scored": 0
+    }
+   },
+   "refused": {
+    "BearFuryOfTheMountainPlayer": {
+     "alone": "refused",
+     "why": "socketed BearFuryOfTheMountainPlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced"
+    },
+    "BearRampagePlayer": {
+     "alone": "refused",
+     "why": "socketed BearRampagePlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced"
+    },
+    "FerociousRoarMetaPlayer": {
+     "alone": "refused",
+     "why": "socketed FerociousRoarMetaPlayer: hit: no direct hit tag"
+    },
+    "WalkingCalamityPlayer": {
+     "alone": "refused",
+     "why": "socketed WalkingCalamityPlayer: hit: skill damage conversion refused: active_skill_generates_%_of_excess_rage_gained_as_glory (no unconditional engine stat mapping)"
+    },
+    "WolfArcticHowlPlayer": {
+     "alone": "refused",
+     "why": "socketed WolfArcticHowlPlayer: hit: missing weapon or unsupported requirement"
+    },
+    "WolfLunarBlessingPlayer": {
+     "alone": "refused",
+     "why": "socketed WolfLunarBlessingPlayer: hit: skill damage conversion refused: wolf_lunar_blessing_all_damage_%_to_gain_as_cold_damage (no unconditional engine stat mapping)"
+    },
+    "WyvernDevourPlayer": {
+     "alone": "refused",
+     "why": "socketed WyvernDevourPlayer: hit: skill is not settled: it needs a corpse"
+    },
+    "WyvernFlameBreathPlayer": {
+     "alone": "refused",
+     "why": "socketed WyvernFlameBreathPlayer: hit: skill damage conversion refused: wyvern_devour_empowered_flame_breath_base_all_damage_%_to_gain_as_lightning (no unconditional engine stat mapping)"
+    }
+   }
+  },
+  "SquireCompanionPlayer": {
+   "kinds": {
+    "attack": {
+     "admitted": 113,
+     "scored": 87
+    },
+    "spell": {
+     "admitted": 11,
+     "scored": 0
+    }
+   },
+   "refused": {
+    "AncestralCryPlayer": {
+     "alone": "refused",
+     "why": "socketed AncestralCryPlayer: hit: skill damage conversion refused: ancestral_cry_non_skill_physical_to_fire_convert_% (no unconditional engine stat mapping)"
+    },
+    "AssassinsMarkPlayer": {
+     "alone": "refused",
+     "why": "socketed AssassinsMarkPlayer: hit: no direct hit tag"
+    },
+    "BloodhoundsMarkPlayer": {
+     "alone": "refused",
+     "why": "socketed BloodhoundsMarkPlayer: hit: no direct hit tag"
+    },
+    "BonespearFieldPlayer": {
+     "alone": "refused",
+     "why": "socketed BonespearFieldPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "BrinerotConduitPlayer": {
+     "alone": "refused",
+     "why": "socketed BrinerotConduitPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "ChannelledBloodiedBladePlayer": {
+     "alone": "refused",
+     "why": "socketed ChannelledBloodiedBladePlayer: hit: incompatible weapon class"
+    },
+    "ChannelledSandScourPlayer": {
+     "alone": "refused",
+     "why": "socketed ChannelledSandScourPlayer: hit: incompatible weapon class"
+    },
+    "DuplicityPlayer": {
+     "alone": "refused",
+     "why": "socketed DuplicityPlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced"
+    },
+    "ElementalSunderingPlayer": {
+     "alone": "refused",
+     "why": "socketed ElementalSunderingPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2, 3, 4 (each can still be refused for its own reason)"
+    },
+    "EvisceratePlayer": {
+     "alone": "refused",
+     "why": "socketed EvisceratePlayer: hit: skill is not settled: it can be used only in a state that is not declared (Glory, Combo or charges); the hits its charges add are not traced"
+    },
+    "FlickerStrikePlayer": {
+     "alone": "refused",
+     "why": "socketed FlickerStrikePlayer: hit: incompatible weapon class"
+    },
+    "FortifyingCryPlayer": {
+     "alone": "refused",
+     "why": "socketed FortifyingCryPlayer: hit: stat set 1 deals no hit damage (display_statset_no_hit_damage)"
+    },
+    "FreezingMarkPlayer": {
+     "alone": "refused",
+     "why": "socketed FreezingMarkPlayer: hit: skill damage conversion refused: freezing_mark_damage_buff_damage_%_to_gain_as_cold (no unconditional engine stat mapping)"
+    },
+    "FrozenLocusPlayer": {
+     "alone": "refused",
+     "why": "socketed FrozenLocusPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "GladiatorsProwessPlayer": {
+     "alone": "refused",
+     "why": "socketed GladiatorsProwessPlayer: hit: skill is not settled: it needs two weapons (Build.hands)"
+    },
+    "InfernalCryPlayer": {
+     "alone": "refused",
+     "why": "socketed InfernalCryPlayer: hit: skill damage conversion refused: infernal_cry_exerted_attack_all_damage_%_to_gain_as_fire_% (no unconditional engine stat mapping)"
+    },
+    "IntimidatePlayer": {
+     "alone": "refused",
+     "why": "socketed IntimidatePlayer: hit: no direct hit tag"
+    },
+    "MetaHollowFormPlayer": {
+     "alone": "refused",
+     "why": "socketed MetaHollowFormPlayer: hit: no direct hit tag"
+    },
+    "MountedChargePlayer": {
+     "alone": "refused",
+     "why": "socketed MountedChargePlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced; it can be used only in a state that is not declared (Glory, Combo or charges); it needs Glory for each use"
+    },
+    "MutewindTempestPlayer": {
+     "alone": "refused",
+     "why": "socketed MutewindTempestPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "ParryPlayer": {
+     "alone": "refused",
+     "why": "socketed ParryPlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits only in answer to an enemy's hit"
+    },
+    "PerfectDrawPlayer": {
+     "alone": "refused",
+     "why": "socketed PerfectDrawPlayer: hit: incompatible weapon class"
+    },
+    "RedbladeForgePlayer": {
+     "alone": "refused",
+     "why": "socketed RedbladeForgePlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "ResonatingShieldPlayer": {
+     "alone": "refused",
+     "why": "socketed ResonatingShieldPlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced"
+    },
+    "RollingSlamPlayer": {
+     "alone": "refused",
+     "why": "socketed RollingSlamPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2, 3 (each can still be refused for its own reason)"
+    },
+    "SandblastPlayer": {
+     "alone": "refused",
+     "why": "socketed SandblastPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "SeismicCryPlayer": {
+     "alone": "refused",
+     "why": "socketed SeismicCryPlayer: hit: no resolved spell damage"
+    },
+    "ShieldBlockPlayer": {
+     "alone": "refused",
+     "why": "socketed ShieldBlockPlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits only in answer to an enemy's hit"
+    },
+    "ShieldChargePlayer": {
+     "alone": "refused",
+     "why": "socketed ShieldChargePlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced; it lasts as long as it travels, and how often it hits is not traced"
+    },
+    "ShieldWallPlayer": {
+     "alone": "refused",
+     "why": "socketed ShieldWallPlayer: hit: skill is not settled: its segments explode only when a slam, a warcry, Shield Charge or an enemy shatters them"
+    },
+    "SnipersMarkPlayer": {
+     "alone": "refused",
+     "why": "socketed SnipersMarkPlayer: hit: no direct hit tag"
+    },
+    "SpearfieldPlayer": {
+     "alone": "refused",
+     "why": "socketed SpearfieldPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "StampedePlayer": {
+     "alone": "refused",
+     "why": "socketed StampedePlayer: hit: skill is not settled: it lasts as long as it travels, and how often it hits is not traced"
+    },
+    "TempestBellPlayer": {
+     "alone": "refused",
+     "why": "socketed TempestBellPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2, 3 (each can still be refused for its own reason)"
+    },
+    "VoltaicMarkPlayer": {
+     "alone": "refused",
+     "why": "socketed VoltaicMarkPlayer: hit: skill damage conversion refused: thaumaturgist_mark_damage_buff_damage_%_to_gain_as_lightning (no unconditional engine stat mapping)"
+    },
+    "WhispersOfTheDamnedPlayer": {
+     "alone": "refused",
+     "why": "socketed WhispersOfTheDamnedPlayer: hit: skill damage conversion refused: dark_whispers_cry_gain_all_damage_%_as_chaos (no unconditional engine stat mapping)"
+    },
+    "WindSerpentsFuryPlayer": {
+     "alone": "refused",
+     "why": "socketed WindSerpentsFuryPlayer: hit: skill is not settled: it can be used only in a state that is not declared (Glory, Combo or charges)"
+    }
+   }
+  },
+  "SummonMercenaryCompanionPlayer": {
+   "kinds": {
+    "attack": {
+     "admitted": 220,
+     "scored": 144
+    }
+   },
+   "refused": {
+    "ArmourPiercingBoltsAmmoPlayer": {
+     "alone": "refused",
+     "why": "socketed ArmourPiercingBoltsAmmoPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "BearFuryOfTheMountainPlayer": {
+     "alone": "refused",
+     "why": "socketed BearFuryOfTheMountainPlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced"
+    },
+    "BearRampagePlayer": {
+     "alone": "refused",
+     "why": "socketed BearRampagePlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced"
+    },
+    "BonespearFieldPlayer": {
+     "alone": "refused",
+     "why": "socketed BonespearFieldPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "BrinerotConduitPlayer": {
+     "alone": "refused",
+     "why": "socketed BrinerotConduitPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "ChannelledBloodiedBladePlayer": {
+     "alone": "refused",
+     "why": "socketed ChannelledBloodiedBladePlayer: hit: incompatible weapon class"
+    },
+    "ChannelledSandScourPlayer": {
+     "alone": "refused",
+     "why": "socketed ChannelledSandScourPlayer: hit: incompatible weapon class"
+    },
+    "ChargedArcBoltsPlayer": {
+     "alone": "refused",
+     "why": "socketed ChargedArcBoltsPlayer: hit: skill is not settled: the projectiles of another skill release it, and how often is not traced"
+    },
+    "ClusterTrapThrowPlayer": {
+     "alone": "refused",
+     "why": "socketed ClusterTrapThrowPlayer: hit: no direct hit tag"
+    },
+    "ConcussiveTrapThrowPlayer": {
+     "alone": "refused",
+     "why": "socketed ConcussiveTrapThrowPlayer: hit: no direct hit tag"
+    },
+    "CrossbowRequiemAmmoPlayer": {
+     "alone": "refused",
+     "why": "socketed CrossbowRequiemAmmoPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "DestructiveLinkSkeletonBombadierMinion": {
+     "alone": "refused",
+     "why": "socketed DestructiveLinkSkeletonBombadierMinion: hit: skill is not settled: a Minion uses it on command"
+    },
+    "DetonatingArrowPlayer": {
+     "alone": "refused",
+     "why": "socketed DetonatingArrowPlayer: hit: skill damage conversion refused: detonating_arrow_all_damage_%_to_gain_as_fire_per_stage (no unconditional engine stat mapping)"
+    },
+    "DuplicityPlayer": {
+     "alone": "refused",
+     "why": "socketed DuplicityPlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced"
+    },
+    "ElectrocutionTrapThrowPlayer": {
+     "alone": "refused",
+     "why": "socketed ElectrocutionTrapThrowPlayer: hit: no direct hit tag"
+    },
+    "ElementalSunderingPlayer": {
+     "alone": "refused",
+     "why": "socketed ElementalSunderingPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2, 3, 4 (each can still be refused for its own reason)"
+    },
+    "EvisceratePlayer": {
+     "alone": "refused",
+     "why": "socketed EvisceratePlayer: hit: skill is not settled: it can be used only in a state that is not declared (Glory, Combo or charges); the hits its charges add are not traced"
+    },
+    "ExplosiveShotAmmoPlayer": {
+     "alone": "refused",
+     "why": "socketed ExplosiveShotAmmoPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "ExplosiveSpearPlayer": {
+     "alone": "refused",
+     "why": "socketed ExplosiveSpearPlayer: blast, stat set 1: hit: incompatible weapon class; blast, stat set 2: hit: incompatible weapon class"
+    },
+    "FireTrapThrowPlayer": {
+     "alone": "refused",
+     "why": "socketed FireTrapThrowPlayer: hit: no direct hit tag"
+    },
+    "FlickerStrikePlayer": {
+     "alone": "refused",
+     "why": "socketed FlickerStrikePlayer: hit: incompatible weapon class"
+    },
+    "FragmentationRoundsAmmoPlayer": {
+     "alone": "refused",
+     "why": "socketed FragmentationRoundsAmmoPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "FreezingTrapThrowPlayer": {
+     "alone": "refused",
+     "why": "socketed FreezingTrapThrowPlayer: hit: no direct hit tag"
+    },
+    "FrozenLocusPlayer": {
+     "alone": "refused",
+     "why": "socketed FrozenLocusPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "GalvanicRoundsAmmoPlayer": {
+     "alone": "refused",
+     "why": "socketed GalvanicRoundsAmmoPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "GlacialBoltAmmoPlayer": {
+     "alone": "refused",
+     "why": "socketed GlacialBoltAmmoPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "GlacialLancePlayer": {
+     "alone": "refused",
+     "why": "socketed GlacialLancePlayer: hit: incompatible weapon class"
+    },
+    "GladiatorsProwessPlayer": {
+     "alone": "refused",
+     "why": "socketed GladiatorsProwessPlayer: hit: skill is not settled: it needs two weapons (Build.hands)"
+    },
+    "GravenStakesAmmoPlayer": {
+     "alone": "refused",
+     "why": "socketed GravenStakesAmmoPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "HailstormRoundsAmmoPlayer": {
+     "alone": "refused",
+     "why": "socketed HailstormRoundsAmmoPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "HighVelocityRoundsAmmoPlayer": {
+     "alone": "refused",
+     "why": "socketed HighVelocityRoundsAmmoPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "IceShardsAmmoPlayer": {
+     "alone": "refused",
+     "why": "socketed IceShardsAmmoPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "IncendiaryShotAmmoPlayer": {
+     "alone": "refused",
+     "why": "socketed IncendiaryShotAmmoPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "KineticOverloadPlayer": {
+     "alone": "refused",
+     "why": "socketed KineticOverloadPlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits only in answer to an enemy's hit"
+    },
+    "LightningSpearPlayer": {
+     "alone": "refused",
+     "why": "socketed LightningSpearPlayer: hit: incompatible weapon class"
+    },
+    "MaligarosPerfectionPlayer": {
+     "alone": "refused",
+     "why": "socketed MaligarosPerfectionPlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced"
+    },
+    "MountedChargePlayer": {
+     "alone": "refused",
+     "why": "socketed MountedChargePlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced; it can be used only in a state that is not declared (Glory, Combo or charges); it needs Glory for each use"
+    },
+    "MutewindTempestPlayer": {
+     "alone": "refused",
+     "why": "socketed MutewindTempestPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "NightfallSoaringMidnightPlayer": {
+     "alone": "refused",
+     "why": "socketed NightfallSoaringMidnightPlayer: hit: incompatible weapon class: the skill needs Buckler or CrestShield or Targe or Thrown Shield or TowerShield"
+    },
+    "NightmarePlayer": {
+     "alone": "refused",
+     "why": "socketed NightmarePlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "NullTrapThrowPlayer": {
+     "alone": "refused",
+     "why": "socketed NullTrapThrowPlayer: hit: no direct hit tag"
+    },
+    "ParryPlayer": {
+     "alone": "refused",
+     "why": "socketed ParryPlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits only in answer to an enemy's hit"
+    },
+    "PerfectDrawPlayer": {
+     "alone": "refused",
+     "why": "socketed PerfectDrawPlayer: hit: incompatible weapon class"
+    },
+    "PermafrostBoltsAmmoPlayer": {
+     "alone": "refused",
+     "why": "socketed PermafrostBoltsAmmoPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "PlasmaBlastAmmoPlayer": {
+     "alone": "refused",
+     "why": "socketed PlasmaBlastAmmoPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "PoisonTrapThrowPlayer": {
+     "alone": "refused",
+     "why": "socketed PoisonTrapThrowPlayer: hit: no direct hit tag"
+    },
+    "RainOfArrowsPlayer": {
+     "alone": "refused",
+     "why": "socketed RainOfArrowsPlayer: hit: incompatible weapon class"
+    },
+    "RapidShotAmmoPlayer": {
+     "alone": "refused",
+     "why": "socketed RapidShotAmmoPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "RedbladeForgePlayer": {
+     "alone": "refused",
+     "why": "socketed RedbladeForgePlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "ResonatingShieldPlayer": {
+     "alone": "refused",
+     "why": "socketed ResonatingShieldPlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced"
+    },
+    "RollingSlamPlayer": {
+     "alone": "refused",
+     "why": "socketed RollingSlamPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2, 3 (each can still be refused for its own reason)"
+    },
+    "SandblastPlayer": {
+     "alone": "refused",
+     "why": "socketed SandblastPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "ShatteringSpitePlayer": {
+     "alone": "refused",
+     "why": "socketed ShatteringSpitePlayer: hit: skill is not settled: it needs Bloodstone Lances on the enemy"
+    },
+    "ShieldBlockPlayer": {
+     "alone": "refused",
+     "why": "socketed ShieldBlockPlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits only in answer to an enemy's hit"
+    },
+    "ShieldChargePlayer": {
+     "alone": "refused",
+     "why": "socketed ShieldChargePlayer: hit: skill is not settled: a channelled skill: the hits and the time of one use are not traced; it lasts as long as it travels, and how often it hits is not traced"
+    },
+    "ShieldThrowPlayer": {
+     "alone": "refused",
+     "why": "socketed ShieldThrowPlayer: hit: incompatible weapon class: the skill needs Buckler or Targe or Thrown Shield"
+    },
+    "ShieldWallPlayer": {
+     "alone": "refused",
+     "why": "socketed ShieldWallPlayer: hit: skill is not settled: its segments explode only when a slam, a warcry, Shield Charge or an enemy shatters them"
+    },
+    "ShockburstShardsAmmoPlayer": {
+     "alone": "refused",
+     "why": "socketed ShockburstShardsAmmoPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "ShrapnelTrapThrowPlayer": {
+     "alone": "refused",
+     "why": "socketed ShrapnelTrapThrowPlayer: hit: no direct hit tag"
+    },
+    "SiegeCascadeAmmoPlayer": {
+     "alone": "refused",
+     "why": "socketed SiegeCascadeAmmoPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "SpearThrowPlayer": {
+     "alone": "refused",
+     "why": "socketed SpearThrowPlayer: hit: incompatible weapon class"
+    },
+    "SpearfieldPlayer": {
+     "alone": "refused",
+     "why": "socketed SpearfieldPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)"
+    },
+    "SpiralVolleyPlayer": {
+     "alone": "refused",
+     "why": "socketed SpiralVolleyPlayer: hit: incompatible weapon class"
+    },
+    "StampedePlayer": {
+     "alone": "refused",
+     "why": "socketed StampedePlayer: hit: skill is not settled: it lasts as long as it travels, and how often it hits is not traced"
+    },
+    "StarbornOnslaughtPlayer": {
+     "alone": "refused",
+     "why": "socketed StarbornOnslaughtPlayer: hit: skill is not settled: it can be used only in a state that is not declared (Glory, Combo or charges); it needs Glory for each use"
+    },
+    "StormLancePlayer": {
+     "alone": "refused",
+     "why": "socketed StormLancePlayer: hit: incompatible weapon class"
+    },
+    "StormblastBoltsAmmoPlayer": {
+     "alone": "refused",
+     "why": "socketed StormblastBoltsAmmoPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "TempestBellPlayer": {
+     "alone": "refused",
+     "why": "socketed TempestBellPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2, 3 (each can still be refused for its own reason)"
+    },
+    "TheFlawedEdictPlayer": {
+     "alone": "refused",
+     "why": "socketed TheFlawedEdictPlayer: hit: incompatible weapon class"
+    },
+    "ToxicDomainPlayer": {
+     "alone": "refused",
+     "why": "socketed ToxicDomainPlayer: hit: stat set 1 deals no damage (base_deal_no_damage); the skill has no other stat set that deals damage"
+    },
+    "VoltaicBarrierPlayer": {
+     "alone": "refused",
+     "why": "socketed VoltaicBarrierPlayer: hit: incompatible weapon class: the skill needs Bow or Claw or Crossbow or Dagger or Flail or One Hand Axe or One Hand Mace or One Hand Sword or Spear or TrapTool or Two Hand Axe or Two Hand Mace or Two Hand Sword or Warstaff"
+    },
+    "WalkingCalamityPlayer": {
+     "alone": "refused",
+     "why": "socketed WalkingCalamityPlayer: hit: skill damage conversion refused: active_skill_generates_%_of_excess_rage_gained_as_glory (no unconditional engine stat mapping)"
+    },
+    "WhirlwindLancePlayer": {
+     "alone": "refused",
+     "why": "socketed WhirlwindLancePlayer: hit: incompatible weapon class"
+    },
+    "WindSerpentsFuryPlayer": {
+     "alone": "refused",
+     "why": "socketed WindSerpentsFuryPlayer: hit: skill is not settled: it can be used only in a state that is not declared (Glory, Combo or charges)"
+    },
+    "WyvernDevourPlayer": {
+     "alone": "refused",
+     "why": "socketed WyvernDevourPlayer: hit: skill is not settled: it needs a corpse"
+    },
+    "WyvernFlameBreathPlayer": {
+     "alone": "refused",
+     "why": "socketed WyvernFlameBreathPlayer: hit: skill damage conversion refused: wyvern_devour_empowered_flame_breath_base_all_damage_%_to_gain_as_lightning (no unconditional engine stat mapping)"
+    }
+   }
+  }
+ },
+ "level": 19,
+ "monsters": {
+  "AncestralSpiritsPlayer": {
+   "by_monster": {},
+   "monsters": 4,
+   "refused_for": {},
+   "scored": 4
+  },
+  "AzmerianSwarmPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "BeetleSwarmPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "BoneOfferingPlayer": {
+   "by_monster": {},
+   "deals no damage": 1,
+   "monsters": 1,
+   "refused_for": {}
+  },
+  "CorpseBeetlesPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "HyenaCacklePlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "LightlessStalkerPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "ManifestWeaponPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "PainOfferingPlayer": {
+   "by_monster": {},
+   "deals no damage": 1,
+   "monsters": 1,
+   "refused_for": {}
+  },
+  "RagingSpiritsPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "RaiseHuskPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "RaiseZombiePlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "RavenousSwarmPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "RhoaMountPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "SkyfallPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "SoulCrystalPlayer": {
+   "by_monster": {
+    "Metadata/Monsters/BrinerotHumanCrossbow/Oriath/OriathPirateGhoulCrossbow": "MPWOriathPirateGhoulCrossbowBasicShot: its monster has no attack time, and the client's files give no length for its animation; MPWOriathPirateGhoulCrossbowRapidShot: its monster has no attack time, and the client's files give no length for its animation; EAAOriathPirateGhoulCrossbowRapidShot: its monster has no attack time, and the client's files give no length for its animation",
+    "Metadata/Monsters/PaleWalker/PaleWalkerMirageClone": "PaleWalkerWaterCloneSuicideExplode: the minion dies with it",
+    "Metadata/Monsters/PitifulFabrications/PitifulFabrication02": "TBPitifulFabricationBuff: a part of another effect",
+    "Metadata/Monsters/Procession/ProcessionBanner": "ABTTProcessionBannerDrain: its own base damage is not modeled",
+    "Metadata/Monsters/Procession/ProcessionBannerSpectre": "ABTTProcessionBannerDrain: its own base damage is not modeled",
+    "Metadata/Monsters/Skeletons/Essence/EssenceSkeletonCasterCold": "MPSBasicSkeletonProjectileCold: its cast time is the length of an animation, which the client's files do not give",
+    "Metadata/Monsters/Skeletons/Essence/EssenceSkeletonCasterFire": "MPSBasicSkeletonProjectileFire: its cast time is the length of an animation, which the client's files do not give",
+    "Metadata/Monsters/Skeletons/Essence/EssenceSkeletonCasterLightning": "MPSBasicSkeletonProjectileLightning: its cast time is the length of an animation, which the client's files do not give",
+    "Metadata/Monsters/Wraith/WraithSpookyFireLANDMARK": "CGEFireWraithDashGround: its own base damage is not modeled; CGEFireWraithGeyser: its own base damage is not modeled; TBFireWraithGeyser: a part of another effect; GSSpookyGhostFireProj: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/Wretches/CoffinWretch1": "CoffinWretchBabySoulrend1: its own base damage is not modeled; CoffinWretchBabySoulrend2: its own base damage is not modeled"
+   },
+   "deals no damage": 7,
+   "monsters": 316,
+   "refused": 10,
+   "refused_for": {
+    "a part of another effect": 1,
+    "a part of another effect; a part of another effect, and the client does not say how often it goes off; its own base damage is not modeled": 1,
+    "its cast time is the length of an animation, which the client's files do not give": 3,
+    "its monster has no attack time, and the client's files give no length for its animation": 1,
+    "its own base damage is not modeled": 3,
+    "the minion dies with it": 1
+   },
+   "scored": 299
+  },
+  "SoulOfferingPlayer": {
+   "by_monster": {},
+   "deals no damage": 1,
+   "monsters": 1,
+   "refused_for": {}
+  },
+  "SummonAzmerianWolfPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "SummonBeastPlayer": {
+   "by_monster": {
+    "Metadata/Monsters/BaneSapling/BaneSapling": "GSBaneSaplingMortarImpact: a part of another effect, and the client does not say how often it goes off; GSBaneSaplingMortarImpactWall: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/BaneSapling/BaneSaplingGardens__": "GSBaneSaplingMortarImpact: a part of another effect, and the client does not say how often it goes off; GSBaneSaplingMortarImpactWall: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/LeagueExpeditionNew/Expedition2/AntFaction/BaneSaplingExpedition": "GSExpeditionBaneSaplingImpactMidair: a part of another effect, and the client does not say how often it goes off; GSExpeditionBaneSaplingImpact: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/TormentedSpirits/Stag/SpiritStag": "GSSpiritOfTheStagLightningStrike: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/TormentedSpirits/Stag/SpiritStagPlayer": "GSSpiritOfTheStagLightningStrikePlayer: a part of another effect, and the client does not say how often it goes off"
+   },
+   "deals no damage": 5,
+   "monsters": 429,
+   "refused": 5,
+   "refused_for": {
+    "a part of another effect, and the client does not say how often it goes off": 5
+   },
+   "scored": 419
+  },
+  "SummonFireDjinnPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "SummonInfernalHoundPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "SummonMistRavenPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "SummonSandDjinnPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "SummonSkeletalArsonistsPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "SummonSkeletalBrutesPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "SummonSkeletalClericsPlayer": {
+   "by_monster": {},
+   "deals no damage": 1,
+   "monsters": 1,
+   "refused_for": {}
+  },
+  "SummonSkeletalFrostMagesPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "SummonSkeletalReaversPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "SummonSkeletalSnipersPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "SummonSkeletalStormMagesPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "SummonSkeletalWarriorsPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "SummonSpectrePlayer": {
+   "by_monster": {
+    "Metadata/Monsters/BaneSapling/BaneSapling": "GSBaneSaplingMortarImpact: a part of another effect, and the client does not say how often it goes off; GSBaneSaplingMortarImpactWall: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/BaneSapling/BaneSaplingGardens__": "GSBaneSaplingMortarImpact: a part of another effect, and the client does not say how often it goes off; GSBaneSaplingMortarImpactWall: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/BoneCultists/BoneCultist_Zealots/LocustMaster/LocustMasterofLelagLengLANDMARK": "LocustMasterBugRend: its own base damage is not modeled; GSLocustMasterLocustSwarm: a part of another effect, and the client does not say how often it goes off; GSLocustMasterBugBombImpact: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/Breach/BreachElitePaleElite1": "GSBreachElitePaleEliteBoltImpact: a part of another effect, and the client does not say how often it goes off; GSBreachElitePaleEliteSpiritBombImpact: a part of another effect, and the client does not say how often it goes off; GSBreachPaleEliteFireballImpact: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/BrinerotHumanCrossbow/Oriath/OriathPirateGhoulCrossbow": "MPWOriathPirateGhoulCrossbowBasicShot: its monster has no attack time, and the client's files give no length for its animation; MPWOriathPirateGhoulCrossbowRapidShot: its monster has no attack time, and the client's files give no length for its animation; EAAOriathPirateGhoulCrossbowRapidShot: its monster has no attack time, and the client's files give no length for its animation",
+    "Metadata/Monsters/Doryani/Colossus/DoryaniColossusEye": "GSDoryaniColossusEyeBeamImpact: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/Doryani/SummonerVessel/SummonerVesselDoryanisDream": "GSSummonerVesselFlyingFireballImpact: a part of another effect, and the client does not say how often it goes off; GSSummonerVesselGroundFireballImpact: a part of another effect, and the client does not say how often it goes off; GSSummonerVesselMortarImpact: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/LeagueAbyss/Pit/FungalArtillery/FungalArtilleryAbyss": "GSAbyssPitArtilleryMortarImpact: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/LeagueAbyss/Pit/FungalArtillery/FungalArtilleryAbyssSpectre": "GSAbyssPitArtilleryMortarImpact: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/LeagueDelirium/DeliriumDemonLightningElectricFlail": "DeliriumLightningBallBombard: a part of another effect, and the client does not say how often it goes off; DeliriumLightningBallBombardTriggered: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/LeagueDelirium/DeliriumDemonUniqueLightningElectricFlail": "DeliriumLightningBallBombardUnique: a part of another effect, and the client does not say how often it goes off; DeliriumLightningBallBombardTriggeredUnique: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/LeagueDelirium/DeliriumMinion2": "DeliriumMinionDemonProjectile: a part of another effect, and the client does not say how often it goes off; DeceleratingProjectileDeliriumMinionExplode: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/LeagueDelirium/DeliriumMinionEssence2": "DeliriumMinionDemonProjectile: a part of another effect, and the client does not say how often it goes off; DeceleratingProjectileDeliriumMinionExplode: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/LeagueExpeditionNew/Expedition2/AntFaction/BaneSaplingExpedition": "GSExpeditionBaneSaplingImpactMidair: a part of another effect, and the client does not say how often it goes off; GSExpeditionBaneSaplingImpact: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/LeagueIncursionNew/Constructs/VaalConstructSkitterbotIncursion": "GSVaalConstructSkitterbotGrenadeExplode: a part of another effect, and the client does not say how often it goes off; SkitterbotCorneredSuicideExplode: the minion dies with it",
+    "Metadata/Monsters/LeagueIncursionNew/ConstructsAncient/VaalConstructSkitterbotAncientIncursion": "GSVaalConstructSkitterbotGrenadeExplode: a part of another effect, and the client does not say how often it goes off; SkitterbotCorneredSuicideExplode: the minion dies with it",
+    "Metadata/Monsters/MonsterMods/Watcher": "GSWatcherMonsterModBeam: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/PaleWalker/PaleWalkerMirageClone": "PaleWalkerWaterCloneSuicideExplode: the minion dies with it",
+    "Metadata/Monsters/PitifulFabrications/Interlude/PitifulFabricationFarmlands2_": "TBPitifulFabricationBuff: a part of another effect",
+    "Metadata/Monsters/PitifulFabrications/PitifulFabrication02": "TBPitifulFabricationBuff: a part of another effect",
+    "Metadata/Monsters/Procession/ProcessionBanner": "ABTTProcessionBannerDrain: its own base damage is not modeled",
+    "Metadata/Monsters/Procession/ProcessionBannerSpectre": "ABTTProcessionBannerDrain: its own base damage is not modeled",
+    "Metadata/Monsters/Skeletons/Essence/EssenceSkeletonCasterCold": "MPSBasicSkeletonProjectileCold: its cast time is the length of an animation, which the client's files do not give",
+    "Metadata/Monsters/Skeletons/Essence/EssenceSkeletonCasterFire": "MPSBasicSkeletonProjectileFire: its cast time is the length of an animation, which the client's files do not give",
+    "Metadata/Monsters/Skeletons/Essence/EssenceSkeletonCasterLightning": "MPSBasicSkeletonProjectileLightning: its cast time is the length of an animation, which the client's files do not give",
+    "Metadata/Monsters/TormentedSpirits/Stag/SpiritStag": "GSSpiritOfTheStagLightningStrike: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/TormentedSpirits/Stag/SpiritStagPlayer": "GSSpiritOfTheStagLightningStrikePlayer: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/TumourMonsters/Statue07/TumourStatue7_": "GSTumourStatueLIghtningStrike: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/TwilightOrder/TwilightOrderExcavators/Orb/ExcavatorOrb": "GSExcavatorOrbExplosion: a part of another effect, and the client does not say how often it goes off; GSExcavatorOrbDonutExplosion: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/TwilightOrder/TwilightOrderExcavators/Sceptre/ExcavatorSceptre": "TBExcavatorSceptreErraticBeam: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/TwilightOrderCleric/TwilightOrderClericRainSquareLandmark": "GSTwilightOrderClericSquareLandmarkHolyRain: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/VaalConstructs/Monkey/VaalConstructMonkeyHead": "GSMonkeyConstructFire: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/VaalConstructs/Skitterbot/VaalConstructSkitterbotAncient_": "GSVaalConstructSkitterbotGrenadeExplode: a part of another effect, and the client does not say how often it goes off; SkitterbotCorneredSuicideExplode: the minion dies with it",
+    "Metadata/Monsters/VaalConstructs/Skitterbot/VaalConstructSkitterbotSpawned": "GSVaalConstructSkitterbotGrenadeExplode: a part of another effect, and the client does not say how often it goes off; SkitterbotCorneredSuicideExplode: the minion dies with it",
+    "Metadata/Monsters/VaalHumanoids/VaalHumanoidCannon/VaalHumanoidCannonLightningSkitterMine_": "SkitterMineDetonate: the minion dies with it",
+    "Metadata/Monsters/Wraith/WraithSpookyFireLANDMARK": "CGEFireWraithDashGround: its own base damage is not modeled; CGEFireWraithGeyser: its own base damage is not modeled; TBFireWraithGeyser: a part of another effect; GSSpookyGhostFireProj: a part of another effect, and the client does not say how often it goes off",
+    "Metadata/Monsters/Wretches/CoffinWretch1": "CoffinWretchBabySoulrend1: its own base damage is not modeled; CoffinWretchBabySoulrend2: its own base damage is not modeled"
+   },
+   "deals no damage": 92,
+   "monsters": 1711,
+   "refused": 37,
+   "refused_for": {
+    "a part of another effect": 2,
+    "a part of another effect, and the client does not say how often it goes off": 20,
+    "a part of another effect, and the client does not say how often it goes off; its own base damage is not modeled": 1,
+    "a part of another effect, and the client does not say how often it goes off; the minion dies with it": 4,
+    "a part of another effect; a part of another effect, and the client does not say how often it goes off; its own base damage is not modeled": 1,
+    "its cast time is the length of an animation, which the client's files do not give": 3,
+    "its monster has no attack time, and the client's files give no length for its animation": 1,
+    "its own base damage is not modeled": 3,
+    "the minion dies with it": 2
+   },
+   "scored": 1582
+  },
+  "SummonSpiralingConspiracyPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "SummonWaterDjinnPlayer": {
+   "by_monster": {},
+   "deals no damage": 1,
+   "monsters": 1,
+   "refused_for": {}
+  },
+  "SupportingFirePlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "TriggeredSkitteringStoneOnSlamPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "UnearthPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "VerisiumManifestationPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "WardboundMinionsPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "WerewolfPackPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "WildProtectorPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  },
+  "WolfPackPlayer": {
+   "by_monster": {},
+   "monsters": 1,
+   "refused_for": {},
+   "scored": 1
+  }
+ }
+}

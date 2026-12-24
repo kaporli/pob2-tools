@@ -109,6 +109,7 @@ class Build:
     extra_player: tuple = ()  # #351 (`score_held_buffs`): `combat.player_line` uses and stacks: what the player does in the same timeline
     only_types: tuple = ()  # #351 (`score_held_buffs`): `HitRequest.only_types`, the only damage types the hit deals
     sustain: object = None  # #354: the `combat.sustain.Context` `score_uptime` sets for its averaged survival; None reads `conditions`
+    attacker: object = None  # #330 (`minion_gem_score`): `HitRequest.attacker`
     cost_pct: object = 100  # #378 (`score_debuffs`): cost multiplier (percent) of supports another model reads; 100 changes nothing
 
 
@@ -604,6 +605,7 @@ class ClientScorer:
 
     minion_model = None  # #330 (opt-in): the catalog.minion_model/3 snapshot, set by `from_client` for a "minion_model" hash
     minion_monsters = None  # #330 (opt-in): catalog.minion_monsters, set with it by a "minion_monsters" hash
+    minion_skills = None  # #330 (opt-in): catalog.minion_skills, set with it by a "minion_skills" hash
 
     def score_minions(self, build: Build, enemy: EnemyProfile, scenario):
         """The score of the build's minions with its own hit (#330, opt-in; needs the minions, minion_model, minion_monsters, ailments, elemental and stun
@@ -2056,7 +2058,7 @@ class ClientScorer:
                              speed_pct=build.speed_pct, extra_rows=tuple(build.extra_rows) + coins.area_rows(build.extra_stats), own_stats=coins.hit_stats(build.extra_stats),
                              triggered_us=build.triggered_us, base_damage=build.base_damage, always_hit=build.always_hit, extra_gain=build.extra_gain, only_types=build.only_types,
                              recovery_pct=build.recovery_pct, stored_add=build.stored_add, action_timing=build.action_timing, cost_pct=build.cost_pct,
-                             level_final=build.level_final, support_effects=build.support_effects, lasts_ms=(open_skills_module.object_lasts(self, build) or (blast_score.wait_ms(self, build),))[0],
+                             level_final=build.level_final, attacker=build.attacker, support_effects=build.support_effects, lasts_ms=(open_skills_module.object_lasts(self, build) or (blast_score.wait_ms(self, build),))[0],
                              neutral_weapon_stats=((implicits.neutral_for(self.replay.skill_tags(build.skill))
                                                     if build.derive_weapon_neutrals else frozenset()) | build.neutral_weapon_stats))
 
@@ -2589,7 +2591,7 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
              + (("flasks",) if flasks_snap else ()) + (("stun",) if stun_snap else ()) + (("conditions",) if conditions_snap else ())
              + (("leech",) if leech_snap else ()) + (("sustain",) if sustain_snap else ()))
     extra += tuple(k for k in ("dreamers_wrath", "granted", "spirit", "minions", "delivery", "skill_geometry", "auras", "gems", "dot_rules", "block", "actions", "open_skills", "support_effects") if k in hashes)  # #315, #338, #351, #361, #372, #373, opt-in pins
-    extra += tuple(k for k in ("minion_model", "minion_monsters") if k in hashes)  # #330, opt-in
+    extra += tuple(k for k in ("minion_model", "minion_monsters", "minion_skills") if k in hashes)  # #330, opt-in
     extra += ("damage_conversion",) if "damage_conversion" in hashes else ()  # #376, opt-in pin
     extra += ("resources",) if "resources" in hashes else ()  # #375, opt-in pin
     extra += ("curse_warcry",) if "curse_warcry" in hashes else ()  # #368, opt-in pin
@@ -2659,12 +2661,15 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
         scorer.minions = minion_stats.load(read(minion_stats.capture, install, tools), hashes["minions"])
     if "minion_model" in hashes:  # #330, opt-in: the score of the minions (`score_minions`)
         from ..catalog import minion_model
-        if any(k not in hashes for k in ("minions", "minion_monsters", "ailments", "elemental", "stun")):
-            raise ValueError("the minion score also needs the minions, minion_monsters, ailments, elemental and stun hashes")
+        if any(k not in hashes for k in ("minions", "minion_monsters", "minion_skills", "ailments", "elemental", "stun")):
+            raise ValueError("the minion score also needs the minions, minion_monsters, minion_skills, ailments, elemental and stun hashes")
         scorer.minion_model = minion_model.load(read(minion_model.capture, install, tools), hashes["minion_model"])
     if "minion_monsters" in hashes:
         from ..catalog import minion_monsters
         scorer.minion_monsters = minion_monsters.load(read(minion_monsters.capture, install, tools), hashes["minion_monsters"])
+    if "minion_skills" in hashes:
+        from ..catalog import minion_skills
+        scorer.minion_skills = minion_skills.load(read(minion_skills.capture, install, tools), hashes["minion_skills"])
     if "spirit" in hashes:  # #351, opt-in: the Spirit pool, reservation and legality (`Build.reservations`, persistent buffs)
         from ..catalog import spirit_reservation
         scorer.spirit = spirit_reservation.load(read(spirit_reservation.capture, install, tools), hashes["spirit"])

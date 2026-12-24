@@ -10,26 +10,27 @@
   16938
  ],
  "pins": {
-  "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
-  "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
-  "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
-  "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
-  "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
-  "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
-  "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
-  "elemental": "bc25ae4f59390f9e0a8a786a3c054da976bb7e876f775fd2f4b6153803b1eca3",
-  "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
-  "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
-  "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
-  "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
-  "minion_model": "db962dae85373784aa8fe1fae83d1787b0b7dec9cfbafd398bdae90d39c295ce",
-  "minion_monsters": "002e41474b8460c8a671ad50cd16d7a5bfa6b1a9046e6ad774c136b738b24911",
-  "minions": "b6deba277d25270b639425d230c0938e483cdb45e5e4d22ad94217968b6b4ffa",
-  "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
-  "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
-  "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
-  "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
-  "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895"
+  "ailments": "9a4fd5bfb9f5ac8edb6ef9c5bbd9fbfeb2d547462efbfa90da546299e0347121",
+  "armour": "61c6edb9b56ec1e48458da8c34884ee776041c0558ccf16ca876b7ba51e62979",
+  "class_base": "33133acfce5c5bb0e0f3ab57a3a462be491a8eb89971ee25921e8cd613c1f585",
+  "constants": "cad35cfa66ce4821e286b5b8fe60118eb48e0feaa0d9ba512534fad31633784b",
+  "conversions": "5a22437f897763289c564b0c9dc3a23ed8bb9caf39627d1bdacc0f4a1f213908",
+  "cost": "f5ae5fb6975fe34ec46c413f3fbc665ed22cac8e75210ac058e5208c8b88ec72",
+  "damage": "11653592315a7395f717346b78aa51349b4cfe1c21a0855c60ddeff1a38abbc5",
+  "elemental": "4b20e80f069700c0729e23a40187d69758012a07c8bacfced83fa98c6e332fe9",
+  "gear": "2041852ca9b26637ac885b7ee27a152f3c1fa753f531fb5ea99334986d29da9c",
+  "jewels": "093d6027ba1ec5ca805758473668beb515a7f85c82a7afcc4dc5dd79dd8d5710",
+  "keystones": "96ee8ec712630400362489c28d6527fcc631e2dedb440215b1d7f105b21ad7bb",
+  "marks": "b6f0a2adbdd7c99aed0ea0cfe55c0fbb7df0b2289456d36cb388c80db716dc51",
+  "minion_model": "99ab1eba69107a2f610a19e846b8458dd9f0c3fa05afa7445918f3077591f20b",
+  "minion_monsters": "20f623763bec483bc6b95908e7ec6773b942b92e0b2b0e63695580459090c886",
+  "minion_skills": "72a402d5a5ef964440dc10b2b36b592f70ae43efb8daac2b8173c1298faec7e8",
+  "minions": "13b3c8ffd35da5585695df0cf3ac1bc30dd431e5e1e8019e70c8f04c34acf8c4",
+  "monsters": "14782cbc86c68b01d1776adb11aec4cb7083c70c9aa07e7f111857705e4faed3",
+  "passives": "c665a109125b7ee65609a5542f638afca3f00fe0f1ef89d81cdd751b78a07db1",
+  "profile": "919b7157e6f017c7442d8768e38527c71ebb8ba0474d0a03dabfa90afbb2a86b",
+  "stun": "e429c539989060111c197f3d10184055e05a6fbd71c389b642e9e22fdc5879d8",
+  "timing": "52efb5a59dbf6c379f6981773ad88de326e1c1edb60f232a3054e2e208652d14"
  },
  "rows": {
   "bare": {
@@ -75,11 +76,31 @@
    "beast": {
     "command": null,
     "count": 1,
-    "digest": "bac2f4d09efcf1b26c3aecb558bde689d24cfb6b1723c91346a4b63c118f68d3",
-    "dps": "14231/48",
-    "dps_attacked": null,
+    "digest": "825295ee2203f3c9c95101e402882fcef1da6fa271f495189f1188eb85d05636",
+    "dps": 962.9850077,
+    "dps_attacked": 483.3920307,
     "minion": {
+     "attack_s": "213/200",
+     "crit_multiplier": "2",
+     "crit_pct": 5.0,
+     "effect": "MeleeAtAnimationSpeed",
      "level": 38,
+     "own_effects": [
+      {
+       "effect": "GoreChargerCharge",
+       "per_hit": 682.3172719,
+       "use_s": "213/200",
+       "uses_per_s": "1000/4521"
+      }
+     ],
+     "per_hit": 416.8372105,
+     "ranges": [
+      [
+       "physical",
+       "551",
+       "826"
+      ]
+     ],
      "survival": {
       "armour": 686,
       "burn_per_s": "0",
@@ -98,24 +119,44 @@
         50
        ]
       ],
-      "seconds": 5.833333333,
+      "seconds": 5.845984189,
       "taken_per_hit": 623.3863247
      },
-     "uptime_attacked": 0.28,
+     "uptime_attacked": 0.2804369482,
      "variety": "Metadata/Monsters/GoreCharger/GoreCharger"
     },
-    "minion_dps": null,
+    "minion_dps": 666.5058411,
     "player_dps": "14231/48",
     "status": "scored"
    },
    "bound_undead": {
     "command": null,
     "count": 1,
-    "digest": "ca5badb12f4e320e93fbac2af0875aa4f8e4b7ba36e05121bc4b44e6b1195158",
-    "dps": "14231/48",
-    "dps_attacked": null,
+    "digest": "863392204d8981cb8488b4fc18ebf45409240455c85c92ce976065871561cb5f",
+    "dps": 714.8154029,
+    "dps_attacked": 413.8381491,
     "minion": {
+     "attack_s": "3/2",
+     "crit_multiplier": "2",
+     "crit_pct": 5.0,
+     "effect": "MeleeAtAnimationSpeed",
      "level": 38,
+     "own_effects": [
+      {
+       "effect": "GSCreepyHagCurse",
+       "per_hit": "19719/40",
+       "use_s": "1",
+       "uses_per_s": "125/1254"
+      }
+     ],
+     "per_hit": 615.1086341,
+     "ranges": [
+      [
+       "physical",
+       "729",
+       "1094"
+      ]
+     ],
      "survival": {
       "armour": 1447,
       "burn_per_s": "0",
@@ -134,13 +175,13 @@
         50
        ]
       ],
-      "seconds": 5.833333333,
+      "seconds": 5.848896267,
       "taken_per_hit": 645.7731264
      },
-     "uptime_attacked": 0.28,
+     "uptime_attacked": 0.2805374535,
      "variety": "Metadata/Monsters/Hags/CreepyHag"
     },
-    "minion_dps": null,
+    "minion_dps": 418.3362363,
     "player_dps": "14231/48",
     "status": "scored"
    },
@@ -194,7 +235,7 @@
    "dead_ringer": {
     "command": null,
     "count": 1,
-    "digest": "5dc9cbdf05d73eee59bb0b896243c39deb3ee751a85ff5a179e2da7df84048ef",
+    "digest": "44fd995c37d669e7d9cee74c9b7fff79ba496def0d7f07a127733cb791cf31d8",
     "dps": "14231/48",
     "dps_attacked": null,
     "minion": {
@@ -219,7 +260,7 @@
     "status": "scored"
    },
    "default": {
-    "digest": "795a13f9bdd0606ad9ebcf5cd108d62fcf15247734cc951f8acce411d74800c4",
+    "digest": "1d9352cfe79ef34af7f9b31d511cae30bd78773ad96432a89a1a18fa3f064103",
     "dps": "14231/48"
    },
    "fire_djinn": {
@@ -262,7 +303,7 @@
      ]
     },
     "count": 1,
-    "digest": "51cdfb0a9f63d06bfacad8c049e48a120cc68032ae75c6434fa1d9f8a92bd586",
+    "digest": "fc1d9b5e462cfd87b2c1a8c5d5dc2d5807d41ee927052f0b4ecb6c21044bd760",
     "dps": "131160931474691262432713/155234910140625000000",
     "dps_attacked": "131160931474691262432713/155234910140625000000",
     "minion": {
@@ -285,7 +326,7 @@
       "regeneration_per_s": "0",
       "resistances": [],
       "seconds": null,
-      "taken_per_hit": 728.4320866
+      "taken_per_hit": 0.0
      },
      "uptime_attacked": 1.0,
      "variety": "Metadata/Monsters/MarakethTimeDjinn/FireDjinn"
@@ -341,11 +382,23 @@
    "ghoul": {
     "command": null,
     "count": 1,
-    "digest": "6d393133ef56e8ee8838573cdb5a1673876a0b785200fb33f9820b0908a4a1cc",
-    "dps": "14231/48",
-    "dps_attacked": null,
+    "digest": "60508c4a64e07efd458f1a2b7d6c5e5a3eb17012c66408f0626044bbbccca1ea",
+    "dps": 335.7881944,
+    "dps_attacked": 305.5774855,
     "minion": {
+     "attack_s": "51/40",
+     "crit_multiplier": "2",
+     "crit_pct": 5.0,
+     "effect": "MeleeAtAnimationSpeed",
      "level": 38,
+     "per_hit": 50.11901041,
+     "ranges": [
+      [
+       "physical",
+       "145",
+       "215"
+      ]
+     ],
      "survival": {
       "armour": 361,
       "burn_per_s": "0",
@@ -355,13 +408,13 @@
       "life": 1828,
       "regeneration_per_s": "0",
       "resistances": [],
-      "seconds": 2.258064516,
+      "seconds": 2.258715315,
       "taken_per_hit": 705.3555408
      },
-     "uptime_attacked": 0.2314049587,
+     "uptime_attacked": 0.2314562155,
      "variety": "Metadata/Monsters/Ghouls/Ghoul"
     },
-    "minion_dps": null,
+    "minion_dps": 39.30902778,
     "player_dps": "14231/48",
     "status": "scored"
    },
@@ -416,7 +469,7 @@
      "uses_per_s": "250/3003"
     },
     "count": 1,
-    "digest": "a80be07674af610c31e4eb4a53917424ad15f37bdd61da8fb8ff5173b25e1f2d",
+    "digest": "3a2fcbf3d6176bbec1122814f9300e45a3eee5535bd176f6e3aa7f5c08d0b961",
     "dps": "33754244957657194255/30606864170330448",
     "dps_attacked": "33754244957657194255/30606864170330448",
     "minion": {
@@ -448,7 +501,7 @@
       "regeneration_per_s": "0",
       "resistances": [],
       "seconds": null,
-      "taken_per_hit": 682.2991914
+      "taken_per_hit": 0.0
      },
      "uptime_attacked": 1.0,
      "variety": "Metadata/Monsters/UniqueItemMonsters/MistRavenCompanion/MistRavenCompanion"
@@ -460,9 +513,9 @@
    "ravenous_swarm": {
     "command": null,
     "count": 1,
-    "digest": "fad497517012b64b323d13905f1c3914a06b5e9de0e56bc5003cd1dfc6bbd87a",
+    "digest": "5f9ce9e385d115c6768b1903c469bb7df00da1f9880515543d2f1455dab7a635",
     "dps": "702050334286748903/1762950000000000",
-    "dps_attacked": "14231/48",
+    "dps_attacked": "702050334286748903/1762950000000000",
     "minion": {
      "attack_s": "7/10",
      "crit_multiplier": "2",
@@ -482,14 +535,14 @@
       "burn_per_s": "0",
       "energy_shield": 0,
       "evasion": 324,
-      "hits": 3.125,
+      "hits": null,
       "life": 1599,
       "regeneration_per_s": "0",
       "resistances": [],
-      "seconds": 2.188445328,
-      "taken_per_hit": 728.4320866
+      "seconds": null,
+      "taken_per_hit": 0.0
      },
-     "uptime_attacked": 0.0,
+     "uptime_attacked": 1.0,
      "variety": "Metadata/Monsters/Daemon/RavenousSwarmPlayer/RavenousSwarmPlayerSummoned"
     },
     "minion_dps": "59790795803916301/587650000000000",
@@ -508,7 +561,7 @@
      "uses_per_s": "1/5"
     },
     "count": 1,
-    "digest": "df141844c9e006a94cfdd3732af4409e6367d5067262abbc6ae94e1fb672dff4",
+    "digest": "5a6d4a752d74a568f5a80792a8c60c2d3a026e7d36cd56c0da536904fdc5a525",
     "dps": "40552108961/136019175",
     "dps_attacked": "40552108961/136019175",
     "minion": {
@@ -523,7 +576,7 @@
       "regeneration_per_s": "0",
       "resistances": [],
       "seconds": null,
-      "taken_per_hit": 728.4320866
+      "taken_per_hit": 0.0
      },
      "uptime_attacked": 1.0,
      "variety": "Metadata/Monsters/MarakethSamdDjinn/SandDjinn"
@@ -544,7 +597,7 @@
     ],
     "count": 1,
     "damage_per_summon": null,
-    "digest": "98f6537cf86a863330d0438cb184168000f1a6df69ed34426c70538a7c10eb42",
+    "digest": "6430de1fd47c826040ac8fea70de323b3bbe82a3579ddb9fc6e3e4dd02eb6c31",
     "dps": "14231/48",
     "dps_attacked": "14231/48",
     "duration_s": null,
@@ -567,7 +620,7 @@
       "regeneration_per_s": "0",
       "resistances": [],
       "seconds": null,
-      "taken_per_hit": 728.4320866
+      "taken_per_hit": 0.0
      },
      "uptime_attacked": 1.0,
      "variety": "Metadata/Monsters/MarakethWaterDjinn/WaterDjinn"
@@ -801,7 +854,7 @@
     ],
     "count": 1,
     "damage_per_summon": null,
-    "digest": "682832cd71fbfb4ccb73a94adbf123ecb3ad2bfdc6f082adae14da1ac804f6cb",
+    "digest": "8e14fe7ddcdad68cacee9a4284458528432e0581bda1769401b5d473d2b5dd79",
     "dps": "14231/48",
     "dps_attacked": null,
     "duration_s": null,
@@ -815,7 +868,7 @@
     "minion": null,
     "minion_dps": null,
     "notes": [
-     "SummonSpectrePlayer: its monster is one of 1656 the client allows; declare Scenario.variety for its survival",
+     "SummonSpectrePlayer: its monster is one of 1711 the client allows; declare Scenario.variety",
      "dps is the player's own part only",
      "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
      "the minions always attack the one target in range"
@@ -840,11 +893,23 @@
    "spirits": {
     "command": null,
     "count": 1,
-    "digest": "0725a4d6455202a50bcdd95303a9ed8b057581af79698cd6e9a1c9022eef226f",
-    "dps": "14231/48",
-    "dps_attacked": null,
+    "digest": "ed528bb79428ad99d7584a05635c12fe476884f837dbc768661ac820e4b5d7d1",
+    "dps": 374.6529593,
+    "dps_attacked": 296.4791667,
     "minion": {
+     "attack_s": "980393/1000000",
+     "crit_multiplier": "2",
+     "crit_pct": 5.0,
+     "effect": "MeleeAtAnimationSpeed",
      "level": 38,
+     "per_hit": 76.64103909,
+     "ranges": [
+      [
+       "physical",
+       "185",
+       "277"
+      ]
+     ],
      "survival": {
       "armour": 1447,
       "burn_per_s": "0",
@@ -854,22 +919,22 @@
       "life": 2970,
       "regeneration_per_s": "0",
       "resistances": [],
-      "seconds": 3.645833333,
+      "seconds": 3.647919404,
       "taken_per_hit": 680.2143598
      },
      "uptime_attacked": 0.0,
      "variety": "Metadata/Monsters/LeagueAncestral/AncestralTurtleTotemSpirit"
     },
-    "minion_dps": null,
+    "minion_dps": 78.17379265,
     "player_dps": "14231/48",
     "status": "scored"
    },
    "squire": {
     "command": null,
     "count": 1,
-    "digest": "87f52f6e8339703539eccbab53b59c42de706c6cf8bce5aacb0901f7611d4e1e",
+    "digest": "f7851f773ee50e5110f0bf915bf7e396759dd24403522096b37731191f962640",
     "dps": "14231/48",
-    "dps_attacked": "14231/48",
+    "dps_attacked": null,
     "minion": {
      "level": 89,
      "survival": {
@@ -900,7 +965,7 @@
      "uptime_attacked": 0.4712871287,
      "variety": "Metadata/Monsters/Companions/SquirePlayerSummoned"
     },
-    "minion_dps": "0",
+    "minion_dps": null,
     "player_dps": "14231/48",
     "status": "scored"
    },
@@ -969,9 +1034,9 @@
      "uses_per_s": "125/1254"
     },
     "count": 1,
-    "digest": "6bd6436289ea860d265fdaa8b1e3ca05078dcbe848ace3d8375a27a7564f3e45",
+    "digest": "6a3ac448e28e5490c49606474522d6737b4d7904688bbee17f32c4847f82db6e",
     "dps": "8355832054913/24333338304",
-    "dps_attacked": "1747417/6336",
+    "dps_attacked": "8355832054913/24333338304",
     "minion": {
      "level": 38,
      "survival": {
@@ -979,14 +1044,14 @@
       "burn_per_s": "0",
       "energy_shield": 0,
       "evasion": 324,
-      "hits": 4.166666667,
+      "hits": null,
       "life": 2285,
       "regeneration_per_s": "0",
       "resistances": [],
-      "seconds": 2.916666667,
-      "taken_per_hit": 728.4320866
+      "seconds": null,
+      "taken_per_hit": 0.0
      },
-     "uptime_attacked": 0.0,
+     "uptime_attacked": 1.0,
      "variety": "Metadata/Monsters/Daemon/ArtilleryPlayer/SummonArtilleryDaemon"
     },
     "minion_dps": "25701504500/380208411",
@@ -1005,7 +1070,7 @@
      "uses_per_s": "125/627"
     },
     "count": 1,
-    "digest": "0554b12bb09dd98735e352f87ff79347ee8623ea020246678e2063c76869e222",
+    "digest": "3ce5d2f2419c658460a2c8b2467d32408ca474f1b20a1ff9ff945dec2f7be7c4",
     "dps": "25380887/30096",
     "dps_attacked": "25380887/30096",
     "minion": {
@@ -1020,7 +1085,7 @@
       "regeneration_per_s": "0",
       "resistances": [],
       "seconds": null,
-      "taken_per_hit": 728.4320866
+      "taken_per_hit": 0.0
      },
      "uptime_attacked": 1.0,
      "variety": "Metadata/Monsters/MarakethWaterDjinn/WaterDjinn"
@@ -1257,14 +1322,14 @@
      "103546581397050832745213/155234910140625000000",
      "None",
      "2285",
-     "728.4320865792"
+     "0.0"
     ],
     [
      "scored",
      "1214986992752444882312641361/4673794401045000000000000",
      "None",
      "2285",
-     "728.4320865792"
+     "0.0"
     ]
    ],
    "CommandFireDjinnMassFusillade command_minion_skill_index_offset": [
@@ -1273,14 +1338,14 @@
      "103546581397050832745213/155234910140625000000",
      "None",
      "2285",
-     "728.4320865792"
+     "0.0"
     ],
     [
      "scored",
      "1050225295970107551162932551/4096782746595000000000000",
      "None",
      "2285",
-     "728.4320865792"
+     "0.0"
     ]
    ],
    "CommandFireDjinnMeteorPlayer command_minion_skill_index_offset": [
@@ -1289,14 +1354,14 @@
      "103546581397050832745213/155234910140625000000",
      "None",
      "2285",
-     "728.4320865792"
+     "0.0"
     ],
     [
      "scored",
      "16019576942289983114970881/57701165445000000000000",
      "None",
      "2285",
-     "728.4320865792"
+     "0.0"
     ]
    ],
    "CommandSandDjinnExplosiveTeleportPlayer command_minion_skill_index_offset": [
@@ -1305,14 +1370,14 @@
      "18407495673/725435600",
      "None",
      "2285",
-     "728.4320865792"
+     "0.0"
     ],
     [
      "scored",
      "367603464933/2681873600",
      "None",
      "2285",
-     "728.4320865792"
+     "0.0"
     ]
    ],
    "CommandWaterDjinnGroundBurstPlayer command_minion_skill_index_offset": [
@@ -1328,7 +1393,7 @@
      "357700/627",
      "None",
      "2285",
-     "728.4320865792"
+     "0.0"
     ]
    ],
    "azmerian_swarm own active_skill_minion_1%_attack_speed_+%_per_X_player_dexterity": [
@@ -1382,14 +1447,14 @@
    "beast minion_maximum_life_+%": [
     [
      "scored",
-     "None",
+     "666.5058410730804",
      "None",
      "3884",
      "623.3863246848"
     ],
     [
      "scored",
-     "None",
+     "666.5058410730804",
      "None",
      "4855",
      "623.3863246848"
@@ -1398,14 +1463,14 @@
    "bound_undead minion_maximum_life_+%": [
     [
      "scored",
-     "None",
+     "418.3362362829809",
      "None",
      "1800",
      "645.7731264"
     ],
     [
      "scored",
-     "None",
+     "418.3362362829809",
      "None",
      "2250",
      "645.7731264"
@@ -1465,14 +1530,14 @@
      "103546581397050832745213/155234910140625000000",
      "None",
      "2285",
-     "728.4320865792"
+     "0.0"
     ],
     [
      "scored",
      "326835027619970007165241/320286994500000000000",
      "None",
      "2285",
-     "728.4320865792"
+     "0.0"
     ]
    ],
    "fire_djinn own skill_desired_amount_override": [
@@ -1481,14 +1546,14 @@
      "103546581397050832745213/155234910140625000000",
      "None",
      "2285",
-     "728.4320865792"
+     "0.0"
     ],
     [
      "scored",
      "190119795493967424762654529/189872897542453125000000",
      "None",
      "2285",
-     "728.4320865792"
+     "0.0"
     ]
    ],
    "frost_mages allies_in_presence_cast_speed_+%": [
@@ -1574,14 +1639,14 @@
    "ghoul base_spectre_maximum_life_+%": [
     [
      "scored",
-     "None",
+     "39.309027775795414",
      "None",
      "1828",
      "705.3555408306748"
     ],
     [
      "scored",
-     "None",
+     "39.309027775795414",
      "None",
      "2285",
      "705.3555408306748"
@@ -1590,14 +1655,14 @@
    "ghoul minion_maximum_life_+%": [
     [
      "scored",
-     "None",
+     "39.309027775795414",
      "None",
      "1828",
      "705.3555408306748"
     ],
     [
      "scored",
-     "None",
+     "39.309027775795414",
      "None",
      "2285",
      "705.3555408306748"
@@ -1606,46 +1671,30 @@
    "ghoul spectre_maximum_life_+%": [
     [
      "scored",
-     "None",
+     "39.309027775795414",
      "None",
      "1828",
      "705.3555408306748"
     ],
     [
      "scored",
-     "None",
+     "39.309027775795414",
      "None",
      "2285",
      "705.3555408306748"
     ]
    ],
-   "raven own skill_desired_amount_override": [
-    [
-     "scored",
-     "706538427872781159/850190671398068",
-     "None",
-     "3427",
-     "682.2991914075001"
-    ],
-    [
-     "scored",
-     "320903722069658892/212547667849517",
-     "None",
-     "3427",
-     "682.2991914075001"
-    ]
-   ],
    "spirits minion_maximum_life_+%": [
     [
      "scored",
-     "None",
+     "78.17379264712594",
      "None",
      "2970",
      "680.2143598079998"
     ],
     [
      "scored",
-     "None",
+     "78.17379264712594",
      "None",
      "3713",
      "680.2143598079998"
@@ -1654,14 +1703,14 @@
    "spirits support_totem_life_+%_final": [
     [
      "scored",
-     "None",
+     "78.17379264712594",
      "None",
      "2970",
      "680.2143598079998"
     ],
     [
      "scored",
-     "None",
+     "78.17379264712594",
      "None",
      "3713",
      "680.2143598079998"
@@ -1670,14 +1719,14 @@
    "spirits totem_life_+%": [
     [
      "scored",
-     "None",
+     "78.17379264712594",
      "None",
      "2970",
      "680.2143598079998"
     ],
     [
      "scored",
-     "None",
+     "78.17379264712594",
      "None",
      "3713",
      "680.2143598079998"
@@ -1686,14 +1735,14 @@
    "squire minion_maximum_life_+%": [
     [
      "scored",
-     "0",
+     "None",
      "None",
      "1544",
      "85.16457083803499"
     ],
     [
      "scored",
-     "0",
+     "None",
      "None",
      "1544",
      "68.131656670428"
@@ -1721,14 +1770,14 @@
      "25701504500/380208411",
      "None",
      "2285",
-     "728.4320865792"
+     "0.0"
     ],
     [
      "scored",
      "3505495625/56046276",
      "None",
      "2285",
-     "728.4320865792"
+     "0.0"
     ]
    ]
   },
@@ -1788,11 +1837,31 @@
    "beast": {
     "command": null,
     "count": 1,
-    "digest": "bb05c02ed1bd3f36ad43985b8163b68f2ee7126036ac19c0f67219ac596ca789",
-    "dps": "156541/480",
-    "dps_attacked": null,
+    "digest": "ab0468e267ea97ef0c0e4f091b266a75b9c6a18a7ad33c9afc8c809e34cb3ad2",
+    "dps": 1374.443912,
+    "dps_attacked": 692.2223657,
     "minion": {
+     "attack_s": "213/200",
+     "crit_multiplier": "2",
+     "crit_pct": 5.0,
+     "effect": "MeleeAtAnimationSpeed",
      "level": 38,
+     "own_effects": [
+      {
+       "effect": "GoreChargerCharge",
+       "per_hit": 1095.547492,
+       "use_s": "213/200",
+       "uses_per_s": "1000/4521"
+      }
+     ],
+     "per_hit": 688.809686,
+     "ranges": [
+      [
+       "physical",
+       "794",
+       "1189"
+      ]
+     ],
      "survival": {
       "armour": 686,
       "burn_per_s": "0",
@@ -1819,24 +1888,44 @@
         50
        ]
       ],
-      "seconds": 7.291666667,
+      "seconds": 7.317576561,
       "taken_per_hit": 582.0568446
      },
-     "uptime_attacked": 0.3484162896,
+     "uptime_attacked": 0.3492219836,
      "variety": "Metadata/Monsters/GoreCharger/GoreCharger"
     },
-    "minion_dps": null,
+    "minion_dps": 1048.316829,
     "player_dps": "156541/480",
     "status": "scored"
    },
    "bound_undead": {
     "command": null,
     "count": 1,
-    "digest": "822f3046a0d7f2d720a1bb886e895a2204fe524b7c52593061e50c4056e72aa6",
-    "dps": "156541/480",
-    "dps_attacked": null,
+    "digest": "9baf239ce0076d63ae9ddca986fb7fc87390a49e9377cc4dd5127aa6d495ef6d",
+    "dps": 993.1695913,
+    "dps_attacked": 526.5768027,
     "minion": {
+     "attack_s": "3/2",
+     "crit_multiplier": "2",
+     "crit_pct": 5.0,
+     "effect": "MeleeAtAnimationSpeed",
      "level": 38,
+     "own_effects": [
+      {
+       "effect": "GSCreepyHagCurse",
+       "per_hit": "28371/40",
+       "use_s": "1",
+       "uses_per_s": "125/1254"
+      }
+     ],
+     "per_hit": 993.5499513,
+     "ranges": [
+      [
+       "physical",
+       "1050",
+       "1575"
+      ]
+     ],
      "survival": {
       "armour": 1447,
       "burn_per_s": "0",
@@ -1859,13 +1948,13 @@
         8
        ]
       ],
-      "seconds": 5.833333333,
+      "seconds": 5.85822441,
       "taken_per_hit": 604.4436463
      },
-     "uptime_attacked": 0.2996108949,
+     "uptime_attacked": 0.3005051657,
      "variety": "Metadata/Monsters/Hags/CreepyHag"
     },
-    "minion_dps": null,
+    "minion_dps": 667.042508,
     "player_dps": "156541/480",
     "status": "scored"
    },
@@ -1932,7 +2021,7 @@
    "dead_ringer": {
     "command": null,
     "count": 1,
-    "digest": "0da437e7958aa3f93fedf16453180681ca98cd37c74d24f86e52f9d62b128ac8",
+    "digest": "1ef63dcf67b11a6a37a1822dd7f295f4b094c127feae10db5d21aa07cca77d76",
     "dps": "156541/480",
     "dps_attacked": null,
     "minion": {
@@ -1970,7 +2059,7 @@
     "status": "scored"
    },
    "default": {
-    "digest": "0052e91059b22d19b340dd1e79558deddf781e24a82cd5e002dab963d300c91e",
+    "digest": "772db7e57a7ec5f3cedfc7ecab286464e6543e103f9d6cc96e7660a43ee3b18d",
     "dps": "14231/48"
    },
    "fire_djinn": {
@@ -2013,7 +2102,7 @@
      ]
     },
     "count": 1,
-    "digest": "12691c1f44472f3eb5da58a9752ab4bfe286ac0e179d3af81750df5f918890fe",
+    "digest": "10adb1a2563e67c861073c24db20280915ed180f41b607ed0a53cb11e9a9ccfe",
     "dps": "653727405456461500463/633844750000000000",
     "dps_attacked": "653727405456461500463/633844750000000000",
     "minion": {
@@ -2049,7 +2138,7 @@
        ]
       ],
       "seconds": null,
-      "taken_per_hit": 687.1026065
+      "taken_per_hit": 0.0
      },
      "uptime_attacked": 1.0,
      "variety": "Metadata/Monsters/MarakethTimeDjinn/FireDjinn"
@@ -2113,11 +2202,23 @@
    "ghoul": {
     "command": null,
     "count": 1,
-    "digest": "cb28e487228194926b1f81faef1a3317b50b0d7b214363490e466feb9f20ec1d",
-    "dps": "156541/480",
-    "dps_attacked": null,
+    "digest": "a3bbaf2e28d8f2bd852aaea1d2b2289e197acae4214a8c595ba4dd897933b26c",
+    "dps": 382.994536,
+    "dps_attacked": 340.2794716,
     "minion": {
+     "attack_s": "51/40",
+     "crit_multiplier": "2",
+     "crit_pct": 5.0,
+     "effect": "MeleeAtAnimationSpeed",
      "level": 38,
+     "per_hit": 72.50600212,
+     "ranges": [
+      [
+       "physical",
+       "180",
+       "267"
+      ]
+     ],
      "survival": {
       "armour": 361,
       "burn_per_s": "0",
@@ -2140,13 +2241,13 @@
         8
        ]
       ],
-      "seconds": 2.258064516,
+      "seconds": 2.25900528,
       "taken_per_hit": 665.3353683
      },
-     "uptime_attacked": 0.2487883683,
+     "uptime_attacked": 0.2488662243,
      "variety": "Metadata/Monsters/Ghouls/Ghoul"
     },
-    "minion_dps": null,
+    "minion_dps": 56.86745265,
     "player_dps": "156541/480",
     "status": "scored"
    },
@@ -2214,7 +2315,7 @@
      "uses_per_s": "1000/9603"
     },
     "count": 1,
-    "digest": "fc3b89906fa058a442eb03ddcdff98eb7f1a9441bfabd685eb8c263f23dfd991",
+    "digest": "b311987970e7937ee8387d9ac06769b507f2b426b6aefa568d87d272b9b399d2",
     "dps": "98079282678451223/62002328778720",
     "dps_attacked": "98079282678451223/62002328778720",
     "minion": {
@@ -2259,7 +2360,7 @@
        ]
       ],
       "seconds": null,
-      "taken_per_hit": 643.5871805
+      "taken_per_hit": 0.0
      },
      "uptime_attacked": 1.0,
      "variety": "Metadata/Monsters/UniqueItemMonsters/MistRavenCompanion/MistRavenCompanion"
@@ -2271,9 +2372,9 @@
    "ravenous_swarm": {
     "command": null,
     "count": 1,
-    "digest": "a6b38186fc42a4a046d0645e2a1b366a318f99080ccd0aa8000da09d2cd1e8e0",
+    "digest": "bd2cececee1a2210f6854d780ff0c15d4c7da946c7162a050212c87b0d1b5beb",
     "dps": "421188692757072000757/924534450000000000",
-    "dps_attacked": "156541/480",
+    "dps_attacked": "421188692757072000757/924534450000000000",
     "minion": {
      "attack_s": "7/10",
      "crit_multiplier": "2",
@@ -2293,7 +2394,7 @@
       "burn_per_s": "0",
       "energy_shield": 0,
       "evasion": 324,
-      "hits": 3.125,
+      "hits": null,
       "life": 1695,
       "regeneration_per_s": "0",
       "resistances": [
@@ -2310,10 +2411,10 @@
         8
        ]
       ],
-      "seconds": 2.188724385,
-      "taken_per_hit": 687.1026065
+      "seconds": null,
+      "taken_per_hit": 0.0
      },
-     "uptime_attacked": 0.0,
+     "uptime_attacked": 1.0,
      "variety": "Metadata/Monsters/Daemon/RavenousSwarmPlayer/RavenousSwarmPlayerSummoned"
     },
     "minion_dps": "119672969137384500757/924534450000000000",
@@ -2332,7 +2433,7 @@
      "uses_per_s": "1/4"
     },
     "count": 1,
-    "digest": "658354eea6fdac0ea28e219d2eea8f702b214a15cf80a81e6a6912ec1bb0997b",
+    "digest": "983fb3faceb0f29cb5ff9a4db5685220d2e1d5358aaffa96128e08222ca6b530",
     "dps": "99395683041/294081200",
     "dps_attacked": "99395683041/294081200",
     "minion": {
@@ -2360,7 +2461,7 @@
        ]
       ],
       "seconds": null,
-      "taken_per_hit": 687.1026065
+      "taken_per_hit": 0.0
      },
      "uptime_attacked": 1.0,
      "variety": "Metadata/Monsters/MarakethSamdDjinn/SandDjinn"
@@ -2421,7 +2522,7 @@
     ],
     "count": 1,
     "damage_per_summon": null,
-    "digest": "84a71c6f3a2aed1062986bb35f8b135d399503d8b48c217b51abcaa88c696ad1",
+    "digest": "959002c5306357a30ecf75eb0a9a76580b1e8e5e3a261a4d70dc0fa61bafe917",
     "dps": "156541/480",
     "dps_attacked": "156541/480",
     "duration_s": null,
@@ -2457,7 +2558,7 @@
        ]
       ],
       "seconds": null,
-      "taken_per_hit": 687.1026065
+      "taken_per_hit": 0.0
      },
      "uptime_attacked": 1.0,
      "variety": "Metadata/Monsters/MarakethWaterDjinn/WaterDjinn"
@@ -2912,7 +3013,7 @@
     ],
     "count": 1,
     "damage_per_summon": null,
-    "digest": "8975be2c5e3bc726a961e56c9aeb73ccbcf9bba0e71f5898354ecb2a013675b5",
+    "digest": "f32440dcdd5176ca65c44b991a78ef193ad24a2119b49dc93cdeb52d88ce7330",
     "dps": "156541/480",
     "dps_attacked": null,
     "duration_s": null,
@@ -2926,7 +3027,7 @@
     "minion": null,
     "minion_dps": null,
     "notes": [
-     "SummonSpectrePlayer: its monster is one of 1656 the client allows; declare Scenario.variety for its survival",
+     "SummonSpectrePlayer: its monster is one of 1711 the client allows; declare Scenario.variety",
      "dps is the player's own part only",
      "each use of a minion's effect hits the target once: area overlap, more projectiles, stages, movement and pathing are not modeled",
      "the minions always attack the one target in range"
@@ -2976,11 +3077,23 @@
    "spirits": {
     "command": null,
     "count": 1,
-    "digest": "2b57884a62d87ffea03dfe69e41f0daa3a7ba476946b6278d6190622606f4528",
-    "dps": "156541/480",
-    "dps_attacked": null,
+    "digest": "702a54f0b6455a7c0a4d64f8620db2ad6cd777819c3c724c3434eabf9dd6edac",
+    "dps": 435.5168332,
+    "dps_attacked": 326.1270833,
     "minion": {
+     "attack_s": "980393/1000000",
+     "crit_multiplier": "2",
+     "crit_pct": 5.0,
+     "effect": "MeleeAtAnimationSpeed",
      "level": 38,
+     "per_hit": 107.244945,
+     "ranges": [
+      [
+       "physical",
+       "227",
+       "339"
+      ]
+     ],
      "survival": {
       "armour": 1447,
       "burn_per_s": "0",
@@ -3003,22 +3116,22 @@
         8
        ]
       ],
-      "seconds": 3.645833333,
+      "seconds": 3.64874838,
       "taken_per_hit": 638.8848797
      },
      "uptime_attacked": 0.0,
      "variety": "Metadata/Monsters/LeagueAncestral/AncestralTurtleTotemSpirit"
     },
-    "minion_dps": null,
+    "minion_dps": 109.3897499,
     "player_dps": "156541/480",
     "status": "scored"
    },
    "squire": {
     "command": null,
     "count": 1,
-    "digest": "893a10d549d600557b37d3ae2e1938a71de8b9ec18934dca1cacefc9b938e36b",
+    "digest": "44e4a250059ffba252f68292c1cebc51485e95d703356610f4a84d1f0413f038",
     "dps": "156541/480",
-    "dps_attacked": "156541/480",
+    "dps_attacked": null,
     "minion": {
      "level": 89,
      "survival": {
@@ -3049,7 +3162,7 @@
      "uptime_attacked": 0.5356521739,
      "variety": "Metadata/Monsters/Companions/SquirePlayerSummoned"
     },
-    "minion_dps": "0",
+    "minion_dps": null,
     "player_dps": "156541/480",
     "status": "scored"
    },
@@ -3126,9 +3239,9 @@
      "uses_per_s": "1000/8019"
     },
     "count": 1,
-    "digest": "c6d3d9c9e7bb85749a4ce1b26c9f902673444312a383539251ac3104a0bbb31b",
+    "digest": "606e037805daae5e47f445036319c43ea5388c82d4e55c0ef806ff65827b068c",
     "dps": "5340354995677393/13088805539040",
-    "dps_attacked": "104156689/349920",
+    "dps_attacked": "5340354995677393/13088805539040",
     "minion": {
      "level": 38,
      "survival": {
@@ -3136,7 +3249,7 @@
       "burn_per_s": "0",
       "energy_shield": 0,
       "evasion": 324,
-      "hits": 4.166666667,
+      "hits": null,
       "life": 2422,
       "regeneration_per_s": "0",
       "resistances": [
@@ -3153,10 +3266,10 @@
         8
        ]
       ],
-      "seconds": 2.918333767,
-      "taken_per_hit": 687.1026065
+      "seconds": null,
+      "taken_per_hit": 0.0
      },
-     "uptime_attacked": 0.0,
+     "uptime_attacked": 1.0,
      "variety": "Metadata/Monsters/Daemon/ArtilleryPlayer/SummonArtilleryDaemon"
     },
     "minion_dps": "18054497177075/163610069238",
@@ -3175,7 +3288,7 @@
      "uses_per_s": "500/2013"
     },
     "count": 1,
-    "digest": "cf00b311f0967f2a344bb3cce5184f2d028d64a921bdcd5c3aaa3debd44cb493",
+    "digest": "15ffc929e5035c3c7297664ac8948f9ae830e8a874e9cd763db8f51bbc40c53d",
     "dps": "1135501633/966240",
     "dps_attacked": "1135501633/966240",
     "minion": {
@@ -3203,7 +3316,7 @@
        ]
       ],
       "seconds": null,
-      "taken_per_hit": 687.1026065
+      "taken_per_hit": 0.0
      },
      "uptime_attacked": 1.0,
      "variety": "Metadata/Monsters/MarakethWaterDjinn/WaterDjinn"

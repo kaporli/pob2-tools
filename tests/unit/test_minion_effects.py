@@ -9,11 +9,11 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests"), str(Path(__file__).resolve().parent)]
-from test_minion_score import DATA, ENEMY, MODEL, REACH, SCORER, build  # noqa: E402
+from test_minion_score import DATA, ENEMY, FULL_DATA, FULL_MODEL, MODEL, REACH, SCORER, build  # noqa: E402
 
 from pob2opt.catalog import minion_effects as ce  # noqa: E402
-from pob2opt.combat import minion_effects as me, minion_mods as mm  # noqa: E402
-from pob2opt.evaluation import minion_score as ms  # noqa: E402
+from pob2opt.combat import minion_effects as me, minion_mods as mm, offerings  # noqa: E402
+from pob2opt.evaluation import cleric_score, minion_score as ms  # noqa: E402
 
 FIRE = ("CommandFireDjinnLivingBombPlayer", "CommandFireDjinnFireRunesPlayer", "CommandFireDjinnMeteorPlayer", "CommandFireDjinnMassFusillade")
 
@@ -114,7 +114,7 @@ def test_what_a_kind_does_on_command(skill, commands, effect, ranges, use, coold
     ("SummonAzmerianWolfPlayer", "WolfPackleaderDashAttack", {"physical": (679, 1015)})])
 def test_the_hit_of_a_weapon_effect(skill, effect, ranges):
     s = DATA.skill(skill)
-    hit = ms.attack(DATA, MODEL, DATA.variety_of(skill), 20, mm.read(DATA, MODEL, s, []), ENEMY.enemy, SCORER.rules, skill=s, facts={},
+    hit = ms.attack(FULL_DATA, FULL_MODEL, DATA.variety_of(skill), 20, mm.read(DATA, MODEL, s, []), ENEMY.enemy, SCORER.rules, skill=s, facts={},
                     popups=MODEL["popups"], effect=effect)
     assert {t: (a, b) for t, a, b in hit["ranges"]} == ranges
 
@@ -126,7 +126,7 @@ def test_the_fire_djinn_strikes_with_the_player_and_its_bombs_go_off():
     assert out.command["most_uses_per_s"] == 1 and out.command["uses_per_s"] == 1
     assert slash["effect"] == "FlameSliceFireDjinn" and slash["use_s"] == F(1733, 1000) and slash["uses_per_s"] == F(400, 1733) < 1 / tick(4000)
     assert out.minion_dps == out.command["per_hit"] + slash["per_hit"] * F(400, 1733)
-    assert any("FlameSliceFireDjinn: its use time is a lower bound (assumption): 1733 ms" in n for n in out.notes)
+    assert not any("lower bound" in n for n in out.notes)  # the client's own length of the animation
 
 
 def test_the_slash_gets_the_time_the_commands_leave():
@@ -265,16 +265,15 @@ def test_an_effects_own_stats_reach_the_ailments():
 # ---- what is not read --------------------------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("skill, why", [
-    ("LightlessStalkerPlayer", "length of an animation"), ("BeetleSwarmPlayer", "the minion dies with it"), ("ChayulaClonePlayer", "it uses the player's"),
-    ("SummonSkeletalClericsPlayer", "deals no damage"), ("SummonWaterDjinnPlayer", "acts on a command only")])
+    ("ChayulaClonePlayer", "uses the player's gems: declare Scenario.sockets"), ("SummonSkeletalClericsPlayer", "deals no damage"), ("SummonWaterDjinnPlayer", "acts on a command only")])
 def test_a_kind_without_a_number_says_why(skill, why):
     out = score(skill)
-    assert out.minion_dps == 0 and any(why in n for n in out.notes)
+    assert not out.minion_dps and any(why in n for n in out.notes)
 
 
 def test_a_minion_without_a_cooldown_or_a_use_time_is_refused():
     still = dataclasses.replace(DATA, varieties={**DATA.varieties, "x": dataclasses.replace(DATA.variety(DATA.variety_of("RaiseZombiePlayer")), attack_speed=0)})
-    with pytest.raises(ValueError, match="neither a cooldown nor a use time"):
+    with pytest.raises(ValueError, match="its monster has no attack time, and the client's files give no length"):
         ms.attack(still, MODEL, "x", 20, mm.read(DATA, MODEL, DATA.skill("RaiseZombiePlayer"), []), ENEMY.enemy, SCORER.rules,
                   skill=DATA.skill("RaiseZombiePlayer"), facts={}, popups=MODEL["popups"])
 
@@ -284,20 +283,23 @@ def test_a_minion_without_a_cooldown_or_a_use_time_is_refused():
 def test_the_kinds_the_claims_count_get_a_number():
     """Every kind counted as scored gives a dps with nothing declared, every other kind gives none."""
     for skill in REACH.kinds:
-        if DATA.variety_of(skill.id):
-            assert (score(skill.id).minion_dps > 0) == REACH.has_dps(skill), skill.id
+        if DATA.variety_of(skill.id) and skill.id not in offerings.READ and skill.id != cleric_score.CLERICS:  # scored through the minions they help
+            assert ((score(skill.id).minion_dps or 0) > 0) == (REACH.has_dps(skill) and not REACH._needs(skill)), skill.id
 
 
 def test_a_command_is_not_used_unasked_when_other_damage_is_not_read():
-    """The raven flock's aura is not read, so the claims do not count the kind and the score uses its command only when it is named."""
-    flock = "SummonSpiralingConspiracyPlayer"
-    assert not REACH.has_dps(DATA.skill(flock)) and score(flock).minion_dps == 0 and any("ApplyTangmazuSwarmAuraPlayer" in n for n in score(flock).notes)
-    assert score(flock, commands=("CommandMadFlightPlayer",)).minion_dps > 0
+    """The raven flock dives without being told. With an effect the score does not read it would only when the command is named."""
+    flock, unread = "SummonSpiralingConspiracyPlayer", offerings.EXPLOSION
+    ravens = DATA.variety_of(flock)
+    assert me.unasked(FULL_DATA, FULL_MODEL, flock, ravens) == (("TangmazuMadFlightMinion", "CommandMadFlightPlayer"),)
+    v = FULL_DATA.varieties[ravens]
+    more = dataclasses.replace(FULL_DATA, varieties={**FULL_DATA.varieties, ravens: dataclasses.replace(v, effects=(*v.effects, unread))})
+    assert [x.split(":")[0] for x in me.left_out(more, FULL_MODEL, ravens)] == [unread] and me.unasked(more, FULL_MODEL, flock, ravens) == ()
 
 
 def test_the_status_of_speeds_cooldowns_and_the_command_index():
     count = lambda stat: tuple(map(len, REACH.of(stat)))  # noqa: E731
-    assert count("skeleton_attack_speed_+%") == (5, 5) and count("skeleton_cast_speed_+%") == (2, 3)  # the clerics' heal is not read
+    assert count("skeleton_attack_speed_+%") == (5, 5) and count("skeleton_cast_speed_+%") == (3, 3)  # the Clerics cast their heal
     for stat in ("minion_cast_speed_+%", "minion_cooldown_recovery_+%", "minion_command_skill_cooldown_speed_+%"):
         assert REACH.status(stat, "modeled_declared")[0] == "partial" and 0 < count(stat)[0] < count(stat)[1]
     claim = mm.claims()[2]["command_minion_skill_index_offset"]
