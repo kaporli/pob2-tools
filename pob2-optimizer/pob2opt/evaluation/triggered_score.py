@@ -13,10 +13,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
-from ..combat import ailments as ailments_module, elemental as elemental_module, event_rules as ev, incoming, skill_timing_mods as timing_mods
+from ..combat import ailments as ailments_module, elemental as elemental_module, event_rules as ev, granted_rules as gr, incoming, skill_timing_mods as timing_mods
 from ..combat import stun as stun_module, triggered as trd, uptime as up
 from ..combat.unique_jewels import folded
-from . import event_score, weapon_score
+from . import event_score, granted_levels, granted_score, weapon_score
 from .client_score import Build, EnemyProfile
 
 ELEMENTS = ("fire", "lightning", "cold")
@@ -27,16 +27,16 @@ _ATTRIBUTES = {"Strength": "Str", "Intelligence": "Int", "Dexterity": "Dex"}
 
 @dataclass(frozen=True)
 class TriggeredSkill:
-    """effect: client effect id. level: the level it runs at (`combat.granted` gives a granted skill's level; a skill a support grants
-    takes the level of the supported skill's gem). quality: percent. supports: ((effect id, level), ...) supporting the triggered
-    skill itself. by: (support effect id, support level) for a skill a support of the source grants; only its trigger stats are read here
+    """effect: client effect id. level: the level it runs at (`combat.granted` gives a granted skill's level), None in the standard mode for a skill
+    of the source's gem or of a support in it: the client gives it (`evaluation.granted_levels`). A level the game cannot have is refused. quality: percent. supports: ((effect id, level), ...) supporting the triggered
+    skill itself. by: (support effect id, support level or None as above) for a skill a support of the source grants; only its trigger stats are read here
     (its other stats count when it is also in `Build.supports`, for a support the hit model reads). part: a stat set to score instead of the
     model's choice. hits: declared hits per trigger on the target, in place of the derived number (one place only: a skill that hits
     several times for a reason the client data does not state). on: the client effect id of the supported skill when it is not the source
     (a Curse, a Plant); its triggers are then declared events."""
 
     effect: str
-    level: int
+    level: int | None = None
     quality: int = 0
     supports: tuple = ()
     by: tuple | None = None
@@ -54,7 +54,7 @@ class TriggeredScenario:
     rarity give. with_ailments: add the damaging ailments of the triggered skills (needs the ailments snapshot).
     delivery: a `combat.delivery.Scenario` target layout; the hits of each triggered skill are then multiplied by the hits a use
     lands on its primary target (needs the delivery and skill geometry snapshots). assume_granted: do not ask the build for the node or
-    modifier that grants the skill. pool_share: {"Life" or "Mana": share 0..1} left when a skill that consumes a percent of it triggers
+    modifier that grants the skill (a skill a gem gives, a herald too, is there when it is listed). pool_share: {"Life" or "Mana": share 0..1} left when a skill that consumes a percent of it triggers
     (default 1). state_uptime: {state of `combat.triggered.STATES`: share 0..1} of a target state another skill of the build keeps up, in
     place of what the source gives; the trigger is then declared. For Herald of Ash "overkilled": the share of kills whose Overkill reaches
     its threshold. amounts: {name of `combat.event_rules.AMOUNTS`: value}, the mean over the
@@ -305,10 +305,11 @@ def _final_damage(entry, spec, scenario, armour):
     return tuple((v, None) for v in out if v)
 
 
-def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats):
+def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats, named=()):
     entry = snapshot["effects"].get(spec.effect)
     if entry is None:
-        raise ValueError(f"{spec.effect}: not a triggered skill of the client")
+        raise ValueError(f"{spec.effect}: {gr.MISSING.get(spec.effect, 'not a triggered skill of the client')}")
+    spec, final = granted_levels.settle(scorer, source, spec, same_gem=source.skill in getattr(gr.RULES.get(spec.effect), "source", ()))
     if spec.supports:
         try:
             scorer.replay.check_supports(spec.effect, spec.supports)
@@ -320,8 +321,10 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
     types = set(entry["types"])
     attack = "Attack" in types
     mods = timing_mods.read(stats, frozenset(types), attack, events.probe["flags"])
-    plan = trd.plan(snapshot, spec.effect, spec.level, quality=spec.quality, stats=stats, support=support, support_level=support_level,
-                    strength=int(events.probe["totals"]["Str"]), recovery_increase=mods["recovery_increase"], uses_added=mods["uses_added"])
+    own = granted_score.use(scorer, snapshot, spec, entry, stats, scenario, events, mods)  # None: a skill of `combat.triggered`
+    plan = own.plan if own else trd.plan(
+        snapshot, spec.effect, spec.level, quality=spec.quality, stats=stats, support=support, support_level=support_level,
+        strength=int(events.probe["totals"]["Str"]), recovery_increase=mods["recovery_increase"], uses_added=mods["uses_added"])
     rule = plan.rule
     if spec.on is not None and not rule.other:
         raise ValueError(f"{spec.effect}: its trigger is an event of the source, not of {spec.on}")
@@ -344,9 +347,10 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
     if rule.event == "surge":
         (stream, fed), declared = event_score.surges(events, plan, entry, stats), True
     else:
-        stream, declared = events.stream(plan)
-    if plan.stat == ev.PER_UNITS:
-        stream = trd.Stream(stream.events / plan.value, f"{stream.basis} units per second / {plan.value}")
+        stream, declared = own.stream() if own else events.stream(plan)
+        plan = own.plan if own else plan
+    if plan.stat in ev.PER_AMOUNT:
+        stream = trd.Stream(stream.events / plan.value, f"{stream.basis} {ev.PER_AMOUNT[plan.stat]} per second / {plan.value}")
     chance, why = plan.chance, "" if plan.chance == 1 else f" x {float(plan.chance) * 100:g}% chance"
     for state in (*([rule.state] if rule.state else ()), *rule.also, *([ev.NEEDS_STATE[spec.effect]] if spec.effect in ev.NEEDS_STATE else ())):
         share, basis = events.uptime(state)
@@ -365,7 +369,7 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
         count = plan.value + trd.quality_value(entry, ev.THUNDER, spec.quality)
         stream = trd.Stream(ev.next_hits(stream.events, count, events.trials * events.hit_p), stream.basis + f"; the next {count} landed hits each strike")
     rate = trd.triggers(stream, plan)
-    parts, notes = _parts(entry, spec, events, spec.level)
+    parts, notes = own.parts() if own else _parts(entry, spec, events, spec.level)
     parts = fed or parts
     if not rate:
         return TriggeredResult(spec.effect, spec.level, plan.as_dict(), stream.events, stream.basis, Fraction(0), Fraction(0), Fraction(0),
@@ -383,14 +387,14 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
     pin_s = events.pin()["duration_s"] if rule.event == "pin" else None
     gaps = ()
     for part, share in parts:
-        hits, limit, basis = trd.hits_per_trigger(entry, spec.level, part, rows=stats, counts=counted, pin_s=pin_s,
+        hits, limit, basis = own.hits(part) if own else trd.hits_per_trigger(entry, spec.level, part, rows=stats, counts=counted, pin_s=pin_s,
                                                   granting=(snapshot["supports"][support],) if support else ())
         if spec.hits is not None:
             hits, basis = Fraction(str(spec.hits)), "declared hits per trigger"
         dealing = rate if limit is None else min(rate, limit)
         if dealing < rate:
             notes += (f"limit reached: {float(limit):.4g} triggers per second deal damage",)
-        conditions = frozenset(source.conditions) | (trd.TRIGGERED_WORDS if "Spell" in types else frozenset())
+        conditions = frozenset(source.conditions) | (trd.TRIGGERED_WORDS if "Spell" in types and spec.effect not in gr.UNTYPED else frozenset())
         landing = dealing * share * hits
         if not landing:  # shorter than the time to its first hit
             notes += (basis,)
@@ -415,21 +419,27 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
                 notes += (OTHER_TARGETS,)
             continue
         notes += tuple(f"not covered yet: {what}" for stat, what in ev.NOT_READ.items() if trd.stat_value((entry["parts"][part - 1],), stat, spec.level))
-        base = trd.own_damage(entry, spec.level, part, event_score.pools(entry, part, spec.level, scenario, spec.effect, pools))
-        own = weapon_score.own_range(scorer, spec.effect, part, spec.level)
-        if own and own == base:
+        base = own.base(part) if own else trd.own_damage(entry, spec.level, part, event_score.pools(entry, part, spec.level, scenario, spec.effect, pools))
+        ranged = weapon_score.own_range(scorer, spec.effect, part, spec.level)
+        if ranged and ranged == base:
             base = ()  # the standard mode reads the same range itself, by the rule that holds for every attack (`weapon_needs`)
-        built = replace(source, skill=spec.effect, skill_level=spec.level, supports=tuple(spec.supports), part=part, charges=None,
-                        conditions=conditions, extra_more=tuple(source.extra_more) + _final_damage(entry, spec, scenario, events.probe["totals"]["Armour"]),
+        built = replace(source, skill=spec.effect, skill_level=spec.level, supports=tuple(spec.supports), part=own.scored(part) if own else part, charges=None,
+                        conditions=conditions, extra_more=tuple(source.extra_more) + _final_damage(entry, spec, scenario, events.probe["totals"]["Armour"]) + (own.more() if own else ()),
                         base_damage=base,
-                        always_hit=bool(trd.stat_value((entry["parts"][part - 1], entry["parts"][0]), trd.ALWAYS_HIT, spec.level)),
+                        level_final=final or source.level_final, always_hit=bool(trd.stat_value((entry["parts"][part - 1], entry["parts"][0]), trd.ALWAYS_HIT, spec.level)),
                         speed_pct=100, recovery_pct=100, stored_add=0, hands=source.hands if attack else (),
                         triggered_us=max(int(Fraction(10 ** 6) / landing), 1))
         for stat, (pool, _) in trd.POOL_DAMAGE.items():
             if pool in pools and trd.stat_value((entry["parts"][part - 1],), stat, spec.level):
                 notes += (f"{float(pools[pool]):g} {pool} at each trigger (share declared, full by default); what it consumes is not taken from the pool",)
-        if "NonWeaponAttack" in types and not (built.base_damage or own):
+        if "NonWeaponAttack" in types and not (built.base_damage or ranged):
             raise ValueError(f"{spec.effect}: its base damage is not in the client's stat sets")
+        if own and own.rule.ignites:
+            ignite, said = own.ignite(built, enemy, dealing * share)
+            ailments.append(ignite)
+            notes += said + ((OTHER_TARGETS,) if scenario.delivery is not None else ())
+            everyone += ignite[1]
+            continue
         out = scorer._score(built, enemy)
         if out.status != "scored":
             raise ValueError(f"{spec.effect}: " + "; ".join(out.reasons))
@@ -450,6 +460,7 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
         hit_sum += share * hits
         damage_sum += share * (out.damage + fixed)
         notes += (basis,)
+    notes += (tuple(own.notes) if own else ()) + tuple(named)
     ailments = strongest(ailments)
     return TriggeredResult(spec.effect, spec.level, plan.as_dict(), stream.events, stream.basis, rate, hit_sum, damage_sum, dps,
                            sum((x[1] for x in ailments), Fraction(0)), parts, declared, tuple(dict.fromkeys(notes)), ailments, None if scenario.delivery is None else everyone, gaps)
@@ -491,9 +502,13 @@ def score_triggered(scorer, snapshot, source: Build, skills, enemy: EnemyProfile
     events = _Events(scorer, source, enemy, scenario, base, probe)
     stats = [tuple(r) for r in scorer.raw_stats(source)] + [(label, stat, value) for stat, value, label in scenario.events.stats]
     results, missed = [], []
+    refused, said = granted_levels.reserved(scorer, source, skills, gr.HOLDERS, enemy)
+    refused.update(granted_levels.together(scorer, source, skills))
     for spec in skills:  # one skill without a number does not take away the others' or the source's
         try:
-            results.append(_score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats))
+            if spec.effect in refused:
+                raise ValueError(f"{spec.effect}: {refused[spec.effect]}")
+            results.append(_score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats, [said[spec.effect]] if spec.effect in said else ()))
         except ValueError as exc:
             missed.append(str(exc))
     if missed and not results:

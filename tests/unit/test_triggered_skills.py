@@ -199,7 +199,7 @@ def test_the_plan_reads_chance_cooldown_uses_and_recovery():
 def test_what_the_plan_refuses():
     for snap, kw, why in ((snapshot(boom=effect()), {}, "no trigger"),
                           (snapshot(boom=effect({CRIT: 1, "cast_when_hit_%": 1})), {}, "several triggers"),
-                          (snapshot(TriggeredCausticCloudPlayer=effect({CRIT: 1})), {}, "not covered yet"),
+                          (snapshot(TriggeredCausticCloudPlayer=effect({CRIT: 1})), {}, "not obtainable"),
                           (snapshot(ElementalStormPlayer=effect(implicit=["is_triggered_elemental_storm"])), {}, "the build has no"),
                           (snapshot(boom=effect({CRIT: 1})), {"level": 9}, "no gem level"),
                           (snapshot(boom=effect({CRIT: 1})), {"recovery_increase": -100}, "recovery")):
@@ -504,7 +504,7 @@ def test_a_stat_that_only_names_the_event_or_switches_the_trigger_is_a_flag(monk
     assert not trd.ON_OFF & {s for s, r in trd.RULES.items() if r.percent}
 
 
-@pytest.mark.parametrize("refused,why", [("TriggeredFanTheFlamesSpellPlayer", trd.SPELL_MULTIPLIER), ("TriggeredDeadlyCurrentAttackPlayer", trd.NO_BASE),
+@pytest.mark.parametrize("refused,why", [("TriggeredFanTheFlamesSpellPlayer", trd.NO_WIND), ("TriggeredDeadlyCurrentAttackPlayer", trd.NO_BASE),
                                          ("TriggeredExplosiveGrowthAttackPlayer", trd.NO_BASE), ("TriggeredCatalysingDischargeAttackPlayer", trd.SURFACE)])
 def test_a_support_stat_whose_sibling_skill_is_refused_is_partial(monkeypatch, refused, why):
     monkeypatch.setattr(claims, "VERIFIED", frozenset({"boom"}))

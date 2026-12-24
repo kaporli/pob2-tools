@@ -17,6 +17,8 @@ python scripts/check_standard_mode.py --install <PoE2 Steam dir> --tools <client
 
 This is client build 27491293. On 27615557 the minimal digest is the same and the standard one is
 `40c6a71005bfdb6771e65804b1a8d628e248cc0eef72ed9d7f21893fcacbb9cc` ([client-build-rules.md](../../specs/client-build-rules.md)). `units.json` is of the new build.
+The granted skills ([granted-skills.md](../../specs/granted-skills.md)) are in the mode since #329: no scenario moves and both digests stay. `units.json` lists skills an event releases under `refused`: that
+is the verdict on a use by the player. The reason there says that `score_triggered` has the number, or what is missing (`granted_rules.MISSING`). `dots` has two skills more, Creeping Chill and Wasting Hex.
 
 The minimal digest is the one of the older evidence. The standard mode ranks one more (`spell_staff_final`) and two fewer (the two bows without the Dexterity).
 
@@ -140,11 +142,16 @@ The weapon needs of #391 ([WEAPON-NEEDS](../WEAPON-NEEDS/README.md)) came after 
 modeled_declared 1372 as before, partial 4504 to 4523, missing 9390 to 9367. On client build 27615557, main c226b954: modeled 12332 to 12336, modeled_declared 1372 as before,
 partial 4514 to 4533, missing 9450 to 9427, of 28979. The own weapon stats of the eight skills with a gap are partial. 56 skills have a gap on the whole skill, shields included.
 
+The granted skills of #329 (131 of 204 triggered skills score) came after that, on client build 27615557, main 5fee6a81: modeled 12336 as before, modeled_declared 1372 to 1382, partial 4533 to 4551,
+missing 9427 to 9399. The 28 units are stats of Harbinger of Madness (5), Arctic Armour, Briarpatch (4 each), Radiance, Flamewalker, and of gems that release another skill. A skill with something
+named as not covered is partial. The census does not change: 215, 54, 206 and 491.
+
 * Weapons: the skills refused for a weapon the engine did not read are now read, except the thrown axe.
 * Glancing Blows moved EHP by 0.0005 on a bare build, which was noise. On an evading build (Dexterity, Evasion and deflection nodes) it moves EHP by 3%, so its two units go up.
 * Of the six stats on a block, four move the moment of death under `score_block`: Life, Guard, and Energy Shield lost and recovered. The recharge of Energy Shield and Mana move nothing.
 * Of the six maximum Mana stats only `oracle_maximum_mana_+%_final` moves a score on every plain build. The other eleven units stay partial.
-* Refused skills keep 373 units of 121 skills, all read by another model than the hit: triggers 196, totems and traps 42, energy triggers 39, minions 36, own damage over time 16,
+* Refused skills keep 380 units of 123 skills since #329, counted on client build 27615557: 372 of 120 before it, and 8 of Arctic Armour, Radiance and Flamewalker.
+  All are read by another model than the hit. The older count, 373 of 121: triggers 196, totems and traps 42, energy triggers 39, minions 36, own damage over time 16,
   warcries 12, offerings 10, empowering skills 7, marks 6, Dreamer's Wrath 5, buffs 4. That model gives each of these skills a number in the mode (declared events, shades and commands given).
 * Second area radius: 35 radii of the bench move only when the area is declared, 11 never, none undeclared. The rest are of skills without a clean number.
 * The skills no player can get lose 36 units by the same rules and keep 27. They are counted as before.

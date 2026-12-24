@@ -18,7 +18,7 @@ from ..catalog import damage_conversion as conversion_vocab
 from . import ascendancy as ascendancy_module, buffs as buffs_module, client_build, client_hits, client_rules, conversion, damage_matrix, modifiers, open_skills as open_module, repeats as repeats_module
 from . import round3 as round3_module, weapon_needs
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
-from .timed_replay import TRIGGERS, TimedReplay, TimedRequest, TimedReport
+from .timed_replay import TRIGGERS, TimedReplay, TimedRequest, TimedReport, released
 from .triggers import TRIGGERED_WORDS
 
 
@@ -849,7 +849,7 @@ class DamageReplay:
             self._settle(opened, req)
         # #329: a triggered attack (opt-in by its trigger period) hits with the worn weapon; its requirement is its list of weapon classes,
         # and a skill without a requirement row takes any (model choice, docs/specs/triggered-skills.md).
-        triggered = req.triggered_us is not None and bool(TRIGGERS & self._tags[req.skill])
+        triggered = req.triggered_us is not None and released(req.skill, self._tags[req.skill])
         if given:
             # A triggered spell may carry its base damage too (a share of Life or Mana).
             if (not self._typed or not self._v4
@@ -878,7 +878,7 @@ class DamageReplay:
                 raise ValueError(weapon_needs.ONE_OF_PAIR if {c["class_id"] for c in restriction["allowed"]} & set(other) else "incompatible weapon class")
             if opened is not None:
                 opened.check_pair(name, any(c["two_slots"] for c in restriction["allowed"] if c["class_id"] == weapon["class_id"]), req.hand)
-        multiplier = _number(multiplier)
+        multiplier = _number(multiplier) if attack or not req.base_damage else 10000  # only the attack damage reads it (0x26c4b30)
         if req.base_damage:
             lo, hi, weapon_us = 0, 0, 0 if source is None else source.us
         elif attack:
@@ -1112,7 +1112,7 @@ class DamageReplay:
         restriction, tags = self._reqs.get((req.skill,)), self._tags[req.skill]
         if opened is None and self.open_skills is not None and self.open_skills.hands is not None and req.skill in weapon_needs.DEPLOYED:
             return None, ValueError("skill is not settled: " + weapon_needs.DEPLOYED[req.skill])
-        triggered = req.triggered_us is not None and bool(TRIGGERS & tags)
+        triggered = req.triggered_us is not None and released(req.skill, tags)
         if restriction is None or opened is None or opened.hands is None or req.base_damage and not triggered:
             return None, None
         needs, allowed = opened.hands, frozenset(c["class_id"] for c in restriction["allowed"])
@@ -1148,7 +1148,7 @@ class DamageReplay:
         """Whether the player uses a skill without a form with a Talisman, an attack or a spell (0x229c250, standard mode). One that a trigger or a meta
         gem sets off is not used."""
         opened, tags = None if req.skill in self.deployed_skills else self.open_skills, self._tags[req.skill]
-        if (opened is None or opened.hands is None or req.base_damage or TRIGGERS & tags or TRIGGERED_WORDS & frozenset(req.conditions)
+        if (opened is None or opened.hands is None or req.base_damage or req.triggered_us is not None or TRIGGERS & tags or TRIGGERED_WORDS & frozenset(req.conditions)
                 or not any(i.get("slot") == "Weapon 1" and self.weapon_class(i.get("base_id")) == "Talisman" for i in req.items)
                 or opened.with_talisman(req.skill, req.part, tags)):
             return False
@@ -1178,7 +1178,7 @@ class DamageReplay:
             conversions = conversion_vocab.settle(conversions)
         cost, group = self._timed.open_facts(req.skill, req.level) if req.triggered_us is None else (None, open_module.OWN_GROUP)
         needs = self._reqs[(req.skill,)]["requirement_id"]
-        if req.triggered_us is not None and TRIGGERS & tags:  # the default takes any weapon requirement of a triggered use, a herald included
+        if req.triggered_us is not None and released(req.skill, tags):  # the default takes any weapon requirement of a triggered use, a herald included
             needs = None
         return bool(opened.reasons(req.skill, needs, cost, group, tags if req.triggered_us is None else (), conversions,
                                    req.triggered_us is None and opened.by_hand(req.skill, self._reqs[(req.skill,)], tags)))

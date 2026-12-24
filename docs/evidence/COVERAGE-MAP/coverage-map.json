@@ -50,9 +50,9 @@
    "by_status": {
     "conditional": 13,
     "ignored": 4,
-    "missing": 803,
-    "modeled_declared": 72,
-    "partial": 136
+    "missing": 781,
+    "modeled_declared": 80,
+    "partial": 150
    },
    "examples": [
     "action_attack_or_cast_time_uses_animation_length",
@@ -66,7 +66,7 @@
    "top_reasons": [
     [
      "auras, buffs and reservation: the engine has no effect model",
-     530
+     487
     ],
     [
      "open subject",
@@ -91,8 +91,8 @@
    "by_status": {
     "gate": 1,
     "ignored": 5,
-    "missing": 799,
-    "modeled_declared": 115,
+    "missing": 798,
+    "modeled_declared": 116,
     "partial": 9
    },
    "examples": [
@@ -115,7 +115,7 @@
     ],
     [
      "no id grammar: other unmodeled stat",
-     123
+     122
     ]
    ],
    "unlocks_stats": 471,
@@ -409,8 +409,8 @@
     "supports": 48
    },
    "by_status": {
-    "missing": 268,
-    "modeled_declared": 24,
+    "missing": 267,
+    "modeled_declared": 25,
     "partial": 82
    },
    "examples": [
@@ -425,7 +425,7 @@
    "top_reasons": [
     [
      "no engine reader for this skill stat",
-     81
+     80
     ],
     [
      "open subject",
@@ -449,10 +449,10 @@
    },
    "by_status": {
     "conditional": 2,
-    "missing": 290,
+    "missing": 288,
     "modeled_declared": 17,
     "neutral": 1,
-    "partial": 161
+    "partial": 163
    },
    "examples": [
     "active_skill_base_area_of_effect_radius",
@@ -466,7 +466,7 @@
    "top_reasons": [
     [
      "curses, marks and warcries: not read by the opt-in curse, mark and warcry models",
-     178
+     176
     ],
     [
      "scored for N of N warcries (not AncestralCry, FerociousRoarMeta, FortifyingCry, Intimidate, WolfArcticHowl, WolfLunarBlessing)",
@@ -963,9 +963,9 @@
     "supports": 24
    },
    "by_status": {
-    "missing": 286,
+    "missing": 284,
     "modeled_declared": 15,
-    "partial": 13
+    "partial": 15
    },
    "examples": [
     "abyssal_wasting_also_debilitates",
@@ -979,7 +979,7 @@
    "top_reasons": [
     [
      "no engine reader for this skill stat",
-     172
+     170
     ],
     [
      "open subject",
@@ -1990,12 +1990,12 @@
     "conditional": 0,
     "gate": 0,
     "ignored": 0,
-    "missing": 4548,
+    "missing": 4521,
     "modeled": 781,
-    "modeled_declared": 468,
+    "modeled_declared": 477,
     "neutral": 0,
     "non_scoring": 711,
-    "partial": 1077,
+    "partial": 1095,
     "server_side": 4
    },
    "coverage": 0.102912,
@@ -2004,9 +2004,9 @@
    "distinct_stats": 1873,
    "entities": {
     "coverage": 0.004172,
-    "missing": 242,
+    "missing": 233,
     "modeled": 3,
-    "partial": 474,
+    "partial": 483,
     "total": 719
    },
    "groups": {
@@ -2032,12 +2032,12 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 141,
+      "missing": 140,
       "modeled": 12,
       "modeled_declared": 8,
       "neutral": 0,
       "non_scoring": 27,
-      "partial": 8,
+      "partial": 9,
       "server_side": 0
      },
      "coverage": 0.061224,
@@ -2117,29 +2117,29 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 543,
+      "missing": 524,
       "modeled": 72,
       "modeled_declared": 32,
       "neutral": 0,
       "non_scoring": 108,
-      "partial": 37,
+      "partial": 41,
       "server_side": 0
      },
-     "coverage": 0.090909,
+     "coverage": 0.092664,
      "modeled": 72,
-     "units": 792
+     "units": 777
     },
     "gem hit": {
      "by_status": {
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 1827,
+      "missing": 1824,
       "modeled": 434,
-      "modeled_declared": 226,
+      "modeled_declared": 227,
       "neutral": 0,
       "non_scoring": 269,
-      "partial": 721,
+      "partial": 723,
       "server_side": 3
      },
      "coverage": 0.124713,
@@ -2168,17 +2168,17 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 30,
+      "missing": 37,
       "modeled": 0,
-      "modeled_declared": 20,
+      "modeled_declared": 24,
       "neutral": 0,
       "non_scoring": 11,
-      "partial": 1,
+      "partial": 5,
       "server_side": 0
      },
      "coverage": 0.0,
      "modeled": 0,
-     "units": 62
+     "units": 77
     },
     "item delivery": {
      "by_status": {
@@ -2202,17 +2202,17 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 205,
+      "missing": 180,
       "modeled": 15,
       "modeled_declared": 12,
       "neutral": 0,
-      "non_scoring": 42,
-      "partial": 9,
+      "non_scoring": 40,
+      "partial": 11,
       "server_side": 0
      },
-     "coverage": 0.053004,
+     "coverage": 0.05814,
      "modeled": 15,
-     "units": 283
+     "units": 258
     },
     "item hit": {
      "by_status": {
@@ -2253,17 +2253,17 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 196,
+      "missing": 210,
       "modeled": 61,
-      "modeled_declared": 80,
+      "modeled_declared": 84,
       "neutral": 0,
-      "non_scoring": 39,
-      "partial": 2,
+      "non_scoring": 41,
+      "partial": 7,
       "server_side": 0
      },
-     "coverage": 0.161376,
+     "coverage": 0.151365,
      "modeled": 61,
-     "units": 378
+     "units": 403
     },
     "passive delivery": {
      "by_status": {
@@ -2342,9 +2342,9 @@
     "conditional": 0,
     "gate": 1,
     "ignored": 47,
-    "missing": 815,
+    "missing": 814,
     "modeled": 390,
-    "modeled_declared": 42,
+    "modeled_declared": 43,
     "neutral": 23,
     "non_scoring": 16,
     "partial": 222,
@@ -2367,9 +2367,9 @@
       "conditional": 0,
       "gate": 1,
       "ignored": 47,
-      "missing": 815,
+      "missing": 814,
       "modeled": 390,
-      "modeled_declared": 42,
+      "modeled_declared": 43,
       "neutral": 23,
       "non_scoring": 16,
       "partial": 222,
@@ -2666,12 +2666,12 @@
    "conditional": 125,
    "gate": 1,
    "ignored": 47,
-   "missing": 9427,
+   "missing": 9399,
    "modeled": 12336,
-   "modeled_declared": 1372,
+   "modeled_declared": 1382,
    "neutral": 23,
    "non_scoring": 1054,
-   "partial": 4533,
+   "partial": 4551,
    "server_side": 61
   },
   "coverage": 0.425688,

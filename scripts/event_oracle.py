@@ -15,6 +15,7 @@ from trigger_oracle import DOC, GROUP  # noqa: E402
 from triggered_oracle import CLUB, FIND, KEYS, QUARTERSTAFF, gem  # noqa: E402
 
 BOW = "Rarity: NORMAL\nCrude Bow\n"
+SWORD = "Rarity: NORMAL\nCorroded Longsword\n"
 # id: (class, class id, weapon, skill, stat set)
 ROWS = (("ice-staff", "Monk", 10, QUARTERSTAFF, "HeraldOfIcePlayer", 2), ("ice-club", "Warrior", 6, CLUB, "HeraldOfIcePlayer", 2),
         ("thunder-staff", "Monk", 10, QUARTERSTAFF, "HeraldOfThunderPlayer", 2), ("thunder-bow", "Ranger", 2, BOW, "HeraldOfThunderPlayer", 2),
@@ -22,7 +23,19 @@ ROWS = (("ice-staff", "Monk", 10, QUARTERSTAFF, "HeraldOfIcePlayer", 2), ("ice-c
         ("elemental-surge-bow", "Ranger", 2, BOW, "AmazonTriggerElementalSurgePlayer", 1),
         ("chaos-surge-bow", "Ranger", 2, BOW, "ChaosSpearTriggerChaosSurgePlayer", 1), ("gemini-surge-bow", "Ranger", 2, BOW, "GeminiSurgePlayer", 1),
         ("byrnabas-cold", "Witch", 1, None, "ByrnabasTornadoColdPlayer", 1), ("byrnabas-lightning", "Witch", 1, None, "ByrnabasTornadoLightningPlayer", 1),
-        ("release-toxins-staff", "Monk", 10, QUARTERSTAFF, "ReleaseToxinsPlayer", 2))
+        ("release-toxins-staff", "Monk", 10, QUARTERSTAFF, "ReleaseToxinsPlayer", 2),
+        # skills another skill releases: the seventh entry is the gem that holds them
+        *((f"{skill}-{part}", "Witch", 1, None, skill, part, owner) for skill, part, owner in (
+            ("ApocalypseFirePlayer", 1, "ApocalypsePlayer"), ("ApocalypseLightningPlayer", 1, "ApocalypsePlayer"), ("ApocalypseLightningPlayer", 2, "ApocalypsePlayer"),
+            ("ArcticArmourPlayer", 1, "ArcticArmourPlayer"), ("ArohonguiBloodMoonFragmentsPlayer", 1, "ArohonguiBloodMoonPlayer"),
+            ("BlessingOfLunarisBeamSpellPlayer", 1, "BlessingOfLunarisPlayer"), ("HarbingerOfMadnessPlayer", 1, "HarbingerOfMadnessPlayer"),
+            ("LivingLightningZapSpell", 1, "SupportLivingLightningPlayer"), ("ShardOfWinterFragmentsPlayer", 1, "ShardOfWinterPlayer"),
+            ("SpiritOfNgamahuSpell", 1, "SummonSpiritOfNgamahuPlayer"), ("SpiritsOfSoleraiSpell", 1, "SpiritsOfSoleraiPlayer"),
+            ("TriggeredFrostflamePlayer", 1, "FrostflameReservationPlayer"), ("TriggeredSupportSplinteringIceIceFragmentSpellPlayer", 1, "SupportSplinteringIcePlayer"))),
+        *((f"{skill}-staff", "Monk", 10, QUARTERSTAFF, skill, 1, owner) for skill, owner in (
+            ("ChargedStaffShockwavePlayer", "ChargedStaffPlayer"), ("ShatteringPalmExplosionPlayer", "ShatteringPalmPlayer"), ("StaggeringPalmProjectilePlayer", "StaggeringPalmPlayer"))),
+        *((f"{skill}-sword", "Warrior", 6, SWORD, skill, 1, owner) for skill, owner in (
+            ("SlicingWindsShockwavePlayer", "SlicingWindsPlayer"), ("TriggeredBladePillarPlayer", "EarthrendPlayer"), ("TriggeredBladePillarPlayerHighLimit", "RainOfSteelPlayer"))))
 SHOW = """for _, group in ipairs(build.skillsTab.socketGroupList) do
   for _, s in ipairs(group.displaySkillList or {}) do
     local e = s.activeEffect
@@ -30,6 +43,12 @@ SHOW = """for _, group in ipairs(build.skillsTab.socketGroupList) do
   end
 end
 return true"""
+
+
+def holding(skill):
+    """The gem that holds the skill; a support is on a skill it can support."""
+    source = {"SupportLivingLightningPlayer": "FireballPlayer", "SupportSplinteringIcePlayer": "FrostWallPlayer"}.get(skill)
+    return gem(source, 20) + gem(skill, 20) if source else gem(skill, 20)
 
 
 def main(argv=None):
@@ -44,8 +63,8 @@ def main(argv=None):
     engine = Pob2Engine(args.pob_root)
     out = {"kind": "oracle", "not_a_claim": "Path of Building outputs for plain builds with a herald, Surge or storm. Test oracle only, not engine data.",
            "rows": []}
-    for ident, cls, cid, weapon, skill, part in ROWS:
-        doc = DOC.format(cls=cls, class_id=cid, level=90, groups=GROUP.format(gems=gem(skill, 20))).replace('treeVersion="0_5"', 'treeVersion="1_0"')
+    for ident, cls, cid, weapon, skill, part, *owner in ROWS:
+        doc = DOC.format(cls=cls, class_id=cid, level=90, groups=GROUP.format(gems=holding(*(owner or [skill])))).replace('treeVersion="0_5"', 'treeVersion="1_0"')
         engine.call("load_build_xml", {"xml": doc, "name": ident})
         if weapon:
             engine.call("equip_item", {"raw": weapon, "slot": "Weapon 1"})

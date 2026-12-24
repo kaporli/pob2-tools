@@ -11,9 +11,9 @@ Steam build 27615557, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | non_scoring | server_side | Units |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 42.57% | 12336 | 1372 | 4533 | 125 | 23 | 47 | 1 | 9427 | 1054 | 61 | 28979 |
-| skills | 10.29% | 781 | 468 | 1077 | 0 | 0 | 0 | 0 | 4548 | 711 | 4 | 7589 |
-| supports | 25.06% | 390 | 42 | 222 | 0 | 23 | 47 | 1 | 815 | 16 | 0 | 1556 |
+| overall (pooled) | 42.57% | 12336 | 1382 | 4551 | 125 | 23 | 47 | 1 | 9399 | 1054 | 61 | 28979 |
+| skills | 10.29% | 781 | 477 | 1095 | 0 | 0 | 0 | 0 | 4521 | 711 | 4 | 7589 |
+| supports | 25.06% | 390 | 43 | 222 | 0 | 23 | 47 | 1 | 814 | 16 | 0 | 1556 |
 | mods | 55.38% | 7354 | 194 | 2145 | 69 | 0 | 0 | 0 | 3145 | 315 | 57 | 13279 |
 | passives | 58.14% | 3811 | 668 | 1089 | 56 | 0 | 0 | 0 | 919 | 12 | 0 | 6555 |
 | balanced (mean of the four) | 37.22% | | | | | | | | | | | |
@@ -25,7 +25,7 @@ Discovered (modeled, non_scoring or server_side): 46.42%, 13451 of 28979 units. 
 
 | Category | Modeled | Partial | Missing | Total |
 |---|---|---|---|---|
-| skills | 3 | 474 | 242 | 719 |
+| skills | 3 | 483 | 233 | 719 |
 | supports | 122 | 266 | 399 | 787 |
 
 ## Groups
@@ -38,15 +38,15 @@ Discovered (modeled, non_scoring or server_side): 46.42%, 13451 of 28979 units. 
 | skills | ascendancy trigger | 33.33% | 6 |
 | skills | ascendancy triggered | 25.71% | 70 |
 | skills | gem delivery | 5.49% | 765 |
-| skills | gem effect | 9.09% | 792 |
+| skills | gem effect | 9.27% | 777 |
 | skills | gem hit | 12.47% | 3480 |
 | skills | gem trigger | 32.73% | 55 |
-| skills | gem triggered | 0.00% | 62 |
+| skills | gem triggered | 0.00% | 77 |
 | skills | item delivery | 5.04% | 258 |
-| skills | item effect | 5.30% | 283 |
+| skills | item effect | 5.81% | 258 |
 | skills | item hit | 11.64% | 584 |
 | skills | item trigger | 21.74% | 23 |
-| skills | item triggered | 16.14% | 378 |
+| skills | item triggered | 15.14% | 403 |
 | skills | passive delivery | 2.22% | 90 |
 | skills | passive effect | 0.00% | 72 |
 | skills | passive hit | 0.00% | 158 |
