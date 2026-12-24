@@ -35,12 +35,26 @@ the executable has no reader of the three stats, so the rule is the text's.
 
 * `check_client_score.py`: both record digests are the same, 28 of 45 and 27 of 45 ranked.
 * The skill census: 2399 runs of every skill, stat set and weapon class. No number changes.
-* 1356 runs with one buff skill each (two builds, `score` and `score_held_buffs`), against a full hit and a quarter of it. 21 change:
-  * Demon Form (spell), Oaksworn Flame, Stone Ward and Self Sacrifice in `score_held_buffs`: more damage, or a later death.
-  * Bastion of Light in `score_held_buffs`, Warmth and Sorcery Ward in both: Life, Energy Shield or a later death.
-  * Siren's Scales in both: only the Mana sustain, which has the skill's whole drain now, 17.05 a second more.
 * `check_held_buffs_score.py`: the 123 older rows are the same.
 * `units.json` of the standard mode: only the pin and the digest change.
+* 1356 runs with one buff skill each (two builds, `score` and `score_held_buffs`) that die to the first hits (1.4 s): 7 change. Demon Form 296.5 to 372.2 dps,
+  Oaksworn Flame 296.5 to 346.0 and 1.23 to 2.03, Siren's Scales only in its Mana sustain (4 runs), which has the whole drain now: 17.05 a second more.
+* The same with Life, Energy Shield and recovery, against a quarter of the hit and the whole hit: 21 change. The mace build moves as the spell build does here.
+
+| | a quarter of the hit | the whole hit |
+|---|---|---|
+| without a buff | 296.5 dps, 1268 Life left | 296.5 dps, dead at 6.5 s |
+| Demon Form | 358.4 dps, dead at 20.0 s, the end of the fight | 417.6 dps, dead at 6.5 s |
+| Oaksworn Flame | 346.0 dps | 346.0 dps |
+| Self Sacrifice | the same | 222.4 dps, dead at 14.0 s |
+| Stone Ward | the same | 281.7 dps, dead at 7.5 s |
+| Bastion of Light | 1542 Life left | the same |
+| Warmth | 1777 to 2693 Life left | dead at 8.4 s |
+| Sorcery Ward | 4176 Life left | dead at 9.3 s |
+| Siren's Scales | Mana sustain | Mana sustain |
+
+Self Sacrifice and Stone Ward cost cast time, so dps falls; Demon Form spends the Life the build has left. Each is used because the damage dealt up to the death
+is larger with it: 222.4 x 14.0 against 296.5 x 6.5. Where it is not, the buff is left out.
 
 ## PoB 0.26.0
 
@@ -56,4 +70,4 @@ A check, not a source. Level 20, Arc 305.2 dps in both.
 | Overwhelming Presence, Warmth, Alchemist's Boon | no number changes | the enemy's thresholds; recoup; flask charges |
 | Siren's Scales, Encase in Jade, Stone Ward, Cloak of Darkness, Barkskin, Self Sacrifice, Oaksworn Flame, Jagged Edge, Bastion of Light, Feast of Flesh, Heart of Ice | stats not mapped | modelled |
 
-PoB rounds the Sorcery Ward up; the engine rounds as the client does (0x27dcc50). PoB asks for the number of Demonflames and takes the form as always on. The engine derives both.
+Sorcery Ward differs by 1 in three of the four: PoB's values fit a sum rounded up, the engine rounds each part to nearest (0x27dcc50). PoB asks for the number of Demonflames and takes the form as always on. The engine derives both.
