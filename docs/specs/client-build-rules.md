@@ -71,9 +71,10 @@ Not covered yet, and named as such in a score:
 | Scorer | Build 27491293 | Build 27615557 |
 |---|---|---|
 | minimal | `cdcf70147649...`, 28 ranked | the same |
-| standard | `060bd738cb2f...`, 27 ranked | `4672d67e5af1...`, 27 ranked |
+| standard | `060bd738cb2f...`, 27 ranked | `40c6a71005bf...`, 27 ranked |
 
 Three scenarios move, all by the 1% as Physical: one rounded end of the Physical hit goes up by 1. Without that rule the new data gives the old digest, so no changed value of the client moves a scenario.
+The digest also covers the verdict of each scenario; these three have a declared cause now (`check_client_score.py`).
 
 | Scenario | Physical hit | DPS |
 |---|---|---|
