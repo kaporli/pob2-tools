@@ -5,6 +5,9 @@ until one moves, and lists every pair where none does. A chosen monster is one o
 stats of a summon skill are changed in the skill itself. The spike of an offering and the Clerics are scored through the minions they help, with the stat on them alone.
 What counts as a number: `NUMBERS`.
 
+`ways` adds a monster for each way a chosen monster comes to its damage (an effect an action sets off, damage over time, once a life, a declared rate, ...) and the stats
+that must move that one.
+
 `Reach.held` names the pairs no value a build can have changes, and the coverage map does not count them. They are run too: a value that moves one makes the script fail.
 
 The value a stat gets is one a build can have (`stated`): the smallest and the largest a single modifier, passive, soul core or skill gem of the client states for it, and three times the
@@ -25,14 +28,15 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "pob2-optimizer")]
 import coverage_map  # noqa: E402
 
-from pob2opt.catalog.minion_skills import USERS  # noqa: E402
-from pob2opt.combat import enemy_presets, minion_kinds, minion_mods as mm, minion_reach, minions, offerings  # noqa: E402
+from pob2opt.catalog.minion_skills import NO_GROUP, USERS  # noqa: E402
+from pob2opt.catalog.minion_triggers import LINKS  # noqa: E402
+from pob2opt.combat import enemy_presets, minion_effects as me, minion_kinds, minion_mods as mm, minion_reach, minions, offerings  # noqa: E402
 from pob2opt.combat.buffs import BuffSkill  # noqa: E402
 from pob2opt.combat.deployables import Socketed  # noqa: E402
 from pob2opt.evaluation import client_score as cs, cleric_score, minion_gem_score as mg, minion_score as ms, modes, offering_score  # noqa: E402
 
 BUILD = cs.Build("Witch", 90, "FireballPlayer", 20, rewards=None)
-WARRIORS = "SummonSkeletalWarriorsPlayer"
+WARRIORS, SPECTRES = "SummonSkeletalWarriorsPlayer", "SummonSpectrePlayer"
 NUMBERS = ("dps", "dps_attacked", "damage_per_summon")  # and the player's time to death and the Spirit cost
 PLAIN, SEVERAL = (1, 5, 50), 3  # values of a stat no source of the client states, and how many of the largest a build adds up
 BEYOND = (-9, -40, -97, 20000)  # values no build has: they show that a pair is read and that something holds it at what a build can have
@@ -135,7 +139,7 @@ class Check:
     def scenario(skill, **kw):
         kw.setdefault("conditions", STATES)
         kw.setdefault("enemy_level", 82)
-        kw["counts"] = {"corpses_per_minute": 60, "ravens": 20, **kw.get("counts", {})}
+        kw["counts"] = {"corpses_per_minute": 60, "ravens": 20, minion_kinds.USES: 60, **kw.get("counts", {})}
         return ms.Scenario(skill, kw.pop("gem_level", 19), **kw)
 
     def score(self, scenario, enemy=0, build=None):
@@ -284,6 +288,27 @@ def pairs(reach):
             yield stat, kind, sort if kind != cleric_score.CLERICS else "spell", read and read.per
 
 
+def ways(reach):
+    """[(name, monster, stat, sort)]: the first monster of `SPECTRES` that comes to its damage in each way, and the stats that must move it."""
+    data, model, found = reach.data, reach.model, {}
+    for v in reach.monsters.choices(data.skill(SPECTRES)):
+        used = me.uses(data, model, v)
+        own = [e for e in (used.default, *used.own) if e]
+        only = own[0] if len(own) == 1 else None  # what the monster does alone, so that every stat of it shows
+        by, cooldown = only and me.tie(model, only, v), only and me.times(model, only, v)["cooldown_ms"]
+        speed = () if not only or cooldown else ("minion_attack_and_cast_speed_+%",)
+        rate = speed or (("minion_cooldown_recovery_+%",) if cooldown else ())
+        groups = [t.get("group", NO_GROUP) for e in used.own for t in [me.times(model, e, v)]]
+        for name, has, stats in (
+                *((f"set off: {link}", by and by.link == link, rate) for link in LINKS), ("damage over time", only and me.lasting(data, model, only), rate),
+                ("a drain", used.auras and not own, ()), ("once a life", used.last, ("minion_resummon_speed_+%",)), ("a declared rate", used.asked, ()),
+                ("cooldowns of one group", any(groups.count(g) > 1 and g != NO_GROUP for g in groups), ("minion_cooldown_recovery_+%",)),
+                ("no attack time", only and not me.is_cast(data, model, only) and not data.variety(v).attack_speed, rate)):
+            if has and name not in found:
+                found[name] = v, ("minion_damage_+%", "minion_maximum_life_+%", *stats)
+    return [(name, v, stat, "damage") for name, (v, stats) in found.items() for stat in stats]
+
+
 def held(reach):
     """[(stat, kind, sort, count, why)] of the pairs the reach says no value a build can have changes."""
     for stat in sorted({*mm.READS, *mm.PASSED, *minions.FIELDS}):
@@ -320,6 +345,17 @@ def main(argv=None):
             still.append(f"{what} {stat} {kind}")
         elif "beyond" in got:
             beyond.append(f"{what} {stat} {kind}: {got['beyond']}")
+    each, usual = {}, dict(check.seen)
+    for name, v, stat, sort in ways(reach)[k::n]:
+        if args.stat and stat not in args.stat:
+            continue
+        check.seen = {**usual, (SPECTRES, sort): [dict(variety=v)]}
+        got = check.moves(SPECTRES, sort, stat)
+        each.setdefault(f"{name}: {v.removeprefix('Metadata/Monsters/')}", {})[stat] = got
+        if got is None or "beyond" in got:
+            still.append(f"{name} {v} {stat}")
+    check.seen = usual
+    print(sum(map(len, each.values())), "pairs of a stat and a way a monster comes to its damage")
     why_held, wrong = {}, []
     for stat, kind, sort, per, why in list(held(reach))[k::n]:
         if args.stat and stat not in args.stat:
@@ -336,7 +372,7 @@ def main(argv=None):
     print("\n".join(beyond))
     if args.json:
         rows = ",\n".join(f"{json.dumps(k)}: {json.dumps(v, sort_keys=True)}" for k, v in sorted(out.items()))  # a line per stat
-        args.json.write_text(f'{{\n"numbers": {json.dumps(NUMBERS)},\n"held": {json.dumps(why_held, indent=1, sort_keys=True)},\n"stats": {{\n{rows}\n}}}}\n', encoding="utf-8", newline="\n")
+        args.json.write_text(f'{{\n"numbers": {json.dumps(NUMBERS)},\n"held": {json.dumps(why_held, indent=1, sort_keys=True)},\n"ways": {json.dumps(each, indent=1, sort_keys=True)},\n"stats": {{\n{rows}\n}}}}\n', encoding="utf-8", newline="\n")
     return 1 if still or beyond or wrong else 0
 
 

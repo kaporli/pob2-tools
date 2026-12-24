@@ -2,7 +2,7 @@
 
 | File | What | Script |
 |---|---|---|
-| `snapshot.json` | `catalog.minion_skills/2`, client build 27615557: the damaging effects of 1780 monsters, timing and spell values of 1708 effects, 388 animation lengths, damage over time of 92 area effects, the heal rows of the Clerics, the gem rules of 7 summon skills, the monster damage per level, the limit of the raven flock. Only the skill types and constants the score reads, stat ids once (397 KB) | `python -m pob2opt.catalog.minion_skills --install GAME --tools TOOLS --out ...` (about 90 s) |
+| `snapshot.json` | `catalog.minion_skills/3`, client build 27615557: the damaging effects of 1780 monsters, timing, cooldown group and spell values of 1702 effects, 443 animation lengths, damage over time of 93 effects, for 130 monsters the action that sets an effect off, the heal rows of the Clerics, the gem rules of 7 summon skills, the monster damage per level, the limit of the raven flock. Only the skill types and constants the score reads, stat ids once (424 KB) | `python -m pob2opt.catalog.minion_skills --install GAME --tools TOOLS --out ...` (about 90 s) |
 | `survey.json` | every monster and every gem a minion kind can have, scored or with the reason it is not | `scripts/minion_kinds_survey.py` |
 | `moves.json` | one run per minion stat and kind the coverage map counts as scored: the first scenario in which the stat changes a number | `scripts/check_minion_moves.py` (`--part k/n` for a share; this is three of them joined). 3618 pairs, each moves a number. A chosen monster stands for its kind by up to three monsters, a gem minion by one gem of the sort |
 | `parity.json` | hit, uses a second and critical chance against Path of Building 0.26.0 | `scripts/check_minion_skills_pob.py` |
@@ -31,13 +31,27 @@ reductions (now with the enemy a minion can just stand), 33 speeds and cooldowns
 27615557): every stat id with raven, flock, tangmazu or conspir in it (23, `scripts/client_dump.py search`), none is a maximum of the flock; the executable names neither the buff nor such a limit. The server
 is not visible.
 
+## Effects an action sets off
+
+`catalog/minion_triggers.py` ties an effect without an animation to the action that sets it off. Pairs of a monster and an effect:
+
+| Tie | Pairs | Basis |
+|---|---|---|
+| the numbers of two trigger stats agree | 7 | client |
+| the geometry trigger's row names the effect | 20 | client |
+| both are projectiles, one such action | 117 | assumption, named in the notes |
+| the monster has nothing else that could | 23 | assumption, named in the notes |
+
+A tie by the names of the rows was tried and left out: in a first, wider set of 249 pairs the action with the closest name was the tied one for 139 only. The executable shows no load of the two trigger stats
+(`scripts/exe_stat_loads.py`, build 27615557: indices 6345 and 6346, none; `base_skill_effect_duration` as a control, 17), and the monsters' object, animation and action files do not name the effects. What is left without a tie is listed per monster by `combat.minion_effects.left_out`.
+
 ## Survey
 
 | Kind | Monsters | Scored | No damage in the client | Refused, reason named |
 |---|---|---|---|---|
-| Summon Spectre | 1711 | 1582 | 92 | 37 |
-| Summon Beast | 429 | 419 | 5 | 5 |
-| Soul Crystal | 316 | 299 | 7 | 10 |
+| Summon Spectre | 1711 | 1617 | 94 | 0 |
+| Summon Beast | 429 | 424 | 5 | 0 |
+| Soul Crystal | 316 | 308 | 8 | 0 |
 | Ancestral Spirits | 4 | 4 | 0 | 0 |
 
 | Kind | Attack gems scored of taken | Spell gems scored of taken |
@@ -49,6 +63,10 @@ is not visible.
 | SpiritVessel | 11 of 16 | 0 of 3 |
 | SquireCompanion | 87 of 113 | 0 of 11 |
 | SummonMercenaryCompanion | 144 of 220 | none |
+
+Two spectres (the Watcher, the head of the Vaal monkey construct) are scored with a declared count of uses; the survey declares 60 a minute.
+Searched for a rate of theirs (build 27615557): each has one damaging effect, without an animation, a cooldown or a tie; no other monster, geometry trigger or modifier names it; no stat id with watcher or
+monkey in it is about one; the executable's strings hold neither effect.
 
 No gem is refused in a minion that scores alone: what is left is the hit model's.
 

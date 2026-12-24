@@ -1440,30 +1440,11 @@
    "scored": 1
   },
   "SoulCrystalPlayer": {
-   "by_monster": {
-    "Metadata/Monsters/BrinerotHumanCrossbow/Oriath/OriathPirateGhoulCrossbow": "MPWOriathPirateGhoulCrossbowBasicShot: its monster has no attack time, and the client's files give no length for its animation; MPWOriathPirateGhoulCrossbowRapidShot: its monster has no attack time, and the client's files give no length for its animation; EAAOriathPirateGhoulCrossbowRapidShot: its monster has no attack time, and the client's files give no length for its animation",
-    "Metadata/Monsters/PaleWalker/PaleWalkerMirageClone": "PaleWalkerWaterCloneSuicideExplode: the minion dies with it",
-    "Metadata/Monsters/PitifulFabrications/PitifulFabrication02": "TBPitifulFabricationBuff: a part of another effect",
-    "Metadata/Monsters/Procession/ProcessionBanner": "ABTTProcessionBannerDrain: its own base damage is not modeled",
-    "Metadata/Monsters/Procession/ProcessionBannerSpectre": "ABTTProcessionBannerDrain: its own base damage is not modeled",
-    "Metadata/Monsters/Skeletons/Essence/EssenceSkeletonCasterCold": "MPSBasicSkeletonProjectileCold: its cast time is the length of an animation, which the client's files do not give",
-    "Metadata/Monsters/Skeletons/Essence/EssenceSkeletonCasterFire": "MPSBasicSkeletonProjectileFire: its cast time is the length of an animation, which the client's files do not give",
-    "Metadata/Monsters/Skeletons/Essence/EssenceSkeletonCasterLightning": "MPSBasicSkeletonProjectileLightning: its cast time is the length of an animation, which the client's files do not give",
-    "Metadata/Monsters/Wraith/WraithSpookyFireLANDMARK": "CGEFireWraithDashGround: its own base damage is not modeled; CGEFireWraithGeyser: its own base damage is not modeled; TBFireWraithGeyser: a part of another effect; GSSpookyGhostFireProj: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/Wretches/CoffinWretch1": "CoffinWretchBabySoulrend1: its own base damage is not modeled; CoffinWretchBabySoulrend2: its own base damage is not modeled"
-   },
-   "deals no damage": 7,
+   "by_monster": {},
+   "deals no damage": 8,
    "monsters": 316,
-   "refused": 10,
-   "refused_for": {
-    "a part of another effect": 1,
-    "a part of another effect; a part of another effect, and the client does not say how often it goes off; its own base damage is not modeled": 1,
-    "its cast time is the length of an animation, which the client's files do not give": 3,
-    "its monster has no attack time, and the client's files give no length for its animation": 1,
-    "its own base damage is not modeled": 3,
-    "the minion dies with it": 1
-   },
-   "scored": 299
+   "refused_for": {},
+   "scored": 308
   },
   "SoulOfferingPlayer": {
    "by_monster": {},
@@ -1478,20 +1459,11 @@
    "scored": 1
   },
   "SummonBeastPlayer": {
-   "by_monster": {
-    "Metadata/Monsters/BaneSapling/BaneSapling": "GSBaneSaplingMortarImpact: a part of another effect, and the client does not say how often it goes off; GSBaneSaplingMortarImpactWall: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/BaneSapling/BaneSaplingGardens__": "GSBaneSaplingMortarImpact: a part of another effect, and the client does not say how often it goes off; GSBaneSaplingMortarImpactWall: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/LeagueExpeditionNew/Expedition2/AntFaction/BaneSaplingExpedition": "GSExpeditionBaneSaplingImpactMidair: a part of another effect, and the client does not say how often it goes off; GSExpeditionBaneSaplingImpact: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/TormentedSpirits/Stag/SpiritStag": "GSSpiritOfTheStagLightningStrike: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/TormentedSpirits/Stag/SpiritStagPlayer": "GSSpiritOfTheStagLightningStrikePlayer: a part of another effect, and the client does not say how often it goes off"
-   },
+   "by_monster": {},
    "deals no damage": 5,
    "monsters": 429,
-   "refused": 5,
-   "refused_for": {
-    "a part of another effect, and the client does not say how often it goes off": 5
-   },
-   "scored": 419
+   "refused_for": {},
+   "scored": 424
   },
   "SummonFireDjinnPlayer": {
    "by_monster": {},
@@ -1566,60 +1538,11 @@
    "scored": 1
   },
   "SummonSpectrePlayer": {
-   "by_monster": {
-    "Metadata/Monsters/BaneSapling/BaneSapling": "GSBaneSaplingMortarImpact: a part of another effect, and the client does not say how often it goes off; GSBaneSaplingMortarImpactWall: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/BaneSapling/BaneSaplingGardens__": "GSBaneSaplingMortarImpact: a part of another effect, and the client does not say how often it goes off; GSBaneSaplingMortarImpactWall: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/BoneCultists/BoneCultist_Zealots/LocustMaster/LocustMasterofLelagLengLANDMARK": "LocustMasterBugRend: its own base damage is not modeled; GSLocustMasterLocustSwarm: a part of another effect, and the client does not say how often it goes off; GSLocustMasterBugBombImpact: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/Breach/BreachElitePaleElite1": "GSBreachElitePaleEliteBoltImpact: a part of another effect, and the client does not say how often it goes off; GSBreachElitePaleEliteSpiritBombImpact: a part of another effect, and the client does not say how often it goes off; GSBreachPaleEliteFireballImpact: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/BrinerotHumanCrossbow/Oriath/OriathPirateGhoulCrossbow": "MPWOriathPirateGhoulCrossbowBasicShot: its monster has no attack time, and the client's files give no length for its animation; MPWOriathPirateGhoulCrossbowRapidShot: its monster has no attack time, and the client's files give no length for its animation; EAAOriathPirateGhoulCrossbowRapidShot: its monster has no attack time, and the client's files give no length for its animation",
-    "Metadata/Monsters/Doryani/Colossus/DoryaniColossusEye": "GSDoryaniColossusEyeBeamImpact: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/Doryani/SummonerVessel/SummonerVesselDoryanisDream": "GSSummonerVesselFlyingFireballImpact: a part of another effect, and the client does not say how often it goes off; GSSummonerVesselGroundFireballImpact: a part of another effect, and the client does not say how often it goes off; GSSummonerVesselMortarImpact: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/LeagueAbyss/Pit/FungalArtillery/FungalArtilleryAbyss": "GSAbyssPitArtilleryMortarImpact: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/LeagueAbyss/Pit/FungalArtillery/FungalArtilleryAbyssSpectre": "GSAbyssPitArtilleryMortarImpact: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/LeagueDelirium/DeliriumDemonLightningElectricFlail": "DeliriumLightningBallBombard: a part of another effect, and the client does not say how often it goes off; DeliriumLightningBallBombardTriggered: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/LeagueDelirium/DeliriumDemonUniqueLightningElectricFlail": "DeliriumLightningBallBombardUnique: a part of another effect, and the client does not say how often it goes off; DeliriumLightningBallBombardTriggeredUnique: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/LeagueDelirium/DeliriumMinion2": "DeliriumMinionDemonProjectile: a part of another effect, and the client does not say how often it goes off; DeceleratingProjectileDeliriumMinionExplode: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/LeagueDelirium/DeliriumMinionEssence2": "DeliriumMinionDemonProjectile: a part of another effect, and the client does not say how often it goes off; DeceleratingProjectileDeliriumMinionExplode: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/LeagueExpeditionNew/Expedition2/AntFaction/BaneSaplingExpedition": "GSExpeditionBaneSaplingImpactMidair: a part of another effect, and the client does not say how often it goes off; GSExpeditionBaneSaplingImpact: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/LeagueIncursionNew/Constructs/VaalConstructSkitterbotIncursion": "GSVaalConstructSkitterbotGrenadeExplode: a part of another effect, and the client does not say how often it goes off; SkitterbotCorneredSuicideExplode: the minion dies with it",
-    "Metadata/Monsters/LeagueIncursionNew/ConstructsAncient/VaalConstructSkitterbotAncientIncursion": "GSVaalConstructSkitterbotGrenadeExplode: a part of another effect, and the client does not say how often it goes off; SkitterbotCorneredSuicideExplode: the minion dies with it",
-    "Metadata/Monsters/MonsterMods/Watcher": "GSWatcherMonsterModBeam: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/PaleWalker/PaleWalkerMirageClone": "PaleWalkerWaterCloneSuicideExplode: the minion dies with it",
-    "Metadata/Monsters/PitifulFabrications/Interlude/PitifulFabricationFarmlands2_": "TBPitifulFabricationBuff: a part of another effect",
-    "Metadata/Monsters/PitifulFabrications/PitifulFabrication02": "TBPitifulFabricationBuff: a part of another effect",
-    "Metadata/Monsters/Procession/ProcessionBanner": "ABTTProcessionBannerDrain: its own base damage is not modeled",
-    "Metadata/Monsters/Procession/ProcessionBannerSpectre": "ABTTProcessionBannerDrain: its own base damage is not modeled",
-    "Metadata/Monsters/Skeletons/Essence/EssenceSkeletonCasterCold": "MPSBasicSkeletonProjectileCold: its cast time is the length of an animation, which the client's files do not give",
-    "Metadata/Monsters/Skeletons/Essence/EssenceSkeletonCasterFire": "MPSBasicSkeletonProjectileFire: its cast time is the length of an animation, which the client's files do not give",
-    "Metadata/Monsters/Skeletons/Essence/EssenceSkeletonCasterLightning": "MPSBasicSkeletonProjectileLightning: its cast time is the length of an animation, which the client's files do not give",
-    "Metadata/Monsters/TormentedSpirits/Stag/SpiritStag": "GSSpiritOfTheStagLightningStrike: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/TormentedSpirits/Stag/SpiritStagPlayer": "GSSpiritOfTheStagLightningStrikePlayer: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/TumourMonsters/Statue07/TumourStatue7_": "GSTumourStatueLIghtningStrike: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/TwilightOrder/TwilightOrderExcavators/Orb/ExcavatorOrb": "GSExcavatorOrbExplosion: a part of another effect, and the client does not say how often it goes off; GSExcavatorOrbDonutExplosion: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/TwilightOrder/TwilightOrderExcavators/Sceptre/ExcavatorSceptre": "TBExcavatorSceptreErraticBeam: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/TwilightOrderCleric/TwilightOrderClericRainSquareLandmark": "GSTwilightOrderClericSquareLandmarkHolyRain: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/VaalConstructs/Monkey/VaalConstructMonkeyHead": "GSMonkeyConstructFire: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/VaalConstructs/Skitterbot/VaalConstructSkitterbotAncient_": "GSVaalConstructSkitterbotGrenadeExplode: a part of another effect, and the client does not say how often it goes off; SkitterbotCorneredSuicideExplode: the minion dies with it",
-    "Metadata/Monsters/VaalConstructs/Skitterbot/VaalConstructSkitterbotSpawned": "GSVaalConstructSkitterbotGrenadeExplode: a part of another effect, and the client does not say how often it goes off; SkitterbotCorneredSuicideExplode: the minion dies with it",
-    "Metadata/Monsters/VaalHumanoids/VaalHumanoidCannon/VaalHumanoidCannonLightningSkitterMine_": "SkitterMineDetonate: the minion dies with it",
-    "Metadata/Monsters/Wraith/WraithSpookyFireLANDMARK": "CGEFireWraithDashGround: its own base damage is not modeled; CGEFireWraithGeyser: its own base damage is not modeled; TBFireWraithGeyser: a part of another effect; GSSpookyGhostFireProj: a part of another effect, and the client does not say how often it goes off",
-    "Metadata/Monsters/Wretches/CoffinWretch1": "CoffinWretchBabySoulrend1: its own base damage is not modeled; CoffinWretchBabySoulrend2: its own base damage is not modeled"
-   },
-   "deals no damage": 92,
+   "by_monster": {},
+   "deals no damage": 94,
    "monsters": 1711,
-   "refused": 37,
-   "refused_for": {
-    "a part of another effect": 2,
-    "a part of another effect, and the client does not say how often it goes off": 20,
-    "a part of another effect, and the client does not say how often it goes off; its own base damage is not modeled": 1,
-    "a part of another effect, and the client does not say how often it goes off; the minion dies with it": 4,
-    "a part of another effect; a part of another effect, and the client does not say how often it goes off; its own base damage is not modeled": 1,
-    "its cast time is the length of an animation, which the client's files do not give": 3,
-    "its monster has no attack time, and the client's files give no length for its animation": 1,
-    "its own base damage is not modeled": 3,
-    "the minion dies with it": 2
-   },
-   "scored": 1582
+   "refused_for": {},
+   "scored": 1617
   },
   "SummonSpiralingConspiracyPlayer": {
    "by_monster": {},
