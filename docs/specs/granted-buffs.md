@@ -28,7 +28,7 @@ The rows join `ClientScorer.raw_stats`, so every score that reads the stat has t
   Electrocute thresholds (0x27e8830, 0x27e8bf0). The enemy stands in the Presence unless `Build.distance` is larger than the build's radius, as for Malice.
 * The client keeps each value of Overwhelming Presence at -90 or more (0x281a2b0, 0x281a440). No reader of Heart of Ice's stat is known, so no floor is applied.
 * Siren's Scales takes Mana per second. What the client does when the Mana is empty was not found: its texts, stats and buff rows say nothing, while those of other
-  drains do. The reduction is taken to hold. Its units are `partial` and the result names it (`not_modelled`).
+  drains do. In the executable its drain stat has one reader, the sum of what drains per minute (0x27c8dd0); no stat named after the skill or after an empty Mana pool has a reader that ends a buff. The reduction is taken to hold. Its units are `partial` and the result names it (`not_modelled`).
 * Berserk's Life loss per Rage and Siren's drain were read already. The drain was read as 1, the factor of the level, in place of its value; that is fixed.
 
 ## Buffers against hits
@@ -85,6 +85,7 @@ A score can fall when more Life or a better Guard makes a build live: rule 1 the
 
 The choices lie on a fixed grid: tenths, halves and whole seconds between two uses; whole seconds of the form. A shorter cooldown or cast adds choices and takes none away. The first use starts at once or so that it is ready on a half
 second up to its cast time. So the numbers are of a play that can be done, and a better one between the choices can exist: 5% more damage in one case of two buffs, with starts on every quarter second up to three.
+The units of Encase in Jade, Stone Ward and Demon Form are `partial` for that, and because `score_mana` pays for these uses or for none.
 
 ## Duration
 

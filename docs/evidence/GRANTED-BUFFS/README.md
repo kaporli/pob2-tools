@@ -24,10 +24,11 @@ On the collection of main 143823f9, 28979 units:
 | | modeled | declared | partial | missing |
 |---|---|---|---|---|
 | before | 12336 | 1382 | 4551 | 9399 |
-| after | 12359 | 1398 | 4562 | 9349 |
+| after | 12349 | 1398 | 4572 | 9349 |
 
-52 units move, each with its run in `proof.json`. None falls. Partial because an assumption of the spec carries the number: Self Sacrifice, Sorcery Ward, Siren's Scales, Feast of Flesh.
-Demon Form and Encase in Jade are modeled with their Mana: `score_mana` pays it like the skill's own cost, and `score_held_buffs` gives the full rate, as every dps here but that of `score_mana`.
+51 units move, each with its run in `proof.json`: 13 from missing to modeled, 15 to declared, 22 to partial, and one of Berserk from partial to declared. None falls.
+Partial because an assumption of the spec carries the number: Self Sacrifice, Sorcery Ward, Siren's Scales, Feast of Flesh. Partial because the uses are chosen from a grid, and
+`score_mana` pays for these uses or for none: Encase in Jade, Stone Ward, Demon Form with its two notables.
 
 ## The notables' stats
 
@@ -51,8 +52,8 @@ the executable has no reader of the three stats, so the rule is the text's.
 |---|---|---|---|
 | without a buff | 296.5 dps, 1268 Life left | 296.5 dps, dead at 6.53 s | 296.5 dps, dead at 1.87 s |
 | Demon Form | 353.1 dps, 249 Life left | 335.5 dps, dead at 6.53 s | not used |
-| Encase in Jade, a Jade a second | not used | 285.9 dps, dead at 8.40 s | not used |
-| both | 421.2 dps, 266 Life left | 340.2 dps, dead at 8.40 s | not used |
+| Encase in Jade, a Jade a second up to ten | not used | 285.9 dps, dead at 8.40 s | not used |
+| both | 421.2 dps, 266 Life left | 340.1 dps, dead at 8.40 s | not used |
 | Oaksworn Flame | 346.0 dps | 346.0 dps | 346.0 dps |
 | Self Sacrifice | not used | 232.9 dps, dead at 14.00 s | not used |
 | Stone Ward | not used | 284.6 dps, dead at 7.47 s | not used |

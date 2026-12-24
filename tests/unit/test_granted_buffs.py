@@ -845,9 +845,9 @@ def test_the_claims_are_those_the_models_read():
     for e, names in NAMES.items():
         if e in grant.GRANTS or e in guard.SKILL_READ or e in ramp.SKILL_READ or e == guard.AEGIS:
             assert set(names) <= set(got[e]), e
-    for e in ("SirensScalesPlayer", "SelfSacrificePlayer", "FeastOfFleshPlayer", guard.AEGIS):  # each rests on something the client does not say
+    for e in ("SirensScalesPlayer", "SelfSacrificePlayer", "FeastOfFleshPlayer", guard.AEGIS, "DemonFormPlayer", "EncaseInJadePlayer", "StoneWardPlayer", "StoneWardActivePlayer"):  # an assumption or a gap
         assert {(v[0], bool(v[2])) for v in got[e].values()} == {("partial", True)}, e
-    assert {guard.AEGIS_EVERY} <= set(hb.partial_claims()) and {ramp.FLAMES_MAX, ramp.FLAMES_FREE} <= set(hb.claims())
+    assert {guard.AEGIS_EVERY, ramp.FLAMES_MAX, ramp.FLAMES_FREE} <= set(hb.partial_claims())
     assert {got[e][s][0] for e in ramp.DECLARED for s in ramp.SKILL_READ[e]} == {"modeled_declared"}
     assert {v[0] for v in got[guard.AEGIS].values()} == {"partial"}
     assert set(OWN) == set(NAMES)

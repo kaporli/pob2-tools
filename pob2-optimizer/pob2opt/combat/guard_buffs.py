@@ -68,7 +68,8 @@ AEGIS_READER = "Sorcery Ward barrier (combat.guard_buffs) in the survival timeli
 AEGIS_ORDER = "the client states no order of the barrier and Guard; it is taken before Guard"
 READER = "guard buffs (combat.guard_buffs, standard mode, score_held_buffs)"
 DECLARED = {"CloakOfDarknessPlayer": "the Darkness consumed per second is declared (Scenario.events)"}
-PARTIAL = {"SelfSacrificePlayer": "it is not used again while the Energy Shield of the last use comes back; the client does not say what a second use does to it"}
+PLAY = "the uses are chosen from a grid: a better play can exist, and where the Mana falls short score_mana pays for these uses or for none"
+PARTIAL = {"EncaseInJadePlayer": PLAY, "StoneWardPlayer": PLAY, "SelfSacrificePlayer": "it is not used again while the Energy Shield of the last use comes back; the client does not say what a second use does to it"}
 
 
 def skill_claims():
@@ -76,5 +77,5 @@ def skill_claims():
     out = {e: {s: (("modeled_declared", f"{READER}; {DECLARED[e]}", "") if e in DECLARED else ("partial", READER, PARTIAL[e]) if e in PARTIAL
                    else ("modeled", READER, "")) for s in stats}
            for e, stats in SKILL_READ.items()}
-    out["StoneWardActivePlayer"] = {STONE_DURATION: ("modeled", READER, "")}
+    out["StoneWardActivePlayer"] = {STONE_DURATION: ("partial", READER, PLAY)}
     return {**out, AEGIS: {s: ("partial", AEGIS_READER, AEGIS_ORDER) for s in AEGIS_READ}}

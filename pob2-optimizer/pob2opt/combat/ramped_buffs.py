@@ -16,6 +16,8 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
+from .guard_buffs import PLAY
+
 FLAMES_MAX, FLAMES_FREE = "max_demon_form_stacks", "demon_form_has_no_max_stacks"
 SKILL_READ = {
     "DemonFormPlayer": ("demon_form_grants_cast_speed_+%", "demon_form_spell_damage_+%_final_per_stack", "demon_form_life_loss_per_minute_per_stack",
@@ -117,5 +119,6 @@ FEAST_WHY = "the corpses per second are declared (Scenario.events), and two uses
 def skill_claims():
     """{effect id: {stat id: (status, reader, reason)}} of the skills' own stats."""
     out = {e: {s: (("modeled_declared", f"{READER}; {DECLARED[e]}", "") if e in DECLARED else ("modeled", READER, "")) for s in stats} for e, stats in SKILL_READ.items()}
+    out["DemonFormPlayer"] = {s: ("partial", READER, PLAY) for s in SKILL_READ["DemonFormPlayer"]}
     out["FeastOfFleshPlayer"] = {s: ("partial", READER, FEAST_WHY) for s in SKILL_READ["FeastOfFleshPlayer"]}
     return out
