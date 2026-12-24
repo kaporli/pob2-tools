@@ -55,9 +55,10 @@ BUFFS = ("archon_fire", "archon_cold", "archon_lightning", "archon_elemental", "
          "scavenged_plating_stack", "blood_sacrament", "barkskin_buildup", "bastion_of_light_buff", "feast_of_flesh_regeneration",
          "guard_flask_damage_absorption", "jagged_edge")
 TABLES = (("Stats", ("Id",)),
-          ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AdditionalStatSets", "ActiveSkill", "CastTime",
+          ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AdditionalStatSets", "ActiveSkill", "CastTime", "CostTypes",
                               "AllowedActiveSkillTypes", "ExcludedActiveSkillTypes")),
-          ("GrantedEffectsPerLevel", ("GrantedEffect", "Level", "Cooldown", "StoredUses")),
+          ("GrantedEffectsPerLevel", ("GrantedEffect", "Level", "Cooldown", "StoredUses", "CostAmounts")),
+          ("CostTypes", ("Id",)), ("GrantedEffectQualityStats", ("GrantedEffect", "Stats", "StatsValuesPermille")),
           ("GrantedEffectStatSets", ("Id", "ImplicitStats", "ConstantStats", "ConstantStatsValues")),
           ("GrantedEffectStatSetsPerLevel", ("StatSet", "GemLevel", "AdditionalStats", "AdditionalStatsValues", "FloatStats",
                                               "BaseResolvedValues")),
@@ -158,7 +159,8 @@ def gem_percents(t):
 def build(t, popups, charges):
     """The snapshot body from decoded tables `t`, {popup id: definition} and the base charge maxima {type: n}."""
     stats = [r["Id"] for r in t["Stats"]]
-    types = [r["Id"] for r in t["ActiveSkillType"]]
+    types, kinds = [r["Id"] for r in t["ActiveSkillType"]], [r["Id"] for r in t["CostTypes"]]
+    quality = {r["GrantedEffect"]: [[stats[s], v] for s, v in zip(r["Stats"], r["StatsValuesPermille"])] for r in t["GrantedEffectQualityStats"]}
     sets, by_set, per_level = t["GrantedEffectStatSets"], {}, {}
     for r in t["GrantedEffectStatSetsPerLevel"]:
         by_set.setdefault(r["StatSet"], {})[r["GemLevel"]] = r
@@ -181,7 +183,8 @@ def build(t, popups, charges):
         for lv in sorted(set(own) | set(per_level.get(i, {}))):
             row = per_level.get(i, {}).get(lv)
             out[str(lv)] = {"stats": {**const, **own.get(lv, {})}, "cooldown_ms": row["Cooldown"] if row else 0,
-                            "stored_uses": row["StoredUses"] if row else 0}
+                            "stored_uses": row["StoredUses"] if row else 0,
+                            "cost": {kinds[c]: n for c, n in zip(effect["CostTypes"] or (), row["CostAmounts"] or ()) if n} if row else {}}
         return out
 
     skills, supports, more, every = {}, {}, {}, {}
@@ -200,7 +203,8 @@ def build(t, popups, charges):
             if effect["Id"] == "DemonFormPlayer":
                 more["demonflame"] = demonflame(_plain(active["Description"]))
             skills[effect["Id"]] = {"name": active["DisplayedName"] or effect["Id"], "cast_ms": effect["CastTime"],
-                                    "types": [types[k] for k in active["ActiveSkillTypes"] or ()], "levels": levels(i, effect)}
+                                    "types": [types[k] for k in active["ActiveSkillTypes"] or ()], "levels": levels(i, effect),
+                                    "quality": quality.get(i, [])}
     missing = sorted((set(SKILLS) - set(skills)) | (set(SUPPORTS) - set(supports)))
     if missing:
         raise ValueError(f"not in the client: {missing}")

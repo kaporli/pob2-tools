@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from ..combat import dot_taken as model, incoming, leech, window as window_module
+from ..combat import dot_taken as model, granted_buffs, incoming, leech, window as window_module
 from ..domain.identity import content_hash
 
 SCHEMA = "evaluation.dot_taken_score/1"
@@ -230,7 +230,7 @@ def score_dot_taken(scorer, build, enemy, scenario=None):
     consumed = sorted(inp.used, key=str)
     rows = [(s, st, -v if st in _NEGATED else v) for s, st, v in consumed]
     cov, moved = scorer._coverage_with_ailments(community, rows, ROW_NAMES)
-    notes = NOT_MODELLED
+    notes = NOT_MODELLED + granted_buffs.assumed(build)
     if not known:
         notes += ("No recovery model (leech=): Life and Energy Shield do not regenerate, leech or recharge here.",)
     if sums is None:

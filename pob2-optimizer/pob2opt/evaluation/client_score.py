@@ -106,8 +106,7 @@ class Build:
     extra_defence_rows: tuple = ()  # #351 (`score_held_buffs`): extra modifier rows for the defences (`defences(extra_rows=)`)
     extra_life_per_s: float = 0.0  # #351 (`score_held_buffs`): Life a held buff recovers per second, added to the survival timeline. Below 0: Life spent (#316)
     extra_energy_shield_per_s: float = 0.0  # #351 (`score_held_buffs`): Energy Shield a held buff regenerates per second, in the same timeline
-    extra_guard: tuple = ()  # #351 (`score_held_buffs`): ((kind, seconds, Guard, seconds it lasts), ...) in the same timeline. "every": given each time
-    # the seconds have passed; "after": once they have passed since the last Guard was gone (`sustain.Plan.guard_after`)
+    extra_player: tuple = ()  # #351 (`score_held_buffs`): `combat.player_line` uses and stacks: what the player does in the same timeline
     only_types: tuple = ()  # #351 (`score_held_buffs`): `HitRequest.only_types`, the only damage types the hit deals
     sustain: object = None  # #354: the `combat.sustain.Context` `score_uptime` sets for its averaged survival; None reads `conditions`
     cost_pct: object = 100  # #378 (`score_debuffs`): cost multiplier (percent) of supports another model reads; 100 changes nothing
@@ -951,7 +950,10 @@ class ClientScorer:
 
     def _resolve_buffs(self, build):
         """The `combat.buffs.Applied` of the build's buff skills."""
-        from ..combat import buffs as buffs_module
+        from ..combat import buffs as buffs_module, held_buffs as held_module
+        flat = sorted({b.effect for b in build.buffs if b.quality and (self.held_buffs is None or b.effect not in held_module.QUALITY_READ)})
+        if flat:
+            raise ValueError(f"{flat}: the quality of these gems is not covered yet")
         raw = self._buff_raw(build)
         effect = None
         if self.auras is not None:  # #351: "increased effect of Buffs on you" multiplies the magnitudes (KeywordPopups BuffEffect)
@@ -2316,8 +2318,9 @@ class ClientScorer:
                 tl, sustain_report = sustained.finish(rep, rates, d, pools, hit, fight, uses * pace, bound, sum(x.crit_pct for _, x, _ in strikes) / len(strikes),
                                                       self.replay.skill_tags(build.skill), flags, paid)
                 recharge, rep["recharge_delay_s"] = sustain_report["recharge_per_s"], sustain_report["recharge_delay_s"]
+                again = sustained.again
                 if tl is not None:
-                    survival["survives"], again = tl["survives"], sustained.again
+                    survival["survives"] = tl["survives"]
             elif hit.hit_rate and (moving or recharge):
                 flow = (rates, recharge) if paid is None else paid.flow(rates, recharge, rep["recharge_delay_s"])
                 tl = leech_module.survives(pools, hit, self.rules, fight, *flow, rep["recharge_delay_s"], life_floor=floor)
@@ -2343,8 +2346,6 @@ class ClientScorer:
                                                         "ratio": None if not cost else _sig(gain / cost), "sustains": gain >= cost}
                 survival["recovery"].update(self._plain(paid_pools.sustain(paid, rates, recharge, rep["recharge_delay_s"])))
         if asc is not None:
-            # A recovery timeline does not know the delayed damage: a build that lasts the window without recovery lasts it with it.
-            survival["survives"] = survival["survives"] or lasts
             survival["ascendancy"] = {"stats": sorted({st for _, st, _ in asc.consumed}), **asc.report}
             cov, applied, unapplied, refused, partial = asc.count(applied, unapplied, refused, partial)
         if probe is not None:
@@ -2355,7 +2356,7 @@ class ClientScorer:
                          ailment_hit=(b.ranges, b.crit_multiplier, b.crit_pct, b.hit_pct, rate * bound.strikes * self._hits(build)),
                          pools=pools, enemy_hit=hit, spirit=free_spirit, taken_sums=d["mitigation"]["sums"] if defence else None,
                          raw_pools=(life_pool, d["EnergyShield"]), ascendancy=asc, defence_applied=d["applied"], items=d["items"],
-                         recovery=again, spends=spend > 0 or drawn > 0,
+                         recovery=again, fight=fight, spends=spend > 0 or drawn > 0,
                          mitigation=d["mitigation"]["fields"] if defence else {})
         ranked = cov >= self.threshold
         reasons = () if ranked else (f"coverage {float(cov):.4f} below threshold {float(self.threshold):.4f}",)

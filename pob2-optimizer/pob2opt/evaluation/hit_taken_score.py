@@ -7,7 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from ..combat import ascendancy, hit_taken, incoming, thorns
+from ..combat import ascendancy, granted_buffs, hit_taken, incoming, thorns
 from ..domain.identity import content_hash
 from .mana_score import _plain, _sig, raw_rows
 
@@ -157,5 +157,5 @@ def score_hit_taken(scorer, build, enemy):
     out = HitTakenScore(community, "scored", community.dps + extra, new,
                         {"first": {k: _sig(v) for k, v in walked.first.items()}, "last": {k: _sig(v) for k, v in walked.last.items()},
                          "low_life_at_hit": walked.low_life_at}, report, tuple(used), tuple(terms.skipped + got.skipped), moved, cov,
-                        cov >= scorer.threshold, (), NOT_MODELLED, rule)
+                        cov >= scorer.threshold, (), NOT_MODELLED + granted_buffs.assumed(build), rule)
     return replace(out, digest=content_hash(out.as_dict()))

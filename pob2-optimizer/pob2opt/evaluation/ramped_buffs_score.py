@@ -1,11 +1,11 @@
 """The axes of `score_held_buffs` for the skills of `combat.ramped_buffs.SKILL_READ` (#351). See docs/specs/granted-buffs.md."""
 from __future__ import annotations
 
-import math
 from fractions import Fraction
 
 from ..combat import held_buffs as hb, ramped_buffs as rb
-from .guard_buffs_score import among, seconds_from
+from ..combat.player_line import Use, ready_at
+from .guard_buffs_score import _times, among, seconds_from
 
 LIFE_REGEN, MANA_REGEN = "base_life_regeneration_rate_per_minute", "base_mana_regeneration_rate_per_minute"
 
@@ -30,25 +30,20 @@ def _demon(m, effect, skill, lv, v, src):
     m.consumed += stated
     most = hb.total(stated, rb.FLAMES_MAX) or m.snap["rules"]["demonflame"]["maximum"]  # the notable that grants the skill states what its text does
     most = max(int(m.enemy.window_s), 1) if hb.total(stated, rb.FLAMES_FREE) else max(most, 0)
-    pools, recovery = m.probe["pools"], m.community.survival.get("recovery") or {}
-    gain = max(hb.exact(recovery.get("life_per_s") or 0), Fraction(0))
-    wait, use = m.cooldown_s(lv, skill["types"]), m.use_s(skill)
-    times = rb.demon_times(max(int(pools.life) - 1, 0), gain, Fraction(loss, 60), most, wait, use, m.enemy.window_s, m.mag(speed), m.mag(more), bool(waits))
-    if not times:
-        return hb.Axis(effect, report={"uptime": Fraction(0), "left_out": "the Life it takes is more than what it gives is worth"})
+    wait, use, names = m.cooldown_s(lv, skill["types"]), m.use_s(skill), rb.SKILL_READ[effect]
+    haste, each = hb.row(src, names[0], "Speed", "INC", m.mag(speed), ("Spell",)), m.mag(more)
 
-    def one(held, cycle):
-        taken, mean = rb.flames(held, most)
-        whole = math.floor(mean * m.mag(more))
-        part = mean * m.mag(more) - whole
-        states = [(p * held / cycle, [hb.row(src, rb.SKILL_READ[effect][0], "Speed", "INC", m.mag(speed), ("Spell",)),
-                                      hb.row(src, rb.SKILL_READ[effect][1], "Damage", "MORE", x, ("Spell",))], [])
-                  for p, x in ((1 - part, whole), (part, whole + 1)) if p]
-        drain = Fraction(loss, 60) * taken / cycle
-        return hb.Axis(effect, states, use_share=use / cycle, optional=True, defensive=True, life_per_s=-drain,
-                       report={"uptime": held / cycle, "held_s": held, "every_s": cycle, "mean_demonflames": mean, "life_lost_per_s": drain, "use_s": use,
-                               "assumes": rb.DEMON_WHY})
-    return among([one(*x) for x in times])
+    held_rows = [(haste, *((hb.row(src, names[1], "Damage", "MORE", n * each, ("Spell",)),) if n else ())) for n in range(most + 1)]
+
+    def one(held, every, times, first):
+        ends = [*range(min(held, most + 1)), held]  # a second per step of the ramp, then what is left of the form
+        spans = [(a, b, rb.flames(a, most)) for a, b in zip(ends, ends[1:])]
+        return hb.Axis(
+            effect, defensive=True, report={"held_s": held, "every_s": every or None, "cooldown_s": wait, "use_s": use},
+            uses=(Use(effect, float(use), first_s=float(first), every_s=float(every), hold_s=float(held), rest_s=float(wait) if waits else 0.0, times=times, ends_at_one=True, pays=m.pays,
+                      flows=tuple(("life", -loss / 60 * n, float(a), float(b)) for a, b, n in spans if n)),),
+            phases=tuple((a, b, held_rows[n], ()) for a, b, n in spans))
+    return among([one(*x, first) for x in rb.demon_plans(wait, use, m.enemy.window_s, bool(waits)) for first in ready_at(use, Fraction(skill["cast_ms"], 1000))])
 
 
 def axis(m, effect, skill, lv, v):
@@ -56,20 +51,20 @@ def axis(m, effect, skill, lv, v):
     src, names = f"buff:{effect}", rb.SKILL_READ[effect]
     if effect == "DemonFormPlayer":
         return _demon(m, effect, skill, lv, v, src)
+    window = m.enemy.window_s
     if effect == "LeylinesPlayer":
         more, drain, respawn = v
         ward, regen = _ward(m)
         if ward <= 0:
             return hb.Axis(effect, report={"left_out": "the build has no Runic Ward to spend"})
-        share, seconds = rb.ley_share(ward, regen, hb.exact(drain) / 60, Fraction(respawn, 1000))
-        up = share * hb.exact(m.scenario.on_path)
-        return hb.Axis(effect, [(up, [hb.row(src, names[0], "Damage", "MORE", m.mag(more))], [])] if up else [],
-                       report={"uptime": up, "on_one_s": seconds, "ward": ward, "ward_regen_per_s": regen, "assumes": "a Leyline where the player stands (on_path)"})
+        spans = rb.ley_spans(ward, regen, hb.exact(drain) / 60, Fraction(respawn, 1000), window)
+        return hb.Axis(effect, cycle=tuple((a, b, (hb.row(src, names[0], "Damage", "MORE", m.mag(more)),), ()) for a, b in spans), cycle_chance=hb.exact(m.scenario.on_path),
+                       report={"ward": ward, "ward_regen_per_s": regen, "assumes": "a Leyline where the player stands (on_path)"})
     if effect == "OakswornFlamePlayer":
         gain, life, respawn = v
-        up = Fraction(life, life + respawn) * hb.exact(m.scenario.on_path)
-        return hb.Axis(effect, [(up, [], [("DamageGainAsFire", m.mag(gain))])] if up else [],
-                       report={"uptime": up, "assumes": "the player walks on a path when it is back (on_path)"})
+        share = rb.path_share(life, respawn)
+        return hb.Axis(effect, cycle=((Fraction(0), window, (), (("DamageGainAsFire", m.mag(gain)),)),), cycle_chance=share * hb.exact(m.scenario.on_path),
+                       report={"lifetime_s": Fraction(life, 1000), "respawn_s": Fraction(respawn, 1000), "assumes": "the player walks on a path when it is back (on_path)"})
     if effect == "JaggedEdgePlayer":
         low, high, most, ms = v
         event, _ = m.event("impale_extracted")
@@ -77,26 +72,28 @@ def axis(m, effect, skill, lv, v):
             return hb.Axis(effect, report={"left_out": "the skill is not a Melee Attack"})
         if event is None or not event.rate:
             return hb.Axis(effect, report={"left_out": "declare the Impales extracted per second (Scenario.events 'impale_extracted')"})
-        seconds = m.lasts(effect, ms, "jagged_edge", skill["types"])
-        shards = min(event.rate * seconds, Fraction(most))
-        states = [(p, [hb.row(src, names[0], "PhysicalMin", "BASE", m.mag(low * n), ("Attack",)), hb.row(src, names[1], "PhysicalMax", "BASE", m.mag(high * n), ("Attack",))], [])
-                  for p, n in hb.bracket(shards)]
-        return hb.Axis(effect, states, report={"mean_shards": shards, "duration_s": seconds})
+        seconds = m.holds_s(effect, ms, "jagged_edge", skill["types"])
+        return hb.Axis(effect, cycle=tuple((a, b, (hb.row(src, names[0], "PhysicalMin", "BASE", m.mag(low * n), ("Attack",)),
+                                                   hb.row(src, names[1], "PhysicalMax", "BASE", m.mag(high * n), ("Attack",))), ())
+                                           for a, b, n in rb.shard_spans(event.rate, seconds, most, window)),
+                       report={"most_shards": min(int(event.rate * seconds), most), "duration_s": seconds})
     if effect == "BastionOfLightPlayer":
         regen, buildup, ms = v
-        seconds = m.lasts(effect, ms, "bastion_of_light_buff", skill["types"])
-        up = rb.bastion_share(buildup, seconds, hb.exact(m.scenario.stationary))
-        return hb.Axis(effect, stats=((src, LIFE_REGEN, float(regen * m.self_effect * up)),) if up else (), report={"uptime": up, "duration_s": seconds, "assumes": "the player stands still (stationary)"})
+        seconds, every = m.holds_s(effect, ms, "bastion_of_light_buff", skill["types"]), rb.bastion_every(buildup, hb.exact(m.scenario.stationary))
+        report = {"duration_s": seconds, "every_s": every, "assumes": "the player stands still (stationary)"}
+        if every is None or not seconds:
+            return hb.Axis(effect, report={**report, "left_out": "it never charges"})
+        flows = tuple((res, per_s, 0.0, float(min(seconds, every))) for res, per_s in m.regained(life=regen * m.self_effect))
+        return hb.Axis(effect, uses=(Use(effect, first_s=float(every), every_s=float(every), hold_s=float(min(seconds, every)), flows=flows),), report=report)
     life, mana, most, ms = v  # Feast of Flesh
     event, _ = m.event("corpse")
     if event is None or not event.rate:
         return hb.Axis(effect, report={"left_out": "declare the corpses per second (Scenario.events 'corpse')"})
-    seconds, use = m.lasts(effect, ms, "feast_of_flesh_regeneration", skill["types"]), m.use_s(skill)
-    out = []
-    for period in seconds_from(max(seconds, use), m.enemy.window_s):  # the recovery of one use runs out before the next
+    seconds, use = m.holds_s(effect, ms, "feast_of_flesh_regeneration", skill["types"]), m.use_s(skill)
+    out, whole = [], m.regained(life=Fraction(60 * life), mana=Fraction(60 * mana))  # a corpse a second
+    for period in seconds_from(max(use, Fraction(1)), window):  # the recovery of the last use runs on beside the next one
         corpses = min(event.rate * period, Fraction(most))
-        per_minute = 60 * corpses / period
-        out.append(hb.Axis(effect, use_share=min(use / period, Fraction(1)), defensive=True,
-                           stats=((src, LIFE_REGEN, float(life * per_minute)), (src, MANA_REGEN, float(mana * per_minute))),
-                           report={"corpses_per_use": corpses, "every_s": period, "use_s": use}))
+        flows = tuple((res, per_s * float(corpses / seconds), 0.0, float(seconds)) for res, per_s in whole) if seconds else ()
+        out += [hb.Axis(effect, uses=(Use(effect, float(use), first_s=float(max(period - use, 0)), every_s=float(period), hold_s=float(seconds), times=n, flows=flows, pays=m.pays, ends_form="Spell" not in skill["types"]),),
+                        defensive=True, report={"corpses_per_use": corpses, "every_s": period, "duration_s": seconds, "use_s": use}) for n in _times(period, window)]
     return among(out)

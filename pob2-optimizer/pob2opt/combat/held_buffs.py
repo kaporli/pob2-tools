@@ -198,10 +198,12 @@ class Axis:
     minion_more: Fraction = Fraction(0)
     crit_points: Fraction = Fraction(0)
     blood_per_s: Fraction = Fraction(0)
-    guard: tuple = ()  # (("every" or "after", seconds, Guard, seconds it lasts), ...), see `Build.extra_guard`
-    stats: tuple = ()  # (source, stat, value) rows of the recovery models, at their expected value
-    defensive: bool = False  # it moves how long the build lives: it is used only where the build deals more damage up to the death
-    choices: tuple = ()  # the same buff used at another time or less often: the player takes what deals the most damage up to the death
+    uses: tuple = ()  # `player_line.Use` or `Stacks`: what the player does second by second in the survival timeline
+    phases: tuple = ()  # ((from, to, hit rows, gain rows), ...) of a use, seconds after its cast
+    cycle: tuple = ()  # the same in seconds of the fight, for a buff no use starts
+    cycle_chance: Fraction = Fraction(1)  # the share of the time the build stands where `cycle` holds
+    defensive: bool = False  # the player chooses its uses, or none, by the damage up to the death (`held_buffs_score`)
+    choices: tuple = ()  # the same buff used at another time or less often
     counts: tuple = ()  # ((count of `Build.counts`, the most of it that is left), ...)
     report: dict = field(default_factory=dict)
 
@@ -513,6 +515,9 @@ SKILL_READ = {
     **standing.SKILL_READ, **gathered.SKILL_READ, **guard_buffs.SKILL_READ, **ramped_buffs.SKILL_READ}
 
 
+QUALITY_READ = frozenset({*granted_buffs.GRANTS, *guard_buffs.SKILL_READ, guard_buffs.AEGIS, *ramped_buffs.SKILL_READ})  # skills whose gem quality is read
+
+
 def skill_claims():
     """{effect id: {stat id: (status, reader, reason)}} of the skills' own stats the score reads as numbers. modeled: only what the build gives
     for every case. modeled_declared: the number rests on held charges, current Mana or the enemy's rarity, which the caller states."""
@@ -532,13 +537,12 @@ def skill_claims():
 
 def claims():
     """{stat id: reader} of the mod and passive stats read for every build that holds them."""
-    return {"gain_archon_elemental_after_spending_100%_of_your_maximum_mana": READER}
+    return {"gain_archon_elemental_after_spending_100%_of_your_maximum_mana": READER, ramped_buffs.FLAMES_MAX: ramped_buffs.READER, ramped_buffs.FLAMES_FREE: ramped_buffs.READER}
 
 
 def partial_claims():
     """{stat id: (reader, reason)}."""
-    return {EXPIRE_CATEGORY: (READER, TIMER), guard_buffs.AEGIS_EVERY: (guard_buffs.AEGIS_READER, guard_buffs.AEGIS_ORDER),
-            **{s: (ramped_buffs.READER, ramped_buffs.DEMON_WHY) for s in (ramped_buffs.FLAMES_MAX, ramped_buffs.FLAMES_FREE)}}
+    return {EXPIRE_CATEGORY: (READER, TIMER), guard_buffs.AEGIS_EVERY: (guard_buffs.AEGIS_READER, guard_buffs.AEGIS_ORDER)}
 
 
 MINION_ONLY = ("undeath",)  # kinds that raise no damage of the player

@@ -58,6 +58,7 @@ class BuffSkill:
     rate: float | None = None
     collect: float | None = None
     expiry: str = "independent"
+    quality: int = 0  # of the gem; only the skills of `combat.held_buffs.QUALITY_READ` have it read, for the others it is refused
 
     def __post_init__(self):
         if not isinstance(self.effect, str) or type(self.level) is not int or self.level < 1:
@@ -72,6 +73,8 @@ class BuffSkill:
         if self.collect is not None and (isinstance(self.collect, bool) or not isinstance(self.collect, (int, float))
                                           or not 0 <= self.collect <= 1):
             raise ValueError("collect is a share of the client's flame supply, 0..1: more is above the client ceiling")
+        if type(self.quality) is not int or self.quality < 0:
+            raise ValueError("quality must be a whole number of at least 0")
         for name in ("uptime", "rate"):
             v = getattr(self, name)
             if v is not None and (isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0):

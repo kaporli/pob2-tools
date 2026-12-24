@@ -3,7 +3,7 @@ docs/specs/granted-buffs.md.
 
 Client rules:
 * Guard (keyword text): one buff at a time, the larger stays, at most 200 percent of maximum Life, hits only. `combat.sustain` holds that rule; the
-  functions here give it (uses per second, amount, seconds).
+  functions here give the amounts.
 * Encase in Jade: round half away(maximum Life x percent / 100) of Guard per Jade consumed (0x27c9680); no Jade is gained while it holds (text).
 * Stone Ward: stores a percent of the Physical damage prevented from hits, up to a cap, and nothing while its Guard holds (text, stat of the used skill).
 * Cloak of Darkness: Guard per Darkness consumed, for its own duration.
@@ -11,12 +11,12 @@ Client rules:
   skill's cap and 32000 (0x27dcc50). It takes the Elemental damage of hits before Mana, Energy Shield and Life, with
   `AEGIS_EVERY` the Physical and Chaos damage too (text of the notable). It is whole again `aegis_recharge_delay_ms`
   after it stops taking damage or is depleted (text).
-* Barkskin: a percent of the Energy Shield an enemy hit removes, as base Armour for its duration; hits stack; at most the Armour of the worn
+* Barkskin: a percent of the Energy Shield an enemy hit removes, as base Armour for its duration, a stack per hit (`player_line.Stacks`); at most the Armour of the worn
   armour items (0x27284d0), and the increases of Armour apply to it (0x2728590).
 
-Model choices: 1. The player uses Encase in Jade and Stone Ward at the stacks and the store, and Self Sacrifice as often, as gives the
-most damage up to the end of the fight or the death; not at all when that is without it. 2. Jade is gained and Stone Ward stores again once no Guard is left. 3. What a use of Self Sacrifice takes
-and gives is spread over the seconds between two uses. 4. The Sorcery Ward barrier comes before Guard: the client states no order.
+Model choices: 1. The player uses Encase in Jade, Stone Ward and Self Sacrifice when, and as often as, that serves best, or not at all
+(`evaluation.held_buffs_score`). 2. Jade is gained and Stone Ward stores again once no Guard is left. 3. Self Sacrifice is not used again while the
+last one recovers. 4. The Sorcery Ward barrier comes before Guard: the client states no order.
 """
 from __future__ import annotations
 
@@ -64,20 +64,11 @@ def stored(prevented_per_s, percent, cap, seconds):
     return min(Fraction(prevented_per_s) * percent / 100 * seconds, Fraction(cap))
 
 
-def stacks_share(duration_s, window_s):
-    """The mean share of the stacks a full duration would hold, over a fight that starts with none."""
-    d, w = Fraction(duration_s), Fraction(window_s)
-    if not w or not d:
-        return Fraction(0)
-    return 1 - d / (2 * w) if w >= d else w / (2 * d)
-
-
 AEGIS_READER = "Sorcery Ward barrier (combat.guard_buffs) in the survival timeline, standard mode"
 AEGIS_ORDER = "the client states no order of the barrier and Guard; it is taken before Guard"
 READER = "guard buffs (combat.guard_buffs, standard mode, score_held_buffs)"
 DECLARED = {"CloakOfDarknessPlayer": "the Darkness consumed per second is declared (Scenario.events)"}
-PARTIAL = {"SelfSacrificePlayer": "the Life a use takes and the Energy Shield it gives are spread evenly over the time between two uses",
-           "BarkskinPlayer": "the Armour is the mean of the stacks over the fight, from the mean Energy Shield the hits remove"}
+PARTIAL = {"SelfSacrificePlayer": "it is not used again while the Energy Shield of the last use comes back; the client does not say what a second use does to it"}
 
 
 def skill_claims():

@@ -39,23 +39,34 @@ GRANTS = {
     "HeartOfIcePlayer": (("enemies_in_presence_freeze_threshold_+%_final", ENEMY_FREEZE, ENEMY),),
 }
 SOURCE = "buff:"
+FLOORED, FLOOR = (ENEMY_STUN, ENEMY_AILMENT), -90  # 0x281a2b0, 0x281a440: the least of each value; Heart of Ice's has no reader, so no floor is known
 RAGE_LOSS = "skill_base_life_loss_%_per_minute_per_rage_while_not_losing_rage_to_apply"  # read by `combat.dot_taken`
 
 
-def grants(snapshot, effect, level, magnitude=Fraction(1), on_self=Fraction(1), in_presence=True):
-    """[(source, stat, value)] the buff of `effect` grants. magnitude: of an aura; on_self: the effect of buffs on the character, which reaches
-    neither the enemies nor a cost."""
+def own_stats(snapshot, effect, level, quality=0):
+    """{stat: value} of a skill at its level, with what the gem's quality adds: trunc(permille x quality / 1000)."""
     row = snapshot["skills"][effect]["levels"].get(str(level))
     if row is None:
         raise ValueError(f"{effect} has no level {level}")
-    out = []
+    out = dict(row["stats"])
+    for stat, permille in snapshot["skills"][effect]["quality"] if quality else ():
+        out[stat] = out.get(stat, 0) + int(Fraction(permille * quality, 1000))
+    return out
+
+
+def grants(snapshot, effect, level, magnitude=Fraction(1), on_self=Fraction(1), in_presence=True, quality=0):
+    """[(source, stat, value)] the buff of `effect` grants. magnitude: of an aura; on_self: the effect of buffs on the character, which reaches
+    neither the enemies nor a cost."""
+    stats, out = own_stats(snapshot, effect, level, quality), []
     for own, given, kind in GRANTS[effect]:
-        if own not in row["stats"]:
+        if own not in stats:
             raise ValueError(f"{effect} level {level}: the client states no {own}")
         if kind == ENEMY and not in_presence:
             continue
         factor = {AURA: magnitude * on_self, BUFF: on_self, ENEMY: magnitude, COST: Fraction(1)}[kind]
-        value = half_away(Fraction(str(row["stats"][own])) * factor)
+        value = half_away(Fraction(str(stats[own])) * factor)
+        if given in FLOORED:
+            value = max(value, FLOOR)
         if value:
             out.append((SOURCE + effect, given, value))
     return out
@@ -94,7 +105,7 @@ def rows(scorer, build, raw):
     for b in mine:
         if close is None and any(k == ENEMY for _, _, k in GRANTS[b.effect]):
             close = near(scorer, build, raw)
-        got = grants(snapshot, b.effect, b.level, magnitude(scorer, b, raw), on_self, close)
+        got = grants(snapshot, b.effect, b.level, magnitude(scorer, b, raw), on_self, close, b.quality)
         out += got if b.uptime in (None, 1) else [(src, st, v * b.uptime) for src, st, v in got]  # the expected value, as `aura_effects`
     return out
 
@@ -114,7 +125,15 @@ def magnitude(scorer, buff, raw):
     lex = skill_buffs.lexicon()["effect_stats"]
     every = [buffs._levels(skill["sets"], buff.level, buff.effect)]
     every += [buffs._levels(scorer.buffs["supports"][s]["sets"], lv, s) for s, lv in buff.supports if s in scorer.buffs["supports"]]
+    if buff.quality:
+        plain, own = (own_stats(scorer.held_buffs, buff.effect, buff.level, q) for q in (0, buff.quality))
+        every.append({s: v - plain.get(s, 0) for s, v in own.items() if v != plain.get(s, 0)})
     return Fraction(max(100 + buffs.parameters(raw, every, lex["inc"]["Aura"] + lex["inc_by_skill"].get(buff.effect, [])), 0), 100)
+
+
+def assumed(build):
+    """What a score of this build takes for granted: a line for its `not_modelled`."""
+    return (EMPTY_POOL,) if any(b.effect == "SirensScalesPlayer" for b in build.buffs) else ()
 
 
 def mana_drain(stats):
@@ -123,6 +142,7 @@ def mana_drain(stats):
 
 
 NEAR = "; the enemy stands in the Presence unless Build.distance says otherwise"
+EMPTY_POOL = "Siren's Scales is taken to hold when its drain has emptied the Mana; the client does not say what happens then"
 READER = "granted buff stats (combat.granted_buffs, standard mode)"
 WHERE = {"damage_taken_goes_to_mana_%": "recoup; Mana reaches the survival only while damage is taken from Mana first", "base_cooldown_speed_+%": "cooldowns",
          "generate_x_charges_for_any_flask_per_minute": "flask charges (a build with flasks)", "base_rage_regeneration_per_minute": "Rage (score_uptime)",
@@ -135,5 +155,6 @@ WHERE = {"damage_taken_goes_to_mana_%": "recoup; Mana reaches the survival only 
 def skill_claims():
     """{effect id: {stat id: (status, reader, reason)}} of the skills' own stats."""
     out = {e: {own: ("modeled", f"{READER}: {WHERE.get(given, 'recoup')}", "") for own, given, _ in rows_} for e, rows_ in GRANTS.items()}
+    out["SirensScalesPlayer"] = {own: ("partial", reader, EMPTY_POOL) for own, (_, reader, _) in out["SirensScalesPlayer"].items()}
     out["BerserkPlayer"][RAGE_LOSS] = ("modeled_declared", "damage taken over time (score_dot_taken, standard mode); the Rage held is declared", "")
     return out

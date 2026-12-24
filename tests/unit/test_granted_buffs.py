@@ -23,6 +23,7 @@ from test_held_buffs import NAMES, OWN, attack_scorer, held, snapshot, spell_sco
 from pob2opt.catalog import held_buffs as cat  # noqa: E402
 from pob2opt.combat import elemental, granted_buffs as grant, guard_buffs as guard, held_buffs as hb, incoming, ramped_buffs as ramp, stun, sustain  # noqa: E402
 from pob2opt.combat import buffs as B  # noqa: E402
+from pob2opt.combat.player_line import Stacks, Use, alone, ready_at  # noqa: E402
 from pob2opt.evaluation import dot_taken_score, guard_buffs_score, mana_score, ramped_buffs_score  # noqa: E402
 from pob2opt.evaluation.held_buffs_score import _lives  # noqa: E402
 
@@ -53,6 +54,45 @@ def raw(*pairs):
 
 
 # ---------------------------------------------------------------- what a buff grants
+
+def test_the_client_floors_what_overwhelming_presence_takes():
+    got = {st: v for _, st, v in grant.grants(snapshot(), "OverwhelmingPresencePlayer", 20, magnitude=F(8))}
+    assert got == {grant.ENEMY_STUN: -90, grant.ENEMY_AILMENT: -80}  # -160 and -80
+    assert grant.grants(snapshot(), "HeartOfIcePlayer", 20, magnitude=F(4))[0][2] == -100  # no reader of its stat is known, so no floor
+
+
+def test_gem_quality_adds_whole_numbers_to_the_skills_own_stat():
+    of_ = lambda q: grant.grants(snapshot(), "WarmthPlayer", 20, quality=q)[0][2]  # noqa: E731
+    assert [of_(q) for q in (0, 1, 2, 19, 20)] == [10, 10, 11, 19, 20]
+    s = granting_scorer("WarmthPlayer")
+    assert [r[2] for r in s.raw_stats(spell(buffs=(B.BuffSkill("WarmthPlayer", 20, quality=20),))) if r[0].startswith(grant.SOURCE)][0] == 20
+    s = fighter(spell_scorer())
+    got = s.score(spell(buffs=(B.BuffSkill("TrinityPlayer", 20, quality=20),)), bare())
+    assert got.status == "refused" and "not covered yet" in got.reasons[0]
+    with pytest.raises(ValueError, match="quality"):
+        B.BuffSkill("WarmthPlayer", 20, quality=-1)
+
+
+def test_quality_that_raises_an_auras_magnitude_reaches_what_it_grants():
+    s = granting_scorer("OverwhelmingPresencePlayer")
+    s.held_buffs = json.loads(json.dumps(s.held_buffs))
+    s.held_buffs["skills"]["OverwhelmingPresencePlayer"]["quality"] = [["aura_effect_+%", 1000]]
+    of_ = lambda q: {r[1]: r[2] for r in s.raw_stats(spell(buffs=(B.BuffSkill("OverwhelmingPresencePlayer", 20, quality=q),))) if r[0].startswith(grant.SOURCE)}  # noqa: E731
+    assert of_(0) == {grant.ENEMY_STUN: -20, grant.ENEMY_AILMENT: -10} and of_(20) == {grant.ENEMY_STUN: -24, grant.ENEMY_AILMENT: -12}
+
+
+def test_the_drain_that_empties_the_mana_is_named():
+    assert grant.assumed(spell("SirensScalesPlayer")) == (grant.EMPTY_POOL,) and grant.assumed(spell("WarmthPlayer")) == ()
+    s = granting_scorer("SirensScalesPlayer", types=("Buff",))
+    named = lambda *e: grant.EMPTY_POOL in held(s, spell(*e)).not_modelled  # noqa: E731
+    assert named("SirensScalesPlayer") and not named()
+
+
+def test_heart_of_ice_leaves_electrocute_alone():
+    one = elemental.Scenario(enemy_level=82, rarity="rare")
+    ice = grant.on_thresholds([("b", grant.ENEMY_FREEZE, -25)], one)
+    assert (ice.poise_more, ice.threshold_more) == (one.poise_more, one.threshold_more) and ice.freeze_more == F(100 + one.freeze_more) * F(3, 4) - 100
+
 
 def test_an_aura_scales_what_it_grants_and_neither_reaches_a_cost():
     snap = snapshot()
@@ -87,6 +127,12 @@ def test_the_thresholds_reach_the_buildup_and_the_shock_chance():
     assert shock((grant.ENEMY_FREEZE, -25)) == shock() < shock((grant.ENEMY_AILMENT, -20))
     with pytest.raises(ValueError, match="threshold above 0"):
         out((grant.ENEMY_FREEZE, -100))
+
+
+def test_the_freeze_factor_does_not_reach_the_electrocute_buildup():
+    can = ("base_lightning_damage_can_electrocute", 1)
+    buildup = lambda *rows: em_inflicted((can, *rows), tea.LIGHTNING)[5]["buildup_per_hit_percent"]  # noqa: E731
+    assert buildup((grant.ENEMY_FREEZE, -25)) == buildup() != buildup((grant.ENEMY_AILMENT, -25))
 
 
 def em_inflicted(rows, hit):
@@ -188,16 +234,6 @@ def test_a_store_fills_to_its_cap():
     assert guard.stored(100, 30, 400, 4) == 120 and guard.stored(100, 30, 400, 60) == 400 and guard.stored(0, 30, 400, 60) == 0
 
 
-@pytest.mark.parametrize("lasts,window", [(8, 20), (8, 8), (8, 3), (0.5, 20)])
-def test_the_share_of_stacks_matches_a_simulation(lasts, window):
-    n, held_ = 4000, 0.0
-    for i in range(n):  # one part of Armour per small step, each for `lasts`
-        now = window * (i + 0.5) / n
-        held_ += min(now, lasts) / lasts
-    assert float(guard.stacks_share(F(str(lasts)), F(window))) == pytest.approx(held_ / n, rel=1e-3)
-    assert guard.stacks_share(0, 20) == 0 or lasts
-
-
 # ---------------------------------------------------------------- the survival timeline
 
 HIT = incoming.Hit(accuracy=100, damage=(("physical", 100), ("fire", 100)), hit_rate=1.0)
@@ -206,6 +242,11 @@ HIT = incoming.Hit(accuracy=100, damage=(("physical", 100), ("fire", 100)), hit_
 def timeline(window=10.0, hit=HIT, life=5000, **plan):
     d = ts.pools(life=life, energy_shield=0, armour=0, resistances=())
     return sustain.survives(d, hit, ts.CONSTANTS, window, sustain.Plan(guard_max=2.0 * life, **plan))
+
+
+def waits(after, amount, lasts, cast=0.0, **kw):
+    """A Guard the player gives itself `after` seconds after the last one is gone."""
+    return Use("guard", cast, hold_s=lasts, gathers_s=after, guard=(amount, lasts), **kw)
 
 
 def test_the_aegis_takes_the_elemental_part_and_comes_back_after_its_delay():
@@ -221,22 +262,46 @@ def test_the_aegis_takes_the_elemental_part_and_comes_back_after_its_delay():
 
 
 def test_the_aegis_and_guard_do_not_take_the_same_damage():
-    both = 5000 - timeline(aegis=(300.0, 60.0, guard.ELEMENTS), guard_after=((3.5, 200.0, 60.0),), window=6.0)["life_left"]
+    both = 5000 - timeline(aegis=(300.0, 60.0, guard.ELEMENTS), uses=(waits(3.5, 200.0, 60.0),), window=6.0)["life_left"]
     assert both == pytest.approx(5 * 200 - 300 - 200)
 
 
 def test_a_guard_that_waits_for_the_last_one_to_be_gone():
-    lost = lambda *g, **kw: 5000 - timeline(guard_after=g, **kw)["life_left"]  # noqa: E731
+    lost = lambda *g, **kw: 5000 - timeline(uses=tuple(waits(*x) for x in g), **kw)["life_left"]  # noqa: E731
     # 300 at 2.5 s: used up by the hits at 3 and 4 s; 2.5 s later, at 6.5 s, again: 7 and 8 s
     assert lost((2.5, 300.0, 60.0)) == pytest.approx(9 * 200 - 600)
     # one second of it: at 2.5 s, 200 of 1000 used by the hit at 3 s, gone at 3.5; at 6, 9.5
     assert lost((2.5, 1000.0, 1.0)) == pytest.approx(9 * 200 - 2 * 200)
     # its wait starts when it ends, not at the hit that finds it gone: 2.2 to 3.2, 5.4 to 6.4 and 8.6 s: the hits at 3, 6 and 9 s
     assert lost((2.2, 1000.0, 1.0)) == pytest.approx(9 * 200 - 3 * 200)
-    assert lost((0.0, 300.0, 1.0)) == lost((2.5, 0.0, 1.0)) == lost()  # no wait or no Guard is no cycle
+    # with a cast of half a second it is ready at the same time, and one cast at a time puts the other off: ready at 2.5, 3.0 and so on
+    assert lost((2.5, 300.0, 60.0, 0.5)) == lost((2.5, 300.0, 60.0))
     # the larger one stays, and nobody has both: 200 of Guard beside 1000 for the whole fight
     assert lost((0.5, 5000.0, 60.0), (0.7, 200.0, 60.0)) == pytest.approx(0)
-    assert lost((0.5, 1e9, 60.0), life=5000) == pytest.approx(0)
+    # no Guard is larger than 200 percent of maximum Life, one the player waited for included: 300 of 9 x 200
+    small = sustain.survives(ts.pools(life=5000, energy_shield=0, armour=0, resistances=()), HIT, ts.CONSTANTS, 10.0, sustain.Plan(guard_max=300.0, uses=(waits(0.5, 1e9, 60.0, times=1),)))
+    assert 5000 - small["life_left"] == pytest.approx(9 * 200 - 300)
+
+
+def test_a_guard_that_is_ready_as_the_hit_lands_stands_before_it():
+    for cast in (0.3, 0.285715, 0.272728, 0.214286, 0.1):  # their sums miss the whole second by a rounding error, on either side
+        got = timeline(uses=(waits(1.0, 200.0, 60.0, cast),))
+        assert got["life_left"] == 5000, cast
+
+
+def test_the_player_can_stop_using_a_buff():
+    a = axis_of(model(), "SelfSacrificePlayer")
+    assert {x.uses[0].times for x in (a, *a.choices) if x.report["every_s"] == 5} == {1, 2, 3, 4}
+
+
+def test_a_use_gives_only_for_the_life_it_could_take():
+    # 400 of 401 Life can be spared when the cast starts; 200 go on something else during it, so half of it is there at its end
+    use = Use("u", 1.5, every_s=60.0, hold_s=4.0, takes=(("life", 400.0),), flows=(("energy_shield", 100.0, 0.0, 4.0),))
+    other = Use("v", first_s=0.5, every_s=60.0, pays=(("life", 200.0),))
+    d = ts.pools(life=401, energy_shield=5000, armour=0, resistances=())
+    left = lambda *uses: sustain.survives(d, HIT, ts.CONSTANTS, 9.5, sustain.Plan(uses=uses))  # noqa: E731
+    assert (left(use)["life_left"], left(use, other)["life_left"]) == (1, 1)
+    assert left(use)["energy_shield_left"] == pytest.approx(5000 - 9 * 200 + 400) and left(use, other)["energy_shield_left"] == pytest.approx(5000 - 9 * 200 + 200)
 
 
 def test_a_guard_never_kills_sooner_than_none():
@@ -245,68 +310,127 @@ def test_a_guard_never_kills_sooner_than_none():
     for _ in range(200):
         wait, amount, lasts = rng.uniform(0.5, 6), rng.uniform(50, 900), rng.uniform(0.5, 8)
         kw = dict(life=rng.choice((600, 900, 1500)), window=20.0)
-        end = lambda x: timeline(guard_after=((wait, x, lasts),), **kw)["died_at_s"] or math.inf  # noqa: E731
+        end = lambda x: timeline(uses=(waits(wait, x, lasts),), **kw)["died_at_s"] or math.inf  # noqa: E731
         assert end(amount) >= (timeline(**kw)["died_at_s"] or math.inf)
+
+
+def test_a_use_is_paid_when_it_starts_and_gives_nothing_before_its_cast_ends():
+    pay = lambda at, **kw: timeline(window=at, hit=replace(HIT, hit_rate=0.01), life=1000, uses=(Use("u", 2.0, every_s=50.0, **kw),))["life_left"]  # noqa: E731
+    assert pay(0.5, pays=(("life", 300.0),)) == 700 and pay(1.9, takes=(("life", 300.0),)) == 1000 and pay(2.1, takes=(("life", 300.0),)) == 700
+    flow = (("life", -100.0, 0.0, 3.0),)
+    assert pay(1.9, hold_s=3.0, flows=flow) == 1000 and pay(3.0, hold_s=3.0, flows=flow) == pytest.approx(900) and pay(9.0, hold_s=3.0, flows=flow) == pytest.approx(700)
+    assert pay(9.0, pays=(("life", 1000.0),)) == 1000  # it cannot spare that, so there is no use
+    assert timeline(uses=(Use("u", 2.0, every_s=4.0, times=2),))["done"] == [[0, 0.0, 2.0, 2.0], [0, 4.0, 6.0, 6.0]]
+
+
+def test_one_cast_at_a_time_and_a_form_ends_at_one_life():
+    two = timeline(uses=(Use("a", 2.0, every_s=50.0), Use("b", 1.0, every_s=50.0), Use("c", 0.0, every_s=50.0)))["done"]
+    assert sorted(two) == [[0, 0.0, 2.0, 2.0], [1, 2.0, 3.0, 3.0], [2, 0.0, 0.0, 0.0]]
+    # 100 a second from the first second on: 399 after 4.99 s, and it is back after its rest of three seconds
+    form = Use("f", 1.0, every_s=2.0, hold_s=60.0, rest_s=3.0, ends_at_one=True, flows=(("life", -100.0, 0.0, 60.0),))
+    got = timeline(window=9.5, hit=replace(HIT, damage=(("physical", 1e-6),)), life=400, uses=(form,))
+    assert got["survives"] and got["life_left"] == pytest.approx(1, abs=1e-4)
+    assert got["done"][0] == [0, 0.0, 1.0, pytest.approx(4.99)] and got["done"][1][1] == pytest.approx(7.99)
+
+
+def test_a_use_that_is_no_spell_ends_the_form():
+    form = Use("f", 1.0, every_s=60.0, hold_s=60.0, ends_at_one=True)
+    ends = lambda **kw: timeline(window=9.5, hit=replace(HIT, damage=(("physical", 1e-6),)), uses=(form, Use("u", 1.0, first_s=5.0, every_s=60.0, **kw)))["done"][0][3]  # noqa: E731
+    assert ends(ends_form=True) == 5.0 and ends() == 61.0
+
+
+def test_which_uses_end_the_form():
+    snap = snapshot()
+    for effect in ("SelfSacrificePlayer", "EncaseInJadePlayer"):
+        for types, ended in ((["Buff", "Duration"], True), (["Buff", "Duration", "Spell"], False)):
+            snap["skills"][effect]["types"] = types
+            a = axis_of(model(snap=snap, raw=raw((guard.JADE_EVERY, 1000), (guard.JADE_MAX, 10))), effect)
+            assert {u.ends_form for x in (a, *a.choices) for u in x.uses} == {ended}
+    s = fighter(spell_scorer())
+    foe = fight(s, damage=(("physical", 1),))
+    both = held(s, spell("DemonFormPlayer", "BlessingOfLunarisPlayer", **ALONE), None, foe)
+    assert "ends the form" in of(both, "DemonFormPlayer")["left_out"] and both.dps == held(s, spell("BlessingOfLunarisPlayer", **ALONE), None, foe).dps
+
+
+def test_a_death_at_the_last_moment_is_a_death():
+    # hits of 200 at 1, 2, ... s and a form that takes 100 a second: 1000 Life is gone with the hit at 4 s, without the form at 5 s
+    form = Use("f", 0.0, every_s=60.0, hold_s=60.0, flows=(("life", -100.0, 0.0, 60.0),), ends_at_one=True)
+    with_, without = timeline(life=1000, uses=(form,)), timeline(life=1000)
+    assert (with_["survives"], with_["died_at_s"]) == (False, 4.0) and (without["survives"], without["died_at_s"]) == (False, 5.0)
+    assert timeline(life=1000, window=4.5)["survives"] and not timeline(life=1000, window=4.5, uses=(form,))["survives"]
+
+
+def test_barkskin_stacks_grow_with_the_energy_shield_a_hit_removes():
+    def left(damage, **kw):
+        d = ts.pools(life=5000, energy_shield=3000, armour=0, resistances=())
+        got = sustain.survives(d, incoming.Hit(accuracy=100, damage=damage, hit_rate=1.0), ts.CONSTANTS, 3.5, sustain.Plan(stacks=Stacks(**{**dict(percent=50.0, seconds=8.0, most=1e6), **kw})))
+        return 3000 - got["energy_shield_left"]
+    armour = lambda value, damage: sum(incoming.taken_per_hit(ts.pools(life=5000, armour=value, resistances=()), incoming.Hit(accuracy=100, damage=damage, hit_rate=1.0), rules=ts.CONSTANTS).taken.values())  # noqa: E731
+    phys = (("physical", 400),)
+    first = armour(0, phys)
+    second = armour(int(first * 0.5), phys)
+    assert left(phys) == pytest.approx(first + second + armour(int((first + second) * 0.5), phys))
+    assert left(phys, seconds=0.5) == pytest.approx(3 * first) and left(phys, most=0.0) == pytest.approx(3 * first)
+    assert left(phys, scale=2.0) == pytest.approx(first + armour(int(first * 0.5 * 2), phys) + armour(int((first + armour(int(first), phys)) * 0.5 * 2), phys))
+    # Chaos damage removes twice as much Energy Shield, and that is what the stacks count: 100 + 2 x 200
+    both = (("physical", 100), ("chaos", 200))
+    one = armour(0, both[:1]) + 400
+    two = armour(int(one * 0.5), both[:1]) + 400
+    assert left(both) == pytest.approx(one + two + armour(int((one + two) * 0.5), both[:1]) + 400)
+
+
+def test_a_use_does_not_wait_for_the_end_of_what_the_last_one_gives():
+    flow = (("life", 10.0, 0.0, 4.0),)
+    got = timeline(life=5000, uses=(Use("u", 0.0, first_s=2.0, every_s=2.0, hold_s=4.0, flows=flow),))
+    assert [x[1] for x in got["done"]] == [2.0, 4.0, 6.0, 8.0, 10.0]
+    assert 5000 - got["life_left"] == pytest.approx(9 * 200 - 10 * (4 + 4 + 4 + 2))  # the rest of the last recovery runs on beside the next
 
 
 # ---------------------------------------------------------------- the rules of the ramps
 
 def test_demonflames_come_one_a_second_from_the_second_on():
-    assert ramp.flames(4, 10) == (6, F(3, 2)) and ramp.flames(5, 2) == (0 + 1 + 2 + 2 + 2, F(7, 5)) and ramp.flames(0, 10) == (0, 0)
+    assert [ramp.flames(s, 3) for s in range(6)] == [0, 1, 2, 3, 3, 3]
 
 
-def demon_time(*args, **kw):
-    return next(iter(ramp.demon_times(*args, **kw)), (0, 0))
+def test_the_player_can_cast_the_form_when_its_cooldown_allows():
+    plans = lambda wait=F(15), cast=F(1), window=20, **kw: set(ramp.demon_plans(wait, cast, window, **kw))  # noqa: E731
+    assert {t for t, *_ in plans()} == set(range(1, 21)) and {n for *_, n in plans()} == {1, 2}
+    assert min(every for t, every, n in plans() if n == 2 and t == 3) == 19  # one second of cast, three of the form, fifteen of cooldown
+    assert min(every for t, every, n in plans(waits=False) if n == 2 and t == 3) == 15
+    # a shorter cooldown or a faster cast takes no time away
+    assert plans() < plans(F(14)) < plans(F(2)) and plans() < plans(cast=F(1, 2))
+    assert ready_at(F(3, 10), F(1)) == [0, F(1, 5), F(7, 10)] and ready_at(F(1), F(1)) == [0]
 
 
-def test_the_demon_form_is_held_as_long_as_its_life_lasts():
-    args = dict(gain_per_s=F(0), loss_per_s=F(10), most=10, wait_s=F(15), use_s=F(1), window_s=20, speed=25, more=3)
-    free = demon_time(10 ** 6, **args)
-    assert free == (20, 21)  # the whole fight, one cast
-    # a form whose cooldown outlasts the fight is averaged over the fight, never over more
-    once = ramp.demon_times(300, **{**args, 'wait_s': F(60)})
-    assert once and {x for _, x in once} == {F(20)} and max(t for t, _ in once) == 8
-    # what comes back later in the fight does not carry a form that empties the Life first: 100, 100, 100, 90, 70, 40, 0
-    assert max(t for t, _ in ramp.demon_times(100, **{**args, 'gain_per_s': F(20)})) == 7
-    # a shorter cooldown takes no time away, nor does a faster cast, more Life or more recovery
-    all_of = lambda life=300, **kw: set(ramp.demon_times(life, **{**args, **kw}))  # noqa: E731
-    assert all_of() < all_of(wait_s=F(14)) and all_of() < all_of(use_s=F(1, 2)) and all_of() < all_of(400) and all_of() < all_of(gain_per_s=F(20))
-    held_, cycle = demon_time(300, **args)
-    # eight whole seconds take 10 x (0 + 1 + ... + 7) = 280; a ninth 80 more
-    assert held_ <= 8 and 10 * ramp.flames(held_, 10)[0] * 20 <= 300 * cycle
-    held_, cycle = demon_time(300, **{**args, "wait_s": F(2)})  # the cooldown would allow more than the Life at the start pays for
-    assert held_ and 10 * ramp.flames(held_, 10)[0] * 20 <= 300 * cycle
-    assert demon_time(0, **args)[0] <= 1  # the first second takes nothing
-    assert demon_time(300, **{**args, "speed": 0, "more": 0}) == (0, 0)  # not worth the cast
-    # a cooldown that runs while the form holds is never worse
-    gone = lambda waits, life: demon_time(life, **args, waits=waits)  # noqa: E731
-    value = lambda x: F(0) if not x[0] else (x[0] * F(125, 100) * (100 + 3 * ramp.flames(x[0], 10)[1]) / 100 - x[0] - 1) / x[1]  # noqa: E731
-    assert all(value(gone(False, n)) >= value(gone(True, n)) for n in range(0, 2000, 37))
-    assert value(gone(False, 300)) > value(gone(True, 300))
+def test_a_leyline_takes_the_ward_of_the_start_and_then_what_came_back():
+    # 400 Ward at 100 a second: 4 s; then 20 a second for eight: 160, 1.6 s
+    assert ramp.ley_spans(400, 20, 100, F(8), 20) == [(0, 4), (12, F(136, 10))]
+    assert ramp.ley_spans(400, 1000, 100, F(8), 20) == [(0, 4), (12, 16)]  # no more than the maximum
+    assert ramp.ley_spans(400, 0, 100, F(8), 20) == [(0, 4)] and ramp.ley_spans(400, 0, 0, F(8), 20) == [(0, 20)] and ramp.ley_spans(0, 5, 100, F(8), 20) == []
 
 
-@pytest.mark.parametrize("stat,steps", [("wait_s", (30, 15, 8, 2)), ("gain_per_s", (0, 5, 20, 80)), ("loss_per_s", (40, 20, 10, 1)), ("speed", (0, 10, 25, 60)), ("more", (0, 2, 3, 9))])
-def test_a_better_demon_form_never_gives_less(stat, steps):
-    args = dict(gain_per_s=F(5), loss_per_s=F(10), most=10, wait_s=F(15), use_s=F(1), window_s=20, speed=25, more=3)
-    last = F(0)
-    for x in steps:
-        mine = {**args, stat: F(x)}
-        t, cycle = demon_time(400, **mine)
-        gain = (t * F(100 + mine["speed"], 100) * (100 + mine["more"] * ramp.flames(t, 10)[1]) / 100 + cycle - t - 1) / cycle if t else F(1)
-        assert gain >= last
-        last = gain
+def test_a_path_is_there_for_its_part_of_the_cycle():
+    assert [ramp.path_share(*x) for x in ((4, 8), (4, 0), (0, 8))] == [F(1, 3), 1, 0]
 
 
-def test_a_leyline_lasts_as_long_as_the_ward_that_came_back():
-    # 400 Ward, 20 a second for eight: 160, at 100 a second 1.6 s on it of 9.6
-    assert ramp.ley_share(400, 20, 100, F(8)) == (F(16, 10) / F(96, 10), F(16, 10))
-    assert ramp.ley_share(400, 1000, 100, F(8)) == (F(4, 12), 4)  # no more than the maximum
-    assert ramp.ley_share(400, 0, 100, F(8)) == (0, 0) and ramp.ley_share(400, 0, 0, F(8)) == (1, None)
+@pytest.mark.parametrize("per_s,lasts,most", [(F(1), F(8), 10), (F(1), F(8), 5), (F(1, 3), F(2), 10), (F(5, 2), F(3), 6), (F(1, 2), F(5), 10)])
+def test_shards_match_a_simulation(per_s, lasts, most):
+    spans = ramp.shard_spans(per_s, lasts, most, 20)
+    for n in range(400):
+        now = F(n, 20) + F(1, 40)
+        came = [k / per_s for k in range(1, 200) if k / per_s <= now]
+        assert sum(x for a, b, x in spans if a <= now < b) == min(sum(1 for x in came if now < x + lasts), most), now
 
 
 def test_bastion_charges_while_the_player_stands_still():
-    assert ramp.bastion_share(2500, 8, 1) == 1 and ramp.bastion_share(2500, 8, F(1, 4)) == F(1, 2)
-    assert ramp.bastion_share(2500, 8, 0) == 0 == ramp.bastion_share(0, 8, 1)
+    assert ramp.bastion_every(2500, 1) == 4 and ramp.bastion_every(2500, F(1, 4)) == 16 and ramp.bastion_every(2500, 0) is None is ramp.bastion_every(0, 1)
+
+
+def test_the_times_between_two_uses_reach_the_end_of_the_fight():
+    short, long = guard_buffs_score.seconds_from(F(3, 2), 20), guard_buffs_score.seconds_from(F(3), 300)
+    assert short == [F(3, 2), F(8, 5), F(17, 10), F(9, 5), F(19, 10), *(F(n, 2) for n in range(4, 10)), *range(5, 21)] and max(b - a for a, b in zip(long, long[1:])) <= 30 and long[-1] > 270
+    assert set(guard_buffs_score.seconds_from(F(3, 2), 60)) < set(guard_buffs_score.seconds_from(F(129, 100), 60))  # a faster cast keeps every choice
+    assert ramp.steps(1, 20, 1, 10) == list(range(1, 21)) and ramp.steps(F(1, 2), 20, F(1, 2), 20)[-1] == 20
 
 
 # ---------------------------------------------------------------- score_held_buffs
@@ -354,23 +478,47 @@ def test_a_guard_is_used_only_when_the_build_deals_more_with_it():
     assert "left_out" not in mine and strong.dps < strong.community.dps
     life = int(s._score(b, foe).survival["life"]) if "life" in s._score(b, foe).survival else None
     assert mine["guard"] % mine["jade"] == 0 and (life is None or mine["guard"] == guard.jade_guard(life, 3, mine["jade"]))
-    assert strong.dps == pytest.approx(float(strong.community.dps) * (1 - float(min(mine["use_s"] / mine["after_s"], 1))))
+    cast, until = float(mine["use_s"]), min(_lives(strong), 20)
+    assert strong.dps == pytest.approx(float(strong.community.dps) * (1 - sum(min(cast, until - float(x)) for x in mine["used_at_s"]) / until))
     assert "no source of Jade" in of(held(s, spell("EncaseInJadePlayer"), None, foe), "EncaseInJadePlayer")["left_out"]
 
 
 def test_the_player_uses_fewer_jade_when_that_serves_better():
     s = fighter(spell_scorer())
     b = spell("EncaseInJadePlayer", extra_stats=raw((guard.JADE_EVERY, 1000), (guard.JADE_MAX, 10)))
-    got = of(held(s, b, None, fight(s, damage=(("physical", 120),), rate=0.4)), "EncaseInJadePlayer")
+    whole = held(s, b, None, fight(s, damage=(("physical", 120),), rate=0.4))
+    got = of(whole, "EncaseInJadePlayer")
     assert "left_out" not in got and got["jade"] < 10 and got["after_s"] == got["jade"]
+    uses = len(got["used_at_s"])
+    assert uses > 1 and whole.mana["uses"]["mana_per_s"] == pytest.approx(15 * uses / min(_lives(whole), 20))
+    assert _lives(whole) > _lives(whole.community) and whole.mana["uses"]["rate_ratio"] == whole.mana["uses"]["dps_ratio"] < 1  # it costs time and nothing else, per second lived
+
+
+def test_two_buffs_are_chosen_together():
+    """Neither pays alone: six seconds of the form need the Guard to live through, and the Guard alone only costs its cast."""
+    s = fighter(spell_scorer())
+    s.held_buffs = json.loads(json.dumps(s.held_buffs))
+    s.held_buffs["skills"]["EncaseInJadePlayer"]["types"].append("Spell")
+    b = spell("DemonFormPlayer", "EncaseInJadePlayer", extra_stats=raw((guard.JADE_EVERY, 1000), (guard.JADE_MAX, 10)))
+    foe = fight(s, damage=(("physical", 30),))
+    for one in b.buffs:
+        alone_ = held(s, replace(b, buffs=(one,)), None, foe)
+        assert alone_.dps == alone_.community.dps and "left_out" in alone_.buffs[0]
+    got = held(s, b, None, foe)
+    assert _lives(got) == math.inf == _lives(got.community) and got.dps > got.community.dps  # never at the price of its life
+    assert (of(got, "DemonFormPlayer")["held_s"], of(got, "EncaseInJadePlayer")["used_at_s"]) == (6, [9])
+    # without the Guard this form would deal more and die at the last moment
+    other = held(s, replace(b, extra_defence_rows=(row("Life", 500),)), None, fight(s, damage=(("physical", 70),), rate=0.5))
+    assert _lives(other) == math.inf == _lives(other.community) and all("left_out" not in x for x in other.buffs)
 
 
 def model(**kw):
     """What the axes read of the scored build, declared."""
     probe = {"totals": {"Life": 1000, "EnergyShield": 500}, "items": {"Boots": {"Armour": 120}}, "pools": SimpleNamespace(energy_shield=500, life=1000)}
     base = dict(probe=probe, raw=[], consumed=[], snap=snapshot(), scenario=hb.Scenario(), community=SimpleNamespace(survival={}), enemy=SimpleNamespace(window_s=20.0),
-                lasts=lambda effect, ms, buff, types: F(ms, 1000), use_s=lambda skill: F(1, 2), mag=lambda x: x, self_effect=1, spell=True, attack=True, tags={"Melee"},
-                event=lambda name: (hb.Event(period_s=F(1, 100)), ""), cooldown_s=lambda lv, types: F(15))
+                holds_s=lambda effect, ms, buff, types: F(ms, 1000), use_s=lambda skill: F(1, 2), mag=lambda x: x, self_effect=1, spell=True, attack=True, tags={"Melee"},
+                event=lambda name: (hb.Event(period_s=F(1, 100)), ""), cooldown_s=lambda lv, types: F(15), pays=(), armour_per_base=lambda base: 1.5,
+                regained=lambda life=0, mana=0: tuple((r, float(v) / 60) for r, v in (("life", life), ("mana", mana)) if v))
     return SimpleNamespace(**{**base, **kw})
 
 
@@ -381,36 +529,49 @@ def axis_of(m, effect, module=guard_buffs_score):
     return module.axis(m, effect, skill, v) if module is guard_buffs_score else module.axis(m, effect, skill, lv, v)
 
 
-def test_self_sacrifice_per_second():
+def test_self_sacrifice_takes_life_at_the_cast_and_gives_energy_shield_over_its_time():
     a = axis_of(model(), "SelfSacrificePlayer")
-    # 200 of 1000 Life every 4 s, 150% of it as Energy Shield
-    assert (a.life_per_s, a.energy_shield_per_s, a.use_share, a.defensive) == (-50, 75, F(1, 8), True)
-    assert [(x.life_per_s, x.energy_shield_per_s) for x in a.choices][:2] == [(-40, 60), (F(-100, 3), 50)] and a.choices[-1].report["every_s"] <= 20
+    use = a.uses[0]
+    assert a.defensive and use.takes == (("life", 200.0),) and use.flows == (("energy_shield", 75.0, 0.0, 4.0),) and use.every_s == 4
+    every = [x.uses[0].every_s for x in (a, *a.choices)]
+    assert min(every) == 4 and max(every) == 20  # not again while the last one recovers
 
 
-def test_barkskin_gives_no_more_than_the_worn_armour(monkeypatch):
-    monkeypatch.setattr(guard_buffs_score, "_hit", lambda m, armour=0: ({"physical": F(10)}, {}, F(1)))
-    # 10 Energy Shield a second x 40% x 8 s x the mean of the fight 0.8 = 25.6
-    assert [r["value"] for r in axis_of(model(), "BarkskinPlayer").defence] == [25]
-    monkeypatch.setattr(guard_buffs_score, "_hit", lambda m, armour=0: ({"physical": F(10 ** 6)}, {}, F(1)))
-    m = model(community=SimpleNamespace(survival={"recovery": {"energy_shield_per_s": 10 ** 6}}))
-    assert [r["value"] for r in axis_of(m, "BarkskinPlayer").defence] == [120]
+def test_barkskin_gives_no_more_than_the_worn_armour():
+    m = model()
+    assert axis_of(m, "BarkskinPlayer").uses == (Stacks(40.0, 8.0, 120.0, 1.5),)
     m.probe["items"] = {}
     assert "no Armour" in axis_of(m, "BarkskinPlayer").report["left_out"]
 
 
+def test_nobody_holds_more_than_ten_jade():
+    m = model(raw=list(raw((guard.JADE_EVERY, 1000), (guard.JADE_MAX, 15))))
+    a = axis_of(m, "EncaseInJadePlayer")
+    assert a.report["jade"] == 10 and list(dict.fromkeys(x.report["jade"] for x in a.choices)) == list(range(10, 0, -1))
+    m.raw = list(raw((guard.JADE_EVERY, 1000), (guard.JADE_MAX, 4)))
+    assert axis_of(m, "EncaseInJadePlayer").report["jade"] == 4
+
+
 def test_shards_and_corpses_have_a_maximum():
     a = axis_of(model(), "JaggedEdgePlayer", ramped_buffs_score)
-    assert a.report["mean_shards"] == 10  # a hundred Impales a second
+    assert a.report["most_shards"] == 10 and a.cycle[-1][2][0]["value"] == 2 * 10  # a hundred Impales a second
     feast = axis_of(model(), "FeastOfFleshPlayer", ramped_buffs_score)
-    assert feast.report["corpses_per_use"] == 5 and feast.stats[0][2] == 100 * 5 * 60 / 4 and feast.stats[1][2] == 40 * 5 * 60 / 4
+    assert feast.report["corpses_per_use"] == 5 and feast.uses[0].flows == (("life", 125.0, 0.0, 4.0), ("mana", 50.0, 0.0, 4.0))
+    # one corpse a second: used every two seconds it eats two, and the recovery of four seconds runs beside the next
+    slow = axis_of(model(event=lambda name: (hb.Event(F(1), F(1)), "")), "FeastOfFleshPlayer", ramped_buffs_score)
+    every = {x.report["every_s"]: x for x in (slow, *slow.choices)}
+    assert every[2].report["corpses_per_use"] == 2 and every[2].uses[0].flows[0] == ("life", 50.0, 0.0, 4.0) and every[2].uses[0].first_s == 1.5
+    assert every[12].report["corpses_per_use"] == 5
 
 
-def test_demon_form_takes_life_in_the_survival():
-    m = model()
-    m.scorer = None
-    a = axis_of(m, "DemonFormPlayer", ramped_buffs_score)
-    assert a.life_per_s == -10 * ramp.flames(a.report["held_s"], 10)[0] / a.report["every_s"] < 0
+def test_demon_form_takes_life_every_second_by_its_demonflames():
+    a = axis_of(model(), "DemonFormPlayer", ramped_buffs_score)
+    longest = next(x for x in (a, *a.choices) if x.report["held_s"] == 20)
+    flows = longest.uses[0].flows  # 10 a second per Demonflame
+    assert sum(-per_s * (b - x) for _, per_s, x, b in flows) == 10 * (sum(range(11)) + 9 * 10)
+    assert flows[0] == ("life", -10.0, 1.0, 2.0) and longest.uses[0].ends_at_one and longest.uses[0].rest_s == 15
+    assert [p[2][-1]["value"] for p in longest.phases] == [25, *(3 * n for n in range(1, 11))]
+    assert a.defensive
 
 
 def test_jade_the_build_declares_is_not_held_and_spent_at_once(monkeypatch):
@@ -445,10 +606,21 @@ def test_self_sacrifice_takes_life_and_gives_energy_shield():
 
 def test_oaksworn_flame_is_up_for_its_part_of_the_cycle():
     s = spell_scorer()
-    up = lambda share: held(s, spell("OakswornFlamePlayer"), hb.Scenario(on_path=share))  # noqa: E731
-    full, none = up(1), up(0)
-    assert of(full, "OakswornFlamePlayer")["uptime"] == F(4000, 12000) and none.dps == none.community.dps
-    assert full.dps == pytest.approx(float(none.dps) * (1 + 0.5 / 3), rel=1e-3)  # 50% of the damage gained, a third of the time
+    up = lambda share: held(s, spell("OakswornFlamePlayer"), hb.Scenario(on_path=share), bare(12.0))  # noqa: E731
+    full, none, half = up(1), up(0), up(F(1, 2))
+    # there 4 s of every 12, and the fight begins at any moment of that cycle: 50% of the damage gained, a third of the time, however soon the death
+    assert of(full, "OakswornFlamePlayer")["uptime"] == F(1, 3) and none.dps == none.community.dps
+    assert full.dps == pytest.approx(float(none.dps) * (1 + 0.5 / 3), rel=1e-3) and half.dps - none.dps == pytest.approx(float(full.dps - none.dps) / 2)
+
+
+def test_leylines_count_the_declared_share_of_time_on_them(monkeypatch):
+    monkeypatch.setattr(ramped_buffs_score, "_ward", lambda m: (F(400), F(20)))
+    s = spell_scorer()
+    foe = replace(bare(20.0), hit=replace(bare().hit, damage=(("physical", 0.001),)))
+    on = lambda share: held(s, spell("LeylinesPlayer"), hb.Scenario(on_path=share), foe)  # noqa: E731
+    # 30% more for the 4 s of the Ward at the start and the 1.6 s of what came back
+    assert of(on(1), "LeylinesPlayer")["uptime"] == F(56, 200) and on(1).dps == pytest.approx(float(on(1).community.dps) * (1 + 0.3 * 0.28), rel=1e-3)
+    assert of(on(F(1, 2)), "LeylinesPlayer")["uptime"] == F(28, 200) and on(F(1, 2)).dps == pytest.approx(float(on(1).community.dps) * (1 + 0.3 * 0.14), rel=1e-3)
 
 
 def test_jagged_edge_counts_its_shards_for_melee_attacks_only():
@@ -457,30 +629,139 @@ def test_jagged_edge_counts_its_shards_for_melee_attacks_only():
     assert "Melee" in of(held(s, attack("JaggedEdgePlayer"), scenario), "JaggedEdgePlayer")["left_out"]
 
 
+ALONE = {"extra_life_per_s": 1e6}
+
+
 def test_demon_form_raises_a_spell_and_an_attack_ends_it():
     s = fighter(spell_scorer())
     foe = fight(s, damage=(("physical", 1),))
-    got = held(s, spell("DemonFormPlayer", extra_life_per_s=1e6), None, foe)
+    dps = lambda *rows, **kw: held(s, spell("DemonFormPlayer", extra_stats=raw(*rows), **{**ALONE, **kw}), None, foe)  # noqa: E731
+    got = dps()
     mine = of(got, "DemonFormPlayer")
-    assert mine["held_s"] == 20 and got.dps > got.community.dps
-    # 25% increased speed and 3% more per Demonflame, 145 stack-seconds of 20 s: mean 7.25, 21.75% more; twenty of twenty-one seconds, one of them the cast
-    assert mine["mean_demonflames"] == F(29, 4)
-    flames = lambda *rows: of(held(s, spell("DemonFormPlayer", extra_life_per_s=1e6, extra_stats=raw(*rows)), None, foe), "DemonFormPlayer")["mean_demonflames"]  # noqa: E731
-    assert flames((ramp.FLAMES_MAX, 10)) == F(29, 4)  # the notable that grants the skill states the maximum of its text, it adds none
-    assert flames((ramp.FLAMES_MAX, 5)) == F(0 + 1 + 2 + 3 + 4 + 15 * 5, 20)
-    assert flames((ramp.FLAMES_MAX, 5), (ramp.FLAMES_FREE, 1)) == F(19, 2)
+    assert mine["held_s"] == 19 and mine["used_at_s"] == [0] and mine["uptime"] == F(19, 20)
+    # one second of cast, then 25% increased speed and 3% more per Demonflame: 0 to 9 in ten seconds, ten in the other nine
+    by_hand = lambda flames: 1.25 * sum(1 + 0.03 * n for n in flames) / 20  # noqa: E731
+    base = float(got.community.dps)
+    assert float(got.dps) == pytest.approx(base * by_hand([*range(10), *[10] * 9]), rel=1e-6)
+    assert dps((ramp.FLAMES_MAX, 10)).dps == got.dps  # the notable that grants the skill states the maximum of its text, it adds none
+    assert float(dps((ramp.FLAMES_MAX, 5)).dps) == pytest.approx(base * by_hand([*range(5), *[5] * 14]), rel=1e-6)
+    assert float(dps((ramp.FLAMES_MAX, 5), (ramp.FLAMES_FREE, 1)).dps) == pytest.approx(base * by_hand(range(19)), rel=1e-6)
     a = attack_scorer()
     assert "not a Spell" in of(held(a, attack("DemonFormPlayer")), "DemonFormPlayer")["left_out"]
 
 
-def test_demon_form_is_left_when_the_hits_and_its_loss_would_kill_too_soon():
+def test_a_form_that_is_not_ready_before_the_death_gives_nothing():
     s = fighter(spell_scorer())
-    calm, deadly = fight(s, damage=(("physical", 1),)), fight(s, damage=(("physical", 60),))
-    free, hit = (held(s, spell("DemonFormPlayer"), None, foe) for foe in (calm, deadly))
-    a, b = of(free, "DemonFormPlayer"), of(hit, "DemonFormPlayer")
-    dealt = lambda x: float(x.dps) * min(_lives(x), 20)  # noqa: E731
-    assert "left_out" not in a and ("left_out" in b or b["life_lost_per_s"] < a["life_lost_per_s"])
-    assert dealt(hit) >= float(hit.community.dps) * min(_lives(hit.community), 20)
+    for rate, size in ((2.0, 1e6), (1 / 0.9, 1e6), (0.5, 1e6)):  # dead after half a second, 0.9 and 2 s; the cast takes one
+        foe = fight(s, damage=(("physical", size),), rate=rate)
+        got = held(s, spell("DemonFormPlayer"), None, foe)
+        assert got.dps == got.community.dps and "left_out" in of(got, "DemonFormPlayer")  # one second of it is worth less than its cast
+
+
+def test_the_ramp_counts_up_to_the_death():
+    s = fighter(spell_scorer())
+    foe = fight(s, damage=(("physical", 1e6),), rate=1 / 8)  # dead at 8 s
+    got = held(s, spell("DemonFormPlayer"), None, foe)
+    until = _lives(got)
+    seconds = [max(min(until - 1 - n, 1.0), 0.0) for n in range(10)]
+    assert until == pytest.approx(_lives(got.community))
+    assert float(got.dps) == pytest.approx(float(got.community.dps) * 1.25 * sum(x * (1 + 0.03 * n) for n, x in enumerate(seconds)) / until, rel=1e-6)
+
+
+def test_the_form_never_kills_a_build_that_lives_without_it():
+    s = fighter(spell_scorer())
+    lived = died = 0
+    for size in (1, 2, 4, 6, 8, 10, 12, 15, 20, 30, 60, 120):
+        got = held(s, spell("DemonFormPlayer"), None, fight(s, damage=(("physical", size),)))
+        mine, without, with_ = of(got, "DemonFormPlayer"), _lives(got.community), _lives(got)
+        if without == math.inf:
+            assert with_ == math.inf and got.survival["survives"]
+            lived += "left_out" not in mine
+            if "left_out" in mine and "kills it" in mine["left_out"]:
+                died += 1
+        elif with_ < without:
+            told = mine["dies_sooner"]
+            assert told["died_at_s"] == pytest.approx(with_) and told["without_it"] == pytest.approx(without)
+        assert float(got.dps) * min(with_, 20) >= float(got.community.dps) * min(without, 20) * (1 - 1e-9)
+    assert lived
+
+
+def test_a_use_that_kills_at_the_end_is_told_and_not_made():
+    s = fighter(spell_scorer())
+    b = spell("DemonFormPlayer", extra_defence_rows=(row("Life", 200),))
+    got = held(s, b, None, fight(s, damage=(("physical", 40),)))  # the form would take the last Life at 20 s, the end of the fight
+    assert got.survival["survives"] and got.dps == got.community.dps
+    assert of(got, "DemonFormPlayer")["left_out"] == "the build lives without it, and the use that deals the most damage kills it after 20 s"
+
+
+def test_a_build_that_dies_anyway_may_die_sooner_for_more_damage():
+    s = fighter(spell_scorer())
+    got = held(s, spell("DemonFormPlayer", extra_defence_rows=(row("Life", 600),)), None, fight(s, damage=(("physical", 70),), rate=2.0))
+    assert of(got, "DemonFormPlayer")["dies_sooner"] == {"died_at_s": F(17, 2), "without_it": 9} and not got.survival["survives"]
+    assert float(got.dps) * 8.5 > float(got.community.dps) * 9
+
+
+def test_the_time_of_death_counts_also_where_the_survival_says_it_lives():
+    score = lambda **kw: SimpleNamespace(survival={"time_to_death": 9.0, **kw})  # noqa: E731
+    assert _lives(score(survives=True, recovery={"timeline": {"died_at_s": 7.0}})) == 7.0
+    assert _lives(score(survives=True, recovery={"timeline": {"died_at_s": None}})) == math.inf and _lives(score(survives=False)) == 9.0
+
+
+def test_uses_need_the_recovery_model():
+    got = spell_scorer().score_held_buffs(spell("DemonFormPlayer"), bare())
+    assert got.status == "refused" and "recovery model" in got.reasons[0]
+
+
+def test_a_use_costs_its_mana():
+    s = fighter(spell_scorer())
+    foe = fight(s, damage=(("physical", 1),))
+    b = spell("DemonFormPlayer", extra_defence_rows=(row("Mana", 1000),), **ALONE)
+    got = held(s, b, None, foe)
+    uses = got.mana["uses"]
+    assert uses["uses_of"] == ["DemonFormPlayer"] and uses["mana_per_s"] == F(65, 20) and uses["dps_ratio"] == got.dps / got.community.dps
+    dear = held(s, replace(b, extra_stats=raw(("base_mana_cost_+%", 100))), None, foe)
+    assert dear.mana["uses"]["mana_per_s"] in (F(65, 20), F(130, 20))  # the stat is one of the build's own cost modifiers when the scorer reads it
+    pace, plain = mana_score.score_mana(s, b, foe), mana_score.score_mana(s, replace(b, buffs=()), foe)
+    # the form makes the skill faster: 19 s at 1.25 times the uses, one second without any
+    faster = 19 * 1.25 / 20
+    assert float(uses["rate_ratio"]) == pytest.approx(faster) and pace.mana["buff_uses"] == uses
+    assert pace.mana["cost_per_s"] == pytest.approx(65 / 20 + plain.mana["cost_per_s"] * faster) and plain.mana["cost_per_s"] > 0
+    assert float(pace.rate) == pytest.approx(float(pace.community.rate * pace.share) * faster)
+    assert float(pace.dps) == pytest.approx(float(pace.community.dps * pace.share * uses["dps_ratio"]))
+    assert "buff_uses" not in plain.mana
+    poor = held(s, replace(b, extra_defence_rows=(row("Mana", -10 ** 6),)), None, foe)
+    assert "costs more mana" in of(poor, "DemonFormPlayer")["left_out"]
+
+
+def test_uses_the_mana_cannot_pay_for_are_not_made(monkeypatch):
+    monkeypatch.setattr(mana_score, "_mana_gain", lambda *a: (0.0, 0.0))
+    s = fighter(spell_scorer())
+    foe = fight(s, damage=(("physical", 1),))
+    s.held_buffs = json.loads(json.dumps(s.held_buffs))
+    s.held_buffs["skills"]["DemonFormPlayer"]["levels"]["20"]["cost"] = {"Mana": 250}
+    seen = set()
+    for extra in (0, 1000):
+        b = spell("DemonFormPlayer", extra_defence_rows=(row("Mana", extra),), **ALONE)
+        got, plain = mana_score.score_mana(s, b, foe), mana_score.score_mana(s, replace(b, buffs=()), foe)
+        if "buff_uses" in got.mana:
+            out = "left_out" in got.mana["buff_uses"]
+            seen.add(out)
+            assert (got.dps, got.rate, got.mana["cost_per_s"]) == (plain.dps, plain.rate, plain.mana["cost_per_s"]) if out else got.dps > plain.dps
+            assert (mana_score.WITH_USES[0] in got.not_modelled) is not out
+    assert seen == {True, False}
+
+
+@pytest.mark.parametrize("without_s,only,used", [(9, False, True), (11, False, False), (11, True, True)])
+def test_the_mana_choice_counts_the_damage_up_to_the_death(monkeypatch, without_s, only, used):
+    s = fighter(spell_scorer())
+    foe, b = fight(s, damage=(("physical", 1),)), spell("DemonFormPlayer", **ALONE)
+    monkeypatch.setattr(mana_score, "_mana_gain", lambda *a: (0.0, 0.0))
+    plain = mana_score.score_mana(s, replace(b, buffs=()), foe)
+    per_s = plain.mana["pool"] / 10 - plain.mana["cost_per_s"]  # empty after half of the fight
+    uses = {"uses_of": ["DemonFormPlayer"], "mana_per_s": F(repr(per_s)), "life_per_s": F(0), "dps_ratio": F(1), "rate_ratio": F(1), "lived_s": F(20), "lived_without_s": F(without_s), "lives_only_with": only}
+    monkeypatch.setattr(mana_score, "buff_uses", lambda *a: (["DemonFormPlayer"], uses, ""))
+    got = mana_score.score_mana(s, b, foe)
+    assert plain.share == 1 and float(got.share) == pytest.approx(0.5 if used else 1.0) and ("left_out" in got.mana["buff_uses"]) is not used
 
 
 def test_two_sources_of_jade_are_not_covered():
@@ -490,18 +771,32 @@ def test_two_sources_of_jade_are_not_covered():
     assert got.status == "refused" and "not covered yet" in got.reasons[0]
 
 
-def test_bastion_and_feast_enter_the_recovery_at_their_rate():
+def test_bastion_and_feast_recover_at_their_rate():
     s = fighter(spell_scorer())
-    foe = fight(s)
-    per_s = lambda got: got.survival["recovery"]["life_per_s"]  # noqa: E731
-    plain = per_s(held(s, spell(), None, foe))
-    full = per_s(held(s, spell("BastionOfLightPlayer"), None, foe))
-    half = per_s(held(s, spell("BastionOfLightPlayer"), hb.Scenario(stationary=F(1, 4)), foe))
-    assert full - plain == pytest.approx(3000 / 60) and half - plain == pytest.approx(1500 / 60)
-    got = held(s, spell("FeastOfFleshPlayer"), hb.Scenario(events=(("corpse", 1),)), foe)
-    mine = of(got, "FeastOfFleshPlayer")
-    if "left_out" not in mine:  # 100 Life a corpse
-        assert per_s(got) - plain == pytest.approx(100 * float(mine["corpses_per_use"] / mine["every_s"]))
+    foe = fight(s, damage=(("physical", 1),))
+    flows = {}
+
+    def used(b, scenario=None):
+        got = held(s, b, scenario, foe)
+        return got.survival["recovery"]["sustain"].get("uses", [])
+    assert [round(x[1], 6) for x in used(spell("BastionOfLightPlayer"))] == [4, 8, 12, 16, 20]  # 2500 a second of 10000, the buff running or not
+    assert [round(x[1], 6) for x in used(spell("BastionOfLightPlayer"), hb.Scenario(stationary=F(1, 4)))] == [16]
+    real = ramped_buffs_score.axis
+
+    def spy(m, effect, *a):
+        flows[effect] = real(m, effect, *a)
+        return flows[effect]
+    ramped_buffs_score.axis = spy
+    try:
+        held(s, spell("BastionOfLightPlayer"), None, foe)
+        assert flows["BastionOfLightPlayer"].uses[0].flows == (("life", pytest.approx(3000 / 60), 0.0, 4.0),)
+        held(s, spell("BastionOfLightPlayer", extra_stats=raw(("buff_effect_on_self_+%", 100), ("skill_effect_duration_+%", -75))), None, foe)
+        assert flows["BastionOfLightPlayer"].uses[0].flows == (("life", pytest.approx(2 * 3000 / 60), 0.0, 2.0),)
+        for more in (0, 100):  # no duration modifier reaches a skill without the client type Duration: 5 x 100 Life in 4 s
+            held(s, spell("FeastOfFleshPlayer", extra_stats=raw(("skill_effect_duration_+%", more))), hb.Scenario(events=(("corpse", 5),)), foe)
+            assert flows["FeastOfFleshPlayer"].uses[0].flows[0] == ("life", pytest.approx(125), 0.0, 4.0)
+    finally:
+        ramped_buffs_score.axis = real
 
 
 def test_the_sorcery_ward_is_in_every_survival_timeline():
@@ -514,6 +809,12 @@ def test_the_sorcery_ward_is_in_every_survival_timeline():
     every = s.score(replace(b, extra_stats=raw((guard.AEGIS_EVERY, 1))), fight(s)).survival["recovery"]["sustain"]["aegis"]
     assert every[2] == list(guard.EVERY) and every[:2] == line["sustain"]["aegis"][:2]
     assert "aegis" not in s.score(replace(b, buffs=()), fight(s)).survival["recovery"]["sustain"]
+    whole = line["sustain"]["aegis"][0]
+    barrier = lambda b2: s.score(b2, fight(s)).survival["recovery"]["sustain"]["aegis"][0]  # noqa: E731
+    assert barrier(replace(b, buffs=(B.BuffSkill("SorceryWardPlayer", 20, uptime=0.5),))) == whole / 2
+    assert barrier(replace(b, extra_stats=raw((guard.AEGIS_STRENGTH, 50)))) == guard.half_away(F(3, 2) * int(whole))
+    assert barrier(replace(b, extra_stats=raw((guard.AEGIS_FLAT, 100)))) == whole + 100
+    assert barrier(replace(b, buffs=(B.BuffSkill("SorceryWardPlayer", 20, quality=20),))) > whole
 
 
 @pytest.mark.parametrize("bad", [{"darkness": 0}, {"darkness": 1.5}, {"darkness": True}, {"on_path": 2}, {"on_path": -1}, {"stationary": True}, {"stationary": "all"}])
@@ -544,9 +845,9 @@ def test_the_claims_are_those_the_models_read():
     for e, names in NAMES.items():
         if e in grant.GRANTS or e in guard.SKILL_READ or e in ramp.SKILL_READ or e == guard.AEGIS:
             assert set(names) <= set(got[e]), e
-    for e in ("DemonFormPlayer", "SelfSacrificePlayer", "BarkskinPlayer"):  # a mean stands for the course of the fight
+    for e in ("SirensScalesPlayer", "SelfSacrificePlayer", "FeastOfFleshPlayer", guard.AEGIS):  # each rests on something the client does not say
         assert {(v[0], bool(v[2])) for v in got[e].values()} == {("partial", True)}, e
-    assert {guard.AEGIS_EVERY, ramp.FLAMES_MAX, ramp.FLAMES_FREE} <= set(hb.partial_claims())
+    assert {guard.AEGIS_EVERY} <= set(hb.partial_claims()) and {ramp.FLAMES_MAX, ramp.FLAMES_FREE} <= set(hb.claims())
     assert {got[e][s][0] for e in ramp.DECLARED for s in ramp.SKILL_READ[e]} == {"modeled_declared"}
     assert {v[0] for v in got[guard.AEGIS].values()} == {"partial"}
     assert set(OWN) == set(NAMES)

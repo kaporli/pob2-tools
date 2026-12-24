@@ -13,6 +13,7 @@ Client rules (texts, buff rows, executable 27491293):
 """
 from __future__ import annotations
 
+import math
 from fractions import Fraction
 
 FLAMES_MAX, FLAMES_FREE = "max_demon_form_stacks", "demon_form_has_no_max_stacks"
@@ -31,10 +32,9 @@ SKILL_READ = {
 }
 
 
-def flames(seconds, most):
-    """(stack-seconds, mean stacks) of a form held for `seconds` whole seconds: none in the first, one more every second."""
-    total = sum(min(k, most) for k in range(seconds))
-    return total, Fraction(total, seconds) if seconds else Fraction(0)
+def flames(second, most):
+    """Demonflames held in the `second` second of the form, counted from 0: none in the first, one more every second."""
+    return min(second, most)
 
 
 def steps(first, last, unit, part):
@@ -46,62 +46,76 @@ def steps(first, last, unit, part):
     return out
 
 
-LONGEST_USE = 10  # seconds a cast that starts in the fight may reach past its end
-
-
-def demon_times(life, gain_per_s, loss_per_s, most, wait_s, use_s, window_s, speed, more, waits=True):
-    """[(whole seconds held, seconds from one cast to the next)] worth casting, the one with the most damage per second first. life: what can be
-    lost, all but 1; gain_per_s: Life recovered per second; loss_per_s: Life one Demonflame takes per second; wait_s: the cooldown, which starts when
-    the form ends (waits) or begins; use_s: to cast it; speed, more: percent of a form and of one Demonflame. The Life never reaches the end within
-    one form, and over the fight the forms take no more than the Life at its start and what comes back. The player casts on half seconds, so a
-    shorter cooldown adds times and takes none away."""
+def demon_plans(wait_s, cast_s, window_s, waits=True):
+    """[(whole seconds held, seconds from one cast to the next, uses in the fight)]: when the player can cast the form. wait_s: the cooldown, which
+    starts when the form ends (waits) or begins. A second cast comes on a half second, so a shorter cooldown adds plans and takes none away."""
     window = max(int(window_s), 1)
-    budget = Fraction(life) / window + gain_per_s
-    out, left, holds = [], Fraction(life), set(steps(1, window, 1, 10)) | {window}
-    cycles = sorted({*steps(Fraction(1, 2), window + LONGEST_USE, Fraction(1, 2), 20), Fraction(window)})
-    for t in range(1, window + 1):
-        left = min(left - loss_per_s * min(t - 1, most) + gain_per_s, Fraction(life))
-        if left < 0:
-            break
-        if t not in holds:
-            continue
-        taken, mean = flames(t, most)
-        # one form of a fight that ends before the next is averaged over the fight, whatever is left of the cooldown
-        least = min(t + use_s + (wait_s if waits else max(wait_s - t, Fraction(0))), max(t + use_s, Fraction(window)))
-        gives = t * Fraction(100 + speed, 100) * (100 + more * mean) / 100 - t - use_s
-        if gives > 0:
-            out += [(gives / x, -t, x) for x in cycles
-                    if x >= least and (x <= window or t + use_s > window) and loss_per_s * taken <= budget * x]
-    return [(-t, x) for _, t, x in sorted(out, reverse=True)]
+    out = []
+    for t in sorted({*steps(1, window, 1, 10), Fraction(window)}):
+        out.append((int(t), Fraction(0), 1))
+        least = t + cast_s + (wait_s if waits else max(wait_s - t - cast_s, Fraction(0)))
+        for every in steps(Fraction(1, 2), window, Fraction(1, 2), 20):
+            if every >= least:
+                most = math.ceil(window / every)  # casts that begin in the fight
+                out += [(int(t), every, n) for n in sorted({2, 3, most - 1, most}) if 2 <= n <= most]
+    return out
 
 
-def ley_share(ward, regen_per_s, drain_per_s, respawn_s):
-    """(share of time on a Leyline, seconds on one): the Ward the respawn time brings back, at most all of it, is spent on the next one."""
+def ley_spans(ward, regen_per_s, drain_per_s, respawn_s, window_s):
+    """[(from, to)] on a Leyline: the Ward the build has when the fight begins, then what the respawn time brings back, at most all of it."""
+    if ward <= 0:
+        return []
     if drain_per_s <= 0:
-        return Fraction(1), None
-    seconds = min(Fraction(ward), Fraction(regen_per_s) * respawn_s) / drain_per_s
-    return (seconds / (seconds + respawn_s) if seconds else Fraction(0)), seconds
+        return [(Fraction(0), Fraction(window_s))]
+    out, at, held = [], Fraction(0), Fraction(ward)
+    while at < window_s and held > 0:
+        out.append((at, at + held / drain_per_s))
+        at = out[-1][1] + respawn_s
+        held = min(Fraction(ward), Fraction(regen_per_s) * respawn_s)
+    return out
 
 
-def bastion_share(buildup_permyriad, duration_s, stationary):
-    """Share of time the Bastion buff holds: it charges while stationary, the buff running or not."""
-    if buildup_permyriad <= 0 or not stationary:
-        return Fraction(0)
-    return min(Fraction(duration_s) * buildup_permyriad * Fraction(stationary) / 10000, Fraction(1))
+def path_share(lifetime_s, respawn_s):
+    """The share of the time a path is there. The fight can begin at any moment of its cycle, so this is the chance at every second of it."""
+    return Fraction(lifetime_s) / (lifetime_s + respawn_s) if lifetime_s else Fraction(0)
+
+
+def shard_spans(per_s, lasts_s, most, window_s):
+    """[(from, to, shards)]: one shard every 1 / per_s seconds, each for its own time."""
+    gap, edges = 1 / Fraction(per_s), {Fraction(0), Fraction(window_s)}
+    if lasts_s >= most * gap:  # it reaches the maximum and stays there
+        edges |= {n * gap for n in range(1, most + 1)}
+    else:
+        n = 1
+        while n * gap < window_s:
+            edges |= {n * gap, n * gap + lasts_s}
+            n += 1
+    edges = sorted(x for x in edges if x <= window_s)
+    out = []
+    for a, b in zip(edges, edges[1:]):
+        held = min(math.floor(a / gap) - (math.floor((a - lasts_s) / gap) if a >= lasts_s else 0), most)
+        if held > 0:
+            out.append((a, b, held))
+    return out
+
+
+def bastion_every(buildup_permyriad, stationary):
+    """Seconds to charge the Bastion while stationary for that share of the time, the buff running or not; None: never."""
+    return 10000 / (Fraction(buildup_permyriad) * Fraction(stationary)) if buildup_permyriad > 0 and stationary else None
 
 
 READER = "ramped buffs (combat.ramped_buffs, standard mode, score_held_buffs)"
 DECLARED = {"LeylinesPlayer": "that the player stands on a Leyline is a named default (Scenario.on_path)",
             "OakswornFlamePlayer": "that the player walks on a path is a named default (Scenario.on_path)",
             "JaggedEdgePlayer": "the Impales extracted per second are declared (Scenario.events)",
-            "BastionOfLightPlayer": "that the player stands still is a named default (Scenario.stationary)",
-            "FeastOfFleshPlayer": "the corpses per second are declared (Scenario.events)"}
+            "BastionOfLightPlayer": "that the player stands still is a named default (Scenario.stationary)"}
 
 
-DEMON_WHY = "the Life a form takes is spread evenly over the time from one form to the next"
+FEAST_WHY = "the corpses per second are declared (Scenario.events), and two uses run side by side: their buff has the merge mode of Demonflame and the shards"
 
 
 def skill_claims():
     """{effect id: {stat id: (status, reader, reason)}} of the skills' own stats."""
-    return {e: {s: (("modeled_declared", f"{READER}; {DECLARED[e]}", "") if e in DECLARED else ("partial", READER, DEMON_WHY)) for s in stats}
-            for e, stats in SKILL_READ.items()}
+    out = {e: {s: (("modeled_declared", f"{READER}; {DECLARED[e]}", "") if e in DECLARED else ("modeled", READER, "")) for s in stats} for e, stats in SKILL_READ.items()}
+    out["FeastOfFleshPlayer"] = {s: ("partial", READER, FEAST_WHY) for s in SKILL_READ["FeastOfFleshPlayer"]}
+    return out
