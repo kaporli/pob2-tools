@@ -504,7 +504,7 @@ def test_a_stat_that_only_names_the_event_or_switches_the_trigger_is_a_flag(monk
     assert not trd.ON_OFF & {s for s, r in trd.RULES.items() if r.percent}
 
 
-@pytest.mark.parametrize("refused,why", [("TriggeredFanTheFlamesSpellPlayer", trd.SPELL_MULTIPLIER), ("TriggeredDeadlyCurrentAttackPlayer", trd.NO_BASE),
+@pytest.mark.parametrize("refused,why", [("TriggeredFanTheFlamesSpellPlayer", trd.NO_WIND), ("TriggeredDeadlyCurrentAttackPlayer", trd.NO_BASE),
                                          ("TriggeredExplosiveGrowthAttackPlayer", trd.NO_BASE), ("TriggeredCatalysingDischargeAttackPlayer", trd.SURFACE)])
 def test_a_support_stat_whose_sibling_skill_is_refused_is_partial(monkeypatch, refused, why):
     monkeypatch.setattr(claims, "VERIFIED", frozenset({"boom"}))

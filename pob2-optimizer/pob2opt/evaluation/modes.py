@@ -16,7 +16,7 @@ See docs/specs/standard-mode.md.
 """
 from __future__ import annotations
 
-from ..catalog import event_effects, kept, repeats, triggered_effects
+from ..catalog import event_effects, granted_effects, kept, repeats, triggered_effects
 from . import client_score
 
 MODE = "standard/1"
@@ -60,6 +60,7 @@ HASHES = {
     "elemental": "4b20e80f069700c0729e23a40187d69758012a07c8bacfced83fa98c6e332fe9",
     "enemy_states": "2800a1fb509f9f77affe4dde16bcc72e6ff957c5ad6df64b21cb7df158bd6479",
     "event_effects": "f705d9e5f94ddb5430b656326057078fa07eab047c41a8d10ffdb0d2015360c6",
+    "granted_effects": "e9ea1ab36a0594019d1413adfa8830d05ba21840d1e2e9b4141dba87f578dc95",
     "flasks": "f18e19b096819726a89ddaa39713e61b5923ad043c3c9a3697fca6fba9dacee8",
     "gems": "f9b020db32f286f87a73b8ed68e133e53db8cf23a660dce11d8df1ebd4145c28",
     "granted": "66878be35cd8509660df0cc5a47d90587dc823a277faba855ef556c3a8c650b3",
@@ -89,7 +90,7 @@ HASHES = {
     "unique_jewels": "dc64856920242a83d0695b60410b9884ca996d80f1e35ef2ec1aa978d28d57c9",
     "uptime": "8da1af7988c870987c77eb434f9c01fa5ce2fc29d88667d8ca17e0e271087ee8",
 }
-OWN = {"repeats": repeats, "triggered_effects": triggered_effects, "event_effects": event_effects}  # snapshots the mode adds to those of `from_client`
+OWN = {"repeats": repeats, "triggered_effects": triggered_effects, "event_effects": event_effects, "granted_effects": granted_effects}  # snapshots the mode adds to those of `from_client`
 # Read on the way to a pinned value, kept beside the others: the stat texts the support wording is built from.
 TEXTS = ("05694888b3af68270737c1dbc30777815046f7117253fcc657e9916f68aead09", "92aba33162ba677afcf0c4ef6ad81577871f09daf3a8f13d659fdcbf133a0468")
 # The minimal scorer: no option, the snapshots of the records of 2e216b1 (`scripts/check_client_score.py`, records digest cdcf7014...).
@@ -113,7 +114,8 @@ def standard(install, tools, threshold=client_score.THRESHOLD, *, tree=OPTIONS["
     reader = reader or kept.Reader(install, (*HASHES.values(), *TEXTS), fresh=fresh)
     scorer = client_score.from_client(install, tools, HASHES, threshold, read=reader, **{**OPTIONS, "tree": tree})
     own = {k: m.load(reader(m.capture, install, tools), HASHES[k]) for k, m in OWN.items()}  # read by no option of `from_client`
-    scorer.triggered = event_effects.joined(own["triggered_effects"], own["event_effects"])
+    scorer.triggered = granted_effects.joined(event_effects.joined(own["triggered_effects"], own["event_effects"]), own["granted_effects"])
+    scorer.dot_rules = granted_effects.with_dots(scorer.dot_rules, own["granted_effects"])
     return set_mode(scorer, own["repeats"], {k: HASHES[k] for k in own})
 
 

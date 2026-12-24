@@ -18,7 +18,7 @@ from ..catalog import damage_conversion as conversion_vocab
 from . import ascendancy as ascendancy_module, buffs as buffs_module, client_build, client_hits, client_rules, conversion, damage_matrix, modifiers, open_skills as open_module, repeats as repeats_module
 from . import round3 as round3_module
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
-from .timed_replay import TRIGGERS, TimedReplay, TimedRequest, TimedReport
+from .timed_replay import TimedReplay, TimedRequest, TimedReport, released
 
 
 @dataclass(frozen=True)
@@ -843,7 +843,7 @@ class DamageReplay:
             self._settle(opened, req)
         # #329: a triggered attack (opt-in by its trigger period) hits with the worn weapon; its requirement is its list of weapon classes,
         # and a skill without a requirement row takes any (model choice, docs/specs/triggered-skills.md).
-        triggered = req.triggered_us is not None and bool(TRIGGERS & self._tags[req.skill])
+        triggered = req.triggered_us is not None and released(req.skill, self._tags[req.skill])
         if req.base_damage:
             # A triggered spell may carry its base damage too (a share of Life or Mana).
             if (not self._typed or not self._v4
@@ -1114,7 +1114,7 @@ class DamageReplay:
             conversions = conversion_vocab.settle(conversions)
         cost, group = self._timed.open_facts(req.skill, req.level) if req.triggered_us is None else (None, open_module.OWN_GROUP)
         needs = self._reqs[(req.skill,)]["requirement_id"]
-        if req.triggered_us is not None and TRIGGERS & tags:  # the default takes any weapon requirement of a triggered use, a herald included
+        if req.triggered_us is not None and released(req.skill, tags):  # the default takes any weapon requirement of a triggered use, a herald included
             needs = None
         return bool(opened.reasons(req.skill, needs, cost, group,
                                    tags if req.triggered_us is None else (), conversions))

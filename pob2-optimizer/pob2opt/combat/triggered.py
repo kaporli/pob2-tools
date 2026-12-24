@@ -21,7 +21,7 @@ import re
 from dataclasses import dataclass
 from fractions import Fraction
 
-from . import curses, event_rules as ev
+from . import curses, event_rules as ev, granted_rules as gr
 from .triggers import TICK_US, TRIGGERED_WORDS
 
 RECENT_WORDS = "if you've Triggered a Skill Recently"
@@ -38,7 +38,7 @@ STATES = ("ignited", "bleeding", "shocked", "frozen", "pinned", *ev.STATES)
 DECLARED = ("kill", "life_flask", "mana_flask", "parry", "power_charge_spent", "frenzy_charge_spent", "endurance_charge_spent", "drench",
             "ignite_consumed", "hazard", "trap", "leap", "units_travelled", "ms_moving", "stag_wisp", "armour_break", "pin_consumed", "ailment_consumed", "dismember",
             "projectile_end", "grounding_rod_struck", "footstep", "stealth", "elemental_ground_boost", "frenzy_charge_gained",
-            "endurance_charge_gained", "curse_removed", "gas_cloud", "plant_overgrown", "witchtoad", "cursed_ground_held", *ev.DECLARED)
+            "endurance_charge_gained", "curse_removed", "gas_cloud", "plant_overgrown", "witchtoad", "cursed_ground_held", *ev.DECLARED, *gr.DECLARED)
 
 RULES = {
     # the triggered skill's own stats
@@ -153,7 +153,7 @@ TICKS = {"tornado_base_damage_interval_ms": DURATION, "solar_orb_base_pulse_freq
 LIMITS = ("number_of_tornados_allowed", "geyser_base_limit", "base_number_of_runic_aftershocks_allowed")
 # Trigger stats that only name the event: a value above 0 makes the trigger certain, and no number is read.
 ON_OFF = frozenset(s for s, r in RULES.items() if not r.percent and r.event not in ("interval", "ms_moving")
-                   and s not in (*COUNTS, *MIN_INTERVAL, *LIMITS, ev.THUNDER, ev.ASH, ev.PER_UNITS))
+                   and s not in (*COUNTS, *MIN_INTERVAL, *LIMITS, ev.THUNDER, ev.ASH, *ev.PER_AMOUNT))
 BEFORE_THE_END = (ev.STORM_TICK,)  # it ends before the hit that would fall on its last moment (0x1e548b0)
 ONE_PER_TARGET = ("grounding_shocks_pulse_delay_ms",)  # the skill's description: at most one on a target
 FINAL_DAMAGE = "active_skill_damage_+%_final"
@@ -172,23 +172,21 @@ PARTS = {"ElementalStormPlayer": ("element", {"fire": 2, "lightning": 3, "cold":
          "ValakosChargePlayer": ("part", 2), **ev.PARTS}
 
 # Triggered skills with no delivery here, and why. They are refused by `score_triggered`.
+NO_WIND = "its support takes Wind skills only, and no Wind skill a player uses is a spell"
 MONSTER_LIFE = "not covered yet: its damage over time is a share of the life of a minion, which the build does not state"
 NO_SHARE = "not covered yet: the percent of the slain target's Life it deals was not found (its stat sets, its support and the dump's stat names)"
 THORNS = "it deals Thorns damage"
-DOT = "it leaves damage over time and deals no hit"
+DOT = "it leaves damage over time and deals no hit: list it in the dot_skills of score_dot"
 NO_BASE = "a non-weapon attack whose stat sets and support give no base damage"
 SURFACE = "its damage is that of the element of the Ground Surface that boosts the supported skill, which is not declared here"
-SPELL_MULTIPLIER = "its spell damage multiplier is not 100%, which the hit model refuses"
 UNUSED = "the client marks its support as unused"
 REFUSED = {
     "TriggeredCausticCloudPlayer": MONSTER_LIFE,
     "EngulfedInDarknessFromHitWithChaosSkillsPlayer": "it leaves a Darkness remnant and deals no hit of its own",
     "RedQueenVisagePlayer": NO_BASE,
     "TriggeredBoneShrapnelPlayer": NO_SHARE, "TriggeredFrozenVortexPlayer": UNUSED,
-    "TriggeredSupportSplinteringIceIceFragmentAttackPlayer": "triggered by the Life an Ice Crystal loses, which the build does not state",
-    "TriggeredSupportSplinteringIceIceFragmentSpellPlayer": "triggered by the Life an Ice Crystal loses, which the build does not state",
-    "TriggeredBurningRunesPlayer": DOT, "TriggeredChargedMarkPlayer": DOT, "TriggeredCreepingChillPlayer": DOT,
-    "TriggeredDecayingHexPlayer": DOT, "TriggeredWastingHexPlayer": DOT, "TriggeredHoarfrostPlayer": DOT,
+    "TriggeredChargedMarkPlayer": "it leaves Shocked Ground and deals no damage", "TriggeredCreepingChillPlayer": DOT,
+    "TriggeredDecayingHexPlayer": "it inflicts Decay, which deals no damage of its own", "TriggeredWastingHexPlayer": DOT, "TriggeredHoarfrostPlayer": DOT,
     "TriggeredQuillburstPlayer": THORNS,
     "TriggeredRuneforgedBladesPlayer": "its projectiles cannot hit the target they come from",
     "TriggeredShockingRiftPlayer": "it needs several Shocked enemies near the target and its last pulse has no resolved damage",
@@ -199,8 +197,7 @@ REFUSED = {
     "TriggeredSupportFromTheGraveIceFragmentPlayer": UNUSED, "TriggeredManaFlareTwoPlayer": UNUSED, "TriggeredManaFlareTwoAttackPlayer": UNUSED,
     "IceFragmentsPlayer": "not covered yet: triggered by the hits of the shapeshift attack of its own gem on a Frozen target",
     "BallisticFleshChunkPlayer": "the client gives it no trigger",
-    "TriggeredSupportFrozenSpiteIceFragmentPlayer": SPELL_MULTIPLIER, "TriggeredFanTheFlamesSpellPlayer": SPELL_MULTIPLIER,
-    "TriggeredFanTheFlamesSpellPlayerTwo": SPELL_MULTIPLIER,
+    "TriggeredFanTheFlamesSpellPlayer": NO_WIND, "TriggeredFanTheFlamesSpellPlayerTwo": NO_WIND,
     "TriggeredDeadlyCurrentAttackPlayer": NO_BASE, "TriggeredExplosiveGrowthAttackPlayer": NO_BASE,
     "TriggeredExplosiveGrowthAttackPlayerTwo": NO_BASE, "TriggeredCatalysingDischargeAttackPlayer": SURFACE,
     "TriggeredLundarasGalePlayer": "the damage it gains from an Elemental Ground Surface has no reader in the hit model",
@@ -269,10 +266,10 @@ def quality_value(entry, stat, quality):
 
 
 def granted(snapshot, effect, nodes, items, support=None):
-    """How the build comes by a triggered skill: the grant row, or None."""
+    """How the build comes by a triggered skill: the grant row, or None. A skill any gem gives is there when it is listed."""
     mods = {m["mod_id"] for it in items for m in it.get("mods", ())}
     for g in snapshot["effects"][effect]["grants"]:
-        if (g["kind"] == "node" and g["id"] in nodes) or (g["kind"] == "mod" and g["id"] in mods) or (g["kind"] == "support" and g["id"] == support):
+        if g["kind"] == "gem" or (g["kind"] == "node" and g["id"] in nodes) or (g["kind"] == "mod" and g["id"] in mods) or (g["kind"] == "support" and g["id"] == support):
             return g
     return None
 

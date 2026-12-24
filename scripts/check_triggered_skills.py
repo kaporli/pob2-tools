@@ -14,8 +14,8 @@ from pathlib import Path
 
 from check_trigger_skills import HASHES
 from pob2opt.catalog import (action_profiles, ailments, delivery, elemental_ailments, skill_conversions, skill_costs, skill_geometry,
-                             skill_timing, stun, triggered_effects as te, event_effects as ee, typed_v3)
-from pob2opt.combat import delivery as delivery_model, event_rules as ev, geometry, incoming, triggered as trd, triggered_claims as claims_module, uptime as up
+                             skill_timing, stun, triggered_effects as te, event_effects as ee, granted_effects as ge, typed_v3)
+from pob2opt.combat import delivery as delivery_model, event_rules as ev, geometry, granted_rules as gr, incoming, triggered as trd, triggered_claims as claims_module, uptime as up
 from pob2opt.combat.mitigation import Enemy
 from pob2opt.combat.support_eligibility import matches
 from pob2opt.domain.identity import content_hash
@@ -25,6 +25,7 @@ W = "Metadata/Items/Weapons/"
 STAFF, CLUB = W + "TwoHandWeapons/Staves/FourQuarterstaff1", W + "OneHandWeapons/OneHandMaces/FourOneHandMace1"
 BETTER_CLUB = CLUB[:-1] + "4"
 SWORD, BOW = W + "TwoHandWeapons/TwoHandSwords/FourTwoHandSword1", W + "TwoHandWeapons/Bows/FourBow1"
+DAGGER = W + "OneHandWeapons/Daggers/EtherealBlade1"
 EVENT_ORACLE = Path("docs/evidence/TRIGGERED/event-oracle.json")
 EVASION = 2000  # of the sweep's enemy, so that a skill that always hits shows
 AMULET = {"slot": "Amulet", "base_id": "Metadata/Items/Amulets/FourAmulet1", "mods": [{"mod_id": "Strength9", "values": [35]}, {"mod_id": "IncreasedPhysicalDamageReductionRating10", "values": [330]},
@@ -33,16 +34,19 @@ AMULET = {"slot": "Amulet", "base_id": "Metadata/Items/Amulets/FourAmulet1", "mo
 SOURCES = (("Witch", "FireballPlayer", None), ("Witch", "SparkPlayer", None), ("Monk", "IceStrikePlayer", STAFF), ("Warrior", "SunderPlayer", CLUB),
            ("Warrior", "HaemorrhagePlayer", SWORD), ("Monk", "WaveOfFrostPlayer", STAFF),
            ("Monk", "GaleStrikePlayer", STAFF), ("Ranger", "LightningArrowPlayer", BOW), ("Witch", "FlameblastPlayer", None),
-           ("Witch", "FirestormPlayer", None))
+           ("Witch", "FirestormPlayer", None),
+           # the skills that release another one
+           ("Witch", "ArohonguiBloodMoonPlayer", None), ("Witch", "ShardOfWinterPlayer", None), ("Warrior", "EarthrendPlayer", SWORD), ("Warrior", "RainOfSteelPlayer", SWORD),
+           ("Monk", "ShatteringPalmPlayer", STAFF), ("Ranger", "ShadowAssaultPlayer", DAGGER), ("Witch", "CometPlayer", None))
 WEAPONS = {"hollow-resonance-ice-strike": STAFF, "elemental-expression-ice-strike": STAFF, "blood-nova-sunder": CLUB, "crater-sunder": CLUB,
            "brambleslam-sunder": CLUB}
 # The supported skill of a support that does not support the source: the first one whose client types it takes.
 OTHERS = ("DespairPlayer", "EntanglePlayer", "GasArrowPlayer", "ShadowstepPlayer", "CombatFrenzyPlayer", "LeapSlamPlayer",
-          "InfernalCryPlayer", "EyeOfWinterPlayer", "CorpseCloudPlayer", "AncestralWarriorTotemPlayer")
+          "InfernalCryPlayer", "EyeOfWinterPlayer", "CorpseCloudPlayer", "AncestralWarriorTotemPlayer", "FrostWallPlayer", "GlacialBoltPlayer")
 # What the build does not state, as the sweep declares it.
 AMOUNTS = {"corpse_life": 50000, "totem_life": 3000, "plague": 5000, "armour_broken": 2000, "bleed_left": 4000, "blood_loss": 6000,
-           "overkill": 15000}
-SCARCE = {"charge_spent": 0.1, "reload": 0.1}  # fewer Surges than uses of the source, so that each of them counts
+           "overkill": 15000, "enemy_energy_shield": 20000, "venom": 5000, "briarpatch_stored": 200}
+SCARCE = {"charge_spent": 0.1, "reload": 0.1, "crystal_life_lost": 50}  # fewer Surges than uses of the source, so that each of them counts
 
 
 def enemy(evasion=0):
@@ -74,7 +78,7 @@ def specs(scorer, snapshot, effect):
     for support in supports:
         spec = ts.TriggeredSkill(effect, level, by=(support, 1) if support else None)
         sup = snapshot["supports"].get(support)
-        if sup and any(trd.RULES[s].other for s in trd.RULES if trd.stat_value((sup,), s, 1) is not None):
+        if sup and (effect in gr.RULES and gr.RULES[effect].other or any(trd.RULES[s].other for s in trd.RULES if trd.stat_value((sup,), s, 1) is not None)):
             tags = {n: set(scorer.replay.skill_tags(n)) for n in OTHERS}
             for n in OTHERS:
                 if matches(sup["allowed"], tags[n]) and not (sup["excluded"] and matches(sup["excluded"], tags[n])):
@@ -178,6 +182,11 @@ def sensitivity(scorer, snapshot, claims, found):
         for stat in claim["stats"]:
             tried(f"{effect} {stat}", found[effect], lambda change, busy, e=effect, x=entry, s=stat: dps(
                 {**snapshot, "effects": {**snapshot["effects"], e: {**x, "parts": _with(x["parts"], s, change)}}}, found[e], busy=busy))
+    for owner, stats in claims["owners"].items():
+        for stat in stats:
+            effect = next(e for e in found if ge.OWNERS.get(e) == owner)
+            tried(f"{owner} {stat}", found[effect], lambda change, busy, o=owner, s=stat, e=effect: dps({**snapshot, "owners": {
+                **snapshot["owners"], o: {**snapshot["owners"][o], "parts": _with(snapshot["owners"][o]["parts"], s, change)}}}, found[e], busy=busy))
     for support, stats in claims["supports"].items():
         effect = next(e for e in found if any(g["kind"] == "support" and g["id"] == support for g in snapshot["effects"][e]["grants"]))
         result, src, spec, sc = found[effect]
@@ -259,7 +268,7 @@ def helpful(scorer, snapshot, found):
     amounts, a longer state, more duration, recovery, attack speed and damage, quality."""
     bad = []
     stats = {"recovery": "base_cooldown_speed_+%", "duration": "skill_effect_duration_+%", "kept Surges": ev.KEEP_SURGE, "faster Ignite": "faster_burn_%"}
-    for effect in sorted(set(ev.PARTS) | {e for e in found if snapshot["effects"][e].get("primary") or any(
+    for effect in sorted(set(ev.PARTS) | {e for e in found if e in gr.RULES or snapshot["effects"][e].get("primary") or any(
             s in trd.stat_keys(snapshot["effects"][e]) for s in (*ev.RULES, *ev.SCALED, *ev.UNSCALED))}):
         _, src, spec, sc = found[effect]
 
@@ -408,7 +417,8 @@ def main(argv=None):
         from pob2opt.catalog import empowering
         if check_empowering.report(scorer, empowering.capture(install, tools), args.empowering_json):
             raise SystemExit("empowering check failed")
-    report(scorer, ee.joined(te.capture(install, tools), ee.capture(install, tools)), json.loads(args.oracle.read_text(encoding="utf-8")), args.json)
+    snapshot = ge.joined(ee.joined(te.capture(install, tools), ee.capture(install, tools)), ge.capture(install, tools))
+    report(scorer, snapshot, json.loads(args.oracle.read_text(encoding="utf-8")), args.json)
 
 
 def report(scorer, snapshot, oracle, path=None):

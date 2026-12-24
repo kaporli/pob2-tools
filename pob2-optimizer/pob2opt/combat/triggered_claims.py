@@ -9,7 +9,7 @@ number in the snapshot and checks that the dps moves.
 """
 from __future__ import annotations
 
-from . import event_rules as ev, triggered as trd
+from . import event_rules as ev, granted_rules as gr, triggered as trd
 
 VERIFIED = frozenset({
     "AnchorDropPlayer", "BlazingGlarePlayer", "ChaosFrogExplosionPlayer", "CloudOfVipersAttackPlayer", "CloudOfVipersSpellPlayer",
@@ -40,9 +40,19 @@ VERIFIED = frozenset({
     "TriggeredBloodMoonCrystalPlayer", "TriggeredFieryDeathPlayer", "TriggeredHaemocrystalsPlayer",
     "TriggeredSplinterExplosionHardyTotems", "UniqueAtziriHeraldPlayer", "UniqueHeraldOfAshPlayer", "UniqueHeraldOfIcePlayer",
     "UniqueHeraldOfThunderPlayer",
+    "TriggeredSoulbreakerPlayer", "TriggeredSupportFrozenSpiteIceFragmentPlayer", "TriggeredSupportSplinteringIceIceFragmentSpellPlayer",
+    "TriggeredSupportSplinteringIceIceFragmentAttackPlayer",
+    # skills another skill releases (`combat.granted_rules`)
+    "ApocalypseFirePlayer", "ApocalypseLightningPlayer", "ArcticArmourPlayer", "ArohonguiBloodMoonFragmentsPlayer",
+    "BlessingOfLunarisBeamSpellPlayer", "BriarpatchPlayer", "ChargedStaffShockwavePlayer", "FlamewalkerPlayer", "HarbingerOfMadnessPlayer",
+    "LivingLightningZapSpell", "LivingLightningZapSpellTwo", "RadiancePlayer", "SerpentBearerNovaPlayer", "ShadowAssaultShadeStabPlayer",
+    "ShardOfWinterFragmentsPlayer", "ShatteringPalmExplosionPlayer", "SlicingWindsShockwavePlayer", "SpiritOfNgamahuSpell", "SpiritsOfSoleraiSpell",
+    "StaggeringPalmProjectilePlayer", "TriggeredArcticTombPlayer", "TriggeredBladePillarPlayer", "TriggeredBladePillarPlayerHighLimit",
+    "TriggeredBurningRunesPlayer", "TriggeredFrostflamePlayer",
 })
 # Scored, but the delivery model has no radius for the stat set that deals the damage: its geometry stats are not claimed.
 NO_GEOMETRY = frozenset({
+    "ArcticArmourPlayer", "LivingLightningZapSpell", "LivingLightningZapSpellTwo", "ShadowAssaultShadeStabPlayer", "TriggeredFrostflamePlayer",
     "AmazonTriggerElementalSurgePlayer", "CloudOfVipersAttackPlayer", "CloudOfVipersSpellPlayer", "CorpsewadeCorpseCloudPlayer",
     "ElementalStormPlayer",
     "EternalScreamsPlayer", "GeminiSurgePlayer", "ReleaseToxinsPlayer", "TriggeredCatalysingDischargePlayer", "ValakosChargePlayer"})
@@ -51,12 +61,13 @@ NO_LAYOUT = frozenset({*ev.ONLY_UNSCALED, "HeraldOfAshPlayer", "UniqueHeraldOfAs
 # Geometry stats the layout does not use for a skill (`check_triggered_skills.undelivered` changes each of them and sees no hit gained or lost).
 _SECOND, _FIRST = "active_skill_base_secondary_area_of_effect_radius", "active_skill_base_area_of_effect_radius"
 NOT_DELIVERED = {
-    **{e: (_SECOND,) for e in ("ByrnabasTornadoColdPlayer", "ByrnabasTornadoLightningPlayer", "TriggeredAcceleratedGrowthOnDrenchPlayer",
+    **{e: (_SECOND,) for e in ("ByrnabasTornadoColdPlayer", "ByrnabasTornadoLightningPlayer", "BlessingOfLunarisBeamSpellPlayer", "TriggeredAcceleratedGrowthOnDrenchPlayer",
                                "TriggeredDeadlyResolvePlayer", "TriggeredExplosiveGrowthPlayer", "TriggeredExplosiveGrowthPlayerTwo", "TriggeredLunarBombardmentPlayer",
                                "TriggeredMoonbeamFromPowerChargePlayer", "TriggeredSevirasWrathBeamPlayer")},
-    **{e: (_FIRST,) for e in ("TriggeredFleshChunksOnKillPlayer", "TriggeredIceFragmentsOnHitPlayer", "TriggeredMoltenShowerPlayer", "TriggeredSupportDismemberPlayer",
+    **{e: (_FIRST,) for e in ("ArohonguiBloodMoonFragmentsPlayer", "ShardOfWinterFragmentsPlayer", "TriggeredSupportFrozenSpiteIceFragmentPlayer",
+                              "TriggeredSupportSplinteringIceIceFragmentSpellPlayer", "TriggeredSupportSplinteringIceIceFragmentAttackPlayer", "TriggeredFleshChunksOnKillPlayer", "TriggeredIceFragmentsOnHitPlayer", "TriggeredMoltenShowerPlayer", "TriggeredSupportDismemberPlayer",
                               "TriggeredSupportGougePlayer", "TriggeredVolcanicEruptionPlayer")},
-    "ElementalExpressionTriggeredPlayer": (_FIRST, "base_number_of_projectiles"), "TrapConduitBeamPlayer": ("number_of_chains",),
+    "StaggeringPalmProjectilePlayer": ("base_number_of_projectiles",), "ElementalExpressionTriggeredPlayer": (_FIRST, "base_number_of_projectiles"), "TrapConduitBeamPlayer": ("number_of_chains",),
     "TriggeredExplosiveRetreatPlayer": (_FIRST, _SECOND), "UniqueDuskVigilTriggeredBlazingClusterPlayer": (_FIRST, "number_of_chains")}
 UNUSED_WHY = "not covered yet: no hit of the declared layout depends on it for this skill"
 CHASE_WHY = "not covered yet: the range in which the tornado looks for an enemy to chase (0x1e55600); its movement is not modelled"
@@ -118,10 +129,23 @@ def _numbers(entry, granting):
     return out
 
 
+def _granted(snapshot, effect):
+    """(the claim of a skill of `granted_rules`, {stat of the skill that releases it: [status, reason]})."""
+    from ..catalog.granted_effects import OWNERS
+    entry, rule, (status, why) = snapshot["effects"][effect], gr.RULES[effect], gr.verdict(effect)
+    keys = set().union(*(_keys(p) for p in entry["parts"]))
+    read = {*rule.read, *(s.format(k) for s in gr.SECONDARY for k in ("physical", "fire"))}
+    claim = {"status": status, "reason": why, "geometry": effect not in NO_GEOMETRY | NO_LAYOUT and not rule.ignites, "hit": not rule.ignites, "stats": sorted(read & keys), "partial": {},
+             "undelivered": {s: UNUSED_WHY for s in NOT_DELIVERED.get(effect, ())}, "flags": [], "granted": True}
+    owner = snapshot["owners"].get(OWNERS.get(effect))
+    held = set().union(*(_keys(p) for p in owner["parts"])) if owner else set()
+    return claim, {s: [status, why] for s in sorted((read & held) - keys)}
+
+
 def modeled(snapshot):
     """{"skills": {effect: {"status", "reason", "geometry", "stats": own stats read as numbers}}, "supports": {support: {stat: [status,
     reason]}}, "mods": {stat of a modifier or passive: [status, reason]}} for the skills in `VERIFIED`."""
-    skills, supports, mods = {}, {}, {}
+    skills, supports, mods, owners = {}, {}, {}, {}
     order = ("modeled", "modeled_declared", "partial", "missing")
 
     def add(table, stat, got):  # a stat several skills read takes the worst of them
@@ -130,6 +154,12 @@ def modeled(snapshot):
             table[stat] = list(got)
 
     for effect in sorted(VERIFIED & set(snapshot["effects"])):
+        if effect in gr.RULES:
+            from ..catalog.granted_effects import OWNERS
+            skills[effect], read = _granted(snapshot, effect)
+            for stat, got in read.items():
+                add(owners.setdefault(OWNERS[effect], {}), stat, got)
+            continue
         entry = snapshot["effects"][effect]
         keys = set().union(*(_keys(p) for p in entry["parts"]))
         verdicts, stats = [], set()
@@ -163,7 +193,7 @@ def modeled(snapshot):
             table = supports.get(g["id"], {}) if g["kind"] == "support" else mods
             for s in set(table) & (set(table) if g["kind"] == "support" else set(g["stats"])):
                 add(table, s, ("partial", f"not read for every skill it triggers: {effect} is refused ({why})"))
-    return {"skills": skills, "supports": supports, "mods": mods}
+    return {"skills": skills, "supports": supports, "mods": mods, "owners": owners}
 
 
 def skill_stat(claim, stat, hit, delivered):

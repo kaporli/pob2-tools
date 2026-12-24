@@ -9,6 +9,7 @@ from . import charges as charges_module, client_build, open_skills as open_modul
 from .catalog_replay import Binding, Replay, _index, _isint
 from .encounter import Action, simulate
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
+from .granted_rules import UNTYPED
 from .periodic import UnsupportedEffect
 from .timing import resolve
 
@@ -153,6 +154,11 @@ _SPECIAL = {"Triggered", "InbuiltTrigger", "Instant", "NoAttackOrCastTime", "Dyn
 
 # #333: a deployed child (the skill a totem or a trap uses) carries these types because its deployer triggers it.
 TRIGGERS = frozenset({"Triggered", "Herald"})  # client types of a skill an event releases (a herald: its explosion)
+
+
+def released(skill, tags):
+    """Whether an event or another skill can release the skill: by its client types, or by `granted_rules.UNTYPED`."""
+    return bool(TRIGGERS & tags) or skill in UNTYPED
 _DEPLOYED = {"Triggered", "InbuiltTrigger", "TriggersOtherSkill", "TotemCastsAlone"}
 
 
@@ -311,7 +317,7 @@ class TimedReplay:
         a = request.action
         if not _isint(request.triggered_us, 1):
             raise ValueError("triggered_us must be a positive whole number of microseconds")
-        if not TRIGGERS & self._profiles[a.skill][1]:
+        if not released(a.skill, self._profiles[a.skill][1]):
             raise ValueError("a trigger period needs a skill of the client type Triggered")
         if request.charges is not None or a.secondary:
             raise ValueError("a triggered skill with a charge method or secondary hits is not modelled")
