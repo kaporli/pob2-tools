@@ -10,9 +10,10 @@ Specs: `docs/specs/triggered-skills.md`, `docs/specs/heralds-and-events.md`, `do
 
 * Parity: trigger rate, damage per trigger and source rate agree on 8 of 9 rows. `crater-sunder` has no trigger on either side: Sunder does not
   leap, which the support needs.
-* 121 of the 196 skills score. The specs give the cause of each refusal.
+* 131 of the 204 skills score. The sweep, the claimed numbers, the layouts and "what should help" use the scorer of the standard mode; the comparison with PoB and the loadouts use a scorer
+  without the rules PoB lacks (the three steps of Ice Strike). The builds have the Spirit of the campaign rewards. The specs give the cause of each refusal.
 * Damage of one explosion: 30 of 31 agree (whole-number rounding of a hit's range aside). Herald of Ash is not compared: PoB gives no damage without an Overkill amount.
-* Granted skills: PoB gives no trigger rate for any of the 19 rows, so only the damage of one hit is compared. Soulbreaker, Serpent Bearer, Briarpatch, Arctic Tomb and the
+* Granted skills: PoB gives no trigger rate for any of the 19 rows, so only the damage of one hit is compared. The ten attacks added after #443 (Wind Dancer, Chargedflame, Ice-Tipped Arrows, ...) have no row. Soulbreaker, Serpent Bearer, Briarpatch, Arctic Tomb and the
   Ignite skills have no PoB damage to compare.
 * What should help never lowers the dps of the new skills (`helpful`): events, amounts, state shares, quality, use speed, damage, recovery, duration, the chance to keep Surges,
   faster Ignites for Herald of Ash. Faster Ignites do lower Fiery Death: the enemy is Ignited for less time when it dies.
@@ -26,7 +27,9 @@ Specs: `docs/specs/triggered-skills.md`, `docs/specs/heralds-and-events.md`, `do
   `trigger_bone_shrapnel_explosion_on_killing_pinned_enemy` and the Energy per dead Minion.
 * Executable, first part: of the 75 stats of `triggered-skills.md` the rules read, 65 have no reference in the code and 10 are read: 8 as on or off switches,
   `base_number_of_runic_aftershocks_allowed` as a limit and the interval of Lundara's Gale as a number. "No reference found" means the static index finds no code that names the stat, not proof that the client never uses it.
-* 147 claimed numbers, every one moves the dps. The 52 flags (a stat that only switches a trigger on or names its event) are not claimed.
+* Several enemies (`layout`): each scored skill is delivered to two enemies next to each other, except 17 whose geometry is not in the data (`NO_GEOMETRY`), which are refused with a layout, and the five without a hit path.
+* Doom Blast and Annihilation: together 1623.0 dps, the sum of 464.9 and 1158.1 alone. No other model scores either of them. The two Doom Blasts cannot be there together: their supports share a family.
+* 154 claimed numbers, every one moves the dps. The 52 flags (a stat that only switches a trigger on or names its event) are not claimed.
 
 ## Repeat
 

@@ -161,7 +161,8 @@ def test_crash_lightning_has_its_pulses_and_a_final_strike_with_the_damage_of_bo
 def test_a_large_meteor_falls_every_so_many_meteors():
     owner = effect({gr.METEOR: 500, gr.LARGE: 4})
     meteor = {**effect(types=RELEASED, parts=[part()]), "added": {"2": {"fire": [{"1": 50}, {"1": 50}]}}}
-    assert rate("WalkingCalamityMeteorPlayer", meteor, owner, states={"walking_calamity": 1}) == F(1, 2)
+    assert rate("WalkingCalamityMeteorPlayer", meteor, owner, states={"walking_calamity": 1}, types=("Bear",)) == F(1, 2)
+    assert "triggered by Bear skills only" in scored("WalkingCalamityMeteorPlayer", meteor, owner).reasons[0]
 
 
 LUNARIS = effect({gr.DURATION: 10000}, types=("Buff", "Cooldown"), cooldown=[20000, 1])
@@ -214,6 +215,171 @@ def test_every_third_strike_sends_each_shade():
     assert rate("ShadowAssaultShadeStabPlayer", effect(), source="ShadowAssaultPlayer", amounts={"shades": 3}) == USES
 
 
+def test_shades_are_held_to_their_limit():
+    def got(n, *stats, items=()):
+        sc = scorer("ShadowAssaultShadeStabPlayer", "ShadowAssaultPlayer", ATTACK)
+        snap = snapshot(ShadowAssaultShadeStabPlayer=effect())
+        sce = ts.TriggeredScenario("rare", 50, assume_granted=True, amounts={"shades": n}, events=up.Scenario(stats=stats))
+        return ts.score_triggered(sc, snap, replace(tcs.build(), skill="ShadowAssaultPlayer", items=tcs.build().items + items), (ts.TriggeredSkill("ShadowAssaultShadeStabPlayer", 1),), tcs.bare(), sce).skills[0]
+    assert got(1000).rate == got(3).rate == USES and "shades: at most 3, 1000 are declared" in got(1000).notes
+    assert got(1000, ("base_number_of_shades_limit_+", 2, "x")).rate == USES * 5 / 3
+    assert got(1000, ("shade_limit_doubled_while_no_helmet", 1, "x")).rate == USES * 2
+
+
+def test_the_limits_count_what_the_client_adds():
+    assert gr.shade_limit({}, (), False) == 3 and gr.shade_limit({"base_limit_+": 1, "base_number_of_shades_limit_+": 2}, (), True) == 6
+    bare = {"shade_limit_doubled_while_no_helmet": 1}
+    assert gr.shade_limit(bare, (), True) == 3 and gr.shade_limit(bare, (), False) == 6 == gr.shade_limit({"skill_has_double_limit": 1}, (), True)
+    assert gr.shade_limit({"base_number_of_shades_limit_+": -9}, (), True) == 0
+    both = {"fire_skill_limit_+": 1, "elemental_skill_limit_+": 1, "cold_skill_limit_+": 50, "temporary_minion_limit_+": 2}
+    assert gr.creature_limit(9, both, ("Fire",)) == 13 and gr.creature_limit(9, both, ()) == 11
+    assert gr.creature_limit(9, {"skill_has_double_limit": 1, "temporary_minion_limit_+": 1}, ()) == 20
+    assert gr.creature_limit(9, {"temporary_minion_limit_+%_final_from_archon_of_undeath": 50}, ()) == 13  # 13.5, toward zero
+    assert gr.creature_limit(0, both, ("Fire",)) == 0 == gr.creature_limit(9, {"you_cannot_have_non_golem_minions": 1}, ())
+    spirits, owner = {**effect(), "cast_ms": 1000}, effect({gr.DURATION: 90000, gr.SOLERAI: 9}, types=("Fire",))
+    fire = {"types": ("Fire", "Spell")}
+    assert rate("SpiritsOfSoleraiSpell", spirits, owner, stats=(("fire_skill_limit_+", 1, "x"), ("temporary_minion_limit_+", 1, "x")), **fire) == 11
+    assert "cannot have these creatures" in scored("SpiritsOfSoleraiSpell", spirits, owner, stats=(("you_cannot_have_non_spectre_minions", 1, "x"),), **fire).reasons[0]
+    bolt = {**effect(), "cast_ms": 2500}
+    assert rate("LivingLightningZapSpell", bolt, effect({gr.BOLTS: 5, gr.ATTACKS: 30}, cooldown=[200, 5]), types=("Lightning",), stats=(("temporary_minion_limit_+", 5, "x"),)) == 4
+
+
+def test_what_a_rule_leaves_out_or_assumes_is_in_the_score():
+    apparition = effect({gr.PER_POWER: 5, "secondary_minimum_base_physical_damage": 100, "secondary_maximum_base_physical_damage": 100}, types=RELEASED)
+    notes = scored("HarbingerOfMadnessPlayer", apparition, types=("Melee",)).skills[0].notes
+    assert [n for n in notes if n.startswith("not covered yet: ")] == ["not covered yet: " + g for g in gr.RULES["HarbingerOfMadnessPlayer"].gaps]
+    ngamahu = scored("SpiritOfNgamahuSpell", {**effect(), "cast_ms": 1000}, effect({gr.DURATION: 12000}), types=("Fire", "Spell")).skills[0].notes
+    assert any("one spirit at a time" in n for n in ngamahu)
+
+
+def test_an_empowered_attack_releases_at_most_once_per_use():
+    for name, kinds in (("TriggeredIntimidateShockwavePlayer", ("Melee",)), ("TemperWeaponCombustionPlayer", ()), ("TriggeredViperStrikeNovaPlayer", ("Melee",))):
+        assert rate(name, effect(), types=kinds) == USES / 2 and rate(name, effect(), types=kinds, states={gr.RULES[name].share[0]: 1}) == USES
+    assert rate("HonourboundBladeShockwavePlayer", effect(), types=("Strike",), states={"honourbound": 0.25}) == USES / 4
+    assert "triggered by Strike skills only" in scored("HonourboundBladeShockwavePlayer", effect()).reasons[0]
+    assert rate("EscapeShotIceFragmentPlayer", effect(), source="EscapeShotPlayer") == USES
+    assert "released by EscapeShotPlayer only" in scored("EscapeShotIceFragmentPlayer", effect()).reasons[0]
+
+
+def test_an_empowered_attack_that_hits_several_times_releases_once(monkeypatch):
+    real = ts._Events.__init__
+
+    def thrice(self, *a):
+        real(self, *a)
+        self.trials *= 3
+    monkeypatch.setattr(ts._Events, "__init__", thrice)
+    full = {"types": ("Melee",), "states": {"intimidate": 1, "staggering_palm": 1}}
+    assert rate("TriggeredIntimidateShockwavePlayer", effect(), **full) == USES and rate("StaggeringPalmProjectilePlayer", effect(), **full) == 3 * USES
+
+
+def test_ice_tipped_arrows_need_a_bow_or_a_spear():
+    sc = scorer("IceTippedArrowsIceFragmentPlayer", tags=ATTACK, types=("Projectile",))
+    held, sc.replay.weapon_class = {"types": ("Projectile",), "sc": sc}, lambda base: "Crossbow"
+    assert "released by attacks with a Bow or Spear only" in scored("IceTippedArrowsIceFragmentPlayer", effect(), **held).reasons[0]
+    sc.replay.weapon_class = lambda base: "Bow"
+    assert rate("IceTippedArrowsIceFragmentPlayer", effect(), **held) == USES / 2
+
+
+def test_gale_force_deals_more_per_stage_it_spends():
+    owner = effect({gr.WIND_STAGE: 1000, gr.WIND_STAGES: 3})
+
+    def got(per, every=0.05):
+        return scored("TriggeredWindDancerPlayer", effect({gr.WIND_DAMAGE: per}), owner, enemy=replace(tcs.bare(), hit=replace(tcs.bare().hit, hit_rate=every))).skills[0]
+    plain, more, often = got(0), got(50), got(50, 20)
+    assert more.damage == pytest.approx(float(plain.damage) * 2.5, rel=0.03) and often.damage == pytest.approx(float(plain.damage) * 1.5, rel=0.03)
+    assert often.rate == pytest.approx(1, abs=0.01)  # a hit without a stage triggers nothing
+
+
+# ---------------------------------------------------------------- the level, the Spirit and the supports
+
+COPIES = {"schema": "", "copies": {"Copy": 40, "boom": 40}, "gems": {n: {"cap": 1, "family": [f], "carries": []} for n, f in (("Copy", "A"), ("Copy2", "A"), ("Own", "B"))}}
+
+
+def leveled(scorer_=None, skill="boom", source_level=1, skills=None, **spec):
+    sup = {n: {**part({"support_frozen_fragments_create_ice_fragment_every_X_life_lost": 1000}), "allowed": [], "excluded": []} for n in ("Copy", "Copy2", "Own")}
+    names = [s.effect for s in skills or ()] or [skill]
+    entries = {n: effect(grants=[{"kind": "support", "id": s, "stats": {}} for s in sup]) for n in names}
+    sc = scorer_ or scorer(names[0], tags=ATTACK)
+    sc.gems = COPIES
+    return ts.score_triggered(sc, snapshot(sup, **entries), replace(tcs.build(), skill_level=source_level), skills or (ts.TriggeredSkill(skill, **spec),), tcs.bare(),
+                              ts.TriggeredScenario("rare", 50, assume_granted=True, events=up.Scenario(events={"crystal_life_lost": 1000})))
+
+
+def test_a_support_and_the_skill_it_grants_have_the_level_of_the_supported_skill():
+    got = leveled(by=("Copy", None))
+    assert got.status == "scored" and got.skills[0].level == 1
+    assert "support level 9, it has that of the skill it is with (1)" in leveled(level=1, by=("Copy", 9)).reasons[0]
+    assert "skill level 9, it has that of the skill it is with (1)" in leveled(level=9, by=("Copy", 1)).reasons[0]
+    assert "support level 2, the gem of the support has at most 1" in leveled(by=("Own", 2)).reasons[0]
+    assert "state the level of the skill the support is in" in leveled(by=("Copy", None), on="fire").reasons[0]
+    assert "state its level" in leveled().reasons[0]
+    old = scorer("boom", tags=ATTACK)
+    snap = snapshot({"Sup": {**part({}), "allowed": [], "excluded": []}}, boom=effect())
+    for spec in (ts.TriggeredSkill("boom"), ts.TriggeredSkill("boom", 1, by=("Sup", None))):  # no gem levels snapshot: nothing to derive them from
+        assert "state its level" in ts.score_triggered(old, snap, tcs.build(), (spec,), tcs.bare(), ts.TriggeredScenario("rare", 50, assume_granted=True)).reasons[0]
+
+
+def test_a_level_the_client_gives_takes_no_further_level_stats():
+    sc, seen = scorer("boom", tags=ATTACK), []
+    real = sc._score
+    sc._score = lambda build, *a, **kw: seen.append((build.skill, build.level_final)) or real(build, *a, **kw)
+    leveled(sc, by=("Copy", None))
+    assert ("boom", True) in seen and ("fire", False) in seen and ("boom", False) not in seen
+
+
+def test_the_level_of_the_source_is_its_final_one_and_ends_at_the_cap(monkeypatch):
+    from pob2opt.evaluation import granted_levels as gl
+    stub = SimpleNamespace(gems=COPIES)
+    monkeypatch.setattr(gl, "final_level", lambda s, b: 23 if b.skill_level == 20 else b.skill_level)
+    source = replace(tcs.build(), skill_level=20)
+
+    def got(level, by, src=source, same=False, effect="boom", **kw):
+        spec, final = gl.settle(stub, src, ts.TriggeredSkill(effect, level, by=by, **kw), same)
+        return spec.level, spec.by and spec.by[1], final
+    assert got(None, ("Copy", None)) == got(20, ("Copy", 20)) == got(23, ("Copy", 23)) == (23, 23, True)
+    assert got(None, ("Copy", None), replace(source, skill_level=55)) == (40, 40, True)
+    assert got(None, ("Own", None)) == (23, 1, True) and got(None, ("Own", None), effect="other") == (1, 1, True)
+    assert got(None, None, same=True, effect="other") == (23, None, True) and got(7, None, effect="other") == (7, None, False)
+    assert got(12, ("Copy", None), on="elsewhere") == (12, 12, True)
+    with pytest.raises(ValueError, match="not possible in the game"):
+        got(12, ("Copy", 1), on="elsewhere")
+
+
+def test_two_supports_of_one_family_cannot_share_a_skill():
+    def got(**second):
+        return leveled(skills=(ts.TriggeredSkill("boom", by=("Copy", None)), ts.TriggeredSkill("bang", **second)), scorer_=None)
+    both = got(by=("Copy2", None))
+    assert both.status == "refused" and len(both.reasons) == 2 and all("both of the support family A" in r for r in both.reasons)
+    assert got(by=("Copy2", 1), level=1, on="elsewhere").skills[0].effect == "boom" and not any("family" in r for r in got(by=("Own", None)).reasons)
+
+
+def test_a_listed_skill_that_reserves_needs_the_spirit():
+    from pob2opt.evaluation import granted_levels as gl
+    seen = []
+
+    def score(build, enemy):
+        seen.append(build.reservations)
+        over = sum(30 for _ in build.reservations) > 50
+        return SimpleNamespace(status="refused" if over else "scored", reasons=("combo, stat set 1: spirit: too much",) if over else ())
+    stub = SimpleNamespace(spirit={"effects": {"A": {}, "HolderB": {}}}, auras=None, _score=score, replay=SimpleNamespace(skill_tags=lambda n: {"HasReservation"} if n == "C" else set()))
+    a, b, c = (ts.TriggeredSkill(n, 5, supports=(("S", 1),)) for n in ("A", "B", "C"))
+    assert gl.reserved(stub, tcs.build(), (a,), {"B": "HolderB"}, None) == ({}, {}) and seen[-1][0].supports == (("S", 1),) and seen[-1][0].level == 5
+    refused, notes = gl.reserved(stub, tcs.build(), (a, b, c), {"B": "HolderB"}, None)
+    assert refused == {"A": "spirit: too much", "B": "spirit: too much"} and "what C reserves is not in the client data" in notes["C"]
+    there = replace(tcs.build(), reservations=(seen[-1][0],))
+    assert gl.reserved(stub, there, (a,), {}, None) == ({}, {})  # the build holds it already
+    assert gl.reserved(SimpleNamespace(), tcs.build(), (a,), {}, None) == ({}, {})
+
+
+def test_a_reservation_that_is_not_read_is_named_and_one_over_the_pool_refused(monkeypatch):
+    from pob2opt.evaluation import granted_levels as gl
+    monkeypatch.setattr(gl, "reserved", lambda *a: ({}, {"ArcticArmourPlayer": "not checked"}))
+    armour = effect({gr.ARMOUR_STAGE: 725, gr.ARMOUR_STAGES: 5}, cooldown=[250, 1])
+    assert "not checked" in scored("ArcticArmourPlayer", armour).skills[0].notes
+    monkeypatch.setattr(gl, "reserved", lambda *a: ({"ArcticArmourPlayer": "spirit: too much"}, {}))
+    assert scored("ArcticArmourPlayer", armour).reasons == ("ArcticArmourPlayer: spirit: too much",)
+
+
 def test_the_ice_shatters_no_more_often_than_it_is_put_on_or_the_damage_allows():
     def got(threshold, coats=50):
         return rate("ShatteringPalmExplosionPlayer", effect(), effect({gr.THRESHOLD: threshold}), events={"ice_coating": coats})
@@ -254,7 +420,7 @@ def test_a_stored_amount_is_held_to_what_the_skill_stores():
     def got(venom):
         return scored("SerpentBearerNovaPlayer", effect(types=RELEASED), owner, events={"sprint_end": 1}, amounts={"venom": venom})
     assert got(350).triggered_dps < got(700).triggered_dps == got(9000).triggered_dps
-    assert "it stores at most 700 of the declared venom" in got(9000).skills[0].notes and "no damage to deal" in got(0).reasons[0]
+    assert "venom: at most 700, 9000 are declared" in got(9000).skills[0].notes and "no damage to deal" in got(0).reasons[0]
     assert "'venom' is not known" in scored("SerpentBearerNovaPlayer", effect(types=RELEASED), owner, events={"sprint_end": 1}).reasons[0]
 
 
@@ -381,8 +547,10 @@ def test_fragments_of_a_frozen_corpse_and_broken_energy_shield_deal_their_percen
 # ---------------------------------------------------------------- the coverage map
 
 def test_a_number_is_as_settled_as_what_it_rests_on():
-    assert gr.verdict("TriggeredFrostflamePlayer") == ("modeled", "") and {gr.verdict(n)[0] for n in ("SpiritsOfSoleraiSpell", "ApocalypseFirePlayer", "WalkingCalamityMeteorPlayer")} == {"partial"}
-    for name in ("ChargedStaffShockwavePlayer", "SerpentBearerNovaPlayer", "ShardOfWinterFragmentsPlayer", "ShadowAssaultShadeStabPlayer"):
+    assert gr.verdict("TriggeredFrostflamePlayer") == ("modeled", "") and all(gr.verdict(n)[0] == "partial" for n, rule in gr.RULES.items() if rule.gaps)
+    assert "apparitions of enemies you kill" in gr.verdict("HarbingerOfMadnessPlayer")[1] and "charged blades" in gr.verdict("TriggeredBladePillarPlayer")[1]
+    assert {gr.verdict(n)[0] for n in ("SpiritsOfSoleraiSpell", "ApocalypseFirePlayer", "WalkingCalamityMeteorPlayer")} == {"partial"}
+    for name in ("HonourboundBladeShockwavePlayer", "ArcticArmourPlayer", "ShardOfWinterFragmentsPlayer", "ShadowAssaultShadeStabPlayer"):
         assert gr.verdict(name)[0] == "modeled_declared"
     snap = {**snapshot(ApocalypseLightningPlayer=effect({gr.PULSES: 3, "other": 1})), "owners": {"ApocalypsePlayer": APOCALYPSE}}
     got = claims.modeled(snap)

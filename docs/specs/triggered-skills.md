@@ -148,7 +148,10 @@ Numbers around the trigger:
 5. Extra beams, projectiles or fragments of one trigger count as one hit on the target. Only the first hit of a Blade Pillar is scored, and one pillar per slam on the target.
 6. What the trigger costs (Runic Ward, charges, Life, Mana, Crushing Pressure) is taken as payable and is not deducted. The Life or Mana left at a trigger is
    `pool_share`, full by default.
-7. A skill a support grants runs at the gem level of the skill it supports. A skill without a weapon requirement row works with any worn
+7. Level, in the standard mode (`evaluation/granted_levels.py`). A granted effect whose row has a level cap runs at the smaller of the cap (40) and the final level of the gem it is socketed with (0x290ab70):
+   73 of the triggered skills, and one support that grants any, Splintering Ice. Every other support has its own level, 1, and so has a skill it grants without a cap. The caller can leave
+   the level out (`TriggeredSkill(effect, by=(support, None))`); a level the game cannot have is refused. For a support in another skill (`on`) the level is that skill's, stated.
+   Two listed skills of one supported skill whose supports share a family are refused (0x213dc10). A skill without a weapon requirement row works with any worn
    weapon; in the standard mode an attack weapon or an empty main hand, by [weapon-needs.md](weapon-needs.md). Flat Attack damage of the build is added to weapon ranges the skill brings itself.
 8. "Next N attacks" after a charge gain: N later uses per gain, never more than the use rate.
 9. A damaging ailment of several triggered skills, or of several stat sets of one, counts once: the strongest of its type (keyword text on debuffs). A
@@ -171,8 +174,8 @@ Numbers around the trigger:
 ## Refused
 
 `score_triggered` refuses these with the reason in `combat.triggered.REFUSED`. By cause: no hit of its own (37); damage over time only, for `score_dot` (2); it leaves
-ground, a remnant or a debuff (3); support or skill marked unused by the client (9); no base damage in the stat sets of the skill or its support (4); a share of the Life of a minion or a slain
-target (2); a use at full Mana, whose share is not modeled (2); base damage by the element of a Ground Surface (1); the Spell version of Fan the Flames, which no Spell can use (2); a rate set by the Wolf attack of the same
+ground, a remnant or a debuff (3); support or skill marked unused by the client (9), or the one item that grants it (2); no base damage in the stat sets of the skill or its support (3); a share of the Life of a slain
+target (1); a use at full Mana, whose share is not modeled (2); base damage by the element of a Ground Surface (1); the Spell version of Fan the Flames, which no Spell can use (2); a rate set by the Wolf attack of the same
 gem (1); Shocking Rift (2); no trigger (1); Thorns; shades; Lundara's Gale (gain from Ground Surfaces); Runeforged Blades (cannot hit its
 source target). `TriggeredCaltropsPlayer` has a rule but no live score yet: the check has no Spear base whose implicit it can read, so it is not claimed.
 

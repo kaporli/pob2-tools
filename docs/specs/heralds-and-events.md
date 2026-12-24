@@ -36,6 +36,12 @@ The heralds' stats have no reader in the executable by name: the texts and ids a
 
 A missing input leaves that skill out: `TriggeredScore.reasons` names it, and the source and the other skills keep their score.
 
+## Spirit
+
+In the standard mode a listed skill that reserves Spirit is held to the Spirit model (`spirit-reservation.md`): the Heralds, Arctic Armour, Briarpatch, Spirits of Solerai and Wind
+Dancer. The reservations of all listed ones are added to those of the build. Over the pool, each of them is refused with the reason of that model; the other listed skills keep their number.
+Harbinger of Madness, Flamewalker, Radiance, Frostflame, Chargedflame and the Heralds of items have a reservation type and no amount in the data read here: a note of the result says it is not checked.
+
 ## Model choices
 
 1. The scored target stands near the enemy that dies, so the explosion hits it. Which kills are Frozen, Shocked, Ignited or Poisoned is the uptime on the scored target.

@@ -26,9 +26,28 @@ class Granted:
             raise ValueError(f"{spec.effect}: no gem level {spec.level}")
         if rule.source and source not in rule.source:
             raise ValueError(f"{spec.effect}: released by {' or '.join(rule.source)} only, the source is {source}")
+        if rule.weapons and self._main_hand() not in rule.weapons:
+            raise ValueError(f"{spec.effect}: released by attacks with a {' or '.join(rule.weapons)} only")
         if source in rule.bars:
             raise ValueError(f"{spec.effect}: not released by {source} itself")
         self.plan = self._plan(mods)
+
+    def _main_hand(self):
+        base = next((i["base_id"] for i in self.events.source.items if i.get("slot") == "Weapon 1"), None)
+        return self.scorer.replay.weapon_class(base) if base else None
+
+    def _total(self):
+        """{stat: sum over the build} for the limits."""
+        out = {}
+        for _, stat, value in self.stats:
+            out[stat] = out.get(stat, 0) + value
+        return out
+
+    def _creatures(self, stat):
+        most = gr.creature_limit(self._value(stat), self._total(), self.owner["types"])
+        if not most:
+            raise ValueError(f"{self.spec.effect}: the build cannot have these creatures")
+        return most
 
     def _value(self, stat, entry=None):
         """A stat of the skill or of the one that releases it, with the quality of its gem."""
@@ -53,7 +72,7 @@ class Granted:
             return Fraction(default)
         value = event_score.amount(self.scenario, name, self.spec.effect)
         if most is not None and value > most:
-            self.notes.append(f"it stores at most {most} of the declared {name}")
+            self.notes.append(f"{name}: at most {most}, {float(value):g} are declared")
             return Fraction(most)
         return value
 
@@ -133,7 +152,7 @@ class Granted:
             out = trd.Stream(min(coats, broken), "coatings of the target, at most as many as the source's dps can shatter")
         elif event == "spirits":
             new = ev_.uses if spec.effect == "SpiritsOfSoleraiSpell" else landed * share
-            limit = self._value(gr.SOLERAI) if spec.effect == "SpiritsOfSoleraiSpell" else 1
+            limit = self._creatures(gr.SOLERAI) if spec.effect == "SpiritsOfSoleraiSpell" else 1
             number = gr.held_at_once(new, Fraction(self._lasts(), 1000), limit)
             out = trd.Stream(number * 1000 / self.entry["cast_ms"], f"{float(number):.4g} spirits at once{why}, one cast every {self.entry['cast_ms'] / 1000:g} s")
             share, why = Fraction(1), ""
@@ -141,20 +160,24 @@ class Granted:
             ms, uses = self.owner["cooldown"][str(spec.level)]
             mods = timing_mods.read(self.stats, frozenset(self.owner["types"]), False, ev_.probe["flags"])
             made = trd.held(trd.Stream(landed, ""), trd._tick(ms, max(100 + mods["recovery_increase"], 1)), uses + mods["uses_added"])
-            out = trd.Stream(gr.bolts(made, self._value(gr.BOLTS), self._value(gr.ATTACKS), Fraction(self.entry["cast_ms"], 1000)), f"{float(made):.4g} new Living Lightnings per second")
+            out = trd.Stream(gr.bolts(made, self._creatures(gr.BOLTS), self._value(gr.ATTACKS), Fraction(self.entry["cast_ms"], 1000)), f"{float(made):.4g} new Living Lightnings per second")
             self.plan = replace(self.plan, cooldown_us=0, uses=1)  # its cooldown is that of one creature
         elif event == "spell_use" and "Spell" in ev_.types:
             out = trd.Stream(ev_.uses, "use rate of the source", ev_.uses, Fraction(1))
         else:
             out, by = ev_.stream(self.plan)
             declared = declared or by
-            if self.rule.source and event != "use":  # each release needs a use of the source
+            if (self.rule.source or self.rule.once) and event != "use":  # each release needs a use of the source
                 out = trd.Stream(min(out.events, ev_.uses), out.basis + ", at most the use rate of the source")
         if spec.effect == "TriggeredArcticTombPlayer":
             rate, self.stages = gr.tomb(out.events, Fraction(self._value(gr.TOMB_STAGE), 1000), self._value(gr.TOMB_STAGES))
             out = trd.Stream(rate, f"{out.basis}; those that find a stage, {float(self.stages):.4g} stages each")
+        if spec.effect == "TriggeredWindDancerPlayer":
+            rate, self.stages = gr.tomb(out.events, Fraction(self._value(gr.WIND_STAGE), 1000), self._value(gr.WIND_STAGES))
+            out = trd.Stream(rate, f"{out.basis}; those that find a stage, {float(self.stages):.4g} stages each")
         if self.rule.amount == "shades":
-            many = self._amount("shades")
+            helmet = any(i.get("slot") == "Helmet" for i in ev_.source.items)
+            many = self._amount("shades", gr.shade_limit(self._total(), ev_.types, helmet))
             out, declared = trd.Stream(out.events * many, f"{out.basis} x {float(many):g} Shades"), True
         if self.plan.cooldown_us:  # choice 4
             out = trd.Stream(out.events, out.basis)
@@ -197,7 +220,7 @@ class Granted:
             low, high = (trd.stat_value((self.entry["parts"][part - 1],), s.format(kind), self.spec.level) for s in gr.SECONDARY)
             if high:
                 return ((kind, low, high),)
-        return ()
+        return trd.own_damage(self.entry, self.spec.level, part)
 
     def _whole(self, kind, value):
         value = int(value)
@@ -209,6 +232,8 @@ class Granted:
         """The final damage multipliers only these skills have ((percent, None), ...)."""
         if self.spec.effect == "HarbingerOfMadnessPlayer":
             return ((self._value(gr.PER_POWER) * gr.POWER[self.scenario.rarity], None),)
+        if self.spec.effect == "TriggeredWindDancerPlayer":
+            return ((self._value(gr.WIND_DAMAGE) * self.stages, None),)
         return ()
 
     def ignite(self, built, enemy, rate):

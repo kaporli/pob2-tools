@@ -11,7 +11,7 @@ import re
 from dataclasses import replace
 
 import refused_skills as census
-from pob2opt.combat import damage_replay, delivery, dot_rules, geometry, timed_replay, triggered, triggered_claims
+from pob2opt.combat import damage_replay, delivery, dot_rules, geometry, granted_rules, timed_replay, triggered, triggered_claims
 from pob2opt.combat.charges import ChargeMethod
 from pob2opt.evaluation import refusals
 
@@ -76,6 +76,8 @@ def named(scorer, skill, part, text):
     """The refusal in words that hold for every build of the bench. Stops when a weapon is missing that the engine reads: then the bench has none that fits."""
     if "item requirements" in text or "it needs two weapons" in text:
         raise SystemExit(f"{skill}, stat set {part}: no build of the bench has what it needs: {text}")
+    if skill in granted_rules.MISSING or skill in granted_rules.RULES:
+        return of_another(scorer, skill, int(part))
     if skill in triggered_claims.VERIFIED or skill in triggered.REFUSED or BY_HAND in text:
         if not re.search(r"stat set (\d|part)", text):  # what is said of a stat set holds for the trigger too
             return released(scorer, skill)
@@ -86,6 +88,15 @@ def named(scorer, skill, part, text):
     if need in damage_replay._SIMPLE or opened.weapon(skill, need) or opened.by_hand(skill, row, scorer.replay.skill_tags(skill)):
         raise SystemExit(f"{skill}, stat set {part}: no build of the bench has the weapon it needs: {need}")
     return text.replace(NO_WEAPON, f"the weapon requirement of the skill ({need}) is not read")
+
+
+def of_another(scorer, skill, part):
+    """The reason for a skill another one releases, from `combat.granted_rules`."""
+    rule = granted_rules.RULES.get(skill)
+    if rule is None:
+        why = granted_rules.MISSING[skill].removeprefix("not covered yet: ")
+        return f"it is triggered, not used: {why}" if timed_replay.TRIGGERS & scorer.replay.skill_tags(skill) else why
+    return released(scorer, skill) if part in dict(rule.parts) else "it is triggered, not used: score_triggered leaves out " + " and ".join(rule.gaps or (f"stat set {part}",))
 
 
 def released(scorer, skill):

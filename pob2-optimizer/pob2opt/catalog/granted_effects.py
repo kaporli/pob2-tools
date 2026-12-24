@@ -23,17 +23,21 @@ TABLES = tuple((t, (*c, "IgnoredStats") if t == "GrantedEffectStatSets" else c) 
 _SPELL = re.compile(r"^spell_(minimum|maximum)_base_(\w+)_damage$")
 # Companions of an active gem and skills that are not of the client type Triggered.
 NAMES = ("ApocalypseFirePlayer", "ApocalypseLightningPlayer", "ArcticArmourPlayer", "ArohonguiBloodMoonFragmentsPlayer",
-         "BlessingOfLunarisBeamSpellPlayer", "BriarpatchPlayer", "ChargedStaffShockwavePlayer", "FlamewalkerPlayer", "HarbingerOfMadnessPlayer",
-         "LivingLightningZapSpell", "LivingLightningZapSpellTwo", "RadiancePlayer", "SerpentBearerNovaPlayer", "ShadowAssaultShadeStabPlayer",
-         "ShardOfWinterFragmentsPlayer", "ShatteringPalmExplosionPlayer", "SlicingWindsShockwavePlayer", "SpiritOfNgamahuSpell", "SpiritsOfSoleraiSpell",
-         "StaggeringPalmProjectilePlayer", "TriggeredArcticTombPlayer", "TriggeredBladePillarPlayer", "TriggeredBladePillarPlayerHighLimit",
-         "TriggeredFrostflamePlayer", "TriggeredSoulbreakerPlayer", "WalkingCalamityMeteorPlayer", "WolfLunarBlessingBeamAttackPlayer")
+         "BlessingOfLunarisBeamSpellPlayer", "BriarpatchPlayer", "ChargedStaffShockwavePlayer",
+         "EscapeShotIceFragmentPlayer", "FlamewalkerPlayer", "HarbingerOfMadnessPlayer",
+         "HonourboundBladeShockwavePlayer", "IceTippedArrowsIceFragmentPlayer", "LivingLightningZapSpell", "LivingLightningZapSpellTwo",
+         "RadiancePlayer", "SerpentBearerNovaPlayer", "ShadowAssaultShadeStabPlayer", "ShardOfWinterFragmentsPlayer",
+         "ShatteringPalmExplosionPlayer", "SlicingWindsShockwavePlayer", "SpiritOfNgamahuSpell", "SpiritsOfSoleraiSpell",
+         "StaggeringPalmProjectilePlayer", "TemperWeaponCombustionPlayer", "TriggeredArcticTombPlayer", "TriggeredBladePillarPlayer",
+         "TriggeredBladePillarPlayerHighLimit", "TriggeredChargedflamePlayer", "TriggeredFrostflamePlayer", "TriggeredIntimidateShockwavePlayer",
+         "TriggeredSoulbreakerPlayer", "TriggeredViperStrikeNovaPlayer", "TriggeredWindDancerPlayer", "WalkingCalamityMeteorPlayer",
+         "WolfLunarBlessingBeamAttackPlayer")
 # The skill whose stats say how often or how long, by the skill it releases.
 OWNERS = {"ApocalypseFirePlayer": "ApocalypsePlayer", "ApocalypseLightningPlayer": "ApocalypsePlayer", "BlessingOfLunarisBeamSpellPlayer": "BlessingOfLunarisPlayer",
           "LivingLightningZapSpell": "TriggeredLivingLightningSpellPlayer", "LivingLightningZapSpellTwo": "TriggeredLivingLightningSpellPlayerTwo",
           "SerpentBearerNovaPlayer": "SerpentBearerPlayer", "ShatteringPalmExplosionPlayer": "ShatteringPalmPlayer",
           "SpiritOfNgamahuSpell": "SummonSpiritOfNgamahuPlayer", "SpiritsOfSoleraiSpell": "SpiritsOfSoleraiPlayer", "TriggeredArcticTombPlayer": "ArcticTombPlayer",
-          "WalkingCalamityMeteorPlayer": "WalkingCalamityPlayer", "WolfLunarBlessingBeamAttackPlayer": "WolfLunarBlessingPlayer"}
+          "TriggeredWindDancerPlayer": "WindDancerPlayer", "WalkingCalamityMeteorPlayer": "WalkingCalamityPlayer", "WolfLunarBlessingBeamAttackPlayer": "WolfLunarBlessingPlayer"}
 DOTS = {"TriggeredCreepingChillPlayer": "base_cold_damage_to_deal_per_minute", "TriggeredWastingHexPlayer": "base_chaos_damage_to_deal_per_minute"}
 
 

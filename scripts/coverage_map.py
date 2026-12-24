@@ -1158,7 +1158,7 @@ def analyse(data, lex_version=2):
                 st, rd, why = edone["skills"][s["id"]][stat][0], empower_claims.READER, edone["skills"][s["id"]][stat][1]
                 ufam = fam
             elif stat in tdone.get("owners", {}).get(s["id"], {}) and stat not in claims_skill:  # the skill that releases a scored one
-                (st, why), rd, ufam = tdone["owners"][s["id"]][stat], triggered_claims.READER, fam
+                (st, why), rd, ufam = tdone["owners"][s["id"]][stat], triggered_claims.READER, fam or family_of(stat, words.get(stat, ""))[0]  # a gem that hits has no family
             elif s["id"] in dep["deployers"] and stat in dep["stats"]:
                 st, rd, why = dep["stats"][stat]
                 ufam = fam

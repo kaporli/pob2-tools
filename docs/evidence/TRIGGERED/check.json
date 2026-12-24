@@ -1,19 +1,19 @@
 {
  "claimed_numbers": {
   "AmazonTriggerElementalSurgePlayer (modifier) gain_X_instilling_cold_when_charge_is_consumed": {
-   "double": 1.3333,
-   "half": 0.6667,
-   "twentyfold": 4.0016
+   "double": 1.3327,
+   "half": 0.6673,
+   "twentyfold": 3.9952
   },
   "AmazonTriggerElementalSurgePlayer (modifier) gain_X_instilling_fire_when_charge_is_consumed": {
-   "double": 1.3333,
-   "half": 0.6667,
-   "twentyfold": 4.0016
+   "double": 1.3327,
+   "half": 0.6673,
+   "twentyfold": 3.9952
   },
   "AmazonTriggerElementalSurgePlayer (modifier) gain_X_instilling_lightning_when_charge_is_consumed": {
-   "double": 1.3333,
-   "half": 0.6667,
-   "twentyfold": 4.0016
+   "double": 1.3346,
+   "half": 0.6654,
+   "twentyfold": 4.0143
   },
   "AmazonTriggerElementalSurgePlayer chance_to_be_triggered_by_amazon_infusion_%": {
    "half": 0.5,
@@ -139,15 +139,15 @@
    "one": 0.01
   },
   "ExplodingPoisonToadPlayer main_hand_weapon_maximum_physical_damage": {
-   "double": 1.5182,
+   "double": 1.5181,
    "half": "not triggered",
    "one": "not triggered",
-   "twentyfold": 10.8462
+   "twentyfold": 10.845
   },
   "ExplodingPoisonToadPlayer main_hand_weapon_minimum_physical_damage": {
    "double": "not triggered",
-   "half": 0.8259,
-   "one": 0.6559,
+   "half": 0.8261,
+   "one": 0.656,
    "twentyfold": "not triggered"
   },
   "ExplodingPoisonToadPlayer trigger_toad_spawn_chance_%": {
@@ -211,8 +211,8 @@
   },
   "HarbingerOfMadnessPlayer harbinger_of_madness_damage_+%_final_per_power_of_source_enemy": {
    "double": 1.5,
-   "half": 0.7,
-   "one": 0.6,
+   "half": 0.7001,
+   "one": 0.6004,
    "twentyfold": 10.5
   },
   "HarbingerOfMadnessPlayer secondary_maximum_base_physical_damage": {
@@ -240,22 +240,22 @@
    "half": 0.9379
   },
   "HeraldOfBloodPlayer main_hand_weapon_maximum_physical_damage": {
-   "double": 1.0781,
+   "double": 1.079,
    "half": "not triggered",
    "one": "not triggered",
-   "twentyfold": 2.4842
+   "twentyfold": 2.4966
   },
   "HeraldOfBloodPlayer main_hand_weapon_minimum_physical_damage": {
    "double": "not triggered",
-   "half": 0.9736,
-   "one": 0.9482,
+   "half": 0.9737,
+   "one": 0.9478,
    "twentyfold": "not triggered"
   },
   "HeraldOfBloodPlayer skill_herald_bleeding_enemies_explode_for_%_blood_loss_as_unscalable_physical_damage": {
-   "double": 1.8369,
-   "half": 0.5536,
-   "one": 0.2189,
-   "twentyfold": 16.9018
+   "double": 1.8357,
+   "half": 0.5543,
+   "one": 0.22,
+   "twentyfold": 16.8785
   },
   "HeraldOfIcePlayer global_always_hit": {
    "half": 0.6088
@@ -314,7 +314,7 @@
   "ShatteringPalmPlayer shattering_palm_debuff_damage_threshold": {
    "double": 0.5,
    "half": 2.0,
-   "one": 121.1125,
+   "one": 115.5923,
    "twentyfold": 0.05
   },
   "SmashToSmithereensPlayer trigger_on_heavy_stun_%": {
@@ -341,7 +341,7 @@
    "twentyfold": 20.0
   },
   "SupportBladeEruptionPlayer support_trigger_buried_blade_on_hit_base_minimum_interval_ms": {
-   "twentyfold": 0.8639
+   "twentyfold": 0.8881
   },
   "SupportDeadlyCurrentPlayer support_%_chance_to_trigger_deadly_current_on_shock_or_electrocute": {
    "half": 0.5,
@@ -391,32 +391,32 @@
    "one": 0.01
   },
   "SupportImpalingBladePlayer support_%_chance_to_trigger_forward_sword_on_attack_hit": {
-   "half": 0.8696,
-   "one": 0.0631
+   "half": 0.844,
+   "one": 0.0518
   },
   "SupportImpalingBladePlayerThree support_%_chance_to_trigger_forward_sword_on_attack_hit": {
-   "half": 0.8696,
-   "one": 0.0631
+   "half": 0.844,
+   "one": 0.0518
   },
   "SupportImpalingBladePlayerTwo support_%_chance_to_trigger_forward_sword_on_attack_hit": {
-   "half": 0.8696,
-   "one": 0.0631
+   "half": 0.844,
+   "one": 0.0518
   },
   "SupportLunarBombardmentPlayer support_on_frenzy_charge_gain_next_X_attacks_trigger_empowered_moonbeam_on_use": {
-   "double": 1.1942,
+   "double": 0.9378,
    "half": "not triggered",
-   "twentyfold": 1.1942
+   "twentyfold": 0.9378
   },
   "SupportSevirasWrathPlayer support_on_endurance_charge_gain_next_X_attacks_trigger_seviras_wrath_beam_on_use": {
-   "double": 1.1942,
+   "double": 0.9378,
    "half": "not triggered",
-   "twentyfold": 1.1942
+   "twentyfold": 0.9378
   },
   "SupportSplinteringIcePlayer support_frozen_fragments_create_ice_fragment_every_X_life_lost": {
-   "double": 0.6041,
-   "half": 1.0516,
-   "one": 1.0517,
-   "twentyfold": 0.0607
+   "double": 0.5,
+   "half": 2.0,
+   "one": 285.8874,
+   "twentyfold": 0.05
   },
   "SupportStaticShocksPlayer grounding_shocks_chance_%_to_create_orb_on_shocking_enemy": {
    "half": 0.5,
@@ -439,22 +439,22 @@
    "twentyfold": "not triggered"
   },
   "TriggeredArmourImplosionPlayer active_skill_damage_+%_final_vs_unique_enemies": {
-   "double": 1.3333,
-   "half": 0.8333,
-   "one": 0.6733,
-   "twentyfold": 7.3333
+   "double": 1.3348,
+   "half": 0.8348,
+   "one": 0.6742,
+   "twentyfold": 7.3394
   },
   "TriggeredBattershoutExplosionPlayer active_skill_damage_+%_final_vs_unique_enemies": {
-   "double": 1.3333,
-   "half": 0.8333,
-   "one": 0.6733,
-   "twentyfold": 7.3333
+   "double": 1.3331,
+   "half": 0.8334,
+   "one": 0.6731,
+   "twentyfold": 7.3322
   },
   "TriggeredBattershoutExplosionPlayer support_battershout_physical_damage_equal_to_%_of_broken_armour": {
-   "double": 1.7487,
-   "half": 0.6256,
-   "one": 0.27,
-   "twentyfold": 15.2255
+   "double": 1.7486,
+   "half": 0.6257,
+   "one": 0.2701,
+   "twentyfold": 15.2233
   },
   "TriggeredBloodMoonCrystalPlayer triggered_blood_moon_crystals_physical_damage_equal_to_x_permilliage_of_remaining_bleed_damage": {
    "double": 2.0,
@@ -466,24 +466,24 @@
    "half": 0.5924
   },
   "TriggeredBloodNovaFromLifeFlaskPlayer support_blood_nova_%_of_current_life_consumed": {
-   "double": 1.898,
-   "half": 0.5312,
-   "one": 0.1355,
-   "twentyfold": 18.0624
+   "double": 1.8981,
+   "half": 0.5314,
+   "one": 0.1357,
+   "twentyfold": 18.0652
   },
   "TriggeredBloodNovaPlayer global_always_hit": {
    "half": 0.6127
   },
   "TriggeredBloodNovaPlayer support_blood_nova_%_of_current_life_consumed": {
-   "double": 1.898,
-   "half": 0.5312,
-   "one": 0.1355,
-   "twentyfold": 18.0624
+   "double": 1.8978,
+   "half": 0.5314,
+   "one": 0.1353,
+   "twentyfold": 18.0605
   },
   "TriggeredBoneShrapnelOnPinPlayer active_skill_damage_+%_final_vs_unique_enemies": {
    "double": 1.5,
-   "half": 0.75,
-   "one": 0.505,
+   "half": 0.7503,
+   "one": 0.5053,
    "twentyfold": 10.5
   },
   "TriggeredBurningRunesPlayer support_burning_runes_base_fire_damage_equal_to_%_maximum_mana": {
@@ -493,45 +493,45 @@
    "twentyfold": 20.0
   },
   "TriggeredDeadlyResolvePlayer dangerous_resolve_attack_damage_+1%_final_per_X_armour": {
-   "double": 0.9806,
-   "half": 1.0291,
-   "one": 4.1748,
-   "twentyfold": 0.9709
+   "double": 0.9807,
+   "half": 1.0292,
+   "one": 4.1762,
+   "twentyfold": 0.9708
   },
   "TriggeredDeadlyResolvePlayer main_hand_weapon_maximum_physical_damage": {
-   "double": 1.5278,
+   "double": 1.5282,
    "half": "not triggered",
    "one": "not triggered",
-   "twentyfold": 11.0287
+   "twentyfold": 11.0327
   },
   "TriggeredDeadlyResolvePlayer main_hand_weapon_minimum_physical_damage": {
    "double": "not triggered",
-   "half": 0.8241,
-   "one": 0.6499,
+   "half": 0.8242,
+   "one": 0.65,
    "twentyfold": "not triggered"
   },
   "TriggeredFanTheFlamesPlayer main_hand_weapon_maximum_fire_damage": {
-   "double": 1.5278,
+   "double": 1.5295,
    "half": "not triggered",
    "one": "not triggered",
-   "twentyfold": 11.0287
+   "twentyfold": 11.0404
   },
   "TriggeredFanTheFlamesPlayer main_hand_weapon_minimum_fire_damage": {
    "double": "not triggered",
-   "half": 0.8241,
-   "one": 0.6499,
+   "half": 0.8242,
+   "one": 0.6496,
    "twentyfold": "not triggered"
   },
   "TriggeredFanTheFlamesPlayerTwo main_hand_weapon_maximum_fire_damage": {
-   "double": 1.5278,
+   "double": 1.5295,
    "half": "not triggered",
    "one": "not triggered",
-   "twentyfold": 11.0287
+   "twentyfold": 11.0404
   },
   "TriggeredFanTheFlamesPlayerTwo main_hand_weapon_minimum_fire_damage": {
    "double": "not triggered",
-   "half": 0.8241,
-   "one": 0.6499,
+   "half": 0.8242,
+   "one": 0.6496,
    "twentyfold": "not triggered"
   },
   "TriggeredFieryDeathPlayer corpse_explosion_monster_life_%": {
@@ -585,10 +585,10 @@
    "one": 0.4464
   },
   "TriggeredManaFlareAttackPlayer support_mana_flare_%_of_current_mana_consumed": {
-   "double": 1.7546,
-   "half": 0.6044,
-   "one": 0.2747,
-   "twentyfold": 15.337
+   "double": 1.7564,
+   "half": 0.6073,
+   "one": 0.2727,
+   "twentyfold": 15.3782
   },
   "TriggeredManaFlarePlayer support_mana_flare_%_of_current_mana_consumed": {
    "double": 2.0,
@@ -612,12 +612,12 @@
    "double": 1.5182,
    "half": "not triggered",
    "one": "not triggered",
-   "twentyfold": 10.8462
+   "twentyfold": 10.8456
   },
   "TriggeredMountainsWakePlayer main_hand_weapon_minimum_physical_damage": {
    "double": "not triggered",
-   "half": 0.8259,
-   "one": 0.6559,
+   "half": 0.826,
+   "one": 0.6558,
    "twentyfold": "not triggered"
   },
   "TriggeredSoulbreakerPlayer support_soulbreaker_%_enemy_energy_shield_dealt_as_chaos_damage": {
@@ -649,16 +649,16 @@
    "twentyfold": "not triggered"
   },
   "TriggeredStaticShocksAttackPlayer main_hand_weapon_maximum_lightning_damage": {
-   "double": 1.6574,
-   "half": 0.6713,
+   "double": 1.656,
+   "half": 0.6697,
    "one": "not triggered",
-   "twentyfold": 13.4907
+   "twentyfold": 13.5
   },
   "TriggeredStaticShocksAttackPlayer main_hand_weapon_minimum_lightning_damage": {
-   "double": 1.0324,
-   "half": 0.9815,
-   "one": 0.9722,
-   "twentyfold": 1.6157
+   "double": 1.0321,
+   "half": 0.9817,
+   "one": 0.9725,
+   "twentyfold": 1.6193
   },
   "TriggeredStaticShocksPlayer base_skill_effect_duration": {
    "double": 2.0,
@@ -683,28 +683,34 @@
    "one": 0.01
   },
   "TriggeredThunderousImpactPlayer main_hand_weapon_maximum_lightning_damage": {
-   "double": 1.5978,
+   "double": 1.598,
    "half": 0.7007,
    "one": "not triggered",
-   "twentyfold": 12.3583
+   "twentyfold": 12.3595
   },
   "TriggeredThunderousImpactPlayer main_hand_weapon_maximum_physical_damage": {
    "double": 1.1889,
    "half": "not triggered",
    "one": "not triggered",
-   "twentyfold": 4.5885
+   "twentyfold": 4.5889
   },
   "TriggeredThunderousImpactPlayer main_hand_weapon_minimum_lightning_damage": {
    "double": 1.0312,
-   "half": 0.984,
-   "one": 0.9696,
+   "half": 0.9841,
+   "one": 0.9697,
    "twentyfold": "not triggered"
   },
   "TriggeredThunderousImpactPlayer main_hand_weapon_minimum_physical_damage": {
    "double": "not triggered",
-   "half": 0.9368,
+   "half": 0.9367,
    "one": 0.8752,
    "twentyfold": "not triggered"
+  },
+  "TriggeredWindDancerPlayer wind_dancer_damage_+%_final_per_stage": {
+   "double": 1.3879,
+   "half": 0.8017,
+   "one": 0.6121,
+   "twentyfold": 8.2931
   },
   "UniqueAtziriHeraldPlayer skill_herald_bleeding_enemies_explode_for_%_blood_loss_as_unscalable_physical_damage": {
    "double": 2.0,
@@ -754,6 +760,42 @@
    "half": 2.0,
    "one": 5.4609,
    "twentyfold": 0.05
+  },
+  "WalkingCalamityPlayer walking_calamity_large_meteor_every": {
+   "double": 0.5,
+   "half": 2.1429,
+   "one": 15.0,
+   "twentyfold": 0.05
+  },
+  "WalkingCalamityPlayer walking_calamity_spawn_meteor_every_ms": {
+   "double": 0.5,
+   "half": 2.0,
+   "one": 150.0,
+   "twentyfold": 0.05
+  },
+  "WindDancerPlayer wind_dancer_maximum_number_of_stages": {
+   "double": 1.0086,
+   "half": 0.9138,
+   "one": 0.9138,
+   "twentyfold": 1.0086
+  },
+  "WindDancerPlayer wind_dancer_stages_gained_every_x_ms": {
+   "double": 0.6054,
+   "half": 1.4647,
+   "one": 2.6322,
+   "twentyfold": 0.0677
+  },
+  "WolfLunarBlessingPlayer base_skill_effect_duration": {
+   "double": 1.2513,
+   "half": 0.8328,
+   "one": 0.6241,
+   "twentyfold": 1.4897
+  },
+  "WolfLunarBlessingPlayer skill_lunar_blessing_extend_buff_by_X_ms_per_rage": {
+   "double": 1.2513,
+   "half": 0.8328,
+   "one": 0.6264,
+   "twentyfold": 1.4897
   }
  },
  "event_parity": [
@@ -1182,7 +1224,7 @@
     ]
    },
    "reasons": [
-    "SupportCraterPlayer cannot support the source (the client's allowed and excluded types)"
+    "TriggeredCraterPlayer: not possible in the game: skill level 1, it has that of the skill it is with (20)"
    ],
    "status": "refused"
   },
@@ -1209,12 +1251,12 @@
    "status": "ok"
   }
  ],
- "snapshot": "90e50f2e8f344ecf85bee9a0ba0d9c19eaf3306b72b2f9179d7bdc6951753f2f",
+ "snapshot": "747d844c51c6d893671cd7ee6d740651154f4d3caf0dba5aa241d295e5b59dcf",
  "sweep": {
   "AmazonTriggerElementalSurgePlayer": {
-   "damage": 58.7629,
+   "damage": 59.8835,
    "declared": true,
-   "dps": 17.6289,
+   "dps": 17.9651,
    "event": "surge",
    "hits": 1.0,
    "part": 1,
@@ -1228,13 +1270,13 @@
    "status": "refused"
   },
   "AnchorDropPlayer": {
-   "damage": 666.2618,
+   "damage": 673.575,
    "declared": false,
-   "dps": 0.0607,
+   "dps": 0.0622,
    "event": "heavy_stun",
    "hits": 1.0,
    "part": 1,
-   "rate": 9.1e-05,
+   "rate": 9.2e-05,
    "source": "SunderPlayer",
    "stat": "trigger_anchor_drop_%",
    "status": "scored"
@@ -1372,9 +1414,9 @@
    "status": "scored"
   },
   "ChaosSpearTriggerChaosSurgePlayer": {
-   "damage": 58.7629,
+   "damage": 59.7734,
    "declared": true,
-   "dps": 5.8763,
+   "dps": 5.9773,
    "event": "surge",
    "hits": 1.0,
    "part": 1,
@@ -1384,26 +1426,26 @@
    "status": "scored"
   },
   "ChargedStaffShockwavePlayer": {
-   "damage": 19.0058,
+   "damage": 19.0862,
    "declared": true,
-   "dps": 18.6331,
+   "dps": 14.0339,
    "event": "use",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.980392,
+   "rate": 0.735294,
    "source": "IceStrikePlayer",
    "stat": "use",
    "status": "scored"
   },
   "CloudOfVipersAttackPlayer": {
-   "damage": 17.566,
+   "damage": 13.8293,
    "declared": true,
-   "dps": 17.566,
+   "dps": 13.8293,
    "event": "gas_cloud",
    "hits": 1.0,
    "part": 1,
    "rate": 1.0,
-   "source": "IceStrikePlayer",
+   "source": "FireballPlayer",
    "stat": "poison_clouds_trigger_cloud_of_vipers",
    "status": "scored"
   },
@@ -1420,13 +1462,13 @@
    "status": "scored"
   },
   "ConcussiveRunesPlayer": {
-   "damage": 152.9103,
+   "damage": 154.0287,
    "declared": false,
-   "dps": 0.0093,
+   "dps": 0.007,
    "event": "heavy_stun",
    "hits": 1.0,
    "part": 1,
-   "rate": 6.1e-05,
+   "rate": 4.6e-05,
    "source": "IceStrikePlayer",
    "stat": "support_trigger_pummel_on_heavy_stun",
    "status": "scored"
@@ -1472,13 +1514,13 @@
    "status": "scored"
   },
   "ElementalExpressionTriggeredPlayer": {
-   "damage": 80.6352,
+   "damage": 81.6708,
    "declared": false,
-   "dps": 6.2753,
+   "dps": 4.7669,
    "event": "melee_crit",
    "hits": 1.0,
    "part": 2,
-   "rate": 0.077824,
+   "rate": 0.058368,
    "source": "IceStrikePlayer",
    "stat": "chance_to_be_trigger_elemental_expression_%",
    "status": "scored"
@@ -1499,6 +1541,18 @@
    "reason": "it leaves a Darkness remnant and deals no hit of its own",
    "status": "refused"
   },
+  "EscapeShotIceFragmentPlayer": {
+   "damage": 67.0387,
+   "declared": false,
+   "dps": 54.3704,
+   "event": "use",
+   "hits": 1.0,
+   "part": 1,
+   "rate": 0.81103,
+   "source": "EscapeShotPlayer",
+   "stat": "use",
+   "status": "scored"
+  },
   "EternalManaTempestPlayer": {
    "reason": "it has no hit of its own",
    "status": "refused"
@@ -1506,19 +1560,19 @@
   "EternalScreamsPlayer": {
    "damage": 648.025,
    "declared": false,
-   "dps": 0.0594,
+   "dps": 0.0502,
    "event": "pin",
    "hits": 6.0,
    "part": 1,
-   "rate": 1.5e-05,
+   "rate": 1.3e-05,
    "source": "IceStrikePlayer",
    "stat": "trigger_eternal_screams_on_applying_pin_chance_%",
    "status": "scored"
   },
   "ExplodingPoisonToadPlayer": {
-   "damage": 1089.9634,
+   "damage": 1101.0017,
    "declared": true,
-   "dps": 272.4908,
+   "dps": 275.2504,
    "event": "kill",
    "hits": 1.0,
    "part": 1,
@@ -1540,9 +1594,9 @@
    "status": "scored"
   },
   "GeminiSurgePlayer": {
-   "damage": 58.7629,
+   "damage": 59.7734,
    "declared": true,
-   "dps": 5.8763,
+   "dps": 5.9773,
    "event": "surge",
    "hits": 1.0,
    "part": 1,
@@ -1566,11 +1620,11 @@
   "HarbingerOfMadnessPlayer": {
    "damage": 797.0,
    "declared": false,
-   "dps": 984.5294,
+   "dps": 738.3971,
    "event": "hit",
    "hits": 1.0,
    "part": 1,
-   "rate": 1.235294,
+   "rate": 0.926471,
    "source": "IceStrikePlayer",
    "stat": "harbinger_of_madness_damage_+%_final_per_power_of_source_enemy",
    "status": "scored"
@@ -1588,9 +1642,9 @@
    "status": "scored"
   },
   "HeraldOfBloodPlayer": {
-   "damage": 1075.35,
+   "damage": 1076.925,
    "declared": true,
-   "dps": 1075.35,
+   "dps": 1076.925,
    "event": "kill",
    "hits": 1.0,
    "part": 2,
@@ -1600,13 +1654,13 @@
    "status": "scored"
   },
   "HeraldOfChayulaPlayer": {
-   "reason": "FireballPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | SparkPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | IceStrikePlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | SunderPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | HaemorrhagePlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | WaveOfFrostPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | GaleStrikePlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | LightningArrowPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | FlameblastPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | FirestormPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | ArohonguiBloodMoonPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | ShardOfWinterPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | EarthrendPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | RainOfSteelPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | ShatteringPalmPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | ShadowAssaultPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | CometPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule)",
+   "reason": "FireballPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | SparkPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | IceStrikePlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | SunderPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | HaemorrhagePlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | WaveOfFrostPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | GaleStrikePlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | LightningArrowPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | FlameblastPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | FirestormPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | ArohonguiBloodMoonPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | ShardOfWinterPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | EarthrendPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | RainOfSteelPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | ShatteringPalmPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | ShadowAssaultPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | CometPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | BearMaulPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | WolfShredPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | EscapeShotPlayer: HeraldOfChayulaPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule)",
    "status": "refused"
   },
   "HeraldOfIcePlayer": {
-   "damage": 135.278,
+   "damage": 135.85,
    "declared": true,
-   "dps": 135.278,
+   "dps": 135.85,
    "event": "kill",
    "hits": 1.0,
    "part": 2,
@@ -1620,9 +1674,9 @@
    "status": "refused"
   },
   "HeraldOfThunderPlayer": {
-   "damage": 52.521,
+   "damage": 53.025,
    "declared": true,
-   "dps": 0.0571,
+   "dps": 0.0577,
    "event": "kill",
    "hits": 1.0,
    "part": 2,
@@ -1632,13 +1686,13 @@
    "status": "scored"
   },
   "HollowResonancePlayer": {
-   "damage": 53.8498,
+   "damage": 54.2449,
    "declared": false,
-   "dps": 4.1908,
+   "dps": 3.1661,
    "event": "crit",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.077824,
+   "rate": 0.058368,
    "source": "IceStrikePlayer",
    "stat": "chance_to_trigger_carried_spectral_bell_shockwave_on_crit_%",
    "status": "scored"
@@ -1647,9 +1701,33 @@
    "reason": "it has no hit of its own",
    "status": "refused"
   },
+  "HonourboundBladeShockwavePlayer": {
+   "damage": 72.6614,
+   "declared": true,
+   "dps": 44.7422,
+   "event": "use",
+   "hits": 1.0,
+   "part": 1,
+   "rate": 0.615764,
+   "source": "IceStrikePlayer",
+   "stat": "use",
+   "status": "scored"
+  },
   "IceFragmentsPlayer": {
    "reason": "not covered yet: triggered by the hits of the shapeshift attack of its own gem on a Frozen target",
    "status": "refused"
+  },
+  "IceTippedArrowsIceFragmentPlayer": {
+   "damage": 51.1872,
+   "declared": true,
+   "dps": 18.4917,
+   "event": "hit",
+   "hits": 1.0,
+   "part": 1,
+   "rate": 0.361255,
+   "source": "LightningArrowPlayer",
+   "stat": "hit",
+   "status": "scored"
   },
   "IntoTheShadowsPlayer": {
    "reason": "it has no hit of its own",
@@ -1690,11 +1768,11 @@
   "PlagueBurstPlayer": {
    "damage": 5000.0,
    "declared": true,
-   "dps": 3367.6074,
+   "dps": 2929.8715,
    "event": "kill",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.673521,
+   "rate": 0.585974,
    "source": "IceStrikePlayer",
    "stat": "plague_burst_triggered_by_bursting_plague_death",
    "status": "scored"
@@ -1720,42 +1798,42 @@
    "status": "refused"
   },
   "RedQueenVisagePlayer": {
-   "reason": "a non-weapon attack whose stat sets and support give no base damage",
+   "reason": "not obtainable: the client marks the one item that grants it as unused",
    "status": "refused"
   },
   "ReleaseDartsPlayer": {
-   "damage": 33.4041,
+   "damage": 27.03,
    "declared": true,
-   "dps": 33.4033,
+   "dps": 27.0294,
    "event": "hazard",
    "hits": 1.0,
    "part": 1,
    "rate": 0.999976,
-   "source": "IceStrikePlayer",
+   "source": "FireballPlayer",
    "stat": "skill_is_triggered_when_your_hazard_triggers",
    "status": "scored"
   },
   "ReleaseToxinsPlayer": {
-   "damage": 141.1037,
+   "damage": 115.0347,
    "declared": true,
-   "dps": 28.0747,
+   "dps": 22.8879,
    "event": "trap",
    "hits": 1.0,
    "part": 2,
    "rate": 0.198965,
-   "source": "IceStrikePlayer",
+   "source": "FireballPlayer",
    "stat": "skill_is_triggered_before_trap_from_same_weapon_set",
    "status": "scored"
   },
   "SandDiskPlayer": {
-   "damage": 16.7021,
+   "damage": 13.515,
    "declared": false,
-   "dps": 0.0091,
+   "dps": 0.0163,
    "event": "heavy_stun",
    "hits": 9.0,
    "part": 1,
-   "rate": 6.1e-05,
-   "source": "IceStrikePlayer",
+   "rate": 0.000134,
+   "source": "FireballPlayer",
    "stat": "weaponmaster_trigger_sand_disk_on_heavy_stun_%_chance",
    "status": "scored"
   },
@@ -1772,9 +1850,9 @@
    "status": "scored"
   },
   "ShadowAssaultShadeStabPlayer": {
-   "damage": 76.5658,
+   "damage": 77.4231,
    "declared": true,
-   "dps": 42.0901,
+   "dps": 42.5614,
    "event": "use",
    "hits": 1.0,
    "part": 1,
@@ -1796,38 +1874,38 @@
    "status": "scored"
   },
   "ShatteringPalmExplosionPlayer": {
-   "damage": 107.6995,
+   "damage": 108.8246,
    "declared": true,
-   "dps": 0.8893,
+   "dps": 0.9415,
    "event": "ice_coating",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.008257,
+   "rate": 0.008651,
    "source": "IceStrikePlayer",
    "stat": "shattering_palm_debuff_damage_threshold",
    "status": "scored"
   },
   "SlicingWindsShockwavePlayer": {
-   "damage": 18.6696,
+   "damage": 18.8581,
    "declared": true,
-   "dps": 15.1736,
+   "dps": 13.7942,
    "event": "use",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.812744,
+   "rate": 0.731469,
    "source": "HaemorrhagePlayer",
    "stat": "use",
    "status": "scored"
   },
   "SmashToSmithereensPlayer": {
-   "damage": 152.9103,
+   "damage": 124.7781,
    "declared": false,
-   "dps": 0.0093,
+   "dps": 0.0167,
    "event": "heavy_stun",
    "hits": 1.0,
    "part": 1,
-   "rate": 6.1e-05,
-   "source": "IceStrikePlayer",
+   "rate": 0.000134,
+   "source": "FireballPlayer",
    "stat": "trigger_on_heavy_stun_%",
    "status": "scored"
   },
@@ -1860,26 +1938,26 @@
    "status": "scored"
   },
   "StaggeringPalmProjectilePlayer": {
-   "damage": 58.7452,
+   "damage": 59.6024,
    "declared": true,
-   "dps": 36.2838,
+   "dps": 27.6099,
    "event": "hit",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.617647,
+   "rate": 0.463235,
    "source": "IceStrikePlayer",
    "stat": "hit",
    "status": "scored"
   },
   "StompingGroundShockwavePlayer": {
-   "damage": 44.9228,
+   "damage": 36.7734,
    "declared": true,
-   "dps": 44.9228,
+   "dps": 36.7734,
    "event": "footstep",
    "hits": 1.0,
    "part": 1,
    "rate": 1.0,
-   "source": "IceStrikePlayer",
+   "source": "FireballPlayer",
    "stat": "support_stomping_ground",
    "status": "scored"
   },
@@ -1903,15 +1981,27 @@
    "reason": "it has no hit of its own",
    "status": "refused"
   },
-  "TrapConduitBeamPlayer": {
-   "damage": 46.9386,
+  "TemperWeaponCombustionPlayer": {
+   "damage": 172.7,
    "declared": true,
-   "dps": 23.2025,
+   "dps": 80.0007,
+   "event": "hit",
+   "hits": 1.0,
+   "part": 1,
+   "rate": 0.463235,
+   "source": "IceStrikePlayer",
+   "stat": "hit",
+   "status": "scored"
+  },
+  "TrapConduitBeamPlayer": {
+   "damage": 38.0306,
+   "declared": true,
+   "dps": 18.7991,
    "event": "trap",
    "hits": 1.0,
    "part": 1,
    "rate": 0.494315,
-   "source": "IceStrikePlayer",
+   "source": "FireballPlayer",
    "stat": "skill_is_triggered_after_trap_from_same_weapon_set",
    "status": "scored"
   },
@@ -1944,9 +2034,9 @@
    "status": "scored"
   },
   "TriggeredArmourExplosionPlayer": {
-   "damage": 41.7552,
+   "damage": 41.8556,
    "declared": true,
-   "dps": 41.7552,
+   "dps": 41.8556,
    "event": "armour_break",
    "hits": 1.0,
    "part": 1,
@@ -1956,9 +2046,9 @@
    "status": "scored"
   },
   "TriggeredArmourImplosionPlayer": {
-   "damage": 218.9987,
+   "damage": 220.9977,
    "declared": true,
-   "dps": 218.9987,
+   "dps": 220.9977,
    "event": "armour_break",
    "hits": 1.0,
    "part": 1,
@@ -1972,9 +2062,9 @@
    "status": "refused"
   },
   "TriggeredBattershoutExplosionPlayer": {
-   "damage": 1682.8875,
+   "damage": 1683.15,
    "declared": true,
-   "dps": 1682.8875,
+   "dps": 1683.15,
    "event": "armour_break",
    "hits": 1.0,
    "part": 1,
@@ -1984,33 +2074,33 @@
    "status": "scored"
   },
   "TriggeredBladePillarOnHitPlayer": {
-   "damage": 22.4614,
+   "damage": 22.7695,
    "declared": false,
-   "dps": 1.3873,
+   "dps": 1.0548,
    "event": "hit",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.061765,
+   "rate": 0.046324,
    "source": "IceStrikePlayer",
    "stat": "support_trigger_buried_blade_on_hit_%",
    "status": "scored"
   },
   "TriggeredBladePillarPlayer": {
-   "damage": 22.064,
+   "damage": 22.0012,
    "declared": false,
-   "dps": 28.6919,
+   "dps": 31.4711,
    "event": "use",
    "hits": 1.0,
    "part": 1,
-   "rate": 1.30039,
+   "rate": 1.430429,
    "source": "EarthrendPlayer",
    "stat": "use",
    "status": "scored"
   },
   "TriggeredBladePillarPlayerHighLimit": {
-   "damage": 22.064,
+   "damage": 22.0012,
    "declared": false,
-   "dps": 14.3459,
+   "dps": 14.3051,
    "event": "use",
    "hits": 1.0,
    "part": 1,
@@ -2032,9 +2122,9 @@
    "status": "scored"
   },
   "TriggeredBloodNovaFromLifeFlaskPlayer": {
-   "damage": 1106.9136,
+   "damage": 1117.8,
    "declared": true,
-   "dps": 220.2375,
+   "dps": 222.4035,
    "event": "life_flask",
    "hits": 1.0,
    "part": 1,
@@ -2044,13 +2134,13 @@
    "status": "scored"
   },
   "TriggeredBloodNovaPlayer": {
-   "damage": 936.6192,
+   "damage": 946.08,
    "declared": false,
-   "dps": 213.8633,
+   "dps": 211.2085,
    "event": "hit",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.228335,
+   "rate": 0.223246,
    "source": "IceStrikePlayer",
    "stat": "support_trigger_blood_nova_on_attack_hit",
    "status": "scored"
@@ -2058,11 +2148,11 @@
   "TriggeredBoneShrapnelOnPinPlayer": {
    "damage": 1061.07,
    "declared": false,
-   "dps": 0.0162,
+   "dps": 0.0137,
    "event": "pin",
    "hits": 1.0,
    "part": 1,
-   "rate": 1.5e-05,
+   "rate": 1.3e-05,
    "source": "IceStrikePlayer",
    "stat": "triggered_on_pin",
    "status": "scored"
@@ -2084,9 +2174,9 @@
    "status": "scored"
   },
   "TriggeredBrambleslamPlayer": {
-   "damage": 28.4349,
+   "damage": 28.6015,
    "declared": false,
-   "dps": 20.4568,
+   "dps": 20.5766,
    "event": "use",
    "hits": 1.0,
    "part": 1,
@@ -2096,9 +2186,9 @@
    "status": "scored"
   },
   "TriggeredBuriedBladeFromFrenzyChargePlayer": {
-   "damage": 27.0689,
+   "damage": 27.4573,
    "declared": true,
-   "dps": 27.0689,
+   "dps": 27.4573,
    "event": "frenzy_charge_spent",
    "hits": 1.0,
    "part": 1,
@@ -2120,7 +2210,7 @@
    "status": "scored"
   },
   "TriggeredCaltropsPlayer": {
-   "reason": "FireballPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, FireballPlayer is not one | SparkPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, SparkPlayer is not one | IceStrikePlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, IceStrikePlayer is not one | SunderPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, SunderPlayer is not one | HaemorrhagePlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, HaemorrhagePlayer is not one | WaveOfFrostPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, WaveOfFrostPlayer is not one | GaleStrikePlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, GaleStrikePlayer is not one | LightningArrowPlayer: TriggeredCaltropsPlayer: triggered by Spear skills only, LightningArrowPlayer is not one | FlameblastPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, FlameblastPlayer is not one | FirestormPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, FirestormPlayer is not one | ArohonguiBloodMoonPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, ArohonguiBloodMoonPlayer is not one | ShardOfWinterPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, ShardOfWinterPlayer is not one | EarthrendPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, EarthrendPlayer is not one | RainOfSteelPlayer: TriggeredCaltropsPlayer: triggered by Spear skills only, RainOfSteelPlayer is not one | ShatteringPalmPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, ShatteringPalmPlayer is not one | ShadowAssaultPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, ShadowAssaultPlayer is not one | CometPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, CometPlayer is not one",
+   "reason": "FireballPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, FireballPlayer is not one | SparkPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, SparkPlayer is not one | IceStrikePlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, IceStrikePlayer is not one | SunderPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, SunderPlayer is not one | HaemorrhagePlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, HaemorrhagePlayer is not one | WaveOfFrostPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, WaveOfFrostPlayer is not one | GaleStrikePlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, GaleStrikePlayer is not one | LightningArrowPlayer: TriggeredCaltropsPlayer: triggered by Spear skills only, LightningArrowPlayer is not one | FlameblastPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, FlameblastPlayer is not one | FirestormPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, FirestormPlayer is not one | ArohonguiBloodMoonPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, ArohonguiBloodMoonPlayer is not one | ShardOfWinterPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, ShardOfWinterPlayer is not one | EarthrendPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, EarthrendPlayer is not one | RainOfSteelPlayer: TriggeredCaltropsPlayer: triggered by Spear skills only, RainOfSteelPlayer is not one | ShatteringPalmPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, ShatteringPalmPlayer is not one | ShadowAssaultPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, ShadowAssaultPlayer is not one | CometPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, CometPlayer is not one | BearMaulPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, BearMaulPlayer is not one | WolfShredPlayer: TriggeredCaltropsPlayer: triggered by Spear RangedAttack skills only, WolfShredPlayer is not one | EscapeShotPlayer: TriggeredCaltropsPlayer: triggered by Spear skills only, EscapeShotPlayer is not one",
    "status": "refused"
   },
   "TriggeredCatalysingDischargeAttackPlayer": {
@@ -2140,12 +2230,24 @@
    "status": "scored"
   },
   "TriggeredCausticCloudPlayer": {
-   "reason": "not covered yet: its damage over time is a share of the life of a minion, which the build does not state",
+   "reason": "not obtainable: the client marks the one item that grants it as unused",
    "status": "refused"
   },
   "TriggeredChargedMarkPlayer": {
    "reason": "it leaves Shocked Ground and deals no damage",
    "status": "refused"
+  },
+  "TriggeredChargedflamePlayer": {
+   "damage": 487.775,
+   "declared": false,
+   "dps": 28.5645,
+   "event": "ignited",
+   "hits": 1.0,
+   "part": 1,
+   "rate": 0.058561,
+   "source": "FireballPlayer",
+   "stat": "ignited",
+   "status": "scored"
   },
   "TriggeredCorruptingCryPlayer": {
    "reason": "it has no hit of its own",
@@ -2160,21 +2262,21 @@
    "status": "refused"
   },
   "TriggeredCraterFromEnduranceChargePlayer": {
-   "damage": 31.3884,
+   "damage": 25.7728,
    "declared": true,
-   "dps": 31.3884,
+   "dps": 25.7728,
    "event": "endurance_charge_spent",
    "hits": 1.0,
    "part": 1,
    "rate": 1.0,
-   "source": "IceStrikePlayer",
+   "source": "FireballPlayer",
    "stat": "triggered_crater_on_slam_landing_from_endurance_charge_spent",
    "status": "scored"
   },
   "TriggeredCraterPlayer": {
-   "damage": 31.3884,
+   "damage": 31.8103,
    "declared": false,
-   "dps": 24.1787,
+   "dps": 24.5037,
    "event": "use",
    "hits": 1.0,
    "part": 1,
@@ -2204,9 +2306,9 @@
    "status": "scored"
   },
   "TriggeredDeadlyResolvePlayer": {
-   "damage": 789.795,
+   "damage": 797.3854,
    "declared": false,
-   "dps": 740.661,
+   "dps": 747.7793,
    "event": "hit_taken",
    "hits": 1.0,
    "part": 1,
@@ -2292,37 +2394,37 @@
    "status": "scored"
   },
   "TriggeredExplosiveRetreatPlayer": {
-   "damage": 52.122,
+   "damage": 42.4308,
    "declared": true,
-   "dps": 52.122,
+   "dps": 42.4308,
    "event": "stealth",
    "hits": 1.0,
    "part": 1,
    "rate": 1.0,
-   "source": "IceStrikePlayer",
+   "source": "FireballPlayer",
    "stat": "support_trigger_destructive_escape_on_entering_stealth",
    "status": "scored"
   },
   "TriggeredFanTheFlamesPlayer": {
-   "damage": 298.6039,
+   "damage": 301.2646,
    "declared": false,
-   "dps": 1.1111,
+   "dps": 1.1192,
    "event": "hit",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.003721,
+   "rate": 0.003715,
    "source": "GaleStrikePlayer",
    "stat": "support_fan_the_flames_trigger_explosion_on_hit_vs_ignited_enemies",
    "status": "scored"
   },
   "TriggeredFanTheFlamesPlayerTwo": {
-   "damage": 298.6039,
+   "damage": 301.2646,
    "declared": false,
-   "dps": 1.1111,
+   "dps": 1.1192,
    "event": "hit",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.003721,
+   "rate": 0.003715,
    "source": "GaleStrikePlayer",
    "stat": "support_fan_the_flames_trigger_explosion_on_hit_vs_ignited_enemies",
    "status": "scored"
@@ -2348,9 +2450,9 @@
    "status": "scored"
   },
   "TriggeredFistOfKalguurPlayer": {
-   "damage": 127.8268,
+   "damage": 128.864,
    "declared": false,
-   "dps": 31.9567,
+   "dps": 32.216,
    "event": "use",
    "hits": 1.0,
    "part": 1,
@@ -2364,9 +2466,9 @@
    "status": "refused"
   },
   "TriggeredFleshChunksOnKillPlayer": {
-   "damage": 17.8539,
+   "damage": 18.4165,
    "declared": true,
-   "dps": 17.8539,
+   "dps": 18.4165,
    "event": "kill",
    "hits": 1.0,
    "part": 1,
@@ -2402,11 +2504,11 @@
   "TriggeredHaemocrystalsPlayer": {
    "damage": 320.0,
    "declared": true,
-   "dps": 242.1176,
+   "dps": 293.0118,
    "event": "hit",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.756618,
+   "rate": 0.915662,
    "source": "IceStrikePlayer",
    "stat": "trigger_haemocrystals_on_hit_vs_bleeding_enemy",
    "status": "scored"
@@ -2416,69 +2518,69 @@
    "status": "refused"
   },
   "TriggeredIceFragmentsOnHitPlayer": {
-   "damage": 53.8498,
-   "declared": true,
-   "dps": 66.5203,
+   "damage": 44.0023,
+   "declared": false,
+   "dps": 2.3413,
    "event": "hit",
    "hits": 1.0,
    "part": 1,
-   "rate": 1.235294,
-   "source": "IceStrikePlayer",
+   "rate": 0.053208,
+   "source": "ArohonguiBloodMoonPlayer",
    "stat": "trigger_on_hit_vs_frozen_enemy_%",
    "status": "scored"
   },
   "TriggeredImpalingBladeOnStunPlayer": {
-   "damage": 98.7726,
+   "damage": 80.7757,
    "declared": false,
-   "dps": 0.006,
+   "dps": 0.0108,
    "event": "heavy_stun",
    "hits": 1.0,
    "part": 1,
-   "rate": 6.1e-05,
-   "source": "IceStrikePlayer",
+   "rate": 0.000134,
+   "source": "FireballPlayer",
    "stat": "trigger_on_heavy_stun_%",
    "status": "scored"
   },
   "TriggeredImpalingBladePlayer": {
-   "damage": 98.7726,
+   "damage": 99.7838,
    "declared": false,
-   "dps": 18.2928,
+   "dps": 17.0881,
    "event": "hit",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.185202,
+   "rate": 0.171251,
    "source": "IceStrikePlayer",
    "stat": "support_%_chance_to_trigger_forward_sword_on_attack_hit",
    "status": "scored"
   },
   "TriggeredImpalingBladePlayerThree": {
-   "damage": 98.7726,
+   "damage": 99.7838,
    "declared": false,
-   "dps": 18.2928,
+   "dps": 17.0881,
    "event": "hit",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.185202,
+   "rate": 0.171251,
    "source": "IceStrikePlayer",
    "stat": "support_%_chance_to_trigger_forward_sword_on_attack_hit",
    "status": "scored"
   },
   "TriggeredImpalingBladePlayerTwo": {
-   "damage": 98.7726,
+   "damage": 99.7838,
    "declared": false,
-   "dps": 18.2928,
+   "dps": 17.0881,
    "event": "hit",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.185202,
+   "rate": 0.171251,
    "source": "IceStrikePlayer",
    "stat": "support_%_chance_to_trigger_forward_sword_on_attack_hit",
    "status": "scored"
   },
   "TriggeredInfernalEmpowermentExplosionPlayer": {
-   "damage": 34.5073,
+   "damage": 34.5336,
    "declared": true,
-   "dps": 34.5073,
+   "dps": 34.5336,
    "event": "kill",
    "hits": 1.0,
    "part": 1,
@@ -2487,10 +2589,22 @@
    "stat": "support_trigger_empowered_fire_explosion_on_kill",
    "status": "scored"
   },
-  "TriggeredLightningBurstPlayer": {
-   "damage": 27.0689,
+  "TriggeredIntimidateShockwavePlayer": {
+   "damage": 42.1905,
    "declared": true,
-   "dps": 27.0689,
+   "dps": 19.5441,
+   "event": "hit",
+   "hits": 1.0,
+   "part": 1,
+   "rate": 0.463235,
+   "source": "IceStrikePlayer",
+   "stat": "hit",
+   "status": "scored"
+  },
+  "TriggeredLightningBurstPlayer": {
+   "damage": 27.1224,
+   "declared": true,
+   "dps": 27.1224,
    "event": "grounding_rod_struck",
    "hits": 1.0,
    "part": 1,
@@ -2520,14 +2634,14 @@
    "status": "refused"
   },
   "TriggeredLunarBombardmentPlayer": {
-   "damage": 62.4888,
+   "damage": 51.2313,
    "declared": true,
-   "dps": 20.7397,
+   "dps": 17.0034,
    "event": "frenzy_charge_gained",
    "hits": 1.0,
    "part": 1,
    "rate": 0.331895,
-   "source": "IceStrikePlayer",
+   "source": "FireballPlayer",
    "stat": "support_on_frenzy_charge_gain_next_X_attacks_trigger_empowered_moonbeam_on_use",
    "status": "scored"
   },
@@ -2536,13 +2650,13 @@
    "status": "refused"
   },
   "TriggeredManaFlareAttackPlayer": {
-   "damage": 89.7874,
+   "damage": 90.4452,
    "declared": false,
-   "dps": 6.4737,
+   "dps": 5.0775,
    "event": "crit",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.0721,
+   "rate": 0.056139,
    "source": "IceStrikePlayer",
    "stat": "support_trigger_mana_flare_on_crit",
    "status": "scored"
@@ -2568,26 +2682,26 @@
    "status": "refused"
   },
   "TriggeredMoltenShowerPlayer": {
-   "damage": 38.0116,
+   "damage": 38.1723,
    "declared": false,
-   "dps": 2.3478,
+   "dps": 1.7683,
    "event": "hit",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.061765,
+   "rate": 0.046324,
    "source": "IceStrikePlayer",
    "stat": "local_%_chance_to_trigger_molten_shower_on_hit_with_this_weapon_per_25_strength",
    "status": "scored"
   },
   "TriggeredMoonbeamFromPowerChargePlayer": {
-   "damage": 112.019,
+   "damage": 91.462,
    "declared": true,
-   "dps": 37.1786,
+   "dps": 30.3558,
    "event": "power_charge_spent",
    "hits": 1.0,
    "part": 1,
    "rate": 0.331895,
-   "source": "IceStrikePlayer",
+   "source": "FireballPlayer",
    "stat": "triggered_moonbeam_on_hit_from_power_charge_spent",
    "status": "scored"
   },
@@ -2596,9 +2710,9 @@
    "status": "refused"
   },
   "TriggeredMountainsWakePlayer": {
-   "damage": 917.4851,
+   "damage": 926.7205,
    "declared": true,
-   "dps": 4587.4254,
+   "dps": 4633.6024,
    "event": "ms_moving",
    "hits": 1.0,
    "part": 1,
@@ -2628,14 +2742,14 @@
    "status": "refused"
   },
   "TriggeredSevirasWrathBeamPlayer": {
-   "damage": 62.4888,
+   "damage": 51.2313,
    "declared": true,
-   "dps": 20.7397,
+   "dps": 17.0034,
    "event": "endurance_charge_gained",
    "hits": 1.0,
    "part": 1,
    "rate": 0.331895,
-   "source": "IceStrikePlayer",
+   "source": "FireballPlayer",
    "stat": "support_on_endurance_charge_gain_next_X_attacks_trigger_seviras_wrath_beam_on_use",
    "status": "scored"
   },
@@ -2660,9 +2774,9 @@
    "status": "refused"
   },
   "TriggeredSoulbreakerPlayer": {
-   "damage": 2000.0,
+   "damage": 2220.0,
    "declared": true,
-   "dps": 2000.0,
+   "dps": 2220.0,
    "event": "energy_shield_broken",
    "hits": 1.0,
    "part": 1,
@@ -2684,9 +2798,9 @@
    "status": "scored"
   },
   "TriggeredStaticShocksAttackPlayer": {
-   "damage": 73.1013,
+   "damage": 73.7782,
    "declared": false,
-   "dps": 0.0199,
+   "dps": 0.0201,
    "event": "shock",
    "hits": 6.0,
    "part": 1,
@@ -2708,9 +2822,9 @@
    "status": "scored"
   },
   "TriggeredSupportDismemberPlayer": {
-   "damage": 48.3784,
+   "damage": 48.5525,
    "declared": true,
-   "dps": 48.3784,
+   "dps": 48.5525,
    "event": "dismember",
    "hits": 1.0,
    "part": 1,
@@ -2736,37 +2850,37 @@
    "status": "scored"
   },
   "TriggeredSupportGougePlayer": {
-   "damage": 17.8539,
+   "damage": 18.4165,
    "declared": false,
-   "dps": 11.0274,
+   "dps": 8.5312,
    "event": "bleed",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.617647,
+   "rate": 0.463235,
    "source": "IceStrikePlayer",
    "stat": "support_%_chance_trigger_flesh_chunks_on_applying_bleed",
    "status": "scored"
   },
   "TriggeredSupportSplinteringIceIceFragmentAttackPlayer": {
-   "damage": 40.3153,
+   "damage": 33.0018,
    "declared": true,
-   "dps": 165.9522,
+   "dps": 0.4997,
    "event": "crystal_life_lost",
    "hits": 1.0,
    "part": 1,
-   "rate": 4.116353,
-   "source": "IceStrikePlayer",
+   "rate": 0.015142,
+   "source": "FireballPlayer",
    "stat": "support_frozen_fragments_create_ice_fragment_every_X_life_lost",
    "status": "scored"
   },
   "TriggeredSupportSplinteringIceIceFragmentSpellPlayer": {
    "damage": 183.625,
    "declared": true,
-   "dps": 755.8654,
+   "dps": 2.7805,
    "event": "crystal_life_lost",
    "hits": 1.0,
    "part": 1,
-   "rate": 4.116353,
+   "rate": 0.015142,
    "source": "FireballPlayer",
    "stat": "support_frozen_fragments_create_ice_fragment_every_X_life_lost",
    "status": "scored"
@@ -2776,9 +2890,9 @@
    "status": "refused"
   },
   "TriggeredThunderousImpactPlayer": {
-   "damage": 1858.3383,
+   "damage": 1876.7357,
    "declared": true,
-   "dps": 1858.3383,
+   "dps": 1876.7357,
    "event": "leap",
    "hits": 1.0,
    "part": 1,
@@ -2792,15 +2906,27 @@
    "status": "refused"
   },
   "TriggeredToxicPustuleOnPoisonPlayer": {
-   "damage": 31.6763,
+   "damage": 32.1451,
    "declared": false,
-   "dps": 7.4391,
+   "dps": 6.4323,
    "event": "poison",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.234847,
+   "rate": 0.200102,
    "source": "IceStrikePlayer",
    "stat": "triggered_on_poison",
+   "status": "scored"
+  },
+  "TriggeredViperStrikeNovaPlayer": {
+   "damage": 21.0952,
+   "declared": true,
+   "dps": 9.7721,
+   "event": "hit",
+   "hits": 1.0,
+   "part": 1,
+   "rate": 0.463235,
+   "source": "IceStrikePlayer",
+   "stat": "hit",
    "status": "scored"
   },
   "TriggeredViridisFangPlayer": {
@@ -2812,13 +2938,13 @@
    "status": "refused"
   },
   "TriggeredVolcanicEruptionPlayer": {
-   "damage": 17.8539,
+   "damage": 18.0816,
    "declared": false,
-   "dps": 0.2721,
+   "dps": 0.1163,
    "event": "hit",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.01524,
+   "rate": 0.006431,
    "source": "IceStrikePlayer",
    "stat": "support_volcanic_eruption_%_chance_to_trigger_vs_ignited_enemies",
    "status": "scored"
@@ -2826,6 +2952,18 @@
   "TriggeredWastingHexPlayer": {
    "reason": "it leaves damage over time and deals no hit: list it in the dot_skills of score_dot",
    "status": "refused"
+  },
+  "TriggeredWindDancerPlayer": {
+   "damage": 38.842,
+   "declared": false,
+   "dps": 23.1345,
+   "event": "hit_taken",
+   "hits": 1.0,
+   "part": 1,
+   "rate": 0.595605,
+   "source": "IceStrikePlayer",
+   "stat": "wind_dancer_stages_gained_every_x_ms",
+   "status": "scored"
   },
   "TriggeredXibaquasRendingPlayer": {
    "reason": "it has no hit of its own",
@@ -2892,9 +3030,9 @@
    "status": "scored"
   },
   "UniqueHeraldOfIcePlayer": {
-   "damage": 135.278,
+   "damage": 135.85,
    "declared": true,
-   "dps": 135.278,
+   "dps": 135.85,
    "event": "kill",
    "hits": 1.0,
    "part": 2,
@@ -2904,9 +3042,9 @@
    "status": "scored"
   },
   "UniqueHeraldOfThunderPlayer": {
-   "damage": 52.521,
+   "damage": 53.025,
    "declared": true,
-   "dps": 0.0571,
+   "dps": 0.0577,
    "event": "kill",
    "hits": 1.0,
    "part": 2,
@@ -2928,25 +3066,33 @@
    "status": "scored"
   },
   "VividStampedePlayer": {
-   "damage": 104.2439,
+   "damage": 85.176,
    "declared": true,
-   "dps": 78.3789,
+   "dps": 64.0421,
    "event": "stag_wisp",
    "hits": 1.0,
    "part": 1,
    "rate": 0.75188,
-   "source": "IceStrikePlayer",
+   "source": "FireballPlayer",
    "stat": "skill_triggered_on_hit_while_have_vivid_stag_wisps",
    "status": "scored"
   },
   "WalkingCalamityMeteorPlayer": {
-   "reason": "FireballPlayer: WalkingCalamityMeteorPlayer: hit: missing weapon or unsupported requirement | SparkPlayer: WalkingCalamityMeteorPlayer: hit: missing weapon or unsupported requirement | IceStrikePlayer: WalkingCalamityMeteorPlayer: hit: incompatible weapon class | SunderPlayer: WalkingCalamityMeteorPlayer: hit: incompatible weapon class | HaemorrhagePlayer: WalkingCalamityMeteorPlayer: hit: incompatible weapon class | WaveOfFrostPlayer: WalkingCalamityMeteorPlayer: hit: incompatible weapon class | GaleStrikePlayer: WalkingCalamityMeteorPlayer: hit: incompatible weapon class | LightningArrowPlayer: WalkingCalamityMeteorPlayer: hit: incompatible weapon class | FlameblastPlayer: WalkingCalamityMeteorPlayer: hit: missing weapon or unsupported requirement | FirestormPlayer: WalkingCalamityMeteorPlayer: hit: missing weapon or unsupported requirement | ArohonguiBloodMoonPlayer: WalkingCalamityMeteorPlayer: hit: missing weapon or unsupported requirement | ShardOfWinterPlayer: WalkingCalamityMeteorPlayer: hit: missing weapon or unsupported requirement | EarthrendPlayer: WalkingCalamityMeteorPlayer: hit: incompatible weapon class | RainOfSteelPlayer: WalkingCalamityMeteorPlayer: hit: incompatible weapon class | ShatteringPalmPlayer: WalkingCalamityMeteorPlayer: hit: incompatible weapon class | ShadowAssaultPlayer: WalkingCalamityMeteorPlayer: hit: incompatible weapon class | CometPlayer: WalkingCalamityMeteorPlayer: hit: missing weapon or unsupported requirement",
-   "status": "refused"
+   "damage": 173.697,
+   "declared": true,
+   "dps": 38.5993,
+   "event": "interval",
+   "hits": 1.0,
+   "part": 2,
+   "rate": 0.222222,
+   "source": "BearMaulPlayer",
+   "stat": "walking_calamity_spawn_meteor_every_ms",
+   "status": "scored"
   },
   "WeaponmasterTriggeredBladePillarPlayer": {
-   "damage": 24.5219,
+   "damage": 24.8299,
    "declared": false,
-   "dps": 17.6416,
+   "dps": 17.8632,
    "event": "use",
    "hits": 1.0,
    "part": 1,
@@ -2956,11 +3102,19 @@
    "status": "scored"
   },
   "WolfLunarBlessingBeamAttackPlayer": {
-   "reason": "FireballPlayer: WolfLunarBlessingBeamAttackPlayer: triggered by Melee Attack Wolf skills only, FireballPlayer is not one | SparkPlayer: WolfLunarBlessingBeamAttackPlayer: triggered by Melee Attack Wolf skills only, SparkPlayer is not one | IceStrikePlayer: WolfLunarBlessingBeamAttackPlayer: triggered by Wolf skills only, IceStrikePlayer is not one | SunderPlayer: WolfLunarBlessingBeamAttackPlayer: triggered by Wolf skills only, SunderPlayer is not one | HaemorrhagePlayer: WolfLunarBlessingBeamAttackPlayer: triggered by Wolf skills only, HaemorrhagePlayer is not one | WaveOfFrostPlayer: WolfLunarBlessingBeamAttackPlayer: triggered by Wolf skills only, WaveOfFrostPlayer is not one | GaleStrikePlayer: WolfLunarBlessingBeamAttackPlayer: triggered by Wolf skills only, GaleStrikePlayer is not one | LightningArrowPlayer: WolfLunarBlessingBeamAttackPlayer: triggered by Melee Wolf skills only, LightningArrowPlayer is not one | FlameblastPlayer: WolfLunarBlessingBeamAttackPlayer: triggered by Melee Attack Wolf skills only, FlameblastPlayer is not one | FirestormPlayer: WolfLunarBlessingBeamAttackPlayer: triggered by Melee Attack Wolf skills only, FirestormPlayer is not one | ArohonguiBloodMoonPlayer: WolfLunarBlessingBeamAttackPlayer: triggered by Melee Attack Wolf skills only, ArohonguiBloodMoonPlayer is not one | ShardOfWinterPlayer: WolfLunarBlessingBeamAttackPlayer: triggered by Melee Attack Wolf skills only, ShardOfWinterPlayer is not one | EarthrendPlayer: WolfLunarBlessingBeamAttackPlayer: triggered by Wolf skills only, EarthrendPlayer is not one | RainOfSteelPlayer: WolfLunarBlessingBeamAttackPlayer: triggered by Melee Wolf skills only, RainOfSteelPlayer is not one | ShatteringPalmPlayer: WolfLunarBlessingBeamAttackPlayer: triggered by Wolf skills only, ShatteringPalmPlayer is not one | ShadowAssaultPlayer: WolfLunarBlessingBeamAttackPlayer: triggered by Wolf skills only, ShadowAssaultPlayer is not one | CometPlayer: WolfLunarBlessingBeamAttackPlayer: triggered by Melee Attack Wolf skills only, CometPlayer is not one",
-   "status": "refused"
+   "damage": 66.8558,
+   "declared": true,
+   "dps": 25.981,
+   "event": "hit",
+   "hits": 1.0,
+   "part": 1,
+   "rate": 0.388612,
+   "source": "WolfShredPlayer",
+   "stat": "base_skill_effect_duration",
+   "status": "scored"
   },
   "WolfShredPlayer": {
-   "reason": "FireballPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | SparkPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | IceStrikePlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | SunderPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | HaemorrhagePlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | WaveOfFrostPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | GaleStrikePlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | LightningArrowPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | FlameblastPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | FirestormPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | ArohonguiBloodMoonPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | ShardOfWinterPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | EarthrendPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | RainOfSteelPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | ShatteringPalmPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | ShadowAssaultPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | CometPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule)",
+   "reason": "FireballPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | SparkPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | IceStrikePlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | SunderPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | HaemorrhagePlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | WaveOfFrostPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | GaleStrikePlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | LightningArrowPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | FlameblastPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | FirestormPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | ArohonguiBloodMoonPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | ShardOfWinterPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | EarthrendPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | RainOfSteelPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | ShatteringPalmPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | ShadowAssaultPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | CometPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | BearMaulPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | WolfShredPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule) | EscapeShotPlayer: WolfShredPlayer: no trigger the model reads (the granting modifier, passive or support is missing, or its stat has no rule)",
    "status": "refused"
   }
  }

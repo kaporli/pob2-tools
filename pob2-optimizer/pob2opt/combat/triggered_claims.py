@@ -49,10 +49,14 @@ VERIFIED = frozenset({
     "ShardOfWinterFragmentsPlayer", "ShatteringPalmExplosionPlayer", "SlicingWindsShockwavePlayer", "SpiritOfNgamahuSpell", "SpiritsOfSoleraiSpell",
     "StaggeringPalmProjectilePlayer", "TriggeredArcticTombPlayer", "TriggeredBladePillarPlayer", "TriggeredBladePillarPlayerHighLimit",
     "TriggeredBurningRunesPlayer", "TriggeredFrostflamePlayer",
-})
+    # attacks released by another skill
+    "EscapeShotIceFragmentPlayer", "HonourboundBladeShockwavePlayer", "IceTippedArrowsIceFragmentPlayer",
+    "TemperWeaponCombustionPlayer", "TriggeredChargedflamePlayer", "TriggeredIntimidateShockwavePlayer",
+    "TriggeredViperStrikeNovaPlayer", "TriggeredWindDancerPlayer", "WalkingCalamityMeteorPlayer",
+    "WolfLunarBlessingBeamAttackPlayer"})
 # Scored, but the delivery model has no radius for the stat set that deals the damage: its geometry stats are not claimed.
 NO_GEOMETRY = frozenset({
-    "ArcticArmourPlayer", "LivingLightningZapSpell", "LivingLightningZapSpellTwo", "ShadowAssaultShadeStabPlayer", "TriggeredFrostflamePlayer",
+    "ArcticArmourPlayer", "EscapeShotIceFragmentPlayer", "TriggeredChargedflamePlayer", "LivingLightningZapSpell", "LivingLightningZapSpellTwo", "ShadowAssaultShadeStabPlayer", "TriggeredFrostflamePlayer",
     "AmazonTriggerElementalSurgePlayer", "CloudOfVipersAttackPlayer", "CloudOfVipersSpellPlayer", "CorpsewadeCorpseCloudPlayer",
     "ElementalStormPlayer",
     "EternalScreamsPlayer", "GeminiSurgePlayer", "ReleaseToxinsPlayer", "TriggeredCatalysingDischargePlayer", "ValakosChargePlayer"})
@@ -61,10 +65,10 @@ NO_LAYOUT = frozenset({*ev.ONLY_UNSCALED, "HeraldOfAshPlayer", "UniqueHeraldOfAs
 # Geometry stats the layout does not use for a skill (`check_triggered_skills.undelivered` changes each of them and sees no hit gained or lost).
 _SECOND, _FIRST = "active_skill_base_secondary_area_of_effect_radius", "active_skill_base_area_of_effect_radius"
 NOT_DELIVERED = {
-    **{e: (_SECOND,) for e in ("ByrnabasTornadoColdPlayer", "ByrnabasTornadoLightningPlayer", "BlessingOfLunarisBeamSpellPlayer", "TriggeredAcceleratedGrowthOnDrenchPlayer",
+    **{e: (_SECOND,) for e in ("ByrnabasTornadoColdPlayer", "ByrnabasTornadoLightningPlayer", "BlessingOfLunarisBeamSpellPlayer", "WolfLunarBlessingBeamAttackPlayer", "TriggeredAcceleratedGrowthOnDrenchPlayer",
                                "TriggeredDeadlyResolvePlayer", "TriggeredExplosiveGrowthPlayer", "TriggeredExplosiveGrowthPlayerTwo", "TriggeredLunarBombardmentPlayer",
                                "TriggeredMoonbeamFromPowerChargePlayer", "TriggeredSevirasWrathBeamPlayer")},
-    **{e: (_FIRST,) for e in ("ArohonguiBloodMoonFragmentsPlayer", "ShardOfWinterFragmentsPlayer", "TriggeredSupportFrozenSpiteIceFragmentPlayer",
+    **{e: (_FIRST,) for e in ("IceTippedArrowsIceFragmentPlayer", "ArohonguiBloodMoonFragmentsPlayer", "ShardOfWinterFragmentsPlayer", "TriggeredSupportFrozenSpiteIceFragmentPlayer",
                               "TriggeredSupportSplinteringIceIceFragmentSpellPlayer", "TriggeredSupportSplinteringIceIceFragmentAttackPlayer", "TriggeredFleshChunksOnKillPlayer", "TriggeredIceFragmentsOnHitPlayer", "TriggeredMoltenShowerPlayer", "TriggeredSupportDismemberPlayer",
                               "TriggeredSupportGougePlayer", "TriggeredVolcanicEruptionPlayer")},
     "StaggeringPalmProjectilePlayer": ("base_number_of_projectiles",), "ElementalExpressionTriggeredPlayer": (_FIRST, "base_number_of_projectiles"), "TrapConduitBeamPlayer": ("number_of_chains",),

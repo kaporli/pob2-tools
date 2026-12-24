@@ -61,7 +61,7 @@ HASHES = {
     "elemental": "4b20e80f069700c0729e23a40187d69758012a07c8bacfced83fa98c6e332fe9",
     "enemy_states": "2800a1fb509f9f77affe4dde16bcc72e6ff957c5ad6df64b21cb7df158bd6479",
     "event_effects": "f705d9e5f94ddb5430b656326057078fa07eab047c41a8d10ffdb0d2015360c6",
-    "granted_effects": "e9ea1ab36a0594019d1413adfa8830d05ba21840d1e2e9b4141dba87f578dc95",
+    "granted_effects": "05d1537977c94cb3769feba2d67594bf8f72d67647dbe06ab7bd5833ecb38b5b",
     "flasks": "f18e19b096819726a89ddaa39713e61b5923ad043c3c9a3697fca6fba9dacee8",
     "gems": "f9b020db32f286f87a73b8ed68e133e53db8cf23a660dce11d8df1ebd4145c28",
     "granted": "66878be35cd8509660df0cc5a47d90587dc823a277faba855ef556c3a8c650b3",

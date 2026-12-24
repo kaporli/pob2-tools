@@ -173,18 +173,18 @@ PARTS = {"ElementalStormPlayer": ("element", {"fire": 2, "lightning": 3, "cold":
 
 # Triggered skills with no delivery here, and why. They are refused by `score_triggered`.
 NO_WIND = "its support takes Wind skills only, and no Wind skill a player uses is a spell"
-MONSTER_LIFE = "not covered yet: its damage over time is a share of the life of a minion, which the build does not state"
 NO_SHARE = "not covered yet: the percent of the slain target's Life it deals was not found (its stat sets, its support and the dump's stat names)"
 THORNS = "it deals Thorns damage"
 DOT = "it leaves damage over time and deals no hit: list it in the dot_skills of score_dot"
 NO_BASE = "a non-weapon attack whose stat sets and support give no base damage"
 SURFACE = "its damage is that of the element of the Ground Surface that boosts the supported skill, which is not declared here"
 UNUSED = "the client marks the support or its skill as unused"
+UNWORN = "not obtainable: the client marks the one item that grants it as unused"
 FULL_MANA = "not covered yet: a use at full Mana triggers it, and how often Mana is full is not modeled"
 REFUSED = {
-    "TriggeredCausticCloudPlayer": MONSTER_LIFE,
+    "TriggeredCausticCloudPlayer": UNWORN,
     "EngulfedInDarknessFromHitWithChaosSkillsPlayer": "it leaves a Darkness remnant and deals no hit of its own",
-    "RedQueenVisagePlayer": NO_BASE,
+    "RedQueenVisagePlayer": UNWORN,
     "TriggeredBoneShrapnelPlayer": NO_SHARE, "TriggeredFrozenVortexPlayer": UNUSED,
     "TriggeredChargedMarkPlayer": "it leaves Shocked Ground and deals no damage", "TriggeredCreepingChillPlayer": DOT,
     "TriggeredDecayingHexPlayer": "it inflicts Decay, which deals no damage of its own", "TriggeredWastingHexPlayer": DOT, "TriggeredHoarfrostPlayer": UNUSED,
