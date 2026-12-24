@@ -342,6 +342,23 @@ def test_a_keystone_that_lets_the_hand_use_the_skill_is_not_called_impossible(mo
             return replace(got, refused=[*got.refused, *stats])
         monkeypatch.setattr(modifiers, "collect", states)
         assert {r["kind"] for r in run(s).refusals if "hand" in r["reason"] or "weapon class" in r["reason"]} == {kind}
+    row = s.replay._reqs[("fire",)]
+    monkeypatch.setitem(s.replay._reqs, ("fire",), {**row, "requirement_id": "Any Martial Weapon"})  # a row of an older rule
+    assert "not modelled" in run(s).reasons[0] and "not modelled" in run(s, wear("Ring 1", "bow1")).reasons[0]
+    assert run(s, BOW).status == "refused" and "not modelled" not in run(s, BOW).reasons[0]  # the bow is not the empty hand
+    older = lambda of, *kinds: monkeypatch.setitem(of.replay._reqs, ("fire",), {  # noqa: E731
+        **row, "requirement_id": "Any Martial Weapon", "allowed": [{**row["allowed"][0], "class_id": c} for c in kinds]})
+    older(s, "Unarmed", "Warstaff")
+    assert "not modelled" not in run(s).reasons[0]
+    older(s, "Bow", "Warstaff")
+    assert "not modelled" in run(s, wear("Ring 1", "bow1")).reasons[0]
+    assert "not modelled" not in " ".join(run(s, wear("Weapon 2", "bow1")).reasons) and "not modelled" not in " ".join(run(s, BOW).reasons)
+    stats[:] = [("passive:1", feral, "no rule")]
+    held = scorer("Talisman", weapon="Talisman")  # it holds what the row lists: the keystone is not what refuses it
+    assert wn.FORMLESS in " ".join(run(held, BOW).reasons)
+    older(held, "Talisman")
+    assert wn.FORMLESS in " ".join(run(held, BOW).reasons)
+    monkeypatch.setitem(s.replay._reqs, ("fire",), row)
     with pytest.raises(ValueError, match="not modelled"):
         weapon_score.check_row(s, "fire", (), {hollow})
     with pytest.raises(ValueError, match="incompatible"):

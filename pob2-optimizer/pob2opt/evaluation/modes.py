@@ -89,7 +89,7 @@ HASHES = {
     "triggered_effects": "1d2cad1e3605a7636ab5e10ac6e56eb5072b47b0655409769afc6d3275e0591e",
     "unique_jewels": "dc64856920242a83d0695b60410b9884ca996d80f1e35ef2ec1aa978d28d57c9",
     "uptime": "8da1af7988c870987c77eb434f9c01fa5ce2fc29d88667d8ca17e0e271087ee8",
-    "weapon_needs": "d487571ef3fde68bcad3effd8cf0fc9f21987b0eb16b769f398e0db2a2365e99",
+    "weapon_needs": "66b09047d2649f6e4f1f68bd00e63e886fa1df9d710080fe3b0bc93845ea89ff",
 }
 OWN = {"repeats": repeats, "triggered_effects": triggered_effects, "event_effects": event_effects, "weapon_needs": weapon_needs}  # snapshots the mode adds to those of `from_client`
 # Read on the way to a pinned value, kept beside the others: the stat texts the support wording is built from.

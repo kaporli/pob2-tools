@@ -1118,14 +1118,18 @@ class DamageReplay:
             return None, None
         needs, allowed = opened.hands, frozenset(c["class_id"] for c in restriction["allowed"])
         judged = opened.by_hand(req.skill, restriction, tags) or bool(req.base_damage and allowed)
-        talisman = (req.triggered_us is None and not TRIGGERS & tags and not TRIGGERED_WORDS & frozenset(req.conditions)
-                    and any(i.get("slot") == "Weapon 1" and self.weapon_class(i.get("base_id")) == "Talisman" for i in req.items))
-        if not judged and not talisman:
+        worn = {i["slot"]: self.weapon_class(i.get("base_id")) for i in req.items if i.get("slot") in ("Weapon 1", "Weapon 2")}
+        main = worn.get("Weapon 1") or weapon_needs.UNARMED
+        talisman = main == "Talisman" and req.triggered_us is None and not TRIGGERS & tags and not TRIGGERED_WORDS & frozenset(req.conditions)
+        misfit = bool(allowed) and not allowed & {main, *worn.values()}
+        if not judged and not talisman and not misfit:
             return None, None
         stats = {r["stat"] for r in char.rows if r.get("stat")} | {r[1] for part in (char.left, char.refused, char.partial) for r in part}
         formless = talisman and not opened.with_talisman(req.skill, req.part, tags, stats)
+        lifted = misfit and weapon_needs.lifted(stats, tags, allowed, main)
         if not judged:
-            return None, ValueError(weapon_needs.FORMLESS) if formless else None
+            why = lifted or formless and weapon_needs.FORMLESS
+            return None, ValueError(why) if why else None
         hands = self.worn_hands(req.items, req.shield)
         try:
             if req.base_damage:
@@ -1136,7 +1140,7 @@ class DamageReplay:
                 raise ValueError(weapon_needs.FORMLESS)
             return found, None
         except ValueError as exc:
-            if "incompatible" in str(exc) and (lifted := weapon_needs.lifted(stats, tags, allowed, hands.main)):
+            if "incompatible" in str(exc) and lifted:
                 exc = ValueError(lifted)
             elif triggered and not allowed and "incompatible" in str(exc):  # the check of 0x229c250 is followed for a use, not for a trigger
                 exc = ValueError(f"whether a triggered attack without a weapon requirement can hit with {hands.main} in the main hand is not traced")
