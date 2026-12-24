@@ -20,7 +20,7 @@ from fractions import Fraction
 from ..catalog import implicits, no_damage, open_skills as catalog
 from ..catalog.damage_levels import _STAT
 from ..catalog.skill_conversions import AREA_STAT, STAT_MAP
-from . import curses, resources
+from . import curses, repeats as repeats_module, resources
 from .charges import MAXIMUM_NOTE
 
 SUFFIX = "+open"
@@ -49,10 +49,11 @@ BOLTS = "base_number_of_crossbow_bolts"  # on a crossbow base: more bolts per re
 UNSETTLED = frozenset({"MeleeSpearOffHandPlayer", "MeleeSwordShieldPlayer"})
 # Requirements the default hit does not take: a Talisman attack hits with the Talisman, a crossbow shot with the crossbow.
 WEAPONS = frozenset({"Talisman", "Crossbow"})
+PAIR_OR_TWO_HANDS = "Dual or Two Hand Swords"  # taken for a skill of `Open.repeats`: a two-handed sword, or a sword in each hand
 MARTIAL = "Any Martial Weapon"  # a list of weapon classes like the ones the default takes; the worn weapon must be one of them
 # Skills that consume Power Charges but need none, and whose charges do not change the scored hit (their text): Wyvern Rend consumes one if it
-# can, for a buff, and those of Falling Thunder only fire projectiles.
-OPTIONAL_CHARGES = frozenset({"WyvernRendPlayer", "FallingThunderPlayer"})
+# can, for a buff, those of Falling Thunder only fire projectiles, and one turns Oil Barrage into the barrage of its third stat set.
+OPTIONAL_CHARGES = frozenset({"WyvernRendPlayer", "FallingThunderPlayer", "OilBarragePlayer"})
 NO_COST = "missing payment components"
 OWN_GROUP = 66  # the cooldown group of a skill that shares its cooldown with no other
 FRENZY, FRENZY_COUNT = "SkillConsumesFrenzyChargesOnUse", "per Frenzy Charge"
@@ -176,7 +177,7 @@ class Open:
         self.grenades, self.combos = frozenset(snapshot["grenades"]), snapshot["combos"]
         self.forms, self.talisman_forms = snapshot["forms"], frozenset(snapshot["talisman_forms"])
         # The standard mode (`evaluation.modes`): a skill the default takes keeps its number, what is not settled goes to `Score.gaps`, and
-        # `repeats` ({skill: interval_ms, lasts_ms, limit}, `catalog.repeats`) bounds the hits of one that only an interval keeps open.
+        # `repeats` ({skill: row}, `catalog.repeats`) holds the hits and the time of a use of channels and repeating skills (`combat.repeats`).
         self.keep_default, self.repeats = False, {}
 
     @staticmethod
@@ -218,14 +219,26 @@ class Open:
         row = self.values.get(skill, {}).get(str(part), {}).get(stat)
         return 0 if row is None else row["base"] + row["levels"].get(str(level), 0)
 
+    def repeat(self, skill, part=1):
+        """The `catalog.repeats` row of the skill, None for any other skill and for a later stat set, whose hits and time the row does not hold."""
+        return self.repeats.get(skill) if part == 1 else None
+
     def bolts(self, skill, level):
         """The bolts one reload gives the shot, 0 when the client states none."""
         return self.value(self.ammo[skill], BOLTS, level) if skill in self.ammo else 0
 
     def weapon(self, skill, requirement):
         """Whether the skill hits with the weapon of a requirement the default does not take."""
+        if requirement == PAIR_OR_TWO_HANDS:
+            return skill in self.repeats
         return requirement == MARTIAL or requirement in WEAPONS and (requirement != "Talisman" or self.forms.get(skill) in self.talisman_forms) and (
             requirement != "Crossbow" or skill in self.ammo or skill in self.grenades)
+
+    @staticmethod
+    def check_pair(requirement, two_slots, hand):
+        """Raise when a requirement for a pair or a two-handed weapon meets a single one-handed weapon."""
+        if requirement == PAIR_OR_TWO_HANDS and hand is None and not two_slots:
+            raise ValueError("it needs two weapons (Build.hands) or a two-handed one")
 
     def steps(self, skill):
         """The stat set of each step of the skill's combo; empty for a skill without one."""
@@ -257,25 +270,28 @@ class Open:
             why.append("it needs two weapons (Build.hands)")
         return why
 
-    def settled(self, skill, level, part, tags, charges, hand, opened=True):
+    def settled(self, skill, level, part, tags, charges, hand, opened=True, triggered=False):
         """Raise when `unsettled` gives a reason. With `keep_default` a skill the default takes keeps its number."""
-        why = self.unsettled(skill, level, part, tags, charges, hand, opened)
+        why = self.unsettled(skill, level, part, tags, charges, hand, opened, triggered)
         if why and (opened or not self.keep_default):
             raise ValueError("skill is not settled: " + "; ".join(why))
 
-    def unsettled(self, skill, level, part, tags, charges, hand, opened=True):
+    def unsettled(self, skill, level, part, tags, charges, hand, opened=True, triggered=False):
         """Why the score of the skill is not settled: a use needs something that is not declared, or the client data leaves its hits or its time
-        open. opened: the default refuses the skill. One the default takes keeps its rules for channels and for two weapons."""
+        open. opened: the default refuses the skill. One the default takes keeps its rules for channels and for two weapons. triggered: the player
+        does not use it, so the rows of `repeats` do not hold."""
         stats, primary = self.stats(skill, part), self.stats(skill, 1)
-        steps = self.steps(skill)
+        steps, known = self.steps(skill), None if triggered else self.repeat(skill, part)
+        if TOTEM in tags and not repeats_module.by_totem(known):
+            known = None
         why = self.needs(skill, level, tags, charges, hand)
         why += [text for key, text in OPEN_ENDS.items() if not (steps and key.startswith("statset_index")) and any(
             s.startswith(key[:-1]) if key.endswith("*") else s == key for s in stats | (primary if key.endswith("*") else frozenset()))]
-        if opened and "Channel" in tags:
+        if opened and "Channel" in tags and known is None:
             why.append("a channelled skill: the hits and the time of one use are not traced")
         if skill in catalog.PULSES and TOTEM in tags:
             why.append("when a totem uses it again, which replaces its object, is not traced")
-        if skill not in catalog.PULSES:
+        if skill not in catalog.PULSES and known is None:
             why += ["it hits again after an interval while it lasts" for s in stats if REPEATS.search(s)][:1]
         if part > 1 and part not in steps:
             need = LATER_SETS.get((skill, part))
@@ -285,7 +301,7 @@ class Open:
                 why.append(f"stat set {part} needs {need} Frenzy Charge(s) consumed")
         if "crossbow_ammo_skill_passively_reloads_incrementally" in self.stats(self.ammo.get(skill), 1):
             why.append("its ammunition comes back bolt by bolt")
-        if (opened or steps) and hand is not None:
+        if (opened or steps) and hand is not None and not (known and self.both_weapons(skill, part)):
             why.append("its hits with two weapons are not traced")
         return sorted(set(why))
 
@@ -294,11 +310,17 @@ class Open:
         rest = [(s, why) for s, why in refused if s not in NOT_DAMAGE and s not in NOT_COUNTED]
         return rest, [(s, NOT_COUNTED[s]) for s, _ in refused if s in NOT_COUNTED]
 
-    def own_speed_pct(self, skill, part, level):
-        """The final attack speed multiplier of a stat set, as a percent."""
+    def own_speed_pct(self, skill, part, level, hand=None):
+        """The final attack speed multiplier of a stat set, as a percent. hand: the weapon slot of a use with two weapons."""
+        dual = 100 if hand is None else repeats_module.dual_speed_pct(self.repeat(skill, part))
         if OWN_SPEED not in self.stats(skill, part):
-            return 100
-        return 100 + (self.value(skill, OWN_SPEED, level, part) or self.value(skill, OWN_SPEED, level))
+            return dual
+        own = 100 + (self.value(skill, OWN_SPEED, level, part) or self.value(skill, OWN_SPEED, level))
+        return own if dual == 100 else Fraction(own * dual, 100)
+
+    def both_weapons(self, skill, part=1):
+        """Whether each hit of the skill's loop is one of each of two weapons (`combat.repeats`)."""
+        return repeats_module.both_weapons(self.repeat(skill, part), catalog.BOTH_WEAPONS in self.stats(skill, 1))
 
     def base_time_us(self, skill, level):
         """(the time that replaces the weapon's or 0, the time added to it) of an attack before speed (0x27110c0, 0x1d85fa0). A leap is timed
@@ -335,10 +357,6 @@ class Open:
         interval and then after each one while it lasts (Solar Orb 0x1eae030, Batwing Brume 0x1f221c0), and no speed changes the interval.
         A use over the limit ends the oldest object, so the player waits with the next use for the last hit that one still has. lasts:
         milliseconds the object lasts, None for the skill's own base."""
-        if skill in self.repeats:
-            row = self.repeats[skill]
-            hits = row["lasts_ms"] // row["interval_ms"]
-            return hits, -(-1000 * hits * row["interval_ms"] // row["limit"])
         if skill not in catalog.PULSES:
             return None
         interval, most = (self.value(skill, s, level) for s in catalog.PULSES[skill])

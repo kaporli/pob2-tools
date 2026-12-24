@@ -104,7 +104,7 @@ def score_empowered(scorer, snapshot, source: Build, spec: EmpoweringSkill, enem
             dps = community.rate * (community.damage * (1 - share) + damage * share)
         else:
             bound = probe["bound"]
-            action_ms = Fraction(bound.duration_us, (1 if bound.wait_us else bound.strikes) * 1000)
+            action_ms = Fraction(bound.duration_us, (bound.strikes if bound.charge_use else 1) * 1000)
             got = emp.cycle(plan, 1 / Fraction(community.rate), Fraction(community.hit_pct) / 100, snapshot["repeat_time_percent"], enemy.window_s, action_ms)
             dps = (got.empowered * damage + got.plain * community.damage) / got.seconds
             uses = got.empowered + got.plain

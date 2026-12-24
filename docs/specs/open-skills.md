@@ -168,6 +168,80 @@ longer than the delay (4 s), so the delay counts once cooldown recovery passes 5
   aftershock do not ask who acts (0x1f07830, 0x1f08060). Whose limit counts was not found, so all totems of the character share one (**model choice**, the
   lower reading). A totem does not wait: `limit / (delay + time between two uses)` blasts a second, a lower bound that more speed never lowers.
 
+### Channels and repeated hits (standard mode)
+
+`catalog.repeats` holds one row per skill, `combat/repeats.py` the rules, `evaluation/repeat_score.py` the score and the report. The rules are on only
+in the standard mode (`evaluation/modes.py`); without the snapshot these skills are refused as before. There is one rule per kind, for one target.
+
+| Kind | Skills | Hits and time of a use |
+|---|---|---|
+| loop | Cyclone, Arctic Cyclone | A loop lasts one use time (0x1d7b0a0) and hits a target once for each contact event of its animation (0x1d53e50, 0x1d567c0, 0x1d546a0). Both have one contact and no start animation, read from the animation's timeline |
+| release | Crushing Earth, Gathering Storm, Perfect Squall, Siege of Sands, Siege of Time, Stormhunt, Worldcutter | One hit for each release. The channel lasts the least time the client asks for; then comes the end animation, or the cooldown when that is longer |
+| shown | Oil Barrage | The three projectiles of a use, over the attack time the client shows: the use time plus 350% of it for the start (0x2759d80) |
+| recast | Orb of Storms | The first bolt comes at once, then one after each interval (0x1cd5b20). A new cast at the limit ends the oldest orb |
+| passes | Twister | One hit for each use |
+
+- **Start and end of a channel.** Each is a percent of the use time (0x1d79a30, 0x1d79bb0) times a multiplier in permyriad (0x1c20330, 0x1c203c0), and one
+  whole use time when the skill has no percent. The end of Cyclone ignores the attack speed multiplier for two weapons.
+- **Share of the window.** A loop channel runs for the whole window of the enemy profile. Its start and end hit nothing, so its loops are
+  `(window - start - end) / window` of the uses per second. More attack speed shortens both, so the score rises a little more than the speed.
+- **Least time of a release** (0x27f8fc0): `base_minimum_channel_time_ms` plus the lock percent of the base use time. The attack speed divides it only when
+  the skill has `channel_start_lock_cancelling_scales_with_attack_speed`. The base is the time before every speed modifier, the gem's own multiplier too; the
+  share is cut and the result rounded to whole milliseconds. The clock runs from the start of the use (0x1c16110), so the start animation is part of it, as
+  in the 1500 ms of Crushing Earth. With neither stat the client allows the release at once (0x1c1d910, the check both Sieges use). Then the start animation is taken to play out,
+  which makes the use longer (Siege of Sands, Siege of Time).
+- **Cooldown of a release.** A channel starts its cooldown when it stops (0x1c212b0, 0x1c25860, 0x1c20180), other actions at their start (0x1d7fbd0) or at a
+  contact (0x1d7be00). With one stored use the time between two uses is the channel plus the cooldown. More stored uses recharge one after another, so the
+  cooldown alone decides.
+- **Two weapons.** Each contact of Cyclone hits with both swords (`display_skill_hits_with_both_weapons_when_dual_wielding`, two melee patterns in the
+  loop for two swords), at the skill's 35% less attack speed. It takes two swords or a two-handed one: a single one-handed sword is refused.
+- **Interval of the orb**: divided by the cast speed and cut to a whole millisecond (0x27c0f80). It ends with its duration or its number of hits (0x1cd4db0,
+  0x1cd5d40). A cast is shorter than the interval, so every cast is worth one hit, and the interval, the duration and the number of hits decide
+  nothing until a cast takes longer than the interval.
+- **Least time in `score_timing`**: the report's `channel` holds the least channel time of the score, from the same function; the cooldown stats change
+  the uses.
+- **Cost per second**: the build's attack speed, not the skill's own multiplier, scales it when the skill says so (0x27d1bc0). It is in the timing report and
+  in `score_mana`. It is paid only while the action channels: until the release, and for a loop until its end animation. The client itself asks for the
+  rate times the least channel time, over 60, before a channel starts (0x1c15530, 0x21efb10). The bound use holds the mean over the whole time. Where speed raises the cost per second and does not shorten the least time (Gathering Storm, Stormhunt), a use costs more
+  Mana with more speed, so `score_mana` can fall.
+- A trigger, a totem and a later stat set do not take these rows: a skill that was refused there still is, one that has a number keeps it with its gap.
+  Orb of Storms in a totem has no gap: a new orb fires at once whoever casts it, so each cast is one hit.
+
+Assumptions, each in `Score.gaps["repeats"]["assumes"]` and all **inferred**: the client does not state them.
+
+- The target stays within reach of the channel, and the player channels once for the window.
+- The player releases as early as he can, and the end animation plays out. A longer channel adds stages, which the number leaves out.
+- All three projectiles of Oil Barrage hit the target (the client text says that several can), and the next use cuts the end animation short, as in the
+  time the client shows. Neither was settled: the
+  class of the skill allows an early release only for the empowered barrage (0x1c53380), and when the plain one ends its loop is in the animation, which was
+  not read. Both only raise the number, so its direction is `unknown`: with one projectile a
+  use a third of it is left, and with an end animation of 1000% of the use time that plays out about 31%.
+- An enemy is in range when the orb appears.
+- The twister of a use passes over the target once. Each use starts a list of the targets it hit (0x1fb0840), which only the twisters of that use share
+  (0x1faf8a0, 0x1fafb80). So uses do not take hits from each other, and a second twister of the same use adds none within the interval.
+
+What the number leaves out is `Score.not_covered`:
+
+- `low`: the sand disks and blood waves of Cyclone and Arctic Cyclone, stat sets with damage of their own that need a Ready Stance (no input declares
+  one), and what elemental ground adds; the stages, longer channels and perfectly timed releases of the release skills (one of Stormhunt starts no cooldown);
+  the later hits of a twister (one target again after 1000 ms, 0x1fafb80).
+- `unknown`: Oil Barrage, for the two assumptions above. Left out besides: the projectiles a build adds, a longer hold of its channel (whether the loop fires
+  again was not traced) and its empowered barrage with a Power Charge.
+- Orb of Storms has no such gap.
+
+Not covered yet:
+
+| Skill | What is missing |
+|---|---|
+| Fury of the Mountain | each contact sends fissures toward directions not taken yet (0x1f23590, 0x1f239b0, 0x1f24280): how many reach one target |
+| Bear Rampage | the loop keeps the time of its animation. Whether movement speed changes it and how Rage prolongs it |
+| Incinerate | which call makes its hit, and the fuel it gains from Mana spent on other skills |
+| Plasma Blast | the reload between two full charges |
+| Ball Lightning, Thunderstorm, Apocalypse, Stormshroud | how often a passing or random strike hits one target |
+| Duplicity, Maligaro's Perfection, Blade Vortex, Mounted Charge, Shield Charge, Stampede | the state or the distance the use needs |
+| Black Powder Blitz, Fangs of Agnar Divide | the length of an animation as the use time |
+| Snipe, Perfect Strike, Supercharged Slam, Flameblast, Volcano, Blade Plunge and other channels the default takes | still one hit for each use time |
+
 ### What refuses a use (`skill is not settled`)
 
 What the use needs and no input declares:
@@ -186,14 +260,13 @@ Spear Throw, which takes one Frenzy Charge, and the second of Rolling Slam, the 
 slam is refused by its own damage stat against Heavy Stunned enemies, so the score is one slam of the two.
 
 Hits again after an interval, by the stat that gives the interval of the scored hit. One hit per use is no lower bound when a new cast replaces the
-object before its next hit is due, so these stay refused:
+object before its next hit is due, so without `catalog.repeats` these stay refused:
 
 | Skill | What is not known |
 |---|---|
-| Orb of Storms (4 s, at most 6 hits in 12 s) | when its first bolt comes: the start of the state that fires was not found |
+| Orb of Storms, Twister | settled in the standard mode, see Channels and repeated hits |
 | Thunderstorm (0.35 s in 12 s) | how many of the random strikes hit one target |
 | Ball Lightning (0.2 s) | how long it stays in reach as it flies past |
-| Twister | it hits a target again after 1000 ms (0x1fafb80). Whether several twisters share that list is not settled |
 
 Only a skill the default refuses is also refused for a channel or for two weapons. The default has rules for both (`channel duration`, `Build.hands`).
 A triggered use of a skill the default takes is not checked: its trigger has the rules for when it happens.
@@ -229,8 +302,8 @@ A later stat set has the stats of the primary set without its `IgnoredStats`, an
 - How many of the 18 small grenades of Cluster Grenade hit one target, the pustules of Toxic Growth, and clouds that explode when something burns or
   detonates in them.
 - `score_delivery` counts the targets of one radius for both hits of a use with a delayed blast.
-- Channels: the time between two hits is a percent of the attack or cast time (`main_channelling_action_sustains_every_ms`, 0x27f95f0, read in 0x1d7f480),
-  but what ends a use differs per skill.
+- Channels that are not in `catalog.repeats`. `main_channelling_action_sustains_every_ms` (0x27f95f0, read in 0x1d7f480) gives the time between two hits
+  of some of them, but what ends a use differs per skill.
 - Costs in Life, Ward or Rage: the default score does not take the drawback, so the skill stays refused.
 - What consumed Frenzy Charges add to the skill, and how the build gains them (docs/specs/charge-skills.md).
 - Dodge rolls and moves that reload a crossbow, and a cooldown shared with a second skill.

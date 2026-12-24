@@ -26,7 +26,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from . import skill_kinds, skill_timing_mods as tm
+from . import repeats, skill_kinds, skill_timing_mods as tm
 
 READER = "client timing rules (opt-in, score_timing)"
 WHY_TRIBUTE = "needs a declared amount of Tribute"
@@ -195,13 +195,13 @@ def durations(got):
 
 
 def channel_times(channel, base_use_ms, use_ms, attack):
-    """{"minimum_ms", "sustained_every_ms"} of a channelled skill. base_use_ms, use_ms: its use time without and with the speed modifiers."""
+    """{"minimum_ms", "sustained_every_ms"} of a channelled skill. base_use_ms, use_ms: its use time before every speed modifier, the
+    gem's own too, and after them."""
     kind = "attack" if attack else "cast"
     out = {}
     lock, scales = channel.get(f"channel_start_lock_cancelling_of_{kind}_time_%", 0), channel.get(f"channel_start_lock_cancelling_scales_with_{kind}_speed")
     if lock or "base_minimum_channel_time_ms" in channel:
-        ms = channel.get("base_minimum_channel_time_ms", 0) + int(Fraction(base_use_ms) * lock / 100)
-        out["minimum_ms"] = rounded(ms * Fraction(use_ms) / Fraction(base_use_ms)) if scales else ms
+        out["minimum_ms"] = repeats.least_ms(base_use_ms, use_ms, lock, channel.get("base_minimum_channel_time_ms", 0), scales)
     every = channel.get(f"main_channelling_action_sustains_every_%_of_{kind}_time", 0)
     if every:
         out["sustained_every_ms"] = int(Fraction(use_ms) * every / 100)
@@ -246,14 +246,11 @@ def score(scorer, build, enemy, scenario):
     except ValueError as exc:
         return refused("timing: " + str(exc))
     length = durations(got)
-    use_ms = Fraction(end.duration_us, 1000)
+    use_ms = Fraction(end.use_us or end.duration_us, 1000)
     channel = {}
     if "Channel" in tags and got["channel"]:
         local = dict(getattr(after["breakdown"], "local", None) or ())
-        try:
-            base_use = scorer.replay.use_time_us(build.skill, build.skill_level, "attack" if attack else "cast", local.get("attack_time_us", 0))[0]
-        except ValueError as exc:
-            return refused("timing: channel: " + str(exc))
+        base_use = scorer.replay.base_us(build.skill, build.skill_level, "attack" if attack else "cast", local.get("attack_time_us", 0))
         channel = channel_times(got["channel"], Fraction(base_use, 1000), use_ms, attack)
     report = {
         "cooldown": None if not has_cd else {

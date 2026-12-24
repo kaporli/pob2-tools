@@ -58,16 +58,16 @@ value it already has. The PoB record of the scenario gives the node no armour, a
 
 ## Skills
 
-The 965 skills of `docs/evidence/OPEN-SKILLS/census.json`, each stat set with a weapon the census used, by the best of its sets: 210 scored without a gap, 38 scored with one,
-207 deal no damage themselves, 510 refused. The runs without a number are 1402 "not covered yet" and 543 "deals no damage itself". None is "not possible in the game": the census gives
-no impossible build. 77 skills have a gap on some stat set (`gap_on_a_stat_set`): the 38, and 39 whose other sets have none. By `hits_err`, 22 of these sets err high, 4 low and 84 unknown.
+The 965 skills of `docs/evidence/OPEN-SKILLS/census.json`, each stat set with a weapon the census used, by the best of its sets: 211 scored without a gap, 48 scored with one,
+207 deal no damage themselves, 499 refused. The runs without a number are 1388 "not covered yet", 543 "deals no damage itself" and 1 "not possible in the game": Cyclone with a
+single one-handed sword. 87 skills have a gap on some stat set (`gap_on_a_stat_set`): the 48, and 39 whose other sets have none. By `hits_err`, 22 of these sets err high, 13 low and 85 unknown.
 
-All 32 skills of `refused_only_when_opened` keep a number with a gap. By `hits_err`, a stat set other than the first is named:
+31 of the 32 skills of `refused_only_when_opened` keep a number with a gap; the hits of Orb of Storms are settled (#391). By `hits_err`, a stat set other than the first is named:
 
 | Errs | Stat sets | |
 |---|---|---|
 | high | 20 | AbyssalLivingBomb, AbyssalPact, BladeVortex, Bunkerbuster, DetonateDead, HammerOfNgamahu, HammerOfTheGods, Hexblast, LightningWarp, LivingBomb, MagneticSalvo, ParryDagger, ParryQuarterstaff, ParrySword, ParrySwordTwoHand, PowerSiphon, RainOfSteel, Redirection, Snap, VileDisruption |
-| low | 2 | BallLightning, OrbOfStorms |
+| low | 1 | BallLightning |
 | unknown | 19 | BladeVortex (set 2), BladeVortex (set 3), CorpseCloud (set 2), FangsOfAgnarDivide, FangsOfAgnarDivide (set 2), FangsOfAgnarDivide (set 3), FrostWall, FrozenLocus (set 2), FungalTerrain (set 2), GalvanicFieldBuff (set 2), HammerOfNgamahu (set 2), HammerOfNgamahu (set 3), MagneticSalvo (set 2), Sandblast (set 2), TempestBell (set 2), TempestBell (set 3), Thunderstorm, VolatileDead (set 2), VolatileDead (set 3) |
 
 The delayed blasts of #436 come with the open skills snapshot (`docs/evidence/FUSED-SKILLS/README.md`), so these numbers differ from the minimal scorer: Earthquake adds its
@@ -128,13 +128,16 @@ damage conversion 2, glancing blows 2, damage taken over time 1, mana 1.
 
 The figure falls because a skill counted as modeled while the mode refuses it, or gives it a number that something is missing from.
 
+The channels and repeating skills of #391 came after that table, on the same collection: modeled 12289 to 12294, modeled_declared 1369 to 1372, partial 4486 to 4504, missing 9416 to 9390.
+What goes up to modeled is of Orb of Storms, whose number has no gap now. The other 11 skills have one, so their units are partial at most. 48 skills have a gap on the whole skill.
+
 * Weapons: 20 of the refused skills that lose units ask for a weapon the engine does not read (Unarmed for the five concoctions, shields, a thrown axe). It refuses them with every base.
 * Glancing Blows moved EHP by 0.0005 on a bare build, which was noise. On an evading build (Dexterity, Evasion and deflection nodes) it moves EHP by 3%, so its two units go up.
 * Of the six stats on a block, four move the moment of death under `score_block`: Life, Guard, and Energy Shield lost and recovered. The recharge of Energy Shield and Mana move nothing.
 * Of the six maximum Mana stats only `oracle_maximum_mana_+%_final` moves a score on every plain build. The other eleven units stay partial.
 * Refused skills keep 373 units of 121 skills, all read by another model than the hit: triggers 196, totems and traps 42, energy triggers 39, minions 36, own damage over time 16,
   warcries 12, offerings 10, empowering skills 7, marks 6, Dreamer's Wrath 5, buffs 4. That model gives each of these skills a number in the mode (declared events, shades and commands given).
-* Second area radius: 34 radii of the bench move only when the area is declared, 11 never, none undeclared. The rest are of skills without a clean number.
+* Second area radius: 35 radii of the bench move only when the area is declared, 11 never, none undeclared. The rest are of skills without a clean number.
 * The skills no player can get lose 36 units by the same rules and keep 27. They are counted as before.
 
 48 partial units have a reason that names only an option of the mode. None goes up: 39 moved no score or were not tried, and now say so. 9 belong to a skill without a clean number,
@@ -164,6 +167,6 @@ model checks and the probe on equipped builds ran before the join with b2c2b153,
 
 ## Open
 
-* The 77 skills with a gap, and the 510 refused ones.
+* The 87 skills with a gap, and the 499 refused ones.
 * A skill that a passive grants (Sorcery Ward) is not read, and the score does not say so.
 * A stat whose reason for partial names more than a second option, see the coverage map above.

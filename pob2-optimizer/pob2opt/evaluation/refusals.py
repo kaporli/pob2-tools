@@ -82,27 +82,26 @@ _HIGH = ("it hits only an enemy ", "it hits only once ", "it hits only a cursed 
 PASSING = frozenset({"BallLightningPlayer"})  # a projectile that hits again while it is near: every cast hits at least once
 
 
-def errs(skill, reasons, bounded=()):
-    """"high": the need is taken as met at every use; "low": the number is a lower bound (bounded: the skills `Open.repeats` counts by their
-    interval); "unknown" when a reason leaves both open."""
-    got = {LOW if "after an interval" in r and (skill in bounded or skill in PASSING) else HIGH if r.startswith(_HIGH) else UNKNOWN for r in reasons}
+def errs(skill, reasons):
+    """"high": the need is taken as met at every use; "low": the number is a lower bound; "unknown" when a reason leaves both open."""
+    got = {LOW if "after an interval" in r and skill in PASSING else HIGH if r.startswith(_HIGH) else UNKNOWN for r in reasons}
     return got.pop() if len(got) == 1 else UNKNOWN
 
 
-def not_covered(skill, reasons, bounded=()):
+def not_covered(skill, reasons):
     """The machine-readable gap of a skill that keeps a number the rules do not settle."""
-    return {"kind": NOT_COVERED, "missing": list(reasons), "hits_err": errs(skill, reasons, bounded)}
+    return {"kind": NOT_COVERED, "missing": list(reasons), "hits_err": errs(skill, reasons)}
 
 
-def with_open(gap, note):
-    """The gap of a score whose blast report (`blast_score`) leaves something open. note: its "open" text, None without one. The blast that is not
-    counted could only add damage, so the count of hits errs low, unless the skill has a gap of its own that errs otherwise."""
+def with_open(gap, note, errs=LOW):
+    """The gap of a score whose report (`blast_score`, `repeat_score`) leaves something open. note: its "open" text, None without one. errs: the way
+    the count of hits errs with it, low when what is not counted could only add damage. A gap of the skill that errs otherwise leaves it unknown."""
     if note is None:
         return gap
     missing = note.removeprefix(NOT_COVERED + ": ")
     if gap is None:
-        return {"kind": NOT_COVERED, "missing": [missing], "hits_err": "low"}
-    return {**gap, "missing": [*gap["missing"], missing], "hits_err": "low" if gap["hits_err"] == "low" else "unknown"}
+        return {"kind": NOT_COVERED, "missing": [missing], "hits_err": errs}
+    return {**gap, "missing": [*gap["missing"], missing], "hits_err": errs if gap["hits_err"] == errs else UNKNOWN}
 
 
 def facts(scorer, build):

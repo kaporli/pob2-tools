@@ -83,7 +83,7 @@ def skills(scorer):
                     states.add("no damage" if all(r["kind"] == refusals.NO_DAMAGE for r in got.refusals) else "refused")
         out[skill] = {"is": next(s for s in ("scored", "gap", "refused", "no damage") if s in states), **({"gaps": gaps} if gaps else {})}
     for skill in data["summary"]["refused_only_when_opened"]:
-        if out[skill]["is"] != "gap":
+        if out[skill]["is"] != ("scored" if skill in scorer.open_skills.repeats else "gap"):  # `combat.repeats` settles the hits of some
             bad.append(f"{skill}: {out[skill]['is']}")
     return {"skills": len(out), "is": dict(sorted(Counter(r["is"] for r in out.values()).items())), "runs_without_a_number": dict(sorted(kinds.items())),
             "gap_on_a_stat_set": {s: {p: g["hits_err"] for p, g in r["gaps"].items()} for s, r in sorted(out.items()) if "gaps" in r},
