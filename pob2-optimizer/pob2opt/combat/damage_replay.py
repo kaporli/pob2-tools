@@ -1319,8 +1319,12 @@ class DamageReplay:
         types = self.skill_tags(build.skill)
         if not self.hit_kinds:
             return types
-        worn = next((self._weapons.get((i.get("base_id"),)) for i in build.items if i.get("slot") == "Weapon 1"), None)
-        return hit_kind.tags(types, self.set_stats(build.skill, build.part), None if worn is None else worn["class_id"])
+        return hit_kind.tags(types, self.set_stats(build.skill, build.part), self.held(build).get("Weapon 1"))
+
+    def held(self, build):
+        """{slot: item class} of the weapons a build wears in its two hands."""
+        worn = {i.get("slot"): self._weapons.get((i.get("base_id"),)) for i in build.items}
+        return {slot: worn[slot]["class_id"] for slot in ("Weapon 1", "Weapon 2") if worn.get(slot) is not None}
 
     def skill_tags(self, skill):
         """The client skill types of an effect id (empty when unknown)."""

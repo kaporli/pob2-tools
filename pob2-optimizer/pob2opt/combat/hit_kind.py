@@ -35,6 +35,11 @@ def is_melee(stats, weapon, attack):
     return MELEE in stats or (weapon not in RANGED and NOT_MELEE not in stats and not is_projectile(stats, weapon))
 
 
+def dual(classes):
+    """Whether the weapon classes worn in the two hands are dual wielding: a martial weapon in each."""
+    return len(classes) == 2 and not RANGED & set(classes)
+
+
 def tags(types, stats, weapon):
     """The skill's types with Projectile, Melee and Bow (arrows) as the client sees this hit. stats: the stat ids of the stat set, None for an unknown
     effect."""

@@ -10,9 +10,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(Path(__file__).resolve().parent)]
 import test_delivery as td  # noqa: E402
 import test_open_skills as opens  # noqa: E402
-from test_client_score import build, profile  # noqa: E402
+from test_client_score import build, profile, wear  # noqa: E402
 
-from pob2opt.combat import delivery, hit_kind, projectile_count, projectile_flight  # noqa: E402
+from pob2opt.combat import blasts, delivery, hit_kind, projectile_count, projectile_flight  # noqa: E402
 from pob2opt.evaluation import modes  # noqa: E402
 
 PROOF = json.loads((ROOT / "docs/evidence/HIT-KIND/proof.json").read_text(encoding="utf-8"))
@@ -142,6 +142,27 @@ def test_the_types_of_the_snapshot_are_not_added_to_those_of_the_hit():
     assert delivery.evaluate(*args)["hits"]["total"] == 2 and delivery.evaluate(*args, count=projectile_count.of({P}))["hits"]["total"] == 1
 
 
+def test_added_projectiles_pierce_instead_where_the_skill_says_so():
+    assert delivered((P, projectile_count.PIERCING), (ONE[0], 2))[1] == 3  # one projectile through two targets into a third
+
+
+def test_two_weapons_double_the_projectiles_a_use_fires():
+    pair = dict(weapon="One Hand Mace", items=(wear("Weapon 1", "bow1"), wear("Weapon 2", "bow1")), hands=("Weapon 1", "Weapon 2"))
+    doubled = P, projectile_count.DOUBLE
+    assert delivered(doubled, ONE, **pair)[1] == 4 and delivered((P,), ONE, **pair)[1] == 2
+    assert delivered(doubled, ONE, weapon="One Hand Mace")[1] == 2
+    assert not hit_kind.dual(["One Hand Mace", "Sceptre"]) and not hit_kind.dual(["One Hand Mace"])
+
+
+def test_the_minimal_scorer_delivers_by_the_types():
+    s = opens.opened(stats=(P,), tags=("Projectile",))
+    assert "Projectile" in s.replay.hit_tags(build()) and "Melee" not in s.replay.hit_tags(build())
+    blast = opens.opened(stats=(), tags=("Projectile",))
+    assert "Projectile" in blast.replay.hit_tags(build())
+    modes.set_mode(blast)
+    assert "Projectile" not in blast.replay.hit_tags(build())
+
+
 @pytest.mark.parametrize("more", range(4))
 def test_more_projectiles_never_lower_a_score(more):
     for stats in ((P,), (P, A), (P, "number_of_projectiles_cannot_be_modified"), ()):
@@ -153,6 +174,13 @@ def test_more_projectiles_never_lower_a_score(more):
 def test_a_claim_is_modeled_only_where_the_score_itself_moves():
     got = hit_kind.claims({"s": {"X": ["", "projectile damage", 2, 1], "Y": ["", "added projectile", 2, 1]}, projectile_count.REPEATS: {"X": ["", "added projectile", 2, 1]}})
     assert got["X"]["s"][0] == "modeled" and got["Y"]["s"][0] == "modeled_declared" and got["X"][projectile_count.REPEATS][0] == "partial"
+
+
+def test_a_claim_of_this_run_holds_for_a_fused_skill_but_not_for_a_corpse():
+    claim = "modeled", hit_kind.READER, ""
+    record = {"hit": (), "delivery": (), "default_only": (), "corpse": False, "opened": True, "tried_hit": ()}
+    assert blasts.gate(record, P, *claim) == claim and blasts.gate(record, P, "modeled", "another reader", "") != ("modeled", "another reader", "")
+    assert blasts.gate(record | {"corpse": True}, P, *claim) != claim
 
 
 def test_every_recorded_run_changed_the_score_and_no_skill_is_listed_twice():

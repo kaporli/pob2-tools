@@ -238,7 +238,7 @@ def kind_of(scorer, build, scenario, supports):
     types, hit = scorer.replay.skill_tags(build.skill), scorer.replay.hit_tags(build)
     if not scorer.replay.hit_kinds:
         return scenario, types, None
-    count = projectile_count.of(scorer.replay.set_stats(build.skill, build.part), len(build.hands) == 2)
+    count = projectile_count.of(scorer.replay.set_stats(build.skill, build.part), hit_kind.dual(scorer.replay.held(build).values()))
     if scenario.mode is not None or hasattr(scenario, "connecting"):  # a flight is a contact use
         return scenario, hit, count
     try:
