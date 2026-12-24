@@ -267,8 +267,8 @@ def parser():
     ap.add_argument("--condition", action="append", default=[], metavar="WORDS",
                     help="a condition that holds for every build (the game's words, e.g. 'while on Low Life'); repeatable. "
                          "A model choice, default none")
-    ap.add_argument("--coverage", choices=tuple(cs.COVERAGES), default="rows",
-                    help="of the minimal scorer (the standard one has `settled`). rows: the pinned row-count coverage. defence-read: a local armour stat the defences apply is not counted unread")
+    ap.add_argument("--coverage", choices=tuple(cs.COVERAGES),
+                    help="of the minimal scorer; the standard one takes only its own. rows (the default): the pinned row-count coverage. defence-read: a local armour stat the defences apply is not counted unread")
     ap.add_argument("--repeat", action="store_true", help="run twice and require the same digest")
     ap.add_argument("--dump", type=Path, help="write every candidate's score here (for diffing two runs)")
     ap.add_argument("--out", type=Path)
@@ -278,7 +278,7 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     scorer = modes.of_arguments(args, args.install.resolve(), args.tools.resolve(), Fraction(args.threshold),
-                                {"enemy_states": args.states_hash} if args.states_hash else None, coverage=args.coverage, round3=args.round3)
+                                {"enemy_states": args.states_hash}, coverage=args.coverage, round3=args.round3)
     if args.pool_filter == "client":
         import pool_fields
         args.pool_fields = pool_fields.capture(args.install.resolve(), args.tools.resolve())

@@ -140,10 +140,16 @@ def add_arguments(parser):
 
 
 def of_arguments(args, install, tools, threshold=client_score.THRESHOLD, hashes=None, **options):
-    """The scorer the arguments name. hashes, options: what the script adds to the minimal scorer; the standard one has them all."""
+    """The scorer the arguments name. hashes, options: what the caller's flags add to the minimal scorer; None and False: the flag was not
+    given. The standard mode has its own value for each and refuses another one."""
+    options = {k: v for k, v in options.items() if v is not None and v is not False}
+    hashes = {k: v for k, v in (hashes or {}).items() if v is not None}
     given = {k: v for k in client_score.PIN_KEYS if (v := getattr(args, k + "_hash"))}
     if (args.mode or (MINIMAL if given else STANDARD)) == MINIMAL:
-        return minimal(install, tools, {**given, **(hashes or {})}, threshold, **options)
+        return minimal(install, tools, {**given, **hashes}, threshold, **options)
     if given:
         raise SystemExit("a hash flag names a snapshot of the minimal scorer: the standard mode has its own pins (evaluation/modes.py)")
+    other = sorted([k for k, v in hashes.items() if HASHES.get(k) != v] + [k for k, v in options.items() if OPTIONS.get(k) != v])
+    if other:
+        raise SystemExit(f"{', '.join(other)}: the standard mode has another value (evaluation/modes.py); --mode minimal takes this one")
     return standard(install, tools, threshold)

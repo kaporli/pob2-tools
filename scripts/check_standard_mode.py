@@ -31,9 +31,7 @@ from pob2opt.domain.identity import content_hash
 from pob2opt.evaluation import client_score as cs, modes
 
 ROOT = Path(__file__).resolve().parents[1]
-P07 = ROOT / "docs" / "evidence" / "P07"
-SETS = (("pob", P07 / "pob-scenarios-2e216b1" / "pob_hits.json", P07 / "defence-2e216b1" / "pob_def_raw.json"),
-        ("lexicon", P07 / "lexicon-2e216b1" / "pob_lex_hits.json", P07 / "lexicon-2e216b1" / "pob_lex_def.json"))
+SETS = parity.SETS
 CENSUS = ROOT / "docs" / "evidence" / "OPEN-SKILLS" / "census.json"
 MINIMAL_DIGEST = "cdcf70147649"  # of the records of the minimal scorer (docs/evidence/P07)
 WEAPONS = "Metadata/Items/Weapons/TwoHandWeapons/"
@@ -45,7 +43,7 @@ PROBES = {"attack": ("Warrior", "GuillotineDropPlayer", WEAPONS + "TwoHandAxes/F
 def records(scorer):
     s = scorer.snapshots
     world = v4.make_world(s["costs"], s["profiles"], s["damage"], s["passives"], s["gear"])
-    return [r for name, hits, defences in SETS for r in parity.run_set(scorer, world, name, hits, defences, POB_DEFAULT_REWARDS, parity.CAUSES, {})]
+    return [r for name, hits, defences in SETS for r in parity.run_set(scorer, world, name, hits, defences, POB_DEFAULT_REWARDS, parity.known(scorer), {})]
 
 
 def digest(rows):
