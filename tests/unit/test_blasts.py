@@ -391,7 +391,9 @@ def test_the_map_files_the_stats_of_a_measured_skill_by_what_they_do(monkeypatch
 
 def test_the_map_scores_a_measured_skill_as_a_hit_and_names_the_refusal_of_another(monkeypatch):
     import coverage_map as cm
+    import standard_units
     from test_coverage_map import collection, find, srow
+    monkeypatch.setattr(standard_units, "tried", lambda record: {"Bomb", "Other"})
     stats, types = ["spell_minimum_base_fire_damage", catalog.FUSE, "unknown_stat_x"], ["Spell", "Hit", "DetonatesAfterTime"]
     row = {**ROW, "hit": [stats[0]], "tried_hit": stats[:2]}
     monkeypatch.setattr(cm, "fused_claims", lambda skills: ({"Bomb": row}, {"Other": "refused: x"}, {MELEE_DELAY: ("modeled", blasts.READER, "")}, {}))

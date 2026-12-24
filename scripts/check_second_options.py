@@ -27,7 +27,7 @@ import check_scorer_options as options
 import check_standard_mode as standard
 import refused_skills as census
 import skill_numbers
-from pob2opt.combat import block, buffs, incoming, marks, uptime
+from pob2opt.combat import block, buffs, client_hits, incoming, marks, uptime
 from pob2opt.domain.identity import content_hash
 from pob2opt.evaluation import client_score as cs, modes
 
@@ -239,9 +239,30 @@ HELD_STATS = {
     "ScavengedPlatingPlayer": ("base_skill_effect_duration", "scavenged_plating_armour_+%_final_per_stack", "scavenged_plating_maximum_stacks_display")}
 
 
-def own_stats(b):
-    """[(skill, stat, moved)] of the skills' own stats."""
-    sc, out = b.sc, []
+def always_hits(sc, enemy, found):
+    """[(skill, stat, moved)] of the clean stat sets that make no accuracy roll in the mode, with and without the roll. enemy: one with evasion."""
+    out, kept = {}, sc.replay.always_hits
+    for skill, part in sorted(kept):
+        s = found.get(skill, {}).get(str(part))
+        if s is None or s[0] != skill_numbers.CLEAN:
+            continue
+        got = []
+        for sure in (kept, frozenset()):
+            sc.replay.always_hits = sure
+            try:
+                r = sc.score(replace(s[2], enemy_level=82), enemy)
+            finally:
+                sc.replay.always_hits = kept
+            got.append(r.dps if r.status == "scored" else None)
+        if None in got:
+            refuse(f"{skill} {client_hits.ALWAYS_HIT}", r.reasons)
+        out[skill] = out.get(skill, False) or differs(*got)
+    return [(skill, client_hits.ALWAYS_HIT, moved) for skill, moved in out.items()]
+
+
+def own_stats(b, found):
+    """[(skill, stat, moved)] of the skills' own stats. found: `skill_numbers.states`."""
+    sc, out = b.sc, always_hits(b.sc, b.enemy, found)
     # 50 (100) times the damage stands for the gear that fills the bar of a level 82 monster, as in `check_curse_warcry.py`
     caster = cs.Build("Witch", 90, "IceNovaPlayer", 20, rewards=None, enemy_level=82, extra_more=((4900, None),))
     window = replace(b.enemy, window_s=30.0)
@@ -309,10 +330,8 @@ def own_stats(b):
     return out
 
 
-def numbers(sc, rows):
+def numbers(sc, rows, found, census_ids):
     """The parts of the record on skills without a clean number. `refused` is grouped by the reason; `also`: the ids tried outside the census; `out`: the skills no player can get."""
-    census_ids, rows = set(rows), {**rows, **{s: {"level": 20, "before": {"1": {}}} for s in ALSO}}
-    found = skill_numbers.states(sc, rows)
     open_, refused = skill_numbers.open_stats(sc, found, rows), defaultdict(list)
     for skill, x in open_.items():
         if x["state"] == skill_numbers.REFUSED:
@@ -331,6 +350,9 @@ def main(argv=None):
     args = ap.parse_args(argv)
     warnings.filterwarnings("ignore")
     b = Bench(modes.standard(args.install.resolve(), args.tools.resolve(), tree=""))
+    rows = json.loads(standard.CENSUS.read_text(encoding="utf-8"))["skills"]
+    census_ids, rows = set(rows), {**rows, **{s: {"level": 20, "before": {"1": {}}} for s in ALSO}}
+    states = skill_numbers.states(b.sc, rows)
     stats, still = {}, []
     for stat, tries in cases(b).items():
         found = b.moved(stat, tries)
@@ -339,15 +361,14 @@ def main(argv=None):
         else:
             still.append(stat)
     own = defaultdict(list)
-    for skill, stat, moved in own_stats(b):
+    for skill, stat, moved in own_stats(b, states):
         if moved:
             own[skill].append(stat)
         else:
             still.append(f"{skill}: {stat}")
     print(len(stats), "stats and", sum(map(len, own.values())), "own stats of", len(own), "skills move a score. No move:", *still, sep="\n  ")
-    rows = json.loads(standard.CENSUS.read_text(encoding="utf-8"))["skills"]
     out = {"schema": SCHEMA, "mode": modes.MODE, "pins": content_hash(modes.HASHES), "options": content_hash(modes.OPTIONS), "stats": dict(sorted(stats.items())),
-           "skills": {k: sorted(v) for k, v in sorted(own.items())}, "no_move": sorted(still), **numbers(b.sc, rows)}
+           "skills": {k: sorted(v) for k, v in sorted(own.items())}, "no_move": sorted(still), **numbers(b.sc, rows, states, census_ids)}
     if args.json:
         args.json.write_text(json.dumps({**out, "digest": content_hash(out)}, indent=1) + "\n", encoding="utf-8", newline="\n")
 

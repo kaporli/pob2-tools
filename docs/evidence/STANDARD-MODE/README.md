@@ -13,7 +13,7 @@ python scripts/check_standard_mode.py --install <PoE2 Steam dir> --tools <client
 | Scorer | Records digest | Ranked |
 |---|---|---|
 | minimal | `cdcf70147649642d66773b6749ca41c5430710f19572cf6f9bdd2f78d0c62ce5` | 28 of 45 |
-| standard | `eec6cf52b8c914e7e7129ab0f3619c864fc01b0f47d24f0f91cb98f239eab3e3` | 27 of 45 |
+| standard | `060bd738cb2fe24fdc65a4983dfc28faf591830e8e5a862d5871fd65e3abd0db` | 27 of 45 |
 
 The minimal digest is the one of the older evidence. The standard mode ranks one more (`spell_staff_final`) and two fewer (the two bows without the Dexterity).
 
@@ -33,16 +33,16 @@ The other 12:
 
 | Scenario | Value | Minimal | Standard | PoB | Cause |
 |---|---|---|---|---|---|
-| `axe_two_hand` | dps | refused | 0.757 | 0.848 | `open_skills`, `hit_rules`. Guillotine Drop has `global_always_hit`, which is unread (`unread` in the open skills census): the hit chance is 90%, not 100% |
-| `flail_melee` | dps | refused | 1.628 | 1.725 | the same skill, hit chance 95% |
+| `axe_two_hand` | dps | refused | 0.848 | 0.848 | `open_skills`, `hit_rules`, `block`. Guillotine Drop always hits (`global_always_hit`) |
+| `flail_melee` | dps | refused | 1.725 | 1.725 | the same skill |
 | `mixed_09` | dps | 6.913 | 20.765 | 20.775 | `keystones`, `hit_rules`. Now ok |
-| `mixed_10` | EHP | 862.4 | 0.717 | 0.788 | `keystones` (`hit_rules` for the dps) |
+| `mixed_10` | EHP | 862.4 | 0.788 | 0.788 | `keystones` (`hit_rules` for the dps). Now ok |
 | `mixed_11` | EHP | 366.7 | 514.0 | 514.0 | `keystones`, `mana`. Now ok |
 | `mixed_12` | dps | 9.100 | 8.125 | 8.125 | `keystones` |
-| | EHP | 418.2 | 415.2 | 418.2 | `ascendancy` (Pain Attunement) |
+| | EHP | 418.2 | 415.2 | 418.2 | `ascendancy`: Pain Attunement also gives the enemy's critical hits more damage, which the PoB record does not read |
 | `spell_focus_final` | dps | 9.506 | 11.679 | 11.679 | `damage_conversion`, `hit_rules`. Now ok |
 | `spell_mana_arcane` | dps | 10.405 | 11.965 | 11.965 | `ascendancy` |
-| `def_es_evasion_armour` | EHP | 647.8 | 648.9 | 654.8 | `ascendancy` (evasion also lowers physical damage taken) |
+| `def_es_evasion_armour` | EHP | 647.8 | 648.9 | 654.8 | `ascendancy` (evasion also lowers physical damage taken). What is left is the Sorcery Ward a passive grants, about 8 points, which the mode does not read |
 | `def_immunities` | EHP | 837.5 | 907.5 | 837.5 | `ascendancy`. Was ok, now a mismatch, see below |
 | `bow_shot_aspd_crit`, `lightning_arrow_phys_lightning` | | scored | refused | | `item_properties`: the bow needs 31 Dexterity, the character has 15. Not possible in the game |
 
@@ -52,12 +52,15 @@ its own. Its text is on the root of the twelve connected nodes, 9988 (`connected
 allocated, without a word on a body armour. The function that sums flat armour reads the stat (index 0x5f08, exe 0x2729052) with no test before it but the one for a
 value it already has. The PoB record of the scenario gives the node no armour, and its total is 0. The scenario takes the node without its root, which the game does not allow.
 
-`check_client_score.py` in the standard mode gives the standard digest and fails on three scenarios, `def_immunities` and the two bows: they are not on its list of known causes.
+`axe_two_hand`, `flail_melee`, `mixed_12`, `spell_mana_arcane`, `def_es_evasion_armour` and `def_immunities` still differ from their record in at least one field. For the first two and
+`spell_mana_arcane` it is only the speed field of the older audit: the speed of the score is equal.
+`check_client_score.py` holds every known difference with its fields and its cause, per mode, and exits 0 with both. A difference in another field, or an entry that no longer differs, fails it.
 
 ## Skills
 
-The 965 skills of `docs/evidence/OPEN-SKILLS/census.json`, each stat set with a weapon the census used: 210 scored without a gap, 38 scored with one, 717 refused.
-The refused runs are 1712 "not covered yet" and 233 "not possible in the game".
+The 965 skills of `docs/evidence/OPEN-SKILLS/census.json`, each stat set with a weapon the census used, by the best of its sets: 210 scored without a gap, 38 scored with one,
+207 deal no damage themselves, 510 refused. The runs without a number are 1402 "not covered yet" and 543 "deals no damage itself". None is "not possible in the game": the census gives
+no impossible build. 77 skills have a gap on some stat set (`gap_on_a_stat_set`): the 38, and 39 whose other sets have none. By `hits_err`, 22 of these sets err high, 4 low and 84 unknown.
 
 All 32 skills of `refused_only_when_opened` keep a number with a gap. By `hits_err`, a stat set other than the first is named:
 
@@ -98,30 +101,43 @@ before the others see it: item properties, socketables, Mage's Legacy).
 | pass once the attributes their builds lack are given | curse and warcry, held buffs, debuffs, on block |
 | pass once the Spirit their builds lack is given too | minion score, offerings |
 | differ, explained | flat added damage (expects unrounded damage), deployables claims (whole damage hides +1 totem level at low damage), sustain (its builds wear two supports of one category), ascendancy (some stats are also read by the defence layer, with the same value once), triggered skills (two rows with Ice Strike: the open skills rules count its three steps, the third as long as two, so 1.47 uses a second and not 1.96) |
-| not finished in 9 minutes | support effects |
-| not run this way | elemental score, charge skills |
+| pass | elemental score: the 12 cases give the same dps as its own scorer, only the coverage share differs |
+| pass once the attributes their builds lack are given | charge skills: 24 of 24 rows. With them kept, the staff needs 25 Dexterity and 12 Intelligence and the mode refuses the builds |
+| pass | support effects, whole, in nine parts by name (13 to 244 seconds each): 295 pairs, the 294 of `docs/evidence/SUPPORTS-379` and one more. All 230 `modeled` and 24 `modeled_declared` pairs move a score, and 19 of the 41 `partial` ones. Two pairs of Pin need more than the 12 skills the check tries (`--tries 400`) |
 
 ## Coverage map
 
 `units.json` is the output of `python scripts/check_second_options.py --install <PoE2 Steam dir> --tools <client tools> --json docs/evidence/STANDARD-MODE/units.json`
-(under a minute; a new pin needs it again, a unit test checks that). It scores, in the standard mode, a build with and without each stat that was partial for a second option: 17 mod and node stats and 129 own stats of
-41 skills move a score, 44 move none. It also names the skills that the mode never scores without a gap. Every unit that goes up was run this way, not a sample. Rule: `docs/specs/standard-mode.md`. On a new collection of main a1ca3399:
+(about four minutes; a new pin or option needs it again, a unit test checks that). It scores, in the standard mode, a build with and without each stat that was partial for a second option:
+18 mod and node stats and 136 own stats of 49 skills move a score by more than one part in 10000. Every unit that goes up was run this way, not a sample. It also scores every stat set of the
+census with every weapon class. Rule: `docs/specs/standard-mode.md`. On a new collection of main a1ca3399:
 
 | | Units | |
 |---|---|---|
-| up | 142 | 85 to modeled, 57 to modeled_declared |
-| down to partial | 224 | of 34 of the 38 skills with a gap; the other 4 had no modeled unit |
-| modeled | 12673 to 12606 of 28867 | 43.90% to 43.67% |
-| modeled_declared | 1371 to 1356 | |
+| up | 141 | 81 to modeled, 60 to modeled_declared |
+| down to partial, the whole skill has a gap | 224 | 34 of the 38 skills with a gap; the other 4 had no modeled unit |
+| down to partial, the mode refuses the skill | 210 | 68 skills |
+| down to partial, only an unsettled stat set has the stat | 93 | 51 skills |
+| to modeled_declared, the second area radius | 23 | 21 skills |
+| modeled | 12673 to 12289 of 28867 | 43.90% to 42.57% |
+| modeled_declared | 1371 to 1369 | |
+| partial | 4100 to 4486 | |
 
-Up, by model: movement 57 (declared, the player's route is), skill geometry 23, open skills 17, mana 11, conditions 11, marks 9, held buffs 8, damage conversion 2,
-glancing blows 2, damage taken over time 1, client rules 1.
+Up, by model: movement 57 (declared, the player's route is), skill geometry 23 (3 declared), open skills 17, conditions 11, marks 9, always hit 8, held buffs 6, on block 4,
+damage conversion 2, glancing blows 2, damage taken over time 1, mana 1.
 
-The figure falls because the skills with a gap counted as modeled before: the minimal scorer gives them a number and says nothing of what is missing.
+The figure falls because a skill counted as modeled while the mode refuses it, or gives it a number that something is missing from.
 
-Still partial although a second option is named in the reason, because the reason names more: scored for n of m skills, gems, minions or marks; read for one kind of skill or
-use only; a report field (timing); a declared kill rate or presence; Mana that reaches the survival only through Mind Over Matter. 13 units of the opened grenade and
-spear skills are partial with "only with open_skills on" alone: their stat moved no score or was not tried (ailment chances and multipliers, projectile counts).
+* Weapons: 20 of the refused skills that lose units ask for a weapon the engine does not read (Unarmed for the five concoctions, shields, a thrown axe). It refuses them with every base.
+* Glancing Blows moved EHP by 0.0005 on a bare build, which was noise. On an evading build (Dexterity, Evasion and deflection nodes) it moves EHP by 3%, so its two units go up.
+* Of the six stats on a block, four move the moment of death under `score_block`: Life, Guard, and Energy Shield lost and recovered. The recharge of Energy Shield and Mana move nothing.
+* Of the six maximum Mana stats only `oracle_maximum_mana_+%_final` moves a score on every plain build. The other ten units stay partial.
+* Second area radius: 34 radii of the bench move only when the area is declared, 11 never, none undeclared. The rest are of skills without a clean number.
+* The skills no player can get lose 36 units by the same rules and keep 27. They are counted as before.
+
+48 partial units have a reason that names only an option of the mode. None goes up: 39 moved no score or were not tried, and now say so. 9 belong to a skill without a clean number,
+and now give that as the reason. The other partial units with a second option in their reason name more: scored for n of m skills, gems, minions or marks; read for one kind of skill or
+use only; a report field (timing); a declared kill rate or presence; Mana that reaches the survival only through Mind Over Matter.
 
 ## Triggered skills, heralds and event skills (#438)
 
@@ -146,6 +162,6 @@ model checks and the probe on equipped builds ran before the join with b2c2b153,
 
 ## Open
 
-* `global_always_hit` on a skill outside the block score and the triggered ones.
-* The 32 skills above, and the 717 refused ones.
+* The 77 skills with a gap, and the 510 refused ones.
+* A skill that a passive grants (Sorcery Ward) is not read, and the score does not say so.
 * A stat whose reason for partial names more than a second option, see the coverage map above.

@@ -14,7 +14,7 @@ that claims it or the reason it is not read, and a mechanic family. Only `modele
 | Status | Meaning |
 |---|---|
 | modeled | an engine reader applies it and a scoring path reads the result |
-| partial | scored for some builds or skills only, a report field, a mix of statuses, a partly modeled keystone, or a skill the standard mode scores with a gap (`docs/specs/standard-mode.md`) |
+| partial | scored for some builds or skills only, a report field, a mix of statuses, a partly modeled keystone, or a skill, or a stat set of it, for which the standard mode has no number without a gap (`docs/specs/standard-mode.md`) |
 | conditional | the row is scored but needs a condition that nothing evaluates |
 | neutral, ignored, gate | support stats the catalog v4 sets apart: not applied, so not modeled |
 | missing | no template, no consumer, no scoring path, or no reader |

@@ -1,6 +1,18 @@
 {
  "causes": {
   "lexicon/axe_two_hand": {
+   "block": {
+    "coverage": 0.857143,
+    "dps": [
+     0.756727,
+     0.848395
+    ],
+    "ehp": [
+     606.274731,
+     606.274731
+    ],
+    "status": "mismatch"
+   },
    "hit_rules": {
     "coverage": 0.857143,
     "dps": [
@@ -11,13 +23,17 @@
      606.274731,
      606.274731
     ],
-    "status": "allowed:mismatch"
+    "status": "mismatch"
    },
    "open_skills": {
     "coverage": null,
     "dps": null,
     "ehp": null,
-    "status": "allowed:refused"
+    "notes": [
+     "weapon Splitting Greataxe -> FourTwoHandAxe1 (1 candidate)",
+     "hit: missing weapon or unsupported requirement"
+    ],
+    "status": "refused"
    }
   },
   "lexicon/bow_shot_class": {
@@ -85,7 +101,7 @@
      907.477203,
      837.457554
     ],
-    "status": "mismatch"
+    "status": "allowed:mismatch"
    }
   },
   "lexicon/def_resists": {
@@ -103,6 +119,18 @@
    }
   },
   "lexicon/flail_melee": {
+   "block": {
+    "coverage": 0.714286,
+    "dps": [
+     1.62751,
+     1.72478
+    ],
+    "ehp": [
+     331.795993,
+     331.795993
+    ],
+    "status": "mismatch"
+   },
    "hit_rules": {
     "coverage": 0.714286,
     "dps": [
@@ -113,13 +141,17 @@
      331.795993,
      331.795993
     ],
-    "status": "allowed:mismatch"
+    "status": "mismatch"
    },
    "open_skills": {
     "coverage": null,
     "dps": null,
     "ehp": null,
-    "status": "allowed:refused"
+    "notes": [
+     "weapon Chain Flail -> FourFlail2 (1 candidate)",
+     "hit: missing weapon or unsupported requirement"
+    ],
+    "status": "refused"
    }
   },
   "lexicon/mixed_01": {
@@ -173,7 +205,7 @@
      819.389486,
      819.389486
     ],
-    "status": "allowed:mismatch"
+    "status": "mismatch"
    }
   },
   "lexicon/mixed_10": {
@@ -184,10 +216,10 @@
      5.90814
     ],
     "ehp": [
-     0.716525,
+     0.78763,
      0.78763
     ],
-    "status": "allowed:mismatch"
+    "status": "ok"
    },
    "keystones": {
     "coverage": 0.0,
@@ -199,7 +231,7 @@
      862.434358,
      0.78763
     ],
-    "status": "allowed:mismatch"
+    "status": "mismatch"
    }
   },
   "lexicon/mixed_11": {
@@ -213,7 +245,7 @@
      366.68282,
      513.993672
     ],
-    "status": "allowed:mismatch"
+    "status": "mismatch"
    },
    "mana": {
     "coverage": 0.428571,
@@ -225,7 +257,7 @@
      358.909375,
      513.993672
     ],
-    "status": "allowed:mismatch"
+    "status": "mismatch"
    }
   },
   "lexicon/mixed_12": {
@@ -251,7 +283,7 @@
      415.151162,
      418.218782
     ],
-    "status": "allowed:mismatch"
+    "status": "mismatch"
    }
   },
   "lexicon/spell_area_phys": {
@@ -279,7 +311,7 @@
      598.925947,
      598.925947
     ],
-    "status": "allowed:mismatch"
+    "status": "mismatch"
    },
    "hit_rules": {
     "coverage": 0.75,
@@ -305,7 +337,7 @@
      548.238956,
      548.238956
     ],
-    "status": "allowed:mismatch"
+    "status": "mismatch"
    }
   },
   "lexicon/spell_staff_final": {
@@ -687,7 +719,7 @@
     "standard": {
      "coverage": 0.857143,
      "dps": [
-      0.756727,
+      0.848395,
       0.848395
      ],
      "ehp": [
@@ -798,7 +830,7 @@
       907.477203,
       837.457554
      ],
-     "status": "mismatch"
+     "status": "allowed:mismatch"
     }
    },
    "lexicon/def_resists": {
@@ -837,7 +869,7 @@
     "standard": {
      "coverage": 0.714286,
      "dps": [
-      1.62751,
+      1.72478,
       1.72478
      ],
      "ehp": [
@@ -945,10 +977,10 @@
       5.90814
      ],
      "ehp": [
-      0.716525,
+      0.78763,
       0.78763
      ],
-     "status": "allowed:mismatch"
+     "status": "ok"
     }
    },
    "lexicon/mixed_11": {
@@ -1202,11 +1234,7 @@
      "coverage": null,
      "dps": null,
      "ehp": null,
-     "notes": [
-      "weapon Recurve Bow -> FourBow4 (1 candidate)",
-      "item requirements: Weapon 1 needs 31 Dex, the build has 15"
-     ],
-     "status": "refused"
+     "status": "allowed:refused"
     }
    },
    "pob/bow_shot_bare": {
@@ -1616,11 +1644,7 @@
      "coverage": null,
      "dps": null,
      "ehp": null,
-     "notes": [
-      "weapon Recurve Bow -> FourBow4 (1 candidate)",
-      "item requirements: Weapon 1 needs 31 Dex, the build has 15"
-     ],
-     "status": "refused"
+     "status": "allowed:refused"
     }
    },
    "pob/mace_strike_bare_club": {
@@ -1768,15 +1792,13 @@
   "scenarios": 70,
   "standard": {
    "ranked": 27,
-   "records": "eec6cf52b8c914e7e7129ab0f3619c864fc01b0f47d24f0f91cb98f239eab3e3",
+   "records": "060bd738cb2fe24fdc65a4983dfc28faf591830e8e5a862d5871fd65e3abd0db",
    "status": {
     "allowed:mismatch": 7,
-    "allowed:refused": 8,
+    "allowed:refused": 10,
     "allowed:skipped": 2,
     "allowed:unmapped": 13,
-    "mismatch": 1,
-    "ok": 37,
-    "refused": 2
+    "ok": 38
    }
   }
  },
@@ -1784,9 +1806,276 @@
  "schema": "standard-mode-check/1",
  "skills": {
   "bad": [],
+  "gap_on_a_stat_set": {
+   "AbyssalLivingBomb": {
+    "1": "high"
+   },
+   "AbyssalPactPlayer": {
+    "1": "high"
+   },
+   "BallLightningPlayer": {
+    "1": "low"
+   },
+   "BladeOfNightPlayer": {
+    "2": "unknown",
+    "3": "unknown"
+   },
+   "BladePlungePlayer": {
+    "3": "unknown",
+    "4": "unknown",
+    "5": "unknown"
+   },
+   "BladeVortexPlayer": {
+    "1": "high",
+    "2": "unknown",
+    "3": "unknown"
+   },
+   "BloodHuntPlayer": {
+    "2": "unknown"
+   },
+   "BoneshatterPlayer": {
+    "2": "unknown"
+   },
+   "BunkerbusterPlayer": {
+    "1": "high"
+   },
+   "ChargedSlashPlayer": {
+    "2": "unknown",
+    "3": "unknown"
+   },
+   "CorpseCloudPlayer": {
+    "2": "unknown"
+   },
+   "CrushingFearPlayer": {
+    "2": "unknown"
+   },
+   "DetonateDeadPlayer": {
+    "1": "high"
+   },
+   "EarthrendPlayer": {
+    "2": "unknown"
+   },
+   "EarthshatterPlayer": {
+    "2": "unknown"
+   },
+   "ElementalSiphonPlayer": {
+    "2": "unknown",
+    "3": "unknown",
+    "4": "unknown"
+   },
+   "ElementalSunderingPlayer": {
+    "2": "unknown",
+    "3": "unknown",
+    "4": "unknown"
+   },
+   "EngagePlayer": {
+    "2": "unknown"
+   },
+   "FangsOfAgnarDividePlayer": {
+    "1": "unknown",
+    "2": "unknown",
+    "3": "unknown"
+   },
+   "FangsOfFrostPlayer": {
+    "2": "unknown"
+   },
+   "ForgeHammerPlayer": {
+    "2": "unknown",
+    "3": "unknown"
+   },
+   "FrostWallPlayer": {
+    "1": "unknown"
+   },
+   "FrozenLocusPlayer": {
+    "2": "unknown"
+   },
+   "FungalTerrainPlayer": {
+    "2": "unknown"
+   },
+   "GalvanicFieldBuffPlayer": {
+    "2": "unknown"
+   },
+   "GasArrowPlayer": {
+    "3": "unknown"
+   },
+   "HaemorrhagePlayer": {
+    "3": "unknown"
+   },
+   "HammerOfNgamahu": {
+    "1": "high",
+    "2": "unknown",
+    "3": "unknown"
+   },
+   "HammerOfTheGodsPlayer": {
+    "1": "high"
+   },
+   "HexblastPlayer": {
+    "1": "high"
+   },
+   "HyperSlashPlayer": {
+    "2": "unknown"
+   },
+   "IceShotPlayer": {
+    "2": "unknown"
+   },
+   "KnifeInTheDarkPlayer": {
+    "1": "high",
+    "2": "unknown"
+   },
+   "LightningArrowPlayer": {
+    "2": "unknown"
+   },
+   "LightningWarpPlayer": {
+    "1": "high"
+   },
+   "LivingBombPlayer": {
+    "1": "high"
+   },
+   "MagneticSalvoPlayer": {
+    "1": "high",
+    "2": "unknown"
+   },
+   "Melee1HSwordPlayer": {
+    "2": "unknown",
+    "3": "unknown",
+    "4": "unknown"
+   },
+   "Melee2HSwordPlayer": {
+    "2": "unknown",
+    "3": "unknown",
+    "4": "unknown"
+   },
+   "MeleeSwordSwordPlayer": {
+    "2": "unknown",
+    "3": "unknown",
+    "4": "unknown"
+   },
+   "MoltenBlastPlayer": {
+    "2": "unknown"
+   },
+   "OrbOfStormsPlayer": {
+    "1": "low"
+   },
+   "ParryDaggerPlayer": {
+    "1": "high"
+   },
+   "ParryQuarterstaffPlayer": {
+    "1": "high"
+   },
+   "ParrySwordPlayer": {
+    "1": "high"
+   },
+   "ParrySwordTwoHandPlayer": {
+    "1": "high"
+   },
+   "PerfectStrikePlayer": {
+    "2": "unknown"
+   },
+   "PerforatePlayer": {
+    "4": "unknown",
+    "5": "unknown",
+    "6": "unknown"
+   },
+   "PestilentVolleyPlayer": {
+    "1": "low",
+    "2": "low",
+    "4": "unknown"
+   },
+   "PhantasmalArrowPlayer": {
+    "2": "unknown"
+   },
+   "PowerSiphonPlayer": {
+    "1": "high"
+   },
+   "PrimalStrikesPlayer": {
+    "4": "unknown"
+   },
+   "RainOfSteelPlayer": {
+    "1": "high"
+   },
+   "RapidAssaultPlayer": {
+    "2": "unknown",
+    "3": "unknown"
+   },
+   "RedirectionPlayer": {
+    "1": "high"
+   },
+   "SandblastPlayer": {
+    "2": "unknown"
+   },
+   "ShadowAssaultPlayer": {
+    "2": "unknown"
+   },
+   "ShockchainArrowPlayer": {
+    "2": "unknown"
+   },
+   "SiphoningStrikePlayer": {
+    "2": "unknown"
+   },
+   "SnapPlayer": {
+    "1": "high"
+   },
+   "SnipePlayer": {
+    "2": "unknown",
+    "3": "unknown"
+   },
+   "SpearOfSolarisPlayer": {
+    "1": "high",
+    "2": "unknown",
+    "3": "unknown"
+   },
+   "SpearfieldPlayer": {
+    "2": "unknown"
+   },
+   "SpinningThrowPlayer": {
+    "1": "unknown"
+   },
+   "StormcallerArrowPlayer": {
+    "2": "unknown"
+   },
+   "SunderPlayer": {
+    "2": "unknown"
+   },
+   "SuperchargedSlamPlayer": {
+    "2": "unknown"
+   },
+   "TearThroughRealityPlayer": {
+    "2": "unknown"
+   },
+   "TempestBellPlayer": {
+    "2": "unknown",
+    "3": "unknown"
+   },
+   "ThunderstormPlayer": {
+    "1": "unknown"
+   },
+   "ToxicGrowthPlayer": {
+    "2": "unknown"
+   },
+   "TripleSlashPlayer": {
+    "2": "unknown"
+   },
+   "VileDisruptionPlayer": {
+    "1": "high"
+   },
+   "ViperStrikePlayer": {
+    "2": "unknown"
+   },
+   "VipersBitePlayer": {
+    "2": "unknown"
+   },
+   "VolatileDeadPlayer": {
+    "2": "unknown",
+    "3": "unknown"
+   },
+   "WhirlingSlashPlayer": {
+    "2": "unknown"
+   }
+  },
   "is": {
    "gap": 38,
-   "refused": 717,
+   "no damage": 207,
+   "refused": 510,
    "scored": 210
   },
   "only_minimal": {
@@ -2121,15 +2410,15 @@
     }
    }
   },
-  "refused_runs": {
-   "not covered yet": 1712,
-   "not possible in the game": 233
+  "runs_without_a_number": {
+   "deals no damage itself": 543,
+   "not covered yet": 1402
   },
   "skills": 965
  },
  "stats": {
   "carriers": 4504,
-  "moving": 551,
+  "moving": 518,
   "two_ways": [
    [
     "mod",
@@ -2150,6 +2439,186 @@
     1.469998
    ],
    [
+    "mod",
+    "AttackCriticalStrikeChance1",
+    "attack",
+    "dps",
+    "block",
+    1.006667,
+    1.005643
+   ],
+   [
+    "mod",
+    "AttackCriticalStrikeMultiplier1",
+    "attack",
+    "dps",
+    "block",
+    1.006667,
+    1.005643
+   ],
+   [
+    "mod",
+    "ClawImplicitManaGainPerTargetLocal1",
+    "attack",
+    "mana gain",
+    "block",
+    1.049225,
+    1.041349
+   ],
+   [
+    "mod",
+    "CorruptionCriticalStrikeMultiplier1",
+    "attack",
+    "dps",
+    "block",
+    1.009524,
+    1.008061
+   ],
+   [
+    "mod",
+    "CorruptionManaLeech1",
+    "attack",
+    "mana gain",
+    "block",
+    1.001486,
+    1.001239
+   ],
+   [
+    "mod",
+    "CriticalStrikeChance1",
+    "attack",
+    "dps",
+    "block",
+    1.006667,
+    1.005643
+   ],
+   [
+    "mod",
+    "DaggerImplicitManaLeechLocal1",
+    "attack",
+    "mana gain",
+    "block",
+    1.002972,
+    1.002477
+   ],
+   [
+    "mod",
+    "GlobalAddedPhysicalDamageUnique__1_",
+    "attack",
+    "dps",
+    "block",
+    2.643031,
+    2.63442
+   ],
+   [
+    "mod",
+    "HandWrapsManaLeech1",
+    "attack",
+    "mana gain",
+    "block",
+    1.00587,
+    1.004893
+   ],
+   [
+    "mod",
+    "LifeAndManaOnHitSeparatedImplicitMarakethClaw1",
+    "attack",
+    "mana gain",
+    "block",
+    1.036919,
+    1.031012
+   ],
+   [
+    "mod",
+    "ManaGainPerTargetUniqueRing7",
+    "attack",
+    "mana gain",
+    "block",
+    1.184594,
+    1.155059
+   ],
+   [
+    "mod",
+    "MeleeWeaponCriticalStrikeMultiplierUniqueHelmetStr3",
+    "attack",
+    "dps",
+    "block",
+    1.059524,
+    1.050384
+   ],
+   [
+    "mod",
+    "NoBonusesFromCriticalStrikes",
+    "attack",
+    "dps",
+    "block",
+    0.952381,
+    0.959693
+   ],
+   [
+    "mod",
+    "ResoluteTechniqueUniqueTwoHandAxe9",
+    "attack",
+    "dps",
+    "block",
+    0.952381,
+    1.142492
+   ],
+   [
+    "mod",
+    "UniqueCriticalStrikeMultiplierOverride1",
+    "attack",
+    "dps",
+    "block",
+    1.071429,
+    1.060461
+   ],
+   [
+    "node",
+    10048,
+    "attack",
+    "dps",
+    "block",
+    1.014286,
+    1.012092
+   ],
+   [
+    "node",
+    18465,
+    "attack",
+    "dps",
+    "block",
+    1.014286,
+    1.012092
+   ],
+   [
+    "node",
+    20032,
+    "attack",
+    "dps",
+    "block",
+    0.995238,
+    0.995969
+   ],
+   [
+    "node",
+    23436,
+    "attack",
+    "dps",
+    "block",
+    1.004762,
+    1.004031
+   ],
+   [
+    "node",
+    28267,
+    "attack",
+    "dps",
+    "block",
+    1.011905,
+    1.010077
+   ],
+   [
     "node",
     30904,
     "attack",
@@ -2205,6 +2674,78 @@
    ],
    [
     "node",
+    33974,
+    "attack",
+    "dps",
+    "block",
+    1.086957,
+    1.100424
+   ],
+   [
+    "node",
+    41811,
+    "attack",
+    "dps",
+    "block",
+    1.014286,
+    1.012092
+   ],
+   [
+    "node",
+    43650,
+    "attack",
+    "dps",
+    "block",
+    1.004762,
+    1.004031
+   ],
+   [
+    "node",
+    4378,
+    "attack",
+    "dps",
+    "block",
+    1.086957,
+    1.113904
+   ],
+   [
+    "node",
+    50562,
+    "attack",
+    "dps",
+    "block",
+    1.016667,
+    1.014107
+   ],
+   [
+    "node",
+    55135,
+    "attack",
+    "dps",
+    "block",
+    1.043084,
+    1.036468
+   ],
+   [
+    "node",
+    56265,
+    "attack",
+    "dps",
+    "block",
+    1.009524,
+    1.008061
+   ],
+   [
+    "node",
+    57388,
+    "attack",
+    "dps",
+    "block",
+    1.011905,
+    1.010077
+   ],
+   [
+    "node",
     58646,
     "attack",
     "ehp",
@@ -2256,6 +2797,24 @@
     "ascendancy",
     1.172466,
     1.083916
+   ],
+   [
+    "node",
+    7353,
+    "attack",
+    "dps",
+    "block",
+    1.009524,
+    1.008061
+   ],
+   [
+    "node",
+    7809,
+    "attack",
+    "dps",
+    "block",
+    1.347826,
+    1.397972
    ]
   ]
  }
