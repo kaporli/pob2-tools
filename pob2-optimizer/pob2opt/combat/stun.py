@@ -11,7 +11,7 @@ import math
 from dataclasses import dataclass
 from fractions import Fraction
 
-from . import support_stats
+from . import granted_buffs, support_stats
 from .mitigation import mitigate
 
 NON_STUN = ("cold",)  # damage types that cannot build up Heavy Stun (Cold popup)
@@ -58,6 +58,7 @@ class Inputs:
         self.consumed = []  # (source, stat, value)
         self.feeds = {}     # (source, stat, value) -> the parts of the model that use it: "heavy", "pin", "daze", "taken"
         self.skipped = []   # (source, stat, value, reason)
+        self.enemy_threshold = Fraction(1)  # what the build's auras make of the enemy's Stun Threshold (#351)
         support_stats.neutral(self)  # #379: what only supports carry
 
 
@@ -73,6 +74,8 @@ def read_stats(snapshot, stats, melee=False, projectile=False, weapon_class=None
         if stat not in snapshot["stats"]:
             raise ValueError(f"the stun snapshot lacks {stat}")
     out = Inputs()
+    stats = list(stats)
+    out.enemy_threshold = granted_buffs.factor(stats, granted_buffs.ENEMY_STUN)
     for source, stat, value in stats:
         entry = VOCAB.get(stat)
         if entry is None:
@@ -256,6 +259,9 @@ def dealt(snapshot, inp, scenario, hit, crit, crit_p, hit_p, rate, melee):
     dmg = weighted(types, True) * (1 + Fraction(r["player_physical_more"], 100) if melee else 1)
     heavy_per_hit = (dmg * Fraction(c["HeavyStunDamageScale"]).limit_denominator(10 ** 6) / poise * 100
                      * (100 + inp.buildup_inc) / 100 * inp.buildup_more * (1 + daze_up * daze_extra))
+    if not inp.enemy_threshold:
+        raise ValueError("the build's auras leave the enemy no Stun Threshold: not covered yet")
+    heavy_per_hit /= inp.enemy_threshold
     if inp.cannot_fill:  # #379: a support whose hits cannot fill the bar
         heavy_per_hit = Fraction(0)
     prime = Fraction(primed_percent(snapshot, scenario.rarity if scenario.rarity != "normal" else "normal"))

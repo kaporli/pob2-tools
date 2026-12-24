@@ -38,8 +38,9 @@ Model choices (no client source settles them):
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
+from . import player_line
 from ..catalog.sustain import (ALL_CORRUPTED, CHANNELLING, COMPLEMENT, FLASK_GLOBAL, FLASK_LOCAL, FULL, LOW, NONE_CORRUPTED, NOT_FULL, PER_4_STR, SOCKETS, STATIC, VOCAB,
                                is_flask_line)
 
@@ -240,7 +241,6 @@ def _mana_regen_increase(raw, t):
 def flask_report(index, items, scenario, raw, weight, rules, context=None, empty_slots=0):
     """`flasks.report` of the loadout with the stats of `FLASK_GLOBAL` (from `raw`) and `FLASK_LOCAL` (from the items). `rep["sustain"]` holds what
     the timeline adds: Energy Shield per second, percent recoveries, Guard, recoup shares, recharge starts and charge gains per use."""
-    from dataclasses import replace
 
     from . import flasks
     events = {**dict(scenario.events), **(dict(context.events) if context is not None else {})}
@@ -427,6 +427,9 @@ class Plan:
     leech_gap: tuple = ()  # (resource, leech per second, seconds without it after a hit on a full pool)
     block_over: tuple = ()  # (resource, seconds, recovery per second while it runs)
     block_guard: float = 0.0  # Guard as a fraction of the blocked damage
+    uses: tuple = ()  # `player_line.Use`: what the player does in the fight
+    stacks: object = None  # `player_line.Stacks`: Armour from the Energy Shield hits remove
+    aegis: tuple = (0.0, 0.0, ())  # (damage of hits a barrier takes before every pool, seconds without a hit on it until it is whole again, its types)
 
 
 @dataclass(frozen=True)
@@ -514,20 +517,29 @@ def survives(pools, hit, rules, window_s, plan, met=None):
     from . import incoming, window as win
     fight = win.of(window_s)
     window_s = fight.end
+    block, (dc, de), reserve = 0.0, (0.0, 0.0), 0.0 if met is None else float(met.reserve)
     inc = incoming.taken_per_hit(pools, hit, rules=rules)
-    taken = {k: v * inc.damage_chance / 100 for k, v in inc.taken.items()}
-    taken = {k: v for k, v in taken.items() if v > 0}
-    block = inc.block_chance / 100
-    gain = tuple(g * block for g in incoming._opt(pools, "block_gain", (0, 0, 0)))
-    dc, de = inc.deflect_chance / 100, incoming._opt(pools, "deflect_effect", 0) / 100
-    blocked = {k: v * block * incoming._opt(pools, "block_effect", 100) / 100 for k, v in inc.taken.items()}
-    source, reserve = (pools, hit, inc), 0.0
-    if met is not None:
-        source = (met.pools, met.hit, incoming.taken_per_hit(met.pools, met.hit, rules=rules))
-        blocked = {k: v * met.blocks * met.blocked_share.get(k, 0.0) for k, v in source[2].taken.items()}
-        block, (dc, de), reserve = min(met.blocks, 1.0), met.deflect, float(met.reserve)
-    stopped = prevented(*source) if any(b == "prevented" for b, *_ in plan.recoup) else {}
-    stopped = {k: v * (1 - block) for k, v in stopped.items()}  # a blocked hit prevents nothing
+
+    def landing(armour=0):
+        """{type: damage} a landing hit does, blocks and has prevented, with `armour` more than the pools hold."""
+        nonlocal block, dc, de
+        own = replace(pools, armour=pools.armour + armour) if armour else pools
+        inc = incoming.taken_per_hit(own, hit, rules=rules)
+        taken = {k: v * inc.damage_chance / 100 for k, v in inc.taken.items()}
+        taken = {k: v for k, v in taken.items() if v > 0}
+        block = inc.block_chance / 100
+        dc, de = inc.deflect_chance / 100, incoming._opt(pools, "deflect_effect", 0) / 100
+        blocked = {k: v * block * incoming._opt(pools, "block_effect", 100) / 100 for k, v in inc.taken.items()}
+        source = (own, hit, inc)
+        if met is not None:
+            unblocked = replace(met.pools, armour=met.pools.armour + armour) if armour else met.pools
+            source = (unblocked, met.hit, incoming.taken_per_hit(unblocked, met.hit, rules=rules))
+            blocked = {k: v * met.blocks * met.blocked_share.get(k, 0.0) for k, v in source[2].taken.items()}
+            block, (dc, de) = min(met.blocks, 1.0), met.deflect
+        stopped = prevented(*source) if any(b == "prevented" for b, *_ in plan.recoup) else {}
+        return taken, blocked, {k: v * (1 - block) for k, v in stopped.items()}  # a blocked hit prevents nothing
+    gain = tuple(g * (inc.block_chance / 100) for g in incoming._opt(pools, "block_gain", (0, 0, 0)))
+    taken, blocked, stopped = landing()
     deflected = dc * (1 - de) / (1 - dc * de) if dc * de < 1 else 0.0
     dt = 1 / (hit.hit_rate * (1 - inc.evade_chance / 100))
     top, es_top = float(pools.life), float(pools.energy_shield)
@@ -540,7 +552,10 @@ def survives(pools, hit, rules, window_s, plan, met=None):
         mana_top = 0.0
     streams, recouped = [], {r: 0.0 for r in RESOURCES}
     guard, guard_end = 0.0, 0.0
+    aegis, aegis_hit = plan.aegis[0], 0.0
     pulses = [[1 / u, 1 / u, min(a, plan.guard_max), d] for u, a, d in plan.guard if u > 0 and a > 0]  # next time, period, amount, seconds
+    line = player_line.Line(plan.uses) if plan.uses else None
+    grown = []  # [until, Armour] of `plan.stacks`
     heal_ready = 0.0
     quiet = {r: 0.0 for r in RESOURCES}  # no leech of the resource before this time: it was full, a new hit has to land first
     recent, memory = [], max((s for _, s, _ in plan.block_over), default=0.0)
@@ -556,14 +571,19 @@ def survives(pools, hit, rules, window_s, plan, met=None):
             guard_end = now + min(left + seconds * new / old, seconds)
 
     t = last = last_life = 0.0
+    short = None  # the Life a loss without a floor would have left
 
     def recover(life, es, mana, start, end):
         """The three pools at `end` and what the streams gave."""
+        nonlocal short
         step = end - start
         got = {r: 0.0 for r in RESOURCES}
         for res, per_s, a, b in streams:
             got[res] += per_s * max(min(b, end) - max(a, start), 0.0)
         given = dict(got)
+        if line is not None:
+            for res in RESOURCES:
+                got[res] += line.given(res, start, end)
         for res, per_s, _ in plan.leech_gap:
             got[res] -= per_s * max(min(end, quiet[res]) - start, 0.0)
         for res, secs, per_s in plan.block_over:
@@ -574,6 +594,7 @@ def survives(pools, hit, rules, window_s, plan, met=None):
         reach = life + plain
         filled = max(life, min(top, reach)) if plain >= 0 else max(reach, min(life, 1.0))
         spare = max(reach - filled, 0.0)
+        short = reach if plain < 0 else None
         life = filled
         if plan.over:
             life = max(life, min(plan.overflow * top, life + plan.over * step))
@@ -585,12 +606,61 @@ def survives(pools, hit, rules, window_s, plan, met=None):
             mana = min(mana_top, max(mana + plan.mana * step + got["mana"], 0.0))
         return (life, es, mana), given
 
+    def advance(life, es, mana, start, end):
+        """`recover` from start to end with what the player does on the way."""
+        nonlocal last, last_life
+        if line is None:
+            return recover(life, es, mana, start, end)
+        out = {r: 0.0 for r in RESOURCES}
+        while True:
+            at, kind, i = line.event(start, guard_end)
+            stop = min(at, end)
+            if stop > start or line.form is not None and life <= 1:
+                pools_then, given = recover(life, es, mana, start, stop)
+                if line.form is not None and (life <= 1 or short is not None and short <= 1):  # 1 Life ends the form
+                    cut = start if life <= 1 else start + (stop - start) * min((life - 1) / (life - short), 1.0)
+                    pools_then, given = recover(life, es, mana, start, cut)
+                    line.cut(cut)
+                    stop, kind = cut, "cut"
+                life, es, mana = pools_then
+                for r in RESOURCES:
+                    out[r] += given[r]
+                start = stop
+                line.passed(start)
+                if kind == "cut":
+                    continue
+            if at > end + player_line.SAME_S or kind == "none":  # what is ready as a hit lands is ready for it
+                return (life, es, mana), out
+            if kind == "mark":
+                continue
+            u = line.uses[i]
+            if kind == "start":
+                if not line.start(i, at, {"life": life, "energy_shield": es, "mana": mana if mana_top else None}):
+                    continue
+                parts = u.pays
+            if kind == "end" or not u.cast_s:
+                line.end(i, at, min((max(life - 1, 0.0) / n for res, n in u.takes if res == "life" and n > life - 1), default=1.0))
+                parts = u.takes if kind == "end" else (*u.pays, *u.takes)
+                if u.guard:
+                    buff(at, min(u.guard[0], plan.guard_max), u.guard[1])
+            for res, amount in parts:
+                if res == "life":
+                    life, last_life = max(life - amount, min(life, 1.0)), at
+                elif res == "energy_shield":
+                    es, last = max(es - amount, 0.0), at
+                elif mana_top:
+                    mana = max(mana - amount, 0.0)
+
     for _ in range(200_000):
         start = t
         t += dt
         # the hit meets the recovery up to its landing; the pools reported are those at the end of the window
-        ended, given = recover(life, es, mana, start, min(t, window_s))
-        life, es, mana = ended if t <= window_s else recover(life, es, mana, start, t)[0]
+        if line is None:
+            ended, given = recover(life, es, mana, start, min(t, window_s))
+            life, es, mana = ended if t <= window_s else recover(life, es, mana, start, t)[0]
+        else:
+            ended, given = advance(life, es, mana, start, min(t, window_s))
+            life, es, mana = ended if t <= window_s else advance(*ended, window_s, t)[0]
         for r in RESOURCES:
             recouped[r] += given[r]
         streams = [s for s in streams if s[3] > t]
@@ -604,12 +674,28 @@ def survives(pools, hit, rules, window_s, plan, met=None):
             life += (top - life) * min(plan.missing_life, 1.0)
         mana_before = mana
         before = (life, es)
-        total, es, mana, guard, reached, overkill = _take(life + reserve, es, mana, guard, taken, shares, incoming._opt(pools, "bypass", ()))
+        if grown:
+            grown = [g for g in grown if g[0] > t]
+            taken, blocked, stopped = landing(int(min(sum(g[1] for g in grown), plan.stacks.most) * plan.stacks.scale))
+        met_by = taken
+        if plan.aegis[0]:
+            if aegis < plan.aegis[0] and t - aegis_hit >= plan.aegis[1]:
+                aegis = plan.aegis[0]
+            met_by = dict(taken)
+            for kind in plan.aegis[2]:
+                used = min(met_by.get(kind, 0.0), aegis)
+                if used > 0:
+                    aegis, aegis_hit, met_by[kind] = aegis - used, t, met_by[kind] - used
+        total, es, mana, guard, reached, overkill = _take(life + reserve, es, mana, guard, met_by, shares, incoming._opt(pools, "bypass", ()))
         life, reserve = (max(total - reserve, 0.0), min(reserve, total)) if reserve else (total, 0.0)
+        if guard <= 0 and line is not None:
+            guard_end = min(guard_end, t)
+        if plan.stacks is not None and before[1] > es:
+            grown.append([t + plan.stacks.seconds, (before[1] - es) * plan.stacks.percent / 100])
         if total <= 0 and fight.dies(win.death(t, dt, overkill, taken)):
-            return _end(False, fight.shown(t), 0.0, es, mana, recouped)
+            return _end(False, fight.shown(t), 0.0, es, mana, recouped, line)
         if total <= 0 or t >= window_s:
-            return _end(True, None, *ended, recouped)
+            return _end(True, None, *ended, recouped, line)
         if (life, es) != before:
             ready = last + plan.delay_s
             if not (plan.recharge_holds_s and ready <= t <= ready + plan.recharge_holds_s):
@@ -637,11 +723,12 @@ def survives(pools, hit, rules, window_s, plan, met=None):
             es = min(es_top, es + gain[2])
             if mana_top:
                 mana = min(mana_top, mana + gain[1])
-    return _end(True, None, life, es, mana, recouped)
+    return _end(True, None, life, es, mana, recouped, line)
 
 
-def _end(ok, at, life, es, mana, recouped):
-    return {"survives": ok, "died_at_s": at, "life_left": life, "energy_shield_left": es, "mana_left": mana, "recouped": recouped}
+def _end(ok, at, life, es, mana, recouped, line=None):
+    return {"survives": ok, "died_at_s": at, "life_left": life, "energy_shield_left": es, "mana_left": mana, "recouped": recouped,
+            **({} if line is None else {"done": [list(x) for x in line.done]})}
 
 
 def leech_cast(rep, inp, target, percent, maximum_life, casts_per_s, recovery):

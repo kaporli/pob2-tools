@@ -6,7 +6,8 @@ from dataclasses import replace
 from ..catalog.sustain import ALL_CORRUPTED, CHANNELLING, COMPLEMENT, FLASK_GLOBAL, NONE_CORRUPTED, SOCKETS, STATIC, VOCAB
 from ..catalog.leech import VAMPIRIC
 from ..combat import flasks as flask_module
-from ..combat import incoming, sustain
+from ..combat import guard_buffs, incoming, player_line, sustain
+from . import guard_buffs_score
 
 COST_EVENT_MANA, COST_EVENT_S = 2000, 2  # the recharge start by Mana spent: Mana per event, least seconds between events
 CORPSE_EVENT_S = 3  # seconds between the corpses consumed
@@ -102,19 +103,28 @@ class Run:
         events = self.event_rates(rate, bound, crit_pct, skill_tags)
         events["block"] = hit.hit_rate * (1 - met.evade_chance / 100) * met.block_chance / 100 if met else 0.0
         given = dict(rates)
+        barrier = guard_buffs_score.aegis(self.scorer, self.build, d, self.raw)
 
-        def run(pools, hit, rules, window_s, met=None):
+        def run(pools, hit, rules, window_s, met=None, player=None):
             """(plan, timeline or None, report). met: the `sustain.Met` of `score_block`, whose blocks replace those of the pools."""
             plan, report = sustain.plan(self.terms, rep, given, maxima, pools.armour, self.scorer.sustain.rules, self.scorer.leech["regen"],
                                         events if met is None else {**events, "block": met.blocks_per_s}, flask, active, flags,
                                         getattr(scenario, "monster_power", 1.0))
+            if barrier is not None:
+                plan = replace(plan, aegis=barrier)
+                report.update(aegis=list(barrier), aegis_assumes=guard_buffs.AEGIS_ORDER)
+            player = self.build.extra_player if player is None else player
+            if player:
+                plan = replace(plan, uses=tuple(x for x in player if isinstance(x, player_line.Use)), stacks=next((x for x in player if isinstance(x, player_line.Stacks)), None))
             tl = sustain.survives(pools, hit, rules, window_s, plan if paid is None else paid.plan(plan), met) if hit.hit_rate else None
             if tl is not None:
                 report["recouped"] = tl["recouped"]
                 report["mana_left"] = tl["mana_left"]
+                if "done" in tl:
+                    report["uses"] = [[plan.uses[i].name, *x] for i, *x in tl["done"]]
             report["recharge_per_s"], report["recharge_delay_s"] = plan.recharge, plan.delay_s
             return plan, tl, report
-        self.again = lambda *a: run(*a)[1:]
+        self.again = lambda *a, player=None: run(*a, player=player)[1:]
         plan, tl, report = run(pools, hit, self.scorer.rules, window_s)
         rates.update(life=plan.life, mana=plan.mana, energy_shield=plan.energy_shield)
         return tl, report

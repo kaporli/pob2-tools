@@ -21,7 +21,7 @@ import p09_reference_run as ref  # noqa: E402
 from pob2opt.catalog import ailments as ailment_catalog, aura_effects as aura_catalog, debuffs as debuff_catalog, dot_rules as dot_catalog, elemental_ailments, held_buffs as held_catalog, skill_buffs, stun as stun_catalog, sustain as sustain_catalog  # noqa: E402
 from pob2opt.combat import buffs, dot_rules, enemy_presets, held_buffs as hb, standing_buffs as sb  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
-from pob2opt.evaluation import client_score as cs  # noqa: E402
+from pob2opt.evaluation import client_score as cs, modes  # noqa: E402
 
 STAFF = "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaff3Endgame"
 ARMOUR = "Metadata/Items/Armours/BodyArmours/FourBodyStrDex9"
@@ -38,7 +38,7 @@ def scorer_of(install, tools):
     snaps = {"buffs": skill_buffs, "sustain": sustain_catalog, "auras": aura_catalog, "held_buffs": held_catalog, "elemental": elemental_ailments, "stun": stun_catalog,
              "ailments": ailment_catalog, "debuffs": debuff_catalog, "dot_rules": dot_catalog}
     hashes = {k: content_hash(v.capture(install, tools)) for k, v in snaps.items()}
-    base = {**ref.HASHES, **ref.V4_HASHES, **hashes}
+    base = {**ref.HASHES, **ref.V4_HASHES, **hashes, "conditions": modes.HASHES["conditions"]}  # the Runic Ward rules, for Leylines
     base.pop("item_quality", None)
     return cs.from_client(install, tools, base, supports="v4", passives="v4", round3=True), hashes
 
