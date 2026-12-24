@@ -22,14 +22,13 @@ HALF = Fraction(1, 2)
 POWER = {"rare": 5, "unique": 20}  # KeywordPopups Power (docs/specs/resources.md)
 VOLATILE_US = 500000  # Volatile Ice hits every half second until the Ignite ends (frostflame_nova.csd)
 STRIKES = 3  # Shadow Assault: every third strike is the Final Strike (its description)
-MONK_STAFF = "Quarterstaff"
 
 
 @dataclass(frozen=True)
 class Grant:
     """event: of `triggered.DERIVED` or a declared one. needs: client types the source must have. source: the source has to be one of these
-    skills. bars: it must not be one of these. other: a support grants it, and the supported skill need not be the source. rarity: the enemies it works on. share: the name of a share of the time (`shares`) and its
-    default (None: worked out). chance: a fixed chance per event. parts: ((stat set, hits per trigger), ...). amount: the declared amount its
+    skills. bars: it must not be one of these. other: a support grants it, and the supported skill need not be the source. rarity: the enemies
+    it works on. share: the name of a share of the time (`TriggeredScenario.state_uptime`) and its default (None: worked out). chance: a fixed chance per event. parts: ((stat set, hits per trigger), ...). amount: the declared amount its
     damage or its rate rests on. ignites: it deals no hit but an Ignite of that hit. read: the stats the rate and the damage read.
     assumes: the assumptions the number rests on. gaps: what the skill also does."""
 
@@ -117,6 +116,8 @@ UNTYPED = frozenset({"ArcticArmourPlayer", "BriarpatchPlayer", "ChargedStaffShoc
 DECLARED = ("cold_infusion_consumed", "ice_coating", "sprint_end", "spell_use", "runic_inscription")  # events the caller names
 SHARES = tuple(sorted({g.share[0] for g in RULES.values() if g.share}))
 AMOUNTS = {"shades": 1}  # the default of an amount that has one; the others are declared
+
+
 def verdict(effect):
     """(status, reason) of the number of a skill, for the coverage map."""
     rule = RULES[effect]

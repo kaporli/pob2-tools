@@ -14,7 +14,7 @@ from test_event_triggers import with_ailments  # noqa: E402
 from test_triggered_skills import effect, part, snapshot  # noqa: E402
 
 from pob2opt.catalog import granted_effects as ge  # noqa: E402
-from pob2opt.combat import granted_rules as gr, incoming, timed_replay, triggered as trd, triggered_claims as claims, uptime as up  # noqa: E402
+from pob2opt.combat import event_rules, granted_rules as gr, incoming, timed_replay, triggered as trd, triggered_claims as claims, uptime as up  # noqa: E402
 from pob2opt.combat.mitigation import Enemy  # noqa: E402
 from pob2opt.evaluation import client_score as cs, triggered_score as ts  # noqa: E402
 
@@ -154,8 +154,14 @@ def test_crash_lightning_has_its_pulses_and_a_final_strike_with_the_damage_of_bo
     out = scored("ApocalypseLightningPlayer", entry, APOCALYPSE, states={"apocalypse": 1}).skills[0]
     first = scored("ApocalypseLightningPlayer", entry, APOCALYPSE, states={"apocalypse": 1}, part=1).skills[0]
     last = scored("ApocalypseLightningPlayer", entry, APOCALYPSE, states={"apocalypse": 1}, part=2).skills[0]
-    assert (out.hits, first.hits, last.hits) == (4, 3, 1) and out.dps == first.dps + last.dps and 100 <= last.damage < 110
+    assert out.rate == F(1000, 750) / 3 and (out.hits, first.hits, last.hits) == (4, 3, 1) and out.dps == first.dps + last.dps and 100 <= last.damage < 110
     assert "not covered yet: stat set 3" in scored("ApocalypseLightningPlayer", entry, APOCALYPSE, part=3).reasons[0]
+
+
+def test_a_large_meteor_falls_every_so_many_meteors():
+    owner = effect({gr.METEOR: 500, gr.LARGE: 4})
+    meteor = {**effect(types=RELEASED, parts=[part()]), "added": {"2": {"fire": [{"1": 50}, {"1": 50}]}}}
+    assert rate("WalkingCalamityMeteorPlayer", meteor, owner, states={"walking_calamity": 1}) == F(1, 2)
 
 
 LUNARIS = effect({gr.DURATION: 10000}, types=("Buff", "Cooldown"), cooldown=[20000, 1])
@@ -183,8 +189,16 @@ def test_a_release_needs_its_own_source():
     pillar = effect()
     assert "released by EarthrendPlayer or BladePlungePlayer only" in scored("TriggeredBladePillarPlayer", pillar).reasons[0]
     assert rate("TriggeredBladePillarPlayer", pillar, source="EarthrendPlayer") == USES
-    assert "not released by ChargedStaffPlayer itself" in scored("ChargedStaffShockwavePlayer", pillar, source="ChargedStaffPlayer").reasons[0]
-    assert rate("ChargedStaffShockwavePlayer", pillar) == USES / 2
+    assert "released by RainOfSteelPlayer only" in scored("TriggeredBladePillarPlayerHighLimit", pillar).reasons[0]
+    for name, own in (("ChargedStaffShockwavePlayer", "ChargedStaffPlayer"), ("SlicingWindsShockwavePlayer", "SlicingWindsPlayer"), ("StaggeringPalmProjectilePlayer", "StaggeringPalmPlayer")):
+        assert f"not released by {own} itself" in scored(name, pillar, source=own).reasons[0] and rate(name, pillar) == USES / 2
+    assert "no gem level 3" in _level(3) and not _level(1)
+
+
+def _level(n):
+    snap = snapshot(TriggeredFrostflamePlayer=effect())
+    sce = ts.TriggeredScenario("rare", 50, assume_granted=True, state_uptime={"ignited": 1})
+    return "; ".join(ts.score_triggered(scorer("TriggeredFrostflamePlayer", tags=ATTACK), snap, tcs.build(), (ts.TriggeredSkill("TriggeredFrostflamePlayer", n),), tcs.bare(), sce).reasons)
 
 
 def test_fragments_never_fire_more_often_than_the_shard_is_cast():
@@ -259,6 +273,8 @@ def test_spirits_and_bolts_are_held_to_their_limits():
     assert rate("SpiritsOfSoleraiSpell", spirits, effect({gr.DURATION: 12000, gr.SOLERAI: 9}), **fire) == 9
     assert rate("SpiritOfNgamahuSpell", spirits, effect({gr.DURATION: 12000}), **fire) == 1
     assert rate("SpiritOfNgamahuSpell", spirits, effect({gr.DURATION: 12000}), states={"ancestral_boost": 0.01}, **fire) == F(24, 100)
+    longer = effect({gr.DURATION: 12000}, quality={gr.DURATION: 600000})  # the quality of the gem counts for the stats of its owner
+    assert rate("SpiritOfNgamahuSpell", spirits, longer, states={"ancestral_boost": 0.01}, quality=20, **fire) == F(48, 100)
     bolt = {**effect(cooldown=[250, 1]), "cast_ms": 2500}
     assert rate("LivingLightningZapSpell", bolt, effect({gr.BOLTS: 5, gr.ATTACKS: 3}, cooldown=[200, 5]), types=("Lightning",)) == 2
     assert rate("LivingLightningZapSpell", bolt, effect({gr.BOLTS: 500, gr.ATTACKS: 3}, cooldown=[200, 5]), types=("Lightning",)) <= 6
@@ -290,6 +306,10 @@ def test_a_burning_inscription_ignites_for_a_share_of_mana_at_the_declared_rate(
     one = got({"runic_inscription": 1}).skills[0].ailment_dps
     assert one > 0 and got({"runic_inscription": 0.05}).skills[0].ailment_dps < one and got({"runic_inscription": 1}, 40).skills[0].ailment_dps == pytest.approx(float(2 * one), rel=0.05)
     assert "not known: declare it" in got({}).reasons[0]
+    said = next(n for n in got({"runic_inscription": 1}, 100).skills[0].notes if n.startswith("Ignites as "))
+    probe = {}
+    tcs.scorer()._score(tcs.build(), tcs.bare(), probe)
+    assert probe["totals"]["Mana"] > 0 and float(said.split()[2]) == pytest.approx(probe["totals"]["Mana"], rel=0.05)
 
 
 def test_only_a_triggered_spell_takes_the_wordings_for_triggered_spells(monkeypatch):
@@ -321,19 +341,23 @@ def supported(stat, value, **kw):
 def test_an_ice_crystal_releases_a_fragment_each_time_it_lost_so_much_life():
     out = supported("support_frozen_fragments_create_ice_fragment_every_X_life_lost", 3000, events={"crystal_life_lost": 9000})
     assert out.skills[0].rate == 3 and out.skills[0].declared
+    assert event_rules.RULES["support_frozen_fragments_create_ice_fragment_every_X_life_lost"].other  # the crystal need not be the source's
 
 
 def test_fragments_of_a_frozen_corpse_and_broken_energy_shield_deal_their_percent():
-    def got(stat, trigger, amounts, **kw):
+    def got(stat, trigger, amounts, enemy=None, **kw):
         snap = snapshot(boom=effect({trigger: 100, stat: 10}, types=RELEASED))
         sce = ts.TriggeredScenario("rare", 50, assume_granted=True, amounts=amounts, **kw)
-        return ts.score_triggered(scorer("boom"), snap, tcs.build(), (ts.TriggeredSkill("boom", 1),), tcs.bare(), sce)
+        return ts.score_triggered(scorer("boom"), snap, tcs.build(), (ts.TriggeredSkill("boom", 1),), enemy or tcs.bare(), sce)
     spite = got("ice_fragments_%_enemy_maximum_life_dealt_as_secondary_cold_damage", "triggered_by_frozen_spite_support_%", {"corpse_life": 5000},
                 events=up.Scenario(kill_rate=1), state_uptime={"frozen": 0.5}).skills[0]
     assert spite.rate == F(1, 2) and 500 <= spite.damage < 550
     breaker = got("support_soulbreaker_%_enemy_energy_shield_dealt_as_chaos_damage", "triggered_by_soulbreaker_support_%", {"enemy_energy_shield": 5000},
                   events=up.Scenario(events={"energy_shield_broken": 2})).skills[0]
     assert breaker.rate == 2 and 500 <= breaker.damage < 550
+    chaos = got("support_soulbreaker_%_enemy_energy_shield_dealt_as_chaos_damage", "triggered_by_soulbreaker_support_%", {"enemy_energy_shield": 5000},
+                replace(tcs.bare(), enemy=Enemy(resistances=(("chaos", 50),))), events=up.Scenario(events={"energy_shield_broken": 2})).skills[0]
+    assert chaos.damage == pytest.approx(float(breaker.damage) / 2, rel=0.02)
 
 
 # ---------------------------------------------------------------- the coverage map
