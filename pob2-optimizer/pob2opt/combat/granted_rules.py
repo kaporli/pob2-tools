@@ -136,8 +136,9 @@ AMOUNTS = {"shades": 1}  # the default of an amount that has one; the others are
 def verdict(effect):
     """(status, reason) of the number of a skill, for the coverage map."""
     rule = RULES[effect]
-    if _PACE in rule.assumes:
-        return "partial", "not covered yet: " + _PACE
+    inferred = [x for x in rule.assumes if x.endswith("(inferred)")]
+    if inferred:
+        return "partial", "not covered yet: " + "; ".join(inferred)
     inputs = [*([f"the share of time {rule.share[0]!r}"] if rule.share else ()), *([f"the amount {rule.amount!r}"] if rule.amount else ()),
               *([f"the rate of {rule.event!r}"] if rule.event in DECLARED else ())]
     return ("modeled_declared", " and ".join(inputs) + " is declared or a named default") if inputs else ("modeled", "")

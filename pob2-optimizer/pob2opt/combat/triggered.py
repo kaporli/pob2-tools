@@ -179,24 +179,23 @@ THORNS = "it deals Thorns damage"
 DOT = "it leaves damage over time and deals no hit: list it in the dot_skills of score_dot"
 NO_BASE = "a non-weapon attack whose stat sets and support give no base damage"
 SURFACE = "its damage is that of the element of the Ground Surface that boosts the supported skill, which is not declared here"
-UNUSED = "the client marks its support as unused"
-NO_STATS = "neither its support nor its own stat set has a stat in the client: no trigger and no damage"
-CRYSTAL = "not covered yet: its damage over time is a share of the life of an Ice Crystal, and no uncut gem makes its support"
+UNUSED = "the client marks the support or its skill as unused"
+FULL_MANA = "not covered yet: a use at full Mana triggers it, and how often Mana is full is not modeled"
 REFUSED = {
     "TriggeredCausticCloudPlayer": MONSTER_LIFE,
     "EngulfedInDarknessFromHitWithChaosSkillsPlayer": "it leaves a Darkness remnant and deals no hit of its own",
     "RedQueenVisagePlayer": NO_BASE,
     "TriggeredBoneShrapnelPlayer": NO_SHARE, "TriggeredFrozenVortexPlayer": UNUSED,
     "TriggeredChargedMarkPlayer": "it leaves Shocked Ground and deals no damage", "TriggeredCreepingChillPlayer": DOT,
-    "TriggeredDecayingHexPlayer": "it inflicts Decay, which deals no damage of its own", "TriggeredWastingHexPlayer": DOT, "TriggeredHoarfrostPlayer": CRYSTAL,
+    "TriggeredDecayingHexPlayer": "it inflicts Decay, which deals no damage of its own", "TriggeredWastingHexPlayer": DOT, "TriggeredHoarfrostPlayer": UNUSED,
     "TriggeredQuillburstPlayer": THORNS,
     "TriggeredRuneforgedBladesPlayer": "its projectiles cannot hit the target they come from",
     "TriggeredShockingRiftPlayer": "it needs several Shocked enemies near the target and its last pulse has no resolved damage",
     "TriggeredShockingRiftAttackPlayer": "it needs several Shocked enemies near the target and its last pulse has no resolved damage",
     "TriggeredVolatileShadesExplosionPlayer": "its damage is that of the shades, which are not scored",
     "SupportTriggeredSavageSnare": UNUSED, "TriggeredDreamersKnellPlayer": UNUSED, "TriggeredTitanicArrowsPlayer": UNUSED,
-    "TriggeredAtzirisCallPlayer": NO_STATS, "TriggeredSupportTotemicAegisPlayer": UNUSED, "TriggeredViridisFangPlayer": UNUSED,
-    "TriggeredSupportFromTheGraveIceFragmentPlayer": UNUSED, "TriggeredManaFlareTwoPlayer": UNUSED, "TriggeredManaFlareTwoAttackPlayer": UNUSED,
+    "TriggeredAtzirisCallPlayer": UNUSED, "TriggeredSupportTotemicAegisPlayer": UNUSED, "TriggeredViridisFangPlayer": UNUSED,
+    "TriggeredSupportFromTheGraveIceFragmentPlayer": UNUSED, "TriggeredManaFlareTwoPlayer": FULL_MANA, "TriggeredManaFlareTwoAttackPlayer": FULL_MANA,
     "IceFragmentsPlayer": "not covered yet: triggered by the hits of the shapeshift attack of its own gem on a Frozen target",
     "BallisticFleshChunkPlayer": "the client gives it no trigger",
     "TriggeredFanTheFlamesSpellPlayer": NO_WIND, "TriggeredFanTheFlamesSpellPlayerTwo": NO_WIND,

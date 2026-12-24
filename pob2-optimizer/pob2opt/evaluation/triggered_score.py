@@ -54,7 +54,7 @@ class TriggeredScenario:
     rarity give. with_ailments: add the damaging ailments of the triggered skills (needs the ailments snapshot).
     delivery: a `combat.delivery.Scenario` target layout; the hits of each triggered skill are then multiplied by the hits a use
     lands on its primary target (needs the delivery and skill geometry snapshots). assume_granted: do not ask the build for the node or
-    modifier that grants the skill. pool_share: {"Life" or "Mana": share 0..1} left when a skill that consumes a percent of it triggers
+    modifier that grants the skill (a skill a gem gives, a herald too, is there when it is listed). pool_share: {"Life" or "Mana": share 0..1} left when a skill that consumes a percent of it triggers
     (default 1). state_uptime: {state of `combat.triggered.STATES`: share 0..1} of a target state another skill of the build keeps up, in
     place of what the source gives; the trigger is then declared. For Herald of Ash "overkilled": the share of kills whose Overkill reaches
     its threshold. amounts: {name of `combat.event_rules.AMOUNTS`: value}, the mean over the

@@ -47,8 +47,9 @@ the damage of both sets. Damage that is neither a weapon's nor a spell's own ran
 3. One of several projectiles, beams, fragments or blades of a release hits the target.
 4. A release with a cooldown waits for the cooldown and then the mean time to the next event (Poisson). At a fixed pace a faster build would lose releases at some speeds; how the uses fall
    against the cooldown is not known.
-5. **Inferred**: the client does not say how fast a spirit or a Living Lightning acts. One cast per cast time of its spell. Their numbers stay `partial` in the coverage map.
+5. **Inferred**: the client does not say how fast a spirit or a Living Lightning acts. One cast per cast time of its spell.
 6. **Inferred**: Apocalypse picks its three skills equally often. The third, a hailstorm, is not covered yet (below).
+   Numbers that rest on 5 or 6, or on where a large meteor falls, are `partial` in the coverage map.
 7. An Ignite from a place the target stands in is always up for the declared share, does not crit, and takes the build's damage and Ignite modifiers (**inferred**). Only the strongest Ignite of the triggered skills counts.
 8. Harbinger of Madness: only the apparition of a hit on the scored enemy. Those of killed enemies are not covered yet.
 
@@ -70,10 +71,10 @@ These numbers can be too high as well as too low: a declared share, a beam that 
 | Chayula: body swap, grasp | used by the player; what the clone and the hand do is not read |
 | Bitter Dead | its explosion (stat set 2); its damage over time is scored |
 | Soulforged Arrows | a reservation that stores arrows for Bow skills from sacrificed Energy Shield: no buff rule. The client marks its gem unused, a unique's modifier still grants it |
-| Hoarfrost | a share of the life of an Ice Crystal; no uncut gem makes its support |
+| Mana Flare, the second | a use at full Mana triggers it: how often Mana is full is not modeled |
 
-No damage of their own: Charged Mark, Heart of Ice, Hydra, Decaying Hex. Without a stat in the client: Atziri's Call (support and skill). No Wind skill a player uses is a Spell, so
+No damage of their own: Charged Mark, Heart of Ice, Hydra, Decaying Hex. No Wind skill a player uses is a Spell, so
 the Spell version of Fan the Flames has nothing to support.
 
-Not obtainable, by the gem tables: Red Queen's Visage, Caustic Cloud, From the Grave and Titanic Arrows (the client marks the item unused), Playtest Spell (playtest progression), Freezing Word (no gem
-holds it), Frozen Vortex and the second Mana Flare (no uncut gem makes the support, and it lacks the drop level of the supports that drop).
+Not obtainable, by the gem tables: Red Queen's Visage, Caustic Cloud, From the Grave and Titanic Arrows (the client marks the item unused), Frozen Vortex, Hoarfrost and Atziri's Call (it marks the skill or the support's text unused), Playtest Spell (playtest progression), Freezing Word (no gem
+holds it). Unverified: whether a player can get the support of the second Mana Flare. No uncut gem makes it, and it has no mark.

@@ -102,7 +102,8 @@ class Granted:
             got = gr.buff_share(lasts, trd._tick(ms, max(100 + mods["recovery_increase"], 1)) if ms else 0)
             self.notes.append(f"{name}: used whenever it is back (TriggeredScenario.state_uptime)")
             return got, f" x {name} {float(got):.4g} (duration over cooldown)", True
-        self.notes.append(f"{name}: {float(default):g} of the time (default, declare it with TriggeredScenario.state_uptime)")
+        note = f"{name}: {float(default):g} of the time (default, declare it with TriggeredScenario.state_uptime)"
+        self.notes += [note] if note not in self.notes else []
         return default, f" x {name} {float(default):g} (default)", True
 
     def stream(self):

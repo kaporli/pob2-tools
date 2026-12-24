@@ -296,6 +296,8 @@ def test_a_place_that_ignites_deals_its_ignite_for_the_time_spent_in_it_and_no_h
     assert whole.dps == 0 and whole.ailment_dps > 0 and got(0.25).ailment_dps == whole.ailment_dps / 4 and got(0).ailment_dps == 0
     assert whole.notes[1 if whole.notes[0].startswith("stat set") else 0].startswith("Ignites as ")
     assert whole.ailments[0][0] == "ignite"
+    default = scored(name, entry, ailments=True).skills[0].notes
+    assert sum(n.startswith(f"{share}: 0.5 of the time") for n in default) == 1
 
 
 def test_a_burning_inscription_ignites_for_a_share_of_mana_at_the_declared_rate():
@@ -328,6 +330,13 @@ def test_only_a_triggered_spell_takes_the_wordings_for_triggered_spells(monkeypa
 def test_a_skill_without_the_client_type_can_be_released_only_when_it_is_listed():
     assert timed_replay.released("any", {"Triggered"}) and timed_replay.released("any", {"Herald"})
     assert timed_replay.released("ArcticArmourPlayer", {"Spell"}) and not timed_replay.released("any", {"Spell"})
+
+
+def test_a_skill_of_a_gem_is_there_when_it_is_listed_and_one_of_a_node_is_not():
+    def got(kind):
+        snap, sce = snapshot(TriggeredFrostflamePlayer=effect(grants=[{"kind": kind, "id": "", "stats": {}}])), ts.TriggeredScenario("rare", 50, state_uptime={"ignited": 1})
+        return ts.score_triggered(scorer("TriggeredFrostflamePlayer", tags=ATTACK), snap, tcs.build(), (ts.TriggeredSkill("TriggeredFrostflamePlayer", 1),), tcs.bare(), sce)
+    assert got("gem").skills[0].rate == 2 and "no node or item modifier of the build grants it" in got("mod").reasons[0]
 
 
 def test_a_skill_without_a_rule_says_what_is_missing():
@@ -372,10 +381,10 @@ def test_fragments_of_a_frozen_corpse_and_broken_energy_shield_deal_their_percen
 # ---------------------------------------------------------------- the coverage map
 
 def test_a_number_is_as_settled_as_what_it_rests_on():
-    assert gr.verdict("TriggeredFrostflamePlayer") == ("modeled", "") and gr.verdict("SpiritsOfSoleraiSpell")[0] == "partial"
-    for name in ("ApocalypseFirePlayer", "SerpentBearerNovaPlayer", "ShardOfWinterFragmentsPlayer", "ShadowAssaultShadeStabPlayer"):
+    assert gr.verdict("TriggeredFrostflamePlayer") == ("modeled", "") and {gr.verdict(n)[0] for n in ("SpiritsOfSoleraiSpell", "ApocalypseFirePlayer", "WalkingCalamityMeteorPlayer")} == {"partial"}
+    for name in ("ChargedStaffShockwavePlayer", "SerpentBearerNovaPlayer", "ShardOfWinterFragmentsPlayer", "ShadowAssaultShadeStabPlayer"):
         assert gr.verdict(name)[0] == "modeled_declared"
     snap = {**snapshot(ApocalypseLightningPlayer=effect({gr.PULSES: 3, "other": 1})), "owners": {"ApocalypsePlayer": APOCALYPSE}}
     got = claims.modeled(snap)
     assert got["skills"]["ApocalypseLightningPlayer"]["stats"] == [gr.PULSES] and set(got["owners"]["ApocalypsePlayer"]) == {gr.INTERVAL}
-    assert claims.skill_stat(got["skills"]["ApocalypseLightningPlayer"], gr.PULSES, {}, {})[0] == "modeled_declared"
+    assert claims.skill_stat(got["skills"]["ApocalypseLightningPlayer"], gr.PULSES, {}, {})[0] == "partial"
