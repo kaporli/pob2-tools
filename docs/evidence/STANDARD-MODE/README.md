@@ -146,6 +146,7 @@ partial 4514 to 4533, missing 9450 to 9427, of 28979. The own weapon stats of th
 The granted skills of #329 (131 of 204 triggered skills score) came after that, on client build 27615557, main 5fee6a81: modeled 12336 as before, modeled_declared 1372 to 1382, partial 4533 to 4551,
 missing 9427 to 9399. The 28 units are stats of Harbinger of Madness (5), Arctic Armour, Briarpatch (4 each), Radiance, Flamewalker, and of gems that release another skill. A skill with something
 named as not covered is partial. The census does not change: 215, 54, 206 and 491.
+The guard, granted and ramped buffs of #351, on main 143823f9: modeled 12336 to 12359, modeled_declared 1382 to 1398, partial 4551 to 4562, missing 9399 to 9349.
 
 * Weapons: the skills refused for a weapon the engine did not read are now read, except the thrown axe.
 * Glancing Blows moved EHP by 0.0005 on a bare build, which was noise. On an evading build (Dexterity, Evasion and deflection nodes) it moves EHP by 3%, so its two units go up.

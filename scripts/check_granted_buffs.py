@@ -27,7 +27,7 @@ from check_second_options import AXE, Bench  # noqa: E402
 
 from pob2opt.combat import (block, buffs, dot_taken, elemental, flasks, granted_buffs as grant, guard_buffs as guard, held_buffs as hb, hit_taken,  # noqa: E402
                             incoming, ramped_buffs as ramp, stun, uptime)
-from pob2opt.evaluation import client_score as cs, modes  # noqa: E402
+from pob2opt.evaluation import client_score as cs, guard_buffs_score, modes, ramped_buffs_score  # noqa: E402
 
 LIFE_FLASK = "Metadata/Items/Flasks/FourFlaskLife5"
 POOLS = (("Life", 3000), ("EnergyShield", 2000), ("Armour", 6000), ("Evasion", 3000))
@@ -103,7 +103,8 @@ class Proof:
             if got.status != "scored" or any("the cost of using" in x for x in got.not_modelled):
                 raise ValueError(str((got.reasons, got.not_modelled)))
             uses = got.mana.get("buff_uses", {})
-            lived = float(uses["lived_without_s" if "left_out" in uses else "lived_s"]) if uses else 20.0
+            died = got.community.survival["recovery"]["timeline"]["died_at_s"]
+            lived = float(uses["lived_without_s" if "left_out" in uses else "lived_s"]) if uses else 20.0 if died is None else died
             out.append([float(got.dps), None, None, lived if lived < 20 else None, 0, 0, None])
         return out
 
@@ -237,7 +238,23 @@ def reason(proof, effect, what, case, enemy, step, before, after):
         per_s = [x[0] / min(x[1], 20) for x in (before, after)]
         if early[1] - early[0] >= before[1] - after[1] - 1e-6 and per_s[1] >= per_s[0] * (1 - 1e-9):
             return "the recovery timeline counts whole hits, and its clock moves against the counted time to death; it did before these buffs"
+    if " and " in effect:
+        by_step = dict(variants(effect, make((effect,)))[what])
+        low, high = (rank(effect, line) for line in finer(lambda: [score(by_step[x])[enemy] for x in step]))
+        if high[:2] >= low[:2] and high[:2] >= before[:2]:
+            return "the start of a use is chosen from few moments; with every half second up to three nothing falls"
     return None
+
+
+def finer(run):
+    """`run()` with more moments to begin the first use at."""
+    kept = guard_buffs_score.ready_at
+    more = lambda cast_s, plain_s: [F(0), *(at - cast_s for at in (F(n, 2) for n in range(1, 7)) if at > cast_s)]  # noqa: E731
+    guard_buffs_score.ready_at = ramped_buffs_score.ready_at = more
+    try:
+        return run()
+    finally:
+        guard_buffs_score.ready_at = ramped_buffs_score.ready_at = kept
 
 
 def swept(proof, effects=()):
@@ -250,6 +267,8 @@ def swept(proof, effects=()):
             if score.__name__ == "drained":  # it shows what a drain costs, which no order ranks
                 continue
             for what, steps in variants(effect, make((effect,))).items():
+                if " and " in effect:  # a pair takes ten times as long
+                    steps = [*steps[:-1:2], steps[-1]]
                 seen = [(x, [rank(effect, line) for line in score(b)]) for x, b in steps]
                 out.setdefault(effect, {}).setdefault(what, []).append([n, seen[0][1], seen[-1][1]])
                 for (x, a), (y, b) in zip(seen, seen[1:]):

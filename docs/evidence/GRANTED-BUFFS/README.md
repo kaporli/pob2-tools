@@ -2,14 +2,18 @@
 
 Spec: [granted-buffs.md](../../specs/granted-buffs.md). Build 27615557, standard mode.
 
-`proof.json` is the output of (about three minutes; exits 1 when a claimed stat moves nothing or a raised helpful stat lowers a score):
-
     python scripts/check_granted_buffs.py --install <PoE2 Steam dir> --tools <client tools> --json docs/evidence/GRANTED-BUFFS/proof.json
+    python scripts/check_granted_buffs.py --install <PoE2 Steam dir> --tools <client tools> --sweep docs/evidence/GRANTED-BUFFS/sweep.json
+
+The first takes three minutes and exits 1 when a claimed stat moves nothing. The second takes @SWEEPTIME@ (`--only <skill>` for a part) and exits 1 at a fall without a proven reason, or when
+the quality of a skill that has one changes nothing.
 
 * `claims`: every skill stat the coverage map takes from these models, halved in the snapshot on a build that uses the skill, and the first number that moved.
 * `notables`: the three passive stats that change these skills, set or changed on the build.
-* `beside`: each skill beside the same build without it. `raised`: helpful stats raised in seven steps up to 160%, the scores at both ends. 5 of them change no
-  score there because a maximum, the end of the fight or a used up Guard comes first.
+* `beside`: each skill beside the same build without it.
+* `falls`: each of the 21 skills, and Demon Form together with Encase in Jade and with Self Sacrifice, with the level, quality, duration, cooldown recovery, effect of buffs, aura
+  magnitude, cast and attack speed, regeneration, Life, damage and the skill's own amount raised step by step, against hits of 1/32 to 8 times the full one: the largest kills after 0.9 s, the
+  smallest never. A case is listed when the damage dealt up to the death, or at equal damage the time of death, falls. `changes no score`: what never moved a number.
 
 A score is (dps, effective pool, hits, second of death, Life left, Energy Shield left, seconds of Mana) per size of the enemy's hit.
 
@@ -20,10 +24,10 @@ On the collection of main 143823f9, 28979 units:
 | | modeled | declared | partial | missing |
 |---|---|---|---|---|
 | before | 12336 | 1382 | 4551 | 9399 |
-| after | 12354 | 1402 | 4563 | 9349 |
+| after | 12359 | 1398 | 4562 | 9349 |
 
-52 units move, each with its run in `proof.json`. None falls: 17 go from missing to modeled, 19 to declared, 14 to partial, and 2 from partial to
-modeled or declared. Partial because an assumption of the spec carries the number: Demon Form, Self Sacrifice, Barkskin, Sorcery Ward.
+52 units move, each with its run in `proof.json`. None falls. Partial because an assumption of the spec carries the number: Self Sacrifice, Sorcery Ward, Siren's Scales, Feast of Flesh.
+Demon Form and Encase in Jade are modeled with their Mana: `score_mana` pays it like the skill's own cost, and `score_held_buffs` gives the full rate, as every dps here but that of `score_mana`.
 
 ## The notables' stats
 
@@ -37,24 +41,38 @@ the executable has no reader of the three stats, so the rule is the text's.
 * The skill census: 2399 runs of every skill, stat set and weapon class. No number changes.
 * `check_held_buffs_score.py`: the 123 older rows are the same.
 * `units.json` of the standard mode: only the pin and the digest change.
-* 1356 runs with one buff skill each (two builds, `score` and `score_held_buffs`) that die to the first hits (1.4 s): 7 change. Demon Form 296.5 to 372.2 dps,
-  Oaksworn Flame 296.5 to 346.0 and 1.23 to 2.03, Siren's Scales only in its Mana sustain (4 runs), which has the whole drain now: 17.05 a second more.
-* The same with Life, Energy Shield and recovery, against a quarter of the hit and the whole hit: 21 change. The mace build moves as the spell build does here.
+* 1356 runs with one buff skill each (two builds, `score` and `score_held_buffs`) that die to the first hits (1.4 s): 6 change. Oaksworn Flame 296.5 to 346.0 dps and 1.23 to 2.03,
+  Siren's Scales only in its Mana sustain (4 runs), which has the whole drain now: 17.05 a second more.
+* The same with Life, Energy Shield and recovery, against a quarter of the hit and the whole hit: 21 change, all with one of these skills.
+* 3392 runs of the ascendancy notables: one changes without these skills. `AscendancyRanger3Notable5` pays 120 Life a second; against a quarter of the hit the timeline dies at 15.42 s and
+  the score said it survived. `survives` follows the timeline now.
 
-| | a quarter of the hit | the whole hit |
-|---|---|---|
-| without a buff | 296.5 dps, 1268 Life left | 296.5 dps, dead at 6.5 s |
-| Demon Form | 358.4 dps, dead at 20.0 s, the end of the fight | 417.6 dps, dead at 6.5 s |
-| Oaksworn Flame | 346.0 dps | 346.0 dps |
-| Self Sacrifice | the same | 222.4 dps, dead at 14.0 s |
-| Stone Ward | the same | 281.7 dps, dead at 7.5 s |
-| Bastion of Light | 1542 Life left | the same |
-| Warmth | 1777 to 2693 Life left | dead at 8.4 s |
-| Sorcery Ward | 4176 Life left | dead at 9.3 s |
-| Siren's Scales | Mana sustain | Mana sustain |
+| Spell build | a quarter of the hit | the whole hit | four times the hit |
+|---|---|---|---|
+| without a buff | 296.5 dps, 1268 Life left | 296.5 dps, dead at 6.53 s | 296.5 dps, dead at 1.87 s |
+| Demon Form | 353.1 dps, 249 Life left | 335.5 dps, dead at 6.53 s | not used |
+| Encase in Jade, a Jade a second | not used | 285.9 dps, dead at 8.40 s | not used |
+| both | 421.2 dps, 266 Life left | 340.2 dps, dead at 8.40 s | not used |
+| Oaksworn Flame | 346.0 dps | 346.0 dps | 346.0 dps |
+| Self Sacrifice | not used | 232.9 dps, dead at 14.00 s | not used |
+| Stone Ward | not used | 284.6 dps, dead at 7.47 s | not used |
+| Bastion of Light | 1542 Life left | the same | the same |
+| Warmth | 2693 Life left | dead at 8.40 s | the same |
+| Sorcery Ward | 4176 Life left | dead at 9.33 s | dead at 2.80 s |
+| Cloak of Darkness, declared Darkness | 4347 Life and 971 Energy Shield left | dead at 8.40 s | the same |
+| Siren's Scales | Mana sustain | Mana sustain | Mana sustain |
 
-Self Sacrifice and Stone Ward cost cast time, so dps falls; Demon Form spends the Life the build has left. Each is used because the damage dealt up to the death
-is larger with it: 222.4 x 14.0 against 296.5 x 6.5. Where it is not, the buff is left out.
+At six times the hit the build dies at 0.93 s, before a cast of one second ends: Demon Form gives nothing. By hand: 11 s of the form in 20 s are 353.0, 12 s are 362.3, a full
+ramp and nine more seconds 427.1 (427.3 here, where the damage of a hit is a whole number); +13% up to 6.53 s.
+
+`score_mana` of the same build pays for 46% of its uses: 135.8 dps. With Demon Form at a quarter of the hit 143.7 (3.25 Mana a second for the form and 1.09 times the uses). At the whole hit
+the form costs 9.95 a second and is not made; Encase in Jade costs 1.79 a second there and gives 132.9 dps for 8.40 s in place of 6.53 s.
+
+A cast costs time, so a buff that buys time lowers the dps. It is used because the damage dealt up to the death is larger with it: 232.9 x 14.0 against 296.5 x 6.53.
+
+## Raising a stat
+
+@FALLS@
 
 ## PoB 0.26.0
 
@@ -70,4 +88,5 @@ A check, not a source. Level 20, Arc 305.2 dps in both.
 | Overwhelming Presence, Warmth, Alchemist's Boon | no number changes | the enemy's thresholds; recoup; flask charges |
 | Siren's Scales, Encase in Jade, Stone Ward, Cloak of Darkness, Barkskin, Self Sacrifice, Oaksworn Flame, Jagged Edge, Bastion of Light, Feast of Flesh, Heart of Ice | stats not mapped | modelled |
 
+Magma Barrier's 33% is used in both places: the chance goes from 26 to 33 and the effective pool grows by 33% x 99.3%, the share of the time the build can block.
 Sorcery Ward differs by 1 in three of the four: PoB's values fit a sum rounded up, the engine rounds each part to nearest (0x27dcc50). PoB asks for the number of Demonflames and takes the form as always on. The engine derives both.

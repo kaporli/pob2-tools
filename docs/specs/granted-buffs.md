@@ -83,7 +83,8 @@ The player chooses when and how often to use Encase in Jade, Stone Ward, Self Sa
 
 A score can fall when more Life or a better Guard makes a build live: rule 1 then forbids a use that dealt more damage and killed.
 
-The choices lie on a fixed grid: tenths, halves and whole seconds between two uses; whole seconds of the form. A shorter cooldown or cast adds choices and takes none away.
+The choices lie on a fixed grid: tenths, halves and whole seconds between two uses; whole seconds of the form. A shorter cooldown or cast adds choices and takes none away. The first use starts at once or so that it is ready on a half
+second up to its cast time. So the numbers are of a play that can be done, and a better one between the choices can exist: 5% more damage in one case of two buffs, with starts on every quarter second up to three.
 
 ## Duration
 
