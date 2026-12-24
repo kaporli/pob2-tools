@@ -50,7 +50,7 @@ def test_a_scored_skill_without_a_use_is_refused_on_the_new_build_only():
     s, b = client_scorer(), TS.build()
     lost = action_timing.Scenario(stats=(("declared", "base_added_cooldown_count", -1),))
     assert s.score_timing(b, TS.bare(), lost).status == "scored"
-    s.replay._new = True
+    s.replay._timed._new = True
     out = s.score_timing(b, TS.bare(), lost)
     assert out.status == "refused" and "no stored use" in out.reasons[0]
     assert s.score_timing(b, TS.bare(), action_timing.Scenario()).status == "scored"
@@ -239,4 +239,4 @@ def test_only_the_coin_stats_of_extra_stats_reach_the_hit():
 def test_the_loaded_snapshot_keeps_its_build():
     data = {"schema": dc.SCHEMA, "sources": NEW, "skills": [], "supports": [], "families": {}}
     assert client_build.is_new(dc.load(data, content_hash(data)).sources)
-    assert not client_build.is_new(TM.snap().sources) and not TS.scorer().replay._new
+    assert not client_build.is_new(TM.snap().sources) and not TS.scorer().replay._timed._new
