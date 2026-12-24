@@ -183,7 +183,7 @@ def test_the_parts_of_the_record_do_not_overlap():
     got, census = su.read(), json.loads(su.CENSUS.read_text(encoding="utf-8"))
     refused = [s for skills in got["refused"].values() for s in skills]
     assert len(refused) == len(set(refused)) and not set(refused) & set(got["gap"]) and not set(got["part"]) & {*refused, *got["gap"]}
-    assert set(census["summary"]["refused_only_when_opened"]) <= set(got["gap"])
+    assert set(census["summary"]["refused_only_when_opened"]) - set(got["gap"]) == {"OrbOfStormsPlayer"}  # `combat.repeats` settles its hits
     texts = [*got["refused"], *(w for x in got["part"].values() for w in x["why"])]
     assert not [w for w in texts if re.search(r"item requirements|it needs two weapons|incompatible weapon class|missing weapon", w)]  # the bench's own refusals
     # only a skill that needs two weapons is refused for them

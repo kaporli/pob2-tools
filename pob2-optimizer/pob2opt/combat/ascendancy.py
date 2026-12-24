@@ -530,7 +530,7 @@ class Plan:
 
     def _tailwind(self, res, d, enemy):
         bound = res.timed.bindings[0]
-        uses = 10 ** 6 / bound.period_us
+        uses = 10 ** 6 / (bound.period_us if bound.channel_us else max(bound.duration_us, bound.cooldown_us))
         landing = (enemy.hit.hit_rate or 0) * (1 - incoming.evade_chance(d["Evasion"], enemy.hit.accuracy, rules=self.scorer.rules) / 100)
         stacks = math.floor(tailwind_stacks(uses, landing, self.numbers["tailwind"]["maximum"]) + 1e-9)
         self.total(TAILWIND)

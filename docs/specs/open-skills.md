@@ -188,7 +188,7 @@ in the standard mode (`evaluation/modes.py`); without the snapshot these skills 
 - **Least time of a release** (0x27f8fc0): `base_minimum_channel_time_ms` plus the lock percent of the base use time. The attack speed divides it only when
   the skill has `channel_start_lock_cancelling_scales_with_attack_speed`. The base is the time before every speed modifier, the gem's own multiplier too; the
   share is cut and the result rounded to whole milliseconds. The clock runs from the start of the use (0x1c16110), so the start animation is part of it, as
-  in the 1500 ms of Crushing Earth. With neither stat the client allows the release at once (0x1c1d910). Then the start animation is taken to play out,
+  in the 1500 ms of Crushing Earth. With neither stat the client allows the release at once (0x1c1d910, the check both Sieges use). Then the start animation is taken to play out,
   which makes the use longer (Siege of Sands, Siege of Time).
 - **Cooldown of a release.** A channel starts its cooldown when it stops (0x1c212b0, 0x1c25860, 0x1c20180), other actions at their start (0x1d7fbd0) or at a
   contact (0x1d7be00). With one stored use the time between two uses is the channel plus the cooldown. More stored uses recharge one after another, so the
@@ -201,8 +201,8 @@ in the standard mode (`evaluation/modes.py`); without the snapshot these skills 
 - **Least time in `score_timing`**: the report's `channel` holds the least channel time of the score, from the same function; the cooldown stats change
   the uses.
 - **Cost per second**: the build's attack speed, not the skill's own multiplier, scales it when the skill says so (0x27d1bc0). It is in the timing report and
-  in `score_mana`. It is paid only while the action channels (0x1c15530): until the release, and for a loop until its end animation. The bound use holds the mean
-  over the whole time. Where speed raises the cost per second and does not shorten the least time (Gathering Storm, Stormhunt), a use costs more
+  in `score_mana`. It is paid only while the action channels: until the release, and for a loop until its end animation. The client itself asks for the
+  rate times the least channel time, over 60, before a channel starts (0x1c15530, 0x21efb10). The bound use holds the mean over the whole time. Where speed raises the cost per second and does not shorten the least time (Gathering Storm, Stormhunt), a use costs more
   Mana with more speed, so `score_mana` can fall.
 - A trigger, a totem and a later stat set do not take these rows: a skill that was refused there still is, one that has a number keeps it with its gap.
   Orb of Storms in a totem has no gap: a new orb fires at once whoever casts it, so each cast is one hit.
@@ -212,7 +212,9 @@ Assumptions, each in `Score.gaps["repeats"]["assumes"]` and all **inferred**: th
 - The target stays within reach of the channel, and the player channels once for the window.
 - The player releases as early as he can, and the end animation plays out. A longer channel adds stages, which the number leaves out.
 - All three projectiles of Oil Barrage hit the target (the client text says that several can), and the next use cuts the end animation short, as in the
-  time the client shows. Neither was traced to the end. Both only raise the number, so its direction is `unknown`: with one projectile a
+  time the client shows. Neither was settled: the
+  class of the skill allows an early release only for the empowered barrage (0x1c53380), and when the plain one ends its loop is in the animation, which was
+  not read. Both only raise the number, so its direction is `unknown`: with one projectile a
   use a third of it is left, and with an end animation of 1000% of the use time that plays out about 31%.
 - An enemy is in range when the orb appears.
 - The twister of a use passes over the target once. Each use starts a list of the targets it hit (0x1fb0840), which only the twisters of that use share
