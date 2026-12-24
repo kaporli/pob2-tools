@@ -510,7 +510,7 @@ def test_every_role_has_a_consumer():
             got = dm.read([("item:Weapon 1:m", stat, 10)], hit)
             assert got.applied, stat
             enemy = Enemy(resistances=tuple((t, 40) for t in ("fire", "cold", "lightning", "chaos")))
-            if leaf.role in ("convert", "gain", "gain_random"):
+            if leaf.role in ("convert", "gain", "gain_random", "physical_form"):
                 assert got.ranges({t: (100, 100) for t in dm.TYPES}) != {t: (100, 100) for t in dm.TYPES}, stat
             elif leaf.role not in ("instead_cold", "no_pen", "floor"):
                 assert got.enemy(enemy) != enemy, stat

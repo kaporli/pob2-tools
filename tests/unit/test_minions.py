@@ -41,8 +41,8 @@ def hit(variety, gem, parents=(), enemy=BARE, skill="RaiseZombiePlayer", **kw):
 
 
 def test_snapshot_is_pinned_to_the_client_build_and_digest():
-    assert SNAPSHOT["sources"]["steam_build"] == "27491293"
-    assert DIGEST == "b6deba277d25270b639425d230c0938e483cdb45e5e4d22ad94217968b6b4ffa"
+    assert SNAPSHOT["sources"]["steam_build"] == "27615557"
+    assert DIGEST == "13b3c8ffd35da5585695df0cf3ac1bc30dd431e5e1e8019e70c8f04c34acf8c4"
     assert (len(DATA.levels), len(DATA.gem_levels)) == (100, 40)
 
 

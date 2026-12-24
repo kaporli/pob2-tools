@@ -1,7 +1,7 @@
 """How often a channelled skill or the object of a repeating skill hits, and how long a use of it takes (#391, standard mode).
 
-Read per skill of `SKILLS`: the constants of its first stat set and, for a channel that hits in its loop, the `contact` events of its animation
-timeline. `combat.repeats` holds the rule of each kind. See docs/specs/open-skills.md, "Channels and repeated hits".
+Read per skill of `SKILLS`: the constants of its first stat set and, for a channel, whether its animation names an end, and for one
+that hits in its loop the `contact` events of its animation timeline. `combat.repeats` holds the rule of each kind. See docs/specs/open-skills.md, "Channels and repeated hits".
 """
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import json
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
 
-SCHEMA = "catalog.repeats/2"
+SCHEMA = "catalog.repeats/3"
 LOOP, RELEASE, SHOWN, RECAST, PASSES = "loop", "release", "shown", "recast", "passes"
 _END = {"end_pct": "channel_end_duration_as_%_of_use_time", "end_permyriad": "channel_skill_end_animation_duration_multiplier_permyriad"}
 _START = {"start_pct": "channel_start_duration_as_%_of_use_time"}
@@ -32,7 +32,7 @@ SKILLS = {"CyclonePlayer": LOOP, "ArcticCyclonePlayer": LOOP, "OilBarragePlayer"
                            "StormhuntPlayer", "WorldcutterPlayer"), RELEASE)}
 _CYCLONE = "Metadata/Characters/Timelines/Cyclone/"
 LOOPS = {"CyclonePlayer": _CYCLONE + "cyclone.atl", "ArcticCyclonePlayer": _CYCLONE + "arctic_cyclone.atl"}
-TABLES = (("Stats", ("Id",)), ("GrantedEffects", ("Id", "StatSet")),
+TABLES = (("Stats", ("Id",)), ("GrantedEffects", ("Id", "StatSet", "Animation")), ("Animation", ("Id", "AnimationEnd")),
           ("GrantedEffectStatSets", ("ImplicitStats", "ConstantStats", "ConstantStatsValues")),
           ("GrantedEffectStatSetsPerLevel", ("StatSet", "GemLevel", "FloatStats", "AdditionalStats", "AdditionalStatsValues")))
 
@@ -66,6 +66,10 @@ def project(tables, timelines):
         got = {k: held.get(s, 0) for k, s in fields.items()}
         if any(got[k] < 1 for k in needed):
             raise ValueError(f"{e['Id']}: the client states no {[fields[k] for k in needed if got[k] < 1]}")
+        if kind in (LOOP, RELEASE):
+            if e["Animation"] is None:
+                raise ValueError(f"{e['Id']}: a channel without an animation")
+            got["ends"] = tables["Animation"][e["Animation"]]["AnimationEnd"] is not None
         out[e["Id"]] = {"kind": kind, **got, **(loop_of(timelines[e["Id"]]) if kind == LOOP else {})}
     if set(out) != set(SKILLS):
         raise ValueError(f"not in the client: {sorted(set(SKILLS) - set(out))}")

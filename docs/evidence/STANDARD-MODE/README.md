@@ -15,6 +15,9 @@ python scripts/check_standard_mode.py --install <PoE2 Steam dir> --tools <client
 | minimal | `cdcf70147649642d66773b6749ca41c5430710f19572cf6f9bdd2f78d0c62ce5` | 28 of 45 |
 | standard | `060bd738cb2fe24fdc65a4983dfc28faf591830e8e5a862d5871fd65e3abd0db` | 27 of 45 |
 
+This is client build 27491293. On 27615557 the minimal digest is the same and the standard one is
+`40c6a71005bfdb6771e65804b1a8d628e248cc0eef72ed9d7f21893fcacbb9cc` ([client-build-rules.md](../../specs/client-build-rules.md)). `units.json` is of the new build.
+
 The minimal digest is the one of the older evidence. The standard mode ranks one more (`spell_staff_final`) and two fewer (the two bows without the Dexterity).
 
 42 of 70 scenarios change. `--causes` switches one option off at a time and lists each one that moves the scenario; a cause can hide behind another, and then it is not listed.

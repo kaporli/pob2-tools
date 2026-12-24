@@ -23,8 +23,9 @@ from pob2opt.evaluation import empower_score, modes, refusals  # noqa: E402
 from pob2opt.evaluation.curse_warcry_score import row  # noqa: E402
 
 LOOP = {"kind": "loop", "cost_scales": 0, "start_pct": 0, "end_pct": 200, "end_permyriad": 0, "dual_speed_pct": -50, "end_ignores_dual": 1,
-        "contacts": 1, "starts": False}
-RELEASE = {"kind": "release", "cost_scales": 0, "start_pct": 0, "end_pct": 100, "end_permyriad": 0, "lock_pct": 50, "least_ms": 0, "lock_scales": 0}
+        "contacts": 1, "starts": False, "ends": True}
+RELEASE = {"kind": "release", "cost_scales": 0, "start_pct": 0, "end_pct": 100, "end_permyriad": 0, "lock_pct": 50, "least_ms": 0, "lock_scales": 0,
+           "ends": True}
 SHOWN = {"kind": "shown", "cost_scales": 0, "shown_pct": 300, "hits": 3}
 RECAST = {"kind": "recast", "interval_ms": 4000, "lasts_ms": 12000, "limit": 1, "most_hits": 6}
 PASSES = {"kind": "passes", "interval_ms": 1000, "lasts_ms": 3000}
@@ -51,12 +52,16 @@ def test_the_contacts_of_a_loop_are_those_of_the_animation_the_other_speeds_inhe
             catalog.loop_of(timeline(*bad))
 
 
+ENDLESS = "ArcticCyclonePlayer"  # its animation names no end
+
+
 def tables(level_stats=(), **changed):
     """The client rows of every skill of `SKILLS`, each stat at 7; changed: {stat: value} for all of them."""
     stats = sorted({s for fields, _ in catalog.FIELDS.values() for s in fields.values()})
     values = [changed.get(s, 7) for s in stats]
     ids = [*catalog.SKILLS, "Other"]
-    return {"Stats": [{"Id": s} for s in stats], "GrantedEffects": [{"Id": i, "StatSet": 0} for i in ids],
+    return {"Stats": [{"Id": s} for s in stats], "GrantedEffects": [{"Id": i, "StatSet": 0, "Animation": int(i == ENDLESS)} for i in ids],
+            "Animation": [{"Id": "Spin", "AnimationEnd": 2}, {"Id": "Whirl", "AnimationEnd": None}, {"Id": "SpinEnd", "AnimationEnd": None}],
             "GrantedEffectStatSets": [{"ImplicitStats": [], "ConstantStats": list(range(len(stats))), "ConstantStatsValues": values}],
             "GrantedEffectStatSetsPerLevel": [{"StatSet": 0, "GemLevel": 1, "FloatStats": [stats.index(s) for s in level_stats], "AdditionalStats": [],
                                                "AdditionalStatsValues": []}]}
@@ -69,6 +74,7 @@ def test_the_numbers_come_from_the_client_and_a_level_that_changes_one_is_refuse
     got = catalog.project(tables(), TIMELINES)
     assert set(got) == set(catalog.SKILLS) and got["OrbOfStormsPlayer"] == {"kind": "recast", "interval_ms": 7, "lasts_ms": 7, "limit": 7, "most_hits": 7}
     assert got["CyclonePlayer"]["contacts"] == 1 and got["CyclonePlayer"]["dual_speed_pct"] == 7
+    assert {s: r["ends"] for s, r in got.items() if "ends" in r} == {s: s != ENDLESS for s, k in catalog.SKILLS.items() if k in (catalog.LOOP, catalog.RELEASE)}
     for bad in (tables(level_stats=["orb_of_storms_base_bolt_frequency_ms"]), tables(base_skill_effect_duration=0), {**tables(), "GrantedEffects": []}):
         with pytest.raises(ValueError):
             catalog.project(bad, TIMELINES)
@@ -88,6 +94,7 @@ def test_a_release_waits_for_the_minimum_channel_time_and_plays_its_end():
     assert at(lock_pct=0, least_ms=0, start_pct=80) == (1, 900_000)  # the start animation plays out
     assert at(lock_pct=0, least_ms=1500, start_pct=80, end_pct=0) == (1, 2_000_000)  # no end of its own: a use
     assert at(end_permyriad=2500) == (1, 625_000)
+    assert at(ends=False) == (1, 500_000)  # the animation names no end
 
 
 def test_the_least_channel_time_is_in_whole_milliseconds_and_the_channel_is_the_time_before_the_release():
@@ -113,6 +120,8 @@ def test_a_channel_loses_its_end_once_in_the_window():
     assert repeats.loops(LOOP, 500_000, 10_000_000) == (F(9, 10), F(9, 10))
     assert repeats.loops({**LOOP, "starts": True}, 500_000, 10_000_000) == (F(17, 20), F(9, 10))
     assert repeats.loops(LOOP, 500_000, 10_000_000, dual=True) == (F(19, 20), F(19, 20))  # its end ignores the slower speed with two weapons
+    for dual in (False, True):  # no end in the animation: hits and is paid for until the window closes, whatever the stats of an end say
+        assert repeats.loops({**LOOP, "ends": False}, 500_000, 10_000_000, dual=dual) == (1, 1)
     assert repeats.loops(LOOP, 500_000, 1) == (F(1, 3), F(1, 3)) and repeats.loops(RELEASE, 1, 1) == repeats.loops(None, 1, 1) == (1, 1)
 
 

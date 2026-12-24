@@ -19,7 +19,7 @@ from pathlib import Path
 import capstone
 import pefile
 
-BUILD = "27491293"
+BUILD = "27615557"
 LOCAL = Path(os.environ["LOCALAPPDATA"])
 EXE = Path("C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2/PathOfExileSteam.exe")
 

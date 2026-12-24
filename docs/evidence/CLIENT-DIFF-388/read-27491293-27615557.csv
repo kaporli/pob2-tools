@@ -1,0 +1,238 @@
+old,new,verdict,reason
+0x434c60,,not read in full,"interface text, large rewrite"
+0x4802f0,,not read in full,"interface text, rewrite"
+0x483df0,,not read in full,"interface text, rewrite"
+0x9ae5f0,,same,decompiled code equal once the names are paired
+0xa42920,,same,"read, only offsets, table and stat numbers moved"
+0xa54950,,same,"read, only the jump table moved"
+0xb19530,,changed,"a second path sets the level of an inherent skill, same level rule"
+0x1775ee0,,same,"read, only offsets, table and stat numbers moved"
+0x1976b80,,same,"read, only the jump table moved"
+0x19b50f0,,changed,"art of the wolf skills only, as far as read"
+0x1a44e70,,same,"read, only offsets, table and stat numbers moved"
+0x1a61680,,same,"read, only the jump table moved"
+0x1c29270,,changed,adds the Toxic Residue case
+0x1cf2090,,same,"read, only offsets, table and stat numbers moved"
+0x1cf23f0,,same,"read, only offsets, table and stat numbers moved"
+0x1cf8ad0,,same,"read, only the jump table moved"
+0x1cfa280,,same,"read, only offsets, table and stat numbers moved"
+0x1cfbd70,,same,"read, one block moved to its own function 0x1d0cf10"
+0x1cfc390,,same,"read, only offsets, table and stat numbers moved"
+0x1d004a0,,same,"read, only the jump table moved"
+0x1d01640,,same,jump table
+0x1d09080,,changed,adds the Toxic Residue debuff
+0x1d09bf0,,changed,adds the Toxic Residue debuff
+0x1d79540,,same,"read, the same steps; a few fixed numbers moved (what they number was not traced)"
+0x1d797e0,,same,"read, the same steps; a few fixed numbers moved (what they number was not traced)"
+0x1d7be90,,changed,the slow at the contact point first asks whether the action still goes on
+0x1d7bf80,,changed,"field +0x3d0 is set to 1, was counted up (meaning not read); chances unchanged"
+0x1d7ca50,,changed,the slow at the contact point first asks whether the action still goes on
+0x1d7e490,,same,"read, one repeated lookup is gone"
+0x1d7f480,,same,"read, only the jump table moved"
+0x1d82f60,,changed,the two repeat chances per hand are gone
+0x1d85970,,same,"read, only offsets, table and stat numbers moved"
+0x1db5920,,same,"read, only offsets, table and stat numbers moved"
+0x1e31d20,,same,0x23e2f80 inlined
+0x1e55220,,same,"read, only the jump table moved"
+0x1e609d0,,same,decompiled code equal once the names are paired
+0x1ed11f0,,changed,traps set off by a totem pulse wait in a queue of their own; rearm time unchanged
+0x1ed1760,,changed,a trap with a new flag also ends when its object is gone; rearm unchanged
+0x1ed19e0,,same,"read, only offsets, table and stat numbers moved"
+0x1ed2320,,changed,a trap that has rearmed does not wait for its turn
+0x1ee0c50,,changed,"the first entry of kind 17 is handled alone, before all of them"
+0x21c98d0,,same,"read, only offsets, table and stat numbers moved"
+0x21c9ef0,,same,"read, only offsets, table and stat numbers moved"
+0x21f11f0,,same,"read, only the jump table moved"
+0x2213390,,same,"read, only offsets, table and stat numbers moved"
+0x2223d00,,same,"read, only offsets, table and stat numbers moved"
+0x22a13f0,,changed,asks whether the skill has a cooldown instead of how many uses it stores
+0x22a1790,,changed,asks whether the skill has a cooldown instead of how many uses it stores
+0x22a49a0,,same,"read, only offsets, table and stat numbers moved"
+0x22cfa54,0x22e94d4,end of a function,the end the check scripts name
+0x23e2f80,,inlined in its caller,"inlined in 0x1e42070, which calls 0x23f6300"
+0x263bb20,,same,decompiled code equal once the names are paired
+0x263d280,,same,decompiled code equal once the names are paired
+0x263dc90,,same,decompiled code equal once the names are paired
+0x2640f50,,same,"read, the same steps"
+0x26452d0,,same,decompiled code equal once the names are paired
+0x2645ae0,,changed,+7 with Hulking Form
+0x2648210,,same,"read, same terms in another order"
+0x2648ee0,,same,decompiled code equal once the names are paired
+0x264b310,,same,decompiled code equal once the names are paired
+0x264c310,,same,decompiled code equal once the names are paired
+0x264c81b,0x2660d1b,end of a function,the end the check scripts name
+0x26508e0,,same,decompiled code equal once the names are paired
+0x2651890,,same,decompiled code equal once the names are paired
+0x26520b0,,same,decompiled code equal once the names are paired
+0x2653330,,same,decompiled code equal once the names are paired
+0x26585d4,0x266cb1b,end of a function,the end the check scripts name
+0x265893a,0x266ce71,end of a function,the end the check scripts name
+0x2658bf5,0x266d12c,end of a function,the end the check scripts name
+0x2659fd0,,same,decompiled code equal once the names are paired
+0x265ab00,,same,decompiled code equal once the names are paired
+0x265ac70,,same,decompiled code equal once the names are paired
+0x265fb30,,changed,"+10 with Hulking Form, +1 without"
+0x265ff70,,changed,new term per 100 current Mana
+0x2660b12,0x2675117,end of a function,the end the check scripts name
+0x2660b20,,same,decompiled code equal once the names are paired
+0x2661670,,same,decompiled code equal once the names are paired
+0x2661f10,,same,"read, same terms in another order"
+0x2664470,,same,decompiled code equal once the names are paired
+0x2665fc0,,same,decompiled code equal once the names are paired
+0x2666f20,,same,decompiled code equal once the names are paired
+0x266a8e0,,same,decompiled code equal once the names are paired
+0x266af80,,same,decompiled code equal once the names are paired
+0x266dab0,,same,decompiled code equal once the names are paired
+0x2670a10,,same,decompiled code equal once the names are paired
+0x2673a60,,same,decompiled code equal once the names are paired
+0x2674a41,0x2689137,end of a function,the end the check scripts name
+0x2674a50,,same,decompiled code equal once the names are paired
+0x2675a31,0x268a12a,end of a function,the end the check scripts name
+0x2676650,,same,decompiled code equal once the names are paired
+0x26787e0,,same,decompiled code equal once the names are paired
+0x2679997,0x268e08d,end of a function,the end the check scripts name
+0x26799a0,,same,decompiled code equal once the names are paired
+0x267ab65,0x268f25b,end of a function,the end the check scripts name
+0x267fd50,,same,decompiled code equal once the names are paired
+0x26808b0,,same,decompiled code equal once the names are paired
+0x2690c10,,same,decompiled code equal once the names are paired
+0x26a4b00,,same,decompiled code equal once the names are paired
+0x26aac30,,same,decompiled code equal once the names are paired
+0x26aec40,,same,decompiled code equal once the names are paired
+0x26b76a0,,same,decompiled code equal once the names are paired
+0x26be640,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
+0x26bf9c0,,same,decompiled code equal once the names are paired
+0x26c1790,,same,decompiled code equal once the names are paired
+0x26c2e00,,same,decompiled code equal once the names are paired
+0x26c81d0,,same,decompiled code equal once the names are paired
+0x26c8f20,,same,decompiled code equal once the names are paired
+0x26cd3c0,,same,decompiled code equal once the names are paired
+0x26cf5e0,,same,decompiled code equal once the names are paired
+0x26d1080,,same,decompiled code equal once the names are paired
+0x26d4c80,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
+0x26d8780,,same,decompiled code equal once the names are paired
+0x26e7a40,,same,decompiled code equal once the names are paired
+0x26e8d90,,same,decompiled code equal once the names are paired
+0x2700700,,same,decompiled code equal once the names are paired
+0x270bb70,,same,"read, same terms in another order"
+0x270e500,,same,decompiled code equal once the names are paired
+0x2712150,,same,decompiled code equal once the names are paired
+0x2719320,,same,decompiled code equal once the names are paired
+0x271da10,,same,"read, same terms in another order"
+0x271df60,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
+0x271e5c0,,same,decompiled code equal once the names are paired
+0x271eb00,,same,decompiled code equal once the names are paired
+0x271f060,,same,decompiled code equal once the names are paired
+0x271f1b0,,same,decompiled code equal once the names are paired
+0x2721710,,same,decompiled code equal once the names are paired
+0x2726dd0,,same,"read, same terms in another order"
+0x2727620,,same,"read, same terms in another order"
+0x2728590,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
+0x272c2f0,,same,"read, the same steps"
+0x272e9a0,,same,"read, the same steps"
+0x272f8d0,,same,decompiled code equal once the names are paired
+0x272fb60,,same,decompiled code equal once the names are paired
+0x27313e0,,same,decompiled code equal once the names are paired
+0x2732b30,,same,decompiled code equal once the names are paired
+0x27334b0,,same,decompiled code equal once the names are paired
+0x2734130,,same,decompiled code equal once the names are paired
+0x2734870,,changed,+10 for Attacks with Hulking Form
+0x2735bf0,,same,"read, same terms in another order"
+0x273a210,,same,decompiled code equal once the names are paired
+0x27403b0,,same,decompiled code equal once the names are paired
+0x2741a20,,same,"read, the same steps"
+0x27430f0,,same,decompiled code equal once the names are paired
+0x2748c10,,same,decompiled code equal once the names are paired
+0x2748f90,,same,decompiled code equal once the names are paired
+0x2749550,,same,"read, same terms in another order"
+0x2752780,,same,decompiled code equal once the names are paired
+0x2759850,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
+0x2765e00,,same,decompiled code equal once the names are paired
+0x2766900,,same,"read, same terms in another order"
+0x27691b0,,same,decompiled code equal once the names are paired
+0x27699b0,,changed,no longer leaves out the whole reservation of the stolen Kalguuran skill
+0x276be50,,same,"read, same terms in another order"
+0x276ec80,,same,decompiled code equal once the names are paired
+0x2771bd0,,same,"read, same terms in another order"
+0x2772580,,same,decompiled code equal once the names are paired
+0x27728d0,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
+0x2776c80,,same,decompiled code equal once the names are paired
+0x277bb80,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
+0x277cbb0,,same,decompiled code equal once the names are paired
+0x2780800,,same,decompiled code equal once the names are paired
+0x2782470,,same,decompiled code equal once the names are paired
+0x2784260,,same,decompiled code equal once the names are paired
+0x2787260,,same,decompiled code equal once the names are paired
+0x2791570,,same,decompiled code equal once the names are paired
+0x2793cc0,,changed,floor of the stored uses 1 -> 0
+0x2793f50,,same,"read, same terms in another order"
+0x27977e0,,same,decompiled code equal once the names are paired
+0x2799050,,same,decompiled code equal once the names are paired
+0x279b510,,same,decompiled code equal once the names are paired
+0x27a7e60,,same,decompiled code equal once the names are paired
+0x27a8ed0,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
+0x27b01a0,,same,decompiled code equal once the names are paired
+0x27b0f80,,same,decompiled code equal once the names are paired
+0x27b2d80,0x27c7300,changed,companion limit: also 100 with the Packleader Buff
+0x27b4440,,same,decompiled code equal once the names are paired
+0x27b46d0,,same,decompiled code equal once the names are paired
+0x27ba8c0,,same,decompiled code equal once the names are paired
+0x27bc7b0,,same,decompiled code equal once the names are paired
+0x27bdeb0,,changed,new Rage effect factor
+0x27bf240,,same,decompiled code equal once the names are paired
+0x27c3710,,same,"read, only offsets, table and stat numbers moved"
+0x27c4f30,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
+0x27c5690,,same,decompiled code equal once the names are paired
+0x27c79d0,,same,decompiled code equal once the names are paired
+0x27c7bb0,,same,decompiled code equal once the names are paired
+0x27c7f70,,same,decompiled code equal once the names are paired
+0x27c8dd0,,same,decompiled code equal once the names are paired
+0x27ca350,,same,decompiled code equal once the names are paired
+0x27cf400,,same,decompiled code equal once the names are paired
+0x27cf920,,same,decompiled code equal once the names are paired
+0x27d1280,,changed,base reservation left out for the stolen Kalguuran skill
+0x27d1690,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
+0x27d1bc0,,same,decompiled code equal once the names are paired
+0x27d30b0,,same,decompiled code equal once the names are paired
+0x27d3550,,same,decompiled code equal once the names are paired
+0x27d38d0,,same,decompiled code equal once the names are paired
+0x27d3c85,0x27e84b8,end of a function,the end the check scripts name
+0x27d6920,,same,decompiled code equal once the names are paired
+0x27d7740,,same,decompiled code equal once the names are paired
+0x27d8a20,,same,decompiled code equal once the names are paired
+0x27d8cf0,,same,decompiled code equal once the names are paired
+0x27dd7c0,,changed,art only
+0x27de0c0,,same,decompiled code equal once the names are paired
+0x27dfb10,,same,decompiled code equal once the names are paired
+0x27e0c50,,same,decompiled code equal once the names are paired
+0x27f4340,,same,decompiled code equal once the names are paired
+0x27f6592,0x280aeb2,end of a function,the end the check scripts name
+0x27f74d0,,same,decompiled code equal once the names are paired
+0x27f8fc0,,same,"read, same terms in another order"
+0x27fd290,,same,decompiled code equal once the names are paired
+0x27fd510,,same,decompiled code equal once the names are paired
+0x2802449,0x2816d39,end of a function,the end the check scripts name
+0x2806430,,same,decompiled code equal once the names are paired
+0x280fee0,,same,decompiled code equal once the names are paired
+0x2816d70,,same,decompiled code equal once the names are paired
+0x281c1d0,,same,decompiled code equal once the names are paired
+0x28278f0,,same,decompiled code equal once the names are paired
+0x282e8c0,,same,decompiled code equal once the names are paired
+0x2b12d40,,changed,loads 4 more GameConstants
+0x2b94f0c,0x2bac42c,end of a function,the end the check scripts name
+0x2fd5ca0,,same,"read, only the jump table moved"
+0x3620b18,0x3633388,constant,"a table of functions, each the paired one"
+0x36b6598,0x36d1a60,constant,"a table of functions, each the paired one"
+0x39ccf20,0x39e87e8,constant,"a table of functions, each the paired one"
+0x3bd56b0,0x3bf08c8,constant,the same number
+0x3bd57b4,0x3bf09cc,constant,the same number
+0x3bd59e0,0x3bf0bf8,constant,the same number
+0x3bd5d14,0x3bf0f34,constant,the same number
+0x3bd5da8,0x3bf0fc8,constant,the same number
+0x3bd61c8,0x3bf13f8,constant,the same number
+0x3bd663c,0x3bf1874,constant,the same number
+0x3bd77f8,0x3bf2a3c,constant,the same number
+0x4a5ca90,0x4a78b40,constant,"a list of stat numbers, the same stats"
+0x4a5cab8,0x4a78b68,constant,"a list of stat numbers, the same stats"
+0x4c0c050,0x4c29d00,constant,the ground type table that the paired function 0x7a8f0 fills
+0x4d61d30,0x4d7fd00,constant,"the GameConstants struct, filled by 0x2b28e00"

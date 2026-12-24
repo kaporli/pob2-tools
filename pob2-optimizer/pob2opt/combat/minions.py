@@ -358,6 +358,18 @@ def _const(skill, name):
     return dict(skill.constants).get(name)
 
 
+UNLIMITED_COMPANIONS = 100
+
+
+def companion_limit(rows, new):
+    """Companions the character can have at once, its packs apart. rows: [(source, stat, value)] of the build. Old client: 0x27b2d80. New client
+    (0x27c7300): the Packleader Buff lifts the limit too. A pack counts as one companion in the old client and is not counted in the new one."""
+    have = {st for _, st, v in rows if v}
+    if "can_have_unlimited_companions" in have or new and "you_have_packleader_buff" in have:
+        return UNLIMITED_COMPANIONS
+    return 2 if have & {"can_have_2_companions", "keystone_2_companions"} else 1
+
+
 def summon(data, skill_id, gem_level, collected=None):
     """Count, limit, duration and spirit reservation of a minion skill at a gem level. `gem_level` is the level the skill is used at,
     the parent's minion skill levels included: the stats of a level and the reservation come from it, as does the minion level."""

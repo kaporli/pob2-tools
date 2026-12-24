@@ -27,22 +27,22 @@ from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs, modes, workloads  # noqa: E402
 
 HASHES = {
-    "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
-    "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895",
-    "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
-    "damage": "890901cb5773c713b38b3a02d48ff7826754cafc91904cb37582aa3ca12b4e9f",  # support catalog v3 (typed-hit/8)
-    "passives": "efe2941bd80076e8fc940c7f62f3972e7d5ff227defc2de233778dcbd4adb4a5",  # catalog.passives/3 (node options)
-    "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
-    "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
-    "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
-    "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
-    "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
-    "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
-    "jewels": "23184289b9b7305c429ad3b5ed66d5eb3c7cdd02f4e8007f3eb7798a965ebbed",
-    "keystones": "7501e7ae297df0cab7c58714325a978121d65f8fe40679c028ce07903d6bed72",
+    "cost": "f5ae5fb6975fe34ec46c413f3fbc665ed22cac8e75210ac058e5208c8b88ec72",
+    "timing": "52efb5a59dbf6c379f6981773ad88de326e1c1edb60f232a3054e2e208652d14",
+    "profile": "919b7157e6f017c7442d8768e38527c71ebb8ba0474d0a03dabfa90afbb2a86b",
+    "damage": "bb0e768f1c7c0affc58c39a0ca2eff045e3a1d31a05427c86d191cacd87e7349",  # support catalog v3 (typed-hit/8)
+    "passives": "c5bc26331fb7055d18d30050e69fca4fa06dcc7662e3ca0d99b689f891e3500f",  # catalog.passives/3 (node options)
+    "gear": "2041852ca9b26637ac885b7ee27a152f3c1fa753f531fb5ea99334986d29da9c",
+    "conversions": "5a22437f897763289c564b0c9dc3a23ed8bb9caf39627d1bdacc0f4a1f213908",
+    "constants": "cad35cfa66ce4821e286b5b8fe60118eb48e0feaa0d9ba512534fad31633784b",
+    "class_base": "33133acfce5c5bb0e0f3ab57a3a462be491a8eb89971ee25921e8cd613c1f585",
+    "armour": "61c6edb9b56ec1e48458da8c34884ee776041c0558ccf16ca876b7ba51e62979",
+    "monsters": "14782cbc86c68b01d1776adb11aec4cb7083c70c9aa07e7f111857705e4faed3",
+    "jewels": "093d6027ba1ec5ca805758473668beb515a7f85c82a7afcc4dc5dd79dd8d5710",
+    "keystones": "96ee8ec712630400362489c28d6527fcc631e2dedb440215b1d7f105b21ad7bb",
 }
-MAGES_LEGACY_HASH = "ee8775608e520e345f97bf39d8503db2f0cc277700f84f6c57038bebbf31d653"  # catalog.mages_legacy/1, build 27491293
-CHARGES_HASH = "e0faffe6fe6e30f8fe1110fac2c464bd354f27601da1e3c634ea00fa09f19c9a"  # catalog.skill_charges/1, Steam build 27491293
+MAGES_LEGACY_HASH = "779593a6ed17e95326d520c3a060ded836c146b4a44844981ef72a97ea09caae"  # catalog.mages_legacy/1, build 27615557
+CHARGES_HASH = "38ee9657198e30ca4f24abb71b44f609d9b713cd1581f22eaa7ca4dde804d318"  # catalog.skill_charges/1, Steam build 27615557
 # The accepted method label and count: D07 amendment 2026-10-18 (2), `pob-community-v2`, Power Charges at the build's maximum
 # (5, passive/65204; benchmarks/p09-flicker-v1/protocol.md). Applies to flicker_sustained_v1 only.
 CHARGE_METHOD, CHARGE_COUNT = "pob-community-v2", 5
@@ -52,10 +52,10 @@ CLASS, ASCENDANCY, LEVEL = "Monk", "Monk1", 93
 MODEL = ROOT / "docs" / "evidence" / "P09-MODEL"
 # Rerun options (#305): support catalog v4 (damage hash 0635adbb...), passives v4 (v3 options plus the 1.0 tree), item quality and marks.
 V4_HASHES = {
-    "damage": "0635adbb69d0a73de4aa0d215b419ee9a7e89af862ca199ca64de6f657702d9b",
-    "passives": "1af67a9861fa7615e5af5a8d416f275c684273ab7659644d992952fd00259a86",
-    "item_quality": "d16f4c0a307adaabb9a692df90069871aa20705ee3084243938b31889fb57d82",
-    "marks": "dc2fcfa66e9c8e1a3dfa6bdf146cc02f6a46dcf29a1999ba8dcd1e4a7dcddff0",
+    "damage": "11653592315a7395f717346b78aa51349b4cfe1c21a0855c60ddeff1a38abbc5",
+    "passives": "c665a109125b7ee65609a5542f638afca3f00fe0f1ef89d81cdd751b78a07db1",
+    "item_quality": "ea302bfb07056d83f9fbd0e2f6918ebb6152ae4cdfd811e13f40cd96988c9e5f",
+    "marks": "b6f0a2adbdd7c99aed0ea0cfe55c0fbb7df0b2289456d36cb388c80db716dc51",
 }
 STATUS = "candidate reference, owner approval pending"
 # Set B: the declared conditions, each with its basis. Set A declares none. Not chosen between here; both are recorded for the owner.

@@ -55,8 +55,8 @@ def life(out):
 # ---- snapshot -------------------------------------------------------------------------------------------------------------------
 
 def test_the_snapshot_is_the_captured_one():
-    assert content_hash(RAW) == "002e41474b8460c8a671ad50cd16d7a5bfa6b1a9046e6ad774c136b738b24911"
-    assert (len(M.own), len(M.free), len(M.kept_mods)) == (1725, 1656, 113)
+    assert content_hash(RAW) == "20f623763bec483bc6b95908e7ec6773b942b92e0b2b0e63695580459090c886"
+    assert (len(M.own), len(M.free), len(M.kept_mods)) == (1780, 1711, 124)
     assert RAW["no_object_file"] == []
     with pytest.raises(ValueError, match="stale"):
         mo.load({**RAW, "own": []}, content_hash(RAW))
@@ -300,8 +300,8 @@ def test_only_the_two_skills_that_capture_a_rare_monster_have_a_rare_minion():
 def test_how_many_monsters_depend_on_their_rarity():
     allowed = {v for s in t.REACH.kinds for v in M.choices(s)}
     read = {v: percents(v, 0) for v in allowed}
-    assert sum(any(x != p["normal"] for x in p.values()) for p in read.values()) == 730
-    assert sum(p["rare"] != p["normal"] for p in read.values()) == 109
+    assert sum(any(x != p["normal"] for x in p.values()) for p in read.values()) == 752
+    assert sum(p["rare"] != p["normal"] for p in read.values()) == 116
 
 
 def test_a_unique_beast_is_named_as_not_read():

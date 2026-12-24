@@ -6,6 +6,7 @@ import sys
 from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -387,5 +388,16 @@ def test_a_known_difference_is_the_status_and_the_fields_it_names():
     assert parity.fits(low, row(status="refused", notes=["Weapon 1 needs 31 Dex, the build has 15"])) and not parity.fits(low, row(status="refused", notes=["hit: x"]))
     assert parity.fits("a cause", row("HitChance"))
     assert parity.stale([row(status="ok")], {"n": entry}) == ["s/n"] and not parity.stale([row(status="ok")], {"n": "a cause"})
-    for table in parity.KNOWN.values():
+    for table in (*parity.KNOWN.values(), *parity.SINCE_27615557.values()):
         assert all(len(e) == 3 and e[2] for e in table.values())
+
+
+def test_what_the_new_client_changes_is_known_on_its_data_only():
+    def known(mode, build):
+        data = SimpleNamespace(sources={"steam_build": build})
+        return parity.known(SimpleNamespace(mode=mode, replay=SimpleNamespace(conversion=data)))
+    old, new = known("standard", "27491293"), known("standard", "27615557")
+    assert old == parity.KNOWN[modes.STANDARD] and old["flail_melee"][1] == ("speed",)
+    assert {k for k in new if new[k] != old.get(k)} == {"flail_melee", "bow_shot_class", "ice_shot_elemental_nodes"}
+    assert known(None, "27491293") == known(None, "27615557") == parity.KNOWN[modes.MINIMAL]
+    assert parity.known(SimpleNamespace(mode=None, replay=SimpleNamespace())) == parity.KNOWN[modes.MINIMAL]

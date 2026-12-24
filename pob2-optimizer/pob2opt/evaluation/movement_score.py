@@ -10,7 +10,7 @@ from fractions import Fraction
 
 from ..catalog import armour_bases
 from ..catalog import movement as catalog
-from ..combat import action_speed, action_timing
+from ..combat import action_speed, action_timing, client_build
 from ..combat import movement as model
 from ..combat import skill_timing_mods as timing
 from ..domain.identity import content_hash
@@ -382,7 +382,7 @@ class _Run:
         if mods["recovery_percent"] <= 0:
             raise ValueError("cooldown recovery leaves no positive percent")
         timed = action_timing.Rules(mods["add_ms"], mods["unique_ms"], mods["added"], mods["multiply"]).row(
-            {"cooldown_us": cooldown * 1000, "stored_uses": stored})
+            {"cooldown_us": cooldown * 1000, "stored_uses": stored}, client_build.is_new(snap.get("sources")))
         cd, stored = timed["cooldown_us"] / 1e4 / mods["recovery_percent"], max(1, timed["stored_uses"])
         if sc.mode == "leap":
             units, lasts = self.leap

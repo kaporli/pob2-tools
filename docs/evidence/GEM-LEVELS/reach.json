@@ -1052,7 +1052,7 @@
    [
     "HeartOfIcePlayer",
     "",
-    "gems: hit: no direct hit tag"
+    "gems: hit: missing payment components"
    ]
   ],
   "base/Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre9": [
@@ -1276,7 +1276,7 @@
    [
     "HeartOfIcePlayer",
     "",
-    "gems: hit: no direct hit tag"
+    "gems: hit: missing payment components"
    ]
   ],
   "base/Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaffUnique2": [
@@ -1409,7 +1409,7 @@
    [
     "HeartOfIcePlayer",
     "",
-    "gems: hit: no direct hit tag"
+    "gems: hit: missing payment components"
    ]
   ],
   "mod/ConquerorsBodyArmourWitheringPresence1": [
@@ -1444,7 +1444,7 @@
    [
     "TriggeredBuriedBladeFromFrenzyChargePlayer",
     "",
-    "gems: hit: mod[1993]: no stats"
+    "gems: hit: mod[1996]: no stats"
    ]
   ],
   "mod/ConquerorsGrantsSpendPowerChargeToTriggerMoonbeamOnHit1": [
@@ -1619,7 +1619,7 @@
    [
     "SpearThrowPlayer",
     "",
-    "gems: hit: mod[1993]: no stats"
+    "gems: hit: mod[1996]: no stats"
    ]
   ],
   "mod/SwordImplicitDisplayOffHandParry1": [
@@ -1640,7 +1640,7 @@
    [
     "TheFlawedEdictPlayer",
     "",
-    "gems: hit: mod[1993]: no stats"
+    "gems: hit: mod[1996]: no stats"
    ]
   ],
   "mod/ThunderfistUnique__1": [
@@ -1962,7 +1962,7 @@
    [
     "HeartOfIcePlayer",
     "",
-    "gems: hit: no direct hit tag"
+    "gems: hit: missing payment components"
    ]
   ],
   "mod/UniqueGrantsHeraldOfAsh1": [
@@ -2354,7 +2354,7 @@
    [
     "ShatteringSpitePlayer",
     "",
-    "gems: hit: mod[1993]: no stats"
+    "gems: hit: mod[1996]: no stats"
    ]
   ],
   "mod/UniqueSigilOfLifeSkill1": [
@@ -2676,7 +2676,7 @@
    [
     "HollowFocusPlayer",
     "",
-    "gems: hit: mod[1993]: no stats"
+    "gems: hit: mod[1996]: no stats"
    ]
   ],
   "node/19496": [
@@ -3299,7 +3299,7 @@
   "WolfHowlPlayer": "the client marks its item unused"
  },
  "pins": {
-  "gems": "7f210b9de7f3402b5a4e3870db0040e77b1e09c563556d9ad9ea1a51ad6b6081"
+  "gems": "f9b020db32f286f87a73b8ed68e133e53db8cf23a660dce11d8df1ebd4145c28"
  },
  "quality": {
   "accuracy_range_penalty_+%": {
@@ -3318,9 +3318,9 @@
    "scored": 4
   },
   "active_skill_base_all_damage_%_to_gain_as_chaos": {
-   "gems": 1,
+   "gems": 2,
    "read": false,
-   "scored": 1
+   "scored": 2
   },
   "active_skill_base_area_of_effect_radius": {
    "gems": 49,
@@ -3408,14 +3408,19 @@
    "scored": 2
   },
   "active_skill_ignite_chance_+%_final": {
-   "gems": 6,
+   "gems": 5,
    "read": false,
-   "scored": 6
+   "scored": 5
   },
   "active_skill_ignite_duration_+%_final": {
    "gems": 1,
    "read": false,
    "scored": 0
+  },
+  "active_skill_ignite_effect_+%_final": {
+   "gems": 1,
+   "read": false,
+   "scored": 1
   },
   "active_skill_knockback_distance_+%_final": {
    "gems": 1,
@@ -3598,11 +3603,6 @@
    "scored": 0
   },
   "base_number_of_tornado_shots_allowed": {
-   "gems": 1,
-   "read": false,
-   "scored": 1
-  },
-  "base_poison_duration_+%": {
    "gems": 1,
    "read": false,
    "scored": 1
@@ -4974,7 +4974,7 @@
     "deployed skill": 2,
     "main skill": 56
    },
-   "gems": 165,
+   "gems": 166,
    "scored": 59
   },
   "curse_skill_gem_level_+": {
@@ -5147,12 +5147,12 @@
   },
   "projectile_skill_gem_level_+": {
    "by": {
-    "deployed skill": 6,
+    "deployed skill": 7,
     "main skill": 42,
     "open skill": 13
    },
-   "gems": 123,
-   "scored": 61
+   "gems": 124,
+   "scored": 62
   },
   "raise_spectre_gem_level_+": {
    "by": {},
@@ -5179,7 +5179,7 @@
     "deployed skill": 2,
     "main skill": 56
    },
-   "gems": 165,
+   "gems": 166,
    "scored": 59
   },
   "storm_skill_gem_level_+": {
@@ -5582,7 +5582,7 @@
   "ElementalConfluxPlayer": "no stat set deals damage",
   "ElementalExpressionTriggeredPlayer": "gems: hit: missing weapon or unsupported requirement",
   "ElementalStormPlayer": "gems: hit: no resolved spell damage",
-  "ElementalSunderingPlayer": "gems: hit: mod[1993]: no stats",
+  "ElementalSunderingPlayer": "gems: hit: mod[1996]: no stats",
   "ElementalWeaknessPlayer": "no stat set deals damage",
   "EmergencyReloadPlayer": "no stat set deals damage",
   "EmpoweredMedallionPlayer": "no stat set deals damage",
@@ -5598,7 +5598,7 @@
   "ExplodingPoisonToadPlayer": "gems: hit: missing weapon or unsupported requirement",
   "ExplosiveConcoctionPlayer": "gems: hit: missing weapon or unsupported requirement",
   "ExplosiveShotAmmoPlayer": "no stat set deals damage",
-  "ExplosiveSpearPlayer": "gems: hit: mod[1993]: no stats",
+  "ExplosiveSpearPlayer": "gems: hit: mod[1996]: no stats",
   "ExplosiveTransmutationPlayer": "no stat set deals damage",
   "ExsanguinatePlayer": "gems: hit: unsupported cost type, unit or amount",
   "EyeOfWinterPlayer": "gems: hit: skill damage conversion refused: eye_of_winter_damage_%_to_gain_as_element_per_ground_effect_type (no unconditional engine stat mapping)",
@@ -5623,7 +5623,7 @@
   "GeyserPlayer": "gems: hit: missing payment components",
   "GhostDancePlayer": "no stat set deals damage",
   "GlacialBoltAmmoPlayer": "no stat set deals damage",
-  "GlacialLancePlayer": "gems: hit: mod[1993]: no stats",
+  "GlacialLancePlayer": "gems: hit: mod[1996]: no stats",
   "GladiatorsProwessPlayer": "gems: hit: missing weapon or unsupported requirement",
   "GraveCommandPlayer": "no stat set deals damage",
   "GravenStakesAmmoPlayer": "no stat set deals damage",
@@ -5632,7 +5632,7 @@
   "GrimPillarsPlayer": "gems: hit: unsupported cost type, unit or amount",
   "HailstormRoundsAmmoPlayer": "no stat set deals damage",
   "HarbingerOfMadnessPlayer": "gems: hit: no resolved spell damage",
-  "HeartOfIcePlayer": "gems: hit: no direct hit tag",
+  "HeartOfIcePlayer": "gems: hit: missing payment components",
   "HeraldOfAshPlayer": "gems: hit: stat set part: no damage evidence",
   "HeraldOfBloodPlayer": "gems: hit: stat set part: no damage evidence",
   "HeraldOfChayulaPlayer": "gems: hit: stat set part: no damage evidence",
@@ -5640,7 +5640,7 @@
   "HeraldOfPlaguePlayer": "no stat set deals damage",
   "HeraldOfThunderPlayer": "gems: hit: missing weapon or unsupported requirement",
   "HighVelocityRoundsAmmoPlayer": "no stat set deals damage",
-  "HollowFocusPlayer": "gems: hit: mod[1993]: no stats",
+  "HollowFocusPlayer": "gems: hit: mod[1996]: no stats",
   "HollowResonancePlayer": "gems: hit: missing weapon or unsupported requirement",
   "HollowShellPlayer": "no stat set deals damage",
   "HolyflameLinkPlayer": "gems: hit: no direct hit tag",
@@ -5669,7 +5669,7 @@
   "LeylinesPlayer": "no stat set deals damage",
   "LifeRemnantsPlayer": "gems: hit: no direct hit tag",
   "LightlessStalkerPlayer": "gems: hit: no direct hit tag",
-  "LightningSpearPlayer": "gems: hit: mod[1993]: no stats",
+  "LightningSpearPlayer": "gems: hit: mod[1996]: no stats",
   "LingeringIllusionPlayer": "no stat set deals damage",
   "MagmaBarrierPlayer": "no stat set deals damage",
   "MalicePlayer": "no stat set deals damage",
@@ -5681,7 +5681,7 @@
   "MantraOfDestructionPlayer": "no stat set deals damage",
   "MechanicalLimitsPlayer": "no stat set deals damage",
   "MeditatePlayer": "no stat set deals damage",
-  "MeleeSpearOffHandPlayer": "gems: hit: mod[1993]: no stats",
+  "MeleeSpearOffHandPlayer": "gems: hit: mod[1996]: no stats",
   "MeleeUnarmedPlayer": "gems: hit: missing weapon or unsupported requirement",
   "MetaAnimusSplintersPlayer": "no stat set deals damage",
   "MetaBarrierInvocationPlayer": "no stat set deals damage",
@@ -5774,7 +5774,7 @@
   "ShadowstepPlayer": "no stat set deals damage",
   "ShardScavengerPlayer": "no stat set deals damage",
   "ShatteringConcoctionPlayer": "gems: hit: missing weapon or unsupported requirement",
-  "ShatteringSpitePlayer": "gems: hit: mod[1993]: no stats",
+  "ShatteringSpitePlayer": "gems: hit: mod[1996]: no stats",
   "ShieldBlockPlayer": "gems: hit: missing weapon or unsupported requirement",
   "ShieldChargePlayer": "gems: hit: missing weapon or unsupported requirement",
   "ShieldThrowPlayer": "gems: hit: missing weapon or unsupported requirement",
@@ -5796,9 +5796,9 @@
   "SoulExtractionPlayer": "gems: hit: no direct hit tag",
   "SoulOfferingPlayer": "gems: hit: no direct hit tag",
   "SoulforgedArrowsReservationPlayer": "gems: hit: unresolved primary stat level",
-  "SpearOfSolarisPlayer": "gems: hit: mod[1993]: no stats",
-  "SpearThrowPlayer": "gems: hit: mod[1993]: no stats",
-  "SpearfieldPlayer": "gems: hit: mod[1993]: no stats",
+  "SpearOfSolarisPlayer": "gems: hit: mod[1996]: no stats",
+  "SpearThrowPlayer": "gems: hit: mod[1996]: no stats",
+  "SpearfieldPlayer": "gems: hit: mod[1996]: no stats",
   "SpiralVolleyPlayer": "gems: hit: the skill consumes charges: pass an explicit charge method (charges=ChargeMethod(...))",
   "SpiritOfTheFoxPlayer": "no stat set deals damage",
   "SpiritVesselPlayer": "gems: hit: no direct hit tag",
@@ -5809,7 +5809,7 @@
   "StampedePlayer": "gems: hit: unsupported cooldown profile",
   "StarbornOnslaughtPlayer": "gems: hit: missing payment components",
   "StoneWardPlayer": "no stat set deals damage",
-  "StormLancePlayer": "gems: hit: mod[1993]: no stats",
+  "StormLancePlayer": "gems: hit: mod[1996]: no stats",
   "StormblastBoltsAmmoPlayer": "no stat set deals damage",
   "StormhuntPlayer": "gems: hit: missing weapon or unsupported requirement",
   "SummonAzmerianWolfPlayer": "gems: hit: no direct hit tag",
@@ -5838,7 +5838,7 @@
   "TemperWeaponPlayer": "no stat set deals damage",
   "TemporalChainsPlayer": "no stat set deals damage",
   "TemporalRiftPlayer": "gems: hit: no direct hit tag",
-  "TheFlawedEdictPlayer": "gems: hit: mod[1993]: no stats",
+  "TheFlawedEdictPlayer": "gems: hit: mod[1996]: no stats",
   "TheStarsAnswerPlayer": "no stat set deals damage",
   "TimeFreezePlayer": "gems: hit: no direct hit tag",
   "TimeOfNeedPlayer": "no stat set deals damage",
@@ -5853,7 +5853,7 @@
   "TriggeredBloodMoonCrystalPlayer": "gems: hit: no resolved spell damage",
   "TriggeredBloodNovaFromLifeFlaskPlayer": "gems: hit: missing weapon or unsupported requirement",
   "TriggeredBoneShrapnelOnPinPlayer": "gems: hit: missing payment components",
-  "TriggeredBuriedBladeFromFrenzyChargePlayer": "gems: hit: mod[1993]: no stats",
+  "TriggeredBuriedBladeFromFrenzyChargePlayer": "gems: hit: mod[1996]: no stats",
   "TriggeredCraterFromEnduranceChargePlayer": "gems: hit: missing weapon or unsupported requirement",
   "TriggeredDetonationPlayer": "gems: hit: no direct hit tag",
   "TriggeredElementalDischargeOnConsumeIgnitePlayer": "gems: hit: missing payment components",
@@ -5898,11 +5898,11 @@
   "WeaponmasterTriggeredBladePillarPlayer": "gems: hit: missing weapon or unsupported requirement",
   "WeaverTrapThrowPlayer": "gems: WeaverTrapThrowPlayer deploys no skill with a direct hit (its effect is not damage)",
   "WerewolfPackPlayer": "gems: hit: no direct hit tag",
-  "WhirlwindLancePlayer": "gems: hit: mod[1993]: no stats",
+  "WhirlwindLancePlayer": "gems: hit: mod[1996]: no stats",
   "WhispersOfTheDamnedPlayer": "gems: hit: skill damage conversion refused: dark_whispers_cry_gain_all_damage_%_as_chaos (no unconditional engine stat mapping)",
   "WildProtectorPlayer": "gems: hit: no direct hit tag",
   "WindDancerPlayer": "no stat set deals damage",
-  "WindSerpentsFuryPlayer": "gems: hit: mod[1993]: no stats",
+  "WindSerpentsFuryPlayer": "gems: hit: mod[1996]: no stats",
   "WitherPlayer": "gems: hit: no direct hit tag",
   "WitheringPresencePlayer": "gems: hit: no direct hit tag",
   "WolfArcticHowlPlayer": "gems: hit: missing weapon or unsupported requirement",

@@ -35,7 +35,7 @@ _IMPOSSIBLE = tuple(re.compile(p) for p in (
     # Spirit, Life, charges and limits
     r"\breserved (?:Spirit|Life) .* exceeds\b", r"\breserves \d+ Spirit and the build has \d+ free\b", r"\bis kept up once\b", r"\bis socketed once\b", r": listed twice\b", r": at most \d+ stacks\b",
     r"\bthe skill needs \d+ Frenzy Charge", r"\bthe build holds at most\b", r"\bis above the limit of\b", r"\bonly one banner stands at a time\b",
-    r"\bfor a skill that does not consume charges\b",
+    r"\bfor a skill that does not consume charges\b", r"\bno stored use is left\b",
     # the skill, its supports and the build do not go together
     r"\ba skill takes one support of the category\b", r"\bcannot be supported\b", r"\bcannot support\b", r"\bdoes not support\b", r"\bcannot be empowered\b", r"\bthe build cannot\b", r"\bcannot be used with a\b",
     r"\bdoes not grant\b"))
