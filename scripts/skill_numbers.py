@@ -11,15 +11,17 @@ import re
 from dataclasses import replace
 
 import refused_skills as census
-from pob2opt.combat import delivery, dot_rules, geometry
+from pob2opt.combat import damage_replay, delivery, dot_rules, geometry
 from pob2opt.combat.charges import ChargeMethod
+from pob2opt.evaluation import refusals
 
 CLEAN, GAP, REFUSED, NO_DAMAGE = "clean", "gap", "refused", "no damage"
 SHIELDS = ("Buckler", "Targe", "TowerShield")
 # Refusals another build can cure. What is left of them after every build is the engine's: it cannot give the skill what it needs.
 BENCH = re.compile(r"missing weapon or unsupported requirement|incompatible weapon class|item requirements|needs two weapons|pass an explicit charge method|state that is not declared|"
-                   r"Frenzy Charge|which weapons this attack needs|not traced|two weapons")
-DEALS_NONE = re.compile(r"stat set \d+ deals no (hit )?damage")
+                   r"Frenzy Charge|which weapons this attack needs")
+PAIR = "its hits with two weapons are not traced"  # another build cures it, unless the skill needs two weapons
+NO_WEAPON = refusals.NO_WEAPON  # one wording for a build without the weapon and for a requirement the engine does not read
 RADII = ("active_skill_base_secondary_area_of_effect_radius", "active_skill_base_tertiary_area_of_effect_radius")
 WAYS = {"undeclared": ({}, {"mode": "contact"}, {"mode": "area"}), "declared": ({"mode": "area", "radius": "secondary"}, {"mode": "area", "radius": "tertiary"})}
 LAYOUTS = tuple(tuple(geometry.Place(f"t{i}", x, y, 1) for i, (x, y) in enumerate(at)) for at in (
@@ -54,35 +56,52 @@ def builds(scorer, skill, row, part, bases):
                 yield replace(one, items=(*one.items, shield))
 
 
-def judge(score):
+def judge(scorer, build):
+    """(state, why, build)"""
+    score = scorer.score(build, census.ENEMY)
     if score.status == "scored":
-        return (GAP, tuple(score.not_covered["missing"])) if score.not_covered else (CLEAN, ())
-    text = plain(score.reasons)
-    return (NO_DAMAGE if DEALS_NONE.search(text) else REFUSED), (text,)
+        return (GAP, tuple(score.not_covered["missing"]), build) if score.not_covered else (CLEAN, (), build)
+    return (NO_DAMAGE if all(r["kind"] == refusals.NO_DAMAGE for r in score.refusals) else REFUSED), (plain(score.reasons),), build
+
+
+def last(text):
+    """The order of the refusals of a set: the one of the build that came furthest is first."""
+    return "it needs two weapons" in text, PAIR in text, bool(BENCH.search(text)), "item requirements" in text, len(text), text
+
+
+def named(scorer, skill, part, text):
+    """The refusal in words that hold for every build of the bench. Stops when a weapon is missing that the engine reads: then the bench has none that fits."""
+    if "item requirements" in text or "it needs two weapons" in text:
+        raise SystemExit(f"{skill}, stat set {part}: no build of the bench has what it needs: {text}")
+    if NO_WEAPON not in text:
+        return text
+    row, opened = scorer.replay._reqs.get((skill,)), scorer.open_skills
+    need = row and row["requirement_id"]
+    if need and (need in damage_replay._SIMPLE or opened.weapon(skill, need)):
+        raise SystemExit(f"{skill}, stat set {part}: no build of the bench has the weapon it needs: {need}")
+    return text.replace(NO_WEAPON, f"the weapon requirement of the skill ({need}) is not read" if need else "the client tables name no weapon for this attack")
 
 
 def state(scorer, skill, row, part, bases):
-    """(state, why) of a stat set: the best over the builds of the census, then over `builds`."""
+    """(state, why, build) of a stat set: the best over the builds of the census, then over `builds`."""
     charges, pair = census.declared(row, part)
     classes = sorted({k for r in row["before"][part].values() for k in r}) or [None]
-    found = [judge(census.run(scorer, skill, row["level"], int(part), bases.get(c), charges, pair=pair)) for c in classes]
+    found = [judge(scorer, census.build(skill, row["level"], int(part), bases.get(c), charges, pair)) for c in classes]
     order = (CLEAN, GAP, NO_DAMAGE, REFUSED)
     best = min(found, key=lambda f: order.index(f[0]))
-    if best[0] == REFUSED and any(BENCH.search(f[1][0]) for f in found):
+    if best[0] == REFUSED and any(BENCH.search(f[1][0]) or PAIR in f[1][0] for f in found):
         for build in builds(scorer, skill, row, part, bases):
-            got = judge(scorer.score(build, census.ENEMY))
+            got = judge(scorer, build)
             if got[0] in (CLEAN, GAP):
                 return got
             found.append(got)
-    if best[0] == REFUSED:  # the reason with the build that came furthest: not one a build could cure, if there is one
-        best = min((f for f in found if f[0] == REFUSED), key=lambda f: (bool(BENCH.search(f[1][0])), "item requirements" in f[1][0], len(f[1][0]), f[1][0]))
-        if "item requirements" in best[1][0]:
-            raise SystemExit(f"{skill}, stat set {part}: no build of the bench can wear what it needs: {best[1][0]}")
+    if best[0] == REFUSED:
+        best = REFUSED, (named(scorer, skill, part, min((f[1][0] for f in found if f[0] == REFUSED), key=last)),), None
     return best
 
 
 def states(scorer, rows):
-    """{effect id: {stat set: (state, why)}}. The ammunition of a shot has the states of the shot, which fires it."""
+    """{effect id: {stat set: (state, why, build)}}. The ammunition of a shot has the states of the shot, which fires it."""
     bases = census.plain_bases(scorer.replay)
     out = {skill: {part: state(scorer, skill, row, part, bases) for part in row["before"]} for skill, row in rows.items()}
     for shot, ammo in scorer.open_skills.ammo.items():
@@ -131,22 +150,13 @@ def dots(scorer, rows):
 def radii(scorer, rows, found, nodes, moves):
     """{effect id: {stat: "undeclared", "declared", "no move" or "no scored build"}} of the second and third area radius. Only stat sets with a clean
     number are tried. moves(a, b): whether two scores differ."""
-    whole, bases, out = scorer.skill_geometry, census.plain_bases(scorer.replay), {}
+    whole, out = scorer.skill_geometry, {}
     for skill, row in rows.items():
         own = {k: whole[k][skill] for k in ("effects", "parts") if skill in whole[k]}
         stats = [s for s in RADII if any(s in _names(tree) for tree in own.values())]
         if not stats:
             continue
-        tried = []
-        for part, before in row["before"].items():
-            if found[skill][part][0] != CLEAN:
-                continue
-            charges, pair = census.declared(row, part)
-            for c in sorted({k for r in before.values() for k in r}) or [None]:
-                b = replace(census.build(skill, row["level"], int(part), bases.get(c), charges, pair), nodes=nodes)
-                if scorer.score(b, census.ENEMY).status == "scored":
-                    tried.append(b)
-                    break
+        tried = [replace(s[2], nodes=nodes) for s in found[skill].values() if s[0] == CLEAN]
 
         def run(way):
             got = []

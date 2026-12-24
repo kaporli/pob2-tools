@@ -38,6 +38,7 @@ AXE = WEAPONS + "TwoHandWeapons/TwoHandAxes/FourTwoHandAxe1"
 COST = "base_skill_cost_life_instead_of_mana_%"
 MAXIMUM_MANA = ("base_maximum_mana", "maximum_mana_+%", "oracle_maximum_mana_+%_final", "vivisection_maximum_mana_+%_final", "ascendancy_beidats_gaze_mana_+_per_X_maximum_life",
                 "gain_no_inherent_bonus_from_intelligence")
+ALSO = ("FreezingWordPlayer",)  # skills of the coverage map that the census leaves out
 EVERY = frozenset(MAXIMUM_MANA)  # these have to move the score on every build of their case
 
 
@@ -279,9 +280,9 @@ def own_stats(b):
                 r = census.run(sc, shot, skills[shot]["level"], 1, bow, None)
                 got.append(r.dps if r.status == "scored" else None)
             opened.values = kept
-            if None in got:
+            if None in got and skill_numbers.BENCH.search("; ".join(r.reasons)):
                 refuse(f"{ammo} {stat}", r.reasons)
-            out.append((ammo, stat, differs(*got)))
+            out.append((ammo, stat, None not in got and differs(*got)))  # a shot the engine refuses has no score to move
     record = json.loads((moving.CENSUS.parent / "moving.json").read_text(encoding="utf-8"))["moves"]
     snap, bases = sc.movement, census.plain_bases(sc.replay)
     for skill in sorted(set(record) & {i for i, s in skills.items() if not any("scored" in p for p in s["before"].values())}):
@@ -309,15 +310,14 @@ def own_stats(b):
 
 
 def numbers(sc, rows):
-    """The parts of the record on skills without a clean number. `refused` is grouped by the reason; `out`: the skills no player can get."""
-    others = {s: {"level": 20, "before": {"1": {}}} for s in sorted(sc.skill_geometry["effects"]) if s not in rows and s not in sc.open_skills.ammo.values()}
-    rows = {**rows, **others}
+    """The parts of the record on skills without a clean number. `refused` is grouped by the reason; `also`: the ids tried outside the census; `out`: the skills no player can get."""
+    census_ids, rows = set(rows), {**rows, **{s: {"level": 20, "before": {"1": {}}} for s in ALSO}}
     found = skill_numbers.states(sc, rows)
     open_, refused = skill_numbers.open_stats(sc, found, rows), defaultdict(list)
     for skill, x in open_.items():
         if x["state"] == skill_numbers.REFUSED:
             refused["; ".join(x["why"])].append(skill)
-    return {"gap": {s: x["why"] for s, x in open_.items() if x["state"] == skill_numbers.GAP}, "refused": dict(sorted(refused.items())),
+    return {"also": sorted(set(found) - census_ids), "gap": {s: x["why"] for s, x in open_.items() if x["state"] == skill_numbers.GAP}, "refused": dict(sorted(refused.items())),
             "part": {s: {"why": x["why"], "stats": x["stats"]} for s, x in open_.items() if x["state"] == "part"},
             "out": sorted(s for s, r in rows.items() if "out" in r), "dots": skill_numbers.dots(sc, rows),
             "radii": skill_numbers.radii(sc, rows, found, fused.area_nodes(sc), differs)}
