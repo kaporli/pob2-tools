@@ -240,3 +240,8 @@ def test_the_loaded_snapshot_keeps_its_build():
     data = {"schema": dc.SCHEMA, "sources": NEW, "skills": [], "supports": [], "families": {}}
     assert client_build.is_new(dc.load(data, content_hash(data)).sources)
     assert not client_build.is_new(TM.snap().sources) and not TS.scorer().replay._timed._new
+
+
+def test_a_skill_without_a_stored_use_is_impossible_not_uncovered():
+    from pob2opt.evaluation import refusals
+    assert refusals.kind("plan: " + client_build.NO_USE_LEFT) == refusals.NOT_POSSIBLE
