@@ -589,7 +589,7 @@ def test_a_stat_is_partial_while_a_kind_it_reaches_is_not_scored():
     assert len(REACH.kinds) == 49  # 62 summons less 9 that make shades, 2 that make no minion and 2 no player can get
     # a gem minion counts for a speed once every gem of that sort is scored
     status, why = REACH.status("minion_attack_speed_+%")
-    assert status == "partial" and why.startswith("scored for 24 of 32 minion kinds (4 have monsters that are not scored, 4 use gems of which the hit model refuses some); the attacks scored for 1231 of 2198 monsters")
+    assert status == "partial" and why.startswith("scored for 24 of 32 minion kinds (4 have monsters that are not scored, 4 use gems of which the hit model refuses some); the attacks scored for 1230 of 2198 monsters")
     scored, kinds = REACH.of("minion_attack_speed_+%")
     assert set(kinds) - set(scored) == {"ChayulaClonePlayer", "SpiritVesselPlayer", "SquireCompanionPlayer", "SummonMercenaryCompanionPlayer", *CHOSEN}
     status, why = REACH.status("minion_attack_speed_+%_per_rage", "modeled_declared", "declared")

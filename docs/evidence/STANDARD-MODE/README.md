@@ -21,6 +21,7 @@ The granted skills ([granted-skills.md](../../specs/granted-skills.md)) are in t
 is the verdict on a use by the player. The reason there says that `score_triggered` has the number, or what is missing (`granted_rules.MISSING`). `dots` has two skills more, Creeping Chill and Wasting Hex.
 The guard, granted and ramped buffs ([granted-buffs.md](../../specs/granted-buffs.md)) are in the mode since #351: both digests stay, and `units.json` changes its pin and digest only.
 The monsters and gems of minions ([minion-score.md](../../specs/minion-score.md), `catalog.minion_skills`) are in the mode since #330: no scenario moves, both digests stay, and `units.json` changes in its pins and the digest over them only.
+The same holds for `catalog.minion_skills/3`, which adds the action that sets an effect off, cooldown groups and damage over time of chosen monsters.
 
 The minimal digest is the one of the older evidence. The standard mode ranks one more (`spell_staff_final`) and two fewer (the two bows without the Dexterity).
 
@@ -148,6 +149,7 @@ The granted skills of #329 (131 of 204 triggered skills score) came after that, 
 missing 9427 to 9399. The 28 units are stats of Harbinger of Madness (5), Arctic Armour, Briarpatch (4 each), Radiance, Flamewalker, and of gems that release another skill. A skill with something
 named as not covered is partial. The census does not change: 215, 54, 206 and 491.
 The guard, granted and ramped buffs of #351, on main 0b91c0d4: modeled 12359 to 12372, modeled_declared 1405 to 1421, partial 4517 to 4538, missing 9387 to 9337.
+The effects of chosen monsters of #330, on main 41f5e14a: modeled 12372 to 12573, modeled_declared 1421 to 1459, partial 4538 to 4299, missing 9337 as before.
 
 * Weapons: the skills refused for a weapon the engine did not read are now read, except the thrown axe.
 * Glancing Blows moved EHP by 0.0005 on a bare build, which was noise. On an evading build (Dexterity, Evasion and deflection nodes) it moves EHP by 3%, so its two units go up.

@@ -1161,7 +1161,8 @@ def _said(data, model, variety, hits):
             out.append(f"{h['effect']}: goes off once per use of {by.action} (assumption: the client does not state which of the monster's actions sets it off)")
         if h["area"]:
             out.append(f"{h['effect']}: deals damage over time" + (f" for {float(h['lasts_s']):.2f} s after a use" if h["lasts_s"] else " all the time") +
-                       "; the target stays in it, and one at a time counts (assumption)")
+                       "; the target stays in it, and one at a time counts (assumption)" + ("" if h["lasts_s"] else
+                       ". The drain grows with the minion's damage modifiers like damage it deals (assumption)"))
     return out
 
 

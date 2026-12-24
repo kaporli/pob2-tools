@@ -46,6 +46,7 @@ CHOICE = "Scenario.variety names the monster, which the player chooses"
 GEMS = "Scenario.sockets names the gems of the minion, which the player chooses"
 FLOCK = "Scenario.counts names the ravens in the flock"
 FACTOR = "a spell, and whether the game scales it as a minion's is not proven"
+CAST = "an attack that a spell sets off: attack speed does not change it"
 TIED = "an effect whose action the client does not state"
 ASKED = "nothing in the client says how often its effect goes off: Scenario.counts does"
 DYING = "it deals damage only as it dies, once a life"
@@ -201,7 +202,7 @@ class Reach:
                 for sort, has in {"damage": True, "attack": not spell or by and not by.spell, "spell": spell or by and by.spell, "skill": True, "physical": deals["physical"],
                                   "poison": deals["poison"]}.items():
                     if has:
-                        out.setdefault(sort, {})[e] = why
+                        out.setdefault(sort, {})[e] = why or (CAST if sort == "attack" and by and by.spell else "")
                 if (me.times(model, e, variety) or {}).get("cooldown_ms"):
                     out.setdefault("cooldown", {})[e] = why or COOLDOWN
             self._cache[key] = out

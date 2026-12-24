@@ -228,7 +228,7 @@ Not modeled: the stun and immobilisation of Bone Offering's explosion, the secon
     no load of either trigger stat (`scripts/exe_stat_loads.py`): which action sets an effect off is on the server. An effect without a tie is not read. The monster's own effects come before tied ones as the default. Six rows are both attack and
     spell without base spell damage (beams that give a buff or revive): they count as no damage (assumption), as the client asks for the spell first (use time, 0x1d85970).
 37. Damage over time of a chosen monster's effect counts for its stated duration after each use, at most all the time: one at a time deals damage, however many minions use it, and the target stays in it
-    (assumptions). A drain around the monster (the Procession banner) is there all the time, once. The values are those of the row of the level, with the minion's increases and multipliers.
+    (assumptions). A drain around the monster (the Procession banner) is there all the time, once. The client states it as damage taken by the target; that the minion's damage modifiers scale it is an assumption. The values are those of the row of the level, with the minion's increases and multipliers.
 38. A monster that only deals damage as it dies does so once a life, as soon as it can (assumption): all of them together, then they are back when the revive timer they share ends (choice 1: the n-th death adds
     revive time / n), or with the next use of a skill whose minions do not come back. This is the Pale Walker's clone and the skitter mine. A monster with another effect does not die for this one.
 39. The Watcher and the head of the Vaal monkey construct have one effect and no action, cooldown or rate: `Scenario.counts["effect_uses_per_minute"]`, the uses of one minion, says how often it goes off.
@@ -255,11 +255,14 @@ kinds it reaches is not scored, and becomes `modeled` or `modeled_declared` by i
 
   | Kind | any damage | all damage | attacks | spells |
   |---|---|---|---|---|
-  | Spectre | 1617 of 1617 | 556 of 1617 | 850 of 1491 | 3 of 651 |
+  | Spectre | 1617 of 1617 | 556 of 1617 | 849 of 1491 | 3 of 651 |
   | Beast | 424 of 424 | 103 of 424 | 181 of 417 | 0 of 191 |
   | Soul Crystal | 308 of 308 | 159 of 308 | 197 of 286 | 0 of 87 |
   | Ancestral Spirits | 4 of 4 | 2 of 4 | 3 of 4 | 0 of 1 |
 
+  "Any damage" for every monster is what makes the life, limit and revival stats `modeled`, and it needs each of these: the assumed ties (choice 36; without them 1597, 419 and 306), the monsters that only deal
+  damage as they die (choice 38; 2 spectres, 1 of them also a soul crystal), a declared rate for two spectres (choice 39), and the six beams that count as no damage (choice 36; 4 spectres and 3 soul crystals, all fabrications). Without one of
+  them the kinds it names are partial for those stats. An attack that a spell sets off is not scored for attack speed, which does not change it.
   "Any damage" includes effects whose tie, spell factor or declared rate is an assumption (choices 32 and 36 to 39); they do not count in the other columns.
   A stat that reaches only such kinds is `modeled_declared` at most.
 * The gem is the player's choice. The rule is that of the totems (docs/specs/deployables.md, Coverage claims): the kind counts for damage, critical hits and both speeds together when a gem is scored in it, for attack speed, cast speed and cooldowns only when every gem of that sort

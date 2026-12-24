@@ -356,3 +356,15 @@ def test_an_assumed_effect_has_a_number_but_does_not_count_for_a_damage_stat():
     n, m, why = REACH.monsters_scored(s)
     assert n == m and not why
     assert REACH.monsters_scored(s, "damage")[2][mr.TIED] > 10 and REACH.monsters_scored(s, "damage")[0] < m
+
+
+def test_an_attack_that_a_spell_sets_off_does_not_count_for_attack_speed():
+    s, siege = DATA.skill(SPECTRE), monster("TwilightOrderSoldierCrossbowSIEGE")
+    slower, sorts = score(siege).minion_dps, REACH.sorts(s, siege)
+    assert mr.CAST in sorts["attack"].values() and mr.CAST not in {*sorts["damage"].values(), *sorts["spell"].values()}
+    assert score(siege, ("minion_attack_speed_+%", 50)).minion_dps == slower < score(siege, ("minion_cast_speed_+%", 50)).minion_dps
+
+
+def test_a_drain_names_the_assumption_that_the_damage_modifiers_scale_it():
+    assert any("drain grows with the minion's damage modifiers" in n for n in score(BANNER).notes)
+    assert not any("drain" in n for n in score(STATUE).notes)
