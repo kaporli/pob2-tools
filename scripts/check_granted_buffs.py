@@ -325,6 +325,8 @@ def compared(proof):
     """{skill: {score: [without, with]}} of each skill beside the same build without it."""
     out, wrong = {}, []
     for effect, pairs in proof.cases().items():
+        if " and " in effect:  # a pair, for the sweep
+            continue
         try:
             out[effect] = [[score(make(())), score(make((effect,)))] for make, score in pairs]
         except ValueError as exc:
