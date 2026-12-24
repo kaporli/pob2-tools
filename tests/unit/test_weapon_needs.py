@@ -309,19 +309,38 @@ def test_a_talisman_takes_no_skill_without_a_form(monkeypatch):
 
 
 def test_a_talisman_takes_no_spell_without_a_form(monkeypatch):
-    def spell(*tags, form=None, mode=True, held=BOW, **kw):
+    def spell(*tags, form=None, mode=True, held=BOW, triggered_us=None, **kw):
         s = opens.opened(tags=("Spell", *tags), weapon="Talisman")
         s.replay._tags["fire"] = s.replay._tags["fire"] - {"Attack"}
         s.replay._reqs[("fire",)] = {"requirement_id": None, "allowed": []}
+        timed = s.replay._timed
+        timed._profiles = {"fire": (True, timed._profiles["fire"][1] - {"Attack", *tags})}
+        timed._timing = {k: {**v, "cast_us": 10 ** 6} for k, v in timed._timing.items()}
+        s.replay._levels["fire", 1] = {**s.replay._levels["fire", 1], "multiplier_bp": 10000, "spell": {"fire": [10, 30]}}
         s = modes.set_mode(s, hands={"skills": {}, "unarmed_crit_raw": 500, "casters": {}} if mode else None)
         s.open_skills.forms = {"fire": form} if form else {}
-        got = run(s, held, **kw)
+        got = run(s, held, triggered_us=triggered_us, **kw)
+        assert triggered_us or (got.status == "scored") != (wn.FORMLESS in " ".join(got.reasons)), got.reasons
         return got.reasons if wn.FORMLESS in " ".join(got.reasons) else ()
     assert spell() and {r["kind"] for r in refusals.split(spell())} == {refusals.NOT_POSSIBLE}
     for ok in (spell("UsableWhileShapeshifted"), spell("Persistent"), spell("Instant"), spell("Triggered"), spell("Herald"), spell(form="Bear"),
-               spell(mode=False), spell(held=wear("Weapon 2", "bow1")), spell("Triggered", triggered_us=10 ** 6), spell(triggered_us=10 ** 6), spell(conditions=TRIGGERED_WORDS)):
+               spell(mode=False), spell(held=wear("Weapon 2", "bow1")), spell("Triggered", triggered_us=10 ** 6), spell(triggered_us=10 ** 6),
+               spell(conditions=TRIGGERED_WORDS)):
         assert not ok
     assert wn.FORMLESS not in " ".join(run(scorer(), BOW).reasons)
+    collect = modifiers.collect
+
+    def states(*args, **kw):
+        got = collect(*args, **kw)
+        return replace(got, left=[*got.left, ("item:1", "usable_with_talisman", 1)])
+    monkeypatch.setattr(modifiers, "collect", states)
+    assert not spell()
+
+
+def test_the_talisman_is_the_last_reason():
+    s = scorer(weapon="Talisman")
+    s.replay._timed._costs = {k: "unsupported cost type, unit or amount" for k in s.replay._timed._costs}
+    assert "unsupported cost" in run(s, BOW).reasons[0] and {r["kind"] for r in run(s, BOW).refusals} == {refusals.NOT_COVERED}
 
 
 def test_a_keystone_that_lets_the_hand_use_the_skill_is_not_called_impossible(monkeypatch):
@@ -345,6 +364,7 @@ def test_a_keystone_that_lets_the_hand_use_the_skill_is_not_called_impossible(mo
     row = s.replay._reqs[("fire",)]
     monkeypatch.setitem(s.replay._reqs, ("fire",), {**row, "requirement_id": "Any Martial Weapon"})  # a row of an older rule
     assert "not modelled" in run(s).reasons[0] and "not modelled" in run(s, wear("Ring 1", "bow1")).reasons[0]
+    assert "not modelled" in run(s, wear("Weapon 2", "bow1")).reasons[0]
     assert run(s, BOW).status == "refused" and "not modelled" not in run(s, BOW).reasons[0]  # the bow is not the empty hand
     older = lambda of, *kinds: monkeypatch.setitem(of.replay._reqs, ("fire",), {  # noqa: E731
         **row, "requirement_id": "Any Martial Weapon", "allowed": [{**row["allowed"][0], "class_id": c} for c in kinds]})
@@ -355,9 +375,9 @@ def test_a_keystone_that_lets_the_hand_use_the_skill_is_not_called_impossible(mo
     assert "not modelled" not in " ".join(run(s, wear("Weapon 2", "bow1")).reasons) and "not modelled" not in " ".join(run(s, BOW).reasons)
     stats[:] = [("passive:1", feral, "no rule")]
     held = scorer("Talisman", weapon="Talisman")  # it holds what the row lists: the keystone is not what refuses it
-    assert wn.FORMLESS in " ".join(run(held, BOW).reasons)
-    older(held, "Talisman")
-    assert wn.FORMLESS in " ".join(run(held, BOW).reasons)
+    for name in ("Any", "Any Martial Weapon"):
+        held.replay._reqs["fire",]["requirement_id"] = name
+        assert run(held, BOW).status == "refused" and "not modelled" not in run(held, BOW).reasons[0]
     monkeypatch.setitem(s.replay._reqs, ("fire",), row)
     with pytest.raises(ValueError, match="not modelled"):
         weapon_score.check_row(s, "fire", (), {hollow})
