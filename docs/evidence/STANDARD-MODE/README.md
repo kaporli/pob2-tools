@@ -105,6 +105,42 @@ before the others see it: item properties, socketables, Mage's Legacy).
 | pass once the attributes their builds lack are given | charge skills: 24 of 24 rows. With them kept, the staff needs 25 Dexterity and 12 Intelligence and the mode refuses the builds |
 | pass | support effects, whole, in nine parts by name (13 to 244 seconds each): 295 pairs, the 294 of `docs/evidence/SUPPORTS-379` and one more. All 230 `modeled` and 24 `modeled_declared` pairs move a score, and 19 of the 41 `partial` ones. Two pairs of Pin need more than the 12 skills the check tries (`--tries 400`) |
 
+## Coverage map
+
+`units.json` is the output of `python scripts/check_second_options.py --install <PoE2 Steam dir> --tools <client tools> --json docs/evidence/STANDARD-MODE/units.json`
+(about four minutes; a new pin or option needs it again, a unit test checks that). It scores, in the standard mode, a build with and without each stat that was partial for a second option:
+18 mod and node stats and 136 own stats of 49 skills move a score by more than one part in 10000. Every unit that goes up was run this way, not a sample. It also scores every stat set of the
+census with every weapon class. Rule: `docs/specs/standard-mode.md`. On a new collection of main a1ca3399:
+
+| | Units | |
+|---|---|---|
+| up | 141 | 81 to modeled, 60 to modeled_declared |
+| down to partial, the whole skill has a gap | 224 | 34 of the 38 skills with a gap; the other 4 had no modeled unit |
+| down to partial, the mode refuses the skill | 210 | 68 skills |
+| down to partial, only an unsettled stat set has the stat | 93 | 51 skills |
+| to modeled_declared, the second area radius | 23 | 21 skills |
+| modeled | 12673 to 12289 of 28867 | 43.90% to 42.57% |
+| modeled_declared | 1371 to 1369 | |
+| partial | 4100 to 4486 | |
+
+Up, by model: movement 57 (declared, the player's route is), skill geometry 23 (3 declared), open skills 17, conditions 11, marks 9, always hit 8, held buffs 6, on block 4,
+damage conversion 2, glancing blows 2, damage taken over time 1, mana 1.
+
+The figure falls because a skill counted as modeled while the mode refuses it, or gives it a number that something is missing from.
+
+* Weapons: 20 of the refused skills that lose units ask for a weapon the engine does not read (Unarmed for the five concoctions, shields, a thrown axe). It refuses them with every base.
+* Glancing Blows moved EHP by 0.0005 on a bare build, which was noise. On an evading build (Dexterity, Evasion and deflection nodes) it moves EHP by 3%, so its two units go up.
+* Of the six stats on a block, four move the moment of death under `score_block`: Life, Guard, and Energy Shield lost and recovered. The recharge of Energy Shield and Mana move nothing.
+* Of the six maximum Mana stats only `oracle_maximum_mana_+%_final` moves a score on every plain build. The other eleven units stay partial.
+* Refused skills keep 373 units of 121 skills, all read by another model than the hit: triggers 196, totems and traps 42, energy triggers 39, minions 36, own damage over time 16,
+  warcries 12, offerings 10, empowering skills 7, marks 6, Dreamer's Wrath 5, buffs 4. That model gives each of these skills a number in the mode (declared events, shades and commands given).
+* Second area radius: 34 radii of the bench move only when the area is declared, 11 never, none undeclared. The rest are of skills without a clean number.
+* The skills no player can get lose 36 units by the same rules and keep 27. They are counted as before.
+
+48 partial units have a reason that names only an option of the mode. None goes up: 39 moved no score or were not tried, and now say so. 9 belong to a skill without a clean number,
+and now give that as the reason. The other partial units with a second option in their reason name more: scored for n of m skills, gems, minions or marks; read for one kind of skill or
+use only; a report field (timing); a declared kill rate or presence; Mana that reaches the survival only through Mind Over Matter.
+
 ## Triggered skills, heralds and event skills (#438)
 
 The mode holds the joined snapshot, 169 skills. With the snapshot of `check_triggered_skills.py` each skill was scored with its own scorer and with the standard one: both
@@ -130,4 +166,4 @@ model checks and the probe on equipped builds ran before the join with b2c2b153,
 
 * The 77 skills with a gap, and the 510 refused ones.
 * A skill that a passive grants (Sorcery Ward) is not read, and the score does not say so.
-* The coverage map still counts a second option as a reason for partial. A following change.
+* A stat whose reason for partial names more than a second option, see the coverage map above.

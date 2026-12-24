@@ -1,0 +1,2738 @@
+{
+ "schema": "evidence.second_options/2",
+ "mode": "standard/1",
+ "pins": "36ee9e12c6d87acefed913a9c7c0fc738fa27bf153f35aaf39c9ed1ad0c25ad4",
+ "options": "db09010b8dddad44f1cb090a1cf91310413693331ef19805564ef1d85ec7b6e5",
+ "stats": {
+  "attack_damage_+%_while_not_on_low_mana": [
+   "mod",
+   "UniqueAttackDamageNotOnLowMana1"
+  ],
+  "attack_speed_+%_while_not_on_low_mana": [
+   "node",
+   "29306"
+  ],
+  "attack_speed_+%_while_on_full_mana": [
+   "mod",
+   "UniqueIncreasedAttackSpeedFullMana1"
+  ],
+  "base_damage_taken_+%": [
+   "mod",
+   "AxeImplicitDamageTaken1"
+  ],
+  "base_skill_cost_life_instead_of_mana_%": [
+   "node",
+   "16090"
+  ],
+  "base_skill_gain_life_cost_%_of_mana_cost": [
+   "mod",
+   "UniqueLifeCostAsManaCost1"
+  ],
+  "cast_speed_+%_while_on_full_mana": [
+   "node",
+   "37543"
+  ],
+  "energy_shield_%_to_lose_on_block": [
+   "mod",
+   "LoseEnergyShieldOnBlockUniqueShieldStrInt6"
+  ],
+  "gain_guard_equal_to_%_of_damage_blocked_on_block": [
+   "node",
+   "60095"
+  ],
+  "keystone_glancing_blows": [
+   "node",
+   "19288"
+  ],
+  "non_skill_all_damage_%_to_gain_as_chaos_per_3_life_cost": [
+   "mod",
+   "UniqueDamageGainedAsChaosPerCost1"
+  ],
+  "oracle_maximum_mana_+%_final": [
+   "node",
+   "30904"
+  ],
+  "recover_energy_shield_equal_to_%_of_armour_rating_over_4_seconds_on_block": [
+   "mod",
+   "UniqueRecoverEnergyShieldPercentOfArmourOnBlock1"
+  ],
+  "regenerate_%_armour_as_life_over_1_second_on_block": [
+   "mod",
+   "ArmourAsLifeRegnerationOnBlockUniqueShieldStrInt6"
+  ],
+  "skill_speed_+%_while_on_full_mana": [
+   "mod",
+   "UniqueIncreasedSkillSpeedFullMana1"
+  ],
+  "spell_damage_+%_per_200_mana_spent_recently": [
+   "mod",
+   "SpellDamagePer200ManaSpentRecentlyUnique__1__"
+  ],
+  "spell_damage_+%_with_spells_that_cost_life": [
+   "node",
+   "39130"
+  ],
+  "spells_gain_%_physical_damage_if_they_cost_life": [
+   "mod",
+   "UniqueSpellsThatCostLifeGainDamageAsExtraPhys1"
+  ]
+ },
+ "skills": {
+  "ArmourPiercingBoltsAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "AssassinsMarkPlayer": [
+   "apply_X_critical_weakness_when_your_marks_activate",
+   "base_skill_effect_duration",
+   "critical_weakness_effect_+%"
+  ],
+  "ClusterGrenadePlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "active_skill_base_secondary_area_of_effect_radius",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%",
+   "projectiles_cannot_fork"
+  ],
+  "CrushingFearPlayer": [
+   "global_always_hit"
+  ],
+  "CullTheWeakPlayer": [
+   "global_always_hit"
+  ],
+  "ElectrocutingArrowPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "ExplosiveGrenadePlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%",
+   "projectiles_cannot_fork"
+  ],
+  "ExplosiveShotAmmoPlayer": [
+   "active_skill_reload_speed_+%_final",
+   "base_number_of_crossbow_bolts"
+  ],
+  "ExplosiveSpearPlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "active_skill_base_secondary_area_of_effect_radius",
+   "active_skill_base_tertiary_area_of_effect_radius",
+   "base_number_of_remote_spear_mines_allowed",
+   "base_skill_detonation_time",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "FlashGrenadePlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%",
+   "projectiles_cannot_fork"
+  ],
+  "FragmentationRoundsAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "FreezingMarkPlayer": [
+   "base_secondary_skill_effect_duration",
+   "base_skill_effect_duration",
+   "freezing_mark_damage_buff_damage_%_to_gain_as_cold"
+  ],
+  "GalvanicRoundsAmmoPlayer": [
+   "active_skill_reload_speed_+%_final",
+   "base_number_of_crossbow_bolts"
+  ],
+  "GlacialBoltAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "GlacialLancePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "GravenStakesAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "GravenStakesPlayer": [
+   "base_number_of_projectiles"
+  ],
+  "GuillotineDropPlayer": [
+   "global_always_hit",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "HandOfChayulaPlayer": [
+   "global_always_hit"
+  ],
+  "HighVelocityRoundsAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "IceShardsAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "IncendiaryShotAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "KillingPalmPlayer": [
+   "global_always_hit"
+  ],
+  "LightningSpearPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "MeleeCrossbowPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "MeleeGrenadeLauncherPlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%",
+   "projectiles_cannot_fork"
+  ],
+  "OilGrenadePlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%",
+   "projectiles_cannot_fork"
+  ],
+  "PermafrostBoltsAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "RainOfArrowsPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "RapidShotAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "RollingMagmaPlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%",
+   "number_of_chains"
+  ],
+  "ShatteringPalmPlayer": [
+   "global_always_hit"
+  ],
+  "ShockAndAwePlayer": [
+   "active_skill_hundred_times_generates_glory_per_shock",
+   "active_skill_requires_X_glory",
+   "base_skill_effect_duration",
+   "skill_buff_maximum_added_attack_lightning_damage_to_grant",
+   "skill_buff_minimum_added_attack_lightning_damage_to_grant"
+  ],
+  "ShockGrenadePlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%",
+   "projectiles_cannot_fork"
+  ],
+  "ShockburstShardsAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "ShroudPlayer": [
+   "global_always_hit"
+  ],
+  "SiegeCascadeAmmoPlayer": [
+   "active_skill_reload_speed_+%_final",
+   "base_number_of_crossbow_bolts"
+  ],
+  "SpearThrowPlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "StaggeringPalmPlayer": [
+   "global_always_hit"
+  ],
+  "StormLancePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ],
+  "StormblastBoltsAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "SulphiteGrenadePlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%",
+   "projectiles_cannot_fork"
+  ],
+  "ThunderousLeapPlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "is_area_damage"
+  ],
+  "ToxicGrenadePlayer": [
+   "active_skill_base_area_of_effect_radius",
+   "is_area_damage",
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%",
+   "projectiles_cannot_fork"
+  ],
+  "UnboundAvatarPlayer": [
+   "ailment_bearer_required_stacks_to_use"
+  ],
+  "UnloadAmmoPlayer": [
+   "base_number_of_crossbow_bolts"
+  ],
+  "ViridisWrathPlayer": [
+   "global_always_hit"
+  ],
+  "VoltaicMarkPlayer": [
+   "base_secondary_skill_effect_duration",
+   "base_skill_effect_duration",
+   "thaumaturgist_mark_damage_buff_damage_%_to_gain_as_lightning"
+  ],
+  "WhirlwindLancePlayer": [
+   "movement_speed_+%_final_while_performing_action",
+   "movement_speed_acceleration_+%_per_second_while_performing_action",
+   "movement_speed_while_performing_action_locked_duration_%"
+  ]
+ },
+ "no_move": [
+  "AssassinsMarkPlayer: modifiers_to_mark_effect_also_apply_to_critical_weakness",
+  "AssassinsMarkPlayer: skill_buff_grants_enemy_immobilisation_buildup_+%",
+  "ClusterGrenadePlayer: active_skill_base_physical_damage_%_to_convert_to_fire",
+  "ClusterGrenadePlayer: base_number_of_projectiles",
+  "ClusterGrenadePlayer: base_skill_detonation_time",
+  "ExplosiveGrenadePlayer: active_skill_base_physical_damage_%_to_convert_to_fire",
+  "ExplosiveGrenadePlayer: base_number_of_projectiles",
+  "ExplosiveGrenadePlayer: base_skill_detonation_time",
+  "ExplosiveShotPlayer: active_skill_base_area_of_effect_radius",
+  "ExplosiveShotPlayer: active_skill_base_physical_damage_%_to_convert_to_fire",
+  "ExplosiveShotPlayer: is_area_damage",
+  "ExplosiveSpearPlayer: active_skill_base_physical_damage_%_to_convert_to_fire",
+  "ExplosiveSpearPlayer: base_projectiles_cannot_chain",
+  "FlashGrenadePlayer: base_skill_detonation_time",
+  "FreezingMarkPlayer: freezing_mark_hit_damage_freeze_multiplier_+%_final",
+  "GravenStakesPlayer: active_skill_base_area_of_effect_radius",
+  "GravenStakesPlayer: base_skill_detonation_time",
+  "GravenStakesPlayer: is_area_damage",
+  "MeleeGrenadeLauncherPlayer: base_skill_detonation_time",
+  "OilGrenadePlayer: active_skill_base_physical_damage_%_to_convert_to_fire",
+  "OilGrenadePlayer: base_skill_detonation_time",
+  "RollingMagmaPlayer: active_skill_base_physical_damage_%_to_convert_to_fire",
+  "ScavengedPlatingPlayer: base_skill_effect_duration",
+  "ScavengedPlatingPlayer: scavenged_plating_armour_+%_final_per_stack",
+  "ScavengedPlatingPlayer: scavenged_plating_maximum_stacks_display",
+  "ShockGrenadePlayer: active_skill_base_physical_damage_%_to_convert_to_lightning",
+  "ShockGrenadePlayer: base_skill_detonation_time",
+  "SulphiteGrenadePlayer: active_skill_base_physical_damage_%_to_convert_to_lightning",
+  "SulphiteGrenadePlayer: base_skill_detonation_time",
+  "ThunderousLeapPlayer: active_skill_base_physical_damage_%_to_convert_to_lightning",
+  "ToxicGrenadePlayer: active_skill_base_physical_damage_%_to_convert_to_fire",
+  "ToxicGrenadePlayer: base_skill_detonation_time",
+  "UnboundAvatarPlayer: ailment_bearer_elemental_damage_+%_final",
+  "UnboundAvatarPlayer: base_skill_effect_duration",
+  "VoltaicMarkPlayer: thaumaturgist_mark_hit_damage_electrocute_multiplier_+%",
+  "ascendancy_beidats_gaze_mana_+_per_X_maximum_life",
+  "base_maximum_mana",
+  "damage_blocked_%_recouped_as_mana",
+  "energy_shield_recharges_on_block_%",
+  "gain_no_inherent_bonus_from_intelligence",
+  "maximum_mana_+%",
+  "vivisection_maximum_mana_+%_final"
+ ],
+ "also": [
+  "FreezingWordPlayer"
+ ],
+ "gap": {
+  "AbyssalLivingBomb": [
+   "it hits only once the enemy took enough damage"
+  ],
+  "AbyssalPactPlayer": [
+   "it needs a Minion"
+  ],
+  "BallLightningPlayer": [
+   "it hits again after an interval while it lasts"
+  ],
+  "BladeVortexPlayer": [
+   "it needs Impales on enemies",
+   "the client tables do not say when stat set 2 hits",
+   "the client tables do not say when stat set 3 hits"
+  ],
+  "BunkerbusterPlayer": [
+   "it needs a reviving Minion"
+  ],
+  "CorpseCloudPlayer": [
+   "it needs a corpse",
+   "the client tables do not say when stat set 2 hits"
+  ],
+  "DetonateDeadPlayer": [
+   "it needs a corpse"
+  ],
+  "ElementalSunderingPlayer": [
+   "the client tables do not say when stat set 2 hits",
+   "the client tables do not say when stat set 3 hits",
+   "the client tables do not say when stat set 4 hits"
+  ],
+  "FangsOfAgnarDividePlayer": [
+   "its use time is the length of an animation",
+   "the client tables do not say when stat set 2 hits",
+   "the client tables do not say when stat set 3 hits"
+  ],
+  "FrostWallPlayer": [
+   "its crystals explode only when they are damaged or pushed"
+  ],
+  "FrozenLocusPlayer": [
+   "its crystals explode only when they are damaged or pushed",
+   "the client tables do not say when stat set 2 hits"
+  ],
+  "FungalTerrainPlayer": [
+   "the client tables do not say when stat set 2 hits"
+  ],
+  "GalvanicFieldBuffPlayer": [
+   "the client tables do not say when stat set 2 hits"
+  ],
+  "HammerOfNgamahu": [
+   "it can be used only in a state that is not declared (Glory, Combo or charges)",
+   "it needs Glory for each use",
+   "the client tables do not say when stat set 2 hits",
+   "the client tables do not say when stat set 3 hits"
+  ],
+  "HammerOfTheGodsPlayer": [
+   "it can be used only in a state that is not declared (Glory, Combo or charges)",
+   "it needs Glory for each use"
+  ],
+  "HexblastPlayer": [
+   "it hits only a cursed enemy"
+  ],
+  "KnifeInTheDarkPlayer": [
+   "it needs a Shade",
+   "the client tables do not say when stat set 2 hits"
+  ],
+  "LightningWarpPlayer": [
+   "it hits only an enemy that can be culled"
+  ],
+  "LivingBombPlayer": [
+   "it hits only once the enemy took enough damage"
+  ],
+  "MagneticSalvoPlayer": [
+   "it needs arrows or bolts of other skills",
+   "the client tables do not say when stat set 2 hits"
+  ],
+  "OrbOfStormsPlayer": [
+   "it hits again after an interval while it lasts"
+  ],
+  "ParryDaggerPlayer": [
+   "it hits only in answer to an enemy's hit"
+  ],
+  "ParryQuarterstaffPlayer": [
+   "it hits only in answer to an enemy's hit"
+  ],
+  "ParrySwordPlayer": [
+   "it hits only in answer to an enemy's hit"
+  ],
+  "ParrySwordTwoHandPlayer": [
+   "it hits only in answer to an enemy's hit"
+  ],
+  "PestilentVolleyPlayer": [
+   "a hit of the projectile as it lands, none was found; the use counts its explosion alone",
+   "the client tables do not say when stat set 4 hits"
+  ],
+  "PowerSiphonPlayer": [
+   "it hits only an enemy that can be culled"
+  ],
+  "RainOfSteelPlayer": [
+   "it can be used only in a state that is not declared (Glory, Combo or charges)",
+   "it needs Glory for each use"
+  ],
+  "RedirectionPlayer": [
+   "it hits only in answer to an enemy's hit"
+  ],
+  "SandblastPlayer": [
+   "it can be used only in a state that is not declared (Glory, Combo or charges)",
+   "it hits again after an interval while it lasts",
+   "the client tables do not say when stat set 2 hits"
+  ],
+  "SnapPlayer": [
+   "it hits only an enemy with an Ailment it consumes"
+  ],
+  "SpearOfSolarisPlayer": [
+   "it can be used only in a state that is not declared (Glory, Combo or charges)",
+   "it needs Glory for each use",
+   "the client tables do not say when stat set 2 hits",
+   "the client tables do not say when stat set 3 hits"
+  ],
+  "SpearfieldPlayer": [
+   "the client tables do not say when stat set 2 hits"
+  ],
+  "SpinningThrowPlayer": [
+   "it hits again after an interval while it lasts"
+  ],
+  "TempestBellPlayer": [
+   "it can be used only in a state that is not declared (Glory, Combo or charges)",
+   "the client tables do not say when stat set 2 hits",
+   "the client tables do not say when stat set 3 hits"
+  ],
+  "ThunderstormPlayer": [
+   "it hits again after an interval while it lasts"
+  ],
+  "VileDisruptionPlayer": [
+   "it hits only an enemy that can be culled"
+  ],
+  "VolatileDeadPlayer": [
+   "it needs a corpse",
+   "the client tables do not say when stat set 2 hits",
+   "the client tables do not say when stat set 3 hits"
+  ]
+ },
+ "refused": {
+  "BonestormPlayer: the client states no strikes per charge for this skill; its charge rule is not modelled; stat set part: invalid damage stats": [
+   "BonestormPlayer"
+  ],
+  "channel duration is unresolved": [
+   "CrushingEarthPlayer",
+   "SpinningFlailPlayer",
+   "WorldcutterPlayer"
+  ],
+  "channel duration is unresolved; stat set part: invalid damage stats": [
+   "DeathBlastPlayer"
+  ],
+  "missing payment components": [
+   "AxeChopPlayer",
+   "AxeExecutePlayer",
+   "AxeHeavyCleavePlayer",
+   "AxeLeapingChopPlayer",
+   "AxeRaisedChopPlayer",
+   "AxeSlashPlayer",
+   "AxeWhirlingSlashPlayer",
+   "SpiralThrowPlayer",
+   "SwordLeapSlashPlayer",
+   "SwordLungePlayer"
+  ],
+  "no direct hit tag": [
+   "AncestralSpiritsPlayer",
+   "AncestralWarriorTotemPlayer",
+   "ApocalypsePlayer",
+   "ArtilleryBallistaPlayer",
+   "BeetleSwarmPlayer",
+   "BindSpectrePlayer",
+   "BlackPowderBlitzReservationPlayer",
+   "BlasphemyPlayer",
+   "BloodBoilPlayer",
+   "BloodstalkerPlayer",
+   "BoneOfferingPlayer",
+   "ChayulaClonePlayer",
+   "ClusterTrapThrowPlayer",
+   "CommandCorpseBeetleExplodePlayer",
+   "CommandDeathFromAbovePlayer",
+   "CommandFireDjinnFireRunesPlayer",
+   "CommandFireDjinnLivingBombPlayer",
+   "CommandFireDjinnMassFusillade",
+   "CommandFireDjinnMeteorPlayer",
+   "CommandInfernalHoundPlayer",
+   "CommandMadFlightPlayer",
+   "CommandMistRavenPlayer",
+   "CommandPackleaderPlayer",
+   "CommandSandDjinnExplosiveTeleportPlayer",
+   "CommandSandDjinnHandSlamPlayer",
+   "CommandSandDjinnKnifeThrowPlayer",
+   "CommandSkeletalArsonistPlayer",
+   "CommandSkeletalBrutesPlayer",
+   "CommandSkeletalFrostMagePlayer",
+   "CommandSkeletalReaversPlayer",
+   "CommandSkeletalSniperPlayer",
+   "CommandSkeletalStormMagePlayer",
+   "CommandSquireLeapSlamPlayer",
+   "CommandSquireShieldWallPlayer",
+   "CommandSquireWarcryPlayer",
+   "CommandWaterDjinnBubblePlayer",
+   "CommandWaterDjinnESRechargePlayer",
+   "CommandWaterDjinnGroundBurstPlayer",
+   "CommandWaterDjinnOasisPlayer",
+   "ConcussiveTrapThrowPlayer",
+   "ContagionPlayer",
+   "CorpseBeetlesPlayer",
+   "CorruptedBoilPlayer",
+   "CovenantOfGhorrPlayer",
+   "CreateShadeScapegoatPlayer",
+   "CulturalBannerEzomytePlayer",
+   "CulturalBannerVaalBloodPoolPlayer",
+   "CurtainCallPlayer",
+   "DarkEffigyPlayer",
+   "DeadRingerPlayer",
+   "DemonMagusPlayer",
+   "DetonatePlayer",
+   "DoLiterallyNothingPlayer",
+   "DominatePlayer",
+   "ElectrocutionTrapThrowPlayer",
+   "EnduringLegacyReservationPlayer",
+   "EternalMarchPlayer",
+   "FerociousRoarMetaPlayer",
+   "FireTrapThrowPlayer",
+   "FlameEffigyPlayer",
+   "FreezingTrapThrowPlayer",
+   "GraveCommandPlayer",
+   "GrimFeastPlayer",
+   "GrimFeastResummonPlayer",
+   "HeraldOfChayulaActivePlayer",
+   "HyenaCacklePlayer",
+   "IntoTheShadowsPlayer",
+   "IzarosPrototypePlayer",
+   "LeechBearerActivePlayer",
+   "LightlessStalkerEyeSummonPlayer",
+   "LightlessStalkerPlayer",
+   "ManifestWeaponPlayer",
+   "MetaAnimusSplintersPlayer",
+   "MetaArcaneArcheryPlayer",
+   "MetaBarrierInvocationPlayer",
+   "MetaCastCurseOnBlockPlayer",
+   "MetaCastFireSpellOnHitPlayer",
+   "MetaCastLightningSpellOnHitPlayer",
+   "MetaCastOnBlockPlayer",
+   "MetaCastOnCharmUsePlayer",
+   "MetaCastOnCritPlayer",
+   "MetaCastOnDeathPlayer",
+   "MetaCastOnDodgePlayer",
+   "MetaCastOnElementalAilmentPlayer",
+   "MetaCastOnFreezePlayer",
+   "MetaCastOnIgnitePlayer",
+   "MetaCastOnMeleeKillPlayer",
+   "MetaCastOnMeleeStunPlayer",
+   "MetaCastOnMinionDeathPlayer",
+   "MetaCastOnShockPlayer",
+   "MetaCastWhenStunnedPlayer",
+   "MetaCastWhileChannellingPlayer",
+   "MetaDarkInvocationPlayer",
+   "MetaDeadeyeMarksPlayer",
+   "MetaElementalInvocationPlayer",
+   "MetaFeralInvocationPlayer",
+   "MetaHollowFormPlayer",
+   "MetaManaforgedInvocationPlayer",
+   "MetaMirageArcherPlayer",
+   "MetaMirageDeadeyePlayer",
+   "MetaMortarCannonPlayer",
+   "MetaRangedAttackOnFreezePlayer",
+   "MetaRangedAttackOnIgnitePlayer",
+   "MetaRangedAttackOnShockPlayer",
+   "MetaReapersInvocationPlayer",
+   "MetaSpellslingerPlayer",
+   "NullTrapThrowPlayer",
+   "PainOfferingPlayer",
+   "PoisonTrapThrowPlayer",
+   "ProfaneRitualPlayer",
+   "RaiseHuskPlayer",
+   "RaiseZombiePlayer",
+   "RavenousSwarmPlayer",
+   "RhoaMountPlayer",
+   "RingOfBladesPlayer",
+   "SacrificePlayer",
+   "SeethingMetalProjectilePlayer",
+   "ShadowIllusionSpawnPlayer",
+   "ShadowstepPlayer",
+   "ShockwaveTotemPlayer",
+   "ShrapnelTrapThrowPlayer",
+   "SiegeBallistaPlayer",
+   "SoulCrystalPlayer",
+   "SoulExtractionPlayer",
+   "SoulOfferingPlayer",
+   "SpiritVesselPlayer",
+   "SquireCompanionPlayer",
+   "SummonAncestralWarriorPlayer",
+   "SummonAzmerianWolfPlayer",
+   "SummonBeastPlayer",
+   "SummonBloodboundClericPlayer",
+   "SummonBloodboundCourtesanPlayer",
+   "SummonBloodboundFodderPlayer",
+   "SummonBloodboundTankPlayer",
+   "SummonDominatedSpectrePlayer",
+   "SummonFireDjinnPlayer",
+   "SummonInfernalHoundPlayer",
+   "SummonMercenaryCompanionPlayer",
+   "SummonMetaTotemBallistaPlayer",
+   "SummonMetaTotemSpellTotemPlayer",
+   "SummonMistRavenPlayer",
+   "SummonSandDjinnPlayer",
+   "SummonSkeletalArsonistsPlayer",
+   "SummonSkeletalBrutesPlayer",
+   "SummonSkeletalClericsPlayer",
+   "SummonSkeletalFrostMagesPlayer",
+   "SummonSkeletalReaversPlayer",
+   "SummonSkeletalSnipersPlayer",
+   "SummonSkeletalStormMagesPlayer",
+   "SummonSkeletalWarriorsPlayer",
+   "SummonSpectrePlayer",
+   "SummonSpiralingConspiracyPlayer",
+   "SummonWaterDjinnPlayer",
+   "SupportingFirePlayer",
+   "TameBeastPlayer",
+   "TornadoPlayer",
+   "TrailOfCaltropsPlayer",
+   "TriggeredEmpoweredSparkPlayer",
+   "TriggeredEmpoweredSparkPlayerTwo",
+   "TriggeredGasCloudPlayer",
+   "TriggeredManifestRunePlayer",
+   "TriggeredSandDiskBloodGroundPlayer",
+   "TriggeredSkitteringStoneOnSlamPlayer",
+   "TriggeredSkitteringStonePlayer",
+   "TriggeredSkitteringStonePlayerTwo",
+   "UnusablePlayer",
+   "VerisiumManifestationPlayer",
+   "VoidIllusionSpawnPlayer",
+   "WardboundMinionsPlayer",
+   "WeaverTrapThrowPlayer",
+   "WerewolfPackPlayer",
+   "WildProtectorPlayer",
+   "WolfPackPlayer",
+   "WolfPounceSummonWolfPlayer"
+  ],
+  "no direct hit tag; stat set part: no damage evidence": [
+   "DominatingAuraPlayer"
+  ],
+  "no resolved spell damage": [
+   "BriarpatchPlayer",
+   "FlamewalkerPlayer",
+   "FulminationPlayer",
+   "HarbingerOfMadnessPlayer",
+   "IronWardNovaPlayer",
+   "PlagueBearerNovaPlayer",
+   "PlagueBurstPlayer",
+   "RadiancePlayer",
+   "RedQueenVisagePlayer",
+   "RunicTemperingPlayer",
+   "SeismicCryPlayer",
+   "SerpentBearerNovaPlayer",
+   "TriggeredArcticTombPlayer",
+   "TriggeredAtzirisCallPlayer",
+   "TriggeredBattershoutExplosionPlayer",
+   "TriggeredBloodMoonCrystalPlayer",
+   "TriggeredBoneShrapnelPlayer",
+   "TriggeredBurningRunesPlayer",
+   "TriggeredChargedMarkPlayer",
+   "TriggeredCreepingChillPlayer",
+   "TriggeredDecayingHexPlayer",
+   "TriggeredFrozenVortexPlayer",
+   "TriggeredHaemocrystalsPlayer",
+   "TriggeredHoarfrostPlayer",
+   "TriggeredManaFlarePlayer",
+   "TriggeredManaFlareTwoPlayer",
+   "TriggeredQuillburstPlayer",
+   "TriggeredSoulbreakerPlayer",
+   "TriggeredSplinterExplosionHardyTotems",
+   "TriggeredSupportFromTheGraveIceFragmentPlayer",
+   "TriggeredWastingHexPlayer",
+   "WolfArcticHowlPlayer"
+  ],
+  "no resolved spell damage; requires a manual gem without special timing or activation rules": [
+   "ElementalStormPlayer"
+  ],
+  "no resolved spell damage; skill damage conversion refused: active_skill_gain_%_of_damage_as_extra_chaos_per_curse_on_target (no unconditional engine stat mapping)": [
+   "ChayulasGraspPlayer"
+  ],
+  "no resolved spell damage; skill is not settled: the client tables do not say when stat set 2 hits": [
+   "ValakosChargePlayer"
+  ],
+  "no resolved spell damage; skill is not settled: the client tables do not say when stat set 2 hits; skill is not settled: the client tables do not say when stat set 3 hits; skill is not settled: the client tables do not say when stat set 4 hits": [
+   "TriggeredCatalysingDischargePlayer"
+  ],
+  "no resolved spell damage; stat set part: no damage evidence": [
+   "PlaytestSpell"
+  ],
+  "no resolved spell damage; stat set part: no stat level": [
+   "TriggeredCausticCloudPlayer"
+  ],
+  "no resolved spell damage; unsupported cost type, unit or amount; stat set part: no damage evidence": [
+   "BitterDeadPlayer"
+  ],
+  "requires a manual gem without special timing or activation rules": [
+   "AnchorDropPlayer",
+   "ApocalypseFirePlayer",
+   "ArcticArmourPlayer",
+   "ArohonguiBloodMoonFragmentsPlayer",
+   "BlazingGlarePlayer",
+   "BlessingOfLunarisBeamSpellPlayer",
+   "ByrnabasTornadoColdPlayer",
+   "ByrnabasTornadoLightningPlayer",
+   "ChaosFrogExplosionPlayer",
+   "ChargedStaffShockwavePlayer",
+   "ChayulaCloneBodySwapPlayer",
+   "CloudOfVipersSpellPlayer",
+   "DoomBlastPlayer",
+   "DoomBlastPlayerTwo",
+   "EternalScreamsPlayer",
+   "LivingLightningZapSpell",
+   "LivingLightningZapSpellTwo",
+   "ShadowAssaultShadeStabPlayer",
+   "ShardOfWinterFragmentsPlayer",
+   "ShatteringPalmExplosionPlayer",
+   "SlicingWindsShockwavePlayer",
+   "SpiritOfNgamahuSpell",
+   "SpiritsOfSoleraiSpell",
+   "StaggeringPalmProjectilePlayer",
+   "SupportTriggeredAnnihilationPlayer",
+   "TriggeredAcceleratedGrowthOnDrenchPlayer",
+   "TriggeredBladePillarPlayer",
+   "TriggeredBladePillarPlayerHighLimit",
+   "TriggeredBoneShrapnelOnPinPlayer",
+   "TriggeredBoneSpirePlayer",
+   "TriggeredDeadlyCurrentPlayer",
+   "TriggeredElementalDischargeOnConsumeIgnitePlayer",
+   "TriggeredElementalDischargePlayer",
+   "TriggeredExplosiveGrowthPlayer",
+   "TriggeredExplosiveGrowthPlayerTwo",
+   "TriggeredFrostflamePlayer",
+   "TriggeredStaticShocksPlayer",
+   "TriggeredSupportSplinteringIceIceFragmentSpellPlayer",
+   "UniqueBreachLightningBoltPlayer",
+   "WolfLunarBlessingBeamAttackPlayer"
+  ],
+  "requires a manual gem without special timing or activation rules; skill is not settled: the client tables do not say when stat set 2 hits": [
+   "WalkingCalamityMeteorPlayer"
+  ],
+  "requires a manual gem without special timing or activation rules; stat set part: invalid damage stats": [
+   "ApocalypseLightningPlayer",
+   "UniqueEarthboundTriggeredSparkPlayer"
+  ],
+  "requires a manual gem without special timing or activation rules; stat set part: no damage evidence; stat set part ignores damage stats": [
+   "UniqueDuskVigilTriggeredBlazingClusterPlayer"
+  ],
+  "skill damage conversion refused: active_skill_generates_%_of_darkness_gained_as_glory (no unconditional engine stat mapping)": [
+   "EclipsePlayer"
+  ],
+  "skill damage conversion refused: active_skill_generates_%_of_excess_rage_gained_as_glory (no unconditional engine stat mapping)": [
+   "WalkingCalamityPlayer"
+  ],
+  "skill damage conversion refused: ancestral_cry_non_skill_physical_to_fire_convert_% (no unconditional engine stat mapping)": [
+   "AncestralCryPlayer"
+  ],
+  "skill damage conversion refused: archmage_all_damage_%_to_gain_as_lightning_to_grant_to_non_channelling_spells_per_100_max_mana (no unconditional engine stat mapping)": [
+   "ArchmagePlayer"
+  ],
+  "skill damage conversion refused: barkskin_armour_to_gain_as_%_of_energy_shield_lost_to_enemy_hits (no unconditional engine stat mapping)": [
+   "BarkskinPlayer"
+  ],
+  "skill damage conversion refused: blessing_of_lunaris_spell_damage_%_to_gain_as_cold_damage (no unconditional engine stat mapping)": [
+   "BlessingOfLunarisPlayer"
+  ],
+  "skill damage conversion refused: cast_on_damage_taken_gain_X_centienergy_when_hit (no unconditional engine stat mapping)": [
+   "MetaCastWhenDamageTakenPlayer"
+  ],
+  "skill damage conversion refused: cultural_banner_kalguur_buff_damage_%_to_gain_as_lightning (no unconditional engine stat mapping)": [
+   "CulturalBannerKalguurRunePlayer"
+  ],
+  "skill damage conversion refused: dark_whispers_cry_gain_all_damage_%_as_chaos (no unconditional engine stat mapping)": [
+   "WhispersOfTheDamnedPlayer"
+  ],
+  "skill damage conversion refused: detonating_arrow_all_damage_%_to_gain_as_fire_per_stage (no unconditional engine stat mapping)": [
+   "DetonatingArrowPlayer"
+  ],
+  "skill damage conversion refused: eye_of_winter_damage_%_to_gain_as_element_per_ground_effect_type (no unconditional engine stat mapping)": [
+   "EyeOfWinterPlayer"
+  ],
+  "skill damage conversion refused: freezing_mark_damage_buff_damage_%_to_gain_as_cold (no unconditional engine stat mapping)": [
+   "FreezingMarkPlayer"
+  ],
+  "skill damage conversion refused: infernal_cry_exerted_attack_all_damage_%_to_gain_as_fire_% (no unconditional engine stat mapping)": [
+   "InfernalCryPlayer"
+  ],
+  "skill damage conversion refused: mantra_of_destruction_grant_all_damage_%_to_gain_as_chaos_with_attacks (conditional stat); mantra_of_destruction_purple_flame_all_damage_%_gained_as_chaos (no unconditional engine stat mapping)": [
+   "MantraOfDestructionPlayer"
+  ],
+  "skill damage conversion refused: minion_skill_physical_damage_%_to_convert_to_fire (minion modifier)": [
+   "RagingSpiritsPlayer"
+  ],
+  "skill damage conversion refused: multishot_empowered_damage_%_to_gain_as_cold (no unconditional engine stat mapping)": [
+   "PrimalBountyPlayer"
+  ],
+  "skill damage conversion refused: non_skill_base_all_damage_%_to_gain_as_cold_with_spells_from_buff (conditional stat)": [
+   "DarkTempestPlayer"
+  ],
+  "skill damage conversion refused: non_skill_base_all_damage_%_to_gain_as_lightning_with_spells_from_buff (conditional stat)": [
+   "EternalManaTempestPlayer",
+   "ManaTempestPlayer"
+  ],
+  "skill damage conversion refused: non_skill_base_physical_damage_%_to_convert_to_random_element (no unconditional engine stat mapping)": [
+   "AzmerianSwarmPlayer"
+  ],
+  "skill damage conversion refused: plague_bearer_gains_%_of_damage_from_inflicted_poisons (no unconditional engine stat mapping)": [
+   "PlagueBearerPlayer"
+  ],
+  "skill damage conversion refused: pyromantic_pact_all_damage_%_to_gain_as_fire_to_grant_to_non_channelling_spells_per_100_current_mana (no unconditional engine stat mapping)": [
+   "PyromanticPactPlayer"
+  ],
+  "skill damage conversion refused: shearing_bolts_non_skill_base_physical_damage_%_to_convert_to_cold (no unconditional engine stat mapping)": [
+   "IceTippedArrowsPlayer"
+  ],
+  "skill damage conversion refused: skill_buff_grants_non_skill_base_all_damage_%_to_gain_as_physical_against_pinned_enemies_per_undead_minion_sacrificed (no unconditional engine stat mapping)": [
+   "CovenantOfBeidatPlayer"
+  ],
+  "skill damage conversion refused: skill_leylines_all_damage_%_to_gain_as_fire (no unconditional engine stat mapping)": [
+   "OakswornFlamePlayer"
+  ],
+  "skill damage conversion refused: thaumaturgist_mark_damage_buff_damage_%_to_gain_as_lightning (no unconditional engine stat mapping)": [
+   "VoltaicMarkPlayer"
+  ],
+  "skill damage conversion refused: witch_hunter_mark_evasion_rating_%_to_gain_as_armour (no unconditional engine stat mapping)": [
+   "WitchHunterMarkPlayer"
+  ],
+  "skill damage conversion refused: wolf_lunar_blessing_all_damage_%_to_gain_as_cold_damage (no unconditional engine stat mapping)": [
+   "WolfLunarBlessingPlayer"
+  ],
+  "skill damage conversion refused: wyvern_devour_empowered_flame_breath_base_all_damage_%_to_gain_as_lightning (no unconditional engine stat mapping)": [
+   "WyvernFlameBreathPlayer"
+  ],
+  "skill is not settled: a channelled skill: the hits and the time of one use are not traced": [
+   "BearFuryOfTheMountainPlayer",
+   "BearRampagePlayer",
+   "DuplicityPlayer",
+   "PlasmaBlastAmmoPlayer",
+   "SiegeOfSandsPlayer",
+   "SiegeOfTimePlayer",
+   "StormhuntPlayer"
+  ],
+  "skill is not settled: a channelled skill: the hits and the time of one use are not traced; it can be used only in a state that is not declared (Glory, Combo or charges); it needs Glory for each use; skill is not settled: a channelled skill: the hits and the time of one use are not traced; it can be used only in a state that is not declared (Glory, Combo or charges); it needs Glory for each use; the client tables do not say when stat set 2 hits; skill is not settled: a channelled skill: the hits and the time of one use are not traced; it can be used only in a state that is not declared (Glory, Combo or charges); it needs Glory for each use; the client tables do not say when stat set 3 hits": [
+   "MountedChargePlayer"
+  ],
+  "skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits only in answer to an enemy's hit; it lasts as long as it travels, and how often it hits is not traced; skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits only in answer to an enemy's hit; it lasts as long as it travels, and how often it hits is not traced; the client tables do not say when stat set 2 hits": [
+   "ShieldChargePlayer"
+  ],
+  "skill is not settled: a channelled skill: the hits and the time of one use are not traced; skill damage conversion refused: skill_main_hand_total_attack_fire_damage_permyriad_to_add_as_unscalable_damage_to_oil_ground_ignite (no unconditional engine stat mapping); skill is not settled: a channelled skill: the hits and the time of one use are not traced; the client tables do not say when stat set 3 hits": [
+   "OilBarragePlayer"
+  ],
+  "skill is not settled: a channelled skill: the hits and the time of one use are not traced; skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits again after an interval while it lasts; the client tables do not say when stat set 2 hits; skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits again after an interval while it lasts; the client tables do not say when stat set 3 hits": [
+   "PerfectSquallPlayer"
+  ],
+  "skill is not settled: a channelled skill: the hits and the time of one use are not traced; skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits again after an interval while it lasts; the client tables do not say when stat set 2 hits; skill is not settled: a channelled skill: the hits and the time of one use are not traced; the client tables do not say when stat set 3 hits": [
+   "ArcticCyclonePlayer",
+   "CyclonePlayer"
+  ],
+  "skill is not settled: a channelled skill: the hits and the time of one use are not traced; skill is not settled: a channelled skill: the hits and the time of one use are not traced; the client tables do not say when stat set 2 hits": [
+   "MaligarosPerfectionPlayer",
+   "PlasmaBlastPlayer"
+  ],
+  "skill is not settled: a channelled skill: the hits and the time of one use are not traced; skill is not settled: a channelled skill: the hits and the time of one use are not traced; the client tables do not say when stat set 2 hits; skill is not settled: a channelled skill: the hits and the time of one use are not traced; the client tables do not say when stat set 3 hits; skill is not settled: a channelled skill: the hits and the time of one use are not traced; the client tables do not say when stat set 4 hits": [
+   "GatheringStormPlayer"
+  ],
+  "skill is not settled: a channelled skill: the hits and the time of one use are not traced; stat set part: invalid damage stats": [
+   "IncineratePlayer"
+  ],
+  "skill is not settled: it can be fired only while another skill lasts": [
+   "CrossbowRequiemAmmoPlayer",
+   "CrossbowRequiemPlayer"
+  ],
+  "skill is not settled: it can be used only in a state that is not declared (Glory, Combo or charges); it needs Glory for each use; skill is not settled: it can be used only in a state that is not declared (Glory, Combo or charges); the client tables do not say when stat set 2 hits": [
+   "StarbornOnslaughtPlayer"
+  ],
+  "skill is not settled: it hits again after an interval while it lasts": [
+   "ApocalypseColdPlayer",
+   "GeyserPlayer",
+   "SandDiskPlayer",
+   "StormshroudPlayer",
+   "TriggeredLundarasGalePlayer",
+   "TwisterPlayer"
+  ],
+  "skill is not settled: it hits again after an interval while it lasts; skill is not settled: the client tables do not say when stat set 2 hits": [
+   "TriggeredShockingRiftAttackPlayer"
+  ],
+  "skill is not settled: it hits again after an interval while it lasts; stat set part: invalid damage stats": [
+   "TriggeredShockingRiftPlayer"
+  ],
+  "skill is not settled: it lasts as long as it travels, and how often it hits is not traced; skill is not settled: it lasts as long as it travels, and how often it hits is not traced; the client tables do not say when stat set 2 hits; skill is not settled: it lasts as long as it travels, and how often it hits is not traced; the client tables do not say when stat set 3 hits": [
+   "StampedePlayer"
+  ],
+  "skill is not settled: it needs Bloodstone Lances on the enemy": [
+   "ShatteringSpitePlayer"
+  ],
+  "skill is not settled: it needs a corpse": [
+   "TriggeredFieryDeathPlayer",
+   "WyvernDevourPlayer"
+  ],
+  "skill is not settled: it needs a corpse; skill is not settled: it needs a corpse; the client tables do not say when stat set 2 hits": [
+   "CorpsewadeCorpseCloudPlayer"
+  ],
+  "skill is not settled: its ammunition comes back bolt by bolt": [
+   "HailstormRoundsAmmoPlayer",
+   "HailstormRoundsPlayer"
+  ],
+  "skill is not settled: its hits with two weapons are not traced; skill is not settled: its hits with two weapons are not traced; the client tables do not say when stat set 2 hits; skill is not settled: it hits again after an interval while it lasts; its hits with two weapons are not traced; the client tables do not say when stat set 3 hits": [
+   "GladiatorsProwessPlayer"
+  ],
+  "skill is not settled: its use time is the length of an animation": [
+   "BlackPowderBlitzPlayer"
+  ],
+  "skill is not settled: the client tables do not say when stat set 2 hits": [
+   "BrinerotConduitPlayer",
+   "CracklingPalmPlayer",
+   "GelidPalmPlayer",
+   "HeraldOfAshPlayer",
+   "HeraldOfBloodPlayer",
+   "HeraldOfChayulaPlayer",
+   "HeraldOfIcePlayer",
+   "HeraldOfThunderPlayer",
+   "HollowFocusPlayer",
+   "MoltenForgeAnvilPlayer",
+   "MutewindTempestPlayer",
+   "ReleaseToxinsPlayer",
+   "UniqueAtziriHeraldPlayer",
+   "UniqueHeraldOfAshPlayer",
+   "UniqueHeraldOfIcePlayer",
+   "UniqueHeraldOfThunderPlayer"
+  ],
+  "skill is not settled: the hits its charges add are not traced": [
+   "EvisceratePlayer"
+  ],
+  "skill is not settled: the steps of its combo use different stat sets, and how many steps it has is not known; stat set part: no damage evidence": [
+   "ComboKnifeThrowPlayer"
+  ],
+  "stat set part: no damage evidence": [
+   "MidnightStarPlayer"
+  ],
+  "the client tables do not say which weapons this attack needs and hits with": [
+   "MeleeSpearOffHandPlayer",
+   "MeleeSwordShieldPlayer"
+  ],
+  "the weapon requirement of the skill (Any ArmouredShield or ThrownShield) is not read": [
+   "ShieldBlockPlayer"
+  ],
+  "the weapon requirement of the skill (Any ArmouredShield) is not read": [
+   "FortifyingCryShockwavePlayer",
+   "ResonatingShieldPlayer",
+   "ShieldWallPlayer",
+   "TriggeredSupportTotemicAegisPlayer"
+  ],
+  "the weapon requirement of the skill (Any Martial Weapon and Unarmed) is not read": [
+   "AscendancyFragmentsOfThePastPlayer",
+   "BloodstalkerProjectilePlayer",
+   "BonespearFieldPlayer",
+   "ConcussiveRunesPlayer",
+   "EngulfedInDarknessFromHitWithChaosSkillsPlayer",
+   "EngulfedInDarknessPlayer",
+   "FragmentsOfThePastPlayer",
+   "SmashToSmithereensPlayer",
+   "VividStampedePlayer",
+   "WeaponmasterTriggeredBladePillarPlayer"
+  ],
+  "the weapon requirement of the skill (Any Melee Weapon and Unarmed) is not read": [
+   "PlaytestAttack"
+  ],
+  "the weapon requirement of the skill (Any Shield or ThrownShield) is not read": [
+   "NightfallEmbraceTheFallPlayer",
+   "NightfallSoaringMidnightPlayer"
+  ],
+  "the weapon requirement of the skill (Any Shield) is not read": [
+   "MagmaSprayPlayer"
+  ],
+  "the weapon requirement of the skill (Any Thrown Axe) is not read": [
+   "LeapingAxeCatchPlayer"
+  ],
+  "the weapon requirement of the skill (Buckler or Targe) is not read": [
+   "ParryPlayer"
+  ],
+  "the weapon requirement of the skill (Crossbow) is not read": [
+   "KineticOverloadPlayer"
+  ],
+  "the weapon requirement of the skill (Non-Talisman Martial Weapon) is not read": [
+   "VoltaicBarrierPlayer",
+   "VoltaicBarrierTriggeredChainLightningPlayer"
+  ],
+  "the weapon requirement of the skill (Non-Talisman Melee Weapon) is not read": [
+   "BrinerotArcingLightningPlayer",
+   "BrinerotLivingLightningZapPlayer",
+   "HollowResonancePlayer",
+   "MutewindTempestSnowballPlayer",
+   "RedbladeForgeEruptionPlayer",
+   "RedbladeForgeFlarePlayer",
+   "RedbladeForgePlayer",
+   "TemperWeaponCombustionPlayer"
+  ],
+  "the weapon requirement of the skill (Round Shields or Thrown Shield) is not read": [
+   "ShieldThrowPlayer"
+  ],
+  "the weapon requirement of the skill (SpearBowCrossbow) is not read": [
+   "ToxicDomainPustulePlayer"
+  ],
+  "the weapon requirement of the skill (Talisman) is not read": [
+   "PrimalAvatarQuadrillaSlamPlayer",
+   "TreeWhipPlayer"
+  ],
+  "the weapon requirement of the skill (Unarmed) is not read": [
+   "AcidicConcoctionPlayer",
+   "BleedingConcoctionPlayer",
+   "ExplosiveConcoctionPlayer",
+   "FulminatingConcoctionPlayer",
+   "ShatteringConcoctionPlayer"
+  ],
+  "the weapon requirement of the skill (Wand) is not read; stat set part: invalid damage stats": [
+   "TheStarsAnswerCometPlayer"
+  ],
+  "the weapon requirement row of this attack is empty, and what it hits with is not read": [
+   "AncestralCryProjectilePlayer",
+   "AncestralCryShockwavePlayer",
+   "ArcaneParryExplosionPlayer",
+   "AscendancyConductiveRunesPlayer",
+   "AscendancyFragmentsOfThePastFragmentPlayer",
+   "BallisticFleshChunkPlayer",
+   "BloodhoundsMarkExplosionPlayer",
+   "ChaosSpearTriggerChaosSurgePlayer",
+   "ChargedArcBoltsPlayer",
+   "CloneSiegeOfSandsDashPlayer",
+   "CloneSiegeOfTimeDashPlayer",
+   "CloudOfVipersAttackPlayer",
+   "ConductiveRunesPlayer",
+   "CulturalBannerKaruiStonePlayer",
+   "CulturalBannerMarakethWhirlwindPlayer",
+   "CurseOfRepulsionShockwavePlayer",
+   "DestructiveLinkSkeletonBombadierMinion",
+   "ElementalExpressionTriggeredPlayer",
+   "EscapeShotIceFragmentPlayer",
+   "ExplodeShadowIllusionPlayer",
+   "ExplodeVoidIllusionPlayer",
+   "ExplodingPoisonToadPlayer",
+   "FragmentsOfThePastFragmentPlayer",
+   "HonourboundBladeShockwavePlayer",
+   "IceFragmentsPlayer",
+   "IceTippedArrowsIceFragmentPlayer",
+   "InfernalCryCorpseExplosionPlayer",
+   "LivingLightningZapAttack",
+   "LivingLightningZapAttackTwo",
+   "MeleeUnarmedPlayer",
+   "MistRavenCompanionSwoopPlayer",
+   "NightmareStrikePlayer",
+   "QueensProcessionReservationPlayer",
+   "ReleaseDartsPlayer",
+   "ShadowExtractionBackstabPlayer",
+   "StompingGroundShockwavePlayer",
+   "SupportTriggeredSavageSnare",
+   "TrapConduitBeamPlayer",
+   "TriggeredArmourExplosionPlayer",
+   "TriggeredArmourImplosionPlayer",
+   "TriggeredBrambleslamPlayer",
+   "TriggeredCaltropsPlayer",
+   "TriggeredChargedflamePlayer",
+   "TriggeredCraterFromEnduranceChargePlayer",
+   "TriggeredCraterPlayer",
+   "TriggeredDeadlyCurrentAttackPlayer",
+   "TriggeredDeadlyResolvePlayer",
+   "TriggeredDreamersKnellPlayer",
+   "TriggeredExplosiveGrowthAttackPlayer",
+   "TriggeredExplosiveGrowthAttackPlayerTwo",
+   "TriggeredExplosiveRetreatPlayer",
+   "TriggeredFanTheFlamesPlayer",
+   "TriggeredFanTheFlamesPlayerTwo",
+   "TriggeredFleshChunksOnKillPlayer",
+   "TriggeredIceFragmentsOnHitPlayer",
+   "TriggeredImpalingBladeOnStunPlayer",
+   "TriggeredImpalingBladePlayer",
+   "TriggeredImpalingBladePlayerThree",
+   "TriggeredImpalingBladePlayerTwo",
+   "TriggeredInfernalEmpowermentExplosionPlayer",
+   "TriggeredIntimidateShockwavePlayer",
+   "TriggeredLightningBurstPlayer",
+   "TriggeredLunarBombardmentPlayer",
+   "TriggeredManaFlareAttackPlayer",
+   "TriggeredManaFlareTwoAttackPlayer",
+   "TriggeredMoltenShowerPlayer",
+   "TriggeredMoonbeamFromPowerChargePlayer",
+   "TriggeredMountainsWakePlayer",
+   "TriggeredPoisonSporesPustulePlayer",
+   "TriggeredRuneforgedBladesPlayer",
+   "TriggeredSevirasWrathBeamPlayer",
+   "TriggeredStaticShocksAttackPlayer",
+   "TriggeredSupportDismemberPlayer",
+   "TriggeredSupportGougePlayer",
+   "TriggeredSupportSplinteringIceIceFragmentAttackPlayer",
+   "TriggeredThunderousImpactPlayer",
+   "TriggeredToxicPustuleOnPoisonPlayer",
+   "TriggeredTrailOfCaltropsPlayer",
+   "TriggeredViperStrikeNovaPlayer",
+   "TriggeredViridisFangPlayer",
+   "TriggeredVolatileShadesExplosionPlayer",
+   "TriggeredVolcanicEruptionPlayer"
+  ],
+  "the weapon requirement row of this attack is empty, and what it hits with is not read; skill is not settled: the client tables do not say when stat set 2 hits": [
+   "GeminiSurgePlayer",
+   "RighteousDescentPlayer",
+   "ViridisWrathEntanglePlayer"
+  ],
+  "the weapon requirement row of this attack is empty, and what it hits with is not read; skill is not settled: the client tables do not say when stat set 2 hits; skill is not settled: the client tables do not say when stat set 3 hits": [
+   "AmazonTriggerElementalSurgePlayer"
+  ],
+  "the weapon requirement row of this attack is empty, and what it hits with is not read; skill is not settled: the client tables do not say when stat set 2 hits; skill is not settled: the client tables do not say when stat set 3 hits; skill is not settled: the client tables do not say when stat set 4 hits": [
+   "TriggeredCatalysingDischargeAttackPlayer"
+  ],
+  "the weapon requirement row of this attack is empty, and what it hits with is not read; stat set part: no stat level": [
+   "TriggeredBloodNovaFromLifeFlaskPlayer",
+   "TriggeredBloodNovaPlayer"
+  ],
+  "unresolved primary stat level": [
+   "FreezingWordPlayer",
+   "HydraPlayer",
+   "SoulforgedArrowsReservationPlayer",
+   "TriggeredLightningDetonateDeadPlayer"
+  ],
+  "unresolved spell multiplier": [
+   "TriggeredFanTheFlamesSpellPlayer",
+   "TriggeredFanTheFlamesSpellPlayerTwo",
+   "TriggeredSupportFrozenSpiteIceFragmentPlayer",
+   "TriggeredTitanicArrowsPlayer"
+  ],
+  "unsupported cost type, unit or amount": [
+   "ExsanguinatePlayer",
+   "FrostflameNovaPlayer",
+   "PerfectDrawPlayer",
+   "RainOfBladesTriggeredPlayer",
+   "TheFlawedEdictPlayer",
+   "TriggeredFistOfKalguurPlayer"
+  ],
+  "unsupported cost type, unit or amount; stat set part ignores damage stats": [
+   "TriggeredExplosiveTransmutationExplosionPlayer"
+  ],
+  "unsupported cost type, unit or amount; stat set part: invalid damage stats": [
+   "DetonateLivingPlayer",
+   "GrimPillarsPlayer",
+   "SkyfallPlayer"
+  ],
+  "weapon or skill needs additional damage rules": [
+   "ArchonOfChayulaTornadoPlayer",
+   "TriggeredBladePillarOnHitPlayer",
+   "TriggeredBuriedBladeFromFrenzyChargePlayer",
+   "TriggeredWindDancerPlayer"
+  ]
+ },
+ "part": {
+  "BearLandslidePlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_secondary_area_of_effect_radius",
+    "display_statset_hide_usage_stats"
+   ]
+  },
+  "BladeOfNightPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits",
+    "stat set 3: the client tables do not say when stat set 3 hits"
+   ],
+   "stats": [
+    "active_skill_attack_speed_+%_final",
+    "active_skill_damage_+%_final_while_dual_wielding",
+    "display_skill_hits_with_both_weapons_when_dual_wielding"
+   ]
+  },
+  "BladePlungePlayer": {
+   "why": [
+    "stat set 2: skill damage conversion refused: plunging_blade_physical_damage_%_to_convert_to_lightning_when_blade_is_charged (no unconditional engine stat mapping)",
+    "stat set 3: the client tables do not say when stat set 3 hits",
+    "stat set 4: the client tables do not say when stat set 4 hits",
+    "stat set 5: it hits again after an interval while it lasts",
+    "stat set 5: the client tables do not say when stat set 5 hits"
+   ],
+   "stats": [
+    "active_skill_base_physical_damage_%_to_convert_to_lightning",
+    "base_physical_damage_to_deal_per_minute",
+    "base_skill_effect_duration",
+    "blade_pillar_number_of_beams_to_create",
+    "display_statset_hide_usage_stats",
+    "ground_blood_art_variation",
+    "is_sand_disk_stat_set",
+    "plunging_blade_damage_+%_final_at_max_charge",
+    "plunging_blade_explosion_base_radius_+_at_max_charge",
+    "plunging_blade_explosion_inflict_bleeding_on_hit_when_coated_in_blood",
+    "plunging_blade_physical_damage_%_to_convert_to_lightning_when_blade_is_charged",
+    "sand_disk_base_number_of_disks_to_create",
+    "sand_disk_final_area_of_effect_+%_final",
+    "sand_disk_hit_frequency_ms",
+    "sand_disks_do_not_move",
+    "sand_disks_unaffected_by_modifiers_to_number_of_disks",
+    "sand_disks_use_both_hands_while_dual_wielding"
+   ]
+  },
+  "BloodHuntPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "blood_hunt_X_blood_loss_consumed_for_skill_area_of_effect_+%_final",
+    "blood_hunt_explosion_%_blood_loss_to_deal_as_life_loss",
+    "blood_hunt_skill_area_of_effect_+%_final_per_X_blood_loss_consumed_up_to_500%",
+    "display_statset_hide_usage_stats",
+    "quality_display_active_skill_base_area_of_effect_radius_is_gem"
+   ]
+  },
+  "BoneshatterPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "boneshatter_damage_+%_final_if_created_from_unique",
+    "display_statset_hide_usage_stats"
+   ]
+  },
+  "ChannelledBloodiedBladePlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "attacks_inflict_bleeding_on_hit",
+    "display_statset_hide_usage_stats"
+   ]
+  },
+  "ChannelledSandScourPlayer": {
+   "why": [
+    "stat set 2: skill is not settled: it hits again after an interval while it lasts; the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "base_skill_effect_duration",
+    "display_statset_hide_usage_stats",
+    "is_sand_disk_stat_set",
+    "sand_disk_base_number_of_disks_to_create",
+    "sand_disk_final_area_of_effect_+%_final",
+    "sand_disk_hit_frequency_ms"
+   ]
+  },
+  "ChargedSlashPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits",
+    "stat set 3: the client tables do not say when stat set 3 hits"
+   ],
+   "stats": [
+    "attack_is_not_melee_override",
+    "base_is_projectile",
+    "base_number_of_projectiles",
+    "check_for_targets_between_initiator_and_projectile_source",
+    "display_hits_X_additional_times_while_dual_wielding",
+    "lightning_assault_consume_charged_from_buried_blade_if_have_been_charged_for_duration_ms",
+    "never_shock",
+    "number_of_chains",
+    "projectile_uses_contact_direction",
+    "projectile_uses_contact_position"
+   ]
+  },
+  "ClusterGrenadePlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "area_of_effect_radius_modifiers_apply_to_projectile_speed",
+    "base_number_of_projectiles",
+    "display_statset_hide_usage_stats",
+    "is_cluster_grenade_bomblet",
+    "number_of_projectiles_cannot_be_modified",
+    "projectile_angle_variance",
+    "projectile_ballistic_angle_from_target_distance",
+    "projectile_distance_variance",
+    "projectiles_not_offset",
+    "projectiles_nova"
+   ]
+  },
+  "CoilingBoltsPlayer": {
+   "why": [
+    "stat set 2: stat set part ignores damage stats"
+   ],
+   "stats": [
+    "spell_maximum_base_chaos_damage",
+    "spell_minimum_base_chaos_damage"
+   ]
+  },
+  "CometPlayer": {
+   "why": [
+    "stat set 2: stat set part: invalid damage stats"
+   ],
+   "stats": [
+    "spell_maximum_base_fire_damage",
+    "spell_minimum_base_fire_damage"
+   ]
+  },
+  "CrushingFearPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_secondary_area_of_effect_radius",
+    "crushing_fear_area_of_effect_+%_final_per_power_of_culled_enemy",
+    "crushing_fear_damage_+%_final_per_power_of_culled_enemy"
+   ]
+  },
+  "DisengagePlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "display_statset_hide_usage_stats",
+    "quality_hide_display_character_panel"
+   ]
+  },
+  "EarthrendPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius"
+   ]
+  },
+  "ElementalSiphonPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits",
+    "stat set 3: the client tables do not say when stat set 3 hits",
+    "stat set 4: the client tables do not say when stat set 4 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius"
+   ]
+  },
+  "EmberFusilladePlayer": {
+   "why": [
+    "stat set 2: stat set part: no damage evidence",
+    "stat set 3: stat set part ignores damage stats"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "is_area_damage",
+    "is_source_of_chaining_lightning_damage",
+    "number_of_chains",
+    "spell_maximum_base_lightning_damage",
+    "spell_minimum_base_lightning_damage"
+   ]
+  },
+  "EngagePlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius"
+   ]
+  },
+  "EntanglePlayer": {
+   "why": [
+    "stat set 2: stat set part: invalid damage stats"
+   ],
+   "stats": [
+    "base_skill_show_average_damage_instead_of_dps",
+    "display_statset_hide_usage_stats",
+    "entangle_base_movement_speed_+%_final_per_applied_stack",
+    "entangle_vine_duration_ms",
+    "entangle_vines_additional_number_of_vines_allowed_when_wet",
+    "entangle_vines_maximum_number_of_vines_allowed"
+   ]
+  },
+  "EssenceDrainPlayer": {
+   "why": [
+    "stat set 2: stat set part: no damage evidence"
+   ],
+   "stats": [
+    "base_chaos_damage_to_deal_per_minute",
+    "base_decay_to_inflict_per_minute",
+    "base_skill_effect_duration",
+    "display_statset_hide_usage_stats",
+    "inflict_decay_as_dot_child_buff",
+    "spell_damage_modifiers_apply_to_skill_dot"
+   ]
+  },
+  "ExplosiveShotPlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits",
+    "stat set 3: skill is not settled: the client tables do not say when stat set 3 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "display_skill_deals_secondary_damage",
+    "display_statset_hide_usage_stats",
+    "explosive_shot_do_secondary_explode_on_hitting_ignited_enemy",
+    "explosive_shot_secondary_explosion_ignite_damage_per_second_%_as_unscaled_fire_damage",
+    "is_area_damage",
+    "skill_specific_stat_description_mode"
+   ]
+  },
+  "FallingThunderPlayer": {
+   "why": [
+    "stat set 2: stat set part: no stat level"
+   ],
+   "stats": [
+    "active_skill_projectile_speed_+%_variation_final",
+    "always_pierce",
+    "base_is_projectile",
+    "check_for_targets_between_initiator_and_projectile_source",
+    "display_statset_hide_usage_stats",
+    "lightning_strike_base_number_of_projectiles_per_power_charge",
+    "lightning_strike_damage_+%_final_per_power_charge",
+    "lightning_strike_damage_+%_final_when_charged",
+    "projectile_uses_contact_direction",
+    "projectile_uses_contact_position",
+    "projectiles_should_collide_with_flying_monsters",
+    "zero_projectiles_if_no_power_charges"
+   ]
+  },
+  "FangsOfFrostPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "base_skill_effect_duration",
+    "base_skill_show_average_damage_instead_of_dps",
+    "display_statset_hide_usage_stats",
+    "quality_hide_display_character_panel"
+   ]
+  },
+  "FireballPlayer": {
+   "why": [
+    "stat set 2: stat set part: no damage evidence",
+    "stat set 3: stat set part: invalid damage stats"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_ignite_chance_+%_final",
+    "base_number_of_projectiles",
+    "is_area_damage",
+    "number_of_projectiles_cannot_be_modified"
+   ]
+  },
+  "FireboltPlayer": {
+   "why": [
+    "stat set 2: stat set part: no damage evidence"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "display_statset_hide_usage_stats",
+    "is_area_damage"
+   ]
+  },
+  "FirestormPlayer": {
+   "why": [
+    "stat set 2: stat set part ignores damage stats",
+    "stat set 3: stat set part ignores damage stats"
+   ],
+   "stats": [
+    "display_statset_hide_usage_stats",
+    "spell_maximum_base_cold_damage",
+    "spell_maximum_base_lightning_damage",
+    "spell_minimum_base_cold_damage",
+    "spell_minimum_base_lightning_damage"
+   ]
+  },
+  "FlameWallPlayer": {
+   "why": [
+    "stat set 2: stat set part: no damage evidence",
+    "stat set 3: stat set part: no damage evidence"
+   ],
+   "stats": [
+    "display_statset_hide_usage_stats",
+    "flame_wall_maximum_added_fire_damage",
+    "flame_wall_maximum_added_lightning_damage_to_add_to_projectile",
+    "flame_wall_minimum_added_fire_damage",
+    "flame_wall_minimum_added_lightning_damage_to_add_to_projectile"
+   ]
+  },
+  "ForgeHammerPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits",
+    "stat set 3: the client tables do not say when stat set 3 hits"
+   ],
+   "stats": [
+    "active_skill_aftershock_damage_+%_final",
+    "display_statset_hide_usage_stats",
+    "supplementary_stat_container_attack_speed_+%_final"
+   ]
+  },
+  "FragmentationRoundsPlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_physical_damage_%_to_convert_to_cold",
+    "display_statset_hide_usage_stats",
+    "is_area_damage",
+    "projectiles_are_not_fired",
+    "skill_specific_stat_description_mode"
+   ]
+  },
+  "FrostDartsPlayer": {
+   "why": [
+    "stat set 2: stat set part: invalid damage stats",
+    "stat set 3: stat set part: invalid damage stats"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "frost_darts_explode_creates_X_mortars",
+    "is_area_damage",
+    "number_of_projectiles_cannot_be_modified",
+    "random_projectile_direction",
+    "skill_mortar_maximum_projectile_distance",
+    "skill_mortar_minimum_projectile_distance"
+   ]
+  },
+  "FrostboltPlayer": {
+   "why": [
+    "stat set 2: stat set part: invalid damage stats"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "is_area_damage"
+   ]
+  },
+  "FuriousSlamPlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "base_skill_effect_duration",
+    "can_create_jagged_ground"
+   ]
+  },
+  "GalvanicRoundsPlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "display_statset_hide_usage_stats",
+    "is_source_of_chaining_lightning_damage",
+    "number_of_chains"
+   ]
+  },
+  "GasArrowPlayer": {
+   "why": [
+    "stat set 3: the client tables do not say when stat set 3 hits"
+   ],
+   "stats": [
+    "active_skill_base_physical_damage_%_to_convert_to_fire"
+   ]
+  },
+  "GlacialBoltPlayer": {
+   "why": [
+    "stat set 2: skill is not settled: its crystals explode only when they are damaged or pushed; the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "base_skill_effect_duration",
+    "display_statset_hide_usage_stats",
+    "freezing_bolt_wall_maximum_length",
+    "frost_wall_maximum_life",
+    "ice_crystal_shatter_detonation_area_of_effect_+%_final",
+    "ice_crystal_shatter_detonation_damage_+%_final",
+    "ice_crystals_damage_+%_final_for_first_500_ms_when_not_killed_by_self",
+    "is_area_damage",
+    "is_ice_crystal_explosion",
+    "wall_maximum_length"
+   ]
+  },
+  "GlacialCascadePlayer": {
+   "why": [
+    "stat set 2: skill damage conversion refused: active_skill_consume_enemy_freeze_to_gain_damage_+%_final (no unconditional engine stat mapping)"
+   ],
+   "stats": [
+    "active_skill_consume_enemy_freeze_to_gain_damage_+%_final",
+    "cannot_knockback",
+    "destroy_frost_wall_segment_on_hit",
+    "display_statset_hide_usage_stats",
+    "glacial_cascade_attack_final_spike_rect_length"
+   ]
+  },
+  "GlacialLancePlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "display_statset_hide_usage_stats",
+    "is_area_damage"
+   ]
+  },
+  "GravenStakesPlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "display_statset_hide_usage_stats",
+    "graven_stakes_explosion_hit_damage_+%_final_per_impale_on_attached_target",
+    "is_area_damage"
+   ]
+  },
+  "HaemorrhagePlayer": {
+   "why": [
+    "stat set 3: the client tables do not say when stat set 3 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "display_statset_hide_usage_stats"
+   ]
+  },
+  "HighVelocityRoundsPlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_damage_+%_final_vs_unique_enemies",
+    "base_skill_effect_duration",
+    "display_statset_hide_usage_stats",
+    "exploit_debuff_attack_damage_to_convert_to_magnitude_%"
+   ]
+  },
+  "IceNovaPlayer": {
+   "why": [
+    "stat set 2: stat set part: no stat level",
+    "stat set 3: stat set part: invalid damage stats"
+   ],
+   "stats": [
+    "base_skill_show_average_damage_instead_of_dps",
+    "display_statset_hide_usage_stats"
+   ]
+  },
+  "IceShardsPlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_chill_as_though_damage_+%_final",
+    "base_skill_effect_duration",
+    "display_statset_hide_usage_stats",
+    "hazard_damage_+%_final_for_first_500_ms_when_not_killed_by_self",
+    "is_area_damage",
+    "is_hazard",
+    "permafrost_shard_arming_time_ms",
+    "permafrost_shard_bonus_damage_delay_ms",
+    "permafrost_shard_damage_+%_final_after_1_second",
+    "permafrost_shard_detection_base_area_of_effect_radius",
+    "permafrost_shard_limit"
+   ]
+  },
+  "IceShotPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_projectile_speed_+%_variation_final",
+    "base_number_of_projectiles",
+    "display_statset_hide_usage_stats",
+    "number_of_projectiles_cannot_be_modified",
+    "projectile_spread_radius",
+    "total_projectile_spread_angle_override"
+   ]
+  },
+  "IcestormPlayer": {
+   "why": [
+    "stat set 2: stat set part: invalid damage stats"
+   ],
+   "stats": [
+    "display_statset_hide_usage_stats"
+   ]
+  },
+  "IncendiaryShotPlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "display_statset_hide_usage_stats",
+    "is_area_damage"
+   ]
+  },
+  "LightningArrowPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "is_source_of_chaining_lightning_damage",
+    "number_of_chains"
+   ]
+  },
+  "LightningSpearPlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "base_number_of_projectiles",
+    "projectiles_cannot_split"
+   ]
+  },
+  "Melee1HSwordPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits",
+    "stat set 3: the client tables do not say when stat set 3 hits",
+    "stat set 4: it hits again after an interval while it lasts",
+    "stat set 4: the client tables do not say when stat set 4 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_secondary_area_of_effect_radius",
+    "attacks_inflict_bleeding_on_hit",
+    "base_skill_effect_duration",
+    "base_skill_show_average_damage_instead_of_dps",
+    "blood_dash_slash_cone_angle",
+    "blood_slash_number_of_waves",
+    "display_skill_hits_with_both_weapons_when_dual_wielding",
+    "display_statset_hide_usage_stats",
+    "is_sand_disk_stat_set",
+    "sand_disk_base_number_of_disks_to_create",
+    "sand_disk_final_area_of_effect_+%_final",
+    "sand_disk_hit_frequency_ms",
+    "suppress_weapon_surges"
+   ]
+  },
+  "Melee2HSwordPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits",
+    "stat set 3: the client tables do not say when stat set 3 hits",
+    "stat set 4: it hits again after an interval while it lasts",
+    "stat set 4: the client tables do not say when stat set 4 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_secondary_area_of_effect_radius",
+    "attacks_inflict_bleeding_on_hit",
+    "base_skill_effect_duration",
+    "base_skill_show_average_damage_instead_of_dps",
+    "blood_dash_slash_cone_angle",
+    "blood_slash_number_of_waves",
+    "display_skill_hits_with_both_weapons_when_dual_wielding",
+    "display_statset_hide_usage_stats",
+    "is_sand_disk_stat_set",
+    "sand_disk_base_number_of_disks_to_create",
+    "sand_disk_final_area_of_effect_+%_final",
+    "sand_disk_hit_frequency_ms",
+    "suppress_weapon_surges"
+   ]
+  },
+  "MeleeSwordSwordPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits",
+    "stat set 3: the client tables do not say when stat set 3 hits",
+    "stat set 4: it hits again after an interval while it lasts",
+    "stat set 4: the client tables do not say when stat set 4 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_secondary_area_of_effect_radius",
+    "attacks_inflict_bleeding_on_hit",
+    "base_skill_effect_duration",
+    "base_skill_show_average_damage_instead_of_dps",
+    "blood_dash_slash_cone_angle",
+    "blood_slash_number_of_waves",
+    "display_skill_hits_with_both_weapons_when_dual_wielding",
+    "display_statset_hide_usage_stats",
+    "is_sand_disk_stat_set",
+    "sand_disk_base_number_of_disks_to_create",
+    "sand_disk_final_area_of_effect_+%_final",
+    "sand_disk_hit_frequency_ms",
+    "suppress_weapon_surges"
+   ]
+  },
+  "MoltenBlastPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_projectile_speed_+%_variation_final",
+    "number_of_projectiles_cannot_be_modified",
+    "projectiles_fire_at_ground"
+   ]
+  },
+  "MoltenCrashPlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_aftershock_damage_+%_final",
+    "active_skill_base_physical_damage_%_to_convert_to_fire"
+   ]
+  },
+  "OilGrenadePlayer": {
+   "why": [
+    "stat set 2: skill damage conversion refused: skill_main_hand_total_attack_fire_damage_permyriad_to_add_as_unscalable_damage_to_oil_ground_ignite (no unconditional engine stat mapping)"
+   ],
+   "stats": [
+    "active_skill_base_physical_damage_%_to_convert_to_fire",
+    "display_statset_no_hit_damage",
+    "skill_main_hand_total_attack_fire_damage_permyriad_to_add_as_unscalable_damage_to_oil_ground_ignite"
+   ]
+  },
+  "PerfectStrikePlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "display_statset_hide_usage_stats",
+    "melee_range_+",
+    "perfectly_timed"
+   ]
+  },
+  "PerforatePlayer": {
+   "why": [
+    "stat set 4: it hits again after an interval while it lasts",
+    "stat set 4: the client tables do not say when stat set 4 hits",
+    "stat set 5: the client tables do not say when stat set 5 hits",
+    "stat set 6: it hits again after an interval while it lasts",
+    "stat set 6: the client tables do not say when stat set 6 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_secondary_area_of_effect_radius",
+    "active_skill_bleeding_effect_+%_final",
+    "attacks_inflict_bleeding_on_hit",
+    "base_chance_to_inflict_bleeding_%",
+    "base_skill_effect_duration",
+    "blood_coated_perforate_creates_blood_slashes_on_first_hit",
+    "blood_slash_nova",
+    "blood_slash_number_of_waves",
+    "display_statset_hide_usage_stats",
+    "is_sand_disk_stat_set",
+    "perforate_area_of_effect_+%_final_with_two_handed_weapon",
+    "perforate_drill_hit_frequency_ms",
+    "sand_coated_perforate_creates_sand_disks_at_X_degrees_offset_on_first_hit",
+    "sand_disk_base_number_of_disks_to_create",
+    "sand_disk_final_area_of_effect_+%_final",
+    "sand_disk_hit_frequency_ms"
+   ]
+  },
+  "PermafrostBoltsPlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "display_statset_hide_usage_stats",
+    "is_area_damage"
+   ]
+  },
+  "PhantasmalArrowPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_ignite_chance_+%_final",
+    "active_skill_ignite_proliferation_radius",
+    "display_statset_hide_usage_stats",
+    "is_area_damage"
+   ]
+  },
+  "PrimalStrikesPlayer": {
+   "why": [
+    "stat set 4: the client tables do not say when stat set 4 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_secondary_area_of_effect_radius"
+   ]
+  },
+  "RapidAssaultPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits",
+    "stat set 3: the client tables do not say when stat set 3 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "base_chance_to_inflict_bleeding_%",
+    "base_skill_effect_duration",
+    "display_statset_hide_usage_stats",
+    "global_knockback",
+    "rapid_assault_attached_spear_limit"
+   ]
+  },
+  "RollingSlamPlayer": {
+   "why": [
+    "stat set 3: skill damage conversion refused: active_skill_damage_+%_final_against_heavy_stunned_enemies (no unconditional engine stat mapping)"
+   ],
+   "stats": [
+    "active_skill_base_secondary_area_of_effect_radius",
+    "active_skill_damage_+%_final_against_heavy_stunned_enemies"
+   ]
+  },
+  "ScatteringCalamityPlayer": {
+   "why": [
+    "stat set 2: stat set part: no damage evidence"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "is_area_damage"
+   ]
+  },
+  "ShadowAssaultPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "is_final_strike"
+   ]
+  },
+  "ShockburstShardsPlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "display_statset_hide_usage_stats",
+    "is_area_damage",
+    "shockburst_shards_pulse_area_of_effect_+%_final_per_source_hit_count"
+   ]
+  },
+  "ShockchainArrowPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "display_statset_hide_usage_stats"
+   ]
+  },
+  "SiphoningStrikePlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_physical_damage_%_to_convert_to_lightning",
+    "display_statset_hide_usage_stats"
+   ]
+  },
+  "SnipePlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits",
+    "stat set 3: the client tables do not say when stat set 3 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_physical_damage_%_to_convert_to_cold",
+    "display_statset_hide_usage_stats",
+    "is_area_damage",
+    "perfectly_timed"
+   ]
+  },
+  "SolarOrbPlayer": {
+   "why": [
+    "stat set 2: stat set part: invalid damage stats"
+   ],
+   "stats": [
+    "active_skill_energy_generated_+%_final",
+    "display_statset_hide_usage_stats",
+    "quality_hide_display_character_panel"
+   ]
+  },
+  "SoulrendPlayer": {
+   "why": [
+    "stat set 2: stat set part: no damage evidence"
+   ],
+   "stats": [
+    "base_chaos_damage_to_deal_per_minute",
+    "base_chaos_damage_to_deal_per_minute_if_target_has_decay",
+    "base_decay_to_consume_per_minute",
+    "base_skill_effect_duration",
+    "display_statset_hide_usage_stats",
+    "pvp_skill_dot_attack_time_override_ms",
+    "spell_damage_modifiers_apply_to_skill_dot"
+   ]
+  },
+  "SparkPlayer": {
+   "why": [
+    "stat set 2: stat set part: invalid damage stats"
+   ],
+   "stats": [
+    "base_spell_cast_time_ms",
+    "projectiles_nova",
+    "spell_maximum_base_cold_damage",
+    "spell_minimum_base_cold_damage"
+   ]
+  },
+  "StormBladePlayer": {
+   "why": [
+    "stat set 2: stat set part: no stat level"
+   ],
+   "stats": [
+    "glacial_cascade_attack_final_spike_rect_length"
+   ]
+  },
+  "StormLancePlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits",
+    "stat set 3: skill is not settled: the client tables do not say when stat set 3 hits",
+    "stat set 4: skill is not settled: the client tables do not say when stat set 4 hits"
+   ],
+   "stats": [
+    "active_skill_base_tertiary_area_of_effect_radius",
+    "arc_chain_distance",
+    "base_secondary_skill_effect_duration",
+    "display_statset_hide_usage_stats",
+    "number_of_chains"
+   ]
+  },
+  "StormblastBoltsPlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_damage_+%_final_if_detonated_by_detonator",
+    "display_statset_hide_usage_stats"
+   ]
+  },
+  "StormcallerArrowPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_secondary_area_of_effect_radius",
+    "active_skill_shock_as_though_damage_+%_final",
+    "active_skill_shock_chance_+%_final",
+    "display_statset_hide_usage_stats",
+    "is_area_damage"
+   ]
+  },
+  "SunderPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_secondary_area_of_effect_radius",
+    "display_statset_hide_usage_stats"
+   ]
+  },
+  "SuperchargedSlamPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "aftershock_delay_ms",
+    "aftershock_radius_+_per_previous_aftershock",
+    "display_statset_hide_usage_stats"
+   ]
+  },
+  "TasaliosChargePlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits",
+    "stat set 3: skill is not settled: the client tables do not say when stat set 3 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "riptide_failed_pull_cooldown_ms",
+    "riptide_pull_interval_ms",
+    "riptide_pull_strength_%",
+    "riptide_pushiness",
+    "skill_base_drench_on_hit_duration_ms",
+    "skill_riptide_explosion_damage_+%_final_per_target_monster_power"
+   ]
+  },
+  "TearThroughRealityPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "base_skill_effect_duration",
+    "display_fake_attack_hit_ignite"
+   ]
+  },
+  "ToxicGrenadePlayer": {
+   "why": [
+    "stat set 3: skill is not settled: the client tables do not say when stat set 3 hits"
+   ],
+   "stats": [
+    "active_skill_base_physical_damage_%_to_convert_to_fire"
+   ]
+  },
+  "ToxicGrowthPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "base_chance_to_poison_on_hit_%",
+    "display_statset_hide_usage_stats",
+    "skill_specific_stat_description_mode"
+   ]
+  },
+  "VaultingImpactPlayer": {
+   "why": [
+    "stat set 2: stat set part: no stat level"
+   ],
+   "stats": [
+    "broken_stance_hit_limit",
+    "display_statset_hide_usage_stats",
+    "exploit_debuff_attack_damage_to_convert_to_magnitude_%"
+   ]
+  },
+  "VipersBitePlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_poison_effect_+%_final",
+    "display_statset_hide_usage_stats",
+    "global_poison_on_hit",
+    "poisons_you_inflict_can_stack_infintely",
+    "viper_bite_serpent_area_on_kill_+%_final_magnitude"
+   ]
+  },
+  "VolcanoPlayer": {
+   "why": [
+    "stat set 2: stat set part: invalid damage stats",
+    "stat set 3: stat set part: invalid damage stats"
+   ],
+   "stats": [
+    "base_is_projectile",
+    "base_number_of_projectiles",
+    "display_statset_hide_usage_stats"
+   ]
+  },
+  "WhirlingSlashPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_slow_debuff_movement_speed_+%_final",
+    "base_knockback_distance",
+    "base_skill_show_average_damage_instead_of_dps",
+    "display_statset_hide_usage_stats",
+    "quality_display_sandstorm_swipe_is_gem",
+    "sandstorm_swipe_max_stages",
+    "sandstorm_swipe_nova_radius_+_per_stage",
+    "sandstorm_swipe_storm_damage_+%_final_per_stage",
+    "sandstorm_swipe_storm_radius_+_per_stage",
+    "whirling_slash_knockback_distance_+%_final_per_stage",
+    "windstorm_base_maximum_number_of_storms",
+    "windstorm_gain_all_damage_%_as_corresponding_element_if_empowered"
+   ]
+  },
+  "WhirlwindLancePlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_slow_debuff_movement_speed_+%_final",
+    "base_knockback_distance",
+    "base_skill_effect_duration",
+    "base_skill_show_average_damage_instead_of_dps",
+    "display_statset_hide_usage_stats",
+    "is_area_damage",
+    "sandstorm_swipe_max_stages",
+    "sandstorm_swipe_nova_radius_+",
+    "sandstorm_swipe_storm_damage_+%_final_per_stage",
+    "sandstorm_swipe_storm_radius_+_per_stage",
+    "visual_hit_effect_physical_is_wind",
+    "whirling_slash_knockback_distance_+%_final_per_stage",
+    "windstorm_base_maximum_number_of_storms",
+    "windstorm_gain_all_damage_%_as_corresponding_element_if_empowered"
+   ]
+  },
+  "WindSerpentsFuryPlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "damage_hit_effect_index"
+   ]
+  },
+  "WingBlastPlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "display_statset_hide_usage_stats",
+    "wing_blast_shockwave_damage_+%_final_if_created_from_unique"
+   ]
+  },
+  "WyvernRendPlayer": {
+   "why": [
+    "stat set 2: skill is not settled: the client tables do not say when stat set 2 hits"
+   ],
+   "stats": [
+    "skill_specific_stat_description_mode",
+    "supplementary_stat_container_attack_speed_+%_final"
+   ]
+  }
+ },
+ "out": [
+  "AxeChopPlayer",
+  "AxeExecutePlayer",
+  "AxeHeavyCleavePlayer",
+  "AxeLeapingChopPlayer",
+  "AxeRaisedChopPlayer",
+  "AxeSlashPlayer",
+  "AxeWhirlingSlashPlayer",
+  "BallisticFleshChunkPlayer",
+  "BearLandslidePlayer",
+  "BladeDancePlayer",
+  "BladeNovaPlayer",
+  "ChaosInfuserPlayer",
+  "ClawRakePlayer",
+  "ComboKnifeThrowPlayer",
+  "CorruptedBoilPlayer",
+  "DeathBlastPlayer",
+  "DodgeRollPlayer",
+  "DominatingAuraPlayer",
+  "EvasiveStrikePlayer",
+  "ExecutePlayer",
+  "FlameSlicePlayer",
+  "HyperSlashPlayer",
+  "KnifeFlipPlayer",
+  "KnifeInTheDarkPlayer",
+  "LeapingAxeCatchPlayer",
+  "LightningTendrilsPlayer",
+  "MaelstromOfBladesTriggeredPlayer",
+  "MetaArcaneArcheryPlayer",
+  "MetaDarkInvocationPlayer",
+  "MetaRangedAttackOnFreezePlayer",
+  "MetaRangedAttackOnIgnitePlayer",
+  "MetaRangedAttackOnShockPlayer",
+  "MistRavenCompanionSwoopPlayer",
+  "PlaytestAttack",
+  "PlaytestSlam",
+  "PlaytestSpell",
+  "PoisonCoatingPlayer",
+  "PrimalAvatarQuadrillaSlamPlayer",
+  "RedQueenVisagePlayer",
+  "RingOfBladesPlayer",
+  "ShadowAmbushPlayer",
+  "ShadowThiefSlashPlayer",
+  "SoulLinkPlayer",
+  "SpearWindVortexPlayer",
+  "SpinningFlailPlayer",
+  "SpinningThrowPlayer",
+  "SpiralThrowPlayer",
+  "StealthReservationPlayer",
+  "StormBladePlayer",
+  "SummonAncestralWarriorPlayer",
+  "SummonBloodboundClericPlayer",
+  "SummonBloodboundCourtesanPlayer",
+  "SummonBloodboundFodderPlayer",
+  "SummonBloodboundTankPlayer",
+  "SummonMetaTotemBallistaPlayer",
+  "SupportTriggeredSavageSnare",
+  "SwordLeapSlashPlayer",
+  "SwordLungePlayer",
+  "TreeWhipPlayer",
+  "TriggeredCausticCloudPlayer",
+  "TriggeredSupportFromTheGraveIceFragmentPlayer",
+  "TriggeredSupportTotemicAegisPlayer",
+  "TriggeredTitanicArrowsPlayer",
+  "TriggeredViridisFangPlayer",
+  "TripleSlashPlayer",
+  "ViridisWrathEntanglePlayer",
+  "ViridisWrathPlayer",
+  "WindBladeAttackPlayer",
+  "WitchHunterMarkPlayer",
+  "WolfHowlPlayer"
+ ],
+ "dots": [
+  "AcidicConcoctionPlayer",
+  "ArcticCyclonePlayer",
+  "AscendancyMetaRemnantsOfKalguurPlayer",
+  "AxeChopPlayer",
+  "BitterDeadPlayer",
+  "BladePlungePlayer",
+  "BlazingVortexPlayer",
+  "BleedingConcoctionPlayer",
+  "BloodHuntPlayer",
+  "BoneBlastPlayer",
+  "CandlemakersIncineratePlayer",
+  "ChannelledBloodiedBladePlayer",
+  "CobraLashPlayer",
+  "ContagionPlayer",
+  "CyclonePlayer",
+  "DeathBlastPlayer",
+  "ElementalSunderingPlayer",
+  "EssenceDrainPlayer",
+  "ExplodingPoisonToadPlayer",
+  "ExplosiveConcoctionPlayer",
+  "ExplosiveSpearPlayer",
+  "FireballPlayer",
+  "FlameWallPlayer",
+  "FungalTerrainPlayer",
+  "GladiatorsProwessPlayer",
+  "GuillotineDropPlayer",
+  "HaemorrhagePlayer",
+  "HammerOfNgamahu",
+  "HeraldOfAshPlayer",
+  "HeraldOfBloodPlayer",
+  "HeraldOfChayulaPlayer",
+  "HisFoulEmergencePlayer",
+  "HisWinnowingFlamePlayer",
+  "IncineratePlayer",
+  "LifeRemnantsPlayer",
+  "Melee1HSwordPlayer",
+  "Melee2HSwordPlayer",
+  "MeleeSwordShieldPlayer",
+  "MeleeSwordSwordPlayer",
+  "MetaDarkInvocationPlayer",
+  "MetaFeralInvocationPlayer",
+  "MetaRemnantsOfKalguurPlayer",
+  "MoltenBlastPlayer",
+  "PerforatePlayer",
+  "PestilentVolleyPlayer",
+  "PhantasmalArrowPlayer",
+  "ProfaneRitualPlayer",
+  "RakePlayer",
+  "RapidAssaultPlayer",
+  "ReleaseDartsPlayer",
+  "RendingDashPlayer",
+  "RollingMagmaPlayer",
+  "ShatteringSpitePlayer",
+  "SnapPlayer",
+  "SoulExtractionPlayer",
+  "SoulrendPlayer",
+  "TornadoPlayer",
+  "TornadoShotPlayer",
+  "ToxicGrowthPlayer",
+  "TriggeredBloodMoonCrystalPlayer",
+  "TriggeredSandDiskBloodGroundPlayer",
+  "TriggeredToxicPustuleOnPoisonPlayer",
+  "UniqueAtziriHeraldPlayer",
+  "UniqueHeraldOfAshPlayer",
+  "UniqueRendingDashPlayer",
+  "VineArrowPlayer",
+  "ViperStrikePlayer",
+  "VipersBitePlayer",
+  "WeaponGrantedChaosboltPlayer",
+  "WitherPlayer",
+  "WorldcutterPlayer",
+  "WyvernFlameBreathPlayer"
+ ],
+ "radii": {
+  "AbyssalLivingBomb": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "AbyssalPactPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "AcidicConcoctionPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "ApocalypseColdPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "ArchonOfChayulaTornadoPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "ArcticCyclonePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "AscendancyConductiveRunesPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "BallLightningPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build",
+   "active_skill_base_tertiary_area_of_effect_radius": "no scored build"
+  },
+  "BearLandslidePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no move"
+  },
+  "BladePlungePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "BladeVortexPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build",
+   "active_skill_base_tertiary_area_of_effect_radius": "no scored build"
+  },
+  "BlazingVortexPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "BlessingOfLunarisBeamSpellPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "BoneCagePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "BonespearFieldPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "BrinerotConduitPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "ByrnabasTornadoColdPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "ByrnabasTornadoLightningPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "ClusterGrenadePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "ConductiveRunesPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "CrossbowRequiemPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "CrushingFearPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no move"
+  },
+  "CulturalBannerKalguurRunePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "CulturalBannerKaruiStonePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "CulturalBannerMarakethWhirlwindPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "CyclonePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "DarkEffigyProjectilePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "DarkPactPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "DarkTempestPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build",
+   "active_skill_base_tertiary_area_of_effect_radius": "no scored build"
+  },
+  "DetonatingArrowPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "EarthquakePlayer": {
+   "active_skill_base_tertiary_area_of_effect_radius": "declared"
+  },
+  "EnervatingNovaPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "EntanglePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "ExplosiveSpearPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared",
+   "active_skill_base_tertiary_area_of_effect_radius": "declared"
+  },
+  "FangsOfAgnarDividePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "FirestormPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "FlameEffigyProjectilePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "FreezingSalvoPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "FrostWallPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "FungalTerrainPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build",
+   "active_skill_base_tertiary_area_of_effect_radius": "no scored build"
+  },
+  "GaleStrikePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "GalvanicFieldBuffPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "GrimPillarsPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "HailstormRoundsPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "HexblastPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "HollowFocusPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "IcestormPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "IncineratePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "KineticOverloadPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "LightningRodPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "LivingBombPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "Melee1HSwordPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no move"
+  },
+  "Melee2HSwordPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no move"
+  },
+  "MeleeSwordShieldPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "MeleeSwordSwordPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no move"
+  },
+  "MutewindTempestPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "OrbOfStormsPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "PerforatePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no move"
+  },
+  "PrimalAvatarQuadrillaSlamPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "PrimalStrikesPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no move"
+  },
+  "RainOfArrowsPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "RainOfSteelPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build",
+   "active_skill_base_tertiary_area_of_effect_radius": "no scored build"
+  },
+  "RollingSlamPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no move"
+  },
+  "ShieldWallPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "ShroudPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "SiegeBallistaProjectilePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared",
+   "active_skill_base_tertiary_area_of_effect_radius": "declared"
+  },
+  "SiegeCascadePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "SkyfallPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "SnapPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "SoulforgedArrowsReservationPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "SpearfieldPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "StampedePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "StormLancePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared",
+   "active_skill_base_tertiary_area_of_effect_radius": "no move"
+  },
+  "StormWavePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared",
+   "active_skill_base_tertiary_area_of_effect_radius": "declared"
+  },
+  "StormblastBoltsPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "StormcallerArrowPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no move"
+  },
+  "StormshroudPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "SunderPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no move"
+  },
+  "ThrashingVinesPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared",
+   "active_skill_base_tertiary_area_of_effect_radius": "declared"
+  },
+  "ThunderstormPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "TornadoShotPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "ToxicGrowthPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "TriggeredAcceleratedGrowthOnDrenchPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "TriggeredCaltropsPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "TriggeredDeadlyResolvePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "TriggeredExplosiveGrowthAttackPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "TriggeredExplosiveGrowthAttackPlayerTwo": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "TriggeredExplosiveGrowthPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "TriggeredExplosiveGrowthPlayerTwo": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "TriggeredExplosiveRetreatPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "TriggeredLunarBombardmentPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "TriggeredMoonbeamFromPowerChargePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "TriggeredSevirasWrathBeamPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "TriggeredShockingRiftAttackPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "TriggeredShockingRiftPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "TriggeredTrailOfCaltropsPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "TriggeredViridisFangPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "TriggeredXibaquasRendingPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "VineArrowPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "ViridisWrathEntanglePlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "VolcanoPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "WindSerpentsFuryPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "WolfCrossSlashPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
+  },
+  "WolfLunarBlessingBeamAttackPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  },
+  "WyvernFlameBreathPlayer": {
+   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+  }
+ },
+ "digest": "4d0c4ceb862500bc1422a7e902f0a3af204408126ed12a3b2ef79b4c831dd01b"
+}
