@@ -88,14 +88,14 @@ The hits of these scenarios are small, so 1% rounds away in the 14 other Attacks
 | | Build 27491293 | Build 27615557 |
 |---|---|---|
 | Units | 28867 | 28979 |
-| Modeled | 12289 (42.57%) | 12327 (42.54%) |
-| Declared | 1369 | 1369 |
-| Partial | 4486 | 4497 |
-| Missing | 9416 | 9475 |
+| Modeled | 12294 (42.59%) | 12332 (42.55%) |
+| Declared | 1372 | 1372 |
+| Partial | 4504 | 4514 |
+| Missing | 9390 | 9450 |
 
 No unit that both builds have, of a modifier or a passive, changes between modeled and not modeled. The rest is new, removed or renumbered content: 112 units more, 38 more of them modeled. The share falls because the new content is modeled less often (34%) than the old.
 
-* Skills, modeled 773 to 772: Cobra Lash lost its line for endless poison stacks. The line it got instead (more chains after the first poisoned target) has no reader.
+* Skills, modeled 778 to 777: Cobra Lash lost its line for endless poison stacks. The line it got instead (more chains after the first poisoned target) has no reader.
 * Supports, 389 to 390: Multi Trap has its own damage factor and an added use, and no longer the factor of Cluster Trap.
 * The conqueror boots' corpse cloud: its modifier now has a second line, so the rule for a modifier that only grants a skill no longer holds. Missing, was without a combat number.
 
