@@ -444,3 +444,32 @@ def test_chaos_inoculation_removes_chaos_from_the_enemy_hit_in_survival(monkeypa
                               tuple((n.lower(), r["capped"]) for n, r in d["resistances"].items() if r["capped"]))
     want = incoming.survival(pools, kept, 10.0, rules=s.rules)
     assert got.survival["ehp"] == cs._sig(want.ehp) and got.survival["ehp"] != plain.survival["ehp"]
+
+
+def test_an_immunity_in_the_standard_mode_leaves_the_size_of_the_hit_and_never_lowers_the_ehp(monkeypatch):
+    """The enemy hit keeps its chaos part, the build takes nothing of it, and the EHP counts it (#388)."""
+    from pob2opt.evaluation import modes
+    s, real = modes.set_mode(scorer()), cs.defences
+    enemy = profile()
+    plain = s.score(build(nodes=(1,)), enemy)
+    monkeypatch.setattr(cs, "defences", lambda *a, **k: {**real(*a, **k), "keystones": {"flags": ["chaos_immune"], "immune": ["chaos"]}})
+    probe = {}
+    got = s._score(build(nodes=(1,)), enemy, probe)
+    whole = sum(v for _, v in enemy.hit.damage)
+    assert got.survival["ehp"] == pytest.approx(got.survival["total_hits"] * whole) and got.survival["ehp"] > plain.survival["ehp"]
+    assert probe["enemy_hit"].damage == enemy.hit.damage and incoming.taken_per_hit(probe["pools"], enemy.hit, rules=s.rules).taken["chaos"] == 0
+    assert got.survival["immune"] == ("chaos",) and "immune" not in plain.survival
+    only = cs.replace(enemy, hit=cs.replace(enemy.hit, damage=(("chaos", 50),)))
+    assert s.score(build(nodes=(1,)), only).survival["ehp"] == float("inf")
+    assert scorer().score(build(nodes=(1,)), only).status == "refused"  # the minimal scorer keeps its rule, and its digest
+
+
+@pytest.mark.parametrize("resist", [0, 60, 75, 90])
+def test_an_immunity_is_worth_at_least_any_resistance(resist):
+    from pob2opt.combat.incoming import Defences, Hit, immune, survival
+    rules = scorer().rules
+    hit = Hit((("physical", 100), ("fire", 100), ("chaos", 40)), 1000, 5, 130, (), 0, 1.0)
+    pools = Defences(1000, 0, 0, 0, (("chaos", resist),))
+    assert survival(immune(pools, ("chaos",)), hit, 10.0, rules=rules).ehp >= survival(pools, hit, 10.0, rules=rules).ehp
+    shifted = immune(incoming.mitigated(pools, taken=(("chaos", 0.5), ("fire", 0.5))), ("chaos",))
+    assert dict(shifted.taken) == {"chaos": 0, "fire": 0.5}

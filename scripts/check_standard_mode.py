@@ -4,7 +4,8 @@ skills census, and with --causes and --stats what each option does there and whe
     python scripts/check_standard_mode.py --install <PoE2 Steam dir> --tools <client tools> [--fresh] [--causes] [--stats] [--json FILE]
 
   reference  the scenarios of docs/evidence/P07 (`check_client_score.py`) with both scorers: two record digests and the scenarios that differ
-  skills     every skill of docs/evidence/OPEN-SKILLS/census.json: scored, scored with a gap (`Score.not_covered`), or refused, by kind. Fails when
+  skills     every skill of docs/evidence/OPEN-SKILLS/census.json: scored, scored with a gap (`Score.not_covered`), deals no damage
+             itself, or refused, by kind. Fails when
              a skill that only the minimal scorer gives a number (`refused_only_when_opened`) has none, or has one without a gap
   --causes   the changed scenarios again with each option left out, which names the model behind each change (about 4 minutes)
   --stats    every distinct stat set of a passive node or item mod on three builds, with each option left out: a stat that still moves the same
@@ -28,7 +29,7 @@ import refused_skills as census
 from pob_oracle import POB_DEFAULT_REWARDS
 from pob2opt.catalog import kept
 from pob2opt.domain.identity import content_hash
-from pob2opt.evaluation import client_score as cs, modes
+from pob2opt.evaluation import client_score as cs, modes, refusals
 
 ROOT = Path(__file__).resolve().parents[1]
 SETS = parity.SETS
@@ -80,8 +81,8 @@ def skills(scorer):
                         gaps[part] = {k: got.not_covered[k] for k in ("missing", "hits_err")}
                 else:
                     kinds.update({r["kind"] for r in got.refusals})
-                    states.add("refused")
-        out[skill] = {"is": next(s for s in ("scored", "gap", "refused") if s in states), **({"gaps": gaps} if gaps else {})}
+                    states.add("no damage" if all(r["kind"] == refusals.NO_DAMAGE for r in got.refusals) else "refused")
+        out[skill] = {"is": next(s for s in ("scored", "gap", "refused", "no damage") if s in states), **({"gaps": gaps} if gaps else {})}
     for skill in data["summary"]["refused_only_when_opened"]:
         if out[skill]["is"] != "gap":
             bad.append(f"{skill}: {out[skill]['is']}")

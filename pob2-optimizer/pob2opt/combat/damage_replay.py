@@ -1236,6 +1236,10 @@ class DamageReplay:
         """The client skill types of an effect id (empty when unknown)."""
         return self._tags.get(skill, frozenset())
 
+    def skill_levels(self, skill):
+        """The levels the client has for an effect id, ascending (empty when unknown)."""
+        return sorted(level for name, level in self._levels if name == skill)
+
     def has_support(self, effect_id, level):
         """Whether the support catalog of the hit holds this support (it refuses the others)."""
         return (effect_id, level) in self._supports or self.conversion is not None and (effect_id, level) in self.conversion.supports

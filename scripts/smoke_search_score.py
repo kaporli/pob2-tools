@@ -194,9 +194,11 @@ def run(scorer, args):
     scored = [e for e in entries if e[2].status == "scored"]
     ranked = [e for e in entries if e[2].status == "scored" and e[2].ranked]
     by_id = {i: b for i, _, _, b in entries}
-    top = [{"id": i, "dps": float(s.dps), "ehp": s.survival["ehp"], "survives": s.survival["survives"],
-            "coverage": float(s.coverage), "tree": by_id[i].tree, "items": list(by_id[i].items)}
-           for i, s in ranking[:5]]
+    best = [{"id": i, "dps": float(s.dps), "ehp": s.survival["ehp"], "survives": s.survival["survives"],
+            "coverage": float(s.coverage), "tree": by_id[i].tree, "items": list(by_id[i].items),
+             **({} if s.not_covered is None else {"not_covered": {k: s.not_covered[k] for k in ("hits_err", "missing")}})}
+            for i, s in ranking]
+    top, open_ = ([b for b in best if ("not_covered" in b) is gap][:5] for gap in (False, True))
     return {
         "scorer_pins": dict(scorer.pins), "class": args.class_name, "level": args.level, "skill": args.skill,
         "skill_level": args.skill_level, "pool": args.pool, "pool_filter": args.pool_filter, "round3": args.round3 or bool(scorer.mode), "attribute_choice": args.attribute_choice, "enemy_states": [list(s) if isinstance(s, tuple) else s for s in enemy_states(args)], "seed": args.seed, "conditions": sorted(args.condition), "coverage_rule": scorer.coverage_rule, "threshold": str(scorer.threshold),
@@ -208,7 +210,7 @@ def run(scorer, args):
         "ranked_fraction_of_scored": len(ranked) / len(scored) if scored else None,
         "refusal_reasons_by_candidates": refusals.most_common(),
         "refusal_reasons_by_rows": rows.most_common(5),
-        "top5": top,
+        "top5": top, **({"top5_not_settled": open_} if open_ else {}),
         "top1_applied": [list(r) for r in ranking[0][1].applied] if ranking else [],
         "python": sys.version.split()[0],
         "ranking_digest": content_hash([[i, str(s.dps), s.digest] for i, s in ranking]),

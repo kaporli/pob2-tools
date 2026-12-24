@@ -108,7 +108,8 @@ score the same 92 and refuse the same 77. Before a fix the mode refused four of 
 asked when their later stat set hits, which the trigger answers. 50 of the 92 differ in dps, by whole damage and by the three steps of Ice Strike as the source.
 
 `TriggeredHaemocrystalsPlayer` falls at some higher attack speeds, because the events that a cooldown lets through are counted in whole uses. The scorer of #438 has
-the same steps (436 dps at 180% speed, 350 at 200%); its check does not try those speeds. Open.
+the same steps (436 dps at 180% speed, 350 at 200%); its check does not try those speeds. The steps are what a cooldown does to events at a fixed pace
+(`docs/specs/heralds-and-events.md`, choice 9).
 
 ## Client build
 

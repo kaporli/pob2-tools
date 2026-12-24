@@ -1975,7 +1975,7 @@ class ClientScorer:
         if derived:
             out = self._finish(replace(out, rule=out.rule + "+low-life", digest=""))
         if self.mode and out.status == "refused":
-            out = self._finish(replace(out, refusals=refusals_module.split(out.reasons, refusals_module.weaponless(self, build)), digest=""))
+            out = self._finish(replace(out, refusals=refusals_module.split(out.reasons, refusals_module.facts(self, build)), digest=""))
         return out
 
     def raw_stats(self, build: Build):
@@ -2370,14 +2370,14 @@ def to_candidate(identity, spend, score: Score, seed=0):
 def rank(entries, seed=0):
     """Deterministic ranking of [(identity, spend, Score)]: ranked builds by dps (descending), then identity; the rest are
     excluded with their reasons. Returns (ranking, excluded, frontier report). A build whose skill is not settled (`Score.not_covered`,
-    standard mode) keeps its place in the ranking but is not `Score.fully_covered`; the frontier, which recommends, leaves it out."""
+    standard mode) comes after every settled one, however high its dps, because that number may err; the frontier, which recommends, leaves it out."""
     from ..chayula import frontier as F
     ids = [e[0] for e in entries]
     if len(set(ids)) != len(ids):
         raise ValueError("duplicate candidate id")
     report = F.compare([to_candidate(i, s, sc, seed) for i, s, sc in entries], (seed,), F.Settings(cap=10 ** 9))
     ranking = sorted(((i, sc) for i, _, sc in entries if sc.status == "scored" and sc.ranked),
-                     key=lambda e: (-e[1].dps, e[0]))
+                     key=lambda e: (e[1].not_covered is not None, -e[1].dps, e[0]))
     excluded = {i: (sc.reasons or ("not scored",)) for i, _, sc in entries if not (sc.status == "scored" and sc.ranked)}
     return ranking, excluded, report
 
