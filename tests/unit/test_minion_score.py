@@ -589,7 +589,7 @@ def test_a_stat_is_partial_while_a_kind_it_reaches_is_not_scored():
     assert len(REACH.kinds) == 49  # 62 summons less 9 that make shades, 2 that make no minion and 2 no player can get
     # a gem minion counts for a speed once every gem of that sort is scored
     status, why = REACH.status("minion_attack_speed_+%")
-    assert status == "partial" and why.startswith("scored for 24 of 32 minion kinds (4 have monsters that are not scored, 4 use gems of which the hit model refuses some); the attacks scored for 1218 of 2195 monsters")
+    assert status == "partial" and why.startswith("scored for 24 of 32 minion kinds (4 have monsters that are not scored, 4 use gems of which the hit model refuses some); the attacks scored for 1231 of 2198 monsters")
     scored, kinds = REACH.of("minion_attack_speed_+%")
     assert set(kinds) - set(scored) == {"ChayulaClonePlayer", "SpiritVesselPlayer", "SquireCompanionPlayer", "SummonMercenaryCompanionPlayer", *CHOSEN}
     status, why = REACH.status("minion_attack_speed_+%_per_rage", "modeled_declared", "declared")
@@ -600,14 +600,14 @@ def test_a_stat_is_modeled_when_every_kind_it_reaches_is_scored():
     """All but the kinds whose monster the player chooses: each of its monsters counts."""
     status, why = REACH.status("minion_damage_+%")
     scored, kinds = REACH.of("minion_damage_+%")
-    assert status == "partial" and len(kinds) == 46 and set(kinds) - set(scored) == CHOSEN and "the damage scored for 803 of 2356 monsters" in why
+    assert status == "partial" and len(kinds) == 46 and set(kinds) - set(scored) == CHOSEN and "the damage scored for 820 of 2353 monsters" in why
     assert not {"SummonSkeletalClericsPlayer", "SoulOfferingPlayer", "PainOfferingPlayer"} & set(kinds)  # their effects deal no damage
     # a kind no hit can damage has no survival to change
     assert len(REACH.of("minion_maximum_life_+%")[1]) == 36 and not {"RavenousSwarmPlayer", "HydraPlayer"} & set(REACH.of("minion_maximum_life_+%")[1])
     status, why = REACH.status("minion_maximum_life_+%")
-    assert status == "partial" and why.startswith("report-only for 3 of 36 minion kinds (SoulCrystalPlayer, SummonBeastPlayer, SummonSpectrePlayer): the damage of some of their monsters is not scored")
+    assert status == "modeled" and why.startswith("the damage scored for 2353 of 2353 monsters the player can choose, for 2 of them with a declared count of uses")
     assert REACH.status("temporary_minion_limit_+") == ("modeled", "")
-    assert REACH.status("spectre_maximum_life_+%")[0] == "partial" and "the damage scored for 1582 of 1619 monsters" in REACH.status("spectre_maximum_life_+%")[1]
+    assert REACH.status("spectre_maximum_life_+%")[0] == "modeled_declared" and "the damage scored for 1617 of 1617 monsters" in REACH.status("spectre_maximum_life_+%")[1]
     assert REACH.status("minion_damage_+%_per_rage", "modeled_declared", "declared")[0] == "partial"
     assert REACH.status("temporary_minion_limit_+", "modeled_declared", "declared")[0] == "modeled_declared"
 

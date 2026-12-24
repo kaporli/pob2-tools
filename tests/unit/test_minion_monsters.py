@@ -255,7 +255,7 @@ def test_an_own_stat_nobody_reads_refuses_the_monster_and_its_kinds():
     assert out.status == "refused" and "some_new_stat" in out.reasons[0]
     reach = Reach(DATA, t.SUMMONS, t.MODEL, s.minion_monsters, t.LEFT_OUT, t.SKILLS, t.SURVEY)
     status, why = reach.status("minion_maximum_life_+%")
-    assert status == "partial" and "2 report-only, 1 with a survival the score does not read" in why
+    assert status == "partial" and "0 report-only, 1 with a survival the score does not read" in why
     assert "a survival the score does not read" in reach.status("spectre_maximum_life_+%")[1]
     lone = dataclasses.replace(M, own={k: v for k, v in M.own.items() if k != WOLF})
     assert "1 with a survival" in Reach(DATA, t.SUMMONS, t.MODEL, lone, t.LEFT_OUT, t.SKILLS, t.SURVEY).status("companion_maximum_life_+%")[1]

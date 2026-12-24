@@ -46,6 +46,10 @@ CHOICE = "Scenario.variety names the monster, which the player chooses"
 GEMS = "Scenario.sockets names the gems of the minion, which the player chooses"
 FLOCK = "Scenario.counts names the ravens in the flock"
 FACTOR = "a spell, and whether the game scales it as a minion's is not proven"
+TIED = "an effect whose action the client does not state"
+ASKED = "nothing in the client says how often its effect goes off: Scenario.counts does"
+DYING = "it deals damage only as it dies, once a life"
+ASSUMED = frozenset({FACTOR, TIED, ASKED, DYING})  # reasons of an effect that has a number, which rests on an assumption or a declared rate
 COOLDOWN = "an effect with a cooldown is used when it adds dps"
 COMMAND = "Scenario.commands names the command the minion follows"
 CORPSES = "Scenario.counts names the corpses the beetles come from"
@@ -187,16 +191,18 @@ class Reach:
         if key not in self._cache:
             data, model, out = self.data, self.model, {}
             missing = dict(x.split(": ", 1) for x in me.left_out(data, model, variety))
-            own = me.uses(data, model, variety).with_player if variety in model["effects"]["no_ai"] else [
+            used = me.uses(data, model, variety)
+            own = used.with_player if variety in model["effects"]["no_ai"] else [
                 e for e in data.variety(variety).effects if e in data.effects and me.COMMANDABLE not in data.effects[e].implicit]
             for e in (e for e in own if me.deals_damage(data, model, e)):  # no command skill reaches a chosen monster
-                spell = me.is_spell(model, e) or "Spell" in data.effects[e].types
-                why = missing.get(e, FACTOR if spell else "")
+                by, spell = me.tie(model, e, variety), me.is_spell(model, e) or "Spell" in data.effects[e].types
+                why = missing.get(e) or (ASKED if e == used.asked else DYING if e == used.last else TIED if by and by.link in me.GUESSED else FACTOR if spell else "")
                 deals = self._damage((e,), variety, skill)
-                for sort, has in {"damage": True, "attack": not spell, "spell": spell, "skill": True, "physical": deals["physical"], "poison": deals["poison"]}.items():
+                for sort, has in {"damage": True, "attack": not spell or by and not by.spell, "spell": spell or by and by.spell, "skill": True, "physical": deals["physical"],
+                                  "poison": deals["poison"]}.items():
                     if has:
                         out.setdefault(sort, {})[e] = why
-                if model["timing"].get(e, {}).get("cooldown_ms"):
+                if (me.times(model, e, variety) or {}).get("cooldown_ms"):
                     out.setdefault("cooldown", {})[e] = why or COOLDOWN
             self._cache[key] = out
         return self._cache[key]
@@ -207,7 +213,7 @@ class Reach:
         for v in self.monsters.choices(skill):
             found = self.sorts(skill, v).get(sort or "damage")
             if found:
-                missing = [x for x in found.values() if x and (sort or x != FACTOR)]
+                missing = [x for x in found.values() if x and (sort or x not in ASSUMED)]
                 ok = not missing or not sort and len(missing) < len(found)
                 n, m = n + ok, m + 1
                 why.update(() if ok else set(missing))
@@ -359,6 +365,9 @@ class Reach:
         if chosen:
             n, m, why = sum(x[0] for x in chosen), sum(x[1] for x in chosen), sum((Counter(x[2]) for x in chosen), Counter())
             out.append(f"{NOUN.get(sort, 'the damage')} scored for {n} of {m} monsters the player can choose" + (f" ({'; '.join(f'{k}: {w}' for w, k in why.most_common(3))})" if why else ""))
+            asked = sum(ASKED in self.sorts(s, v).get("damage", {}).values() for s in found if s.id not in USERS for v in self.monsters.choices(s)) if not sort else 0
+            if asked:
+                out[-1] += f", for {asked} of them with a declared count of uses"
         if gems:
             out.append(f"{sum(x['scored'] for x in gems)} of {sum(x['admitted'] for x in gems)} gems of the minions that use the player's gems are scored, the hit model refuses the others")
         return "; ".join(out)

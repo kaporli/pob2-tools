@@ -170,7 +170,7 @@ def test_every_monster_a_player_can_choose_has_a_number_or_a_named_reason():
 
 def test_a_chosen_monster_is_scored_and_follows_the_minion_stats():
     monsters = [v for v in REACH.possible(DATA.skill(SPECTRE)) if "damage" in REACH._monster(v, DATA.skill(SPECTRE))[1]]
-    assert len(monsters) == 1582
+    assert len(monsters) == 1617
     for v in monsters[::400]:
         plain, more = (score(SPECTRE, *st, variety=v, enemy=bare()).minion_dps for st in ((), (("minion_damage_+%", 100),)))
         assert float(more / plain) == pytest.approx(2, rel=0.05), v
@@ -549,14 +549,14 @@ def test_a_chosen_monster_counts_when_every_damage_it_has_is_scored():
     casts = next(v for v, x in kinds.items() if set(x.get("spell", {}).values()) == {"a spell, and whether the game scales it as a minion's is not proven"})
     none = next(v for v, x in kinds.items() if not x)
 
-    def of(*varieties):
+    def of(*varieties, skills=SKILLS):
         class Some:
             own, extend = MONSTERS.own, MONSTERS.extend
 
             @staticmethod
             def choices(skill):
                 return varieties if skill.id == SPECTRE else MONSTERS.choices(skill)
-        return Reach(DATA, SUMMONS, MODEL, Some(), LEFT_OUT, SKILLS, SURVEY)
+        return Reach(DATA, SUMMONS, MODEL, Some(), LEFT_OUT, skills, SURVEY)
     damage, life = "minion_damage_+%", "spectre_maximum_life_+%"
     assert SPECTRE in of(whole, none).of(damage)[0] and of(whole, none).status(life)[0] == "modeled_declared"
     assert SPECTRE in of(whole).of("minion_attack_speed_+%")[0]
@@ -565,8 +565,11 @@ def test_a_chosen_monster_counts_when_every_damage_it_has_is_scored():
         assert SPECTRE not in kind.of(damage)[0] and "the damage scored for 1 of 2 monsters the player can choose" in kind.reason((), (SPECTRE,), sort="damage"), other
         assert of(whole, other).status(life)[0] == "modeled_declared", other  # a monster with a scored damage lives longer with it
     assert "the spells scored for 0 of 1 monsters" in of(whole, casts).reason((), (SPECTRE,), sort="spell")
-    refused = next(v for v, x in kinds.items() if x and all(w and "proven" not in w for w in x["damage"].values()))
-    assert of(whole, refused).status(life)[0] == "partial"
+    # one without a number (here: a caster whose animation has no length) keeps the kind out of every stat; the client's own data leave none
+    unread = dataclasses.replace(SKILLS, animations=dict.fromkeys(SKILLS.animations))
+    refused = next(v for v in kinds if v.endswith("/EssenceSkeletonCasterFire"))
+    assert of(whole, refused).status(life)[0] == "modeled_declared" and of(whole, refused, skills=unread).status(life)[0] == "partial"
+    assert REACH.monsters_scored(s)[0] == REACH.monsters_scored(s)[1]
 
 
 @pytest.mark.parametrize("stat, kind, values", [
@@ -592,7 +595,7 @@ def test_a_kind_with_a_command_without_a_cooldown_is_faster_with_one():
 
 def test_a_cast_speed_quotes_the_spells():
     status, why = REACH.status("minion_cast_speed_+%")
-    assert status == "partial" and "the spells scored for 0 of" in why and "the damage scored" not in why
+    assert status == "partial" and "the spells scored for 3 of" in why and "the damage scored" not in why
     assert "the cooldowns scored for 0 of" in REACH.status("minion_cooldown_recovery_+%")[1]
 
 

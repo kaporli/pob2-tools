@@ -24,6 +24,7 @@ SWARM, KELARI = "maximum_beetle_swarm_beetles_allowed", "maximum_corpse_beetles_
 FLOCK, PER_RAVEN = "tangmazu_raven_added_to_your_flock_every_x_msec_a_rare_or_unique_enemy_is_in_your_presence", "flock_damage_over_time_+%_final_per_tangmazu_raven_in_owners_flock"
 AURA, SPENT = "ApplyTangmazuSwarmAuraPlayer", "display_commanded_skill_ravens_expended"
 BY_POWER, POWER = "tangmazu_raven_added_to_your_flock_every_x_power_of_enemies_killed", "power_killed_per_minute"
+USES = "effect_uses_per_minute"  # of one minion, for a monster whose only effect nothing in the client sets off
 EYES, STALKER = "triggered_by_lightless_eye", "LightlessStalkerPlayer"
 EYE_ON_HIT, EYE_ON_KILL = "phantasmal_eye_spawn_chance_on_hit_%_against_rare_unique", "phantasmal_eye_spawn_surpassing_chance_on_kill_%_per_monster_power"
 CASTS, WARD = "wardbound_minion_maximum_number_of_casts", "wardbound_minions_summon_minion_for_every_X_runic_ward_spent"
