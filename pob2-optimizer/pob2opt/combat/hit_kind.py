@@ -49,3 +49,20 @@ def mode(types, hit, radius):
     """How a use reaches its targets when the caller declares nothing: "contact" for a projectile skill, "area" for any other, and for the blast of a
     projectile skill whose stat set is no projectile. types: of the skill; hit: `tags`; radius: whether the stat set has an area."""
     return "contact" if "Projectile" in types and ("Projectile" in hit or not radius) else "area"
+
+
+DECLARED = READER + "; changes the score of a declared layout (`score_delivery`) when a build adds a projectile or a target to pierce"
+# read, with a part of the rule left out
+OPEN = {"base_modifiers_to_number_of_projectiles_instead_apply_to_repeats": "the added projectiles repeat the skill instead: the repeats are not counted"}
+
+
+def claims(proof):
+    """{effect id: {stat: (status, reader, reason)}} of the stats of `scripts/check_hit_kind.py`, from its recorded run: modeled where a passive that raises
+    projectile or melee damage shows it in the score itself, declared where only a layout does."""
+    out = {}
+    for stat, skills in proof.items():
+        for skill, (_, probe, *_) in skills.items():
+            row = ("partial", READER, OPEN[stat]) if stat in OPEN else ("modeled" if probe.endswith(" damage") else "modeled_declared",
+                                                                         READER if probe.endswith(" damage") else DECLARED, "")
+            out.setdefault(skill, {})[stat] = row
+    return out

@@ -11,7 +11,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-READER = "projectile count (standard mode, score_delivery)"
 FIRES = ("base_is_projectile", "show_number_of_projectiles")
 SPLITTING, PIERCING = ("modifiers_to_number_of_projectiles_instead_apply_to_splitting",
                        "modifiers_to_number_of_projectiles_instead_apply_to_number_of_targets_projectile_pierces")
@@ -19,6 +18,7 @@ INSTEAD = {SPLITTING: "split", PIERCING: "pierce"}
 REPEATS = "base_modifiers_to_number_of_projectiles_instead_apply_to_repeats"
 FIXED = ("number_of_projectiles_cannot_be_modified", "base_modifiers_to_projectile_count_do_not_apply", REPEATS, *INSTEAD)
 DOUBLE = "double_number_of_projectiles_from_dual_wielding"
+READ = ("base_is_projectile", *FIXED, DOUBLE)  # what a skill can have and a number of the standard mode moves with
 PCT = "active_skill_projectile_count_+%_final_while_dual_wielding"  # not covered yet: no snapshot has its value
 
 

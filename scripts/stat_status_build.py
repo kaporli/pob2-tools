@@ -271,6 +271,17 @@ GROUPS = [
     ("sound or camera", ("executable",), "where the reader tests it, it only plays or skips a sound or a screen shake",
      ["unique_rat_cage_chance_to_squeak_when_hit_by_fire_damage", "active_skill_disable_impact_audio",
       "damage_does_not_screenshake_on_crit", "skill_does_not_play_block_sound"]),
+    ("targeting: where a projectile starts and which way it points. A score takes the targets a projectile meets and the distance to them as "
+     "declared inputs, and no count, hit, chance or time comes from the start point", ("executable",),
+     "the readers compute the start position and the direction of a projectile, and move the start back to a target that stands between it and "
+     "the character",
+     ["projectile_uses_contact_position", "projectile_uses_contact_direction", "maintain_projectile_direction_when_using_contact_position",
+      "check_for_targets_between_initiator_and_projectile_source", "projectiles_not_offset"]),
+    ("controls: how long a pressed key waits for its turn, whether the action may start in the aiming stance, and which weapon set an "
+     "action takes. None is a number of the action itself", ("executable",),
+     "the readers keep or drop a queued action, answer yes or no for the stance, or pick the weapon set",
+     ["action_allowed_queue_time_override_ms", "action_can_be_used_in_aiming_stance", "action_can_be_used_in_upward_aiming_stance",
+      "can_be_used_instantly_in_any_set"]),
 ]
 
 

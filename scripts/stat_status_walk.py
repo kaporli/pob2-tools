@@ -40,6 +40,10 @@ VERDICTS = {
     "no hit": "0x2718090 deal_no_damage",
     # model size, added only in a town, hideout or heist hub
     "town": "0x2795990 actor_scale_+%",
+    # start position and direction of a projectile
+    "targeting": "0x1d04170 0x1d06460 0x1d182e0 0x1d067c0",
+    # the queue of pressed keys, the aiming stance, the weapon set of an action
+    "controls": "0x221f0c0 0x1c30de0 0x1c30e10 0x22b9250",
     "experience": "0x283c5a0 virtual_experience_gain_+%",
     # sound paths and events, talking item voice
     # 0x19c9b10 (hit and death handling) only at the four places that test a classified stat: sound, screen shake, hit effect

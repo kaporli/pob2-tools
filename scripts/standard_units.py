@@ -38,7 +38,7 @@ GROUNDS = tuple((re.compile(text), needs, status, why) for text, needs, status, 
 ))
 # The readers that need a hit of the skill itself, by the start of their name. "Withered stacks of the aura" need none.
 ON_HIT = ("skill geometry", "skill damage levels", "skill conversions", "skill charges", "combat/open_skills.py", "delayed blasts", "crowd control rules", "elemental ailment model",
-          "combat/damage_matrix.py", "damage over time rules", "movement model")
+          "combat/damage_matrix.py", "damage over time rules", "movement model", "kind of the hit")
 DOT, AURA = "damage over time rules", "Withered stacks of the aura"
 RADII = {"active_skill_base_secondary_area_of_effect_radius": "secondary", "active_skill_base_tertiary_area_of_effect_radius": "tertiary"}
 GAP = "not covered yet: the standard mode scores this skill with a gap ({})"

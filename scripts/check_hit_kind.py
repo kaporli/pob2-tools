@@ -1,17 +1,19 @@
-"""Proof run of the kind of a hit (`combat.hit_kind`, #361) on the client's data.
+"""Proof run of the kind of a hit and of the projectile count (`combat.hit_kind`, `combat.projectile_count`, #361) on the client's data.
 
     python scripts/check_hit_kind.py --install <PoE2 Steam dir> --tools <client tools> [--json FILE]
 
-Every stat set the standard mode scores, with every weapon class it can use, is scored bare and with one passive that raises projectile damage, melee damage,
-or stun from projectiles or melee hits, and the bow skills on a declared pack with "Arrows Pierce an additional Target". Then:
+Every stat set the standard mode scores is scored with every weapon class it can use, with a passive that raises projectile damage, with one that raises melee
+damage, on a declared pack with one more projectile, one more arrow, or arrows that pierce, and on targets far apart with one more projectile. Then:
 
-* moved     the stat sets whose number differs from the one by the skill's types, with both numbers.
-* proof     per stat and skill, a run in which the score changes when the stat is taken out of the stat sets. A skill without one is listed under `still`.
+* moved     the stat sets whose number differs from the one by the skill's types, as [by the types, by the stat set].
+* proof     {stat: {skill: [stat set and weapon, probe, the score, the score without the stat]}}. `hit_kind.claims` reads it.
+* still     the skills with the stat for which no run changed.
 
-Spec: docs/specs/hit-kind.md. The result: docs/evidence/HIT-KIND/proof.json. Takes about two minutes.
+Spec: docs/specs/hit-kind.md. The result: docs/evidence/HIT-KIND/proof.json. Takes about a minute.
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -21,21 +23,31 @@ import refused_skills as census  # noqa: E402
 from check_second_options import Bench  # noqa: E402
 from dataclasses import replace  # noqa: E402
 
-from pob2opt.combat import delivery, geometry, hit_kind  # noqa: E402
+from pob2opt.combat import delivery, geometry, hit_kind, projectile_count  # noqa: E402
 from pob2opt.evaluation import modes  # noqa: E402
 
-PROBES = {"projectile damage": "projectile_damage_+%", "melee damage": "melee_damage_+%"}
-PIERCE = (("check", "arrow_base_number_of_targets_to_pierce", 1),)
-PACK = tuple(geometry.Place(f"t{i}", x, y, 1) for i, (x, y) in enumerate(((20, 0), (26, 4), (30, -6), (34, 8))))
+DAMAGE = {"projectile damage": ("projectile_damage_+%", "FireballPlayer"), "melee damage": ("melee_damage_+%", "MeleeQuarterstaffPlayer")}  # and a skill it holds for
+DECLARED = {"arrow pierce": "arrow_base_number_of_targets_to_pierce", "added projectile": "number_of_additional_projectiles",
+            "added arrow": "number_of_additional_arrows", "added projectile, targets apart": "number_of_additional_projectiles"}
+READ = tuple(dict.fromkeys((*hit_kind.READ, *projectile_count.READ)))
+PACK = tuple(geometry.Place(f"t{i}", 20 + 6 * (i // 6), 6 * (i % 6) - 15, 1) for i in range(36))  # more targets than any skill here has projectiles
+APART = tuple(geometry.Place(f"t{i}", 20, 80 * i, 1) for i in range(4))  # too far from each other for a projectile that splits
 
 
 class Runs:
     def __init__(self, scorer):
-        self.sc, self.kinds = scorer, scorer.replay
-        bench = Bench(scorer)
-        self.nodes = {k: next(g for g in bench.nodes(stat) if len(scorer.passives[str(g) if str(g) in scorer.passives else g]["stats"]) == 1) for k, stat in PROBES.items()}
+        self.sc = scorer
         self.bases = census.plain_bases(scorer.replay)
         self.rows = json.loads((ROOT / "docs" / "evidence" / "OPEN-SKILLS" / "census.json").read_text(encoding="utf-8"))["skills"]
+        first, bench = {}, Bench(scorer)
+        for skill, _, _, build in self.sets():
+            first.setdefault(skill, build)
+        self.nodes = {k: next(g for g in bench.nodes(stat) if self.dps(replace(first[skill], nodes=(g,))) not in (None, self.dps(first[skill])))
+                      for k, (stat, skill) in DAMAGE.items()}
+
+    def dps(self, build):
+        got = self.sc.score(build, census.ENEMY)
+        return float(got.dps) if got.status == "scored" else None
 
     def sets(self):
         for skill, row in sorted(self.rows.items()):
@@ -45,11 +57,10 @@ class Runs:
                     yield skill, int(part), kind, census.build(skill, row["level"], int(part), self.bases.get(kind), charges, pair)
 
     def number(self, build, probe):
-        if probe == "arrow pierce":
-            got = self.sc.score_delivery(build, census.ENEMY, delivery.Scenario(PACK, mode="contact", stats=PIERCE))
+        if probe in DECLARED:
+            got = self.sc.score_delivery(build, census.ENEMY, delivery.Scenario(APART if "apart" in probe else PACK, mode="contact", stats=(("check", DECLARED[probe], 1),)))
             return float(got.total_dps) if got.status == "scored" else None
-        got = self.sc.score(replace(build, nodes=(self.nodes[probe],)), census.ENEMY)
-        return float(got.dps) if got.status == "scored" else None
+        return self.dps(replace(build, nodes=(self.nodes[probe],)))
 
     def without(self, skill, stat, fn):
         """fn() with the stat taken out of every stat set of the skill."""
@@ -69,14 +80,17 @@ def check(scorer):
         if stats is None or scorer.score(build, census.ENEMY).status != "scored":
             continue
         name = f"{skill}#{part} {kind or 'no weapon'}"
-        for probe in (*PROBES, *(("arrow pierce",) if hit_kind.ARROWS in stats else ())):
+        if projectile_count.DOUBLE in stats:
+            name, build = name + " in each hand", replace(build, items=tuple({**i, "slot": slot} for i in build.items for slot in ("Weapon 1", "Weapon 2")),
+                                                          hands=("Weapon 1", "Weapon 2"))
+        for probe in (*DAMAGE, *(DECLARED if hit_kind.ARROWS in stats else ("added projectile", "added projectile, targets apart"))):
             now = runs.number(build, probe)
             scorer.replay.hit_kinds = False
             was = runs.number(build, probe)
             scorer.replay.hit_kinds = True
             if now != was:
                 moved.setdefault(probe, {})[name] = [was, now]
-            for stat in hit_kind.READ:
+            for stat in READ:
                 if stat not in stats:
                     continue
                 carriers.setdefault(stat, set()).add(skill)
@@ -98,7 +112,8 @@ def main(argv=None):
     out = check(modes.standard(args.install, args.tools))
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
+        text = re.sub(r"\[\s+([^][]*?)\s+\]", lambda m: "[" + re.sub(r"\s*\n\s*", " ", m[1]) + "]", json.dumps(out, indent=1))  # a run on one line
+        args.json.write_text(text + "\n", encoding="utf-8", newline="\n")
     print({k: len(v) for k, v in out["moved"].items()}, {k: len(v) for k, v in out["proof"].items()}, out["still"])
     return 0
 

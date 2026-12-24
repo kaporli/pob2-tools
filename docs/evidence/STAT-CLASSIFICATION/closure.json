@@ -143,6 +143,21 @@
   }
  },
  "stats": {
+  "action_allowed_queue_time_override_ms": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
+  "action_can_be_used_in_aiming_stance": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
+  "action_can_be_used_in_upward_aiming_stance": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
   "active_skill_disable_impact_audio": {
    "derived": [],
    "feeds": [],
@@ -259,6 +274,11 @@
    "feeds": [],
    "read": true
   },
+  "can_be_used_instantly_in_any_set": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
   "can_see_monster_categories": {
    "derived": [],
    "feeds": [],
@@ -285,6 +305,11 @@
     "virtual_frenzy_charge_art_variation",
     "virtual_power_charge_art_variation"
    ],
+   "feeds": [],
+   "read": true
+  },
+  "check_for_targets_between_initiator_and_projectile_source": {
+   "derived": [],
    "feeds": [],
    "read": true
   },
@@ -755,6 +780,11 @@
    "feeds": [],
    "read": false
   },
+  "maintain_projectile_direction_when_using_contact_position": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
   "mana_globe_is_lava": {
    "derived": [],
    "feeds": [],
@@ -968,6 +998,21 @@
    "derived": [
     "virtual_power_siphon_skill_art_variation"
    ],
+   "feeds": [],
+   "read": true
+  },
+  "projectile_uses_contact_direction": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
+  "projectile_uses_contact_position": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
+  "projectiles_not_offset": {
+   "derived": [],
    "feeds": [],
    "read": true
   },
