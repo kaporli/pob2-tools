@@ -1,7 +1,7 @@
 {
  "schema": "evidence.second_options/2",
  "mode": "standard/1",
- "pins": "0568ec069b964d9df94259088fa09a21c3c9251645f298926e3317cfe5bb52d5",
+ "pins": "e19219f5768e8d337895e2bb2d3413c2f8f848d7795fd41b12c8202f9fdd2129",
  "options": "db09010b8dddad44f1cb090a1cf91310413693331ef19805564ef1d85ec7b6e5",
  "stats": {
   "attack_damage_+%_while_not_on_low_mana": [
@@ -2406,8 +2406,10 @@
   "TornadoShotPlayer",
   "ToxicGrowthPlayer",
   "TriggeredBloodMoonCrystalPlayer",
+  "TriggeredCreepingChillPlayer",
   "TriggeredSandDiskBloodGroundPlayer",
   "TriggeredToxicPustuleOnPoisonPlayer",
+  "TriggeredWastingHexPlayer",
   "UniqueAtziriHeraldPlayer",
   "UniqueHeraldOfAshPlayer",
   "UniqueRendingDashPlayer",
@@ -2746,5 +2748,5 @@
    "active_skill_base_secondary_area_of_effect_radius": "no scored build"
   }
  },
- "digest": "f3300bd5794b8b63203dce66709e98083ade175ced330626a82c62a8fad124c2"
+ "digest": "899e724dba456985d69261079ff38fde001ef49cf8d6634e30076635d0773931"
 }

@@ -17,6 +17,8 @@ python scripts/check_standard_mode.py --install <PoE2 Steam dir> --tools <client
 
 This is client build 27491293. On 27615557 the minimal digest is the same and the standard one is
 `40c6a71005bfdb6771e65804b1a8d628e248cc0eef72ed9d7f21893fcacbb9cc` ([client-build-rules.md](../../specs/client-build-rules.md)). `units.json` is of the new build.
+The granted skills ([granted-skills.md](../../specs/granted-skills.md)) are in the mode since #329: no scenario moves and both digests stay. `units.json` still lists skills an event releases under `refused`: that
+is the verdict on a use by the player. `score_triggered` has their number or the reason.
 
 The minimal digest is the one of the older evidence. The standard mode ranks one more (`spell_staff_final`) and two fewer (the two bows without the Dexterity).
 

@@ -1968,7 +1968,7 @@
    "status": "scored"
   },
   "TriggeredAtzirisCallPlayer": {
-   "reason": "the client marks its support as unused",
+   "reason": "neither its support nor its own stat set has a stat in the client: no trigger and no damage",
    "status": "refused"
   },
   "TriggeredBattershoutExplosionPlayer": {
@@ -2412,7 +2412,7 @@
    "status": "scored"
   },
   "TriggeredHoarfrostPlayer": {
-   "reason": "it leaves damage over time and deals no hit: list it in the dot_skills of score_dot",
+   "reason": "not covered yet: its damage over time is a share of the life of an Ice Crystal, and no uncut gem makes its support",
    "status": "refused"
   },
   "TriggeredIceFragmentsOnHitPlayer": {
