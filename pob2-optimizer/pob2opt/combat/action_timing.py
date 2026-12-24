@@ -7,7 +7,8 @@ Executable rules (static analysis, build 27491293, RVAs, no code kept). "Rounded
   `projectile_spell_cooldown_modifier_ms` on a projectile spell.
 * Recovery (0x2793f50): 100 + the sum of the increases, times each final multiplier. An increase that names a kind of skill counts when
   the skill is one: spell, warcry, grenade, trap thrower, movement, travel, guard, persistent, command. Per 10 tribute (truncated).
-* Uses (0x2793cc0, 0x27d9e80): (max(base count, 1 when the modifiers add a cooldown) + added) x 3, x 2 or x 1. Added:
+* Uses (0x2793cc0, 0x27d9e80): (max(base count, 1 when the modifiers add a cooldown) + added) x 3, x 2 or x 1, at least 1; from build
+  27615557 on it can be 0 and the skill cannot be used (`combat.client_build.stored_uses`). Added:
   `base_added_cooldown_count`, `added_cooldown_count_if_not_instant` unless the skill is instant, `grenade_skill_cooldown_count_+` on a grenade,
   `trap_skill_added_cooldown_count` on a trap thrower.
 * Duration (0x272e9a0, secondary 0x272ef40): (base + added) x (100 + increases) / 100 x (100 + finals) / 100, rounded; with
@@ -26,7 +27,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from . import skill_kinds, skill_timing_mods as tm
+from . import client_build, skill_kinds, skill_timing_mods as tm
 
 READER = "client timing rules (opt-in, score_timing)"
 WHY_TRIBUTE = "needs a declared amount of Tribute"
@@ -93,15 +94,16 @@ class Rules:
     multiply: int = 1
     client_cost: bool = False
 
-    def row(self, row):
-        """The timing row with the cooldown time before recovery and the stored uses of the client's functions."""
+    def row(self, row, new=False):
+        """The timing row with the cooldown time before recovery and the stored uses of the client's functions. new: the row's snapshot is of a
+        build with the new rules (`client_build.is_new`)."""
         base = Fraction(row["cooldown_us"], 1000)
         x = max(Fraction(0), base + self.add_ms)
         if self.unique_ms:
             x = min(x, max(Fraction(100), x + self.unique_ms))
         if x <= 0:
             return {**row, "cooldown_us": 0, "stored_uses": 0}
-        uses = max(1, (max(row["stored_uses"], 1 if self.add_ms > 0 else 0) + self.added) * self.multiply)
+        uses = client_build.stored_uses((max(row["stored_uses"], 1 if self.add_ms > 0 else 0) + self.added) * self.multiply, new)
         return {**row, "cooldown_us": int(x * 1000), "stored_uses": uses}
 
     def cost(self, amount, per_minute, mult, pct):

@@ -23,7 +23,7 @@ from fractions import Fraction
 from numbers import Real
 
 from ..catalog import deployables as catalog
-from . import effect_duration, rage, skill_timing_mods as tm, support_eligibility
+from . import client_build, effect_duration, rage, skill_timing_mods as tm, support_eligibility
 from .timing import resolve
 
 RULE = "deployables/5"
@@ -90,6 +90,7 @@ PULSE_DAMAGE = "izaros_prototype_triggered_hazards_damage_+%_final"
 SPLINTERS = "support_splinter_totem_X_times"
 TRAP_COOLDOWN = ("placing_traps_cooldown_recovery_+%",)
 TRAP_USES = ("trap_skill_added_cooldown_count",)
+ADDED_USES = ("base_added_cooldown_count",)  # of every skill: Multi Trap takes one away
 EXTRA_TRAPS = ("base_number_of_additional_traps_to_attempt_to_throw",)
 # Gem levels added to the deployer and the skill it deploys.
 TOTEM_LEVEL = ("totem_skill_gem_level_+",)
@@ -102,7 +103,7 @@ DAMAGE_PER = {"totem_damage_+%_per_10_devotion": ("devotion", 10), "totem_damage
               "totem_damage_+%_per_rage": ("rage", 1)}
 DEVOTION, RAGE_EFFECT, NO_RAGE_EFFECT = "base_devotion", "rage_effect_+%", "keystone_druidic_rage"
 DAMAGE_MORE = {"support_trap_damage_+%_final": ("trap",), "support_clustertrap_damage_+%_final": ("trap",),
-               "support_grenade_ballista_damage_+%_final": ("ballista",)}
+               "support_multithrow_damage_+%_final": ("trap",), "support_grenade_ballista_damage_+%_final": ("ballista",)}
 # Greatwood: more damage per allied totem near the supported one, up to a number of totems.
 NEAR_DAMAGE = "damage_+%_final_per_totem_in_radius_from_support_greatwood"
 NEAR_CAP = "support_greatwood_maximum_number_of_active_totems_in_radius_for_effects"
@@ -186,7 +187,7 @@ SUPPORT_CLAIMS = {
     **dict.fromkeys((*TOTEM_ATTACK_SPEED, *TOTEM_CAST_SPEED, AGE_SPEED, AGE_SPEED_CAP, *TOTEM_DURATION, *PLACEMENT_SPEED,
                      *TOTEM_LIMIT_SET), (TOTEMS, "", "")),
     **dict.fromkeys(TOTEM_LIFE_MORE, (TOTEMS, "", HITS)), **dict.fromkeys((NEAR_DAMAGE, NEAR_CAP), (TOTEMS, "", NEAR)),
-    **dict.fromkeys(("support_trap_damage_+%_final", "support_clustertrap_damage_+%_final"), (TRAPS, "", "")),
+    **dict.fromkeys(("support_trap_damage_+%_final", "support_clustertrap_damage_+%_final", "support_multithrow_damage_+%_final"), (TRAPS, "", "")),
     **dict.fromkeys((NO_TRIGGER_SECONDS[0], "skill_detonation_time_+%"), (TRAPS, "", WAIT)),
     REARM_CHANCE[1]: (TRAPS, _HAZARD, ""),
     EXTRA_TRAPS[0]: (TRAPS, "every trap thrown spends a cooldown use: changes the score only when the throw time binds", ""),
@@ -312,6 +313,7 @@ class Plan:
     child_recovery_pct: int = 100  # cooldown recovery of a socketed skill with a cooldown
     applied: tuple = ()  # (source, stat id, value, role) the model read
     unapplied: tuple = ()  # (source, stat id, why)
+    rearmed_at_once: bool = False  # from build 27615557 on a rearmed trap waits for no other trap
 
 
 def _half_away(x):
@@ -454,8 +456,8 @@ def damage_counts(stats, counts=None):
     counts = counts or {}
     out = {"devotion": sum(v for _, st, v in stats if st == DEVOTION), **{k: counts[k] for k in ("rage", "curses_on_self") if k in counts}}
     if "rage" in out:
-        effect, final = (sum(v for _, st, v in stats if st == name) for name in (RAGE_EFFECT, rage.EFFECT_FINAL))
-        out["rage"] = 0 if any(st == NO_RAGE_EFFECT and v for _, st, v in stats) else rage.effective(out["rage"], effect, final)
+        effect, final, whole = (sum(v for _, st, v in stats if st == name) for name in (RAGE_EFFECT, rage.EFFECT_FINAL, rage.EFFECT_WHOLE))
+        out["rage"] = 0 if any(st == NO_RAGE_EFFECT and v for _, st, v in stats) else rage.effective(out["rage"], effect, final, whole)
     return out
 
 
@@ -518,7 +520,7 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
         unapplied.extend((src, st, why) for src, st, _ in _stats(allstats, names))
 
     attack = "Attack" in d["types"]
-    game = snapshot["game"]
+    game, new = snapshot["game"], client_build.is_new(snapshot.get("sources"))
     life = guard = age = near = None
     per_totem = ()
     idle, child_recovery = 0, 100
@@ -528,10 +530,10 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
         if recovery <= 0:
             raise ValueError("trap cooldown recovery must leave a positive percent")
         applied += [(src, st, v, "cooldown") for src, st, v in mods["consumed"] if tm.VOCAB[st] in tm.SCORED_KINDS]
-        added = mods["uses_added"] + sum(take(TRAP_USES, "stored uses"))
+        added = mods["uses_added"] + sum(take(TRAP_USES + ADDED_USES, "stored uses"))
         duration, cooldown, stored = resolve(timing_row, "attack" if attack else "cast", weapon_us if attack else 0, speed_pct,
                                              recovery)
-        stored = stored + added if cooldown else stored
+        stored = client_build.stored_uses(stored + added, new) if cooldown else stored
         skip(PLACEMENT_SPEED + TOTEM_DURATION, "applies to totems, not a trap")
         limit = _limit(int(game["TrapBaseLimit"]), d, effect, take, TRAP_LIMIT)
         slower = sum(take(ARMING_TIME, "arming time"))
@@ -651,7 +653,7 @@ def plan(snapshot, effect, level, timing_row, weapon_us, stats=(), supports=(), 
     unapplied += [(src, st, "support stat the deployables model does not read") for src, st, _ in sup
                   if (src, st) not in seen and st not in KIND_FLAGS and LOOKS not in st]
     return Plan(effect, kind, level, child, duration, cooldown, stored, limit, dur, arming, rearm_pct, rearm_us, manual,
-                throws, life, guard, per_totem, age, near, tuple(rows), tuple(charges), idle, child_recovery, tuple(applied), tuple(unapplied))
+                throws, life, guard, per_totem, age, near, tuple(rows), tuple(charges), idle, child_recovery, tuple(applied), tuple(unapplied), kind == "trap" and new)
 
 
 def lifetime_us(plan_, scenario=Scenario(), hit=(), maximum=75):
@@ -683,7 +685,10 @@ def deployed(plan_, scenario=Scenario(), hit=(), maximum=75):
     is set off. Each further trigger holds it for a tick, the rearm time, the arming time again and the wait. At the limit a new trap
     removes the oldest one, so the player is free to replace a trap that has gone off by a new one, which is the faster use of a slot: traps are
     thrown as often as the cooldown, the throw time and the slots allow, and rearmed traps use the slots that are left. The traps of one
-    player go off at least `TRAP_SPACING_US` apart. `manual` traps need no wait. Every trap thrown spends one cooldown use."""
+    player go off at least `TRAP_SPACING_US` apart. `manual` traps need no wait. Every trap thrown spends one cooldown use.
+
+    From build 27615557 on (0x1ee2e50) only the first trigger of a trap waits for the player's other traps: a trap that has rearmed goes off at once and
+    leaves the queue alone, so its trigger holds its slot a tick less and the spacing caps the traps thrown, not the triggers."""
     if plan_.kind != "trap":
         want = plan_.limit if scenario.totems is None else scenario.totems
         if type(want) is not int or want < 0 or want > plan_.limit:
@@ -707,12 +712,13 @@ def deployed(plan_, scenario=Scenario(), hit=(), maximum=75):
                      Fraction(10 ** 6, plan_.cooldown_us) if plan_.cooldown_us else Fraction(10 ** 6 * plan_.throws, plan_.place_us))
     slots = Fraction(plan_.limit)
     first = Fraction(plan_.arming_us + wait, 10 ** 6)
-    again = (CLIENT_TICK_US + plan_.rearm_us) / 10 ** 6 + first
+    spaced = 10 ** 6 / TRAP_SPACING_US
+    again = ((Fraction(0) if plan_.rearmed_at_once else CLIENT_TICK_US) + plan_.rearm_us) / 10 ** 6 + first
     chance = Fraction(plan_.rearm_pct, 100)
-    thrown = min(throw_rate, slots / first)
+    thrown = min(throw_rate, slots / first, *([spaced] if plan_.rearmed_at_once else []))
     rearmed = min(thrown * chance, (slots - thrown * first) / again)
-    rate = min(thrown + rearmed, 10 ** 6 / TRAP_SPACING_US)
-    limited = ("trap spacing" if rate < thrown + rearmed else
+    rate = thrown + rearmed if plan_.rearmed_at_once else min(thrown + rearmed, spaced)
+    limited = ("trap spacing" if rate < thrown + rearmed or plan_.rearmed_at_once and thrown == spaced < throw_rate else
                "limit" if thrown < throw_rate or rearmed < thrown * chance else "throw rate")
     return {"traps": thrown * first + rearmed * again, "rate": rate, "throw_rate": throw_rate, "thrown": thrown,
             "triggers_per_trap": (thrown + rearmed) / thrown if thrown else 1 + chance, "limited_by": limited}
@@ -732,7 +738,8 @@ def pulses(snapshot, effect, level, stats=(), recovery_pct=100):
 def pulsed(trap, every_s, totems):
     """Triggers per second when `totems` detonators stand over a full limit of traps (`trap`: the trap's `Plan`). The pulses of several
     totems are evenly spaced, and a trap that is not armed yet when one comes waits for the next. A totem that would only pulse out of step
-    with the rearming is placed in step with another, so one more totem never sets off fewer traps."""
+    with the rearming is placed in step with another, so one more totem never sets off fewer traps. The traps a pulse sets off are spaced in every
+    build; from 27615557 on they have a queue of their own."""
     again = (CLIENT_TICK_US + trap.rearm_us + trap.arming_us) / 10 ** 6
 
     def rate(n):

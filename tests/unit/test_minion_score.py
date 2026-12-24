@@ -307,7 +307,7 @@ def refused(skill, variety=None, player=None, scorer=None, **kw):
 
 def test_a_count_above_what_the_skill_allows_is_refused():
     assert refused("SummonFireDjinnPlayer", count=2) == "count 2 is above the 1 one use makes"
-    assert refused("SummonBeastPlayer", count=5) == "count 5 is above the 1 one use makes"
+    assert refused("SummonBeastPlayer", count=5) == "count 5 is above the limit of 1 active minions"
     assert "limit of 1 active minions" in refused("DeadRingerPlayer", count=2)
     assert "limit of 12 active minions" in refused("SkyfallPlayer", count=13)
     assert score("SkyfallPlayer", None, count=12).count == 12 and score("SkyfallPlayer", None).count == 1

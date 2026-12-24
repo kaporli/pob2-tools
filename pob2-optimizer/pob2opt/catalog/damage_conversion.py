@@ -14,7 +14,7 @@ kept out of the support catalog.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from ..domain.identity import content_hash
 
@@ -33,7 +33,7 @@ class Leaf:
     "crit_pen", "plain_pen", "floor", "ignore", "ignore_positive", "crit_ignore", "crit_ignore_positive", "resisted_as", "negate",
     "no_pen" (types in `dests`). amount: a fixed value in place of the stat's. cap: the most the counted total can be. once: the client only asks
     whether the count is above 0. per_value: the stat's value divides the count (1% per N Intelligence). divide: the total is divided by it. Both
-    drop the rest."""
+    drop the rest. lacks: skill types the hit must not have."""
 
     role: str
     dests: tuple = ()
@@ -49,6 +49,7 @@ class Leaf:
     once: bool = False
     per_value: bool = False
     divide: int = 1
+    lacks: tuple = ()
 
 
 _FROZEN, _CHILLED, _SHOCKED = "against Frozen Enemies", "against Chilled Enemies", "against Shocked Enemies"
@@ -172,6 +173,10 @@ _GAIN = {
 }
 
 
+HULKING_FORM, HULKING_PHYSICAL = "has_hulking_form", 10
+FIRE_PER_MANA = "non_skill_base_all_damage_%_to_gain_as_fire_with_non_channelling_spells_per_100_current_mana"
+
+
 def _vocab():
     out = {}
 
@@ -210,6 +215,9 @@ def _vocab():
         Leaf("gain", ("fire",), TYPES, tags=("Attack",), requires=("with Unarmed Attacks", "per 1 Intelligence"), per_value=True))
     put("non_skill_base_all_damage_%_to_gain_as_physical_per_10%_missing_mana_permyriad",
         Leaf("gain", ("physical",), TYPES, requires=("per ten percent missing Mana",), divide=100))
+    # Stats of a coin, new in build 27615557. The client asks whether Hulking Form is there, so a second one adds nothing (0x2674060).
+    put(HULKING_FORM, Leaf("physical_form", ("physical",), TYPES))
+    put(FIRE_PER_MANA, Leaf("gain", ("fire",), TYPES, tags=("Spell",), lacks=("Channel",), requires=("per 100 current Mana",)))
     put("spells_gain_%_physical_damage_if_they_cost_life", Leaf("gain", ("physical",), TYPES, tags=("Spell",), requires=("for Spells which cost Life",)))
     for kind, dst in (("chaos", "chaos"), ("phys", "physical")):
         put(f"spells_gain_%_of_damage_as_extra_{kind}_per_curse_on_target",
@@ -335,6 +343,7 @@ FROM_TEXT = "the form comes from the description text: no client function found 
 # Conditions that are answered for a part only.
 IN_PART = {
     "with Unarmed Attacks": "read, but the hit model has no Unarmed attack: an Attack needs a worn weapon",
+    "per 100 current Mana": "counted at full Mana",
     "per 50 Runic Ward Cost": "read from the skill's own Ward cost: modifiers of the cost are not read",
     "per 1% Chill Magnitude on enemy": "the average magnitude times the share of time Chilled is a model choice",
 }
@@ -490,6 +499,7 @@ class Snapshot:
     skills: dict
     supports: dict
     families: dict
+    sources: dict = field(default_factory=dict)
 
 
 def load(snapshot, digest):
@@ -504,7 +514,7 @@ def load(snapshot, digest):
         supports[r["effect_id"], r["level"]] = {**r, "stats": _stats(r)}
     if len(skills) != len(snapshot["skills"]) or len(supports) != len(snapshot["supports"]):
         raise ValueError("duplicate damage conversion row")
-    return Snapshot(skills, supports, {f: tuple(ids) for f, ids in snapshot["families"].items()})
+    return Snapshot(skills, supports, {f: tuple(ids) for f, ids in snapshot["families"].items()}, snapshot.get("sources") or {})
 
 
 def _stats(row):

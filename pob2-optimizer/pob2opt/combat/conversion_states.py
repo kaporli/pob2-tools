@@ -4,7 +4,8 @@
 * skill resource: "for Spells which cost Life", "per N Life Cost" (whole Life cost of a use, opt-in mana model) and "per N Runic Ward Cost"
   (`combat.ward`). The client divides the whole cost and drops the rest: trunc(life_cost / 3) (0x2661f10), trunc(life_cost / 20)
   (0x265fb30), trunc(ward_cost / 50) (0x2661670). A Spell costs Life when its Life cost, per use or per minute, is above 0 (0x265fb30).
-  The mana model gives the part of a cost per minute paid with Life (`life_drain_per_minute`, #353).
+  The mana model gives the part of a cost per minute paid with Life (`life_drain_per_minute`, #353). "per N current Mana": whole hundreds (or N)
+  of the Mana pool, taken as full (0x26744c0).
 * chill magnitude: "per N% Chill Magnitude on enemy": the elemental model's chill, its average magnitude times the share of time the enemy is
   Chilled, whole percent (a lower bound).
 * "against Electrocuted Enemies": the enemy state of the elemental model.
@@ -20,6 +21,7 @@ import re
 
 _COST_LIFE = re.compile(r"^for Spells which cost Life$", re.I)
 _PER_LIFE = re.compile(r"^per (\d+) Life cost(?:, up to \d+%)?$", re.I)
+_PER_MANA = re.compile(r"^per (\d+) current Mana$", re.I)
 _PER_WARD = re.compile(r"^per (\d+) Runic Ward Cost$", re.I)
 _PER_CHILL = re.compile(r"^per (\d+)% Chill Magnitude on enemy$", re.I)
 _ELECTROCUTED = re.compile(r"^against Electrocuted Enemies$", re.I)
@@ -68,6 +70,9 @@ def classify(w):
         m = rx.match(w)
         if m:
             return ("derived", "skill resource", what, int(m[1]))
+    m = _PER_MANA.match(w)
+    if m:
+        return ("derived", "skill resource", "mana", int(m[1]))
     m = _PER_CHILL.match(w)
     if m:
         return ("derived", "chill magnitude", int(m[1]))
@@ -105,6 +110,9 @@ def derive(info, facts, rates):
         cost = facts.ward["cost_per_use"]
         short = "; the maximum Ward does not cover it" if cost > facts.ward.get("maximum", cost) else ""
         return None, "sources", {"count": int(cost // per), "cost_per_use": cost, "note": "the skill's own Ward cost, no cost modifiers" + short}
+    if what == "mana":
+        pool = int(facts.pools.get("Mana", 0))
+        return None, "sources", {"count": pool // per, "maximum_mana": pool, "note": "counted at full Mana"}
     cost, drains = _life_cost(facts)
     if cost is None:
         why = {"note": "needs the mana model (ClientScorer(mana=True))"}

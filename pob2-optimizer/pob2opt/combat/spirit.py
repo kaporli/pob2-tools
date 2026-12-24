@@ -41,6 +41,7 @@ from ..catalog import armour_bases
 from ..catalog.hit_supports import _matches
 from ..catalog.spirit_reservation import FLAG_TYPES, MULTIPLE_TYPE, TOTEM_TYPE, half_away
 from ..catalog.client_executable import RESERVATION as EXE
+from . import client_build
 
 SCHEMA = "combat.spirit/2"
 SUFFIX = "+spirit"
@@ -58,6 +59,9 @@ POOL_READ = {"base_spirit", "base_spirit_from_equipment", "cannot_gain_spirit_fr
 DECLARED = ("tribute", "idols", "unique_jewels")
 TACTICIAN = "tactician_spirit_reservation_+%_final_for_permanent_buffs"
 HALVED = "unique_spirit_reservations_are_halved"
+# The Kalguuran skills an Infiltrator steals that reserve Spirit, and the stat of the notable that frees them.
+STOLEN = frozenset(("AscendancyLeylinesPlayer", "AscendancyMetaRemnantsOfKalguurPlayer"))
+STOLEN_FREE = "infilitrator_stolen_kalguuran_skill_no_reservation"
 
 
 def f32(x):
@@ -347,7 +351,13 @@ def reserve_one(snap, r, raw, *, minions=None, max_life=None, quality=None):
             entry["reserved"] = 0
             notes.append([flag, "reserves nothing"])
             return entry, 0, 0
-    base = own[0] + (_stat(eff, "base_spirit_reservation", r.level) or 0) + (_stat(eff, "additional_base_spirit_reservation", r.level) or 0)
+    stolen = r.effect in STOLEN and any(st == STOLEN_FREE and v for _, st, v in raw)
+    if stolen and not client_build.is_new(snap.get("sources")):  # 0x27699b0: no reservation at all
+        entry["reserved"] = 0
+        notes.append([STOLEN_FREE, "reserves nothing"])
+        return entry, 0, 0
+    added = _stat(eff, "additional_base_spirit_reservation", r.level) or 0
+    base = own[0] + (_stat(eff, "base_spirit_reservation", r.level) or 0) + added
     notes.append(["skill", own[0]])
     for stat, kind in PER_SOCKETED.items():
         per = _stat(eff, stat, r.level)
@@ -375,12 +385,17 @@ def reserve_one(snap, r, raw, *, minions=None, max_life=None, quality=None):
         if row is None and sup["levels"]:
             raise ValueError(f"{sid} has no level {lv}")
         add, m = row or (0, 100)
-        add += (_stat(sup, "base_spirit_reservation", lv) or 0) + (_stat(sup, "additional_base_spirit_reservation", lv) or 0)
+        extra = _stat(sup, "additional_base_spirit_reservation", lv) or 0
+        add += (_stat(sup, "base_spirit_reservation", lv) or 0) + extra
+        added += extra
         life_per = life_per or (_stat(sup, LIFE_PER_SPIRIT, lv) or 0)
         life_instead = life_instead or bool(_stat(sup, "skill_reserves_life_instead_of_spirit", lv))
         base += add
         mult *= Fraction(m, 100)
         entry["supports"].append({"effect": sid, "level": lv, "reservation": add, "multiplier_percent": m})
+    if stolen:  # from build 27615557 on (0x27e5a20) only the additional reservation is left
+        base = added
+        notes.append([STOLEN_FREE, "base reservation taken off"])
     totem = TOTEM_TYPE in types and any(s == "keystone_ancestral_bond" and v for _, s, v in raw)
     if totem:
         t_eff = _sum(raw, "totem_reservation_efficiency_+%")

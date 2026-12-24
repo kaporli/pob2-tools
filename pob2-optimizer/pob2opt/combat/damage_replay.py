@@ -15,7 +15,7 @@ from .mitigation import Enemy
 from .typed_hit import Breakdown, CritInput, FollowUp, resolve_hit
 from ..catalog import item_quality as item_quality_catalog
 from ..catalog import damage_conversion as conversion_vocab
-from . import ascendancy as ascendancy_module, buffs as buffs_module, client_hits, client_rules, conversion, damage_matrix, modifiers, open_skills as open_module
+from . import ascendancy as ascendancy_module, buffs as buffs_module, client_build, client_hits, client_rules, conversion, damage_matrix, modifiers, open_skills as open_module
 from . import round3 as round3_module
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TRIGGERS, TimedReplay, TimedRequest, TimedReport
@@ -100,6 +100,7 @@ class HitRequest:
     action_timing: object = None  # #353, opt-in: a `combat.action_timing.Rules`
     # #378, opt-in: the cost multiplier, as a percent, of supports another model reads (they are not in `supports`). 100 changes nothing.
     cost_pct: object = 100
+    own_stats: tuple = ()  # (source, stat, value) rows of a coin the damage conversion model reads (`combat.coins.HIT`)
     lasts_ms: int | None = None  # #391, opt-in: how long the object the skill places lasts (`open_skills.Open.lasts`)
 
 
@@ -654,7 +655,7 @@ class DamageReplay:
         hit = damage_matrix.Hit(tags, damage_matrix.weapon_skill([c["class_id"] for c in self._reqs[(req.skill,)]["allowed"]]) if weapon else "",
                                 weapon, (req.hand or next(iter(char.local), "")) if weapon else "",
                                 req.character[1] if req.character else None, req.conditions, req.counts)
-        out = damage_matrix.read(self.conversion_stats(req), hit, own)
+        out = damage_matrix.read(self.conversion_stats(req), hit, own, client_build.is_new(self.conversion.sources))
         if (req.skill, req.level, req.part) not in self.conversion.skills:
             damage_matrix.by_name(out, conv_mods, conversion_vocab.SKILL)
         char.rows = [r for r in char.rows if (r["source"], r.get("stat")) not in out.consumed]

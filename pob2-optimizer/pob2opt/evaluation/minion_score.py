@@ -24,7 +24,7 @@ from ..catalog import jewels, monster_resistances
 from ..catalog.hit_supports import scale
 from ..catalog.minion_effects import spell_base
 from ..catalog.minion_monsters import KEPT
-from ..combat import ailments, conversion, curses, elemental, incoming, leech, minion_effects, minion_mods, minion_own, minions, modifiers, offerings, spirit, stun
+from ..combat import ailments, client_build, coins, conversion, curses, elemental, incoming, leech, minion_effects, minion_mods, minion_own, minions, modifiers, offerings, spirit, stun
 from ..combat.defences import defences
 from ..combat.minion_mods import COMPANION_NEAR, PRESENCE, final_percent
 from ..combat.modifiers import rnd
@@ -441,7 +441,7 @@ def _facts(scorer, build):
                  build.resistance_penalty, build.rewards, scorer.weapons, scorer.armour, build.conditions, dict(build.counts), tuple(build.jewels),
                  scorer.replay.jewel_index, scorer.replay.keystone_index, scorer.replay.round3, tuple(build.choices), build.ascendancy,
                  item_quality=scorer.replay.item_quality, defence_stats=bool(getattr(scorer.replay, "defence_stats", False)), rules=scorer.rules,
-                 hit_rules=getattr(scorer.replay, "hit_rules", False))
+                 hit_rules=getattr(scorer.replay, "hit_rules", False), extra_rows=coins.life_rows(build.extra_stats))
     a = d["attributes"]
     return d, {"max_life": int(d["Life"]), "strength": int(a["Str"]), "dexterity": int(a["Dex"]), "intelligence": int(a["Int"]),
                "evasion": int(d["Evasion"])}
@@ -458,14 +458,17 @@ def _limit(m, named, limit):
 
 ALLOWED = ("number_of_dead_ringers_allowed", "number_of_meta_demon_caster_allowed", "base_number_of_verisium_octopus_minions_allowed",
            "maximum_hatching_elementals_allowed")  # limits a skill states itself, for minions without a limit stat of their type
+PACKS = frozenset(("WolfPackPlayer", "HyenaCacklePlayer", "WerewolfPackPlayer"))  # their companions do not count one by one
 
 
-def _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count, declared, notes):
+def _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count, declared, notes, rows=()):
     """Refuses a count above what the build can have: the limit, or what the skill allows, and for minions that reserve Spirit what the free
-    Spirit pays (without the supports' multipliers). With none of these it is the number one use makes; a timed minion is then not bounded.
+    Spirit pays (without the supports' multipliers). Companions have the client's limit (`minions.companion_limit`). With none of these it is the number one use makes; a timed minion is then not bounded.
     A default count (not `declared`) without the Spirit is scored with a note."""
     if limit is None:
         limit = next((stats[k] for k in ALLOWED if k in stats), None)
+    if limit is None and "Companion" in skill.types and skill.id not in PACKS:
+        limit = minions.companion_limit(rows, client_build.is_new(scorer.minion_model.get("sources")))
     if limit is not None and count > limit:
         raise ValueError(f"count {count} is above the limit of {limit} active minions")
     if summon.spirit and scorer.spirit is not None:
@@ -548,7 +551,7 @@ def _score(scorer, build, enemy, scenario, data, model, rule, state=None):
     count = scenario.count if scenario.count is not None else limit if limit is not None else summon.initial
     if type(count) is not int or count < 0:
         raise ValueError("count must be a whole number")
-    _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count, scenario.count is not None, notes)
+    _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count, scenario.count is not None, notes, rows)
     for effect in scenario.supports:
         if effect not in model["supports"]:
             notes.append(f"{effect}: no stat of it is read")

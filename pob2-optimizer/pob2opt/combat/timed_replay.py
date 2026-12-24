@@ -5,7 +5,7 @@ from itertools import islice
 from types import MappingProxyType
 
 from ..domain.identity import content_hash
-from . import charges as charges_module, open_skills as open_module
+from . import charges as charges_module, client_build, open_skills as open_module
 from .catalog_replay import Binding, Replay, _index, _isint
 from .encounter import Action, simulate
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
@@ -133,6 +133,7 @@ class TimedReplay:
         self._timing = _timing_index(costs, cost_hash, timing, timing_hash)
         self._cost_hash = cost_hash
         self._timing_hash = timing_hash
+        self._new = client_build.is_new(timing.get("sources"))
         self._profiles = _profiles(costs, profiles, profile_hash)
         self._profile_hash = profile_hash
         self._charges = None
@@ -224,7 +225,7 @@ class TimedReplay:
         if request.stored_add and row["cooldown_us"] > 0:
             row = {**row, "stored_uses": row["stored_uses"] + request.stored_add}
         if request.action_timing is not None:
-            row = request.action_timing.row(row)
+            row = request.action_timing.row(row, self._new)
         if opened is not None and row["cooldown_group_raw"] != open_module.OWN_GROUP:
             row = {**row, "cooldown_group_raw": open_module.OWN_GROUP}  # one skill is used: no other shares its cooldown
         duration, cooldown, uses = resolve(row, request.kind, request.weapon_us, request.speed_pct, request.recovery_pct)

@@ -23,7 +23,7 @@ from ..combat import spirit as spirit_module, ailments as ailments_module, charg
 from . import blast_score, combo_score, refusals as refusals_module, sustain_score
 from ..combat import sustain as sustain_module
 from ..combat import ascendancy as ascendancy_module, client_hits, client_rules, dot_damage
-from ..combat import damage_matrix, equipment_counts, flasks as flask_module, item_requirements
+from ..combat import coins, damage_matrix, equipment_counts, flasks as flask_module, item_requirements
 from ..combat import stun as stun_module, unique_jewels as unique_jewels_module
 from ..combat.damage_replay import DamageReplay, HitRequest
 from ..combat.defences import defences
@@ -766,7 +766,7 @@ class ClientScorer:
         attack = "Attack" in self.replay._tags[build.skill]
         bound, n = strikes[0][2], len(strikes)
         lands = Fraction(bound.strikes) * self._hits(build)  # hits of one use, which pays its cost once
-        _, _, paid = skill_cost(self, build, bound, flags, declared)
+        _, _, paid = skill_cost(self, build, bound, flags, d["Mana"], declared)
         out = mana_model.report(self.rules, d["Mana"], got.rows, raw, flags, paid=bound.amount, cost=paid,
                                 drain_per_minute=bound.rate_per_minute or 0, rate=rate, attack=attack,
                                 physical_per_use=lands * sum(dict(b.after).get("physical", Fraction(0)) for _, b, _ in strikes) / n, hits=lands,
@@ -2043,7 +2043,7 @@ class ClientScorer:
                              rewards=build.rewards, jewels=tuple(build.jewels), choices=tuple(build.choices),
                              enemy_states=tuple(build.enemy_states), ascendancy=build.ascendancy, charges=build.charges,
                              distance=build.distance, hand=hand, buffs=buffs, extra_increased=build.extra_increased, extra_more=build.extra_more,
-                             speed_pct=build.speed_pct, extra_rows=build.extra_rows,
+                             speed_pct=build.speed_pct, extra_rows=tuple(build.extra_rows) + coins.area_rows(build.extra_stats), own_stats=coins.hit_stats(build.extra_stats),
                              triggered_us=build.triggered_us, base_damage=build.base_damage, always_hit=build.always_hit, extra_gain=build.extra_gain, only_types=build.only_types,
                              recovery_pct=build.recovery_pct, stored_add=build.stored_add, action_timing=build.action_timing, cost_pct=build.cost_pct,
                              level_final=build.level_final, support_effects=build.support_effects, lasts_ms=(open_skills_module.object_lasts(self, build) or (blast_score.wait_ms(self, build),))[0],
@@ -2118,7 +2118,7 @@ class ClientScorer:
                             self.armour, conditions, counts, tuple(build.jewels),
                             self.replay.jewel_index, self.replay.keystone_index, self.replay.round3, tuple(build.choices), build.ascendancy,
                             item_quality=self.replay.item_quality, defence_stats=defence, rules=self.rules,
-                            extra_rows=(tuple(aura.defence_rows) if aura is not None else ()) + tuple(build.extra_defence_rows)
+                            extra_rows=(tuple(aura.defence_rows) if aura is not None else ()) + tuple(build.extra_defence_rows) + coins.life_rows(build.extra_stats)
                             + (() if rules is None else tuple(rules.defence_rows)),
                             asc=rules, hit_rules=getattr(self.replay, "hit_rules", False))
         try:

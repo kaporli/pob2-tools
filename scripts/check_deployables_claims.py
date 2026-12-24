@@ -60,7 +60,7 @@ STILL = {**dict.fromkeys(("totem_skill_attack_speed_+%", "totems_attack_speed_+%
                           "totem_damage_+%_per_active_curse_on_self", "damage_+%_final_per_totem_in_radius_from_support_greatwood"), {IZARO: NO_HIT}),
          "totem_skill_skill_speed_+%_per_second_of_totem_current_lifetime_up_to_cap": _SPEED,
          **dict.fromkeys(("placing_traps_cooldown_recovery_+%", "trap_rearm_surpassing_%_chance", "hazard_rearm_surpassing_%_chance",
-                          "support_trap_damage_+%_final", "support_clustertrap_damage_+%_final"),
+                          "support_trap_damage_+%_final", "support_clustertrap_damage_+%_final", "support_multithrow_damage_+%_final"),
                          {IZARO: "its pulses rearm every trap, and its own gem takes no trap support"})}
 TOTEM_SPEED_NODE = 24259  # a passive node whose only stat is attack_speed_+%_while_totem_active
 
