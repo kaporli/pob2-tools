@@ -503,7 +503,7 @@ def prevented(pools, hit, inc):
     for k, v in raw.items():
         full = v * inc.crit_effect * (1 - hit.reduced_pct / 100)
         m = mult.get(k, 1)
-        out[k] = max(full - (inc.taken.get(k, 0) / m if m else 0), 0)
+        out[k] = max(full - inc.taken.get(k, 0) / m, 0) if m else 0  # an immunity (#388) is none of the three
     return out
 
 

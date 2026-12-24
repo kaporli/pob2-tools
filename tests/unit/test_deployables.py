@@ -634,6 +634,10 @@ def test_the_blasts_a_totem_leaves_behind_count_and_a_blast_that_cannot_be_score
     totems = got.deployed["totems"]
     assert seen[-1] == (1, "blast", got.rate, totems) and got.deployed["blast"] == {"open": "not covered yet: x"}
     assert scorer.scored.part == 1 and got.dps == plain.dps + 5 * totems and got.dps_per_unit == plain.dps_per_unit + 5
+    assert got.not_covered is None
+    scorer.mode = "standard/1"  # there a blast that is not counted is a gap of the totem's score
+    assert ds.score_deployed(scorer, meta_build(), None, paid, bolt).not_covered == {
+        "kind": "not covered yet", "missing": ["x"], "hits_err": "low"}
     after = dataclasses.replace(scorer._score_one(scorer.scored, None), coverage=Fraction(1, 2), unapplied=(("a", "b", "c", 1, "d"),))
     scorer.threshold, scorer._finish = 0, lambda s: s
     monkeypatch.setattr(blast_score, "deployed", lambda *a: ({}, Fraction(5), after))

@@ -655,6 +655,8 @@ def _score(scorer, build, enemy, scenario, data, model, rule, state=None):
         res = tuple((k.lower(), v["capped"]) for k, v in d["resistances"].items() if v["capped"])
         me = incoming.mitigated(incoming.Defences(int(d["Life"]), int(d["EnergyShield"]), int(d["Armour"]), int(d["Evasion"]), res),
                                 **{**(d["mitigation"]["fields"] if "mitigation" in d else {}), **d.get("rolls", {})})
+        if d.get("keystones", {}).get("immune"):
+            me = incoming.immune(me, tuple(d["keystones"]["immune"]))
     on_me = replace(probe.get("enemy_hit", enemy.hit), hit_rate=enemy_hit.hit_rate)
     alone = player_life(me, replace(on_me, hit_rate=enemy.hit.hit_rate), rules)
     share = m.get("damage_share") if pool is not None and count else 0

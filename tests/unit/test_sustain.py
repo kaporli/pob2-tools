@@ -128,6 +128,8 @@ def test_damage_prevented_is_what_armour_and_resistance_took_off():
     got = sustain.prevented(d, HIT, inc)
     assert got["fire"] == pytest.approx(40) and got["chaos"] == pytest.approx(10) and got["cold"] == 0
     assert got["physical"] == pytest.approx(150 * inc.physical_reduction / 100)
+    gone = incoming.immune(d, ("chaos",))  # an immunity is none of armour, reduction and resistance
+    assert sustain.prevented(gone, HIT, incoming.taken_per_hit(gone, HIT, rules=CONSTANTS)) == {**got, "chaos": 0}
 
 
 def test_overflow_lets_only_its_own_source_pass_the_maximum():

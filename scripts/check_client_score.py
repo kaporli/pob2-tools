@@ -13,8 +13,8 @@ with check_typed_v4.build_scenario (skill, supports, weapon, items, nodes), scor
 Tolerances follow the rounding PoB applies: stored hit ends are integers (each end within 1/2, so AverageHit within
 1/2 x damage types x crit multiplier), attack speed is rounded to two places (0.01 per second), spell time is ceiled to a
 microsecond (1e-5 relative). DPS is bounded by the two. EHP must agree to 1e-9 relative. A scenario outside the tolerance is
-a mismatch. Scenarios are `ok`, `mismatch`, `refused` (the engine refused), `unmapped` or `skipped`; a scenario named in
---allow keeps its status prefixed `allowed:` and prints its cause.
+a mismatch. Scenarios are `ok`, `mismatch`, `refused` (the engine refused), `unmapped` or `skipped`; a scenario that
+differs as `KNOWN` says, or is named in --allow, keeps its status prefixed `allowed:` and prints its cause.
 
 PoB's enemy configuration is oracle input here, never engine data: the scenario's enemy armour, evasion and resistances,
 and the enemy hit (level damage x 1.5 x 1 / 4.40, chaos / 2.5, 5% crit, 700 ms, ConfigOptions.lua). The level damage, accuracy,
@@ -40,6 +40,9 @@ from pob2opt.evaluation import client_score as cs, modes
 
 MULT = Fraction(3, 2) * Fraction(5, 22)  # 1.5 x 1 / 4.40: PoB normalEnemyDPSMult with the config's 1.5
 TOL_EHP = 1e-9
+P07 = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "P07"
+SETS = (("pob", P07 / "pob-scenarios-2e216b1" / "pob_hits.json", P07 / "defence-2e216b1" / "pob_def_raw.json"),
+        ("lexicon", P07 / "lexicon-2e216b1" / "pob_lex_hits.json", P07 / "lexicon-2e216b1" / "pob_lex_def.json"))
 
 
 def pob_enemy_hit(preset, rules):
@@ -135,8 +138,9 @@ def run_set(scorer, world, name, hits, defs, rewards, allow, maps):
                              f"engine refused: {list(sc.refused)[:4]}"]
         rows.append(row)
     for r in rows:
-        if r["status"] != "ok" and r["name"] in allow:
-            r["cause"], r["status"] = allow[r["name"]], "allowed:" + r["status"]
+        entry = allow.get(r["name"])
+        if r["status"] != "ok" and entry is not None and fits(entry, r):
+            r["cause"], r["status"] = entry if isinstance(entry, str) else entry[2], "allowed:" + r["status"]
     return rows
 
 
@@ -182,40 +186,78 @@ def enemy_check(scorer, sets):
     print(f"enemy check: {same} scenarios equal, {differ} differ")
 
 
-# Known causes by scenario name (the pinned READMEs: pob-scenarios-2e216b1 and lexicon-2e216b1 under typed-hit/6, defence-2e216b1).
-MORNING = "client Morning Star base is newer than PoB's (34 to 51 at 1.35, Sunder implicit)"
-GAIN = "stat refused or unapplied (see engine notes): open subject, no consumer, or conditional row"
-CAUSES = {n: MORNING for n in ("mace_strike_flat_phys_and_pct", "mace_strike_aspd_crit_acc", "rolling_slam_ring_added_phys",
-                               "armour_breaker_amulet_crit", "boneshatter_bare", "boneshatter_heavy_swing",
-                               "armour_breaker_enemy_res_armour")}
-CAUSES.update({
-    "mace_strike_phys_pct_quality20": "item quality is not modeled",
-    "bow_shot_phys_flat_quality20": "item quality is not modeled",
-    "rain_of_arrows_ring_amulet": "manual gem gate (#221)",
-    "sword_one_hand": "weapon base tables differ (Broadsword 9 to 12 at 1.5)",
-    "spear_stab": "weapon base tables differ (Hunting Spear 10 to 17)",
-    "quarterstaff_strike": "weapon base tables differ (Wrapped Quarterstaff 7 to 12)",
-    "def_spirit_misc": "weapon base tables differ (Wrapped Quarterstaff)",
-    "mixed_05": "weapon base tables differ (Wrapped Quarterstaff)",
-    "mixed_07": "weapon base tables differ (Hunting Spear)",
-    "axe_two_hand": "skill requirement Any Martial Weapon refused (Guillotine Drop)",
-    "flail_melee": "skill requirement Any Martial Weapon refused (Guillotine Drop)",
-    "crossbow_shot": "crossbow attack time is not modeled (requirement gate)",
-    "def_life_mana": "crossbow attack time is not modeled (requirement gate)",
-    "mixed_06": "crossbow attack time is not modeled (requirement gate)",
-    "def_max_resists": "build_scenario maps a shield in Weapon 2 to a weapon base (two weapons worn)",
-    "rain_of_arrows_misc": "manual gem gate (#221)",
-    "spell_focus_final": "non-skill gain-as passive rows have no consumer (PoB fire and cold hit ends 0 to 1)",
-    "spell_mana_arcane": "Arcane Surge cast speed (open subject base_should_have_arcane_surge_from_stat)",
-    "mixed_09": "keystone_avatar_of_fire (open subject): damage conversion not modeled",
-    "mixed_10": "keystones (open subjects) change life and damage; coverage below the threshold",
-    "mixed_11": "keystones (open subjects) change the defences; coverage below the threshold",
-    "mixed_12": "resolute_technique (open subject): crit chance 0; coverage below the threshold",
-    "dagger_stab": "gain_accuracy_rating_equal_to_intelligence (open subject): accuracy",
-    "def_es_evasion_armour": "evasion_rating_also_reduces_physical_damage (conditional row, 1 of 13): EHP; coverage 0.923 is above the threshold",
-    "rolling_slam_acc_nodes_boss_default": "PoB boss tier (default Boss config): no client preset",
-    "spark_boss_default": "PoB boss tier (default Boss config): no client preset",
-})
+# The known differences of each scorer: {scenario: (status, what, cause)}. what: the fields that differ (mismatch), else words of the note. A
+# scenario that differs in another way fails, and so does one that is on the list and agrees. The PoB records are those of 2e216b1, under
+# docs/evidence/P07 (pob-scenarios-2e216b1, lexicon-2e216b1, defence-2e216b1).
+_NO_BASE = "no client base"
+MORNING = ("unmapped", _NO_BASE, "client Morning Star base is newer than PoB's (34 to 51 at 1.35, Sunder implicit)")
+STAFF = ("unmapped", _NO_BASE, "weapon base tables differ (Wrapped Quarterstaff 7 to 12)")
+SPEAR = ("unmapped", _NO_BASE, "weapon base tables differ (Hunting Spear 10 to 17)")
+QUALITY = ("skipped", "quality", "build_scenario does not map a weapon with quality")
+BOSS = ("refused", "no client preset", "PoB boss tier (default Boss config): no client preset")
+TWO_WORN = ("refused", "two weapons worn")
+BOTH = {
+    **dict.fromkeys(("mace_strike_flat_phys_and_pct", "mace_strike_aspd_crit_acc", "rolling_slam_ring_added_phys", "armour_breaker_amulet_crit",
+                     "boneshatter_bare", "boneshatter_heavy_swing", "armour_breaker_enemy_res_armour"), MORNING),
+    **dict.fromkeys(("quarterstaff_strike", "def_spirit_misc", "mixed_05"), STAFF),
+    **dict.fromkeys(("spear_stab", "mixed_07"), SPEAR),
+    **dict.fromkeys(("mace_strike_phys_pct_quality20", "bow_shot_phys_flat_quality20"), QUALITY),
+    **dict.fromkeys(("rolling_slam_acc_nodes_boss_default", "spark_boss_default"), BOSS),
+    "sword_one_hand": ("unmapped", _NO_BASE, "weapon base tables differ (Broadsword 9 to 12 at 1.5)"),
+    "rain_of_arrows_ring_amulet": ("refused", "explicit charge method", "the skill consumes charges and the scenario declares no charge method"),
+    "rain_of_arrows_misc": (*TWO_WORN, "build_scenario maps the quiver in Weapon 2 to a weapon base"),
+    "def_max_resists": (*TWO_WORN, "build_scenario maps the shield in Weapon 2 to a weapon base"),
+    "dagger_stab": ("mismatch", ("HitChance",), "gain_accuracy_rating_equal_to_intelligence is not read: accuracy"),
+}
+_WEAPON = ("refused", "unsupported requirement")
+_EHP = ("mismatch", ("TotalEHP",))
+_LOW = ("refused", "the build has")
+KNOWN = {
+    modes.MINIMAL: {
+        **BOTH,
+        **dict.fromkeys(("axe_two_hand", "flail_melee"), (*_WEAPON, "skill requirement Any Martial Weapon (Guillotine Drop)")),
+        **dict.fromkeys(("crossbow_shot", "def_life_mana", "mixed_06"), (*_WEAPON, "crossbow attack time (requirement gate)")),
+        "spell_focus_final": ("mismatch", ("fire_hit_min_max", "cold_hit_min_max", "lightning_hit_min_max"),
+                              "gain-as passive rows of another source than the skill are not read"),
+        "spell_mana_arcane": ("mismatch", ("speed", "Speed", "TotalDPS"), "the cast speed of Arcane Surge is not read"),
+        "def_es_evasion_armour": (*_EHP, "evasion_rating_also_reduces_physical_damage and the Sorcery Ward a passive grants are not read"),
+        "mixed_09": ("mismatch", ("physical_hit_min_max", "fire_hit_min_max", "AverageHit", "AverageDamage", "TotalDPS"),
+                     "the damage conversion of keystone_avatar_of_fire is not read"),
+        "mixed_10": (*_EHP, "keystones that change Life are not read"),
+        "mixed_11": (*_EHP, "keystones that change the defences are not read"),
+        "mixed_12": ("mismatch", ("crit_chance_base", "crit_chance", "AverageHit", "AverageDamage", "TotalDPS"), "resolute_technique is not read"),
+    },
+    modes.STANDARD: {
+        **BOTH,
+        **dict.fromkeys(("axe_two_hand", "flail_melee"), ("mismatch", ("speed",),
+                        "the audit compares the attack speed, PoB's value is the rate its cooldown allows; the rate of the score (Speed) agrees")),
+        **dict.fromkeys(("crossbow_shot", "def_life_mana", "mixed_06"), (*_LOW, "the scenario wears a crossbow it lacks the Strength and Dexterity for")),
+        **dict.fromkeys(("bow_shot_aspd_crit", "lightning_arrow_phys_lightning"), (*_LOW, "the scenario wears a bow it lacks the Dexterity for")),
+        "spell_mana_arcane": ("mismatch", ("speed",), "the audit replays without Arcane Surge; the rate of the score (Speed) agrees"),
+        "def_es_evasion_armour": (*_EHP, "the Sorcery Ward a passive grants is not read"),
+        "def_immunities": (*_EHP, "PoB does not read the 200 Armour of node 25438 (docs/evidence/STANDARD-MODE)"),
+        "mixed_12": (*_EHP, "PoB does not read the Critical Damage Bonus Pain Attunement gives the enemy's hits"),
+    },
+}
+
+
+def known(scorer):
+    return KNOWN[modes.STANDARD if scorer.mode else modes.MINIMAL]
+
+
+def fits(entry, row):
+    """Whether a row differs as its entry of `KNOWN` says. An entry of --allow is the cause alone and fits every status."""
+    if isinstance(entry, str):
+        return True
+    status, what, _ = entry
+    if row["status"] != status:
+        return False
+    return {f[0] for f in row["fields"] if not f[3]} == set(what) if status == "mismatch" else any(what in str(n) for n in row["notes"])
+
+
+def stale(rows, allow):
+    """The scenarios of the list that agree with PoB: their entry has to go."""
+    return [f"{r['set']}/{r['name']}" for r in rows if r["status"] == "ok" and not isinstance(allow.get(r["name"], ""), str)]
 
 
 def main(argv=None):
@@ -223,11 +265,12 @@ def main(argv=None):
     ap.add_argument("--install", type=Path, required=True)
     ap.add_argument("--tools", type=Path, required=True)
     modes.add_arguments(ap)
-    ap.add_argument("--set", action="append", nargs=3, metavar=("NAME", "HITS", "DEFENCES"), required=True)
+    ap.add_argument("--set", action="append", nargs=3, metavar=("NAME", "HITS", "DEFENCES"),
+                    help="a scenario set in place of the two of docs/evidence/P07")
     ap.add_argument("--rewards", choices=("pob", "none", "all"), default="pob",
                     help="campaign rewards of the build: PoB's nine defaults, none, or the client preset")
     ap.add_argument("--allow", action="append", metavar="NAME=CAUSE", help="more scenarios with a known cause")
-    ap.add_argument("--supports", choices=("v3",), default="v3", help="support catalog (v3: typed-hit/8; pass its damage hash)")
+    ap.add_argument("--supports", choices=("v3",), help="support catalog (v3: typed-hit/8; pass its damage hash)")
     ap.add_argument("--enemy-check", action="store_true")
     ap.add_argument("--hit-rules", action="store_true", help="with the client's hit rules (#388), whole damage among them")
     ap.add_argument("--json", type=Path, help="write the rows here")
@@ -237,9 +280,9 @@ def main(argv=None):
     s = scorer.snapshots
     world = v4.make_world(s["costs"], s["profiles"], s["damage"], s["passives"], s["gear"])
     rewards = {"pob": POB_DEFAULT_REWARDS, "none": None, "all": "all"}[args.rewards]
-    allow = {**CAUSES, **dict(a.split("=", 1) for a in args.allow or [])}
-    rows = []
-    for name, hits, defs in args.set:
+    allow = {**known(scorer), **dict(a.split("=", 1) for a in args.allow or [])}
+    rows, sets = [], args.set or SETS
+    for name, hits, defs in sets:
         rows += run_set(scorer, world, name, hits, defs if defs != "-" else None, rewards, allow, {})
     for r in rows:
         r["notes"] = list(r["notes"])
@@ -249,12 +292,14 @@ def main(argv=None):
     option = {"status": "ok"} if scorer.mode else check_scorer_options.check(args.install.resolve(), args.tools.resolve(), "defence_stats")
     print("defence stats option", option)
     if args.enemy_check:
-        enemy_check(scorer, [h for _, h, _ in args.set])
+        enemy_check(scorer, [h for _, h, _ in sets])
     if args.json:
         args.json.write_text(json.dumps(rows, indent=1, default=str), encoding="utf-8")
     failed = [f"{r['set']}/{r['name']}" for r in rows if r["status"] in ("mismatch", "refused", "unmapped")]
     if failed:
         raise SystemExit(f"whole-build parity failed: {failed}")
+    if stale(rows, allow):
+        raise SystemExit(f"known differences that are none: {stale(rows, allow)}")
     if option["status"] != "ok":
         raise SystemExit("the defence stats option does not work")
 

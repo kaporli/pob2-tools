@@ -277,6 +277,7 @@ class DamageReplay:
         # #388, opt-in (`combat.client_hits`, `combat.client_pools`): critical hits rolled twice, double damage, whole damage, accuracy at a distance and,
         # in the defences, damage that bypasses Energy Shield. False leaves those stats unread.
         self.hit_rules = False
+        self.always_hits = frozenset()  # #388, with `hit_rules`: the (skill, stat set) pairs that make no accuracy roll (`client_hits.sure_parts`)
         self.open_requirements = frozenset()  # #333, opt-in: weapon requirement names beyond `_SIMPLE` (Trap, Crossbow, Any Martial Weapon)
         if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1",
                                                                 "catalog.typed_damage/2", "catalog.typed_damage/3", "catalog.typed_damage/4")
@@ -543,7 +544,7 @@ class DamageReplay:
         after its local block.
         """
         evasion = req.enemy.evasion
-        if attack and not req.always_hit:
+        if attack and not req.always_hit and (req.skill, req.part) not in self.always_hits:
             if req.accuracy is None and req.character is None:
                 raise ValueError("accuracy required")
             base = None if req.accuracy is not None else class_catalog.accuracy(
@@ -1235,6 +1236,10 @@ class DamageReplay:
     def skill_tags(self, skill):
         """The client skill types of an effect id (empty when unknown)."""
         return self._tags.get(skill, frozenset())
+
+    def skill_levels(self, skill):
+        """The levels the client has for an effect id, ascending (empty when unknown)."""
+        return sorted(level for name, level in self._levels if name == skill)
 
     def has_support(self, effect_id, level):
         """Whether the support catalog of the hit holds this support (it refuses the others)."""

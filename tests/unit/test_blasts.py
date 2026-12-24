@@ -156,6 +156,10 @@ def test_a_repeated_hit_leaves_one_blast_and_the_gap_is_named(monkeypatch):
     monkeypatch.setattr(s, "_score_one", step_of)
     got = s.score(build(items=ITEMS, support_effects=HitEffects(hits=F(3, 2))), bare())
     assert got.dps == 3 * one + two and got.gaps["blast"]["open"] == blast_score.REPEATS and "open" not in score(s).gaps["blast"]
+    assert got.not_covered is None
+    s.mode, s.open_skills.repeats = "standard/1", {}
+    got = s.score(build(items=ITEMS, support_effects=HitEffects(hits=F(3, 2))), bare())
+    assert got.not_covered["hits_err"] == "low" and not got.fully_covered and score(s).not_covered is None
 
 
 PAIR = dict(items=(wear("Weapon 1", "bow1"), wear("Weapon 2", "bow1")), hands=("Weapon 1", "Weapon 2"))
@@ -225,6 +229,10 @@ def test_a_skill_whose_one_hit_is_its_explosion_counts_that_set_once_and_names_t
     for part in (1, 2):
         got = s.score(build(items=ITEMS, part=part), bare())
         assert got.dps == 2 * two and got.gaps["blast"]["open"] == blast_score.IMPACT and got.gaps["blast"]["blasts_per_second"] == 2
+        assert got.not_covered is None
+    s.mode, s.open_skills.repeats = "standard/1", {}
+    got = score(s)  # the hit of the projectile as it lands is not counted: a gap in the standard mode
+    assert got.not_covered["missing"] == [blast_score.IMPACT.removeprefix("not covered yet: ")] and got.not_covered["hits_err"] == "low"
     assert blast_score.IMPACT.startswith("not covered yet") and "PestilentVolleyPlayer" in {k for k, (most, _) in catalog.FUSES.items() if most is None}
 
 
