@@ -75,16 +75,18 @@ No gem is refused in a minion that scores alone: what is left is the hit model's
 
 ## Against Path of Building
 
-383 effects: the first one PoB 0.26.0 lists for 197 spectres and 185 beasts, and that of the Wardbound casters. Monster level 38, no enemy armour.
+339 effects: the first one PoB 0.26.0 lists for 151 spectres and 187 beasts, and that of the Wardbound casters. Monster level 38, no enemy armour. The sample is every n-th scored monster PoB knows, so it
+changes with the number of scored monsters: 237 of the 383 of the sample before are in it. Of those, 9 changed: a quill crab's or another monster's part without a known action, which had a hit on request and is now
+not scored.
 
 | Effects | Result |
 |---|---|
 | 1 | equal hit (Wardbound, 191.798) |
-| 363 | the engine's hit is 0.3 to 2.3% higher: PoB rounds the base hit once per end, the client drops the fraction at every step |
-| 8 | spells. PoB multiplies them by the ratio of the client's two damage columns (2.16 at this level) and the client's code reads that column for attacks only. Divided by it, PoB's hit is the engine's within that rounding |
-| 1 | differs, 203.96 against 269.33: PoB does not read the conversion this monster has of its own |
-| 9 | not scored: the reason is in the row |
-| 1 | PoB has no hit |
+| 305 | the engine's hit is 0.2 to 2.2% higher: PoB rounds the base hit once per end, the client drops the fraction at every step |
+| 9 | spells. PoB multiplies them by the ratio of the client's two damage columns (2.16 at this level) and the client's code reads that column for attacks only. Divided by it, PoB's hit is the engine's within that rounding |
+| 1 | differs, 539.1 against 472.5 (Serpent Clan caster): PoB's hit is 1.15 times the one it gives a monster with the same base. The monster has a curse with 30% increased physical damage taken; that PoB counts it at half is a guess. The engine does not read curses of monsters |
+| 21 | not scored: 11 are parts without a known action, 10 are actions without damage or the default attack of a monster that has none in the client; the reason is in the row |
+| 2 | PoB has no hit |
 
-Every critical chance is equal. The uses a second differ for 5: PoB gives 1 or 30.3 where the client's files give a cast or animation time.
+Every critical chance is equal. The uses a second differ for 6: PoB gives 1 or 30.3 where the client's files give a cast time, an animation or a cooldown.
 PoB 0.26.0 has no minions that use the player's gems, so those have no outside check.
