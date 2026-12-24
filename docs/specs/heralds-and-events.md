@@ -51,7 +51,12 @@ A missing input leaves that skill out: `TriggeredScore.reasons` names it, and th
    fewer. It checks the end of the tornado before the next hit (0x1e548b0), so 6 s at 200 ms are 29 hits.
 7. Several crystals, projectiles or fragments of one trigger count as one hit, as in `triggered-skills.md`.
 8. The heralds lack the client type Triggered, so their explosions do not count for "Triggered a Skill Recently". The client's own counter is set by the server.
-9. Supports of a triggered skill are refused when unknown, listed twice or of other skill types. On damage outside the hit model (Herald of Ash, unscalable damage alone) the stats of
+9. More attack speed can lower the crystals. They have a cooldown and one stored use, and the hits that could trigger them come at whole uses of the source: a hit that
+   lands while they recover is lost, and the next trigger waits for the first use after the cooldown (`triggered-skills.md`, choice 2). When a faster use just misses
+   the end of the cooldown, one more use passes before the trigger. Haemocrystals from Ice Strike: 436 dps at 180% attack speed, 350 at 200%, 437 at 250%. In the
+   standard mode, with the three steps of Ice Strike, the drop lies between 125% (369) and 130% (236). Every triggered skill with one use and a cooldown has these steps. The score does not
+   slow the source down to avoid them.
+10. Supports of a triggered skill are refused when unknown, listed twice or of other skill types. On damage outside the hit model (Herald of Ash, unscalable damage alone) the stats of
    the others are named as not covered yet.
 
 ## Not covered yet

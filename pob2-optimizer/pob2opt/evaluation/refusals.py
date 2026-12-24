@@ -1,8 +1,10 @@
-"""The two kinds of refusal, and which way a number errs whose skill is not settled (standard mode, docs/specs/standard-mode.md).
+"""Why a build has no number, and which way a number errs whose skill is not settled (standard mode, docs/specs/standard-mode.md).
 
 "not covered yet": the engine lacks a model or an input; the reason names it. "not possible in the game": the client's own rules forbid the
-build, or an id is not in the client. A reason that no rule below names is "not covered yet": the engine never calls a build impossible on a guess.
-The reasons keep the wording of the code that raises them.
+build, or an id or a level is not in the client. "deals no damage itself": the build can be played and nothing is missing: the client says that
+this stat set, or a skill of these types, deals none (a buff, a curse, the use that only starts another stat set). It is no refusal of the build:
+reports count it apart from the other two, and a ranking by damage has no place for it. A reason that no rule below names is "not covered yet": the
+engine never calls a build impossible on a guess. The reasons keep the wording of the code that raises them; `facts` adds what the client says.
 """
 from __future__ import annotations
 
@@ -12,6 +14,7 @@ from ..combat import open_skills
 
 NOT_COVERED = "not covered yet"
 NOT_POSSIBLE = "not possible in the game"
+NO_DAMAGE = "deals no damage itself"
 
 # A reason that says this is about the engine, whatever else it says.
 _ENGINE = re.compile(r"\bnot model+ed\b|\bunmodel+ed\b|\bnot traced\b|\bnot settled\b|\bunsupported\b|\bsnapshot (?:is|needs)|\bneeds the [\w' ]*snapshots?\b|"
@@ -35,27 +38,39 @@ _IMPOSSIBLE = tuple(re.compile(p) for p in (
     r"\bfor a skill that does not consume charges\b",
     # the skill, its supports and the build do not go together
     r"\ba skill takes one support of the category\b", r"\bcannot be supported\b", r"\bcannot support\b", r"\bdoes not support\b", r"\bcannot be empowered\b", r"\bthe build cannot\b", r"\bcannot be used with a\b",
-    r"\bdoes not grant\b", r"\bdeals no (?:hit )?damage \(", r"\ba support leaves the skill no damage\b", r"\bno fire damage after Avatar of Fire\b"))
-NO_WEAPON = "missing weapon or unsupported requirement"  # one wording for two cases: `kind` takes the weaponless one apart
+    r"\bdoes not grant\b"))
+_NO_DAMAGE = re.compile(r"\bdeals no (?:hit )?damage \(|\ba support leaves the skill no damage\b|\bno fire damage after Avatar of Fire\b")
+# Wordings that hold for more than one case: `facts` looks up which one it is.
+NO_WEAPON, NO_LEVEL, NO_SUPPORT, NO_HIT = ("missing weapon or unsupported requirement", "unresolved primary stat level", "unresolved support",
+                                           "no direct hit tag")
+# Client types of a skill without the type Hit whose damage comes another way: over time, or from what it summons, places, triggers or commands.
+_ELSEWHERE = frozenset({"Attack", "Damage", "DamageOverTime", "DegenOnlySpellDamage", "CausesBurning", "Minion", "CreatesMinion", "CreatesCompanion", "CommandsMinions",
+                        "MinionsCanExplode", "Companion", "SummonsTotem", "ThrowsTrap", "Hazard", "Detonator", "Meta", "Invocation", "TriggersOtherSkill", "Projectile",
+                        "Storm", "Grenade", "AppliesDecay", "CreatesShades", "CreatesGasCloud"})
 
 
-def kind(reason, weaponless=False):
-    """The kind of one reason. weaponless: the skill needs a weapon class the engine reads, and the build wears no weapon."""
+def kind(reason, known=None):
+    """The kind of one reason. known: `facts` of the build."""
     parts = re.split(r"; (?=hand Weapon \d)", reason)
     if len(parts) > 1:  # one reason for each hand: one that is impossible makes the whole impossible
-        return NOT_POSSIBLE if any(kind(p, weaponless) == NOT_POSSIBLE for p in parts) else NOT_COVERED
-    if weaponless and NO_WEAPON in reason:
-        return NOT_POSSIBLE
+        kinds = {kind(p, known) for p in parts}
+        return next(k for k in (NOT_POSSIBLE, NOT_COVERED, NO_DAMAGE) if k in kinds)
+    for wording, (which, _) in (known or {}).items():
+        if wording in reason:
+            return which
     if "skill is not settled" in reason:  # every missing need of the use is in one reason
         return NOT_POSSIBLE if re.search(r"\bit needs two weapons\b", reason) else NOT_COVERED
     if _ENGINE.search(reason):
         return NOT_COVERED
+    if _NO_DAMAGE.search(reason):
+        return NO_DAMAGE
     return NOT_POSSIBLE if any(p.search(reason) for p in _IMPOSSIBLE) else NOT_COVERED
 
 
-def split(reasons, weaponless=False):
-    """(({"kind", "reason"}), ...) of the reasons of a refusal, of any score."""
-    return tuple({"kind": kind(r, weaponless), "reason": r} for r in reasons)
+def split(reasons, known=None):
+    """(({"kind", "reason"}), ...) of the reasons of a refusal, of any score. A reason that `known` settles says what the client has."""
+    told = lambda r: "; ".join([r, *(text for wording, (_, text) in (known or {}).items() if wording in r)])  # noqa: E731
+    return tuple({"kind": kind(r, known), "reason": told(r)} for r in reasons)
 
 
 # Which way "one use, one hit, as often as the skill can be used" errs, by the reason that keeps a skill unsettled. Only the count of hits is
@@ -89,11 +104,51 @@ def with_open(gap, note):
     return {**gap, "missing": [*gap["missing"], missing], "hits_err": "low" if gap["hits_err"] == "low" else "unknown"}
 
 
-def weaponless(scorer, build):
-    """Whether the build's skill needs a weapon the engine reads and the build wears none."""
+def facts(scorer, build):
+    """{wording: (kind, what the client says)} for the wordings above that this build settles."""
+    replay, out = scorer.replay, {}
+    skill, tags = build.skill, replay.skill_tags(build.skill)
+    levels = replay.skill_levels(skill)
+    if not levels:
+        out[NO_LEVEL] = NOT_POSSIBLE, f"unknown skill {skill}"
+    elif build.skill_level not in levels:
+        out[NO_LEVEL] = NOT_POSSIBLE, f"{skill} has the levels {min(levels)} to {max(levels)}"
+    bad = [text for effect, level in build.supports if (text := _no_support(scorer, effect, level))]
+    if bad:
+        out[NO_SUPPORT] = NOT_POSSIBLE, ", ".join(bad)
+    if tags and not tags & _ELSEWHERE:
+        out[NO_HIT] = NO_DAMAGE, "the client's types give the skill no hit"
+    if text := _wrong_weapon(scorer, build):
+        out[NO_WEAPON] = NOT_POSSIBLE, text
+    return out
+
+
+def _no_support(scorer, effect, level):
+    """What is wrong with a support that the client does not have at this level, else None. Without the gems snapshot nothing is known."""
+    gems = getattr(scorer, "gems", None)
+    if gems is None or scorer.replay.has_support(effect, level):
+        return None
+    gem = gems["gems"].get(effect)
+    if gem is None or gem["type"] != "support":
+        return f"unknown support {effect}"
+    low, high = gem["levels"][0], gem["levels"][-1]
+    return None if low <= level <= high else f"{effect} has the levels {low} to {high}"
+
+
+def _wrong_weapon(scorer, build):
+    """What is wrong with the weapon of a skill whose requirement the engine reads, else None: no weapon worn, or none of a class the client allows."""
     from ..catalog import gear
     from ..combat.damage_replay import _SIMPLE
     row = scorer.replay._reqs.get((build.skill,))
     name = None if row is None else row["requirement_id"]
-    known = name in _SIMPLE or scorer.open_skills is not None and isinstance(scorer.open_skills, open_skills.Open) and scorer.open_skills.weapon(build.skill, name)
-    return bool(name and known) and not any(i.get("slot") in gear.WEAPON_SLOTS for i in build.items)
+    opened = scorer.open_skills if isinstance(scorer.open_skills, open_skills.Open) else None
+    if not name or not (name in _SIMPLE or opened is not None and opened.weapon(build.skill, name)):
+        return None
+    worn = [i.get("base_id") for i in build.items if i.get("slot") in gear.WEAPON_SLOTS]
+    if not worn:
+        return "the build wears no weapon"
+    bases = scorer.replay._weapons  # every weapon with damage of its own: a wand, a staff, a sceptre and a shield are not in it
+    allowed = {c["class_id"] for c in row["allowed"]}
+    if allowed <= {w["class_id"] for w in bases.values()} | {"Unarmed"} and not any((b,) in bases for b in worn):
+        return f"the skill needs a weapon of another class ({name})"
+    return None

@@ -4,8 +4,8 @@ skills census, and with --causes and --stats what each option does there and whe
     python scripts/check_standard_mode.py --install <PoE2 Steam dir> --tools <client tools> [--fresh] [--causes] [--stats] [--json FILE]
 
   reference  the scenarios of docs/evidence/P07 (`check_client_score.py`) with both scorers: two record digests and the scenarios that differ
-  skills     every skill of docs/evidence/OPEN-SKILLS/census.json: scored, scored with a gap (`Score.not_covered`), or refused, by kind. Fails when
-             a skill that only the minimal scorer gives a number (`refused_only_when_opened`) has none, or has one without a gap
+  skills     every skill of docs/evidence/OPEN-SKILLS/census.json: scored, scored with a gap (`Score.not_covered`), refused by kind, or deals no
+             damage itself, by its best stat set; and the skills with a gap on any stat set. Fails when a skill that only the minimal scorer gives a number (`refused_only_when_opened`) has none, or has one without a gap
   --causes   the changed scenarios again with each option left out, which names the model behind each change (about 4 minutes)
   --stats    every distinct stat set of a passive node or item mod on three builds, with each option left out: a stat that still moves the same
              value without the option may be read by two of them (about 7 minutes)
@@ -28,12 +28,10 @@ import refused_skills as census
 from pob_oracle import POB_DEFAULT_REWARDS
 from pob2opt.catalog import kept
 from pob2opt.domain.identity import content_hash
-from pob2opt.evaluation import client_score as cs, modes
+from pob2opt.evaluation import client_score as cs, modes, refusals
 
 ROOT = Path(__file__).resolve().parents[1]
-P07 = ROOT / "docs" / "evidence" / "P07"
-SETS = (("pob", P07 / "pob-scenarios-2e216b1" / "pob_hits.json", P07 / "defence-2e216b1" / "pob_def_raw.json"),
-        ("lexicon", P07 / "lexicon-2e216b1" / "pob_lex_hits.json", P07 / "lexicon-2e216b1" / "pob_lex_def.json"))
+SETS = parity.SETS
 CENSUS = ROOT / "docs" / "evidence" / "OPEN-SKILLS" / "census.json"
 MINIMAL_DIGEST = "cdcf70147649"  # of the records of the minimal scorer (docs/evidence/P07)
 WEAPONS = "Metadata/Items/Weapons/TwoHandWeapons/"
@@ -45,7 +43,7 @@ PROBES = {"attack": ("Warrior", "GuillotineDropPlayer", WEAPONS + "TwoHandAxes/F
 def records(scorer):
     s = scorer.snapshots
     world = v4.make_world(s["costs"], s["profiles"], s["damage"], s["passives"], s["gear"])
-    return [r for name, hits, defences in SETS for r in parity.run_set(scorer, world, name, hits, defences, POB_DEFAULT_REWARDS, parity.CAUSES, {})]
+    return [r for name, hits, defences in SETS for r in parity.run_set(scorer, world, name, hits, defences, POB_DEFAULT_REWARDS, parity.known(scorer), {})]
 
 
 def digest(rows):
@@ -82,12 +80,13 @@ def skills(scorer):
                         gaps[part] = {k: got.not_covered[k] for k in ("missing", "hits_err")}
                 else:
                     kinds.update({r["kind"] for r in got.refusals})
-                    states.add("refused")
-        out[skill] = {"is": next(s for s in ("scored", "gap", "refused") if s in states), **({"gaps": gaps} if gaps else {})}
+                    states.add("no damage" if all(r["kind"] == refusals.NO_DAMAGE for r in got.refusals) else "refused")
+        out[skill] = {"is": next(s for s in ("scored", "gap", "refused", "no damage") if s in states), **({"gaps": gaps} if gaps else {})}
     for skill in data["summary"]["refused_only_when_opened"]:
         if out[skill]["is"] != ("scored" if skill in scorer.open_skills.repeats else "gap"):  # `combat.repeats` settles the hits of some
             bad.append(f"{skill}: {out[skill]['is']}")
-    return {"skills": len(out), "is": dict(sorted(Counter(r["is"] for r in out.values()).items())), "refused_runs": dict(sorted(kinds.items())),
+    return {"skills": len(out), "is": dict(sorted(Counter(r["is"] for r in out.values()).items())), "runs_without_a_number": dict(sorted(kinds.items())),
+            "gap_on_a_stat_set": {s: {p: g["hits_err"] for p, g in r["gaps"].items()} for s, r in sorted(out.items()) if "gaps" in r},
             "only_minimal": {s: out[s]["gaps"] for s in data["summary"]["refused_only_when_opened"] if "gaps" in out[s]}, "bad": bad}
 
 
@@ -201,7 +200,7 @@ def main(argv=None):
     for key, row in ref["changed"].items():
         print("  changed", key, *(f"{k} {row['minimal'][k]} -> {row['standard'][k]}" for k in ("status", "dps", "ehp", "coverage") if row["minimal"][k] != row["standard"][k]))
     out["skills"] = got = skills(standard)
-    print("skills", got["is"], "refused runs", got["refused_runs"], "bad", got["bad"])
+    print("skills", got["is"], "runs without a number", got["runs_without_a_number"], "bad", got["bad"])
     without = Without(install, tools, reader, standard)
     if args.causes:
         out["causes"] = causes(without, ref["changed"], records(standard))

@@ -18,7 +18,8 @@ record and its digest are unchanged.
 `HASHES` is the only list of the mode's hashes: a model whose snapshot changes changes one line. `from_client` checks every snapshot against its hash.
 Reading all of them takes about eight minutes, so `catalog.kept.Reader` keeps the captures in `POB2_SNAPSHOTS`, else `%LOCALAPPDATA%/pob2-snapshots`, outside
 the repository. A kept capture is used only when the Steam build and the size and time of the bundle index are those it was read from and its SHA-256
-is a pinned one. Then the scorer starts in about eight seconds. `fresh=True` reads everything from the client.
+is a pinned one. Then the scorer starts in about eight seconds. `fresh=True` reads everything from the client. A folder or a file that cannot be written never stops
+the scoring: the capture is just not kept (`Reader.unkept`).
 
 ## Options
 
@@ -53,15 +54,23 @@ for them. Those are rules of the game, not conflicts.
 No stat is read twice. `--stats` of the check leaves out each option in turn and lists each stat that moves one value in two different ways.
 The result and the reason for each row are in `docs/evidence/STANDARD-MODE/README.md`.
 
-## Two kinds of refusal
+## Why a build has no number
 
-`Score.refusals` holds `{"kind", "reason"}` for each reason of a refused score. The reasons keep their wording.
+`Score.refusals` holds `{"kind", "reason"}` for each reason of a score without a number. The reasons keep their wording.
 
 * `not covered yet`: the engine lacks a model, or an input the caller can declare. The reason names it.
-* `not possible in the game`: the client's rules forbid the build (weapon class, attributes, passive tree, Spirit, supports), or an id is not in the client.
+* `not possible in the game`: the client's rules forbid the build (weapon class, attributes, passive tree, Spirit, supports), or an id or a level is not in the client.
+* `deals no damage itself`: the build can be played and nothing is missing. The client says that this stat set deals none, or gives the skill neither the type Hit
+  nor a type whose damage comes another way (over time, by a minion, a totem, a trap or a triggered skill). A buff, a curse, a mark. A support or Avatar of Fire that
+  leaves no damage counts here too.
 
-`evaluation.refusals.kind` decides by the reason. A reason it does not know is `not covered yet`: a build is never called impossible on a guess.
-`refusals.split(reasons)` does the same for the reasons of any other result (`score_minions`, `score_deployed` and the rest).
+`evaluation.refusals.kind` decides by the reason. A reason it does not know is `not covered yet`: a build is never called impossible on a guess. Some wordings hold for
+more than one case ("missing weapon or unsupported requirement"). `refusals.facts` looks up in the client data which one it is, and the refusal says so: an unknown
+skill or support, a level the client does not have, a weapon of another class than the skill takes. `refusals.split(reasons)` does the same for the reasons of any other
+result (`score_minions`, `score_deployed` and the rest), without these facts.
+
+Reports keep the third kind apart. `Score.status` stays `refused`, because there is no damage to rank by: `rank` lists it under `excluded` with its reason. A count of
+what is missing or impossible leaves it out; `check_standard_mode.py` counts it as `no damage`.
 
 ## Skills that are not settled
 
@@ -82,17 +91,33 @@ skills that the minimal scorer gives a number are among them. In the standard mo
 
 What the hit does not read of the skill is in `gaps["unread"]` as before. Solar Orb needs no gap: the open skills rules count its pulses.
 
-Such a score is not `Score.fully_covered`. `client_score.rank` keeps it in its place, the frontier (which recommends) leaves it out. A deployed skill,
+Such a score is not `Score.fully_covered`. `client_score.rank` puts it after every settled score, however high its dps, and `smoke_search_score.py` lists it apart
+(`top5_not_settled`, with the gap). The frontier (which recommends) leaves it out. The gap belongs to a stat set: 77 skills have one on some set, 38 of them on every set with a
+number. A deployed skill,
 a triggered skill, a spell of a trigger gem and the damage of a travel skill carry the gap in their own result.
 
 A skill that both scorers refuse stays refused until its rules are finished.
 
+## Immunity
+
+An immunity (Chaos Inoculation) leaves the enemy hit as it is and takes the type out of what the build takes (`incoming.immune`). EHP is the size of all hits until death, the
+immune part included, so an immunity never lowers it. The minimal scorer removes the chaos part from the hit itself, and its EHP counts the smaller hit; its records are pinned, so it
+keeps that rule. A hit of nothing but an immune type kills nobody: the EHP is infinite there, and the minimal scorer refuses it.
+
+## Skills that always hit
+
+With `hit_rules` a skill whose stat set holds `global_always_hit` makes no accuracy roll (`client_hits.sure_parts`, 43 stat sets of the `block` snapshot). A later stat set takes
+it from the first one unless its ignored stats name it, as those of Spear of Solaris do.
+
 ## Scripts
 
 `smoke_search_score.py`, `coverage_gap.py`, `check_client_score.py`, `p09_reference_run.py` and `chayula_run.py` start in the standard mode. In the first
-three any hash flag, or `--mode minimal`, chooses the minimal scorer, so the commands in the older evidence still give the older records. The last two take
+three any hash flag, or `--mode minimal`, chooses the minimal scorer, so the commands in the older evidence still give the older records. A flag that asks for another value than the mode has (`--coverage`, `--supports`, `--states-hash`) is refused there. The last two take
 `--mode records` for theirs. The checks of one model (`check_*.py`) keep their own small scorer, and so do three tools that describe older records or
 compare scorers: `refused_skills.py`, `deployables_socketed_survey.py` and `p09_damage_breakdown.py`. The `pob2opt` command line starts no client scorer.
+
+`check_client_score.py` holds the known differences of both scorers (`KNOWN`): the status, the fields that differ and the cause. It fails when a scenario differs in
+another way, and when one on the list agrees. Without flags it exits 0.
 
 `scripts/check_standard_mode.py` runs the reference scenarios with both scorers and scores every skill of the open skills census in the standard mode.
 

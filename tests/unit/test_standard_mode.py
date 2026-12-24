@@ -11,16 +11,17 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(Path(__file__).resolve().parent)]
+import check_client_score as parity  # noqa: E402
 import check_scorer_options as live  # noqa: E402
 import test_chayula_engine as dual  # noqa: E402
 import test_leech as leech  # noqa: E402
 import test_open_skills as opens  # noqa: E402
 from hit4_fixtures import wear  # noqa: E402
-from test_client_score import bare, build  # noqa: E402
+from test_client_score import bare, build, scorer  # noqa: E402
 from test_item_properties import BOW, PROPS, SOC, index, worn  # noqa: E402
 
 from pob2opt.catalog import kept  # noqa: E402
-from pob2opt.combat import item_requirements  # noqa: E402
+from pob2opt.combat import client_hits, item_requirements  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs, modes, refusals  # noqa: E402
 
@@ -91,6 +92,17 @@ def test_a_script_starts_the_standard_mode_and_a_hash_flag_names_the_minimal_one
         modes.of_arguments(arguments("--mode", "standard", "--gear-hash", "ab"), "g", "t")
 
 
+@pytest.mark.parametrize("hashes, options", [({}, {"coverage": "rows"}), ({}, {"supports": "v3"}), ({"enemy_states": "cd"}, {}), ({"no such": "cd"}, {})])
+def test_the_standard_mode_refuses_a_flag_it_does_not_take(monkeypatch, hashes, options):
+    monkeypatch.setattr(modes, "standard", lambda *a: "standard")
+    monkeypatch.setattr(modes, "minimal", lambda install, tools, hashes, threshold, **kw: (hashes, kw))
+    with pytest.raises(SystemExit, match="another value"):
+        modes.of_arguments(arguments(), "g", "t", hashes=hashes, **options)
+    assert modes.of_arguments(arguments("--mode", "minimal"), "g", "t", hashes=hashes, **options) == (hashes, options)
+    same = {"coverage": modes.OPTIONS["coverage"], "round3": True, "supports": None, "hit_rules": False}
+    assert modes.of_arguments(arguments(), "g", "t", hashes={"enemy_states": modes.HASHES["enemy_states"], "jewels": None}, **same) == "standard"
+
+
 # ---------------------------------------------------------------- kept captures
 
 SNAP = {"schema": "x/1", "rows": [1, (2, "a")], "by": {3: "c", 4: None}, "text": "é"}
@@ -144,24 +156,91 @@ def test_a_capture_without_a_pinned_hash_is_never_kept(game):
     assert not list(game[1].rglob("*.json"))
 
 
-# ---------------------------------------------------------------- the two kinds of refusal
+def test_a_file_that_cannot_be_written_never_stops_the_scoring(game, monkeypatch):
+    pins, real = [content_hash(SNAP)], Path.replace
+    monkeypatch.setattr(Path, "replace", lambda self, target: (_ for _ in ()).throw(PermissionError("in use")))
+    r = reader(game, pins)
+    assert r(capture, "g", "t") == SNAP and r.unkept == r.read and not list(game[1].rglob("*.part"))
+    monkeypatch.setattr(Path, "replace", real)
+    file = game[1].parent / "a file"
+    file.write_text("x", encoding="utf-8")
+    r = kept.Reader(game[0], pins, root=file)
+    assert r(capture, "g", "t") == SNAP and r.unkept and file.read_text(encoding="utf-8") == "x"
+    assert reader(game, pins)(capture, "g", "t") == SNAP and list(game[1].rglob("*.json"))
+
+
+# ---------------------------------------------------------------- why a build has no number
 
 @pytest.mark.parametrize("reason, possible", [
     ("item requirements: Weapon 1 needs 31 Dex, the build has 15", False), ("hit: incompatible weapon class", False),
     ("passives: passive node 5 is not on the passive tree", False), ("spirit: reserved Spirit 120 exceeds the pool of 100", False),
     ("hit: a skill takes one support of the category X: A, B", False), ("count 6 reserves 180 Spirit and the build has 0 free", False),
-    ("hit: stat set 1 deals no damage (base_deal_no_damage)", False), ("hit: unknown weapon base", False),
+    ("hit: unknown weapon base", False),
     ("hand Weapon 1: hit: incompatible weapon class; hand Weapon 2: hit: unresolved spell multiplier", False),
     ("hit: skill damage conversion refused: x (no unconditional engine stat mapping)", True), ("hit: unresolved spell multiplier", True),
     ("hit: skill is not settled: it needs a corpse; the client tables do not say when stat set 2 hits", True),
     ("hit: missing weapon or unsupported requirement", True), ("hit: Avatar of Fire with Blackflame Covenant is not modeled", True),
     ("buffs: the scorer has no skill buffs snapshot (buffs=, catalog.skill_buffs)", True), ("a reason nobody has written yet", True)])
-def test_a_reason_has_one_of_two_kinds_and_an_unknown_one_is_not_covered_yet(reason, possible):
+def test_a_reason_of_the_engine_or_an_unknown_one_is_not_covered_yet(reason, possible):
     assert refusals.kind(reason) == (refusals.NOT_COVERED if possible else refusals.NOT_POSSIBLE)
 
 
-def test_a_missing_weapon_is_impossible_only_when_the_build_wears_none():
-    assert refusals.kind("hit: missing weapon or unsupported requirement", weaponless=True) == refusals.NOT_POSSIBLE
+@pytest.mark.parametrize("reason", ["hit: stat set 1 deals no damage (base_deal_no_damage); without that flag: 2 (each can still be refused for its own reason)",
+                                    "hit: stat set 2 deals no hit damage (display_statset_no_hit_damage)", "hit: a support leaves the skill no damage",
+                                    "hit: no fire damage after Avatar of Fire"])
+def test_a_use_without_damage_is_neither_impossible_nor_missing(reason):
+    assert refusals.kind(reason) == refusals.NO_DAMAGE
+    assert refusals.kind(f"hand Weapon 1: {reason}; hand Weapon 2: hit: unresolved spell multiplier") == refusals.NOT_COVERED
+
+
+class Known:
+    """What `refusals.facts` asks of a scorer."""
+
+    open_skills = None
+    gems = {"gems": {"SupportReal": {"type": "support", "levels": [1, 1]}, "Bow": {"type": "active", "levels": [1, 40]}}}
+
+    def __init__(self, requirement="Bow", allowed=("Bow",), tags=("Attack",)):
+        self.replay = self
+        self._reqs = {("Bow",): {"requirement_id": requirement, "allowed": [{"class_id": c} for c in allowed]}}
+        self._weapons = {("bow1",): {"class_id": "Bow"}, ("axe1",): {"class_id": "Two Hand Axe"}}
+        self.tags = frozenset(tags)
+
+    def skill_levels(self, skill):
+        return [1, 2, 40] if skill == "Bow" else []
+
+    def skill_tags(self, skill):
+        return self.tags if skill == "Bow" else frozenset()
+
+    def has_support(self, effect, level):
+        return False
+
+
+@pytest.mark.parametrize("change, wording, says", [
+    ({"skill": "Nope"}, refusals.NO_LEVEL, "unknown skill Nope"), ({"skill_level": 99}, refusals.NO_LEVEL, "Bow has the levels 1 to 40"),
+    ({"supports": (("SupportNope", 1),)}, refusals.NO_SUPPORT, "unknown support SupportNope"),
+    ({"supports": (("Bow", 1),)}, refusals.NO_SUPPORT, "unknown support Bow"),
+    ({"supports": (("SupportReal", 3),)}, refusals.NO_SUPPORT, "SupportReal has the levels 1 to 1"),
+    ({"items": ()}, refusals.NO_WEAPON, "the build wears no weapon"),
+    ({"items": (worn("Weapon 1", "a wand"),)}, refusals.NO_WEAPON, "the skill needs a weapon of another class (Bow)")])
+def test_what_the_client_does_not_have_is_impossible_and_the_refusal_says_so(change, wording, says):
+    b = replace(cs.Build("Ranger", 90, "Bow", 2, items=(worn("Weapon 1", "bow1"),)), **change)
+    got, = refusals.split((f"hit: {wording}",), refusals.facts(Known(), b))
+    assert got == {"kind": refusals.NOT_POSSIBLE, "reason": f"hit: {wording}; {says}"}
+
+
+def test_what_the_client_has_and_the_engine_does_not_read_stays_not_covered():
+    b = cs.Build("Ranger", 90, "Bow", 2, items=(worn("Weapon 1", "bow1"),), supports=(("SupportReal", 1),))
+    wand = replace(b, items=(worn("Weapon 1", "a wand"),))
+    assert refusals.facts(Known(), b) == {} and refusals.facts(Known("Talisman", ("Talisman",)), wand) == {}
+    assert refusals.facts(Known(allowed=("Bow", "Wand")), wand) == {}  # a class whose bases the engine does not list may be the worn one
+    assert refusals.kind(f"hit: {refusals.NO_WEAPON}", refusals.facts(Known(), b)) == refusals.NOT_COVERED
+
+
+@pytest.mark.parametrize("tags, says", [(("Buff", "Persistent"), refusals.NO_DAMAGE), (("Buff", "DamageOverTime"), refusals.NOT_COVERED),
+                                        (("Minion",), refusals.NOT_COVERED), (("Meta",), refusals.NOT_COVERED)])
+def test_a_skill_without_a_hit_deals_no_damage_only_when_its_types_name_no_other_source(tags, says):
+    b = cs.Build("Ranger", 90, "Bow", 2, items=(worn("Weapon 1", "bow1"),))
+    assert refusals.kind(f"hit: {refusals.NO_HIT}", refusals.facts(Known(tags=tags), b)) == says
 
 
 def test_a_refusal_carries_its_kinds_only_in_the_mode():
@@ -205,12 +284,12 @@ def test_which_way_the_count_of_hits_errs(reasons, errs):
     assert refusals.errs("BallLightningPlayer", ["it hits again after an interval while it lasts"]) == "low"
 
 
-def test_a_ranking_keeps_an_unsettled_skill_and_a_frontier_leaves_it_out():
+def test_a_ranking_puts_an_unsettled_skill_after_the_settled_ones_and_a_frontier_leaves_it_out():
     whole = opens.score(modes.set_mode(opens.opened()))
     partly = opens.score(modes.set_mode(opens.opened(stats=INTERVAL)))
     a, b = replace(whole, ranked=True), replace(partly, ranked=True, dps=2 * whole.dps)
     ranking, excluded, report = cs.rank([("a", 1, a), ("b", 1, b)])
-    assert [r[0] for r in ranking] == ["b", "a"] and not excluded
+    assert b.dps > a.dps and [r[0] for r in ranking] == ["a", "b"] and not excluded and ranking[1][1].not_covered["hits_err"]
     assert not cs.to_candidate("b", 1, b).obs[0].supported and cs.to_candidate("a", 1, a).obs[0].supported
 
 
@@ -241,3 +320,71 @@ def test_a_base_the_client_tables_do_not_list_is_reported_not_refused():
     unknown = []
     short, asked = item_requirements.unmet(PROPS, index(), SOC, items[:1], [], {"Str": 0, "Dex": 0, "Int": 0}, unknown=unknown)
     assert short == [] and asked == {} and "NotListed" in unknown[0]
+
+
+def test_a_conversion_per_level_counts_the_level_of_the_character():
+    from pob2opt.combat import damage_replay
+
+    rows = [("mod", "stat", "GAIN", 1, ("per Level", "while on Low Life")), ("mod", "other", "INC", 1, ("per Power Charge",))]
+    assert damage_replay.counted(rows, {"per Power Charge": 3}, 90) == (("per Level", 90), ("per Power Charge", 3))
+
+
+def test_a_blast_that_is_not_counted_is_a_gap_that_errs_low():
+    from pob2opt.evaluation import blast_score
+
+    alone = refusals.with_open(None, blast_score.IMPACT)
+    assert alone["kind"] == refusals.NOT_COVERED and alone["hits_err"] == "low" and not alone["missing"][0].startswith(refusals.NOT_COVERED)
+    high = {"kind": refusals.NOT_COVERED, "missing": ["it needs a corpse"], "hits_err": "high"}
+    both = refusals.with_open(high, blast_score.REPEATS)
+    assert both["hits_err"] == "unknown" and both["missing"][0] == "it needs a corpse" and len(both["missing"]) == 2
+    assert refusals.with_open(high, None) is high
+
+
+@pytest.mark.parametrize("kind, scored", [("Triggered", True), ("Herald", True), ("Spell", False)])
+def test_a_triggered_skill_with_a_weapon_requirement_is_judged_by_its_trigger(kind, scored):
+    """The open skills rules ask when a later stat set hits; for a skill an event releases the triggered score has the answer."""
+    s = opens.opened(tags=(kind,))
+    s.open_skills.keep_default = True
+    replay = s.replay
+    replay._reqs = {k: {**v, "requirement_id": opens.MARTIAL} for k, v in replay._reqs.items()}
+    req = replace(cs.HitRequest(0, "fire", 1, "target", part=2), triggered_us=1000)
+    if scored:
+        replay._settle(s.open_skills, req)
+    else:
+        with pytest.raises(ValueError, match="when stat set 2 hits"):
+            replay._settle(s.open_skills, req)
+    with pytest.raises(ValueError, match="when stat set 2 hits"):  # used by the player
+        replay._settle(s.open_skills, replace(req, triggered_us=None))
+
+
+# ---------------------------------------------------------------- skills that always hit
+
+def test_a_later_stat_set_always_hits_unless_it_ignores_the_stat():
+    parts = [{"effect_id": e, "part": p, "ignored": i} for e, p, i in (
+        ("A", 2, []), ("A", 3, ["global_always_hit"]), ("B", 2, []), ("C", 3, []))]
+    assert client_hits.sure_parts([["A", 1], ["C", 2]], parts) == {("A", 1), ("A", 2), ("C", 2)}
+
+
+def test_a_skill_that_always_hits_makes_no_accuracy_roll():
+    s, b, enemy = scorer(), build(), bare()
+    enemy = replace(enemy, enemy=replace(enemy.enemy, evasion=2000))
+    plain = s.score(b, enemy)
+    s.replay.always_hits = frozenset({("fire", 1)})
+    got = s.score(b, enemy)
+    assert plain.hit_pct < 100 and got.hit_pct == 100 and got.dps > plain.dps
+    s.replay.always_hits = frozenset({("fire", 2)})
+    assert s.score(b, enemy).hit_pct == plain.hit_pct
+
+
+# ---------------------------------------------------------------- the known differences of the reference
+
+def test_a_known_difference_is_the_status_and_the_fields_it_names():
+    entry = ("mismatch", ("TotalEHP",), "why")
+    row = lambda *bad, status="mismatch", notes=(): {"set": "s", "name": "n", "status": status, "notes": notes, "fields": [("Speed", 1, 1, True), *((b, 1, 2, False) for b in bad)]}  # noqa: E731
+    assert parity.fits(entry, row("TotalEHP")) and not parity.fits(entry, row("TotalEHP", "HitChance")) and not parity.fits(entry, row(status="refused"))
+    low = ("refused", "the build has", "why")
+    assert parity.fits(low, row(status="refused", notes=["Weapon 1 needs 31 Dex, the build has 15"])) and not parity.fits(low, row(status="refused", notes=["hit: x"]))
+    assert parity.fits("a cause", row("HitChance"))
+    assert parity.stale([row(status="ok")], {"n": entry}) == ["s/n"] and not parity.stale([row(status="ok")], {"n": "a cause"})
+    for table in parity.KNOWN.values():
+        assert all(len(e) == 3 and e[2] for e in table.values())

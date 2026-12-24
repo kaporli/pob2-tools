@@ -235,6 +235,14 @@ def mitigated(defences: Defences, **fields) -> Defences:
     return MitigatedDefences(**base, **fields)
 
 
+def immune(defences: Defences, kinds: tuple[str, ...]) -> Defences:
+    """`defences` that take nothing of the damage types `kinds` (#388). The enemy hit keeps its size, so `Survival.ehp` counts the part the
+    build is immune to: an immunity never lowers it."""
+    held = {f.name: getattr(defences, f.name) for f in dataclasses.fields(defences)}
+    held["taken"] = tuple((*((k, v) for k, v in held.get("taken", ()) if k not in kinds), *((k, 0) for k in kinds)))
+    return MitigatedDefences(**held)
+
+
 def _opt(obj, name, default):
     return getattr(obj, name, default)
 
