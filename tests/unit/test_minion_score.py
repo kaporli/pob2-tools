@@ -19,7 +19,7 @@ import test_stun as ts  # noqa: E402
 from test_client_score import attack_engine, build, profile  # noqa: E402
 from test_minions import DATA, V, ZOMBIE  # noqa: E402
 
-from pob2opt.catalog import minion_model, minion_monsters  # noqa: E402
+from pob2opt.catalog import minion_model, minion_monsters, minion_skills  # noqa: E402
 from pob2opt.combat import incoming, minion_mods as mm, minion_own, minions as mn  # noqa: E402
 from pob2opt.combat.buffs import BuffSkill  # noqa: E402
 from pob2opt.combat.minion_reach import Reach  # noqa: E402
@@ -31,6 +31,11 @@ DIGEST = content_hash(RAW)
 MODEL = minion_model.load(RAW, DIGEST)
 MONSTERS_RAW = json.loads((ROOT / "docs/evidence/MINION-MONSTERS/snapshot.json").read_text(encoding="utf-8"))
 MONSTERS = minion_monsters.load(MONSTERS_RAW, content_hash(MONSTERS_RAW))
+SKILLS_RAW = json.loads((ROOT / "docs/evidence/MINION-SKILLS/snapshot.json").read_text(encoding="utf-8"))
+SKILLS = minion_skills.load(SKILLS_RAW, content_hash(SKILLS_RAW))
+SURVEY = json.loads((ROOT / "docs/evidence/MINION-SKILLS/survey.json").read_text(encoding="utf-8"))
+# The data as the scorer extends them: the chosen monsters and the animation lengths.
+FULL_DATA, FULL_MODEL = SKILLS.extend(MONSTERS.extend(DATA), MODEL)
 SNIPER = V + "Skeletons/PlayerSummoned/SkeletonArcherPlayerSummoned"
 WARRIOR = V + "Skeletons/PlayerSummoned/SkeletonWarriorPlayerSummoned"
 WOLF = V + "Wolves/WolfCompanionPlayerSummoned"
@@ -44,6 +49,7 @@ def make():
     engine, costs = attack_engine()
     s = cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, stun=ts.SNAP, ailments=ta.snap())
     s.elemental, s.minions, s.minion_model, s.minion_monsters = te.SNAP, DATA, MODEL, MONSTERS
+    s.minion_skills = SKILLS
     return s
 
 
@@ -475,7 +481,7 @@ def test_without_a_variety_the_factors_times_and_limits_are_scored():
                 supports=("SupportFeedingFrenzyPlayer",))
     assert out.factors == {"damage": F(195, 100) * F(5, 4), "attack_speed": 1, "life": F(6, 5)} and out.revive_s == 6
     assert out.minion is None and out.minion_dps is None and out.dps == out.player_dps
-    assert any("declare Scenario.variety for its survival" in n for n in out.notes) and not any("damage and survival" in n for n in out.notes)
+    assert any("its monster is one of 1711 the client allows; declare Scenario.variety" in n for n in out.notes)
 
 
 def test_the_client_link_gives_the_variety():
@@ -557,7 +563,7 @@ def test_every_claimed_skill_stat_moves_a_result():
         users = [s for s in DATA.skills.values() if stat in dict(s.constants) or stat in s.implicit
                  or any(stat in dict(row) for _, row in s.level_stats)]
         assert users, stat
-        if stat in mm.COMMAND_SKILL:  # selects the effect: tests/unit/test_minion_effects.py
+        if stat in mm.COMMAND_SKILL or stat in mm.KIND_STATS:  # tests/unit/test_minion_effects.py, tests/unit/test_minion_kinds.py
             continue
         field, _ = mm.SKILL[stat]
         if stat in minion_own.SKILL_STATS:  # read by the score of the minion's own stats: tests/unit/test_minion_monsters.py
@@ -573,22 +579,30 @@ def test_every_claimed_skill_stat_moves_a_result():
 LINKED = json.loads((ROOT / "docs/evidence/MINIONS/links.json").read_text(encoding="utf-8"))["skills"]
 SUMMONS = [s["id"] for s in LINKED if s["summon"]]
 LEFT_OUT = json.loads((ROOT / "docs/evidence/GEM-LEVELS/reach.json").read_text(encoding="utf-8"))["left_out"]
-REACH = Reach(DATA, SUMMONS, MODEL, MONSTERS, LEFT_OUT)
+REACH = Reach(DATA, SUMMONS, MODEL, MONSTERS, LEFT_OUT, SKILLS, SURVEY)
 
 
 def test_a_stat_is_partial_while_a_kind_it_reaches_is_not_scored():
     assert len(REACH.kinds) == 49  # 62 summons less 9 that make shades, 2 that make no minion and 2 no player can get
-    assert REACH.status("minion_damage_+%") == ("partial", "scored for 28 of 46 minion kinds (5 have no known monster, 13 no effect the score reads)")
-    # survival is read for every monster a kind can have, but moves the score through the dps of the kind only
-    assert REACH.status("minion_maximum_life_+%") == ("partial", "report-only for 18 of 49 minion kinds: their damage is not scored")
-    assert REACH.status("spectre_maximum_life_+%")[1] == "report-only for 1 of 1 minion kinds (SummonSpectrePlayer): their damage is not scored"
-    assert REACH.status("companion_takes_%_damage_before_you")[0] == "partial"
-    status, why = REACH.status("minion_damage_+%_per_rage", "modeled_declared", "declared")
-    assert status == "partial" and why.startswith("scored for 28 of 46") and why.endswith("; declared")
-    assert REACH.status("temporary_minion_limit_+")[1] == "scored for 4 of 5 minion kinds (not WardboundMinionsPlayer)"
+    # a gem minion counts for a speed once every gem of that sort is scored
+    assert REACH.status("minion_attack_speed_+%") == ("partial", "scored for 29 of 34 minion kinds (4 use gems of which the hit model refuses some, 1 no effect the score reads)")
+    scored, kinds = REACH.of("minion_attack_speed_+%")
+    assert set(kinds) - set(scored) == {"ChayulaClonePlayer", "SpiritVesselPlayer", "SquireCompanionPlayer", "SummonMercenaryCompanionPlayer", "SummonSpectrePlayer"}
+    status, why = REACH.status("minion_attack_speed_+%_per_rage", "modeled_declared", "declared")
+    assert status == "partial" and why.endswith("; declared")
+
+
+def test_a_stat_is_modeled_when_every_kind_it_reaches_is_scored():
+    status, why = REACH.status("minion_damage_+%")
     scored, kinds = REACH.of("minion_damage_+%")
-    assert "SummonSpectrePlayer" in kinds and "SummonSpectrePlayer" not in scored and {"RaiseZombiePlayer", "SummonFireDjinnPlayer"} <= set(scored)
-    assert "SummonSkeletalClericsPlayer" not in kinds  # its effects deal no damage
+    assert status == "modeled" and len(scored) == len(kinds) == 46 and "SummonSpectrePlayer" in kinds
+    assert "of 2356 monsters the player can choose have a scored damage, the others a named reason" in why and "of 726 gems" in why
+    assert not {"SummonSkeletalClericsPlayer", "SoulOfferingPlayer", "PainOfferingPlayer"} & set(kinds)  # their effects deal no damage
+    # a kind no hit can damage has no survival to change
+    assert len(REACH.of("minion_maximum_life_+%")[1]) == 36 and not {"RavenousSwarmPlayer", "HydraPlayer"} & set(REACH.of("minion_maximum_life_+%")[1])
+    assert REACH.status("minion_maximum_life_+%")[0] == "modeled" and REACH.status("temporary_minion_limit_+") == ("modeled", "")
+    assert REACH.status("spectre_maximum_life_+%")[0] == "modeled_declared" and "Scenario.variety names the monster" in REACH.status("spectre_maximum_life_+%")[1]
+    assert REACH.status("minion_damage_+%_per_rage", "modeled_declared", "declared")[0] == "modeled_declared"
 
 
 def test_a_stat_of_kinds_that_are_all_scored_stays_modeled():
@@ -606,48 +620,45 @@ def test_an_attack_stat_does_not_reach_a_kind_that_only_casts():
 
 
 def test_a_skills_own_stat_depends_on_its_own_minion():
-    for skill, stat, status in (("RaiseZombiePlayer", "base_skill_effect_duration", "modeled"), ("BeetleSwarmPlayer", "base_skill_effect_duration", "partial"),
-                                ("AncestralSpiritsPlayer", "minion_1%_damage_+%_per_X_player_strength", "partial"),
+    for skill, stat, status in (("RaiseZombiePlayer", "base_skill_effect_duration", "modeled"), ("AncestralSpiritsPlayer", "minion_1%_damage_+%_per_X_player_strength", "modeled_declared"),
                                 ("ManifestWeaponPlayer", "minion_1%_damage_+%_per_X_player_strength", "modeled"),
-                                ("SquireCompanionPlayer", "active_skill_minion_damage_taken_+%_final", "partial"),
+                                ("SquireCompanionPlayer", "active_skill_minion_damage_taken_+%_final", "modeled_declared"),
                                 ("SummonSkeletalStormMagesPlayer", "skill_desired_amount_override", "modeled")):
         assert REACH.skill_status(skill, stat)[0] == status, (skill, stat)
 
 
-def test_a_level_that_sets_unscored_damage_is_partial():
-    for skill, stat in (("SquireCompanionPlayer", "mercenary_companion_level_equals_player_level_minus_1"),
-                        ("SummonMercenaryCompanionPlayer", "mercenary_companion_level")):
-        assert REACH.skill_status(skill, stat) == ("partial", "report-only: the level also sets the damage, which is not scored")
-
-
-class Damaging(Reach):
-    """As if the damage of every kind were scored."""
+class Harmless(Reach):
+    """As if the damage of no kind were scored."""
 
     def has_dps(self, skill):
-        return True
+        return False
+
+
+def test_a_level_that_sets_unscored_damage_is_partial():
+    without = Harmless(DATA, SUMMONS, MODEL, MONSTERS, LEFT_OUT, SKILLS, SURVEY)
+    for skill, stat in (("SquireCompanionPlayer", "mercenary_companion_level_equals_player_level_minus_1"),
+                        ("SummonMercenaryCompanionPlayer", "mercenary_companion_level")):
+        assert without.skill_status(skill, stat) == ("partial", "report-only: the level also sets the damage, which is not scored")
+    assert without.status("spectre_maximum_life_+%")[1] == "report-only for 1 of 1 minion kinds (SummonSpectrePlayer): their damage is not scored"
 
 
 def test_survival_claims_rise_with_the_damage_and_a_chosen_monster_stays_declared():
-    done = Damaging(DATA, SUMMONS, MODEL, MONSTERS, LEFT_OUT)
+    done = REACH
     for stat in ("minion_maximum_life_+%", "companion_maximum_life_+%", "zombie_maximum_life_+"):
-        assert done.status(stat) == ("modeled", ""), stat
-    assert done.status("spectre_maximum_life_+%") == ("modeled_declared", "Scenario.variety names the monster, which the player chooses")
-    assert done.skill_status("SquireCompanionPlayer", "mercenary_companion_level_equals_player_level_minus_1") == ("modeled", "")
+        assert done.status(stat)[0] == "modeled", stat
+    assert done.status("spectre_maximum_life_+%")[0] == "modeled_declared"
+    assert done.skill_status("SquireCompanionPlayer", "mercenary_companion_level_equals_player_level_minus_1")[0] == "modeled_declared"  # its gems are declared
     assert done.skill_status("AncestralSpiritsPlayer", "display_modifiers_to_totem_life_effect_these_minions")[0] == "modeled_declared"
-    assert done.skill_status("DeadRingerPlayer", "active_skill_minion_life_+%_final")[0] == "modeled"  # the class names it
+    assert done.skill_status("ManifestWeaponPlayer", "minion_1%_damage_+%_per_X_player_strength")[0] == "modeled"
 
 
-def test_the_status_rises_by_itself_when_the_last_kind_is_scored():
-    """Give every kind a monster with the zombie's weapon attack: the same code then says modeled."""
-    zombie = DATA.variety(ZOMBIE).effects
-    varieties = {k: dataclasses.replace(v, effects=zombie) for k, v in DATA.varieties.items()}
-    skills = {k: dataclasses.replace(s, variety=DATA.variety_of(k) or ZOMBIE) for k, s in DATA.skills.items()}
-    model = {**MODEL, "effects": {**MODEL["effects"], "no_ai": []}}
-    done = Reach(dataclasses.replace(DATA, varieties=varieties, skills={k: dataclasses.replace(s, constants=()) if k == "SquireCompanionPlayer" else s
-                                                                        for k, s in skills.items()}), SUMMONS, model, MONSTERS, LEFT_OUT)
-    for stat in ("minion_damage_+%", "minion_maximum_life_+%", "minion_resummon_speed_+%", "companion_damage_+%", "minion_skill_gem_level_+"):
-        assert done.status(stat) == ("modeled", ""), stat
-    assert done.status("minion_damage_+%_per_rage", "modeled_declared", "declared") == ("modeled_declared", "declared")
+def test_the_status_falls_when_a_kind_loses_its_damage():
+    """The claims follow the data: without an effect of the zombie's no minion stat is modeled."""
+    zombie = DATA.variety_of("RaiseZombiePlayer")
+    less = dataclasses.replace(DATA, varieties={**DATA.varieties, zombie: dataclasses.replace(DATA.variety(zombie), effects=("DoLiterallyNothing",))})
+    reach = Reach(less, SUMMONS, MODEL, MONSTERS, LEFT_OUT, SKILLS, SURVEY)
+    assert "RaiseZombiePlayer" not in reach.of("minion_maximum_life_+%")[0] and reach.status("minion_maximum_life_+%")[0] == "partial"
+    assert reach.status("zombie_maximum_life_+")[0] == "partial"
 
 
 def test_a_build_from_score_gems_refuses():

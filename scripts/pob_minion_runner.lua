@@ -78,7 +78,7 @@ function RunVariant(sc)
 	assert(m, "no minion on the main skill")
 	local out = m.output or {}
 	local o = build.calcsTab.mainOutput
-	local res = { level = m.level, type = m.type, minion = pick(m.output or {}), player = {},
+	local res = { level = m.level, type = m.type, effect = m.mainSkill and m.mainSkill.activeEffect and m.mainSkill.activeEffect.grantedEffect.id, minion = pick(m.output or {}), player = {},
 		life_table = m.lifeTable and m.lifeTable[m.level], damage_mult = m.minionData and m.minionData.damage,
 		life_mult = m.minionData and m.minionData.life, attack_time = m.minionData and m.minionData.attackTime, weapon = m.weaponData1 }
 	local ed = env.enemy and env.enemy.modDB

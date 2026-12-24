@@ -26,13 +26,14 @@ PRESENCE, SKILL_USED, HIT, KILLED = "in your presence", "used a minion skill rec
 REVIVED, HERALD, NOT_FULL_MANA, OFFERINGS = "revived recently", "affected by a herald", "missing mana", "two different offerings"
 COMPANIONS_ONLY, FULL_WARD, SHIFTED, NOT_LOW_MANA = "only companions active", "on low ward", "shapeshifted", "not on low mana"
 IMMOBILISED, COMMANDED, COMPANION_NEAR, DIED = "enemy immobilised", "command used recently", "companion in presence", "minion died recently"
+AILING = "enemy shocked, frozen or ignited"  # what a Hydra attacks
 CONDITIONS = frozenset({PRESENCE, SKILL_USED, HIT, KILLED, REVIVED, HERALD, NOT_FULL_MANA, OFFERINGS, COMPANIONS_ONLY, FULL_WARD, SHIFTED,
-                        NOT_LOW_MANA, IMMOBILISED, COMMANDED, COMPANION_NEAR, DIED})
+                        NOT_LOW_MANA, IMMOBILISED, COMMANDED, COMPANION_NEAR, DIED, AILING})
 # Counts (`Scenario.counts`).
 COUNTS = frozenset({"tribute", "devotion", "rage", "recent_attack_crits", "maximum_power_charges", "active_spectres", "active_skeletons",
                     "rampage_stacks", "command_skills_used", "idols", "unique_jewels", "dead_companion_types",
                     "undead_reviving_types", "puppet_master", "companion_types_in_presence", "active_minions", "souls",
-                    "parent_melee_attacks"})
+                    "parent_melee_attacks", "ravens", "corpses_per_minute"})
 
 
 @dataclass(frozen=True)
@@ -243,6 +244,12 @@ SKILL = {
     # what the skill says of its minion's life and level, read by `evaluation.minion_score` through `minion_own`
     **{k: (field, minion_own.SKILL_STATS) for k, field in minion_own.SKILL_STATS.items()},
 }
+# Stats of single summon skills that `combat.minion_kinds` and `evaluation.minion_gem_score` read: the repeat interval of the beetles, the raven flock, the casts of a
+# warded minion and the minions that use the player's gems.
+KIND_STATS = ("base_cooldown_modifiable_repeat_interval_ms", "tangmazu_raven_added_to_your_flock_every_x_msec_a_rare_or_unique_enemy_is_in_your_presence",
+              "wardbound_minion_maximum_number_of_casts",
+              "damage_+%_final_per_skill_socketed_into_minion_gem", "dynamic_minion_skills_used_in_8_seconds_damage_+%_final",
+              "meta_demon_caster_supported_skills_damage_+%_final", "meta_demon_cast_speed_multiplier_+%")
 ALWAYS_HIT = "not read: the client's intrinsic minion stats say minions always hit, so accuracy changes no result"
 AREA = "not read: the minion score has one target, so the area of a minion's hit changes no result"
 MOVEMENT = "not read: the minions are always in range in the minion score, so their movement changes no result"
@@ -338,6 +345,20 @@ def _applies(scope, stat, data, rows, minion_type, skill):
     return any((not types or minion_type in types) and (companion or not only) for _, types, only in found)
 
 
+def added(m, facts, share):
+    """{type: (low, high)} of the attack damage the parent adds to the minion's hits, times `share`; a type without any is left out."""
+    out = {}
+    for t in TYPES:
+        a, b = m.get(f"added_min_{t}"), m.get(f"added_max_{t}")
+        if t == "cold" and m.get("added_cold_life_pct"):
+            extra = rnd(Fraction(facts["max_life"] * m.get("added_cold_life_pct"), 100))
+            a, b = a + extra, b + extra
+        a, b = a * share, b * share
+        if a or b:
+            out[t] = (a, max(a, b))
+    return out
+
+
 def read(data, model, skill, rows, supports=(), facts=None, conditions=frozenset(), counts=None, level_stats=None):
     """Mods of the raw rows [(source, stat, value)] for a minion of `skill` (a `catalog.minion_stats.Skill`). facts: the build's
     `BUILD_FACTS`; conditions, counts: the declared states and counts; supports: effect ids; level_stats: the skill's stats at its level."""
@@ -394,7 +415,7 @@ def read(data, model, skill, rows, supports=(), facts=None, conditions=frozenset
     base_rows = [(src, st, v) for src, st, v in rows if st in old]
     for effect in supports:
         base_rows += [(f"support:{effect}", st, v) for st, v in sorted(model["supports"].get(effect, {}).items()) if st in old]
-    got = minions.collect(data, [(st, v) for _, st, v in base_rows], skill.minion_type, skill.types)
+    got = minions.collect(data, [(st, v) for _, st, v in base_rows], skill.minion_type, skill.types, dict(skill.constants))
     for field, total in got.sums:
         sums[field] = sums.get(field, 0) + total
     for row in base_rows:
@@ -503,5 +524,5 @@ def claims():
             **{k: ("partial", why) for k, why in PARTIAL.items()}}
     read_supports = {*SUPPORT, *SUPPORT_DECLARED, *SUPPORT_SHARED, *(k for pair in CAPPED for k in pair[:2])}
     supports = {**unread, **{k: ("partial", DECLARED_SUPPORT) for k in read_supports}}
-    return mods, supports, {**unread, **{k: row(field.startswith("shade")) for k, (field, _) in SKILL.items()},
+    return mods, supports, {**unread, **{k: row(field.startswith("shade")) for k, (field, _) in SKILL.items()}, **{k: ("modeled", "") for k in KIND_STATS},
                             **{k: ("modeled_declared", why) for k, why in COMMAND_SKILL.items()}}

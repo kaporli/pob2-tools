@@ -6,20 +6,25 @@ last kind it reaches is scored.
 
 * A stat of a minion's life, defences or recovery needs the kind's survival: its monster is known, or it is one of those the client allows
   and the score reads the own stats of every one of them (`minion_own.refusal`). One monster it refuses leaves the kind unscored. It moves
-  the score through the kind's dps while attacked, so without a scored dps the kind is report-only.
-* A stat that only reaches kinds whose monster the player chooses is `modeled_declared` at most: Scenario.variety names the monster.
-* A reservation stat needs the Spirit cost, which every kind has.
+  the score through the kind's dps while attacked, so without a scored dps the kind is report-only. It does not reach a kind whose minions take no damage in the client.
+* A reservation stat reaches the kinds whose skill reserves Spirit; the score has the cost of each.
 * Every other stat (damage, speed, crit, limit, count, duration, revive, gem level) moves the score through the kind's dps: its monster is known
-  and `minion_effects.uses` finds an effect the score reads, one of its own or the command of its own gem. A minion the client gives no
+  and `minion_effects.uses` finds an effect the score reads, one of its own or a command. A minion the client gives no
   damage at all is not reached by damage, speed and critical stats.
-* The spike of an offering (`combat.offerings`) deals nothing by itself: its life, duration and gem level move the score through its buff.
+* A kind whose monster the player chooses counts when every monster the stat reaches moves with it or has a named reason why the client's data gives no number
+  (`minion_effects.left_out`). A kind that uses the player's gems counts when it scores a gem; a gem the hit model refuses is a gap of the hit model, as for totems
+  (docs/specs/deployables.md). A stat of the attacks, casts or cooldowns of those gems stays partial while a gem of that sort is refused. The reason names both counts.
+* A stat that only reaches kinds whose monster, gems or command are declared is `modeled_declared` at most.
+* The spike of an offering (`combat.offerings`): its life, duration and gem level move the score through its buff, and damage stats through the explosion of Bone Offering.
+* Clerics (`evaluation.cleric_score`) deal no damage: their life, cast speed, cooldown, count and revive speed move the score through the minions they heal and revive.
 * An attack speed needs an attack among the effects used, a cast speed a spell, a cooldown an effect with one.
 """
 from __future__ import annotations
 
+from ..catalog.minion_skills import USERS
 from . import minion_effects as me
 from . import minion_mods as mm
-from . import minion_own, minions, offerings
+from . import minion_kinds, minion_own, minions, offerings
 
 SURVIVAL = frozenset({"life_inc", "life_base", "life_final", "es_from_life", "evasion_inc", "evasion_flat", "reduction", "taken_as_lightning", "taken_final",
                       "regen_pct_minute", "regen_minute", "regen_yours_minute", "regen_yours_second", "recovery_inc", "recoup", "cannot_die",
@@ -28,8 +33,14 @@ SPIRIT = frozenset({"reservation_efficiency", "reservation_efficiency_undead"})
 HIT_FIELDS = frozenset({"damage_inc", "physical_inc", "crit_chance_inc", "crit_bonus_inc", "attack_speed_inc", "cast_speed_inc", "elemental_gain_chaos",
                         "damage_final", "physical_final", "unholy_might", "passed"})  # need a minion that deals damage
 SPIKE = frozenset({"duration_inc", "gem_levels", "offering_effect", "offering_safe"})  # besides the survival
+BUILDUP = frozenset({"minion_hit_damage_stun_multiplier_+%", "minion_hit_damage_immobilisation_multiplier_+%"})  # the explosion of Bone Offering slows nobody in the score
+ACTING = frozenset({"onslaught", "puppet_max", "puppet_effect"})  # the speed of whatever the minion does
 COUNTS = frozenset({"skill_desired_amount_override", "skill_desired_initial_amount"})  # and the limit stats
+CLERICS = "SummonSkeletalClericsPlayer"
 CHOICE = "Scenario.variety names the monster, which the player chooses"
+GEMS = "Scenario.sockets names the gems of the minion, which the player chooses"
+COMMAND = "Scenario.commands names the command the minion follows"
+CORPSES = "Scenario.counts names the corpses the beetles come from"
 NAMED = 4  # up to this many missing kinds are named in the reason
 
 
@@ -45,8 +56,11 @@ class Reach:
     """data: `catalog.minion_stats.Data`; summons: the ids of the player summon skills (`catalog.minion_links`, `summon`); model: the
     `catalog.minion_model` snapshot; monsters: `catalog.minion_monsters.Monsters`; left_out: skills no player can get (docs/evidence/GEM-LEVELS/reach.json)."""
 
-    def __init__(self, data, summons, model, monsters, left_out=()):
-        self.data, self.model, self.monsters = data, model, monsters
+    def __init__(self, data, summons, model, monsters, left_out, skills, survey):
+        """skills: `catalog.minion_skills.Skills`; survey: the record of scripts/minion_kinds_survey.py, for the gems a minion takes and those the score reads."""
+        self.monsters, self.survey, self.skills, self._cache = monsters, survey, skills, {}
+        self.data, self.model = skills.extend(monsters.extend(data), model)
+        self.natives = data
         self.kinds = tuple(s for s in (data.skill(i) for i in sorted(summons)) if "CreatesMinion" in s.types and s.id not in left_out)
         self.map = {}
         for parent, targets, types, only in data.stat_map:
@@ -54,85 +68,159 @@ class Reach:
 
     def possible(self, skill):
         """The monsters the skill's minion can be: the one the client names, else those it allows."""
-        return self.monsters.choices(skill) or tuple(v for v in (self.data.variety_of(skill.id),) if v is not None)
+        return self.monsters.choices(skill) or tuple(v for v in (self.natives.variety_of(skill.id),) if v is not None)
 
     def has_life(self, skill):
         """Whether the survival of every monster the minion can be is scored."""
         found = self.possible(skill)
         return bool(found) and all(v in self.monsters.own and not minion_own.refusal(self.monsters.own[v]) for v in found)
 
-    def _chosen(self, skill):
-        """Whether the player chooses the monster, so the score needs it declared. A Dead Ringer's follows from the class."""
-        return bool(self.monsters.choices(skill)) and skill.minion_type != "DeadRinger"
+    def undamageable(self, skill):
+        """Whether the client lets no hit damage the kind's minions: the summon skill's type or a stat of every monster it can be."""
+        found = self.possible(skill)
+        return minions.UNDAMAGEABLE in skill.types or bool(found) and all(dict(self.monsters.own.get(v, ())).get("base_cannot_be_damaged") for v in found)
 
-    def _uses(self, skill):
-        variety = self.data.variety_of(skill.id)
-        return None if variety is None else me.uses(self.data, self.model, variety)
+    def _needs(self, skill):
+        """What the score of the kind needs declared, "" for none. A Dead Ringer's monster follows from the class."""
+        if skill.id in USERS:
+            return GEMS
+        if self.monsters.choices(skill):
+            return CHOICE
+        if minion_kinds.KELARI in _stats(skill):
+            return CORPSES
+        return COMMAND if self.has_dps(skill) and not self._profile(skill)[2] else ""
 
-    def _read(self, effect):
-        return not me.refusal(self.data, self.model, effect)
+    def _monster(self, variety, skill):
+        """(what a stat can reach, what the score reads, whether every minion does it without a declared command) of one monster: "damage", "attack", "spell",
+        "physical", "poison" (physical or chaos damage), "cooldown", "command" (one with a cooldown)."""
+        data, model = self.data, self.model
+        used, chosen = me.uses(data, model, variety), variety in self.monsters.choices(skill)
+        commands = used.commands if self._commands(skill) else ()
+        idle = variety in model["effects"]["no_ai"]  # it does what a command or the player's skill sets off, nothing else
+        own = [e for e in data.variety(variety).effects if e in data.effects and (e in commands if me.COMMANDABLE in data.effects[e].implicit else not idle or e in used.with_player)]
+        attacks = [e for e in own if "Attack" in data.effects[e].types]
+        timing = lambda e, k: model["timing"].get(e, {}).get(k)  # noqa: E731
+        spells = [e for e in own if "Spell" in data.effects[e].types and e not in attacks and timing(e, "cast_ms") and e not in me.GOES_OFF and not (chosen and e in model["effects"]["parts"])]
+        can = {"damage": any(me.deals_damage(data, model, e) for e in own), "attack": attacks, "spell": spells, "skill": attacks or spells, "cooldown": any(timing(e, "cooldown_ms") for e in own),
+               "command": [e for e in commands if timing(e, "cooldown_ms")], **self._damage(own, variety, skill)}
+        alone = used.alone + (() if used.default else tuple(e for e, _ in me.unasked(data, model, skill.id, variety)))
+        read = alone or tuple(e for e in self._commanded(skill, variety))
+        got = {"damage": read, "attack": [e for e in read if not me.is_spell(model, e) and e not in me.AREA], "spell": [e for e in read if me.is_spell(model, e) and e not in me.GOES_OFF],
+               "skill": [e for e in read if e not in me.GOES_OFF | me.AREA],
+               "cooldown": any(timing(e, "cooldown_ms") for e in read), "command": any(timing(e, "cooldown_ms") and not me.refusal(data, model, e, variety) for e in commands), **self._damage(read, variety, skill)}
+        got["cooldown"] = got["cooldown"] and not chosen  # a cooldown attack is used when it adds dps, which depends on the monster
+        return frozenset(k for k, v in can.items() if v), frozenset(k for k, v in got.items() if v), bool(alone)
 
-    def _used(self, skill):
-        """The effects whose damage the score reads without a declared command: those the minion uses alone, else its own gem's command."""
-        uses = self._uses(skill)
-        if uses is None:
-            return ()
-        if uses.default:
-            return uses.alone
-        return uses.with_player + tuple(e for e, _ in me.unasked(self.data, self.model, skill.id, self.data.variety_of(skill.id)))
+    def _damage(self, effects, variety, skill):
+        """{"physical", "poison": whether one of the effects deals such damage after the conversions of the skill, the monster and the effect}."""
+        data, model, kinds = self.data, self.model, set()
+        for e in effects:
+            if not me.deals_damage(data, model, e):
+                continue
+            rows = (*data.effects[e].constants, *(x for x in data.variety(variety).mods if isinstance(x[1], int)))
+            if me.is_spell(model, e):
+                base = {t for r in model["effects"]["spells"][e]["rows"] for t in r["damage"]}
+            elif "Attack" in data.effects[e].types:
+                base = {"physical"}
+            else:
+                base = {t for t in mm.TYPES for st in data.effects[e].level_stats if f"_{t}_damage" in st}
+            away = sum(v for st, v in rows if "physical_damage_%_to_convert_to_" in st) + sum(v for f, v in minions.skill_conversions(data, skill.id) if "PhysicalDamageConvertTo" in f)
+            kinds |= base - ({"physical"} if away >= 100 else set())
+        return {"physical": "physical" in kinds, "poison": bool(kinds & {"physical", "chaos"})}
+
+    def _commands(self, skill):
+        """The command skills of the kind's minions."""
+        return [k for k, s in self.data.skills.items() if "CommandsMinions" in s.types and skill.id in me.summons(self.data, self.model, k)]
+
+    def _commanded(self, skill, variety):
+        """The effects the score reads when a command skill of the minion's kind is declared."""
+        for name in self._commands(skill):
+            try:
+                effect = me.command_effect(self.data, self.model, name, variety)
+            except ValueError:
+                continue
+            if not me.refusal(self.data, self.model, effect, variety):
+                yield effect
+
+    def _profile(self, skill):
+        """`_monster` of a kind: what a stat can reach and what of it the score reads for every monster or gem it can be."""
+        if skill.id not in self._cache:
+            self._cache[skill.id] = self._make(skill)
+        return self._cache[skill.id]
+
+    def _make(self, skill):
+        if skill.id == CLERICS:
+            return frozenset({"spell", "skill", "cooldown"}), frozenset({"spell", "skill", "cooldown"}), True
+        if skill.id in offerings.READ:
+            found = frozenset({"damage", "physical", "poison"} if skill.id == offerings.BONE else ())
+            return found, found, True
+        if skill.id in USERS:
+            kinds = self.survey["gems"].get(skill.id, {"kinds": {}})["kinds"]
+            full = {k for k, x in kinds.items() if x["admitted"] == x["scored"]}
+            return (frozenset({"damage", "skill", "physical", "poison", "cooldown", *(kinds or ("attack", "spell"))}),
+                    frozenset(({"damage", "skill", "physical", "poison"} if any(x["scored"] for x in kinds.values()) else set()) | full | ({"cooldown"} if kinds and full == set(kinds) else set())), True)
+        found = {v: self._monster(v, skill) for v in self.possible(skill)}
+        if not found:
+            return frozenset({"damage", "attack", "spell", "skill", "physical", "poison", "cooldown", "command"}), frozenset(), True
+        if not self.monsters.choices(skill):
+            return next(iter(found.values()))
+        can = frozenset().union(*(x[0] for x in found.values()))
+        named = {v for v, x in found.items() if x[0] - x[1] and me.left_out(self.data, self.model, v)}
+        got = {k for k in can if any(k in x[1] for x in found.values()) and all(k in x[1] or k not in x[0] or v in named for v, x in found.items())}
+        return can, frozenset(got), True
+
+    def monsters_scored(self, skill):
+        """(monsters with a scored damage, monsters the client gives damage) of a kind."""
+        found = [self._monster(v, skill)[:2] for v in self.possible(skill)]
+        return sum("damage" in got for _, got in found), sum("damage" in can for can, _ in found)
 
     def has_dps(self, skill):
-        return bool(self._used(skill))
+        return skill.id == CLERICS or "damage" in self._profile(skill)[1]
 
     def _each(self, skill):
         """Whether every minion adds dps: a kind that only follows commands does not, a command is used by one of them."""
-        uses = self._uses(skill)
-        return bool(uses.default or uses.with_player)
-
-    def _own(self, skill):
-        """The monster's effects; None when it is unknown or uses effects the tables do not list (the player's gems)."""
-        variety = self.data.variety_of(skill.id)
-        if variety is None:
-            return None
-        found = [e for e in self.data.variety(variety).effects if e in self.data.effects]
-        return found if found or variety in self.model["effects"]["no_ai"] else None
-
-    def _can(self, skill, field):
-        """Whether a stat of the field can reach the kind's minion: an unknown monster may do anything."""
-        own = self._own(skill)
-        if own is None:
+        if skill.id in USERS or self.monsters.choices(skill) or skill.id == CLERICS:
             return True
-        attacks = [e for e in own if "Attack" in self.data.effects[e].types]
-        if field.startswith("added_") or field == "attack_speed_inc":
-            return bool(attacks)
-        damage = [e for e in own if me.deals_damage(self.data, self.model, e)]
-        if field == "cast_speed_inc":
-            return any("Spell" in self.data.effects[e].types and e not in attacks and self.model["timing"].get(e, {}).get("cast_ms") for e in own)
-        if field == "cooldown":
-            return any(self.model["timing"][e]["cooldown_ms"] for e in own if e in self.model["timing"])
-        if field == "command_cdr":
-            return bool(self._uses(skill).commands)
-        return bool(damage)
+        alone = me.uses(self.data, self.model, self.natives.variety_of(skill.id)).alone
+        return bool(set(alone) - me.GOES_OFF)
 
-    def _moves(self, skill, field):
+    def _level_matters(self, skill):
+        """Whether the level of the summon skill changes anything of its minion: its life, its own damage or a stat. A spell of the player's gem has the gem's level."""
+        if skill.id not in USERS or not self.undamageable(skill) or skill.level_stats:
+            return True
+        levels = list(self.skills.users[skill.id]["levels"].values())
+        return any(x != levels[0] for x in levels) or "attack" in self._profile(skill)[0]
+
+    @staticmethod
+    def _sort(field, stat=""):
+        """Which effects a stat of the field needs."""
+        if mm.both_speeds(stat):
+            return "skill"
+        if field in ("physical_inc", "physical_final") or field.startswith("PhysicalDamage"):
+            return "physical"
+        if "poison" in stat:
+            return "poison"
+        if field.startswith("added_") or field == "attack_speed_inc":
+            return "attack"
+        return {"cast_speed_inc": "spell", "cooldown": "cooldown", "command_cdr": "command", **dict.fromkeys(ACTING, "skill")}.get(field, "damage")
+
+    def _can(self, skill, field, stat=""):
+        """Whether a stat of the field can reach the kind's minion."""
+        return self._sort(field, stat) in self._profile(skill)[0]
+
+    def _moves(self, skill, field, stat=""):
         """Whether the kind's number moves with a stat of the field."""
-        if skill.id in offerings.READ and (_survival(field) or field in SPIKE):
+        if skill.id in offerings.READ and (_survival(field) or field in SPIKE | {"gigantic"}):
             return True
         if _survival(field):
             return self.has_life(skill) and self.has_dps(skill)
+        if field == "limit" and not any(limit and {limit, "base_" + limit} & _stats(skill) for limit, _ in self.data.minion_types.values()):
+            return False  # the skill states its limit in a stat of its own
         if field in ("limit", "temporary_limit", "limit_inc"):
-            return self.has_dps(skill) and self._each(skill)
-        if field == "command_cdr":
-            uses = self._uses(skill)
-            return uses is not None and any(self._read(e) for e in uses.commands)
-        used = self._used(skill)
-        if field.startswith("added_") or field == "attack_speed_inc":
-            return any(not me.is_spell(self.model, e) for e in used)
-        if field == "cast_speed_inc":  # a minion that only heals casts faster too, which no number shows
-            return any(me.is_spell(self.model, e) for e in used)
-        if field == "cooldown":
-            return any(self.model["timing"][e]["cooldown_ms"] for e in used)
-        return bool(used)
+            return self.has_dps(skill) and self._each(skill) and skill.id not in offerings.READ  # one spike of each offering
+        if field in ("revive_speed", "gem_levels", "duration_inc", "gigantic"):
+            return self.has_dps(skill)
+        return self._sort(field, stat) in self._profile(skill)[1] and not (skill.id == offerings.BONE and stat in BUILDUP)
 
     def _field(self, stat):
         """(field, scope) of a stat of the minion models; None for one that is not about minion kinds (the player's own, shades)."""
@@ -166,20 +254,36 @@ class Reach:
             elif not mm._applies(scope, stat, self.data, self.map, s.minion_type, s):
                 return False
             if field == "revive_speed":
-                return "is_resummoning_minion" in has
+                return "is_resummoning_minion" in has and not self.undamageable(s)
+            if field in SPIRIT:
+                return any(s.reservation)
+            if field == "gem_levels":
+                return self._level_matters(s)
             if field == "duration_inc":
                 return "base_skill_effect_duration" in has
             if field == "temporary_limit":
                 return any(k in has or "base_" + k in has for k in mm.TEMPORARY_LIMITS)
-            if mm.both_speeds(stat):
-                return self._can(s, "attack_speed_inc") or self._can(s, "cast_speed_inc")
-            if field in HIT_FIELDS or field.startswith("added_") or field in ("cooldown", "command_cdr") or field in minions.GAIN or "GainAs" in field:
-                return self._can(s, field)
+            if _survival(field) and self.undamageable(s):
+                return False
+            if mm.both_speeds(stat) or field in HIT_FIELDS or field.startswith("added_") or field in ACTING | {"cooldown", "command_cdr"} or field in minions.GAIN or "GainAs" in field:
+                return self._can(s, field, stat)
             return True
 
         kinds = [s for s in self.kinds if reaches(s)]
-        scored = kinds if field in SPIRIT else [s for s in kinds if self._moves(s, "" if mm.both_speeds(stat) else field)]
+        scored = kinds if field in SPIRIT else [s for s in kinds if self._moves(s, field, stat)]
         return tuple(s.id for s in scored), tuple(s.id for s in kinds)
+
+    def counts(self, kinds):
+        """How many monsters and gems of the kinds are scored where the player chooses them, "" when none is chosen."""
+        found, out = [self.data.skill(k) for k in kinds], []
+        chosen = [self.monsters_scored(s) for s in found if self.monsters.choices(s) and s.id not in USERS]
+        gems = [x for s in found if s.id in USERS for x in self.survey["gems"].get(s.id, {"kinds": {}})["kinds"].values()]
+        if chosen:
+            n, m = map(sum, zip(*chosen))
+            out.append(f"{n} of {m} monsters the player can choose have a scored damage, the others a named reason")
+        if gems:
+            out.append(f"{sum(x['scored'] for x in gems)} of {sum(x['admitted'] for x in gems)} gems of the minions that use the player's gems are scored, the hit model refuses the others")
+        return "; ".join(out)
 
     def reason(self, scored, kinds, survival=False):
         left = [k for k in kinds if k not in scored]
@@ -192,8 +296,10 @@ class Reach:
                     "the score does not read")
         if named:
             return f"scored for {len(scored)} of {len(kinds)} minion kinds (not {', '.join(left)})"
-        unknown = sum(self.data.variety_of(k) is None for k in left)
-        parts = [f"{unknown} have no known monster"] * bool(unknown) + [f"{len(left) - unknown} no effect the score reads"] * (len(left) > unknown)
+        unknown = sum(not self.possible(self.data.skill(k)) for k in left)
+        gems = sum(k in USERS and self.has_dps(self.data.skill(k)) for k in left)
+        rest = len(left) - unknown - gems
+        parts = [f"{unknown} have no known monster"] * bool(unknown) + [f"{gems} use gems of which the hit model refuses some"] * bool(gems) + [f"{rest} no effect the score reads"] * bool(rest)
         return f"scored for {len(scored)} of {len(kinds)} minion kinds ({', '.join(parts)})"
 
     def status(self, stat, status="modeled", why=""):
@@ -204,14 +310,13 @@ class Reach:
         if found is None:
             return status, why
         if found[1] and len(found[0]) == len(found[1]):
-            choice = self._field(stat)[0] not in SPIRIT and all(self._chosen(self.data.skill(k)) for k in found[1])
-            return self._declared(status, why) if choice else (status, why)
+            if self._field(stat)[0] in SPIRIT:
+                return status, why
+            needs = [self._needs(self.data.skill(k)) for k in found[1]]
+            said = "; ".join(x for x in (why, self.counts(found[1])) if x)
+            return ("modeled_declared", "; ".join(x for x in (*dict.fromkeys(needs), said) if x)) if all(needs) and status == "modeled" else (status, said)
         text = self.reason(*found, _survival(self._field(stat)[0])) if found[1] else "no player summon skill makes this kind of minion"
         return "partial", text + (f"; {why}" if why else "")
-
-    @staticmethod
-    def _declared(status, why):
-        return ("modeled_declared", CHOICE) if status == "modeled" else (status, why)
 
     def skill_status(self, skill_id, stat, status="modeled", why=""):
         """The same for a stat of one skill: it reaches that skill's own minion only."""
@@ -224,28 +329,39 @@ class Reach:
         if not {"Minion", "CreatesMinion", "Companion"} & set(skill.types) and "skill_shade_base_maximum_life" in _stats(skill) \
                 and stat == "base_skill_effect_duration":
             return "modeled_declared", "the shades of Scenario.shades last this long"
+        if "CreatesMinion" not in skill.types and stat in mm.KIND_STATS:
+            return "missing", "the minion model does not read this stat"  # the repeat interval of an aura
         if "CreatesMinion" not in skill.types:
             return "partial", "read for the skills that make minions; this one has another use for it"
-        if stat in COUNTS and self.has_dps(skill) and not self._each(skill):
-            return "partial", "read, but the minions of this skill only follow commands, and one of them follows each"
+        limits = {x for limit, _ in self.data.minion_types.values() if limit for x in (limit, "base_" + limit)}
+        if stat in COUNTS | limits and self.has_dps(skill) and not self._each(skill):
+            return "partial", "read, but " + ("each minion of this skill goes off once, and its interval says how many do" if minion_kinds.INTERVAL in _stats(skill) else
+                                              "the minions of this skill only follow commands, and one of them follows each")
+        if stat in COUNTS and limits & _stats(skill) and skill.id != CLERICS:
+            return "partial", "read, but the number of active minions is the limit the skill also states"
+        if stat == minion_kinds.INTERVAL and not {minion_kinds.SWARM, minion_kinds.KELARI} & _stats(skill):
+            return "partial", "read for the beetles; the minions of this skill are scored at their limit"
         survival = _survival(field)
         if self.has_dps(skill) and (self.has_life(skill) or not survival):
-            return self._declared(status, why) if self._chosen(skill) else (status, why)
+            needs, said = self._needs(skill), self.counts((skill_id,))
+            if needs and status == "modeled":
+                status, why = "modeled_declared", needs
+            return status, "; ".join(x for x in (why, said) if x)
         if survival and self.has_life(skill):
             return "partial", "report-only: " + ("the level also sets the damage, which is not scored" if field == "level" else
                                                   "the damage of this skill's minion is not scored")
-        unknown = not self.possible(skill) if survival else self.data.variety_of(skill.id) is None
+        unknown = not self.possible(skill)
         return "partial", "read, but the minion of this skill has " + (
             "no known monster" if unknown else "a survival the score does not read" if survival else "no effect the score reads")
 
     def _command_status(self, command_skill, why):
         """The index stat of a command skill selects the effect the score reads, unless that effect is refused."""
         for skill_id in me.summons(self.data, self.model, command_skill):
-            variety = self.data.variety_of(skill_id)
+            variety = self.natives.variety_of(skill_id)
             if variety is None:
                 continue
             try:
-                refused = me.refusal(self.data, self.model, me.command_effect(self.data, self.model, command_skill, variety))
+                refused = me.refusal(self.data, self.model, me.command_effect(self.data, self.model, command_skill, variety), variety)
             except ValueError as exc:
                 refused = str(exc)
             return ("partial", f"selects the effect, which the score refuses: {refused}") if refused else ("modeled_declared", why)

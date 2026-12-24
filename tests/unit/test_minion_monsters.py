@@ -172,7 +172,7 @@ def test_the_dead_ringer_is_the_one_of_the_class():
     assert out.minion["variety"] == M.dead_ringers[build().class_name] and M.own[out.minion["variety"]] == (("base_strength", 1000),)
     base, _ = mn.base_pool(M.extend(DATA), out.minion["variety"], out.minion["level"])
     assert life(out) == base + 2000  # two life per strength
-    assert out.dps == out.player_dps and any("only its survival" in n for n in out.notes)
+    assert out.minion_dps is None and any("declare Scenario.sockets" in n for n in out.notes)  # it casts the player's spells
 
 
 def test_a_monster_that_is_not_declared_leaves_the_minion_out():
@@ -253,12 +253,12 @@ def test_an_own_stat_nobody_reads_refuses_the_monster_and_its_kinds():
     s = giving(GHOUL, ("some_new_stat", 1))
     out = s.score_minions(build(), t.ENEMY, ms.Scenario("SummonSpectrePlayer", 10, GHOUL))
     assert out.status == "refused" and "some_new_stat" in out.reasons[0]
-    reach = Reach(DATA, t.SUMMONS, t.MODEL, s.minion_monsters, t.LEFT_OUT)
+    reach = Reach(DATA, t.SUMMONS, t.MODEL, s.minion_monsters, t.LEFT_OUT, t.SKILLS, t.SURVEY)
     status, why = reach.status("minion_maximum_life_+%")
-    assert status == "partial" and why == "scored for 31 of 49 minion kinds: 17 report-only, 1 with a survival the score does not read"
+    assert status == "partial" and why == "scored for 35 of 36 minion kinds (SummonSpectrePlayer): 0 report-only, 1 with a survival the score does not read"
     assert "a survival the score does not read" in reach.status("spectre_maximum_life_+%")[1]
     lone = dataclasses.replace(M, own={k: v for k, v in M.own.items() if k != WOLF})
-    assert "1 with a survival" in Reach(DATA, t.SUMMONS, t.MODEL, lone, t.LEFT_OUT).status("companion_maximum_life_+%")[1]
+    assert "1 with a survival" in Reach(DATA, t.SUMMONS, t.MODEL, lone, t.LEFT_OUT, t.SKILLS, t.SURVEY).status("companion_maximum_life_+%")[1]
     unread = [k for k in M.own if own.refusal(M.own[k])]
     assert unread == []
 

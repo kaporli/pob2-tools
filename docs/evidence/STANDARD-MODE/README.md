@@ -19,6 +19,7 @@ This is client build 27491293. On 27615557 the minimal digest is the same and th
 `40c6a71005bfdb6771e65804b1a8d628e248cc0eef72ed9d7f21893fcacbb9cc` ([client-build-rules.md](../../specs/client-build-rules.md)). `units.json` is of the new build.
 The granted skills ([granted-skills.md](../../specs/granted-skills.md)) are in the mode since #329: no scenario moves and both digests stay. `units.json` lists skills an event releases under `refused`: that
 is the verdict on a use by the player. The reason there says that `score_triggered` has the number, or what is missing (`granted_rules.MISSING`). `dots` has two skills more, Creeping Chill and Wasting Hex.
+The monsters and gems of minions ([minion-score.md](../../specs/minion-score.md), `catalog.minion_skills`) are in the mode since #330: no scenario moves, both digests stay, and `units.json` changes in its pins only.
 
 The minimal digest is the one of the older evidence. The standard mode ranks one more (`spell_staff_final`) and two fewer (the two bows without the Dexterity).
 

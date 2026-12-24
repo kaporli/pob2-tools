@@ -1,0 +1,45 @@
+# What the minions' monsters and gems do (#330)
+
+| File | What | Script |
+|---|---|---|
+| `snapshot.json` | `catalog.minion_skills/1`, client build 27615557: the damaging effects of 1780 monsters, timing and spell values of 1708 effects, 388 animation lengths, damage over time of 92 area effects, the heal rows of the Clerics, the gem rules of 7 summon skills | `python -m pob2opt.catalog.minion_skills --install GAME --tools TOOLS --out ...` (about 90 s) |
+| `survey.json` | every monster and every gem a minion kind can have, scored or with the reason it is not | `scripts/minion_kinds_survey.py` |
+| `moves.json` | one run per minion stat and kind the coverage map counts as scored: the first scenario in which the stat changes a number | `scripts/check_minion_moves.py` (`--part k/n` for a share; this is three of them joined). 4030 pairs, each moves a number. A chosen monster stands for its kind by up to three monsters, a gem minion by one gem of the sort |
+| `parity.json` | hit, uses a second and critical chance against Path of Building 0.26.0 | `scripts/check_minion_skills_pob.py` |
+
+## Survey
+
+| Kind | Monsters | Scored | No damage in the client | Refused, reason named |
+|---|---|---|---|---|
+| Summon Spectre | 1711 | 1582 | 92 | 37 |
+| Summon Beast | 429 | 419 | 5 | 5 |
+| Soul Crystal | 316 | 299 | 7 | 10 |
+| Ancestral Spirits | 4 | 4 | 0 | 0 |
+
+| Kind | Attack gems scored of taken | Spell gems scored of taken |
+|---|---|---|
+| ChayulaClone | 21 of 34 | 0 of 1 |
+| DeadRinger | none | 52 of 115 |
+| DemonMagus | none | 52 of 115 |
+| Hydra | none | 43 of 98 |
+| SpiritVessel | 11 of 16 | 0 of 3 |
+| SquireCompanion | 87 of 113 | 0 of 11 |
+| SummonMercenaryCompanion | 144 of 220 | none |
+
+No gem is refused in a minion that scores alone: what is left is the hit model's.
+
+## Against Path of Building
+
+383 effects: the first one PoB 0.26.0 lists for 197 spectres and 185 beasts, and that of the Wardbound casters. Monster level 38, no enemy armour.
+
+| Effects | Result |
+|---|---|
+| 1 | equal hit (Wardbound, 191.798) |
+| 363 | the engine's hit is 0.3 to 2.3% higher: PoB rounds the base hit once per end, the client drops the fraction at every step |
+| 8 | spells. PoB multiplies them by the ratio of the client's two damage columns (2.16 at this level) and the client's code reads that column for attacks only. Divided by it, PoB's hit is the engine's within that rounding |
+| 1 | differs, 203.96 against 269.33: PoB does not read the conversion this monster has of its own |
+| 9 | not scored: the reason is in the row |
+| 1 | PoB has no hit |
+
+Every critical chance is equal. The uses a second differ for 5: PoB gives 1 or 30.3 where the client's files give a cast or animation time.
+PoB 0.26.0 has no minions that use the player's gems, so those have no outside check.

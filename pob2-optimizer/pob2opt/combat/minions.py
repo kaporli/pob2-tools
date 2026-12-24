@@ -28,6 +28,7 @@ from .typed_hit import CritInput, expected
 ELEMENTS = ("fire", "cold", "lightning")
 RESISTANCES = ELEMENTS + ("chaos",)
 TICK_MS = _TICK_US // 1000  # the server tick (33 ms): a skill duration is a whole number of ticks
+UNDAMAGEABLE = "MinionsAreUndamagable"  # the client's skill type of a summon whose minions take no damage
 CAPTURED = "monster_no_life_es_scaling_from_rarity"  # a flag of the two skills that capture a rare monster (`rarity`)
 UNIT = 10000  # `scale` ranges are in ten thousandths
 
@@ -101,9 +102,9 @@ class Collected:
         return [(f, v) for f, v in self.sums if f in GAIN]
 
 
-def collect(data, parent_stats, minion_type=None, skill_types=()):
+def collect(data, parent_stats, minion_type=None, skill_types=(), names=()):
     """Sum the parent's stats ((stat id, value) pairs) for a minion of `minion_type` (a client MinionType id, or None)
-    summoned by a skill with `skill_types`. The client's stat map decides which stats reach the minion."""
+    summoned by a skill with `skill_types`. names: the skill's own stats; a limit stat among them is its limit also when its minion type has none. The client's stat map decides which stats reach the minion."""
     scopes = {}
     for parent, _, types, _ in data.stat_map:
         scopes.setdefault(parent, []).append(types)
@@ -118,7 +119,7 @@ def collect(data, parent_stats, minion_type=None, skill_types=()):
             raise ValueError(f"{stat}: expected an integer value")
         field, via = entry
         if via == "limit":  # adds to the limit of the minion type that names the stat
-            if data.minion_types.get(minion_type, (None,))[0] != field[len("limit:"):]:
+            if data.minion_types.get(minion_type, (None,))[0] != field[len("limit:"):] and not {field[len("limit:"):], "base_" + field[len("limit:"):]} & set(names):
                 out.append(stat)
                 continue
             totals[field] = totals.get(field, 0) + value
