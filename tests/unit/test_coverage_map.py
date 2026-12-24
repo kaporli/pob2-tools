@@ -10,6 +10,7 @@ from pob2opt.catalog import stat_text as T
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import coverage_map as cm  # noqa: E402
+import standard_units  # noqa: E402
 
 CSD = """description
 \t1 damage_+%
@@ -98,6 +99,14 @@ def collection():
         ],
         "keystones": {"keystone_resolute_technique": {"status": "partial", "reason": "no x model"}},
     }
+
+
+@pytest.fixture(scope="module", autouse=True)
+def the_bench_tried_every_skill():
+    """The skills here are made up, so the record of the standard mode does not have them."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(standard_units, "tried", lambda record: {s["id"] for s in collection()["skills"]} | {"Dot"})
+        yield
 
 
 @pytest.fixture(scope="module")
