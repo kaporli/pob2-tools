@@ -1,7 +1,7 @@
 """Pair the functions of two builds of the game executable by content, and say which changed. Static: both files are only read.
 
-    python scripts/new_build_functions.py decode <exe> <out.pickle> [--starts functions.sqlite] [--jobs 6]
-    python scripts/new_build_functions.py match <old.pickle> <new.pickle> <old Stats.jsonl> <new Stats.jsonl> <out.sqlite>
+    python scripts/client_build_functions.py decode <exe> <out.pickle> [--starts functions.sqlite] [--jobs 6]
+    python scripts/client_build_functions.py match <old.pickle> <new.pickle> <old Stats.jsonl> <new Stats.jsonl> <out.sqlite>
 
 Decode turns every function into a skeleton (mnemonics, registers, operand sizes, jumps inside the function) and the numbers left out of it:
 immediates, displacements, call targets and data addresses. Match pairs the functions that calculate the same stat (--index), then those with the same skeleton, first those that occur once, then
@@ -19,7 +19,6 @@ by order between two pairs, then by the call sites of paired functions, then by 
 import argparse
 import bisect
 import hashlib
-import json
 import pickle
 import re
 import sqlite3
@@ -438,7 +437,6 @@ def match(args):
     likeness(a, b, pairs, how, seqs, log)
     for _ in range(2):
         # functions now paired by likeness open new call sites and neighbours
-        more, how2 = {}, {}
         break
     dataseen = defaultdict(Counter)
     for x, y in pairs.items():

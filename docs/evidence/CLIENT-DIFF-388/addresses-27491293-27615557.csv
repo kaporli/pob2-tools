@@ -50,7 +50,7 @@ old,new,rule
 0x6c83e0,0x6cbe30,same
 0x7cb390,0x7cf6e0,same
 0x9ae5f0,0x9b2a60,same
-0x9ae894,0x9b2a60,same (inside this function, no exact counterpart)
+0x9ae894,0x9b2a60,same (inside this function; no exact counterpart)
 0xa42920,0xa46870,same
 0xa45a90,0xa499e0,same
 0xa48be0,0xa4cb30,same
@@ -152,10 +152,11 @@ old,new,rule
 0x1cf7aa0,0x1d08170,same
 0x1cf8250,0x1d08920,same
 0x1cf8ad0,0x1d091a0,same
-0x1cf90aa,0x1d091a0,same (inside this function, no exact counterpart)
-0x1cfb159,0x1d0a9e0,same (inside this function, no exact counterpart)
+0x1cf90aa,0x1d091a0,same (inside this function; no exact counterpart)
+0x1cfa280,0x1d0a9e0,same
+0x1cfb159,0x1d0a9e0,same (inside this function; no exact counterpart)
 0x1cfbd70,0x1d0c4d0,same
-0x1cfc331,0x1d0c4d0,same (inside this function, no exact counterpart)
+0x1cfc331,0x1d0c4d0,same (inside this function; no exact counterpart)
 0x1cfc390,0x1d0cb10,same
 0x1cfc820,0x1d0d3d0,same
 0x1cfcb40,0x1d0d6f0,same
@@ -174,14 +175,14 @@ old,new,rule
 0x1d078b6,0x1d18486,same
 0x1d07f00,0x1d18ad0,same
 0x1d09080,0x1d19c50,changed
-0x1d098c7,0x1d19c50,changed (inside this function, no exact counterpart)
+0x1d098c7,0x1d19c50,changed (inside this function; no exact counterpart)
 0x1d09bf0,0x1d1a8e0,changed
-0x1d0a5c5,0x1d1a8e0,changed (inside this function, no exact counterpart)
+0x1d0a5c5,0x1d1a8e0,changed (inside this function; no exact counterpart)
 0x1d0d5b0,0x1d1e3c0,same
 0x1d0e1a0,0x1d1efb0,same
 0x1d0ec29,0x1d1fa39,same
 0x1d10000,0x1d20e10,same
-0x1d101c6,0x1d20e10,same (inside this function, no exact counterpart)
+0x1d101c6,0x1d20e10,same (inside this function; no exact counterpart)
 0x1d4a7b0,0x1d5bd30,same
 0x1d53e50,0x1d652f0,same
 0x1d546a0,0x1d65b40,same
@@ -195,13 +196,13 @@ old,new,rule
 0x1d79e40,0x1d8b2f0,same
 0x1d7b0a0,0x1d8c550,same
 0x1d7be00,0x1d8d2b0,same
-0x1d7be90,0x1d8d340,same
+0x1d7be90,0x1d8d340,changed
 0x1d7bf80,0x1d8d440,changed
-0x1d7c05c,0x1d8d440,changed (inside this function, no exact counterpart)
-0x1d7c07a,0x1d8d440,changed (inside this function, no exact counterpart)
-0x1d7c0ca,0x1d8d440,changed (inside this function, no exact counterpart)
-0x1d7c2a6,0x1d8d440,changed (inside this function, no exact counterpart)
-0x1d7ca50,0x1d8df10,same
+0x1d7c05c,0x1d8d440,changed (inside this function; no exact counterpart)
+0x1d7c07a,0x1d8d440,changed (inside this function; no exact counterpart)
+0x1d7c0ca,0x1d8d440,changed (inside this function; no exact counterpart)
+0x1d7c2a6,0x1d8d440,changed (inside this function; no exact counterpart)
+0x1d7ca50,0x1d8df10,changed
 0x1d7dff0,0x1d8f4c0,same
 0x1d7e490,0x1d8f960,same
 0x1d7f480,0x1d90980,same
@@ -248,18 +249,18 @@ old,new,rule
 0x1eb8ad0,0x1ec9520,same
 0x1ebba30,0x1ecc480,same
 0x1ed1150,0x1ee1c70,same
-0x1ed11f0,0x1ee1d10,same
-0x1ed121e,0x1ee1d10,same (inside this function, no exact counterpart)
-0x1ed16fb,0x1ee1d10,same (inside this function, no exact counterpart)
-0x1ed1760,0x1ee2280,same
+0x1ed11f0,0x1ee1d10,changed
+0x1ed121e,0x1ee1d10,changed (inside this function; no exact counterpart)
+0x1ed16fb,0x1ee1d10,changed (inside this function; no exact counterpart)
+0x1ed1760,0x1ee2280,changed
 0x1ed1980,0x1ee24b0,same
 0x1ed19e0,0x1ee2510,same
-0x1ed1e1a,0x1ee2510,same (inside this function, no exact counterpart)
+0x1ed1e1a,0x1ee2510,same (inside this function; no exact counterpart)
 0x1ed2140,0x1ee2c70,same
-0x1ed2320,0x1ee2e50,same
+0x1ed2320,0x1ee2e50,changed
 0x1ed5850,0x1ee64d0,same
 0x1ed7ae0,0x1ee8760,same
-0x1ee0c50,0x1ef18d0,same
+0x1ee0c50,0x1ef18d0,changed
 0x1eee030,0x1efece0,same
 0x1f07830,0x1f184e0,same
 0x1f07fd0,0x1f18c80,same
@@ -315,7 +316,8 @@ old,new,rule
 0x21ed780,0x21fa060,same
 0x21ef6f0,0x21fc060,same
 0x21efb10,0x21fc480,same
-0x21f12a1,0x21fdb60,same (inside this function, no exact counterpart)
+0x21f11f0,0x21fdb60,same
+0x21f12a1,0x21fdb60,same (inside this function; no exact counterpart)
 0x21f4d20,0x2201690,same
 0x21fec50,0x220b5c0,same
 0x21ff5b0,0x220bf20,same
@@ -325,7 +327,7 @@ old,new,rule
 0x2212690,0x2220800,same
 0x22127f0,0x2220960,same
 0x2213390,0x2221500,same
-0x2214974,0x2221500,same (inside this function, no exact counterpart)
+0x2214974,0x2221500,same (inside this function; no exact counterpart)
 0x221a2f0,0x2228460,same
 0x221a610,0x2228780,same
 0x221b000,0x2229170,same
@@ -416,7 +418,7 @@ old,new,rule
 0x2639ad0,0x264e020,same
 0x2639ea0,0x264e3f0,same
 0x263a070,0x264e5c0,same
-0x263b000,0x264e5c0,same (inside this function, no exact counterpart)
+0x263b000,0x264e5c0,same (inside this function; no exact counterpart)
 0x263b4f0,0x264fa50,same
 0x263bb20,0x2650080,same
 0x263c190,0x26506f0,same
@@ -449,11 +451,13 @@ old,new,rule
 0x2643e10,0x2658390,same
 0x26440a0,0x2658620,same
 0x26452d0,0x2659810,same
-0x26457de,0x2659810,same (inside this function, no exact counterpart)
-0x2645c49,0x265a020,changed (inside this function, no exact counterpart)
+0x26457de,0x2659810,same (inside this function; no exact counterpart)
+0x2645ae0,0x265a020,changed
+0x2645c49,0x265a020,changed (inside this function; no exact counterpart)
 0x26460a0,0x265a5f0,same
 0x26479d0,0x265bf20,same
-0x26486ee,0x265c740,same (inside this function, no exact counterpart)
+0x2648210,0x265c740,same
+0x26486ee,0x265c740,same (inside this function; no exact counterpart)
 0x2648770,0x265cca0,same
 0x2648a40,0x265cf70,same
 0x2648ee0,0x265d410,same
@@ -472,7 +476,7 @@ old,new,rule
 0x2653330,0x2667880,same
 0x2655170,0x26696e0,same
 0x2655860,0x2669dd0,same
-0x2655edc,0x266a3b0,same (inside this function, no exact counterpart)
+0x2655edc,0x266a3b0,same (inside this function; no exact counterpart)
 0x2656f70,0x266b4d0,same
 0x26574f0,0x266ba50,same
 0x2657770,0x266bcd0,same
@@ -516,13 +520,13 @@ old,new,rule
 0x2665fc0,0x267a5f0,same
 0x2666f20,0x267b560,same
 0x266a8e0,0x267ef90,same
-0x266aa00,0x267ef90,same (inside this function, no exact counterpart)
+0x266aa00,0x267ef90,same (inside this function; no exact counterpart)
 0x266af80,0x267f640,same
 0x266dab0,0x2682190,same
 0x266f3e0,0x2683ae0,same
 0x2670a10,0x2685100,same
 0x2673a60,0x2688150,same
-0x2674174,0x2688150,same (inside this function, no exact counterpart)
+0x2674174,0x2688150,same (inside this function; no exact counterpart)
 0x2674a41,0x2689137,end of a function
 0x2674a50,0x2689140,same
 0x2675a31,0x268a12a,end of a function
@@ -549,12 +553,13 @@ old,new,rule
 0x26b47a0,0x26c8d00,same
 0x26b4eb8,0x26c9418,same
 0x26b76a0,0x26cbc00,same
-0x26b87ba,0x26cbc00,same (inside this function, no exact counterpart)
-0x26becb2,0x26d2b90,same (inside this function, no exact counterpart)
+0x26b87ba,0x26cbc00,same (inside this function; no exact counterpart)
+0x26be640,0x26d2b90,same
+0x26becb2,0x26d2b90,same (inside this function; no exact counterpart)
 0x26bf9c0,0x26d3f10,same
 0x26c1790,0x26d5ce0,same
 0x26c2e00,0x26d7350,same
-0x26c3f30,0x26d7350,same (inside this function, no exact counterpart)
+0x26c3f30,0x26d7350,same (inside this function; no exact counterpart)
 0x26c81d0,0x26dc700,same
 0x26c8c60,0x26dd190,same
 0x26c8f20,0x26dd450,same
@@ -565,7 +570,8 @@ old,new,rule
 0x26d1080,0x26e55c0,same
 0x26d1d80,0x26e62c0,same
 0x26d3c60,0x26e81b0,same
-0x26d5088,0x26e91d0,same (inside this function, no exact counterpart)
+0x26d4c80,0x26e91d0,same
+0x26d5088,0x26e91d0,same (inside this function; no exact counterpart)
 0x26d6d30,0x26eb280,same
 0x26d8780,0x26eccd0,same
 0x26e0be0,0x26f50c0,same
@@ -641,12 +647,14 @@ old,new,rule
 0x271cc10,0x2731280,same
 0x271cd00,0x2731370,same
 0x271ced0,0x2731530,same
-0x271dc4a,0x2732070,same (inside this function, no exact counterpart)
-0x271dfdc,0x27325c0,same (inside this function, no exact counterpart)
+0x271da10,0x2732070,same
+0x271dc4a,0x2732070,same (inside this function; no exact counterpart)
+0x271df60,0x27325c0,same
+0x271dfdc,0x27325c0,same (inside this function; no exact counterpart)
 0x271e470,0x2732ad0,same
 0x271e59c,0x2732bfc,same
 0x271e5c0,0x2732c20,same
-0x271e7ed,0x2732c20,same (inside this function, no exact counterpart)
+0x271e7ed,0x2732c20,same (inside this function; no exact counterpart)
 0x271eb00,0x2733160,same
 0x271f060,0x27336c0,same
 0x271f1b0,0x2733810,same
@@ -656,8 +664,8 @@ old,new,rule
 0x271fd50,0x27343a0,same
 0x2720090,0x27346e0,same
 0x2720190,0x27347e0,same
-0x2720544,0x27347e0,same (inside this function, no exact counterpart)
-0x27206a6,0x27347e0,same (inside this function, no exact counterpart)
+0x2720544,0x27347e0,same (inside this function; no exact counterpart)
+0x27206a6,0x27347e0,same (inside this function; no exact counterpart)
 0x2721610,0x2735c80,same
 0x2721710,0x2735d80,same
 0x2723420,0x2737aa0,same
@@ -666,11 +674,14 @@ old,new,rule
 0x2723bc1,0x2738241,same
 0x27249a0,0x2739030,same
 0x2726dd0,0x273b470,same
-0x27278df,0x273bcc0,same (inside this function, no exact counterpart)
-0x272791b,0x273bcc0,same (inside this function, no exact counterpart)
-0x2729052,0x273cc30,same (inside this function, no exact counterpart)
+0x2727620,0x273bcc0,same
+0x27278df,0x273bcc0,same (inside this function; no exact counterpart)
+0x272791b,0x273bcc0,same (inside this function; no exact counterpart)
+0x2728590,0x273cc30,same
+0x2729052,0x273cc30,same (inside this function; no exact counterpart)
 0x272b2b0,0x273f950,same
-0x272c571,0x27409a0,same (inside this function, no exact counterpart)
+0x272c2f0,0x27409a0,same
+0x272c571,0x27409a0,same (inside this function; no exact counterpart)
 0x272d0b9,0x2741789,same
 0x272d150,0x2741820,same
 0x272d9c0,0x2742090,same
@@ -703,7 +714,8 @@ old,new,rule
 0x273a210,0x274e8e0,same
 0x273b750,0x274fe20,same
 0x27403b0,0x2754a50,same
-0x2741b25,0x27560f0,same (inside this function, no exact counterpart)
+0x2741a20,0x27560f0,same
+0x2741b25,0x27560f0,same (inside this function; no exact counterpart)
 0x27430f0,0x27577e0,same
 0x2743980,0x2758080,same
 0x2743bd0,0x27582d0,same
@@ -718,7 +730,8 @@ old,new,rule
 0x2748c10,0x275d360,same
 0x2748f90,0x275d6e0,same
 0x2749270,0x275d9c0,same
-0x2749600,0x275dca0,same (inside this function, no exact counterpart)
+0x2749550,0x275dca0,same
+0x2749600,0x275dca0,same (inside this function; no exact counterpart)
 0x274bb70,0x27602d0,same
 0x274c6a0,0x2760e00,same
 0x274c6e0,0x2760e40,same
@@ -745,7 +758,8 @@ old,new,rule
 0x2758500,0x276cc20,same
 0x2758640,0x276cd60,same
 0x2758bd0,0x276d2f0,same
-0x2759afb,0x276df80,same (inside this function, no exact counterpart)
+0x2759850,0x276df80,same
+0x2759afb,0x276df80,same (inside this function; no exact counterpart)
 0x2759d80,0x276e4b0,same
 0x275a160,0x276e890,same
 0x275a890,0x276efc0,same
@@ -774,7 +788,8 @@ old,new,rule
 0x2768f80,0x277d6f0,same
 0x2768fe0,0x277d750,same
 0x27691b0,0x277d920,same
-0x276975c,0x277d920,same (inside this function, no exact counterpart)
+0x276975c,0x277d920,same (inside this function; no exact counterpart)
+0x27699b0,0x277e120,changed
 0x2769b70,0x277e2c0,same
 0x276aad0,0x277f220,same
 0x276b430,0x277fb80,same
@@ -799,8 +814,9 @@ old,new,rule
 0x2771bd0,0x2786390,same
 0x2772080,0x2786850,same
 0x2772580,0x2786d50,same
-0x27729d7,0x2787090,same (inside this function, no exact counterpart)
-0x2772a51,0x2787090,same (inside this function, no exact counterpart)
+0x27728d0,0x2787090,same
+0x27729d7,0x2787090,same (inside this function; no exact counterpart)
+0x2772a51,0x2787090,same (inside this function; no exact counterpart)
 0x2772a60,0x2787220,same
 0x2773350,0x2787b10,same
 0x2773a30,0x27881e0,same
@@ -812,7 +828,8 @@ old,new,rule
 0x2776350,0x278aaf0,same
 0x27765c0,0x278ad60,same
 0x2776c80,0x278b420,same
-0x277bed9,0x2790310,same (inside this function, no exact counterpart)
+0x277bb80,0x2790310,same
+0x277bed9,0x2790310,same (inside this function; no exact counterpart)
 0x277c3f0,0x2790b80,same
 0x277c460,0x2790bf0,same
 0x277cbb0,0x2791330,same
@@ -823,7 +840,7 @@ old,new,rule
 0x27804a0,0x2794be0,same
 0x2780690,0x2794dd0,same
 0x2780800,0x2794f40,same
-0x2780845,0x2794f40,same (inside this function, no exact counterpart)
+0x2780845,0x2794f40,same (inside this function; no exact counterpart)
 0x2780ce1,0x2795421,same
 0x2781250,0x2795990,same
 0x2781830,0x2795f80,same
@@ -870,7 +887,7 @@ old,new,rule
 0x2793b70,0x27a8360,same
 0x2793cc0,0x27a84b0,changed
 0x2793f50,0x27a8740,same
-0x2794337,0x27a8740,same (inside this function, no exact counterpart)
+0x2794337,0x27a8740,same (inside this function; no exact counterpart)
 0x2795040,0x27a98a0,same
 0x2795240,0x27a9aa0,same
 0x27952e0,0x27a9b40,same
@@ -885,8 +902,8 @@ old,new,rule
 0x2797000,0x27ab850,same
 0x27972e0,0x27abb30,same
 0x27977e0,0x27ac030,same
-0x2797cba,0x27ac030,same (inside this function, no exact counterpart)
-0x2797cbe,0x27ac030,same (inside this function, no exact counterpart)
+0x2797cba,0x27ac030,same (inside this function; no exact counterpart)
+0x2797cbe,0x27ac030,same (inside this function; no exact counterpart)
 0x27988c0,0x27ad110,same
 0x2798b10,0x27ad360,same
 0x2799050,0x27ad890,same
@@ -899,7 +916,8 @@ old,new,rule
 0x27a6f00,0x27bb710,same
 0x27a6f90,0x27bb7a0,same
 0x27a7e60,0x27bc670,same
-0x27a9000,0x27bd6e0,same (inside this function, no exact counterpart)
+0x27a8ed0,0x27bd6e0,same
+0x27a9000,0x27bd6e0,same (inside this function; no exact counterpart)
 0x27a9c70,0x27be470,same
 0x27aa580,0x27bed60,same
 0x27aaca0,0x27bf470,same
@@ -914,6 +932,7 @@ old,new,rule
 0x27b01a0,0x27c4960,same
 0x27b0800,0x27c4fc0,same
 0x27b0f80,0x27c5740,same
+0x27b2d80,0x27c7300,changed
 0x27b2e60,0x27c73f0,same
 0x27b3040,0x27c75d0,same
 0x27b4440,0x27c89d0,same
@@ -968,13 +987,14 @@ old,new,rule
 0x27c4530,0x27d8bd0,same
 0x27c4be0,0x27d9290,same
 0x27c4c0f,0x27d92bf,same
-0x27c501b,0x27d95e0,same (inside this function, no exact counterpart)
+0x27c4f30,0x27d95e0,same
+0x27c501b,0x27d95e0,same (inside this function; no exact counterpart)
 0x27c5690,0x27d9d40,same
 0x27c6750,0x27dae10,same
 0x27c7900,0x27dbfd0,same
 0x27c7920,0x27dbff0,same
 0x27c79d0,0x27dc0a0,same
-0x27c7a00,0x27dc0a0,same (inside this function, no exact counterpart)
+0x27c7a00,0x27dc0a0,same (inside this function; no exact counterpart)
 0x27c7bb0,0x27dc280,same
 0x27c7f70,0x27dc630,same
 0x27c8aa0,0x27dd150,same
@@ -999,7 +1019,8 @@ old,new,rule
 0x27d0460,0x27e4c30,same
 0x27d1280,0x27e5a20,changed
 0x27d1590,0x27e5de0,same
-0x27d17a5,0x27e5ee0,same (inside this function, no exact counterpart)
+0x27d1690,0x27e5ee0,same
+0x27d17a5,0x27e5ee0,same (inside this function; no exact counterpart)
 0x27d1bc0,0x27e6410,same
 0x27d2190,0x27e69e0,same
 0x27d2223,0x27e6a73,same
@@ -1014,8 +1035,8 @@ old,new,rule
 0x27d50e0,0x27e98f0,same
 0x27d5550,0x27e9d60,same
 0x27d5fe0,0x27ea7f0,same
-0x27d61e1,0x27ea7f0,same (inside this function, no exact counterpart)
-0x27d650a,0x27ea7f0,same (inside this function, no exact counterpart)
+0x27d61e1,0x27ea7f0,same (inside this function; no exact counterpart)
+0x27d650a,0x27ea7f0,same (inside this function; no exact counterpart)
 0x27d6610,0x27eae20,same
 0x27d6680,0x27eae90,same
 0x27d6920,0x27eb130,same
@@ -1118,8 +1139,8 @@ old,new,rule
 0x27fd140,0x2811a20,same
 0x27fd290,0x2811b70,same
 0x27fd510,0x2811e00,same
-0x27fd7fc,0x2811e00,same (inside this function, no exact counterpart)
-0x27fd825,0x2811e00,same (inside this function, no exact counterpart)
+0x27fd7fc,0x2811e00,same (inside this function; no exact counterpart)
+0x27fd825,0x2811e00,same (inside this function; no exact counterpart)
 0x27fde90,0x2812780,same
 0x27ffd00,0x28145e0,same
 0x2800560,0x2814e30,same
@@ -1260,7 +1281,7 @@ old,new,rule
 0x2acee9e,0x2ae454e,same
 0x2ad6230,0x2aeb8e0,same
 0x2b12d40,0x2b28e00,changed
-0x2b14a43,0x2b28e00,changed (inside this function, no exact counterpart)
+0x2b14a43,0x2b28e00,changed (inside this function; no exact counterpart)
 0x2b19330,0x2b2f540,same
 0x2b3a400,0x2b505a0,same
 0x2b48c00,0x2b5edb0,same
@@ -1294,7 +1315,8 @@ old,new,rule
 0x2b94f53,0x2bac473,same
 0x2b94f67,0x2bac487,same
 0x2b94f80,0x2bac4a0,same
-0x2fd5da7,0x2feb9f0,same (inside this function, no exact counterpart)
+0x2fd5ca0,0x2feb9f0,same
+0x2fd5da7,0x2feb9f0,same (inside this function; no exact counterpart)
 0x3620b18,0x3633388,constant
 0x36b6598,0x36d1a60,constant
 0x39ccf20,0x39e87e8,constant

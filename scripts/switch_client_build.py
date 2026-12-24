@@ -2,26 +2,32 @@
 
     python scripts/switch_client_build.py measure <old install> <new install> <tools> <pins.json> [--jobs 6]
     python scripts/switch_client_build.py show <pins.json>
-    python scripts/switch_client_build.py renew <new install> <tools> <pins.json> --write [--jobs 6]
+    python scripts/switch_client_build.py renew <old install> <new install> <tools> <pins.json> --write [--accept NAME ...] [--jobs 6]
     python scripts/switch_client_build.py records <pins.json>
     python scripts/switch_client_build.py readdress <file> ...
+    python scripts/switch_client_build.py run <pins.json> <script.py> [arguments ...]
 
   measure  hashes every capture on both copies (every catalog reader, its variants, the support wording) and writes {label: [old, new]}
   show     the pins in the code (package, scripts, tests) by file: which move, which stay, and which no capture gives
-  renew    writes the pins into the code. A snapshot can hold the hash of another, so it reads the new copy again after each round until no
+  renew    compares every capture of the two copies first and prints the rows of its tables and the changed, added and removed keys
+           (`client_build_captures.py`). It writes nothing when a table is gone, empty or has lost more than a fifth of its rows, or a reader refuses,
+           unless --accept names that capture. Then it writes the pins into the code. A snapshot can hold the hash of another, so it reads the new copy again after each round until no
            pin moves. Then it writes the snapshots under docs/evidence that the package, a test or a script opens and whose hash is an old pin, in
            the layout they had, and the final hashes into <pins.json>. Without --write it only says what would change. No other record is touched
   records  those snapshots, and the other records with an old build number that code names: evidence of that build, or to be made again by hand
   readdress  writes the build number and the addresses of the new build into the scripts named (table: docs/evidence/CLIENT-DIFF-388). Only for a
            script that is run on the new executable: a citation of the old build stays
+  run      runs a check of this repository on the old copy after `renew`: a snapshot of the old copy passes for the pinned one, its build number stays
 
 `renew` needs copies given by path; it never looks for the installed game. A pin that no capture gives is left alone and named.
 The frozen P09 workloads stay on the build they were defined on (`FROZEN`).
 """
 import argparse
 import json
+import os
 import pprint
 import re
+import runpy
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -29,6 +35,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "pob2-optimizer"), str(ROOT / "scripts")]
+import client_build_captures as captures  # noqa: E402
 HASH = re.compile(r"\b[0-9a-f]{64}\b")
 CODE = ("pob2-optimizer/*.py", "scripts/*.py", "tests/*.py")
 # The P09 workloads are a frozen benchmark: their definitions name monsters by row, and the suite holds their hashes. They keep their build.
@@ -36,23 +43,17 @@ FROZEN = ("pob2-optimizer/pob2opt/evaluation/workloads.py", "docs/evidence/P09-M
 WORDING = "support wording"
 TABLE = ROOT / "docs/evidence/CLIENT-DIFF-388/addresses-27491293-27615557.csv"
 BUILDS = re.fullmatch(r"addresses-(\d+)-(\d+)", TABLE.stem).groups()
-VALUES = "client_values"
 VALUES_FILE = ROOT / "pob2-optimizer/pob2opt/catalog/client_values_pinned.py"
 
 
 def capture(job):
     """(label, {part: hash}) of one capture, or (label, why it refused)."""
     label, spec, install, tools = job
-    import importlib
-
     from pob2opt.domain.identity import content_hash
     try:
         if label == WORDING:
             return label, {"": wording(install, tools)}
-        module, fn, extra = spec
-        if label == VALUES:
-            extra = (None,)  # no comparison with the pinned texts
-        snap = getattr(importlib.import_module("pob2opt.catalog." + module), fn)(Path(install), Path(tools), *extra)
+        snap = captures.capture(spec, install, tools)
         return label, {k: content_hash(v) for k, v in snap.items()} if label.startswith("deployables:captures") else {"": content_hash(snap)}
     except Exception as e:  # a reader that refuses is an answer
         return label, f"{type(e).__name__}: {e}"
@@ -67,8 +68,7 @@ def wording(install, tools):
 
 
 def sweep(install, tools, jobs):
-    from new_build_catalogs import jobs as captures
-    todo = {**captures(), WORDING: None}
+    todo = {**captures.jobs(), WORDING: None}
     with ProcessPoolExecutor(jobs, max_tasks_per_child=1) as ex:
         return dict(ex.map(capture, [(k, v, str(install), str(tools)) for k, v in todo.items()]))
 
@@ -131,6 +131,12 @@ def show(a):
                   + (f", {len(other)} from no capture: {', '.join(other[:20])}" if other else ""))
 
 
+def refusals(found, accepted):
+    """Why the pins must not be written: the alarms of captures nobody accepted, and an accepted name without an alarm. found: {capture: alarms}."""
+    return [f"{k}: {why}. Look at it, then --accept \"{k}\"" for k, reasons in found.items() if k not in accepted for why in reasons] + [
+        f"--accept \"{k}\": this capture has no alarm" for k in accepted if k not in found]
+
+
 def renew(a):
     first = {k: o for k, (o, _) in json.loads(a.pins.read_text(encoding="utf-8")).items()}
     want = dict(first)
@@ -138,6 +144,11 @@ def renew(a):
     if not a.write:
         show(a)
         print("snapshots to write:", *whole, sep="\n  ")
+    found = captures.report(a.old, a.new, a.tools, workers=a.jobs)
+    if stopped := refusals(found, a.accept):
+        print(*stopped, "nothing was written", sep="\n")
+        return 1
+    if not a.write:
         return 0
     pinned_values(a.new, a.tools)
     for n in range(1, 9):
@@ -147,8 +158,7 @@ def renew(a):
         print(f"round {n}: {len(table)} pins moved in {replace(table)}; refused: {refused}", flush=True)
         want.update({k: h for k, h in now.items() if k in want})
         if not table:
-            from new_build_catalogs import jobs
-            specs = jobs()
+            specs = captures.jobs()
             with ProcessPoolExecutor(a.jobs, max_tasks_per_child=1) as ex:
                 for name in ex.map(rewrite, [(n, specs[k], str(a.new), str(a.tools)) for n, k in whole.items()]):
                     print("written", name)
@@ -193,9 +203,7 @@ def layout(text):
 
 def rewrite(job):
     name, spec, install, tools = job
-    import importlib
-    module, fn, extra = spec
-    snap = getattr(importlib.import_module("pob2opt.catalog." + module), fn)(Path(install), Path(tools), *extra)
+    snap = captures.capture(spec, install, tools)
     path = ROOT / name
     kw, end = layout(path.read_bytes().decode("utf-8").replace("\r\n", "\n"))
     path.write_text(json.dumps(snap, **kw) + end, encoding="utf-8", newline="\n")
@@ -222,6 +230,35 @@ def readdress(a):
         print(f, "not in the table: " + ", ".join(gone) if gone else "done")
 
 
+def as_pinned(pins):
+    """Gives `content_hash` the map from the old snapshots to the pins of the new ones, before anything imports it. A snapshot that names the hash
+    of another then names the new pin; it is known by its own hash with the old one put back."""
+    from pob2opt.domain import identity
+    plain, table = identity.content_hash, {o: n for o, n in pins.values() if n}
+    back = {n: o for o, n in table.items()}
+
+    def old_names(x):
+        if isinstance(x, dict):
+            return {k: old_names(v) for k, v in x.items()}
+        if isinstance(x, (list, tuple)):
+            return type(x)(map(old_names, x)) if any(isinstance(v, (dict, list, tuple, str)) for v in x) else x
+        return back.get(x, x) if isinstance(x, str) else x
+
+    def content_hash(value):
+        h = plain(value)
+        if h not in table and isinstance(value, dict) and "schema" in value:
+            return table.get(plain(old_names(value)), h)
+        return table.get(h, h)
+    identity.content_hash = content_hash
+
+
+def run(a):
+    os.environ["POB2_SNAPSHOTS"] = str(a.pins.resolve().with_suffix(".old-snapshots"))  # apart from the kept captures of a normal run
+    as_pinned(json.loads(a.pins.read_text(encoding="utf-8")))
+    sys.argv = a.command
+    runpy.run_path(a.command[0], run_name="__main__")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="mode", required=True)
@@ -230,10 +267,13 @@ def main():
     p.add_argument("--jobs", type=int, default=6)
     sub.add_parser("show").add_argument("pins", type=Path)
     p = sub.add_parser("renew")
-    p.add_argument("new", type=Path), p.add_argument("tools", type=Path), p.add_argument("pins", type=Path)
+    p.add_argument("old", type=Path), p.add_argument("new", type=Path), p.add_argument("tools", type=Path), p.add_argument("pins", type=Path)
     p.add_argument("--jobs", type=int, default=6), p.add_argument("--write", action="store_true")
+    p.add_argument("--accept", action="append", default=[], metavar="NAME", help="a capture whose alarm was looked at")
     sub.add_parser("records").add_argument("pins", type=Path)
     sub.add_parser("readdress").add_argument("files", type=Path, nargs="+")
+    p = sub.add_parser("run")
+    p.add_argument("pins", type=Path), p.add_argument("command", nargs=argparse.REMAINDER)
     a = ap.parse_args()
     return globals()[a.mode](a)
 
