@@ -192,6 +192,7 @@ in the standard mode (`evaluation/modes.py`); without the snapshot these skills 
 - **Interval of the orb**: divided by the cast speed and cut to a whole millisecond (0x27c0f80). It ends with its duration or its number of hits (0x1cd4db0,
   0x1cd5d40). A cast is shorter than the interval, so every cast is worth one hit, and the interval, the duration and the number of hits decide
   nothing until a cast takes longer than the interval.
+- **Least time in `score_timing`**: the report's `channel` holds the least channel time with the build's speed; the cooldown stats change the uses.
 - **Cost per second**: the build's attack speed, not the skill's own multiplier, scales it when the skill says so (0x27d1bc0). It is in the timing report and
   in `score_mana`. A release skill with a cooldown is charged as if it channelled all the time: too much, not too little.
 - A trigger, a totem and a later stat set do not take these rows: a skill that was refused there still is, one that has a number keeps it with its gap.
@@ -204,10 +205,12 @@ Assumptions, each in `Score.gaps["repeats"]["assumes"]` and all **inferred**: th
 - All three projectiles of Oil Barrage hit the target (the client text says that several can), and the next use cuts the end animation short, as in the
   time the client shows.
 - An enemy is in range when the orb appears.
-- A twister passes over the target once.
+- The twister of a use passes over the target once. Each use starts a list of the targets it hit (0x1fb0840), which only the twisters of that use share
+  (0x1faf8a0, 0x1fafb80). So uses do not take hits from each other, and a second twister of the same use adds none within the interval.
 
 What the number leaves out is `Score.not_covered` with the direction `low`: the stages, longer channels and perfectly timed releases of the release
-skills, the projectiles a build adds to Oil Barrage and its empowered barrage with a Power Charge, and the later hits of a twister (one target again
+skills, the projectiles a build adds to Oil Barrage, a longer hold of its channel (whether the loop fires again was not traced) and its empowered
+barrage with a Power Charge, and the later hits of a twister (one target again
 after 1000 ms, 0x1fafb80). Cyclone, Arctic Cyclone and Orb of Storms have no such gap. The sand disks and blood waves of the Cyclones need a
 Ready Stance, which no input declares.
 

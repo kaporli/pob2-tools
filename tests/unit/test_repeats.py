@@ -137,6 +137,17 @@ def test_the_stats_of_the_rule_are_no_longer_unread_except_those_no_score_follow
     assert "twister_hit_interval_ms" in score(PASSES, tags=(), stats=stats).gaps["unread"]
 
 
+def test_the_binding_keeps_the_plain_use_time_beside_the_time_of_the_rule():
+    """`action_timing` reports the least channel time from it, and `use_time_us` takes the shared cooldown group as the binding does."""
+    s, probe = modes.set_mode(opens.opened(tags=("Channel",), group=7), {"fire": RELEASE}), {}
+    s._score(build(), bare(), probe)
+    assert probe["bound"].use_us == 500000 and probe["bound"].duration_us == 750000
+    assert s.replay.use_time_us("fire", 1, "attack", 500000)[0] == 500000
+    s.open_skills.repeats = {}
+    with pytest.raises(ValueError, match="cooldown profile"):
+        s.replay.use_time_us("fire", 1, "attack", 500000)
+
+
 def test_a_later_stat_set_keeps_its_own_reasons():
     s = modes.set_mode(opens.opened(tags=("Channel",), group=7), {"fire": LOOP})
     why = s.open_skills.unsettled("fire", 1, 2, frozenset({"Channel"}), None, None)

@@ -315,7 +315,7 @@ minimum and maximum damage. Uses per second:
 
 | Skill | PoB | Here | Difference |
 |---|---|---|---|
-| Orb of Storms, Twister (uses), Siege of Sands, Siege of Time, Stormhunt | 1.25, 1.28, 0.1994, 0.0997, 0.1247 | the same | none. PoB gives Twister 1 hit per second, from its interval |
+| Orb of Storms, Twister (uses), Siege of Sands, Siege of Time, Stormhunt | 1.25, 1.28, 0.1994, 0.0997, 0.1247 | the same | none. PoB counts one twister that hits every second, here each use has its own twister and hits once, so 1.28 hits |
 | Cyclone and Arctic Cyclone, two-handed | 4.29 | 4.111 | the end animation, once in the window |
 | Cyclone, two swords | 3.325, one weapon per hit | 3.209, both weapons per hit | the same end; PoB does not read the client's flag for both weapons |
 | Oil Barrage | 3.75 hits | 0.833 x 3 = 2.5 hits | PoB leaves out the start of 350% of the use time |

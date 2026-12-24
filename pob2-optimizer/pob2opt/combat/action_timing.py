@@ -246,7 +246,7 @@ def score(scorer, build, enemy, scenario):
     except ValueError as exc:
         return refused("timing: " + str(exc))
     length = durations(got)
-    use_ms = Fraction(end.duration_us, 1000)
+    use_ms = Fraction(end.use_us or end.duration_us, 1000)
     channel = {}
     if "Channel" in tags and got["channel"]:
         local = dict(getattr(after["breakdown"], "local", None) or ())

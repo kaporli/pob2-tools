@@ -45,6 +45,7 @@ class TimedBinding(Binding):
     charge_use: object = None  # combat.charges.ChargeUse when a charge method applied; duration_us then covers every strike
     strikes: int = 1
     wait_us: int = 0  # #391, opt-in: the shortest time between two uses that place an object; the player is free meanwhile
+    use_us: int = 0  # #391, standard mode: the plain use time after speed, where a rule of `combat.repeats` sets duration_us; else 0
 
 
 @dataclass(frozen=True)
@@ -155,6 +156,8 @@ class TimedReplay:
         row = self._timing.get((skill, level))
         if row is None:
             raise ValueError("no timing row for this skill level")
+        if self.open_skills is not None and skill in self.open_skills.repeats:  # as in `_bind`: no other skill shares its cooldown
+            row = {**row, "cooldown_group_raw": open_module.OWN_GROUP}
         return resolve(row, kind, weapon_us, speed_pct, recovery_pct)
 
     def pays_mana(self, skill, level):
@@ -211,7 +214,7 @@ class TimedReplay:
                 use = charges_module.plan(self._charges, a.skill, request.charges)
         if tags & {"Spell", "Attack"} != ({"Attack"} if request.kind == "attack" else {"Spell"}):
             raise ValueError("action kind does not match the client tags")
-        repeats = None if opened is None else opened.repeats.get(a.skill)
+        repeats, plain_us = None if opened is None else opened.repeats.get(a.skill), 0
         if "Channel" in tags and cost.rate_per_minute is None and repeats is None:
             raise ValueError("channel duration is unresolved")
         if request.drain_during_action is not (cost.rate_per_minute is not None):
@@ -233,6 +236,7 @@ class TimedReplay:
         duration, strikes = max(duration, request.min_us) + request.extra_us, 1
         if repeats is not None:
             base = row["cast_us"] if request.kind == "cast" else 1000 * row["attack_time_raw"] or request.weapon_us
+            plain_us = duration
             strikes, duration = repeats_module.use(repeats, base, duration, cooldown, request.speed_pct)
         if type(request.cost_mult) is not int or request.cost_mult < 1:
             raise ValueError("invalid cost multiplier")
@@ -261,7 +265,7 @@ class TimedReplay:
                         cost=amount, mana_per_minute=rate or 0, damage=damage, before_mitigation=before)
         return bound, TimedBinding(a.skill, request.level, cost.level_row, amount,
                                    rate, duration, cooldown, uses,
-                                   None if use is None else use.as_dict(), strikes, wait)
+                                   None if use is None else use.as_dict(), strikes, wait, plain_us)
 
     def open_facts(self, skill, level):
         """(the cost row or why there is none, the cooldown group) of a skill level, as the opt-in of #391 needs them."""

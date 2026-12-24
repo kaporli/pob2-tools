@@ -15,11 +15,11 @@ ASSUMES = {
     RELEASE: "inferred: the player releases as early as the client lets him, every target of the release is hit once, and the end animation plays out",
     SHOWN: "inferred: every projectile of the barrage hits the target, and the next use cuts the end animation short, as in the time the client shows",
     RECAST: "inferred: an enemy is in range when the object appears, and the player uses the skill again at once",
-    PASSES: "inferred: each object passes over the target once",
+    PASSES: "inferred: the object of each use passes over the target once",
 }
 OPEN = {
     RELEASE: "what a longer channel, its stages or a perfectly timed release add",
-    SHOWN: "the projectiles the build adds, and the empowered barrage of a Power Charge",
+    SHOWN: "the projectiles the build adds, what holding the channel longer adds, and the empowered barrage of a Power Charge",
     PASSES: "the hits of one object after its interval, while it stays on the target",
 }
 
