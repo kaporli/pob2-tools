@@ -65,7 +65,7 @@ def read(skill, *stats, **kw):
 # ---- snapshot -------------------------------------------------------------------------------------------------------------------
 
 def test_the_snapshot_holds_the_client_values():
-    assert DIGEST == "db962dae85373784aa8fe1fae83d1787b0b7dec9cfbafd398bdae90d39c295ce"
+    assert DIGEST == "99ab1eba69107a2f610a19e846b8458dd9f0c3fa05afa7445918f3077591f20b"
     assert MODEL["ot"] == {"global_resummon_time_ms": 7500, "global_companion_resummon_time_ms": 15000, "base_presence_radius": 40}
     assert MODEL["constants"] == {"BaseShadeLifetimeMs": 6000, "BaseMaximumNumberOfShadesLimit": 3}
     assert MODEL["popups"]["Shade"] == {"duration_s": 6, "limit": 3}  # the popup and the constants agree

@@ -28,7 +28,7 @@ from ..chayula.client import read_files
 from ..domain.identity import content_hash
 
 SCHEMA = "catalog.granted_skills/3"
-PINNED_HASH = "e6696a551809ae83a245d23aba9367c90673e15bc02a951dee9003ed9986640a"  # Steam build 27491293
+PINNED_HASH = "66878be35cd8509660df0cc5a47d90587dc823a277faba855ef556c3a8c650b3"  # Steam build 27615557
 CSD = "Data/StatDescriptions/stat_descriptions.csd"
 # Stat ids that look like level modifiers: "<...>gem_level_+" and "<...>skill_level_+". Each is classified from the client (see
 # `classify_level_stats`); none is dropped.

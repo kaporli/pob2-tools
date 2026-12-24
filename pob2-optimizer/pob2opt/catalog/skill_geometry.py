@@ -24,9 +24,9 @@ from ..domain.identity import content_hash
 SCHEMA = "catalog.skill_geometry/2"
 SCHEMA_3 = "catalog.skill_geometry/3"
 SCHEMA_4 = "catalog.skill_geometry/4"
-PINNED_HASH = "97f02ee3c1c2d55c780be56d7eb27b996ee8aab769aa3e9f1690f3bed6912076"  # Steam build 27491293, schema /2
-PINNED_HASH_3 = "d0eb5a9b77e971a73fab339e9dba00557aa23b78a16fc6fc59419c391a40319d"  # Steam build 27491293, schema /3
-PINNED_HASH_4 = "e235ab947620371250d93e73fbf23f7069836783d15d52bb88d22852c5918e17"  # Steam build 27491293, schema /4
+PINNED_HASH = "5bc808cb9c53e06ea8f89122f76f96d9f5f93d7ff2d859490951cacd71207dd4"  # Steam build 27615557, schema /2
+PINNED_HASH_3 = "d572e5c88ab5026e2b765a92a0b1ff9cad10b2bfa1bc648e53a4ac06f27cfd41"  # Steam build 27615557, schema /3
+PINNED_HASH_4 = "1a6683b16d3819feda85337007b69f061b16b9a771181946c85e729684a7afe6"  # Steam build 27615557, schema /4
 RADIUS = "active_skill_base_area_of_effect_radius"
 STATS = (RADIUS, "active_skill_base_secondary_area_of_effect_radius", "number_of_chains",
          "projectile_base_number_of_targets_to_pierce", "base_number_of_projectiles",

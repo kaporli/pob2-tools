@@ -16,6 +16,7 @@
            script that is run on the new executable: a citation of the old build stays
 
 `renew` needs copies given by path; it never looks for the installed game. A pin that no capture gives is left alone and named.
+The frozen P09 workloads stay on the build they were defined on (`FROZEN`).
 """
 import argparse
 import json
@@ -30,6 +31,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "pob2-optimizer"), str(ROOT / "scripts")]
 HASH = re.compile(r"\b[0-9a-f]{64}\b")
 CODE = ("pob2-optimizer/*.py", "scripts/*.py", "tests/*.py")
+# The P09 workloads are a frozen benchmark: their definitions name monsters by row, and the suite holds their hashes. They keep their build.
+FROZEN = ("pob2-optimizer/pob2opt/evaluation/workloads.py", "docs/evidence/P09-MODEL/")
 WORDING = "support wording"
 TABLE = ROOT / "docs/evidence/CLIENT-DIFF-388/addresses-27491293-27615557.csv"
 BUILDS = re.fullmatch(r"addresses-(\d+)-(\d+)", TABLE.stem).groups()
@@ -87,7 +90,7 @@ def measure(a):
 
 def code():
     files = subprocess.run(["git", "ls-files", "--", *CODE], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
-    return [ROOT / f for f in files]
+    return [ROOT / f for f in files if not f.startswith(FROZEN)]
 
 
 def replace(table):
@@ -168,6 +171,8 @@ def snapshots(pins):
     from pob2opt.domain.identity import content_hash
     out = {}
     for name in named_records():
+        if name.startswith(FROZEN):
+            continue
         body = json.loads((ROOT / name).read_text(encoding="utf-8"))
         if isinstance(body, dict) and "schema" in body and content_hash(body) in pins:
             out[name] = pins[content_hash(body)]

@@ -212,6 +212,9 @@ BOTH = {
 _WEAPON = ("refused", "unsupported requirement")
 _EHP = ("mismatch", ("TotalEHP",))
 _LOW = ("refused", "the build has")
+_COOLDOWN = "the audit compares the attack speed, PoB's value is the rate its cooldown allows; the rate of the score (Speed) agrees"
+_ONE_PERCENT = ("from client build 27615557 on an Attack gains 1% of all damage as Physical (inferred, docs/specs/client-build-rules.md), which moves one "
+                "rounded end of the hit by 1")
 KNOWN = {
     modes.MINIMAL: {
         **BOTH,
@@ -229,8 +232,9 @@ KNOWN = {
     },
     modes.STANDARD: {
         **BOTH,
-        **dict.fromkeys(("axe_two_hand", "flail_melee"), ("mismatch", ("speed",),
-                        "the audit compares the attack speed, PoB's value is the rate its cooldown allows; the rate of the score (Speed) agrees")),
+        "axe_two_hand": ("mismatch", ("speed",), _COOLDOWN),
+        "flail_melee": ("mismatch", ("speed", "physical_hit_min_max"), _COOLDOWN + "; " + _ONE_PERCENT),
+        **dict.fromkeys(("bow_shot_class", "ice_shot_elemental_nodes"), ("mismatch", ("physical_hit_min_max",), _ONE_PERCENT)),
         **dict.fromkeys(("crossbow_shot", "def_life_mana", "mixed_06"), (*_LOW, "the scenario wears a crossbow it lacks the Strength and Dexterity for")),
         **dict.fromkeys(("bow_shot_aspd_crit", "lightning_arrow_phys_lightning"), (*_LOW, "the scenario wears a bow it lacks the Dexterity for")),
         "spell_mana_arcane": ("mismatch", ("speed",), "the audit replays without Arcane Surge; the rate of the score (Speed) agrees"),

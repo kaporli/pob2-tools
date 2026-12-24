@@ -63,8 +63,47 @@ Not covered yet, and named as such in a score:
 | New runes: blood ground of the bat idol, Life regeneration while sprinting, Minion leech and its share for the player | no reader |
 | Nodes: Echoed Spell area, cast speed per Spell Echoed Recently, damage luck of traps set off from Stealth, Mana cost efficiency on Low Mana, the movement penalty of Lightning Skills in use | no reader, or a count the caller has to give |
 
+## Effect on the reference scenarios
+
+`scripts/check_client_score.py`, 45 scored scenarios, records digests:
+
+| Scorer | Build 27491293 | Build 27615557 |
+|---|---|---|
+| minimal | `cdcf70147649...`, 28 ranked | the same |
+| standard | `060bd738cb2f...`, 27 ranked | `4672d67e5af1...`, 27 ranked |
+
+Three scenarios move, all by the 1% as Physical: one rounded end of the Physical hit goes up by 1. Without that rule the new data gives the old digest, so no changed value of the client moves a scenario.
+
+| Scenario | Physical hit | DPS |
+|---|---|---|
+| `ice_shot_elemental_nodes` | 2 to 4, now 2 to 5 | +1.8% |
+| `flail_melee` | 19 to 34, now 20 to 34 | +2.6% |
+| `bow_shot_class` | 19 to 39, now 20 to 39 | +3.0% |
+
+The hits of these scenarios are small, so 1% rounds away in the 14 other Attacks. A large hit gains about 1% before the enemy's Armour.
+
 ## Moving the pins
 
-Nothing here runs by itself. Order, in a clean worktree, with `$OLD`, `$NEW` (client copies, never the Steam folder) and `$TOOLS`:
+`scripts/switch_client_build.py` did it for build 27615557 and does it again after a join that brings a new pin. Client copies by path, never the Steam folder:
 
-@@SWITCH@@
+```
+python scripts/switch_client_build.py measure "$OLD" "$NEW" "$TOOLS" pins.json     # every capture on both copies
+python scripts/switch_client_build.py renew "$NEW" "$TOOLS" pins.json --write      # pins in the code, snapshots under docs/evidence that code opens
+python scripts/check_gem_levels.py --install "$NEW" --tools "$TOOLS" --json docs/evidence/GEM-LEVELS/reach.json
+python scripts/check_minion_links_pob.py --pob2-mcp <pob2-mcp> --pob-root <PoB 0.26.0> --out docs/evidence/MINIONS/varieties.json
+```
+
+Last, after the final join with main, the records a default command reads:
+
+```
+PINS=$(python -c "import json,sys; print(*(f'--pin {k.split(chr(47))[1]}={n}' for k, (o, n) in json.load(open(sys.argv[1])).items() if k.startswith('deployables:captures/')))" pins.json)
+python scripts/deployables_socketed_survey.py --install "$NEW" --tools "$TOOLS" $PINS --json docs/evidence/DEPLOYABLES/socketed.json      # before the coverage map, which reads it
+python scripts/refused_skills.py --install "$NEW" --tools "$TOOLS" --json docs/evidence/OPEN-SKILLS/census.json
+python scripts/switch_client_build.py readdress scripts/stat_status_build.py scripts/stat_status_scan.py
+python scripts/stat_status_build.py --list > ids.txt
+<python with pefile and capstone> scripts/stat_status_scan.py --stats-file ids.txt --dump <dump of the new build> --exe <new executable> --json scan.json
+python scripts/stat_status_build.py --scan scan.json --dump <dump of the new build>
+python scripts/coverage_map.py --install "$NEW" --tools "$TOOLS" --cache <dir> --json docs/evidence/COVERAGE-MAP/coverage-map.json --md docs/evidence/COVERAGE-MAP/coverage-map.md
+```
+
+What stays on the old build: every other record under docs/evidence, with its build number; the P09 workloads, a frozen benchmark whose suite holds their hashes; `client_executable.BUILD`, which names the build of the addresses beside it.

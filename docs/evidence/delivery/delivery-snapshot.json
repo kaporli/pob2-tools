@@ -464,6 +464,11 @@
     "always_pierce"
    ]
   },
+  "MPSHighPriestConquerorsBatSwarm": {
+   "1": [
+    "always_pierce"
+   ]
+  },
   "MPSIceHermitSpiderProjectile": {
    "1": [
     "always_pierce"
@@ -474,12 +479,22 @@
     "always_pierce"
    ]
   },
+  "MPSMonsterModVampireBatSwarmSurge": {
+   "1": [
+    "always_pierce"
+   ]
+  },
   "MPSPlagueNymphRailGun": {
    "1": [
     "always_pierce"
    ]
   },
   "MPSPlagueNymphRailGunIce": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPSPlayerMonsterModVampireBatSwarmSurge": {
    "1": [
     "always_pierce"
    ]
@@ -635,6 +650,11 @@
    ]
   },
   "MPWIceSpikerProjectile": {
+   "1": [
+    "always_pierce"
+   ]
+  },
+  "MPWMarakethWarriorAsalaBowTornadoShot": {
    "1": [
     "always_pierce"
    ]
@@ -912,22 +932,22 @@
  },
  "sources": {
   "bundles": {
-   "Folders/data/28/balance.datc64.bundle.bin": "f36eeff2fda59a2f65c42e0d54ca652eac7e98e3e0b333b4891269e145b917f9",
-   "Folders/data/5D/balance.datc64.bundle.bin": "3a61290cfd8fac5f17068c8453c6cc56f7169bbccf6196d649be52d7172b7129",
-   "Folders/data/8D/balance.datc64.bundle.bin": "8c2bfcbdca52021b1cb5f6e3b79ea6e94718d66b85278de22cfeb3fb253b1594",
-   "Folders/data/D0/balance.datc64.bundle.bin": "51eafc53f6928d9db45daef713e5f3dd996fa535b24aa62f10223a009afdfc5a",
-   "Folders/data/F5/statdescriptions.bundle.bin": "b2bc08bfc46a866dbb6047bb689d4cc377b52be9eac465ff12018e4c42d4f1d7",
-   "_.index.bin": "9602bed98e9179312edc077a0920d33fc4bb345caf34ca7cfb77f8a6d275f983"
+   "Folders/data/28/balance.datc64.bundle.bin": "1fd8035f54f2147c90ae1af5fcbb41ac867b3e5c9ebbe852876ab88ba6904af3",
+   "Folders/data/44/statdescriptions.bundle.bin": "03d31d1965962f4ab661dfe90666be0d2c207bb49bcc0da7fffbb6becf2dff08",
+   "Folders/data/5D/balance.datc64.bundle.bin": "6d84194aae494345b75c82f61523fb59110f14efe4e3a3dc9438f3c783729617",
+   "Folders/data/D0/balance.datc64.bundle.bin": "4c9d6c4f823aea22f43743452f00be1c9a43d19ec88bdee499d8c712c74e8411",
+   "Folders/data/F5/statdescriptions.bundle.bin": "f4192e92622cfdb99e5e519cbb1c8e2e3732c86cd206b9f384492d4a3239b60c",
+   "_.index.bin": "64b9a1649ecb92bbafcf7b3857bf0002bac367516b712cb9e0e6a4621f11d313"
   },
   "files": {
-   "Data/Balance/GrantedEffectStatSets.datc64": "eef245d0f393ed4f9c7e1881923f7d670f1f8b477c11a728ca94e0c8c2abca29",
-   "Data/Balance/GrantedEffects.datc64": "52e21159f520c95c43254bb711b2c531daebd048b6b388120517ff6c8640ad3f",
-   "Data/Balance/KeywordPopups.datc64": "37a4916835214a09dbbec4568c62bdbfc367a571ce0520b9461a1e126ea29f2c",
-   "Data/Balance/Stats.datc64": "2b4fa19b6a51eb1f2d4611fb33e295c07810be9a64fe1a1edd211cd0b5705091",
-   "Data/StatDescriptions/stat_descriptions.csd": "343c97b6f3a1deb658b66b627711dd594d9306d70c6947367d40465d927974f4"
+   "Data/Balance/GrantedEffectStatSets.datc64": "023c9a19de9fef90d9c04bc9bfa80886dd2ee8626c6bc5a9edab183c9d40651b",
+   "Data/Balance/GrantedEffects.datc64": "eb078ded4bfed94af16b5a96295c339d4902035070cfdd06790e5cc60a4abddd",
+   "Data/Balance/KeywordPopups.datc64": "376c0b9d12d2e8d7a74ab50f4f86c2d4348d58b21be4294ab5f0e765f69864d0",
+   "Data/Balance/Stats.datc64": "48b9ee99391cdd7572432875b410b14527d0d039ccea7ade4d1ea79794b5f3a3",
+   "Data/StatDescriptions/stat_descriptions.csd": "aa1ce0eeb7965cb511f1be421cd2ee67f89365803a464dc71d2b6fb06385744a"
   },
   "schema_sha256": "b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549ee0fbad80e0006c",
-  "steam_build": "27491293",
+  "steam_build": "27615557",
   "tools": {
    "node-win-x64": "22.16.0",
    "ooz-wasm": "2.0.0",

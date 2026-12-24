@@ -82,7 +82,7 @@ OTHER = frozenset(k for group in (
     # movement and range
     """attack_maximum_action_distance_+ base_movement_velocity_+% burst_shot_maximum_action_distance_+ cannot_perform_skills_while_moving
     enable_movement_skill_animation_skipping grenades_target_at_half_monster_height melee_range_+ melee_range_+_with_dagger melee_strike_bonus_attack_distance
-    movement_speed_cannot_be_reduced_below_base movement_velocity_+%_per_10_rampage_stacks movement_velocity_cap no_movement_speed phase_through_objects
+    movement_speed_cannot_be_reduced_below_base movement_speed_penalty_+%_while_performing_action movement_velocity_+%_per_10_rampage_stacks movement_velocity_cap no_movement_speed phase_through_objects
     scale_melee_range_to_actor_scale spell_maximum_action_distance_+% stance_movement_speed_+%_final strafe_distance_+% unarmed_base_maximum_attack_distance
     use_melee_pattern_range melee_conditional_step_distance base_presence_radius melee_swing_not_scaled_by_area_modifiers projectiles_do_not_collide_with_you cannot_be_chained_from
     cannot_be_splashed_from""",

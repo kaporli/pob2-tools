@@ -24,7 +24,7 @@ from ..domain.identity import content_hash
 from .granted_skills import requirements
 
 SCHEMA = "catalog.gem_levels/1"
-PINNED_HASH = "7f210b9de7f3402b5a4e3870db0040e77b1e09c563556d9ad9ea1a51ad6b6081"  # Steam build 27491293
+PINNED_HASH = "f9b020db32f286f87a73b8ed68e133e53db8cf23a660dce11d8df1ebd4145c28"  # Steam build 27615557
 GEM_TYPES = ("active", "support", "meta")  # the order of the client's GemTypes enum
 COLOURS = {1: "red", 2: "green", 3: "blue", 4: "white"}
 SINGLE_COLUMN = "_col8"  # SupportGems: one copy over the character (offset 0x5d, read by the socketing check 0x213dc10)
