@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "pob2-optimizer")]
 from deployables_socketed_survey import weapon_bases  # noqa: E402
 
-from pob2opt.combat import enemy_presets, minion_effects as me, minion_mods as mm  # noqa: E402
+from pob2opt.combat import enemy_presets, minion_effects as me, minion_kinds, minion_mods as mm  # noqa: E402
 from pob2opt.combat.deployables import Socketed  # noqa: E402
 from pob2opt.evaluation import client_score as cs, minion_gem_score as mg, minion_score as ms, modes  # noqa: E402
 
@@ -50,7 +50,7 @@ def monsters(scorer, reach, enemy):
             continue
         rows, count, chosen = {}, Counter(), bool(scorer.minion_monsters.choices(skill))
         for v in reach.possible(skill):
-            s = scorer.score_minions(BUILD, enemy, scenario(skill.id, **({"variety": v} if chosen else {}), counts={"corpses_per_minute": 60, "ravens": 20}))
+            s = scorer.score_minions(BUILD, enemy, scenario(skill.id, **({"variety": v} if chosen else {}), counts={"corpses_per_minute": 60, "ravens": 20, minion_kinds.USES: 60}))
             why = why_not(s)
             kind = "refused" if why else "scored" if s.minion_dps else "deals no damage"
             count[kind] += 1

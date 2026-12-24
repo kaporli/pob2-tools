@@ -33,7 +33,7 @@ CONDITIONS = frozenset({PRESENCE, SKILL_USED, HIT, KILLED, REVIVED, HERALD, NOT_
 COUNTS = frozenset({"tribute", "devotion", "rage", "recent_attack_crits", "maximum_power_charges", "active_spectres", "active_skeletons",
                     "rampage_stacks", "command_skills_used", "idols", "unique_jewels", "dead_companion_types",
                     "undead_reviving_types", "puppet_master", "companion_types_in_presence", "active_minions", "souls",
-                    "parent_melee_attacks", "ravens", "corpses_per_minute", "power_killed_per_minute"})
+                    "parent_melee_attacks", "ravens", "corpses_per_minute", "power_killed_per_minute", "effect_uses_per_minute"})
 
 
 @dataclass(frozen=True)

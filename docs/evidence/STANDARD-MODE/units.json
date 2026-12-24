@@ -1,7 +1,7 @@
 {
  "schema": "evidence.second_options/2",
  "mode": "standard/1",
- "pins": "8042377a49661ee47bcdb184614ee8d33ea972ebc986cd8a1528885a54b9453f",
+ "pins": "4ee652e1e9d9727f4d94992a9c0a2c07e3b70c719502cfd228a1f53a0905b4e3",
  "options": "db09010b8dddad44f1cb090a1cf91310413693331ef19805564ef1d85ec7b6e5",
  "stats": {
   "attack_damage_+%_while_not_on_low_mana": [
@@ -2859,5 +2859,5 @@
    "active_skill_base_secondary_area_of_effect_radius": "no scored build"
   }
  },
- "digest": "38784905db3cde506d583db7a98ade5872c22036727fe7be42ed5ecf5ef9f118"
+ "digest": "c9a36ba2884d2962868ada1eb10bf8e1df17807faed2e782bfed120508b19957"
 }

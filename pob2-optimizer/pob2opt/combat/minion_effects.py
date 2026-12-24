@@ -5,6 +5,10 @@ The client names an AI file per monster but does not ship the files (`scripts/mi
 choice (docs/specs/minion-score.md):
 * the default effect is the first of the monster's list without a cooldown that the score reads and no command triggers;
 * an attack of its own with a cooldown is used at the rate that gives the most dps, at most once per cooldown;
+* an effect that an action sets off (`catalog.minion_triggers`) is used like that action, with its time and its cooldown. An effect without an animation and
+  without such an action is not used, whatever its list says;
+* a monster that deals damage only as it dies uses that once a life (`last`); one whose only damage nothing in the client sets off needs a declared rate (`asked`);
+* the drain around a monster (`AURA`) is always there;
 * a spell of its own with a cooldown is used the same way; a monster with nothing but cooldowns waits between them;
 * a monster with the client's NoAi file does nothing on its own: it only follows commands. The Fire Djinn also strikes when the player
   uses a damaging skill (client text of the summon skill).
@@ -15,14 +19,17 @@ import re
 from dataclasses import dataclass
 
 from ..catalog.minion_effects import spell_part
-from ..catalog.minion_skills import animation_ms
+from ..catalog.minion_skills import LAST, animation_ms
 
 COMMANDABLE, OFFSET, ANIMATION = "is_commandable_skill", "command_minion_skill_index_offset", "action_attack_or_cast_time_uses_animation_length"
 # Used once per use of a damaging skill of the player, at most once per cooldown (client text of SummonFireDjinnPlayer).
 WITH_PLAYER = frozenset({"FlameSliceFireDjinn"})
 PART = "a part of another effect, and the client does not say how often it goes off"
-LAST = re.compile(r"Suicide|OnDeath|DeathExplo|Volatile\w*Explo|PaleCrawlerExplode|ExplodingPigExplode|IceGoblinDeath|SkitterMineDetonate|PirateChestExplode")  # names of effects a chosen monster uses as it dies
-USES_UP = {**{k: "the minion dies with it" for k in (
+DIES = "the minion dies with it"
+TOGETHER = "set off by the same action as another effect: one of them hits per use"
+GUESSED = frozenset({"projectile", "only"})  # ties (`catalog.minion_triggers.LINKS`) the client does not state
+AURA = "_damage_taken_per_minute"  # the end of the stat of a drain around the monster
+USES_UP = {**{k: DIES for k in (
     "GSPlayerHellHoundSuicideExplode", "GSBaronWolfSummonDeathExplodeMinion")},
     "GSBoneOfferingExplosionMinion": "it goes off when the shield of Bone Offering absorbs a hit (evaluation.offering_score)",
     "DestructiveLinkSkeletonBombadierMinion": "it kills another minion"}
@@ -45,6 +52,26 @@ def deals_damage(data, model, effect):
     return "Attack" in e.types or effect in model["effects"]["spells"] or any("_damage" in s and "damage_recouped" not in s for s in e.level_stats)
 
 
+def tie(model, effect, variety):
+    """The `catalog.minion_skills.SetOff` of an effect that an action of the monster sets off, else None."""
+    return model["effects"].get("set_off", {}).get((variety, effect))
+
+
+def times(model, effect, variety=None):
+    """The timing row of the effect, or of the action that sets it off; None without one."""
+    by = tie(model, effect, variety)
+    return by.timing if by else model["timing"].get(effect)
+
+
+def is_aura(data, model, effect):
+    return effect in model["effects"].get("chosen", ()) and any(s.endswith(AURA) for s in data.effects[effect].level_stats)
+
+
+def lasting(data, model, effect):
+    """Milliseconds the damage over time of a chosen monster's effect lasts after a use, 0 without one that is read."""
+    return model["effects"].get("over_time", {}).get(effect, {}).get("duration_ms", 0) if effect in model["effects"].get("chosen", ()) else 0
+
+
 def refusal(data, model, effect, variety=None):
     """Why the score does not read an effect, or "" when it does. variety: the monster that uses it, for the length of its animation."""
     e = data.effects.get(effect)
@@ -55,26 +82,29 @@ def refusal(data, model, effect, variety=None):
     if effect in USES_UP:
         return USES_UP[effect]
     if effect in model["effects"].get("chosen", ()) and LAST.search(effect):
-        return "the minion dies with it"
+        return DIES
     if "ManifestWeapon" in effect or "AnimateWeapon" in effect:
         return "which weapon the manifested weapon copies is not declared"
     if "Channel" in e.types:
         return "a channelled effect: its stages are not modeled"
-    if effect in AREA:
+    if effect in AREA or is_aura(data, model, effect):
         return ""
-    others = [s for s in e.level_stats if s not in HARMLESS and spell_part(s) is None]
+    lasts, by = lasting(data, model, effect), tie(model, effect, variety)
+    others = [s for s in e.level_stats if s not in HARMLESS and spell_part(s) is None and not (lasts and s.endswith("_damage_to_deal_per_minute"))]
     if others:
         return "its own base damage is not modeled"
-    if effect in model["effects"]["spells"]:
-        if effect in model["effects"].get("parts", ()):
-            return PART
+    if by is None and effect in model["effects"].get("parts", ()):
+        return PART
+    if by is not None and by.timed:
+        return "" if by.ms else "the action that sets it off lasts as long as an animation whose length the client's files do not give"
+    if by is None and (lasts and "Attack" not in e.types or effect in model["effects"]["spells"]):
         return "its cast time is the length of an animation, which the client's files do not give" if ANIMATION in e.implicit and not animation_ms(
             model, variety, effect) else ""
-    if "Spell" in e.types or e.base_multiplier is None:
+    if by is None and ("Spell" in e.types or e.base_multiplier is None):
         return "a part of another effect"
     if OWN_TIME & set(dict(e.constants)):
         return "its use time depends on the distance or the stance"
-    if variety is not None and not data.variety(variety).attack_speed and not animation_ms(model, variety, effect) and CAST_TIMED not in e.implicit:
+    if variety is not None and not data.variety(variety).attack_speed and not animation_ms(model, variety, effect) and (by or CAST_TIMED not in e.implicit):
         return "its monster has no attack time, and the client's files give no length for its animation"
     return ""
 
@@ -88,21 +118,30 @@ def is_spell(model, effect):
     return effect in model["effects"]["spells"]
 
 
+def is_cast(data, model, effect):
+    """Whether cast speed and not attack speed changes the effect's own use time: a spell, or damage over time without an attack."""
+    return is_spell(model, effect) or "Attack" not in data.effects[effect].types and (lasting(data, model, effect) > 0 or is_aura(data, model, effect))
+
+
 @dataclass(frozen=True)
 class Uses:
     """default: the effect used all the time; own: effects with a cooldown; with_player: effects used with the player's skill; commands:
-    commandable effects in the client's order; why: the reason there is no default."""
+    commandable effects in the client's order; auras: drains that are always there; last: the effect of a monster that only deals damage as it dies; asked: the
+    effect of a monster whose only damage nothing in the client sets off; why: the reason there is no default."""
 
     default: str | None
     own: tuple
     with_player: tuple
     commands: tuple
     why: str = ""
+    auras: tuple = ()
+    last: str | None = None
+    asked: str | None = None
 
     @property
     def alone(self):
         """The effects used without a command."""
-        return ((self.default,) if self.default else ()) + self.own + self.with_player
+        return ((self.default,) if self.default else ()) + self.own + self.with_player + self.auras + tuple(e for e in (self.last, self.asked) if e)
 
 
 def uses(data, model, variety):
@@ -110,16 +149,48 @@ def uses(data, model, variety):
     known = [e for e in v.effects if e in data.effects]
     commands = tuple(e for e in known if COMMANDABLE in data.effects[e].implicit)
     rest = [e for e in known if e not in commands]
-    read = [e for e in rest if not refusal(data, model, e, variety)]
-    cooldown = {e: model["timing"].get(e, {}).get("cooldown_ms", 0) for e in rest}
+    why_not = {e: refusal(data, model, e, variety) for e in rest}
+    auras = tuple(e for e in rest if not why_not[e] and is_aura(data, model, e))
+    read = _one_each(model, variety, [e for e in rest if not why_not[e] and e not in auras])
+    cooldown = {e: (times(model, e, variety) or {}).get("cooldown_ms", 0) for e in rest}
     if variety in model["effects"]["no_ai"]:
         return Uses(None, (), tuple(e for e in read if e in WITH_PLAYER), commands, "the client gives it no AI: it acts on a command only")
-    default = next((e for e in read if not cooldown[e]), None)
-    why = ""
+    default = min((e for e in read if not cooldown[e]), key=lambda e: tie(model, e, variety) is not None, default=None)  # one of its own before one that is set off
+    why, last, asked = "", None, None
     if default is None:
-        tried = [f"{e}: {refusal(data, model, e, variety)}" for e in rest if not cooldown[e]]
+        tried = [f"{e}: {why_not[e]}" for e in rest if not cooldown[e]]
         why = "it acts on a command only" if commands and not tried else "no effect the score reads (" + ("; ".join(tried) if tried else "the client lists no effect of its own: it uses the player's") + ")"
-    return Uses(default, tuple(e for e in read if cooldown[e]), (), commands, why)
+        if not read and not auras and not commands and variety not in model["effects"].get("summoned", (variety,)):
+            last = next((e for e in rest if why_not[e] == DIES), None)
+            asked = None if last else next((e for e in rest if why_not[e] == PART), None)
+    return Uses(default, tuple(e for e in read if cooldown[e]), (), commands, why, auras, last, asked)
+
+
+def _one_each(model, variety, effects):
+    """The effects without those that the action of an earlier one sets off too."""
+    seen, out = set(), []
+    for e in effects:
+        by = tie(model, e, variety)
+        if by is None or by.action not in seen:
+            out.append(e)
+        seen.add(by and by.action)
+    return out
+
+
+# Own stats that change nothing in the score: who is hit, how the effect flies and looks, and the penalty of a monster against a player's minions.
+ELSEWHERE = re.compile(r"projectile|against_minions|^is_|_is_|animation|^global_hit_causes_monster_flee|knockback|visual|stunned|leap|_area_")
+
+
+def alike(data, model, a, b, variety):
+    """Whether two effects are the same hit at the same rate for the score, so that the choice between them changes nothing."""
+    def key(x):
+        e, row, by = data.effects[x], times(model, x, variety), tie(model, x, variety)
+        plain = lambda stats: frozenset(s for s in stats if not ELSEWHERE.search(s if isinstance(s, str) else s[0]))  # noqa: E731
+        spell = is_cast(data, model, x)
+        time = (by.spell, by.timed, by.ms, by.speed) if by else (spell, spell or CAST_TIMED in e.implicit, animation_ms(model, variety, x) or row["cast_ms"] if spell or CAST_TIMED in e.implicit else 0, 0)
+        return (e.types, plain(e.implicit), plain(e.constants), e.base_multiplier, e.level_stats, model["effects"]["spells"].get(x), model["effects"].get("over_time", {}).get(x),
+                time, row["attack_speed_multiplier"], row["cooldown_ms"])
+    return key(a) == key(b)
 
 
 def left_out(data, model, variety):
@@ -127,8 +198,9 @@ def left_out(data, model, variety):
     known = [e for e in data.variety(variety).effects if e in data.effects and COMMANDABLE not in data.effects[e].implicit]
     out = [(e, refusal(data, model, e, variety)) for e in known]
     if variety not in model["effects"]["no_ai"] and variety not in model["effects"].get("summoned", (variety,)):
-        spare = [e for e, why in out if not why and not model["timing"][e]["cooldown_ms"]][1:]
-        out = [(e, OTHER if e in spare else why) for e, why in out]
+        used, one = uses(data, model, variety), _one_each(model, variety, [e for e, why in out if not why])
+        more = lambda e: TOGETHER if e not in one else "" if used.default and alike(data, model, e, used.default, variety) else OTHER  # noqa: E731
+        out = [(e, "" if e in used.alone else why or more(e)) for e, why in out]
     return [f"{e}: {why}" for e, why in out if why not in ("", NO_DAMAGE)]
 
 

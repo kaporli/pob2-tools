@@ -7,6 +7,10 @@ them, the monster's own hit stats, and the rules of the minions that use the pla
 * Animation lengths. An effect with `action_attack_or_cast_time_uses_animation_length` lasts as long as its animation (0x1d7b0a0). GrantedEffects.Animation names it;
   the monster's .act file gives the sequences of that name, one of which plays; its .ao file, or the one that extends, names the skeleton's .amd file, which
   lists each sequence with its length in milliseconds. Several sequences count with their mean. An attack without an Animation plays `Melee`.
+  A monster without an animation of that name plays the one the Animation table falls back to, and so on (0x2234d20: the lookup calls itself with the row at +0xa).
+  A `view_name` of the .ao file is a stretch of another sequence (`view_of`, from `view_begin` to `view_end`).
+* What sets off an effect the monster does not use itself (`catalog.minion_triggers`), with the timing of the action behind it.
+* GrantedEffectsPerLevel.CooldownGroup: effects of one group share their cooldown (docs/specs/movement.md); 66 is no group.
 * A monster's own hit stats: its Mods, Special_Mods and the Stats of its .ot file (`minion_monsters.ot_stats`), only `HIT`.
 * The hidden support in the gem of a minion that uses socketed gems (`USERS`): the skill types it takes, excludes and adds, its weapon list and its stats.
 * The regeneration a healing effect of a player's minion grants, per monster level (`HEALS`).
@@ -26,11 +30,11 @@ from fractions import Fraction
 
 from ..chayula.client import read_files
 from ..domain.identity import content_hash
-from . import minion_effects, minion_monsters
+from . import minion_effects, minion_monsters, minion_triggers
 from .minion_monsters import CHUNK, ROOT_ID
-from .minion_stats import Effect
+from .minion_stats import VARIETY_MARK, Effect
 
-SCHEMA = "catalog.minion_skills/2"
+SCHEMA = "catalog.minion_skills/3"  # 3: triggers, cooldown groups, durations, lengths of fallback animations and views
 ANIMATION = "action_attack_or_cast_time_uses_animation_length"
 # The summon skill of each minion that uses the player's gems, and the hidden support that says which gems it takes.
 USERS = {"HydraPlayer": "SupportHydraPlayer", "DemonMagusPlayer": "SupportDemonMagusPlayer", "DeadRingerPlayer": "SupportDeadRingerPlayer",
@@ -50,16 +54,18 @@ OWN_DAMAGE = re.compile(r"_damage_to_deal_per_minute$|_damage_taken_per_minute$|
 TYPES = ("Attack", "Channel", "Spell")
 # What the hit, ailment, stun and timing readers can use of an effect's own stats. The rest (projectiles, areas, movement, art, targeting) is left out.
 READ = re.compile(r"damage|crit|speed|ailment|poison|bleed|ignit|shock|chill|freez|electroc|stun|commandable|animation|cast_time|attack_time|bombs_allowed|detonation|hit|expended")
+LAST = re.compile(r"Suicide|OnDeath|DeathExplo|Volatile\w*Explo|PaleCrawlerExplode|ExplodingPigExplode|IceGoblinDeath|SkitterMineDetonate|PirateChestExplode")  # names of effects a chosen monster uses as it dies
 FLOCK_BUFF = "tangmazu_raven"
-PER_MINUTE = re.compile(r"base_(physical|fire|cold|lightning|chaos)_damage_to_deal_per_minute$")
+PER_MINUTE = re.compile(r"base_(physical|fire|cold|lightning|chaos)_damage_(?:to_deal|taken)_per_minute$")
+DURATION, LONGER, NO_GROUP, FALLBACK = "base_skill_effect_duration", "skill_effect_duration_+%", 66, "Mainhand_AnimationKey"
 VARIETY = ("Id", "GrantedEffects", "AISFile", "ACTFiles", "AOFiles", "BaseMonsterTypeIndex", "NotSpectre", "AttackSpeed", "Mods", "Special_Mods")
 TABLES = (
-    ("Stats", ("Id",)), ("GameConstants", ("Id", "Value", "Divisor")), ("MonsterVarieties", VARIETY), ("Animation", ("Id",)),
+    ("Stats", ("Id",)), ("GameConstants", ("Id", "Value", "Divisor")), ("MonsterVarieties", VARIETY), ("Animation", ("Id", FALLBACK)), minion_triggers.TABLE,
     ("GrantedEffects", ("Id", "IsSupport", "StatSet", "CastTime", "ActiveSkill", "MinionType", "Animation", "AllowedActiveSkillTypes", "ExcludedActiveSkillTypes",
-                        "AddedActiveSkillTypes", "SupportWeaponRestrictions")),
+                        "AddedActiveSkillTypes", "SupportWeaponRestrictions", "SkillID")),
     ("GrantedEffectStatSets", ("Id", "ImplicitStats", "ConstantStats", "ConstantStatsValues", *minion_effects.SET_COLUMNS)),
     ("GrantedEffectStatSetsPerLevel", (*minion_effects.LEVEL_COLUMNS, "AdditionalStats", "AdditionalStatsValues", "BaseMultiplier")),
-    ("GrantedEffectsPerLevel", ("GrantedEffect", "Level", "Cooldown", "StoredUses", "AttackSpeedMultiplier")),
+    ("GrantedEffectsPerLevel", ("GrantedEffect", "Level", "Cooldown", "StoredUses", "AttackSpeedMultiplier", "CooldownGroup")),
     ("ActiveSkills", ("Id", "ActiveSkillTypes", "DisplayedName")), ("ActiveSkillType", ("Id",)), ("EffectivenessCostConstants", ("Id", "Multiplier")),
     ("FlatPhysicalDamageValues", ("ScalingType", "GemLevel", "MinPhys", "MaxPhys")),
     ("WieldableClasses", ("ItemClass",)), ("ItemClasses", ("Id",)),
@@ -79,6 +85,47 @@ def sequences(act, name):
         if m:
             return [s.strip().lower() for x in [m[1], *re.findall(r'then[ \t]*"([^"]*)"', m[2])] for s in x.split(",") if s.strip()]
     return []
+
+
+def named(act, name, fallback):
+    """The sequences of an animation or of the first one it falls back to that the .act file has. fallback: {animation: the next one or None}."""
+    seen = set()
+    while name is not None and name not in seen:
+        found = sequences(act, name)
+        if found:
+            return found
+        seen.add(name)
+        name = fallback.get(name)
+    return []
+
+
+def views(ao, path, seen=()):
+    """{view: (sequence, begin or None, end or None)} of an .ao file and those it extends."""
+    text, out = ao(path), {}
+    if text is None or path in seen:
+        return out
+    for up in re.findall(r'^\s*extends\s+"([^"]+)"', text, re.M):
+        if up != "nothing":
+            out.update(views(ao, up.lower().removesuffix(".ao") + ".ao", seen + (path,)))
+    of = name = None
+    for key, value in re.findall(r'^\s*view_(of|name|begin|end)\s*=\s*"?([^"\s]+)"?', text, re.M):
+        if key == "of":
+            of, name = value.lower(), None
+        elif key == "name":
+            name = value.lower()
+            out[name] = (of, None, None)
+        elif name:
+            out[name] = (of, float(value), out[name][2]) if key == "begin" else (of, out[name][1], float(value))
+    return out
+
+
+def length(sequence, table, seen):
+    """Milliseconds of a sequence or of a view of one, None when the files give none. table: `lengths`; seen: `views`."""
+    if sequence in table or sequence not in seen:
+        return table.get(sequence)
+    of, begin, end = seen[sequence]
+    whole = table.get(of)
+    return None if whole is None and end is None else (whole if end is None else end) - (begin or 0)
 
 
 def lengths(raw):
@@ -105,7 +152,7 @@ def skeleton(ao, path, seen=()):
 # The snapshot --------------------------------------------------------------------------------------------------------------------------------
 
 def _effects(t, stats, wanted):
-    """({id: effect row}, the spells, the damage over time) of the damaging effects among the GrantedEffects rows."""
+    """({id: effect row}, the spells, the damage over time, the raw rows) of the damaging effects among the GrantedEffects rows."""
     kinds, per, first = [r["Id"] for r in t["ActiveSkillType"]], {}, {}
     for r in t["GrantedEffectStatSetsPerLevel"]:
         per.setdefault(r["StatSet"], []).append(r)
@@ -127,13 +174,36 @@ def _effects(t, stats, wanted):
             raise ValueError(f"{g['Id']}: its damage percent depends on the level")
         same = {k: v for k, v in rows[0].items() if minion_effects.spell_part(k) is None and not OWN_DAMAGE.search(k) and all(r.get(k) == v for r in rows)} if rows else {}
         left = sorted({k for r in rows for k in r} - set(same))
-        if timing is None or "base_deal_no_damage" in implicit or not ("Attack" in types or g["Id"] in spells or any("_damage" in k for k in left)):
+        # a row with both types is a spell first (0x1d96b50 asks so for its time): without base spell damage it deals none
+        if timing is None or "base_deal_no_damage" in implicit or not ("Attack" in types and "Spell" not in types or g["Id"] in spells or any("_damage" in k for k in left)):
             continue
         out[g["Id"]] = {"types": types, "implicit": implicit, "constants": sorted([*map(list, zip([stats[i] for i in s["ConstantStats"]], s["ConstantStatsValues"])),
                                                                                    *([k, int(v)] for k, v in same.items())]),
                         "base_multiplier": next(iter(base), None), "level_stats": left, "animation": None if g["Animation"] is None else t["Animation"][g["Animation"]]["Id"],
-                        "timing": [g["CastTime"], timing["Cooldown"], timing["StoredUses"], timing["AttackSpeedMultiplier"]]}
-    return out, {k: v for k, v in spells.items() if k in out}, {k: v for k, v in ticks.items() if k in out}
+                        "used": g["Animation"] is not None or bool(timing["Cooldown"] and g["Id"] not in spells and g["Id"] not in ticks) or
+                        "Spell" not in types and t["ActiveSkills"][g["ActiveSkill"]]["Id"] not in minion_triggers.BLOCKS,
+                        "timing": [g["CastTime"], timing["Cooldown"], timing["StoredUses"], timing["AttackSpeedMultiplier"], timing["CooldownGroup"]]}
+        own = dict(zip([stats[i] for i in s["ConstantStats"]], s["ConstantStatsValues"]))
+        if g["Id"] in ticks and DURATION in own:
+            ticks[g["Id"]]["duration_ms"] = own[DURATION] * (100 + own.get(LONGER, 0)) // 100
+    return out, {k: v for k, v in spells.items() if k in out}, {k: v for k, v in ticks.items() if k in out}, minion_triggers.Rows(t, stats, first)
+
+
+def _set_off(t, raw, ids, found, order):
+    """{"actions": [[id, types, time, speed, timing]], "monsters": [[monster, [[effect, action, link]]]]} of the ties, by index. time: 0 the
+    monster's attack time, 1 the cast time of the row, 2 the length of the animation; speed: the action's own multiplier of its speed."""
+    actions = sorted({ids[a] for _, _, a, _ in found})
+    by, monsters = {ids[a]: a for _, _, a, _ in found}, {}
+    for tail, part, action, link in found:
+        monsters.setdefault(tail, []).append([order.index(ids[part]), actions.index(ids[action]), minion_triggers.LINKS.index(link)])
+    rows = []
+    for name in actions:
+        _, _, constants, types = raw.of(by[name])
+        timing, time = raw.timing[by[name]], raw.time(by[name])
+        rows.append([name, "".join(x[0] for x in TYPES if x in types), 0 if time == "attack" else 1 + (time[0] == "animation"),
+                     constants.get(f"active_skill_{'cast' if 'Spell' in types else 'attack'}_speed_+%_final", 0),
+                     [t["GrantedEffects"][by[name]]["CastTime"], timing["Cooldown"], timing["StoredUses"], timing["AttackSpeedMultiplier"], timing["CooldownGroup"]]])
+    return {"actions": rows, "monsters": [[k, v] for k, v in monsters.items()]}
 
 
 def _over_time(t, stats, wanted, per):
@@ -200,9 +270,11 @@ def build(t, files, texts, binary):
     """The snapshot body. files: `minion_monsters.read_ot`; texts, binary: readers of a list of paths, each giving {path: text or bytes, None when absent}."""
     stats, rows = [r["Id"] for r in t["Stats"]], t["MonsterVarieties"]
     chosen = minion_monsters.wanted(t)
-    effects, spells, ticks = _effects(t, stats, {e for i in chosen for e in rows[i]["GrantedEffects"]})
+    effects, spells, ticks, raw = _effects(t, stats, {e for i in chosen for e in rows[i]["GrantedEffects"]})
     ids = [r["Id"] for r in t["GrantedEffects"]]
-    base, owns, monsters, timed = minion_monsters.ot_stats(files, minion_monsters.BASE), {}, [], {}
+    base, owns, monsters, timed, set_off = minion_monsters.ot_stats(files, minion_monsters.BASE), {}, [], {}, []
+    damaging = {e for e, k in enumerate(ids) if k in effects}
+    fallback = {r["Id"]: None if r[FALLBACK] is None else t["Animation"][r[FALLBACK]]["Id"] for r in t["Animation"]}
     for i in chosen:
         r = rows[i]
         found = [ids[e] for e in r["GrantedEffects"] if ids[e] in effects]
@@ -212,28 +284,37 @@ def build(t, files, texts, binary):
         no_ai = int(("/" + (r["AISFile"] or "")).lower().endswith(minion_effects.NO_AI))
         monsters.append([tail, found, owns[content_hash(own)][0], no_ai])
         for e in found:
-            if ANIMATION in effects[e]["implicit"] and (effects[e]["animation"] if e in spells else not r["AttackSpeed"]):
+            if ANIMATION in effects[e]["implicit"] and effects[e]["animation"] if e in spells or e in ticks else not r["AttackSpeed"]:
                 timed.setdefault(i, []).append((tail, e, effects[e]["animation"] or "Melee"))
+        if VARIETY_MARK in r["Id"]:
+            continue
+        for part, action, link in minion_triggers.ties(raw, r["GrantedEffects"], damaging, {e for e in r["GrantedEffects"] if LAST.search(ids[e])}):
+            g = t["GrantedEffects"][action]
+            set_off.append((tail, part, action, link))
+            if ANIMATION in raw.of(action)[1] and g["Animation"] is not None and (tail, ids[action]) not in {x[:2] for x in timed.get(i, ())}:
+                timed.setdefault(i, []).append((tail, ids[action], t["Animation"][g["Animation"]]["Id"]))
     acts = texts({rows[i]["ACTFiles"][0].lower() for i in timed})
     aos, todo = {}, {rows[i]["AOFiles"][0].lower() for i in timed}
     while todo:
         aos.update(texts(todo))
-        todo = {u.lower().removesuffix(".ao") + ".ao" for x in todo if aos[x] and "metadata" not in aos[x] for u in re.findall(r'^\s*extends\s+"([^"]+)"', aos[x], re.M)
+        todo = {u.lower().removesuffix(".ao") + ".ao" for x in todo if aos[x] for u in re.findall(r'^\s*extends\s+"([^"]+)"', aos[x], re.M)
                 if u != "nothing"} - set(aos)
     rigs = {i: skeleton(aos.get, rows[i]["AOFiles"][0].lower()) for i in timed}
     table = {k: lengths(v) for k, v in binary({x for x in rigs.values() if x}).items() if v is not None}
     animations = []
     for i, wanted in sorted(timed.items()):
         for tail, e, name in wanted:
-            found = [table.get(rigs[i], {}).get(s) for s in sequences(acts[rows[i]["ACTFiles"][0].lower()] or "", name)]
+            seen = views(aos.get, rows[i]["AOFiles"][0].lower())
+            found = [length(s, table.get(rigs[i], {}), seen) for s in named(acts[rows[i]["ACTFiles"][0].lower()] or "", name, fallback)]
             animations.append([tail, e, None if not found or None in found else round(sum(found) / len(found))])
     names = sorted({k for e in effects.values() for k in (*e["implicit"], *(c for c, _ in e["constants"]), *e["level_stats"]) if READ.search(k)})
     order, listed = {k: i for i, k in enumerate(names)}, {k: i for i, k in enumerate(sorted(effects))}
     rows_ = {k: ["".join(x[0] for x in TYPES if x in e["types"]), [order[x] for x in e["implicit"] if x in order], [[order[a], b] for a, b in e["constants"] if a in order],
-                 e["base_multiplier"], [order.get(x, x) for x in e["level_stats"]], int(e["animation"] is not None), e["timing"]] for k, e in effects.items()}
+                 e["base_multiplier"], [order.get(x, x) for x in e["level_stats"]], int(e["used"]), e["timing"]] for k, e in effects.items()}
     limit = next(r["BuffLimit"] for r in t["BuffDefinitions"] if r["Id"] == FLOCK_BUFF)
     return {"schema": SCHEMA, "stats": names, "effects": rows_, "spells": spells, "over_time": ticks, "own": [own for _, own in owns.values()],
             "monsters": [[tail, [listed[e] for e in found], own, no_ai] for tail, found, own, no_ai in monsters], "animations": animations, "flock_limit": limit,
+            "set_off": _set_off(t, raw, ids, set_off, sorted(effects)),
             "monster_damage": [str(round(Fraction(r["Damage"]), 4)) for r in t["DefaultMonsterStats"]], "heals": _heals(t, stats), "users": _users(t, stats), "hollow_palm": [[r["GemLevel"], r["MinPhys"], r["MaxPhys"]] for r in t["FlatPhysicalDamageValues"]]}
 
 
@@ -268,12 +349,27 @@ def capture(install, tools):
 
 
 @dataclass(frozen=True)
+class SetOff:
+    """What sets an effect off: the monster's action and how the client ties the two (`minion_triggers.LINKS`). spell: whether cast speed or attack speed
+    changes its use time. timed: whether that is `ms` (None: an animation the files give no length for) or the monster's attack time. speed: the action's own
+    multiplier of its speed, in percent; timing: its timing row."""
+
+    action: str
+    link: str
+    spell: bool
+    timed: bool
+    ms: int | None
+    speed: int
+    timing: dict
+
+
+@dataclass(frozen=True)
 class Skills:
     effects: dict  # id -> `minion_stats.Effect`
     timing: dict  # id -> the timing row as `catalog.minion_model` has it
     spells: dict
     over_time: dict
-    parts: frozenset  # spells without an animation: another effect sets them off
+    parts: frozenset  # effects without an animation: another one sets them off
     monsters: dict  # monster id -> its damaging effects in the client's order
     own: dict  # monster id -> ((stat, value), ...) of its own hits
     no_ai: tuple
@@ -283,6 +379,7 @@ class Skills:
     hollow_palm: tuple
     flock_limit: int  # the most ravens a flock holds
     monster_damage: tuple  # the damage column of a monster that is no player's minion, from level 1
+    set_off: dict  # (monster id, effect id) -> `SetOff`
 
     def extend(self, data, model):
         """(data, model) with the effects of the chosen monsters. What the two hold already wins; a player summoned variety keeps its effect
@@ -290,7 +387,7 @@ class Skills:
         varieties = {k: replace(v, effects=v.effects or self.monsters[k], mods=self.own[k]) if k in self.monsters else v for k, v in data.varieties.items()}
         old = model["effects"]
         spells = {**self.spells, **old["spells"]}
-        found = {**old, "spells": spells, "no_ai": sorted({*old["no_ai"], *self.no_ai}), "parts": self.parts - set(data.effects), "chosen": frozenset(self.effects) - set(data.effects), "animations": self.animations, "over_time": self.over_time,
+        found = {**old, "spells": spells, "no_ai": sorted({*old["no_ai"], *self.no_ai}), "parts": self.parts - set(data.effects), "chosen": frozenset(self.effects) - set(data.effects), "animations": self.animations, "over_time": self.over_time, "set_off": self.set_off,
                  "summoned": frozenset(k for k, v in data.varieties.items() if v.effects)}
         return replace(data, varieties=varieties, effects={**self.effects, **data.effects}), {**model, "timing": {**self.timing, **model["timing"]}, "effects": found}
 
@@ -302,14 +399,22 @@ def load(snapshot, digest):
     plain = lambda own: tuple((k, tuple(v) if isinstance(v, list) else v) for k, v in own)  # noqa: E731
     effects, timing, names, ids = {}, {}, snapshot["stats"], sorted(snapshot["effects"])
     name = lambda x: names[x] if isinstance(x, int) else x  # noqa: E731
-    for k, (types, implicit, constants, base, level_stats, _, (cast, cooldown, uses, speed)) in snapshot["effects"].items():
+    row = lambda cast, cooldown, uses, speed, group: {"cast_ms": cast, "cooldown_ms": cooldown, "stored_uses": uses, "attack_speed_multiplier": speed, "group": group}  # noqa: E731
+    for k, (types, implicit, constants, base, level_stats, _, times) in snapshot["effects"].items():
         effects[k] = Effect(k, tuple(x for x in TYPES if x[0] in types), 0, tuple(map(name, implicit)), tuple((name(a), b) for a, b in constants), base, tuple(map(name, level_stats)))
-        timing[k] = {"cast_ms": cast, "cooldown_ms": cooldown, "stored_uses": uses, "attack_speed_multiplier": speed}
-    return Skills(effects, timing, snapshot["spells"], snapshot["over_time"], frozenset(k for k in snapshot["spells"] if not snapshot["effects"][k][5]),
+        timing[k] = row(*times)
+    lasts, set_off = {(full(m), e): ms for m, e, ms in snapshot["animations"]}, {}
+    for m, found in snapshot["set_off"]["monsters"]:
+        for part, a, link in found:
+            action, types, time, speed, times = snapshot["set_off"]["actions"][a]
+            times = row(*times)
+            ms = {0: 0, 1: times["cast_ms"], 2: lasts.get((full(m), action))}[time]
+            set_off[full(m), ids[part]] = SetOff(action, minion_triggers.LINKS[link], "S" in types, bool(time), ms, speed, times)
+    return Skills(effects, timing, snapshot["spells"], snapshot["over_time"], frozenset(k for k, e in snapshot["effects"].items() if not e[5]),
                   {full(m): tuple(ids[x] for x in e) for m, e, _, _ in snapshot["monsters"]}, {full(m): plain(snapshot["own"][o]) for m, _, o, _ in snapshot["monsters"]},
-                  tuple(full(m) for m, _, _, n in snapshot["monsters"] if n), {(full(m), e): ms for m, e, ms in snapshot["animations"]},
+                  tuple(full(m) for m, _, _, n in snapshot["monsters"] if n), lasts,
                   {k: tuple(tuple(r) for r in v) for k, v in snapshot["heals"].items()}, snapshot["users"],
-                  tuple(tuple(r) for r in snapshot["hollow_palm"]), snapshot["flock_limit"], tuple(Fraction(x) for x in snapshot["monster_damage"]))
+                  tuple(tuple(r) for r in snapshot["hollow_palm"]), snapshot["flock_limit"], tuple(Fraction(x) for x in snapshot["monster_damage"]), set_off)
 
 
 def over_time(model, effect, level):
