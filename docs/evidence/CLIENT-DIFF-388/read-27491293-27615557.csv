@@ -22,8 +22,8 @@ old,new,verdict,reason
 0x1d01640,,same,jump table
 0x1d09080,,changed,adds the Toxic Residue debuff
 0x1d09bf0,,changed,adds the Toxic Residue debuff
-0x1d79540,,same,"read, only registers, offsets, table and stat numbers moved"
-0x1d797e0,,same,"read, only registers, offsets, table and stat numbers moved"
+0x1d79540,,same,"read, the same steps; a few fixed numbers moved (what they number was not traced)"
+0x1d797e0,,same,"read, the same steps; a few fixed numbers moved (what they number was not traced)"
 0x1d7be90,,changed,the slow at the contact point first asks whether the action still goes on
 0x1d7bf80,,changed,"field +0x3d0 is set to 1, was counted up (meaning not read); chances unchanged"
 0x1d7ca50,,changed,the slow at the contact point first asks whether the action still goes on
@@ -45,8 +45,8 @@ old,new,verdict,reason
 0x21f11f0,,same,"read, only the jump table moved"
 0x2213390,,same,"read, only offsets, table and stat numbers moved"
 0x2223d00,,same,"read, only offsets, table and stat numbers moved"
-0x22a13f0,,changed,"reads virtual_skill_has_cooldown, not the use count"
-0x22a1790,,changed,"reads virtual_skill_has_cooldown, not the use count"
+0x22a13f0,,changed,asks whether the skill has a cooldown instead of how many uses it stores
+0x22a1790,,changed,asks whether the skill has a cooldown instead of how many uses it stores
 0x22a49a0,,same,"read, only offsets, table and stat numbers moved"
 0x22cfa54,0x22e94d4,end of a function,the end the check scripts name
 0x23e2f80,,inlined in its caller,"inlined in 0x1e42070, which calls 0x23f6300"
@@ -100,7 +100,7 @@ old,new,verdict,reason
 0x26aac30,,same,decompiled code equal once the names are paired
 0x26aec40,,same,decompiled code equal once the names are paired
 0x26b76a0,,same,decompiled code equal once the names are paired
-0x26be640,,same,"read, only registers, offsets, table and stat numbers moved"
+0x26be640,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
 0x26bf9c0,,same,decompiled code equal once the names are paired
 0x26c1790,,same,decompiled code equal once the names are paired
 0x26c2e00,,same,decompiled code equal once the names are paired
@@ -109,7 +109,7 @@ old,new,verdict,reason
 0x26cd3c0,,same,decompiled code equal once the names are paired
 0x26cf5e0,,same,decompiled code equal once the names are paired
 0x26d1080,,same,decompiled code equal once the names are paired
-0x26d4c80,,same,"read, only registers, offsets, table and stat numbers moved"
+0x26d4c80,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
 0x26d8780,,same,decompiled code equal once the names are paired
 0x26e7a40,,same,decompiled code equal once the names are paired
 0x26e8d90,,same,decompiled code equal once the names are paired
@@ -119,7 +119,7 @@ old,new,verdict,reason
 0x2712150,,same,decompiled code equal once the names are paired
 0x2719320,,same,decompiled code equal once the names are paired
 0x271da10,,same,"read, same terms in another order"
-0x271df60,,same,"read, only registers, offsets, table and stat numbers moved"
+0x271df60,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
 0x271e5c0,,same,decompiled code equal once the names are paired
 0x271eb00,,same,decompiled code equal once the names are paired
 0x271f060,,same,decompiled code equal once the names are paired
@@ -127,7 +127,7 @@ old,new,verdict,reason
 0x2721710,,same,decompiled code equal once the names are paired
 0x2726dd0,,same,"read, same terms in another order"
 0x2727620,,same,"read, same terms in another order"
-0x2728590,,same,"read, only registers, offsets, table and stat numbers moved"
+0x2728590,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
 0x272c2f0,,same,"read, the same steps"
 0x272e9a0,,same,"read, the same steps"
 0x272f8d0,,same,decompiled code equal once the names are paired
@@ -146,7 +146,7 @@ old,new,verdict,reason
 0x2748f90,,same,decompiled code equal once the names are paired
 0x2749550,,same,"read, same terms in another order"
 0x2752780,,same,decompiled code equal once the names are paired
-0x2759850,,same,"read, only registers, offsets, table and stat numbers moved"
+0x2759850,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
 0x2765e00,,same,decompiled code equal once the names are paired
 0x2766900,,same,"read, same terms in another order"
 0x27691b0,,same,decompiled code equal once the names are paired
@@ -155,9 +155,9 @@ old,new,verdict,reason
 0x276ec80,,same,decompiled code equal once the names are paired
 0x2771bd0,,same,"read, same terms in another order"
 0x2772580,,same,decompiled code equal once the names are paired
-0x27728d0,,same,"read, only registers, offsets, table and stat numbers moved"
+0x27728d0,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
 0x2776c80,,same,decompiled code equal once the names are paired
-0x277bb80,,same,"read, only registers, offsets, table and stat numbers moved"
+0x277bb80,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
 0x277cbb0,,same,decompiled code equal once the names are paired
 0x2780800,,same,decompiled code equal once the names are paired
 0x2782470,,same,decompiled code equal once the names are paired
@@ -170,7 +170,7 @@ old,new,verdict,reason
 0x2799050,,same,decompiled code equal once the names are paired
 0x279b510,,same,decompiled code equal once the names are paired
 0x27a7e60,,same,decompiled code equal once the names are paired
-0x27a8ed0,,same,"read, only registers, offsets, table and stat numbers moved"
+0x27a8ed0,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
 0x27b01a0,,same,decompiled code equal once the names are paired
 0x27b0f80,,same,decompiled code equal once the names are paired
 0x27b2d80,0x27c7300,changed,companion limit: also 100 with the Packleader Buff
@@ -181,7 +181,7 @@ old,new,verdict,reason
 0x27bdeb0,,changed,new Rage effect factor
 0x27bf240,,same,decompiled code equal once the names are paired
 0x27c3710,,same,"read, only offsets, table and stat numbers moved"
-0x27c4f30,,same,"read, only registers, offsets, table and stat numbers moved"
+0x27c4f30,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
 0x27c5690,,same,decompiled code equal once the names are paired
 0x27c79d0,,same,decompiled code equal once the names are paired
 0x27c7bb0,,same,decompiled code equal once the names are paired
@@ -191,7 +191,7 @@ old,new,verdict,reason
 0x27cf400,,same,decompiled code equal once the names are paired
 0x27cf920,,same,decompiled code equal once the names are paired
 0x27d1280,,changed,base reservation left out for the stolen Kalguuran skill
-0x27d1690,,same,"read, only registers, offsets, table and stat numbers moved"
+0x27d1690,,same,"read, only registers, offsets, the marks of a stat already read and stat numbers moved"
 0x27d1bc0,,same,decompiled code equal once the names are paired
 0x27d30b0,,same,decompiled code equal once the names are paired
 0x27d3550,,same,decompiled code equal once the names are paired

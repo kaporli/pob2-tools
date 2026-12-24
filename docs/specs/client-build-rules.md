@@ -21,7 +21,7 @@ One engine scores both. A rule either hangs on a stat that only the new client h
 | Multi Trap: its new damage factor, and one stored use less | | stat | `deployables` |
 | The skill stolen from a Kalguuran reserves only the additional reservation. The old client reserved nothing for it | 0x27e5a20, 0x277e120 | build | `spirit.reserve` |
 | Companion limit: 100 also with the Packleader Buff. The rest is as in the old client (0x27b2d80): 100 with unlimited companions, else 2 with the keystone or the stat for two, else 1. The engine did not have the limit before and applies it to both builds | 0x27c7300 | build (the Packleader Buff) | `minions.companion_limit` |
-| Packs of wolves, hyenas and werewolves no longer add to that limit. The engine leaves packs out on both builds, so with old data it accepts more of them than that client does | 0x27c7300 | | `minion_score.PACKS` |
+| Packs of wolves, hyenas and werewolves are out of that limit. In the old client each pack takes one place and its companions are added to the limit (0x2821cf0), so a pack never goes above it by itself. The score takes one companion skill at a time, so it leaves the packs out on both builds | 0x27c7300 | | `minion_score.PACKS` |
 | Cyclone and Arctic Cyclone have no end animation: the action finishes when the channel stops. Not a new rule, both clients play an end only if the animation names one, but these two no longer do | 0x1d8ac90, 0x1d8a9f0 | data (`Animation.AnimationEnd`) | `repeats.end_us` |
 
 Traps in numbers: on the new data Multi Trap scores 0.8 times what the old rules gave there. Cluster Trap and Null Trap hold one use, so Multi Trap leaves them none and
@@ -142,7 +142,8 @@ The stat classification was read again on the new executable. One art variation 
 
 * `switch_client_build.py`: measures the captures, writes the pins and snapshots, moves the addresses in a script, and runs a check on the old copy under the new pins (`run`).
 * `client_build_captures.py`: the list of captures, and the comparison of two copies. `renew` runs it before it writes: rows of each table and the changed, added and removed keys. It writes nothing when a table is gone,
-  empty or has lost more than a fifth of its rows, or when a reader refuses, until `--accept NAME` names that capture. None did for this build.
+  empty or has lost more than a fifth of its rows, or when a reader refuses, until `--accept NAME` names that capture. None did for this build. Only the top tables of a snapshot are judged; a list inside a row that goes empty shows in the counts and
+  keys only.
 * `client_build_functions.py`: pairs the functions of two executables by content and says which changed. Its output stays outside the repository.
 * `client_build_addresses.py`: writes the address table from those pairs and from `read-27491293-27615557.csv`, the verdict and reason for each function read by hand. It stops at a changed function without a verdict.
 

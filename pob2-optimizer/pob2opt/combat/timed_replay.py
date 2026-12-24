@@ -51,7 +51,7 @@ class TimedBinding(Binding):
     price: tuple = ()  # (base Mana cost, Eldritch Battery's times, the supports' percent, the action_timing rules) `amount` came from
 
     def plus_base(self, extra, doubled=False):
-        """The use with `extra` more base Mana cost. The client adds it before the supports' multiplier (0x27e3be0 on build 27615557).
+        """The use with `extra` more base Mana cost. The client adds it before the supports' multiplier (0x27cf400).
         doubled: Eldritch Battery is on, which a skill without a cost of its own does not know. A triggered use pays nothing."""
         if not extra or not self.price:
             return self

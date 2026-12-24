@@ -278,7 +278,9 @@ def test_every_reader_of_a_cost_takes_the_coins_part_of_it(cost_pct, plain, coin
         assert held["extra_base_cost"] == 16 and held["cost_per_use"] == (3 + 16 + (26 if rows else 0)) * cost_pct // 100
         if rows:  # declared for the timing scenario instead of worn
             bare = replace(b, extra_stats=())
-            assert client.score_timing(bare, TS.bare(), action_timing.Scenario(stats=rows)).timing["cost"]["mana"] == want
+            for scorer, scenario in ((s, tm.Scenario(rows)), (client, action_timing.Scenario(stats=rows))):
+                report = scorer.score_timing(bare, TS.bare(), scenario).timing["cost"]
+                assert (report["mana"], report["paid"]) == (want, want)
 
 
 def test_a_base_cost_is_added_before_eldritch_battery_doubles_it_and_never_to_a_triggered_use():

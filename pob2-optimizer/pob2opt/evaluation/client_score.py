@@ -1866,7 +1866,8 @@ class ClientScorer:
             timed = self._score(replace(build, recovery_pct=pct, stored_add=mods["uses_added"] if has_cd else 0), enemy, after)
             if timed.status != "scored":
                 return TimingScore(community, "refused", reasons=("timing: " + "; ".join(timed.reasons),), rule=rule)
-            paid = base.amount
+            end = after["bound"]
+            paid = end.amount  # with the scenario's rows, as the Mana report of `timed`
             cost, drains = tm.cost(paid, mods), tm.drain(base.rate_per_minute, mods)
             durations = {}
             if self.durations is not None:
@@ -1875,7 +1876,6 @@ class ClientScorer:
                                                   "ms": tm.duration_ms(ms, mods["duration_increase"])} for stat, ms in stats.items()}
         except ValueError as exc:
             return TimingScore(community, "refused", reasons=("timing: " + str(exc),), rule=rule)
-        end = after["bound"]
         rate = after["rate"]
         report = {
             "cooldown": None if not has_cd else {
