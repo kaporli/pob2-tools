@@ -95,8 +95,8 @@ def released(scorer, skill):
     if skill in triggered.REFUSED:
         return "it is triggered, not used: " + triggered.REFUSED[skill].removeprefix("not covered yet: ")
     tags = scorer.replay.skill_tags(skill)
-    if skill in (scorer.triggered or {}).get("effects", {}):
-        return "it is triggered, not used: " + SOURCES.get(skill, "score_triggered has a rule for it, and no source of check_triggered_skills.py sets it off")
+    if skill in SOURCES:
+        return "it is triggered, not used: " + SOURCES[skill]
     if timed_replay.TRIGGERS & tags:
         return "it is triggered, not used, and score_triggered has no rule for its trigger"
     return f"{BY_HAND} ({', '.join(sorted(tags & timed_replay._SPECIAL))})"

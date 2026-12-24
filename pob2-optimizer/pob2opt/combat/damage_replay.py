@@ -1119,13 +1119,13 @@ class DamageReplay:
         hands = self.worn_hands(req.items, req.shield)
         stats = {r["stat"] for r in char.rows if r.get("stat")} | {r[1] for part in (char.left, char.refused, char.partial) for r in part}
         try:
-            if not triggered and hands.main == "Talisman" and not opened.with_talisman(req.skill, req.part, tags, stats):
-                raise ValueError("incompatible weapon class: a skill without a form cannot be used with a Talisman")
             if req.base_damage:
                 needs.hand(req.skill, req.part, tags, allowed, hands, req.hand)
                 return None, None
-            return needs.source(req.skill, req.level, req.part, tags, allowed, hands, self._class[req.character[0]] if req.character else None, req.hand,
-                                stats), None
+            found = needs.source(req.skill, req.level, req.part, tags, allowed, hands, self._class[req.character[0]] if req.character else None, req.hand, stats)
+            if hands.main == "Talisman" and not TRIGGERS & tags and not opened.with_talisman(req.skill, req.part, tags, stats):
+                raise ValueError("incompatible weapon class: a skill without a form cannot be used with a Talisman")
+            return found, None
         except ValueError as exc:
             if triggered and not allowed and "incompatible" in str(exc):  # the check of 0x229c250 is followed for a use, not for a trigger
                 exc = ValueError(f"whether a triggered attack without a weapon requirement can hit with {hands.main} in the main hand is not traced")

@@ -41,7 +41,7 @@ an empty hand (four spells and the unarmed attack), and there more skills score:
 * Four spells: 15 skills each, 13 of the 137 and two others, `ReleaseToxinsPlayer` and `SandDiskPlayer`. They are attacks without a requirement row, which now hit with the empty hand.
 * The unarmed attack: 63 skills, 30 of them outside the 137 (triggered spells among them). It had no number itself, so nothing it sets off had one.
 * One skill scores less often: Herald of Blood gave 1075.35 with a spell and no weapon, on main too. Its row, `Any Martial Weapon`, does not list an empty hand: now "not possible
-  in the game". So are Herald of Ash and its unique version with the unarmed attack. With a weapon they keep 1075.35, 1470 and 1470.
+  in the game", outside the standard mode too. So are Herald of Ash and its unique version with the unarmed attack. With a weapon they keep 1075.35, 1470 and 1470.
 
 Caltrops needs a projectile attack of a spear as its source, which none of the eleven is. With Spear of Solaris it gives 62.7456 in the standard mode, as on main.
 `check_triggered_skills.py` cannot repeat that: its scorer stops at the implicit of every spear base ("no stats"). So its stats stay unclaimed.
@@ -57,6 +57,7 @@ Caltrops needs a projectile attack of a spear as its source, which none of the e
 | Golden Targe | 145 Armour, 132 Evasion | 291.375 to 292.425 | 189.525, equal |
 | Blacksteel Crest Shield | 145 Armour | 153.3, equal | 189.525, equal |
 
+`docs/evidence/BLOCK-372/on-block-score.json` is written again: dps with a Buckler 20.81 to 21.01, a Targe 30.87 to 31.09, a Tower Shield 44.91 to 45.82, nothing else.
 No scenario of the two digests holds such a hit: both are unchanged.
 
 ## PoB 0.26.0, a check only

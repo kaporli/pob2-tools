@@ -84,15 +84,15 @@
      0.5,
      0.5
     ],
-    "multiplier": 2.62899055158,
-    "own_damage": 57.6049500657,
+    "multiplier": 2.65432880038,
+    "own_damage": 58.2097361849,
     "parried_s": 0.65,
     "per_block_pct": 162.00925166,
     "roll_s": 0.0,
     "seconds_to_heavy_stun": 2.6
    },
    "base": 192,
-   "dps": "208099735999/10000000000"
+   "dps": "210105404251/10000000000"
   },
   "own hit Targe": {
    "active": {
@@ -106,15 +106,15 @@
      0.44444444444444436,
      0.33333333333333326
     ],
-    "multiplier": 3.90026082435,
-    "own_damage": 104.543204727,
+    "multiplier": 3.92792871563,
+    "own_damage": 105.421224848,
     "parried_s": 1.35,
     "per_block_pct": 158.859071767,
     "roll_s": 0.0,
     "seconds_to_heavy_stun": 3.3
    },
    "base": 277,
-   "dps": "308728096183/10000000000"
+   "dps": "310918169049/10000000000"
   },
   "own hit TowerShield": {
    "active": {
@@ -128,15 +128,15 @@
      0.3333333333333333,
      0.25
     ],
-    "multiplier": 5.67376477424,
-    "own_damage": 134.440497796,
+    "multiplier": 5.78849949738,
+    "own_damage": 137.407256307,
     "parried_s": 1.55,
     "per_block_pct": 95.6357672838,
     "roll_s": 0.0,
     "seconds_to_heavy_stun": 5.4
    },
    "base": 264,
-   "dps": "449111143031/10000000000"
+   "dps": "458193056841/10000000000"
   },
   "parry stats of weapon bases": [
    "local_grants_skill_parry_dagger_if_offhand",

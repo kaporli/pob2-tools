@@ -15,7 +15,7 @@ The client judges each hand on its own (0x229cab0, joined in 0x229c250).
 3. A skill of the type `UseGlobalStats` without a row asks for nothing. So does one with `any_weapon_type_allowed` or `ignore_skill_weapon_restrictions`.
 4. `RequiresOffHandNotWeapon`: not with an attack weapon in the off hand.
 5. A Talisman in the main hand takes no skill without a form (0x229c250: the client marks it unusable in the current form). Exempt: `usable_with_talisman`, what
-   0x27c4930 lets through (`usable_while_shapeshifted`, always instant, a number of triggers, persistent) and the types `UsableWhileShapeshifted` and `Persistent`. Not for a trigger.
+   0x27c4930 lets through (`usable_while_shapeshifted`, always instant, a number of triggers, persistent) and the types `UsableWhileShapeshifted`, `Persistent` and `Instant`. Not for a trigger.
 6. No hand allows it: "not possible in the game". For a triggered attack without a row it is "not covered yet": the check is followed for a use, not for a trigger.
 7. The listed class only in the off hand, and no attack weapon in the main hand: the off hand hits, with its own weapon. With a pair of which only one weapon can use the attack,
    or an empty main hand beside a weapon in the off hand that both can, no number: which hand hits is not traced.
@@ -53,7 +53,7 @@ nothing in the other. The table names no moment for their later sets, so those s
 ## Triggered skills
 
 `score_triggered` uses the same rules. Where the model of triggers reads the same own range, it leaves it to this one. The requirement row of a triggered skill holds whatever its damage comes from: the weapon, a range of its own, an amount (Herald of Blood) or an Ignite without a hit
-(Herald of Ash). `Any Martial Weapon` does not list `Unarmed`, so no herald works with an empty hand, a Wand, a Staff or a Sceptre (`weapon_score.check_row`, `_hand_source`).
+(Herald of Ash). `Any Martial Weapon` does not list `Unarmed`, so no herald works with an empty hand, a Wand, a Staff or a Sceptre (`weapon_score.check_row`, `_hand_source`). This row check holds outside the standard mode too.
 A spell with a range of its own stays with the trigger model.
 
 ## Gaps and refusals

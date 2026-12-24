@@ -22,7 +22,7 @@ def _row(scorer, skill):
 def _shield(scorer, items):
     """The armour base worn in the off hand, None without one."""
     worn = next((i for i in items if i.get("slot") == "Weapon 2"), None)
-    return None if worn is None else armour_bases.find(scorer.armour, worn["base_id"])
+    return None if worn is None or scorer.armour is None else armour_bases.find(scorer.armour, worn["base_id"])
 
 
 def own_range(scorer, skill, part, level):
@@ -35,12 +35,12 @@ def own_range(scorer, skill, part, level):
 
 
 def check_row(scorer, skill, items):
-    """Raise when no worn weapon is of a class the requirement row of a triggered skill lists, its damage from an amount or an Ignite included."""
-    needs, row = _needs(scorer), scorer.replay._reqs.get((skill,))
-    if needs is not None and row is not None and row["allowed"]:
-        base = _shield(scorer, items)
-        hands = scorer.replay.worn_hands(items, base and {"class": base["item_class"]})
-        needs.hand(skill, 1, scorer.replay.skill_tags(skill), frozenset(c["class_id"] for c in row["allowed"]), hands)
+    """Raise when neither hand holds a class the requirement row of a triggered skill lists, whatever its damage comes from (an amount, an Ignite). In every mode."""
+    allowed = {c["class_id"] for c in (scorer.replay._reqs.get((skill,)) or {"allowed": ()})["allowed"]}
+    worn, shield = {i["slot"]: i["base_id"] for i in items if i.get("slot") in ("Weapon 1", "Weapon 2")}, _shield(scorer, items)
+    held = {scorer.replay.weapon_class(b) for b in worn.values()} | ({shield["item_class"]} if shield else set()) | (set() if "Weapon 1" in worn else {weapon_needs.UNARMED})
+    if allowed and not allowed & held:
+        raise ValueError(f"incompatible weapon class: the skill needs {' or '.join(sorted(allowed))}")
 
 
 def with_shield(scorer, request, totals):

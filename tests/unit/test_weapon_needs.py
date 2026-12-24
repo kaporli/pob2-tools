@@ -296,6 +296,8 @@ def test_a_talisman_takes_no_skill_without_a_form(monkeypatch):
     for tag in ("UsableWhileShapeshifted", "Persistent"):
         assert run(scorer(weapon="Talisman", tags=(tag,)), BOW).status == "scored", tag
     assert run(scorer(weapon="Talisman", tags=("Triggered",)), BOW, triggered_us=10 ** 6).status == "scored"  # a trigger is no use
+    assert "form" not in " ".join(run(scorer(weapon="Talisman", tags=("Triggered",)), BOW).reasons)  # it is not used at all, and says that
+    assert "states no base damage" in run(scorer(weapon="Talisman", tags=("NonWeaponAttack",)), BOW).reasons[0]  # with every weapon
     monkeypatch.setitem(s.open_skills.forms, "fire", "Bear")
     assert run(s, BOW).status == "scored" and run(scorer(), BOW).status == "scored"
     o = scorer().open_skills
@@ -331,10 +333,9 @@ def test_the_record_says_why_a_released_skill_has_no_number(monkeypatch):
     text = "hit: " + skill_numbers.BY_HAND
     assert skill_numbers.named(s, "fire", 1, text) == "it is triggered, not used, and score_triggered has no rule for its trigger"
     assert skill_numbers.named(scorer(tags=("Instant",)), "fire", 1, text) == skill_numbers.BY_HAND + " (Instant)"
-    s.triggered = {"effects": {"fire": {}}}
-    assert "no source of check_triggered_skills.py sets it off" in skill_numbers.named(s, "fire", 1, text)
-    monkeypatch.setitem(skill_numbers.SOURCES, "fire", "score_triggered has its number with a spear")
-    assert skill_numbers.named(s, "fire", 1, text) == "it is triggered, not used: score_triggered has its number with a spear"
+    with monkeypatch.context() as m:
+        m.setitem(skill_numbers.SOURCES, "fire", "score_triggered has its number with a spear")
+        assert skill_numbers.named(s, "fire", 1, text) == "it is triggered, not used: score_triggered has its number with a spear"
     later = "the client tables do not say when stat set 2 hits"
     monkeypatch.setitem(skill_numbers.triggered.REFUSED, "fire", "not covered yet: the client gives it no trigger")
     assert skill_numbers.named(s, "fire", 1, text) == "it is triggered, not used: the client gives it no trigger" and skill_numbers.named(s, "fire", 2, later) == later
@@ -481,16 +482,30 @@ def test_a_given_base_damage_does_not_pass_the_requirement_row():
                     assert {r["kind"] for r in got.refusals} == {refusals.NOT_POSSIBLE}, (tags, name, kind, got.reasons)
 
 
+@pytest.mark.parametrize("mode", [True, False])
+def test_the_requirement_row_of_a_triggered_skill_holds_in_every_mode(mode):
+    s, wand, shield = scorer(mode=mode), wear("Weapon 1", "wand1"), wear("Weapon 2", "Metadata/S1")
+    def check(allowed, *items):
+        s.replay._reqs[("fire",)] = {"requirement_id": "Any", "allowed": [{"class_id": c} for c in allowed]}
+        weapon_score.check_row(s, "fire", items)
+    s.armour = None
+    check(("Bow", "Unarmed")), check(("Bow", "Unarmed"), BOW), check((), wand), check(("Unarmed",), shield), check(("Bow",), wear("Weapon 2", "bow1"))
+    s.armour = armour_bases.load(*shields())
+    check(("Shield",), BOW, shield)
+    for allowed, items in ((("Bow",), ()), (("Bow", "Unarmed"), (wand,)), (("Bow", "Unarmed"), (wand, shield)), (("Shield",), (BOW,)), (("Unarmed",), (BOW,))):
+        with pytest.raises(ValueError, match="incompatible weapon class: the skill needs " + " or ".join(allowed)):
+            check(allowed, *items)
+
+
 def test_a_triggered_skill_that_deals_no_hit_is_held_to_its_row_too(monkeypatch):
     """Herald of Ash ignites by an amount: the hit rule never sees it."""
-    s = scorer("Bow", tags=("Melee",))
+    s = scorer("Unarmed", "Bow", tags=("Melee",))
     monkeypatch.setattr(released.tcs, "scorer", lambda: s)
     released.scorer("boom", types=("Triggered",))
-    entry = released.effect({"cast_when_hit_%": 100})
-    one = lambda sc, *items: released.one(released.snapshot(boom=entry), sc=sc, source=build(items=items))  # noqa: E731
     monkeypatch.setattr(released.ts.event_score, "ash_ignite", lambda *a: (("ignite", F(7), 1), ()))
-    s.replay._reqs[("fire",)] = {**s.replay._reqs[("fire",)], "requirement_id": None, "allowed": []}
-    assert one(s, BOW).triggered_dps == 7
+    one = lambda sc, *items: released.one(released.snapshot(boom=released.effect({"cast_when_hit_%": 100})), sc=sc, source=build(items=items))  # noqa: E731
+    assert one(s).triggered_dps == one(s, BOW).triggered_dps == 7
+    monkeypatch.setitem(s.replay._reqs, ("boom",), {**s.replay._reqs[("boom",)], "allowed": [{"class_id": "Bow"}]})
     bad = one(s)
     assert bad.status == "refused" and "boom: incompatible weapon class: the skill needs Bow" in bad.reasons[0]
 
