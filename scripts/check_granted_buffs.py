@@ -4,11 +4,12 @@
 
 Every stat `granted_buffs`, `guard_buffs` and `ramped_buffs` claim is changed in the snapshot, one at a time, on a build that uses the skill: the damage
 per second, the hits a build takes, the second it dies or what is left of its pools has to move. Each skill is also scored beside the build without it. Fails
-when a claimed stat moves nothing. Takes about a minute.
+when a claimed stat moves nothing. Takes about three minutes.
 
 --sweep runs the other half instead: every skill over its level and quality, and over duration, cooldown recovery, effect, Life, recovery, damage and speed,
 against hits from a thirty-second of the reference enemy's (it never kills) to eight times it (it kills within two seconds). It lists every fall of
-the damage up to the death, or of the time lived at the same damage, and fails on one without a reason. Takes a few minutes.
+the damage up to the death, or of the time lived at the same damage, and fails on one without a reason. Takes about 25 minutes, most of it for the two
+pairs of buffs; --only names the skills of a part.
 
 Spec: docs/specs/granted-buffs.md. The result: docs/evidence/GRANTED-BUFFS/proof.json and sweep.json.
 """
@@ -31,7 +32,7 @@ from pob2opt.evaluation import client_score as cs, guard_buffs_score, modes, ram
 
 LIFE_FLASK = "Metadata/Items/Flasks/FourFlaskLife5"
 POOLS = (("Life", 3000), ("EnergyShield", 2000), ("Armour", 6000), ("Evasion", 3000))
-RAGE = (("gain_x_rage_on_melee_hit", 5, "check"),)
+RAGE, LITTLE_RAGE = (("gain_x_rage_on_melee_hit", 5, "check"),), (("gain_x_rage_on_melee_hit", 1, "check"),)
 JADE = (("check", guard.JADE_EVERY, 1000), ("check", guard.JADE_MAX, 5))
 EVENTS = (("darkness_consumed", 10), ("impale_extracted", 1), ("corpse", 1))
 MANY = (("darkness_consumed", 10), ("impale_extracted", 20), ("corpse", 20))
@@ -109,16 +110,25 @@ class Proof:
         return out
 
     def rage(self, b):
-        got = self.sc.score_uptime(b, self.foes()[0], uptime.Scenario(20, stats=RAGE))
-        if got.weighted_dps is None:
-            raise ValueError(str(got.reasons))
-        return [float(got.weighted_dps), got.rage.get("average")]
+        """With much Rage from hits, which fills the pool, and with little."""
+        out = []
+        for stats in (RAGE, LITTLE_RAGE):
+            got = self.sc.score_uptime(b, self.foes()[0], uptime.Scenario(20, stats=stats))
+            if got.weighted_dps is None:
+                raise ValueError(str(got.reasons))
+            out += [float(got.weighted_dps), got.rage.get("average")]
+        return out
 
     def hits(self, b):
-        return [self.told(self.sc.score_hit_taken(b, foe)) for foe in self.foes()]
+        return self.with_pools([self.told(self.sc.score_hit_taken(b, foe)) for foe in self.foes()])
 
     def blocked(self, b):
-        return [self.told(self.sc.score_block(b, foe, block.Scenario(hit_kind="strike"))) for foe in self.foes("strike", 60.0)]
+        return self.with_pools([self.told(self.sc.score_block(b, foe, block.Scenario(hit_kind="strike"))) for foe in self.foes("strike", 60.0)])
+
+    @staticmethod
+    def with_pools(lines):
+        """The scores, then the effective pool of each on its own: the time of death moves in whole hits and hides a small change."""
+        return [*lines, *(line[1] for line in lines)]
 
     def drained(self, b):
         """The Mana the build is short of per second, and the damage over time it takes."""
@@ -189,6 +199,7 @@ def claimed():
 PLUS = (0, 5, 10, 20, 40, 80, 160)
 LEVELS = (1, 5, 10, 15, 20, 25, 30, 40)
 QUALITIES = (0, 5, 10, 15, 20)
+QUALITY_AT = {"EternalRagePlayer": {"level": 10}}  # from level 20 on it regenerates as much Rage as is lost, and the pool stays full
 NO_QUALITY = ("CloakOfDarknessPlayer", "HeartOfIcePlayer")  # the first has none, the Chill effect of the second is not modelled
 MORE_TIME, HASTE, ON_SELF, AURA = "skill_effect_duration_+%", "base_cooldown_speed_+%", "buff_effect_on_self_+%", "aura_effect_+%"
 CAST, REGEN = "base_cast_speed_+%", "base_life_regeneration_rate_per_minute"
@@ -210,7 +221,7 @@ def variants(effect, b):
     """{what is raised: [(how much, the build)]}."""
     def buff(**kw):
         return replace(b, buffs=tuple(replace(x, **kw) if x.effect == effect or " and " in effect else x for x in b.buffs))
-    out = {"level": [(n, buff(level=n)) for n in LEVELS], "quality": [(n, buff(quality=n)) for n in QUALITIES]}
+    out = {"level": [(n, buff(level=n)) for n in LEVELS], "quality": [(n, buff(quality=n, **QUALITY_AT.get(effect, {}))) for n in QUALITIES]}
     for stat, unit in {**STATS, **OWN.get(effect, {})}.items():
         out[stat] = [(int(n * unit), replace(b, extra_stats=(*b.extra_stats, ("check", stat, int(n * unit))))) for n in PLUS]
     for name, (field, row, kind, unit) in ROWS.items():

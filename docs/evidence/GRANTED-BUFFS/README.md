@@ -5,7 +5,7 @@ Spec: [granted-buffs.md](../../specs/granted-buffs.md). Build 27615557, standard
     python scripts/check_granted_buffs.py --install <PoE2 Steam dir> --tools <client tools> --json docs/evidence/GRANTED-BUFFS/proof.json
     python scripts/check_granted_buffs.py --install <PoE2 Steam dir> --tools <client tools> --sweep docs/evidence/GRANTED-BUFFS/sweep.json
 
-The first takes three minutes and exits 1 when a claimed stat moves nothing. The second takes @SWEEPTIME@ (`--only <skill>` for a part) and exits 1 at a fall without a proven reason, or when
+The first takes three minutes and exits 1 when a claimed stat moves nothing. The second takes about 25 minutes (`--only <skill>` for a part) and exits 1 at a fall without a reason a second run proves, or when
 the quality of a skill that has one changes nothing.
 
 * `claims`: every skill stat the coverage map takes from these models, halved in the snapshot on a build that uses the skill, and the first number that moved.
@@ -13,7 +13,7 @@ the quality of a skill that has one changes nothing.
 * `beside`: each skill beside the same build without it.
 * `falls`: each of the 21 skills, and Demon Form together with Encase in Jade and with Self Sacrifice, with the level, quality, duration, cooldown recovery, effect of buffs, aura
   magnitude, cast and attack speed, regeneration, Life, damage and the skill's own amount raised step by step, against hits of 1/32 to 8 times the full one: the largest kills after 0.9 s, the
-  smallest never. A case is listed when the damage dealt up to the death, or at equal damage the time of death, falls. `changes no score`: what never moved a number.
+  smallest never. The pairs take every second step. A case is listed when the damage dealt up to the death, or at equal damage the time of death, falls. `changes no score`: what never moved a number.
 
 A score is (dps, effective pool, hits, second of death, Life left, Energy Shield left, seconds of Mana) per size of the enemy's hit.
 
@@ -73,7 +73,24 @@ A cast costs time, so a buff that buys time lowers the dps. It is used because t
 
 ## Raising a stat
 
-@FALLS@
+`sweep.json` has 130 falls. The rules of the client explain 99:
+
+| Skill | Raised | Falls | At most | Why |
+|---|---|---|---|---|
+| Leylines | level | 69 | 4.2% | the client raises the Ward it takes per second with the level |
+| Demon Form, alone and with Encase in Jade or Self Sacrifice | level | 30 | 13.5% | the client raises the Life it takes per Demonflame with the level |
+
+With the cost of the lower level none of them falls. The other 31 are limits of the model:
+
+| Skill | Raised | Falls | At most | Why |
+|---|---|---|---|---|
+| Demon Form with Encase in Jade, `score_mana` | level, cast speed | 30 | 17.5% | it pays for the uses that serve best at the full rate or for none, and nothing in between. Never less than without the buffs |
+| Stone Ward against large hits | Life | 1 | 1.5% | the recovery timeline counts whole hits, and its clock moves against the counted time to death. Main does the same without the buff |
+
+One more is between two steps of the pairs: Demon Form with Self Sacrifice, 20% to 40% cast speed, 361.8 to 360.0 dps. The first use starts at one of few moments; with every half second
+up to three it is 371.0 to 374.6.
+
+Feast of Flesh no longer falls with its duration: 236.8 dps and dead at 19.36 s at 0, 50 and 100%, against half the hit (without it 296.5 and 12.83 s).
 
 ## PoB 0.26.0
 
