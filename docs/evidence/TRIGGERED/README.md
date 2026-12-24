@@ -13,7 +13,7 @@ Specs: `docs/specs/triggered-skills.md`, `docs/specs/heralds-and-events.md`, `do
 * 131 of the 204 skills score. The sweep, the claimed numbers, the layouts and "what should help" use the scorer of the standard mode; the comparison with PoB and the loadouts use a scorer
   without the rules PoB lacks (the three steps of Ice Strike). The builds have the Spirit of the campaign rewards. The specs give the cause of each refusal.
 * Damage of one explosion: 30 of 31 agree (whole-number rounding of a hit's range aside). Herald of Ash is not compared: PoB gives no damage without an Overkill amount.
-* Granted skills: PoB gives no trigger rate for any of the 19 rows, so only the damage of one hit is compared. The ten attacks added after #443 (Wind Dancer, Chargedflame, Ice-Tipped Arrows, ...) have no row. Soulbreaker, Serpent Bearer, Briarpatch, Arctic Tomb and the
+* Granted skills: PoB gives no trigger rate for any of the 19 rows, so only the damage of one hit is compared. Walking Calamity and the nine attacks added after #443 (Wind Dancer, Chargedflame, Ice-Tipped Arrows, ...) have no row. Soulbreaker, Serpent Bearer, Briarpatch, Arctic Tomb and the
   Ignite skills have no PoB damage to compare.
 * What should help never lowers the dps of the new skills (`helpful`): events, amounts, state shares, quality, use speed, damage, recovery, duration, the chance to keep Surges,
   faster Ignites for Herald of Ash. Faster Ignites do lower Fiery Death: the enemy is Ignited for less time when it dies.

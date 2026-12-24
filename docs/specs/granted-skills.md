@@ -74,7 +74,7 @@ same text and states the 500 ms as a stat. So an Ignite of d seconds takes floor
    against the cooldown is not known.
 5. **Inferred**: the client does not say how fast a spirit or a Living Lightning acts. One cast per cast time of its spell. The client data states no limit for the Spirit of Ngamahu: one at a time (**inferred**).
 6. **Inferred**: Apocalypse picks its three skills equally often. The third, a hailstorm, is not covered yet (below).
-   Numbers that rest on 5 or 6, or on where a large meteor falls, and those of a skill with something named as not covered (choice 2 too) are `partial` in the coverage map.
+   Numbers that rest on 5 or 6, on where a large meteor falls or on when the first hit of Frostflame and Chargedflame comes, and those of a skill with something named as not covered (choice 2 too) are `partial` in the coverage map.
 7. An Ignite from a place the target stands in is always up for the declared share, does not crit, and takes the build's damage and Ignite modifiers (**inferred**). Only the strongest Ignite of the triggered skills counts.
 8. Harbinger of Madness: only the apparition of a hit on the scored enemy. Those of killed enemies are not covered yet.
 
