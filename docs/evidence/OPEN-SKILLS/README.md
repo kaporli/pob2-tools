@@ -307,7 +307,8 @@ Orb of Storms had a bound of three hits in 12 seconds before. Cyclone with a sin
 
 **Sweeps.** 20% increased speed, 20% increased damage, 50% more critical hit chance and each gem level from 1 to 20 never lower a score. Speed changes
 nothing where the cooldown decides (Siege of Sands, Siege of Time, Stormhunt). Of 776 supports, each alone at level 1, 32 to 44 score per skill and the
-others are refused with a reason; a support lowers a score only by its own less multiplier.
+others are refused with a reason. The supports that lower a score are Brutality, the added elements, Deadly Ignites, Deadly Poison, Deep Cuts and Melee
+Physical Damage, each with a drawback of its own; no rule here adds one.
 
 **PoB 0.26.0 headless** (check only, no quality, enemy level 1 without boss). The hit is the same within 0.3 damage, because the engine keeps the whole
 minimum and maximum damage. Uses per second:
