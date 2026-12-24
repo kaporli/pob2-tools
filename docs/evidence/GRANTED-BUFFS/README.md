@@ -2,7 +2,7 @@
 
 Spec: [granted-buffs.md](../../specs/granted-buffs.md). Build 27615557, standard mode.
 
-`proof.json` is the output of (about a minute; exits 1 when a claimed stat moves nothing or a raised helpful stat lowers a score):
+`proof.json` is the output of (about three minutes; exits 1 when a claimed stat moves nothing or a raised helpful stat lowers a score):
 
     python scripts/check_granted_buffs.py --install <PoE2 Steam dir> --tools <client tools> --json docs/evidence/GRANTED-BUFFS/proof.json
 

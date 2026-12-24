@@ -122,13 +122,14 @@ def mana_drain(stats):
     return sum(v for source, st, v in stats if st == MANA_DRAIN and source.startswith(SOURCE))
 
 
+NEAR = "; the enemy stands in the Presence unless Build.distance says otherwise"
 READER = "granted buff stats (combat.granted_buffs, standard mode)"
 WHERE = {"damage_taken_goes_to_mana_%": "recoup; Mana reaches the survival only while damage is taken from Mana first", "base_cooldown_speed_+%": "cooldowns",
          "generate_x_charges_for_any_flask_per_minute": "flask charges (a build with flasks)", "base_rage_regeneration_per_minute": "Rage (score_uptime)",
          "rage_effect_+%": "Rage (score_uptime)", "block_chance_+%": "block (score_block)", "physical_damage_taken_+": "hits taken (score_hit_taken)",
          "cold_damage_taken_+": "hits taken (score_hit_taken)", MANA_DRAIN: "Mana sustain, and Life where Mana is taken first (score_dot_taken)",
-         ENEMY_STUN: "Heavy Stun buildup (score_stun)", ENEMY_AILMENT: "Shock, Chill, Freeze and Electrocute (score_elemental)",
-         ENEMY_FREEZE: "Freeze buildup (score_elemental)"}
+         ENEMY_STUN: "Heavy Stun buildup (score_stun)" + NEAR, ENEMY_AILMENT: "Shock, Chill, Freeze and Electrocute (score_elemental)" + NEAR,
+         ENEMY_FREEZE: "Freeze buildup (score_elemental)" + NEAR}
 
 
 def skill_claims():

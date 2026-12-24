@@ -25,7 +25,7 @@ The rows join `ClientScorer.raw_stats`, so every score that reads the stat has t
 * An Aura grants its value x (100 + aura magnitude) / 100, half away from zero (0x2819ae0, 0x2819e00, 0x2819f90, 0x281a120; on enemies 0x281a2b0, 0x281a440).
   The effect of buffs on the character multiplies too. It reaches neither enemies nor what a buff costs.
 * The enemy's threshold modifiers are final and multiply: Stun 0x27e07b0 (read by 0x27e11b0), Ailment 0x2643970. The Ailment one also scales the Freeze and
-  Electrocute thresholds (0x27e8830, 0x27e8bf0).
+  Electrocute thresholds (0x27e8830, 0x27e8bf0). The enemy stands in the Presence unless `Build.distance` is larger than the build's radius, as for Malice.
 * Berserk's Life loss per Rage and Siren's drain were read already. The drain was read as 1, the factor of the level, in place of its value; that is fixed.
 
 ## Buffers against hits
@@ -57,7 +57,7 @@ the mean between two uses.
 | Feast of Flesh | Life and Mana per corpse, over its duration | `corpse` events; at most its number of corpses a use |
 
 Demon Form is cast on half seconds and held for whole seconds the Life pays for: within one form the Life does not reach the end, and over the fight the forms take no more than the Life at
-the start and what comes back. Of those the player takes the time that deals the most damage up to the death, the enemy's hits included, or no form.
+the start and what comes back. A form that does not end or come back before the fight ends counts over the fight alone. Of those the player takes the time that deals the most damage up to the death, the enemy's hits included, or no form.
 
 ## Named defaults and assumptions
 

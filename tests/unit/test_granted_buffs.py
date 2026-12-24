@@ -263,6 +263,11 @@ def test_the_demon_form_is_held_as_long_as_its_life_lasts():
     args = dict(gain_per_s=F(0), loss_per_s=F(10), most=10, wait_s=F(15), use_s=F(1), window_s=20, speed=25, more=3)
     free = demon_time(10 ** 6, **args)
     assert free == (20, 21)  # the whole fight, one cast
+    # a form whose cooldown outlasts the fight is averaged over the fight, never over more
+    once = ramp.demon_times(300, **{**args, 'wait_s': F(60)})
+    assert once and {x for _, x in once} == {F(20)} and max(t for t, _ in once) == 8
+    # what comes back later in the fight does not carry a form that empties the Life first: 100, 100, 100, 90, 70, 40, 0
+    assert max(t for t, _ in ramp.demon_times(100, **{**args, 'gain_per_s': F(20)})) == 7
     # a shorter cooldown takes no time away, nor does a faster cast, more Life or more recovery
     all_of = lambda life=300, **kw: set(ramp.demon_times(life, **{**args, **kw}))  # noqa: E731
     assert all_of() < all_of(wait_s=F(14)) and all_of() < all_of(use_s=F(1, 2)) and all_of() < all_of(400) and all_of() < all_of(gain_per_s=F(20))

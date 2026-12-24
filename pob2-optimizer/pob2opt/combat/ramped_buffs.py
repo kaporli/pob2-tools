@@ -46,6 +46,9 @@ def steps(first, last, unit, part):
     return out
 
 
+LONGEST_USE = 10  # seconds a cast that starts in the fight may reach past its end
+
+
 def demon_times(life, gain_per_s, loss_per_s, most, wait_s, use_s, window_s, speed, more, waits=True):
     """[(whole seconds held, seconds from one cast to the next)] worth casting, the one with the most damage per second first. life: what can be
     lost, all but 1; gain_per_s: Life recovered per second; loss_per_s: Life one Demonflame takes per second; wait_s: the cooldown, which starts when
@@ -54,7 +57,8 @@ def demon_times(life, gain_per_s, loss_per_s, most, wait_s, use_s, window_s, spe
     shorter cooldown adds times and takes none away."""
     window = max(int(window_s), 1)
     budget = Fraction(life) / window + gain_per_s
-    out, left, holds, cycles = [], Fraction(life), set(steps(1, window, 1, 10)) | {window}, steps(Fraction(1, 2), 2 * window + 2, Fraction(1, 2), 20)
+    out, left, holds = [], Fraction(life), set(steps(1, window, 1, 10)) | {window}
+    cycles = sorted({*steps(Fraction(1, 2), window + LONGEST_USE, Fraction(1, 2), 20), Fraction(window)})
     for t in range(1, window + 1):
         left = min(left - loss_per_s * min(t - 1, most) + gain_per_s, Fraction(life))
         if left < 0:
@@ -62,10 +66,12 @@ def demon_times(life, gain_per_s, loss_per_s, most, wait_s, use_s, window_s, spe
         if t not in holds:
             continue
         taken, mean = flames(t, most)
-        least = t + use_s + (0 if t >= window else wait_s if waits else max(wait_s - t, Fraction(0)))
+        # one form of a fight that ends before the next is averaged over the fight, whatever is left of the cooldown
+        least = min(t + use_s + (wait_s if waits else max(wait_s - t, Fraction(0))), max(t + use_s, Fraction(window)))
         gives = t * Fraction(100 + speed, 100) * (100 + more * mean) / 100 - t - use_s
         if gives > 0:
-            out += [(gives / x, -t, x) for x in cycles if x >= least and loss_per_s * taken <= budget * x]
+            out += [(gives / x, -t, x) for x in cycles
+                    if x >= least and (x <= window or t + use_s > window) and loss_per_s * taken <= budget * x]
     return [(-t, x) for _, t, x in sorted(out, reverse=True)]
 
 
