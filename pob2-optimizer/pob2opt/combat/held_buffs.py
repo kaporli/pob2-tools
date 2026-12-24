@@ -50,7 +50,7 @@ import re
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from . import curses, gathered_buffs as gathered, standing_buffs as standing
+from . import curses, gathered_buffs as gathered, granted_buffs, guard_buffs, ramped_buffs, standing_buffs as standing
 from .modifiers import rnd
 
 SCHEMA = "combat.held_buffs/1"
@@ -86,7 +86,7 @@ BUFF_INC = frozenset({"buff_duration_+%", "buff_effect_duration_+%_per_removable
 CHARGES = ("power", "frenzy", "endurance")
 MAX_CHARGES = {t: f"max_{t}_charges" for t in CHARGES}
 EVENTS = ("shock", "chill", "ignite", "freeze", "electrocute", "heavy_stun", "kill_ignited", "cull_shocked", "recharge", "overgrow", "command",
-          "offering", "armour_broken", "archon")
+          "offering", "armour_broken", "archon", "darkness_consumed", "impale_extracted", "corpse")
 STATES_MAX = 256
 # The supports: magnitude stats, duration stat, event, what the magnitude does, and the text of a case that is not every use of the support.
 SUPPORT_RULES = {
@@ -122,7 +122,9 @@ class Scenario:
     maximum. charge_rates: ((type, gained per second), ...). mana_percent: current Mana as a percent of the maximum. minion_dps: damage per
     second of the build's Undead minions, which the Archon of Undeath raises. remnants: share of the Life Remnants picked up. supports: ((effect id, level), ...) event supports that are not in
     `Build.supports`. stats: extra (source, stat id, value) rows. skill_gems: effect ids of the build's skill gems that are not its skill, its
-    `buffs` or its `reservations`; they set the most Motes of Virtuous Barrier."""
+    `buffs` or its `reservations`; they set the most Motes of Virtuous Barrier. darkness: Darkness one skill
+    use consumes (Cloak of Darkness; the default is the client's maximum). on_path: share of the time a Leyline or Oaksworn Path is there, that the
+    player stands on it. stationary: share of the time the player stands still (Bastion of Light)."""
 
     archon: str | None = None
     events: tuple = ()
@@ -134,8 +136,17 @@ class Scenario:
     supports: tuple = ()
     stats: tuple = ()
     skill_gems: tuple = ()
+    darkness: int = 30
+    on_path: object = 1
+    stationary: object = 1
 
     def __post_init__(self):
+        if type(self.darkness) is not int or self.darkness < 1:
+            raise ValueError("darkness must be a whole number above 0")
+        for name in ("on_path", "stationary"):
+            x = getattr(self, name)
+            if isinstance(x, bool) or not isinstance(x, (int, float, Fraction)) or not 0 <= x <= 1:
+                raise ValueError(f"{name} must be a share, 0..1")
         if len(set(self.skill_gems)) != len(self.skill_gems):
             raise ValueError("skill_gems: each skill once")
         if self.archon is not None and self.archon not in ARCHON_BUFF or self.archon == "chayula":
@@ -187,6 +198,11 @@ class Axis:
     minion_more: Fraction = Fraction(0)
     crit_points: Fraction = Fraction(0)
     blood_per_s: Fraction = Fraction(0)
+    guard: tuple = ()  # (("every" or "after", seconds, Guard, seconds it lasts), ...), see `Build.extra_guard`
+    stats: tuple = ()  # (source, stat, value) rows of the recovery models, at their expected value
+    defensive: bool = False  # its use costs damage and gives none: it is made only when the build lives so much longer that it deals more
+    choices: tuple = ()  # the same buff used at another time or less often: the player takes what deals the most damage up to the death
+    counts: tuple = ()  # ((count of `Build.counts`, the most of it that is left), ...)
     report: dict = field(default_factory=dict)
 
 
@@ -494,7 +510,7 @@ SKILL_READ = {
     "UnboundAvatarPlayer": ("base_skill_effect_duration", "ailment_bearer_elemental_damage_+%_final", "ailment_bearer_required_stacks_to_use"),
     "WindDancerPlayer": ("wind_dancer_maximum_number_of_stages", "wind_dancer_evasion_rating_+%_final_per_stage",
                          "wind_dancer_stages_gained_every_x_ms"),
-    **standing.SKILL_READ, **gathered.SKILL_READ}
+    **standing.SKILL_READ, **gathered.SKILL_READ, **guard_buffs.SKILL_READ, **ramped_buffs.SKILL_READ}
 
 
 def skill_claims():
@@ -510,7 +526,8 @@ def skill_claims():
         elif effect == "TimeOfNeedPlayer":
             reader = f"{READER}: Life per second in the survival timeline (survives)"
         out[effect] = {s: ("partial", READER, COST_ONLY) if s.endswith("_spell_mana_cost") else (status, reader, why) for s in stats}
-    return {**out, **standing.skill_claims(READER), **gathered.skill_claims(READER)}
+    return {**out, **standing.skill_claims(READER), **gathered.skill_claims(READER), **guard_buffs.skill_claims(), **ramped_buffs.skill_claims(),
+            **granted_buffs.skill_claims()}
 
 
 def claims():

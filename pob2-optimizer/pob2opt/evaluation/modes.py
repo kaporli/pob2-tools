@@ -65,7 +65,7 @@ HASHES = {
     "flasks": "f18e19b096819726a89ddaa39713e61b5923ad043c3c9a3697fca6fba9dacee8",
     "gems": "f9b020db32f286f87a73b8ed68e133e53db8cf23a660dce11d8df1ebd4145c28",
     "granted": "66878be35cd8509660df0cc5a47d90587dc823a277faba855ef556c3a8c650b3",
-    "held_buffs": "5a27948785785f0aaf4769f98d77d4ea635c7ece390a8769f975f18c7a7d074c",
+    "held_buffs": "aaf8d65c004537b1134699b65548aea5ca54914c15420ce6f35e4b5243dfeabd",
     "item_properties": "079ad7c1be85fd3cb3fbbad14db7251523b5bc053e3a2cc355b68c0df1a6af50",
     "item_quality": "ea302bfb07056d83f9fbd0e2f6918ebb6152ae4cdfd811e13f40cd96988c9e5f",
     "jewels": "093d6027ba1ec5ca805758473668beb515a7f85c82a7afcc4dc5dd79dd8d5710",

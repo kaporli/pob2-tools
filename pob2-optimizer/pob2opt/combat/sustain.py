@@ -46,6 +46,7 @@ from ..catalog.sustain import (ALL_CORRUPTED, CHANNELLING, COMPLEMENT, FLASK_GLO
 NO_CHARMS = ("cannot_use_charms", "keystone_oasis")
 SCHEMA = "sustain/1"
 RESOURCES = ("life", "mana", "energy_shield")
+ELEMENTAL = ("fire", "cold", "lightning")
 LIFE_STATES = (LOW, FULL, NOT_FULL)
 GUARD_S = 4.0  # "for 4 seconds" (the stat texts of the flask Guard lines)
 READER = "recovery model (combat/sustain.py, opt-in ClientScorer(sustain=))"
@@ -427,6 +428,8 @@ class Plan:
     leech_gap: tuple = ()  # (resource, leech per second, seconds without it after a hit on a full pool)
     block_over: tuple = ()  # (resource, seconds, recovery per second while it runs)
     block_guard: float = 0.0  # Guard as a fraction of the blocked damage
+    guard_after: tuple = ()  # (seconds, amount, seconds it lasts): given once the first have passed since the last Guard was gone, or the fight began
+    aegis: tuple = (0.0, 0.0)  # (Elemental damage of hits a barrier takes before every pool, seconds without a hit on it until it is whole again)
 
 
 @dataclass(frozen=True)
@@ -540,7 +543,9 @@ def survives(pools, hit, rules, window_s, plan, met=None):
         mana_top = 0.0
     streams, recouped = [], {r: 0.0 for r in RESOURCES}
     guard, guard_end = 0.0, 0.0
+    aegis, aegis_hit = plan.aegis[0], 0.0
     pulses = [[1 / u, 1 / u, min(a, plan.guard_max), d] for u, a, d in plan.guard if u > 0 and a > 0]  # next time, period, amount, seconds
+    waiting = [[w, w, min(a, plan.guard_max), d] for w, a, d in plan.guard_after if w > 0 and a > 0]  # next time (None: a Guard holds), wait, ...
     heal_ready = 0.0
     quiet = {r: 0.0 for r in RESOURCES}  # no leech of the resource before this time: it was full, a new hit has to land first
     recent, memory = [], max((s for _, s, _ in plan.block_over), default=0.0)
@@ -598,14 +603,33 @@ def survives(pools, hit, rules, window_s, plan, met=None):
             while p[0] <= t:
                 buff(p[0], p[2], p[3])
                 p[0] += p[1]
+        for w in waiting:
+            while w[0] is not None or guard_end <= t:
+                if w[0] is None:
+                    w[0] = guard_end + w[1]
+                if w[0] > t:
+                    break
+                buff(w[0], w[2], w[3])
+                w[0] = None
         if guard_end <= t:
             guard = 0.0
         if plan.missing_life and life < top:
             life += (top - life) * min(plan.missing_life, 1.0)
         mana_before = mana
         before = (life, es)
-        total, es, mana, guard, reached, overkill = _take(life + reserve, es, mana, guard, taken, shares, incoming._opt(pools, "bypass", ()))
+        landing = taken
+        if plan.aegis[0]:
+            if aegis < plan.aegis[0] and t - aegis_hit >= plan.aegis[1]:
+                aegis = plan.aegis[0]
+            landing = dict(taken)
+            for kind in ELEMENTAL:
+                used = min(landing.get(kind, 0.0), aegis)
+                if used > 0:
+                    aegis, aegis_hit, landing[kind] = aegis - used, t, landing[kind] - used
+        total, es, mana, guard, reached, overkill = _take(life + reserve, es, mana, guard, landing, shares, incoming._opt(pools, "bypass", ()))
         life, reserve = (max(total - reserve, 0.0), min(reserve, total)) if reserve else (total, 0.0)
+        if guard <= 0:
+            waiting = [[t + w[1], *w[1:]] if w[0] is None else w for w in waiting]
         if total <= 0 and fight.dies(win.death(t, dt, overkill, taken)):
             return _end(False, fight.shown(t), 0.0, es, mana, recouped)
         if total <= 0 or t >= window_s:

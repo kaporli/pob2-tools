@@ -28,7 +28,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
-from . import consume, hit_share, poise_bar
+from . import consume, granted_buffs, hit_share, poise_bar
 from .ailments import TYPES, HitInput  # noqa: F401  (HitInput is the hit the scorer builds for every ailment model)
 
 MODEL = ("engine model choice: expected value over the hit and crit chance; hits arrive at a steady rate; the strongest instance of a "
@@ -67,7 +67,7 @@ class Scenario:
     holds no rarity, so the caller states it); players: players in the area (more Poise Threshold and less slow effect for each
     beyond the first); poise_percent: `MonsterVarieties.PoiseThreshold` of the monster, a percent (100 for most, several hundred for bosses);
     threshold_more: percent final Ailment Threshold of the monster (the client has one for map bosses, 0 in this build); poise_more: percent
-    final Poise Threshold from the area's difficulty (no table of the client states a value);
+    final Poise Threshold from the area's difficulty (no table of the client states a value); freeze_more: percent final Freeze Threshold;
     share_rounding: how the server rounds the share of a hit (`combat.hit_share.MODES`);
     supplied: (("freeze", times a second), ("shock", times a second, percent of increased damage taken), ...): a debuff another skill puts on the
     enemy, which the hits of a consuming skill use up. A Shock without a magnitude is refused; one above the maximum counts as the maximum. Only the consuming hits' own bonus counts, the debuff's other effects belong to that skill;
@@ -86,6 +86,7 @@ class Scenario:
     poise_percent: int = 100
     threshold_more: int = 0
     poise_more: int = 0
+    freeze_more: int = 0
     share_rounding: str = "nearest"
     supplied: tuple = ()
 
@@ -520,7 +521,7 @@ def _bar(name, snapshot, inp, hit, scenario, dealt):
     if _stopped(name, inp, out):
         return out, None
     of, points = poise_points(snapshot, scenario)
-    poise = poise_threshold(snapshot, scenario)
+    poise = poise_threshold(snapshot, scenario) * (Fraction(100 + scenario.freeze_more, 100) if name == "freeze" else 1)
     scale = _frac(c["FreezeDamageScale" if name == "freeze" else "ElectrocuteDamageScale"])
     inc = Fraction(inp.buildup_inc[name] + inp.chance_inc[name])
     more = _product(inp.buildup_more[name])
@@ -672,8 +673,9 @@ def buildup(snapshot, inp, hit, scenario, dealt=None):
 def inflicted(snapshot, skill, tags, weapon_class, rows, hit, scenario, dealt):
     """What a build's hits do: (rows read, inputs, shock, chill, freeze, electrocute, share of time frozen or electrocuted). skill: (id,
     level, part), its own ailment stats are added to the raw `rows`; dealt: the damage after the enemy's mitigation."""
-    if min(100 + scenario.threshold_more, 100 + scenario.poise_more) <= 0:
-        raise ValueError("threshold_more and poise_more must leave a threshold above 0")
+    scenario = granted_buffs.on_thresholds(rows, scenario)
+    if min(100 + scenario.threshold_more, 100 + scenario.poise_more, 100 + scenario.freeze_more) <= 0:
+        raise ValueError("threshold_more, poise_more and freeze_more must leave a threshold above 0")
     _threshold_factor(scenario)   # refuses a declared threshold of 0 whatever the hit deals
     rows = list(rows) + skill_stats(snapshot, *skill)
     inp = read_stats(rows, context(tags, weapon_class, scenario))

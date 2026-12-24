@@ -1,0 +1,276 @@
+"""Proof run of the buffs that hand on a stat, guard, or ramp (#351) on the client's data.
+
+    python scripts/check_granted_buffs.py --install <PoE2 Steam dir> --tools <client tools> [--json FILE]
+
+Every stat `granted_buffs`, `guard_buffs` and `ramped_buffs` claim is changed in the snapshot, one at a time, on a build that uses the skill: the damage
+per second, the hits a build takes, the second it dies or what is left of its pools has to move. Each skill is also scored beside the build without it, and
+each helpful stat that scales one of them is raised in steps: the score may not fall. Fails when a claimed stat moves nothing. Takes about a minute.
+
+Spec: docs/specs/granted-buffs.md. The result: docs/evidence/GRANTED-BUFFS/proof.json.
+"""
+import argparse
+import copy
+import json
+import math
+import sys
+from dataclasses import fields, replace
+from fractions import Fraction as F
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "pob2-optimizer")]
+from check_second_options import AXE, Bench  # noqa: E402
+
+from pob2opt.combat import (block, buffs, dot_taken, elemental, flasks, granted_buffs as grant, guard_buffs as guard, held_buffs as hb, hit_taken,  # noqa: E402
+                            incoming, ramped_buffs as ramp, stun, uptime)
+from pob2opt.evaluation import client_score as cs, modes  # noqa: E402
+
+LIFE_FLASK = "Metadata/Items/Flasks/FourFlaskLife5"
+POOLS = (("Life", 3000), ("EnergyShield", 2000), ("Armour", 6000), ("Evasion", 3000))
+RAGE = (("gain_x_rage_on_melee_hit", 5, "check"),)
+JADE = (("check", guard.JADE_EVERY, 1000), ("check", guard.JADE_MAX, 5))
+EVENTS = (("darkness_consumed", 10), ("impale_extracted", 1), ("corpse", 1))
+MANY = (("darkness_consumed", 10), ("impale_extracted", 20), ("corpse", 20))
+HARD = (("Life", 3000), ("EnergyShield", 2000), ("Armour", 90000))
+WARD_REGEN = (("check", "base_ward_regeneration_per_minute", 60000),)
+BARE = (("Life", 3000), ("EnergyShield", 2000), ("Evasion", 3000))
+SIZES = (F(1, 32), F(1, 16), F(1, 8), F(1, 4), F(1, 2), F(1))  # of the reference enemy's hit
+
+
+def rows(*pairs):
+    return tuple(hb.row("check", "", name, "BASE", value) for name, value in pairs)
+
+
+class Proof:
+    def __init__(self, scorer):
+        self.sc, self.bench = scorer, Bench(scorer)
+        self.mom = next(r.graph_id for r in scorer.replay.keystone_index.values() if "damage_from_mana_first" in r.flags)
+
+    def foes(self, source=None, window=20.0):
+        """The reference enemy with its hit in several sizes, so that a small gain decides when one of them kills."""
+        hit = self.bench.enemy.hit
+        if source:
+            hit = incoming.SourcedHit(**{f.name: getattr(hit, f.name) for f in fields(hit)}, source=source)
+        return [replace(self.bench.enemy, window_s=window, hit=replace(hit, damage=tuple((k, v * size) for k, v in hit.damage))) for size in SIZES]
+
+    def build(self, kind, skills=(), level=20, items=(), pools=POOLS, **kw):
+        b = self.bench.build(kind, buffs=tuple(buffs.BuffSkill(x, level) for x in skills), extra_defence_rows=rows(*pools), rewards="all", **kw)
+        return replace(b, items=(*b.items, *items))
+
+    # what a score says, as a list of numbers
+    def told(self, got, dps=None):
+        if getattr(got, "status", "scored") != "scored":
+            raise ValueError(str(got.reasons))
+        s = got.survival or {}
+        line = (s.get("recovery") or {}).get("timeline") or {}
+        cost = (s.get("mana") or {}).get("sustain_seconds")
+        out = [got.dps if dps is None else dps, s.get("ehp"), s.get("total_hits"), line.get("died_at_s"), line.get("life_left"), line.get("energy_shield_left"), cost]
+        return [None if x is None else round(float(x), 9) for x in out]
+
+    def plain(self, b):
+        return [self.told(self.sc.score(b, foe)) for foe in self.foes()]
+
+    def held(self, b, **scenario):
+        scenario = hb.Scenario(**{"events": EVENTS, **scenario})
+        return [self.told(self.sc.score_held_buffs(b, foe, scenario)) for foe in self.foes()]
+
+    def crushed(self, b):
+        """Held against large Physical hits, and against many small ones for a minute."""
+        foe, out = self.foes()[-1], []
+        for size, rate, window in ((4000, 1, 20.0), (8000, 1, 20.0), (16000, 1, 20.0), (400, 3, 60.0)):
+            hit = replace(foe.hit, damage=(("physical", size),), hit_rate=rate)
+            out.append(self.told(self.sc.score_held_buffs(b, replace(foe, hit=hit, window_s=window), hb.Scenario())))
+        return out
+
+    def rage(self, b):
+        got = self.sc.score_uptime(b, self.foes()[0], uptime.Scenario(20, stats=RAGE))
+        if got.weighted_dps is None:
+            raise ValueError(str(got.reasons))
+        return [float(got.weighted_dps), got.rage.get("average")]
+
+    def hits(self, b):
+        return [self.told(self.sc.score_hit_taken(b, foe)) for foe in self.foes()]
+
+    def blocked(self, b):
+        return [self.told(self.sc.score_block(b, foe, block.Scenario(hit_kind="strike"))) for foe in self.foes("strike", 60.0)]
+
+    def drained(self, b):
+        """The Mana the build is short of per second, and the damage over time it takes."""
+        got = self.sc.score_dot_taken(b, self.foes()[0], dot_taken.Scenario())
+        if got.status != "scored":
+            raise ValueError(str(got.reasons))
+        return [json.dumps({k: got.as_dict()[k] for k in ("pools", "net")}, sort_keys=True), json.dumps(self.sc.score(b, self.foes()[0]).survival.get("mana"), sort_keys=True, default=str)]
+
+    def elemental(self, b):
+        got = self.sc.score_elemental(b, self.foes()[0], elemental.Scenario(enemy_level=82, rarity="rare"))
+        if got.status != "scored":
+            raise ValueError(str(got.reasons))
+        return [float(got.dps), 1 - float(got.effects["enemy_output_factor"])]
+
+    def stunned(self, b):
+        got = self.sc.score_stun(b, self.foes()[0], stun.Scenario(enemy_level=82, rarity="normal"))
+        if got.status != "scored":
+            raise ValueError(str(got.reasons))
+        return [float(got.dps), float(got.dealt["heavy_stun"]["downtime"])]
+
+    def cases(self):
+        """{skill: (build(skills), score(build))}, two scores for a skill whose stats go to different models."""
+        shield = ({"slot": "Weapon 2", "base_id": self.bench.shield, "mods": []}, *self.bench.attributes("additional_strength"))
+        vest = ({"slot": "Body Armour", "base_id": self.bench.best(lambda b: "/BodyArmours/" in b["id"] and not b["evasion"] and not b["energy_shield"], "armour"), "mods": []}, *self.bench.attributes("additional_strength"))
+        ward = ({"slot": "Boots", "base_id": self.bench.best(lambda b: "/Boots/" in b["id"], "ward"), "mods": []}, *self.bench.attributes("additional_strength"))
+        bare = lambda s: self.build("spell", s, pools=BARE)  # noqa: E731
+        much = lambda b: self.held(b, events=MANY)  # noqa: E731
+        spell, slam = (lambda s: self.build("spell", s)), (lambda s: self.build("slam", s))
+        mana = lambda s: self.build("spell", s, nodes=(self.mom,))  # noqa: E731
+        return {
+            "WarmthPlayer": ((spell, self.plain), (mana, self.plain)),
+            "TransiencePlayer": ((lambda s: self.build("spell", (*s, "BlessingOfLunarisPlayer")), self.held),),
+            "AlchemistsBoonPlayer": ((lambda s: self.build("spell", s, flasks=(flasks.Item(LIFE_FLASK),)), self.plain),),
+            "EternalRagePlayer": ((slam, self.rage),), "BerserkPlayer": ((slam, self.rage), (lambda s: self.build("slam", s, counts={"per Rage": 30}), self.drained)),
+            "MagmaBarrierPlayer": ((lambda s: self.build("mace", s, items=shield), self.blocked),),
+            "SirensScalesPlayer": ((bare, self.hits), (mana, self.drained)),
+            "OverwhelmingPresencePlayer": ((lambda s: replace(self.build("spell", s), skill="FrostboltPlayer"), self.elemental), (spell, self.stunned)),
+            "HeartOfIcePlayer": ((lambda s: replace(self.build("spell", s), skill="FrostboltPlayer"), self.elemental),),
+            "SorceryWardPlayer": ((spell, self.plain),),
+            "EncaseInJadePlayer": ((lambda s: self.build("spell", s, extra_stats=JADE), self.held),),
+            "StoneWardPlayer": ((spell, self.held), (lambda s: self.build("spell", s, pools=HARD), self.crushed)), "CloakOfDarknessPlayer": ((spell, self.held),), "SelfSacrificePlayer": ((spell, self.held),),
+            "BarkskinPlayer": ((lambda s: self.build("slam", s, items=vest), self.held),),
+            "DemonFormPlayer": ((spell, self.held), (lambda s: self.build("spell", s, pools=(("Life", 200),)), self.held)), "OakswornFlamePlayer": ((spell, self.held),), "JaggedEdgePlayer": ((slam, self.held), (slam, much)),
+            "LeylinesPlayer": ((lambda s: self.build("slam", s, items=ward), self.held), (lambda s: self.build("slam", s, items=ward, extra_stats=WARD_REGEN), self.held)),
+            "BastionOfLightPlayer": ((spell, lambda b: self.held(b, stationary=F(1, 10))),), "FeastOfFleshPlayer": ((spell, self.held), (mana, self.held), (lambda s: self.build("spell", s, extra_stats=(("check", "base_cast_speed_+%", 900),)), much))}
+
+    def with_stat(self, effect, stat, change, run):
+        """`run()` with one stat of a skill changed at every level."""
+        kept, self.sc.held_buffs = self.sc.held_buffs, copy.deepcopy(self.sc.held_buffs)
+        try:
+            for owner in (effect, "StoneWardActivePlayer"):
+                for row in self.sc.held_buffs["skills"][owner]["levels"].values():
+                    if stat in row["stats"]:
+                        row["stats"][stat] = change(row["stats"][stat])
+            return run()
+        finally:
+            self.sc.held_buffs = kept
+
+
+def claimed():
+    """[(skill, stat)] the three modules claim as read."""
+    return [(e.replace("Active", ""), s) for m in (grant, guard, ramp) for e, own in m.skill_claims().items() for s in own]
+
+
+PLUS = (0, 5, 10, 20, 40, 80, 160)
+MORE_TIME, HASTE, ON_SELF, AURA = "skill_effect_duration_+%", "base_cooldown_speed_+%", "buff_effect_on_self_+%", "aura_effect_+%"
+CAST, REGEN = "base_cast_speed_+%", "base_life_regeneration_rate_per_minute"
+# {skill: stats that help it}: each is raised in steps, times the number behind it
+HELPS = {
+    "WarmthPlayer": {AURA: 1, ON_SELF: 1}, "TransiencePlayer": {AURA: 1, HASTE: 1}, "EternalRagePlayer": {ON_SELF: 1}, "BerserkPlayer": {ON_SELF: 1},
+    "AlchemistsBoonPlayer": {ON_SELF: 1}, "MagmaBarrierPlayer": {ON_SELF: 1, "additional_block_%": 0.1}, "HeartOfIcePlayer": {AURA: 1},
+    "OverwhelmingPresencePlayer": {AURA: 1}, "SorceryWardPlayer": {guard.AEGIS_STRENGTH: 1, REGEN: 100},
+    "EncaseInJadePlayer": {MORE_TIME: 1, guard.JADE_MAX: 0.1, CAST: 1, REGEN: 100}, "StoneWardPlayer": {MORE_TIME: 1, CAST: 1, REGEN: 100},
+    "CloakOfDarknessPlayer": {MORE_TIME: 1}, "SelfSacrificePlayer": {CAST: 1, REGEN: 100}, "BarkskinPlayer": {MORE_TIME: 1},
+    "DemonFormPlayer": {HASTE: 1, CAST: 1, REGEN: 200, ON_SELF: 1}, "LeylinesPlayer": {"base_ward_regeneration_per_minute": 300, "base_maximum_ward": 10},
+    "JaggedEdgePlayer": {MORE_TIME: 1, ON_SELF: 1}, "BastionOfLightPlayer": {MORE_TIME: 1, ON_SELF: 1},
+    "FeastOfFleshPlayer": {CAST: 1, REGEN: 100}}
+
+
+def rank(effect, line):
+    """How good a told score is: the damage dealt up to the death or the end of the fight, then the time of death. The Demon Form is held for the
+    damage per second alone, which its Life pays. A plain list of numbers ranks as it is."""
+    if not isinstance(line, list):
+        return (line,)
+    if effect == "DemonFormPlayer":
+        return (line[0],)
+    end = 99 if line[3] is None else line[3]
+    return (round(line[0] * min(end, 20 if effect in hb.SKILL_READ else 99), 6), end, line[4] + (line[5] or 0))
+
+
+def swept(proof):
+    """({skill: {stat: (ranks without, ranks with the most of it)}}, what fell when a helpful stat rose)."""
+    out, fell = {}, []
+    cases = proof.cases()
+    for effect, stats in HELPS.items():
+        make, score = cases[effect][0]
+        for stat, unit in stats.items():
+            first = last = None
+            for step in PLUS:
+                b = make((effect,))
+                got = [rank(effect, x) for x in score(replace(b, extra_stats=(*b.extra_stats, ("check", stat, int(step * unit)))))]
+                if last is not None:
+                    fell += [f"{effect}: {stat} +{step * unit:g}: {a} to {b_}" for a, b_ in zip(last, got) if b_[:2] < a[:2]]
+                first, last = first or got, got
+            out.setdefault(effect, {})[stat] = [first, last]
+    return out, fell
+
+
+def half(value):
+    """Half of a stat, towards 0; a flag is taken away."""
+    return math.trunc(value / 2) if abs(value) >= 2 else 0
+
+
+def run(proof):
+    out, wrong, cases = {}, [], {}
+    for effect, pairs in proof.cases().items():
+        try:
+            for make, score in pairs:
+                score(make((effect,)))
+            cases[effect] = pairs
+        except ValueError as exc:
+            wrong.append(f"{effect}: {exc}")
+    for effect, stat in claimed():
+        name, moved = f"{effect} {stat}", None
+        if effect not in cases:
+            wrong.append(f"{name}: no case")
+            continue
+        for make, score in cases[effect]:
+            build = make((effect,))
+            before = score(build)
+            after = proof.with_stat(effect, stat, half, lambda: score(build))
+            if before != after:
+                k = next(i for i, (a, b) in enumerate(zip(before, after)) if a != b)
+                moved = {"score": score.__name__ if score.__name__ != "<lambda>" else "held", "before": before[k], "halved": after[k]}
+                break
+        out[name] = moved
+        wrong += [] if moved else [name]
+    return out, wrong
+
+
+def compared(proof):
+    """{skill: {score: [without, with]}} of each skill beside the same build without it."""
+    out, wrong = {}, []
+    for effect, pairs in proof.cases().items():
+        try:
+            out[effect] = [[score(make(())), score(make((effect,)))] for make, score in pairs]
+        except ValueError as exc:
+            wrong.append(f"{effect}: {exc}")
+    return out, wrong
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--install", type=Path, required=True)
+    ap.add_argument("--tools", type=Path, required=True)
+    ap.add_argument("--json", type=Path)
+    args = ap.parse_args(argv)
+    scorer = modes.standard(args.install.resolve(), args.tools.resolve())
+    proof = Proof(scorer)
+    claims, wrong = run(proof)
+    for name, got in claims.items():
+        print(name, got)
+    beside, refused = compared(proof)
+    wrong += refused
+    for name, got in beside.items():
+        print(name, "changes nothing" if all(a == b for a, b in got) else "")
+        wrong += [name] if all(a == b for a, b in got) else []
+    steps, fell = swept(proof)
+    for name, got in steps.items():
+        print(name, "no step changed a score:", [stat for stat, (a, b) in got.items() if a == b])
+    wrong += fell
+    print("wrong:", *wrong, sep="\n")
+    if args.json:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(json.dumps({"rule": scorer.rule, "held_buffs": modes.HASHES["held_buffs"], "claims": claims, "beside": beside, "raised": steps}, indent=1,
+                                        sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    return 1 if wrong else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

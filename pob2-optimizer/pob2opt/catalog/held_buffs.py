@@ -32,11 +32,16 @@ KINDS = {"flame": "FlameArchon", "ice": "IceArchon", "lightning": "LightningArch
          "undeath": "UndeadArchon"}
 TYPE_OF = {"flame": "fire", "ice": "cold", "lightning": "lightning"}
 POPUPS = ("Archon", *KINDS.values(), "Power", "Glory", "UnboundFury", "Affinity", "ArcaneSurge", "HighMana", "CriticalWeakness",
-          "CorruptedBlood", "Recently")
+          "CorruptedBlood", "Recently", "Jade")
 SKILLS = ("ArchmagePlayer", "ArchonOfChayulaPlayer", "ArcticTombPlayer", "AttritionPlayer", "BlessingOfLunarisPlayer", "BloodSacrificePlayer", "ChargeRegulationPlayer",
           "ChargedStaffPlayer", "ElementalConfluxPlayer", "GhostDancePlayer", "LifeRemnantsPlayer", "MalicePlayer", "PinnacleOfPowerPlayer",
           "PyromanticPactPlayer", "SacredGroundPlayer", "ScavengedPlatingPlayer", "ShockAndAwePlayer", "SigilOfPowerPlayer", "TimeOfNeedPlayer",
           "TrinityPlayer", "UnboundAvatarPlayer", "VirtuousBarrierPlayer", "WindDancerPlayer")
+# What hands stats to other models, gives a buffer against hits, or grows while it is held (`combat.granted_buffs`, `guard_buffs`, `ramped_buffs`).
+SKILLS += ("AlchemistsBoonPlayer", "BarkskinPlayer", "BastionOfLightPlayer", "BerserkPlayer", "CloakOfDarknessPlayer", "DemonFormPlayer", "EncaseInJadePlayer",
+           "EternalRagePlayer", "FeastOfFleshPlayer", "HeartOfIcePlayer", "JaggedEdgePlayer", "LeylinesPlayer", "MagmaBarrierPlayer",
+           "OakswornFlamePlayer", "OverwhelmingPresencePlayer", "SelfSacrificePlayer", "SirensScalesPlayer", "SorceryWardPlayer",
+           "StoneWardActivePlayer", "StoneWardPlayer", "TransiencePlayer", "WarmthPlayer")
 PLACED = ("SigilOfPowerPlayer", "SacredGroundPlayer")
 ATTRIBUTES = ("StrengthRequirementPercent", "DexterityRequirementPercent", "IntelligenceRequirementPercent")
 SUPPORTS = ("SupportArcaneSurgePlayer", "SupportCombustionPlayer", "SupportIceBitePlayer", "SupportIceBitePlayerTwo", "SupportInnervatePlayer",
@@ -47,7 +52,8 @@ GAIN = re.compile(r"^gain_archon_elemental_when_you_ignite_enemy_chance_%$")
 BUFFS = ("archon_fire", "archon_cold", "archon_lightning", "archon_elemental", "archon_undeath", "archon_nature", "archon_delay",
          "archon_of_chayula", "ice_bite", "innervate_support", "fury", "stunning_magic_buff", "support_thrill_of_the_kill_buff", "fiery_demise",
          "elemental_power", "charged_staff_stack", "fulgurating_strikes", "blessing_of_lunaris", "ailment_bearer_buff",
-         "scavenged_plating_stack", "blood_sacrament")
+         "scavenged_plating_stack", "blood_sacrament", "barkskin_buildup", "bastion_of_light_buff", "feast_of_flesh_regeneration",
+         "guard_flask_damage_absorption", "jagged_edge")
 TABLES = (("Stats", ("Id",)),
           ("GrantedEffects", ("Id", "IsSupport", "StatSet", "AdditionalStatSets", "ActiveSkill", "CastTime",
                               "AllowedActiveSkillTypes", "ExcludedActiveSkillTypes")),
@@ -106,6 +112,14 @@ def plating_stacks(text):
     return {r: int(m[1]) for r, m in out.items()}
 
 
+def demonflame(text):
+    """(seconds between two Demonflames, the most of them) from the description of Demon Form."""
+    m = re.search(r"Demonflame every second .*Maximum (\d+) Demonflame", text)
+    if not m:
+        raise ValueError("the Demon Form description is not the recorded wording")
+    return {"every_s": 1, "maximum": int(m[1])}
+
+
 def rules(popups):
     """The other numbers of the keyword texts."""
     fury = _find(popups, "UnboundFury", r"Igniting .*?(\d+) Unbound Fury.*Electrocuting .*?(\d+) Unbound Fury")
@@ -120,6 +134,7 @@ def rules(popups):
             "recently_s": int(_find(popups, "Recently", r"past (\d+) seconds")[1]),
             "affinity_maximum": int(_find(popups, "Affinity", r"maximum of (\d+)")[1]),
             "arcane_surge": {"cast_speed": int(surge[1]), "duration_ms": 1000 * int(surge[2])},
+            "jade_maximum": int(_find(popups, "Jade", r"Maximum of (\d+) Jade")[1]),
             "high_mana_percent": int(_find(popups, "HighMana", r"(\d+)% of your Maximum Mana")[1])}
 
 
@@ -182,6 +197,8 @@ def build(t, popups, charges):
             active = t["ActiveSkills"][effect["ActiveSkill"]]
             if effect["Id"] == "ScavengedPlatingPlayer":
                 more["plating_stacks"] = plating_stacks(_plain(active["Description"]))
+            if effect["Id"] == "DemonFormPlayer":
+                more["demonflame"] = demonflame(_plain(active["Description"]))
             skills[effect["Id"]] = {"name": active["DisplayedName"] or effect["Id"], "cast_ms": effect["CastTime"],
                                     "types": [types[k] for k in active["ActiveSkillTypes"] or ()], "levels": levels(i, effect)}
     missing = sorted((set(SKILLS) - set(skills)) | (set(SUPPORTS) - set(supports)))

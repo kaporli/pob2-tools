@@ -23,7 +23,7 @@ from ..combat import spirit as spirit_module, ailments as ailments_module, charg
 from . import blast_score, combo_score, refusals as refusals_module, repeat_score, sustain_score, weapon_score
 from ..combat import sustain as sustain_module
 from ..combat import ascendancy as ascendancy_module, client_hits, client_rules, dot_damage
-from ..combat import coins, damage_matrix, equipment_counts, flasks as flask_module, item_requirements
+from ..combat import coins, damage_matrix, equipment_counts, flasks as flask_module, granted_buffs, item_requirements
 from ..combat import stun as stun_module, unique_jewels as unique_jewels_module
 from ..combat.damage_replay import DamageReplay, HitRequest
 from ..combat.defences import defences
@@ -106,6 +106,8 @@ class Build:
     extra_defence_rows: tuple = ()  # #351 (`score_held_buffs`): extra modifier rows for the defences (`defences(extra_rows=)`)
     extra_life_per_s: float = 0.0  # #351 (`score_held_buffs`): Life a held buff recovers per second, added to the survival timeline. Below 0: Life spent (#316)
     extra_energy_shield_per_s: float = 0.0  # #351 (`score_held_buffs`): Energy Shield a held buff regenerates per second, in the same timeline
+    extra_guard: tuple = ()  # #351 (`score_held_buffs`): ((kind, seconds, Guard, seconds it lasts), ...) in the same timeline. "every": given each time
+    # the seconds have passed; "after": once they have passed since the last Guard was gone (`sustain.Plan.guard_after`)
     only_types: tuple = ()  # #351 (`score_held_buffs`): `HitRequest.only_types`, the only damage types the hit deals
     sustain: object = None  # #354: the `combat.sustain.Context` `score_uptime` sets for its averaged survival; None reads `conditions`
     cost_pct: object = 100  # #378 (`score_debuffs`): cost multiplier (percent) of supports another model reads; 100 changes nothing
@@ -771,7 +773,7 @@ class ClientScorer:
         lands = Fraction(bound.strikes) * self._hits(build)  # hits of one use, which pays its cost once
         _, _, paid = skill_cost(self, build, bound, flags, declared)
         out = mana_model.report(self.rules, d["Mana"], got.rows, raw, flags, paid=bound.amount, cost=paid,
-                                drain_per_minute=bound.rate_per_minute or 0, rate=rate, attack=attack,
+                                drain_per_minute=(bound.rate_per_minute or 0) + granted_buffs.mana_drain(self.raw_stats(build)), rate=rate, attack=attack,
                                 physical_per_use=lands * sum(dict(b.after).get("physical", Fraction(0)) for _, b, _ in strikes) / n, hits=lands,
                                 hit_pct=sum(Fraction(b.hit_pct or 0) for _, b, _ in strikes) / n,
                                 conditions=build.conditions, counts=dict(build.counts))
@@ -988,6 +990,7 @@ class ClientScorer:
                 stats += [(f"soul_core:{core}", st, v) for st, v in snap["soul_cores"].get(core, ())]
         for effect in [e for e, _ in build.supports] + list(scenario.supports):
             stats += [(f"support:{effect}", st, v) for st, v in snap["supports"].get(effect, ())]
+        stats += granted_buffs.of(self, build)
         return stats + [(f"declared:{label}", st, v) for st, v, label in scenario.stats], missing
 
     def _declared_supports(self, build, scenario, snap):
@@ -1989,7 +1992,8 @@ class ClientScorer:
                 rows += [(f"jewel:{jewel['node']}:{mod['mod_id']}", stat, value)
                          for (stat, _), value in zip(index[mod["mod_id"]]["stats"], mod["values"])]
         scaled = [] if self.ascendancy is None else ascendancy_module.scaled_raw(self.ascendancy, rows, build.items, self.armour)
-        return rows + scaled + [tuple(r) for r in build.extra_stats]
+        rows += scaled + [tuple(r) for r in build.extra_stats]
+        return rows + granted_buffs.rows(self, build, rows)
 
     def _score_hands(self, build: Build, enemy: EnemyProfile, probe=None, step=False, uses=None) -> Score:
         """Dual wield (opt-in, `Build.hands`): the skill's strikes alternate between the hands, so the build is scored once per hand

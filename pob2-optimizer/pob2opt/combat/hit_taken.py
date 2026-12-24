@@ -59,7 +59,7 @@ MORE = {"damage_taken_+%_if_not_hit_recently_final": (TYPES, "fresh"), "hand_wra
 INFLUX = "has_alternating_damage_taken_+%_final"
 FLAT = {"physical_damage_taken_+": ("physical", None), "physical_attack_damage_taken_+": ("physical", ATTACK),
         "physical_ranged_attack_damage_taken_+": ("physical", ("projectile",)),
-        "fire_damage_taken_+": ("fire", None), "chaos_damage_taken_+": ("chaos", None)}
+        "fire_damage_taken_+": ("fire", None), "cold_damage_taken_+": ("cold", None), "chaos_damage_taken_+": ("chaos", None)}
 ARMOUR = {"armour_%_applies_to_fire_cold_lightning_damage": (ELEMENTS, None),
           "x%_of_armour_applies_to_elemental_damage_while_shapeshifted": (ELEMENTS, "while Shapeshifted"),
           "x%_of_armour_applies_to_elemental_damage_while_totem_active": (ELEMENTS, "while you have a Totem"),

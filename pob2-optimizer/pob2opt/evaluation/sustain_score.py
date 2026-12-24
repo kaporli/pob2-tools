@@ -7,6 +7,7 @@ from ..catalog.sustain import ALL_CORRUPTED, CHANNELLING, COMPLEMENT, FLASK_GLOB
 from ..catalog.leech import VAMPIRIC
 from ..combat import flasks as flask_module
 from ..combat import incoming, sustain
+from . import guard_buffs_score
 
 COST_EVENT_MANA, COST_EVENT_S = 2000, 2  # the recharge start by Mana spent: Mana per event, least seconds between events
 CORPSE_EVENT_S = 3  # seconds between the corpses consumed
@@ -102,12 +103,18 @@ class Run:
         events = self.event_rates(rate, bound, crit_pct, skill_tags)
         events["block"] = hit.hit_rate * (1 - met.evade_chance / 100) * met.block_chance / 100 if met else 0.0
         given = dict(rates)
+        barrier = guard_buffs_score.aegis(self.scorer, self.build, d, self.raw)
 
         def run(pools, hit, rules, window_s, met=None):
             """(plan, timeline or None, report). met: the `sustain.Met` of `score_block`, whose blocks replace those of the pools."""
             plan, report = sustain.plan(self.terms, rep, given, maxima, pools.armour, self.scorer.sustain.rules, self.scorer.leech["regen"],
                                         events if met is None else {**events, "block": met.blocks_per_s}, flask, active, flags,
                                         getattr(scenario, "monster_power", 1.0))
+            if barrier is not None or self.build.extra_guard:
+                every, after = (tuple(x[1:] for x in self.build.extra_guard if x[0] == kind) for kind in ("every", "after"))
+                plan = replace(plan, guard=plan.guard + tuple((1 / s, *x) for s, *x in every), guard_after=after, aegis=barrier or plan.aegis)
+                report.update(guard=[list(x) for x in plan.guard], **({"guard_after": [list(x) for x in after]} if after else {}),
+                              **({"aegis": list(barrier), "aegis_assumes": guard_buffs_score.ORDER} if barrier is not None else {}))
             tl = sustain.survives(pools, hit, rules, window_s, plan if paid is None else paid.plan(plan), met) if hit.hit_rate else None
             if tl is not None:
                 report["recouped"] = tl["recouped"]

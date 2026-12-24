@@ -16,7 +16,8 @@ from ..catalog.held_buffs import TYPE_OF
 from ..catalog.hit_supports import _matches
 from ..combat import ailments, aura_effects, curses, elemental, held_buffs as hb, incoming, skill_timing_mods as tm, stun
 from ..domain.identity import content_hash
-from . import gathered_buffs_score as gathered, standing_buffs_score as standing
+from ..combat import granted_buffs, guard_buffs, ramped_buffs
+from . import gathered_buffs_score as gathered, guard_buffs_score, ramped_buffs_score, standing_buffs_score as standing
 from .curse_warcry_score import _plain
 from .mark_score import _more_crit
 
@@ -28,6 +29,10 @@ NOT_MODELLED = (
     "Archon of Chayula: the tornado and Withered on hit; movement speed and ailment immunity while affected by an Archon",
     "Attrition: Culling Strike; Time of Need: removal of curses and ailments; the skills Wind Dancer and Arctic Tomb trigger",
     "Charge Regulation: the charges it consumes (they are held as declared)",
+    "Guard skills: what a use of Self Sacrifice takes and gives is spread over the time between two; Jade is gained and Stone Ward stores again once no "
+    "Guard is left",
+    "Demon Form: the Life it takes is weighed against the recovery alone, not against the enemy's hits; Bastion of Light: its Consecrated Ground",
+    "Leylines, Oaksworn Flame: where the ground is, beyond the declared share of time on it",
 )
 SPELL_KINDS = ("flame", "ice", "lightning", "elemental")
 ELEMENT_ROW = {t: f"{t.capitalize()}Damage" for t in curses.ELEMENTS}
@@ -250,6 +255,10 @@ def _skill_axis(m, effect, level, defence=(), supports=()):
         raise ValueError(f"{effect} level {level}: the client states no {lacking}")
     m.skill_stats += [(effect, n) for n in names]
     v = [s[n] for n in names]
+    if effect in guard_buffs.SKILL_READ:
+        return guard_buffs_score.axis(m, effect, skill, v)
+    if effect in ramped_buffs.SKILL_READ:
+        return ramped_buffs_score.axis(m, effect, skill, lv, v)
     if effect in standing.sb.SKILL_READ:
         return standing.axis(m, effect, skill, lv, v, defence)
     if effect in gathered.gb.SKILL_READ:
@@ -491,6 +500,15 @@ def _joint(axes):
     return states
 
 
+def _lives(score):
+    """Seconds until the build dies in the survival timeline; endless when it does not."""
+    s = score.survival
+    if s["survives"]:
+        return float("inf")
+    line = (s.get("recovery") or {}).get("timeline") or {}
+    return float(line.get("died_at_s") or s["time_to_death"])
+
+
 def score_held_buffs(scorer, build, enemy, scenario=None):
     rule = scorer.rule + hb.SUFFIX
     if scorer.held_buffs is None:
@@ -514,7 +532,7 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
         return refuse("held buffs: a build with several hands is not modelled")
     if hb.ARCHON_CONDITION in {" ".join(str(c).lower().split()) for c in build.conditions}:
         return refuse("held buffs: the build declares the Archon condition, and this model derives how long an Archon is held")
-    built = [b for b in (*build.buffs, *placed) if b.effect in scorer.held_buffs["skills"]]
+    built = [b for b in (*build.buffs, *placed) if b.effect in hb.SKILL_READ]  # the others hand their stats over in `granted_buffs`
     if len({b.effect for b in placed}) < len(placed):
         return refuse("held buffs: a Sigil is in Build.buffs twice")
     supports = [k for k in dict.fromkeys((*map(tuple, build.supports), *map(tuple, scenario.supports))) if k[0] in scorer.held_buffs["supports"]]
@@ -591,15 +609,42 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
             model is loaded."""
             rows = tuple(r for a in some for r in a.defence)
             life, shield = (sum((getattr(a, n) for a in some), Fraction(0)) for n in ("life_per_s", "energy_shield_per_s"))
-            if not (rows or life or shield):
+            guard, stats, counts = (tuple(x for a in some for x in getattr(a, n)) for n in ("guard", "stats", "counts"))
+            if not (rows or life or shield or guard or stats or counts):
                 return community
             got = scorer._score(replace(build, extra_defence_rows=tuple(build.extra_defence_rows) + rows,
+                                        extra_guard=tuple(build.extra_guard) + guard, extra_stats=tuple(build.extra_stats) + stats,
+                                        counts={**dict(build.counts), **{k: min(n, dict(build.counts).get(k, n)) for k, n in counts}},
                                         extra_life_per_s=build.extra_life_per_s + float(life),
                                         extra_energy_shield_per_s=build.extra_energy_shield_per_s + float(shield)), enemy)
             if got.status != "scored":
                 raise ValueError("the defences were not scored: " + "; ".join(got.reasons))
             return got
 
+        def worth(some):
+            """(the damage dealt in the fight, up to the death, the seconds lived)."""
+            lives = _lives(survival_of(some))
+            return dps_of(some)[0] * hb.exact(min(lives, float(enemy.window_s))), lives
+
+        changed = True
+        while changed:  # a buff that only guards is used when it serves best, and not when the build deals less damage in the fight with it
+            changed = False
+            for a in [x for x in axes if x.defensive]:
+                others = [x for x in axes if x is not a]
+                top, use = worth(axes), a
+                for other in (*a.choices, None):
+                    got = worth([*others, *([other] if other else [])])
+                    if got > top:
+                        top, use = got, other
+                if use is not a:
+                    changed = True
+                    if use is None:
+                        left.append({"buff": a.name, **a.report, "left_out": "the build deals no more damage in the fight with it: its use costs more than the longer life gives"})
+                        axes = others
+                    else:
+                        use.choices = (a, *(x for x in a.choices if x is not use))
+                        axes = [use if x is a else x for x in axes]
+                    dps, share, states = dps_of(axes)
         for b in rites:
             axes, added, out_of_use = gathered.rite(b, axes, lambda b: _skill_axis(m, b.effect, b.level, supports=b.supports))
             left += [out_of_use] if out_of_use else []
