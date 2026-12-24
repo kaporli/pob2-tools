@@ -44,6 +44,8 @@ the score is refused. The other 38 rows of the check do not move.
   doubles once (read at 0x1d89c10). Only a skill that is both could have tripled. The merging chance sits on crossbows, so no skill can. The engine reads neither chance in a score.
 * **Traps set off by a totem pulse** have a queue of their own, each still 0.2 s after the last (0x1ee1d10). The pulse score has only such traps, so it stays.
 * The repeat chances of the two hands are gone, as is one aftershock rule of Molten Fissures. No reader used them.
+* **Cyclone's half end.** The new client has an animation `CycloneEndHalf` and two timeline entries for it. No function that starts a phase and none of Cyclone's own names it, and no table does. Cyclone's
+  release goes to the function every channel uses (0x1d36e50, 0x1d8a9f0), which finds no end. The loop still has one contact and no start; Arctic Cyclone's timeline is the same file.
 
 ## New content
 
@@ -127,5 +129,9 @@ python scripts/stat_status_build.py --list > ids.txt
 python scripts/stat_status_build.py --scan scan.json --dump <dump of the new build>
 python scripts/coverage_map.py --install "$NEW" --tools "$TOOLS" --cache <dir> --json docs/evidence/COVERAGE-MAP/coverage-map.json --md docs/evidence/COVERAGE-MAP/coverage-map.md
 ```
+
+By hand, where the scripts stop: `stat_status_walk.py` fails on a derived stat or a reader without a verdict (this time the electrocute art variation, two entries), and its `LINK` is the calculation that returns 0.
+For `open.json`, scan the stats of the four families too and give `stat_status_build.py` the collection of the coverage map (`--collection <dir>/collection.json`).
+A renewed pin says nothing about a rule: compare the rows of a snapshot that changed. Cyclone's missing end was found that way.
 
 What stays on the old build: every other record under docs/evidence, with its build number; the P09 workloads, a frozen benchmark whose suite holds their hashes; `client_executable.BUILD`, which names the build of the addresses beside it.

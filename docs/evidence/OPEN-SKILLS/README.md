@@ -305,6 +305,8 @@ reasons there. Standard scorer, Steam build 27491293, level 90 without other ite
 | Stormhunt | Talisman | 0.119 | 38.3 | 4.55 | low |
 | Worldcutter | two-handed sword | 0.608 | 35.2 | 21.38 | low |
 
+Measured on client build 27491293. On 27615557 Cyclone and Arctic Cyclone have no end animation, so their uses per second are no longer lowered for it.
+
 Orb of Storms had a bound of three hits in 12 seconds before. Cyclone with a single one-handed sword is refused.
 
 **Sweeps.** 20% increased speed, 20% increased damage, 50% more critical hit chance and each gem level from 1 to 20 never lower a score. Speed changes
