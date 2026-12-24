@@ -373,6 +373,8 @@ def test_a_keystone_that_lets_the_hand_use_the_skill_is_not_called_impossible(mo
     older(s, "Bow", "Warstaff")
     assert "not modelled" in run(s, wear("Ring 1", "bow1")).reasons[0]
     assert "not modelled" not in " ".join(run(s, wear("Weapon 2", "bow1")).reasons) and "not modelled" not in " ".join(run(s, BOW).reasons)
+    fits = scorer("Unarmed", "Warstaff", tags=(wn.OFF_NOT_WEAPON,))  # the empty main hand is listed; the weapon in the off hand is what forbids it
+    assert "not modelled" not in run(fits, wear("Weapon 2", "bow1")).reasons[0] and "incompatible" in run(fits, wear("Weapon 2", "bow1")).reasons[0]
     stats[:] = [("passive:1", feral, "no rule")]
     held = scorer("Talisman", weapon="Talisman")  # it holds what the row lists: the keystone is not what refuses it
     for name in ("Any", "Any Martial Weapon"):

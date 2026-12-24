@@ -43,6 +43,10 @@ The 966 skills of the census, each stat set, with no weapon, each weapon class, 
   requirement row: it was refused for its weapon and is now refused for how it is activated.
 
 What still has a number with a Talisman: 15 stat sets of skills with a form, two of the type `UsableWhileShapeshifted`, and the projectiles of the Dark Effigy and the Flame Effigy, which a totem fires.
+On main 63 stat sets of 62 skills without a form had one: these 61 and the two Effigies.
+
+A skill that is triggered by a formless skill with a Talisman falls with its source. On two sources with a form (Lunar Assault, Wing Blast) and a Talisman no triggered skill loses or changes its number;
+29 and 21 more have one, all attacks the engine refused with a Talisman.
 
 The 169 triggered skills on eleven sources, 92 of which score on some source before and after. On the six sources with a weapon every result is equal. The other five have
 an empty hand (four spells and the unarmed attack), and there more skills score:
@@ -66,7 +70,7 @@ Caltrops needs a projectile attack of a spear as its source, which none of the e
 | Golden Targe | 145 Armour, 132 Evasion | 291.375 to 292.425 | 189.525, equal |
 | Blacksteel Crest Shield | 145 Armour | 153.3, equal | 189.525, equal |
 
-`docs/evidence/BLOCK-372/on-block-score.json` is written again: dps with a Buckler 20.81 to 21.01, a Targe 30.87 to 31.09, a Tower Shield 44.91 to 45.82, nothing else.
+`docs/evidence/BLOCK-372/on-block-score.json` is written again: on build 27491293, dps with a Buckler 20.81 to 21.01, a Targe 30.87 to 31.09, a Tower Shield 44.91 to 45.82, nothing else.
 No scenario of the two digests holds such a hit: both are unchanged.
 
 ## PoB 0.26.0, a check only

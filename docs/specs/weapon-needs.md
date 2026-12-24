@@ -15,7 +15,9 @@ The client judges each hand on its own (0x229cab0, joined in 0x229c250).
 2. Without a row the hand must hold an attack weapon (byte table 0x342f038) or the main hand must be empty. Wands, Staves, Sceptres and a shield alone do not allow the attack.
 3. A skill of the type `UseGlobalStats` without a row asks for nothing. So does one with `any_weapon_type_allowed` or `ignore_skill_weapon_restrictions`.
 4. `RequiresOffHandNotWeapon`: not with an attack weapon in the off hand.
-5. A Talisman in the main hand takes no skill without a form, an attack or a spell, whichever rule reads its row (0x229c250: the client marks it unusable in the current form). Exempt:
+5. A Talisman in the main hand takes no skill without a form, an attack or a spell, whichever rule reads its row (0x229c250). The check reads the class of the
+   worn main-hand item (`main_hand_weapon_type`), not whether the character is in a form: a weapon set with a Talisman has a form of its own. A spell cast from the other weapon set is scored with
+   that set's weapons. Exempt:
    `usable_with_talisman`, what 0x27c4930 lets through (`usable_while_shapeshifted`, always instant, a number of triggers, persistent) and the types `UsableWhileShapeshifted`,
    `Persistent` and `Instant`. It is the last reason: a skill refused for another one keeps that. Not for a trigger, nor for a spell a meta gem sets off. A totem, trap or
    mine is not judged: whether the check holds for the skill that places it is not read.
