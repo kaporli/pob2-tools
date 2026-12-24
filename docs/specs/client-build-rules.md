@@ -21,6 +21,7 @@ One engine scores both. A rule either hangs on a stat that only the new client h
 | Multi Trap: its new damage factor, and one stored use less | | stat | `deployables` |
 | The skill stolen from a Kalguuran reserves only the additional reservation. The old client reserved nothing for it | 0x27e5a20, 0x277e120 | build | `spirit.reserve` |
 | Companion limit: 100 with unlimited companions or, new, the Packleader Buff; else 2 with the keystone or the stat for two; else 1. Packs of wolves, hyenas and werewolves no longer add to it | 0x27c7300 | build | `minions.companion_limit` |
+| Cyclone and Arctic Cyclone have no end animation: the action finishes when the channel stops. Not a new rule, both clients play an end only if the animation names one, but these two no longer do | 0x1d8ac90, 0x1d8a9f0 | data (`Animation.AnimationEnd`) | `repeats.end_us` |
 
 Traps in numbers: on the new data Multi Trap scores 0.8 times what the old rules gave there. Cluster Trap and Null Trap hold one use, so Multi Trap leaves them none and
 the score is refused. The other 38 rows of the check do not move.

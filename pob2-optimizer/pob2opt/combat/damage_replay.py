@@ -15,7 +15,7 @@ from .mitigation import Enemy
 from .typed_hit import Breakdown, CritInput, FollowUp, resolve_hit
 from ..catalog import item_quality as item_quality_catalog
 from ..catalog import damage_conversion as conversion_vocab
-from . import ascendancy as ascendancy_module, buffs as buffs_module, client_build, client_hits, client_rules, conversion, damage_matrix, modifiers, open_skills as open_module
+from . import ascendancy as ascendancy_module, buffs as buffs_module, client_build, client_hits, client_rules, conversion, damage_matrix, modifiers, open_skills as open_module, repeats as repeats_module
 from . import round3 as round3_module
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TRIGGERS, TimedReplay, TimedRequest, TimedReport
@@ -865,6 +865,8 @@ class DamageReplay:
             if not (triggered and name is None) and not any((_number(choice["class_row"]), choice["class_id"]) ==
                        (_number(weapon["class_row"]), weapon["class_id"]) for choice in restriction["allowed"]):
                 raise ValueError("incompatible weapon class")
+            if opened is not None:
+                opened.check_pair(name, any(c["two_slots"] for c in restriction["allowed"] if c["class_id"] == weapon["class_id"]), req.hand)
         multiplier = _number(multiplier)
         if req.base_damage:
             lo, hi, weapon_us = 0, 0, 0
@@ -1067,16 +1069,17 @@ class DamageReplay:
             speed = Fraction(speed * factor, 100)  # a support's multiplier may leave a part of a percent (#379)
             speed = speed.numerator if speed.denominator == 1 else speed
         shortest = extra = 0
+        drain = speed if attack and opened is not None and repeats_module.cost_scales(opened.repeat(req.skill, req.part)) else 100
         if opened is not None and not triggered:
             shortest = opened.min_time_us(req.skill, req.level)
             if attack and not req.base_damage:
-                if opened.own_speed_pct(req.skill, req.part, req.level) != 100:
-                    speed = Fraction(speed * opened.own_speed_pct(req.skill, req.part, req.level), 100)
+                if (own := opened.own_speed_pct(req.skill, req.part, req.level, req.hand)) != 100:
+                    speed = Fraction(speed * own, 100)
                 extra = opened.reload_us(req.skill, req.level, weapon_id, Fraction(speed, 100), opened.base_bolts([weapon], self._mods))
         timed = TimedRequest(action, req.level, "attack" if attack else "cast", weapon_us,
                              speed, req.recovery_pct, req.drain_during_action, cost_mult, req.charges, cost_pct, req.stored_add,
                              req.triggered_us, req.action_timing, effects.cooldown if effects is not None else (), shortest, extra,
-                             req.lasts_ms)
+                             req.lasts_ms, drain, req.part)
         return timed, hit
 
     @property
@@ -1093,7 +1096,7 @@ class DamageReplay:
         A triggered use is judged only when the default refuses the skill: its trigger has the rules for when it happens."""
         new = self._opened_now(opened, req)
         if new or req.triggered_us is None:
-            opened.settled(req.skill, req.level, req.part, self._tags[req.skill], req.charges, req.hand, new)
+            opened.settled(req.skill, req.level, req.part, self._tags[req.skill], req.charges, req.hand, new, req.triggered_us is not None)
 
     def unsettled(self, req):
         """What the open skills rules miss of a skill the default takes too (`Open.keep_default`), () for any other and without them. req: skill,
@@ -1228,6 +1231,10 @@ class DamageReplay:
     def takes_supports(self, skill, level):
         """False for a skill no support can support (the client's CannotBeSupported)."""
         return not (self._typed and self._meta[skill, level]["prohibited"])
+
+    def base_us(self, skill, level, kind, weapon_us=0):
+        """See `TimedReplay.base_us`."""
+        return self._timed.base_us(skill, level, kind, weapon_us)
 
     def use_time_us(self, skill, level, kind, weapon_us=0, speed_pct=100, recovery_pct=100):
         """(duration_us, cooldown_us, stored uses) of a use from the client timing row (`TimedReplay.use_time_us`)."""

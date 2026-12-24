@@ -1,7 +1,7 @@
 {
  "schema": "evidence.second_options/2",
  "mode": "standard/1",
- "pins": "e5d55e8ba0bffb7c5b262afb5904b2edfa38ccc62659ae3659a1f1b0a042cbed",
+ "pins": "91bc64601f2fe34a5806f546e8f87b427ffc4148e41047204b2ed031c077813f",
  "options": "db09010b8dddad44f1cb090a1cf91310413693331ef19805564ef1d85ec7b6e5",
  "stats": {
   "attack_damage_+%_while_not_on_low_mana": [
@@ -367,6 +367,9 @@
   "AbyssalPactPlayer": [
    "it needs a Minion"
   ],
+  "ArcticCyclonePlayer": [
+   "the sand disks or blood waves of a Ready Stance, which deal their own damage, and what an elemental ground surface adds"
+  ],
   "BallLightningPlayer": [
    "it hits again after an interval while it lasts"
   ],
@@ -381,6 +384,12 @@
   "CorpseCloudPlayer": [
    "it needs a corpse",
    "the client tables do not say when stat set 2 hits"
+  ],
+  "CrushingEarthPlayer": [
+   "what a longer channel, its stages or a perfectly timed release add (one kind then has no cooldown)"
+  ],
+  "CyclonePlayer": [
+   "the sand disks or blood waves of a Ready Stance, which deal their own damage, and what an elemental ground surface adds"
   ],
   "DetonateDeadPlayer": [
    "it needs a corpse"
@@ -407,6 +416,9 @@
   ],
   "GalvanicFieldBuffPlayer": [
    "the client tables do not say when stat set 2 hits"
+  ],
+  "GatheringStormPlayer": [
+   "what a longer channel, its stages or a perfectly timed release add (one kind then has no cooldown)"
   ],
   "HammerOfNgamahu": [
    "it can be used only in a state that is not declared (Glory, Combo or charges)",
@@ -435,8 +447,8 @@
    "it needs arrows or bolts of other skills",
    "the client tables do not say when stat set 2 hits"
   ],
-  "OrbOfStormsPlayer": [
-   "it hits again after an interval while it lasts"
+  "OilBarragePlayer": [
+   "whether every projectile hits the target and whether the next use cuts the end animation short, which the number takes as met; the projectiles the build adds, what holding the channel longer adds, and the empowered barrage of a Power Charge"
   ],
   "ParryDaggerPlayer": [
    "it hits only in answer to an enemy's hit"
@@ -449,6 +461,9 @@
   ],
   "ParrySwordTwoHandPlayer": [
    "it hits only in answer to an enemy's hit"
+  ],
+  "PerfectSquallPlayer": [
+   "what a longer channel, its stages or a perfectly timed release add (one kind then has no cooldown)"
   ],
   "PestilentVolleyPlayer": [
    "a hit of the projectile as it lands, none was found; the use counts its explosion alone",
@@ -469,6 +484,12 @@
    "it hits again after an interval while it lasts",
    "the client tables do not say when stat set 2 hits"
   ],
+  "SiegeOfSandsPlayer": [
+   "what a longer channel, its stages or a perfectly timed release add (one kind then has no cooldown)"
+  ],
+  "SiegeOfTimePlayer": [
+   "what a longer channel, its stages or a perfectly timed release add (one kind then has no cooldown)"
+  ],
   "SnapPlayer": [
    "it hits only an enemy with an Ailment it consumes"
   ],
@@ -484,6 +505,9 @@
   "SpinningThrowPlayer": [
    "it hits again after an interval while it lasts"
   ],
+  "StormhuntPlayer": [
+   "what a longer channel, its stages or a perfectly timed release add (one kind then has no cooldown)"
+  ],
   "TempestBellPlayer": [
    "it can be used only in a state that is not declared (Glory, Combo or charges)",
    "the client tables do not say when stat set 2 hits",
@@ -492,6 +516,9 @@
   "ThunderstormPlayer": [
    "it hits again after an interval while it lasts"
   ],
+  "TwisterPlayer": [
+   "the hits of one object after its interval, while it stays on the target"
+  ],
   "VileDisruptionPlayer": [
    "it hits only an enemy that can be culled"
   ],
@@ -499,6 +526,9 @@
    "it needs a corpse",
    "the client tables do not say when stat set 2 hits",
    "the client tables do not say when stat set 3 hits"
+  ],
+  "WorldcutterPlayer": [
+   "what a longer channel, its stages or a perfectly timed release add (one kind then has no cooldown)"
   ]
  },
  "refused": {
@@ -506,9 +536,7 @@
    "BonestormPlayer"
   ],
   "channel duration is unresolved": [
-   "CrushingEarthPlayer",
-   "SpinningFlailPlayer",
-   "WorldcutterPlayer"
+   "SpinningFlailPlayer"
   ],
   "channel duration is unresolved; stat set part: invalid damage stats": [
    "DeathBlastPlayer"
@@ -775,7 +803,6 @@
    "DoomBlastPlayer",
    "DoomBlastPlayerTwo",
    "EternalScreamsPlayer",
-   "HeartOfIcePlayer",
    "LivingLightningZapSpell",
    "LivingLightningZapSpellTwo",
    "ShadowAssaultShadeStabPlayer",
@@ -901,10 +928,7 @@
    "BearFuryOfTheMountainPlayer",
    "BearRampagePlayer",
    "DuplicityPlayer",
-   "PlasmaBlastAmmoPlayer",
-   "SiegeOfSandsPlayer",
-   "SiegeOfTimePlayer",
-   "StormhuntPlayer"
+   "PlasmaBlastAmmoPlayer"
   ],
   "skill is not settled: a channelled skill: the hits and the time of one use are not traced; it can be used only in a state that is not declared (Glory, Combo or charges); it needs Glory for each use; skill is not settled: a channelled skill: the hits and the time of one use are not traced; it can be used only in a state that is not declared (Glory, Combo or charges); it needs Glory for each use; the client tables do not say when stat set 2 hits; skill is not settled: a channelled skill: the hits and the time of one use are not traced; it can be used only in a state that is not declared (Glory, Combo or charges); it needs Glory for each use; the client tables do not say when stat set 3 hits": [
    "MountedChargePlayer"
@@ -912,22 +936,9 @@
   "skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits only in answer to an enemy's hit; it lasts as long as it travels, and how often it hits is not traced; skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits only in answer to an enemy's hit; it lasts as long as it travels, and how often it hits is not traced; the client tables do not say when stat set 2 hits": [
    "ShieldChargePlayer"
   ],
-  "skill is not settled: a channelled skill: the hits and the time of one use are not traced; skill damage conversion refused: skill_main_hand_total_attack_fire_damage_permyriad_to_add_as_unscalable_damage_to_oil_ground_ignite (no unconditional engine stat mapping); skill is not settled: a channelled skill: the hits and the time of one use are not traced; the client tables do not say when stat set 3 hits": [
-   "OilBarragePlayer"
-  ],
-  "skill is not settled: a channelled skill: the hits and the time of one use are not traced; skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits again after an interval while it lasts; the client tables do not say when stat set 2 hits; skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits again after an interval while it lasts; the client tables do not say when stat set 3 hits": [
-   "PerfectSquallPlayer"
-  ],
-  "skill is not settled: a channelled skill: the hits and the time of one use are not traced; skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits again after an interval while it lasts; the client tables do not say when stat set 2 hits; skill is not settled: a channelled skill: the hits and the time of one use are not traced; the client tables do not say when stat set 3 hits": [
-   "ArcticCyclonePlayer",
-   "CyclonePlayer"
-  ],
   "skill is not settled: a channelled skill: the hits and the time of one use are not traced; skill is not settled: a channelled skill: the hits and the time of one use are not traced; the client tables do not say when stat set 2 hits": [
    "MaligarosPerfectionPlayer",
    "PlasmaBlastPlayer"
-  ],
-  "skill is not settled: a channelled skill: the hits and the time of one use are not traced; skill is not settled: a channelled skill: the hits and the time of one use are not traced; the client tables do not say when stat set 2 hits; skill is not settled: a channelled skill: the hits and the time of one use are not traced; the client tables do not say when stat set 3 hits; skill is not settled: a channelled skill: the hits and the time of one use are not traced; the client tables do not say when stat set 4 hits": [
-   "GatheringStormPlayer"
   ],
   "skill is not settled: a channelled skill: the hits and the time of one use are not traced; stat set part: invalid damage stats": [
    "IncineratePlayer"
@@ -944,8 +955,7 @@
    "GeyserPlayer",
    "SandDiskPlayer",
    "StormshroudPlayer",
-   "TriggeredLundarasGalePlayer",
-   "TwisterPlayer"
+   "TriggeredLundarasGalePlayer"
   ],
   "skill is not settled: it hits again after an interval while it lasts; skill is not settled: the client tables do not say when stat set 2 hits": [
    "TriggeredShockingRiftAttackPlayer"
@@ -1102,7 +1112,6 @@
    "ElementalExpressionTriggeredPlayer",
    "EscapeShotIceFragmentPlayer",
    "ExplodeShadowIllusionPlayer",
-   "ExplodeShadowIllusionSprintingPlayer",
    "ExplodeVoidIllusionPlayer",
    "ExplodingPoisonToadPlayer",
    "FragmentsOfThePastFragmentPlayer",
@@ -2348,6 +2357,7 @@
   "BoneBlastPlayer",
   "CandlemakersIncineratePlayer",
   "ChannelledBloodiedBladePlayer",
+  "CobraLashPlayer",
   "ContagionPlayer",
   "CyclonePlayer",
   "DeathBlastPlayer",
@@ -2583,7 +2593,7 @@
    "active_skill_base_secondary_area_of_effect_radius": "no scored build"
   },
   "OrbOfStormsPlayer": {
-   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+   "active_skill_base_secondary_area_of_effect_radius": "declared"
   },
   "PerforatePlayer": {
    "active_skill_base_secondary_area_of_effect_radius": "no move"
@@ -2735,5 +2745,5 @@
    "active_skill_base_secondary_area_of_effect_radius": "no scored build"
   }
  },
- "digest": "d8381766b1625bade75a8a05ee435cf33c297570123a6ada67d445fb5d517ed9"
+ "digest": "17fa0aca25d47cb4365a63f5fc47c78a1ac9cbbb828d54a0a69e4f4ac25bff5f"
 }

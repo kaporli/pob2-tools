@@ -85,14 +85,14 @@ skills that the minimal scorer gives a number are among them. In the standard mo
 `hits_err` judges one thing: one hit a use, at the full use rate.
 
 * `high`: the skill needs a state or an object at every use, and the number takes it as always there.
-* `low`: the number is a lower bound. Orb of Storms counts one hit after each interval while the orb lasts, and the next use waits for the orb to end
-  (`catalog.repeats`). Before, it was one hit a cast at full cast speed. Ball Lightning counts one hit a cast.
-* `unknown`: the client tables do not say when or how often the hit comes.
+* `low`: the number is a lower bound. The channels and repeating skills of `catalog.repeats` with something left out name it here ([open-skills.md](open-skills.md),
+  Channels and repeated hits). Ball Lightning counts one hit a cast.
+* `unknown`: the client tables do not say when or how often the hit comes, or the number takes something as met that may not be (Oil Barrage).
 
 What the hit does not read of the skill is in `gaps["unread"]` as before. Solar Orb needs no gap: the open skills rules count its pulses.
 
 Such a score is not `Score.fully_covered`. `client_score.rank` puts it after every settled score, however high its dps, and `smoke_search_score.py` lists it apart
-(`top5_not_settled`, with the gap). The frontier (which recommends) leaves it out. The gap belongs to a stat set: 77 skills have one on some set, 38 of them on every set with a
+(`top5_not_settled`, with the gap). The frontier (which recommends) leaves it out. The gap belongs to a stat set: 87 skills have one on some set, 48 of them on every set with a
 number. A deployed skill,
 a triggered skill, a spell of a trigger gem and the damage of a travel skill carry the gap in their own result.
 

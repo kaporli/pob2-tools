@@ -5,7 +5,7 @@ from itertools import islice
 from types import MappingProxyType
 
 from ..domain.identity import content_hash
-from . import charges as charges_module, client_build, open_skills as open_module
+from . import charges as charges_module, client_build, open_skills as open_module, repeats as repeats_module
 from .catalog_replay import Binding, Replay, _index, _isint
 from .encounter import Action, simulate
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
@@ -34,6 +34,8 @@ class TimedRequest:
     min_us: int = 0  # #391, opt-in: the shortest time of a use, after speed
     extra_us: int = 0  # #391, opt-in: time each use adds that speed does not divide (its share of a crossbow reload)
     lasts_ms: int | None = None  # #391, opt-in: how long the object of the use lasts (`open_skills.Open.lasts`); None is the skill's base
+    drain_pct: object = 100  # #391, standard mode: the attack speed the cost per second of a channel follows, in percent (`combat.repeats.cost_scales`)
+    part: int = 1  # #391, standard mode: the stat set used; the rows of `combat.repeats` hold for the first
 
 
 @dataclass(frozen=True)
@@ -44,12 +46,24 @@ class TimedBinding(Binding):
     charge_use: object = None  # combat.charges.ChargeUse when a charge method applied; duration_us then covers every strike
     strikes: int = 1
     wait_us: int = 0  # #391, opt-in: the shortest time between two uses that place an object; the player is free meanwhile
+    use_us: int = 0  # #391, standard mode: the plain use time after speed, where a rule of `combat.repeats` sets duration_us; else 0
+    channel_us: int = 0  # #391, standard mode: the part of duration_us before a channel is released; its cooldown starts then
+
+    @property
+    def period_us(self):
+        """The time from one use to the next. With one stored use the cooldown of a channel starts at its release; more recharge one after another."""
+        held = self.channel_us if self.cooldown_us and self.stored_uses == 1 else 0
+        return max(self.duration_us, held + self.cooldown_us, self.wait_us)
 
 
 @dataclass(frozen=True)
 class TimedReport(Replay):
     timing_hash: str | None = None
     profile_hash: str | None = None
+
+
+def _base_us(row, kind, weapon_us):
+    return row["cast_us"] if kind == "cast" else 1000 * row["attack_time_raw"] or weapon_us
 
 
 def _timing_index(costs, cost_hash, timing, expected_hash):
@@ -155,7 +169,13 @@ class TimedReplay:
         row = self._timing.get((skill, level))
         if row is None:
             raise ValueError("no timing row for this skill level")
+        if self.open_skills is not None and skill in self.open_skills.repeats:  # as in `_bind`: no other skill shares its cooldown
+            row = {**row, "cooldown_group_raw": open_module.OWN_GROUP}
         return resolve(row, kind, weapon_us, speed_pct, recovery_pct)
+
+    def base_us(self, skill, level, kind, weapon_us=0):
+        """The use time of the skill level before every speed modifier, the gem's own too."""
+        return _base_us(self._timing[skill, level], kind, weapon_us)
 
     def pays_mana(self, skill, level):
         """True when the skill level has a Mana or ManaPerMinute cost (False for an unknown level)."""
@@ -211,7 +231,8 @@ class TimedReplay:
                 use = charges_module.plan(self._charges, a.skill, request.charges)
         if tags & {"Spell", "Attack"} != ({"Attack"} if request.kind == "attack" else {"Spell"}):
             raise ValueError("action kind does not match the client tags")
-        if "Channel" in tags and cost.rate_per_minute is None:
+        repeats, plain_us, channel_us = None if opened is None else opened.repeat(a.skill, request.part), 0, 0
+        if "Channel" in tags and cost.rate_per_minute is None and repeats is None:
             raise ValueError("channel duration is unresolved")
         if request.drain_during_action is not (cost.rate_per_minute is not None):
             raise ValueError("rate components require an explicit action-length drain")
@@ -229,7 +250,11 @@ class TimedReplay:
         if opened is not None and row["cooldown_group_raw"] != open_module.OWN_GROUP:
             row = {**row, "cooldown_group_raw": open_module.OWN_GROUP}  # one skill is used: no other shares its cooldown
         duration, cooldown, uses = resolve(row, request.kind, request.weapon_us, request.speed_pct, request.recovery_pct)
-        duration = max(duration, request.min_us) + request.extra_us
+        duration, strikes = max(duration, request.min_us) + request.extra_us, 1
+        if repeats is not None:
+            base, plain_us = _base_us(row, request.kind, request.weapon_us), duration
+            channel_us = repeats_module.channel_us(repeats, base, duration)
+            strikes, duration = repeats_module.use(repeats, base, duration, cooldown, request.speed_pct)
         if type(request.cost_mult) is not int or request.cost_mult < 1:
             raise ValueError("invalid cost multiplier")
         pct = request.cost_pct
@@ -240,8 +265,9 @@ class TimedReplay:
         rate = None if cost.rate_per_minute is None else int(cost.rate_per_minute * request.cost_mult * Fraction(pct) / 100)
         if request.action_timing is not None:
             amount, rate = request.action_timing.cost(cost.amount, cost.rate_per_minute, request.cost_mult, pct)
+        rate = rate if rate is None or request.drain_pct == 100 else int(rate * Fraction(request.drain_pct) / 100)
         damage, before = a.damage, a.before_mitigation
-        strikes = 1 if use is None else use.strikes
+        strikes = strikes if use is None else use.strikes
         pulses, wait = None if opened is None else opened.pulses(a.skill, request.level, request.lasts_ms), 0
         if pulses is not None:
             strikes, wait = pulses
@@ -252,11 +278,13 @@ class TimedReplay:
             duration = use.duration_us(duration)
         damage = damage * strikes
         before = None if before is None else before * strikes
-        bound = replace(a, duration_us=duration, cooldown_us=max(cooldown, wait), stored_uses=1 if wait > cooldown else uses,
-                        cost=amount, mana_per_minute=rate or 0, damage=damage, before_mitigation=before)
-        return bound, TimedBinding(a.skill, request.level, cost.level_row, amount,
-                                   rate, duration, cooldown, uses,
-                                   None if use is None else use.as_dict(), strikes, wait)
+        binding = TimedBinding(a.skill, request.level, cost.level_row, amount, rate, duration, cooldown, uses,
+                               None if use is None else use.as_dict(), strikes, wait, plain_us, channel_us)
+        drain = (rate or 0) * channel_us // duration if channel_us else rate or 0  # the action pays all its time: the same Mana for a use
+        held = channel_us if cooldown and uses == 1 else 0
+        bound = replace(a, duration_us=duration, cooldown_us=max(held + cooldown, wait), stored_uses=1 if wait > cooldown else uses,
+                        cost=amount, mana_per_minute=drain, damage=damage, before_mitigation=before)
+        return bound, binding
 
     def open_facts(self, skill, level):
         """(the cost row or why there is none, the cooldown group) of a skill level, as the opt-in of #391 needs them."""
