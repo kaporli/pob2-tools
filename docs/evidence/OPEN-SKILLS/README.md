@@ -289,24 +289,26 @@ reasons there. Standard scorer, Steam build 27491293, level 90 without other ite
 
 | Skill | Weapon | Uses per second | Damage of a use | Dps | Not covered |
 |---|---|---|---|---|---|
-| Cyclone | two-handed sword | 4.111 | 6.8 | 28.06 | |
-| Cyclone | two one-handed swords | 3.209 | 8.4 | 26.95 | |
-| Arctic Cyclone | two-handed sword | 4.111 | 13.1 | 53.96 | |
+| Cyclone | two-handed sword | 4.111 | 6.8 | 28.06 | low |
+| Cyclone | two one-handed swords | 3.209 | 8.4 | 26.95 | low |
+| Arctic Cyclone | two-handed sword | 4.111 | 13.1 | 53.96 | low |
 | Orb of Storms | | 1.25 | 150.7 | 188.38 | |
-| Oil Barrage | Talisman | 0.833 | 95.6 | 79.65 | low |
+| Oil Barrage | Talisman | 0.833 | 95.6 | 79.65 | unknown |
 | Twister | spear | 1.28 | 12.6 | 16.13 | low |
 | Crushing Earth | | 0.4 | 561.8 | 224.71 | low |
 | Gathering Storm | quarterstaff | 0.489 | 45.1 | 22.07 | low |
-| Perfect Squall | bow | 0.845 | 24.7 | 20.84 | low |
-| Siege of Sands | two-handed sword | 0.199 | 86.1 | 17.17 | low |
-| Siege of Time | two-handed sword | 0.100 | 86.1 | 8.58 | low |
-| Stormhunt | Talisman | 0.125 | 38.3 | 4.78 | low |
-| Worldcutter | two-handed sword | 0.607 | 35.2 | 21.37 | low |
+| Perfect Squall | bow | 0.845 | 24.7 | 20.85 | low |
+| Siege of Sands | two-handed sword | 0.177 | 86.1 | 15.27 | low |
+| Siege of Sands | one-handed sword | 0.181 | 56.2 | 10.14 | low |
+| Siege of Time | two-handed sword | 0.094 | 86.1 | 8.06 | low |
+| Siege of Time | one-handed sword | 0.095 | 56.2 | 5.31 | low |
+| Stormhunt | Talisman | 0.119 | 38.3 | 4.55 | low |
+| Worldcutter | two-handed sword | 0.608 | 35.2 | 21.38 | low |
 
 Orb of Storms had a bound of three hits in 12 seconds before. Cyclone with a single one-handed sword is refused.
 
 **Sweeps.** 20% increased speed, 20% increased damage, 50% more critical hit chance and each gem level from 1 to 20 never lower a score. Speed changes
-nothing where the cooldown decides (Siege of Sands, Siege of Time, Stormhunt). Of 776 supports, each alone at level 1, 32 to 44 score per skill and the
+little where the cooldown decides (Siege of Sands, Siege of Time) and nothing for Stormhunt, whose least time is fixed. Of 776 supports, each alone at level 1, 32 to 44 score per skill and the
 others are refused with a reason. The supports that lower a score are Brutality, the added elements, Deadly Ignites, Deadly Poison, Deep Cuts and Melee
 Physical Damage, each with a drawback of its own; no rule here adds one.
 
@@ -315,11 +317,12 @@ minimum and maximum damage. Uses per second:
 
 | Skill | PoB | Here | Difference |
 |---|---|---|---|
-| Orb of Storms, Twister (uses), Siege of Sands, Siege of Time, Stormhunt | 1.25, 1.28, 0.1994, 0.0997, 0.1247 | the same | none. PoB counts one twister that hits every second, here each use has its own twister and hits once, so 1.28 hits |
+| Orb of Storms, Twister (uses) | 1.25, 1.28 | the same | none. PoB counts one twister that hits every second, here each use has its own twister and hits once, so 1.28 hits |
+| Siege of Sands, Siege of Time, Stormhunt | 0.1994, 0.0997, 0.1247 | 0.1773, 0.0936, 0.1188 | PoB counts the cooldown alone; the client starts it at the release |
 | Cyclone and Arctic Cyclone, two-handed | 4.29 | 4.111 | the end animation, once in the window |
 | Cyclone, two swords | 3.325, one weapon per hit | 3.209, both weapons per hit | the same end; PoB does not read the client's flag for both weapons |
 | Oil Barrage | 3.75 hits | 0.833 x 3 = 2.5 hits | PoB leaves out the start of 350% of the use time |
 | Gathering Storm | 0.660 | 0.489 | PoB counts one attack time, without the end animation |
 | Perfect Squall | 0.72 | 0.845 | PoB counts one attack time; the client lets the player release sooner |
-| Worldcutter | 1.3 | 0.607 | PoB takes the attack time of the weapon, the client gives the skill its own |
+| Worldcutter | 1.3 | 0.608 | PoB takes the attack time of the weapon, the client gives the skill its own |
 | Crushing Earth | 1.0, 1011 damage | 0.4, 562 damage | PoB counts one second and one stage (+80%); the client asks for 1.5 seconds of channelling |

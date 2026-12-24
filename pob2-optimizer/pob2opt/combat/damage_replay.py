@@ -1068,7 +1068,7 @@ class DamageReplay:
             speed = Fraction(speed * factor, 100)  # a support's multiplier may leave a part of a percent (#379)
             speed = speed.numerator if speed.denominator == 1 else speed
         shortest = extra = 0
-        drain = speed if attack and opened is not None and repeats_module.cost_scales(opened.repeats.get(req.skill)) else 100
+        drain = speed if attack and opened is not None and repeats_module.cost_scales(opened.repeat(req.skill, req.part)) else 100
         if opened is not None and not triggered:
             shortest = opened.min_time_us(req.skill, req.level)
             if attack and not req.base_damage:
@@ -1078,7 +1078,7 @@ class DamageReplay:
         timed = TimedRequest(action, req.level, "attack" if attack else "cast", weapon_us,
                              speed, req.recovery_pct, req.drain_during_action, cost_mult, req.charges, cost_pct, req.stored_add,
                              req.triggered_us, req.action_timing, effects.cooldown if effects is not None else (), shortest, extra,
-                             req.lasts_ms, drain)
+                             req.lasts_ms, drain, req.part)
         return timed, hit
 
     @property
@@ -1230,6 +1230,10 @@ class DamageReplay:
     def takes_supports(self, skill, level):
         """False for a skill no support can support (the client's CannotBeSupported)."""
         return not (self._typed and self._meta[skill, level]["prohibited"])
+
+    def base_us(self, skill, level, kind, weapon_us=0):
+        """See `TimedReplay.base_us`."""
+        return self._timed.base_us(skill, level, kind, weapon_us)
 
     def use_time_us(self, skill, level, kind, weapon_us=0, speed_pct=100, recovery_pct=100):
         """(duration_us, cooldown_us, stored uses) of a use from the client timing row (`TimedReplay.use_time_us`)."""

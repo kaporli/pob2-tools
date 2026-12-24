@@ -2199,10 +2199,10 @@ class ClientScorer:
         # Steady-state uses per second as the replay schedules them (encounter.py): a use takes the action time, and the
         # cooldown (scaled by recovery) holds the next one back. Stored uses only add an opening burst, serial recharge keeps one
         # use per cooldown, so the period is the longer of the two.
-        rate = Fraction(10 ** 6, max(bound.duration_us, bound.cooldown_us, bound.wait_us))
+        rate = Fraction(10 ** 6, bound.period_us)
         if build.support_effects is not None:  # #379 (opt-in): the pauses a support makes the player take
             rate *= build.support_effects.pace
-        rate *= repeat_score.share(self, build, enemy, bound)  # #391 (standard mode): a channel's start and end hit nothing
+        rate, bound = repeat_score.paced(self, build, enemy, bound, rate)  # #391 (standard mode): a channel's start and end hit nothing
         resistances = tuple((_RESIST[n].lower(), r["capped"]) for n, r in d["resistances"].items() if r["capped"])
         flags = d.get("keystones", {}).get("flags", ())
         # Mind Over Matter (#280, engine model choice): all damage left after energy shield is taken from Mana before Life.

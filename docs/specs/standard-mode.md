@@ -87,7 +87,7 @@ skills that the minimal scorer gives a number are among them. In the standard mo
 * `high`: the skill needs a state or an object at every use, and the number takes it as always there.
 * `low`: the number is a lower bound. The channels and repeating skills of `catalog.repeats` with something left out name it here ([open-skills.md](open-skills.md),
   Channels and repeated hits). Ball Lightning counts one hit a cast.
-* `unknown`: the client tables do not say when or how often the hit comes.
+* `unknown`: the client tables do not say when or how often the hit comes, or the number takes something as met that may not be (Oil Barrage).
 
 What the hit does not read of the skill is in `gaps["unread"]` as before. Solar Orb needs no gap: the open skills rules count its pulses.
 

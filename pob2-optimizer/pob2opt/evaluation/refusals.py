@@ -93,15 +93,15 @@ def not_covered(skill, reasons):
     return {"kind": NOT_COVERED, "missing": list(reasons), "hits_err": errs(skill, reasons)}
 
 
-def with_open(gap, note):
-    """The gap of a score whose report (`blast_score`, `repeat_score`) leaves something open. note: its "open" text, None without one. What is not
-    counted could only add damage, so the count of hits errs low, unless the skill has a gap of its own that errs otherwise."""
+def with_open(gap, note, errs=LOW):
+    """The gap of a score whose report (`blast_score`, `repeat_score`) leaves something open. note: its "open" text, None without one. errs: the way
+    the count of hits errs with it, low when what is not counted could only add damage. A gap of the skill that errs otherwise leaves it unknown."""
     if note is None:
         return gap
     missing = note.removeprefix(NOT_COVERED + ": ")
     if gap is None:
-        return {"kind": NOT_COVERED, "missing": [missing], "hits_err": "low"}
-    return {**gap, "missing": [*gap["missing"], missing], "hits_err": "low" if gap["hits_err"] == "low" else "unknown"}
+        return {"kind": NOT_COVERED, "missing": [missing], "hits_err": errs}
+    return {**gap, "missing": [*gap["missing"], missing], "hits_err": errs if gap["hits_err"] == errs else UNKNOWN}
 
 
 def facts(scorer, build):

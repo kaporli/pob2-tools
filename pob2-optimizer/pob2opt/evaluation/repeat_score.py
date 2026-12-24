@@ -13,14 +13,22 @@ from . import refusals
 
 def row_of(scorer, build):
     """The `catalog.repeats` row that decides the build's score, None for any other skill, a later stat set, a trigger and a deployed use."""
-    if scorer.open_skills is None or build.part != 1 or build.triggered_us is not None or build.skill in scorer.replay.deployed_skills:
+    if scorer.open_skills is None or build.triggered_us is not None or build.skill in scorer.replay.deployed_skills:
         return None
-    return scorer.open_skills.repeats.get(build.skill)
+    return scorer.open_skills.repeat(build.skill, build.part)
 
 
-def share(scorer, build, enemy, bound):
-    """The part of the uses per second a channel really gets in the enemy profile's window (`combat.repeats.share`)."""
-    return repeats.share(row_of(scorer, build), bound.duration_us, Fraction(str(enemy.window_s)) * 10 ** 6, bool(build.hands))
+def paced(scorer, build, enemy, bound, rate):
+    """(uses per second, bound use) of a channel in the enemy profile's window (`combat.repeats.loops`). The cost per minute of the bound use becomes
+    its mean over the whole time: the client takes it only while the action channels (0x1c15530), up to the release or the end of the loops."""
+    row = row_of(scorer, build)
+    if row is None:
+        return rate, bound
+    hits, channels = repeats.loops(row, bound.duration_us, Fraction(str(enemy.window_s)) * 10 ** 6, bool(build.hands))
+    if bound.rate_per_minute:
+        busy = rate * (bound.channel_us or bound.duration_us) * channels / 10 ** 6
+        bound = replace(bound, rate_per_minute=int(bound.rate_per_minute * min(busy, 1)))
+    return rate * hits, bound
 
 
 def both(scorer, build):
@@ -31,7 +39,7 @@ def both(scorer, build):
 
 
 def report(scorer, build, gaps):
-    """`Score.gaps` with "repeats": the kind of rule, what it assumes, and what the number leaves out, which can only add damage."""
+    """`Score.gaps` with "repeats": the kind of rule, what it assumes, and what the number leaves out."""
     row = None if gaps is None else row_of(scorer, build)
     if row is None:
         return gaps
@@ -39,5 +47,5 @@ def report(scorer, build, gaps):
     read = {*FIELDS[row["kind"]][0].values(), catalog.BOTH_WEAPONS} - repeats.LEFT.get(row["kind"], frozenset())
     out = {**gaps, "unread": [s for s in gaps["unread"] if s not in read],
            "repeats": {"kind": row["kind"], "assumes": repeats.ASSUMES[row["kind"]], **({"open": note} if note else {})}}
-    gap = refusals.with_open(gaps.get("not_covered"), note)
+    gap = refusals.with_open(gaps.get("not_covered"), note, repeats.ERRS.get(row["kind"], refusals.LOW))
     return {**out, "not_covered": gap} if gap else out

@@ -176,7 +176,7 @@ in the standard mode (`evaluation/modes.py`); without the snapshot these skills 
 | Kind | Skills | Hits and time of a use |
 |---|---|---|
 | loop | Cyclone, Arctic Cyclone | A loop lasts one use time (0x1d7b0a0) and hits a target once for each contact event of its animation (0x1d53e50, 0x1d567c0, 0x1d546a0). Both have one contact and no start animation, read from the animation's timeline |
-| release | Crushing Earth, Gathering Storm, Perfect Squall, Siege of Sands, Siege of Time, Stormhunt, Worldcutter | One hit for each release. The use is the least time the client makes the player channel, plus the end animation, or the cooldown when that is longer |
+| release | Crushing Earth, Gathering Storm, Perfect Squall, Siege of Sands, Siege of Time, Stormhunt, Worldcutter | One hit for each release. The channel lasts the least time the client asks for; then comes the end animation, or the cooldown when that is longer |
 | shown | Oil Barrage | The three projectiles of a use, over the attack time the client shows: the use time plus 350% of it for the start (0x2759d80) |
 | recast | Orb of Storms | The first bolt comes at once, then one after each interval (0x1cd5b20). A new cast at the limit ends the oldest orb |
 | passes | Twister | One hit for each use |
@@ -186,33 +186,46 @@ in the standard mode (`evaluation/modes.py`); without the snapshot these skills 
 - **Share of the window.** A loop channel runs for the whole window of the enemy profile. Its start and end hit nothing, so its loops are
   `(window - start - end) / window` of the uses per second. More attack speed shortens both, so the score rises a little more than the speed.
 - **Least time of a release** (0x27f8fc0): `base_minimum_channel_time_ms` plus the lock percent of the base use time. The attack speed divides it only when
-  the skill has `channel_start_lock_cancelling_scales_with_attack_speed`. With neither the start animation plays out.
+  the skill has `channel_start_lock_cancelling_scales_with_attack_speed`. The base is the time before every speed modifier, the gem's own multiplier too; the
+  share is cut and the result rounded to whole milliseconds. The clock runs from the start of the use (0x1c16110), so the start animation is part of it, as
+  in the 1500 ms of Crushing Earth. With neither stat the client allows the release at once (0x1c1d910). Then the start animation is taken to play out,
+  which makes the use longer (Siege of Sands, Siege of Time).
+- **Cooldown of a release.** A channel starts its cooldown when it stops (0x1c212b0, 0x1c25860, 0x1c20180), other actions at their start (0x1d7fbd0) or at a
+  contact (0x1d7be00). With one stored use the time between two uses is the channel plus the cooldown. More stored uses recharge one after another, so the
+  cooldown alone decides.
 - **Two weapons.** Each contact of Cyclone hits with both swords (`display_skill_hits_with_both_weapons_when_dual_wielding`, two melee patterns in the
   loop for two swords), at the skill's 35% less attack speed. It takes two swords or a two-handed one: a single one-handed sword is refused.
 - **Interval of the orb**: divided by the cast speed and cut to a whole millisecond (0x27c0f80). It ends with its duration or its number of hits (0x1cd4db0,
   0x1cd5d40). A cast is shorter than the interval, so every cast is worth one hit, and the interval, the duration and the number of hits decide
   nothing until a cast takes longer than the interval.
-- **Least time in `score_timing`**: the report's `channel` holds the least channel time with the build's speed; the cooldown stats change the uses.
+- **Least time in `score_timing`**: the report's `channel` holds the least channel time of the score, from the same function; the cooldown stats change
+  the uses.
 - **Cost per second**: the build's attack speed, not the skill's own multiplier, scales it when the skill says so (0x27d1bc0). It is in the timing report and
-  in `score_mana`. A release skill with a cooldown is charged as if it channelled all the time: too much, not too little.
+  in `score_mana`. It is paid only while the action channels (0x1c15530): until the release, and for a loop until its end animation. The bound use holds the mean
+  over the whole time. Where speed raises the cost per second and does not shorten the least time (Gathering Storm, Stormhunt), a use costs more
+  Mana with more speed, so `score_mana` can fall.
 - A trigger, a totem and a later stat set do not take these rows: a skill that was refused there still is, one that has a number keeps it with its gap.
   Orb of Storms in a totem has no gap: a new orb fires at once whoever casts it, so each cast is one hit.
 
 Assumptions, each in `Score.gaps["repeats"]["assumes"]` and all **inferred**: the client does not state them.
 
 - The target stays within reach of the channel, and the player channels once for the window.
-- The player releases as early as he can. A longer channel adds stages, which the number leaves out.
+- The player releases as early as he can, and the end animation plays out. A longer channel adds stages, which the number leaves out.
 - All three projectiles of Oil Barrage hit the target (the client text says that several can), and the next use cuts the end animation short, as in the
-  time the client shows.
+  time the client shows. Neither was traced to the end. Both only raise the number, so its direction is `unknown`: with one projectile a
+  use a third of it is left, and with an end animation of 1000% of the use time that plays out about 31%.
 - An enemy is in range when the orb appears.
 - The twister of a use passes over the target once. Each use starts a list of the targets it hit (0x1fb0840), which only the twisters of that use share
   (0x1faf8a0, 0x1fafb80). So uses do not take hits from each other, and a second twister of the same use adds none within the interval.
 
-What the number leaves out is `Score.not_covered` with the direction `low`: the stages, longer channels and perfectly timed releases of the release
-skills, the projectiles a build adds to Oil Barrage, a longer hold of its channel (whether the loop fires again was not traced) and its empowered
-barrage with a Power Charge, and the later hits of a twister (one target again
-after 1000 ms, 0x1fafb80). Cyclone, Arctic Cyclone and Orb of Storms have no such gap. The sand disks and blood waves of the Cyclones need a
-Ready Stance, which no input declares.
+What the number leaves out is `Score.not_covered`:
+
+- `low`: the sand disks and blood waves of Cyclone and Arctic Cyclone, stat sets with damage of their own that need a Ready Stance (no input declares
+  one), and what elemental ground adds; the stages, longer channels and perfectly timed releases of the release skills (one of Stormhunt starts no cooldown);
+  the later hits of a twister (one target again after 1000 ms, 0x1fafb80).
+- `unknown`: Oil Barrage, for the two assumptions above. Left out besides: the projectiles a build adds, a longer hold of its channel (whether the loop fires
+  again was not traced) and its empowered barrage with a Power Charge.
+- Orb of Storms has no such gap.
 
 Not covered yet:
 

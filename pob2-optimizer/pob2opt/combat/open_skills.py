@@ -219,6 +219,10 @@ class Open:
         row = self.values.get(skill, {}).get(str(part), {}).get(stat)
         return 0 if row is None else row["base"] + row["levels"].get(str(level), 0)
 
+    def repeat(self, skill, part=1):
+        """The `catalog.repeats` row of the skill, None for any other skill and for a later stat set, whose hits and time the row does not hold."""
+        return self.repeats.get(skill) if part == 1 else None
+
     def bolts(self, skill, level):
         """The bolts one reload gives the shot, 0 when the client states none."""
         return self.value(self.ammo[skill], BOLTS, level) if skill in self.ammo else 0
@@ -277,7 +281,7 @@ class Open:
         open. opened: the default refuses the skill. One the default takes keeps its rules for channels and for two weapons. triggered: the player
         does not use it, so the rows of `repeats` do not hold."""
         stats, primary = self.stats(skill, part), self.stats(skill, 1)
-        steps, known = self.steps(skill), None if part > 1 or triggered else self.repeats.get(skill)
+        steps, known = self.steps(skill), None if triggered else self.repeat(skill, part)
         if TOTEM in tags and not repeats_module.by_totem(known):
             known = None
         why = self.needs(skill, level, tags, charges, hand)
@@ -308,7 +312,7 @@ class Open:
 
     def own_speed_pct(self, skill, part, level, hand=None):
         """The final attack speed multiplier of a stat set, as a percent. hand: the weapon slot of a use with two weapons."""
-        dual = 100 if hand is None else repeats_module.dual_speed_pct(self.repeats.get(skill))
+        dual = 100 if hand is None else repeats_module.dual_speed_pct(self.repeat(skill, part))
         if OWN_SPEED not in self.stats(skill, part):
             return dual
         own = 100 + (self.value(skill, OWN_SPEED, level, part) or self.value(skill, OWN_SPEED, level))
@@ -316,7 +320,7 @@ class Open:
 
     def both_weapons(self, skill, part=1):
         """Whether each hit of the skill's loop is one of each of two weapons (`combat.repeats`)."""
-        return part == 1 and repeats_module.both_weapons(self.repeats.get(skill), catalog.BOTH_WEAPONS in self.stats(skill, 1))
+        return repeats_module.both_weapons(self.repeat(skill, part), catalog.BOTH_WEAPONS in self.stats(skill, 1))
 
     def base_time_us(self, skill, level):
         """(the time that replaces the weapon's or 0, the time added to it) of an attack before speed (0x27110c0, 0x1d85fa0). A leap is timed
