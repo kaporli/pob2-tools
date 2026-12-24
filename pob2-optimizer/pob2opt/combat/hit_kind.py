@@ -1,0 +1,51 @@
+"""Whether a hit is a projectile's, a melee hit or an arrow's, by the stat set that deals it (#361). Standard mode. See docs/specs/hit-kind.md.
+
+The client asks the stats of the hit, not the type of the skill (executable, build 27491293, the same in 27615557):
+
+* `is_projectile` (0x2707980): `base_is_projectile`, or `skill_can_fire_arrows` with a Bow in the main hand; never with `is_not_projectile_override`.
+  It gates the projectile damage of a hit (0x26be3b0) and the ailment chances of projectiles (0x277dd80).
+* `attack_is_melee` (0x2707ab0): an attack with `attack_is_melee_override`, or one with a melee weapon in the main hand that is no projectile and has no
+  `attack_is_not_melee_override`. The table of melee weapons holds every martial class but Bow and Crossbow, the shields and the empty hand.
+* `skill_projectiles_are_arrows` (0x275d220): `skill_can_fire_arrows` with a Bow in the main hand. It gates the arrow stats of `combat.delivery`.
+
+A further stat set takes the stats of the first one that it does not ignore. An effect that is not in the open skills snapshot keeps its types.
+"""
+from __future__ import annotations
+
+PROJECTILE, ARROWS, NOT_PROJECTILE = "base_is_projectile", "skill_can_fire_arrows", "is_not_projectile_override"
+MELEE, NOT_MELEE = "attack_is_melee_override", "attack_is_not_melee_override"
+READ = (PROJECTILE, ARROWS, NOT_PROJECTILE, MELEE, NOT_MELEE)
+READER = "kind of the hit (standard mode)"
+BOW = "Bow"
+RANGED = frozenset({BOW, "Crossbow", "Wand", "Staff", "Sceptre", "Focus", "Quiver", "TrapTool"})  # the classes the client's melee table leaves out
+
+
+def is_projectile(stats, weapon):
+    return NOT_PROJECTILE not in stats and (PROJECTILE in stats or fires_arrows(stats, weapon))
+
+
+def fires_arrows(stats, weapon):
+    return ARROWS in stats and weapon == BOW
+
+
+def is_melee(stats, weapon, attack):
+    """weapon: the item class in the main hand, None for an empty one."""
+    if not attack:
+        return False
+    return MELEE in stats or (weapon not in RANGED and NOT_MELEE not in stats and not is_projectile(stats, weapon))
+
+
+def tags(types, stats, weapon):
+    """The skill's types with Projectile, Melee and Bow (arrows) as the client sees this hit. stats: the stat ids of the stat set, None for an unknown
+    effect."""
+    if stats is None:
+        return frozenset(types)
+    add = {k for k, on in (("Projectile", is_projectile(stats, weapon)), ("Melee", is_melee(stats, weapon, "Attack" in types)),
+                           (BOW, fires_arrows(stats, weapon))) if on}
+    return frozenset(types) - {"Projectile", "Melee", BOW} | add
+
+
+def mode(types, hit, radius):
+    """How a use reaches its targets when the caller declares nothing: "contact" for a projectile skill, "area" for any other, and for the blast of a
+    projectile skill whose stat set is no projectile. types: of the skill; hit: `tags`; radius: whether the stat set has an area."""
+    return "contact" if "Projectile" in types and ("Projectile" in hit or not radius) else "area"

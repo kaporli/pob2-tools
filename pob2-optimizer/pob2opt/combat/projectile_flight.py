@@ -32,7 +32,7 @@ from dataclasses import dataclass, fields, replace
 from fractions import Fraction
 from math import comb, hypot
 
-from . import delivery, geometry
+from . import delivery, geometry, projectile_count
 
 READER = "projectile flight (opt-in, score_delivery)"
 SPLIT, RETURN, AFTER = "projectile_number_to_split", "projectile_return_%_chance", "attack_projectiles_return_after_piercing_X_times"
@@ -229,18 +229,18 @@ def _chance(pct):
     return Fraction(min(max(pct, 0), 100), 100)
 
 
-def evaluate(snapshot, geo_snapshot, effect_id, level, part, supports, rows, types, scenario, split_range_units=60, single=False):
+def evaluate(snapshot, geo_snapshot, effect_id, level, part, supports, rows, types, scenario, split_range_units=60, single=False, count=None):
     """As `combat.delivery.evaluate`, with the flight rules. rows: the build's rows and those of `catalog.action_stats.rows`."""
-    types = set(types) | set((geo_snapshot.get("skill_types") or {}).get("active", {}).get(effect_id, ()))
+    types = set(types) | (set() if count is not None else set((geo_snapshot.get("skill_types") or {}).get("active", {}).get(effect_id, ())))
     if "Projectile" not in types:
         raise ValueError("a flight scenario needs a projectile skill")
     rows = [tuple(r) for r in rows]
     geom = geometry.skill_geometry(geo_snapshot, effect_id, level, part=part, supports=tuple(supports), own_area=True)
     flags = set(snapshot["skill_flags"].get(effect_id, {}).get(str(geom.part), ()))
     geo_flags = set((geo_snapshot.get("flags") or {}).get(effect_id, {}).get(str(geom.part), ()))
-    inp = delivery.read_stats(snapshot, rows, types, geo_flags)
+    inp = delivery.read_stats(snapshot, rows, types, geo_flags, count)
     got, used, skipped = read(rows, "Attack" in types)
-    if got["modifiers_to_number_of_projectiles_instead_apply_to_splitting"]:
+    if count is None and got["modifiers_to_number_of_projectiles_instead_apply_to_splitting"]:
         raise ValueError("projectile count modifiers that apply to splitting instead: not modelled")
     extra = _chance(inp.sums["fork_extra_chance"])
     inp.sums["fork_extra_chance"] = 0  # rolled at each fork, not once per use
@@ -256,14 +256,16 @@ def evaluate(snapshot, geo_snapshot, effect_id, level, part, supports, rows, typ
     near = frozenset(n for n in at if dist(at[n], scenario.origin) <= NEAR_UNITS)
     within = {n: tuple(sorted((m for m in at if m != n and dist(at[n], at[m]) <= split_range_units),
                               key=lambda m: (dist(at[n], at[m]), m))) for n in at}
-    outs = delivery.outcomes(geom, inp, flags, "projectiles_cannot_fork" in geo_flags, len(places), single)
+    own = delivery.own_count(geo_snapshot, effect_id, level, geom.part, count)
+    split = got[SPLIT] + (0 if own is None else count.instead("split", geom.projectiles - own + inp.sums["projectiles"]))
+    outs = delivery.outcomes(geom, inp, flags, "projectiles_cannot_fork" in geo_flags, len(places), single, count or projectile_count.Count(), own)
     always = "always_pierce" in flags or inp.sums["always_pierce"] > 0
     returns = Fraction(0) if got["projectiles_cannot_return"] else (
         Fraction(1) if got["projectiles_return"] or got["attack_projectiles_return"] else _chance(got[RETURN]))
     exp = {"primary": Fraction(0), "total": Fraction(0)}
     terrain = _chance(got[TERRAIN]) if scenario.misses_meet_terrain else Fraction(0)
     for prob, g in outs:
-        budget = Budget(g.pierce, g.forks, g.chains, 0 if got["projectiles_cannot_split"] else max(0, got[SPLIT]), always, extra,
+        budget = Budget(g.pierce, g.forks, g.chains, 0 if got["projectiles_cannot_split"] else max(0, split), always, extra,
                         _chance(got[NOT_PIERCE]), _chance(got[NEAR]), returns,
                         None if got["projectiles_cannot_return"] else got[AFTER], got["returning_projectiles_always_pierce"])
         n = g.projectiles if scenario.connecting is None else min(scenario.connecting, g.projectiles)
@@ -288,7 +290,7 @@ def evaluate(snapshot, geo_snapshot, effect_id, level, part, supports, rows, typ
         else:
             skipped.append((*row, "changes nothing in this use"))
     expected = {k: sum((p * getattr(g, k) for p, g in outs), Fraction(0)) for k in ("projectiles", "pierce", "chains", "forks")}
-    expected.update(fork_extra_chance=extra, split=Fraction(max(0, got[SPLIT])), returns=returns)
+    expected.update(fork_extra_chance=extra, split=Fraction(max(0, split)), returns=returns)
     return {"mode": "contact", "shotgun": shotgun, "always_pierce": always, "radius_units": None, "expected": expected,
             "outcomes": len(outs), "hits": exp, "consumed": tuple(dict.fromkeys(consumed)), "skipped": tuple(inp.skipped + skipped)}
 

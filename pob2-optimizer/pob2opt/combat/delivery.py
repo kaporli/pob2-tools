@@ -14,7 +14,7 @@ from fractions import Fraction
 from itertools import product
 
 from ..catalog.delivery import SHOTS
-from . import geometry, geometry_model
+from . import geometry, geometry_model, hit_kind, projectile_count
 
 READER = "delivery model (opt-in, score_delivery)"
 # Area stats (roles `area_inc` of the vocabulary): increased area of effect, added and then scaled into the radius by
@@ -79,10 +79,10 @@ class Inputs:
 ARROW_PIERCE = frozenset({"arrow_base_number_of_targets_to_pierce"})
 
 
-def read_stats(snapshot, rows, types, flags=frozenset()):
+def read_stats(snapshot, rows, types, flags=frozenset(), count=None):
     """Inputs of raw rows [(source, stat id, value)] for a skill with the client types `types` and the geometry flags `flags` of its
     part. A stat out of its scope, on a skill that is not a projectile (projectile roles), whose projectile count is not modified,
-    that cannot chain (type or flag) or cannot fork is skipped with why."""
+    that cannot chain (type or flag) or cannot fork is skipped with why. count: the `projectile_count.Count` of the part, in the standard mode."""
     vocab = snapshot["stats"]
     inp = Inputs()
     arrows = 0
@@ -99,6 +99,8 @@ def read_stats(snapshot, rows, types, flags=frozenset()):
             inp.skipped.append((*row, "not a projectile skill"))
         elif role in PROJECTILE_ROLES and "ProjectilesNumberModifiersNotApplied" in types:
             inp.skipped.append((*row, "the skill's projectile count is not modified (ProjectilesNumberModifiersNotApplied)"))
+        elif role in PROJECTILE_ROLES and count is not None and count.why:
+            inp.skipped.append((*row, count.why))
         elif role in CHAIN_ROLES and "CannotChain" in types:
             inp.skipped.append((*row, "the skill cannot chain (CannotChain)"))
         elif role in CHAIN_ROLES and set(CHAIN_FLAGS) & set(flags):
@@ -151,14 +153,17 @@ class Delivered(geometry.SkillGeometry):
         return self.projectiles * (1 + (1 + self.forks) * (1 + self.pierce + self.chains))
 
 
-def outcomes(geom, inp, flags, fork_blocked, n_targets, single=False):
+def outcomes(geom, inp, flags, fork_blocked, n_targets, single=False, count=projectile_count.Count(), own=None):
     """[(probability, Delivered)]: each combination of the chance rolls, with the counts of the skill and the mods added (**model
     choice**; a count is floored at 1 projectile and 0 pierce, chains and forks). Executable: the additional projectile chances (0x1d7c05c,
     0x1d7c0ca), the chain chance (0x1d7c2a6), the pierce chance (0x1cf376c) and the fork chance (0x1cf395e) are rolled once per use on
     the skill's action object, a roll of 0 to 99 against the chance (a Surpassing chance adds floor(p / 100) first). The extra projectile
     when forking is rolled at each fork event (0x1d023f0); here it is rolled once per use (**model choice**), which is exact for one
-    projectile. single: one projectile whatever adds more (`shot_cap`)."""
+    projectile. single: one projectile whatever adds more (`shot_cap`). count: the rule of the part's projectile count; own: that count without the
+    supports, which only a count that is not modified needs."""
     s = inp.sums
+    own = geom.projectiles if own is None else own
+    supported = geom.projectiles - own
     always = "always_pierce" in flags or s["always_pierce"] > 0
     forked = geom.forks > 0 or s["fork"] > 0
     parts = [_surpass(s["projectiles_surpass"]), [(p, 2 * k) for p, k in _capped(s["projectiles_two_chance"])],
@@ -176,8 +181,8 @@ def outcomes(geom, inp, flags, fork_blocked, n_targets, single=False):
             forks = base + (s["forks"] if base else 0)
         extra = _capped(s["fork_extra_chance"]) if forks else [(Fraction(1), 0)]
         for p2, k2 in extra:
-            g = Delivered(**{**vars(geom), "projectiles": 1 if single else max(1, geom.projectiles + s["projectiles"] + extra_proj + two),
-                             "pierce": n_targets if always else max(0, geom.pierce + s["pierce"] + extra_pierce),
+            g = Delivered(**{**vars(geom), "projectiles": 1 if single else count.projectiles(own, supported + s["projectiles"] + extra_proj + two),
+                             "pierce": n_targets if always else max(0, geom.pierce + s["pierce"] + extra_pierce + count.instead("pierce", supported + s["projectiles"])),
                              "chains": max(0, geom.chains + s["chains"] + extra_chain), "forks": max(0, forks + k2)})
             out.append((prob * p2, g))
     return out
@@ -227,11 +232,33 @@ def held_back(got, one, cap, vocab):
 HELD = "each projectile needs a free use of the cooldown, which one projectile per use takes already"
 
 
-def evaluate(snapshot, geo_snapshot, effect_id, level, part, supports, rows, types, scenario, single=False):
+def kind_of(scorer, build, scenario, supports):
+    """(scenario, types, count) of a use. In the standard mode the types are those of the hit (`combat.hit_kind`), which also settle a mode the caller
+    leaves open, and count is the rule of its projectile count; None in the minimal one."""
+    types, hit = scorer.replay.skill_tags(build.skill), scorer.replay.hit_tags(build)
+    if not scorer.replay.hit_kinds:
+        return scenario, types, None
+    count = projectile_count.of(scorer.replay.set_stats(build.skill, build.part), len(build.hands) == 2)
+    if scenario.mode is not None or hasattr(scenario, "connecting"):  # a flight is a contact use
+        return scenario, hit, count
+    try:
+        geom = geometry.skill_geometry(scorer.skill_geometry, build.skill, build.skill_level, part=build.part, supports=tuple(supports), own_area=True)
+    except ValueError:  # `evaluate` refuses it with the reason
+        return scenario, hit, count
+    return replace(scenario, mode=hit_kind.mode(types, hit, geom.radius_units is not None)), hit, count
+
+
+def own_count(geo_snapshot, effect_id, level, part, count):
+    """The projectiles of the part alone, where `count` keeps those of the supports out; else None."""
+    return geometry.skill_geometry(geo_snapshot, effect_id, level, part=part, own_area=True).projectiles if count is not None and count.fixed else None
+
+
+def evaluate(snapshot, geo_snapshot, effect_id, level, part, supports, rows, types, scenario, single=False, count=None):
     """The delivery of one skill use against `scenario`. rows: raw (source, stat, value) of the build; types: the skill's client
     types (joined with the skill's ActiveSkillTypes from the /4 snapshot). Returns a dict with the counts, the expected hits and the
-    consumed and skipped stats. Raises ValueError on what the geometry refuses. single: as `outcomes`."""
-    types = set(types) | set((geo_snapshot.get("skill_types") or {}).get("active", {}).get(effect_id, ()))
+    consumed and skipped stats. Raises ValueError on what the geometry refuses. single: as `outcomes`. count: the rule of the part's
+    projectile count (`kind_of`); then types are those of the hit, and the skill's own are not added."""
+    types = set(types) | (set() if count is not None else set((geo_snapshot.get("skill_types") or {}).get("active", {}).get(effect_id, ())))
     mode = scenario.mode or ("contact" if "Projectile" in types else "area")
     inp = read_stats(snapshot, list(rows), types)  # for the area rows, which do not depend on the part's flags
     area = [(src, geometry_model.AREA, "INC", value) for (src, stat, value), role in inp.feeds.items() if role == "area_inc"]
@@ -244,10 +271,11 @@ def evaluate(snapshot, geo_snapshot, effect_id, level, part, supports, rows, typ
                                    own_area=True, **chain)
     flags = set(snapshot["skill_flags"].get(effect_id, {}).get(str(geom.part), ()))
     geo_flags = set((geo_snapshot.get("flags") or {}).get(effect_id, {}).get(str(geom.part), ()))
-    inp = read_stats(snapshot, list(rows), types, geo_flags)
+    inp = read_stats(snapshot, list(rows), types, geo_flags, count)
     shotgun = "projectiles_can_shotgun" in flags
     if mode == "contact":
-        outs = outcomes(geom, inp, flags, "projectiles_cannot_fork" in geo_flags, len(scenario.places), single)
+        outs = outcomes(geom, inp, flags, "projectiles_cannot_fork" in geo_flags, len(scenario.places), single, count or projectile_count.Count(),
+                        own_count(geo_snapshot, effect_id, level, geom.part, count))
         if scenario.paths is not None and any(g.forks and g.pierce for _, g in outs):
             raise ValueError("the path model pierces before it forks; the Fork popup says a forking projectile does not pierce "
                              "that target: use the ceiling model (no paths) for a skill that forks and pierces")

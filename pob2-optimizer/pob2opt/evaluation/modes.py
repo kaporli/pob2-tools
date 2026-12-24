@@ -131,6 +131,7 @@ def set_mode(scorer, bounds=None, pins=None, hands=None):
     if scorer.open_skills is not None:
         scorer.open_skills.keep_default, scorer.open_skills.repeats = True, dict(bounds or {})
         scorer.open_skills.hands = None if hands is None else Needs(hands)
+        scorer.replay.hit_kinds = True
     return scorer
 
 

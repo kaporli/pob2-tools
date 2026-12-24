@@ -16,7 +16,7 @@ from .typed_hit import Breakdown, CritInput, FollowUp, resolve_hit
 from ..catalog import item_quality as item_quality_catalog
 from ..catalog import damage_conversion as conversion_vocab
 from . import ascendancy as ascendancy_module, buffs as buffs_module, client_build, client_hits, client_rules, conversion, damage_matrix, modifiers, open_skills as open_module, repeats as repeats_module
-from . import round3 as round3_module, weapon_needs
+from . import hit_kind, round3 as round3_module, weapon_needs
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TRIGGERS, TimedReplay, TimedRequest, TimedReport, released
 from .triggers import TRIGGERED_WORDS
@@ -280,6 +280,7 @@ class DamageReplay:
         # #388, opt-in (`combat.client_hits`, `combat.client_pools`): critical hits rolled twice, double damage, whole damage, accuracy at a distance and,
         # in the defences, damage that bypasses Energy Shield. False leaves those stats unread.
         self.hit_rules = False
+        self.hit_kinds = False  # #361, the standard mode: projectile and melee by the stat set of the hit (`combat.hit_kind`), not by the skill's types
         self.always_hits = frozenset()  # #388, with `hit_rules`: the (skill, stat set) pairs that make no accuracy roll (`client_hits.sure_parts`)
         self.open_requirements = frozenset()  # #333, opt-in: weapon requirement names beyond `_SIMPLE` (Trap, Crossbow, Any Martial Weapon)
         if (not isinstance(damage, dict) or damage.get("schema") not in ("catalog.base_damage/1", "catalog.typed_damage/1",
@@ -960,6 +961,8 @@ class DamageReplay:
                     hit_fields, more_rows = client_hits.read(char, hand, self.weapon_implicit_stats(weapon_id) if hand else (), strength,
                                                              req.conditions, None if dm is None else int(dm), bool(req.crit_reroll_less))
                     client_rows += more_rows
+                if self.hit_kinds and scope is not None:
+                    scope = hit_kind.tags(scope, self.set_stats(req.skill, req.part), None if weapon is None else weapon["class_id"])
                 mods = modifiers.bucket(char.rows + support_rows, scope if scope is not None else self._tags[req.skill], attack,
                                         modifiers.local_accuracy_row(block) if local else (),
                                         tuple(char.local), self.weapon_flags(weapon, attack), req.conditions, req.counts,
@@ -1306,6 +1309,18 @@ class DamageReplay:
     def use_time_us(self, skill, level, kind, weapon_us=0, speed_pct=100, recovery_pct=100):
         """(duration_us, cooldown_us, stored uses) of a use from the client timing row (`TimedReplay.use_time_us`)."""
         return self._timed.use_time_us(skill, level, kind, weapon_us, speed_pct, recovery_pct)
+
+    def set_stats(self, skill, part):
+        """The stat ids of a stat set, None for an effect the open skills snapshot lacks."""
+        return self.open_skills.stats(skill, part) if self.open_skills is not None and skill in self.open_skills.skills else None
+
+    def hit_tags(self, build):
+        """The types of a build's skill, with Projectile and Melee as the hit of its stat set has them (`combat.hit_kind`) in the standard mode."""
+        types = self.skill_tags(build.skill)
+        if not self.hit_kinds:
+            return types
+        worn = next((self._weapons.get((i.get("base_id"),)) for i in build.items if i.get("slot") == "Weapon 1"), None)
+        return hit_kind.tags(types, self.set_stats(build.skill, build.part), None if worn is None else worn["class_id"])
 
     def skill_tags(self, skill):
         """The client skill types of an effect id (empty when unknown)."""

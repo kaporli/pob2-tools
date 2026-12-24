@@ -272,7 +272,7 @@ def score(scorer, build, enemy, scenario):
         return refused("stun: a build with several hands is not modelled")
     rows = list(scorer.raw_stats(build)) + scorer._action_rows(build, scenario.stats) + [tuple(r) for r in scenario.stats]
     rules = scorer.actions["rules"]
-    tags = scorer.replay.skill_tags(build.skill)
+    tags = scorer.replay.hit_tags(build)
     melee, attack = "Melee" in tags, "Attack" in tags
     weapon = next((w for w in scorer.weapons if any(i.get("base_id") == w["base_id"] and i.get("slot") == "Weapon 1" for i in build.items)), None)
     got = read(rows, tags, attack, scenario)
