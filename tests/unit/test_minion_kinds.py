@@ -111,7 +111,7 @@ def test_a_hydra_needs_an_enemy_with_an_ailment():
 def test_a_longer_duration_never_lowers_the_score_with_an_offering():
     for rate in (2.0, 8.0):
         found = [score("RaiseZombiePlayer", ("base_minion_duration_+%", v), enemy=faster(rate), other_skeletons=True, player=build(buffs=(BuffSkill(offerings.PAIN, 10),))).dps_attacked
-                 for v in (0, 50, 100, 300)]
+                 for v in (-50, 0, 50, 100, 300)]
         assert found == sorted(found), (rate, [float(x) for x in found])
 
 
@@ -219,9 +219,10 @@ def test_a_spell_of_a_chosen_monster_says_what_it_could_be():
     out = score(SPECTRE, variety=casts)
     level = out.minion["level"]
     ratio = ms.minions._level_row(DATA, level).minion_damage / SKILLS.monster_damage[level - 1]
-    assert ratio > 1 and any(f"up to {float(ratio):.2f} times higher at this level" in n for n in out.notes)
-    assert not any("times higher" in n for n in score(SPECTRE, variety=strikes).notes)
-    assert not any("times higher" in n for n in score("SummonSkeletalFrostMagesPlayer").notes)  # the player's own summons: their rows are the client's for minions
+    assert ratio > 1 and any(f"its hits are {float(ratio):.2f} times these at this level" in n for n in out.notes)
+    assert float(ms.spell_factor(DATA, SKILLS, 38)) == pytest.approx(2.1638, abs=1e-4)  # what PoB 0.26.0 multiplies by (docs/evidence/MINION-SKILLS/parity.json)
+    assert not any("times these" in n for n in score(SPECTRE, variety=strikes).notes)
+    assert not any("times these" in n for n in score("SummonSkeletalFrostMagesPlayer").notes)  # the player's own summons: their rows are the client's for minions
 
 
 # ---- kinds that go off, dive or stop ------------------------------------------------------------------------------------------------
@@ -319,7 +320,7 @@ TIMED = ("RaiseZombiePlayer", "RagingSpiritsPlayer", "SkyfallPlayer", "AzmerianS
 def test_a_longer_duration_never_lowers_the_score(skill):
     """The player makes the minions again as often as before; a longer duration is no longer wait."""
     for rate in (0.5, 2.0, 8.0):
-        found = [score(skill, ("base_minion_duration_+%", v), ("skill_effect_duration_+%", v), enemy=faster(rate)) for v in (0, 50, 100, 300)]
+        found = [score(skill, ("base_minion_duration_+%", v), ("skill_effect_duration_+%", v), enemy=faster(rate)) for v in (-30, -10, 0, 50, 100, 300)]
         attacked = [x.dps_attacked for x in found]
         assert attacked == sorted(attacked), (rate, [float(x) for x in attacked])
 
@@ -331,6 +332,10 @@ def test_a_warded_caster_stops_after_its_casts():
     casts = dict(skill.constants)[mk.CASTS]
     out = score(kind)
     assert out.damage_per_summon == casts * out.minion["per_hit"]
+    hit = score(kind, enemy=faster(20.0))  # the dead are replaced when the others are gone, not after the whole duration
+    acts = casts * float(hit.minion["attack_s"])
+    assert acts < float(hit.duration_s) and 0 < hit.minion["uptime_attacked"] < 1
+    assert hit.minion["uptime_attacked"] == pytest.approx(ms.uptime(hit.count, hit.minion["survival"]["seconds"], None, 0.0, acts))
     s = make()
     s.minions = dataclasses.replace(DATA, skills={**DATA.skills, kind: dataclasses.replace(
         skill, constants=tuple((k, 2 * v if k == mk.CASTS else v) for k, v in skill.constants))})
@@ -394,6 +399,8 @@ def test_the_clerics_get_the_spirit_the_minions_leave():
     assert "Clerics: count 1 reserves 60 Spirit and the build has 50 free" in both(2).notes  # nobody declared their count
     alone = run(cl.CLERICS, scorer=s, count=3)
     assert alone.status == "refused" and "3 reserves 180 Spirit and the build has 150 free" in alone.reasons[0]
+    s._spirit = lambda b, d: {"pool": 150, "skills": [{"effect": WARRIORS, "reserved": 50}, {"effect": cl.CLERICS, "reserved": 60}]}  # the build has both: counted once
+    assert both(1, 1).status == "scored" and both(2, 1).reasons == out.reasons
 
 
 def test_a_cleric_revives_skeletons_only():

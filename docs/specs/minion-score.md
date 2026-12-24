@@ -87,7 +87,7 @@ Base armour, evasion and the Energy Shield a type takes out of its life: `catalo
    decides. The score uses the .ot values and the popup's rule: the nth death since the timer started adds 1/n of the time, all minions
    return together when it ends. Revive speed divides the time ("revive x% faster").
 2. While attacked, the enemy hits one minion until it dies, then the next. A minion that does not revive is lost until the skill is used again, which the
-   score puts once per duration without the player's modifiers: a longer duration keeps the living ones longer and does not make the player wait longer. The client has no rule for it, it is the
+   score puts once per duration without the player's modifiers: neither a longer nor a shorter duration changes how often the player replaces the dead. The client has no rule for it, it is the
    score's.
 3. A command makes one minion use its effect whenever the cooldown allows (popup Command: one of your minions); the server picks the minion, the
    client code only names the effect. The minion does nothing else meanwhile, and the use time of the command skill, when it is named, is taken
@@ -195,7 +195,8 @@ Not modeled: the stun and immobilisation of Bone Offering's explosion, the secon
     base damage of its own. The spells of a spectre have the values they have on the monster. PoB 0.26.0 raises them by the ratio of the client's minion damage and monster damage of the level (2.16 at
     monster level 38). `scripts/exe_monster_damage_table.py` looks for that factor in the executable: the table's path is written once and 30 functions use it. The minion damage is read by two of them, the
     minimum and the maximum of the unarmed base hit (0x28297a0, 0x2829c60), which only the physical damage of an attack asks for. The monster damage is read by the same two and by three formulas of the character
-    sheet. The three spell damage formulas reach none of the 30 within three calls. So the client's code has no such factor. What the scan cannot see is a call through a pointer and what the server does:
+    sheet. Two of the 30 get their row from a helper and take the armour and the life from it (read by hand). The three spell damage formulas reach none of the 30 within three calls. So the client's code shows no
+    such factor. What the scan cannot see is a call through a pointer, a row handed to another function and what the server does:
     that is not proven, so the result of such a monster names the ratio of its level, and the coverage counts these spells as not scored.
 33. Minions that use the player's gems (Hydra, Demon Magus, Dead Ringer, Spirit Vessel, the clone, the Squire, the mercenary companion). The gem is scored by the ordinary hit model with the minion as the
     attacker: its level, its increases and multipliers, its speed, its critical modifiers, no modifier of the player. Spells keep their own base; attacks use the monster's base hit

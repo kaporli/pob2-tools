@@ -134,8 +134,8 @@ class MinionScore:
 class Held:
     """What a state of the offerings changes in one score (`evaluation.offering_score`). sums: added to the minion's own increases; spell_inc:
     increased damage of the player's spell; free: the share of the player's time that is left; minions: the average number of minions
-    there (None: the count); conditions: more declared states. seen: filled with what the survival of the minion came from. reserved: Spirit that other
-    minions of the scenario take."""
+    there (None: the count); conditions: more declared states. seen: filled with what the survival of the minion came from. reserved: {summon skill:
+    Spirit} of other minions of the scenario."""
 
     sums: dict = field(default_factory=dict)
     spell_inc: int = 0
@@ -143,7 +143,7 @@ class Held:
     minions: Fraction | None = None
     conditions: frozenset = frozenset()
     seen: dict = field(default_factory=dict)
-    reserved: int = 0
+    reserved: dict = field(default_factory=dict)
 
 
 # One minion ----------------------------------------------------------------------------------------------------------------------------------
@@ -365,10 +365,11 @@ def uptime(count, kill_s, revive_s=None, extra_s=0.0, duration_s=None):
     return alive / (count * end)
 
 
-def _again_s(stats, active):
-    """Seconds between two uses of a skill whose minions do not come back, None for one whose minions stay: its duration without the player's modifiers, or the
-    shorter time its minions act (active). A longer duration does not make the player wait longer to replace the ones that died."""
-    return None if active is None else min(Fraction(-(-stats["base_skill_effect_duration"] // minions.TICK_MS) * minions.TICK_MS, 1000), active)
+def _again_s(stats, casts_s):
+    """Seconds between two uses of a skill whose minions do not come back: its duration without the player's modifiers, or the shorter time its minions
+    act (casts_s, None: all the time). Neither a longer nor a shorter duration changes how often the player replaces the ones that died."""
+    plain = Fraction(-(-stats["base_skill_effect_duration"] // minions.TICK_MS) * minions.TICK_MS, 1000)
+    return plain if casts_s is None else min(plain, casts_s)
 
 
 # The player ----------------------------------------------------------------------------------------------------------------------------------
@@ -495,10 +496,11 @@ ALLOWED = ("number_of_dead_ringers_allowed", "number_of_meta_demon_caster_allowe
 PACKS = frozenset(("WolfPackPlayer", "HyenaCacklePlayer", "WerewolfPackPlayer"))  # their companions do not count one by one
 
 
-def _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count, declared, notes, rows=(), reserved=0):
+def _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count, declared, notes, rows=(), reserved=None):
     """Refuses a count above what the build can have: the limit, or what the skill allows, and for minions that reserve Spirit what the free
     Spirit pays (without the supports' multipliers). Companions have the client's limit (`minions.companion_limit`). With none of these it is the number one use makes; a timed minion is then not bounded.
-    A default count (not `declared`) without the Spirit is scored with a note. reserved: Spirit other minions of the scenario take. Returns the Spirit of the count."""
+    A default count (not `declared`) without the Spirit is scored with a note. reserved: {summon skill: Spirit} of other minions of the scenario, which
+    replaces what the build itself reserves for them. Returns the Spirit of the count."""
     if limit is None:
         limit = next((stats[k] for k in ALLOWED if k in stats), None)
     if limit is None and "Companion" in skill.types and skill.id not in PACKS:
@@ -507,7 +509,8 @@ def _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count
         raise ValueError(f"count {count} is above the limit of {limit} active minions")
     if summon.spirit and scorer.spirit is not None:
         rep = scorer._spirit(build, d)
-        free = rep["pool"] - sum(e["reserved"] for e in rep["skills"] if e["effect"] != skill.id) - reserved
+        others = reserved or {}
+        free = rep["pool"] - sum(e["reserved"] for e in rep["skills"] if e["effect"] != skill.id and e["effect"] not in others) - sum(others.values())
         need = spirit.reserve_one(scorer.spirit, spirit.Reserve(skill.id, gem_level, minions=count), scorer._buff_raw(build), max_life=d["Life"])[1]
         if count and need > free:
             why = f"count {count} reserves {need} Spirit and the build has {free} free"
@@ -685,7 +688,7 @@ def _score(scorer, build, enemy, scenario, data, model, rule, state=None):
         spells = sorted({h["effect"] for h, r in plan._kinds(plan.rates) if r > 0 and h["spell"] and not h.get("gem")}) if scorer.minion_monsters.choices(skill) else ()
         if spells:
             notes.append(f"{', '.join(spells)}: scored with the monster's own spell damage. The client's code scales no spell as a minion's; if the server does, "
-                         f"its hits are up to {float(spell_factor(data, scorer.minion_skills, level)):.2f} times higher at this level")
+                         f"its hits are {float(spell_factor(data, scorer.minion_skills, level)):.2f} times these at this level")
         if scenario.enemy_level is None and count and (hit or minion_hit):
             notes.append("enemy_level is not declared: ignite, shock, chill, freeze and stun of the minions' hits are left out")
         if enemy_hit.hit_rate and output != 1:
@@ -729,11 +732,12 @@ def _score(scorer, build, enemy, scenario, data, model, rule, state=None):
         attacked = dps
     if variety is not None:
         extra = Fraction(m.get("last_gasp_ms"), 1000)
-        active = duration
+        active, casts_s = duration, None
         if plan is not None and plan.kind.casts and hit:  # a minion that goes after so many uses
-            active = min(duration, Fraction(plan.kind.casts * hit["use_us"], 10 ** 6))
+            casts_s = Fraction(plan.kind.casts * hit["use_us"], 10 ** 6)
+            active = min(duration, casts_s)
             notes.append(f"each minion acts {plan.kind.casts} times at most, {float(active):.2f} s of its {float(duration):.2f} s: the dps is that of the time they act")
-        again = None if active is None else float(_again_s(stats, active))
+        again = None if active is None else float(_again_s(stats, casts_s))
         up = minion_kinds.between(there if average else count, lambda n: uptime(n, died, None if revive is None else float(revive), float(extra), again))
         report["uptime_attacked"] = up
         state.seen.update(died=died, up=up, extra=float(extra), again=again)

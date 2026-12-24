@@ -72,9 +72,9 @@ def score(scorer, build, enemy, scenario, data, model, rule):
         raise ValueError(f"Scenario.clerics is a Scenario of {CLERICS}")
     if scenario.skill == CLERICS:
         raise ValueError(f"{CLERICS} heals and revives other minions: name those in Scenario.skill")
-    main = ms.Held()
+    main = ms.Held(reserved={CLERICS: 0})  # what the build reserves for its Clerics is for those of the scenario
     base = ms._score(scorer, build, enemy, replace(scenario, clerics=None), data, model, rule, main)
-    helper = ms.Held(reserved=main.seen.get("spirit", 0))  # the Clerics have the Spirit the minions leave
+    helper = ms.Held(reserved={scenario.skill: main.seen.get("spirit", 0)})  # the Clerics have the Spirit the minions leave
     help_ = ms._score(scorer, build, enemy, other, data, model, rule, helper)
     n, k, seen, theirs = base.count, help_.count, main.seen, helper.seen
     if base.dps_attacked is None or base.minion_dps is None or not n or not k:

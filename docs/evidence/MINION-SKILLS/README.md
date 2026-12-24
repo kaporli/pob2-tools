@@ -25,6 +25,12 @@ The value of a stat in `moves.json` is one a build can have: the smallest or the
 Before this, 494 pairs only moved at a negative or a huge value: 144 maximum resistances (now with resistances over it), 156 regeneration, recovery and recoup and 108 resistances and
 reductions (now with the enemy a minion can just stand), 33 speeds and cooldowns, 40 life, shield, evasion and damage taken as, 13 others. The held pairs are what is left of them.
 
+## The limit of the raven flock
+
+`BuffDefinitions` states a `BuffLimit` of 30 for the buff `tangmazu_raven`, and its `Maximum_Stat`, the column that names a stat for the maximum of other buffs, is empty. Searched for a stat that raises it (build
+27615557): every stat id with raven, flock, tangmazu or conspir in it (23, `scripts/client_dump.py search`), none is a maximum of the flock; the executable names neither the buff nor such a limit. The server
+is not visible.
+
 ## Survey
 
 | Kind | Monsters | Scored | No damage in the client | Refused, reason named |

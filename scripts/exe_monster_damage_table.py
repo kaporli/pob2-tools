@@ -9,6 +9,9 @@ player's minion. This scan looks for any other reader:
 2. in each of these functions, the row pointer (a multiple of the row size added to the table's data) followed through registers and stack slots, and the columns read through it;
 3. for the client's spell damage formulas (docs/specs/minion-score.md), the functions they call directly, SPELL_DEPTH calls deep, and whether one is a reader of step 1.
 
+Two functions get their row from a helper, so step 2 does not follow it. Read by hand in build 27615557: 0x47a3c0 takes the armour of a level (offset 0x20) and 0x1e7a3e0 the life of a
+monster (0x14).
+
 What it cannot see: calls through pointers, a row handed to another function, and what the server does. The rows and the column names are those of the client's own table
 definition; no stat id is written. Read only: the file is opened for reading, nothing is run or patched. Needs `capstone`.
 """
@@ -100,7 +103,7 @@ def columns(code):
 
 
 def scan(image):
-    """({function: columns read}, functions with the path but no row, places the path is written)."""
+    """({function: columns read}, functions that get the row from a helper, places the path is written)."""
     at = [image.rva(m.start()) for enc in ("utf-16le", "ascii") for m in re.finditer(re.escape(PATH.encode(enc)), image.data)]
     users = sorted({image.start(x) or 0 for t in at for x in image.references(t)})
     read = {f: columns(image.code(f)) for f in users}
@@ -122,7 +125,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     image = Image(args.exe.read_bytes())
     rows, others, at = scan(image)
-    out = {"path": PATH, "path_strings": len(at), "functions": len(rows) + len(others), "without_a_row": [hex(f) for f in others],
+    out = {"path": PATH, "path_strings": len(at), "functions": len(rows) + len(others), "row_from_a_helper": [hex(f) for f in others],
            "columns": {}, "spell_formulas": {}}
     for f, cols in rows.items():
         for c in cols:

@@ -132,7 +132,7 @@
    "bound_undead": {
     "command": null,
     "count": 1,
-    "digest": "1bf4177f51013add13d63472031e26ddd46bf47e4e72552a8415bbaf819bb863",
+    "digest": "863392204d8981cb8488b4fc18ebf45409240455c85c92ce976065871561cb5f",
     "dps": 714.8154029,
     "dps_attacked": 413.8381491,
     "minion": {
@@ -1901,7 +1901,7 @@
    "bound_undead": {
     "command": null,
     "count": 1,
-    "digest": "a3480cc14d38fef5f53aa69741e358cbbb4ed1faeb5130fe445c8a33000d8192",
+    "digest": "9baf239ce0076d63ae9ddca986fb7fc87390a49e9377cc4dd5127aa6d495ef6d",
     "dps": 993.1695913,
     "dps_attacked": 526.5768027,
     "minion": {
