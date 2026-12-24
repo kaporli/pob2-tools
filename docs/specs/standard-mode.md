@@ -92,7 +92,7 @@ skills that the minimal scorer gives a number are among them. In the standard mo
 What the hit does not read of the skill is in `gaps["unread"]` as before. Solar Orb needs no gap: the open skills rules count its pulses.
 
 Such a score is not `Score.fully_covered`. `client_score.rank` puts it after every settled score, however high its dps, and `smoke_search_score.py` lists it apart
-(`top5_not_settled`, with the gap). The frontier (which recommends) leaves it out. The gap belongs to a stat set: 87 skills have one on some set, 48 of them on every set with a
+(`top5_not_settled`, with the gap). The frontier (which recommends) leaves it out. The gap belongs to a stat set: 93 skills have one on some set, 54 of them on every set with a
 number. A deployed skill,
 a triggered skill, a spell of a trigger gem and the damage of a travel skill carry the gap in their own result.
 

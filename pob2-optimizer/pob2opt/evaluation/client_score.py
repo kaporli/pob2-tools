@@ -20,7 +20,7 @@ from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
 from ..catalog import dot_rules as dot_rules_catalog
 from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, elemental_taken as elemental_taken_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers, open_skills as open_skills_module, paid_pools, window as window_module
-from . import blast_score, combo_score, refusals as refusals_module, repeat_score, sustain_score
+from . import blast_score, combo_score, refusals as refusals_module, repeat_score, sustain_score, weapon_score
 from ..combat import sustain as sustain_module
 from ..combat import ascendancy as ascendancy_module, client_hits, client_rules, dot_damage
 from ..combat import coins, damage_matrix, equipment_counts, flasks as flask_module, item_requirements
@@ -749,7 +749,7 @@ class ClientScorer:
                                                        triggered_us=build.triggered_us, hand=build.hands[0] if build.hands else None))
             if missing:
                 out["not_covered"] = refusals_module.not_covered(build.skill, missing)
-            out = repeat_score.report(self, build, out)
+            out = weapon_score.report(self, build, repeat_score.report(self, build, out))
         if unchecked:
             out = {**(out or {}), "unchecked": sorted(unchecked)}
         return out
@@ -2126,6 +2126,7 @@ class ClientScorer:
                             + (() if rules is None else tuple(rules.defence_rows)),
                             asc=rules, hit_rules=getattr(self.replay, "hit_rules", False))
         try:
+            request = weapon_score.with_shield(self, request, totals)
             run = lambda r: self.replay.run(Actor(MANA), [Target("target", 10 ** 12)], [r], WINDOW_US)  # noqa: E731
             res = run(request) if asc is None else asc.run(request, run, totals, enemy)
         except ValueError as exc:

@@ -54,13 +54,14 @@ def started(monkeypatch):
 
 def test_standard_and_minimal_name_their_hashes_and_the_score_names_the_mode(started, monkeypatch):
     events = {"effects": {"herald": {}}, "primary": {}, "secondary": {}}
-    for module, snap in ((modes.repeats, BOUND), (modes.triggered_effects, {"effects": {"boom": {}}}), (modes.event_effects, events)):
+    for module, snap in ((modes.repeats, BOUND), (modes.triggered_effects, {"effects": {"boom": {}}}), (modes.event_effects, events),
+                         (modes.weapon_needs, {"skills": {"Throw": {}}, "unarmed_crit_raw": 500, "casters": {}})):
         monkeypatch.setattr(module, "load", lambda _, pin, snap=snap: snap)
     s = modes.standard("game", "tools", reader=lambda capture, *a, **k: {})
     hashes, _, options = started[-1]
     assert hashes == modes.HASHES and {k: v for k, v in options.items() if k != "read"} == modes.OPTIONS
     assert s.mode == modes.MODE and dict(s.pins)["mode"] == modes.MODE and dict(s.pins)["repeats"] == modes.HASHES["repeats"]
-    assert s.open_skills.keep_default and s.open_skills.repeats == BOUND
+    assert s.open_skills.keep_default and s.open_skills.repeats == BOUND and s.open_skills.hands.skills == {"Throw": {}}
     assert set(s.triggered["effects"]) == {"boom", "herald"} and set(modes.OWN) <= set(dict(s.pins))
     s = modes.minimal("game", "tools", {"cost": "x"}, mana=True)
     hashes, _, options = started[-1]
@@ -70,7 +71,7 @@ def test_standard_and_minimal_name_their_hashes_and_the_score_names_the_mode(sta
 @pytest.mark.parametrize("name", sorted(modes.OWN))
 def test_a_snapshot_the_mode_reads_itself_is_refused_when_the_client_gives_another(started, monkeypatch, name):
     for other in set(modes.OWN) - {name}:
-        monkeypatch.setattr(modes.OWN[other], "load", lambda snap, pin: {"effects": {}, "primary": {}, "secondary": {}})
+        monkeypatch.setattr(modes.OWN[other], "load", lambda snap, pin: {"effects": {}, "primary": {}, "secondary": {}, "skills": {}, "unarmed_crit_raw": 0, "casters": {}})
     snap = {"schema": modes.OWN[name].SCHEMA, "effects": {}, "skills": {}, "primary": {}, "secondary": {}}
     with pytest.raises(ValueError, match="stale"):
         modes.standard("game", "tools", reader=lambda capture, *a, **k: snap)

@@ -249,9 +249,9 @@
     "supports": 51
    },
    "by_status": {
-    "missing": 383,
+    "missing": 378,
     "modeled_declared": 21,
-    "partial": 389
+    "partial": 394
    },
    "examples": [
     "abyssal_wasting_infinite_duration",
@@ -269,7 +269,7 @@
     ],
     [
      "no engine reader for this skill stat",
-     162
+     157
     ],
     [
      "skill timing: cooldown, duration, speed, cost: the engine has no effect model",
@@ -325,14 +325,14 @@
    "by_category": {
     "mods": 160,
     "passives": 157,
-    "skills": 488,
+    "skills": 484,
     "supports": 48
    },
    "by_status": {
     "missing": 504,
     "modeled_declared": 44,
     "neutral": 12,
-    "partial": 293
+    "partial": 289
    },
    "examples": [
     "action_attack_or_cast_time_uses_animation_length",
@@ -358,7 +358,7 @@
     ]
    ],
    "unlocks_stats": 202,
-   "unlocks_units": 853,
+   "unlocks_units": 849,
    "work": "area of effect, radius, range, cone, wall and target geometry"
   },
   {
@@ -804,9 +804,9 @@
     "supports": 7
    },
    "by_status": {
-    "missing": 333,
+    "missing": 315,
     "modeled_declared": 16,
-    "partial": 6
+    "partial": 24
    },
    "examples": [
     "%_maximum_life_as_focus",
@@ -820,7 +820,7 @@
    "top_reasons": [
     [
      "no engine reader for this skill stat",
-     150
+     132
     ],
     [
      "item-local stat",
@@ -1990,17 +1990,17 @@
     "conditional": 0,
     "gate": 0,
     "ignored": 0,
-    "missing": 4571,
-    "modeled": 777,
+    "missing": 4548,
+    "modeled": 781,
     "modeled_declared": 468,
     "neutral": 0,
     "non_scoring": 711,
-    "partial": 1058,
+    "partial": 1077,
     "server_side": 4
    },
-   "coverage": 0.102385,
-   "discovered": 0.1966,
-   "discovered_units": 1492,
+   "coverage": 0.102912,
+   "discovered": 0.197127,
+   "discovered_units": 1496,
    "distinct_stats": 1873,
    "entities": {
     "coverage": 0.004172,
@@ -2134,16 +2134,16 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 1831,
-      "modeled": 430,
+      "missing": 1827,
+      "modeled": 434,
       "modeled_declared": 226,
       "neutral": 0,
       "non_scoring": 269,
       "partial": 721,
       "server_side": 3
      },
-     "coverage": 0.123563,
-     "modeled": 430,
+     "coverage": 0.124713,
+     "modeled": 434,
      "units": 3480
     },
     "gem trigger": {
@@ -2219,12 +2219,12 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 314,
+      "missing": 310,
       "modeled": 68,
       "modeled_declared": 24,
       "neutral": 0,
       "non_scoring": 34,
-      "partial": 144,
+      "partial": 148,
       "server_side": 0
      },
      "coverage": 0.116438,
@@ -2304,12 +2304,12 @@
       "conditional": 0,
       "gate": 0,
       "ignored": 0,
-      "missing": 79,
+      "missing": 64,
       "modeled": 0,
       "modeled_declared": 0,
       "neutral": 0,
       "non_scoring": 8,
-      "partial": 71,
+      "partial": 86,
       "server_side": 0
      },
      "coverage": 0.0,
@@ -2334,7 +2334,7 @@
      "units": 26
     }
    },
-   "modeled": 777,
+   "modeled": 781,
    "units": 7589
   },
   "supports": {
@@ -2422,10 +2422,10 @@
    "units": 1235
   },
   "area, range and geometry": {
-   "coverage": 0.25,
-   "discovered": 0.262111,
-   "discovered_units": 303,
-   "modeled": 289,
+   "coverage": 0.25346,
+   "discovered": 0.265571,
+   "discovered_units": 307,
+   "modeled": 293,
    "units": 1156
   },
   "armour break and enemy debuffs": {
@@ -2661,24 +2661,24 @@
   }
  },
  "overall": {
-  "balanced": 0.372056,
+  "balanced": 0.372188,
   "by_status": {
    "conditional": 125,
    "gate": 1,
    "ignored": 47,
-   "missing": 9450,
-   "modeled": 12332,
+   "missing": 9427,
+   "modeled": 12336,
    "modeled_declared": 1372,
    "neutral": 23,
    "non_scoring": 1054,
-   "partial": 4514,
+   "partial": 4533,
    "server_side": 61
   },
-  "coverage": 0.42555,
-  "discovered": 0.464026,
-  "discovered_units": 13447,
-  "families_mean": 0.391933,
-  "modeled": 12332,
+  "coverage": 0.425688,
+  "discovered": 0.464164,
+  "discovered_units": 13451,
+  "families_mean": 0.392031,
+  "modeled": 12336,
   "units": 28979
  },
  "pins": {

@@ -11,7 +11,7 @@ import re
 from dataclasses import replace
 
 import refused_skills as census
-from pob2opt.combat import damage_replay, delivery, dot_rules, geometry
+from pob2opt.combat import damage_replay, delivery, dot_rules, geometry, timed_replay, triggered, triggered_claims
 from pob2opt.combat.charges import ChargeMethod
 from pob2opt.evaluation import refusals
 
@@ -19,9 +19,12 @@ CLEAN, GAP, REFUSED, NO_DAMAGE = "clean", "gap", "refused", "no damage"
 SHIELDS = ("Buckler", "Targe", "TowerShield")
 # Refusals another build can cure. What is left of them after every build is the engine's: it cannot give the skill what it needs.
 BENCH = re.compile(r"missing weapon or unsupported requirement|incompatible weapon class|item requirements|needs two weapons|pass an explicit charge method|state that is not declared|"
-                   r"Frenzy Charge|which weapons this attack needs")
+                   r"Frenzy Charge|additional damage rules|FishingRod|with an empty main hand")
 PAIR = "its hits with two weapons are not traced"  # another build cures it, unless the skill needs two weapons
 NO_WEAPON = refusals.NO_WEAPON  # one wording for a build without the weapon and for a requirement the engine does not read
+WAND = "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand1"  # for the skills whose requirement row names a caster weapon
+BY_HAND = "requires a manual gem without special timing or activation rules"
+SOURCES = {"TriggeredCaltropsPlayer": "score_triggered has its number, with a projectile attack of a spear as the source"}  # what the sweep of check_triggered_skills.py lacks
 RADII = ("active_skill_base_secondary_area_of_effect_radius", "active_skill_base_tertiary_area_of_effect_radius")
 WAYS = {"undeclared": ({}, {"mode": "contact"}, {"mode": "area"}), "declared": ({"mode": "area", "radius": "secondary"}, {"mode": "area", "radius": "tertiary"})}
 LAYOUTS = tuple(tuple(geometry.Place(f"t{i}", x, y, 1) for i, (x, y) in enumerate(at)) for at in (
@@ -47,10 +50,10 @@ def builds(scorer, skill, row, part, bases):
     """The builds to try after the one of the census, most usual first."""
     charges = [None, *(ChargeMethod("census", n) for n in (0, 1, 3))]
     for held in charges:
-        for base in (None, *bases.values()):
+        for base in (None, *bases.values(), *((WAND,) if "Wand" in (scorer.replay.weapon_classes(skill) or ()) else ())):
             one = replace(census.build(skill, row["level"], int(part), base), charges=held)
             yield one
-            if base:
+            if base and base != WAND:
                 yield replace(census.build(skill, row["level"], int(part), base, pair=True), charges=held)
             for shield in shields(scorer):
                 yield replace(one, items=(*one.items, shield))
@@ -73,13 +76,30 @@ def named(scorer, skill, part, text):
     """The refusal in words that hold for every build of the bench. Stops when a weapon is missing that the engine reads: then the bench has none that fits."""
     if "item requirements" in text or "it needs two weapons" in text:
         raise SystemExit(f"{skill}, stat set {part}: no build of the bench has what it needs: {text}")
+    if skill in triggered_claims.VERIFIED or skill in triggered.REFUSED or BY_HAND in text:
+        if not re.search(r"stat set (\d|part)", text):  # what is said of a stat set holds for the trigger too
+            return released(scorer, skill)
     if NO_WEAPON not in text:
         return text
     row, opened = scorer.replay._reqs.get((skill,)), scorer.open_skills
     need = row and row["requirement_id"]
-    if need and (need in damage_replay._SIMPLE or opened.weapon(skill, need)):
+    if need in damage_replay._SIMPLE or opened.weapon(skill, need) or opened.by_hand(skill, row, scorer.replay.skill_tags(skill)):
         raise SystemExit(f"{skill}, stat set {part}: no build of the bench has the weapon it needs: {need}")
-    return text.replace(NO_WEAPON, f"the weapon requirement of the skill ({need}) is not read" if need else "the weapon requirement row of this attack is empty, and what it hits with is not read")
+    return text.replace(NO_WEAPON, f"the weapon requirement of the skill ({need}) is not read")
+
+
+def released(scorer, skill):
+    """Why a skill the player does not use has no number of its own: what `score_triggered` says of it."""
+    if skill in triggered_claims.VERIFIED:
+        return "it is triggered, not used: score_triggered has its number"
+    if skill in triggered.REFUSED:
+        return "it is triggered, not used: " + triggered.REFUSED[skill].removeprefix("not covered yet: ")
+    tags = scorer.replay.skill_tags(skill)
+    if skill in SOURCES:
+        return "it is triggered, not used: " + SOURCES[skill]
+    if timed_replay.TRIGGERS & tags:
+        return "it is triggered, not used, and score_triggered has no rule for its trigger"
+    return f"{BY_HAND} ({', '.join(sorted(tags & timed_replay._SPECIAL))})"
 
 
 def state(scorer, skill, row, part, bases):

@@ -222,6 +222,8 @@ class TimedReplay:
         if a.skill in self.deployed:
             # a deployed child is used by its totem or trap, not cast from a gem slot: its own timing and cost apply
             manual, special = True, special - _DEPLOYED
+        elif opened is not None and opened.hands is not None and opened.hands.own(a.skill, request.part):
+            special = special - {"NonWeaponAttack"}  # what it hits with is known (`weapon_needs`)
         elif opened is not None and a.skill in opened.ammo:
             manual = True  # the ammunition skill is the one a player uses; it puts the shot in place of the basic attack
         use = None
