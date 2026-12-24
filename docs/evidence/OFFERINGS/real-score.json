@@ -16,7 +16,7 @@
   "marks": "b6f0a2adbdd7c99aed0ea0cfe55c0fbb7df0b2289456d36cb388c80db716dc51",
   "minion_model": "99ab1eba69107a2f610a19e846b8458dd9f0c3fa05afa7445918f3077591f20b",
   "minion_monsters": "20f623763bec483bc6b95908e7ec6773b942b92e0b2b0e63695580459090c886",
-  "minion_skills": "cd0c94c669b8417e35e54b5292dbdd6e40f92ecfdbc09bf4fe405ba77224f088",
+  "minion_skills": "72a402d5a5ef964440dc10b2b36b592f70ae43efb8daac2b8173c1298faec7e8",
   "minions": "13b3c8ffd35da5585695df0cf3ac1bc30dd431e5e1e8019e70c8f04c34acf8c4",
   "monsters": "14782cbc86c68b01d1776adb11aec4cb7083c70c9aa07e7f111857705e4faed3",
   "passives": "c665a109125b7ee65609a5542f638afca3f00fe0f1ef89d81cdd751b78a07db1",
@@ -28,7 +28,7 @@
   "grown_rows": {
    "arc": {
     "buffs": [],
-    "digest": "15015f05ddc65397d384b6a504abfa3b58f2d75ac8254b020510eb81cc091f7e",
+    "digest": "24abb14257477c787cd3cf5ead391e911d8d716ff5ee3fc73b264ecc7cccbee8",
     "dps": 305.2,
     "ehp": 879.485680888,
     "survives": false
@@ -58,7 +58,7 @@
       ]
      }
     ],
-    "digest": "c24321d1edef414a63ea967a4a090779210594d0b36c072c25f40ba25317605f",
+    "digest": "671944b53e1e9c9ff05b711ef758504a6ad39366487d988e8b37bffe38d8e28a",
     "dps": 305.2,
     "ehp": 879.485680888,
     "survives": false
@@ -78,7 +78,7 @@
       "use_s": "3/5"
      }
     ],
-    "digest": "ff47f7ebfa6d7937b1b6413aa1b15d34f4e55f7978d0e761a58d4013251e794a",
+    "digest": "0694229a52cc8cb03a7bdceda732b87644cb7f3acf209a06b707a44dc3886ca5",
     "dps": 289.81176470588235,
     "ehp": 879.485680888,
     "survives": false
@@ -98,7 +98,7 @@
       "use_s": "3/5"
      }
     ],
-    "digest": "4086ad10783aac17836566b9246a2be1f2e11fa96d9ad7e96e001bd0a432fbb5",
+    "digest": "377d3cc0db23576cf69ebb35001555aedbc374fabef0ab430e941cc84d44ad5c",
     "dps": 289.81176470588235,
     "ehp": 879.485680888,
     "survives": false
@@ -118,7 +118,7 @@
       "use_s": "3/5"
      }
     ],
-    "digest": "563780a7553fcf1e94d3484cea42b4c8ac0abf14d801bdd8e18257229c49803e",
+    "digest": "58770c5f08ac96f45b03a384a0aedd590f7a2f08217e61ef066c76d575d791e1",
     "dps": 289.81176470588235,
     "ehp": 879.485680888,
     "survives": true
@@ -136,7 +136,7 @@
       "use_s": "3/5"
      }
     ],
-    "digest": "bf2e85ed0a665ccfe9b15f49514c62a10349b297c4552642120454635bbba072",
+    "digest": "08696305fd137df37fb33f9549c689a31219c57b1d78ddb6c5fe3ae89ce58d79",
     "dps": 350.27445444059975,
     "ehp": 879.485680888,
     "survives": false
@@ -167,7 +167,7 @@
       "use_s": "3/5"
      }
     ],
-    "digest": "6b69fcfe98a525e475e6669183a3e80521213f21e5a6da1dda28ee0128315915",
+    "digest": "db890018eea322be13519edce68b771d115ce69796c7167d317e1fe6bd376efc",
     "dps": 350.27445444059975,
     "ehp": 879.485680888,
     "survives": false
@@ -185,7 +185,7 @@
       "use_s": "3/5"
      }
     ],
-    "digest": "31b46077ca2baaee352374fdec63dba93f10e769d12ce05c93239470702f7634",
+    "digest": "f661d011b716d3890f9f40f4a1e2f75e2c7a71e2716a9499a7fdeea78c1e8132",
     "dps": 360.4841630142253,
     "ehp": 879.485680888,
     "survives": false
@@ -450,7 +450,7 @@
    ],
    "gemling": {
     "buffs": [],
-    "digest": "26d55f20697254ac52c5913b5b13f4e061954bcc45453123e424df4b7cb95b25",
+    "digest": "d47db9e2f26818c0cc662c5de6e2a4a36ae39f843f359f24673bd14667a8a967",
     "dps": 305.2,
     "ehp": 885.363613593,
     "survives": false
@@ -479,7 +479,7 @@
       ]
      }
     ],
-    "digest": "cc81e4ae0a9c47b5b83ac267e48af8fdf4e2560826b3394ea2bb2b616fb080d6",
+    "digest": "7a09444bbe806c4cb6923397e3b86763a9f65377db7febaf00ba0fb0382809be",
     "dps": 305.2,
     "ehp": 894.180512649,
     "survives": false
@@ -512,7 +512,7 @@
       ]
      }
     ],
-    "digest": "0b072bb6cf9678b84e62444ad4d01bb856de6e31302ef9a1b7b5df4457eeed03",
+    "digest": "c08cb2e65f6d0023d5dd40a3106d006dbf652831c6423273418accf26b4f8e21",
     "dps": 305.2,
     "ehp": 894.180512649,
     "survives": false

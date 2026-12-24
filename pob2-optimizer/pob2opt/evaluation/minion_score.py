@@ -10,15 +10,15 @@ minions. One minion is resolved with the parent's modifiers (`combat.minion_mods
   minions) or one loss per kill (the others);
 * player: the player's time to death with the share of a hit a companion takes, and with shades that enemies cannot tell from the player.
 
-The variety of the minion is the one the client's art row names for the skill, or the declared one. Of a monster that is chosen (spectres, tamed
-beasts) only the survival is scored; undeclared, the factors, times, limits and the player's part are still scored and the rest is None. Model choices: docs/specs/minion-score.md.
+The variety of the minion is the one the client's art row names for the skill, or the declared one. A monster that is
+chosen (spectres, tamed beasts) has to be declared; undeclared, the factors, times, limits and the player's part are still scored and the rest is None. Model choices: docs/specs/minion-score.md.
 """
 from __future__ import annotations
 
 import itertools
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
-from math import floor, inf
+from math import ceil, floor, inf
 
 from ..catalog import jewels, monster_resistances
 from ..catalog.hit_supports import scale
@@ -134,7 +134,8 @@ class MinionScore:
 class Held:
     """What a state of the offerings changes in one score (`evaluation.offering_score`). sums: added to the minion's own increases; spell_inc:
     increased damage of the player's spell; free: the share of the player's time that is left; minions: the average number of minions
-    there (None: the count); conditions: more declared states. seen: filled with what the survival of the minion came from."""
+    there (None: the count); conditions: more declared states. seen: filled with what the survival of the minion came from. reserved: Spirit that other
+    minions of the scenario take."""
 
     sums: dict = field(default_factory=dict)
     spell_inc: int = 0
@@ -142,6 +143,7 @@ class Held:
     minions: Fraction | None = None
     conditions: frozenset = frozenset()
     seen: dict = field(default_factory=dict)
+    reserved: int = 0
 
 
 # One minion ----------------------------------------------------------------------------------------------------------------------------------
@@ -344,7 +346,7 @@ def lasts(p, m, hit, rules, facts):
 def uptime(count, kill_s, revive_s=None, extra_s=0.0, duration_s=None):
     """Average share of `count` minions alive while an enemy kills one every `kill_s` seconds. Reviving minions share the client's timer: the
     nth death since it started adds revive_s / n, and all come back when it ends, which starts the next cycle. The others are lost until the
-    skill is used again after `duration_s` (None: for good, so the share is that of the time until the last dies). extra_s: seconds a minion
+    skill is used again after `duration_s` (`_again_s`; None: for good, so the share is that of the time until the last dies). extra_s: seconds a minion
     goes on after its life reaches 0."""
     if kill_s is None or count < 1:
         return 1.0
@@ -361,6 +363,12 @@ def uptime(count, kill_s, revive_s=None, extra_s=0.0, duration_s=None):
         end += revive_s / len(deaths)
     alive = sum(min(d + extra_s, end) for d in deaths) + (count - len(deaths)) * end
     return alive / (count * end)
+
+
+def _again_s(stats, active):
+    """Seconds between two uses of a skill whose minions do not come back, None for one whose minions stay: its duration without the player's modifiers, or the
+    shorter time its minions act (active). A longer duration does not make the player wait longer to replace the ones that died."""
+    return None if active is None else min(Fraction(-(-stats["base_skill_effect_duration"] // minions.TICK_MS) * minions.TICK_MS, 1000), active)
 
 
 # The player ----------------------------------------------------------------------------------------------------------------------------------
@@ -487,10 +495,10 @@ ALLOWED = ("number_of_dead_ringers_allowed", "number_of_meta_demon_caster_allowe
 PACKS = frozenset(("WolfPackPlayer", "HyenaCacklePlayer", "WerewolfPackPlayer"))  # their companions do not count one by one
 
 
-def _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count, declared, notes, rows=()):
+def _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count, declared, notes, rows=(), reserved=0):
     """Refuses a count above what the build can have: the limit, or what the skill allows, and for minions that reserve Spirit what the free
     Spirit pays (without the supports' multipliers). Companions have the client's limit (`minions.companion_limit`). With none of these it is the number one use makes; a timed minion is then not bounded.
-    A default count (not `declared`) without the Spirit is scored with a note."""
+    A default count (not `declared`) without the Spirit is scored with a note. reserved: Spirit other minions of the scenario take. Returns the Spirit of the count."""
     if limit is None:
         limit = next((stats[k] for k in ALLOWED if k in stats), None)
     if limit is None and "Companion" in skill.types and skill.id not in PACKS:
@@ -499,13 +507,14 @@ def _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count
         raise ValueError(f"count {count} is above the limit of {limit} active minions")
     if summon.spirit and scorer.spirit is not None:
         rep = scorer._spirit(build, d)
-        free = rep["pool"] - sum(e["reserved"] for e in rep["skills"] if e["effect"] != skill.id)
+        free = rep["pool"] - sum(e["reserved"] for e in rep["skills"] if e["effect"] != skill.id) - reserved
         need = spirit.reserve_one(scorer.spirit, spirit.Reserve(skill.id, gem_level, minions=count), scorer._buff_raw(build), max_life=d["Life"])[1]
         if count and need > free:
             why = f"count {count} reserves {need} Spirit and the build has {free} free"
             if declared:
                 raise ValueError(why)
             notes.append(why)
+        return need if count else 0
     elif limit is None and count > summon.initial:
         if summon.spirit:
             notes.append(f"count {count} is not checked: these minions reserve Spirit and the Spirit pool needs the spirit snapshot")
@@ -513,6 +522,7 @@ def _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count
             notes.append(f"count {count} is not checked: the client states no limit for these timed minions")
         else:
             raise ValueError(f"count {count} is above the {summon.initial} one use makes")
+    return 0
 
 
 def _limit_name(data, skill, stats):
@@ -582,7 +592,7 @@ def _score(scorer, build, enemy, scenario, data, model, rule, state=None):
     count = scenario.count if scenario.count is not None else limit if limit is not None else summon.initial
     if type(count) is not int or count < 0:
         raise ValueError("count must be a whole number")
-    _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count, scenario.count is not None, notes, rows)
+    state.seen["spirit"] = _check_count(scorer, build, d, skill, gem_level, stats, summon, limit, count, scenario.count is not None, notes, rows, state.reserved)
     for effect in scenario.supports:
         if effect not in model["supports"]:
             notes.append(f"{effect}: no stat of it is read")
@@ -608,9 +618,16 @@ def _score(scorer, build, enemy, scenario, data, model, rule, state=None):
 
     # the player's own part: its score with the stats that depend on minions
     tags = _tags(scorer, build)
-    counts = {"active_minions": count, **scenario.counts}
     probe = {}
     community = scorer._score(build, enemy, probe)
+    average = None
+    if minion_kinds.EYES in stats and count:
+        if scenario.count is None:
+            average = _eyes(scorer, build, enemy, scenario, data, model, rule, community, float(duration), limit, notes)
+            count = ceil(average)
+        else:
+            notes.append(f"{count} Foul Eyes are declared, not worked out from the hits that make them")
+    counts = {"active_minions": count, **scenario.counts}
     # a stat whose words the build declares is already in that score: counted once
     held = {source for source, name, kind, _ in community.applied if (name, kind) == ("Damage", "INC")}
     applied = {(src, st) for src, st, _ in rows if _scored_source(src) in held and minion_mods.PLAYER_WORDS.get(st) in build.conditions | set(dict(build.counts))}
@@ -620,7 +637,8 @@ def _score(scorer, build, enemy, scenario, data, model, rule, state=None):
     inc += state.spell_inc if "Spell" in tags else 0
     for name, more_ in state.sums.items():  # after the sharing: a buff on the minions is not one of the player's minion modifiers
         m.sums[name] = m.sums.get(name, 0) + more_
-    there = Fraction(count) if state.minions is None else min(state.minions, Fraction(count))
+    there = Fraction(count) if average is None else average
+    there = there if state.minions is None else min(state.minions, there)
     if inc:
         probe = {}
         community = scorer._score(replace(build, extra_increased=tuple(build.extra_increased) + ((inc, None),)), enemy, probe)
@@ -664,6 +682,10 @@ def _score(scorer, build, enemy, scenario, data, model, rule, state=None):
         _, minion_hit, ailment_dps, busy, ail, (effects, taken, output) = best
         if plan.commands and count:
             command = plan.report(best[0])
+        spells = sorted({h["effect"] for h, r in plan._kinds(plan.rates) if r > 0 and h["spell"] and not h.get("gem")}) if scorer.minion_monsters.choices(skill) else ()
+        if spells:
+            notes.append(f"{', '.join(spells)}: scored with the monster's own spell damage. The client's code scales no spell as a minion's; if the server does, "
+                         f"its hits are up to {float(spell_factor(data, scorer.minion_skills, level)):.2f} times higher at this level")
         if scenario.enemy_level is None and count and (hit or minion_hit):
             notes.append("enemy_level is not declared: ignite, shock, chill, freeze and stun of the minions' hits are left out")
         if enemy_hit.hit_rate and output != 1:
@@ -711,15 +733,16 @@ def _score(scorer, build, enemy, scenario, data, model, rule, state=None):
         if plan is not None and plan.kind.casts and hit:  # a minion that goes after so many uses
             active = min(duration, Fraction(plan.kind.casts * hit["use_us"], 10 ** 6))
             notes.append(f"each minion acts {plan.kind.casts} times at most, {float(active):.2f} s of its {float(duration):.2f} s: the dps is that of the time they act")
-        up = uptime(count, died, None if revive is None else float(revive), float(extra), None if active is None else float(active))
+        again = None if active is None else float(_again_s(stats, active))
+        up = minion_kinds.between(there if average else count, lambda n: uptime(n, died, None if revive is None else float(revive), float(extra), again))
         report["uptime_attacked"] = up
-        state.seen.update(died=died, up=up, extra=float(extra))
+        state.seen.update(died=died, up=up, extra=float(extra), again=again)
     if plan is not None:
         minion_dps = minion_hit * taken + ailment_dps
         dps = minion_dps + (player_dps or 0) * taken
         attacked = minion_dps * Fraction(up).limit_denominator(10 ** 9) + (player_dps or 0) * taken
         if duration is not None and count:
-            per_summon = minion_dps / count * active
+            per_summon = minion_dps / (average or count) * active
     elif count and player_dps is not None:
         dps = player_dps
         notes.append("dps is the player's own part only")
@@ -732,9 +755,27 @@ def _score(scorer, build, enemy, scenario, data, model, rule, state=None):
                        factors, ail or None, effects, command, player, shade_rep, tuple(sorted(consumed, key=str)), tuple(sorted(skipped, key=str)), tuple(notes), rule)
 
 
+def _eyes(scorer, build, enemy, scenario, data, model, rule, community, duration_s, limit, notes):
+    """The average number of Foul Eyes while the target, a rare or unique enemy, is hit by the player, the Lightless Stalker and the Eyes (`minion_kinds.eyes`)."""
+    alone = replace(scenario, commands=(), command=None, command_skill=None, force_command=False, shades=None, variety=None)
+    stalker = _score(scorer, build, enemy, replace(alone, skill=minion_kinds.STALKER, count=None), data, model, rule)
+    eye = _score(scorer, build, enemy, replace(alone, count=1), data, model, rule)
+    made = dict(data.skill(minion_kinds.STALKER).constants)
+    mine = float(community.rate * community.hit_pct / 100) if community.status == "scored" else 0.0
+    others, own = mine + float(stalker.count / stalker.minion["attack_s"]), float(1 / eye.minion["attack_s"])
+    power = scenario.counts.get(minion_kinds.POWER, 0)
+    n = minion_kinds.eyes(made, duration_s, limit, others, own, power)
+    less = minion_kinds.eyes(made, duration_s, limit, others, 0.0, power)
+    notes.append(f"{float(n):.1f} Foul Eyes on average, of {limit} at most, on a rare or unique enemy under the Stalker's gaze (assumption): made by the {others:.2f} hits a second of the "
+                 f"player and the Stalker, by the Eyes' own hits and by {power} Power killed a minute (count {minion_kinds.POWER!r}). If the game does not count the Eyes' own hits: {float(less):.1f}")
+    return Fraction(n).limit_denominator(10 ** 9)
+
+
 def _plan(scorer, enemy, scenario, m, data, model, variety, level, rules, common, count, own, player_rate, notes, free, stats, rows):
     """The `Plan` of the minions, or None with the reason in `notes` when their damage cannot be read."""
     skill, popups, gems = common["skill"], common["popups"], None
+    if scenario.worn and skill.id not in minion_gem_score.WORN:
+        raise ValueError(f"{skill.id}: its minion wears nothing the player gives it, only {' and '.join(sorted(minion_gem_score.WORN))} do")
     if skill.id in scorer.minion_skills.users:
         inc, more = _pools(m, popups)
         if m.get("unholy_might"):
@@ -747,19 +788,26 @@ def _plan(scorer, enemy, scenario, m, data, model, variety, level, rules, common
             notes.append(f"the damage of {skill.id} is not scored: {exc}")
             return None
         notes += said
-    elif scenario.sockets or scenario.worn:
-        raise ValueError(f"{skill.id}: its minion uses no gems or weapons of the player")
+    elif scenario.sockets:
+        raise ValueError(f"{skill.id}: its minion uses no gems of the player")
     why = "" if gems is not None else minion_effects.silent(data, model, variety)
     if why:
         notes.append(f"{variety}: its damage is not scored: {why}")
         return None
     try:
-        kind = minion_kinds.of(data, model, skill, level, stats, rows, scenario, enemy, rules, _pools(m, popups), count)
+        kind = minion_kinds.of(data, model, skill, level, stats, rows, scenario, enemy, rules, _pools(m, popups), count, scorer.minion_skills.flock_limit)
+    except minion_kinds.Refused:
+        raise
     except ValueError as exc:
         notes.append(f"the damage of {skill.id} is not scored: {exc}")
         return None
     notes += kind.notes
     return Plan(scorer, enemy, scenario, m, data, model, variety, level, rules, common, count, own, player_rate, notes, free, gems, kind)
+
+
+def spell_factor(data, skills, level):
+    """The client's minion damage over its monster damage of a level: what a spell of a chosen monster would gain if the game scaled it as an attack."""
+    return minions._level_row(data, level).minion_damage / skills.monster_damage[level - 1]
 
 
 def _level(data, build, stats, gem_level):
@@ -939,7 +987,7 @@ class Plan:
         if self.ignite and self.ignite > got.get("ignite", 0):
             got["ignite"] = self.ignite
         if self.kind.over_time:
-            got["area"] = self.kind.over_time
+            got["area"] = self.kind.area(sum(rates[:len(self.commands)], Fraction(0)))
         burning = sum(got.values(), Fraction(0))
         busy = min(sum((r * a["cast_s"] for a, r in zip(self._all, rates)), Fraction(0)), self.free)
         return (hits + (self.own or 0) * (self.free - busy)) * found[2] + burning, hits, burning, busy, got, found[1:]

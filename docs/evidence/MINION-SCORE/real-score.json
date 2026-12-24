@@ -24,7 +24,7 @@
   "marks": "b6f0a2adbdd7c99aed0ea0cfe55c0fbb7df0b2289456d36cb388c80db716dc51",
   "minion_model": "99ab1eba69107a2f610a19e846b8458dd9f0c3fa05afa7445918f3077591f20b",
   "minion_monsters": "20f623763bec483bc6b95908e7ec6773b942b92e0b2b0e63695580459090c886",
-  "minion_skills": "cd0c94c669b8417e35e54b5292dbdd6e40f92ecfdbc09bf4fe405ba77224f088",
+  "minion_skills": "72a402d5a5ef964440dc10b2b36b592f70ae43efb8daac2b8173c1298faec7e8",
   "minions": "13b3c8ffd35da5585695df0cf3ac1bc30dd431e5e1e8019e70c8f04c34acf8c4",
   "monsters": "14782cbc86c68b01d1776adb11aec4cb7083c70c9aa07e7f111857705e4faed3",
   "passives": "c665a109125b7ee65609a5542f638afca3f00fe0f1ef89d81cdd751b78a07db1",
@@ -132,7 +132,7 @@
    "bound_undead": {
     "command": null,
     "count": 1,
-    "digest": "1fb6a7c9846098de7295780cc9eec74662e40e4003e52cf503675165f4606048",
+    "digest": "1bf4177f51013add13d63472031e26ddd46bf47e4e72552a8415bbaf819bb863",
     "dps": 714.8154029,
     "dps_attacked": 413.8381491,
     "minion": {
@@ -260,7 +260,7 @@
     "status": "scored"
    },
    "default": {
-    "digest": "a27939ead25b593793edda39362df6bf819fd8e31921d0a8913e0e2e4bf7d798",
+    "digest": "1d9352cfe79ef34af7f9b31d511cae30bd78773ad96432a89a1a18fa3f064103",
     "dps": "14231/48"
    },
    "fire_djinn": {
@@ -1901,7 +1901,7 @@
    "bound_undead": {
     "command": null,
     "count": 1,
-    "digest": "5ae427297c658f92d70ebd3e22299cc2590a899f72525ca3b2142cb8a86ec0b4",
+    "digest": "a3480cc14d38fef5f53aa69741e358cbbb4ed1faeb5130fe445c8a33000d8192",
     "dps": 993.1695913,
     "dps_attacked": 526.5768027,
     "minion": {
@@ -2059,7 +2059,7 @@
     "status": "scored"
    },
    "default": {
-    "digest": "0971fc20740c12feb4109785a485fd4d779a377e03415c4dde32427f3d452d5c",
+    "digest": "772db7e57a7ec5f3cedfc7ecab286464e6543e103f9d6cc96e7660a43ee3b18d",
     "dps": "14231/48"
    },
    "fire_djinn": {

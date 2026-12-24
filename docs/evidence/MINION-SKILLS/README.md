@@ -2,10 +2,28 @@
 
 | File | What | Script |
 |---|---|---|
-| `snapshot.json` | `catalog.minion_skills/1`, client build 27615557: the damaging effects of 1780 monsters, timing and spell values of 1708 effects, 388 animation lengths, damage over time of 92 area effects, the heal rows of the Clerics, the gem rules of 7 summon skills | `python -m pob2opt.catalog.minion_skills --install GAME --tools TOOLS --out ...` (about 90 s) |
+| `snapshot.json` | `catalog.minion_skills/2`, client build 27615557: the damaging effects of 1780 monsters, timing and spell values of 1708 effects, 388 animation lengths, damage over time of 92 area effects, the heal rows of the Clerics, the gem rules of 7 summon skills, the monster damage per level, the limit of the raven flock. Only the skill types and constants the score reads, stat ids once (397 KB) | `python -m pob2opt.catalog.minion_skills --install GAME --tools TOOLS --out ...` (about 90 s) |
 | `survey.json` | every monster and every gem a minion kind can have, scored or with the reason it is not | `scripts/minion_kinds_survey.py` |
-| `moves.json` | one run per minion stat and kind the coverage map counts as scored: the first scenario in which the stat changes a number | `scripts/check_minion_moves.py` (`--part k/n` for a share; this is three of them joined). 4030 pairs, each moves a number. A chosen monster stands for its kind by up to three monsters, a gem minion by one gem of the sort |
+| `moves.json` | one run per minion stat and kind the coverage map counts as scored: the first scenario in which the stat changes a number | `scripts/check_minion_moves.py` (`--part k/n` for a share; this is three of them joined). 3618 pairs, each moves a number. A chosen monster stands for its kind by up to three monsters, a gem minion by one gem of the sort |
 | `parity.json` | hit, uses a second and critical chance against Path of Building 0.26.0 | `scripts/check_minion_skills_pob.py` |
+
+## The proof runs
+
+The value of a stat in `moves.json` is one a build can have: the smallest or the largest a single modifier, passive, soul core or skill gem of the client states for it, or three times the largest (1, 5 and
+50 where none states a value). `with` names what the build has besides: `rich` (resistances, regeneration, life, a gain), `capped` (resistances over the maximum, where a higher maximum counts), `raised` (a higher maximum), `cold`.
+`stands` is for a minion that does not come back: it is worth all or nothing, so the stat moves the largest share of the preset hit it can stand for good; the two numbers are that share without and with the stat.
+`factor` changes a stat of the summon skill itself.
+
+`held` lists 42 pairs no such value moves, by reason. The coverage map does not count them, and the script fails when one moves after all.
+
+| Reason | Pairs |
+|---|---|
+| its commands wait for their cooldown, not for their use time (Sand and Water Djinn, Supporting Fire, the raven dive) | 40 |
+| every hit of it poisons already (Ravenous Swarm) | 1 |
+| its minions go after their casts, before their duration ends (Wardbound casters) | 1 |
+
+Before this, 494 pairs only moved at a negative or a huge value: 144 maximum resistances (now with resistances over it), 156 regeneration, recovery and recoup and 108 resistances and
+reductions (now with the enemy a minion can just stand), 33 speeds and cooldowns, 40 life, shield, evasion and damage taken as, 13 others. The held pairs are what is left of them.
 
 ## Survey
 

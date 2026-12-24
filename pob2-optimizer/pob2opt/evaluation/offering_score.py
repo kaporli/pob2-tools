@@ -165,7 +165,7 @@ def score(scorer, build, enemy, scenario, data, model, rule):
                 rate = offerings.explosions_per_s(seen["pool"], guarded, seen["hit"], scorer.rules, spikes[BONE].buff, c[0], float(spikes[BONE].stands_s))
                 if rate:
                     blasts[c[0]] = [blast_dps(mods, hit, rate) for mods, hit in blast]
-    lifetime = None if base.duration_s is None else float(base.duration_s)
+    lifetime = seen.get("again")
 
     kept = {}
 

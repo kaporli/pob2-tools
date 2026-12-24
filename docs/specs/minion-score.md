@@ -86,7 +86,9 @@ Base armour, evasion and the Energy Shield a type takes out of its life: `catalo
 1. Revive time. Character.ot holds 7500 ms (companions 15000 ms); the Reviving popup says 8 seconds. No code loads either stat, so the server
    decides. The score uses the .ot values and the popup's rule: the nth death since the timer started adds 1/n of the time, all minions
    return together when it ends. Revive speed divides the time ("revive x% faster").
-2. While attacked, the enemy hits one minion until it dies, then the next. A minion that does not revive is lost until its duration ends.
+2. While attacked, the enemy hits one minion until it dies, then the next. A minion that does not revive is lost until the skill is used again, which the
+   score puts once per duration without the player's modifiers: a longer duration keeps the living ones longer and does not make the player wait longer. The client has no rule for it, it is the
+   score's.
 3. A command makes one minion use its effect whenever the cooldown allows (popup Command: one of your minions); the server picks the minion, the
    client code only names the effect. The minion does nothing else meanwhile, and the use time of the command skill, when it is named, is taken
    from the player's dps. Several commands (`Scenario.commands`) share one player and the minions' time. Each is used at the rate, from never
@@ -190,19 +192,27 @@ Not modeled: the stun and immobilisation of Bone Offering's explosion, the secon
 
 32. Chosen monsters. Every effect of the monster that deals damage without a command is read by the rules above; the first without a cooldown is used all the time (choice 12), further ones are named
     as not read. A monster without a number says why: a part of another effect whose rate the client does not state, an effect that kills the monster, a cast time or attack time the files lack, a
-    base damage of its own. The client reads its minion damage column for attacks only: the spells of a spectre have the values they have on the monster. PoB 0.26.0 raises them by the ratio of the
-    two columns (2.16 at monster level 38); the client's code shows no such factor, so a server side one would make these numbers too low.
+    base damage of its own. The spells of a spectre have the values they have on the monster. PoB 0.26.0 raises them by the ratio of the client's minion damage and monster damage of the level (2.16 at
+    monster level 38). `scripts/exe_monster_damage_table.py` looks for that factor in the executable: the table's path is written once and 30 functions use it. The minion damage is read by two of them, the
+    minimum and the maximum of the unarmed base hit (0x28297a0, 0x2829c60), which only the physical damage of an attack asks for. The monster damage is read by the same two and by three formulas of the character
+    sheet. The three spell damage formulas reach none of the 30 within three calls. So the client's code has no such factor. What the scan cannot see is a call through a pointer and what the server does:
+    that is not proven, so the result of such a monster names the ratio of its level, and the coverage counts these spells as not scored.
 33. Minions that use the player's gems (Hydra, Demon Magus, Dead Ringer, Spirit Vessel, the clone, the Squire, the mercenary companion). The gem is scored by the ordinary hit model with the minion as the
     attacker: its level, its increases and multipliers, its speed, its critical modifiers, no modifier of the player. Spells keep their own base; attacks use the monster's base hit
     (Spirit Vessel), the client's hollow palm rows of the gem level (the clone) or the worn weapon (Squire, mercenary). Requirements are waived (the client's own stat). Gems without a cooldown are used in turn,
     those with one at their best rate. What the hit model refuses for the player it refuses here; no gem is refused in a minion that scores alone.
-    `dynamic_minion_skills_used_in_8_seconds`: all declared skills count when one round of them takes at most 8 s, else one.
+    `dynamic_minion_skills_used_in_8_seconds`: all declared skills count when one round of them takes at most 8 s, else one. Only the Squire and the mercenary companion wear items (the client's texts name
+    equipment for these two of the seven); `Scenario.worn` for any other minion refuses the score.
 34. One-shot and flying kinds (`combat/minion_kinds.py`). Beetle Swarm: one beetle per interval, each explodes once; beetles from corpses are left out. Corpse Beetles: one per declared corpse and per interval at
-    most; a command makes up to the limit of them explode. The raven flock: its aura's damage over time with the declared number of `ravens`, and the dive when enough ravens joined, a rare or
-    unique enemy being in presence. Warded casters: each casts its stated number of times; `dps` is that of the time they act, `damage_per_summon` the whole; the Runic Ward they cost is named, not checked.
+    most; a command makes up to the limit of them explode. The raven flock: its aura's damage over time with the declared number of `ravens`, 0 to 30: the limit of the buff that counts them, which no
+    stat raises (a higher number refuses the score, none declared leaves the damage unknown). A rare or unique enemy is in presence (assumption): a raven joins per interval, and one per Power of enemies killed
+    (`power_killed_per_minute`). The dive takes ten ravens, which are missing in the flock until as many have joined again (55 raven intervals per dive); it is used when that gives more, and the notes say so.
+    Foul Eyes: the text gives 20% per hit of the player or of a minion on a rare or unique enemy under the Stalker's gaze, and 75% per Power of a kill, for 10 s each and 12 at most. Their number is that rate
+    times the duration, with the hits of the player, the Stalker and the Eyes themselves; the note also gives it without the Eyes' own hits. A declared count is used as it is, with a note. Warded casters: each casts its stated number of times; `dps` is that of the time they act, `damage_per_summon` the whole; the Runic Ward they cost is named, not checked.
     Minions no hit can damage (the skill type `MinionsAreUndamagable` or the monster's own stat) are there all the time while the enemy attacks.
 35. Skeletal Clerics (`evaluation/cleric_score.py`) deal no damage. They give the minion that is hit the regeneration of the heal row of their level and undo deaths of Skeletons as often as the revive
-    spell's cooldown and cast time allow. The enemy's hits are spread over both kinds by their number (assumption). They move `dps_attacked` only. Not together with offerings: refused.
+    spell's cooldown and cast time allow. The enemy's hits are spread over both kinds by their number (assumption). They move `dps_attacked` only. Their Spirit is checked against what the
+    other minions leave. Not together with offerings: refused.
 
 ## Coverage status
 
@@ -213,17 +223,30 @@ kinds it reaches is not scored, and becomes `modeled` or `modeled_declared` by i
 
 | Stat | A kind is scored when | Now |
 |---|---|---|
-| damage, critical hits, attack and cast speed together | it has a number for them; kinds the client gives no damage (Clerics, Pain and Soul Offering) are not reached | 46 of 46 |
-| attack speed; cast speed | one of the effects that count is an attack; a spell; for a gem minion every gem of that sort | 29 of 34; 11 of 22 |
+| damage, critical hits, attack and cast speed together | it has a number for them; kinds the client gives no damage (Clerics, Pain and Soul Offering) are not reached | 42 of 46 (speed 36 of 40) |
+| attack speed; cast speed | one of the effects that count is an attack; a spell; for a gem minion every gem of that sort | 24 of 32; 6 of 20 |
 | cooldown recovery; command cooldown | one of those effects has a cooldown; one of its commands is read | 9 of 31; 9 of 13 |
-| life, resistances, defences, recovery, damage taken by a companion first | a hit can damage it, the own stats of every monster it can be are read, and its damage is scored; the spike of an offering through its buff, the Clerics through the minions they keep alive | 36 of 36 |
+| life, resistances, defences, recovery, damage taken by a companion first | a hit can damage it, the own stats of every monster it can be are read, and its damage is scored; the spike of an offering through its buff, the Clerics through the minions they keep alive | 33 of 36 |
 | reservation efficiency | the client gives the skill a Spirit cost | all |
 
-* The monster is the player's choice (Spectre, Beast, Soul Crystal, Ancestral Spirits): the kind counts when every monster the stat reaches has a number or a named reason. The reason of the claim says how
-  many: 1582 of 1619 spectres that deal damage, 419 of 424 beasts, 299 of 309 undead, 4 of 4 spirits. A stat that reaches only such kinds is `modeled_declared`.
-* The gem is the player's choice: the kind counts for damage, critical hits and both speeds together when a gem is scored in it, for attack speed, cast speed and cooldowns only when every gem of that sort
+* The monster is the player's choice (Spectre, Beast, Soul Crystal, Ancestral Spirits): the kind counts when every monster does. One that deals no damage is fine. One with a damaging effect
+  of the stat's sort that the score does not read, a second effect or a spell included, is not scored for that stat; life, limits and revival ask for any scored damage. The reason says for how many it is
+  scored and what holds the others back:
+
+  | Kind | any damage | all damage | attacks | spells |
+  |---|---|---|---|---|
+  | Spectre | 1582 of 1619 | 546 of 1619 | 838 of 1488 | 0 of 650 |
+  | Beast | 419 of 424 | 97 of 424 | 172 of 417 | 0 of 191 |
+  | Soul Crystal | 299 of 309 | 158 of 309 | 205 of 286 | 0 of 88 |
+  | Ancestral Spirits | 4 of 4 | 2 of 4 | 3 of 4 | 0 of 1 |
+
+  A stat that reaches only such kinds is `modeled_declared` at most.
+* The gem is the player's choice. The rule is that of the totems (docs/specs/deployables.md, Coverage claims): the kind counts for damage, critical hits and both speeds together when a gem is scored in it, for attack speed, cast speed and cooldowns only when every gem of that sort
   is. The reason says how many are (410 of 726; the rest are gaps of the hit model). `scripts/minion_kinds_survey.py` counts both.
-* `scripts/check_minion_moves.py` runs every minion stat with every kind the claims count and fails when no number moves (`docs/evidence/MINION-SKILLS/moves.json`).
+* `scripts/check_minion_moves.py` runs every minion stat with every kind the claims count and fails when no number moves at a value a build can have (`docs/evidence/MINION-SKILLS/moves.json`).
+
+* A kind whose number no value a build can have changes is left out of both counts, with the reason (`Reach.held`, 42 pairs in `moves.json`): the use time of commands that wait for their cooldown at least half
+  of the time (Sand and Water Djinn, Supporting Fire, the raven dive), the duration of the Wardbound casters, who go after six casts, and the chance to poison of the Ravenous Swarm, whose every hit poisons.
 
 A stat of fewer kinds is counted over those (zombie stats: 1 of 1, so modeled). A stat of a skill's own row depends on that skill's minion alone, and the index of
 a command skill on the effect it selects. A number of minions is not scored for a kind that only follows commands: one of them follows each. A kind counts
@@ -241,6 +264,7 @@ reasons are in `docs/evidence/MINION-SCORE/open-units.json`.
 
 `tests/unit/test_minion_monsters.py`: the snapshot, the allowed monsters, every own stat, kept modifiers, the Squire and a sweep over 33 monsters.
 `tests/unit/test_minion_kinds.py`: gem minions, chosen monsters, beetles, the flock, warded casters, the Clerics, the explosion and which kinds a stat is scored for.
+`scripts/exe_monster_damage_table.py`: which functions of the executable read the monster damage table, and which columns.
 `scripts/check_minion_skills_pob.py`: hit, rate and critical chance of some 380 spectres and beasts against Path of Building 0.26.0.
 `tests/unit/test_minion_effects.py`: a hand calculation per new kind, commands, cooldowns, sweeps and edges.
 `tests/unit/test_offerings.py`: the offerings by hand, the shield against the ordinary timeline, sweeps and refusals; `scripts/check_offerings.py` (live) and `scripts/check_offerings_pob.py`.

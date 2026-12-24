@@ -50,7 +50,7 @@ def monsters(scorer, reach, enemy):
             continue
         rows, count, chosen = {}, Counter(), bool(scorer.minion_monsters.choices(skill))
         for v in reach.possible(skill):
-            s = scorer.score_minions(BUILD, enemy, scenario(skill.id, **({"variety": v} if chosen else {}), counts={"corpses_per_minute": 60}))
+            s = scorer.score_minions(BUILD, enemy, scenario(skill.id, **({"variety": v} if chosen else {}), counts={"corpses_per_minute": 60, "ravens": 20}))
             why = why_not(s)
             kind = "refused" if why else "scored" if s.minion_dps else "deals no damage"
             count[kind] += 1

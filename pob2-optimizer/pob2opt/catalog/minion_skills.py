@@ -11,6 +11,10 @@ them, the monster's own hit stats, and the rules of the minions that use the pla
 * The hidden support in the gem of a minion that uses socketed gems (`USERS`): the skill types it takes, excludes and adds, its weapon list and its stats.
 * The regeneration a healing effect of a player's minion grants, per monster level (`HEALS`).
 * FlatPhysicalDamageValues: the base damage of the Hollow Palm of Chayula's clone per gem level.
+* BuffDefinitions.BuffLimit of the ravens in the flock of Spiralling Conspiracy (`FLOCK_BUFF`). No stat of the client raises it.
+* DefaultMonsterStats.Damage per level: the damage column of a monster that is no player's minion (docs/specs/minion-score.md, choice 32).
+
+Of an effect only what a reader can use is kept: the `TYPES` and the stats `READ` names. Stat ids are stored once, the rows hold their index.
 """
 from __future__ import annotations
 
@@ -26,7 +30,7 @@ from . import minion_effects, minion_monsters
 from .minion_monsters import CHUNK, ROOT_ID
 from .minion_stats import Effect
 
-SCHEMA = "catalog.minion_skills/1"
+SCHEMA = "catalog.minion_skills/2"
 ANIMATION = "action_attack_or_cast_time_uses_animation_length"
 # The summon skill of each minion that uses the player's gems, and the hidden support that says which gems it takes.
 USERS = {"HydraPlayer": "SupportHydraPlayer", "DemonMagusPlayer": "SupportDemonMagusPlayer", "DeadRingerPlayer": "SupportDeadRingerPlayer",
@@ -43,6 +47,10 @@ HIT = frozenset("""active_skill_attack_speed_+%_final active_skill_base_physical
     unarmed_base_attack_duration_ms unarmed_base_critical_strike_chance""".split())
 # Level stats that are a damage of their own; every other level stat that is the same at each level is read like a constant.
 OWN_DAMAGE = re.compile(r"_damage_to_deal_per_minute$|_damage_taken_per_minute$|_added_|^secondary_")
+TYPES = ("Attack", "Channel", "Spell")
+# What the hit, ailment, stun and timing readers can use of an effect's own stats. The rest (projectiles, areas, movement, art, targeting) is left out.
+READ = re.compile(r"damage|crit|speed|ailment|poison|bleed|ignit|shock|chill|freez|electroc|stun|commandable|animation|cast_time|attack_time|bombs_allowed|detonation|hit|expended")
+FLOCK_BUFF = "tangmazu_raven"
 PER_MINUTE = re.compile(r"base_(physical|fire|cold|lightning|chaos)_damage_to_deal_per_minute$")
 VARIETY = ("Id", "GrantedEffects", "AISFile", "ACTFiles", "AOFiles", "BaseMonsterTypeIndex", "NotSpectre", "AttackSpeed", "Mods", "Special_Mods")
 TABLES = (
@@ -55,7 +63,7 @@ TABLES = (
     ("ActiveSkills", ("Id", "ActiveSkillTypes", "DisplayedName")), ("ActiveSkillType", ("Id",)), ("EffectivenessCostConstants", ("Id", "Multiplier")),
     ("FlatPhysicalDamageValues", ("ScalingType", "GemLevel", "MinPhys", "MaxPhys")),
     ("WieldableClasses", ("ItemClass",)), ("ItemClasses", ("Id",)),
-    ("Characters", ("Name", "DeadRinger")), ("TotemDefenderVarieties", ("Monster",)), ("MinionType", ("Id",)),
+    ("BuffDefinitions", ("Id", "BuffLimit")), ("DefaultMonsterStats", ("DisplayLevel", "Damage")), ("Characters", ("Name", "DeadRinger")), ("TotemDefenderVarieties", ("Monster",)), ("MinionType", ("Id",)),
     ("Mods", next(c for n, c in minion_monsters.TABLES if n == "Mods")), *minion_monsters.ART_TABLES,
 )
 
@@ -219,8 +227,14 @@ def build(t, files, texts, binary):
         for tail, e, name in wanted:
             found = [table.get(rigs[i], {}).get(s) for s in sequences(acts[rows[i]["ACTFiles"][0].lower()] or "", name)]
             animations.append([tail, e, None if not found or None in found else round(sum(found) / len(found))])
-    return {"schema": SCHEMA, "effects": effects, "spells": spells, "over_time": ticks, "own": [own for _, own in owns.values()], "monsters": monsters, "animations": animations,
-            "heals": _heals(t, stats), "users": _users(t, stats), "hollow_palm": [[r["GemLevel"], r["MinPhys"], r["MaxPhys"]] for r in t["FlatPhysicalDamageValues"]]}
+    names = sorted({k for e in effects.values() for k in (*e["implicit"], *(c for c, _ in e["constants"]), *e["level_stats"]) if READ.search(k)})
+    order, listed = {k: i for i, k in enumerate(names)}, {k: i for i, k in enumerate(sorted(effects))}
+    rows_ = {k: ["".join(x[0] for x in TYPES if x in e["types"]), [order[x] for x in e["implicit"] if x in order], [[order[a], b] for a, b in e["constants"] if a in order],
+                 e["base_multiplier"], [order.get(x, x) for x in e["level_stats"]], int(e["animation"] is not None), e["timing"]] for k, e in effects.items()}
+    limit = next(r["BuffLimit"] for r in t["BuffDefinitions"] if r["Id"] == FLOCK_BUFF)
+    return {"schema": SCHEMA, "stats": names, "effects": rows_, "spells": spells, "over_time": ticks, "own": [own for _, own in owns.values()],
+            "monsters": [[tail, [listed[e] for e in found], own, no_ai] for tail, found, own, no_ai in monsters], "animations": animations, "flock_limit": limit,
+            "monster_damage": [str(round(Fraction(r["Damage"]), 4)) for r in t["DefaultMonsterStats"]], "heals": _heals(t, stats), "users": _users(t, stats), "hollow_palm": [[r["GemLevel"], r["MinPhys"], r["MaxPhys"]] for r in t["FlatPhysicalDamageValues"]]}
 
 
 def capture(install, tools):
@@ -267,6 +281,8 @@ class Skills:
     heals: dict  # healing effect -> ((monster level, life a minute), ...)
     users: dict
     hollow_palm: tuple
+    flock_limit: int  # the most ravens a flock holds
+    monster_damage: tuple  # the damage column of a monster that is no player's minion, from level 1
 
     def extend(self, data, model):
         """(data, model) with the effects of the chosen monsters. What the two hold already wins; a player summoned variety keeps its effect
@@ -284,16 +300,16 @@ def load(snapshot, digest):
         raise ValueError("invalid or stale minion skills snapshot")
     full = lambda tail: tail if tail.startswith("Metadata/") else ROOT_ID + tail  # noqa: E731
     plain = lambda own: tuple((k, tuple(v) if isinstance(v, list) else v) for k, v in own)  # noqa: E731
-    effects, timing = {}, {}
-    for k, e in snapshot["effects"].items():
-        effects[k] = Effect(k, tuple(e["types"]), 0, tuple(e["implicit"]), tuple((a, b) for a, b in e["constants"]), e["base_multiplier"], tuple(e["level_stats"]))
-        cast, cooldown, uses, speed = e["timing"]
+    effects, timing, names, ids = {}, {}, snapshot["stats"], sorted(snapshot["effects"])
+    name = lambda x: names[x] if isinstance(x, int) else x  # noqa: E731
+    for k, (types, implicit, constants, base, level_stats, _, (cast, cooldown, uses, speed)) in snapshot["effects"].items():
+        effects[k] = Effect(k, tuple(x for x in TYPES if x[0] in types), 0, tuple(map(name, implicit)), tuple((name(a), b) for a, b in constants), base, tuple(map(name, level_stats)))
         timing[k] = {"cast_ms": cast, "cooldown_ms": cooldown, "stored_uses": uses, "attack_speed_multiplier": speed}
-    return Skills(effects, timing, snapshot["spells"], snapshot["over_time"], frozenset(k for k in snapshot["spells"] if snapshot["effects"][k]["animation"] is None),
-                  {full(m): tuple(e) for m, e, _, _ in snapshot["monsters"]}, {full(m): plain(snapshot["own"][o]) for m, _, o, _ in snapshot["monsters"]},
+    return Skills(effects, timing, snapshot["spells"], snapshot["over_time"], frozenset(k for k in snapshot["spells"] if not snapshot["effects"][k][5]),
+                  {full(m): tuple(ids[x] for x in e) for m, e, _, _ in snapshot["monsters"]}, {full(m): plain(snapshot["own"][o]) for m, _, o, _ in snapshot["monsters"]},
                   tuple(full(m) for m, _, _, n in snapshot["monsters"] if n), {(full(m), e): ms for m, e, ms in snapshot["animations"]},
                   {k: tuple(tuple(r) for r in v) for k, v in snapshot["heals"].items()}, snapshot["users"],
-                  tuple(tuple(r) for r in snapshot["hollow_palm"]))
+                  tuple(tuple(r) for r in snapshot["hollow_palm"]), snapshot["flock_limit"], tuple(Fraction(x) for x in snapshot["monster_damage"]))
 
 
 def over_time(model, effect, level):

@@ -72,8 +72,9 @@ def score(scorer, build, enemy, scenario, data, model, rule):
         raise ValueError(f"Scenario.clerics is a Scenario of {CLERICS}")
     if scenario.skill == CLERICS:
         raise ValueError(f"{CLERICS} heals and revives other minions: name those in Scenario.skill")
-    main, helper = ms.Held(), ms.Held()
+    main = ms.Held()
     base = ms._score(scorer, build, enemy, replace(scenario, clerics=None), data, model, rule, main)
+    helper = ms.Held(reserved=main.seen.get("spirit", 0))  # the Clerics have the Spirit the minions leave
     help_ = ms._score(scorer, build, enemy, other, data, model, rule, helper)
     n, k, seen, theirs = base.count, help_.count, main.seen, helper.seen
     if base.dps_attacked is None or base.minion_dps is None or not n or not k:
@@ -86,12 +87,11 @@ def score(scorer, build, enemy, scenario, data, model, rule):
     heal = heal_per_minute(scorer.minion_skills, HEAL, theirs["level"])
     lasts_s = lasts(seen["pool"], seen["mine"], hit_by(seen["hit"], n), rules, facts, heal * Fraction(up).limit_denominator(10 ** 9), heal_s)
     revives = float(k * rate) * up if "CreatesSkeletonMinion" in skill.types else 0.0
-    share = alive(n, lasts_s, None if base.revive_s is None else float(base.revive_s), seen["extra"], None if base.duration_s is None else float(base.duration_s),
+    share = alive(n, lasts_s, None if base.revive_s is None else float(base.revive_s), seen["extra"], seen["again"],
                   revives, float(back_s))
     attacked = base.minion_dps * Fraction(share).limit_denominator(10 ** 9) + base.dps - base.minion_dps
     notes = [*base.notes, "the enemy's hits are spread over the minions and the Clerics by their number (assumption)"]
-    if help_.spirit:
-        notes.append("the Spirit of the Clerics is checked on its own, not together with that of the minions")
+    notes += [f"Clerics: {x}" for x in help_.notes if "Spirit" in x]
     if minions.UNDAMAGEABLE in skill.types:
         notes.append("the Clerics change nothing: these minions take no damage")
     report = {"count": k, "level": theirs["level"], "heal_per_s": Fraction(heal, 60), "uptime": up, "lasts_s": cleric_lasts, "heal_cast_s": heal_s, "revive_cast_s": back_s,

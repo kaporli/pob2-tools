@@ -75,7 +75,7 @@ HASHES = {
     "marks": "b6f0a2adbdd7c99aed0ea0cfe55c0fbb7df0b2289456d36cb388c80db716dc51",
     "minion_model": "99ab1eba69107a2f610a19e846b8458dd9f0c3fa05afa7445918f3077591f20b",
     "minion_monsters": "20f623763bec483bc6b95908e7ec6773b942b92e0b2b0e63695580459090c886",
-    "minion_skills": "cd0c94c669b8417e35e54b5292dbdd6e40f92ecfdbc09bf4fe405ba77224f088",
+    "minion_skills": "72a402d5a5ef964440dc10b2b36b592f70ae43efb8daac2b8173c1298faec7e8",
     "minions": "13b3c8ffd35da5585695df0cf3ac1bc30dd431e5e1e8019e70c8f04c34acf8c4",
     "movement": "50cd11ac43e4d800a9feb39876af07c6b3f347fecb505d8ca5dd8412070ee218",
     "open_skills": "1160610630aad1506d618b4c57e955c110ead948508f4b48d317cceff65d930e",
