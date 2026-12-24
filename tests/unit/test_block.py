@@ -334,6 +334,17 @@ def test_the_own_hit_of_a_parry_enters_the_cadence(monkeypatch):
     half = block_score.own_hit(sc, held(BUCKLER), profile(), {**act, "shield_damage": ["armour", 3, 4]}, 1, own, [])
     more = block_score.own_hit(sc, held(BUCKLER), profile(), act, 1, own, rows((model.PARRY_DAMAGE, 50)))
     assert 0 < half < plain < more and block_score.own_hit(sc, held(BUCKLER), profile(), act, 1, {}, []) == 0
+    assert half == block_score.own_hit(sc, held(BUCKLER), profile(), {**act, "shield_damage": ["armour", 3, 4]}, 1, {"Weapon 2": {"Armour": 103}}, [])
+    # Rating 12 at 3 to 4 for each 5: 36 / 5 and 48 / 5, each cut to a whole number (0x26787e0). 12 / 5 cut first would give 6 to 8.
+    seen, resolve = [], sc.replay.unweighted_hit
+    with monkeypatch.context() as m:
+        m.setattr(sc.replay, "unweighted_hit", lambda req: seen.append(req.base_damage) or resolve(req))
+        for rating in (12, 1):
+            block_score.own_hit(sc, held(BUCKLER), profile(), act, 1, {"Weapon 2": {"Armour": rating}}, [])
+        one = block_score.own_hit(sc, held(BUCKLER), profile(), {**act, "shield_damage": ["armour", 3, 5]}, 1, {"Weapon 2": {"Armour": 1}}, [])
+        whole = block_score.own_hit(sc, held(BUCKLER), profile(), {**act, "shield_damage": ["armour", 5, 5]}, 1, {"Weapon 2": {"Armour": 1}}, [])
+    assert seen[:3] == [(("physical", 7),), (("physical", 9),), (("physical", 1),)]  # and nothing for the rating of 1
+    assert 0 < one == whole / 2  # 0 to 1: the mean, not the most
     # A hit worth 5 s of the skill: with the debuff turned to spells (no help for an attack) the parries pay by it alone.
     calm = (("base_cannot_be_stunned", 1), ("stun_threshold_+", 10 ** 6), ("parry_applies_spell_damage_debuff_instead", 1))
     dps = float(score(*calm, base=BUCKLER).community.dps)

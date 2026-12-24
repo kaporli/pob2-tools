@@ -24,6 +24,7 @@ PAIR = "its hits with two weapons are not traced"  # another build cures it, unl
 NO_WEAPON = refusals.NO_WEAPON  # one wording for a build without the weapon and for a requirement the engine does not read
 WAND = "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand1"  # for the skills whose requirement row names a caster weapon
 BY_HAND = "requires a manual gem without special timing or activation rules"
+SOURCES = {"TriggeredCaltropsPlayer": "score_triggered has its number, with a projectile attack of a spear as the source"}  # what the sweep of check_triggered_skills.py lacks
 RADII = ("active_skill_base_secondary_area_of_effect_radius", "active_skill_base_tertiary_area_of_effect_radius")
 WAYS = {"undeclared": ({}, {"mode": "contact"}, {"mode": "area"}), "declared": ({"mode": "area", "radius": "secondary"}, {"mode": "area", "radius": "tertiary"})}
 LAYOUTS = tuple(tuple(geometry.Place(f"t{i}", x, y, 1) for i, (x, y) in enumerate(at)) for at in (
@@ -94,6 +95,8 @@ def released(scorer, skill):
     if skill in triggered.REFUSED:
         return "it is triggered, not used: " + triggered.REFUSED[skill].removeprefix("not covered yet: ")
     tags = scorer.replay.skill_tags(skill)
+    if skill in (scorer.triggered or {}).get("effects", {}):
+        return "it is triggered, not used: " + SOURCES.get(skill, "score_triggered has a rule for it, and no source of check_triggered_skills.py sets it off")
     if timed_replay.TRIGGERS & tags:
         return "it is triggered, not used, and score_triggered has no rule for its trigger"
     return f"{BY_HAND} ({', '.join(sorted(tags & timed_replay._SPECIAL))})"

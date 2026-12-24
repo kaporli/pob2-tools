@@ -32,6 +32,9 @@ NO_ROW = frozenset({UNARMED, "Dagger", "One Hand Sword", "One Hand Axe", "One Ha
                     "FishingRod", "Warstaff", "Spear", "Crossbow", "Flail", "TrapTool", "Talisman"})
 SHIELDS = frozenset({"TowerShield", "Buckler", "Targe", "CrestShield"})  # 0x342f0b8
 THROWN = frozenset({"Thrown Shield", "Thrown One Hand Axe", "Thrown Two Hand Axe"})  # held only while a skill has thrown the item
+# With a Talisman a skill without a form can be used only with one of these types or stats (0x229c250, 0x27c4930).
+WITHOUT_FORM = frozenset({"UsableWhileShapeshifted", "Persistent", "Instant", "usable_while_shapeshifted", "usable_with_talisman", "skill_is_always_instant",
+                          "skill_number_of_triggers", "skill_is_persistent"})
 OFF_NOT_WEAPON = "RequiresOffHandNotWeapon"  # disabled with an attack weapon in the off hand
 RATINGS = {"armour": ("Armour",), "evasion": ("Evasion",), "armour_and_evasion": ("Armour", "Evasion")}
 EMPTY_HAND = frozenset({"keystone_hollow_palm_technique", "local_unique_facebreaker_minimum_base_damage"})  # they give an empty hand another base
@@ -49,6 +52,8 @@ OPEN = {
     "RighteousDescentPlayer": ("the uses a Fragment of Divinity gives without a cooldown are not counted, and a leap is timed as a plain attack", "unknown"),
     "ShieldThrowPlayer": ("that the shield has to return before the next throw is not counted, nor are the hits of its way back", "unknown"),
 }
+# Attacks whose text names a weapon that the client data asks for nowhere: {skill: class}. Without it the number rests on the assumption that the skill can be used.
+NAMED = {"RighteousDescentPlayer": "Spear"}
 # What a use of an attack this module opens needs, from its text, its type or its other skill. No rule reads it.
 _PROXY, _PUSTULE = "an object of another skill uses it, and how often is not traced", "it detonates once after its delay, or sooner with Poison: how often is not traced"
 _FORM = "it belongs to a form that no Talisman gives"
@@ -96,6 +101,11 @@ def _at(value, level):
     if value["levels"]:
         return None if str(level) not in value["levels"] else value["base"] + value["levels"][str(level)]
     return value["base"] or None
+
+
+def per_rating(rate, points, step):
+    """What a shield's rating adds: cut to a whole number after the multiplication."""
+    return rate * points // step
 
 
 def claims(skills):
@@ -199,7 +209,7 @@ class Needs:
             points = sum(int(shield[name]) for name in RATINGS[rating])
             held = total.setdefault(kind, [0, 0])
             for i, value in enumerate(pair):
-                held[i] += (_at(value, level) or 0) * points // step
+                held[i] += per_rating(_at(value, level) or 0, points, step)
         if not any(high for _, high in total.values()):
             raise ValueError("deals no damage (the worn shield has none of the rating it hits with)")
         return tuple((t, low, high) for t, (low, high) in sorted(total.items()) if high)

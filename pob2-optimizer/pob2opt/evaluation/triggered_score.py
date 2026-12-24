@@ -336,6 +336,10 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
         raise ValueError(f"{spec.effect}: triggers on {' or '.join(rule.rarity)} enemies only")
     if support is not None:
         _matching(snapshot, spec.effect, support, supported)
+    try:
+        weapon_score.check_row(scorer, spec.effect, source.items)
+    except ValueError as exc:
+        raise ValueError(f"{spec.effect}: {exc}") from None
     fed = ()
     if rule.event == "surge":
         (stream, fed), declared = event_score.surges(events, plan, entry, stats), True

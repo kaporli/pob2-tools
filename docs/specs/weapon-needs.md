@@ -14,8 +14,10 @@ The client judges each hand on its own (0x229cab0, joined in 0x229c250).
 2. Without a row the hand must hold an attack weapon (byte table 0x342f038) or the main hand must be empty. Wands, Staves, Sceptres and a shield alone do not allow the attack.
 3. A skill of the type `UseGlobalStats` without a row asks for nothing. So does one with `any_weapon_type_allowed` or `ignore_skill_weapon_restrictions`.
 4. `RequiresOffHandNotWeapon`: not with an attack weapon in the off hand.
-5. No hand allows it: "not possible in the game". For a triggered attack without a row it is "not covered yet": the check is followed for a use, not for a trigger.
-6. The listed class only in the off hand, and no attack weapon in the main hand: the off hand hits, with its own weapon. With a pair of which only one weapon can use the attack,
+5. A Talisman in the main hand takes no skill without a form (0x229c250: the client marks it unusable in the current form). Exempt: `usable_with_talisman`, what
+   0x27c4930 lets through (`usable_while_shapeshifted`, always instant, a number of triggers, persistent) and the types `UsableWhileShapeshifted` and `Persistent`. Not for a trigger.
+6. No hand allows it: "not possible in the game". For a triggered attack without a row it is "not covered yet": the check is followed for a use, not for a trigger.
+7. The listed class only in the off hand, and no attack weapon in the main hand: the off hand hits, with its own weapon. With a pair of which only one weapon can use the attack,
    or an empty main hand beside a weapon in the off hand that both can, no number: which hand hits is not traced.
 
 `MeleeUnarmedPlayer` is held to an empty main hand: its text calls it an unarmed strike, and with a weapon the basic attack is another skill.
@@ -37,8 +39,9 @@ The base physical damage (0x2672e70, 0x2672ff0), attack time (0x27110c0, 0x27113
 * A modifier that gives an empty hand another base (`keystone_hollow_palm_technique`, `local_unique_facebreaker_minimum_base_damage`) is refused with an empty hand.
 
 Shield (0x26787e0 minimum, 0x26799a0 maximum, 0x267ab70 and 0x267b0d0 fire): own range + rate x rating / step, for each stat. The division cuts to a whole number
-after the multiplication, and each stat cuts its own term. The rating is the worn shield's own Armour, Evasion or their sum, with its quality and local modifiers. Step is 15 or
-5, from the stat id. The weapon in the main hand gives nothing. `cannot_add_physical_damage_per_armour_and_evasion_rating` is refused.
+after the multiplication, and each stat cuts its own term (`per_rating`, also the own hit of Parry and Raise Shield). The rating is the worn shield's own Armour, Evasion or their
+sum, stats `base_shield_physical_damage_reduction_rating` and `base_shield_evasion_rating`, with its quality and local modifiers. That these two hold quality is inferred: the
+character's Armour (0x272c2f0) reads the shield through the first alone and has no input for quality. The code that writes them is not traced. Step is 15 or 5, from the stat id. The weapon in the main hand gives nothing. `cannot_add_physical_damage_per_armour_and_evasion_rating` is refused.
 
 ## Stat sets
 
@@ -49,12 +52,15 @@ nothing in the other. The table names no moment for their later sets, so those s
 
 ## Triggered skills
 
-`score_triggered` uses the same rules. Where the model of triggers reads the same own range, it leaves it to this one. A given base damage (a pool) still has to pass the hand rule.
+`score_triggered` uses the same rules. Where the model of triggers reads the same own range, it leaves it to this one. The requirement row of a triggered skill holds whatever its damage comes from: the weapon, a range of its own, an amount (Herald of Blood) or an Ignite without a hit
+(Herald of Ash). `Any Martial Weapon` does not list `Unarmed`, so no herald works with an empty hand, a Wand, a Staff or a Sceptre (`weapon_score.check_row`, `_hand_source`).
 A spell with a range of its own stays with the trigger model.
 
 ## Gaps and refusals
 
 * `OPEN`: what the number of an attack leaves out, with how the count of hits errs.
+* `NAMED`: Righteous Descent. Its text says "with your spear", but its requirement row is empty and no check reads its type `Spear`. Without a spear its number rests on the assumption
+  that it can be used. Errs: unknown.
 * `ASSUMED`: `TriggeredTrailOfCaltropsPlayer`. That the worn weapon does not join its own range is assumed. Errs: unknown.
 * `STATES`, `DEPLOYED`: what a use needs and no rule reads (an object of another skill, a Minion, a form no Talisman gives).
 * `BLOCKS_WHILE`: Resonating Shield and Shield Charge block while they channel. Their hits are no answer to an enemy's hit, so that reason is gone. The channel stays open.

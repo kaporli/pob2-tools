@@ -19,6 +19,12 @@ def _row(scorer, skill):
     return row if row is not None and _needs(scorer) is not None and scorer.open_skills.by_hand(skill, row, scorer.replay.skill_tags(skill)) else None
 
 
+def _shield(scorer, items):
+    """The armour base worn in the off hand, None without one."""
+    worn = next((i for i in items if i.get("slot") == "Weapon 2"), None)
+    return None if worn is None else armour_bases.find(scorer.armour, worn["base_id"])
+
+
 def own_range(scorer, skill, part, level):
     """The range of the main hand an attack states itself ((type, low, high), ...), () for none, for a spell and outside the standard mode."""
     needs = _needs(scorer)
@@ -28,10 +34,19 @@ def own_range(scorer, skill, part, level):
     return needs.range(types, level) if types else ()
 
 
+def check_row(scorer, skill, items):
+    """Raise when no worn weapon is of a class the requirement row of a triggered skill lists, its damage from an amount or an Ignite included."""
+    needs, row = _needs(scorer), scorer.replay._reqs.get((skill,))
+    if needs is not None and row is not None and row["allowed"]:
+        base = _shield(scorer, items)
+        hands = scorer.replay.worn_hands(items, base and {"class": base["item_class"]})
+        needs.hand(skill, 1, scorer.replay.skill_tags(skill), frozenset(c["class_id"] for c in row["allowed"]), hands)
+
+
 def with_shield(scorer, request, totals):
     """The hit request with the worn shield's class and own Armour and Evasion, for a skill whose requirement row names shields. totals: () -> the defences of the build."""
-    worn, row = next((i for i in request.items if i.get("slot") == "Weapon 2"), None), _row(scorer, request.skill)
-    base = None if worn is None or row is None or not weapon_needs.SHIELDS & {c["class_id"] for c in row["allowed"]} else armour_bases.find(scorer.armour, worn["base_id"])
+    row = _row(scorer, request.skill)
+    base = None if row is None or not weapon_needs.SHIELDS & {c["class_id"] for c in row["allowed"]} else _shield(scorer, request.items)
     if base is None:
         return request
     return replace(request, shield={**totals()["items"]["Weapon 2"], "class": base["item_class"]})
@@ -44,4 +59,8 @@ def report(scorer, build, gaps):
     note, errs = weapon_needs.ASSUMED.get(build.skill), refusals.UNKNOWN
     if build.triggered_us is None and build.part == 1:
         note, errs = weapon_needs.OPEN.get(build.skill, (note, errs))
+        kind = weapon_needs.NAMED.get(build.skill)
+        if kind and kind != scorer.replay.worn_hands(build.items).main:
+            assumed = f"its text names a {kind}; that it can be used without one is assumed, the client data asks for none"
+            note, errs = f"{note}; {assumed}" if note else assumed, refusals.UNKNOWN
     return {**gaps, "not_covered": refusals.with_open(gaps.get("not_covered"), note, errs)} if note else gaps

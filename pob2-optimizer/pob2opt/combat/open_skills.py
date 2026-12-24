@@ -243,6 +243,11 @@ class Open:
             return False
         return name is None or self.hands.reads(c["class_id"] for c in restriction["allowed"])
 
+    def with_talisman(self, skill, part, tags, stats=frozenset()):
+        """Whether a use of the skill is possible with a Talisman (0x229c250): it has a form, or a type or a stat lifts the need of one. stats: what the
+        character's items and passives state."""
+        return skill in self.forms or bool(weapon_needs.WITHOUT_FORM & (tags | stats | self.stats(skill, part)))
+
     @staticmethod
     def check_pair(requirement, two_slots, hand):
         """Raise when a requirement for a pair or a two-handed weapon meets a single one-handed weapon."""

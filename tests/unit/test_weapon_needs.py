@@ -15,7 +15,7 @@ from test_armour_bases import snapshot as shields  # noqa: E402
 from test_client_score import bare, build  # noqa: E402
 
 from pob2opt.catalog import armour_bases, weapon_needs as catalog  # noqa: E402
-from pob2opt.combat import weapon_needs as wn  # noqa: E402
+from pob2opt.combat import damage_replay, weapon_needs as wn  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import modes, refusals, weapon_score  # noqa: E402
 import skill_numbers  # noqa: E402
@@ -220,6 +220,12 @@ def scorer(*allowed, own=None, tags=(), mode=True, parts=(), **kw):
     return modes.set_mode(s, hands=hands if mode else None)
 
 
+def own_crit(s):
+    """The stat set states its critical chance, as a hit without a weapon needs."""
+    s.replay._crits["fire", 1, 1] = {**s.replay._crits["fire", 1, 1], "crit_raw": 0}
+    return s
+
+
 def run(s, *items, enemy=None, **kw):
     return s.score(build(items=items, **kw), enemy or bare())
 
@@ -283,6 +289,35 @@ def test_the_rule_takes_only_the_rows_no_older_rule_reads():
     assert not scorer(mode=False).open_skills.by_hand("fire", row(None), ATTACK)
 
 
+def test_a_talisman_takes_no_skill_without_a_form(monkeypatch):
+    s = scorer(weapon="Talisman")
+    got = run(s, BOW)
+    assert got.status == "refused" and "without a form" in got.reasons[0] and {r["kind"] for r in got.refusals} == {refusals.NOT_POSSIBLE}
+    for tag in ("UsableWhileShapeshifted", "Persistent"):
+        assert run(scorer(weapon="Talisman", tags=(tag,)), BOW).status == "scored", tag
+    assert run(scorer(weapon="Talisman", tags=("Triggered",)), BOW, triggered_us=10 ** 6).status == "scored"  # a trigger is no use
+    monkeypatch.setitem(s.open_skills.forms, "fire", "Bear")
+    assert run(s, BOW).status == "scored" and run(scorer(), BOW).status == "scored"
+    o = scorer().open_skills
+    assert o.with_talisman("fire", 1, ATTACK, {"usable_with_talisman"}) and not o.with_talisman("fire", 1, ATTACK, {"base_strength"})
+    monkeypatch.setattr(o, "stats", lambda skill, part: frozenset({"usable_while_shapeshifted"}))
+    assert o.with_talisman("fire", 1, ATTACK)
+
+
+def test_a_weapon_the_older_rules_ask_more_of_is_read_by_the_hand_rule():
+    assert run(scorer(weapon="Crossbow"), BOW).average_hit == run(scorer(), BOW).average_hit
+
+
+def test_a_stat_set_without_damage_gives_none_from_its_own_range():
+    s = scorer("Unarmed", own=OWN)
+    s.replay.no_damage = {"fire": [True]}
+    got = run(s)
+    assert got.status == "refused" and "deals no damage" in got.reasons[0] and {r["kind"] for r in got.refusals} == {refusals.NO_DAMAGE}
+    s = own_crit(scorer(tags=("Triggered", "NonWeaponAttack")))
+    s.replay.no_damage = {"fire": [True]}
+    assert run(s, BOW, triggered_us=10 ** 6, base_damage=(("physical", 10, 30),)).status == "scored"  # a given amount is no damage of the set
+
+
 def test_an_attack_a_trap_sets_off_at_an_untraced_moment_is_refused(monkeypatch):
     s = scorer()
     monkeypatch.setattr(s.replay, "deployed_skills", frozenset({"fire"}))
@@ -296,6 +331,10 @@ def test_the_record_says_why_a_released_skill_has_no_number(monkeypatch):
     text = "hit: " + skill_numbers.BY_HAND
     assert skill_numbers.named(s, "fire", 1, text) == "it is triggered, not used, and score_triggered has no rule for its trigger"
     assert skill_numbers.named(scorer(tags=("Instant",)), "fire", 1, text) == skill_numbers.BY_HAND + " (Instant)"
+    s.triggered = {"effects": {"fire": {}}}
+    assert "no source of check_triggered_skills.py sets it off" in skill_numbers.named(s, "fire", 1, text)
+    monkeypatch.setitem(skill_numbers.SOURCES, "fire", "score_triggered has its number with a spear")
+    assert skill_numbers.named(s, "fire", 1, text) == "it is triggered, not used: score_triggered has its number with a spear"
     later = "the client tables do not say when stat set 2 hits"
     monkeypatch.setitem(skill_numbers.triggered.REFUSED, "fire", "not covered yet: the client gives it no trigger")
     assert skill_numbers.named(s, "fire", 1, text) == "it is triggered, not used: the client gives it no trigger" and skill_numbers.named(s, "fire", 2, later) == later
@@ -333,11 +372,11 @@ def test_a_later_stat_set_gets_no_number_from_the_rule_of_the_first():
         assert run(s).average_hit == OWN_HIT and "do not say when stat set 2 hits" in run(s, part=2).reasons[0]
 
 
-def test_the_shield_of_the_build_reaches_the_hit():
+def test_the_shield_of_the_build_reaches_the_hit(monkeypatch):
     own = {"1": {"ranges": {"off": {"physical": flat(3, 7)}}, "per_shield": [["physical", "armour", 15, *flat(2, 3)]], "replaces": ["off"]}}
     s, shield = scorer("Shield", own=own), wear("Weapon 2", "Metadata/S1")
     s.armour = armour_bases.load(*shields())
-    s.replay._crits["fire", 1, 1] = {**s.replay._crits["fire", 1, 1], "crit_raw": 0}
+    own_crit(s)
     s.replay._meta = {**s.replay._meta, ("fire", 1): {**s.replay._meta["fire", 1], "offset_ms": 800}}  # the attack time of the skill
     with pytest.MonkeyPatch.context() as m:
         m.setattr(wn, "SHIELDS", frozenset({"Shield"}))  # the class of the shield of the synthetic bases
@@ -346,6 +385,13 @@ def test_the_shield_of_the_build_reaches_the_hit():
         assert got.status == "scored" and got.rate == F(1000, 800)  # not the 500 ms of the bow
         assert got.average_hit == F(3, 2) * F(3 + 2 * points // 15 + 7 + 3 * points // 15, 2)
         assert "needs Shield" in run(s, BOW).reasons[0]
+        seen = []
+        monkeypatch.setattr(damage_replay.client_hits, "read", lambda char, slot, *a: seen.append(slot) or ({}, []))
+        for one, items in ((s, (BOW, shield)), (scorer(), ())):
+            one.replay.hit_rules = True
+            assert run(one, *items).status == "scored"
+        assert list(dict.fromkeys(seen)) == ["Weapon 2", "Weapon 1"]  # the local stats of the hand that hits, not of the bow beside the shield
+        s.replay.hit_rules = False
         for other in (scorer(), scorer("Shield", own=own, mode=False)):  # a row that names no shield, no mode
             other.armour, request = s.armour, SimpleNamespace(skill="fire", items=(BOW, shield))
             assert weapon_score.with_shield(other, request, None) is request
@@ -379,6 +425,24 @@ def test_a_number_that_leaves_something_out_says_so(monkeypatch, table, entry, e
     assert bool(late) == (table == "ASSUMED") and not opens.PLAIN.not_covered
 
 
+def test_a_gap_of_the_first_stat_set_is_none_of_a_later_one(monkeypatch):
+    monkeypatch.setitem(wn.OPEN, "fire", ("the way back is not counted", refusals.LOW))
+    s, gaps = scorer(), {"not_covered": None}
+    assert weapon_score.report(s, build(items=(BOW,)), gaps)["not_covered"]["hits_err"] == refusals.LOW
+    assert weapon_score.report(s, build(items=(BOW,), part=2), gaps) is gaps
+
+
+def test_a_weapon_only_the_text_names_is_an_assumption_without_it(monkeypatch):
+    monkeypatch.setitem(wn.NAMED, "fire", "Bow")
+    assert not run(scorer(), BOW).not_covered
+    got = run(scorer())
+    assert got.status == "scored" and got.not_covered["hits_err"] == refusals.UNKNOWN and "names a Bow" in got.not_covered["missing"][0]
+    monkeypatch.setitem(wn.OPEN, "fire", ("the way back is not counted", refusals.LOW))
+    assert run(scorer(), BOW).not_covered["hits_err"] == refusals.LOW
+    both = run(scorer()).not_covered
+    assert both["hits_err"] == refusals.UNKNOWN and "way back" in both["missing"][0] and "names a Bow" in both["missing"][0]
+
+
 def test_the_own_weapon_stats_of_a_number_with_a_gap_are_partial():
     own = [LOW.format("off", "physical"), PER.format("minimum", "physical", 15, "armour"), "main_hand_base_weapon_attack_duration_ms", "main_hand_weapon_critical_strike_chance"]
     got = wn.claims({"ShieldThrowPlayer": [*own, "always_pierce", "replace_off_hand_unarmed_attack_stats_with_nothing_type"], "Other": own})
@@ -399,6 +463,36 @@ def test_a_triggered_attack_is_held_to_the_same_hands():
         assert {r["kind"] for r in got.refusals} == {refusals.NOT_COVERED}
     empty = run(scorer(tags=("Triggered",)), triggered_us=10 ** 6)
     assert empty.status == "scored" and empty.rate == 1  # the trigger's pace, not the 606 ms of the empty hand
+
+
+def test_a_given_base_damage_does_not_pass_the_requirement_row():
+    given = dict(triggered_us=10 ** 6, base_damage=(("physical", 10, 30),))
+    for tags in (("Triggered", "NonWeaponAttack"), ("Triggered",)):
+        for name, kinds in (("Dagger", ("Dagger",)), ("Any Martial Weapon", ("Dagger", "Bow")), ("Any Of These", ("Unarmed", "Bow"))):
+            s = own_crit(scorer(*kinds, tags=tags))
+            s.replay._reqs[("fire",)]["requirement_id"] = name
+            if tags == ("Triggered",):
+                s.replay._tags["fire"] = s.replay._tags["fire"] - {"Attack"} | {"Spell"}
+            for items, kind in (((), "Unarmed"), ((BOW,), "Bow"), ((wear("Weapon 1", "wand1"),), "Wand")):
+                got = run(s, *items, **given)
+                if kind in kinds:
+                    assert got.status == "scored", (tags, name, kind, got.reasons)
+                else:
+                    assert {r["kind"] for r in got.refusals} == {refusals.NOT_POSSIBLE}, (tags, name, kind, got.reasons)
+
+
+def test_a_triggered_skill_that_deals_no_hit_is_held_to_its_row_too(monkeypatch):
+    """Herald of Ash ignites by an amount: the hit rule never sees it."""
+    s = scorer("Bow", tags=("Melee",))
+    monkeypatch.setattr(released.tcs, "scorer", lambda: s)
+    released.scorer("boom", types=("Triggered",))
+    entry = released.effect({"cast_when_hit_%": 100})
+    one = lambda sc, *items: released.one(released.snapshot(boom=entry), sc=sc, source=build(items=items))  # noqa: E731
+    monkeypatch.setattr(released.ts.event_score, "ash_ignite", lambda *a: (("ignite", F(7), 1), ()))
+    s.replay._reqs[("fire",)] = {**s.replay._reqs[("fire",)], "requirement_id": None, "allowed": []}
+    assert one(s, BOW).triggered_dps == 7
+    bad = one(s)
+    assert bad.status == "refused" and "boom: incompatible weapon class: the skill needs Bow" in bad.reasons[0]
 
 
 def test_the_own_range_is_the_one_the_trigger_model_gives():

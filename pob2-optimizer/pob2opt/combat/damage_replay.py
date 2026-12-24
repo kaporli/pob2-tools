@@ -1100,19 +1100,27 @@ class DamageReplay:
     def open_skills(self, value):
         self._timed.open_skills = value
 
+    def worn_hands(self, items, shield=None):
+        """`weapon_needs.Hands` of the worn items (standard mode)."""
+        return self.open_skills.hands.hands(items, {k[0]: w["class_id"] for k, w in self._weapons.items()}, shield)
+
     def _hand_source(self, req, opened, char):
         """(what the attack hits with in place of a worn weapon, why no hand can use it), both None when the weapon check of `_resolve` decides (#391,
-        standard mode, `weapon_needs`). A triggered attack with a base damage of its own is held to the same hands."""
+        standard mode, `weapon_needs`). A triggered skill with a base damage of its own is held to its requirement row too, whichever rule reads the row."""
         restriction, tags = self._reqs.get((req.skill,)), self._tags[req.skill]
         if opened is None and self.open_skills is not None and self.open_skills.hands is not None and req.skill in weapon_needs.DEPLOYED:
             return None, ValueError("skill is not settled: " + weapon_needs.DEPLOYED[req.skill])
         triggered = req.triggered_us is not None and bool(TRIGGERS & tags)
-        if restriction is None or opened is None or req.base_damage and not triggered or not opened.by_hand(req.skill, restriction, tags):
+        if restriction is None or opened is None or opened.hands is None or req.base_damage and not triggered:
             return None, None
         needs, allowed = opened.hands, frozenset(c["class_id"] for c in restriction["allowed"])
-        hands = needs.hands(req.items, {k[0]: w["class_id"] for k, w in self._weapons.items()}, req.shield)
+        if not opened.by_hand(req.skill, restriction, tags) and not (req.base_damage and allowed):
+            return None, None
+        hands = self.worn_hands(req.items, req.shield)
         stats = {r["stat"] for r in char.rows if r.get("stat")} | {r[1] for part in (char.left, char.refused, char.partial) for r in part}
         try:
+            if not triggered and hands.main == "Talisman" and not opened.with_talisman(req.skill, req.part, tags, stats):
+                raise ValueError("incompatible weapon class: a skill without a form cannot be used with a Talisman")
             if req.base_damage:
                 needs.hand(req.skill, req.part, tags, allowed, hands, req.hand)
                 return None, None
