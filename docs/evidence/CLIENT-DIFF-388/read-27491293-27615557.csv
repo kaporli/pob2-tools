@@ -83,6 +83,7 @@ old,new,verdict,reason
 0x266a8e0,,same,decompiled code equal once the names are paired
 0x266af80,,same,decompiled code equal once the names are paired
 0x266dab0,,same,decompiled code equal once the names are paired
+0x26703b0,,same,the compiler holds one pointer in another register
 0x2670a10,,same,decompiled code equal once the names are paired
 0x2673a60,,same,decompiled code equal once the names are paired
 0x2674a41,0x2689137,end of a function,the end the check scripts name
@@ -104,6 +105,7 @@ old,new,verdict,reason
 0x26bf9c0,,same,decompiled code equal once the names are paired
 0x26c1790,,same,decompiled code equal once the names are paired
 0x26c2e00,,same,decompiled code equal once the names are paired
+0x26c4b30,,same,only stat numbers and the bits that go with them moved
 0x26c81d0,,same,decompiled code equal once the names are paired
 0x26c8f20,,same,decompiled code equal once the names are paired
 0x26cd3c0,,same,decompiled code equal once the names are paired

@@ -18,14 +18,17 @@ both snapshots in one, which is the only thing a caller has to pass. Tests: `tes
 | Decompose (Corpsewade), Release Toxins | every 12 units travelled; a Trap that triggers. Only the clouds a Detonator sets off | stat set 2 | texts, descriptions |
 | Fiery Death, Plague Burst, Tawhoa's Vengeance, Battershout | death of an Ignited or Poisoned enemy, of a Totem, a Warcry that consumes broken Armour | base damage as a percent of the amount | stat texts |
 | Haemocrystals, Bloodmoon Crystals | a hit on a Bleeding (and Frozen) target | a percent of the Bleeding damage left | stat texts |
+| Frozen Spite | a kill of a Frozen enemy | a percent of its Life | stat texts |
+| Soulbreaker | an enemy's Energy Shield broken (`energy_shield_broken`) | a percent of that Energy Shield | stat texts |
+| Splintering Ice, Spell and Attack | an Ice Crystal lost N Life (`crystal_life_lost`, Life per second) | spell or weapon | stat text |
 
 The heralds' stats have no reader in the executable by name: the texts and ids are the source.
 
 ## Inputs (`TriggeredScenario`)
 
-* `events`: the kill rate (or `derive_kills`) and, per second, `trap`, `armour_break`, `totem_death`, `units_travelled`, `reload`, `charge_spent` (else the sum of
+* `events`: the kill rate (or `derive_kills`) and, per second, `trap`, `armour_break`, `totem_death`, `units_travelled`, `reload`, `energy_shield_broken`, `crystal_life_lost`, `charge_spent` (else the sum of
   the three charge types).
-* `amounts`, each the mean over the events that count: `overkill`, `blood_loss`, `corpse_life`, `totem_life`, `plague`, `armour_broken`, `bleed_left`.
+* `amounts`, each the mean over the events that count: `overkill`, `blood_loss`, `corpse_life`, `totem_life`, `plague`, `armour_broken`, `bleed_left`, `enemy_energy_shield`.
   `projectiles` a use fires, for a Surge; without it the delivery model counts them.
 * `state_uptime`: Frozen, Shocked, Ignited, Bleeding and Poisoned come from the source's own models for the scored target unless declared. `detonated` (the share
   of clouds a Detonator hits) has no model and must be declared, and so must `overkilled`, the share of the kills whose Overkill reaches the threshold of Herald of Ash.

@@ -1,17 +1,19 @@
 # TRIGGERED: skills triggered by items, passives and supports (#329)
 
-Specs: `docs/specs/triggered-skills.md`, `docs/specs/heralds-and-events.md`. Steam build 27491293. Oracle: PoB 0.26.0 at 2e216b1 (test oracle only, never engine data).
+Specs: `docs/specs/triggered-skills.md`, `docs/specs/heralds-and-events.md`, `docs/specs/granted-skills.md`. Steam build 27615557. Oracle: PoB 0.26.0 at 2e216b1 (test oracle only, never engine data).
 
 | File | What |
 |---|---|
 | `pob-oracle.json` | PoB outputs of 9 plain builds with a triggered skill (`scripts/triggered_oracle.py`) |
 | `check.json` | `scripts/check_triggered_skills.py`: the 9 rows compared, the damage of one explosion compared with the second oracle file, all skills scored or refused with the reason, and every claimed number changed to see that the dps moves |
-| `event-oracle.json` | PoB outputs for the heralds, Surges, storms and Release Toxins on 12 plain builds (`scripts/event_oracle.py`): the damage of one hit only, it has no kill rate |
+| `event-oracle.json` | PoB outputs for the heralds, Surges, storms, Release Toxins and the granted skills on 31 plain builds (`scripts/event_oracle.py`): the damage of one hit only, it has no kill rate |
 
 * Parity: trigger rate, damage per trigger and source rate agree on 8 of 9 rows. `crater-sunder` has no trigger on either side: Sunder does not
   leap, which the support needs.
-* 92 of the 169 skills score. The spec gives the cause of each refusal.
-* Damage of one explosion: 11 of 12 agree (whole-number rounding of a hit's range aside). Herald of Ash is not compared: PoB gives no damage without an Overkill amount.
+* 121 of the 196 skills score. The specs give the cause of each refusal.
+* Damage of one explosion: 30 of 31 agree (whole-number rounding of a hit's range aside). Herald of Ash is not compared: PoB gives no damage without an Overkill amount.
+* Granted skills: PoB gives no trigger rate for any of the 19 rows, so only the damage of one hit is compared. Soulbreaker, Serpent Bearer, Briarpatch, Arctic Tomb and the
+  Ignite skills have no PoB damage to compare.
 * What should help never lowers the dps of the new skills (`helpful`): events, amounts, state shares, quality, use speed, damage, recovery, duration, the chance to keep Surges,
   faster Ignites for Herald of Ash. Faster Ignites do lower Fiery Death: the enemy is Ignited for less time when it dies.
   More projectiles than Surges lower the dps: the one that lands may carry none (0x1d07710). The check asks that this ratio explains the whole drop.
@@ -24,14 +26,14 @@ Specs: `docs/specs/triggered-skills.md`, `docs/specs/heralds-and-events.md`. Ste
   `trigger_bone_shrapnel_explosion_on_killing_pinned_enemy` and the Energy per dead Minion.
 * Executable, first part: of the 75 stats of `triggered-skills.md` the rules read, 65 have no reference in the code and 10 are read: 8 as on or off switches,
   `base_number_of_runic_aftershocks_allowed` as a limit and the interval of Lundara's Gale as a number. "No reference found" means the static index finds no code that names the stat, not proof that the client never uses it.
-* 114 claimed numbers, every one moves the dps. The 52 flags (a stat that only switches a trigger on or names its event) are not claimed.
+* 147 claimed numbers, every one moves the dps. The 52 flags (a stat that only switches a trigger on or names its event) are not claimed.
 
 ## Repeat
 
 ```powershell
 $env:PYTHONPATH = "$PWD\pob2-optimizer;$PWD\scripts"
-$game = '<client folder of build 27491293>'; $tools = "$env:LOCALAPPDATA/pob2-chayula-audit/client-v1"
-python -m pob2opt.catalog.triggered_effects --install $game --tools $tools   # 156 effects, 8c7f1435523e8fd1c1aa193ade191770c1de1e394aed1994d6f02d278a32f2e8
+$game = '<client folder of build 27615557>'; $tools = "$env:LOCALAPPDATA/pob2-chayula-audit/client-v1"
+python -m pob2opt.catalog.triggered_effects --install $game --tools $tools   # 156 effects, 1d2cad1e3605a7636ab5e10ac6e56eb5072b47b0655409769afc6d3275e0591e
 python scripts/triggered_oracle.py --pob-root <PoB 2e216b1 checkout> --mcp <pob2-mcp checkout> --out <absolute path>/pob-oracle.json
 python -m pob2opt.catalog.event_effects --install $game --tools $tools
 python scripts/event_oracle.py --pob-root <PoB 2e216b1 checkout> --mcp <pob2-mcp checkout>

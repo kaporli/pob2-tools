@@ -1,6 +1,6 @@
 # Triggered skills of items, passives and supports (#329, opt-in)
 
-Heralds, Surges, storms and explosions fed by an amount: `heralds-and-events.md`.
+Heralds, Surges, storms and explosions fed by an amount: `heralds-and-events.md`. Skills another skill of the build releases: `granted-skills.md`.
 
 A skill that something other than Energy triggers: a unique's bolt on a Critical Hit, a passive's blade on a Heavy Stun, a support's Blood
 Nova on an Attack Hit. `evaluation.triggered_score.score_triggered` scores it at its trigger rate through the normal hit path and leaves
@@ -170,10 +170,10 @@ Numbers around the trigger:
 
 ## Refused
 
-`score_triggered` refuses these with the reason in `combat.triggered.REFUSED`. By cause: no hit of its own (34) or damage over time only
-(6); support or skill marked unused by the client (10); no base damage in the stat sets of the skill or its support (4); a share of a minion's or slain
-target's Life (2); base damage by the element of a Ground Surface (1); spell damage multiplier other than 100% (3); a rate set by the Wolf attack of the same
-gem or by the Life an Ice Crystal loses (3); Shocking Rift (2); Thorns; shades; Lundara's Gale (gain from Ground Surfaces); Runeforged Blades (cannot hit its
+`score_triggered` refuses these with the reason in `combat.triggered.REFUSED`. By cause: no hit of its own (37); damage over time only, for `score_dot` (2); it leaves
+ground, a remnant or a debuff (3); support or skill marked unused by the client (9); no base damage in the stat sets of the skill or its support (4); a share of the Life of a minion, a slain
+target or an Ice Crystal (3); base damage by the element of a Ground Surface (1); the Spell version of Fan the Flames, which no Spell can use (2); a rate set by the Wolf attack of the same
+gem (1); Shocking Rift (2); no stat in the client (1); no trigger (1); Thorns; shades; Lundara's Gale (gain from Ground Surfaces); Runeforged Blades (cannot hit its
 source target). `TriggeredCaltropsPlayer` has a rule but no live score yet: the check has no Spear base whose implicit it can read, so it is not claimed.
 
 ## Not read
