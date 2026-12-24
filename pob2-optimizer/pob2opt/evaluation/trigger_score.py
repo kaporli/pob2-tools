@@ -48,6 +48,7 @@ class SpellResult:
     dps: Fraction
     cooldown_us: int
     held_by_cooldown: bool
+    not_covered: dict | None = None  # standard mode: `Score.not_covered` of the spell
 
 
 @dataclass(frozen=True)
@@ -67,7 +68,8 @@ class TriggerScore:
                 "total_dps": None if self.total_dps is None else str(self.total_dps),
                 "trigger_rate": None if self.trigger_rate is None else str(self.trigger_rate),
                 "spells": [{"effect": s.effect, "level": s.level, "damage": str(s.damage), "rate": str(s.rate), "dps": str(s.dps),
-                            "cooldown_us": s.cooldown_us, "held_by_cooldown": s.held_by_cooldown} for s in self.spells],
+                            "cooldown_us": s.cooldown_us, "held_by_cooldown": s.held_by_cooldown,
+                            **({"not_covered": s.not_covered} if s.not_covered else {})} for s in self.spells],
                 "energy": self.energy, "reasons": list(self.reasons)}
 
 
@@ -216,6 +218,6 @@ def score_trigger(scorer, snapshot, meta, source: Build, spells, enemy: EnemyPro
             return _refused(community, f"{built.skill}: " + "; ".join(out.reasons), info)
         cast = rate if not spell.cooldown_us else trg.spell_rate(spell, rate)
         damage_one = out.damage
-        results.append(SpellResult(spell.effect, spell.level, damage_one, cast, damage_one * cast, spell.cooldown_us, cast < rate))
+        results.append(SpellResult(spell.effect, spell.level, damage_one, cast, damage_one * cast, spell.cooldown_us, cast < rate, out.not_covered))
     triggered = sum((r.dps for r in results), Fraction(0))
     return TriggerScore(community, triggered, community.dps + triggered, rate, tuple(results), info, tuple(reasons))

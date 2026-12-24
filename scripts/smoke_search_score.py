@@ -17,9 +17,9 @@ types in PoB's shape). Output is JSON: counts, the fraction ranked, the refusal 
 
 A spell needs no weapon: `--weapon-optional`, and a class with no captured weapon base (`--weapon-class Wand`) leaves the weapon slot out.
 `--pool-filter client` keeps only character-tree nodes and rollable item mods (client fields, `scripts/pool_fields.py`). `--round3` builds the
-scorer with the round 3 rules and `--attribute-choice Str|Dex|Int` gives every "+5 to any Attribute" node that attribute.
+minimal scorer with the round 3 rules and `--attribute-choice Str|Dex|Int` gives every "+5 to any Attribute" node that attribute.
 `--condition` passes conditions that hold for every build (default none: a model choice, never assumed). `--coverage defence-read`
-is the opt-in coverage rule. `--dump` writes every candidate's score for `scripts/coverage_gap.py`.
+is a coverage rule of the minimal scorer. The scorer is the standard one (`evaluation/modes.py`) unless `--mode minimal` or a hash flag is given. `--dump` writes every candidate's score for `scripts/coverage_gap.py`.
 
 Run `python scripts/smoke_search_score.py --help`. Commands and the expected result are in docs/evidence/P07/score-2e216b1/README.md
 and docs/evidence/P07/coverage-gap-cfbc04d/README.md.
@@ -41,7 +41,7 @@ from pob2opt.chayula.branches import branches, size
 from pob2opt.chayula.completion import complete
 from pob2opt.combat import enemy_presets
 from pob2opt.domain.identity import content_hash
-from pob2opt.evaluation import client_score as cs
+from pob2opt.evaluation import client_score as cs, modes
 
 SLOTS = ("Weapon 1", "Helmet", "Body Armour", "Ring 1", "Amulet")
 SHARES = {"physical": 1, "fire": 1, "cold": 1, "lightning": 1, "chaos": Fraction(2, 5)}
@@ -106,6 +106,8 @@ def pools(scorer, args, enemy):
     snaps = scorer.snapshots
     derived = scorer.gear.derived
     nodes = sorted(n["graph_id"] for n in snaps["passives"]["nodes"] if n["stats"])
+    if scorer.tree:  # a node off the tree is refused
+        nodes = [g for g in nodes if g in scorer.passives.tree.nodes]
     fields = getattr(args, "pool_fields", None)
     if fields:
         nodes = [g for g in nodes if fields["nodes"].get(g, {}).get("tree_node")]
@@ -197,7 +199,7 @@ def run(scorer, args):
            for i, s in ranking[:5]]
     return {
         "scorer_pins": dict(scorer.pins), "class": args.class_name, "level": args.level, "skill": args.skill,
-        "skill_level": args.skill_level, "pool": args.pool, "pool_filter": args.pool_filter, "round3": args.round3, "attribute_choice": args.attribute_choice, "enemy_states": [list(s) if isinstance(s, tuple) else s for s in enemy_states(args)], "seed": args.seed, "conditions": sorted(args.condition), "coverage_rule": scorer.coverage_rule, "threshold": str(scorer.threshold),
+        "skill_level": args.skill_level, "pool": args.pool, "pool_filter": args.pool_filter, "round3": args.round3 or bool(scorer.mode), "attribute_choice": args.attribute_choice, "enemy_states": [list(s) if isinstance(s, tuple) else s for s in enemy_states(args)], "seed": args.seed, "conditions": sorted(args.condition), "coverage_rule": scorer.coverage_rule, "threshold": str(scorer.threshold),
         "enemy": enemy.name, "weapon_bases_of_class_and_modeled": bases, "product_size": total, "enumerated": min(total, args.budget), "legal": legal,
         "scored": len(scored), "ranked": len(ranked),
         "coverage_min_median_max": ([str(c[0]), str(c[len(c) // 2]), str(c[-1])] if (c := sorted(
@@ -233,8 +235,7 @@ def parser():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--install", type=Path, required=True)
     ap.add_argument("--tools", type=Path, required=True)
-    for key in cs.PIN_KEYS:
-        ap.add_argument("--" + key.replace("_", "-") + "-hash", required=True)
+    modes.add_arguments(ap)
     ap.add_argument("--class-name", default="Warrior")
     ap.add_argument("--level", type=int, default=50)
     ap.add_argument("--skill", default="Melee1HMacePlayer")
@@ -267,7 +268,7 @@ def parser():
                     help="a condition that holds for every build (the game's words, e.g. 'while on Low Life'); repeatable. "
                          "A model choice, default none")
     ap.add_argument("--coverage", choices=tuple(cs.COVERAGES), default="rows",
-                    help="rows: the pinned row-count coverage. defence-read: a local armour stat the defences apply is not counted unread")
+                    help="of the minimal scorer (the standard one has `settled`). rows: the pinned row-count coverage. defence-read: a local armour stat the defences apply is not counted unread")
     ap.add_argument("--repeat", action="store_true", help="run twice and require the same digest")
     ap.add_argument("--dump", type=Path, help="write every candidate's score here (for diffing two runs)")
     ap.add_argument("--out", type=Path)
@@ -276,11 +277,8 @@ def parser():
 
 def main(argv=None):
     args = parser().parse_args(argv)
-    hashes = {k: getattr(args, k + "_hash") for k in cs.PIN_KEYS}
-    if args.states_hash:
-        hashes["enemy_states"] = args.states_hash
-    scorer = cs.from_client(args.install.resolve(), args.tools.resolve(), hashes, Fraction(args.threshold),
-                            coverage=args.coverage, round3=args.round3)
+    scorer = modes.of_arguments(args, args.install.resolve(), args.tools.resolve(), Fraction(args.threshold),
+                                {"enemy_states": args.states_hash} if args.states_hash else None, coverage=args.coverage, round3=args.round3)
     if args.pool_filter == "client":
         import pool_fields
         args.pool_fields = pool_fields.capture(args.install.resolve(), args.tools.resolve())

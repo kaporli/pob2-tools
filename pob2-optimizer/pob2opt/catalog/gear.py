@@ -176,6 +176,8 @@ def item_modifiers(items, index: dict, weapons, scope: str = "all", jewel_slots:
                     continue
                 if props is not None and stat in props.vocab:
                     _item_property(props, stat, value, item, items, soc, block, source, mod_rows, mod_local, mod_refused)
+                    if stat in item_properties.KEYSTONES:
+                        _derived_rows(derived, stat, value, source, mod_rows, mod_refused)
                 elif stat in _LOCAL_ARMOUR and scope == "all":
                     if not is_armour:
                         raise ValueError(f"{mctx}: local armour stat {stat} on non-armour {slot} ({base_id})")

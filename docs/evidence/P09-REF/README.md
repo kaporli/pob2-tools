@@ -1,5 +1,7 @@
 # P09 reference candidate for p09-flicker-v2 (#89 item 3)
 
+Since #388 the script starts in the standard mode. The numbers here need `--mode records`: `python scripts/p09_reference_run.py --mode records --out-dir docs/evidence/P09-REF`.
+
 Part of #89. Two candidate references, both "candidate reference, owner approval pending", both unranked (coverage below the 0.9 threshold), both G3M, model_estimate, not gameplay validated. Which assumption set the owner approves, if either, is not decided here. Rerun for #305 with support catalog v4 (damage hash `0635adbb...`), passives v4 (the 1.0 tree), round3, Mage's Legacy, charges (`pob-community-v2`, 5 Power Charges), marks. `reference.json` is written by `python scripts/p09_reference_run.py --out-dir docs/evidence/P09-REF` (PYTHONPATH `pob2-optimizer;scripts`).
 
 ## Refusals asked for (`reference.json` `checks`)

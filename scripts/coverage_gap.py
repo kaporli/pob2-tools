@@ -22,7 +22,7 @@ asserted. Verdicts:
 Two numbers besides the headline: `decided`, the share of units that are applied (by either consumer) or judged, and `in-model`, applied or
 judged or condition over all units that are not outside. Neither counts toward the 9/10 threshold.
 
-Usage: python scripts/coverage_gap.py --install <game> --tools <reader tools> <hash flags of smoke_search_score.py>
+Usage: python scripts/coverage_gap.py --install <game> --tools <reader tools> [--mode minimal | hash flags, as for the dumps]
            --dump label=path [--dump label=path ...] [--json out.json] [--md out.md]
 """
 import argparse
@@ -37,7 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pob2-optimizer"))
 from pob2opt.catalog import client_stats, gear, stat_text  # noqa: E402
-from pob2opt.evaluation import client_score as cs  # noqa: E402
+from pob2opt.evaluation import modes  # noqa: E402
 
 CHARACTER_FILES = {"stat_descriptions.csd", "passive_skill_stat_descriptions.csd", "advanced_mod_stat_descriptions.csd",
                    "passive_skill_variant_stat_descriptions.csd", "passive_skill_aura_stat_descriptions.csd"}
@@ -282,16 +282,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--install", type=Path, required=True)
     ap.add_argument("--tools", type=Path, required=True)
-    for key in cs.PIN_KEYS:
-        ap.add_argument("--" + key.replace("_", "-") + "-hash", required=True)
+    modes.add_arguments(ap)
     ap.add_argument("--dump", action="append", required=True, metavar="LABEL=PATH")
     ap.add_argument("--round3", action="store_true", help="the dumps are of a round 3 run (stat lexicon version 2)")
     ap.add_argument("--audit-rules", type=Path, help="write the stats of both snapshots each wording rule matches (to read for a hit-affecting stat a rule swallows)")
     ap.add_argument("--json", type=Path)
     ap.add_argument("--md", type=Path)
     args = ap.parse_args(argv)
-    hashes = {k: getattr(args, k + "_hash") for k in cs.PIN_KEYS}
-    scorer = cs.from_client(args.install.resolve(), args.tools.resolve(), hashes, Fraction(9, 10), round3=args.round3)
+    scorer = modes.of_arguments(args, args.install.resolve(), args.tools.resolve(), Fraction(9, 10), round3=args.round3)
     snap = client_stats.capture(args.install.resolve(), args.tools.resolve())
     stats = {r["Id"]: r for r in snap["stats"]}
     category = {i: c["Name"] for i, c in enumerate(snap["categories"])}

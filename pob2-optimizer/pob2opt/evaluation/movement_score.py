@@ -236,7 +236,8 @@ def _travel_damage(scorer, build, enemy, sc, use_s):
         if one.status != "scored":
             raise ValueError(f"{sc.skill[0]} is not scored: " + "; ".join(one.reasons))
         after = (hits - 1) * use_s
-    return one.damage * hits, after, {"charge_hits": hits, "damage_per_hit": one.damage, "charge_digest": one.digest, "further_hits_s": after}
+    return one.damage * hits, after, {"charge_hits": hits, "damage_per_hit": one.damage, "charge_digest": one.digest, "further_hits_s": after,
+                                     **({"charge_not_covered": one.not_covered} if one.not_covered else {})}
 
 
 class _Run:

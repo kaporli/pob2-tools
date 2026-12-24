@@ -159,9 +159,14 @@ def test_per_power_charge_rows_count_the_assumed_charges_and_a_conflicting_count
     assert score(sc_, ch.ChargeMethod(LABEL, 5), counts={ch.COUNT: 5}).status == "scored"
 
 
-def test_mana_report_is_refused_with_a_method(charged):
-    out = score(scorer(snapshot(), mana=True), ch.ChargeMethod(LABEL, 5))
-    assert out.status == "refused" and "mana" in out.reasons[0]
+def test_a_use_with_a_method_pays_its_mana_once_and_gains_on_every_strike(charged):
+    """#388: the mana report and a charge method work together: one cost per use, one hit per strike."""
+    gain = (("test", "mana_gain_per_target", 1),)
+    zero, five = (score(scorer(snapshot(), mana=True), ch.ChargeMethod(LABEL, n), extra_stats=gain) for n in (0, 5))
+    assert zero.status == five.status == "scored"
+    assert five.survival["mana"]["cost_per_use"] == zero.survival["mana"]["cost_per_use"] > 0
+    assert five.survival["mana"]["cost_per_second"] == pytest.approx(zero.survival["mana"]["cost_per_second"] * float(five.rate / zero.rate))
+    assert five.survival["mana"]["on_hit"] == pytest.approx(zero.survival["mana"]["on_hit"] * 11 * float(five.rate / zero.rate))
 
 
 def test_default_scores_are_unchanged_by_the_opt_in_code():

@@ -59,6 +59,15 @@ def one(snap, name="boom", source=None, scenario=SCENARIO, sc=None, **spec):
     return ts.score_triggered(sc or scorer(name), snap, source or tcs.build(), (ts.TriggeredSkill(name, 1, **spec),), tcs.bare(), scenario)
 
 
+def test_without_a_snapshot_the_score_reads_the_one_of_the_standard_mode():
+    snap, sc = snapshot(boom=effect({"chance_to_trigger_on_melee_hit_%": 100})), scorer("boom")
+    with pytest.raises(ValueError, match="standard mode"):
+        one(None, sc=sc)
+    given = one(snap, sc=sc)
+    sc.triggered = snap
+    assert one(None, sc=sc).as_dict() == given.as_dict()
+
+
 # ---------------------------------------------------------------- the client projection
 
 def tables():

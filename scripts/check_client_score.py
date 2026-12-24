@@ -20,6 +20,9 @@ PoB's enemy configuration is oracle input here, never engine data: the scenario'
 and the enemy hit (level damage x 1.5 x 1 / 4.40, chaos / 2.5, 5% crit, 700 ms, ConfigOptions.lua). The level damage, accuracy,
 armour and evasion come from the client monster table. --enemy-check compares the table with PoB's enemy of every scenario
 without an armour or evasion override.
+
+The scorer is the standard one (`evaluation/modes.py`). The older records name the hashes of the minimal scorer, which any hash flag or
+`--mode minimal` chooses; `scripts/check_standard_mode.py` shows the two side by side.
 """
 import argparse
 import json
@@ -33,9 +36,8 @@ import check_typed_v4 as v4
 from pob_oracle import POB_DEFAULT_REWARDS
 from pob2opt.combat import enemy_presets, incoming
 from pob2opt.domain.identity import content_hash
-from pob2opt.evaluation import client_score as cs
+from pob2opt.evaluation import client_score as cs, modes
 
-HASH_KEYS = cs.PIN_KEYS
 MULT = Fraction(3, 2) * Fraction(5, 22)  # 1.5 x 1 / 4.40: PoB normalEnemyDPSMult with the config's 1.5
 TOL_EHP = 1e-9
 
@@ -109,7 +111,7 @@ def run_set(scorer, world, name, hits, defs, rewards, allow, maps):
             rows.append({**row, "status": "unmapped", "notes": [f"enemy level {level} not in the client table"]})
             continue
         preset = enemy_presets.natural(scorer.monsters, scorer.rules, level)
-        enemy = cs.EnemyProfile("pob scenario enemy", args["enemy"], pob_enemy_hit(preset, scorer.rules), 10.0)
+        enemy = cs.EnemyProfile("pob scenario enemy", args["enemy"], pob_enemy_hit(preset, scorer.rules), 10.0, level)
         sc = scorer.score(build, enemy)
         row["level"] = level
         if sc.status == "scored":
@@ -220,8 +222,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--install", type=Path, required=True)
     ap.add_argument("--tools", type=Path, required=True)
-    for key in HASH_KEYS:
-        ap.add_argument("--" + key.replace("_", "-") + "-hash", required=True)
+    modes.add_arguments(ap)
     ap.add_argument("--set", action="append", nargs=3, metavar=("NAME", "HITS", "DEFENCES"), required=True)
     ap.add_argument("--rewards", choices=("pob", "none", "all"), default="pob",
                     help="campaign rewards of the build: PoB's nine defaults, none, or the client preset")
@@ -231,9 +232,8 @@ def main(argv=None):
     ap.add_argument("--hit-rules", action="store_true", help="with the client's hit rules (#388), whole damage among them")
     ap.add_argument("--json", type=Path, help="write the rows here")
     args = ap.parse_args(argv)
-    hashes = {k: getattr(args, k + "_hash") for k in HASH_KEYS}
     check_scorer_options.memoize()  # the option check at the end reuses the captures
-    scorer = cs.from_client(args.install.resolve(), args.tools.resolve(), hashes, supports=args.supports, hit_rules=args.hit_rules)
+    scorer = modes.of_arguments(args, args.install.resolve(), args.tools.resolve(), supports=args.supports, hit_rules=args.hit_rules)
     s = scorer.snapshots
     world = v4.make_world(s["costs"], s["profiles"], s["damage"], s["passives"], s["gear"])
     rewards = {"pob": POB_DEFAULT_REWARDS, "none": None, "all": "all"}[args.rewards]
@@ -245,7 +245,8 @@ def main(argv=None):
         r["notes"] = list(r["notes"])
     show(rows)
     print("records", content_hash([[r["set"], r["name"], r["status"], r["fields"]] for r in rows]))
-    option = check_scorer_options.check(args.install.resolve(), args.tools.resolve(), "defence_stats")  # no parity set turns it on (#316)
+    # No parity set of the minimal scorer turns it on (#316); the standard one has it on.
+    option = {"status": "ok"} if scorer.mode else check_scorer_options.check(args.install.resolve(), args.tools.resolve(), "defence_stats")
     print("defence stats option", option)
     if args.enemy_check:
         enemy_check(scorer, [h for _, h, _ in args.set])

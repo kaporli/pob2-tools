@@ -210,7 +210,8 @@ def test_defence_read_coverage_does_not_count_a_local_armour_stat_the_defences_a
 
 
 def test_coverage_rule_is_named_and_validated():
-    assert cs.COVERAGES == {"rows": "client-score/1", "defence-read": "client-score/1+defence-read"}
+    assert cs.COVERAGES == {"rows": "client-score/1", "defence-read": "client-score/1+defence-read",
+                            "settled": "client-score/1+settled"}
     engine, costs = attack_engine()
     with pytest.raises(ValueError):
         cs.ClientScorer(engine, costs, None, {"damage": "t"}, cs.THRESHOLD, coverage="effect")

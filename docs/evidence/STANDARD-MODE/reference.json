@@ -1,0 +1,2262 @@
+{
+ "causes": {
+  "lexicon/axe_two_hand": {
+   "hit_rules": {
+    "coverage": 0.857143,
+    "dps": [
+     0.753767,
+     0.848395
+    ],
+    "ehp": [
+     606.274731,
+     606.274731
+    ],
+    "status": "allowed:mismatch"
+   },
+   "open_skills": {
+    "coverage": null,
+    "dps": null,
+    "ehp": null,
+    "status": "allowed:refused"
+   }
+  },
+  "lexicon/bow_shot_class": {
+   "hit_rules": {
+    "coverage": 0.833333,
+    "dps": [
+     10.733365,
+     10.580354
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "lexicon/dagger_stab": {
+   "hit_rules": {
+    "coverage": 0.8,
+    "dps": [
+     7.031275,
+     7.209703
+    ],
+    "ehp": [
+     455.681933,
+     455.681933
+    ],
+    "status": "allowed:mismatch"
+   }
+  },
+  "lexicon/def_es_evasion_armour": {
+   "ascendancy": {
+    "coverage": 0.923077,
+    "dps": [
+     10.2,
+     10.2
+    ],
+    "ehp": [
+     647.76883,
+     654.780739
+    ],
+    "status": "allowed:mismatch"
+   }
+  },
+  "lexicon/def_immunities": {
+   "ascendancy": {
+    "coverage": 0.071429,
+    "dps": [
+     7.328739,
+     7.332403
+    ],
+    "ehp": [
+     837.457554,
+     837.457554
+    ],
+    "status": "ok"
+   },
+   "hit_rules": {
+    "coverage": 0.214286,
+    "dps": [
+     7.255452,
+     7.332403
+    ],
+    "ehp": [
+     907.477203,
+     837.457554
+    ],
+    "status": "mismatch"
+   }
+  },
+  "lexicon/def_resists": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     5.703507,
+     5.74974
+    ],
+    "ehp": [
+     481.309786,
+     481.309786
+    ],
+    "status": "ok"
+   }
+  },
+  "lexicon/flail_melee": {
+   "hit_rules": {
+    "coverage": 0.714286,
+    "dps": [
+     1.647331,
+     1.72478
+    ],
+    "ehp": [
+     331.795993,
+     331.795993
+    ],
+    "status": "allowed:mismatch"
+   },
+   "open_skills": {
+    "coverage": null,
+    "dps": null,
+    "ehp": null,
+    "status": "allowed:refused"
+   }
+  },
+  "lexicon/mixed_01": {
+   "hit_rules": {
+    "coverage": 0.0,
+    "dps": [
+     7.007421,
+     6.963348
+    ],
+    "ehp": [
+     381.899415,
+     381.899415
+    ],
+    "status": "ok"
+   }
+  },
+  "lexicon/mixed_02": {
+   "hit_rules": {
+    "coverage": 0.0,
+    "dps": [
+     4.724991,
+     4.682565
+    ],
+    "ehp": [
+     421.526312,
+     421.526312
+    ],
+    "status": "ok"
+   }
+  },
+  "lexicon/mixed_09": {
+   "hit_rules": {
+    "coverage": 0.166667,
+    "dps": [
+     20.740332,
+     20.775143
+    ],
+    "ehp": [
+     819.389486,
+     819.389486
+    ],
+    "status": "ok"
+   },
+   "keystones": {
+    "coverage": 0.0,
+    "dps": [
+     6.870693,
+     20.775143
+    ],
+    "ehp": [
+     819.389486,
+     819.389486
+    ],
+    "status": "allowed:mismatch"
+   }
+  },
+  "lexicon/mixed_10": {
+   "hit_rules": {
+    "coverage": 0.375,
+    "dps": [
+     5.851399,
+     5.90814
+    ],
+    "ehp": [
+     0.716525,
+     0.78763
+    ],
+    "status": "allowed:mismatch"
+   },
+   "keystones": {
+    "coverage": 0.0,
+    "dps": [
+     5.910504,
+     5.90814
+    ],
+    "ehp": [
+     862.434358,
+     0.78763
+    ],
+    "status": "allowed:mismatch"
+   }
+  },
+  "lexicon/mixed_11": {
+   "keystones": {
+    "coverage": 0.0,
+    "dps": [
+     9.808333,
+     9.808333
+    ],
+    "ehp": [
+     366.68282,
+     513.993672
+    ],
+    "status": "allowed:mismatch"
+   },
+   "mana": {
+    "coverage": 0.428571,
+    "dps": [
+     9.808333,
+     9.808333
+    ],
+    "ehp": [
+     358.909375,
+     513.993672
+    ],
+    "status": "allowed:mismatch"
+   }
+  },
+  "lexicon/mixed_12": {
+   "ascendancy": {
+    "coverage": 0.2,
+    "dps": [
+     8.125,
+     8.125
+    ],
+    "ehp": [
+     418.218782,
+     418.218782
+    ],
+    "status": "ok"
+   },
+   "keystones": {
+    "coverage": 0.2,
+    "dps": [
+     9.1,
+     8.125
+    ],
+    "ehp": [
+     415.151162,
+     418.218782
+    ],
+    "status": "allowed:mismatch"
+   }
+  },
+  "lexicon/spell_area_phys": {
+   "hit_rules": {
+    "coverage": 0.285714,
+    "dps": [
+     11.966167,
+     12.0375
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "lexicon/spell_focus_final": {
+   "damage_conversion": {
+    "coverage": 0.5,
+    "dps": [
+     10.121429,
+     11.678571
+    ],
+    "ehp": [
+     598.925947,
+     598.925947
+    ],
+    "status": "allowed:mismatch"
+   },
+   "hit_rules": {
+    "coverage": 0.75,
+    "dps": [
+     11.692819,
+     11.678571
+    ],
+    "ehp": [
+     598.925947,
+     598.925947
+    ],
+    "status": "ok"
+   }
+  },
+  "lexicon/spell_mana_arcane": {
+   "ascendancy": {
+    "coverage": 0.111111,
+    "dps": [
+     10.404545,
+     11.965227
+    ],
+    "ehp": [
+     548.238956,
+     548.238956
+    ],
+    "status": "allowed:mismatch"
+   }
+  },
+  "lexicon/spell_staff_final": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     12.194,
+     12.6
+    ],
+    "ehp": [
+     455.681933,
+     455.681933
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/arc_cold_fire_mix": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     16.780231,
+     16.7955
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/armour_breaker_flat_fire_nodes": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     14.09375,
+     13.755647
+    ],
+    "ehp": [
+     513.853732,
+     513.853732
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/boneshatter_phys_aspd": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     15.148028,
+     15.281748
+    ],
+    "ehp": [
+     513.853732,
+     513.853732
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/bow_shot_aspd_crit": {
+   "item_properties": {
+    "coverage": 1.0,
+    "dps": [
+     15.854093,
+     15.854105
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/bow_shot_bare": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     29.078437,
+     29.53125
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/bow_shot_phys_flat": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     70.215126,
+     70.56
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/fireball_controlled_destruction": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     30.94,
+     31.25
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/fireball_fire_nodes": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     12.162333,
+     12.0375
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/fireball_spell_dmg_weapon": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     19.812833,
+     19.616667
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/fireball_witch_ring_amulet": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     15.71768,
+     15.726667
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/firebolt_cast_speed_ring": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     17.121701,
+     17.004
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/firebolt_crit_nodes": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     13.660713,
+     13.920133
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/firebolt_elemental_focus": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     19.7625,
+     19.8
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/freezing_shards_controlled_destruction": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     14.3,
+     14.166667
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/freezing_shards_nodes_weapon": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     4.423667,
+     4.808333
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/frostbolt_cold_flat_res_pen": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     23.6208,
+     23.52
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/frostbolt_cold_nodes": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     11.435046,
+     11.536
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/ice_shot_elemental_nodes": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     33.688065,
+     33.075
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/lightning_arrow_conc_area": {
+   "hit_rules": {
+    "coverage": 0.0,
+    "dps": [
+     15.950454,
+     15.938425
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/lightning_arrow_phys_lightning": {
+   "item_properties": {
+    "coverage": 1.0,
+    "dps": [
+     34.712999,
+     34.713
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/mace_strike_bare_club": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     25.686957,
+     25.8825
+    ],
+    "ehp": [
+     513.853732,
+     513.853732
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/mace_strike_phys_pct": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     43.346739,
+     43.39125
+    ],
+    "ehp": [
+     513.853732,
+     513.853732
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/spark_added_lightning_amulet": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     34.7886,
+     34.709714
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/spark_lightning_nodes": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     11.304857,
+     10.9
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  },
+  "pob/tornado_shot_deadly_poison_pct_acc": {
+   "hit_rules": {
+    "coverage": 1.0,
+    "dps": [
+     1.304882,
+     1.281477
+    ],
+    "ehp": [
+     502.091701,
+     502.091701
+    ],
+    "status": "ok"
+   }
+  }
+ },
+ "mode": "standard/1",
+ "pins": "36ee9e12c6d87acefed913a9c7c0fc738fa27bf153f35aaf39c9ed1ad0c25ad4",
+ "reference": {
+  "changed": {
+   "lexicon/axe_two_hand": {
+    "minimal": {
+     "coverage": null,
+     "dps": null,
+     "ehp": null,
+     "status": "allowed:refused"
+    },
+    "standard": {
+     "coverage": 0.857143,
+     "dps": [
+      0.756727,
+      0.848395
+     ],
+     "ehp": [
+      606.274731,
+      606.274731
+     ],
+     "status": "allowed:mismatch"
+    }
+   },
+   "lexicon/bow_shot_class": {
+    "minimal": {
+     "coverage": 0.833333,
+     "dps": [
+      10.733365,
+      10.580354
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 0.833333,
+     "dps": [
+      10.580351,
+      10.580354
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "lexicon/dagger_stab": {
+    "minimal": {
+     "coverage": 0.8,
+     "dps": [
+      7.031275,
+      7.209703
+     ],
+     "ehp": [
+      455.681933,
+      455.681933
+     ],
+     "status": "allowed:mismatch"
+    },
+    "standard": {
+     "coverage": 0.8,
+     "dps": [
+      7.11316,
+      7.209703
+     ],
+     "ehp": [
+      455.681933,
+      455.681933
+     ],
+     "status": "allowed:mismatch"
+    }
+   },
+   "lexicon/def_es_evasion_armour": {
+    "minimal": {
+     "coverage": 0.923077,
+     "dps": [
+      10.2,
+      10.2
+     ],
+     "ehp": [
+      647.76883,
+      654.780739
+     ],
+     "status": "allowed:mismatch"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      10.2,
+      10.2
+     ],
+     "ehp": [
+      648.871832,
+      654.780739
+     ],
+     "status": "allowed:mismatch"
+    }
+   },
+   "lexicon/def_immunities": {
+    "minimal": {
+     "coverage": 0.0,
+     "dps": [
+      7.255452,
+      7.332403
+     ],
+     "ehp": [
+      837.457554,
+      837.457554
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 0.214286,
+     "dps": [
+      7.328739,
+      7.332403
+     ],
+     "ehp": [
+      907.477203,
+      837.457554
+     ],
+     "status": "mismatch"
+    }
+   },
+   "lexicon/def_resists": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      5.703507,
+      5.74974
+     ],
+     "ehp": [
+      481.309786,
+      481.309786
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      5.746867,
+      5.74974
+     ],
+     "ehp": [
+      481.309786,
+      481.309786
+     ],
+     "status": "ok"
+    }
+   },
+   "lexicon/flail_melee": {
+    "minimal": {
+     "coverage": null,
+     "dps": null,
+     "ehp": null,
+     "status": "allowed:refused"
+    },
+    "standard": {
+     "coverage": 0.714286,
+     "dps": [
+      1.62751,
+      1.72478
+     ],
+     "ehp": [
+      331.795993,
+      331.795993
+     ],
+     "status": "allowed:mismatch"
+    }
+   },
+   "lexicon/mixed_01": {
+    "minimal": {
+     "coverage": 0.0,
+     "dps": [
+      7.007421,
+      6.963348
+     ],
+     "ehp": [
+      381.899415,
+      381.899415
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 0.0,
+     "dps": [
+      6.959869,
+      6.963348
+     ],
+     "ehp": [
+      381.899415,
+      381.899415
+     ],
+     "status": "ok"
+    }
+   },
+   "lexicon/mixed_02": {
+    "minimal": {
+     "coverage": 0.0,
+     "dps": [
+      4.724991,
+      4.682565
+     ],
+     "ehp": [
+      421.526312,
+      421.526312
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 0.0,
+     "dps": [
+      4.684439,
+      4.682565
+     ],
+     "ehp": [
+      421.526312,
+      421.526312
+     ],
+     "status": "ok"
+    }
+   },
+   "lexicon/mixed_09": {
+    "minimal": {
+     "coverage": 0.0,
+     "dps": [
+      6.913444,
+      20.775143
+     ],
+     "ehp": [
+      819.389486,
+      819.389486
+     ],
+     "status": "allowed:mismatch"
+    },
+    "standard": {
+     "coverage": 0.166667,
+     "dps": [
+      20.764761,
+      20.775143
+     ],
+     "ehp": [
+      819.389486,
+      819.389486
+     ],
+     "status": "ok"
+    }
+   },
+   "lexicon/mixed_10": {
+    "minimal": {
+     "coverage": 0.0,
+     "dps": [
+      5.851399,
+      5.90814
+     ],
+     "ehp": [
+      862.434358,
+      0.78763
+     ],
+     "status": "allowed:mismatch"
+    },
+    "standard": {
+     "coverage": 0.375,
+     "dps": [
+      5.910504,
+      5.90814
+     ],
+     "ehp": [
+      0.716525,
+      0.78763
+     ],
+     "status": "allowed:mismatch"
+    }
+   },
+   "lexicon/mixed_11": {
+    "minimal": {
+     "coverage": 0.0,
+     "dps": [
+      9.808333,
+      9.808333
+     ],
+     "ehp": [
+      366.68282,
+      513.993672
+     ],
+     "status": "allowed:mismatch"
+    },
+    "standard": {
+     "coverage": 0.571429,
+     "dps": [
+      9.808333,
+      9.808333
+     ],
+     "ehp": [
+      513.993672,
+      513.993672
+     ],
+     "status": "ok"
+    }
+   },
+   "lexicon/mixed_12": {
+    "minimal": {
+     "coverage": 0.0,
+     "dps": [
+      9.1,
+      8.125
+     ],
+     "ehp": [
+      418.218782,
+      418.218782
+     ],
+     "status": "allowed:mismatch"
+    },
+    "standard": {
+     "coverage": 0.4,
+     "dps": [
+      8.125,
+      8.125
+     ],
+     "ehp": [
+      415.151162,
+      418.218782
+     ],
+     "status": "allowed:mismatch"
+    }
+   },
+   "lexicon/spell_area_phys": {
+    "minimal": {
+     "coverage": 0.285714,
+     "dps": [
+      11.966167,
+      12.0375
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 0.285714,
+     "dps": [
+      12.0375,
+      12.0375
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "lexicon/spell_focus_final": {
+    "minimal": {
+     "coverage": 0.083333,
+     "dps": [
+      9.506357,
+      11.678571
+     ],
+     "ehp": [
+      598.925947,
+      598.925947
+     ],
+     "status": "allowed:mismatch"
+    },
+    "standard": {
+     "coverage": 0.75,
+     "dps": [
+      11.678571,
+      11.678571
+     ],
+     "ehp": [
+      598.925947,
+      598.925947
+     ],
+     "status": "ok"
+    }
+   },
+   "lexicon/spell_mana_arcane": {
+    "minimal": {
+     "coverage": 0.111111,
+     "dps": [
+      10.404545,
+      11.965227
+     ],
+     "ehp": [
+      548.238956,
+      548.238956
+     ],
+     "status": "allowed:mismatch"
+    },
+    "standard": {
+     "coverage": 0.166667,
+     "dps": [
+      11.965224,
+      11.965227
+     ],
+     "ehp": [
+      548.238956,
+      548.238956
+     ],
+     "status": "allowed:mismatch"
+    }
+   },
+   "lexicon/spell_staff_final": {
+    "minimal": {
+     "coverage": 0.2,
+     "dps": [
+      12.194,
+      12.6
+     ],
+     "ehp": [
+      455.681933,
+      455.681933
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      12.6,
+      12.6
+     ],
+     "ehp": [
+      455.681933,
+      455.681933
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/arc_cold_fire_mix": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      16.780231,
+      16.7955
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      16.7955,
+      16.7955
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/armour_breaker_flat_fire_nodes": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      14.09375,
+      13.755647
+     ],
+     "ehp": [
+      513.853732,
+      513.853732
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      13.75,
+      13.755647
+     ],
+     "ehp": [
+      513.853732,
+      513.853732
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/boneshatter_phys_aspd": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      15.148028,
+      15.281748
+     ],
+     "ehp": [
+      513.853732,
+      513.853732
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      15.281744,
+      15.281748
+     ],
+     "ehp": [
+      513.853732,
+      513.853732
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/bow_shot_aspd_crit": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      15.8639,
+      15.854105
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": null,
+     "dps": null,
+     "ehp": null,
+     "notes": [
+      "weapon Recurve Bow -> FourBow4 (1 candidate)",
+      "item requirements: Weapon 1 needs 31 Dex, the build has 15"
+     ],
+     "status": "refused"
+    }
+   },
+   "pob/bow_shot_bare": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      29.078437,
+      29.53125
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      29.53125,
+      29.53125
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/bow_shot_phys_flat": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      70.215126,
+      70.56
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      70.588235,
+      70.56
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/fireball_controlled_destruction": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      30.94,
+      31.25
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      31.25,
+      31.25
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/fireball_fire_nodes": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      12.162333,
+      12.0375
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      12.0375,
+      12.0375
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/fireball_spell_dmg_weapon": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      19.812833,
+      19.616667
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      19.616667,
+      19.616667
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/fireball_witch_ring_amulet": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      15.71768,
+      15.726667
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      15.726667,
+      15.726667
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/firebolt_cast_speed_ring": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      17.121701,
+      17.004
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      17.003981,
+      17.004
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/firebolt_crit_nodes": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      13.660713,
+      13.920133
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      13.920133,
+      13.920133
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/firebolt_elemental_focus": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      19.7625,
+      19.8
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      19.8,
+      19.8
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/freezing_shards_controlled_destruction": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      14.3,
+      14.166667
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      14.166667,
+      14.166667
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/freezing_shards_nodes_weapon": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      4.423667,
+      4.808333
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      4.808333,
+      4.808333
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/frostbolt_cold_flat_res_pen": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      23.6208,
+      23.52
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      23.52,
+      23.52
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/frostbolt_cold_nodes": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      11.435046,
+      11.536
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      11.535986,
+      11.536
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/ice_shot_elemental_nodes": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      33.688065,
+      33.075
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      33.074996,
+      33.075
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/lightning_arrow_conc_area": {
+    "minimal": {
+     "coverage": 0.0,
+     "dps": [
+      15.950454,
+      15.938425
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 0.0,
+     "dps": [
+      15.938425,
+      15.938425
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/lightning_arrow_phys_lightning": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      34.493759,
+      34.713
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": null,
+     "dps": null,
+     "ehp": null,
+     "notes": [
+      "weapon Recurve Bow -> FourBow4 (1 candidate)",
+      "item requirements: Weapon 1 needs 31 Dex, the build has 15"
+     ],
+     "status": "refused"
+    }
+   },
+   "pob/mace_strike_bare_club": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      25.686957,
+      25.8825
+     ],
+     "ehp": [
+      513.853732,
+      513.853732
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      25.869565,
+      25.8825
+     ],
+     "ehp": [
+      513.853732,
+      513.853732
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/mace_strike_phys_pct": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      43.346739,
+      43.39125
+     ],
+     "ehp": [
+      513.853732,
+      513.853732
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      43.369565,
+      43.39125
+     ],
+     "ehp": [
+      513.853732,
+      513.853732
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/spark_added_lightning_amulet": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      34.7886,
+      34.709714
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      34.709714,
+      34.709714
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/spark_lightning_nodes": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      11.304857,
+      10.9
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      10.9,
+      10.9
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   },
+   "pob/tornado_shot_deadly_poison_pct_acc": {
+    "minimal": {
+     "coverage": 1.0,
+     "dps": [
+      1.304882,
+      1.281477
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    },
+    "standard": {
+     "coverage": 1.0,
+     "dps": [
+      1.281989,
+      1.281477
+     ],
+     "ehp": [
+      502.091701,
+      502.091701
+     ],
+     "status": "ok"
+    }
+   }
+  },
+  "minimal": {
+   "ranked": 28,
+   "records": "cdcf70147649642d66773b6749ca41c5430710f19572cf6f9bdd2f78d0c62ce5",
+   "status": {
+    "allowed:mismatch": 8,
+    "allowed:refused": 10,
+    "allowed:skipped": 2,
+    "allowed:unmapped": 13,
+    "ok": 37
+   }
+  },
+  "scenarios": 70,
+  "standard": {
+   "ranked": 27,
+   "records": "eec6cf52b8c914e7e7129ab0f3619c864fc01b0f47d24f0f91cb98f239eab3e3",
+   "status": {
+    "allowed:mismatch": 7,
+    "allowed:refused": 8,
+    "allowed:skipped": 2,
+    "allowed:unmapped": 13,
+    "mismatch": 1,
+    "ok": 37,
+    "refused": 2
+   }
+  }
+ },
+ "rule": "client-score/1+settled+support-wording+round3+defence+mana+mages-legacy+quality+socketables+item-properties+options+buffs+flasks+leech+sustain+hit-rules+conversion+tree+spirit+auras+ascendancy+open",
+ "schema": "standard-mode-check/1",
+ "skills": {
+  "bad": [],
+  "is": {
+   "gap": 38,
+   "refused": 717,
+   "scored": 210
+  },
+  "only_minimal": {
+   "AbyssalLivingBomb": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it hits only once the enemy took enough damage"
+     ]
+    }
+   },
+   "AbyssalPactPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it needs a Minion"
+     ]
+    }
+   },
+   "BallLightningPlayer": {
+    "1": {
+     "hits_err": "low",
+     "missing": [
+      "it hits again after an interval while it lasts"
+     ]
+    }
+   },
+   "BladeVortexPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it needs Impales on enemies"
+     ]
+    },
+    "2": {
+     "hits_err": "unknown",
+     "missing": [
+      "it needs Impales on enemies",
+      "the client tables do not say when stat set 2 hits"
+     ]
+    },
+    "3": {
+     "hits_err": "unknown",
+     "missing": [
+      "it needs Impales on enemies",
+      "the client tables do not say when stat set 3 hits"
+     ]
+    }
+   },
+   "BunkerbusterPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it needs a reviving Minion"
+     ]
+    }
+   },
+   "CorpseCloudPlayer": {
+    "2": {
+     "hits_err": "unknown",
+     "missing": [
+      "it needs a corpse",
+      "the client tables do not say when stat set 2 hits"
+     ]
+    }
+   },
+   "DetonateDeadPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it needs a corpse"
+     ]
+    }
+   },
+   "FangsOfAgnarDividePlayer": {
+    "1": {
+     "hits_err": "unknown",
+     "missing": [
+      "its use time is the length of an animation"
+     ]
+    },
+    "2": {
+     "hits_err": "unknown",
+     "missing": [
+      "its use time is the length of an animation",
+      "the client tables do not say when stat set 2 hits"
+     ]
+    },
+    "3": {
+     "hits_err": "unknown",
+     "missing": [
+      "its use time is the length of an animation",
+      "the client tables do not say when stat set 3 hits"
+     ]
+    }
+   },
+   "FrostWallPlayer": {
+    "1": {
+     "hits_err": "unknown",
+     "missing": [
+      "its crystals explode only when they are damaged or pushed"
+     ]
+    }
+   },
+   "FrozenLocusPlayer": {
+    "2": {
+     "hits_err": "unknown",
+     "missing": [
+      "its crystals explode only when they are damaged or pushed",
+      "the client tables do not say when stat set 2 hits"
+     ]
+    }
+   },
+   "FungalTerrainPlayer": {
+    "2": {
+     "hits_err": "unknown",
+     "missing": [
+      "the client tables do not say when stat set 2 hits"
+     ]
+    }
+   },
+   "GalvanicFieldBuffPlayer": {
+    "2": {
+     "hits_err": "unknown",
+     "missing": [
+      "the client tables do not say when stat set 2 hits"
+     ]
+    }
+   },
+   "HammerOfNgamahu": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it can be used only in a state that is not declared (Glory, Combo or charges)",
+      "it needs Glory for each use"
+     ]
+    },
+    "2": {
+     "hits_err": "unknown",
+     "missing": [
+      "it can be used only in a state that is not declared (Glory, Combo or charges)",
+      "it needs Glory for each use",
+      "the client tables do not say when stat set 2 hits"
+     ]
+    },
+    "3": {
+     "hits_err": "unknown",
+     "missing": [
+      "it can be used only in a state that is not declared (Glory, Combo or charges)",
+      "it needs Glory for each use",
+      "the client tables do not say when stat set 3 hits"
+     ]
+    }
+   },
+   "HammerOfTheGodsPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it can be used only in a state that is not declared (Glory, Combo or charges)",
+      "it needs Glory for each use"
+     ]
+    }
+   },
+   "HexblastPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it hits only a cursed enemy"
+     ]
+    }
+   },
+   "LightningWarpPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it hits only an enemy that can be culled"
+     ]
+    }
+   },
+   "LivingBombPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it hits only once the enemy took enough damage"
+     ]
+    }
+   },
+   "MagneticSalvoPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it needs arrows or bolts of other skills"
+     ]
+    },
+    "2": {
+     "hits_err": "unknown",
+     "missing": [
+      "it needs arrows or bolts of other skills",
+      "the client tables do not say when stat set 2 hits"
+     ]
+    }
+   },
+   "OrbOfStormsPlayer": {
+    "1": {
+     "hits_err": "low",
+     "missing": [
+      "it hits again after an interval while it lasts"
+     ]
+    }
+   },
+   "ParryDaggerPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it hits only in answer to an enemy's hit"
+     ]
+    }
+   },
+   "ParryQuarterstaffPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it hits only in answer to an enemy's hit"
+     ]
+    }
+   },
+   "ParrySwordPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it hits only in answer to an enemy's hit"
+     ]
+    }
+   },
+   "ParrySwordTwoHandPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it hits only in answer to an enemy's hit"
+     ]
+    }
+   },
+   "PowerSiphonPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it hits only an enemy that can be culled"
+     ]
+    }
+   },
+   "RainOfSteelPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it can be used only in a state that is not declared (Glory, Combo or charges)",
+      "it needs Glory for each use"
+     ]
+    }
+   },
+   "RedirectionPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it hits only in answer to an enemy's hit"
+     ]
+    }
+   },
+   "SandblastPlayer": {
+    "2": {
+     "hits_err": "unknown",
+     "missing": [
+      "it can be used only in a state that is not declared (Glory, Combo or charges)",
+      "it hits again after an interval while it lasts",
+      "the client tables do not say when stat set 2 hits"
+     ]
+    }
+   },
+   "SnapPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it hits only an enemy with an Ailment it consumes"
+     ]
+    }
+   },
+   "TempestBellPlayer": {
+    "2": {
+     "hits_err": "unknown",
+     "missing": [
+      "it can be used only in a state that is not declared (Glory, Combo or charges)",
+      "the client tables do not say when stat set 2 hits"
+     ]
+    },
+    "3": {
+     "hits_err": "unknown",
+     "missing": [
+      "it can be used only in a state that is not declared (Glory, Combo or charges)",
+      "the client tables do not say when stat set 3 hits"
+     ]
+    }
+   },
+   "ThunderstormPlayer": {
+    "1": {
+     "hits_err": "unknown",
+     "missing": [
+      "it hits again after an interval while it lasts"
+     ]
+    }
+   },
+   "VileDisruptionPlayer": {
+    "1": {
+     "hits_err": "high",
+     "missing": [
+      "it hits only an enemy that can be culled"
+     ]
+    }
+   },
+   "VolatileDeadPlayer": {
+    "2": {
+     "hits_err": "unknown",
+     "missing": [
+      "it needs a corpse",
+      "the client tables do not say when stat set 2 hits"
+     ]
+    },
+    "3": {
+     "hits_err": "unknown",
+     "missing": [
+      "it needs a corpse",
+      "the client tables do not say when stat set 3 hits"
+     ]
+    }
+   }
+  },
+  "refused_runs": {
+   "not covered yet": 1712,
+   "not possible in the game": 233
+  },
+  "skills": 965
+ },
+ "stats": {
+  "carriers": 4504,
+  "moving": 551,
+  "two_ways": [
+   [
+    "mod",
+    "AlloyCastSpeedDamageAsExtraColdHybrid1",
+    "cold spell",
+    "dps",
+    "damage_conversion",
+    1.704573,
+    1.469999
+   ],
+   [
+    "mod",
+    "AlloyCastSpeedDamageAsExtraColdHybrid1",
+    "lightning spell",
+    "dps",
+    "damage_conversion",
+    1.699686,
+    1.469998
+   ],
+   [
+    "node",
+    30904,
+    "attack",
+    "ehp",
+    "ascendancy",
+    1.154529,
+    0.849911
+   ],
+   [
+    "node",
+    30904,
+    "attack",
+    "time_to_death",
+    "ascendancy",
+    1.154529,
+    0.849911
+   ],
+   [
+    "node",
+    30904,
+    "cold spell",
+    "ehp",
+    "ascendancy",
+    1.172072,
+    0.85045
+   ],
+   [
+    "node",
+    30904,
+    "cold spell",
+    "time_to_death",
+    "ascendancy",
+    1.172072,
+    0.85045
+   ],
+   [
+    "node",
+    30904,
+    "lightning spell",
+    "ehp",
+    "ascendancy",
+    1.172072,
+    0.85045
+   ],
+   [
+    "node",
+    30904,
+    "lightning spell",
+    "time_to_death",
+    "ascendancy",
+    1.172072,
+    0.85045
+   ],
+   [
+    "node",
+    58646,
+    "attack",
+    "ehp",
+    "ascendancy",
+    1.172466,
+    1.083916
+   ],
+   [
+    "node",
+    58646,
+    "attack",
+    "time_to_death",
+    "ascendancy",
+    1.172466,
+    1.083916
+   ],
+   [
+    "node",
+    58646,
+    "cold spell",
+    "ehp",
+    "ascendancy",
+    1.172466,
+    1.083916
+   ],
+   [
+    "node",
+    58646,
+    "cold spell",
+    "time_to_death",
+    "ascendancy",
+    1.172466,
+    1.083916
+   ],
+   [
+    "node",
+    58646,
+    "lightning spell",
+    "ehp",
+    "ascendancy",
+    1.172466,
+    1.083916
+   ],
+   [
+    "node",
+    58646,
+    "lightning spell",
+    "time_to_death",
+    "ascendancy",
+    1.172466,
+    1.083916
+   ]
+  ]
+ }
+}

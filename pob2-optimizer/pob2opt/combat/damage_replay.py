@@ -238,6 +238,12 @@ def _spell_range(spell):
     return lo, hi
 
 
+def counted(enabled, counts, level):
+    """((condition, count), ...) of the counted conditions of the enabled rows. The damage matrix counts the character level itself, so no caller declares it."""
+    held = {**({} if level is None else {damage_matrix.LEVEL: level}), **counts}
+    return tuple(sorted({(c, held[c]) for e in enabled for c in e[4] if modifiers.is_counted(c)}))
+
+
 class DamageReplay:
     def __init__(self, costs, cost_hash, timing, timing_hash, profiles, profile_hash,
                  damage, damage_hash, passives=None, gear=None, conversions=None, class_base=None, constants=None, jewels=None,
@@ -968,8 +974,7 @@ class DamageReplay:
                     # typed-hit/7: the supplied conditions that enabled an applied row, and those rows.
                     character["enabled"] = tuple(mods.enabled)
                     character["conditions"] = tuple(sorted({c for e in mods.enabled for c in e[4]}))
-                    character["counts"] = tuple(sorted({(c, req.counts[c]) for e in mods.enabled for c in e[4]
-                                                        if modifiers.is_counted(c)}))
+                    character["counts"] = counted(mods.enabled, req.counts, req.character[1] if req.character else None)
                 if self.open_skills is not None:
                     worn = [self._weapons[(b["base_id"],)] for b in char.local.values()]
                     read, unread = self.open_skills.base_rows(worn, self._mods, req.skill)
@@ -1084,15 +1089,30 @@ class DamageReplay:
     def _settle(self, opened, req):
         """Refuse a skill whose use needs what the request does not declare, or whose hits or use time the client data leaves open (#391).
         A triggered use is judged only when the default refuses the skill: its trigger has the rules for when it happens."""
+        new = self._opened_now(opened, req)
+        if new or req.triggered_us is None:
+            opened.settled(req.skill, req.level, req.part, self._tags[req.skill], req.charges, req.hand, new)
+
+    def unsettled(self, req):
+        """What the open skills rules miss of a skill the default takes too (`Open.keep_default`), () for any other and without them. req: skill,
+        level, part, charges, hand and triggered_us."""
+        opened = None if req.skill in self.deployed_skills else self.open_skills
+        if opened is None or req.triggered_us is not None or (req.skill,) not in self._reqs or self._opened_now(opened, req):
+            return ()
+        return tuple(opened.unsettled(req.skill, req.level, req.part, self._tags[req.skill], req.charges, req.hand, False))
+
+    def _opened_now(self, opened, req):
+        """Whether the default refuses the skill."""
         key = req.skill, req.level, req.part
         tags, conversions = self._tags[req.skill], self._conv_mods[key][1] if self._v4 and key in self._conv else ()
         if self.conversion is not None:
             conversions = conversion_vocab.settle(conversions)
         cost, group = self._timed.open_facts(req.skill, req.level) if req.triggered_us is None else (None, open_module.OWN_GROUP)
-        new = bool(opened.reasons(req.skill, self._reqs[(req.skill,)]["requirement_id"], cost, group,
-                                  tags if req.triggered_us is None else (), conversions))
-        if new or req.triggered_us is None:
-            opened.settled(req.skill, req.level, req.part, tags, req.charges, req.hand, new)
+        needs = self._reqs[(req.skill,)]["requirement_id"]
+        if req.triggered_us is not None and TRIGGERS & tags:  # the default takes any weapon requirement of a triggered use, a herald included
+            needs = None
+        return bool(opened.reasons(req.skill, needs, cost, group,
+                                   tags if req.triggered_us is None else (), conversions))
 
     def weapon_implicit_stats(self, weapon_id):
         """[(stat id, value)] of the fixed-roll implicit stats of a weapon base (a stat whose range is one value); [] for an unknown

@@ -81,5 +81,17 @@ def test_the_live_check_turns_on_every_option_of_from_client():
     used = {k for _, hashes, _ in live.OPTIONS.values() for k in hashes}
     alone = {k for name, (_, hashes, _) in live.OPTIONS.items() if name != "all" for k in hashes}
     assert used == alone == names
-    keywords = set(inspect.signature(cs.from_client).parameters) - {"install", "tools", "hashes", "threshold"}
+    keywords = set(inspect.signature(cs.from_client).parameters) - {"install", "tools", "hashes", "threshold", "read"}
     assert keywords == {k for name, (kw, _, _) in live.OPTIONS.items() if name != "all" for k in kw}
+
+
+def test_a_memoized_capture_keeps_its_name(monkeypatch):
+    """`catalog.kept.Reader` names a kept capture after its function: without the name every capture of a run shares one file."""
+    from pob2opt.catalog import enemy_states
+
+    monkeypatch.setattr(live, "catalog", lambda name: enemy_states)
+    monkeypatch.setattr(enemy_states, "capture", enemy_states.capture)  # put back after the test
+    before = enemy_states.capture
+    live.memoize()
+    assert enemy_states.capture is not before
+    assert (enemy_states.capture.__module__, enemy_states.capture.__name__) == (enemy_states.__name__, "capture")
