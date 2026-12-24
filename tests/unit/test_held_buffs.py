@@ -19,7 +19,7 @@ from test_curse_warcry import POPUPS as CURSE_POPUPS  # noqa: E402
 from test_typed_hit6 import gear2  # noqa: E402
 
 from pob2opt.catalog import held_buffs as cat, hit_supports  # noqa: E402
-from pob2opt.combat import buffs as B, conversion, held_buffs as hb  # noqa: E402
+from pob2opt.combat import buffs as B, conversion, granted_buffs, guard_buffs, held_buffs as hb  # noqa: E402
 from pob2opt.combat.damage_replay import DamageReplay  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs  # noqa: E402
@@ -39,7 +39,8 @@ POPUPS = {
     "UnboundFury": "Synthetic: Igniting = 1 Unbound Fury; Electrocuting = 6 Unbound Fury", "Affinity": "Synthetic: maximum of 100",
     "ArcaneSurge": "Synthetic: 15% increased Cast Speed for 8 seconds", "HighMana": "Synthetic: 65% of your Maximum Mana",
     "CriticalWeakness": "Synthetic: +1% to Crit, up to 10 times", "CorruptedBlood": "Synthetic: equal amount to double",
-    "Recently": "Synthetic: past 4 seconds"}
+    "Recently": "Synthetic: past 4 seconds", "Jade": "Synthetic: Maximum of 10 Jade"}
+DEMON = "Synthetic: one Demonflame every second it is held. Maximum 10 Demonflame"
 PLATING = "Synthetic: unique enemies grant 10 stacks | rare enemies grant 4 stacks | magic enemies grant 3 stacks | normal enemies grant 1 stack"
 OWN = {
     "ArchmagePlayer": (4, 610), "ArchonOfChayulaPlayer": (20, 100, 100), "ArcticTombPlayer": (10, 10, 870), "AttritionPlayer": (1, 59),
@@ -49,9 +50,22 @@ OWN = {
     "UnboundAvatarPlayer": (9900, 50, 100), "WindDancerPlayer": (3, 10, 1120),
     "MalicePlayer": (4000, 500), "LifeRemnantsPlayer": (3000, 400), "GhostDancePlayer": (10000, 120, 1), "ScavengedPlatingPlayer": (8000, 4, 10),
     "BloodSacrificePlayer": (8000, 25, 1000, 130), "SigilOfPowerPlayer": (10000, 4, 50, 14), "SacredGroundPlayer": (10000, 4, 35, 1000, 14, 1300),
-    "VirtuousBarrierPlayer": (1500, 2, 5, 5, 5)}
-KINDS = {"PinnacleOfPowerPlayer": ["Buff", "Instant"], "UnboundAvatarPlayer": ["Buff", "Instant"]}
-COOLDOWN = {"PinnacleOfPowerPlayer": 4000, "BlessingOfLunarisPlayer": 20000, "UnboundAvatarPlayer": 12000, "SigilOfPowerPlayer": 10000, "SacredGroundPlayer": 10000}
+    "VirtuousBarrierPlayer": (1500, 2, 5, 5, 5),
+    # those of #351 that hand on a stat, guard or ramp
+    "WarmthPlayer": (10, 8, 20), "TransiencePlayer": (15,), "AlchemistsBoonPlayer": (6,), "EternalRagePlayer": (300,), "BerserkPlayer": (50,),
+    "MagmaBarrierPlayer": (30,), "SirensScalesPlayer": (-40, -30, 600), "OverwhelmingPresencePlayer": (-20, -10), "HeartOfIcePlayer": (-25,),
+    "SorceryWardPlayer": (25, 1000, 4000), "StoneWardActivePlayer": (6000,), "EncaseInJadePlayer": (3, 5000), "StoneWardPlayer": (30, 400),
+    "CloakOfDarknessPlayer": (10, 4000), "BarkskinPlayer": (40, 8000), "SelfSacrificePlayer": (20, 150, 4000), "DemonFormPlayer": (25, 3, 600, 1),
+    "LeylinesPlayer": (30, 6000, 8000), "OakswornFlamePlayer": (50, 4000, 8000), "JaggedEdgePlayer": (2, 4, 10, 8000),
+    "BastionOfLightPlayer": (3000, 2500, 8000), "FeastOfFleshPlayer": (100, 40, 5, 4000)}
+NAMES = {**hb.SKILL_READ, **{e: tuple(own for own, _, _ in g) for e, g in granted_buffs.GRANTS.items()}, guard_buffs.AEGIS: guard_buffs.AEGIS_READ,
+         "StoneWardActivePlayer": (guard_buffs.STONE_DURATION,)}
+KINDS = {"PinnacleOfPowerPlayer": ["Buff", "Instant"], "UnboundAvatarPlayer": ["Buff", "Instant"],
+         **{e: ["Buff", "Duration"] for e in ("EncaseInJadePlayer", "BarkskinPlayer", "JaggedEdgePlayer", "BastionOfLightPlayer")}}
+COST = {"EncaseInJadePlayer": 15, "DemonFormPlayer": 65}  # Mana
+QUALITY = {e: (500,) for e in ("WarmthPlayer", "EncaseInJadePlayer", "SorceryWardPlayer", "OverwhelmingPresencePlayer", "BastionOfLightPlayer")}  # permille of the first stat
+COOLDOWN = {"PinnacleOfPowerPlayer": 4000, "BlessingOfLunarisPlayer": 20000, "UnboundAvatarPlayer": 12000, "SigilOfPowerPlayer": 10000, "SacredGroundPlayer": 10000,
+            "DemonFormPlayer": 15000}
 
 
 # {effect: the attribute percents of its gems}: a variant without attributes does not count, two different ones leave the effect out
@@ -60,22 +74,26 @@ GEMS = {"ArchmagePlayer": [(0, 0, 100)], "ArcticTombPlayer": [(25, 0, 75), (0, 0
 
 
 def tables():
-    stats = sorted({s for names in hb.SKILL_READ.values() for s in names} | {"flag_stat", "support_stat", *hb.GAINS})
+    stats = sorted({s for names in NAMES.values() for s in names} | {"flag_stat", "support_stat", *hb.GAINS})
     ix = {n: i for i, n in enumerate(stats)}
     effects, sets_, per, levels, active = [], [], [], [], []
-    for n, (effect, names) in enumerate(sorted(hb.SKILL_READ.items())):
+    for n, (effect, names) in enumerate(sorted(NAMES.items())):
         sets_.append({"Id": effect, "ImplicitStats": [ix["flag_stat"]], "ConstantStats": [ix[names[0]]], "ConstantStatsValues": [OWN[effect][0]]})
-        effects.append({"Id": effect, "IsSupport": False, "StatSet": n, "AdditionalStatSets": [], "ActiveSkill": n, "CastTime": 1000})
-        active.append({"Id": effect, "DisplayedName": effect[:-6], "Description": PLATING, "ActiveSkillTypes": [0]})
+        effects.append({"Id": effect, "IsSupport": False, "StatSet": n, "AdditionalStatSets": [], "ActiveSkill": n, "CastTime": 1000, "CostTypes": [0] if effect in COST else []})
+        active.append({"Id": effect, "DisplayedName": effect[:-6], "Description": DEMON if effect == "DemonFormPlayer" else PLATING, "ActiveSkillTypes": [0]})
         per.append({"StatSet": n, "GemLevel": 20, "AdditionalStats": [ix[s] for s in names[1:2]], "AdditionalStatsValues": list(OWN[effect][1:2]),
                     "FloatStats": [ix[s] for s in names[2:]], "BaseResolvedValues": list(OWN[effect][2:])})
-        levels.append({"GrantedEffect": n, "Level": 20, "Cooldown": COOLDOWN.get(effect, 0), "StoredUses": 1})
+        levels.append({"GrantedEffect": n, "Level": 20, "Cooldown": COOLDOWN.get(effect, 0), "StoredUses": 1,
+                       "CostAmounts": [COST[effect]] if effect in COST else []})
     for sid in (*cat.SUPPORTS, "SupportOfIgnitionPlayer"):
         stat = "support_stat" if sid in cat.SUPPORTS else "gain_archon_elemental_when_you_ignite_enemy_chance_%"
-        effects.append({"Id": sid, "IsSupport": True, "AllowedActiveSkillTypes": [], "ExcludedActiveSkillTypes": [], "StatSet": len(sets_), "AdditionalStatSets": [], "ActiveSkill": None, "CastTime": 0})
+        effects.append({"Id": sid, "IsSupport": True, "AllowedActiveSkillTypes": [], "ExcludedActiveSkillTypes": [], "StatSet": len(sets_), "AdditionalStatSets": [], "ActiveSkill": None, "CastTime": 0, "CostTypes": []})
         sets_.append({"Id": sid, "ImplicitStats": [], "ConstantStats": [ix[stat]], "ConstantStatsValues": [7]})
         per.append({"StatSet": len(sets_) - 1, "GemLevel": 1, "AdditionalStats": [], "AdditionalStatsValues": [], "FloatStats": [], "BaseResolvedValues": []})
-    return {"Stats": [{"Id": s} for s in stats], "ActiveSkillType": [{"Id": "Buff"}], "GrantedEffects": effects, "GrantedEffectStatSets": sets_,
+    owner = {e["Id"]: i for i, e in enumerate(effects)}
+    return {"CostTypes": [{"Id": "Mana"}],
+            "GrantedEffectQualityStats": [{"GrantedEffect": owner[e], "Stats": [ix[NAMES[e][0]]], "StatsValuesPermille": list(v)} for e, v in QUALITY.items()],
+            "Stats": [{"Id": s} for s in stats], "ActiveSkillType": [{"Id": "Buff"}], "GrantedEffects": effects, "GrantedEffectStatSets": sets_,
             "GrantedEffectStatSetsPerLevel": per, "GrantedEffectsPerLevel": levels, "ActiveSkills": active,
             "BuffDefinitions": [{"Id": b, "BuffCategory": 1} for b in cat.BUFFS],
             "GemEffects": [{"GrantedEffect": next(i for i, e in enumerate(effects) if e["Id"] == n)} for n in GEMS],
@@ -107,6 +125,8 @@ def test_the_snapshot_reads_the_archons_the_rules_and_the_skills():
     trinity = snap["skills"]["TrinityPlayer"]["levels"]["20"]["stats"]
     assert [trinity[s] for s in hb.SKILL_READ["TrinityPlayer"]] == list(OWN["TrinityPlayer"])
     assert snap["skills"]["PinnacleOfPowerPlayer"]["levels"]["20"]["cooldown_ms"] == 4000
+    assert snap["skills"]["DemonFormPlayer"]["levels"]["20"]["cost"] == {"Mana": 65} and snap["skills"]["TrinityPlayer"]["levels"]["20"]["cost"] == {}
+    assert snap["skills"]["WarmthPlayer"]["quality"] == [[NAMES["WarmthPlayer"][0], 500]] and snap["skills"]["TrinityPlayer"]["quality"] == []
     assert snap["gems"] == {"ArchmagePlayer": [0, 0, 100], "ArcticTombPlayer": [25, 0, 75], "AttritionPlayer": [100, 0, 0], "ChargedStaffPlayer": [0, 50, 50],
                             "MalicePlayer": [0, 100, 0], "VirtuousBarrierPlayer": [0, 0, 0]}
     assert snap["sigil_supports"]["SupportInnervatePlayer"] == {"allowed": [], "excluded": [], "levels": {"1": {"support_stat": 7}}}

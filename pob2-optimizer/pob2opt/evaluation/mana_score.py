@@ -10,11 +10,14 @@ import math
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
-from ..combat import mana_model, modifiers, resource_pace as pace, skill_timing_mods as tm
+from ..combat import granted_buffs, held_buffs, mana_model, modifiers, resource_pace as pace, skill_timing_mods as tm
 from ..domain.identity import content_hash
 
 SCHEMA = "evaluation.mana_score/1"
 SUFFIX = "+mana-pace"
+NOT_PAID = "the build pays for more damage up to the death without these uses"
+WITH_USES = ("the uses of buffs are those that serve best at the full rate: where the Mana falls short, other uses may serve better",
+             "the uses of buffs are paid at their cost per second lived over the whole window, and `survival` is that of the build without them: score_held_buffs has it",)
 NOT_MODELLED = (
     "Mana the enemy's hits take (Mind Over Matter) and Mana spent on skills are scored apart: neither lowers the pool of the other",
     "Mana flasks, leech, recovery on hit and on kill count only with their opt-in snapshots (flasks, leech)",
@@ -29,7 +32,7 @@ POOL_NAMES = {"base_maximum_mana": ("Mana",), "maximum_mana_+%": ("Mana",),
 @dataclass(frozen=True)
 class ManaScore:
     """community: the `Score` at the full use rate. share: the part of that rate the pools pay for over the window. dps, rate: community x
-    share. mana, life: the pool, the cost and recovery per second at the full rate, the pool's own share and the seconds until it is empty.
+    share, and x the damage the uses of `Build.buffs` that cost something give or take ("buff_uses", `score_held_buffs`). mana, life: the pool, the cost and recovery per second at the full rate, the pool's own share and the seconds until it is empty.
     survival: with the Life the skill costs taken from the pool between the enemy's hits (the community's when it costs none)."""
 
     community: object
@@ -128,13 +131,26 @@ def skill_cost(scorer, build, bound, flags, declared=()):
     raw = raw_rows(scorer, build) + scorer._cost_rows(build, declared) + [tuple(r) for r in declared]
     tags = scorer.replay.skill_tags(build.skill)
     mods = tm.read(raw, tags, "Attack" in tags, flags)
-    return raw, mods, amounts(bound, mods)
+    return raw, mods, amounts(bound, mods, raw)
 
 
-def amounts(bound, mods):
-    """The whole units of one use and "drain", the costs per minute, of a bound skill."""
-    return {**tm.cost(bound.amount or 0, mods), "drain": tm.drain(bound.rate_per_minute, mods), "mana_increase": mods["mana_increase"],
+def amounts(bound, mods, raw):
+    """The whole units of one use and "drain", the costs per minute, of a bound skill; the Mana the build's buffs drain is in it."""
+    drain = tm.drain(bound.rate_per_minute, mods)
+    return {**tm.cost(bound.amount or 0, mods), "drain": {**drain, "mana": drain["mana"] + granted_buffs.mana_drain(raw)}, "mana_increase": mods["mana_increase"],
             "mana_efficiency": mods["mana_efficiency"] + mods["cost_efficiency"]}
+
+
+def buff_uses(scorer, build, enemy):
+    """(the names of the buff skills whose uses cost something, `HeldBuffScore.mana["uses"]` of the uses the player makes, why there is none)."""
+    if getattr(scorer, "held_buffs", None) is None:
+        return [], {}, ""
+    skills = scorer.held_buffs["skills"]
+    names = [b.effect for b in build.buffs if b.effect in held_buffs.QUALITY_READ and skills[b.effect]["levels"].get(str(b.level), {}).get("cost")]
+    if not names:
+        return [], {}, ""
+    got = scorer.score_held_buffs(build, enemy)
+    return names, got.mana.get("uses", {}), "; ".join(got.reasons)
 
 
 def score_mana(scorer, build, enemy):
@@ -159,16 +175,33 @@ def score_mana(scorer, build, enemy):
     free_cost = any(v and s in pace.NO_COST and (pace.NO_COST[s] is None or movement) for _, s, v in raw)
     if free_cost:
         mods["no_mana_cost"] = True
-        paid = amounts(bound, mods)  # no Mana cost, a coin's included
+        paid = amounts(bound, mods, raw)  # no Mana cost, a coin's included
     drains = {k: v / 60 for k, v in paid["drain"].items()}
+    payers, uses, why = buff_uses(scorer, build, enemy)
+    before = dict(drains)
+    for res in ("mana", "life") if uses else ():
+        if not (res == "mana" and any(v and s in pace.NO_COST and pace.NO_COST[s] is None for _, s, v in raw)):
+            drains[res] += float(uses[f"{res}_per_s"])
+    # the time, the damage and the speed of those uses belong to the same fight: more uses of the skill per second cost more of its pools
+    ratio, faster = uses.get("dps_ratio", 1), uses.get("rate_ratio", 1)
     passive, gained = _mana_gain(scorer, build, probe, paid, raw, attack)
     life_passive, life_gained = _life_gain(probe["survival"])
     free = pace.free_use(raw, spell="Spell" in tags, melee=attack and "Melee" in tags)
     totals = probe["totals"]
-    mana = pace.Resource(float(totals["Mana"]), paid["mana"], drains["mana"], passive, gained)
-    life = pace.Resource(float(max(totals["Life"] - 1, 0)), paid["life"], drains["life"], life_passive, life_gained)
     window = float(enemy.window_s)
-    shares = {"mana": pace.share(mana, rate, window, bool(free)), "life": pace.share(life, rate, window)}
+
+    def paced(drains, faster=1.0):
+        """The two pools and the share of the uses each pays for, with the skill used `faster` times as often."""
+        mana = pace.Resource(float(totals["Mana"]), paid["mana"], drains["mana"], passive, gained * faster)
+        life = pace.Resource(float(max(totals["Life"] - 1, 0)), paid["life"], drains["life"], life_passive, life_gained * faster)
+        return mana, life, {"mana": pace.share(mana, rate * faster, window, bool(free)), "life": pace.share(life, rate * faster, window)}
+
+    mana, life, shares = paced(drains, float(faster))
+    if uses and not uses["lives_only_with"]:
+        plain = paced(before)
+        if min(plain[2].values()) * float(uses["lived_without_s"]) > min(shares.values()) * float(ratio * uses["lived_s"]):
+            uses, drains, ratio, faster, (mana, life, shares) = {**uses, "left_out": NOT_PAID}, before, 1, 1, plain
+    rate *= float(faster)
     got = Fraction(repr(_sig(min(shares.values()))))
 
     def shown(name, res):
@@ -182,7 +215,7 @@ def score_mana(scorer, build, enemy):
     if pays_mana or pays_life:
         consumed += [(src, s, v) for src, s, v in raw if s in free or (s in pace.NO_COST and free_cost)]
     cov, moved = scorer._count_consumed(community, consumed, names)
-    out = ManaScore(community, "scored", community.dps * got, community.rate * got, got, shown("mana", mana), shown("life", life),
+    out = ManaScore(community, "scored", community.dps * got * ratio, community.rate * got * faster, got, {**shown("mana", mana), **({"buff_uses": uses} if uses else {})}, shown("life", life),
                     _survival(scorer, build, enemy, community.survival, (paid["life"] * rate + drains["life"]) * float(got), got), tuple(consumed), moved, cov, cov >= scorer.threshold,
-                    (), NOT_MODELLED, rule)
+                    (), (*NOT_MODELLED, *granted_buffs.assumed(build), *(WITH_USES if uses and "left_out" not in uses else ()), *([f"the cost of using {payers}: {why}"] if why else [])), rule)
     return replace(out, digest=content_hash(out.as_dict()))

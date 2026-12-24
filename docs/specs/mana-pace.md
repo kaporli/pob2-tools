@@ -43,6 +43,8 @@ pool). Here the rate is what the pools can pay for over the fight window.
 * A skill that consumes charges (`Build.charges`) pays its cost once per use, whatever its strikes.
 * Not paced: Energy Shield, Rage and Ward costs, deployed skills. The stats of a support that change the cost need the action stats snapshot (its cost
   multiplier is in the cost).
+* A use of a buff that costs Mana or Life (Encase in Jade, Demon Form) is paid from the same pools at the rate the player uses it (`score_held_buffs`, standard mode), and the dps is
+  scaled by what those uses give and cost in time. The result has both under `mana["buff_uses"]`.
 * More Mana or cost efficiency raises the pace, so a skill that also pays Life pays more of it per second: the dps rises and the survival can fall.
 * The coverage map says "scored for n of m" for these stats: n are the skills the community score takes, m the player skills the stat applies to that
   are not persistent.

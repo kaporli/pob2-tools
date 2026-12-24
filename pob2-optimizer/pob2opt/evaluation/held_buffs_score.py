@@ -8,15 +8,17 @@ buff gives the defences enters at its expected value and the survival is run onc
 """
 from __future__ import annotations
 
+import itertools
 import re
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from ..catalog.held_buffs import TYPE_OF
 from ..catalog.hit_supports import _matches
-from ..combat import ailments, aura_effects, curses, elemental, held_buffs as hb, incoming, skill_timing_mods as tm, stun
+from ..combat import ailments, aura_effects, player_line, curses, elemental, held_buffs as hb, incoming, skill_timing_mods as tm, stun
 from ..domain.identity import content_hash
-from . import gathered_buffs_score as gathered, standing_buffs_score as standing
+from ..combat import granted_buffs, guard_buffs, ramped_buffs
+from . import gathered_buffs_score as gathered, guard_buffs_score, ramped_buffs_score, standing_buffs_score as standing
 from .curse_warcry_score import _plain
 from .mark_score import _more_crit
 
@@ -28,7 +30,14 @@ NOT_MODELLED = (
     "Archon of Chayula: the tornado and Withered on hit; movement speed and ailment immunity while affected by an Archon",
     "Attrition: Culling Strike; Time of Need: removal of curses and ailments; the skills Wind Dancer and Arctic Tomb trigger",
     "Charge Regulation: the charges it consumes (they are held as declared)",
+    "Guard skills: Jade is gained and Stone Ward stores again once no Guard is left; the damage of Bastion of Light's Consecrated Ground",
+    "what a use costs is taken from the Life and Energy Shield of the fight, and from the Mana only where Mana takes damage (score_mana has the rest); "
+    "Pinnacle of Power and Shock and Awe: their Mana cost",
+    "gem quality: the alternate ones, and the Chill effect of Heart of Ice",
+    "Leylines, Oaksworn Flame: where the ground is, beyond the declared share of time on it",
 )
+NEEDS_LINE = "a buff the player uses in the fight needs the recovery model (hashes 'sustain' and 'leech')"
+ROUNDS = 10  # over the buffs whose uses the player chooses, at most
 SPELL_KINDS = ("flame", "ice", "lightning", "elemental")
 ELEMENT_ROW = {t: f"{t.capitalize()}Damage" for t in curses.ELEMENTS}
 
@@ -190,6 +199,45 @@ class _Model:
         self.consumed += used
         return out
 
+    def holds_s(self, effect, ms, buff, kinds):
+        """Seconds of a buff. No duration modifier reaches one whose skill is not of the client type Duration: only the expiry speed does."""
+        if "Duration" in kinds:
+            return self.lasts(effect, ms, buff, kinds)
+        used = []
+        out = Fraction(ms, 1000) / hb.expiry_speed(self.raw, self.snap["buff_category"][buff], used=used)
+        self.consumed += used
+        return out
+
+    def cost_of(self, skill, level):
+        """((resource, amount), ...) one use of a buff skill costs the build."""
+        paid = level["cost"].get("Mana", 0)
+        other = sorted(set(level["cost"]) - {"Mana"})
+        if other:
+            raise ValueError(f"a cost in {other} is not covered yet")
+        mods = tm.read(self.raw, frozenset(skill["types"]), "Attack" in skill["types"], self.probe["flags"])
+        out = tuple((res, float(n)) for res, n in tm.cost(paid * (2 if mods.get("doubled") else 1), mods).items() if n)
+        if out:
+            self.consumed += [r for r in mods["consumed"] if tm.VOCAB[r[1]] == "cost"]
+        return out
+
+    def armour_per_base(self, base):
+        """The Armour the build gains per point of base Armour."""
+        got = self.scorer._score(replace(self.build, extra_defence_rows=(*self.build.extra_defence_rows, hb.row("buff:armour", "", "Armour", "BASE", base))), self.enemy)
+        if got.status != "scored":
+            raise ValueError("the defences were not scored: " + "; ".join(got.reasons))
+        return (float(got.survival["armour"]) - float(self.community.survival["armour"])) / base
+
+    def regained(self, life=0, mana=0):
+        """((resource, per second), ...) the build recovers from more Life and Mana regeneration per minute, with its own modifiers of both."""
+        if self.scorer.sustain is None or self.scorer.leech is None:
+            raise ValueError(NEEDS_LINE)
+        rows = tuple((f"buff:{s}", s, float(v)) for s, v in ((ramped_buffs_score.LIFE_REGEN, life), (ramped_buffs_score.MANA_REGEN, mana)) if v)
+        got = self.scorer._score(replace(self.build, extra_stats=(*self.build.extra_stats, *rows)), self.enemy)
+        if got.status != "scored":
+            raise ValueError("the recovery was not scored: " + "; ".join(got.reasons))
+        new, old = got.survival["recovery"], self.community.survival["recovery"]
+        return tuple((res, x) for res in ("life", "mana", "energy_shield") for x in (new[f"{res}_per_s"] - old[f"{res}_per_s"],) if abs(x) > 1e-9)
+
     def cooldown_s(self, level, kinds):
         mods = tm.read(self.raw, frozenset(kinds), False, ())
         self.consumed += [r for r in mods["consumed"] if r[1] in tm.RECOVERY]
@@ -237,19 +285,24 @@ def _used_axis(m, name, skill, duration, ready_s, states, use=None):
                    report={"uptime": uptime, "duration_s": duration, "ready_s": ready_s, "use_s": use})
 
 
-def _skill_axis(m, effect, level, defence=(), supports=()):
+def _skill_axis(m, effect, level, defence=(), supports=(), quality=0):
     """The `Axis` of one buff skill, or None for the Archon of Chayula, which belongs to the Archon buffs."""
     skill = m.snap["skills"][effect]
     lv = skill["levels"].get(str(level))
     if lv is None:
         raise ValueError(f"{effect} has no level {level}")
-    s, src = lv["stats"], f"buff:{effect}"
+    s, src = granted_buffs.own_stats(m.snap, effect, level, quality), f"buff:{effect}"
     names = hb.SKILL_READ[effect]
     lacking = [n for n in names if n not in s]
     if lacking:
         raise ValueError(f"{effect} level {level}: the client states no {lacking}")
     m.skill_stats += [(effect, n) for n in names]
     v = [s[n] for n in names]
+    m.pays = m.cost_of(skill, lv) if effect in hb.QUALITY_READ else ()  # the buffs of the older models are named in NOT_MODELLED
+    if effect in guard_buffs.SKILL_READ:
+        return guard_buffs_score.axis(m, effect, skill, v)
+    if effect in ramped_buffs.SKILL_READ:
+        return ramped_buffs_score.axis(m, effect, skill, lv, v)
     if effect in standing.sb.SKILL_READ:
         return standing.axis(m, effect, skill, lv, v, defence)
     if effect in gathered.gb.SKILL_READ:
@@ -491,6 +544,75 @@ def _joint(axes):
     return states
 
 
+def _union(spans):
+    """Seconds at least one of the spans covers."""
+    out, end = Fraction(0), Fraction(0)
+    for a, b in sorted(spans):
+        out += max(b - max(a, end), Fraction(0))
+        end = max(end, b)
+    return out
+
+
+def _lives(score):
+    """Seconds until the build dies in the survival timeline; endless when it does not."""
+    s = score.survival
+    died = ((s.get("recovery") or {}).get("timeline") or {}).get("died_at_s")
+    if died is not None:
+        return float(died)
+    return float("inf") if s["survives"] else float(s["time_to_death"])
+
+
+@dataclass
+class _Fight:
+    """One fight with the uses of `timed` axes. lives: seconds until the death, endless without one. dealt: the damage up to it. until: seconds it
+    counts. cast: seconds of those spent casting. shots: uses of the scored skill in them. states: [(seconds, probability, dps)]. done: `Line.done`, by the index of the axis."""
+
+    dealt: Fraction
+    lives: float
+    left: float
+    until: Fraction
+    cast: Fraction
+    shots: Fraction
+    states: list
+    done: list
+
+    @property
+    def dps(self):
+        return self.dealt / self.until if self.until else Fraction(0)
+
+    @property
+    def rank(self):
+        return self.dealt, self.lives, self.left
+
+
+def _dealt(value_of, timed, done, until):
+    """(damage, seconds spent casting, uses of the scored skill, states) up to `until`: `value_of` of what the timed axes hold, and nothing during a cast."""
+    casts = [(hb.exact(s), min(hb.exact(r), until)) for _, s, r, _ in done if s < until and r > s]
+    spans = []  # (from, to, axis name, chance, rows, gain)
+    for n, a in enumerate(timed):
+        spans += [(hb.exact(x), min(hb.exact(y), until), a.name, a.cycle_chance, rows, gain) for x, y, rows, gain in a.cycle if x < until and a.cycle_chance]
+        for i, _, ready, end in done:
+            if i == n and ready < until:
+                ready, end = hb.exact(ready), min(hb.exact(end), until)
+                spans += [(ready + x, min(ready + y, end), a.name, Fraction(1), rows, gain) for x, y, rows, gain in a.phases if ready + x < end]
+    marks = sorted({Fraction(0), until, *(x for span in (*casts, *spans) for x in span[:2])})
+    out, cast, shots, seconds = Fraction(0), Fraction(0), Fraction(0), {}
+    for a, b in zip(marks, marks[1:]):
+        if any(x <= a < y for x, y in casts):
+            cast += b - a
+            continue
+        on = [span[2:] for span in spans if span[0] <= a < span[1]]
+        got = seconds.setdefault(tuple((x[0], id(x[2]), id(x[3])) for x in on), [Fraction(0), on])
+        got[0] += b - a
+    states = []
+    for length, on in seconds.values():
+        value, own, rate = value_of(on)
+        out += value * length
+        shots += rate * length
+        states += [(length, p, v) for p, v in own]
+    return out, cast, shots, states
+
+
 def score_held_buffs(scorer, build, enemy, scenario=None):
     rule = scorer.rule + hb.SUFFIX
     if scorer.held_buffs is None:
@@ -514,7 +636,7 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
         return refuse("held buffs: a build with several hands is not modelled")
     if hb.ARCHON_CONDITION in {" ".join(str(c).lower().split()) for c in build.conditions}:
         return refuse("held buffs: the build declares the Archon condition, and this model derives how long an Archon is held")
-    built = [b for b in (*build.buffs, *placed) if b.effect in scorer.held_buffs["skills"]]
+    built = [b for b in (*build.buffs, *placed) if b.effect in hb.SKILL_READ]  # the others hand their stats over in `granted_buffs`
     if len({b.effect for b in placed}) < len(placed):
         return refuse("held buffs: a Sigil is in Build.buffs twice")
     supports = [k for k in dict.fromkeys((*map(tuple, build.supports), *map(tuple, scenario.supports))) if k[0] in scorer.held_buffs["supports"]]
@@ -527,7 +649,8 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
     cache = {}
 
     def dps_of(axes):
-        out, states = Fraction(0), []
+        """(dps, share of the time spent using buffs, states, uses of the scored skill per second)."""
+        out, states, shots = Fraction(0), [], Fraction(0)
         points = sum((a.crit_points for a in axes), Fraction(0))
         for p, rows, gain, only, blood in _joint(axes):
             key = (tuple(tuple(sorted(r.items(), key=lambda kv: kv[0])) for r in rows), gain, only, points)
@@ -535,17 +658,18 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
                 b = build if not rows and not gain and not only else replace(
                     build, extra_rows=tuple(build.extra_rows) + rows, extra_gain=tuple(build.extra_gain) + gain, only_types=only)
                 if points:
-                    cache[key] = _more_crit(lambda b2, seen: scorer._score(b2, enemy, seen), b, points)
+                    cache[key] = _more_crit(lambda b2, seen: scorer._score(b2, enemy, seen), b, points), scorer._score(b, enemy).rate
                 else:
                     got = community if b is build else scorer._score(b, enemy)
                     if got.status != "scored":
                         raise ValueError("a state was not scored: " + "; ".join(got.reasons))
-                    cache[key] = got.dps
-            value = cache[key] + standing.sb.doubled(cache[key], blood)
+                    cache[key] = got.dps, got.rate
+            value = cache[key][0] + standing.sb.doubled(cache[key][0], blood)
             out += p * value
+            shots += p * Fraction(cache[key][1])
             states.append((p, value))
         share = min(sum((a.use_share for a in axes), Fraction(0)), Fraction(1))
-        return out * (1 - share), share, states
+        return out * (1 - share), share, states, shots * (1 - share)
 
     try:
         for b in built:
@@ -557,15 +681,36 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
         order = sorted((b for b in built if b.effect != "ArchonOfChayulaPlayer"), key=lambda b: b.effect not in costly)
         ghost = [b for b in order if b.effect == standing.sb.GHOST]  # last: it reads the Evasion the other buffs give, and moves no damage
         rites = [b for b in order if b.effect == gathered.gb.RITE]  # after it: it raises no damage and shares its Limit with Sigil of Power
-        axes = [_skill_axis(m, b.effect, b.level, supports=b.supports) for b in order if b not in ghost and b not in rites]
+        axes = [_skill_axis(m, b.effect, b.level, supports=b.supports, quality=b.quality) for b in order if b not in ghost and b not in rites]
         axes += [_support_axis(m, sid, level) for sid, level in supports if sid in hb.SUPPORT_RULES or sid == hb.SURGE]
         archons, left = _archons(m, built, supports)
-        best = dps_of(axes)
+        timed = [a for a in axes if a.uses or a.cycle]
+        axes = [a for a in axes if a not in timed]
+        window = hb.exact(float(enemy.window_s))
+        cycles = [a for a in timed if a.cycle]
+
+        def valued(static):
+            """`value_of` of `_dealt`: (dps, states, uses per second) of the static axes with some timed states."""
+            seen = {}
+
+            def value_of(on):
+                key = tuple((name, chance, id(rows), id(gain)) for name, chance, rows, gain in on)
+                if key not in seen:
+                    got = dps_of([*static, *(hb.Axis(name, [(chance, rows, gain)]) for name, chance, rows, gain in on)])
+                    seen[key] = got[0], got[2], got[3]
+                return seen[key]
+            return value_of
+
+        def mean_of(some):
+            """`dps_of` with the buffs that come and go by themselves, over the whole fight."""
+            return dps_of(some) if not cycles else (_dealt(valued(some), cycles, (), window)[0] / window,)
+
+        best = mean_of(axes)
         dropped = True
         while dropped:  # a use that costs more than it gives is not made (choice 3)
             dropped = False
             for a in [x for x in axes if x.optional and x.states]:
-                without = dps_of([x for x in axes if x is not a])
+                without = mean_of([x for x in axes if x is not a])
                 if without[0] > best[0]:
                     left.append({"buff": a.name, **a.report, "left_out": "using it lowers the damage per second"})
                     axes, best, dropped = [x for x in axes if x is not a], without, True
@@ -573,39 +718,155 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
         minions = hb.exact(scenario.minion_dps)
         chosen, value = None, best[0] + minions
         for a in archons:
-            got = dps_of([*axes, a])
+            got = mean_of([*axes, a])
             total = got[0] + minions * (1 + a.minion_more / 100)
             if total > value or total == value and chosen is None and a.states and total >= best[0] + minions:
-                chosen, value, best_with = a, total, got
+                chosen, value = a, total
         for a in archons:
             if a is not chosen:
                 left.append({"buff": a.name, **a.report, "left_out": "another Archon gives more" if chosen else "it lowers the damage per second"})
         if chosen is not None:
-            axes, best = [*axes, chosen], best_with
-        dps, share, states = best
+            axes = [*axes, chosen]
         defence = [r for a in axes for r in a.defence]
         axes += [_skill_axis(m, b.effect, b.level, defence) for b in ghost]
 
-        def survival_of(some):
-            """The score with what the axes give the defences and the recovery: the scorer's own survival timeline takes both, whichever recovery
-            model is loaded."""
-            rows = tuple(r for a in some for r in a.defence)
-            life, shield = (sum((getattr(a, n) for a in some), Fraction(0)) for n in ("life_per_s", "energy_shield_per_s"))
-            if not (rows or life or shield):
-                return community
-            got = scorer._score(replace(build, extra_defence_rows=tuple(build.extra_defence_rows) + rows,
-                                        extra_life_per_s=build.extra_life_per_s + float(life),
-                                        extra_energy_shield_per_s=build.extra_energy_shield_per_s + float(shield)), enemy)
-            if got.status != "scored":
-                raise ValueError("the defences were not scored: " + "; ".join(got.reasons))
-            return got
-
         for b in rites:
-            axes, added, out_of_use = gathered.rite(b, axes, lambda b: _skill_axis(m, b.effect, b.level, supports=b.supports))
+            axes, _, out_of_use = gathered.rite(b, axes, lambda b: _skill_axis(m, b.effect, b.level, supports=b.supports))
             left += [out_of_use] if out_of_use else []
-            if added:
-                dps, share, states = dps_of(axes)
-        with_defence = survival_of(axes)
+        dps, share, states, _ = dps_of(axes)
+        life, shield = (sum((getattr(a, n) for a in axes), Fraction(0)) for n in ("life_per_s", "energy_shield_per_s"))
+        rows = tuple(r for a in axes for r in a.defence)
+        spent = {}  # what the uses of buffs cost per second, and the dps with them over that without
+        bases, fights, value_of = {}, {}, valued(axes)
+
+        def base_of(some, player=()):
+            """(the score with what the axes give the defences and the recovery, its probe): the scorer's own survival timeline takes both, whichever
+            recovery model is loaded. player: the uses, which only the recovery model takes."""
+            counts = {k: min(n, dict(build.counts).get(k, n)) for a in some for k, n in a.counts}
+            key = tuple(sorted(counts.items())), player
+            if key not in bases:
+                if not (rows or life or shield or counts or player):
+                    return community, probe
+                seen = {}
+                got = scorer._score(replace(build, extra_defence_rows=tuple(build.extra_defence_rows) + rows, counts={**dict(build.counts), **counts},
+                                            extra_life_per_s=build.extra_life_per_s + float(life), extra_player=player,
+                                            extra_energy_shield_per_s=build.extra_energy_shield_per_s + float(shield)), enemy, seen)
+                if got.status != "scored":
+                    raise ValueError("the defences were not scored: " + "; ".join(got.reasons))
+                bases[key] = got, seen
+            return bases[key]
+
+        def fight(some, full=True):
+            key = tuple(map(id, some)), full
+            if key not in fights:
+                fights[key] = _fought(some, full)
+            return fights[key]
+
+        def _fought(some, full):
+            """The `_Fight` with these timed axes. full=False: the damage of a fight in which nobody hits. An enemy makes it smaller, but where a
+            use is put off for want of Life; the same use made later or less often is a choice of its own."""
+            user = [n for n, a in enumerate(some) if a.uses]
+            player = tuple(some[n].uses[0] for n in user)
+            lines = [k for k, x in enumerate(player) if isinstance(x, player_line.Use)]  # what `Line` counts
+            lives, spare = float("inf"), 0.0
+            if not full:
+                done = player_line.alone([player[k] for k in lines], float(window))
+            elif player:
+                if scorer.sustain is None or scorer.leech is None:
+                    raise ValueError(NEEDS_LINE)
+                seen = base_of(some)[1]
+                hit = seen["enemy_hit"]
+                if not hit.hit_rate:
+                    hit = replace(hit, hit_rate=1.0, damage=tuple((k, 0.0) for k, _ in hit.damage))
+                line, _ = seen["recovery"](seen["pools"], hit, scorer.rules, seen["fight"], None, player=player)
+                lives = lives if line["survives"] else float(f'{line["died_at_s"]:.12g}')  # as the survival shows it
+                spare, done = line["life_left"] + line["energy_shield_left"], line.get("done", ())
+            else:
+                bare = base_of(some)[0]
+                lives, done, line = _lives(bare), [], (bare.survival.get("recovery") or {}).get("timeline") or {}
+                spare = line.get("life_left", 0.0) + line.get("energy_shield_left", 0.0)
+            until = min(hb.exact(lives), window) if lives < float(window) else window
+            done = [(user[lines[i]], *x) for i, *x in done]
+            damage, cast, shots, states = _dealt(value_of, some, done, until)
+            return _Fight(damage, lives, spare, until, cast, shots, states, done)
+
+        always, optional = [a for a in timed if not a.defensive], [a for a in timed if a.defensive]
+        ends = [a.name for a in axes if ("use_s" in a.report or a.use_share) and (a.states or a.defence)
+                and "Spell" not in m.snap["skills"].get({"archon:chayula": "ArchonOfChayulaPlayer"}.get(a.name, a.name), {"types": ["Spell"]})["types"]]
+        for a in [a for a in optional if a.uses[0].ends_at_one and ends]:
+            left.append({"buff": a.name, **a.report, "left_out": f"a use of {ends[0]}, which is no Spell, ends the form; the two together are not covered yet"})
+            optional.remove(a)
+        for a in list(optional):
+            short = [res for res, n in a.uses[0].pays if n > {"mana": m.max_mana, "life": probe["totals"]["Life"] - 1, "energy_shield": probe["totals"]["EnergyShield"]}[res]]
+            if short:
+                left.append({"buff": a.name, **a.report, "left_out": f"a use costs more {short[0]} than the build has"})
+                optional.remove(a)
+        picked = {a.name: None for a in optional}
+        now = fight(always) if timed else None
+        must_live = now is not None and now.lives == float("inf")
+        deadly = {}  # {buff: the fight of its best use, when that is one the build would not live through}
+
+        def with_(uses):
+            """The timed axes with these uses in place of the picked ones: {buff: its axis, or None}."""
+            return [*always, *(x for x in {**picked, **uses}.values() if x is not None)]
+
+        def best(some):
+            """Whether other uses of these buffs, the rest as picked, serve better. Then they are the picked ones."""
+            nonlocal now, must_live
+            fewer = [(fight(with_({a.name: None})) if picked[a.name] is not None else now, {a.name: None}) for a in some]
+            lives = must_live or any(x.lives == float("inf") for x, _ in fewer)  # then no use may end in death
+            top, use = max((x for x in (*fewer, (now, {})) if not lives or x[0].lives == float("inf")), key=lambda x: x[0].rank)
+            ways = [dict(zip([a.name for a in some], x)) for x in itertools.product(*((a, *a.choices, *((None,) if len(some) > 1 else ())) for a in some))]
+            bound = sorted(((fight(with_(x), False).dealt, -n) for n, x in enumerate(ways)), reverse=True)
+            for most, n in bound:
+                if most < top.dealt:
+                    break  # not even without an enemy do these deal as much
+                got = fight(with_(ways[-n]))
+                if lives and got.lives < float("inf"):
+                    name = some[0].name
+                    if len(some) == 1 and got.dealt > top.dealt and (name not in deadly or got.dealt > deadly[name].dealt):
+                        deadly[name] = got
+                elif got.rank > top.rank:
+                    top, use = got, ways[-n]
+            changed = any(x is not picked[name] for name, x in use.items())
+            picked.update(use)
+            now, must_live = top, must_live or top.lives == float("inf")
+            return changed
+
+        for _ in range(ROUNDS):  # a buff is used when it serves best, and not when the build deals less damage up to the death with it
+            if not any([best([a]) for a in optional]) and not any([best(x) for x in itertools.combinations(optional, 2)]):
+                break
+        for a in optional:
+            if picked[a.name] is None:
+                kills = deadly.get(a.name)
+                left.append({"buff": a.name, **a.report, "left_out": "the build deals no more damage in the fight with it: it costs more than it gives" if kills is None else
+                             f"the build lives without it, and the use that deals the most damage kills it after {kills.lives:.4g} s"})
+        timed = with_({}) if timed else []
+        if timed:
+            lived = now.until - now.cast
+            for n, a in enumerate(timed):
+                own = [(hb.exact(r), min(hb.exact(e), now.until)) for i, s, r, e in now.done if i == n and r < now.until]
+                if a.cycle:
+                    a.report["uptime"] = sum((min(hb.exact(y), now.until) - hb.exact(x) for x, y, *_ in a.cycle if x < now.until), Fraction(0)) / now.until * a.cycle_chance if now.until else Fraction(0)
+                elif isinstance(a.uses[0], player_line.Use):
+                    a.report.update(uptime=_union(own) / now.until if now.until else Fraction(0), used_at_s=[hb.exact(s) for i, s, r, e in now.done if i == n and s < now.until],
+                                    ends_at_s=[y for _, y in own])
+                if a.defensive:
+                    other = fight([x for x in timed if x is not a])
+                    if now.lives < other.lives:
+                        a.report["dies_sooner"] = {"died_at_s": hb.exact(now.lives), "without_it": hb.exact(other.lives) if other.lives < float("inf") else "it lives"}
+            if now.until:
+                dps, share = now.dps, 1 - (1 - share) * lived / now.until
+                states = [(p * length / lived, v) for length, p, v in now.states]
+            paid = [a for a in timed if a.defensive and a.uses[0].pays]
+            if paid and now.until:
+                n = {id(a): sum(1 for i, s, *_ in now.done if timed[i] is a and s < now.until) for a in paid}
+                without = fight([x for x in timed if x not in paid])
+                spent = {f"{res}_per_s": sum((hb.exact(x) * n[id(a)] for a in paid for r, x in a.uses[0].pays if r == res), Fraction(0)) / now.until for res in ("mana", "life", "energy_shield")}
+                spent = {"uses_of": [a.name for a in paid], **spent, "dps_ratio": dps / without.dps if without.dps else Fraction(1),
+                         "rate_ratio": now.shots / now.until / (without.shots / without.until) if without.shots else Fraction(1),
+                         "lived_s": now.until, "lived_without_s": without.until, "lives_only_with": now.lives == float("inf") > without.lives}
+        with_defence = base_of(timed, tuple(x for a in timed for x in a.uses))[0]
     except ValueError as exc:
         return refuse(str(exc))
     survival = dict(with_defence.survival)
@@ -617,8 +878,10 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
         if "mana" in community.survival:
             gain = community.survival["mana"]["gain"]
             mana.update(gain_per_second=gain, sustains=float(per_use * rate) <= gain)
+    if spent:
+        mana["uses"] = spent
     own = {r[0] for r in m.raw}
-    out = HeldBuffScore(community, "scored", dps, share, tuple({"buff": a.name, **a.report} for a in axes) + tuple(left),
+    out = HeldBuffScore(community, "scored", dps, share, tuple({"buff": a.name, **a.report} for a in (*axes, *timed)) + tuple(left),
                         tuple(states), survival, mana, minions * (1 + (chosen.minion_more if chosen else 0) / 100) if minions else None,
-                        tuple(sorted({r for r in m.consumed if r[0] in own}, key=str)), tuple(sorted(set(m.skill_stats))), NOT_MODELLED, (), rule)
+                        tuple(sorted({r for r in m.consumed if r[0] in own}, key=str)), tuple(sorted(set(m.skill_stats))), NOT_MODELLED + granted_buffs.assumed(whole_build), (), rule)
     return replace(out, digest=content_hash(out.as_dict()))

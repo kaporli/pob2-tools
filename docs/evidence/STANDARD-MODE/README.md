@@ -19,6 +19,7 @@ This is client build 27491293. On 27615557 the minimal digest is the same and th
 `40c6a71005bfdb6771e65804b1a8d628e248cc0eef72ed9d7f21893fcacbb9cc` ([client-build-rules.md](../../specs/client-build-rules.md)). `units.json` is of the new build.
 The granted skills ([granted-skills.md](../../specs/granted-skills.md)) are in the mode since #329: no scenario moves and both digests stay. `units.json` lists skills an event releases under `refused`: that
 is the verdict on a use by the player. The reason there says that `score_triggered` has the number, or what is missing (`granted_rules.MISSING`). `dots` has two skills more, Creeping Chill and Wasting Hex.
+The guard, granted and ramped buffs ([granted-buffs.md](../../specs/granted-buffs.md)) are in the mode since #351: both digests stay, and `units.json` changes its pin and digest only.
 The monsters and gems of minions ([minion-score.md](../../specs/minion-score.md), `catalog.minion_skills`) are in the mode since #330: no scenario moves, both digests stay, and `units.json` changes in its pins and the digest over them only.
 
 The minimal digest is the one of the older evidence. The standard mode ranks one more (`spell_staff_final`) and two fewer (the two bows without the Dexterity).
@@ -146,6 +147,7 @@ partial 4514 to 4533, missing 9450 to 9427, of 28979. The own weapon stats of th
 The granted skills of #329 (131 of 204 triggered skills score) came after that, on client build 27615557, main 5fee6a81: modeled 12336 as before, modeled_declared 1372 to 1382, partial 4533 to 4551,
 missing 9427 to 9399. The 28 units are stats of Harbinger of Madness (5), Arctic Armour, Briarpatch (4 each), Radiance, Flamewalker, and of gems that release another skill. A skill with something
 named as not covered is partial. The census does not change: 215, 54, 206 and 491.
+The guard, granted and ramped buffs of #351, on main 0b91c0d4: modeled 12359 to 12372, modeled_declared 1405 to 1421, partial 4517 to 4538, missing 9387 to 9337.
 
 * Weapons: the skills refused for a weapon the engine did not read are now read, except the thrown axe.
 * Glancing Blows moved EHP by 0.0005 on a bare build, which was noise. On an evading build (Dexterity, Evasion and deflection nodes) it moves EHP by 3%, so its two units go up.

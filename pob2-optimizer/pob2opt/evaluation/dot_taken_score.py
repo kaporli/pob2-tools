@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from ..combat import dot_taken as model, incoming, leech, window as window_module
+from ..combat import dot_taken as model, granted_buffs, incoming, leech, window as window_module
 from ..domain.identity import content_hash
 
 SCHEMA = "evaluation.dot_taken_score/1"
@@ -108,7 +108,7 @@ def _skill_rows(scorer, build, scenario):
         raise ValueError("a buff skill needs the skill buffs snapshot (buffs=, catalog.skill_buffs)")
     if len({e for e, _ in keys}) < len(set(keys)):
         raise ValueError("a buff skill is listed with two levels")
-    out = []
+    out, resolved = [], (scorer.held_buffs or {"skills": {}})["skills"]  # the buff layer keeps some of these as a factor of the level's base
     for effect, level in dict.fromkeys(keys):
         skill = scorer.buffs["skills"].get(effect)
         if skill is None:
@@ -117,7 +117,8 @@ def _skill_rows(scorer, build, scenario):
             row = s["levels"].get(str(level))
             if row is None and s["levels"]:
                 raise ValueError(f"{effect} has no level {level}")
-            out += [(f"skill:{effect}", stat, v) for stat, v in {**s["constants"], **(row or {})}.items() if stat in model.SKILL_STATS]
+            own = resolved.get(effect, {"levels": {}})["levels"].get(str(level), {"stats": {}})["stats"]
+            out += [(f"skill:{effect}", stat, own.get(stat, v)) for stat, v in {**s["constants"], **(row or {})}.items() if stat in model.SKILL_STATS]
     return out
 
 
@@ -229,7 +230,7 @@ def score_dot_taken(scorer, build, enemy, scenario=None):
     consumed = sorted(inp.used, key=str)
     rows = [(s, st, -v if st in _NEGATED else v) for s, st, v in consumed]
     cov, moved = scorer._coverage_with_ailments(community, rows, ROW_NAMES)
-    notes = NOT_MODELLED
+    notes = NOT_MODELLED + granted_buffs.assumed(build)
     if not known:
         notes += ("No recovery model (leech=): Life and Energy Shield do not regenerate, leech or recharge here.",)
     if sums is None:
