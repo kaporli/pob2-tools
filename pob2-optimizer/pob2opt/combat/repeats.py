@@ -58,7 +58,10 @@ def interval_us(row, speed_pct):
 
 
 def end_us(row, use_us):
-    """The end animation of a channel: its share of the use time, a whole use without one (0x1d7b0a0, 0x1d79bb0, 0x1c203c0)."""
+    """The end animation of a channel: its share of the use time, a whole use without a share (0x1d7b0a0, 0x1d79bb0, 0x1c203c0). A channel whose
+    animation names no end stops at once (0x1d79540, 0x1d797e0)."""
+    if not row["ends"]:
+        return Fraction(0)
     return Fraction(use_us) * (row["end_pct"] or 100) / 100 * (row["end_permyriad"] or 10000) / 10000
 
 

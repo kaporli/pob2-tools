@@ -247,7 +247,7 @@ def test_client_snapshot_holds_the_facts_the_model_reads():
     install, tools = Path(os.environ["POB2_CLIENT_INSTALL"]), Path(os.environ["POB2_CLIENT_TOOLS"])
     snap = cat.load(s := cat.capture(install, tools), content_hash(s))
     if str(snap["sources"]["steam_build"]) == "27491293":  # the pin of docs/evidence/P-338/README.md, the same on every interpreter
-        assert content_hash(s) == "2317fb7d6dee5a16b0c29c5500d710b26449492be25a7058415cde059b8c7212"
+        assert content_hash(s) == "5886199a0e1936194576703cddbfa65666ca954ee540669399f1431a7fe602f4"
     herald, wrath = cat.effect(snap, "primary")[1], cat.effect(snap, "additional")[1]
     assert snap["rules"]["immune_seconds"] == 1
     part2 = cat.stat_set(snap, "primary", 2)[1]

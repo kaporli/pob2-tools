@@ -20,17 +20,17 @@ from pob2opt.domain.identity import content_hash
 from pob2opt.evaluation import client_score as cs, trigger_score as tr
 
 HASHES = {
-    "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
-    "timing": "d5b9648eb2148c2d5ecf9b455fe4a9f79ec67da413bcd4429b5260136f01b895",
-    "profile": "28f6885316bd90f7a37cedb396c44c47c6c057654950bef09e5f0255bb7efb77",
-    "damage": "890901cb5773c713b38b3a02d48ff7826754cafc91904cb37582aa3ca12b4e9f",
-    "passives": "ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a",
-    "gear": "188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
-    "conversions": "9011172d1174756786dd947b866c458e3778b5008fb43b830fba6c6b431bbbc4",
-    "constants": "6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
-    "class_base": "01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
-    "armour": "1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
-    "monsters": "896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723",
+    "cost": "f5ae5fb6975fe34ec46c413f3fbc665ed22cac8e75210ac058e5208c8b88ec72",
+    "timing": "52efb5a59dbf6c379f6981773ad88de326e1c1edb60f232a3054e2e208652d14",
+    "profile": "919b7157e6f017c7442d8768e38527c71ebb8ba0474d0a03dabfa90afbb2a86b",
+    "damage": "bb0e768f1c7c0affc58c39a0ca2eff045e3a1d31a05427c86d191cacd87e7349",
+    "passives": "f8f012974e27126aef3b7b38fd2435d92c165f8bafdacf6a29a3660f152ec43c",
+    "gear": "2041852ca9b26637ac885b7ee27a152f3c1fa753f531fb5ea99334986d29da9c",
+    "conversions": "5a22437f897763289c564b0c9dc3a23ed8bb9caf39627d1bdacc0f4a1f213908",
+    "constants": "cad35cfa66ce4821e286b5b8fe60118eb48e0feaa0d9ba512534fad31633784b",
+    "class_base": "33133acfce5c5bb0e0f3ab57a3a462be491a8eb89971ee25921e8cd613c1f585",
+    "armour": "61c6edb9b56ec1e48458da8c34884ee776041c0558ccf16ca876b7ba51e62979",
+    "monsters": "14782cbc86c68b01d1776adb11aec4cb7083c70c9aa07e7f111857705e4faed3",
 }
 SKILLS = {"Cast on Critical": "MetaCastOnCritPlayer", "Fire Spell on Hit": "MetaCastFireSpellOnHitPlayer",
           "Thundergod's Wrath": "MetaCastLightningSpellOnHitPlayer", "Fireball": "FireballPlayer", "Spark": "SparkPlayer",

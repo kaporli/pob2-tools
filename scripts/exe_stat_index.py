@@ -267,6 +267,8 @@ def operands(text):
     """Parsed operands of a capstone Intel operand string."""
     ops = _OPS.get(text)
     if ops is None:
+        if "{" in text:  # an AVX-512 mask
+            text = re.sub(r"\s*\{[^}]*\}", "", text)
         if "*" in text:
             text_ = re.sub(r"\s*\*\s*", "*", text)
         else:
@@ -786,6 +788,8 @@ class Tracer:
 
     def lea(self, op, end, n):
         _, base, index, scale, disp, _ = op
+        if disp is None:  # a segment prefix: data between functions read as code
+            return None
         if base == RIP:
             self.refs.add(end + disp)
             return ("A", end + disp)

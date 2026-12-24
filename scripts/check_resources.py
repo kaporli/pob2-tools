@@ -22,16 +22,16 @@ from pob2opt.evaluation.resource_score import glory_rate  # noqa: E402
 
 # Steam build 27491293
 HASHES = {**ref.HASHES, "damage": ref.V4_HASHES["damage"], "passives": ref.V4_HASHES["passives"],
-          "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
-          "stun": "32ac52414240e4d5fd4a1741a04ec6979ab4cd3bed1fb26ee59da5cf5003e469",
-          "elemental": "bc25ae4f59390f9e0a8a786a3c054da976bb7e876f775fd2f4b6153803b1eca3",
+          "ailments": "9a4fd5bfb9f5ac8edb6ef9c5bbd9fbfeb2d547462efbfa90da546299e0347121",
+          "stun": "e429c539989060111c197f3d10184055e05a6fbd71c389b642e9e22fdc5879d8",
+          "elemental": "4b20e80f069700c0729e23a40187d69758012a07c8bacfced83fa98c6e332fe9",
           "charges": ref.CHARGES_HASH,
-          "durations": "6b9afab3b4e75339853d8df3ebf4dc25a4f4940c69b6c148511660536aae613b",
-          "uptime": "f2cc9b11c4191e4374695c071c02b0b481af7498ede64479f7da14f74e756f7f",
-          "conditions": "19b5090ca82f21d4b37c4233ec79114c228f6d47c6bc9034cd19ce144e9cc9f5",
-          "darkness": "a5de946bc3d6b71db6a2d3ee851a2e83f6bb7cb588c3f600ee60ec20605a2360",
-          "buffs": "635f993d59f4eff61b729397ee4a521e2b8c1ea50c53a88ce0acb73a7f7d62d8",
-          "resources": "36fb232b70e511620087474d40968f0b2e2317e1407abd36de20e026242c49e6"}
+          "durations": "d74cbc6365e92dba41bed26d2e246d829ede252d35424362bd2819ab727389d9",
+          "uptime": "8da1af7988c870987c77eb434f9c01fa5ce2fc29d88667d8ca17e0e271087ee8",
+          "conditions": "842e80100f9b6fa2c05b565c7e579a04fded651f298899300d528f0310ccc530",
+          "darkness": "901bb90fcbe54df6faf30d94a5385758a73013c3a549a7642ed4260c4180743c",
+          "buffs": "c56ae63de195ae0a58000a3742a622548e64fd513956d774d39aa4a662012d39",
+          "resources": "927b6b88a78270ed812bd46e3b01f3d7a56d47f5abff541d1dba0bff0b083427"}
 ENEMY_LEVEL = 82
 RING, BODY = "Metadata/Items/Rings/FourRing1", "Metadata/Items/Armours/BodyArmours/FourBodyStr1"
 STAFF, MACE, SWORD, SPEAR = "Warstaff", "Two Hand Mace", "Two Hand Sword", "Spear"

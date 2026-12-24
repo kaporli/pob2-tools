@@ -188,12 +188,12 @@ def engine_side(install, tools, pins, scns):
 
 
 DEFAULT_PINS = dict(
-    passives="ae8a3f68bbc3e1efcede19f0215a233798367e9ac3d369afcfb6c03df3746e3a",
-    gear="188fa6d2bc309a14a9ac403fc2868581c096bff8476d9123cda26a1155851af8",
-    constants="6eb8b1b7eb8c021a0fcf364441acbaf9d9274976a96a07da3cf2653ddad6ea5b",
-    class_base="01f0657d11f7ebf2140c910f52878de415a4b5ff0d8cca92c041a7aaf318b0cf",
-    armour="1b9e2eb9d2b44eb21ca3f4ea8ad4d5d9d4f2b039e932baa1e2f52f0d51f6155b",
-    monsters="896307cbabff01851c876ebff0f7f535841f89dc0cf50301e47e99c0d6e4e723")
+    passives="f8f012974e27126aef3b7b38fd2435d92c165f8bafdacf6a29a3660f152ec43c",
+    gear="2041852ca9b26637ac885b7ee27a152f3c1fa753f531fb5ea99334986d29da9c",
+    constants="cad35cfa66ce4821e286b5b8fe60118eb48e0feaa0d9ba512534fad31633784b",
+    class_base="33133acfce5c5bb0e0f3ab57a3a462be491a8eb89971ee25921e8cd613c1f585",
+    armour="61c6edb9b56ec1e48458da8c34884ee776041c0558ccf16ca876b7ba51e62979",
+    monsters="14782cbc86c68b01d1776adb11aec4cb7083c70c9aa07e7f111857705e4faed3")
 
 
 ROUNDING = Fraction(3, 5)  # PoB rounds each end of a damage range to a whole number (typed-hit/4 spec); half a point per end, times crit

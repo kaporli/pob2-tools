@@ -22,7 +22,7 @@ ZOMBIE = V + "Zombies/PlayerSummoned/PlayerSummonedZombie_"
 
 
 def test_snapshot_is_the_pinned_client_build():
-    assert LS["sources"]["steam_build"] == "27491293" and LS["schema"] == minion_links.SCHEMA
+    assert LS["sources"]["steam_build"] == "27615557" and LS["schema"] == minion_links.SCHEMA
     with pytest.raises(ValueError):
         minion_links.load(LS, "0" * 64)
 

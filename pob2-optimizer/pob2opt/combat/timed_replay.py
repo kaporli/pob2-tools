@@ -5,7 +5,7 @@ from itertools import islice
 from types import MappingProxyType
 
 from ..domain.identity import content_hash
-from . import charges as charges_module, open_skills as open_module, repeats as repeats_module
+from . import charges as charges_module, client_build, open_skills as open_module, repeats as repeats_module
 from .catalog_replay import Binding, Replay, _index, _isint
 from .encounter import Action, simulate
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
@@ -48,6 +48,16 @@ class TimedBinding(Binding):
     wait_us: int = 0  # #391, opt-in: the shortest time between two uses that place an object; the player is free meanwhile
     use_us: int = 0  # #391, standard mode: the plain use time after speed, where a rule of `combat.repeats` sets duration_us; else 0
     channel_us: int = 0  # #391, standard mode: the part of duration_us before a channel is released; its cooldown starts then
+    price: tuple = ()  # (base Mana cost, Eldritch Battery's times, the supports' percent, the action_timing rules) `amount` came from
+
+    def plus_base(self, extra, doubled=False):
+        """The use with `extra` more base Mana cost. The client adds it before the supports' multiplier (0x27cf400).
+        doubled: Eldritch Battery is on, which a skill without a cost of its own does not know. A triggered use pays nothing."""
+        if not extra or not self.price:
+            return self
+        base, times, pct, rules = self.price
+        price = base + extra, 2 if doubled else times, pct, rules
+        return replace(self, amount=_amount(*price), price=price)
 
     @property
     def period_us(self):
@@ -60,6 +70,11 @@ class TimedBinding(Binding):
 class TimedReport(Replay):
     timing_hash: str | None = None
     profile_hash: str | None = None
+
+
+def _amount(base, times, pct, rules):
+    """The Mana cost of a use. A percent other than 100 rounds down to a whole number (a model choice, see docs/specs/client-score.md)."""
+    return int(base * times * Fraction(pct) / 100) if rules is None else rules.cost(base, None, times, pct)[0]
 
 
 def _base_us(row, kind, weapon_us):
@@ -147,6 +162,7 @@ class TimedReplay:
         self._timing = _timing_index(costs, cost_hash, timing, timing_hash)
         self._cost_hash = cost_hash
         self._timing_hash = timing_hash
+        self._new = client_build.is_new(timing.get("sources"))
         self._profiles = _profiles(costs, profiles, profile_hash)
         self._profile_hash = profile_hash
         self._charges = None
@@ -245,7 +261,7 @@ class TimedReplay:
         if request.stored_add and row["cooldown_us"] > 0:
             row = {**row, "stored_uses": row["stored_uses"] + request.stored_add}
         if request.action_timing is not None:
-            row = request.action_timing.row(row)
+            row = request.action_timing.row(row, self._new)
         if opened is not None and row["cooldown_group_raw"] != open_module.OWN_GROUP:
             row = {**row, "cooldown_group_raw": open_module.OWN_GROUP}  # one skill is used: no other shares its cooldown
         duration, cooldown, uses = resolve(row, request.kind, request.weapon_us, request.speed_pct, request.recovery_pct)
@@ -259,11 +275,11 @@ class TimedReplay:
         pct = request.cost_pct
         if isinstance(pct, bool) or not isinstance(pct, (int, Fraction)) or pct <= 0:
             raise ValueError("invalid cost percent")
-        # A percent other than 100 rounds the paid amount down to a whole number (a model choice, see docs/specs/client-score.md).
-        amount = int(cost.amount * request.cost_mult * Fraction(pct) / 100)
+        price = cost.amount, request.cost_mult, pct, request.action_timing
+        amount = _amount(*price)
         rate = None if cost.rate_per_minute is None else int(cost.rate_per_minute * request.cost_mult * Fraction(pct) / 100)
         if request.action_timing is not None:
-            amount, rate = request.action_timing.cost(cost.amount, cost.rate_per_minute, request.cost_mult, pct)
+            rate = request.action_timing.cost(cost.amount, cost.rate_per_minute, request.cost_mult, pct)[1]
         rate = rate if rate is None or request.drain_pct == 100 else int(rate * Fraction(request.drain_pct) / 100)
         damage, before = a.damage, a.before_mitigation
         strikes = strikes if use is None else use.strikes
@@ -278,7 +294,7 @@ class TimedReplay:
         damage = damage * strikes
         before = None if before is None else before * strikes
         binding = TimedBinding(a.skill, request.level, cost.level_row, amount, rate, duration, cooldown, uses,
-                               None if use is None else use.as_dict(), strikes, wait, plain_us, channel_us)
+                               None if use is None else use.as_dict(), strikes, wait, plain_us, channel_us, price)
         drain = (rate or 0) * channel_us // duration if channel_us else rate or 0  # the action pays all its time: the same Mana for a use
         held = channel_us if cooldown and uses == 1 else 0
         bound = replace(a, duration_us=duration, cooldown_us=max(held + cooldown, wait), stored_uses=1 if wait > cooldown else uses,

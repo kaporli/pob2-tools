@@ -65,7 +65,7 @@ def read(skill, *stats, **kw):
 # ---- snapshot -------------------------------------------------------------------------------------------------------------------
 
 def test_the_snapshot_holds_the_client_values():
-    assert DIGEST == "db962dae85373784aa8fe1fae83d1787b0b7dec9cfbafd398bdae90d39c295ce"
+    assert DIGEST == "99ab1eba69107a2f610a19e846b8458dd9f0c3fa05afa7445918f3077591f20b"
     assert MODEL["ot"] == {"global_resummon_time_ms": 7500, "global_companion_resummon_time_ms": 15000, "base_presence_radius": 40}
     assert MODEL["constants"] == {"BaseShadeLifetimeMs": 6000, "BaseMaximumNumberOfShadesLimit": 3}
     assert MODEL["popups"]["Shade"] == {"duration_s": 6, "limit": 3}  # the popup and the constants agree
@@ -307,7 +307,7 @@ def refused(skill, variety=None, player=None, scorer=None, **kw):
 
 def test_a_count_above_what_the_skill_allows_is_refused():
     assert refused("SummonFireDjinnPlayer", count=2) == "count 2 is above the 1 one use makes"
-    assert refused("SummonBeastPlayer", count=5) == "count 5 is above the 1 one use makes"
+    assert refused("SummonBeastPlayer", count=5) == "count 5 is above the limit of 1 active minions"
     assert "limit of 1 active minions" in refused("DeadRingerPlayer", count=2)
     assert "limit of 12 active minions" in refused("SkyfallPlayer", count=13)
     assert score("SkyfallPlayer", None, count=12).count == 12 and score("SkyfallPlayer", None).count == 1

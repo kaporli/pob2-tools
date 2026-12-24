@@ -53,7 +53,7 @@
   "LichSkeletalBuff": "Umbral Souls grant varying [Buff|Buffs] depending on the kind of Skeletal [Minion] being replaced, as follows -\n\nUmbral Souls from:\n\u2022 Skeletal Warriors grant 10% increased [Block] chance.\n\u2022 Skeletal Snipers grant +25% [Surpassing] chance to [Pierce|Pierce] a target.\n\u2022 Skeletal Clerics grant 15% increased maximum Energy Shield.\n\u2022 Skeletal Arsonists grant 20% increased [Ignite|Ignite] [BuffMagnitude|Magnitude].\n\u2022 Skeletal Storm Mages grant 20% increased Mana Regeneration Rate.\n\u2022 Skeletal Frost Mages grant 10% of Damage [Gain|Gained] as Extra [Cold] Damage.\n\u2022 Skeletal Brutes grant 25% increased [Immobilised|Immobilisation] buildup.\n\u2022 Skeletal Reavers grant 20% increased [Impale] [BuffMagnitude|Magnitude]."
  },
  "keywords": {
-  "ElectrifiedImpale": "Electrified Impales behave identically to [Impale], except that when Extracted they add unscalable [Lightning] damage instead of [Physical] damage, and cause an explosion that deals unscalable [Lightning] damage equal to 40% of the stored damage to the target and all other targets within 1.5 metres. This explosion can [Electrocute].",
+  "ElectrifiedImpale": "Electrified Impales behave identically to [Impale], except that when Extracted they add unscalable [Lightning] damage instead of [Physical] damage, cause an explosion that deals unscalable [Lightning] damage equal to 40% of the stored damage to the target and all other targets within 1.5 metres, and fire a [Lightning] beam at an enemy within 8 metres dealing the same damage. The damage of the explosion and beam can [Electrocute].",
   "EngulfedInDarkness": "Engulfed in Darkness is a [Debuff]. Engulfed targets are [Blind|Blinded] for as long as they are Engulfed, and [Impale|Impaling] them grants the Impaler 1 [Darkness] up to 50 times per second.\n\nBy default, Engulfed in Darkness can be [Consume|Consumed] 1 additional time from [Rarity|Rare] enemies before being removed, or 2 additional times from [Rarity|Unique] enemies.",
   "Impale": "Impale is a [Debuff] inflicted by [Hit|Hits], which stores 30% of the [Premitigation|Pre-mitigation] [Physical] [Hit|Hit damage] of the Impaling hit as its [BuffMagnitude|Magnitude].\n\n[Attack] [Hit|Hits] against Impaled targets will Extract the Impale [Debuff]. When this occurs, the Impale's stored damage is added to the [Premitigation|Pre-mitigation] damage of the [Hit] as unscalable [Physical] damage. Extracting Impale from a [Poison|Poisoned] target also causes the [Poison] coursing through them to erupt, dealing unscalable [Physical] damage equal to 20% of the stored damage to the target and all other targets within 1.5 metres and inflicting [FesteringWounds|Festering Wounds] on all targets [Hit].\n\nBy default, a maximum of 20 Impale [Debuff|Debuffs] can be inflicted on a target at once. Each Extracting [Hit] Extracts a single Impale, prioritising stronger ones.\n\n[Hit|Hits] that can inflict Impale cannot Extract Impale.",
   "SpectralImpale": "Spectral Impales behave identically to [Impale], except that when Extracted they add unscalable [Chaos] damage instead of [Physical] damage, and cause an explosion that deals unscalable [Chaos] damage equal to 60% of the stored damage to the target and all other targets within 1.5 metres.",
@@ -249,6 +249,16 @@
    "effects": [],
    "levels": {}
   },
+  "QueensProcessionReservationPlayer": {
+   "constants": {
+    "active_skill_impale_magnitude_+%_final": 200,
+    "inflict_impale_X_times_on_hit": 2
+   },
+   "effects": [
+    "QueensProcessionReservationPlayer"
+   ],
+   "levels": {}
+  },
   "ShrapnelTrapPlayer": {
    "constants": {
     "active_skill_impale_magnitude_+%_final": 150
@@ -419,28 +429,28 @@
  },
  "sources": {
   "bundles": {
-   "Folders/data/28/balance.datc64.bundle.bin": "f36eeff2fda59a2f65c42e0d54ca652eac7e98e3e0b333b4891269e145b917f9",
-   "Folders/data/2A/balance.datc64.bundle.bin": "4e33968a6f32aba773bed346256a1cc88a7559ee1c5a2a9aa652ecabbacada0f",
-   "Folders/data/38/balance.datc64.bundle.bin": "2e117616681735c48dd680d52f7c35fc063e9eccf213f1d85496e42f71d7cb85",
-   "Folders/data/5D/balance.datc64.bundle.bin": "3a61290cfd8fac5f17068c8453c6cc56f7169bbccf6196d649be52d7172b7129",
-   "Folders/data/61/balance.datc64.bundle.bin": "d23053dfe5ee4f2ed4bc18ef8dd5a21f4c4d4a8c2fc37c2f75acaebd57ca165f",
-   "Folders/data/8D/balance.datc64.bundle.bin": "8c2bfcbdca52021b1cb5f6e3b79ea6e94718d66b85278de22cfeb3fb253b1594",
-   "Folders/data/D0/balance.datc64.bundle.bin": "51eafc53f6928d9db45daef713e5f3dd996fa535b24aa62f10223a009afdfc5a",
-   "Folders/data/F5/statdescriptions.bundle.bin": "b2bc08bfc46a866dbb6047bb689d4cc377b52be9eac465ff12018e4c42d4f1d7",
-   "_.index.bin": "9602bed98e9179312edc077a0920d33fc4bb345caf34ca7cfb77f8a6d275f983"
+   "Folders/data/28/balance.datc64.bundle.bin": "1fd8035f54f2147c90ae1af5fcbb41ac867b3e5c9ebbe852876ab88ba6904af3",
+   "Folders/data/2A/balance.datc64.bundle.bin": "6449d18383766b71981a345c819fa2e4493efcfcd89a5781ec5fdcbd492d4c88",
+   "Folders/data/38/statdescriptions.bundle.bin": "24a2184a7b3c2bf5efd2711f1173af9e6225424ab3fc705961f78b46aa0334ce",
+   "Folders/data/44/statdescriptions.bundle.bin": "03d31d1965962f4ab661dfe90666be0d2c207bb49bcc0da7fffbb6becf2dff08",
+   "Folders/data/5D/balance.datc64.bundle.bin": "6d84194aae494345b75c82f61523fb59110f14efe4e3a3dc9438f3c783729617",
+   "Folders/data/61/balance.datc64.bundle.bin": "03e66021d821ae345073d9a3a9f11f5628c605916e8bce84815aba8a5160e887",
+   "Folders/data/D0/balance.datc64.bundle.bin": "4c9d6c4f823aea22f43743452f00be1c9a43d19ec88bdee499d8c712c74e8411",
+   "Folders/data/F5/statdescriptions.bundle.bin": "f4192e92622cfdb99e5e519cbb1c8e2e3732c86cd206b9f384492d4a3239b60c",
+   "_.index.bin": "64b9a1649ecb92bbafcf7b3857bf0002bac367516b712cb9e0e6a4621f11d313"
   },
   "files": {
-   "Data/Balance/BuffDefinitions.datc64": "e63965204d4703b3896126517dea6aeba93db582c4f1c3a9e91da7fad046b181",
-   "Data/Balance/GameConstants.datc64": "e739efb87e4da9b6e9819d804ac18e258f6c8ec51b383ffcecfab890a7384577",
-   "Data/Balance/GrantedEffectStatSets.datc64": "eef245d0f393ed4f9c7e1881923f7d670f1f8b477c11a728ca94e0c8c2abca29",
-   "Data/Balance/GrantedEffectStatSetsPerLevel.datc64": "78ed5d623ec682e0c8fe3c604762aa725812ba89a853b18852eaadc030b9a395",
-   "Data/Balance/GrantedEffects.datc64": "52e21159f520c95c43254bb711b2c531daebd048b6b388120517ff6c8640ad3f",
-   "Data/Balance/KeywordPopups.datc64": "37a4916835214a09dbbec4568c62bdbfc367a571ce0520b9461a1e126ea29f2c",
-   "Data/Balance/Stats.datc64": "2b4fa19b6a51eb1f2d4611fb33e295c07810be9a64fe1a1edd211cd0b5705091",
-   "Data/StatDescriptions/stat_descriptions.csd": "343c97b6f3a1deb658b66b627711dd594d9306d70c6947367d40465d927974f4"
+   "Data/Balance/BuffDefinitions.datc64": "e29aa32cdf68cc9ad91ca6fb8f2b0c745aa0bc63506a3da6b73af7ad0711c3a6",
+   "Data/Balance/GameConstants.datc64": "94dbc58291e6540b363b82a9df2763c8e6bb285a4948e6680c84537f59d44569",
+   "Data/Balance/GrantedEffectStatSets.datc64": "023c9a19de9fef90d9c04bc9bfa80886dd2ee8626c6bc5a9edab183c9d40651b",
+   "Data/Balance/GrantedEffectStatSetsPerLevel.datc64": "e6a84ebef630718c4eed29e43cffbc04d9ae798e10d21b9c3cf36ef341e65dbe",
+   "Data/Balance/GrantedEffects.datc64": "eb078ded4bfed94af16b5a96295c339d4902035070cfdd06790e5cc60a4abddd",
+   "Data/Balance/KeywordPopups.datc64": "376c0b9d12d2e8d7a74ab50f4f86c2d4348d58b21be4294ab5f0e765f69864d0",
+   "Data/Balance/Stats.datc64": "48b9ee99391cdd7572432875b410b14527d0d039ccea7ade4d1ea79794b5f3a3",
+   "Data/StatDescriptions/stat_descriptions.csd": "aa1ce0eeb7965cb511f1be421cd2ee67f89365803a464dc71d2b6fb06385744a"
   },
   "schema_sha256": "b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549ee0fbad80e0006c",
-  "steam_build": "27491293",
+  "steam_build": "27615557",
   "tools": {
    "node-win-x64": "22.16.0",
    "ooz-wasm": "2.0.0",
@@ -510,7 +520,7 @@
   "local_hits_with_this_weapon_inflict_X_impales_against_frozen_enemies": "[Hit|Hits] with this [MartialWeapon|Weapon] [Impale] [Frozen] Enemies",
   "local_impales_are_electrified": "[Impale|Impales] inflicted with this [MartialWeapon|Weapon] are [ElectrifiedImpale|Electrified]",
   "local_impaling_hits_impales_inflicted_+": "[Impale|Impaling] [Hit|Hits] with this [MartialWeapon|Weapon] [Impale] {0:+d} time",
-  "local_slams_inflict_X_impales": "[Impales] {0} time on [Hit] with [Slam|Slam] Skills",
+  "local_slams_inflict_X_impales": "[Impale|Impales] {0} time on [Hit] with [Slam|Slam] Skills",
   "maim_target_for_X_ms_when_impale_extracted": "Maim targets you Extract [Impale|Impale] from for {0} second",
   "main_hand_explode_on_kill_%_maximum_life_as_physical_damage_per_impale": "",
   "main_hand_extract_up_to_X_additional_impale_stacks_on_hit": "",

@@ -33,7 +33,8 @@ Stats row + 1). The Mana cost of a use is computed at 0x27d17a5, the Life cost a
   gives 0; otherwise skill_cooldown_time_ms divided by it, rounded half away from zero to a whole millisecond. The base time and the
   modifier are at 0x2795af8. No tick rounding is in these functions: the engine's tick rule is kept (unverified in the client).
 * Stored uses (0x2793cc0): max(1, (max(base_cooldown_count, 1 if cooldown_modifier_ms > 0) + virtual_added_cooldown_count) * k), k = 3 with
-  support_triple_number_of_cooldown_uses, 2 with support_double_number_of_cooldown_uses, else 1; 0 when there is no cooldown.
+  support_triple_number_of_cooldown_uses, 2 with support_double_number_of_cooldown_uses, else 1; 0 when there is no cooldown. From build
+  27615557 on the floor is 0 (`combat.client_build`).
 * The Life share P is 100 with Blood Magic, else the sum of base_skill_cost_life_instead_of_mana_% (every skill) and
   spells_cost_life_instead_of_mana_% (a cast), clamped to 0..100 as a sum (0x27ece80). The Life gain is P plus
   base_skill_gain_life_cost_%_of_mana_cost (0x27ed540): that stat adds a Life cost and leaves the Mana cost. Not read: the corrupted gem

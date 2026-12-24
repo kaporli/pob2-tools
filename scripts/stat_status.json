@@ -1,12 +1,12 @@
 {
- "build": "27491293",
+ "build": "27615557",
  "open": {
   "base_item_found_rarity_+%": {
    "evidence": [
     {
      "kind": "executable",
      "ref": [
-      "0x26452d0"
+      "0x2659810"
      ]
     }
    ],
@@ -20,13 +20,13 @@
     {
      "kind": "executable",
      "ref": [
-      "0x26b0100"
+      "0x26c4640"
      ]
     }
    ],
    "reason": "feeds item_found_quantity_+%, which damage_+%_per_1%_increased_item_found_quantity turns into damage",
    "search": {
-    "index": 1260
+    "index": 1261
    }
   },
   "cannot_increase_rarity_of_dropped_items": {
@@ -34,13 +34,13 @@
     {
      "kind": "executable",
      "ref": [
-      "0x26452d0"
+      "0x2659810"
      ]
     }
    ],
    "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
    "search": {
-    "index": 1261
+    "index": 1262
    }
   },
   "display_generic_ongoing_trigger_hide_energy_stats": {
@@ -55,7 +55,7 @@
    ],
    "reason": "no reference in the stat index and no load of its index in the scan; its description entries have no text",
    "search": {
-    "index": 17661
+    "index": 17662
    }
   },
   "extra_gore": {
@@ -63,13 +63,13 @@
     {
      "kind": "executable",
      "ref": [
-      "0x19b50f0"
+      "0x19c9b10"
      ]
     }
    ],
-   "reason": "death handling (0x19b50f0) sets a flag from it; whether the body is destroyed is not established. Its description says only extra gore, and it is the one stat of mod UniqueDestroyEnemiesOnKillingBlow1",
+   "reason": "death handling (0x19c9b10) sets a flag from it; whether the body is destroyed is not established. Its description says only extra gore, and it is the one stat of mod UniqueDestroyEnemiesOnKillingBlow1",
    "search": {
-    "index": 1058
+    "index": 1059
    }
   },
   "item_found_quantity_+%_if_wearing_a_magic_item": {
@@ -77,13 +77,13 @@
     {
      "kind": "executable",
      "ref": [
-      "0x26b0100"
+      "0x26c4640"
      ]
     }
    ],
    "reason": "feeds item_found_quantity_+%, which damage_+%_per_1%_increased_item_found_quantity turns into damage",
    "search": {
-    "index": 4435
+    "index": 4436
    }
   },
   "item_found_quantity_+%_per_chest_opened_recently": {
@@ -91,13 +91,13 @@
     {
      "kind": "executable",
      "ref": [
-      "0x26b0100"
+      "0x26c4640"
      ]
     }
    ],
    "reason": "feeds item_found_quantity_+%, which damage_+%_per_1%_increased_item_found_quantity turns into damage",
    "search": {
-    "index": 5076
+    "index": 5077
    }
   },
   "item_found_quantity_+%_when_on_low_life": {
@@ -105,7 +105,7 @@
     {
      "kind": "executable",
      "ref": [
-      "0x26b0100"
+      "0x26c4640"
      ]
     }
    ],
@@ -119,13 +119,13 @@
     {
      "kind": "executable",
      "ref": [
-      "0x26452d0"
+      "0x2659810"
      ]
     }
    ],
    "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
    "search": {
-    "index": 4436
+    "index": 4437
    }
   },
   "item_found_rarity_+%_when_on_low_life": {
@@ -133,7 +133,7 @@
     {
      "kind": "executable",
      "ref": [
-      "0x26452d0"
+      "0x2659810"
      ]
     }
    ],
@@ -147,13 +147,13 @@
     {
      "kind": "executable",
      "ref": [
-      "0x26452d0"
+      "0x2659810"
      ]
     }
    ],
    "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
    "search": {
-    "index": 5062
+    "index": 5063
    }
   },
   "light_radius_+%": {
@@ -161,17 +161,17 @@
     {
      "kind": "executable",
      "ref": [
-      "0x2709410",
-      "0x26aec40",
-      "0x2734870",
-      "0x2735bf0",
-      "0x2787980"
+      "0x271d920",
+      "0x26c3180",
+      "0x2748f60",
+      "0x274a280",
+      "0x279c0d0"
      ]
     }
    ],
    "reason": "feeds virtual_light_radius_+%, which calculations turn into accuracy, damage, area or ignite magnitude through converter stats",
    "search": {
-    "index": 1199
+    "index": 1200
    }
   },
   "light_radius_scales_with_energy_shield": {
@@ -179,13 +179,13 @@
     {
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:113743"
+      "stat_descriptions.csd:113793"
      ]
     }
    ],
    "reason": "not shown to feed virtual_light_radius_+% (no registration in the stat index); it is the same quantity, which converters read, so it stays open",
    "search": {
-    "index": 1724
+    "index": 1725
    }
   },
   "local_display_item_found_rarity_+%_for_you_and_nearby_allies": {
@@ -193,13 +193,13 @@
     {
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:69194"
+      "stat_descriptions.csd:69236"
      ]
     }
    ],
    "reason": "not shown to feed item_found_rarity_+% (no reader in the stat index); it is the same quantity, which a converter reads, so it stays open",
    "search": {
-    "index": 12341
+    "index": 12342
    }
   },
   "local_item_found_rarity_+%_per_rune_or_soul_core": {
@@ -207,13 +207,13 @@
     {
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:340511"
+      "stat_descriptions.csd:341040"
      ]
     }
    ],
    "reason": "not shown to feed item_found_rarity_+% (no reader in the stat index); it is the same quantity, which a converter reads, so it stays open",
    "search": {
-    "index": 19520
+    "index": 19522
    }
   },
   "local_unique_flask_item_quantity_+%_while_healing": {
@@ -221,13 +221,13 @@
     {
      "kind": "executable",
      "ref": [
-      "0x2b3a400"
+      "0x2b505a0"
      ]
     }
    ],
-   "reason": "0x2b3a400 puts it in the flask's buff, so it raises the character's quantity, which a converter turns into damage",
+   "reason": "0x2b505a0 puts it in the flask's buff, so it raises the character's quantity, which a converter turns into damage",
    "search": {
-    "index": 1367
+    "index": 1368
    }
   },
   "local_unique_flask_item_rarity_+%_while_healing": {
@@ -235,13 +235,13 @@
     {
      "kind": "executable",
      "ref": [
-      "0x2b3a400"
+      "0x2b505a0"
      ]
     }
    ],
-   "reason": "0x2b3a400 puts it in the flask's buff, so it raises the character's rarity, which a converter turns into life",
+   "reason": "0x2b505a0 puts it in the flask's buff, so it raises the character's rarity, which a converter turns into life",
    "search": {
-    "index": 1366
+    "index": 1367
    }
   },
   "local_unique_flask_light_radius_+%_while_healing": {
@@ -249,13 +249,13 @@
     {
      "kind": "executable",
      "ref": [
-      "0x2b3a400"
+      "0x2b505a0"
      ]
     }
    ],
-   "reason": "0x2b3a400 puts it in the flask's buff, so it raises the character's light radius, which converters turn into combat numbers",
+   "reason": "0x2b505a0 puts it in the flask's buff, so it raises the character's light radius, which converters turn into combat numbers",
    "search": {
-    "index": 1368
+    "index": 1369
    }
   },
   "support_tangmazu_light_radius_+%": {
@@ -263,13 +263,13 @@
     {
      "kind": "description",
      "ref": [
-      "gem_stat_descriptions.csd:54957"
+      "gem_stat_descriptions.csd:55315"
      ]
     }
    ],
    "reason": "not shown to feed virtual_light_radius_+% (no registration in the stat index); it is the same quantity, which converters read, so it stays open",
    "search": {
-    "index": 23816
+    "index": 23817
    }
   },
   "unique_body_armour_item_rarity_only_+%": {
@@ -277,13 +277,13 @@
     {
      "kind": "executable",
      "ref": [
-      "0x26452d0"
+      "0x2659810"
      ]
     }
    ],
    "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
    "search": {
-    "index": 24978
+    "index": 24981
    }
   },
   "unique_gloves_item_rarity_only_+%": {
@@ -291,13 +291,13 @@
     {
      "kind": "executable",
      "ref": [
-      "0x26452d0"
+      "0x2659810"
      ]
     }
    ],
    "reason": "feeds item_found_rarity_+%, half of which maximum_life_per_2%_increased_item_found_rarity turns into life",
    "search": {
-    "index": 26775
+    "index": 26779
    }
   }
  },
@@ -316,7 +316,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 28174
+    "index": 28178
    },
    "status": "non_scoring"
   },
@@ -326,8 +326,8 @@
      "entries": 2,
      "kind": "description",
      "ref": [
-      "specific_skill_stat_descriptions/mounted_charge/statset_2.csd:7",
-      "specific_skill_stat_descriptions/mounted_charge/statset_1.csd:7"
+      "specific_skill_stat_descriptions/mounted_charge/statset_1.csd:7",
+      "specific_skill_stat_descriptions/mounted_charge/statset_2.csd:7"
      ]
     },
     {
@@ -339,7 +339,7 @@
    ],
    "reason": "a value the client's data carries and no client code or text gives a rule for",
    "search": {
-    "index": 24550
+    "index": 24553
    },
    "searches": {
     "dump": {
@@ -351,13 +351,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 317 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 2,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 316
+     "unresolved_sites": 317
     }
    },
    "status": "server_side"
@@ -375,7 +375,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 29784
+    "index": 29790
    },
    "status": "non_scoring"
   },
@@ -392,7 +392,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 29783
+    "index": 29789
    },
    "status": "non_scoring"
   },
@@ -409,7 +409,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 29785
+    "index": 29791
    },
    "status": "non_scoring"
   },
@@ -426,7 +426,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 18034
+    "index": 18035
    },
    "status": "non_scoring"
   },
@@ -444,7 +444,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
-    "index": 17294
+    "index": 17295
    },
    "status": "non_scoring"
   },
@@ -461,7 +461,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 23503
+    "index": 23504
    },
    "status": "non_scoring"
   },
@@ -477,8 +477,8 @@
    "reason": "enemy marker: the dump table of skill indicators maps the stat to a marker model over enemies that meet a condition; the condition's own rule is not on this stat",
    "search": {
     "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 18095
+    "exe_other_immediates": 1,
+    "index": 18096
    },
    "status": "non_scoring"
   },
@@ -495,7 +495,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 29850
+    "index": 29859
    },
    "status": "non_scoring"
   },
@@ -512,7 +512,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 20917
+    "index": 20919
    },
    "status": "non_scoring"
   },
@@ -530,7 +530,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 21205
+    "index": 21208
    },
    "status": "non_scoring"
   },
@@ -540,15 +540,15 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:108631"
+      "stat_descriptions.csd:108681"
      ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 29,
-    "index": 1363
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 7,
+    "index": 1364
    },
    "status": "non_scoring"
   },
@@ -558,15 +558,15 @@
      "kind": "executable",
      "note": "the calculation of deal_no_damage, which returns 1 for it",
      "ref": [
-      "0x2703bc0"
+      "0x2718090"
      ]
     }
    ],
    "reason": "no-damage flag: a yes or no without a number. It says that the stat set deals no damage, which the engine honours by giving no hit (catalog/no_damage.py)",
    "search": {
-    "exe_mov_edx_functions": 5,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
-    "index": 2858
+    "index": 2859
    },
    "status": "non_scoring"
   },
@@ -583,7 +583,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 18238
+    "index": 18239
    },
    "status": "non_scoring"
   },
@@ -601,7 +601,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
-    "index": 29123
+    "index": 29128
    },
    "status": "non_scoring"
   },
@@ -611,15 +611,15 @@
      "kind": "executable",
      "note": "the calculation of the choice; the walk lists what reads it",
      "ref": [
-      "0x275c4c0"
+      "0x2770c10"
      ]
     }
    ],
    "reason": "skill panel flag: its only reader turns it into the choice between the damage of a use and damage per second, and only the skill panel's damage lines read that choice",
    "search": {
     "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 3,
-    "index": 1966
+    "exe_other_immediates": 0,
+    "index": 1967
    },
    "status": "non_scoring"
   },
@@ -629,7 +629,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:467552"
+      "stat_descriptions.csd:468486"
      ]
     },
     {
@@ -642,9 +642,9 @@
    ],
    "reason": "cosmetic line: the text names footprints and nothing else",
    "search": {
-    "exe_mov_edx_functions": 11,
-    "exe_other_immediates": 118,
-    "index": 1624
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 1625
    },
    "status": "non_scoring"
   },
@@ -654,7 +654,7 @@
      "kind": "executable",
      "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
      "ref": [
-      "0x18fdc10"
+      "0x18d2cf0"
      ]
     }
    ],
@@ -662,7 +662,7 @@
    "search": {
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 1,
-    "index": 27051
+    "index": 27055
    },
    "status": "non_scoring"
   },
@@ -672,7 +672,7 @@
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
-      "0x27de390"
+      "0x27f2ca0"
      ]
     }
    ],
@@ -680,7 +680,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
-    "index": 17826
+    "index": 17827
    },
    "status": "non_scoring"
   },
@@ -698,7 +698,7 @@
    "search": {
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 0,
-    "index": 20918
+    "index": 20920
    },
    "status": "non_scoring"
   },
@@ -708,7 +708,7 @@
      "kind": "executable",
      "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
      "ref": [
-      "0x18fdc10"
+      "0x18d2cf0"
      ]
     }
    ],
@@ -716,7 +716,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
-    "index": 22668
+    "index": 22669
    },
    "status": "non_scoring"
   },
@@ -726,15 +726,15 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:467628"
+      "stat_descriptions.csd:468562"
      ]
     }
    ],
    "reason": "cosmetic line: the text names a look or a glow and nothing else",
    "search": {
-    "exe_mov_edx_functions": 2,
-    "exe_other_immediates": 1,
-    "index": 4863
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 3,
+    "index": 4864
    },
    "status": "non_scoring"
   },
@@ -744,7 +744,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:237482"
+      "stat_descriptions.csd:237759"
      ]
     }
    ],
@@ -752,7 +752,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 11371
+    "index": 11372
    },
    "status": "non_scoring"
   },
@@ -762,17 +762,17 @@
      "kind": "executable",
      "note": "the readers choose a charge effect from the art variation and cosmetic-item stats",
      "ref": [
-      "0x282d780",
-      "0x282da80",
-      "0x282dee0"
+      "0x2841fd0",
+      "0x28422d0",
+      "0x2842730"
      ]
     }
    ],
    "reason": "art choice",
    "search": {
-    "exe_mov_edx_functions": 4,
-    "exe_other_immediates": 0,
-    "index": 6743
+    "exe_mov_edx_functions": 3,
+    "exe_other_immediates": 1,
+    "index": 6744
    },
    "status": "non_scoring"
   },
@@ -788,7 +788,7 @@
    ],
    "reason": "a value the client's data carries and no client code or text gives a rule for",
    "search": {
-    "index": 5337
+    "index": 5338
    },
    "searches": {
     "dump": {
@@ -800,13 +800,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 317 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 316
+     "unresolved_sites": 317
     }
    },
    "status": "server_side"
@@ -823,9 +823,9 @@
    ],
    "reason": "interface",
    "search": {
-    "exe_mov_edx_functions": 3,
+    "exe_mov_edx_functions": 4,
     "exe_other_immediates": 0,
-    "index": 24500
+    "index": 24503
    },
    "status": "non_scoring"
   },
@@ -835,7 +835,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:251188"
+      "stat_descriptions.csd:251479"
      ]
     }
    ],
@@ -843,7 +843,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 24305
+    "index": 24308
    },
    "status": "non_scoring"
   },
@@ -853,7 +853,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:127457"
+      "stat_descriptions.csd:127515"
      ]
     }
    ],
@@ -861,7 +861,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 2839
+    "index": 2840
    },
    "status": "non_scoring"
   },
@@ -879,7 +879,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 28685
+    "index": 28689
    },
    "status": "non_scoring"
   },
@@ -897,7 +897,7 @@
    "search": {
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 0,
-    "index": 11021
+    "index": 11022
    },
    "status": "non_scoring"
   },
@@ -915,7 +915,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 21225
+    "index": 21228
    },
    "status": "non_scoring"
   },
@@ -933,7 +933,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 21228
+    "index": 21231
    },
    "status": "non_scoring"
   },
@@ -951,7 +951,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 21229
+    "index": 21232
    },
    "status": "non_scoring"
   },
@@ -969,7 +969,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 21226
+    "index": 21229
    },
    "status": "non_scoring"
   },
@@ -987,7 +987,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 21227
+    "index": 21230
    },
    "status": "non_scoring"
   },
@@ -997,7 +997,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:464395"
+      "stat_descriptions.csd:465329"
      ]
     },
     {
@@ -1012,7 +1012,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 21224
+    "index": 21227
    },
    "status": "non_scoring"
   },
@@ -1030,7 +1030,7 @@
    "search": {
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 0,
-    "index": 25932
+    "index": 25936
    },
    "status": "non_scoring"
   },
@@ -1047,7 +1047,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 2,
-    "index": 8620
+    "index": 8621
    },
    "status": "non_scoring"
   },
@@ -1064,7 +1064,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 25098
+    "index": 25101
    },
    "status": "non_scoring"
   },
@@ -1074,25 +1074,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:270499"
-     ]
-    }
-   ],
-   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
-   "search": {
-    "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 0,
-    "index": 8868
-   },
-   "status": "non_scoring"
-  },
-  "display_cowards_trial_waves_of_undead_monsters": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:270537"
+      "stat_descriptions.csd:270818"
      ]
     }
    ],
@@ -1104,13 +1086,13 @@
    },
    "status": "non_scoring"
   },
-  "display_heist_contract_lockdown_timer_+%": {
+  "display_cowards_trial_waves_of_undead_monsters": {
    "evidence": [
     {
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:270610"
+      "stat_descriptions.csd:270856"
      ]
     }
    ],
@@ -1118,7 +1100,25 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 12113
+    "index": 8870
+   },
+   "status": "non_scoring"
+  },
+  "display_heist_contract_lockdown_timer_+%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:270929"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 12114
    },
    "status": "non_scoring"
   },
@@ -1128,7 +1128,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:270660"
+      "stat_descriptions.csd:270979"
      ]
     }
    ],
@@ -1136,7 +1136,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 24934
+    "index": 24937
    },
    "status": "non_scoring"
   },
@@ -1146,7 +1146,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "specific_skill_stat_descriptions/vine_arrow/statset_1.csd:203"
+      "specific_skill_stat_descriptions/vine_arrow/statset_1.csd:209"
      ]
     },
     {
@@ -1161,7 +1161,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 20053
+    "index": 20055
    },
    "status": "non_scoring"
   },
@@ -1176,9 +1176,9 @@
     },
     {
      "kind": "executable",
-     "note": "0xbfac00 picks the statset; its callers build the panel's damage lines",
+     "note": "0xbffba0 picks the statset; its callers build the panel's damage lines",
      "ref": [
-      "0xbfac00"
+      "0xbffba0"
      ]
     }
    ],
@@ -1186,7 +1186,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 18328
+    "index": 18329
    },
    "status": "non_scoring"
   },
@@ -1196,7 +1196,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "passive_skill_stat_descriptions.csd:4476"
+      "passive_skill_stat_descriptions.csd:4498"
      ]
     }
    ],
@@ -1204,7 +1204,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 29211
+    "index": 29216
    },
    "status": "non_scoring"
   },
@@ -1214,7 +1214,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "passive_skill_stat_descriptions.csd:2443"
+      "passive_skill_stat_descriptions.csd:2441"
      ]
     }
    ],
@@ -1222,7 +1222,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 29248
+    "index": 29253
    },
    "status": "non_scoring"
   },
@@ -1232,7 +1232,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:274185"
+      "stat_descriptions.csd:274612"
      ]
     }
    ],
@@ -1240,7 +1240,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 26087
+    "index": 26091
    },
    "status": "non_scoring"
   },
@@ -1250,25 +1250,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:274220"
-     ]
-    }
-   ],
-   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 26085
-   },
-   "status": "non_scoring"
-  },
-  "dummy_display_stat_rune_create_jewel_socket": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:274255"
+      "stat_descriptions.csd:274647"
      ]
     }
    ],
@@ -1280,49 +1262,31 @@
    },
    "status": "non_scoring"
   },
+  "dummy_display_stat_rune_create_jewel_socket": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:274682"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 26093
+   },
+   "status": "non_scoring"
+  },
   "dummy_display_stat_rune_fire_convert": {
    "evidence": [
     {
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:274295"
-     ]
-    }
-   ],
-   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 26084
-   },
-   "status": "non_scoring"
-  },
-  "dummy_display_stat_rune_lightning_convert": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:274330"
-     ]
-    }
-   ],
-   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 26086
-   },
-   "status": "non_scoring"
-  },
-  "dummy_display_stat_rune_olroths_legacy": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:274365"
+      "stat_descriptions.csd:274722"
      ]
     }
    ],
@@ -1334,13 +1298,13 @@
    },
    "status": "non_scoring"
   },
-  "dummy_display_stat_rune_upgrade": {
+  "dummy_display_stat_rune_lightning_convert": {
    "evidence": [
     {
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:274435"
+      "stat_descriptions.csd:274757"
      ]
     }
    ],
@@ -1348,7 +1312,43 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 24854
+    "index": 26090
+   },
+   "status": "non_scoring"
+  },
+  "dummy_display_stat_rune_olroths_legacy": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:274792"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 26092
+   },
+   "status": "non_scoring"
+  },
+  "dummy_display_stat_rune_upgrade": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:274862"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 24857
    },
    "status": "non_scoring"
   },
@@ -1358,7 +1358,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:274662"
+      "stat_descriptions.csd:275089"
      ]
     }
    ],
@@ -1366,7 +1366,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 29863
+    "index": 29872
    },
    "status": "non_scoring"
   },
@@ -1376,15 +1376,15 @@
      "kind": "executable",
      "note": "the readers pick an art variation or a cosmetic override of a skill, ailment, ground effect or minion",
      "ref": [
-      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+      "2 functions of the stat index, verdicts in scripts/stat_status_walk.py"
      ]
     }
    ],
    "reason": "art choice",
    "search": {
-    "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 0,
-    "index": 21019
+    "exe_mov_edx_functions": 2,
+    "exe_other_immediates": 1,
+    "index": 21021
    },
    "status": "non_scoring"
   },
@@ -1402,7 +1402,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
-    "index": 22270
+    "index": 22271
    },
    "status": "non_scoring"
   },
@@ -1420,7 +1420,7 @@
    "search": {
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 1,
-    "index": 22289
+    "index": 22290
    },
    "status": "non_scoring"
   },
@@ -1430,7 +1430,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:285003"
+      "stat_descriptions.csd:285444"
      ]
     }
    ],
@@ -1438,7 +1438,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 22559
+    "index": 22560
    },
    "status": "non_scoring"
   },
@@ -1448,7 +1448,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:69432"
+      "stat_descriptions.csd:69474"
      ]
     },
     {
@@ -1473,7 +1473,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:69482"
+      "stat_descriptions.csd:69524"
      ]
     },
     {
@@ -1488,7 +1488,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
-    "index": 27544
+    "index": 27548
    },
    "status": "non_scoring"
   },
@@ -1506,7 +1506,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 13101
+    "index": 13102
    },
    "status": "non_scoring"
   },
@@ -1522,7 +1522,7 @@
    ],
    "reason": "a value the client's data carries and no client code or text gives a rule for",
    "search": {
-    "index": 19699
+    "index": 19701
    },
    "searches": {
     "dump": {
@@ -1534,13 +1534,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 317 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 316
+     "unresolved_sites": 317
     }
    },
    "status": "server_side"
@@ -1559,29 +1559,11 @@
    "search": {
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 0,
-    "index": 14843
+    "index": 14844
    },
    "status": "non_scoring"
   },
   "fish_quantity_+%": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:117745"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 1727
-   },
-   "status": "non_scoring"
-  },
-  "fish_rarity_+%": {
    "evidence": [
     {
      "entries": 1,
@@ -1594,8 +1576,26 @@
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
     "exe_mov_edx_functions": 12,
-    "exe_other_immediates": 38,
+    "exe_other_immediates": 37,
     "index": 1728
+   },
+   "status": "non_scoring"
+  },
+  "fish_rarity_+%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:117845"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 1729
    },
    "status": "non_scoring"
   },
@@ -1605,7 +1605,43 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:117621"
+      "stat_descriptions.csd:117671"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 1,
+    "index": 1732
+   },
+   "status": "non_scoring"
+  },
+  "fishing_line_strength_+%": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:117497"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 1727
+   },
+   "status": "non_scoring"
+  },
+  "fishing_lure_type": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:117597"
      ]
     }
    ],
@@ -1617,25 +1653,7 @@
    },
    "status": "non_scoring"
   },
-  "fishing_line_strength_+%": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:117447"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 1726
-   },
-   "status": "non_scoring"
-  },
-  "fishing_lure_type": {
+  "fishing_pool_consumption_+%": {
    "evidence": [
     {
      "entries": 1,
@@ -1653,13 +1671,13 @@
    },
    "status": "non_scoring"
   },
-  "fishing_pool_consumption_+%": {
+  "fishing_range_+%": {
    "evidence": [
     {
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:117497"
+      "stat_descriptions.csd:117745"
      ]
     }
    ],
@@ -1667,25 +1685,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 1729
-   },
-   "status": "non_scoring"
-  },
-  "fishing_range_+%": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:117695"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 2,
-    "index": 1725
+    "index": 1726
    },
    "status": "non_scoring"
   },
@@ -1695,15 +1695,15 @@
      "kind": "executable",
      "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
      "ref": [
-      "0x2315e90"
+      "0x232f650"
      ]
     }
    ],
    "reason": "visual effect",
    "search": {
     "exe_mov_edx_functions": 2,
-    "exe_other_immediates": 4,
-    "index": 1354
+    "exe_other_immediates": 0,
+    "index": 1355
    },
    "status": "non_scoring"
   },
@@ -1713,7 +1713,7 @@
      "kind": "executable",
      "note": "the readers choose a charge effect from the art variation and cosmetic-item stats",
      "ref": [
-      "0x282da80"
+      "0x28422d0"
      ]
     }
    ],
@@ -1721,7 +1721,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 27456
+    "index": 27460
    },
    "status": "non_scoring"
   },
@@ -1731,7 +1731,7 @@
      "kind": "executable",
      "note": "the readers choose a charge effect from the art variation and cosmetic-item stats",
      "ref": [
-      "0x282da80"
+      "0x28422d0"
      ]
     }
    ],
@@ -1739,7 +1739,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 11011
+    "index": 11012
    },
    "status": "non_scoring"
   },
@@ -1749,9 +1749,9 @@
      "entries": 6,
      "kind": "description",
      "ref": [
-      "specific_skill_stat_descriptions/frost_wall_new/statset_0.csd:141",
-      "specific_skill_stat_descriptions/fangs_of_agnar/statset_1.csd:141",
-      "specific_skill_stat_descriptions/frozen_locus/statset_0.csd:123"
+      "specific_skill_stat_descriptions/midnight_star/statset_1.csd:143",
+      "specific_skill_stat_descriptions/frozen_locus/statset_0.csd:132",
+      "specific_skill_stat_descriptions/glacial_bolt.csd:142"
      ]
     }
    ],
@@ -1759,7 +1759,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 18268
+    "index": 18269
    },
    "status": "non_scoring"
   },
@@ -1769,15 +1769,15 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:168442"
+      "stat_descriptions.csd:168500"
      ]
     }
    ],
    "reason": "cosmetic line: the text names a look or a glow and nothing else",
    "search": {
     "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 4287
+    "exe_other_immediates": 2,
+    "index": 4288
    },
    "status": "non_scoring"
   },
@@ -1787,7 +1787,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:304950"
+      "stat_descriptions.csd:305421"
      ]
     }
    ],
@@ -1795,7 +1795,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 19396
+    "index": 19397
    },
    "status": "non_scoring"
   },
@@ -1813,7 +1813,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 13512
+    "index": 13513
    },
    "status": "non_scoring"
   },
@@ -1831,7 +1831,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 4348
+    "index": 4349
    },
    "status": "non_scoring"
   },
@@ -1849,7 +1849,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 14666
+    "index": 14667
    },
    "status": "non_scoring"
   },
@@ -1859,7 +1859,7 @@
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
-      "0x2822920"
+      "0x2836fd0"
      ]
     }
    ],
@@ -1867,7 +1867,7 @@
    "search": {
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 1,
-    "index": 27382
+    "index": 27386
    },
    "status": "non_scoring"
   },
@@ -1885,7 +1885,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 11368
+    "index": 11369
    },
    "status": "non_scoring"
   },
@@ -1903,7 +1903,7 @@
    "search": {
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 0,
-    "index": 18439
+    "index": 18440
    },
    "status": "non_scoring"
   },
@@ -1921,7 +1921,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 23623
+    "index": 23624
    },
    "status": "non_scoring"
   },
@@ -1931,7 +1931,7 @@
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
-      "0x27de660"
+      "0x27f2f70"
      ]
     }
    ],
@@ -1939,7 +1939,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
-    "index": 22165
+    "index": 22168
    },
    "status": "non_scoring"
   },
@@ -1949,7 +1949,7 @@
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
-      "0x27de660"
+      "0x27f2f70"
      ]
     }
    ],
@@ -1957,7 +1957,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
-    "index": 22167
+    "index": 22170
    },
    "status": "non_scoring"
   },
@@ -1973,7 +1973,7 @@
    ],
    "reason": "a value the client's data carries and no client code or text gives a rule for",
    "search": {
-    "index": 3176
+    "index": 3177
    },
    "searches": {
     "dump": {
@@ -1986,13 +1986,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 317 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 316
+     "unresolved_sites": 317
     }
    },
    "status": "server_side"
@@ -2003,15 +2003,15 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:106982"
+      "stat_descriptions.csd:107032"
      ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
     "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 1307
+    "exe_other_immediates": 1,
+    "index": 1308
    },
    "status": "non_scoring"
   },
@@ -2028,8 +2028,8 @@
      "kind": "executable",
      "note": "readers of the crafting eligibility and affix limits",
      "ref": [
-      "0x212c5e0",
-      "0x22e79d0"
+      "0x2138d60",
+      "0x2301450"
      ]
     }
    ],
@@ -2037,7 +2037,7 @@
    "search": {
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 0,
-    "index": 2393
+    "index": 2394
    },
    "status": "non_scoring"
   },
@@ -2061,8 +2061,8 @@
    "reason": "item crafting: which changes an item accepts; the modifiers it then has carry any effect",
    "search": {
     "exe_mov_edx_functions": 3,
-    "exe_other_immediates": 1,
-    "index": 2389
+    "exe_other_immediates": 0,
+    "index": 2390
    },
    "status": "non_scoring"
   },
@@ -2085,9 +2085,9 @@
    ],
    "reason": "item crafting: which changes an item accepts; the modifiers it then has carry any effect",
    "search": {
-    "exe_mov_edx_functions": 3,
-    "exe_other_immediates": 0,
-    "index": 2390
+    "exe_mov_edx_functions": 4,
+    "exe_other_immediates": 1,
+    "index": 2391
    },
    "status": "non_scoring"
   },
@@ -2104,8 +2104,8 @@
    "reason": "item crafting: which modifiers or corruption outcomes an item may take; the modifiers it then has carry any effect",
    "search": {
     "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 26,
-    "index": 2392
+    "exe_other_immediates": 0,
+    "index": 2393
    },
    "status": "non_scoring"
   },
@@ -2121,9 +2121,9 @@
    ],
    "reason": "item crafting: which modifiers or corruption outcomes an item may take; the modifiers it then has carry any effect",
    "search": {
-    "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 1,
-    "index": 2391
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 26,
+    "index": 2392
    },
    "status": "non_scoring"
   },
@@ -2133,7 +2133,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:112258"
+      "stat_descriptions.csd:112308"
      ]
     }
    ],
@@ -2141,7 +2141,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 1614
+    "index": 1615
    },
    "status": "non_scoring"
   },
@@ -2151,19 +2151,37 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:110286"
+      "stat_descriptions.csd:110336"
      ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
     "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 1,
-    "index": 1389
+    "exe_other_immediates": 2,
+    "index": 1390
    },
    "status": "non_scoring"
   },
   "killed_monster_dropped_item_rarity_+%_when_frozen": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:112454"
+     ]
+    }
+   ],
+   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 2630
+   },
+   "status": "non_scoring"
+  },
+  "killed_monster_dropped_item_rarity_+%_when_shocked": {
    "evidence": [
     {
      "entries": 1,
@@ -2175,27 +2193,9 @@
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 1,
-    "index": 2629
-   },
-   "status": "non_scoring"
-  },
-  "killed_monster_dropped_item_rarity_+%_when_shocked": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:112354"
-     ]
-    }
-   ],
-   "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 1615
+    "exe_mov_edx_functions": 3,
+    "exe_other_immediates": 15,
+    "index": 1616
    },
    "status": "non_scoring"
   },
@@ -2213,7 +2213,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 22878
+    "index": 22879
    },
    "status": "non_scoring"
   },
@@ -2230,8 +2230,8 @@
      "kind": "executable",
      "note": "readers of the crafting eligibility and affix limits",
      "ref": [
-      "0x212c5e0",
-      "0x22e79d0"
+      "0x2138d60",
+      "0x2301450"
      ]
     }
    ],
@@ -2239,7 +2239,7 @@
    "search": {
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 0,
-    "index": 11659
+    "index": 11660
    },
    "status": "non_scoring"
   },
@@ -2249,15 +2249,15 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:69144"
+      "stat_descriptions.csd:69186"
      ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
     "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 2,
-    "index": 2835
+    "exe_other_immediates": 3,
+    "index": 2836
    },
    "status": "non_scoring"
   },
@@ -2267,7 +2267,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:338652"
+      "stat_descriptions.csd:339175"
      ]
     }
    ],
@@ -2275,7 +2275,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 21424
+    "index": 21427
    },
    "status": "non_scoring"
   },
@@ -2300,7 +2300,7 @@
    "search": {
     "exe_mov_edx_functions": 4,
     "exe_other_immediates": 0,
-    "index": 9720
+    "index": 9721
    },
    "status": "non_scoring"
   },
@@ -2310,14 +2310,14 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:467812"
+      "stat_descriptions.csd:468746"
      ]
     },
     {
      "kind": "executable",
      "note": "readers of the crafting eligibility and affix limits",
      "ref": [
-      "0x2b600b0"
+      "0x2b76430"
      ]
     }
    ],
@@ -2325,7 +2325,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 26438
+    "index": 26442
    },
    "status": "non_scoring"
   },
@@ -2342,15 +2342,15 @@
      "kind": "executable",
      "note": "readers of the crafting eligibility and affix limits",
      "ref": [
-      "0x55ab60"
+      "0x55ca40"
      ]
     }
    ],
    "reason": "item crafting: the reader limits how many modifiers, instils or enchantments the item may take",
    "search": {
     "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 2,
-    "index": 9480
+    "exe_other_immediates": 0,
+    "index": 9481
    },
    "status": "non_scoring"
   },
@@ -2360,7 +2360,7 @@
      "kind": "executable",
      "note": "the reader loads ItemVisualIdentity",
      "ref": [
-      "0x2b86dd0"
+      "0x2b9e330"
      ]
     }
    ],
@@ -2368,7 +2368,7 @@
    "search": {
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 1,
-    "index": 1659
+    "index": 1660
    },
    "status": "non_scoring"
   },
@@ -2386,7 +2386,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 29031
+    "index": 29036
    },
    "status": "non_scoring"
   },
@@ -2404,7 +2404,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 6064
+    "index": 6065
    },
    "status": "non_scoring"
   },
@@ -2422,7 +2422,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
-    "index": 25605
+    "index": 25609
    },
    "status": "non_scoring"
   },
@@ -2432,15 +2432,15 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:169721"
+      "stat_descriptions.csd:169779"
      ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
-    "exe_mov_edx_functions": 2,
-    "exe_other_immediates": 2,
-    "index": 4333
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 4334
    },
    "status": "non_scoring"
   },
@@ -2450,7 +2450,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:349281"
+      "stat_descriptions.csd:349850"
      ]
     }
    ],
@@ -2458,7 +2458,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 4709
+    "index": 4710
    },
    "status": "non_scoring"
   },
@@ -2476,7 +2476,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 27922
+    "index": 27926
    },
    "status": "non_scoring"
   },
@@ -2486,15 +2486,15 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:357672"
+      "stat_descriptions.csd:358257"
      ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
     "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 1,
-    "index": 11114
+    "exe_other_immediates": 0,
+    "index": 11115
    },
    "status": "non_scoring"
   },
@@ -2504,8 +2504,8 @@
      "entries": 2,
      "kind": "description",
      "ref": [
-      "atlas_stat_descriptions.csd:17607",
-      "stat_descriptions.csd:109294"
+      "atlas_stat_descriptions.csd:17681",
+      "stat_descriptions.csd:109344"
      ]
     }
    ],
@@ -2513,7 +2513,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 4787
+    "index": 4788
    },
    "status": "non_scoring"
   },
@@ -2523,8 +2523,8 @@
      "entries": 2,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:358815",
-      "map_stat_descriptions.csd:87"
+      "map_stat_descriptions.csd:87",
+      "stat_descriptions.csd:359400"
      ]
     }
    ],
@@ -2532,7 +2532,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 16550
+    "index": 16551
    },
    "status": "non_scoring"
   },
@@ -2542,16 +2542,16 @@
      "entries": 2,
      "kind": "description",
      "ref": [
-      "atlas_stat_descriptions.csd:21103",
-      "stat_descriptions.csd:359143"
+      "atlas_stat_descriptions.csd:21177",
+      "stat_descriptions.csd:359728"
      ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
     "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 5170
+    "exe_other_immediates": 2,
+    "index": 5171
    },
    "status": "non_scoring"
   },
@@ -2561,43 +2561,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:360859"
-     ]
-    }
-   ],
-   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
-   "search": {
-    "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 0,
-    "index": 8825
-   },
-   "status": "non_scoring"
-  },
-  "map_cowards_trial_extra_oriath_citizens": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:360897"
-     ]
-    }
-   ],
-   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
-   "search": {
-    "exe_mov_edx_functions": 2,
-    "exe_other_immediates": 0,
-    "index": 8703
-   },
-   "status": "non_scoring"
-  },
-  "map_cowards_trial_extra_phantasms": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:360935"
+      "stat_descriptions.csd:361444"
      ]
     }
    ],
@@ -2609,13 +2573,31 @@
    },
    "status": "non_scoring"
   },
-  "map_cowards_trial_extra_raging_spirits": {
+  "map_cowards_trial_extra_oriath_citizens": {
    "evidence": [
     {
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:360973"
+      "stat_descriptions.csd:361482"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 24,
+    "index": 8704
+   },
+   "status": "non_scoring"
+  },
+  "map_cowards_trial_extra_phantasms": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:361520"
      ]
     }
    ],
@@ -2623,7 +2605,25 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 8828
+    "index": 8827
+   },
+   "status": "non_scoring"
+  },
+  "map_cowards_trial_extra_raging_spirits": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:361558"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 8829
    },
    "status": "non_scoring"
   },
@@ -2633,7 +2633,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:361011"
+      "stat_descriptions.csd:361596"
      ]
     }
    ],
@@ -2641,7 +2641,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 8684
+    "index": 8685
    },
    "status": "non_scoring"
   },
@@ -2651,15 +2651,15 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:361049"
+      "stat_descriptions.csd:361634"
      ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_mov_edx_functions": 2,
-    "exe_other_immediates": 1,
-    "index": 8848
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 8849
    },
    "status": "non_scoring"
   },
@@ -2669,7 +2669,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:361087"
+      "stat_descriptions.csd:361672"
      ]
     }
    ],
@@ -2677,7 +2677,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 8827
+    "index": 8828
    },
    "status": "non_scoring"
   },
@@ -2693,9 +2693,9 @@
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 1,
-    "index": 25709
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 25713
    },
    "status": "non_scoring"
   },
@@ -2705,8 +2705,8 @@
      "entries": 2,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:361972",
-      "map_stat_descriptions.csd:76"
+      "map_stat_descriptions.csd:76",
+      "stat_descriptions.csd:362557"
      ]
     }
    ],
@@ -2714,7 +2714,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 11112
+    "index": 11113
    },
    "status": "non_scoring"
   },
@@ -2729,7 +2729,7 @@
    ],
    "reason": "a value the client's data carries and no client code or text gives a rule for",
    "search": {
-    "index": 11175
+    "index": 11176
    },
    "searches": {
     "dump": {
@@ -2742,13 +2742,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 317 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 316
+     "unresolved_sites": 317
     }
    },
    "status": "server_side"
@@ -2767,7 +2767,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 25707
+    "index": 25711
    },
    "status": "non_scoring"
   },
@@ -2784,8 +2784,8 @@
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
     "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 25706
+    "exe_other_immediates": 2,
+    "index": 25710
    },
    "status": "non_scoring"
   },
@@ -2795,7 +2795,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:364643"
+      "stat_descriptions.csd:365233"
      ]
     }
    ],
@@ -2803,7 +2803,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 11115
+    "index": 11116
    },
    "status": "non_scoring"
   },
@@ -2813,7 +2813,25 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:364977"
+      "stat_descriptions.csd:365567"
+     ]
+    }
+   ],
+   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 14697
+   },
+   "status": "non_scoring"
+  },
+  "map_heist_contract_chest_no_rewards_%_chance": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:365617"
      ]
     }
    ],
@@ -2825,31 +2843,13 @@
    },
    "status": "non_scoring"
   },
-  "map_heist_contract_chest_no_rewards_%_chance": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:365027"
-     ]
-    }
-   ],
-   "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 14695
-   },
-   "status": "non_scoring"
-  },
   "map_heist_contract_npc_items_cannot_drop": {
    "evidence": [
     {
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:365065"
+      "stat_descriptions.csd:365655"
      ]
     }
    ],
@@ -2857,7 +2857,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 1,
-    "index": 14697
+    "index": 14698
    },
    "status": "non_scoring"
   },
@@ -2867,7 +2867,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:365103"
+      "stat_descriptions.csd:365693"
      ]
     }
    ],
@@ -2875,7 +2875,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 14694
+    "index": 14695
    },
    "status": "non_scoring"
   },
@@ -2894,7 +2894,7 @@
    ],
    "reason": "a value the client's data carries and no client code or text gives a rule for",
    "search": {
-    "index": 1639
+    "index": 1640
    },
    "searches": {
     "dump": {
@@ -2908,13 +2908,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 317 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 316
+     "unresolved_sites": 317
     }
    },
    "status": "server_side"
@@ -2925,17 +2925,17 @@
      "entries": 6,
      "kind": "description",
      "ref": [
-      "leaguestone_stat_descriptions.csd:2104",
-      "tablet_stat_descriptions.csd:3",
-      "atlas_stat_descriptions.csd:36138"
+      "map_stat_descriptions.csd:88",
+      "primordial_altar_stat_descriptions.csd:4878",
+      "leaguestone_stat_descriptions.csd:2104"
      ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_mov_edx_functions": 8,
-    "exe_other_immediates": 10,
-    "index": 1035
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 2,
+    "index": 1036
    },
    "status": "non_scoring"
   },
@@ -2951,9 +2951,9 @@
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 25705
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 25709
    },
    "status": "non_scoring"
   },
@@ -2963,16 +2963,16 @@
      "entries": 2,
      "kind": "description",
      "ref": [
-      "atlas_stat_descriptions.csd:43210",
-      "stat_descriptions.csd:373112"
+      "atlas_stat_descriptions.csd:43348",
+      "stat_descriptions.csd:373742"
      ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
-    "exe_mov_edx_functions": 0,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 9274
+    "index": 9275
    },
    "status": "non_scoring"
   },
@@ -2983,16 +2983,16 @@
      "kind": "description",
      "ref": [
       "leaguestone_stat_descriptions.csd:4971",
-      "atlas_stat_descriptions.csd:43344",
-      "stat_descriptions.csd:109408"
+      "atlas_stat_descriptions.csd:43482",
+      "stat_descriptions.csd:109458"
      ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
     "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 2380
+    "exe_other_immediates": 1,
+    "index": 2381
    },
    "status": "non_scoring"
   },
@@ -3002,9 +3002,9 @@
      "entries": 3,
      "kind": "description",
      "ref": [
+      "endgame_map_stat_descriptions.csd:3221",
       "tablet_stat_descriptions.csd:3697",
-      "stat_descriptions.csd:373300",
-      "endgame_map_stat_descriptions.csd:3215"
+      "stat_descriptions.csd:373930"
      ]
     }
    ],
@@ -3012,7 +3012,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 23885
+    "index": 23886
    },
    "status": "non_scoring"
   },
@@ -3022,15 +3022,15 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:380548"
+      "stat_descriptions.csd:381190"
      ]
     }
    ],
    "reason": "map and league content: which content an area holds or what it pays, not a number of the character. Monster life, damage and power stay missing",
    "search": {
     "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 6847
+    "exe_other_immediates": 3,
+    "index": 6848
    },
    "status": "non_scoring"
   },
@@ -3040,9 +3040,9 @@
      "entries": 4,
      "kind": "description",
      "ref": [
+      "endgame_map_stat_descriptions.csd:4315",
       "tablet_stat_descriptions.csd:4505",
-      "atlas_stat_descriptions.csd:52165",
-      "stat_descriptions.csd:94258"
+      "atlas_stat_descriptions.csd:52306"
      ]
     }
    ],
@@ -3050,7 +3050,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 2174
+    "index": 2175
    },
    "status": "non_scoring"
   },
@@ -3068,7 +3068,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 25708
+    "index": 25712
    },
    "status": "non_scoring"
   },
@@ -3086,7 +3086,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 25704
+    "index": 25708
    },
    "status": "non_scoring"
   },
@@ -3113,7 +3113,7 @@
      "kind": "executable",
      "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
      "ref": [
-      "0x1d004a0"
+      "0x1d11060"
      ]
     }
    ],
@@ -3121,7 +3121,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 23624
+    "index": 23625
    },
    "status": "non_scoring"
   },
@@ -3131,7 +3131,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:403803"
+      "stat_descriptions.csd:404602"
      ]
     }
    ],
@@ -3139,7 +3139,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 4710
+    "index": 4711
    },
    "status": "non_scoring"
   },
@@ -3149,7 +3149,7 @@
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
-      "0x27f3190"
+      "0x2807ad0"
      ]
     }
    ],
@@ -3157,7 +3157,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
-    "index": 21941
+    "index": 21944
    },
    "status": "non_scoring"
   },
@@ -3167,7 +3167,7 @@
      "kind": "executable",
      "note": "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
      "ref": [
-      "0x194f30"
+      "0x195210"
      ]
     }
    ],
@@ -3175,7 +3175,7 @@
    "search": {
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 0,
-    "index": 8166
+    "index": 8167
    },
    "status": "non_scoring"
   },
@@ -3185,15 +3185,15 @@
      "kind": "executable",
      "note": "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
      "ref": [
-      "0x193860"
+      "0x193b40"
      ]
     }
    ],
    "reason": "sound",
    "search": {
     "exe_mov_edx_functions": 2,
-    "exe_other_immediates": 3,
-    "index": 2240
+    "exe_other_immediates": 0,
+    "index": 2241
    },
    "status": "non_scoring"
   },
@@ -3210,7 +3210,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 28373
+    "index": 28377
    },
    "status": "non_scoring"
   },
@@ -3220,15 +3220,15 @@
      "kind": "executable",
      "note": "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
      "ref": [
-      "0x194f30"
+      "0x195210"
      ]
     }
    ],
    "reason": "sound",
    "search": {
-    "exe_mov_edx_functions": 4,
-    "exe_other_immediates": 5,
-    "index": 4232
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 4233
    },
    "status": "non_scoring"
   },
@@ -3238,7 +3238,7 @@
      "kind": "executable",
      "note": "the readers choose a charge effect from the art variation and cosmetic-item stats",
      "ref": [
-      "0x282dee0"
+      "0x2842730"
      ]
     }
    ],
@@ -3246,7 +3246,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 27324
+    "index": 27328
    },
    "status": "non_scoring"
   },
@@ -3256,7 +3256,7 @@
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
-      "0x2822c60"
+      "0x2837320"
      ]
     }
    ],
@@ -3264,7 +3264,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
-    "index": 22244
+    "index": 22245
    },
    "status": "non_scoring"
   },
@@ -3274,9 +3274,9 @@
      "entries": 30,
      "kind": "description",
      "ref": [
-      "specific_skill_stat_descriptions/anchor_drop.csd:41",
-      "specific_skill_stat_descriptions/corpse_cloud/statset_0.csd:41",
-      "specific_skill_stat_descriptions/detonate_dead.csd:42"
+      "specific_skill_stat_descriptions/firestorm/statset_1.csd:41",
+      "specific_skill_stat_descriptions/firestorm/statset_2.csd:41",
+      "specific_skill_stat_descriptions/firestorm/statset_0.csd:41"
      ]
     }
    ],
@@ -3284,7 +3284,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 21502
+    "index": 21505
    },
    "status": "non_scoring"
   },
@@ -3294,7 +3294,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "specific_skill_stat_descriptions/storm_wave.csd:98"
+      "specific_skill_stat_descriptions/storm_wave.csd:103"
      ]
     }
    ],
@@ -3302,7 +3302,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 21598
+    "index": 21601
    },
    "status": "non_scoring"
   },
@@ -3312,7 +3312,81 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "skill_stat_descriptions.csd:49141"
+      "skill_stat_descriptions.csd:49306"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 20617
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_active_skill_pins_as_though_dealt_damage_+%_final_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "skill_stat_descriptions.csd:20198"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 20618
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_active_skill_required_number_of_combo_stacks_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "skill_stat_descriptions.csd:20472"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21602
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_arsonist_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "active_skill_gem_stat_descriptions.csd:3289"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21622
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_base_number_of_crossbow_bolts_is_gem": {
+   "evidence": [
+    {
+     "entries": 3,
+     "kind": "description",
+     "ref": [
+      "skill_stat_descriptions.csd:25278",
+      "specific_skill_stat_descriptions/hailstorm_rounds_ammo.csd:2",
+      "stat_descriptions.csd:46167"
      ]
     }
    ],
@@ -3324,89 +3398,15 @@
    },
    "status": "non_scoring"
   },
-  "quality_display_active_skill_pins_as_though_dealt_damage_+%_final_is_gem": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "skill_stat_descriptions.csd:20136"
-     ]
-    }
-   ],
-   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 20616
-   },
-   "status": "non_scoring"
-  },
-  "quality_display_active_skill_required_number_of_combo_stacks_is_gem": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "skill_stat_descriptions.csd:20410"
-     ]
-    }
-   ],
-   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 21599
-   },
-   "status": "non_scoring"
-  },
-  "quality_display_arsonist_is_gem": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "active_skill_gem_stat_descriptions.csd:3285"
-     ]
-    }
-   ],
-   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 21619
-   },
-   "status": "non_scoring"
-  },
-  "quality_display_base_number_of_crossbow_bolts_is_gem": {
-   "evidence": [
-    {
-     "entries": 3,
-     "kind": "description",
-     "ref": [
-      "skill_stat_descriptions.csd:25198",
-      "stat_descriptions.csd:46137",
-      "specific_skill_stat_descriptions/hailstorm_rounds_ammo.csd:2"
-     ]
-    }
-   ],
-   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 20613
-   },
-   "status": "non_scoring"
-  },
   "quality_display_base_number_of_projectiles_is_gem": {
    "evidence": [
     {
      "entries": 22,
      "kind": "description",
      "ref": [
-      "skill_stat_descriptions.csd:1794",
-      "specific_skill_stat_descriptions/magnetic_salvo/statset_0.csd:2",
-      "specific_skill_stat_descriptions/magnetic_salvo/statset_0.csd:91"
+      "specific_skill_stat_descriptions/incendiary_shot.csd:2",
+      "specific_skill_stat_descriptions/galvanic_rounds.csd:3",
+      "specific_skill_stat_descriptions/perfect_squall/statset_2.csd:92"
      ]
     }
    ],
@@ -3414,7 +3414,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 20158
+    "index": 20160
    },
    "status": "non_scoring"
   },
@@ -3424,17 +3424,17 @@
      "entries": 14,
      "kind": "description",
      "ref": [
-      "specific_skill_stat_descriptions/corpse_cloud/statset_0.csd:91",
-      "specific_skill_stat_descriptions/molten_crash/statset_1.csd:7",
-      "specific_skill_stat_descriptions/starborn_onslaught/statset_0.csd:91"
+      "specific_skill_stat_descriptions/essence_drain.csd:3",
+      "specific_skill_stat_descriptions/tame_beast.csd:3",
+      "specific_skill_stat_descriptions/electrocuting_arrow.csd:131"
      ]
     }
    ],
    "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
    "search": {
-    "exe_mov_edx_functions": 0,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 0,
-    "index": 21368
+    "index": 21371
    },
    "status": "non_scoring"
   },
@@ -3444,7 +3444,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "skill_stat_descriptions.csd:35068"
+      "skill_stat_descriptions.csd:35193"
      ]
     }
    ],
@@ -3452,7 +3452,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 21618
+    "index": 21621
    },
    "status": "non_scoring"
   },
@@ -3470,7 +3470,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 21634
+    "index": 21637
    },
    "status": "non_scoring"
   },
@@ -3488,7 +3488,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 21636
+    "index": 21639
    },
    "status": "non_scoring"
   },
@@ -3498,8 +3498,8 @@
      "entries": 2,
      "kind": "description",
      "ref": [
-      "specific_skill_stat_descriptions/scattering_calamity/statset_0.csd:153",
-      "skill_stat_descriptions.csd:43135"
+      "skill_stat_descriptions.csd:43269",
+      "specific_skill_stat_descriptions/scattering_calamity/statset_0.csd:153"
      ]
     }
    ],
@@ -3507,7 +3507,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 21632
+    "index": 21635
    },
    "status": "non_scoring"
   },
@@ -3517,7 +3517,7 @@
      "entries": 2,
      "kind": "description",
      "ref": [
-      "skill_stat_descriptions.csd:27501",
+      "skill_stat_descriptions.csd:27584",
       "specific_skill_stat_descriptions/exsanguinate.csd:53"
      ]
     }
@@ -3526,7 +3526,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 13047
+    "index": 13048
    },
    "status": "non_scoring"
   },
@@ -3544,7 +3544,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 20155
+    "index": 20157
    },
    "status": "non_scoring"
   },
@@ -3554,8 +3554,8 @@
      "entries": 2,
      "kind": "description",
      "ref": [
-      "specific_skill_stat_descriptions/atziri_herald.csd:131",
-      "specific_skill_stat_descriptions/herald_of_blood.csd:131"
+      "specific_skill_stat_descriptions/herald_of_blood.csd:131",
+      "specific_skill_stat_descriptions/atziri_herald.csd:131"
      ]
     }
    ],
@@ -3563,7 +3563,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 21429
+    "index": 21432
    },
    "status": "non_scoring"
   },
@@ -3579,9 +3579,9 @@
    ],
    "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
    "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 21501
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 21504
    },
    "status": "non_scoring"
   },
@@ -3591,61 +3591,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "skill_stat_descriptions.csd:58100"
-     ]
-    }
-   ],
-   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 20725
-   },
-   "status": "non_scoring"
-  },
-  "quality_display_sandstorm_swipe_is_gem": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "skill_stat_descriptions.csd:63943"
-     ]
-    }
-   ],
-   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 20726
-   },
-   "status": "non_scoring"
-  },
-  "quality_display_shield_wall_is_gem": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "specific_skill_stat_descriptions/shield_wall.csd:99"
-     ]
-    }
-   ],
-   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 21540
-   },
-   "status": "non_scoring"
-  },
-  "quality_display_spear_puncture_is_gem": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "skill_stat_descriptions.csd:23982"
+      "skill_stat_descriptions.csd:58288"
      ]
     }
    ],
@@ -3657,13 +3603,13 @@
    },
    "status": "non_scoring"
   },
-  "quality_display_supercharged_slam_is_gem": {
+  "quality_display_sandstorm_swipe_is_gem": {
    "evidence": [
     {
      "entries": 1,
      "kind": "description",
      "ref": [
-      "specific_skill_stat_descriptions/supercharged_slam/statset_0.csd:149"
+      "skill_stat_descriptions.csd:64136"
      ]
     }
    ],
@@ -3671,7 +3617,61 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 21637
+    "index": 20728
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_shield_wall_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/shield_wall.csd:102"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21543
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_spear_puncture_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "skill_stat_descriptions.csd:24053"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 20729
+   },
+   "status": "non_scoring"
+  },
+  "quality_display_supercharged_slam_is_gem": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "specific_skill_stat_descriptions/supercharged_slam/statset_0.csd:155"
+     ]
+    }
+   ],
+   "reason": "quality wording flag: a description lists it beside the stat that carries the number, to choose the quality line",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 21640
    },
    "status": "non_scoring"
   },
@@ -3681,8 +3681,8 @@
      "entries": 2,
      "kind": "description",
      "ref": [
-      "specific_skill_stat_descriptions/tornado_shot/statset_1.csd:259",
-      "specific_skill_stat_descriptions/blazing_vortex/statset_1.csd:259"
+      "specific_skill_stat_descriptions/blazing_vortex/statset_1.csd:259",
+      "specific_skill_stat_descriptions/tornado_shot/statset_1.csd:281"
      ]
     }
    ],
@@ -3690,7 +3690,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 21596
+    "index": 21599
    },
    "status": "non_scoring"
   },
@@ -3700,7 +3700,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:449954"
+      "stat_descriptions.csd:450882"
      ]
     }
    ],
@@ -3708,7 +3708,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 21431
+    "index": 21434
    },
    "status": "non_scoring"
   },
@@ -3718,7 +3718,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "skill_stat_descriptions.csd:86484"
+      "skill_stat_descriptions.csd:86749"
      ]
     }
    ],
@@ -3726,7 +3726,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 22551
+    "index": 22552
    },
    "status": "non_scoring"
   },
@@ -3743,7 +3743,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 22164
+    "index": 22167
    },
    "status": "non_scoring"
   },
@@ -3753,7 +3753,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "specific_skill_stat_descriptions/pinnacle_of_power.csd:133"
+      "specific_skill_stat_descriptions/pinnacle_of_power.csd:149"
      ]
     }
    ],
@@ -3761,7 +3761,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 22331
+    "index": 22332
    },
    "status": "non_scoring"
   },
@@ -3771,7 +3771,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:170365"
+      "stat_descriptions.csd:170423"
      ]
     }
    ],
@@ -3779,7 +3779,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 4350
+    "index": 4351
    },
    "status": "non_scoring"
   },
@@ -3789,15 +3789,15 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:170415"
+      "stat_descriptions.csd:170473"
      ]
     }
    ],
    "reason": "loot: rarity, quantity, gold, drops and fishing change what drops, not the character. Converters of rarity or quantity into damage or life are separate stats and stay missing",
    "search": {
     "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 4351
+    "exe_other_immediates": 16,
+    "index": 4352
    },
    "status": "non_scoring"
   },
@@ -3816,7 +3816,7 @@
    ],
    "reason": "a value the client's data carries and no client code or text gives a rule for",
    "search": {
-    "index": 21858
+    "index": 21861
    },
    "searches": {
     "dump": {
@@ -3828,13 +3828,13 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 317 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 316
+     "unresolved_sites": 317
     }
    },
    "status": "server_side"
@@ -3845,7 +3845,7 @@
      "kind": "executable",
      "note": "the reader updates a model or effect: footprints, weapon glow, buff visual, projectile art",
      "ref": [
-      "0x18fdc10"
+      "0x18d2cf0"
      ]
     }
    ],
@@ -3853,7 +3853,7 @@
    "search": {
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 1,
-    "index": 27050
+    "index": 27054
    },
    "status": "non_scoring"
   },
@@ -3863,7 +3863,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "specific_skill_stat_descriptions/shield_wall.csd:249"
+      "specific_skill_stat_descriptions/shield_wall.csd:252"
      ]
     }
    ],
@@ -3871,7 +3871,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 19188
+    "index": 19189
    },
    "status": "non_scoring"
   },
@@ -3888,8 +3888,8 @@
    "reason": "art choice",
    "search": {
     "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 2,
-    "index": 1716
+    "exe_other_immediates": 0,
+    "index": 1717
    },
    "status": "non_scoring"
   },
@@ -3899,7 +3899,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:467847"
+      "stat_descriptions.csd:468781"
      ]
     }
    ],
@@ -3907,7 +3907,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
-    "index": 1626
+    "index": 1627
    },
    "status": "non_scoring"
   },
@@ -3917,7 +3917,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:431223"
+      "stat_descriptions.csd:432093"
      ]
     }
    ],
@@ -3925,7 +3925,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 20920
+    "index": 20922
    },
    "status": "non_scoring"
   },
@@ -3943,7 +3943,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 29143
+    "index": 29148
    },
    "status": "non_scoring"
   },
@@ -3961,7 +3961,7 @@
    "search": {
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 1,
-    "index": 28128
+    "index": 28132
    },
    "status": "non_scoring"
   },
@@ -3979,7 +3979,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
-    "index": 29482
+    "index": 29487
    },
    "status": "non_scoring"
   },
@@ -3989,7 +3989,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:462689"
+      "stat_descriptions.csd:463623"
      ]
     }
    ],
@@ -3997,7 +3997,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 27725
+    "index": 27729
    },
    "status": "non_scoring"
   },
@@ -4007,7 +4007,7 @@
      "kind": "executable",
      "note": "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
      "ref": [
-      "0x194f30"
+      "0x195210"
      ]
     }
    ],
@@ -4015,7 +4015,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 2241
+    "index": 2242
    },
    "status": "non_scoring"
   },
@@ -4025,7 +4025,7 @@
      "kind": "executable",
      "note": "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
      "ref": [
-      "0x194f30"
+      "0x195210"
      ]
     }
    ],
@@ -4033,7 +4033,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 2825
+    "index": 2826
    },
    "status": "non_scoring"
   },
@@ -4043,7 +4043,7 @@
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
-      "0x27dd3f0"
+      "0x27f1c20"
      ]
     }
    ],
@@ -4051,7 +4051,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 18381
+    "index": 18382
    },
    "status": "non_scoring"
   },
@@ -4061,7 +4061,7 @@
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
-      "0x27dd570"
+      "0x27f1da0"
      ]
     }
    ],
@@ -4069,7 +4069,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 26305
+    "index": 26309
    },
    "status": "non_scoring"
   },
@@ -4085,9 +4085,9 @@
    ],
    "reason": "visual effect",
    "search": {
-    "exe_mov_edx_functions": 5,
-    "exe_other_immediates": 0,
-    "index": 9838
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 1,
+    "index": 9839
    },
    "status": "non_scoring"
   },
@@ -4097,18 +4097,18 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:447518"
+      "stat_descriptions.csd:448406"
      ]
     },
     {
      "kind": "executable",
      "note": "readers of the inventory window and of item placement in it",
      "ref": [
-      "0xa45a90",
-      "0xa54670",
-      "0xa54950",
-      "0x198aed0",
-      "0x22caf40"
+      "0xa499e0",
+      "0xa58600",
+      "0xa588e0",
+      "0x199f8f0",
+      "0x22e49c0"
      ]
     }
    ],
@@ -4116,7 +4116,7 @@
    "search": {
     "exe_mov_edx_functions": 5,
     "exe_other_immediates": 2,
-    "index": 19507
+    "index": 19509
    },
    "status": "non_scoring"
   },
@@ -4126,7 +4126,7 @@
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
-      "0x276dfd0"
+      "0x2782780"
      ]
     }
    ],
@@ -4134,7 +4134,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
-    "index": 27001
+    "index": 27005
    },
    "status": "non_scoring"
   },
@@ -4144,7 +4144,7 @@
      "kind": "executable",
      "note": "the readers choose a charge effect from the art variation and cosmetic-item stats",
      "ref": [
-      "0x282d780"
+      "0x2841fd0"
      ]
     }
    ],
@@ -4152,7 +4152,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 27003
+    "index": 27007
    },
    "status": "non_scoring"
   },
@@ -4162,15 +4162,15 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:106859"
+      "stat_descriptions.csd:106909"
      ]
     }
    ],
    "reason": "cosmetic line: the text names a look or a glow and nothing else",
    "search": {
     "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 1,
-    "index": 1292
+    "exe_other_immediates": 0,
+    "index": 1293
    },
    "status": "non_scoring"
   },
@@ -4180,15 +4180,15 @@
      "kind": "executable",
      "note": "the readers choose a charge effect from the art variation and cosmetic-item stats",
      "ref": [
-      "0x282da80"
+      "0x28422d0"
      ]
     }
    ],
    "reason": "art choice",
    "search": {
-    "exe_mov_edx_functions": 1,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 1,
-    "index": 27002
+    "index": 27006
    },
    "status": "non_scoring"
   },
@@ -4206,7 +4206,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 5505
+    "index": 5506
    },
    "status": "non_scoring"
   },
@@ -4224,7 +4224,7 @@
    "search": {
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 0,
-    "index": 27208
+    "index": 27212
    },
    "status": "non_scoring"
   },
@@ -4240,9 +4240,9 @@
    ],
    "reason": "art choice: a dump table maps the stat to visual assets",
    "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 29504
+    "exe_mov_edx_functions": 3,
+    "exe_other_immediates": 2,
+    "index": 29510
    },
    "status": "non_scoring"
   },
@@ -4252,15 +4252,15 @@
      "kind": "executable",
      "note": "the reader plays audio: it holds sound paths or sound event names, or picks a talking item's voice",
      "ref": [
-      "0x193860"
+      "0x193b40"
      ]
     }
    ],
    "reason": "sound",
    "search": {
-    "exe_mov_edx_functions": 4,
+    "exe_mov_edx_functions": 3,
     "exe_other_immediates": 0,
-    "index": 2676
+    "index": 2677
    },
    "status": "non_scoring"
   },
@@ -4270,8 +4270,8 @@
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
-      "0x27f2f50",
-      "0x27f3010"
+      "0x2807890",
+      "0x2807950"
      ]
     }
    ],
@@ -4279,7 +4279,7 @@
    "search": {
     "exe_mov_edx_functions": 5,
     "exe_other_immediates": 7,
-    "index": 22708
+    "index": 22709
    },
    "status": "non_scoring"
   },
@@ -4297,7 +4297,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 12318
+    "index": 12319
    },
    "status": "non_scoring"
   },
@@ -4315,7 +4315,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 15181
+    "index": 15182
    },
    "status": "non_scoring"
   },
@@ -4333,7 +4333,7 @@
    "search": {
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 0,
-    "index": 29899
+    "index": 29908
    },
    "status": "non_scoring"
   },
@@ -4343,15 +4343,15 @@
      "kind": "executable",
      "note": "the reader picks the hit effect colour or material among the visual_hit_effect stats",
      "ref": [
-      "0x230ca50"
+      "0x2326490"
      ]
     }
    ],
    "reason": "hit effect look",
    "search": {
-    "exe_mov_edx_functions": 2,
+    "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 23892
+    "index": 23893
    },
    "status": "non_scoring"
   },
@@ -4369,7 +4369,7 @@
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
-    "index": 18148
+    "index": 18149
    },
    "status": "non_scoring"
   },
@@ -4379,15 +4379,15 @@
      "kind": "executable",
      "note": "the reader picks the hit effect colour or material among the visual_hit_effect stats",
      "ref": [
-      "0x230ca50"
+      "0x2326490"
      ]
     }
    ],
    "reason": "hit effect look",
    "search": {
     "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 0,
-    "index": 17271
+    "exe_other_immediates": 1,
+    "index": 17272
    },
    "status": "non_scoring"
   },
@@ -4404,7 +4404,7 @@
    "search": {
     "exe_mov_edx_functions": 0,
     "exe_other_immediates": 0,
-    "index": 27677
+    "index": 27681
    },
    "status": "non_scoring"
   },
@@ -4419,9 +4419,9 @@
    ],
    "reason": "art choice: a dump table maps the stat to visual assets",
    "search": {
-    "exe_mov_edx_functions": 1,
+    "exe_mov_edx_functions": 2,
     "exe_other_immediates": 1,
-    "index": 22245
+    "index": 22246
    },
    "status": "non_scoring"
   },
@@ -4431,79 +4431,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:457337"
-     ]
-    }
-   ],
-   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 26167
-   },
-   "status": "non_scoring"
-  },
-  "warping_rune_add_item_tag_2": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:457372"
-     ]
-    }
-   ],
-   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 26168
-   },
-   "status": "non_scoring"
-  },
-  "warping_rune_add_item_tag_3": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:457407"
-     ]
-    }
-   ],
-   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 26169
-   },
-   "status": "non_scoring"
-  },
-  "warping_rune_add_item_tag_4": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:457442"
-     ]
-    }
-   ],
-   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
-   "search": {
-    "exe_mov_edx_functions": 0,
-    "exe_other_immediates": 0,
-    "index": 26170
-   },
-   "status": "non_scoring"
-  },
-  "warping_rune_add_item_tag_5": {
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:457477"
+      "stat_descriptions.csd:458271"
      ]
     }
    ],
@@ -4515,13 +4443,13 @@
    },
    "status": "non_scoring"
   },
-  "warping_rune_add_item_tag_6": {
+  "warping_rune_add_item_tag_2": {
    "evidence": [
     {
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:457512"
+      "stat_descriptions.csd:458306"
      ]
     }
    ],
@@ -4533,14 +4461,86 @@
    },
    "status": "non_scoring"
   },
+  "warping_rune_add_item_tag_3": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:458341"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 26173
+   },
+   "status": "non_scoring"
+  },
+  "warping_rune_add_item_tag_4": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:458376"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 26174
+   },
+   "status": "non_scoring"
+  },
+  "warping_rune_add_item_tag_5": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:458411"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 26175
+   },
+   "status": "non_scoring"
+  },
+  "warping_rune_add_item_tag_6": {
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:458446"
+     ]
+    }
+   ],
+   "reason": "item crafting: which modifiers an item may take, or a craft that rewrites it; the item's own modifiers carry any effect",
+   "search": {
+    "exe_mov_edx_functions": 0,
+    "exe_other_immediates": 0,
+    "index": 26176
+   },
+   "status": "non_scoring"
+  },
   "werebear_unique_art_variation": {
    "evidence": [
     {
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
-      "0x2822d10",
-      "0x2827f70"
+      "0x28373d0",
+      "0x283c710"
      ]
     }
    ],
@@ -4548,7 +4548,7 @@
    "search": {
     "exe_mov_edx_functions": 2,
     "exe_other_immediates": 2,
-    "index": 23941
+    "index": 23942
    },
    "status": "non_scoring"
   },
@@ -4558,9 +4558,9 @@
      "kind": "executable",
      "note": "the reader picks an art variation beside skill_art_variation or the cosmetic override",
      "ref": [
-      "0x2828010",
-      "0x28280b0",
-      "0x2828bf0"
+      "0x283c7b0",
+      "0x283c850",
+      "0x283d420"
      ]
     }
    ],
@@ -4568,7 +4568,7 @@
    "search": {
     "exe_mov_edx_functions": 3,
     "exe_other_immediates": 3,
-    "index": 24244
+    "index": 24247
    },
    "status": "non_scoring"
   }
@@ -4729,44 +4729,17 @@
     },
     "executable": {
      "functions": [],
-     "result": "stat index: no reference found; 316 run-time getter calls take an index no load names, which this search cannot tie to any stat"
+     "result": "stat index: no reference found; 317 run-time getter calls take an index no load names, which this search cannot tie to any stat"
     },
     "no_reader": {
      "description_entries": 0,
      "description_text": "",
      "index_status": "no reference found",
-     "unresolved_sites": 316
+     "unresolved_sites": 317
     }
    },
    "stat": "dummy_stat_display_nothing",
    "status": "server_side"
-  },
-  {
-   "entities": [
-    "ConquerorsBootsDecompose1"
-   ],
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:273824"
-     ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModGrantedSkills.Mod"
-     ]
-    }
-   ],
-   "needs_unit": "<grants a skill>",
-   "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
-   "search": {
-    "index": 30138
-   },
-   "stat": "dummy_display_conquerors_decompose",
-   "status": "non_scoring"
   },
   {
    "entities": [
@@ -4777,7 +4750,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:273844"
+      "stat_descriptions.csd:274217"
      ]
     },
     {
@@ -4790,7 +4763,7 @@
    "needs_unit": "<grants a skill>",
    "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
    "search": {
-    "index": 30140
+    "index": 30146
    },
    "stat": "dummy_display_conquerors_heart_of_ice",
    "status": "non_scoring"
@@ -4804,34 +4777,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:273864"
-     ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModGrantedSkills.Mod"
-     ]
-    }
-   ],
-   "needs_unit": "<grants a skill>",
-   "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
-   "search": {
-    "index": 30135
-   },
-   "stat": "dummy_display_conquerors_impurity",
-   "status": "non_scoring"
-  },
-  {
-   "entities": [
-    "ConquerorsBeltPurityOfFire1"
-   ],
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:273884"
+      "stat_descriptions.csd:274243"
      ]
     },
     {
@@ -4846,19 +4792,19 @@
    "search": {
     "index": 30141
    },
-   "stat": "dummy_display_conquerors_purity_of_fire",
+   "stat": "dummy_display_conquerors_impurity",
    "status": "non_scoring"
   },
   {
    "entities": [
-    "ConquerorsBeltPurityOfIce1"
+    "ConquerorsBeltPurityOfFire1"
    ],
    "evidence": [
     {
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:273904"
+      "stat_descriptions.csd:274269"
      ]
     },
     {
@@ -4871,7 +4817,34 @@
    "needs_unit": "<grants a skill>",
    "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
    "search": {
-    "index": 30142
+    "index": 30147
+   },
+   "stat": "dummy_display_conquerors_purity_of_fire",
+   "status": "non_scoring"
+  },
+  {
+   "entities": [
+    "ConquerorsBeltPurityOfIce1"
+   ],
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:274295"
+     ]
+    },
+    {
+     "kind": "table",
+     "ref": [
+      "ModGrantedSkills.Mod"
+     ]
+    }
+   ],
+   "needs_unit": "<grants a skill>",
+   "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
+   "search": {
+    "index": 30148
    },
    "stat": "dummy_display_conquerors_purity_of_ice",
    "status": "non_scoring"
@@ -4885,7 +4858,34 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:273924"
+      "stat_descriptions.csd:274321"
+     ]
+    },
+    {
+     "kind": "table",
+     "ref": [
+      "ModGrantedSkills.Mod"
+     ]
+    }
+   ],
+   "needs_unit": "<grants a skill>",
+   "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
+   "search": {
+    "index": 30149
+   },
+   "stat": "dummy_display_conquerors_purity_of_lightning",
+   "status": "non_scoring"
+  },
+  {
+   "entities": [
+    "ConquerorsAmuletSigilOfPower1"
+   ],
+   "evidence": [
+    {
+     "entries": 1,
+     "kind": "description",
+     "ref": [
+      "stat_descriptions.csd:274347"
      ]
     },
     {
@@ -4900,33 +4900,6 @@
    "search": {
     "index": 30143
    },
-   "stat": "dummy_display_conquerors_purity_of_lightning",
-   "status": "non_scoring"
-  },
-  {
-   "entities": [
-    "ConquerorsAmuletSigilOfPower1"
-   ],
-   "evidence": [
-    {
-     "entries": 1,
-     "kind": "description",
-     "ref": [
-      "stat_descriptions.csd:273944"
-     ]
-    },
-    {
-     "kind": "table",
-     "ref": [
-      "ModGrantedSkills.Mod"
-     ]
-    }
-   ],
-   "needs_unit": "<grants a skill>",
-   "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
-   "search": {
-    "index": 30137
-   },
    "stat": "dummy_display_conquerors_sigil_of_power",
    "status": "non_scoring"
   },
@@ -4939,7 +4912,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:273964"
+      "stat_descriptions.csd:274373"
      ]
     },
     {
@@ -4952,7 +4925,7 @@
    "needs_unit": "<grants a skill>",
    "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
    "search": {
-    "index": 30136
+    "index": 30142
    },
    "stat": "dummy_display_conquerors_spellslinger",
    "status": "non_scoring"
@@ -4966,7 +4939,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:273984"
+      "stat_descriptions.csd:274399"
      ]
     },
     {
@@ -4979,7 +4952,7 @@
    "needs_unit": "<grants a skill>",
    "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
    "search": {
-    "index": 30134
+    "index": 30140
    },
    "stat": "dummy_display_conquerors_unleash",
    "status": "non_scoring"
@@ -4993,7 +4966,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:274004"
+      "stat_descriptions.csd:274425"
      ]
     },
     {
@@ -5006,7 +4979,7 @@
    "needs_unit": "<grants a skill>",
    "reason": "a line that names the skill the modifier grants, without a number: the grant is its own unit",
    "search": {
-    "index": 30139
+    "index": 30145
    },
    "stat": "dummy_display_conquerors_withering_presence",
    "status": "non_scoring"
@@ -5030,7 +5003,7 @@
    "needs_unit": "display_fake_attack_hit_gas_poison",
    "reason": "skill panel flag: it shows the poison rows of a skill without a hit; display_fake_attack_hit_gas_poison on the same entity states the rule",
    "search": {
-    "index": 20421
+    "index": 20423
    },
    "stat": "display_skill_poisons_without_hit",
    "status": "non_scoring"
@@ -5050,7 +5023,7 @@
    "needs_unit": "display_fake_attack_hit_poison",
    "reason": "skill panel flag: it shows the poison rows of a skill without a hit; display_fake_attack_hit_poison on the same entity states the rule",
    "search": {
-    "index": 20421
+    "index": 20423
    },
    "stat": "display_skill_poisons_without_hit",
    "status": "non_scoring"
@@ -5066,7 +5039,7 @@
      "entries": 1,
      "kind": "description",
      "ref": [
-      "stat_descriptions.csd:341033"
+      "stat_descriptions.csd:341562"
      ]
     },
     {
@@ -5079,7 +5052,7 @@
    "needs_unit": "local_jewel_effect_base_radius",
    "reason": "wording: the line says to which size the jewel's radius goes; local_jewel_effect_base_radius on the same entity states the rule",
    "search": {
-    "index": 19778
+    "index": 19780
    },
    "stat": "local_jewel_display_radius_change",
    "status": "non_scoring"
@@ -5099,7 +5072,7 @@
    "needs_unit": "local_non_fox_idols_gain_additional_socketable_mods",
    "reason": "interface: only the function that writes an item's property lines reads it; local_non_fox_idols_gain_additional_socketable_mods on the same entity states the rule",
    "search": {
-    "index": 26368
+    "index": 26372
    },
    "stat": "display_additional_socketable_mods_for_idols",
    "status": "non_scoring"

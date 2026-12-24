@@ -22,13 +22,18 @@ from dataclasses import dataclass, field, fields, replace
 from fractions import Fraction
 
 from ..catalog import damage_conversion as vocab
-from . import conversion, mitigation, modifiers, support_families
+from . import client_build, conversion, mitigation, modifiers, support_families
 from .debuffs import DebuffedEnemy
 
 TYPES, SKILL, OTHER = conversion.ORDER, vocab.SKILL, vocab.OTHER
 SUFFIX = "+conv"
 LEVEL = "per Level"
-_ALWAYS = {"no_pen": True, "instead_cold": True}
+_ALWAYS = {"no_pen": True, "instead_cold": True, "physical_form": True}
+# What makes the client work out the percent of all damage gained as Physical for a hit that is no Attack: a stat of the sum, a Life cost or missing Mana.
+PHYSICAL_SOURCES = frozenset(s for s, leaves in vocab.VOCAB.items() if any(
+    leaf.role in ("gain", "physical_form") and leaf.stage == OTHER and leaf.dests == ("physical",) and leaf.sources == TYPES for leaf in leaves)
+    and s not in vocab.PRESENCE_ONLY | vocab.TEXT_ONLY)
+_LIFE_COST, _MISSING_MANA = "for Spells which cost Life", "per ten percent missing Mana"
 
 
 def _f32(x):
@@ -177,6 +182,8 @@ def _scope(leaf, hit, source):
     miss = [t for t in leaf.tags if t not in hit.tags]
     if miss:
         return "scope: needs " + "+".join(miss)
+    if any(t in hit.tags for t in leaf.lacks):
+        return "scope: not for " + "+".join(leaf.lacks)
     if leaf.weapon_skill and hit.weapon_skill not in leaf.weapon_skill:
         return "scope: needs a " + " or ".join(leaf.weapon_skill) + " skill"
     if leaf.weapon and not hit.weapon:
@@ -186,9 +193,15 @@ def _scope(leaf, hit, source):
     return ""
 
 
-def read(stats, hit, own=()):
+def _physical_worked_out(rows, hit):
+    """True when the client works out the percent of all damage gained as Physical for this hit: always for an Attack."""
+    return "Attack" in hit.tags or _LIFE_COST in hit.conditions or bool(hit.counts.get(_MISSING_MANA)) or any(
+        st in PHYSICAL_SOURCES and v for _, st, v in rows)
+
+
+def read(stats, hit, own=(), new=False):
     """The `Read` of a hit. stats: [(source, stat, value)] of the build, own: the same of the skill and its supports. Stats that are not in
-    the vocabulary are left alone."""
+    the vocabulary are left alone. new: the data is of a build with the new rules (`client_build.is_new`)."""
     out = Read()
     counts = dict(hit.counts)
     if hit.level is not None:
@@ -233,6 +246,11 @@ def read(stats, hit, own=()):
                 out.applied.append(key)
             else:
                 out.unapplied.append(key + (reasons[0],))
+    everything = ("gain", OTHER, TYPES, ("physical",))
+    if "physical_form" in out.flags:
+        out.add(*everything, vocab.HULKING_PHYSICAL)
+    elif new and _physical_worked_out((*stats, *own), hit):
+        out.add(*everything, client_build.UNSTATED_PHYSICAL)  # inferred: without these two lines no hit gains the 1%
     return out
 
 
@@ -250,7 +268,7 @@ def build_stats(passives, gear, weapons, jewels, req, options):
         for mod in jewel["mods"]:
             out += [(f"jewel:{jewel['node']}:{mod['mod_id']}", stat, value)
                     for (stat, _), value in zip(jewels[mod["mod_id"]]["stats"], mod["values"])]
-    out += modifiers.socketed_stats(passives, gear, weapons, req.nodes, req.items, **options)
+    out += modifiers.socketed_stats(passives, gear, weapons, req.nodes, req.items, **options) + list(req.own_stats)
     return [r for r in out if r[1] in vocab.VOCAB]
 
 

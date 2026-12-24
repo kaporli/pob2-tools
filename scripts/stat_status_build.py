@@ -21,19 +21,19 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "pob2-optimizer"))
 OUT = ROOT / "scripts" / "stat_status.json"
 OPEN = ROOT / "docs" / "evidence" / "STAT-CLASSIFICATION" / "open.json"
-BUILD = "27491293"
+BUILD = "27615557"
 FAMILIES = ("light, visuals and other utility", "other", "skill-specific parameters", "map, atlas and league content")
 # Converters the stat index cannot show as a registration input: each function reads the combined stat beside a converter stat.
 # {name: ((function, (converter stats)), ...)}
 CONVERTERS = {
-    "light radius": (("0x2709410", ("light_radius_increases_apply_to_accuracy",)),
-                     ("0x26aec40", ("light_radius_additive_modifiers_apply_to_damage",)),
-                     ("0x2734870", ("light_radius_increases_apply_to_area_of_effect",
+    "light radius": (("0x271d920", ("light_radius_increases_apply_to_accuracy",)),
+                     ("0x26c3180", ("light_radius_additive_modifiers_apply_to_damage",)),
+                     ("0x2748f60", ("light_radius_increases_apply_to_area_of_effect",
                                     "light_radius_additive_modifiers_apply_to_area_%_value")),
-                     ("0x2735bf0", ("additive_modifiers_to_light_radius_also_apply_to_area_of_effect",)),
-                     ("0x2787980", ("additive_modifiers_to_light_radius_also_apply_to_ignite_magnitude",))),
-    "item rarity": (("0x26452d0", ("maximum_life_per_2%_increased_item_found_rarity",)),),
-    "item quantity": (("0x26b0100", ("damage_+%_per_1%_increased_item_found_quantity",)),),
+                     ("0x274a280", ("additive_modifiers_to_light_radius_also_apply_to_area_of_effect",)),
+                     ("0x279c0d0", ("additive_modifiers_to_light_radius_also_apply_to_ignite_magnitude",))),
+    "item rarity": (("0x2659810", ("maximum_life_per_2%_increased_item_found_rarity",)),),
+    "item quantity": (("0x26c4640", ("damage_+%_per_1%_increased_item_found_quantity",)),),
 }
 FED = {"light radius": ("virtual_light_radius_+%",), "item rarity": ("item_found_rarity_+%",),
        "item quantity": ("item_found_quantity_+%",)}
@@ -50,12 +50,12 @@ KEPT_OPEN = [
      "executable", None,
      ["cannot_increase_quantity_of_dropped_items", "item_found_quantity_+%_if_wearing_a_magic_item",
       "item_found_quantity_+%_per_chest_opened_recently", "item_found_quantity_+%_when_on_low_life"]),
-    ("0x2b3a400 puts it in the flask's buff, so it raises the character's rarity, which a converter turns into life", "item rarity",
-     "executable", ("0x2b3a400",), ["local_unique_flask_item_rarity_+%_while_healing"]),
-    ("0x2b3a400 puts it in the flask's buff, so it raises the character's quantity, which a converter turns into damage",
-     "item quantity", "executable", ("0x2b3a400",), ["local_unique_flask_item_quantity_+%_while_healing"]),
-    ("0x2b3a400 puts it in the flask's buff, so it raises the character's light radius, which converters turn into combat numbers",
-     "light radius", "executable", ("0x2b3a400",), ["local_unique_flask_light_radius_+%_while_healing"]),
+    ("0x2b505a0 puts it in the flask's buff, so it raises the character's rarity, which a converter turns into life", "item rarity",
+     "executable", ("0x2b505a0",), ["local_unique_flask_item_rarity_+%_while_healing"]),
+    ("0x2b505a0 puts it in the flask's buff, so it raises the character's quantity, which a converter turns into damage",
+     "item quantity", "executable", ("0x2b505a0",), ["local_unique_flask_item_quantity_+%_while_healing"]),
+    ("0x2b505a0 puts it in the flask's buff, so it raises the character's light radius, which converters turn into combat numbers",
+     "light radius", "executable", ("0x2b505a0",), ["local_unique_flask_light_radius_+%_while_healing"]),
     ("not shown to feed virtual_light_radius_+% (no registration in the stat index); it is the same quantity, which converters "
      "read, so it stays open", "light radius", "description", None,
      ["support_tangmazu_light_radius_+%", "light_radius_scales_with_energy_shield"]),
@@ -64,8 +64,8 @@ KEPT_OPEN = [
      ["local_item_found_rarity_+%_per_rune_or_soul_core", "local_display_item_found_rarity_+%_for_you_and_nearby_allies"]),
     ("no reference in the stat index and no load of its index in the scan; its description entries have no text", None,
      "description", None, ["display_generic_ongoing_trigger_hide_energy_stats"]),
-    ("death handling (0x19b50f0) sets a flag from it; whether the body is destroyed is not established. Its description says "
-     "only extra gore, and it is the one stat of mod UniqueDestroyEnemiesOnKillingBlow1", None, "executable", ("0x19b50f0",),
+    ("death handling (0x19c9b10) sets a flag from it; whether the body is destroyed is not established. Its description says "
+     "only extra gore, and it is the one stat of mod UniqueDestroyEnemiesOnKillingBlow1", None, "executable", ("0x19c9b10",),
      ["extra_gore"]),
 ]
 
@@ -100,30 +100,30 @@ PANEL = ("quality_hide_display_character_panel", "display_statset_hide_usage_sta
          "display_skill_poisons_without_hit")  # stats the panel table uses to show or hide a row
 # the reader functions that were read for each stat that rests on the executable; other loads of the index are not evidence
 READERS = {
-    "base_skill_show_average_damage_instead_of_dps": ("0x275c4c0",), "base_deal_no_damage": ("0x2703bc0",),
-    "charge_elder_art_variation": ("0x282d780", "0x282da80", "0x282dee0"),
-    "frenzy_charge_blood_coated_art_variation": ("0x282da80",), "frenzy_charge_blood_dance_art_variation": ("0x282da80",),
-    "power_charge_redflare_conduit_art_variation": ("0x282dee0",),
-    "unique_kingsguard_endurance_art_variation": ("0x282d780",), "unique_oros_sacrifice_frenzy_art_variation": ("0x282da80",),
-    "power_siphon_unique_elemental_art_variation": ("0x2822c60",), "unique_arm_of_saresh_zombie_art_variation": ("0x276dfd0",),
-    "parry_skill_art_variation_from_item": ("0x27f3190",), "werebear_unique_art_variation": ("0x2822d10", "0x2827f70"),
-    "werewolf_art_variation_from_unique": ("0x2828010", "0x28280b0", "0x2828bf0"),
-    "use_thunderfist_art_variation": ("0x27f2f50", "0x27f3010"), "broken_armour_consume_art_variation": ("0x27de390",),
-    "impale_art_variation": ("0x27de660",), "impale_visuals_are_ice": ("0x27de660",),
-    "support_pin_spell_pinned_art_variation": ("0x27dd3f0",), "support_scouring_flame_ignite_art_variation": ("0x27dd570",),
-    "has_gloomform_visuals": ("0x2822920",),
-    "visual_hit_effect_physical_is_blood": ("0x230ca50",), "visual_hit_effect_physical_is_wind": ("0x230ca50",),
-    "play_debeons_dirge_sounds": ("0x194f30",), "play_tempestuous_steel_sounds": ("0x194f30",),
-    "sound_on_kill_wolf_call": ("0x194f30",), "sound_on_rare_kill_ice_whisper": ("0x194f30",),
-    "play_jack_the_axe_sounds": ("0x193860",), "use_goddess_player_audio": ("0x193860",),
-    "dps_display_statset_index": ("0xbfac00",),
-    "titan_expanded_main_inventory": ("0xa45a90", "0xa54670", "0xa54950", "0x198aed0", "0x22caf40"),
-    "item_generation_can_have_multiple_crafted_mods": ("0x212c5e0", "0x22e79d0"),
-    "local_can_have_additional_crafted_mods": ("0x212c5e0", "0x22e79d0"), "local_item_can_be_instilled": ("0x2b600b0",),
-    "local_item_can_have_x_additional_enchantments": ("0x55ab60",),
-    "cannon_ball_footsteps": ("0x18fdc10",), "footstep_effect_variation": ("0x2315e90",),
-    "bluetongue_sword_glows_blue": ("0x18fdc10",), "redbeak_sword_glows_red": ("0x18fdc10",),
-    "muzzle_flash_animation_index": ("0x1d004a0",), "local_off_hand_visual_identity_override_hash": ("0x2b86dd0",),
+    "base_skill_show_average_damage_instead_of_dps": ("0x2770c10",), "base_deal_no_damage": ("0x2718090",),
+    "charge_elder_art_variation": ("0x2841fd0", "0x28422d0", "0x2842730"),
+    "frenzy_charge_blood_coated_art_variation": ("0x28422d0",), "frenzy_charge_blood_dance_art_variation": ("0x28422d0",),
+    "power_charge_redflare_conduit_art_variation": ("0x2842730",),
+    "unique_kingsguard_endurance_art_variation": ("0x2841fd0",), "unique_oros_sacrifice_frenzy_art_variation": ("0x28422d0",),
+    "power_siphon_unique_elemental_art_variation": ("0x2837320",), "unique_arm_of_saresh_zombie_art_variation": ("0x2782780",),
+    "parry_skill_art_variation_from_item": ("0x2807ad0",), "werebear_unique_art_variation": ("0x28373d0", "0x283c710"),
+    "werewolf_art_variation_from_unique": ("0x283c7b0", "0x283c850", "0x283d420"),
+    "use_thunderfist_art_variation": ("0x2807890", "0x2807950"), "broken_armour_consume_art_variation": ("0x27f2ca0",),
+    "impale_art_variation": ("0x27f2f70",), "impale_visuals_are_ice": ("0x27f2f70",),
+    "support_pin_spell_pinned_art_variation": ("0x27f1c20",), "support_scouring_flame_ignite_art_variation": ("0x27f1da0",),
+    "has_gloomform_visuals": ("0x2836fd0",),
+    "visual_hit_effect_physical_is_blood": ("0x2326490",), "visual_hit_effect_physical_is_wind": ("0x2326490",),
+    "play_debeons_dirge_sounds": ("0x195210",), "play_tempestuous_steel_sounds": ("0x195210",),
+    "sound_on_kill_wolf_call": ("0x195210",), "sound_on_rare_kill_ice_whisper": ("0x195210",),
+    "play_jack_the_axe_sounds": ("0x193b40",), "use_goddess_player_audio": ("0x193b40",),
+    "dps_display_statset_index": ("0xbffba0",),
+    "titan_expanded_main_inventory": ("0xa499e0", "0xa58600", "0xa588e0", "0x199f8f0", "0x22e49c0"),
+    "item_generation_can_have_multiple_crafted_mods": ("0x2138d60", "0x2301450"),
+    "local_can_have_additional_crafted_mods": ("0x2138d60", "0x2301450"), "local_item_can_be_instilled": ("0x2b76430",),
+    "local_item_can_have_x_additional_enchantments": ("0x55ca40",),
+    "cannon_ball_footsteps": ("0x18d2cf0",), "footstep_effect_variation": ("0x232f650",),
+    "bluetongue_sword_glows_blue": ("0x18d2cf0",), "redbeak_sword_glows_red": ("0x18d2cf0",),
+    "muzzle_flash_animation_index": ("0x1d11060",), "local_off_hand_visual_identity_override_hash": ("0x2b9e330",),
 }
 EXE = Path("C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2/PathOfExileSteam.exe")
 INDEX = Path(os.environ.get("LOCALAPPDATA", ".")) / "pob2-exe-analysis" / BUILD / "index" / "stat_index.sqlite"
@@ -186,7 +186,7 @@ GROUPS = [
     ("skill panel flag: a description lists it beside the stat that carries the number", ("description",), "",
      ["frozen_locus_crystal_display_stat", "shield_wall_segment_display_stat"]),
     ("skill panel flag: the readers are the skill panel's damage lines, which use it to pick the statset shown",
-     ("description", "executable"), "0xbfac00 picks the statset; its callers build the panel's damage lines",
+     ("description", "executable"), "0xbffba0 picks the statset; its callers build the panel's damage lines",
      ["dps_display_statset_index"]),
     ("skill panel flag: its only reader turns it into the choice between the damage of a use and damage per second, and only the skill "
      "panel's damage lines read that choice", ("executable",), "the calculation of the choice; the walk lists what reads it",

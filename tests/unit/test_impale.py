@@ -427,7 +427,7 @@ def test_a_build_without_impale_stats_is_reported_as_such_and_the_default_is_unc
 
 # ---------------------------------------------------------------- the committed snapshot
 
-PINNED = "f7806d3cf5f4306a21edd4bb0d035cf294a976e681130b586c8368fd13e949b8"
+PINNED = "8550a273e4b46b30e4a63224617dec334ad524f25d86642bc4d1c6de79df0dfc"
 
 
 def test_the_committed_snapshot_loads_against_its_pinned_digest():
@@ -436,7 +436,7 @@ def test_the_committed_snapshot_loads_against_its_pinned_digest():
     s = cat.load(json.loads(path.read_text(encoding="utf-8")), PINNED)
     r = imp.rules(s)
     assert r == imp.Rules(F(3, 10), 20, F(1, 5), F(3, 5), F(2, 5), F(3, 2), 1, F(50), F(800))
-    assert s["sources"]["steam_build"] == "27491293" and s["base_duration"] is None
+    assert s["sources"]["steam_build"] == "27615557" and s["base_duration"] is None
     assert s["skills"]["WhirlingBladesPlayer"]["constants"] == {"active_skill_impale_magnitude_+%_final": 200,
                                                                "inflict_impale_X_times_on_hit": 1}
     assert set(s["extra_keywords"]) == {"BlackVenomImpale", "LichSkeletalBuff", "DeathsChords"}

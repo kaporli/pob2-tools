@@ -182,7 +182,9 @@ in the standard mode (`evaluation/modes.py`); without the snapshot these skills 
 | passes | Twister | One hit for each use |
 
 - **Start and end of a channel.** Each is a percent of the use time (0x1d79a30, 0x1d79bb0) times a multiplier in permyriad (0x1c20330, 0x1c203c0), and one
-  whole use time when the skill has no percent. The end of Cyclone ignores the attack speed multiplier for two weapons.
+  whole use time when the skill has no percent. A channel has an end only if its animation names one (`Animation.AnimationEnd`): without it the action
+  finishes at the release (0x1d79540, 0x1d797e0). The end of Cyclone ignored the attack speed multiplier for two weapons; since client build 27615557
+  Cyclone and Arctic Cyclone have no end ([client-build-rules.md](client-build-rules.md)).
 - **Share of the window.** A loop channel runs for the whole window of the enemy profile. Its start and end hit nothing, so its loops are
   `(window - start - end) / window` of the uses per second. More attack speed shortens both, so the score rises a little more than the speed.
 - **Least time of a release** (0x27f8fc0): `base_minimum_channel_time_ms` plus the lock percent of the base use time. The attack speed divides it only when

@@ -73,6 +73,7 @@ MAX_GLORY = "max_rage_+_if_glory_skill_used_in_last_20_seconds"
 MAX_PER_SWORD = "maximum_rage_per_equipped_one_handed_sword"
 EFFECT_PER_BLADE = "rage_effect_+%_per_blade_pillar_in_presence"
 EFFECT_FINAL = "master_at_arms_restraint_rage_effect_+%_final"
+EFFECT_WHOLE = "ascendancy_martial_artist_rage_effect_+%_final"  # from build 27615557 on
 REGEN = "base_rage_regeneration_per_minute"
 REGEN_PCT = "base_rage_regeneration_rate_per_minute_%"
 REGEN_SPRINT = "gain_x_rage_per_minute_while_sprinting"
@@ -87,7 +88,7 @@ COST_EFFICIENCY_ATTACK = "base_attack_skill_cost_efficiency_+%"
 ALL_ONE_HANDED = "local_varunastra_weapon_counts_as_all_1h_melee_weapon_types"
 MANA_RATES = ("mana_regeneration_rate_+%", "life_and_mana_regeneration_rate_+%")
 COSTS = frozenset({COST_ADDED, COST_EFFICIENCY, COST_EFFICIENCY_ATTACK})
-EXTRA = COSTS | frozenset({MAX_PLUS, MAX_SHAPESHIFTED, MAX_GLORY, MAX_PER_SWORD, EFFECT_PER_BLADE, EFFECT_FINAL, REGEN, REGEN_PCT, REGEN_SPRINT,
+EXTRA = COSTS | frozenset({MAX_PLUS, MAX_SHAPESHIFTED, MAX_GLORY, MAX_PER_SWORD, EFFECT_PER_BLADE, EFFECT_FINAL, EFFECT_WHOLE, REGEN, REGEN_PCT, REGEN_SPRINT,
                    REGEN_MANA_RATE})
 HELD = {MAX_SHAPESHIFTED: SHAPESHIFTED, MAX_GLORY: GLORY, REGEN_SPRINT: SPRINTING}  # the state each stat needs
 AXES = ("One Hand Axe", "Two Hand Axe")
@@ -155,10 +156,12 @@ def mana_rate_pct(stats):
     return max(total, -100)
 
 
-def effective(k, effect_pct, effect_final_pct=0):
-    """The Rage per-Rage effects use (executable function 0x27bdeb0), in 32 bit floats: trunc(k x max(0, (effect x final + 100) / 100))."""
+def effective(k, effect_pct, effect_final_pct=0, whole_final_pct=0):
+    """The Rage per-Rage effects use (executable function 0x27bdeb0, in build 27615557 0x27d2490), in 32 bit floats: trunc(k x max(0, (effect x
+    final + 100) / 100) x max(0, (100 + whole final) / 100)). The second final multiplies the whole; the old client has no such stat."""
     inc = f32(f32(effect_pct) * f32(max(0.0, (100 + effect_final_pct) / 100)))
-    return math.trunc(f32(f32(k) * f32(max(0.0, f32(inc + 100) / 100))))
+    out = f32(f32(k) * f32(max(0.0, f32(inc + 100) / 100)))
+    return math.trunc(f32(out * f32(max(0.0, (100 + whole_final_pct) / 100))) if whole_final_pct else out)
 
 
 @dataclass
@@ -179,6 +182,7 @@ class RageState:
     regen_per_minute: int = 0
     cost_per_use: int = 0
     uses_paid: float = 1.0
+    effect_whole_pct: int = 0
 
     @property
     def average(self):
@@ -193,7 +197,7 @@ class RageState:
         return 1.0 - self.dist[0]
 
     def effective(self, k):
-        return effective(k, self.effect_pct, self.effect_final_pct)
+        return effective(k, self.effect_pct, self.effect_final_pct, self.effect_whole_pct)
 
     def more_pct(self, k):
         """The more Attack damage of k Rage, in percent (KeywordPopups `Rage`)."""
@@ -209,6 +213,7 @@ class RageState:
                 "loss_per_minute": sig(self.loss_per_minute),
                 **({"regeneration_per_minute": self.regen_per_minute} if self.regen_per_minute else {}), "loss_delay_s": sig(self.delay_s), "effect_pct": self.effect_pct,
                 **({"effect_final_pct": self.effect_final_pct} if self.effect_final_pct else {}),
+                **({"effect_whole_pct": self.effect_whole_pct} if self.effect_whole_pct else {}),
                 **({"cost_per_use": self.cost_per_use, "uses_paid": sig(self.uses_paid)} if self.cost_per_use else {}),
                 "distribution": [sig(p) for p in self.dist], "average": sig(self.average), "at_maximum": sig(self.at_max),
                 "expected_attack_multiplier": sig(self.expected_multiplier()), "parts": [list(p) for p in self.parts],
@@ -507,7 +512,7 @@ def state(stats, snapshot, hit_events_per_s, enemy_hits_per_s, attack, melee, ax
                      "count of Rage spent Recently")
     out = RageState(maximum, dist, basis, gains, per_hit, gains + hits_taken, loss, delay, effect,
                     rule["more_attack_damage_pct"], parts, notes, extra.get(EFFECT_FINAL, 0), regen, cost, paid)
-    out.druidic = druidic
+    out.druidic, out.effect_whole_pct = druidic, extra.get(EFFECT_WHOLE, 0)
     return out
 
 
@@ -515,7 +520,7 @@ def state(stats, snapshot, hit_events_per_s, enemy_hits_per_s, attack, melee, ax
 MODELED = ("base_gain_x_rage_on_hit", "gain_x_rage_when_hit", "maximum_rage", "maximum_rage_is_doubled", "rage_decay_speed_+%",
            "no_inherent_rage_loss", "rage_loss_delay_ms_+", "rage_loss_delay_recovery_rate_+%", "rage_effect_+%",
            "gain_max_rage_on_rage_gain_from_hit_%_chance", "lose_all_rage_on_reaching_maximum_rage",
-           MAX_PLUS, "maximum_rage_+_while_wielding_axe")
+           MAX_PLUS, "maximum_rage_+_while_wielding_axe", EFFECT_WHOLE)
 DECLARED = {MAX_SHAPESHIFTED: "declared: " + SHAPESHIFTED + " (holds without it for a Shapeshift skill)", MAX_GLORY: "declared: " + GLORY, EFFECT_PER_BLADE: "declared count: " + BLADES}  # {stat id: the input it needs}
 _FLOOR = "a lower bound: counted against the inherent loss only, not while the loss is paused"
 PARTIAL = {"gain_x_rage_on_attack_hit": "read only for an Attack skill",

@@ -159,7 +159,7 @@ def score_mana(scorer, build, enemy):
     free_cost = any(v and s in pace.NO_COST and (pace.NO_COST[s] is None or movement) for _, s, v in raw)
     if free_cost:
         mods["no_mana_cost"] = True
-        paid = amounts(bound, mods)
+        paid = amounts(bound, mods)  # no Mana cost, a coin's included
     drains = {k: v / 60 for k, v in paid["drain"].items()}
     passive, gained = _mana_gain(scorer, build, probe, paid, raw, attack)
     life_passive, life_gained = _life_gain(probe["survival"])
@@ -177,7 +177,7 @@ def score_mana(scorer, build, enemy):
                 "recovery_per_s": _sig(res.passive), "recovery_from_use_per_s": _sig(res.gained), "share": _sig(shares[name]),
                 "seconds_to_empty": None if (free and name == "mana") else _sig(empty)}
     names = {**{s: tm.ROW_NAMES.get(s, ()) for s in tm.VOCAB}, **POOL_NAMES}
-    pays_mana, pays_life = bool(bound.amount or bound.rate_per_minute and not free_cost), bool(paid["life"] or drains["life"])
+    pays_mana, pays_life = bool(bound.amount or paid["mana"] or bound.rate_per_minute and not free_cost), bool(paid["life"] or drains["life"])
     consumed = [t for t in mods["consumed"] if tm.VOCAB[t[1]] == "cost" and (pays_mana or pays_life)]
     if pays_mana or pays_life:
         consumed += [(src, s, v) for src, s, v in raw if s in free or (s in pace.NO_COST and free_cost)]

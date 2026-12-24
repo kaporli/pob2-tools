@@ -1,5 +1,5 @@
 {
- "build": "27491293",
+ "build": "27615557",
  "open": {
   "base_item_found_rarity_+%": {
    "feeds": [
@@ -460,7 +460,9 @@
    "read": false
   },
   "electrocute_art_variation": {
-   "derived": [],
+   "derived": [
+    "virtual_electrocute_art_variation"
+   ],
    "feeds": [],
    "read": true
   },
@@ -1241,9 +1243,12 @@
    "read": true
   },
   "unique_vaal_werewolf_effects_visuals": {
-   "derived": [],
+   "derived": [
+    "virtual_electrocute_art_variation",
+    "virtual_shock_art_variation"
+   ],
    "feeds": [],
-   "read": false
+   "read": true
   },
   "use_goddess_player_audio": {
    "derived": [],

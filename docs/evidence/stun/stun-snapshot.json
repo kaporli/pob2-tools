@@ -178,30 +178,30 @@
  "schema": "catalog.stun/1",
  "sources": {
   "bundles": {
-   "Folders/data/28/balance.datc64.bundle.bin": "f36eeff2fda59a2f65c42e0d54ca652eac7e98e3e0b333b4891269e145b917f9",
-   "Folders/data/38/balance.datc64.bundle.bin": "2e117616681735c48dd680d52f7c35fc063e9eccf213f1d85496e42f71d7cb85",
-   "Folders/data/6D/balance.datc64.bundle.bin": "481e37ebc4914c9c8af191c5a3cafa89a946aa5eeaa2b6685bb288f599c4470b",
-   "Folders/data/8D/balance.datc64.bundle.bin": "8c2bfcbdca52021b1cb5f6e3b79ea6e94718d66b85278de22cfeb3fb253b1594",
-   "Folders/data/C0/balance.datc64.bundle.bin": "3d25a1e6e963454e08c91155af9f39fc0eb70a3faa086fc186cf7637329fded9",
-   "Folders/data/D5/balance.datc64.bundle.bin": "582d87139374a3745fdabd895795dda00b6b1002aff24fad09f94a86191dac56",
-   "Folders/data/F5/statdescriptions.bundle.bin": "b2bc08bfc46a866dbb6047bb689d4cc377b52be9eac465ff12018e4c42d4f1d7",
-   "Tiny.VD.1.bundle.bin": "a428bab0f5d647c3a21ca829db2c673664420c243329add09922348483a28f46",
-   "Tiny.VF.bundle.bin": "1401529e654074e41fc22344734cc7a4e480d1bcece90e839073c8e8569c5e18",
-   "_.index.bin": "9602bed98e9179312edc077a0920d33fc4bb345caf34ca7cfb77f8a6d275f983"
+   "Folders/data/28/balance.datc64.bundle.bin": "1fd8035f54f2147c90ae1af5fcbb41ac867b3e5c9ebbe852876ab88ba6904af3",
+   "Folders/data/38/statdescriptions.bundle.bin": "24a2184a7b3c2bf5efd2711f1173af9e6225424ab3fc705961f78b46aa0334ce",
+   "Folders/data/44/statdescriptions.bundle.bin": "03d31d1965962f4ab661dfe90666be0d2c207bb49bcc0da7fffbb6becf2dff08",
+   "Folders/data/6D/balance.datc64.bundle.bin": "62be5aac956dd6ef8b6dcdda692ab95d1c85bcc4bab2c5e007fddeea6b29429d",
+   "Folders/data/C0/balance.datc64.bundle.bin": "bdba6958d5d6b55bae1e01808501abbd112add5daafb49c7cdbcaaa2933fd29e",
+   "Folders/data/D5/balance.datc64.bundle.bin": "874156ed683e898f5f928ba99788ac31b73a1f7974f89dc9163ed28d10480409",
+   "Folders/data/F5/statdescriptions.bundle.bin": "f4192e92622cfdb99e5e519cbb1c8e2e3732c86cd206b9f384492d4a3239b60c",
+   "Tiny.VD.1.bundle.bin": "f6ab554371d68ef8ed2495211fe08123c38eb18508bd7bdcde15a8d9f76d7246",
+   "Tiny.VF.bundle.bin": "1db76fc67576b2cd6229ce7b2a1d925e9d4db25f5aee69fc47e598575b78a779",
+   "_.index.bin": "64b9a1649ecb92bbafcf7b3857bf0002bac367516b712cb9e0e6a4621f11d313"
   },
   "files": {
    "Data/Balance/DefaultMonsterStats.datc64": "eed7d6de8bd409780a8727f7a41522928faec2afdb5e605dc6d813daad3a19ca",
-   "Data/Balance/GameConstants.datc64": "e739efb87e4da9b6e9819d804ac18e258f6c8ec51b383ffcecfab890a7384577",
-   "Data/Balance/KeywordPopups.datc64": "37a4916835214a09dbbec4568c62bdbfc367a571ce0520b9461a1e126ea29f2c",
-   "Data/Balance/Mods.datc64": "f46a2eeaa13b4d2faedbf2fec1f61fd052c1081d86d7cf69cb446b1801b3129a",
-   "Data/Balance/MonsterVarieties.datc64": "a75884025fab2415c5132babb30f9ba0d5c9c5935873e3c958b9ea5052ae8a5f",
-   "Data/Balance/Stats.datc64": "2b4fa19b6a51eb1f2d4611fb33e295c07810be9a64fe1a1edd211cd0b5705091",
-   "Data/StatDescriptions/stat_descriptions.csd": "343c97b6f3a1deb658b66b627711dd594d9306d70c6947367d40465d927974f4",
-   "metadata/characters/character.ot": "00b034ffba1097335eaa0ee370c0aeec4b2f7acea91f8c55ab313788dc30a40b",
+   "Data/Balance/GameConstants.datc64": "94dbc58291e6540b363b82a9df2763c8e6bb285a4948e6680c84537f59d44569",
+   "Data/Balance/KeywordPopups.datc64": "376c0b9d12d2e8d7a74ab50f4f86c2d4348d58b21be4294ab5f0e765f69864d0",
+   "Data/Balance/Mods.datc64": "c031f394e49a1e281abd2831849228072335429770810e49347b93aaacb15cc0",
+   "Data/Balance/MonsterVarieties.datc64": "e7b1d55750aa9422b3d772e96a7fbb7c0ff843e5762256494580d5aeac855915",
+   "Data/Balance/Stats.datc64": "48b9ee99391cdd7572432875b410b14527d0d039ccea7ade4d1ea79794b5f3a3",
+   "Data/StatDescriptions/stat_descriptions.csd": "aa1ce0eeb7965cb511f1be421cd2ee67f89365803a464dc71d2b6fb06385744a",
+   "metadata/characters/character.ot": "22d71cbc829ae27ae11676116b26cb380a63b600e542dfb83df27ded3aa7f2cc",
    "metadata/monsters/monster.ot": "b3d038cfec761b236ecf68883607478aaa134bd97093bd6c6491612025ce5762"
   },
   "schema_sha256": "b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549ee0fbad80e0006c",
-  "steam_build": "27491293",
+  "steam_build": "27615557",
   "tools": {
    "node-win-x64": "22.16.0",
    "ooz-wasm": "2.0.0",
@@ -296,7 +296,15 @@
    65
   ],
   [
+   "Metadata/Monsters/Monkeys/MonkeyJunglePale",
+   65
+  ],
+  [
    "Metadata/Monsters/Monkeys/MonkeyJungleTamed",
+   65
+  ],
+  [
+   "Metadata/Monsters/Monkeys/MonkeyJungleTamedBossSpectator",
    65
   ],
   [
@@ -332,6 +340,10 @@
    65
   ],
   [
+   "Metadata/Monsters/Totems/UpwardBallistaVerisium",
+   65
+  ],
+  [
    "Metadata/Monsters/Totems/UpwardBallistaPhantasmal",
    65
   ],
@@ -361,6 +373,10 @@
   ],
   [
    "Metadata/Monsters/Totems/GrenadeTotemVerisium",
+   65
+  ],
+  [
+   "Metadata/Monsters/Totems/GrenadeTotemUniqueAncestralCommander",
    65
   ],
   [
@@ -648,6 +664,10 @@
    100
   ],
   [
+   "Metadata/Monsters/InvisibleFire/MDGolemancerTornadoWhiteSand",
+   100
+  ],
+  [
    "Metadata/Monsters/InvisibleFire/AzmerianViperTornado",
    100
   ],
@@ -665,6 +685,10 @@
   ],
   [
    "Metadata/Monsters/InvisibleFire/MDGoldCrushLavaSunder",
+   100
+  ],
+  [
+   "Metadata/Monsters/InvisibleFire/MDGoldCrushLavaSunderUber",
    100
   ],
   [
@@ -693,6 +717,10 @@
   ],
   [
    "Metadata/Monsters/InvisibleFire/MDSandStormTornado",
+   100
+  ],
+  [
+   "Metadata/Monsters/InvisibleFire/MDRatKingRatSwarm",
    100
   ],
   [
@@ -769,6 +797,14 @@
   ],
   [
    "Metadata/Monsters/InvisibleFire/MDUtulaTribeConquerorsBossFissure",
+   100
+  ],
+  [
+   "Metadata/Monsters/InvisibleFire/MDMonsterModVampireBatSwarms",
+   100
+  ],
+  [
+   "Metadata/Monsters/InvisibleFire/MDPlayerMonsterModVampireBatSwarms",
    100
   ],
   [
@@ -1276,6 +1312,14 @@
    188
   ],
   [
+   "Metadata/Monsters/Hags/UrchinHagBossHagBattleInterlude",
+   250
+  ],
+  [
+   "Metadata/Monsters/Hags/UrchinHagBossHagBattleInterludeCampaignSTANDALONE",
+   250
+  ],
+  [
    "Metadata/Monsters/Hags/UrchinHagBossHagBattleSTANDALONE",
    313
   ],
@@ -1384,6 +1428,10 @@
    120
   ],
   [
+   "Metadata/Monsters/Werewolves/WerewolfProwlerRedConquerors",
+   120
+  ],
+  [
    "Metadata/Monsters/Werewolves/Conquerors/WerewolfProwlerLANDMARK",
    150
   ],
@@ -1484,11 +1532,23 @@
    110
   ],
   [
+   "Metadata/Monsters/Mercenary/Infected/InfectedMercenarySwordSwordStrongbox",
+   110
+  ],
+  [
+   "Metadata/Monsters/Mercenary/Infected/InfectedMercenaryMaulStrongbox",
+   110
+  ],
+  [
    "Metadata/Monsters/Mercenary/Infected/InfectedMercenaryCrossbow",
    110
   ],
   [
    "Metadata/Monsters/Mercenary/Infected/InfectedMercenaryCrossbowIncin",
+   110
+  ],
+  [
+   "Metadata/Monsters/Mercenary/Infected/InfectedMercenaryCrossbowStrongbox",
    110
   ],
   [
@@ -2848,6 +2908,10 @@
    150
   ],
   [
+   "Metadata/Monsters/Daemon/Archnemesis/ArchnemesisGraspingVinesDaemon",
+   100
+  ],
+  [
    "Metadata/Monsters/Daemon/Archnemesis/ArchnemesisLivingCrystalsDaemon",
    100
   ],
@@ -2940,6 +3004,10 @@
    100
   ],
   [
+   "Metadata/Monsters/ChestMods/PirateBarrel/ChestExplodeGhostflame",
+   100
+  ],
+  [
    "Metadata/Monsters/DemonSpiders/BlackStrider",
    150
   ],
@@ -2953,6 +3021,10 @@
   ],
   [
    "Metadata/Monsters/DemonSpiders/BlackStriderEmerge",
+   150
+  ],
+  [
+   "Metadata/Monsters/DemonSpiders/BlackStriderEmergeInterlude",
    150
   ],
   [
@@ -3372,6 +3444,10 @@
    125
   ],
   [
+   "Metadata/Monsters/SandGolemancer/SandGolemancerTornadoWhiteSand",
+   125
+  ],
+  [
    "Metadata/Monsters/SandGolemancer/SandGolemancerTornadoStrongbox",
    125
   ],
@@ -3596,6 +3672,10 @@
    313
   ],
   [
+   "Metadata/Monsters/SerpentClanMonster/SerpentClanCasterBossInterlude",
+   175
+  ],
+  [
    "Metadata/Monsters/SkeletonSnake/SkeletonSnakeSerpentCasterMinion",
    100
   ],
@@ -3752,6 +3832,10 @@
    110
   ],
   [
+   "Metadata/Monsters/MineBat/MineBatDesertCaveLandmark",
+   110
+  ],
+  [
    "Metadata/Monsters/MineBat/MineBatDesertCaveSanctumTrial_",
    110
   ],
@@ -3900,11 +3984,19 @@
    105
   ],
   [
+   "Metadata/Monsters/TwilightOrderSoldiers/TwilightOrderSoldierWET",
+   105
+  ],
+  [
    "Metadata/Monsters/TwilightOrderSoldiers/TwilightOrderSoldierSIEGE",
    105
   ],
   [
    "Metadata/Monsters/TwilightOrderSoldiers/TwilightOrderSoldierStrongbox",
+   105
+  ],
+  [
+   "Metadata/Monsters/TwilightOrderSoldiers/TwilightOrderTorchSoldierWET",
    105
   ],
   [
@@ -3921,6 +4013,10 @@
   ],
   [
    "Metadata/Monsters/TwilightOrderSoldiers/TwilightOrderOfficer_",
+   130
+  ],
+  [
+   "Metadata/Monsters/TwilightOrderSoldiers/TwilightOrderOfficerWET",
    130
   ],
   [
@@ -3941,6 +4037,10 @@
   ],
   [
    "Metadata/Monsters/TwilightOrderSoldiers/TwilightOrderAssassin",
+   108
+  ],
+  [
+   "Metadata/Monsters/TwilightOrderSoldiers/TwilightOrderAssassinWET",
    108
   ],
   [
@@ -3986,6 +4086,10 @@
   [
    "Metadata/Monsters/TwilightOrderSoldiers/TwilightOrderOfficerCradlePatrol",
    130
+  ],
+  [
+   "Metadata/Monsters/TwilightOrderSoldiers/TwilightOrderAssassinPatrol",
+   108
   ],
   [
    "Metadata/Monsters/TwilightOrderSoldiers/TwilightOrderAssassinPatrolWET",
@@ -4113,6 +4217,10 @@
   ],
   [
    "Metadata/Monsters/TwigMonsters/DredgeFiend",
+   163
+  ],
+  [
+   "Metadata/Monsters/TwigMonsters/DredgeFiendIce",
    163
   ],
   [
@@ -4472,11 +4580,23 @@
    313
   ],
   [
+   "Metadata/Monsters/Quadrilla/IcyQuadrillaBoss",
+   313
+  ],
+  [
+   "Metadata/Monsters/Quadrilla/IcyQuadrillaBossCampaignSTANDALONE",
+   313
+  ],
+  [
    "Metadata/Monsters/Quadrilla/IcyQuadrillaBossMap",
    313
   ],
   [
    "Metadata/Monsters/Quadrilla/IcyQuadrillaBossStandalone",
+   313
+  ],
+  [
+   "Metadata/Monsters/Quadrilla/IcyQuadrillaBossMinion1",
    313
   ],
   [
@@ -4488,8 +4608,16 @@
    70
   ],
   [
+   "Metadata/Monsters/NettleAnt/NettleAntInterlude",
+   175
+  ],
+  [
    "Metadata/Monsters/NettleAnt/NettleAntSummoned",
    70
+  ],
+  [
+   "Metadata/Monsters/NettleAnt/NettleAntMonster_",
+   100
   ],
   [
    "Metadata/Monsters/SnakeHulk/SnakeHulk",
@@ -4644,6 +4772,14 @@
    313
   ],
   [
+   "Metadata/Monsters/BlackJawSuperunique/BlackJawLightning",
+   359
+  ],
+  [
+   "Metadata/Monsters/BlackJawSuperunique/BlackJawLightningCampaignSTANDALONE",
+   359
+  ],
+  [
    "Metadata/Monsters/BlackJawSuperunique/BlackJawLightningMap",
    313
   ],
@@ -4676,7 +4812,19 @@
    188
   ],
   [
+   "Metadata/Monsters/IgnagdukBogWitch/IgnagdukBogWitchHagBattleInterlude",
+   250
+  ],
+  [
+   "Metadata/Monsters/IgnagdukBogWitch/IgnagdukBogWitchHagBattleInterludeCampaignSTANDALONE",
+   250
+  ],
+  [
    "Metadata/Monsters/VaalConstructs/Sentinel/VaalConstructSentinel",
+   175
+  ],
+  [
+   "Metadata/Monsters/VaalConstructs/Sentinel/VaalConstructSentinelInert",
    175
   ],
   [
@@ -5352,6 +5500,10 @@
    100
   ],
   [
+   "Metadata/Monsters/FormationControllerDaemonCradle",
+   100
+  ],
+  [
    "Metadata/Monsters/FormationControllerDaemonG5_1Harbour",
    100
   ],
@@ -5452,6 +5604,10 @@
    125
   ],
   [
+   "Metadata/Monsters/VaalConstructs/Cycloning/VaalCycloneConstructInert",
+   125
+  ],
+  [
    "Metadata/Monsters/VaalConstructs/Cycloning/VaalCycloneConstructSpawned",
    125
   ],
@@ -5465,6 +5621,10 @@
   ],
   [
    "Metadata/Monsters/VaalConstructs/Ball/VaalBowlingBall",
+   108
+  ],
+  [
+   "Metadata/Monsters/VaalConstructs/Ball/VaalBowlingBallInert",
    108
   ],
   [
@@ -5902,6 +6062,10 @@
   [
    "Metadata/Monsters/VaalForgeMaster/VaalForgemasterMAP",
    437
+  ],
+  [
+   "Metadata/Monsters/VaalForgeMaster/VaalForgemasterMAPUBER_",
+   900
   ],
   [
    "Metadata/Monsters/VaalForgeMaster/VaalForgemasterSTANDALONE_",
@@ -6472,6 +6636,10 @@
    200
   ],
   [
+   "Metadata/Monsters/AntCarrierMonster/AntCarrier",
+   153
+  ],
+  [
    "Metadata/Monsters/AntCarrierMonster/attachments/AntRoach",
    45
   ],
@@ -6704,12 +6872,24 @@
    113
   ],
   [
+   "Metadata/Monsters/TumourMonsters/Tentacles/TentacleWormBossMinion",
+   100
+  ],
+  [
    "Metadata/Monsters/TumourMonsters/Spiders/BabyTumourSpider",
    105
   ],
   [
    "Metadata/Monsters/TumourMonsters/Spiders/BabyBabyTumourSpider",
    85
+  ],
+  [
+   "Metadata/Monsters/TumourMonsters/Spiders/TumourSpiderBabyNoStatue",
+   120
+  ],
+  [
+   "Metadata/Monsters/TumourMonsters/Spiders/TumourSpiderBabyNoStatueClone",
+   120
   ],
   [
    "Metadata/Monsters/TumourMonsters/Spiders/TumourSpiderBabyNoStatueFountainBossMinion",
@@ -7244,6 +7424,10 @@
    135
   ],
   [
+   "Metadata/Monsters/TheScientist4/Scientist4DoorHoldAfterRare_",
+   135
+  ],
+  [
    "Metadata/Monsters/TheScientist4/Scientist4Strongbox",
    135
   ],
@@ -7256,7 +7440,15 @@
    135
   ],
   [
+   "Metadata/Monsters/LieutenantArcher/LieutenantArcher",
+   163
+  ],
+  [
    "Metadata/Monsters/LieutenantArcher/LieutenantArcherShade_",
+   163
+  ],
+  [
+   "Metadata/Monsters/LieutenantArcher/LieutenantArcherTullinaDaemon_",
    163
   ],
   [
@@ -7340,6 +7532,10 @@
    100
   ],
   [
+   "Metadata/Monsters/TheScientist1/Scientist1_LandmarkRare",
+   135
+  ],
+  [
    "Metadata/Monsters/TheScientist1/Scientist1_",
    135
   ],
@@ -7369,6 +7565,10 @@
   ],
   [
    "Metadata/Monsters/DemonFemaleRangeRemake/DemonicSpikeThrower",
+   115
+  ],
+  [
+   "Metadata/Monsters/DemonFemaleRangeRemake/DemonicSpikeThrowerBossMinion",
    115
   ],
   [
@@ -7412,6 +7612,10 @@
    100
   ],
   [
+   "Metadata/Monsters/GimpDogman/GimpDogmanBossMinion",
+   100
+  ],
+  [
    "Metadata/Monsters/MamaMonster/Mama",
    125
   ],
@@ -7429,6 +7633,10 @@
   ],
   [
    "Metadata/Monsters/CasterIncense/IncenseCaster",
+   150
+  ],
+  [
+   "Metadata/Monsters/CasterIncense/IncenseCasterBossMinion",
    150
   ],
   [
@@ -7493,6 +7701,10 @@
   ],
   [
    "Metadata/Monsters/RatKing/RatKingSTANDALONE",
+   391
+  ],
+  [
+   "Metadata/Monsters/RatKing/RatKingMinion",
    391
   ],
   [
@@ -7576,6 +7788,10 @@
    334
   ],
   [
+   "Metadata/Monsters/TwilightOrder/TwilightOrderHarbourGuard/HarbourGuardBossSTANDALONE",
+   334
+  ],
+  [
    "Metadata/Monsters/TwilightOrder/TwilightOrderHarbourGuard/HarbourGuardBossChargeClone",
    100
   ],
@@ -7597,6 +7813,10 @@
   ],
   [
    "Metadata/Monsters/Clone/WyvernCloneImmobile",
+   100
+  ],
+  [
+   "Metadata/Monsters/Clone/AvatarOfCorruptionCloneImmobile",
    100
   ],
   [
@@ -7740,6 +7960,10 @@
    118
   ],
   [
+   "Metadata/Monsters/MarakethWarriors/MarakethWarriorGeneric",
+   118
+  ],
+  [
    "Metadata/Monsters/MarakethWarriors/MarakethWarriorSquare_LandmarkAlly",
    41
   ],
@@ -7768,6 +7992,10 @@
    313
   ],
   [
+   "Metadata/Monsters/EssiePaulius/EssiePaulius_SlowingOrb_",
+   100
+  ],
+  [
    "Metadata/Monsters/Companions/SquirePlayerSummoned",
    10
   ],
@@ -7785,6 +8013,14 @@
   ],
   [
    "Metadata/Monsters/MidWifeandBaby/Baby/BabyBoss_MAP",
+   188
+  ],
+  [
+   "Metadata/Monsters/MidWifeandBaby/Midwife/MidwifeBossSTANDALONE",
+   352
+  ],
+  [
+   "Metadata/Monsters/MidWifeandBaby/Baby/BabyBossSTANDALONE",
    188
   ],
   [
@@ -7960,6 +8196,10 @@
    100
   ],
   [
+   "Metadata/Monsters/Daemon/DwarvenPipeBossSmokeExplosionDaemon__",
+   100
+  ],
+  [
    "Metadata/Monsters/Daemon/CreepyHagDebuffDaemon",
    100
   ],
@@ -8129,6 +8369,10 @@
   ],
   [
    "Metadata/Monsters/TwoheadedTitan/TwoHeadedTitan_",
+   175
+  ],
+  [
+   "Metadata/Monsters/TwoheadedTitan/TwoHeadedTitanInterlude",
    175
   ],
   [
@@ -8396,11 +8640,19 @@
    150
   ],
   [
+   "Metadata/Monsters/ChaosGodTriHeadBat/ChaosGodTri-headBatInterlude",
+   150
+  ],
+  [
    "Metadata/Monsters/ChaosGodTriHeadBat/ChaosGodTri-headBatStrongbox",
    150
   ],
   [
    "Metadata/Monsters/ChaosGodGorilla/ChaosGodGorilla_",
+   175
+  ],
+  [
+   "Metadata/Monsters/ChaosGodGorilla/ChaosGodGorillaInterlude",
    175
   ],
   [
@@ -8430,6 +8682,14 @@
   [
    "Metadata/Monsters/ChaosGodOwlBoss/ChaosGodOwlBossMinion",
    313
+  ],
+  [
+   "Metadata/Monsters/ChaosGodOwlBoss/IcyOwlBoss",
+   359
+  ],
+  [
+   "Metadata/Monsters/ChaosGodOwlBoss/IcyOwlBossCampaignSTANDALONE",
+   359
   ],
   [
    "Metadata/Monsters/ChaosGodOwlBoss/IcyOwlBossMap",
@@ -8553,6 +8813,14 @@
   ],
   [
    "Metadata/Monsters/MarakethSanctumTrial/Boss/SentinelUnarmedBossGothicSTANDALONE",
+   188
+  ],
+  [
+   "Metadata/Monsters/MarakethSanctumTrial/Boss/SentinelMaceBossGothicCampaignSTANDALONE",
+   188
+  ],
+  [
+   "Metadata/Monsters/MarakethSanctumTrial/Boss/SentinelUnarmedBossGothicCampaignSTANDALONE",
    188
   ],
   [
@@ -9032,6 +9300,10 @@
    100
   ],
   [
+   "Metadata/Monsters/LeagueUltimatum/Turrets/FireTurret2",
+   100
+  ],
+  [
    "Metadata/Monsters/LeagueUltimatum/Turrets/LightningTurret1",
    100
   ],
@@ -9441,6 +9713,22 @@
   ],
   [
    "Metadata/Monsters/Daemon/Shrines/ShrineLightningDaemonPlayer",
+   100
+  ],
+  [
+   "Metadata/Monsters/Daemon/Shrines/ShrineVampireBatSwarmDaemon",
+   100
+  ],
+  [
+   "Metadata/Monsters/Daemon/Shrines/ShrineVampireBatSwarmDaemonPlayer",
+   100
+  ],
+  [
+   "Metadata/Monsters/Daemon/Shrines/ShrineVampireReapingDaemon",
+   100
+  ],
+  [
+   "Metadata/Monsters/Daemon/Shrines/ShrineVampireReapingDaemonPlayer",
    100
   ],
   [
@@ -10108,6 +10396,10 @@
    156
   ],
   [
+   "Metadata/Monsters/RogueExiles/DexInt/ExileShadow2",
+   156
+  ],
+  [
    "Metadata/Monsters/RogueExiles/DexInt/ExileMonk1",
    156
   ],
@@ -10504,6 +10796,10 @@
    175
   ],
   [
+   "Metadata/Monsters/HusbandMonster/BloodKnightBoss",
+   300
+  ],
+  [
    "Metadata/Monsters/HusbandMonster/BloodKnightBossMAP_",
    300
   ],
@@ -10516,12 +10812,32 @@
    300
   ],
   [
+   "Metadata/Monsters/ReaperBoss/EzomyteReaperBoss",
+   328
+  ],
+  [
+   "Metadata/Monsters/ReaperBoss/EzomyteReaperBossCampaignSTANDALONE",
+   328
+  ],
+  [
    "Metadata/Monsters/ReaperBoss/EzomyteReaperBossMAP",
    328
   ],
   [
    "Metadata/Monsters/ReaperBoss/EzomyteReaperBossSTANDALONE",
    328
+  ],
+  [
+   "Metadata/Monsters/ReaperBoss/EzomyteReaperBoss/Objects/VolatileOrb",
+   200
+  ],
+  [
+   "Metadata/Monsters/ReaperBoss/EzomyteReaperBoss/Objects/DarknessDaemon",
+   100
+  ],
+  [
+   "Metadata/Monsters/WifeMonster/VampireQueenBoss",
+   300
   ],
   [
    "Metadata/Monsters/WifeMonster/VampireQueenBossMAP_",
@@ -10564,11 +10880,23 @@
    40
   ],
   [
+   "Metadata/Monsters/Goblins/Beast/FireBeastBoss/FireBeastBoss",
+   390
+  ],
+  [
+   "Metadata/Monsters/Goblins/Beast/FireBeastBoss/FireBeastBossCampaignSTANDALONE",
+   390
+  ],
+  [
    "Metadata/Monsters/Goblins/Beast/FireBeastBoss/FireBeastBossMAP__",
    390
   ],
   [
    "Metadata/Monsters/Goblins/Beast/FireBeastBoss/FireBeastBossSTANDALONE",
+   390
+  ],
+  [
+   "Metadata/Monsters/Goblins/Beast/FireBeastBoss/FireBeastBossMinion1",
    390
   ],
   [
@@ -10633,6 +10961,10 @@
   ],
   [
    "Metadata/Monsters/Pirates/CaptainSandstorm_",
+   359
+  ],
+  [
+   "Metadata/Monsters/Pirates/CaptainSandstormCampaignSTANDALONE",
    359
   ],
   [
@@ -10822,6 +11154,18 @@
   [
    "Metadata/Monsters/LeagueAbyss/Pit/PrimordialMonster/MonolithicSlugStandalone_",
    625
+  ],
+  [
+   "Metadata/Monsters/PitifulFabrications/Interlude/PitifulFabricationFarmlands1_",
+   80
+  ],
+  [
+   "Metadata/Monsters/PitifulFabrications/Interlude/PitifulFabricationFarmlands2_",
+   80
+  ],
+  [
+   "Metadata/Monsters/PitifulFabrications/Interlude/PitifulFabricationFarmlands3_",
+   80
   ],
   [
    "Metadata/Monsters/LeagueAbyss/Soulwrest/PhantasmalEye",
@@ -11188,6 +11532,10 @@
    110
   ],
   [
+   "Metadata/NPC/Four_Interlude/Part3/DoryaniCauchicVaultSummon",
+   110
+  ],
+  [
    "Metadata/Monsters/LeagueAbyss/Blackblood/DoomBoss",
    656
   ],
@@ -11397,6 +11745,10 @@
   ],
   [
    "Metadata/Monsters/LeagueIncursionNew/Doctor/MechaQueenOfFilfthTierMAP_",
+   313
+  ],
+  [
+   "Metadata/Monsters/LeagueIncursionNew/Doctor/MechaQueenOfFilfthTierSTANDALONE",
    313
   ],
   [
@@ -12344,6 +12696,10 @@
    100
   ],
   [
+   "Metadata/Monsters/TheBeast/Phase3/TheBeastFleshWall",
+   163
+  ],
+  [
    "Metadata/Monsters/TheBeast/Phase2/TheBeastPhase2_",
    438
   ],
@@ -12424,6 +12780,10 @@
    165
   ],
   [
+   "Metadata/Monsters/TongueCaster/TongueCasterBossMinion",
+   165
+  ],
+  [
    "Metadata/Monsters/LeagueExpeditionNew/PlayerSummoned/KalguurManifestationWispPlayerSummoned_",
    25
   ],
@@ -12480,6 +12840,10 @@
    10
   ],
   [
+   "Metadata/Monsters/TerracottaGuardians/TerracottaGuardianSickleShield_Act6",
+   127
+  ],
+  [
    "Metadata/Monsters/TerracottaGuardians/TerracottaGuardianSickleShield_Act6RarePack",
    127
   ],
@@ -12498,6 +12862,18 @@
   [
    "Metadata/Monsters/AsalaCentaur",
    163
+  ],
+  [
+   "Metadata/Monsters/AsalaScorpionMonster",
+   133
+  ],
+  [
+   "Metadata/Monsters/AsalaCamelSpider",
+   150
+  ],
+  [
+   "Metadata/Monsters/AsalaUpsideDownSpider",
+   133
   ],
   [
    "Metadata/Monsters/Daemon/BossBaseEmergePushDaemon",
@@ -12554,6 +12930,10 @@
   [
    "Metadata/Monsters/TwilightOrder/TwilightOrderCaster/TwilightOrderMessenger",
    175
+  ],
+  [
+   "Metadata/Monsters/TwilightOrder/TwilightOrderCaster/TwilightOrderBird",
+   100
   ],
   [
    "Metadata/Monsters/Doryani/DoryaniDreamVersion/DreamDoryani",
@@ -12618,6 +12998,14 @@
   [
    "Metadata/Monsters/LeagueHellscape/DemonFaction/BeastFlyingMageCreatureStrongbox",
    138
+  ],
+  [
+   "Metadata/Monsters/LeagueHellscape/DemonFaction/HellscapeDemonFodder_Beast",
+   108
+  ],
+  [
+   "Metadata/Monsters/LeagueHellscape/DemonFaction/HellscapeDemonElite_Beast",
+   140
   ],
   [
    "Metadata/Monsters/LeagueHellscape/DemonFaction/HellscapeDemonBoss_Beast",
@@ -12792,6 +13180,10 @@
    150
   ],
   [
+   "Metadata/Monsters/KaruiJuggernautTotemCaster/KaruiJuggernautTotemCaster",
+   150
+  ],
+  [
    "Metadata/Monsters/JadeWomanCaster/JadeWomanHalberd",
    188
   ],
@@ -12806,6 +13198,10 @@
   [
    "Metadata/Monsters/Overmind/FleshOvermind/MoveDaemonLaser",
    100
+  ],
+  [
+   "Metadata/Monsters/BigMouth/FleshMaw",
+   90
   ],
   [
    "Metadata/Monsters/LargeScorpionDemon/ScorpionDemon",
@@ -12893,7 +13289,7 @@
   ],
   [
    "Metadata/Monsters/LeagueConquerors/Vampire/VampireQueen/VampireQueenConquerorsBoss",
-   250
+   418
   ],
   [
    "Metadata/Monsters/Conquerors/Exiles/StrDexFourConquerorsExile",
@@ -13772,6 +14168,10 @@
    75
   ],
   [
+   "Metadata/Monsters/Conquerors/Factionless/GhoulConquerorsWILDWOOD",
+   75
+  ],
+  [
    "Metadata/Monsters/Conquerors/Vampire/CretinConquerors",
    125
   ],
@@ -13785,6 +14185,10 @@
   ],
   [
    "Metadata/Monsters/Conquerors/Vampire/CretinConquerorsNonTroopBeyond",
+   80
+  ],
+  [
+   "Metadata/Monsters/Conquerors/Vampire/CretinConquerorsWILDWOOD",
    80
   ],
   [
@@ -13804,6 +14208,10 @@
    105
   ],
   [
+   "Metadata/Monsters/Conquerors/Vampire/CarrierConquerorsWILDWOOD",
+   105
+  ],
+  [
    "Metadata/Monsters/Conquerors/Vampire/CourtesanConquerors_",
    300
   ],
@@ -13813,6 +14221,10 @@
   ],
   [
    "Metadata/Monsters/Conquerors/Vampire/CourtesanConquerorsNonTroopBeyond",
+   150
+  ],
+  [
+   "Metadata/Monsters/Conquerors/Vampire/CourtesanConquerorsWILDWOOD",
    150
   ],
   [
@@ -13832,6 +14244,10 @@
    118
   ],
   [
+   "Metadata/Monsters/Conquerors/Vampire/WingedCreatureConquerorsWILDWOOD",
+   118
+  ],
+  [
    "Metadata/Monsters/Conquerors/Vampire/ChimeraEliteConquerors",
    300
   ],
@@ -13841,6 +14257,10 @@
   ],
   [
    "Metadata/Monsters/Conquerors/Vampire/ChimeraEliteConquerorsNonTroopBeyond",
+   218
+  ],
+  [
+   "Metadata/Monsters/Conquerors/Vampire/ChimeraEliteConquerorsWILDWOOD",
    218
   ],
   [
@@ -13953,7 +14373,11 @@
   ],
   [
    "Metadata/Monsters/TwilightOrderStigmata/ConquerorsStigmataArcherNonTroop",
-   105
+   115
+  ],
+  [
+   "Metadata/Monsters/TwilightOrderStigmata/ConquerorsStigmataArcherWILDWOOD",
+   115
   ],
   [
    "Metadata/Monsters/TwilightOrderExecratus/ConquerorsExecratusSpearwoman",
@@ -13961,7 +14385,11 @@
   ],
   [
    "Metadata/Monsters/TwilightOrderExecratus/ConquerorsExecratusSpearwomanNonTroop",
-   133
+   120
+  ],
+  [
+   "Metadata/Monsters/TwilightOrderExecratus/ConquerorsExecratusSpearwomanWILDWOOD",
+   120
   ],
   [
    "Metadata/Monsters/TwilightOrderStigmata/StigmataAxe/Conquerors/ConquerorsStigmataAxe__",
@@ -13973,7 +14401,11 @@
   ],
   [
    "Metadata/Monsters/TwilightOrderStigmata/StigmataAxe/Conquerors/ConquerorsStigmataAxeNonTroop__",
-   200
+   115
+  ],
+  [
+   "Metadata/Monsters/TwilightOrderStigmata/StigmataAxe/Conquerors/ConquerorsStigmataAxeWILDWOOD",
+   115
   ],
   [
    "Metadata/Monsters/TwilightOrder/ConquerorsTwilightOrderCleric",
@@ -13985,6 +14417,10 @@
   ],
   [
    "Metadata/Monsters/TwilightOrder/ConquerorsTwilightOrderClericNonTroop",
+   125
+  ],
+  [
+   "Metadata/Monsters/TwilightOrder/ConquerorsTwilightOrderClericWILDWOOD",
    125
   ],
   [
@@ -14001,7 +14437,11 @@
   ],
   [
    "Metadata/Monsters/TwilightOrder/ConquerorsTwilightOrderOfficerNonTroop",
-   130
+   150
+  ],
+  [
+   "Metadata/Monsters/TwilightOrder/ConquerorsTwilightOrderOfficerWILDWOOD",
+   150
   ],
   [
    "Metadata/Monsters/HusbandMonster/ConquerorsBloodKnightBoss_",
@@ -14009,7 +14449,11 @@
   ],
   [
    "Metadata/Monsters/HusbandMonster/ConquerorsBloodKnightBossNonTroop",
-   350
+   175
+  ],
+  [
+   "Metadata/Monsters/HusbandMonster/ConquerorsBloodKnightWILDWOOD_",
+   175
   ],
   [
    "Metadata/Monsters/TheScientist4/ConquerorsGemlingSniper_",
@@ -14033,7 +14477,11 @@
   ],
   [
    "Metadata/Monsters/LeagueConquerors/Werebat/WyvernBatNonTroop",
-   125
+   175
+  ],
+  [
+   "Metadata/Monsters/LeagueConquerors/Werebat/WyvernBatWILDWOOD",
+   175
   ],
   [
    "Metadata/Monsters/TwilightOrder/ConquerorsTwilightOrderZealot",
@@ -14045,7 +14493,11 @@
   ],
   [
    "Metadata/Monsters/TwilightOrder/ConquerorsTwilightOrderZealotNonTroop",
-   105
+   115
+  ],
+  [
+   "Metadata/Monsters/TwilightOrder/ConquerorsTwilightOrderZealotWILDWOOD_",
+   115
   ],
   [
    "Metadata/Monsters/CorruptedNeedleback/BeastNeedleback",
@@ -14145,6 +14597,114 @@
   ],
   [
    "Metadata/Monsters/TwilightOrder/TwilightOrderExcavators/Mace/TwilightOrderExcavatorMaleMace",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/BloodPustules",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/Player/BloodPustules",
+   100
+  ],
+  [
+   "Metadata/Monsters/TwilightOrder/ConquerorsTwilightOrderHighPriest",
+   200
+  ],
+  [
+   "Metadata/Monsters/TwilightOrder/ConquerorsTwilightOrderHighPriestNonTroop_",
+   200
+  ],
+  [
+   "Metadata/Monsters/TwilightOrder/ConquerorsTwilightOrderHighPriestWILDWOOD",
+   200
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/BatSwarms",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/Player/BatSwarms",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/BatWalker",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/Player/BatWalker",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/BloodFusillade",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/Player/BloodFusillade",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/BloodMoon_",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/Player/BloodMoon",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/CorpseRevenge",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/Player/CorpseRevenge",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/CorpseRevengeCorpseDetonator",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/CorruptedBloodAura",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/Player/CorruptedBloodAura",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/EnragedLeech",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/Player/EnragedLeech",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/HypnoticGaze",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/Player/HypnoticGaze",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/HypnoticGazeGargoyle_",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/Revengeance",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/Player/Revengeance",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/SpinningScythes",
+   100
+  ],
+  [
+   "Metadata/Monsters/MonsterMods/LeagueConquerors/Player/SpinningScythes",
    100
   ]
  ]

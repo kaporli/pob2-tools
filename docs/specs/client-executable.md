@@ -4,7 +4,7 @@ Static, read-only analysis of the installed game binary for client-side formulas
 injected; no network use. Build and addresses below are for Steam build 27491293 (manifest `buildid`). Addresses are RVAs from
 image base 0x140000000 (not file offsets); "function" is the start of a function, "instruction" the instruction that uses a value, "data" the
 address of a constant in `.rdata`. The values live in `pob2opt/catalog/client_executable.py`; no decompiled code, binary or client content is
-kept in the repo.
+kept in the repo. The addresses of build 27615557: `docs/evidence/CLIENT-DIFF-388/addresses-27491293-27615557.csv`; its other rules: client-build-rules.md.
 
 ## Method
 

@@ -23,15 +23,15 @@ from pob2opt.evaluation import client_score as cs  # noqa: E402
 
 # Steam build 27491293. The /2 links2 snapshots and typed damage /4 (support catalog v4) replace the /1 and /3 pins of the reference run.
 HASHES = {**ref.HASHES, **{k: v for k, v in ref.V4_HASHES.items() if k in ("passives",)},
-          "cost": "c97ed38f28df1168a92309d16ccf2c1ef082bf7dd1bbaca43020fb67d70ffbf2",
-          "timing": "9b47d24521da8714b3d6fb3107898e9e51340df0a37a7c7c800b5006e928968e",
-          "profile": "44b7d9bec44a4126a43be8ca458904ec7aa1c5b6addb95452ffce9c85916bb0d",
-          "damage": "fa652e04435b2e0bb7bddfbce33711f0f4c02a3dfe04b449bcea739182d22161",
-          "conversions": "e03249d4c8c4a4c9b2cf35ff152e83d6a6a6cdfaa5dc68b902c4c359966bddf8",
-          "ailments": "91f155cc4b0f366c4f5d19f6ba0bc4d82502c7e9ab593ed8514a579dcef34edc",
-          "skill_dot": "77afac2b047e941eaa2f714f694bcd639ca87d4cf4efbd0884b9cd9be7838094",
-          "dreamers_wrath": "2317fb7d6dee5a16b0c29c5500d710b26449492be25a7058415cde059b8c7212",
-          "granted": "e6696a551809ae83a245d23aba9367c90673e15bc02a951dee9003ed9986640a"}
+          "cost": "28faed3a57600abc9ab74d57ddb9000e8e234f697fa33341f2e20ffbf3c7558a",
+          "timing": "ebe5cd65f6e41d80406dff8c9e9f46708791d9f3a77c015e17898b3254989d9e",
+          "profile": "6c7592a3d41007f79c61367d9e099c6c3a3d1fcf2e494c964255a871a6cc0019",
+          "damage": "243f4f6a82ad8d9d37ddb62ce3274ee67820b86af733a013d939a28724b983bc",
+          "conversions": "3a013eac90f5fa72b19449cf05f309cc60f1105862c6fa9a700893f4090b7772",
+          "ailments": "9a4fd5bfb9f5ac8edb6ef9c5bbd9fbfeb2d547462efbfa90da546299e0347121",
+          "skill_dot": "90fc283f4eb7061ac8e09bd2758c2d5d9534b8c1e6eeacb9feb1ee6bd910f935",
+          "dreamers_wrath": "5886199a0e1936194576703cddbfa65666ca954ee540669399f1431a7fe602f4",
+          "granted": "66878be35cd8509660df0cc5a47d90587dc823a277faba855ef556c3a8c650b3"}
 NODES = (32771, 34817)
 CHAOS_MASTERY = (("SupportChaosMasteryPlayer", 1),)
 ENEMY_LEVEL = 82
