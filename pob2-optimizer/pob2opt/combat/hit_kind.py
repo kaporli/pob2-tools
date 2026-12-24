@@ -5,7 +5,7 @@ The client asks the stats of the hit, not the type of the skill (executable, bui
 * `is_projectile` (0x2707980): `base_is_projectile`, or `skill_can_fire_arrows` with a Bow in the main hand; never with `is_not_projectile_override`.
   It gates the projectile damage of a hit (0x26be3b0) and the ailment chances of projectiles (0x277dd80).
 * `attack_is_melee` (0x2707ab0): an attack with `attack_is_melee_override`, or one with a melee weapon in the main hand that is no projectile and has no
-  `attack_is_not_melee_override`. The table of melee weapons holds every martial class but Bow and Crossbow, the shields and the empty hand.
+  `attack_is_not_melee_override`. It gates the melee damage of a hit (0x26c2e00), whatever the skill's types. The table of melee weapons holds every martial class but Bow and Crossbow, the shields and the empty hand.
 * `skill_projectiles_are_arrows` (0x275d220): `skill_can_fire_arrows` with a Bow in the main hand. It gates the arrow stats of `combat.delivery`.
 
 A further stat set takes the stats of the first one that it does not ignore. An effect that is not in the open skills snapshot keeps its types.

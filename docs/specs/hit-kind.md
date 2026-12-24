@@ -1,0 +1,49 @@
+# Kind of the hit and projectile count (#361, standard mode)
+
+Whether a hit is a projectile's, a melee hit or an arrow's, and how many projectiles a use fires, follow from the stats of the stat set that
+hits, not from the types of the skill. Code: `combat/hit_kind.py`, `combat/projectile_count.py`, read by the hit (`combat/damage_replay.py`), the
+ailments, crowd control and `score_delivery` (`combat/delivery.py`, `combat/projectile_flight.py`). On in the standard mode only
+(`replay.hit_kinds`); the minimal mode keeps the types. Evidence: `docs/evidence/HIT-KIND/`.
+
+## Client rules
+
+Addresses are of build 27491293. The rules are the same in 27615557 (`docs/evidence/CLIENT-DIFF-388/`).
+
+| Rule | Where |
+|---|---|
+| A hit is a projectile's with `base_is_projectile`, or with `skill_can_fire_arrows` and a Bow in the main hand. Never with `is_not_projectile_override` | 0x2707980 |
+| Projectile damage counts for such a hit only | 0x26be3b0 |
+| So do the ailment chances of projectiles | 0x277dd80 |
+| A hit is melee when it is an attack with `attack_is_melee_override`, or an attack with a melee weapon or an empty hand that is no projectile and has no `attack_is_not_melee_override` | 0x2707ab0 |
+| Melee damage counts for such a hit only. No skill type is asked | 0x26c2e00 |
+| Projectiles are arrows with `skill_can_fire_arrows` and a Bow | 0x275d220 |
+| Arrow pierce, always pierce and arrow fork count for arrows only | 0x27b61b0, 0x27b68f0, 0x27caa00 |
+| A stat set without `base_is_projectile` or `show_number_of_projectiles` fires none | 0x278f250 |
+| The count is the own one when a stat says it is not modified | 0x278ee60 |
+| Else (own + added) x the final multipliers, cut to a whole number | 0x1cf7aa0, 0x1cf7880 |
+| Two weapons double the count of a skill with `double_number_of_projectiles_from_dual_wielding` | 0x278f040 |
+| Added projectiles become splits, or targets pierced, for a skill that says so | 0x278f9f0, 0x27b6660 |
+
+The melee weapons are every martial class but Bow and Crossbow, the shields and the empty hand (the client's table by weapon class).
+A further stat set has the stats of the first one that it does not ignore.
+
+## Declared layouts
+
+`score_delivery` takes the kind of the hit too. When the caller leaves the mode open, the stat set of a projectile skill that is no projectile and has
+an area is an area use: it is the blast, and hits every target in its radius. A target still takes one hit of a use.
+
+## Assumptions
+
+- An effect the open skills snapshot lacks keeps its types, and every added projectile counts.
+- `ProjectilesNumberModifiersNotApplied` still keeps added projectiles out. The count functions do not read that type; for the four skills where a stat says the
+  same nothing depends on it.
+- The skills that hand added projectiles to repeats get none, and the repeats are not counted: a lower bound, `partial`.
+
+## Not covered yet
+
+- `active_skill_projectile_count_+%_final_while_dual_wielding`: no snapshot has its value.
+- The range of a projectile. Rule read, not built (0x1cf8290): the skill's override, else its longest flight time x speed, else 150
+  units with the attack range stats. The flight model has no range, so every target of a layout is in reach.
+- The time between the shots of a grenade or crossbow barrage (0x1cfc820).
+- From how far a melee action starts and how far it dashes (0x1d553e0 and others): which rule a skill uses depends on the class of its
+  action, and no table read so far gives that. It sets where the action starts, not what it hits.

@@ -75,8 +75,7 @@ Every vocabulary stat, the skill flags (`SKILL_STATS`) and the support stats rea
 (`SUPPORT_STATS`) are `partial` (`combat.delivery.partial_claims`, with the case as the reason): each is read only in a case (a skill kind,
 the Projectile type, a skill that can chain, an area or a contact use, a support that can support the skill), as the leech model counts
 its scoped stats. `claims()` (modeled) is empty.
-Recognition flags of a skill (`base_is_projectile`, `projectile_uses_contact_position`, `skill_can_fire_arrows`, ...) are not claimed:
-they only recognise a skill.
+In the standard mode the stat set, not the types, says whether a use fires projectiles or arrows and how many: `docs/specs/hit-kind.md`.
 
 ## Not modelled
 
