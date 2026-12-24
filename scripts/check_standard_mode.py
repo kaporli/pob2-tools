@@ -4,9 +4,8 @@ skills census, and with --causes and --stats what each option does there and whe
     python scripts/check_standard_mode.py --install <PoE2 Steam dir> --tools <client tools> [--fresh] [--causes] [--stats] [--json FILE]
 
   reference  the scenarios of docs/evidence/P07 (`check_client_score.py`) with both scorers: two record digests and the scenarios that differ
-  skills     every skill of docs/evidence/OPEN-SKILLS/census.json: scored, scored with a gap (`Score.not_covered`), deals no damage
-             itself, or refused, by kind. Fails when
-             a skill that only the minimal scorer gives a number (`refused_only_when_opened`) has none, or has one without a gap
+  skills     every skill of docs/evidence/OPEN-SKILLS/census.json: scored, scored with a gap (`Score.not_covered`), refused by kind, or deals no
+             damage itself, by its best stat set; and the skills with a gap on any stat set. Fails when a skill that only the minimal scorer gives a number (`refused_only_when_opened`) has none, or has one without a gap
   --causes   the changed scenarios again with each option left out, which names the model behind each change (about 4 minutes)
   --stats    every distinct stat set of a passive node or item mod on three builds, with each option left out: a stat that still moves the same
              value without the option may be read by two of them (about 7 minutes)
@@ -86,7 +85,8 @@ def skills(scorer):
     for skill in data["summary"]["refused_only_when_opened"]:
         if out[skill]["is"] != "gap":
             bad.append(f"{skill}: {out[skill]['is']}")
-    return {"skills": len(out), "is": dict(sorted(Counter(r["is"] for r in out.values()).items())), "refused_runs": dict(sorted(kinds.items())),
+    return {"skills": len(out), "is": dict(sorted(Counter(r["is"] for r in out.values()).items())), "runs_without_a_number": dict(sorted(kinds.items())),
+            "gap_on_a_stat_set": {s: {p: g["hits_err"] for p, g in r["gaps"].items()} for s, r in sorted(out.items()) if "gaps" in r},
             "only_minimal": {s: out[s]["gaps"] for s in data["summary"]["refused_only_when_opened"] if "gaps" in out[s]}, "bad": bad}
 
 
