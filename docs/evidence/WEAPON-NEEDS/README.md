@@ -33,7 +33,11 @@ The 78:
 The 965 skills of the census, each stat set, with no weapon, each weapon class, two pairs and three shields (31475 scores), on main and on this branch: no
 number outside the 137 changes. One text does: Shield Charge no longer says that it hits only in answer to an enemy's hit.
 
-The 169 triggered skills on six sources, one of them with an empty hand: 92 score before and after, and every number with a weapon worn is equal.
+The 169 triggered skills on eleven sources: 92 score on some source before and after. On the six sources with a weapon every result is equal. The other five have
+an empty hand (four spells and the unarmed attack), and there more skills score, none less:
+
+* Four spells: 15 skills each, 13 of the 137 and two others, `ReleaseToxinsPlayer` and `SandDiskPlayer`. They are attacks without a requirement row, which now hit with the empty hand.
+* The unarmed attack: 66 skills, 33 of them outside the 137 (heralds and triggered spells among them). It had no number itself, so nothing it sets off had one.
 
 ## PoB 0.26.0, a check only
 
@@ -52,5 +56,7 @@ Warrior 90, gem level 20, an enemy without defences, quality 20 on the items. Av
 ## Not settled
 
 * `block_score.own_hit` cuts armour / 5 before the multiplication. The client cuts after it, as here. Not changed.
+* A pair of weapons of which only one can use the attack, and an empty main hand beside a weapon in the off hand: refused, which hand hits is not traced.
+* The check of the hands is followed for a use of a skill, not for a trigger. A triggered attack without a row and with a Wand, Staff or Sceptre is refused for that.
 * Hollow Palm Technique and Facebreaker give an empty hand another base. Refused.
 * Whether a charge of the Mana Flask is there for each Concoction: assumed, named as a gap.

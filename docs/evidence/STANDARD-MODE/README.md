@@ -59,8 +59,8 @@ value it already has. The PoB record of the scenario gives the node no armour, a
 ## Skills
 
 The 965 skills of `docs/evidence/OPEN-SKILLS/census.json`, each stat set with a weapon the census used, by the best of its sets: 215 scored without a gap, 54 scored with one,
-207 deal no damage themselves, 489 refused. The runs without a number are 1359 "not covered yet", 543 "deals no damage itself" and 9 "not possible in the game": Cyclone with a
-single one-handed sword, and 8 skills whose row names a shield or a Wand, or whose own damage replaces an empty hand's, on a build without one. The census has no build with a shield, so Shield
+207 deal no damage themselves, 489 refused. The runs without a number are 1361 "not covered yet", 543 "deals no damage itself" and 7 "not possible in the game": Cyclone with a
+single one-handed sword, and 6 skills whose row names a shield or a Wand, on a build without one. The census has no build with a shield, so Shield
 Throw and Soaring Midnight, which score with one, count as refused here. 93 skills have a gap on some stat set (`gap_on_a_stat_set`): the 54, and 39 whose other sets have none. By `hits_err`,
 25 of these sets err high, 13 low and 88 unknown.
 

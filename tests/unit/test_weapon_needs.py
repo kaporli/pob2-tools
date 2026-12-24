@@ -18,6 +18,7 @@ from pob2opt.catalog import armour_bases, weapon_needs as catalog  # noqa: E402
 from pob2opt.combat import weapon_needs as wn  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import modes, refusals, weapon_score  # noqa: E402
+import skill_numbers  # noqa: E402
 import test_triggered_skills as released  # noqa: E402
 
 LOW, HIGH = "{}_hand_weapon_minimum_{}_damage", "{}_hand_weapon_maximum_{}_damage"
@@ -114,10 +115,11 @@ def test_a_row_is_judged_per_hand():
     shields = ("Buckler", "TowerShield")
     assert hand("Dagger", "Buckler", shields) == ("Weapon 2",) and hand("Unarmed", None, ("Unarmed", "Dagger")) == ("Weapon 1",)
     assert hand("Dagger", "Dagger", ("Dagger",)) == ("Weapon 1", "Weapon 2") and hand("Dagger", "Dagger", ("Dagger",), slot="Weapon 2") == ("Weapon 2",)
-    for main, off, allowed, slot in (("Dagger", None, shields, None), ("Dagger", None, ("Unarmed",), None), ("Unarmed", None, ("Dagger",), None),
-                                     ("Dagger", "Buckler", ("Dagger",), "Weapon 2")):
+    for main, off, allowed in (("Dagger", None, shields), ("Dagger", None, ("Unarmed",)), ("Unarmed", None, ("Dagger",))):
         with pytest.raises(ValueError, match="incompatible weapon class: the skill needs"):
-            hand(main, off, allowed, slot=slot)
+            hand(main, off, allowed)
+    with pytest.raises(ValueError, match="only one can use the attack are not traced"):
+        hand("Dagger", "Claw", ("Dagger",), slot="Weapon 2")
 
 
 def test_what_lifts_or_narrows_the_need():
@@ -153,6 +155,9 @@ def test_an_empty_hand_has_the_damage_time_and_crit_of_the_class():
     assert source("Dagger") is None and source(allowed=("Unarmed",), tags=frozenset({"Spell"})) is None  # the worn weapon, or a spell
     with pytest.raises(ValueError, match="class"):
         source(character=None)
+    with pytest.raises(ValueError, match="which hand hits"):
+        source(off="Dagger")
+    assert source(off="Dagger", allowed=("Unarmed",)) == source() and source(off="Buckler") == source()
     for stat in wn.EMPTY_HAND:
         with pytest.raises(ValueError, match="not modelled"):
             source(stats={stat})
@@ -162,7 +167,7 @@ def test_an_empty_hand_has_the_damage_time_and_crit_of_the_class():
 def test_the_own_range_takes_the_place_of_the_unarmed_one():
     flask = {"ranges": {"main": {"fire": flat(10, 30), "cold": flat(0, 4)}}, "attack_ms": {"main": 714}, "crit_raw": {"main": 900}, "replaces": ["main"]}
     assert source(allowed=("Unarmed",), **flask) == wn.Source("Weapon 1", (("cold", 0, 4), ("fire", 10, 30)), 714_000, 900)
-    with pytest.raises(ValueError, match="brings none"):
+    with pytest.raises(ValueError, match="states no base damage"):
         source(allowed=("Unarmed",), replaces=["main"])
     with pytest.raises(ValueError, match="states no base damage"):
         source("Dagger", tags=ATTACK | {wn.NON_WEAPON})
@@ -251,6 +256,66 @@ def test_a_wrong_weapon_is_not_possible_in_the_game(allowed, items, why):
     assert got.status == "refused" and why in " ".join(got.reasons) and {r["kind"] for r in got.refusals} == {refusals.NOT_POSSIBLE}
 
 
+def test_the_listed_class_in_the_off_hand_hits_with_that_weapon():
+    """Two weapons are never scored with the damage of the wrong one, nor called impossible when one of them may be used."""
+    s = scorer("Dagger")
+    row = {**s.replay._weapons[("bow1",)], "weapon_row": 1, "base_id": "d1", "class_id": "Dagger", "class_row": 90, "damage_min": 100, "damage_max": 200}
+    s.replay._weapons, s.replay._weapon_rows = {**s.replay._weapons, ("d1",): row}, [*s.replay._weapon_rows, row]
+    s.replay._two_slots = {**s.replay._two_slots, "Dagger": False}
+    dagger = wear("Weapon 2", "d1")
+    alone = run(s, dagger)
+    assert alone.status == "scored" and alone.average_hit == 10 * run(scorer(), BOW).average_hit
+    assert run(s, wear("Weapon 1", "wand1"), dagger).average_hit == alone.average_hit  # the Wand gives nothing
+    for kw in ({}, {"hands": ("Weapon 1", "Weapon 2")}):
+        got = run(s, BOW, dagger, **kw)
+        assert got.status == "refused" and {r["kind"] for r in got.refusals} == {refusals.NOT_COVERED}, got.reasons
+    s.replay._reqs[("fire",)]["requirement_id"] = "Dagger"  # a row the hit reads by itself
+    got = run(s, BOW, dagger, hands=("Weapon 1", "Weapon 2"))
+    assert got.status == "refused" and "not traced" in got.reasons[0] and {r["kind"] for r in got.refusals} == {refusals.NOT_COVERED}
+    assert {r["kind"] for r in run(s, BOW).refusals} == {refusals.NOT_POSSIBLE}
+
+
+def test_the_rule_takes_only_the_rows_no_older_rule_reads():
+    o, row = scorer().open_skills, lambda name, *kinds: {"requirement_id": name, "allowed": [{"class_id": c} for c in kinds]}  # noqa: E731
+    assert o.by_hand("fire", row(None), ATTACK) and o.by_hand("fire", row("Any Shield", "Buckler"), ATTACK) and o.by_hand("fire", row("Wand", "Wand"), frozenset())
+    assert not o.by_hand("fire", row(None), frozenset({"Spell"}))  # a spell without a row asks for nothing
+    assert not o.by_hand("fire", row("Dagger", "Dagger"), ATTACK) and not o.by_hand("fire", row("Odd", "Dagger", "Odd class"), ATTACK)
+    assert not scorer(mode=False).open_skills.by_hand("fire", row(None), ATTACK)
+
+
+def test_an_attack_a_trap_sets_off_at_an_untraced_moment_is_refused(monkeypatch):
+    s = scorer()
+    monkeypatch.setattr(s.replay, "deployed_skills", frozenset({"fire"}))
+    assert "how often is not traced" not in " ".join(run(s, BOW).reasons)
+    monkeypatch.setitem(wn.DEPLOYED, "fire", "it explodes, and how often is not traced")
+    assert "it explodes, and how often is not traced" in " ".join(run(s, BOW).reasons)
+
+
+def test_the_record_says_why_a_released_skill_has_no_number(monkeypatch):
+    s = scorer(tags=("Triggered",))
+    text = "hit: " + skill_numbers.BY_HAND
+    assert skill_numbers.named(s, "fire", 1, text) == "it is triggered, not used, and score_triggered has no rule for its trigger"
+    assert skill_numbers.named(scorer(tags=("Instant",)), "fire", 1, text) == skill_numbers.BY_HAND + " (Instant)"
+    later = "the client tables do not say when stat set 2 hits"
+    monkeypatch.setitem(skill_numbers.triggered.REFUSED, "fire", "not covered yet: the client gives it no trigger")
+    assert skill_numbers.named(s, "fire", 1, text) == "it is triggered, not used: the client gives it no trigger" and skill_numbers.named(s, "fire", 2, later) == later
+    monkeypatch.setattr(skill_numbers.triggered_claims, "VERIFIED", frozenset({"fire"}))
+    assert skill_numbers.named(s, "fire", 1, "anything") == "it is triggered, not used: score_triggered has its number"
+
+
+def test_the_bench_goes_on_after_a_reason_another_weapon_cures():
+    with pytest.raises(ValueError) as why:
+        source(allowed=("Unarmed",), replaces=["main"])
+    assert skill_numbers.BENCH.search(str(why.value)) and not skill_numbers.BENCH.search("the client tables do not say when stat set 2 hits")
+
+
+def test_the_record_stops_when_the_bench_has_no_weapon_the_engine_reads():
+    with pytest.raises(SystemExit, match="no build of the bench"):
+        skill_numbers.named(scorer("Buckler"), "fire", 1, skill_numbers.NO_WEAPON)
+    s = scorer("Odd class")
+    assert skill_numbers.named(s, "fire", 1, skill_numbers.NO_WEAPON) == "the weapon requirement of the skill (Any Of These) is not read"
+
+
 def test_outside_the_mode_nothing_opens():
     for s, items in ((scorer(mode=False), ()), (scorer(mode=False), (BOW,)), (scorer("Unarmed", mode=False), ()), (scorer("Unarmed", own=OWN, mode=False), ())):
         got = run(s, *items)
@@ -330,7 +395,8 @@ def test_a_triggered_attack_is_held_to_the_same_hands():
     assert (read.average_hit, read.rate) == (OWN_HIT, 1)  # neither the bow beside it nor the 1000 ms of its own time
     for kw in (given, {"triggered_us": 10 ** 6}):
         got = run(scorer(tags=tags), wear("Weapon 1", "wand1"), **kw)
-        assert got.status == "refused" and "not Wand" in " ".join(got.reasons)
+        assert got.status == "refused" and "with Wand in the main hand is not traced" in " ".join(got.reasons)
+        assert {r["kind"] for r in got.refusals} == {refusals.NOT_COVERED}
     empty = run(scorer(tags=("Triggered",)), triggered_us=10 ** 6)
     assert empty.status == "scored" and empty.rate == 1  # the trigger's pace, not the 606 ms of the empty hand
 

@@ -19,7 +19,7 @@ CLEAN, GAP, REFUSED, NO_DAMAGE = "clean", "gap", "refused", "no damage"
 SHIELDS = ("Buckler", "Targe", "TowerShield")
 # Refusals another build can cure. What is left of them after every build is the engine's: it cannot give the skill what it needs.
 BENCH = re.compile(r"missing weapon or unsupported requirement|incompatible weapon class|item requirements|needs two weapons|pass an explicit charge method|state that is not declared|"
-                   r"Frenzy Charge|additional damage rules|FishingRod")
+                   r"Frenzy Charge|additional damage rules|FishingRod|with an empty main hand")
 PAIR = "its hits with two weapons are not traced"  # another build cures it, unless the skill needs two weapons
 NO_WEAPON = refusals.NO_WEAPON  # one wording for a build without the weapon and for a requirement the engine does not read
 WAND = "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand1"  # for the skills whose requirement row names a caster weapon

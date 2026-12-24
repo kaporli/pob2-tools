@@ -872,7 +872,8 @@ class DamageReplay:
                 raise ValueError("missing weapon or unsupported requirement")
             if not ((triggered or by_hand) and name is None) and not any((_number(choice["class_row"]), choice["class_id"]) ==
                        (_number(weapon["class_row"]), weapon["class_id"]) for choice in restriction["allowed"]):
-                raise ValueError("incompatible weapon class")
+                other = [self._weapons.get((i.get("base_id"),), {}).get("class_id") for i in req.items] if req.hand and opened is not None and opened.hands is not None else ()
+                raise ValueError(weapon_needs.ONE_OF_PAIR if {c["class_id"] for c in restriction["allowed"]} & set(other) else "incompatible weapon class")
             if opened is not None:
                 opened.check_pair(name, any(c["two_slots"] for c in restriction["allowed"] if c["class_id"] == weapon["class_id"]), req.hand)
         multiplier = _number(multiplier)
@@ -1118,6 +1119,8 @@ class DamageReplay:
             return needs.source(req.skill, req.level, req.part, tags, allowed, hands, self._class[req.character[0]] if req.character else None, req.hand,
                                 stats), None
         except ValueError as exc:
+            if triggered and not allowed and "incompatible" in str(exc):  # the check of 0x229c250 is followed for a use, not for a trigger
+                exc = ValueError(f"whether a triggered attack without a weapon requirement can hit with {hands.main} in the main hand is not traced")
             return None, exc
 
     def _settle(self, opened, req):

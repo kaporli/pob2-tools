@@ -14,7 +14,9 @@ The client judges each hand on its own (0x229cab0, joined in 0x229c250).
 2. Without a row the hand must hold an attack weapon (byte table 0x342f038) or the main hand must be empty. Wands, Staves, Sceptres and a shield alone do not allow the attack.
 3. A skill of the type `UseGlobalStats` without a row asks for nothing. So does one with `any_weapon_type_allowed` or `ignore_skill_weapon_restrictions`.
 4. `RequiresOffHandNotWeapon`: not with an attack weapon in the off hand.
-5. No hand allows it: "not possible in the game".
+5. No hand allows it: "not possible in the game". For a triggered attack without a row it is "not covered yet": the check is followed for a use, not for a trigger.
+6. The listed class only in the off hand, and no attack weapon in the main hand: the off hand hits, with its own weapon. With a pair of which only one weapon can use the attack,
+   or an empty main hand beside a weapon in the off hand that both can, no number: which hand hits is not traced.
 
 `MeleeUnarmedPlayer` is held to an empty main hand: its text calls it an unarmed strike, and with a weapon the basic attack is another skill.
 
@@ -31,7 +33,7 @@ The base physical damage (0x2672e70, 0x2672ff0), attack time (0x27110c0, 0x27113
 
 * `replace_main_hand_unarmed_attack_stats_with_*`: the class's unarmed values are left out. The Concoctions have it, with 714 ms of their own.
 * An own critical chance of the stat set comes before all of these, as for every attack.
-* `NonWeaponAttack` without a range of its own is refused: the client states no base damage.
+* `NonWeaponAttack` without a range of its own is refused, and so is an attack that leaves the unarmed values out and brings none: the client states no base damage.
 * A modifier that gives an empty hand another base (`keystone_hollow_palm_technique`, `local_unique_facebreaker_minimum_base_damage`) is refused with an empty hand.
 
 Shield (0x26787e0 minimum, 0x26799a0 maximum, 0x267ab70 and 0x267b0d0 fire): own range + rate x rating / step, for each stat. The division cuts to a whole number
@@ -42,7 +44,8 @@ after the multiplication, and each stat cuts its own term. The rating is the wor
 
 A later stat set holds the stats of the first that it does not ignore (`docs/specs/stat-sets.md`). The capture refuses a client in which a later set states one of these a second
 time. A range of the first set gives a later set no number: the rule on when a later set hits still holds. `MeleeSpearOffHandPlayer` and `MeleeSwordShieldPlayer`
-score their first set. The table names no moment for their later sets, so those stay refused.
+score their first set: their rows name a spear and a one-handed sword, and by rule 1 the hand that holds it hits, beside a shield, a second one or
+nothing in the other. The table names no moment for their later sets, so those stay refused.
 
 ## Triggered skills
 

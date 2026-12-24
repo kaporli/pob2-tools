@@ -67,6 +67,7 @@ STATES = {
 # Attacks that a trap or a totem sets off in the deployables model, which has no rule for when these hit.
 DEPLOYED = {"EngulfedInDarknessPlayer": "it explodes when its target dies, is Immobilised or loses the Debuff, and how often is not traced"}
 EMPTY_ONLY = frozenset({"MeleeUnarmedPlayer"})  # its text: an unarmed strike. With a weapon worn the basic attack is another skill
+ONE_OF_PAIR = "the hits with a pair of weapons of which only one can use the attack are not traced"
 BLOCKS_WHILE = frozenset({"ResonatingShieldPlayer", "ShieldChargePlayer"})  # they block while they channel: their hits are no answer to an enemy's hit
 
 
@@ -139,12 +140,12 @@ class Needs:
         if USE_GLOBAL in tags and not allowed or self.own(skill, part).get("any_weapon"):
             return ("Weapon 1",)
         ok = [slot for slot, kind in (("Weapon 1", hands.main), ("Weapon 2", hands.off)) if kind is not NOTHING and kind in (allowed or NO_ROW)]
-        if hand is not None:
-            ok = [slot for slot in ok if slot == hand]
         if not ok:
             raise ValueError("incompatible weapon class: " + (f"the skill needs {' or '.join(sorted(allowed))}" if allowed else
                                                              f"an attack without a weapon requirement needs an attack weapon or an empty main hand, not {hands.main}"))
-        return tuple(ok)
+        if hand is not None and hand not in ok:
+            raise ValueError(ONE_OF_PAIR)
+        return tuple(ok) if hand is None else (hand,)
 
     def source(self, skill, level, part, tags, allowed, hands, character, hand=None, stats=frozenset()):
         """The `Source` of an attack, None when it hits with the worn weapon of the hand. character: the class's row of the class base index. stats:
@@ -162,8 +163,10 @@ class Needs:
         if NON_WEAPON in tags:
             raise ValueError("the client states no base damage of this attack: it is not based on a weapon")
         if ok[0] == "Weapon 1" and hands.main == UNARMED:
+            if len(ok) > 1:
+                raise ValueError("which hand hits with an empty main hand and a weapon in the off hand is not traced")
             if "main" in own.get("replaces", ()):
-                raise ValueError("incompatible weapon class: this attack takes the damage of an empty hand away and brings none")
+                raise ValueError("the client states no base damage of this attack with an empty main hand")
             if character is None:
                 raise ValueError("an attack with an empty hand needs the character's class")
             if changed := EMPTY_HAND & stats:
