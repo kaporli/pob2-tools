@@ -3,13 +3,17 @@
     python scripts/switch_client_build.py measure <old install> <new install> <tools> <pins.json> [--jobs 6]
     python scripts/switch_client_build.py show <pins.json>
     python scripts/switch_client_build.py renew <new install> <tools> <pins.json> --write [--jobs 6]
-    python scripts/switch_client_build.py records
+    python scripts/switch_client_build.py records <pins.json>
+    python scripts/switch_client_build.py readdress <file> ...
 
   measure  hashes every capture on both copies (every catalog reader, its variants, the support wording) and writes {label: [old, new]}
   show     the pins in the code (package, scripts, tests) by file: which move, which stay, and which no capture gives
   renew    writes the pins into the code. A snapshot can hold the hash of another, so it reads the new copy again after each round until no
-           pin moves. Without --write it only says what the first round would change
-  records  the files under docs/evidence that hold an old pin and that the package, a test or a script names. Nothing under docs is written here
+           pin moves. Then it writes the snapshots under docs/evidence that the package, a test or a script opens and whose hash is an old pin, in
+           the layout they had, and the final hashes into <pins.json>. Without --write it only says what would change. No other record is touched
+  records  those snapshots, and the other records with an old build number that code names: evidence of that build, or to be made again by hand
+  readdress  writes the build number and the addresses of the new build into the scripts named (table: docs/evidence/CLIENT-DIFF-388). Only for a
+           script that is run on the new executable: a citation of the old build stays
 
 `renew` needs copies given by path; it never looks for the installed game. A pin that no capture gives is left alone and named.
 """
@@ -27,6 +31,8 @@ sys.path[:0] = [str(ROOT / "pob2-optimizer"), str(ROOT / "scripts")]
 HASH = re.compile(r"\b[0-9a-f]{64}\b")
 CODE = ("pob2-optimizer/*.py", "scripts/*.py", "tests/*.py")
 WORDING = "support wording"
+TABLE = ROOT / "docs/evidence/CLIENT-DIFF-388/addresses-27491293-27615557.csv"
+BUILDS = re.fullmatch(r"addresses-(\d+)-(\d+)", TABLE.stem).groups()
 VALUES = "client_values"
 VALUES_FILE = ROOT / "pob2-optimizer/pob2opt/catalog/client_values_pinned.py"
 
@@ -85,13 +91,18 @@ def code():
 
 
 def replace(table):
-    """Writes {old: new} into the code; the number of pins changed per file."""
+    """Writes {old: new} into the code; the number of pins changed per file. The build number beside a moved pin goes with it."""
+    before, after = BUILDS
     done = {}
     for f in code():
         text = f.read_bytes().decode("utf-8")
         n = sum(h in table for h in HASH.findall(text))
         if n:
-            f.write_bytes(HASH.sub(lambda m: table.get(m[0], m[0]), text).encode("utf-8"))
+            lines = text.splitlines(keepends=True)
+            for i, line in enumerate(lines):
+                if any(h in table for h in HASH.findall(line)) or f.name == "modes.py":
+                    lines[i] = HASH.sub(lambda m: table.get(m[0], m[0]), line).replace(before, after)
+            f.write_bytes("".join(lines).encode("utf-8"))
             done[f.relative_to(ROOT).as_posix()] = n
     return done
 
@@ -118,9 +129,12 @@ def show(a):
 
 
 def renew(a):
-    want = {k: o for k, (o, _) in json.loads(a.pins.read_text(encoding="utf-8")).items()}
+    first = {k: o for k, (o, _) in json.loads(a.pins.read_text(encoding="utf-8")).items()}
+    want = dict(first)
+    whole = snapshots({o: k for k, o in want.items()})
     if not a.write:
         show(a)
+        print("snapshots to write:", *whole, sep="\n  ")
         return 0
     pinned_values(a.new, a.tools)
     for n in range(1, 9):
@@ -130,22 +144,77 @@ def renew(a):
         print(f"round {n}: {len(table)} pins moved in {replace(table)}; refused: {refused}", flush=True)
         want.update({k: h for k, h in now.items() if k in want})
         if not table:
+            from new_build_catalogs import jobs
+            specs = jobs()
+            with ProcessPoolExecutor(a.jobs, max_tasks_per_child=1) as ex:
+                for name in ex.map(rewrite, [(n, specs[k], str(a.new), str(a.tools)) for n, k in whole.items()]):
+                    print("written", name)
+            a.pins.write_text(json.dumps({k: [o, want[k]] for k, o in first.items()}, indent=1), encoding="utf-8")
             return 1 if refused else 0
     print("the pins did not settle in 8 rounds")
     return 1
 
 
+def named_records():
+    """{record under docs/evidence: files of the code that name it and its folder}."""
+    names = subprocess.run(["git", "ls-files", "--", "docs/evidence/*.json"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+    source = {f.relative_to(ROOT).as_posix(): f.read_text(encoding="utf-8") for f in code()}
+    users = {n: [f for f, t in source.items() if Path(n).name in t and Path(n).parent.name in t] for n in names}
+    return {n: u for n, u in users.items() if u}
+
+
+def snapshots(pins):
+    """{record: capture} of the named records that hold one pinned snapshot whole. pins: {hash: label}."""
+    from pob2opt.domain.identity import content_hash
+    out = {}
+    for name in named_records():
+        body = json.loads((ROOT / name).read_text(encoding="utf-8"))
+        if isinstance(body, dict) and "schema" in body and content_hash(body) in pins:
+            out[name] = pins[content_hash(body)]
+    return out
+
+
+def layout(text):
+    """The `json.dumps` arguments and the end of file that give `text` again, else indented and sorted."""
+    body, end = json.loads(text), "\n" if text.endswith("\n") else ""
+    for sort in (True, False):
+        for style in ({"indent": 1}, {"indent": 2}, {}, {"separators": (",", ":")}):
+            for ascii_only in (False, True):
+                kw = {**style, "sort_keys": sort, "ensure_ascii": ascii_only}
+                if json.dumps(body, **kw) + end == text:
+                    return kw, end
+    return {"indent": 1, "sort_keys": True, "ensure_ascii": False}, "\n"
+
+
+def rewrite(job):
+    name, spec, install, tools = job
+    import importlib
+    module, fn, extra = spec
+    snap = getattr(importlib.import_module("pob2opt.catalog." + module), fn)(Path(install), Path(tools), *extra)
+    path = ROOT / name
+    kw, end = layout(path.read_bytes().decode("utf-8").replace("\r\n", "\n"))
+    path.write_text(json.dumps(snap, **kw) + end, encoding="utf-8", newline="\n")
+    return name
+
+
 def records(a):
-    names = subprocess.run(["git", "ls-files", "--", "docs/evidence"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
-    source = {f: f.read_text(encoding="utf-8") for f in code()}
-    build = re.compile(r"\"?steam_build\"?: ?\"?27491293")
-    for name in filter(None, names):
-        text = (ROOT / name).read_bytes().decode("utf-8", "replace")
-        if not (HASH.search(text) and build.search(text)):
-            continue
-        users = [f.relative_to(ROOT).as_posix() for f, t in source.items() if Path(name).name in t and Path(name).parent.name in t]
-        if users:
-            print(name, "<-", ", ".join(users))
+    pins = {o: k for k, (o, _) in json.loads(a.pins.read_text(encoding="utf-8")).items()}
+    whole, build = snapshots(pins), re.compile(r'"steam_build": ?"?27491293|"build": ?"?27491293')
+    for name, label in whole.items():
+        print(f"snapshot {name} ({label})")
+    for name, users in named_records().items():
+        if name not in whole and build.search((ROOT / name).read_text(encoding="utf-8")):
+            print(f"record   {name} <- {', '.join(users)}")
+
+
+def readdress(a):
+    rows = dict(line.split(",")[:2] for line in TABLE.read_text(encoding="utf-8").splitlines()[1:])
+    for f in a.files:
+        text = f.read_bytes().decode("utf-8")
+        gone = sorted({x for x in re.findall(r"\b0x[0-9a-f]{5,8}\b", text) if not rows.get(x)})
+        text = re.sub(r"\b0x[0-9a-f]{5,8}\b", lambda m: rows.get(m[0]) or m[0], text).replace(*BUILDS)
+        f.write_bytes(text.encode("utf-8"))
+        print(f, "not in the table: " + ", ".join(gone) if gone else "done")
 
 
 def main():
@@ -158,7 +227,8 @@ def main():
     p = sub.add_parser("renew")
     p.add_argument("new", type=Path), p.add_argument("tools", type=Path), p.add_argument("pins", type=Path)
     p.add_argument("--jobs", type=int, default=6), p.add_argument("--write", action="store_true")
-    sub.add_parser("records")
+    sub.add_parser("records").add_argument("pins", type=Path)
+    sub.add_parser("readdress").add_argument("files", type=Path, nargs="+")
     a = ap.parse_args()
     return globals()[a.mode](a)
 
