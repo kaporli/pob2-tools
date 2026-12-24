@@ -45,6 +45,7 @@ old,new,verdict,reason
 0x21f11f0,,same,"read, only the jump table moved"
 0x2213390,,same,"read, only offsets, table and stat numbers moved"
 0x2223d00,,same,"read, only offsets, table and stat numbers moved"
+0x229cab0,0x22b64d0,changed,"with keystone_feral a skill whose class list has Talisman takes only attack weapons, no longer any class; the rest is the same"
 0x22a13f0,,changed,asks whether the skill has a cooldown instead of how many uses it stores
 0x22a1790,,changed,asks whether the skill has a cooldown instead of how many uses it stores
 0x22a49a0,,same,"read, only offsets, table and stat numbers moved"
@@ -94,6 +95,8 @@ old,new,verdict,reason
 0x2679997,0x268e08d,end of a function,the end the check scripts name
 0x26799a0,,same,decompiled code equal once the names are paired
 0x267ab65,0x268f25b,end of a function,the end the check scripts name
+0x267ab70,0x268f260,same,other registers; the same stats by name and the same operations
+0x267b0d0,0x268f7d0,same,other registers; the same stats by name and the same operations
 0x267fd50,,same,decompiled code equal once the names are paired
 0x26808b0,,same,decompiled code equal once the names are paired
 0x2690c10,,same,decompiled code equal once the names are paired
@@ -223,6 +226,8 @@ old,new,verdict,reason
 0x2b12d40,,changed,loads 4 more GameConstants
 0x2b94f0c,0x2bac42c,end of a function,the end the check scripts name
 0x2fd5ca0,,same,"read, only the jump table moved"
+0x342f038,0x34461b8,constant,"a table per item class, the same classes"
+0x342f0b8,0x3446218,constant,"a table per item class, the same classes"
 0x3620b18,0x3633388,constant,"a table of functions, each the paired one"
 0x36b6598,0x36d1a60,constant,"a table of functions, each the paired one"
 0x39ccf20,0x39e87e8,constant,"a table of functions, each the paired one"

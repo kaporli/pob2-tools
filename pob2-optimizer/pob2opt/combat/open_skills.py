@@ -20,7 +20,7 @@ from fractions import Fraction
 from ..catalog import implicits, no_damage, open_skills as catalog
 from ..catalog.damage_levels import _STAT
 from ..catalog.skill_conversions import AREA_STAT, STAT_MAP
-from . import curses, repeats as repeats_module, resources
+from . import curses, repeats as repeats_module, resources, weapon_needs
 from .charges import MAXIMUM_NOTE
 
 SUFFIX = "+open"
@@ -45,7 +45,7 @@ BASE_STATS = {
 }
 BOLTS = "base_number_of_crossbow_bolts"  # on a crossbow base: more bolts per reload
 # Basic attacks for a weapon with something in the other hand. The client tables ask for the one weapon class only: they do not say what the
-# other hand must hold, nor which hand hits.
+# other hand must hold. Which hand hits comes from `weapon_needs` in the standard mode: the one whose class the row names.
 UNSETTLED = frozenset({"MeleeSpearOffHandPlayer", "MeleeSwordShieldPlayer"})
 # Requirements the default hit does not take: a Talisman attack hits with the Talisman, a crossbow shot with the crossbow.
 WEAPONS = frozenset({"Talisman", "Crossbow"})
@@ -179,6 +179,7 @@ class Open:
         # The standard mode (`evaluation.modes`): a skill the default takes keeps its number, what is not settled goes to `Score.gaps`, and
         # `repeats` ({skill: row}, `catalog.repeats`) holds the hits and the time of a use of channels and repeating skills (`combat.repeats`).
         self.keep_default, self.repeats = False, {}
+        self.hands = None  # the standard mode: `combat.weapon_needs.Needs`, which hand an attack hits with and what it gives
 
     @staticmethod
     def _stats(worn, mods):
@@ -234,6 +235,19 @@ class Open:
         return requirement == MARTIAL or requirement in WEAPONS and (requirement != "Talisman" or self.forms.get(skill) in self.talisman_forms) and (
             requirement != "Crossbow" or skill in self.ammo or skill in self.grenades)
 
+    def by_hand(self, skill, restriction, tags):
+        """Whether `weapon_needs` decides what an attack hits with, or whether a spell may be used: the requirement row is empty, or names classes no other
+        rule here takes."""
+        name = restriction["requirement_id"]
+        if self.hands is None or name is None and "Attack" not in tags or name in weapon_needs.SIMPLE or name is not None and self.weapon(skill, name):
+            return False
+        return name is None or self.hands.reads(c["class_id"] for c in restriction["allowed"])
+
+    def with_talisman(self, skill, part, tags, stats=frozenset()):
+        """Whether a use of the skill is possible with a Talisman (0x229c250): it has a form, or a type or a stat lifts the need of one. stats: what the
+        character's items and passives state."""
+        return skill in self.forms or bool(weapon_needs.WITHOUT_FORM & (tags | stats | self.stats(skill, part)))
+
     @staticmethod
     def check_pair(requirement, two_slots, hand):
         """Raise when a requirement for a pair or a two-handed weapon meets a single one-handed weapon."""
@@ -245,8 +259,10 @@ class Open:
         return tuple(self.combos.get(skill, ()))
 
     def check(self, skill, part=1):
-        if skill in UNSETTLED:
+        if skill in UNSETTLED and self.hands is None:
             raise ValueError("the client tables do not say which weapons this attack needs and hits with")
+        if skill in UNSETTLED and part > 1:
+            raise ValueError(f"the client tables do not say when stat set {part} hits")
         if NO_HIT in self.stats(skill, part):
             raise ValueError(f"stat set {part} deals no hit damage ({NO_HIT})")
 
@@ -254,16 +270,18 @@ class Open:
         """The shots an ammunition skill loads."""
         return sorted(s for s, a in self.ammo.items() if a == skill)
 
-    def reasons(self, skill, requirement, cost, cooldown_group, tags, conversions):
+    def reasons(self, skill, requirement, cost, cooldown_group, tags, conversions, by_hand=False):
         """Why the default refuses the skill, of what is opened here. Empty: the skill is one the default takes."""
-        return [name for name, on in (("weapon", self.weapon(skill, requirement)), ("no cost", cost == NO_COST and skill in self.free),
+        return [name for name, on in (("weapon", by_hand or self.weapon(skill, requirement)), ("no cost", cost == NO_COST and skill in self.free),
                                       ("cooldown group", cooldown_group != OWN_GROUP), ("frenzy", FRENZY in tags),
                                       ("conversion", bool(conversions))) if on]
 
     def needs(self, skill, level, tags, charges, hand):
         """What a use of the skill needs that the request does not declare."""
         tags = tags - {CORPSE} if skill in HITS_WITHOUT_CORPSE else tags
-        why = [text for tag, text in NEEDS.items() if tag in tags] + ([STATES[skill]] if skill in STATES else [])
+        states = STATES if self.hands is None else {**STATES, **weapon_needs.STATES}
+        tags = tags - {"ActiveBlock"} if self.hands is not None and skill in weapon_needs.BLOCKS_WHILE else tags
+        why = [text for tag, text in NEEDS.items() if tag in tags] + ([states[skill]] if skill in states else [])
         if CONDITION in tags and not (charges is not None and self.value(skill, NEED_FRENZY, level)):
             why.append("it can be used only in a state that is not declared (Glory, Combo or charges)")
         if TWO_WEAPONS in tags and hand is None:

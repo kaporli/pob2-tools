@@ -16,7 +16,8 @@ See docs/specs/standard-mode.md.
 """
 from __future__ import annotations
 
-from ..catalog import event_effects, granted_effects, kept, repeats, triggered_effects
+from ..catalog import event_effects, granted_effects, kept, repeats, triggered_effects, weapon_needs
+from ..combat.weapon_needs import Needs
 from . import client_score
 
 MODE = "standard/1"
@@ -89,8 +90,10 @@ HASHES = {
     "triggered_effects": "1d2cad1e3605a7636ab5e10ac6e56eb5072b47b0655409769afc6d3275e0591e",
     "unique_jewels": "dc64856920242a83d0695b60410b9884ca996d80f1e35ef2ec1aa978d28d57c9",
     "uptime": "8da1af7988c870987c77eb434f9c01fa5ce2fc29d88667d8ca17e0e271087ee8",
+    "weapon_needs": "66b09047d2649f6e4f1f68bd00e63e886fa1df9d710080fe3b0bc93845ea89ff",
 }
-OWN = {"repeats": repeats, "triggered_effects": triggered_effects, "event_effects": event_effects, "granted_effects": granted_effects}  # snapshots the mode adds to those of `from_client`
+OWN = {"repeats": repeats, "triggered_effects": triggered_effects, "event_effects": event_effects, "granted_effects": granted_effects,
+       "weapon_needs": weapon_needs}  # snapshots the mode adds to those of `from_client`
 # Read on the way to a pinned value, kept beside the others: the stat texts the support wording is built from.
 TEXTS = ("05694888b3af68270737c1dbc30777815046f7117253fcc657e9916f68aead09", "92aba33162ba677afcf0c4ef6ad81577871f09daf3a8f13d659fdcbf133a0468")
 # The minimal scorer: no option, the snapshots of the records of 2e216b1 (`scripts/check_client_score.py`, records digest cdcf7014...).
@@ -116,15 +119,17 @@ def standard(install, tools, threshold=client_score.THRESHOLD, *, tree=OPTIONS["
     own = {k: m.load(reader(m.capture, install, tools), HASHES[k]) for k, m in OWN.items()}  # read by no option of `from_client`
     scorer.triggered = granted_effects.joined(event_effects.joined(own["triggered_effects"], own["event_effects"]), own["granted_effects"])
     scorer.dot_rules = granted_effects.with_dots(scorer.dot_rules, own["granted_effects"])
-    return set_mode(scorer, own["repeats"], {k: HASHES[k] for k in own})
+    return set_mode(scorer, own["repeats"], {k: HASHES[k] for k in own}, own["weapon_needs"])
 
 
-def set_mode(scorer, bounds=None, pins=None):
-    """Turn on the rules of the standard mode that are no option of `from_client`. bounds: `catalog.repeats`."""
+def set_mode(scorer, bounds=None, pins=None, hands=None):
+    """Turn on the rules of the standard mode that are no option of `from_client`. bounds: `catalog.repeats`. hands:
+    `catalog.weapon_needs`."""
     scorer.mode = MODE
     scorer.pins = tuple(sorted({**dict(scorer.pins), **(pins or {}), "mode": MODE}.items()))
     if scorer.open_skills is not None:
         scorer.open_skills.keep_default, scorer.open_skills.repeats = True, dict(bounds or {})
+        scorer.open_skills.hands = None if hands is None else Needs(hands)
     return scorer
 
 

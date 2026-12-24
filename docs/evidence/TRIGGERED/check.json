@@ -237,7 +237,7 @@
    "twentyfold": 20.0
   },
   "HeraldOfBloodPlayer global_always_hit": {
-   "half": 0.9346
+   "half": 0.9379
   },
   "HeraldOfBloodPlayer main_hand_weapon_maximum_physical_damage": {
    "double": 1.0781,
@@ -1595,7 +1595,7 @@
    "hits": 1.0,
    "part": 2,
    "rate": 1.0,
-   "source": "FireballPlayer",
+   "source": "IceStrikePlayer",
    "stat": "display_herald_of_blood_behaviour",
    "status": "scored"
   },

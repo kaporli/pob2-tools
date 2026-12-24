@@ -10,7 +10,7 @@ import math
 from dataclasses import dataclass, fields, replace
 from fractions import Fraction
 
-from ..combat import block, client_rules, crowd_control, elemental_taken, incoming, stun, sustain, typed_hit, window
+from ..combat import block, client_rules, crowd_control, elemental_taken, incoming, stun, sustain, typed_hit, weapon_needs, window
 from ..domain.identity import content_hash
 
 NOT_MODELLED = (
@@ -105,7 +105,7 @@ def staff_skill(scorer, build):
 
 def own_hit(scorer, build, enemy, action, level, items, raw):
     """Damage of the active block's own hit on the enemy. A shield's hit is its added physical damage for each 5 of the shield's own rating,
-    times the gem level's multiplier; the least and the most are resolved apart and averaged. Flat added Attack damage is not added. A
+    each cut to a whole number (`weapon_needs.per_rating`), times the gem level's multiplier; the least and the most are resolved apart and averaged. Flat added Attack damage is not added. A
     weapon's Parry is that weapon's hit. It always hits. What the build's own skill has (supports, charges, gem options) does not join."""
     shield = action["effect"] == "ShieldBlockPlayer"
     extra = [] if shield else [r for r in raw if r[1] == block.PARRY_DAMAGE]
@@ -119,15 +119,17 @@ def own_hit(scorer, build, enemy, action, level, items, raw):
     if "shield_damage" in action:
         rating, least, most = action["shield_damage"]
         worn = items.get("Weapon 2", {})
-        chunks = int(worn.get("Armour", 0) + (worn.get("Evasion", 0) if rating == "armour_evasion" else 0)) // 5
-        if chunks <= 0:
+        points = sum(int(worn.get(name, 0)) for name in (("Armour", "Evasion") if rating == "armour_evasion" else ("Armour",)))
+        amounts = [weapon_needs.per_rating(n, points, 5) for n in (least, most)]
+        if amounts[1] <= 0:
             return 0.0
-        hits = [scorer.replay.unweighted_hit(scorer._request(replace(one, base_damage=(("physical", n * chunks),)), enemy, dict(build.counts), None,
-                                                             applied))[0] for n in (least, most)]
+        hits = [scorer.replay.unweighted_hit(scorer._request(replace(one, base_damage=(("physical", n),)), enemy, dict(build.counts), None,
+                                                             applied))[0] for n in amounts if n]
+        share = 1 / len(amounts)  # a least of 0 is no hit to resolve, and still half of the mean
     else:
         hand = "Weapon 2" if action["effect"] in ("ParrySwordPlayer", "ParryDaggerPlayer") else "Weapon 1"
-        hits = [scorer.replay.resolve(scorer._request(one, enemy, dict(build.counts), hand, applied))[1]]
-    return sum(float(sum(dict(h.breakdown.after).values())) for h in hits) / len(hits)
+        hits, share = [scorer.replay.resolve(scorer._request(one, enemy, dict(build.counts), hand, applied))[1]], 1
+    return sum(float(sum(dict(h.breakdown.after).values())) for h in hits) * share
 
 
 def light_stun(scorer, build, raw, totals, damage, hit_rate, evade_pct, melee):

@@ -339,11 +339,13 @@ def flask_claims():
     return flasks.claims(True), flasks.claims(False), flasks.partial_claims(True), flasks.partial_claims(False)
 
 
-def open_skill_claims():
-    """{effect id: {stat: (status, reader, reason)}} of the skills' own stats the opt-in of #391 reads for the time and the needs of a use, from the recorded census."""
-    from pob2opt.combat import open_skills, repeats
+def open_skill_claims(skills=()):
+    """{effect id: {stat: (status, reader, reason)}} of the skills' own stats the opt-in of #391 reads for the time, the base damage and the needs of a use, from the
+    recorded census. skills: the collection's."""
+    from pob2opt.combat import open_skills, repeats, weapon_needs
     out = open_skills.claims(json.loads(OPEN_SKILLS.read_text(encoding="utf-8"))["skills"])
-    for skill, rows in repeats.claims().items():  # channels and repeating skills
+    brought = weapon_needs.claims({s["id"]: s["stats"] for s in skills})  # attacks that bring their own weapon stats
+    for skill, rows in (*repeats.claims().items(), *brought.items()):  # channels and repeating skills
         out[skill] = {**out.get(skill, {}), **rows}
     return out
 
@@ -956,7 +958,7 @@ def analyse(data, lex_version=2):
     claims_aura_skill = aura_skill_claims(data.get("auras"))
     claims_delivery, claims_delivery_partial, claims_delivery_skill, claims_delivery_support = delivery_claims()
     claims_block, claims_block_skill = block_claims()
-    claims_open = open_skill_claims()
+    claims_open = open_skill_claims(data["skills"])
     from pob2opt.combat import block, on_block
     block_readers = (block.READER, on_block.READER)
     claims_skill = {**claims_spirit, **claims_elemental_skill, **claims_skill}

@@ -36,7 +36,7 @@ deflects Attacks, and the engine does not guess which one hits. No kind: refused
 | Parried | 50 percent more Attack damage taken x magnitude, cannot evade Attacks | GameConstants, 0x281c690, buff `parried` |
 | Parried duration | (2 s + added) x (the increases every duration shares, at least -99, + Parry's own + per 10 Tribute) x the shared final multiplier (`effect_duration`) | 0x281c450, 0x281c1d0, 0x2731330 |
 | Player Heavy Stun | every active block builds it by the stopped damage x 0.65 over the stun threshold (Parry: 40 percent less threshold); evasion is an equal chance to avoid it; empties 50 percent a second after 2 s without; stunned 3 s: no block, deflection, evasion or damage | 0x2643be0, 0x27e0c50, 0x27ffd00, GameConstants, Character.ot, skill constants |
-| Own hit of Parry and Raise Shield | 3 to 4 physical for each 5 of the shield's Armour and Evasion (Raise Shield: Armour), x the gem level's multiplier; the shield has no weapon damage. Always hits, 5 percent critical chance | 0x26787e0, 0x26799a0, 0x27caf70, GrantedEffectStatSetsPerLevel |
+| Own hit of Parry and Raise Shield | 3 to 4 physical for each 5 of the shield's Armour and Evasion (Raise Shield: Armour), cut to a whole number after the multiplication, x the gem level's multiplier; the shield has no weapon damage. Always hits, 5 percent critical chance | 0x26787e0, 0x26799a0, 0x27caf70, GrantedEffectStatSetsPerLevel |
 | Dodge roll | avoids a Strike or a Projectile, every hit with its stat, none with Bulwark (30 percent less hit damage in the roll) | 0x27f9fc0, 0x2802410, KeywordPopups Bulwark |
 | Always hits | a skill part with `global_always_hit` uses hit chance 100 (both accuracy checks) | GrantedEffectStatSets |
 

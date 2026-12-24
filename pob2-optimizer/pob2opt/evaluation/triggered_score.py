@@ -16,7 +16,7 @@ from fractions import Fraction
 from ..combat import ailments as ailments_module, elemental as elemental_module, event_rules as ev, granted_rules as gr, incoming, skill_timing_mods as timing_mods
 from ..combat import stun as stun_module, triggered as trd, uptime as up
 from ..combat.unique_jewels import folded
-from . import event_score, granted_score
+from . import event_score, granted_score, weapon_score
 from .client_score import Build, EnemyProfile
 
 ELEMENTS = ("fire", "lightning", "cold")
@@ -338,6 +338,10 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
         raise ValueError(f"{spec.effect}: triggers on {' or '.join(rule.rarity)} enemies only")
     if support is not None:
         _matching(snapshot, spec.effect, support, supported)
+    try:
+        weapon_score.check_row(scorer, spec.effect, source.items, {r[1] for r in stats})
+    except ValueError as exc:
+        raise ValueError(f"{spec.effect}: {exc}") from None
     fed = ()
     if rule.event == "surge":
         (stream, fed), declared = event_score.surges(events, plan, entry, stats), True
@@ -414,16 +418,20 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
                 notes += (OTHER_TARGETS,)
             continue
         notes += tuple(f"not covered yet: {what}" for stat, what in ev.NOT_READ.items() if trd.stat_value((entry["parts"][part - 1],), stat, spec.level))
+        base = own.base(part) if own else trd.own_damage(entry, spec.level, part, event_score.pools(entry, part, spec.level, scenario, spec.effect, pools))
+        ranged = weapon_score.own_range(scorer, spec.effect, part, spec.level)
+        if ranged and ranged == base:
+            base = ()  # the standard mode reads the same range itself, by the rule that holds for every attack (`weapon_needs`)
         built = replace(source, skill=spec.effect, skill_level=spec.level, supports=tuple(spec.supports), part=own.scored(part) if own else part, charges=None,
                         conditions=conditions, extra_more=tuple(source.extra_more) + _final_damage(entry, spec, scenario, events.probe["totals"]["Armour"]) + (own.more() if own else ()),
-                        base_damage=own.base(part) if own else trd.own_damage(entry, spec.level, part, event_score.pools(entry, part, spec.level, scenario, spec.effect, pools)),
+                        base_damage=base,
                         always_hit=bool(trd.stat_value((entry["parts"][part - 1], entry["parts"][0]), trd.ALWAYS_HIT, spec.level)),
                         speed_pct=100, recovery_pct=100, stored_add=0, hands=source.hands if attack else (),
                         triggered_us=max(int(Fraction(10 ** 6) / landing), 1))
         for stat, (pool, _) in trd.POOL_DAMAGE.items():
             if pool in pools and trd.stat_value((entry["parts"][part - 1],), stat, spec.level):
                 notes += (f"{float(pools[pool]):g} {pool} at each trigger (share declared, full by default); what it consumes is not taken from the pool",)
-        if "NonWeaponAttack" in types and not built.base_damage:
+        if "NonWeaponAttack" in types and not (built.base_damage or ranged):
             raise ValueError(f"{spec.effect}: its base damage is not in the client's stat sets")
         if own and own.rule.ignites:
             ignite, said = own.ignite(built, enemy, dealing * share)
