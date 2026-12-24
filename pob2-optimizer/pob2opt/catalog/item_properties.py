@@ -111,6 +111,7 @@ REQ_IGNORE_MELEE_STR = "ignore_strength_requirements_of_melee_weapons_and_skills
 REQ_SATISFY = {"strength_can_satisfy_dexterity_and_intelligence_requirements_of_melee_weapons_and_skills": "Str",
                "dexterity_can_satisfy_strength_and_intelligence_requirements_of_melee_weapons_and_skills": "Dex"}
 REQ_GIANTS_BLOOD, REQ_GIANTS_BLOOD_FACTOR = "keystone_giants_blood", 3  # martial weapons ask three times as much (executable 0x29186a0)
+KEYSTONES = {REQ_GIANTS_BLOOD}  # the requirement check reads one effect of it, the keystones model the others (half the Life of Strength)
 REQ_CLASS_RULES = {REQ_GLOBAL_WEAPON_INC, REQ_IGNORE_MELEE_STR, REQ_GIANTS_BLOOD, *REQ_SATISFY}  # need the class flags of the base
 # Level requirement stats (read by the requirement check): `+` adds, `-` is a reduction (text "{0:+d} reduced Level Requirement"), the override sets it.
 LEVEL_ADD, LEVEL_REDUCE, LEVEL_OVERRIDE = "local_level_requirement_+", "local_level_requirement_-", "local_level_requirement_override"

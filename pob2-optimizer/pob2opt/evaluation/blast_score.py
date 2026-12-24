@@ -10,7 +10,7 @@ from fractions import Fraction
 
 from ..catalog import open_skills as catalog
 from ..combat import blasts, deployables
-from . import combo_score
+from . import combo_score, refusals
 
 REPEATS = "not covered yet: whether a repeated hit leaves a blast of its own; the use counts one"
 IN_TOTEM = "not covered yet: the blast when a totem uses the skill; a use counts its own hit"
@@ -127,10 +127,11 @@ def score(scorer, build, enemy, blast, probe=None):
         unread = [s for s in unread if s not in (catalog.BOTH_WEAPONS, catalog.DUAL_DAMAGE)]
     said = {"uses_per_second": uses, "blasts_per_second": uses if one_hit else more, **({} if dual is None else {"both_weapons_more_pct": dual}),
             **({"open": IMPACT} if one_hit else {"open": REPEATS} if repeated else {})}
+    gap = refusals.with_open(gaps.get("not_covered"), said.get("open")) if scorer.mode else None
     return scorer._finish(replace(
         own, dps=dps, damage=dps / uses, rate=uses, **merged,
         average_hit=((own.average_hit or 0) * uses + (after.average_hit or 0) * more) / hits,
-        gaps={**gaps, "unread": unread, "blast": {**gaps["blast"], **said}}, digest=""))
+        gaps={**gaps, "unread": unread, "blast": {**gaps["blast"], **said}, **({"not_covered": gap} if gap else {})}, digest=""))
 
 
 def in_totem(scorer, build):

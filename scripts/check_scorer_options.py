@@ -21,7 +21,7 @@ import p09_reference_run as ref  # noqa: E402
 
 from pob2opt.combat import client_pools, delivery, enemy_presets, flasks, geometry, incoming, leech, movement  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
-from pob2opt.evaluation import client_score as cs  # noqa: E402
+from pob2opt.evaluation import client_score as cs, modes  # noqa: E402
 
 # {hash name: (catalog module, extra capture arguments)} of the optional snapshots.
 SNAPSHOTS = {
@@ -49,6 +49,7 @@ def catalog(name):
 def memoize():
     """Read every client capture once: each catalog `capture*` function keeps its results for this run."""
     import copy
+    import functools
     import pkgutil
 
     import pob2opt.catalog as package
@@ -56,6 +57,7 @@ def memoize():
     def wrap(fn):
         kept = {}
 
+        @functools.wraps(fn)  # `catalog.kept.Reader` names a kept capture after its function
         def call(*args, **kw):
             key = content_hash([[a if isinstance(a, dict) else str(a) for a in args], {k: v if isinstance(v, dict) else str(v) for k, v in kw.items()}])
             if key not in kept:
@@ -122,6 +124,7 @@ OPTIONS = {
     "passives_v4": ({"passives": "v4"}, (), None),
     "round3": (ROUND3, (), None),
     "coverage": ({**V3, "coverage": "defence-read"}, (), defence_read),
+    "coverage_settled": ({**ROUND3, "coverage": "settled", "defence_stats": True}, (), None),
     "support_wording": ({**V3, "support_wording": True}, (), worded),
     "mana": ({**ROUND3, "mana": True}, (), None),
     "tree_on": ({**ROUND3, "tree": "on-tree"}, (), None),
@@ -137,9 +140,8 @@ OPTIONS = {
     "movement": (ROUND3, ("uptime", "conditions", "movement"), travelled),
     "delivery": (ROUND3, ("delivery", "skill_geometry"), delivered),
     "support_effects": (ROUND3, ("gems", "ailments", "dot_rules", "elemental", "stun", "leech", "support_effects"), None),
-    # everything that can be on together
-    "all": ({**ROUND3, "mana": True, "tree": "on-tree", "links2": True, "defence_stats": True, "hit_rules": True},
-            tuple(k for k in SNAPSHOTS if k != "deployables"), mitigation),
+    # everything on together, the options of the standard mode (evaluation/modes.py)
+    "all": ({**modes.OPTIONS, "support_wording": True}, tuple(SNAPSHOTS), mitigation),
 }
 
 

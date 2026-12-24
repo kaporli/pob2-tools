@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from pob2opt.catalog import item_properties as ip
-from pob2opt.catalog import item_quality, socketables
+from pob2opt.catalog import client_stats, item_quality, socketables
 from pob2opt.catalog.gear import GearIndex, item_modifiers
 from pob2opt.combat import item_requirements
 from pob2opt.domain.identity import content_hash
@@ -353,6 +353,17 @@ def test_unmet_lists_the_item_the_attribute_and_the_shortfall():
 def test_requirement_stats_give_no_row_and_no_refusal():
     out = run([worn("Body Armour", BODY, [("Str", [10]), ("StrInc", [5])])])
     assert out["rows"] == [] and out["refusals"] == []
+
+
+def test_giants_blood_on_an_item_keeps_its_keystone_row_beside_the_requirement(monkeypatch):
+    """The requirement check reads one effect of the keystone, the defences the other (half the Life of Strength)."""
+    idx = index()
+    monkeypatch.setattr(PROPS, "vocab", {*PROPS.vocab, "keystone_giants_blood"})  # the test snapshot leaves the stat out
+    idx["Giant"] = {"id": "Giant", "level": 1, "granted": False, "stats": [["keystone_giants_blood", [1, 1]]]}
+    template = client_stats._template("keystone_giants_blood", "FLAG")
+    idx.derived = {"keystone_giants_blood": client_stats._result([template])}
+    out = item_modifiers([worn("Ring 1", "Iron Ring", [("Giant", [1])])], idx, [{"base_id": BOW}])
+    assert rows(out, "keystone_giants_blood", "FLAG") == [1] and out["refusals"] == []
 
 
 def test_weapon_range_is_refused_with_its_reason():

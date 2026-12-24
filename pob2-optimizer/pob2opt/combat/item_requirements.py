@@ -113,12 +113,19 @@ def level_requirement(props, gear, item):
     return max(0, max(props.drop_levels[base], top * 4 // 5) + shift)
 
 
-def unmet(props, gear, soc, items, global_stats, attributes, level=None):
+def unmet(props, gear, soc, items, global_stats, attributes, level=None, unknown=None):
     """[{"slot", "attribute", "needs", "has"}] of every requirement of a worn item that the attributes do not meet, and the
-    requirements of each item as {slot: {attribute: n}}."""
+    requirements of each item as {slot: {attribute: n}}. unknown: a list that takes the reason for an item whose base the client tables do not
+    list; without it such an item raises."""
     asked, short = {}, []
     satisfy = {ip.REQ_SATISFY[s] for s, v in global_stats if s in ip.REQ_SATISFY and v}
     for item in items:
+        missing = [why for why, table in (("attribute requirements row", props.requirements if item["slot"] not in JEWELLERY_SLOTS else None),
+                                          ("DropLevel", props.drop_levels if level is not None else None))
+                   if table is not None and item["base_id"] not in table]
+        if missing and unknown is not None:
+            unknown.append(f"item:{item['slot']}: {item['base_id']} has no {missing[0]} in the client, its requirements are not checked")
+            continue
         need = requirements(props, gear, soc, item, global_stats)
         if level is not None:
             need["Level"] = level_requirement(props, gear, item)

@@ -199,7 +199,7 @@ def score_block(scorer, build, enemy, scenario=None):
     attack = "Attack" in tags
     total = sum(d for _, d in probes)
     sure = sum(certain(p, enemy, scorer.rules) * d for p, d in probes) / total if total else 1.0
-    always = skill in snap["skills"]["global_always_hit"]
+    always = skill in snap["skills"]["global_always_hit"] or tuple(skill) in scorer.replay.always_hits
     base_dps = float(community.dps) * (sure if always else 1.0)
     raw = scorer.raw_stats(build) + [tuple(r) for r in scenario.stats]
     sided = {src for src, s, _ in raw if s == client_rules.DOUBLE_ARMOUR and scorer.ascendancy is None}  # one side of a passive is not scored alone (`client_rules.rolls`)

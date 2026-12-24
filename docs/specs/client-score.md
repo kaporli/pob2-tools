@@ -4,6 +4,7 @@ Rule: engine data and rules come from the game client. Path of Building (PoB) is
 `pob2opt.evaluation.client_score` scores one build against one enemy on the client snapshots: expected damage per second,
 survival against an explicit enemy hit, and a coverage number that says how much of the build the engine read.
 Reproduce with `docs/evidence/P07/score-2e216b1/README.md`.
+Most callers start with `modes.standard` (`docs/specs/standard-mode.md`), which turns on every option below. "Default" here means `from_client` without options, the minimal scorer.
 
 ## API
 

@@ -20,7 +20,7 @@ from types import SimpleNamespace
 from ..catalog import deployables as catalog
 from ..combat import deployables
 from ..domain.identity import content_hash
-from . import blast_score, combo_score
+from . import blast_score, combo_score, refusals
 
 
 @dataclass(frozen=True)
@@ -42,6 +42,7 @@ class DeployedScore:
     child_digest: str = ""
     rule: str = deployables.RULE
     digest: str = ""
+    not_covered: dict | None = None  # standard mode: `Score.not_covered` of the deployed skill; left out of as_dict when None
 
     def as_dict(self):
         def plain(x):
@@ -52,7 +53,7 @@ class DeployedScore:
             if isinstance(x, (tuple, list)):
                 return [plain(i) for i in x]
             return x
-        return {k: plain(getattr(self, k)) for k in self.__dataclass_fields__}
+        return {k: plain(getattr(self, k)) for k in self.__dataclass_fields__ if k != "not_covered" or self.not_covered is not None}
 
 
 def _finish(score):
@@ -260,6 +261,7 @@ def _score(scorer, build, enemy, scenario, socketed, charges=()):
             if after is not None:
                 sc = scorer._finish(replace(sc, damage=unit / rate, **combo_score.merged(scorer, [sc, after]), digest=""))
         dps = unit * out["totems"]
+    gap = refusals.with_open(sc.not_covered, (out.get("blast") or {}).get("open")) if getattr(scorer, "mode", "") else sc.not_covered
     shown = _shown(plan, levels)
     return _finish(DeployedScore("scored", (), plan.kind, build.skill, child, shown, out, sc.damage, rate, dps, unit, sc.coverage,
-                                 sc.applied, sc.unapplied, sc.digest))
+                                 sc.applied, sc.unapplied, sc.digest, not_covered=gap))

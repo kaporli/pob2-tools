@@ -93,12 +93,14 @@ class TriggeredResult:
     notes: tuple = ()
     ailments: tuple = ()  # ((ailment, dps, instances held at most or None for no limit), ...), the strongest stat set of each
     all_targets_dps: Fraction | None = None  # hits, and the Ignite of Herald of Ash, on every target of the declared layout (`TriggeredScenario.delivery`)
+    not_covered: tuple = ()  # standard mode: `Score.not_covered` of each stat set that has one
 
     def as_dict(self):
         return {"effect": self.effect, "level": self.level, "trigger": self.trigger, "events": str(self.events), "basis": self.basis,
                 "rate": str(self.rate), "hits": str(self.hits), "damage": str(self.damage), "dps": str(self.dps),
                 "ailment_dps": str(self.ailment_dps), "ailments": [[n, str(d), m] for n, d, m in self.ailments], "parts": [[p, str(s)] for p, s in self.parts], "declared": self.declared,
-                "notes": list(self.notes), "all_targets_dps": None if self.all_targets_dps is None else str(self.all_targets_dps)}
+                "notes": list(self.notes), "all_targets_dps": None if self.all_targets_dps is None else str(self.all_targets_dps),
+                **({"not_covered": list(self.not_covered)} if self.not_covered else {})}
 
 
 @dataclass(frozen=True)
@@ -375,6 +377,7 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
                **{k: v for k, v in dict(source.spirit_inputs).items() if k == "tribute"}}
     pools = {k: Fraction(events.probe["totals"][k]) * Fraction(str(scenario.pool_share.get(k, 1))) for k in ("Life", "Mana")}
     pin_s = events.pin()["duration_s"] if rule.event == "pin" else None
+    gaps = ()
     for part, share in parts:
         hits, limit, basis = trd.hits_per_trigger(entry, spec.level, part, rows=stats, counts=counted, pin_s=pin_s,
                                                   granting=(snapshot["supports"][support],) if support else ())
@@ -422,6 +425,7 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
         out = scorer._score(built, enemy)
         if out.status != "scored":
             raise ValueError(f"{spec.effect}: " + "; ".join(out.reasons))
+        gaps += (out.not_covered,) if out.not_covered else ()
         if scenario.delivery is not None:
             got = scorer.score_delivery(built, enemy, scenario.delivery)
             if got.status != "scored":
@@ -440,7 +444,7 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
         notes += (basis,)
     ailments = strongest(ailments)
     return TriggeredResult(spec.effect, spec.level, plan.as_dict(), stream.events, stream.basis, rate, hit_sum, damage_sum, dps,
-                           sum((x[1] for x in ailments), Fraction(0)), parts, declared, tuple(dict.fromkeys(notes)), ailments, None if scenario.delivery is None else everyone)
+                           sum((x[1] for x in ailments), Fraction(0)), parts, declared, tuple(dict.fromkeys(notes)), ailments, None if scenario.delivery is None else everyone, gaps)
 
 
 def _matching(snapshot, effect, support, source_types):
@@ -459,7 +463,11 @@ def _matching(snapshot, effect, support, source_types):
 
 @folded
 def score_triggered(scorer, snapshot, source: Build, skills, enemy: EnemyProfile, scenario: TriggeredScenario) -> TriggeredScore:
-    """snapshot: `catalog.triggered_effects`. source: the Build whose skill causes the events. skills: `TriggeredSkill`s."""
+    """snapshot: `catalog.triggered_effects`, or None for the one the standard mode holds (`scorer.triggered`, heralds and event skills included).
+    source: the Build whose skill causes the events. skills: `TriggeredSkill`s."""
+    snapshot = scorer.triggered if snapshot is None else snapshot
+    if snapshot is None:
+        raise ValueError("score_triggered needs the triggered effects snapshot (the standard mode has it)")
     probe = {}
     community = scorer.score(source, enemy)
     base = scorer._score(source, enemy, probe) if community.status == "scored" else community

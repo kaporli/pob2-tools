@@ -4,7 +4,8 @@ Maps the seed (scripts/p09_seed_import.py), scores the Build through `evaluation
 runs the four workloads of `evaluation.workloads`. Writes the mapping, the scores and the workload results.
 
 Usage (repository root, PYTHONPATH="pob2-optimizer;scripts"):
-    python scripts/p09_reference_run.py --out-dir docs/evidence/P09-REF
+    python scripts/p09_reference_run.py --out-dir <directory>                                  # the standard mode
+    python scripts/p09_reference_run.py --mode records --out-dir docs/evidence/P09-REF         # the recorded reference
 """
 import argparse
 import json
@@ -23,7 +24,7 @@ from pob2opt.catalog import gear as gear_catalog, passives as passives_catalog, 
 from pob2opt.combat import geometry  # noqa: E402
 from pob2opt.combat.charges import ChargeMethod  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
-from pob2opt.evaluation import client_score as cs, workloads  # noqa: E402
+from pob2opt.evaluation import client_score as cs, modes, workloads  # noqa: E402
 
 HASHES = {
     "cost": "449818cefcbd473b2c59d11bfa110c4af74493e074462e6486812f6a6a5c79d3",
@@ -133,8 +134,11 @@ def map_items(client, scorer, texts):
     return items, listing
 
 
-def make_scorer(install, tools, tree="", quality=False):
-    """The v4 reference scorer: support catalog v4, passives v4 (options and tree), round3, charges, Mage's Legacy, marks."""
+def make_scorer(install, tools, tree="", quality=False, mode="records"):
+    """records: the scorer of the recorded reference runs (support catalog v4, passives v4 (options and tree), round3, charges, Mage's Legacy,
+    marks). standard: every finished model (`evaluation.modes`), item quality among them."""
+    if mode == modes.STANDARD:
+        return modes.standard(install, tools, tree=tree)
     hashes = {**HASHES, **V4_HASHES, "charges": CHARGES_HASH, "mages_legacy": MAGES_LEGACY_HASH}
     if not quality:
         del hashes["item_quality"]
@@ -163,13 +167,13 @@ def main(argv=None):
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--install", type=Path, default=imp.INSTALL)
     ap.add_argument("--tools", type=Path, default=Path(os.environ.get("LOCALAPPDATA", "")) / "pob2-chayula-audit" / "client-v1")
+    ap.add_argument("--mode", choices=(modes.STANDARD, "records"), default=modes.STANDARD, help="records: the scorer of docs/evidence/P09-REF")
     args = ap.parse_args(argv)
     install, tools = args.install, args.tools
     out = args.out_dir
     out.mkdir(parents=True, exist_ok=True)
     previous = json.loads((out / "reference.json").read_text(encoding="utf-8")) if (out / "reference.json").exists() else {}
-    # Mana is refused with a charge method, so the reference scorers have none.
-    scorer = make_scorer(install, tools)
+    scorer = make_scorer(install, tools, mode=args.mode)
     client = imp.Client(install, tools)
 
     nodes = imp.seed_nodes()
@@ -186,7 +190,7 @@ def main(argv=None):
                                "reason": "not in the support catalog (typed-hit/8 v4): " + SUPPORT_REASONS.get(eid, "its stats are not modeled")})
     items, item_listing = map_items(client, scorer, imp.seed_item_texts())
     all_nodes = tuple(sorted(set(mapped.values())))
-    report = {"status": STATUS, "passives": {"seed": len(nodes), "mapped": len(mapped), "same_id_same_node": len(same_id) - len(drift),
+    report = {"status": STATUS, "mode": args.mode, "passives": {"seed": len(nodes), "mapped": len(mapped), "same_id_same_node": len(same_id) - len(drift),
                            "nodes": [dict({"seed_id": k, "client_id": v}, **({"choice": dict(choices)[v]} if v in dict(choices) else {}),
                                    kind=("stand_in" if k != v else "values_differ" if k in {d["seed_id"] for d in drift}
                                          else "same_id")) for k, v in sorted(mapped.items())],
@@ -209,7 +213,7 @@ def main(argv=None):
 
     # 1. Tree check and item quality, as asked (both opt-in): the seed is run through each and the refusal is recorded.
     checks = {}
-    scorer_t = make_scorer(install, tools, tree="connected")
+    scorer_t = make_scorer(install, tools, tree="connected", mode=args.mode)
     for mode in ("connected", "on-tree"):
         try:
             passives_catalog.check_tree(scorer_t.passives, all_nodes, mode, CLASS, ASCENDANCY)
@@ -219,7 +223,7 @@ def main(argv=None):
     kept, off, unconnected, rest = tree_clean(scorer_t.passives, all_nodes, CLASS, ASCENDANCY)
     checks["tree_clean"] = {"allocated": len(all_nodes), "off_tree_removed": off, "unconnected_removed": unconnected, "kept": len(kept),
                             "remaining_reasons": rest}
-    scorer_q = make_scorer(install, tools, quality=True)
+    scorer_q = make_scorer(install, tools, quality=True, mode=args.mode)
     quality = {it["slot"]: it.get("quality", 0) for it in items}
     r = scorer_q.score(cs.Build(nodes=all_nodes, items=tuple(items), **base_kw), enemy0)
     checks["quality"] = {"item_quality": {k: v for k, v in quality.items() if v}, "status": r.status, "reasons": list(r.reasons)}

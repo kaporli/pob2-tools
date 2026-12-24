@@ -18,6 +18,8 @@ Opt-in (`DamageReplay.hit_rules`, `from_client(hit_rules=True)`): without it the
   increased penalty) / 100, rounded half away, at most 0. Beyond 2 metres the accuracy is multiplied by 1 + percent x (distance - 2 m) / 10 m,
   rounded half away, at least 0. Two stats turn it off, one of them the weapon's or its base's. It needs a declared distance. The combat function
   0x2314e40 stops the share at 1 (12 metres). The client's text gives 9 metres for the full 90%; the functions give 63% there.
+* Skills that always hit: the stat set of the skill holds `ALWAYS_HIT` as a fixed stat (GrantedEffectStatSets, `catalog.block`). A further stat set of the
+  skill takes the stats of the first one except those its IgnoredStats names. Such an attack makes no accuracy roll, not for the critical hit either.
 """
 from __future__ import annotations
 
@@ -26,6 +28,7 @@ from fractions import Fraction
 from .client_rules import _drop, _take_local, take
 
 READER = "combat/client_hits.py (client functions)"
+ALWAYS_HIT = "global_always_hit"
 TWICE = "local_weapon_roll_crits_twice"
 NO_REROLL = "critical_strike_chance_cannot_be_rerolled"
 DOUBLE_PER_STR = "chance_to_deal_double_damage_%_per_500_strength"
@@ -38,6 +41,13 @@ AT_MAX_RANGE, NEAR_DM, SPAN_DM = -90, 20, 100  # percent; tenths of a metre
 FULL_LIFE, CHILLED = "on Full Life", "against Chilled Enemies"
 LOCAL = frozenset({TWICE, DOUBLE_CHILLED, FAR_NEVER_WEAPON})  # item-local: the lexicon refuses them, the hit reads them
 IMPLICIT = frozenset({TWICE, FAR_NEVER_WEAPON})  # read from a weapon base's implicit
+
+
+def sure_parts(listed, parts):
+    """{(skill, stat set)} that always hit. listed: the [skill, stat set] pairs whose own fixed stats hold `ALWAYS_HIT` (`catalog.block`); parts:
+    the further stat sets of the damage snapshot, which take the stat from the first one unless they ignore it."""
+    own = {tuple(p) for p in listed}
+    return frozenset(own | {(p["effect_id"], p["part"]) for p in parts if (p["effect_id"], 1) in own and ALWAYS_HIT not in p["ignored"]})
 
 
 def _hundredth(x):
