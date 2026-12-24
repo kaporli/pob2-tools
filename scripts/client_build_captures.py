@@ -49,6 +49,11 @@ def jobs():
     return out
 
 
+def pool(workers):
+    """A process pool with a fresh process for each capture where Python can (3.11): a capture holds a lot of memory."""
+    return ProcessPoolExecutor(workers, **({"max_tasks_per_child": 1} if sys.version_info >= (3, 11) else {}))
+
+
 def capture(spec, install, tools):
     module, fn, extra = spec
     return getattr(importlib.import_module("pob2opt.catalog." + module), fn)(Path(install), Path(tools), *extra)
@@ -134,7 +139,7 @@ def report(old, new, tools, only=None, limit=5, workers=6):
     """Prints the comparison and returns {label: alarms} of the captures that have some."""
     todo = {k: v for k, v in jobs().items() if not only or k in only}
     found = {}
-    with ProcessPoolExecutor(workers, max_tasks_per_child=1) as ex:
+    with pool(workers) as ex:
         for label, r in ex.map(compare, [(k, v, str(old), str(new), str(tools), limit) for k, v in todo.items()]):
             show(label, r)
             if r["alarms"]:

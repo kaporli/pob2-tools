@@ -30,7 +30,6 @@ import re
 import runpy
 import subprocess
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,7 +68,7 @@ def wording(install, tools):
 
 def sweep(install, tools, jobs):
     todo = {**captures.jobs(), WORDING: None}
-    with ProcessPoolExecutor(jobs, max_tasks_per_child=1) as ex:
+    with captures.pool(jobs) as ex:
         return dict(ex.map(capture, [(k, v, str(install), str(tools)) for k, v in todo.items()]))
 
 
@@ -159,7 +158,7 @@ def renew(a):
         want.update({k: h for k, h in now.items() if k in want})
         if not table:
             specs = captures.jobs()
-            with ProcessPoolExecutor(a.jobs, max_tasks_per_child=1) as ex:
+            with captures.pool(a.jobs) as ex:
                 for name in ex.map(rewrite, [(n, specs[k], str(a.new), str(a.tools)) for n, k in whole.items()]):
                     print("written", name)
             a.pins.write_text(json.dumps({k: [o, want[k]] for k, o in first.items()}, indent=1), encoding="utf-8")
