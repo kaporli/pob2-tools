@@ -85,7 +85,7 @@ def skills(scorer):
                     states.add("refused")
         out[skill] = {"is": next(s for s in ("scored", "gap", "refused") if s in states), **({"gaps": gaps} if gaps else {})}
     for skill in data["summary"]["refused_only_when_opened"]:
-        if out[skill]["is"] != "gap":
+        if out[skill]["is"] != ("scored" if skill in scorer.open_skills.repeats else "gap"):  # `combat.repeats` settles the hits of some
             bad.append(f"{skill}: {out[skill]['is']}")
     return {"skills": len(out), "is": dict(sorted(Counter(r["is"] for r in out.values()).items())), "refused_runs": dict(sorted(kinds.items())),
             "only_minimal": {s: out[s]["gaps"] for s in data["summary"]["refused_only_when_opened"] if "gaps" in out[s]}, "bad": bad}

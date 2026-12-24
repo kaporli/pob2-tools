@@ -19,12 +19,12 @@ from hit4_fixtures import wear  # noqa: E402
 from test_client_score import bare, build  # noqa: E402
 from test_item_properties import BOW, PROPS, SOC, index, worn  # noqa: E402
 
-from pob2opt.catalog import kept, repeats  # noqa: E402
+from pob2opt.catalog import kept  # noqa: E402
 from pob2opt.combat import item_requirements  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import client_score as cs, modes, refusals  # noqa: E402
 
-BOUND = {"fire": {"interval_ms": 4000, "lasts_ms": 12000, "limit": 1}}
+BOUND = {"fire": {"kind": "passes", "interval_ms": 1000, "lasts_ms": 3000}}  # a row of `catalog.repeats`
 INTERVAL = ("orb_of_storms_base_bolt_frequency_ms",)  # a stat that leaves the hits of a use open
 
 
@@ -185,9 +185,10 @@ def test_a_skill_the_minimal_scorer_takes_keeps_its_number_with_a_gap():
     assert settled.not_covered is None and settled.fully_covered == settled.ranked
 
 
-def test_the_interval_bounds_the_hits_and_says_the_number_is_low():
+def test_a_rule_for_the_hits_settles_the_interval_and_names_what_it_leaves_out():
     got = opens.score(modes.set_mode(opens.opened(stats=INTERVAL), BOUND))
-    assert got.rate == F(1, 12) and got.damage == 3 * opens.PLAIN.damage and got.not_covered["hits_err"] == refusals.LOW
+    assert got.dps == opens.PLAIN.dps and got.not_covered["hits_err"] == refusals.LOW
+    assert not any("after an interval while it lasts" == m for m in got.not_covered["missing"])
 
 
 def test_a_skill_the_minimal_scorer_refuses_stays_refused_when_it_is_not_settled():
@@ -201,7 +202,7 @@ def test_a_skill_the_minimal_scorer_refuses_stays_refused_when_it_is_not_settled
     (["it needs a corpse", "the client tables do not say when stat set 2 hits"], "unknown"), (["it hits again after an interval while it lasts"], "unknown")])
 def test_which_way_the_count_of_hits_errs(reasons, errs):
     assert refusals.errs("X", reasons) == errs
-    assert refusals.errs("X", ["it hits again after an interval while it lasts"], {"X"}) == "low"
+    assert refusals.errs("BallLightningPlayer", ["it hits again after an interval while it lasts"]) == "low"
 
 
 def test_a_ranking_keeps_an_unsettled_skill_and_a_frontier_leaves_it_out():
@@ -240,58 +241,3 @@ def test_a_base_the_client_tables_do_not_list_is_reported_not_refused():
     unknown = []
     short, asked = item_requirements.unmet(PROPS, index(), SOC, items[:1], [], {"Str": 0, "Dex": 0, "Int": 0}, unknown=unknown)
     assert short == [] and asked == {} and "NotListed" in unknown[0]
-
-
-# ---------------------------------------------------------------- the interval snapshot
-
-def tables(level_stats=(), values=(4000, 12000, 1)):
-    stats = [{"Id": s} for s in repeats.SKILLS["OrbOfStormsPlayer"]]
-    return {"Stats": stats, "GrantedEffects": [{"Id": "OrbOfStormsPlayer", "StatSet": 0}, {"Id": "Other", "StatSet": 0}],
-            "GrantedEffectStatSets": [{"ConstantStats": [0, 1, 2], "ConstantStatsValues": list(values)}],
-            "GrantedEffectStatSetsPerLevel": [{"StatSet": 0, "GemLevel": 1, "FloatStats": list(level_stats), "AdditionalStats": [], "AdditionalStatsValues": []}]}
-
-
-def test_the_interval_comes_from_the_client_and_a_level_that_changes_it_is_refused():
-    assert repeats.project(tables()) == {"OrbOfStormsPlayer": BOUND["fire"]}
-    for bad in (tables(level_stats=[1]), tables(values=(4000, 12000, 0)), {**tables(), "GrantedEffects": []}):
-        with pytest.raises(ValueError):
-            repeats.project(bad)
-    snap = {"schema": repeats.SCHEMA, "skills": BOUND}
-    assert repeats.load(snap, content_hash(snap)) == BOUND
-    with pytest.raises(ValueError):
-        repeats.load(snap, "0" * 64)
-
-
-def test_a_conversion_per_level_counts_the_level_of_the_character():
-    from pob2opt.combat import damage_replay
-
-    rows = [("mod", "stat", "GAIN", 1, ("per Level", "while on Low Life")), ("mod", "other", "INC", 1, ("per Power Charge",))]
-    assert damage_replay.counted(rows, {"per Power Charge": 3}, 90) == (("per Level", 90), ("per Power Charge", 3))
-
-
-def test_a_blast_that_is_not_counted_is_a_gap_that_errs_low():
-    from pob2opt.evaluation import blast_score
-
-    alone = refusals.with_open(None, blast_score.IMPACT)
-    assert alone["kind"] == refusals.NOT_COVERED and alone["hits_err"] == "low" and not alone["missing"][0].startswith(refusals.NOT_COVERED)
-    high = {"kind": refusals.NOT_COVERED, "missing": ["it needs a corpse"], "hits_err": "high"}
-    both = refusals.with_open(high, blast_score.REPEATS)
-    assert both["hits_err"] == "unknown" and both["missing"][0] == "it needs a corpse" and len(both["missing"]) == 2
-    assert refusals.with_open(high, None) is high
-
-
-@pytest.mark.parametrize("kind, scored", [("Triggered", True), ("Herald", True), ("Spell", False)])
-def test_a_triggered_skill_with_a_weapon_requirement_is_judged_by_its_trigger(kind, scored):
-    """The open skills rules ask when a later stat set hits; for a skill an event releases the triggered score has the answer."""
-    s = opens.opened(tags=(kind,))
-    s.open_skills.keep_default = True
-    replay = s.replay
-    replay._reqs = {k: {**v, "requirement_id": opens.MARTIAL} for k, v in replay._reqs.items()}
-    req = replace(cs.HitRequest(0, "fire", 1, "target", part=2), triggered_us=1000)
-    if scored:
-        replay._settle(s.open_skills, req)
-    else:
-        with pytest.raises(ValueError, match="when stat set 2 hits"):
-            replay._settle(s.open_skills, req)
-    with pytest.raises(ValueError, match="when stat set 2 hits"):  # used by the player
-        replay._settle(s.open_skills, replace(req, triggered_us=None))

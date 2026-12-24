@@ -5,7 +5,7 @@ from itertools import islice
 from types import MappingProxyType
 
 from ..domain.identity import content_hash
-from . import charges as charges_module, open_skills as open_module
+from . import charges as charges_module, open_skills as open_module, repeats as repeats_module
 from .catalog_replay import Binding, Replay, _index, _isint
 from .encounter import Action, simulate
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
@@ -34,6 +34,7 @@ class TimedRequest:
     min_us: int = 0  # #391, opt-in: the shortest time of a use, after speed
     extra_us: int = 0  # #391, opt-in: time each use adds that speed does not divide (its share of a crossbow reload)
     lasts_ms: int | None = None  # #391, opt-in: how long the object of the use lasts (`open_skills.Open.lasts`); None is the skill's base
+    drain_pct: object = 100  # #391, standard mode: the attack speed the cost per second of a channel follows, in percent (`combat.repeats.cost_scales`)
 
 
 @dataclass(frozen=True)
@@ -210,7 +211,8 @@ class TimedReplay:
                 use = charges_module.plan(self._charges, a.skill, request.charges)
         if tags & {"Spell", "Attack"} != ({"Attack"} if request.kind == "attack" else {"Spell"}):
             raise ValueError("action kind does not match the client tags")
-        if "Channel" in tags and cost.rate_per_minute is None:
+        repeats = None if opened is None else opened.repeats.get(a.skill)
+        if "Channel" in tags and cost.rate_per_minute is None and repeats is None:
             raise ValueError("channel duration is unresolved")
         if request.drain_during_action is not (cost.rate_per_minute is not None):
             raise ValueError("rate components require an explicit action-length drain")
@@ -228,7 +230,10 @@ class TimedReplay:
         if opened is not None and row["cooldown_group_raw"] != open_module.OWN_GROUP:
             row = {**row, "cooldown_group_raw": open_module.OWN_GROUP}  # one skill is used: no other shares its cooldown
         duration, cooldown, uses = resolve(row, request.kind, request.weapon_us, request.speed_pct, request.recovery_pct)
-        duration = max(duration, request.min_us) + request.extra_us
+        duration, strikes = max(duration, request.min_us) + request.extra_us, 1
+        if repeats is not None:
+            base = row["cast_us"] if request.kind == "cast" else 1000 * row["attack_time_raw"] or request.weapon_us
+            strikes, duration = repeats_module.use(repeats, base, duration, cooldown, request.speed_pct)
         if type(request.cost_mult) is not int or request.cost_mult < 1:
             raise ValueError("invalid cost multiplier")
         pct = request.cost_pct
@@ -239,8 +244,9 @@ class TimedReplay:
         rate = None if cost.rate_per_minute is None else int(cost.rate_per_minute * request.cost_mult * Fraction(pct) / 100)
         if request.action_timing is not None:
             amount, rate = request.action_timing.cost(cost.amount, cost.rate_per_minute, request.cost_mult, pct)
+        rate = rate if rate is None or request.drain_pct == 100 else int(rate * Fraction(request.drain_pct) / 100)
         damage, before = a.damage, a.before_mitigation
-        strikes = 1 if use is None else use.strikes
+        strikes = strikes if use is None else use.strikes
         pulses, wait = None if opened is None else opened.pulses(a.skill, request.level, request.lasts_ms), 0
         if pulses is not None:
             strikes, wait = pulses

@@ -20,7 +20,7 @@ from ..catalog import passives as passives_catalog
 from ..catalog.passives import DEFENCE_NAMES
 from ..catalog import dot_rules as dot_rules_catalog
 from ..combat import spirit as spirit_module, ailments as ailments_module, charges as charges_module, elemental as elemental_module, elemental_taken as elemental_taken_module, defence_taken, incoming, leech as leech_module, mana_model, modifiers, open_skills as open_skills_module, paid_pools, window as window_module
-from . import blast_score, combo_score, refusals as refusals_module, sustain_score
+from . import blast_score, combo_score, refusals as refusals_module, repeat_score, sustain_score
 from ..combat import sustain as sustain_module
 from ..combat import ascendancy as ascendancy_module, client_hits, client_rules, dot_damage
 from ..combat import damage_matrix, equipment_counts, flasks as flask_module, item_requirements
@@ -746,7 +746,8 @@ class ClientScorer:
             missing = self.replay.unsettled(HitRequest(0, build.skill, build.skill_level, "target", part=build.part, charges=build.charges,
                                                        triggered_us=build.triggered_us, hand=build.hands[0] if build.hands else None))
             if missing:
-                out["not_covered"] = refusals_module.not_covered(build.skill, missing, self.open_skills.repeats)
+                out["not_covered"] = refusals_module.not_covered(build.skill, missing)
+            out = repeat_score.report(self, build, out)
         if unchecked:
             out = {**(out or {}), "unchecked": sorted(unchecked)}
         return out
@@ -2000,6 +2001,7 @@ class ClientScorer:
             return self._finish(self._refused(["hands: dual wield is scored with the rows coverage rule only, or the settled one"]))
         if len(set(build.hands)) != len(build.hands) or any(h not in gear.WEAPON_SLOTS for h in build.hands) or len(build.hands) < 2:
             return self._finish(self._refused(["hands: need two or more distinct weapon slots"]))
+        build = repeat_score.both(self, build)
         given = {k: v for k, v in (probe or {}).items() if k in ("declared", "pace")}
         probes = [dict(given) for _ in build.hands]
         per = [self._score_one(build, enemy, probes[n], hand=h, step=step) for n, h in enumerate(build.hands)]
@@ -2198,6 +2200,7 @@ class ClientScorer:
         rate = Fraction(10 ** 6, max(bound.duration_us, bound.cooldown_us, bound.wait_us))
         if build.support_effects is not None:  # #379 (opt-in): the pauses a support makes the player take
             rate *= build.support_effects.pace
+        rate *= repeat_score.share(self, build, enemy, bound)  # #391 (standard mode): a channel's start and end hit nothing
         resistances = tuple((_RESIST[n].lower(), r["capped"]) for n, r in d["resistances"].items() if r["capped"])
         flags = d.get("keystones", {}).get("flags", ())
         # Mind Over Matter (#280, engine model choice): all damage left after energy shield is taken from Mana before Life.

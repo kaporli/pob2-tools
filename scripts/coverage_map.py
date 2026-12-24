@@ -340,8 +340,11 @@ def flask_claims():
 
 def open_skill_claims():
     """{effect id: {stat: (status, reader, reason)}} of the skills' own stats the opt-in of #391 reads for the time and the needs of a use, from the recorded census."""
-    from pob2opt.combat import open_skills
-    return open_skills.claims(json.loads(OPEN_SKILLS.read_text(encoding="utf-8"))["skills"])
+    from pob2opt.combat import open_skills, repeats
+    out = open_skills.claims(json.loads(OPEN_SKILLS.read_text(encoding="utf-8"))["skills"])
+    for skill, rows in repeats.claims().items():  # channels and repeating skills
+        out[skill] = {**out.get(skill, {}), **rows}
+    return out
 
 
 def fused_claims(skills):
