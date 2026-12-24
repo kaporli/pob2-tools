@@ -1,0 +1,360 @@
+"""Which weapon an attack needs and hits with (#391, standard mode): the snapshot, the rule per hand, the shield and the score. Synthetic rows only; the
+client run is in docs/evidence/WEAPON-NEEDS/README.md."""
+import sys
+from fractions import Fraction as F
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import test_open_skills as opens  # noqa: E402
+from damage_fixtures import part as stat_set  # noqa: E402
+from hit4_fixtures import wear  # noqa: E402
+from test_armour_bases import snapshot as shields  # noqa: E402
+from test_client_score import bare, build  # noqa: E402
+
+from pob2opt.catalog import armour_bases, weapon_needs as catalog  # noqa: E402
+from pob2opt.combat import weapon_needs as wn  # noqa: E402
+from pob2opt.domain.identity import content_hash  # noqa: E402
+from pob2opt.evaluation import modes, refusals, weapon_score  # noqa: E402
+import test_triggered_skills as released  # noqa: E402
+
+LOW, HIGH = "{}_hand_weapon_minimum_{}_damage", "{}_hand_weapon_maximum_{}_damage"
+TEMPLATE = "Stats\n{\n\tunarmed_base_critical_strike_chance = 500\n}\n"
+PER = "off_hand_{}_added_{}_damage_per_{}_shield_{}"
+RANGER = {"unarmed_min": 2, "unarmed_max": 5, "unarmed_speed": 606}
+ATTACK = frozenset({"Attack"})
+
+
+# ---------------------------------------------------------------- the snapshot
+
+def tables(*sets, bases=()):
+    """The client rows of one skill. sets: ({stat: constant}, {stat: {level: value}}, ignored stats) per stat set. bases: (id, name, class)."""
+    stats = sorted({s for const, levels, ignored in sets for s in (*const, *levels, *ignored)})
+    at = stats.index
+    kinds = sorted({k for *_, k in bases})
+    return {"Stats": [{"Id": s} for s in stats],
+            "GemEffects": [{"GrantedEffect": 0, "AdditionalGrantedEffects": []}],
+            "ItemClasses": [{"Id": k} for k in kinds], "BaseItemTypes": [{"Id": i, "Name": n, "ItemClass": kinds.index(k)} for i, n, k in bases],
+            "GrantedEffects": [{"Id": "Throw", "IsSupport": False, "StatSet": 0, "AdditionalStatSets": list(range(1, len(sets)))}],
+            "GrantedEffectStatSets": [{"ImplicitStats": [], "ConstantStats": [at(s) for s in c], "ConstantStatsValues": list(c.values()),
+                                       "IgnoredStats": [at(s) for s in g]} for c, _, g in sets],
+            "GrantedEffectStatSetsPerLevel": [{"StatSet": n, "GemLevel": lv, "FloatStats": [at(s)], "BaseResolvedValues": [v], "AdditionalStats": [],
+                                               "AdditionalStatsValues": []} for n, (_, levels, _) in enumerate(sets) for s, row in levels.items() for lv, v in row.items()]}
+
+
+FLASK = ({"main_hand_base_weapon_attack_duration_ms": 714, "main_hand_weapon_critical_strike_chance": 900, "replace_main_hand_unarmed_attack_stats_with_nothing_type": 1},
+         {LOW.format("main", "physical"): {1: 10, 2: 20}, HIGH.format("main", "physical"): {1: 30, 2: 40}}, ())
+
+
+def test_the_snapshot_holds_the_range_time_and_crit_a_skill_brings():
+    got = catalog.project(tables(FLASK, bases=(("w1", "Stick", "Wand"), ("b1", "Bow", "Bow"))), TEMPLATE)
+    assert got["unarmed_crit_raw"] == 500 and got["casters"] == {"Stick": "Wand", "w1": "Wand"}
+    assert got["skills"] == {"Throw": {"1": {
+        "attack_ms": {"main": 714}, "crit_raw": {"main": 900}, "replaces": ["main"],
+        "ranges": {"main": {"physical": [{"base": 0, "levels": {"1": 10, "2": 20}}, {"base": 0, "levels": {"1": 30, "2": 40}}]}}}}}
+
+
+def test_a_later_stat_set_keeps_what_it_does_not_ignore():
+    low, high = LOW.format("main", "physical"), HIGH.format("main", "physical")
+    got = catalog.project(tables(FLASK, ({}, {}, ()), ({}, {}, (low, high))), TEMPLATE)["skills"]["Throw"]
+    assert got["2"] == got["1"] and "ranges" not in got["3"] and got["3"]["attack_ms"] == {"main": 714}
+    with pytest.raises(ValueError, match="beside the first stat set"):
+        catalog.project(tables(FLASK, ({low: 5, high: 6}, {}, ())), TEMPLATE)
+    own = catalog.project(tables(FLASK, ({low: 5, high: 6}, {}, (low, high))), TEMPLATE)["skills"]["Throw"]["2"]
+    assert own["ranges"]["main"]["physical"] == [{"base": 5, "levels": {}}, {"base": 6, "levels": {}}]
+
+
+def test_a_half_range_or_an_unclear_template_is_no_snapshot():
+    with pytest.raises(ValueError, match="without its least or its most"):
+        catalog.project(tables(({LOW.format("off", "fire"): 3}, {}, ())), TEMPLATE)
+    for text in ("", TEMPLATE * 2):
+        with pytest.raises(ValueError, match="critical"):
+            catalog.project(tables(FLASK), text)
+    with pytest.raises(ValueError, match="two classes"):
+        catalog.project(tables(FLASK, bases=(("w1", "Stick", "Wand"), ("s1", "Stick", "Staff"))), TEMPLATE)
+
+
+def test_only_the_pinned_snapshot_loads():
+    snap = {"schema": catalog.SCHEMA, "sources": {}, **catalog.project(tables(FLASK), TEMPLATE)}
+    assert catalog.load(snap, content_hash(snap))["unarmed_crit_raw"] == 500
+    for bad, pin in ((snap, "0" * 64), ({**snap, "schema": "x"}, content_hash({**snap, "schema": "x"}))):
+        with pytest.raises(ValueError, match="stale"):
+            catalog.load(bad, pin)
+
+
+# ---------------------------------------------------------------- the rule per hand
+
+def needs(casters=None, **own):
+    """`Needs` of the skill "fire" with one stat set."""
+    return wn.Needs({"skills": {"fire": {"1": own}} if own else {}, "unarmed_crit_raw": 500, "casters": casters or {"wand1": "Wand"}})
+
+
+def flat(low, high):
+    return [{"base": low, "levels": {}}, {"base": high, "levels": {}}]
+
+
+def hand(main="Unarmed", off=None, allowed=(), tags=ATTACK, slot=None, skill="fire", **own):
+    return needs(**own).hand(skill, 1, tags, frozenset(allowed), wn.Hands(main, off), slot)
+
+
+@pytest.mark.parametrize("main,off,ok", [("Unarmed", None, ("Weapon 1",)), ("Bow", None, ("Weapon 1",)), ("Talisman", None, ("Weapon 1",)),
+                                         ("Dagger", "Claw", ("Weapon 1", "Weapon 2")), ("Dagger", "Buckler", ("Weapon 1",)), ("Wand", "Dagger", ("Weapon 2",)),
+                                         ("Wand", None, None), ("Staff", None, None), ("Sceptre", "Buckler", None)])
+def test_without_a_row_an_attack_weapon_or_an_empty_main_hand_will_do(main, off, ok):
+    if ok:
+        assert hand(main, off) == ok
+    else:
+        with pytest.raises(ValueError, match=f"incompatible weapon class: .* not {main}"):
+            hand(main, off)
+
+
+def test_a_row_is_judged_per_hand():
+    shields = ("Buckler", "TowerShield")
+    assert hand("Dagger", "Buckler", shields) == ("Weapon 2",) and hand("Unarmed", None, ("Unarmed", "Dagger")) == ("Weapon 1",)
+    assert hand("Dagger", "Dagger", ("Dagger",)) == ("Weapon 1", "Weapon 2") and hand("Dagger", "Dagger", ("Dagger",), slot="Weapon 2") == ("Weapon 2",)
+    for main, off, allowed, slot in (("Dagger", None, shields, None), ("Dagger", None, ("Unarmed",), None), ("Unarmed", None, ("Dagger",), None),
+                                     ("Dagger", "Buckler", ("Dagger",), "Weapon 2")):
+        with pytest.raises(ValueError, match="incompatible weapon class: the skill needs"):
+            hand(main, off, allowed, slot=slot)
+
+
+def test_what_lifts_or_narrows_the_need():
+    assert hand("Wand", tags=ATTACK | {wn.USE_GLOBAL}) == hand("Wand", any_weapon=True) == ("Weapon 1",)
+    with pytest.raises(ValueError, match="needs Dagger"):  # a row still counts
+        hand("Wand", allowed=("Dagger",), tags=ATTACK | {wn.USE_GLOBAL})
+    assert hand("Dagger", "Buckler", tags=ATTACK | {wn.OFF_NOT_WEAPON}) == ("Weapon 1",)
+    with pytest.raises(ValueError, match="with a weapon in the off hand"):
+        hand("Dagger", "Dagger", tags=ATTACK | {wn.OFF_NOT_WEAPON})
+    with pytest.raises(ValueError, match="empty main hand"):
+        hand("Dagger", skill="MeleeUnarmedPlayer")
+    assert hand(skill="MeleeUnarmedPlayer") == ("Weapon 1",)
+    with pytest.raises(ValueError, match="thrown axe"):
+        hand("One Hand Axe", allowed=("Thrown One Hand Axe",))
+
+
+def test_the_worn_items_give_the_hands():
+    n, classes = needs(), {"bow1": "Bow", "d": "Dagger"}
+    items = lambda **k: [{"slot": s.replace("_", " "), "base_id": b} for s, b in k.items()]  # noqa: E731
+    assert n.hands(items(Ring_1="r"), classes) == wn.Hands("Unarmed", None)
+    assert n.hands(items(Weapon_1="wand1", Weapon_2="d"), classes) == wn.Hands("Wand", "Dagger")
+    assert n.hands(items(Weapon_1="odd", Weapon_2="odd"), classes) == wn.Hands("an unknown item", "another off-hand item")
+    shield = {"class": "Buckler", "Armour": 1, "Evasion": 2}
+    assert n.hands(items(Weapon_2="b"), classes, shield) == wn.Hands("Unarmed", "Buckler", shield)
+
+
+def source(main="Unarmed", off=None, allowed=(), tags=ATTACK, shield=None, character=RANGER, level=1, stats=frozenset(), **own):
+    return needs(**own).source("fire", level, 1, tags, frozenset(allowed), wn.Hands(main, off, shield), character, None, stats)
+
+
+def test_an_empty_hand_has_the_damage_time_and_crit_of_the_class():
+    assert source() == wn.Source("Weapon 1", (("physical", 2, 5),), 606_000, 500)
+    assert source("Dagger") is None and source(allowed=("Unarmed",), tags=frozenset({"Spell"})) is None  # the worn weapon, or a spell
+    with pytest.raises(ValueError, match="class"):
+        source(character=None)
+    for stat in wn.EMPTY_HAND:
+        with pytest.raises(ValueError, match="not modelled"):
+            source(stats={stat})
+        assert source("Dagger", stats={stat}) is None
+
+
+def test_the_own_range_takes_the_place_of_the_unarmed_one():
+    flask = {"ranges": {"main": {"fire": flat(10, 30), "cold": flat(0, 4)}}, "attack_ms": {"main": 714}, "crit_raw": {"main": 900}, "replaces": ["main"]}
+    assert source(allowed=("Unarmed",), **flask) == wn.Source("Weapon 1", (("cold", 0, 4), ("fire", 10, 30)), 714_000, 900)
+    with pytest.raises(ValueError, match="brings none"):
+        source(allowed=("Unarmed",), replaces=["main"])
+    with pytest.raises(ValueError, match="states no base damage"):
+        source("Dagger", tags=ATTACK | {wn.NON_WEAPON})
+    assert source("Dagger", tags=ATTACK | {wn.NON_WEAPON}, ranges={"main": {"fire": flat(1, 2)}}).base == (("fire", 1, 2),)  # not the dagger beside it
+    levels = {"ranges": {"main": {"fire": [{"base": 1, "levels": {"1": 2}}, {"base": 1, "levels": {"1": 4}}]}}}
+    assert source(**levels).base == (("fire", 3, 5),)
+    with pytest.raises(ValueError, match="at level 2"):
+        source(level=2, **levels)
+
+
+SHIELDS = ("Buckler", "TowerShield")
+
+
+def test_a_shield_adds_its_rating_per_step_each_term_cut_on_its_own():
+    shield = lambda armour, evasion: {"class": "Buckler", "Armour": armour, "Evasion": evasion}  # noqa: E731
+    hit = lambda s, main="Dagger", **own: source(main, "Buckler", SHIELDS, shield=s, **own)  # noqa: E731
+    per = lambda rating, step, low, high, kind="physical": [kind, rating, step, *flat(low, high)]  # noqa: E731
+    # 2 x 44 / 15 is 5.87, cut to 5; 2 x (44 // 15) would be 4.
+    got = hit(shield(44, 0), ranges={"off": {"physical": flat(3, 7)}}, per_shield=[per("armour", 15, 2, 3)], replaces=["off"])
+    assert got == wn.Source("Weapon 2", (("physical", 3 + 5, 7 + 8),), 0, None)  # and nothing of the dagger or of an empty hand
+    # Each stat cuts its own term: 14 // 5 + 19 // 5 is 5, the sum of both ratings under one stat is 33 // 5 = 6.
+    assert hit(shield(14, 19), per_shield=[per("armour", 5, 1, 1), per("evasion", 5, 1, 1)]).base == (("physical", 5, 5),)
+    assert hit(shield(14, 19), per_shield=[per("armour_and_evasion", 5, 1, 1)]).base == (("physical", 6, 6),)
+    assert hit(shield(10, 0), per_shield=[per("armour", 5, 1, 1), per("armour", 5, 2, 3, "fire")]).base == (("fire", 4, 6), ("physical", 2, 2))
+    with pytest.raises(ValueError, match="deals no damage"):
+        hit(shield(0, 90), per_shield=[per("armour", 5, 1, 1)])
+    with pytest.raises(ValueError, match="needs the defences"):
+        hit(None, per_shield=[per("armour", 5, 1, 1)])
+    with pytest.raises(ValueError, match="no rule"):
+        hit(shield(9, 9), per_shield=[per("armour", 5, 1, 1)], stats={wn.NO_PER_RATING})
+
+
+def test_a_shield_skill_without_a_shield_or_without_a_base_has_no_source():
+    with pytest.raises(ValueError, match="hits with a worn shield"):
+        source("Dagger", allowed=("Dagger", "Buckler"), per_shield=[["physical", "armour", 5, *flat(1, 1)]])
+    with pytest.raises(ValueError, match="states no base damage"):
+        source("Wand", "Buckler", SHIELDS)
+    with pytest.raises(ValueError, match="with Wand in the main hand"):
+        source("Wand", allowed=("Wand",))
+
+
+# ---------------------------------------------------------------- the score
+
+def scorer(*allowed, own=None, tags=(), mode=True, parts=(), **kw):
+    """The scorer of the open skills with another requirement row: none, or the classes given."""
+    s = opens.opened(tags=tags, parts=parts, **kw)
+    row = s.replay._reqs[("fire",)]
+    row.update(requirement_id="Any Of These" if allowed else None, allowed=[{"wield_row": 0, "class_row": {"Bow": 5}.get(c, 90), "class_id": c, "two_slots": False} for c in allowed])
+    hands = {"skills": {"fire": own} if own else {}, "unarmed_crit_raw": 500, "casters": {"wand1": "Wand"}}
+    return modes.set_mode(s, hands=hands if mode else None)
+
+
+def run(s, *items, enemy=None, **kw):
+    return s.score(build(items=items, **kw), enemy or bare())
+
+
+BOW = wear("Weapon 1", "bow1")
+OWN = {"1": {"ranges": {"main": {"physical": flat(10, 30)}}, "attack_ms": {"main": 1000}, "crit_raw": {"main": 0}, "replaces": ["main"]}}
+OWN_HIT = F(3, 2) * 20  # the damage multiplier of the first stat set, and the mean of 10 and 30
+
+
+def test_an_attack_without_a_row_hits_with_the_worn_weapon():
+    got = run(scorer(), BOW)
+    assert got.status == "scored" and (got.dps, got.rate, got.average_hit) == (opens.PLAIN.dps, opens.PLAIN.rate, opens.PLAIN.average_hit)
+    assert not got.not_covered
+
+
+def test_an_attack_with_an_empty_hand_takes_the_class_and_never_the_weapon():
+    got, worn = run(scorer()), run(scorer(), BOW)
+    assert got.status == "scored" and got.rate == F(10 ** 6, 606_000)
+    # 2 to 5 at the same 5% critical chance, against 10 to 20 of the bow
+    assert got.average_hit / worn.average_hit == F(2 + 5, 10 + 20)
+    assert run(scorer("Unarmed", "Bow")).dps == got.dps and run(scorer("Unarmed", "Bow"), BOW).dps == worn.dps
+
+
+def test_the_own_range_brings_its_time_and_crit():
+    got, empty = run(scorer("Unarmed", own=OWN)), run(scorer("Unarmed"))
+    assert got.rate == 1
+    assert got.average_hit == OWN_HIT  # its critical chance is 0; the 2 to 5 of the class are not added
+    assert empty.average_hit > F(3, 2) * F(7, 2)  # 5% critical chance of an empty hand
+
+
+@pytest.mark.parametrize("allowed,items,why", [((), (wear("Weapon 1", "wand1"),), "not Wand"), (("Unarmed",), (BOW,), "needs Unarmed"), (("Dagger",), (), "needs Dagger")])
+def test_a_wrong_weapon_is_not_possible_in_the_game(allowed, items, why):
+    got = run(scorer(*allowed), *items)
+    assert got.status == "refused" and why in " ".join(got.reasons) and {r["kind"] for r in got.refusals} == {refusals.NOT_POSSIBLE}
+
+
+def test_outside_the_mode_nothing_opens():
+    for s, items in ((scorer(mode=False), ()), (scorer(mode=False), (BOW,)), (scorer("Unarmed", mode=False), ()), (scorer("Unarmed", own=OWN, mode=False), ())):
+        got = run(s, *items)
+        assert got.status == "refused" and any("weapon" in r for r in got.reasons)
+
+
+def test_a_non_weapon_attack_scores_only_with_a_range_of_its_own():
+    assert run(scorer(own=OWN, tags=("NonWeaponAttack",)), BOW).average_hit == OWN_HIT
+    assert run(scorer(tags=("NonWeaponAttack",)), BOW).status == "refused"
+
+
+def test_a_later_stat_set_gets_no_number_from_the_rule_of_the_first():
+    for own in (OWN, {**OWN, "2": OWN["1"]}):
+        s = scorer("Unarmed", own=own, parts=(stat_set(),))
+        assert run(s).average_hit == OWN_HIT and "do not say when stat set 2 hits" in run(s, part=2).reasons[0]
+
+
+def test_the_shield_of_the_build_reaches_the_hit():
+    own = {"1": {"ranges": {"off": {"physical": flat(3, 7)}}, "per_shield": [["physical", "armour", 15, *flat(2, 3)]], "replaces": ["off"]}}
+    s, shield = scorer("Shield", own=own), wear("Weapon 2", "Metadata/S1")
+    s.armour = armour_bases.load(*shields())
+    s.replay._crits["fire", 1, 1] = {**s.replay._crits["fire", 1, 1], "crit_raw": 0}
+    s.replay._meta = {**s.replay._meta, ("fire", 1): {**s.replay._meta["fire", 1], "offset_ms": 800}}  # the attack time of the skill
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(wn, "SHIELDS", frozenset({"Shield"}))  # the class of the shield of the synthetic bases
+        points = s.armour["Metadata/S1"]["armour"]
+        got = run(s, BOW, shield)
+        assert got.status == "scored" and got.rate == F(1000, 800)  # not the 500 ms of the bow
+        assert got.average_hit == F(3, 2) * F(3 + 2 * points // 15 + 7 + 3 * points // 15, 2)
+        assert "needs Shield" in run(s, BOW).reasons[0]
+        for other in (scorer(), scorer("Shield", own=own, mode=False)):  # a row that names no shield, no mode
+            other.armour, request = s.armour, SimpleNamespace(skill="fire", items=(BOW, shield))
+            assert weapon_score.with_shield(other, request, None) is request
+
+
+def test_the_two_basic_attacks_score_their_first_stat_set_only():
+    s = scorer()
+    for skill in opens.UNSETTLED:
+        s.open_skills.check(skill, 1)
+        with pytest.raises(ValueError, match="do not say when stat set 2 hits"):
+            s.open_skills.check(skill, 2)
+        with pytest.raises(ValueError):
+            scorer(mode=False).open_skills.check(skill, 1)
+
+
+def test_what_a_use_needs_is_named(monkeypatch):
+    monkeypatch.setitem(wn.STATES, "fire", "a Minion uses it on command")
+    assert "a Minion uses it on command" in " ".join(run(scorer(), BOW).reasons)
+    monkeypatch.delitem(wn.STATES, "fire")
+    assert "in answer to an enemy's hit" in " ".join(run(scorer(tags=("ActiveBlock",)), BOW).reasons)
+    monkeypatch.setattr(wn, "BLOCKS_WHILE", frozenset({"fire"}))
+    assert run(scorer(tags=("ActiveBlock",)), BOW).status == "scored"
+
+
+@pytest.mark.parametrize("table,entry,errs", [("OPEN", ("the way back is not counted", refusals.LOW), refusals.LOW), ("ASSUMED", "its own range is assumed", refusals.UNKNOWN)])
+def test_a_number_that_leaves_something_out_says_so(monkeypatch, table, entry, errs):
+    monkeypatch.setitem(getattr(wn, table), "fire", entry)
+    got = run(scorer(), BOW)
+    assert got.status == "scored" and got.not_covered["hits_err"] == errs and (entry if errs != refusals.LOW else entry[0]) in str(got.not_covered["missing"])
+    late = run(scorer(tags=("Triggered",)), BOW, triggered_us=10 ** 6).not_covered  # what a use leaves out is not what a trigger does
+    assert bool(late) == (table == "ASSUMED") and not opens.PLAIN.not_covered
+
+
+def test_the_own_weapon_stats_of_a_number_with_a_gap_are_partial():
+    own = [LOW.format("off", "physical"), PER.format("minimum", "physical", 15, "armour"), "main_hand_base_weapon_attack_duration_ms", "main_hand_weapon_critical_strike_chance"]
+    got = wn.claims({"ShieldThrowPlayer": [*own, "always_pierce", "replace_off_hand_unarmed_attack_stats_with_nothing_type"], "Other": own})
+    assert set(got) == {"ShieldThrowPlayer"} and set(got["ShieldThrowPlayer"]) == set(own)
+    assert set(got["ShieldThrowPlayer"].values()) == {("partial", wn.READER, wn.OPEN["ShieldThrowPlayer"][0])}
+
+
+# ---------------------------------------------------------------- the triggered path
+
+def test_a_triggered_attack_is_held_to_the_same_hands():
+    given = dict(triggered_us=10 ** 6, base_damage=(("physical", 10, 30),))
+    tags = ("Triggered", "NonWeaponAttack")
+    read = run(scorer(tags=tags, own=OWN), BOW, triggered_us=10 ** 6)
+    assert (read.average_hit, read.rate) == (OWN_HIT, 1)  # neither the bow beside it nor the 1000 ms of its own time
+    for kw in (given, {"triggered_us": 10 ** 6}):
+        got = run(scorer(tags=tags), wear("Weapon 1", "wand1"), **kw)
+        assert got.status == "refused" and "not Wand" in " ".join(got.reasons)
+    empty = run(scorer(tags=("Triggered",)), triggered_us=10 ** 6)
+    assert empty.status == "scored" and empty.rate == 1  # the trigger's pace, not the 606 ms of the empty hand
+
+
+def test_the_own_range_is_the_one_the_trigger_model_gives():
+    assert weapon_score.own_range(scorer(own=OWN), "fire", 1, 1) == (("physical", 10, 30),)
+    for s in (scorer(), scorer(own=OWN, mode=False)):
+        assert weapon_score.own_range(s, "fire", 1, 1) == ()
+    assert weapon_score.own_range(scorer(own=OWN), "fire", 2, 1) == ()
+    spell = scorer(own=OWN)
+    spell.replay._tags["fire"] = frozenset({"Hit", "Spell"})
+    assert weapon_score.own_range(spell, "fire", 1, 1) == ()  # a spell keeps the range the trigger model reads
+
+
+@pytest.mark.parametrize("states,given", [(10, ()), (11, (("physical", 11, 30),))])
+def test_the_trigger_model_leaves_the_range_to_the_rule_when_both_read_the_same(monkeypatch, states, given):
+    s = scorer(own=OWN, tags=("Melee",))
+    monkeypatch.setattr(released.tcs, "scorer", lambda: s)
+    released.scorer("boom", types=("NonWeaponAttack",))
+    for held in (s.open_skills.hands.skills, s.open_skills.skills):
+        held["boom"] = held["fire"]
+    seen, score = [], s._score
+    monkeypatch.setattr(s, "_score", lambda b, *a, **kw: seen.append(b) or score(b, *a, **kw))
+    entry = released.effect({"cast_when_hit_%": 100, LOW.format("main", "physical"): states, HIGH.format("main", "physical"): 30},
+                            types=("Attack", "Hit", "NonWeaponAttack", "Triggered"))
+    released.one(released.snapshot(boom=entry), sc=s, source=build(items=(BOW,)))
+    assert {b.base_damage for b in seen if b.skill == "boom"} == {given}

@@ -149,7 +149,7 @@ Numbers around the trigger:
 6. What the trigger costs (Runic Ward, charges, Life, Mana, Crushing Pressure) is taken as payable and is not deducted. The Life or Mana left at a trigger is
    `pool_share`, full by default.
 7. A skill a support grants runs at the gem level of the skill it supports. A skill without a weapon requirement row works with any worn
-   weapon. Flat Attack damage of the build is added to weapon ranges the skill brings itself.
+   weapon; the standard mode holds it to the rule of [weapon-needs.md](weapon-needs.md) (an attack weapon or an empty main hand). Flat Attack damage of the build is added to weapon ranges the skill brings itself.
 8. "Next N attacks" after a charge gain: N later uses per gain, never more than the use rate.
 9. A damaging ailment of several triggered skills, or of several stat sets of one, counts once: the strongest of its type (keyword text on debuffs). A
    type without a limit on the instances held adds up. The source's own ailments are not in the result.

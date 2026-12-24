@@ -16,7 +16,7 @@ from .typed_hit import Breakdown, CritInput, FollowUp, resolve_hit
 from ..catalog import item_quality as item_quality_catalog
 from ..catalog import damage_conversion as conversion_vocab
 from . import ascendancy as ascendancy_module, buffs as buffs_module, client_hits, client_rules, conversion, damage_matrix, modifiers, open_skills as open_module, repeats as repeats_module
-from . import round3 as round3_module
+from . import round3 as round3_module, weapon_needs
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TRIGGERS, TimedReplay, TimedRequest, TimedReport
 
@@ -71,6 +71,8 @@ class HitRequest:
     # Dual wield (opt-in): the worn weapon slot ("Weapon 1" or "Weapon 2") whose local stats this hit uses. Default None keeps every
     # earlier result, including the refusal of two worn weapons.
     hand: str | None = None
+    # #391, standard mode: the worn shield's {"class", "Armour", "Evasion"}, for an attack that hits with it (`combat.weapon_needs`).
+    shield: dict | None = None
     # Opt-in, declared by the caller: weapon base stat ids that cannot change this hit (a chain stat on a melee strike). They are
     # skipped like the neutral stats; a stat the engine refuses stays refused unless it is named here. Default () keeps earlier results.
     neutral_weapon_stats: frozenset = frozenset()
@@ -127,13 +129,7 @@ class DamageReport:
     rule: str = "primary-base-hit/1"
 
 
-# Only individually understood class filters. No shield, offhand or dual rules.
-_SIMPLE = frozenset({
-    "Bow", "Quarterstaff", "One Hand Mace", "Two Hand Mace", "Any Mace",
-    "One Hand Sword", "Two Hand Sword", "Any Sword", "One Hand Axe", "Two Hand Axe",
-    "Any Axe", "Dagger", "Claw", "DaggerClaw", "Spear", "SpearBow", "Flail",
-    "Any Melee Weapon", "Any SwordAxe", "Any MaceSwordAxe", "Any MaceSwordAxeStaff",
-})
+_SIMPLE = weapon_needs.SIMPLE
 
 
 # The player critical damage bonus is Character.ot base_critical_hit_damage_bonus, from the client constants.
@@ -206,6 +202,11 @@ _DAMAGE_TYPES = ("physical", "fire", "cold", "lightning", "chaos")
 def _ranged(base):
     """True when every item of a `HitRequest.base_damage` is a (type, low, high) range."""
     return bool(base) and all(isinstance(x, tuple) and len(x) == 3 for x in base)
+
+
+def _crit_of(weapon, source):
+    """The row whose critical chance holds when the stat set has none: the weapon's, or what the hand of a `weapon_needs.Source` gives."""
+    return weapon if source is None or source.crit_raw is None else {"crit_raw": source.crit_raw}
 
 
 def _base_damage(base):
@@ -737,7 +738,7 @@ class DamageReplay:
             raise ValueError("jewels need typed-hit/6 snapshots and a jewels snapshot")
         if (req.choices or req.enemy_states) and not self._round3:
             raise ValueError("attribute choices and enemy states need an engine built with round3")
-        char = block = mods = ks = r3 = matrix = None
+        char = block = mods = ks = r3 = matrix = source = wrong = None
         # #391 (opt-in); a deployed skill is timed and settled by its deployer
         opened, skipped_stats = None if req.skill in self.deployed_skills else self.open_skills, ()
         own_supports = ()
@@ -792,6 +793,9 @@ class DamageReplay:
                 # from scaling refuses the hit (the whole item).
                 ids = {w[0] for w in self._weapons}
                 quality_of = {it["slot"]: item_quality_catalog.limit(it, ids, self.item_quality, self._gear)[1] for it in req.items}
+            source, wrong = self._hand_source(req, opened, char)
+            if source is not None:
+                req = replace(req, base_damage=source.base)
             if req.base_damage:
                 block = None  # not based on the weapon: its local stats do not apply, any number of weapons may be worn
             elif req.hand is not None:
@@ -820,7 +824,7 @@ class DamageReplay:
             part = self._parts.get((req.skill, req.level, req.part))
             if part is None:
                 raise ValueError("unknown stat set part")
-            if req.base_damage:
+            if req.base_damage and source is None:
                 if part["status"] not in ("ok", "no damage evidence"):
                     raise ValueError("stat set part: " + part["status"])
                 stat_row, multiplier, spell = part.get("stat_level_row", stat_row), part.get("multiplier_bp", 10000) if _ranged(req.base_damage) else 10000, {}
@@ -829,50 +833,55 @@ class DamageReplay:
                     part = open_module.later_set(part, multiplier)
                 if part["status"] != "ok":
                     raise ValueError("stat set part: " + part["status"])
-                if DAMAGE_STATS.intersection(part["ignored"]):
+                if source is None and DAMAGE_STATS.intersection(part["ignored"]):
                     raise ValueError("stat set part ignores damage stats")
                 stat_row, multiplier, spell = part["stat_level_row"], part["multiplier_bp"], part["spell"]
         if "Hit" not in self._tags[req.skill]:
             raise ValueError("no direct hit tag")
         attack = "Attack" in self._tags[req.skill]
-        if self.no_damage and not req.base_damage:  # a base damage has its own source, not the stat set's weapon or spell damage
+        given = req.base_damage and source is None  # by the caller, in place of what the skill hits with
+        if self.no_damage and not given:  # a base damage has its own source, not the stat set's weapon or spell damage
             no_damage.check(self.no_damage, req.skill, req.part)
-        if opened is not None and not req.base_damage:
+        if opened is not None and not given:
             opened.check(req.skill, req.part)
             self._settle(opened, req)
         # #329: a triggered attack (opt-in by its trigger period) hits with the worn weapon; its requirement is its list of weapon classes,
         # and a skill without a requirement row takes any (model choice, docs/specs/triggered-skills.md).
         triggered = req.triggered_us is not None and bool(TRIGGERS & self._tags[req.skill])
-        if req.base_damage:
+        if given:
             # A triggered spell may carry its base damage too (a share of Life or Mana).
             if (not self._typed or not self._v4
                     or (not (attack and {"NonWeaponAttack", "ActiveBlock"} & self._tags[req.skill]) and (attack or not triggered))):
                 raise ValueError("a base damage needs an Attack with the NonWeaponAttack or ActiveBlock type and typed-hit/5 or later")
+        if req.base_damage:
             weapon_id = None
         restriction = self._reqs[(req.skill,)]
         name = restriction["requirement_id"]
         if weapon_id is not None and not isinstance(weapon_id, str):
             raise ValueError("invalid weapon ID")
+        if wrong is not None:
+            raise wrong
+        by_hand = opened is not None and opened.by_hand(req.skill, restriction, self._tags[req.skill])
         weapon = self._weapons.get((weapon_id,))
         if weapon_id is not None and weapon is None:
             raise ValueError("unknown weapon base")
-        if (attack or name is not None) and not req.base_damage:
-            if (name not in _SIMPLE and not triggered
+        if (attack or name is not None and not by_hand) and not req.base_damage:
+            if (name not in _SIMPLE and not triggered and not by_hand
                     and not (req.skill in self.deployed_skills and name in self.open_requirements)
                     and not (opened is not None and opened.weapon(req.skill, name))) or weapon is None:
                 raise ValueError("missing weapon or unsupported requirement")
-            if not (triggered and name is None) and not any((_number(choice["class_row"]), choice["class_id"]) ==
+            if not ((triggered or by_hand) and name is None) and not any((_number(choice["class_row"]), choice["class_id"]) ==
                        (_number(weapon["class_row"]), weapon["class_id"]) for choice in restriction["allowed"]):
                 raise ValueError("incompatible weapon class")
             if opened is not None:
                 opened.check_pair(name, any(c["two_slots"] for c in restriction["allowed"] if c["class_id"] == weapon["class_id"]), req.hand)
         multiplier = _number(multiplier)
         if req.base_damage:
-            lo, hi, weapon_us = 0, 0, 0
+            lo, hi, weapon_us = 0, 0, 0 if source is None else source.us
         elif attack:
             if (weapon["implicit_rows"] and not self._typed) or spell or (weapon["class_id"] in ("Crossbow", "Talisman", "TrapTool")
                                                                   and not (req.skill in self.deployed_skills and weapon["class_id"] in self.open_weapon_classes)
-                                                                  and not (opened is not None and opened.weapon(req.skill, weapon["class_id"]))):
+                                                                  and not by_hand and not (opened is not None and opened.weapon(req.skill, weapon["class_id"]))):
                 raise ValueError("weapon or skill needs additional damage rules")
             lo, hi = _number(weapon["damage_min"]), _number(weapon["damage_max"])
             weapon_us = _number(weapon["speed_us"])
@@ -915,10 +924,10 @@ class DamageReplay:
         if self._typed:
             key = req.skill, req.level
             meta = self._meta[key]
-            if meta["offset_ms"] and not req.base_damage:
+            if meta["offset_ms"] and not given:
                 if not attack or key in self._fixed or meta["offset_ms"] < 0:
                     raise ValueError("unresolved attack-time offset")
-            if attack and not req.base_damage:
+            if attack and not given:
                 own = opened.base_time_us(req.skill, req.level) if opened is not None and not triggered else (0, 0)
                 weapon_us = self.attack_base_us(req.skill, req.level, weapon_us, *own)
             if req.base_damage:
@@ -936,12 +945,12 @@ class DamageReplay:
                     weapon_crit = modifiers.local_crit(weapon["crit_raw"], block)
                 # #388: the stats whose rule is a client function (`client_rules`)
                 crit_bonus, client_rows = client_rules.crit_bonus(char, local, block["slot"] if local else None)
-                if attack and not req.base_damage and req.character is not None:
+                if attack and not given and req.character is not None:
                     inherent, more_rows = client_rules.inherent(char, client_rules.ACCURACY_STATS)
                     client_rows += more_rows
                 hit_fields = {}
                 if self.hit_rules:
-                    hand = (block["slot"] if local else "Weapon 1") if attack and not req.base_damage else None
+                    hand = (block["slot"] if local else "Weapon 1" if source is None else source.hand) if attack and not given else None
                     strength = (None if req.character is None or not client_hits.reads_strength(char) else class_catalog.attributes(
                         self._class, req.character[0], list(char.rows) + self._reward_attributes(req))["Str"])
                     hit_fields, more_rows = client_hits.read(char, hand, self.weapon_implicit_stats(weapon_id) if hand else (), strength,
@@ -1029,7 +1038,7 @@ class DamageReplay:
             if req.only_types:
                 ranges = {t: r if t in req.only_types else (0, 0) for t, r in ranges.items()}
             # A base damage hit always hits (client stat global_always_hit): the crit input is the spell one, which has no accuracy.
-            crit = (self._crit_input(req, attack and (not req.base_damage or _ranged(req.base_damage)), weapon, mods, weapon_crit, char.rows if char else (),
+            crit = (self._crit_input(req, attack and (not req.base_damage or _ranged(req.base_damage)), _crit_of(weapon, source), mods, weapon_crit, char.rows if char else (),
                                      inherent if char else frozenset())
                     if self._crit else None)
             if req.character is not None:
@@ -1071,10 +1080,10 @@ class DamageReplay:
         drain = speed if attack and opened is not None and repeats_module.cost_scales(opened.repeat(req.skill, req.part)) else 100
         if opened is not None and not triggered:
             shortest = opened.min_time_us(req.skill, req.level)
-            if attack and not req.base_damage:
+            if attack and not given:
                 if (own := opened.own_speed_pct(req.skill, req.part, req.level, req.hand)) != 100:
                     speed = Fraction(speed * own, 100)
-                extra = opened.reload_us(req.skill, req.level, weapon_id, Fraction(speed, 100), opened.base_bolts([weapon], self._mods))
+                extra = opened.reload_us(req.skill, req.level, weapon_id, Fraction(speed, 100), opened.base_bolts([weapon] if weapon else [], self._mods))
         timed = TimedRequest(action, req.level, "attack" if attack else "cast", weapon_us,
                              speed, req.recovery_pct, req.drain_during_action, cost_mult, req.charges, cost_pct, req.stored_add,
                              req.triggered_us, req.action_timing, effects.cooldown if effects is not None else (), shortest, extra,
@@ -1089,6 +1098,27 @@ class DamageReplay:
     @open_skills.setter
     def open_skills(self, value):
         self._timed.open_skills = value
+
+    def _hand_source(self, req, opened, char):
+        """(what the attack hits with in place of a worn weapon, why no hand can use it), both None when the weapon check of `_resolve` decides (#391,
+        standard mode, `weapon_needs`). A triggered attack with a base damage of its own is held to the same hands."""
+        restriction, tags = self._reqs.get((req.skill,)), self._tags[req.skill]
+        if opened is None and self.open_skills is not None and self.open_skills.hands is not None and req.skill in weapon_needs.DEPLOYED:
+            return None, ValueError("skill is not settled: " + weapon_needs.DEPLOYED[req.skill])
+        triggered = req.triggered_us is not None and bool(TRIGGERS & tags)
+        if restriction is None or opened is None or req.base_damage and not triggered or not opened.by_hand(req.skill, restriction, tags):
+            return None, None
+        needs, allowed = opened.hands, frozenset(c["class_id"] for c in restriction["allowed"])
+        hands = needs.hands(req.items, {k[0]: w["class_id"] for k, w in self._weapons.items()}, req.shield)
+        stats = {r["stat"] for r in char.rows if r.get("stat")} | {r[1] for part in (char.left, char.refused, char.partial) for r in part}
+        try:
+            if req.base_damage:
+                needs.hand(req.skill, req.part, tags, allowed, hands, req.hand)
+                return None, None
+            return needs.source(req.skill, req.level, req.part, tags, allowed, hands, self._class[req.character[0]] if req.character else None, req.hand,
+                                stats), None
+        except ValueError as exc:
+            return None, exc
 
     def _settle(self, opened, req):
         """Refuse a skill whose use needs what the request does not declare, or whose hits or use time the client data leaves open (#391).
@@ -1115,8 +1145,8 @@ class DamageReplay:
         needs = self._reqs[(req.skill,)]["requirement_id"]
         if req.triggered_us is not None and TRIGGERS & tags:  # the default takes any weapon requirement of a triggered use, a herald included
             needs = None
-        return bool(opened.reasons(req.skill, needs, cost, group,
-                                   tags if req.triggered_us is None else (), conversions))
+        return bool(opened.reasons(req.skill, needs, cost, group, tags if req.triggered_us is None else (), conversions,
+                                   req.triggered_us is None and opened.by_hand(req.skill, self._reqs[(req.skill,)], tags)))
 
     def weapon_implicit_stats(self, weapon_id):
         """[(stat id, value)] of the fixed-roll implicit stats of a weapon base (a stat whose range is one value); [] for an unknown

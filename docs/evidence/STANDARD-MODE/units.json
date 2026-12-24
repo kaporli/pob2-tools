@@ -1,7 +1,7 @@
 {
  "schema": "evidence.second_options/2",
  "mode": "standard/1",
- "pins": "91bc64601f2fe34a5806f546e8f87b427ffc4148e41047204b2ed031c077813f",
+ "pins": "c63688dfc34823d6cb769572dbf4898e6b9e5600d562435494fdae5b9f6f0059",
  "options": "db09010b8dddad44f1cb090a1cf91310413693331ef19805564ef1d85ec7b6e5",
  "stats": {
   "attack_damage_+%_while_not_on_low_mana": [
@@ -367,6 +367,9 @@
   "AbyssalPactPlayer": [
    "it needs a Minion"
   ],
+  "AcidicConcoctionPlayer": [
+   "each use spends charges of the Mana Flask, which are not counted, nor are the cloud and its blast"
+  ],
   "ArcticCyclonePlayer": [
    "the sand disks or blood waves of a Ready Stance, which deal their own damage, and what an elemental ground surface adds"
   ],
@@ -377,6 +380,9 @@
    "it needs Impales on enemies",
    "the client tables do not say when stat set 2 hits",
    "the client tables do not say when stat set 3 hits"
+  ],
+  "BleedingConcoctionPlayer": [
+   "each use spends charges of the Mana Flask, which are not counted"
   ],
   "BunkerbusterPlayer": [
    "it needs a reviving Minion"
@@ -399,6 +405,9 @@
    "the client tables do not say when stat set 3 hits",
    "the client tables do not say when stat set 4 hits"
   ],
+  "ExplosiveConcoctionPlayer": [
+   "each use spends charges of the Mana Flask, which are not counted, nor are the smaller flasks"
+  ],
   "FangsOfAgnarDividePlayer": [
    "its use time is the length of an animation",
    "the client tables do not say when stat set 2 hits",
@@ -410,6 +419,9 @@
   "FrozenLocusPlayer": [
    "its crystals explode only when they are damaged or pushed",
    "the client tables do not say when stat set 2 hits"
+  ],
+  "FulminatingConcoctionPlayer": [
+   "each use spends charges of the Mana Flask, which are not counted"
   ],
   "FungalTerrainPlayer": [
    "the client tables do not say when stat set 2 hits"
@@ -447,6 +459,9 @@
    "it needs arrows or bolts of other skills",
    "the client tables do not say when stat set 2 hits"
   ],
+  "NightfallSoaringMidnightPlayer": [
+   "the shield's way back and the cooldown that catching it skips are not counted"
+  ],
   "OilBarragePlayer": [
    "whether every projectile hits the target and whether the next use cuts the end animation short, which the number takes as met; the projectiles the build adds, what holding the channel longer adds, and the empowered barrage of a Power Charge"
   ],
@@ -479,10 +494,19 @@
   "RedirectionPlayer": [
    "it hits only in answer to an enemy's hit"
   ],
+  "RighteousDescentPlayer": [
+   "the uses a Fragment of Divinity gives without a cooldown are not counted, and a leap is timed as a plain attack"
+  ],
   "SandblastPlayer": [
    "it can be used only in a state that is not declared (Glory, Combo or charges)",
    "it hits again after an interval while it lasts",
    "the client tables do not say when stat set 2 hits"
+  ],
+  "ShatteringConcoctionPlayer": [
+   "each use spends charges of the Mana Flask, which are not counted"
+  ],
+  "ShieldThrowPlayer": [
+   "that the shield has to return before the next throw is not counted, nor are the hits of its way back"
   ],
   "SiegeOfSandsPlayer": [
    "what a longer channel, its stages or a perfectly timed release add (one kind then has no cooldown)"
@@ -540,6 +564,223 @@
   ],
   "channel duration is unresolved; stat set part: invalid damage stats": [
    "DeathBlastPlayer"
+  ],
+  "it is triggered, not used, and score_triggered has no rule for its trigger": [
+   "AncestralCryProjectilePlayer",
+   "AncestralCryShockwavePlayer",
+   "ApocalypseFirePlayer",
+   "ArcaneParryExplosionPlayer",
+   "ArchonOfChayulaTornadoPlayer",
+   "ArohonguiBloodMoonFragmentsPlayer",
+   "AscendancyFragmentsOfThePastFragmentPlayer",
+   "BlessingOfLunarisBeamSpellPlayer",
+   "BloodhoundsMarkExplosionPlayer",
+   "BloodstalkerProjectilePlayer",
+   "BrinerotArcingLightningPlayer",
+   "CulturalBannerKaruiStonePlayer",
+   "CulturalBannerMarakethWhirlwindPlayer",
+   "EscapeShotIceFragmentPlayer",
+   "ExplodeShadowIllusionPlayer",
+   "ExplodeVoidIllusionPlayer",
+   "FortifyingCryShockwavePlayer",
+   "FragmentsOfThePastFragmentPlayer",
+   "HonourboundBladeShockwavePlayer",
+   "IceTippedArrowsIceFragmentPlayer",
+   "InfernalCryCorpseExplosionPlayer",
+   "MagmaSprayPlayer",
+   "MutewindTempestSnowballPlayer",
+   "RedbladeForgeEruptionPlayer",
+   "RedbladeForgeFlarePlayer",
+   "ShardOfWinterFragmentsPlayer",
+   "ShatteringPalmExplosionPlayer",
+   "TemperWeaponCombustionPlayer",
+   "TriggeredBladePillarPlayer",
+   "TriggeredBladePillarPlayerHighLimit",
+   "TriggeredCaltropsPlayer",
+   "TriggeredChargedflamePlayer",
+   "TriggeredFrostflamePlayer",
+   "TriggeredIntimidateShockwavePlayer",
+   "TriggeredTrailOfCaltropsPlayer",
+   "TriggeredViperStrikeNovaPlayer",
+   "TriggeredWindDancerPlayer",
+   "WolfLunarBlessingBeamAttackPlayer"
+  ],
+  "it is triggered, not used, and score_triggered has no rule for its trigger; skill is not settled: the client tables do not say when stat set 2 hits": [
+   "ViridisWrathEntanglePlayer",
+   "WalkingCalamityMeteorPlayer"
+  ],
+  "it is triggered, not used, and score_triggered has no rule for its trigger; stat set part: invalid damage stats": [
+   "ApocalypseLightningPlayer",
+   "TheStarsAnswerCometPlayer"
+  ],
+  "it is triggered, not used: a non-weapon attack whose stat sets and support give no base damage": [
+   "RedQueenVisagePlayer",
+   "TriggeredDeadlyCurrentAttackPlayer",
+   "TriggeredExplosiveGrowthAttackPlayer",
+   "TriggeredExplosiveGrowthAttackPlayerTwo"
+  ],
+  "it is triggered, not used: it deals Thorns damage": [
+   "TriggeredQuillburstPlayer"
+  ],
+  "it is triggered, not used: it leaves a Darkness remnant and deals no hit of its own": [
+   "EngulfedInDarknessFromHitWithChaosSkillsPlayer"
+  ],
+  "it is triggered, not used: it leaves damage over time and deals no hit": [
+   "TriggeredBurningRunesPlayer",
+   "TriggeredChargedMarkPlayer",
+   "TriggeredCreepingChillPlayer",
+   "TriggeredDecayingHexPlayer",
+   "TriggeredHoarfrostPlayer",
+   "TriggeredWastingHexPlayer"
+  ],
+  "it is triggered, not used: it needs several Shocked enemies near the target and its last pulse has no resolved damage; skill is not settled: the client tables do not say when stat set 2 hits": [
+   "TriggeredShockingRiftAttackPlayer"
+  ],
+  "it is triggered, not used: it needs several Shocked enemies near the target and its last pulse has no resolved damage; stat set part: invalid damage stats": [
+   "TriggeredShockingRiftPlayer"
+  ],
+  "it is triggered, not used: its damage is that of the element of the Ground Surface that boosts the supported skill, which is not declared here; skill is not settled: the client tables do not say when stat set 2 hits; skill is not settled: the client tables do not say when stat set 3 hits; skill is not settled: the client tables do not say when stat set 4 hits": [
+   "TriggeredCatalysingDischargeAttackPlayer"
+  ],
+  "it is triggered, not used: its damage is that of the shades, which are not scored": [
+   "TriggeredVolatileShadesExplosionPlayer"
+  ],
+  "it is triggered, not used: its damage over time is a share of the life of a minion, which the build does not state; stat set part: no stat level": [
+   "TriggeredCausticCloudPlayer"
+  ],
+  "it is triggered, not used: its projectiles cannot hit the target they come from": [
+   "TriggeredRuneforgedBladesPlayer"
+  ],
+  "it is triggered, not used: its spell damage multiplier is not 100%, which the hit model refuses": [
+   "TriggeredFanTheFlamesSpellPlayer",
+   "TriggeredFanTheFlamesSpellPlayerTwo",
+   "TriggeredSupportFrozenSpiteIceFragmentPlayer"
+  ],
+  "it is triggered, not used: score_triggered has its number": [
+   "AnchorDropPlayer",
+   "BlazingGlarePlayer",
+   "ByrnabasTornadoColdPlayer",
+   "ByrnabasTornadoLightningPlayer",
+   "ChaosFrogExplosionPlayer",
+   "ChaosSpearTriggerChaosSurgePlayer",
+   "CloudOfVipersAttackPlayer",
+   "CloudOfVipersSpellPlayer",
+   "ConcussiveRunesPlayer",
+   "DoomBlastPlayer",
+   "DoomBlastPlayerTwo",
+   "ElementalStormPlayer",
+   "EternalScreamsPlayer",
+   "ExplodingPoisonToadPlayer",
+   "GeyserPlayer",
+   "HollowResonancePlayer",
+   "PlagueBurstPlayer",
+   "ReleaseDartsPlayer",
+   "SandDiskPlayer",
+   "SmashToSmithereensPlayer",
+   "StompingGroundShockwavePlayer",
+   "SupportTriggeredAnnihilationPlayer",
+   "TrapConduitBeamPlayer",
+   "TriggeredAcceleratedGrowthOnDrenchPlayer",
+   "TriggeredArmourExplosionPlayer",
+   "TriggeredArmourImplosionPlayer",
+   "TriggeredBattershoutExplosionPlayer",
+   "TriggeredBladePillarOnHitPlayer",
+   "TriggeredBloodMoonCrystalPlayer",
+   "TriggeredBoneShrapnelOnPinPlayer",
+   "TriggeredBoneSpirePlayer",
+   "TriggeredBrambleslamPlayer",
+   "TriggeredBuriedBladeFromFrenzyChargePlayer",
+   "TriggeredCraterFromEnduranceChargePlayer",
+   "TriggeredCraterPlayer",
+   "TriggeredDeadlyCurrentPlayer",
+   "TriggeredDeadlyResolvePlayer",
+   "TriggeredElementalDischargeOnConsumeIgnitePlayer",
+   "TriggeredElementalDischargePlayer",
+   "TriggeredExplosiveGrowthPlayer",
+   "TriggeredExplosiveGrowthPlayerTwo",
+   "TriggeredExplosiveRetreatPlayer",
+   "TriggeredFanTheFlamesPlayer",
+   "TriggeredFanTheFlamesPlayerTwo",
+   "TriggeredFieryDeathPlayer",
+   "TriggeredFistOfKalguurPlayer",
+   "TriggeredFleshChunksOnKillPlayer",
+   "TriggeredHaemocrystalsPlayer",
+   "TriggeredIceFragmentsOnHitPlayer",
+   "TriggeredImpalingBladeOnStunPlayer",
+   "TriggeredImpalingBladePlayer",
+   "TriggeredImpalingBladePlayerThree",
+   "TriggeredImpalingBladePlayerTwo",
+   "TriggeredInfernalEmpowermentExplosionPlayer",
+   "TriggeredLightningBurstPlayer",
+   "TriggeredLunarBombardmentPlayer",
+   "TriggeredManaFlareAttackPlayer",
+   "TriggeredManaFlarePlayer",
+   "TriggeredMoltenShowerPlayer",
+   "TriggeredMoonbeamFromPowerChargePlayer",
+   "TriggeredMountainsWakePlayer",
+   "TriggeredSevirasWrathBeamPlayer",
+   "TriggeredSplinterExplosionHardyTotems",
+   "TriggeredStaticShocksAttackPlayer",
+   "TriggeredStaticShocksPlayer",
+   "TriggeredSupportDismemberPlayer",
+   "TriggeredSupportGougePlayer",
+   "TriggeredThunderousImpactPlayer",
+   "TriggeredToxicPustuleOnPoisonPlayer",
+   "TriggeredVolcanicEruptionPlayer",
+   "UniqueBreachLightningBoltPlayer",
+   "VividStampedePlayer"
+  ],
+  "it is triggered, not used: score_triggered has its number; skill is not settled: it needs a corpse; the client tables do not say when stat set 2 hits": [
+   "CorpsewadeCorpseCloudPlayer"
+  ],
+  "it is triggered, not used: score_triggered has its number; skill is not settled: the client tables do not say when stat set 2 hits": [
+   "GeminiSurgePlayer",
+   "ValakosChargePlayer",
+   "WeaponmasterTriggeredBladePillarPlayer"
+  ],
+  "it is triggered, not used: score_triggered has its number; skill is not settled: the client tables do not say when stat set 2 hits; skill is not settled: the client tables do not say when stat set 3 hits": [
+   "AmazonTriggerElementalSurgePlayer"
+  ],
+  "it is triggered, not used: score_triggered has its number; skill is not settled: the client tables do not say when stat set 2 hits; skill is not settled: the client tables do not say when stat set 3 hits; skill is not settled: the client tables do not say when stat set 4 hits": [
+   "TriggeredCatalysingDischargePlayer"
+  ],
+  "it is triggered, not used: score_triggered has its number; stat set part: invalid damage stats": [
+   "UniqueEarthboundTriggeredSparkPlayer"
+  ],
+  "it is triggered, not used: score_triggered has its number; stat set part: no damage evidence; stat set part ignores damage stats": [
+   "UniqueDuskVigilTriggeredBlazingClusterPlayer"
+  ],
+  "it is triggered, not used: score_triggered has its number; stat set part: no stat level": [
+   "TriggeredBloodNovaFromLifeFlaskPlayer",
+   "TriggeredBloodNovaPlayer"
+  ],
+  "it is triggered, not used: the client gives it no trigger": [
+   "BallisticFleshChunkPlayer"
+  ],
+  "it is triggered, not used: the client marks its support as unused": [
+   "SupportTriggeredSavageSnare",
+   "TriggeredAtzirisCallPlayer",
+   "TriggeredDreamersKnellPlayer",
+   "TriggeredFrozenVortexPlayer",
+   "TriggeredManaFlareTwoAttackPlayer",
+   "TriggeredManaFlareTwoPlayer",
+   "TriggeredSupportFromTheGraveIceFragmentPlayer",
+   "TriggeredSupportTotemicAegisPlayer",
+   "TriggeredTitanicArrowsPlayer",
+   "TriggeredViridisFangPlayer"
+  ],
+  "it is triggered, not used: the damage it gains from an Elemental Ground Surface has no reader in the hit model": [
+   "TriggeredLundarasGalePlayer"
+  ],
+  "it is triggered, not used: the percent of the slain target's Life it deals was not found (its stat sets, its support and the dump's stat names)": [
+   "TriggeredBoneShrapnelPlayer"
+  ],
+  "it is triggered, not used: triggered by the Life an Ice Crystal loses, which the build does not state": [
+   "TriggeredSupportSplinteringIceIceFragmentAttackPlayer",
+   "TriggeredSupportSplinteringIceIceFragmentSpellPlayer"
+  ],
+  "it is triggered, not used: triggered by the hits of the shapeshift attack of its own gem on a Frozen target": [
+   "IceFragmentsPlayer"
   ],
   "missing payment components": [
    "AxeChopPlayer",
@@ -739,105 +980,38 @@
    "HarbingerOfMadnessPlayer",
    "IronWardNovaPlayer",
    "PlagueBearerNovaPlayer",
-   "PlagueBurstPlayer",
    "RadiancePlayer",
-   "RedQueenVisagePlayer",
    "RunicTemperingPlayer",
    "SeismicCryPlayer",
    "SerpentBearerNovaPlayer",
    "TriggeredArcticTombPlayer",
-   "TriggeredAtzirisCallPlayer",
-   "TriggeredBattershoutExplosionPlayer",
-   "TriggeredBloodMoonCrystalPlayer",
-   "TriggeredBoneShrapnelPlayer",
-   "TriggeredBurningRunesPlayer",
-   "TriggeredChargedMarkPlayer",
-   "TriggeredCreepingChillPlayer",
-   "TriggeredDecayingHexPlayer",
-   "TriggeredFrozenVortexPlayer",
-   "TriggeredHaemocrystalsPlayer",
-   "TriggeredHoarfrostPlayer",
-   "TriggeredManaFlarePlayer",
-   "TriggeredManaFlareTwoPlayer",
-   "TriggeredQuillburstPlayer",
    "TriggeredSoulbreakerPlayer",
-   "TriggeredSplinterExplosionHardyTotems",
-   "TriggeredSupportFromTheGraveIceFragmentPlayer",
-   "TriggeredWastingHexPlayer",
    "WolfArcticHowlPlayer"
-  ],
-  "no resolved spell damage; requires a manual gem without special timing or activation rules": [
-   "ElementalStormPlayer"
   ],
   "no resolved spell damage; skill damage conversion refused: active_skill_gain_%_of_damage_as_extra_chaos_per_curse_on_target (no unconditional engine stat mapping)": [
    "ChayulasGraspPlayer"
   ],
-  "no resolved spell damage; skill is not settled: the client tables do not say when stat set 2 hits": [
-   "ValakosChargePlayer"
-  ],
-  "no resolved spell damage; skill is not settled: the client tables do not say when stat set 2 hits; skill is not settled: the client tables do not say when stat set 3 hits; skill is not settled: the client tables do not say when stat set 4 hits": [
-   "TriggeredCatalysingDischargePlayer"
-  ],
   "no resolved spell damage; stat set part: no damage evidence": [
    "PlaytestSpell"
-  ],
-  "no resolved spell damage; stat set part: no stat level": [
-   "TriggeredCausticCloudPlayer"
   ],
   "no resolved spell damage; unsupported cost type, unit or amount; stat set part: no damage evidence": [
    "BitterDeadPlayer"
   ],
-  "requires a manual gem without special timing or activation rules": [
-   "AnchorDropPlayer",
-   "ApocalypseFirePlayer",
-   "ArcticArmourPlayer",
-   "ArohonguiBloodMoonFragmentsPlayer",
-   "BlazingGlarePlayer",
-   "BlessingOfLunarisBeamSpellPlayer",
-   "ByrnabasTornadoColdPlayer",
-   "ByrnabasTornadoLightningPlayer",
-   "ChaosFrogExplosionPlayer",
+  "requires a manual gem without special timing or activation rules ()": [
    "ChargedStaffShockwavePlayer",
-   "ChayulaCloneBodySwapPlayer",
-   "CloudOfVipersSpellPlayer",
-   "DoomBlastPlayer",
-   "DoomBlastPlayerTwo",
-   "EternalScreamsPlayer",
    "LivingLightningZapSpell",
    "LivingLightningZapSpellTwo",
    "ShadowAssaultShadeStabPlayer",
-   "ShardOfWinterFragmentsPlayer",
-   "ShatteringPalmExplosionPlayer",
    "SlicingWindsShockwavePlayer",
    "SpiritOfNgamahuSpell",
    "SpiritsOfSoleraiSpell",
-   "StaggeringPalmProjectilePlayer",
-   "SupportTriggeredAnnihilationPlayer",
-   "TriggeredAcceleratedGrowthOnDrenchPlayer",
-   "TriggeredBladePillarPlayer",
-   "TriggeredBladePillarPlayerHighLimit",
-   "TriggeredBoneShrapnelOnPinPlayer",
-   "TriggeredBoneSpirePlayer",
-   "TriggeredDeadlyCurrentPlayer",
-   "TriggeredElementalDischargeOnConsumeIgnitePlayer",
-   "TriggeredElementalDischargePlayer",
-   "TriggeredExplosiveGrowthPlayer",
-   "TriggeredExplosiveGrowthPlayerTwo",
-   "TriggeredFrostflamePlayer",
-   "TriggeredStaticShocksPlayer",
-   "TriggeredSupportSplinteringIceIceFragmentSpellPlayer",
-   "UniqueBreachLightningBoltPlayer",
-   "WolfLunarBlessingBeamAttackPlayer"
+   "StaggeringPalmProjectilePlayer"
   ],
-  "requires a manual gem without special timing or activation rules; skill is not settled: the client tables do not say when stat set 2 hits": [
-   "WalkingCalamityMeteorPlayer"
+  "requires a manual gem without special timing or activation rules (HasReservation)": [
+   "ArcticArmourPlayer"
   ],
-  "requires a manual gem without special timing or activation rules; stat set part: invalid damage stats": [
-   "ApocalypseLightningPlayer",
-   "UniqueEarthboundTriggeredSparkPlayer"
-  ],
-  "requires a manual gem without special timing or activation rules; stat set part: no damage evidence; stat set part ignores damage stats": [
-   "UniqueDuskVigilTriggeredBlazingClusterPlayer"
+  "requires a manual gem without special timing or activation rules (Instant)": [
+   "ChayulaCloneBodySwapPlayer"
   ],
   "skill damage conversion refused: active_skill_generates_%_of_darkness_gained_as_glory (no unconditional engine stat mapping)": [
    "EclipsePlayer"
@@ -924,16 +1098,34 @@
   "skill damage conversion refused: wyvern_devour_empowered_flame_breath_base_all_damage_%_to_gain_as_lightning (no unconditional engine stat mapping)": [
    "WyvernFlameBreathPlayer"
   ],
+  "skill is not settled: Sand Mirages use it, not the player: how often is not traced": [
+   "CloneSiegeOfSandsDashPlayer",
+   "CloneSiegeOfTimeDashPlayer"
+  ],
+  "skill is not settled: a Companion uses it, not the player": [
+   "MistRavenCompanionSwoopPlayer"
+  ],
+  "skill is not settled: a Minion uses it on command": [
+   "DestructiveLinkSkeletonBombadierMinion"
+  ],
   "skill is not settled: a channelled skill: the hits and the time of one use are not traced": [
    "BearFuryOfTheMountainPlayer",
    "BearRampagePlayer",
    "DuplicityPlayer",
-   "PlasmaBlastAmmoPlayer"
+   "PlasmaBlastAmmoPlayer",
+   "ResonatingShieldPlayer"
   ],
   "skill is not settled: a channelled skill: the hits and the time of one use are not traced; it can be used only in a state that is not declared (Glory, Combo or charges); it needs Glory for each use; skill is not settled: a channelled skill: the hits and the time of one use are not traced; it can be used only in a state that is not declared (Glory, Combo or charges); it needs Glory for each use; the client tables do not say when stat set 2 hits; skill is not settled: a channelled skill: the hits and the time of one use are not traced; it can be used only in a state that is not declared (Glory, Combo or charges); it needs Glory for each use; the client tables do not say when stat set 3 hits": [
    "MountedChargePlayer"
   ],
-  "skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits only in answer to an enemy's hit; it lasts as long as it travels, and how often it hits is not traced; skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits only in answer to an enemy's hit; it lasts as long as it travels, and how often it hits is not traced; the client tables do not say when stat set 2 hits": [
+  "skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits only in answer to an enemy's hit": [
+   "KineticOverloadPlayer",
+   "ShieldBlockPlayer"
+  ],
+  "skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits only in answer to an enemy's hit; skill is not settled: a channelled skill: the hits and the time of one use are not traced; it hits only in answer to an enemy's hit; the client tables do not say when stat set 2 hits": [
+   "ParryPlayer"
+  ],
+  "skill is not settled: a channelled skill: the hits and the time of one use are not traced; it lasts as long as it travels, and how often it hits is not traced; skill is not settled: a channelled skill: the hits and the time of one use are not traced; it lasts as long as it travels, and how often it hits is not traced; the client tables do not say when stat set 2 hits": [
    "ShieldChargePlayer"
   ],
   "skill is not settled: a channelled skill: the hits and the time of one use are not traced; skill is not settled: a channelled skill: the hits and the time of one use are not traced; the client tables do not say when stat set 2 hits": [
@@ -943,6 +1135,16 @@
   "skill is not settled: a channelled skill: the hits and the time of one use are not traced; stat set part: invalid damage stats": [
    "IncineratePlayer"
   ],
+  "skill is not settled: an object of another skill uses it, and how often is not traced": [
+   "BrinerotLivingLightningZapPlayer",
+   "LivingLightningZapAttack",
+   "LivingLightningZapAttackTwo",
+   "NightmareStrikePlayer"
+  ],
+  "skill is not settled: it belongs to a form that no Talisman gives": [
+   "PrimalAvatarQuadrillaSlamPlayer",
+   "TreeWhipPlayer"
+  ],
   "skill is not settled: it can be fired only while another skill lasts": [
    "CrossbowRequiemAmmoPlayer",
    "CrossbowRequiemPlayer"
@@ -950,18 +1152,22 @@
   "skill is not settled: it can be used only in a state that is not declared (Glory, Combo or charges); it needs Glory for each use; skill is not settled: it can be used only in a state that is not declared (Glory, Combo or charges); the client tables do not say when stat set 2 hits": [
    "StarbornOnslaughtPlayer"
   ],
+  "skill is not settled: it can be used only while the shield of Soaring Midnight is in flight": [
+   "NightfallEmbraceTheFallPlayer"
+  ],
+  "skill is not settled: it detonates once after its delay, or sooner with Poison: how often is not traced": [
+   "ToxicDomainPustulePlayer",
+   "TriggeredPoisonSporesPustulePlayer"
+  ],
+  "skill is not settled: it explodes when its target dies, is Immobilised or loses the Debuff, and how often is not traced": [
+   "EngulfedInDarknessPlayer"
+  ],
   "skill is not settled: it hits again after an interval while it lasts": [
    "ApocalypseColdPlayer",
-   "GeyserPlayer",
-   "SandDiskPlayer",
-   "StormshroudPlayer",
-   "TriggeredLundarasGalePlayer"
+   "StormshroudPlayer"
   ],
-  "skill is not settled: it hits again after an interval while it lasts; skill is not settled: the client tables do not say when stat set 2 hits": [
-   "TriggeredShockingRiftAttackPlayer"
-  ],
-  "skill is not settled: it hits again after an interval while it lasts; stat set part: invalid damage stats": [
-   "TriggeredShockingRiftPlayer"
+  "skill is not settled: it is a step of another skill, and when it comes is not traced": [
+   "ShadowExtractionBackstabPlayer"
   ],
   "skill is not settled: it lasts as long as it travels, and how often it hits is not traced; skill is not settled: it lasts as long as it travels, and how often it hits is not traced; the client tables do not say when stat set 2 hits; skill is not settled: it lasts as long as it travels, and how often it hits is not traced; the client tables do not say when stat set 3 hits": [
    "StampedePlayer"
@@ -970,11 +1176,7 @@
    "ShatteringSpitePlayer"
   ],
   "skill is not settled: it needs a corpse": [
-   "TriggeredFieryDeathPlayer",
    "WyvernDevourPlayer"
-  ],
-  "skill is not settled: it needs a corpse; skill is not settled: it needs a corpse; the client tables do not say when stat set 2 hits": [
-   "CorpsewadeCorpseCloudPlayer"
   ],
   "skill is not settled: its ammunition comes back bolt by bolt": [
    "HailstormRoundsAmmoPlayer",
@@ -983,11 +1185,17 @@
   "skill is not settled: its hits with two weapons are not traced; skill is not settled: its hits with two weapons are not traced; the client tables do not say when stat set 2 hits; skill is not settled: it hits again after an interval while it lasts; its hits with two weapons are not traced; the client tables do not say when stat set 3 hits": [
    "GladiatorsProwessPlayer"
   ],
+  "skill is not settled: its segments explode only when a slam, a warcry, Shield Charge or an enemy shatters them": [
+   "ShieldWallPlayer"
+  ],
   "skill is not settled: its use time is the length of an animation": [
    "BlackPowderBlitzPlayer"
   ],
   "skill is not settled: the client tables do not say when stat set 2 hits": [
+   "AscendancyConductiveRunesPlayer",
+   "BonespearFieldPlayer",
    "BrinerotConduitPlayer",
+   "ConductiveRunesPlayer",
    "CracklingPalmPlayer",
    "GelidPalmPlayer",
    "HeraldOfAshPlayer",
@@ -998,14 +1206,21 @@
    "HollowFocusPlayer",
    "MoltenForgeAnvilPlayer",
    "MutewindTempestPlayer",
+   "RedbladeForgePlayer",
    "ReleaseToxinsPlayer",
    "UniqueAtziriHeraldPlayer",
    "UniqueHeraldOfAshPlayer",
    "UniqueHeraldOfIcePlayer",
    "UniqueHeraldOfThunderPlayer"
   ],
+  "skill is not settled: the client tables do not say when stat set 2 hits; skill is not settled: the client tables do not say when stat set 3 hits; skill is not settled: the client tables do not say when stat set 4 hits": [
+   "ElementalExpressionTriggeredPlayer"
+  ],
   "skill is not settled: the hits its charges add are not traced": [
    "EvisceratePlayer"
+  ],
+  "skill is not settled: the projectiles of another skill release it, and how often is not traced": [
+   "ChargedArcBoltsPlayer"
   ],
   "skill is not settled: the steps of its combo use different stat sets, and how many steps it has is not known; stat set part: no damage evidence": [
    "ComboKnifeThrowPlayer"
@@ -1013,182 +1228,8 @@
   "stat set part: no damage evidence": [
    "MidnightStarPlayer"
   ],
-  "the client tables do not say which weapons this attack needs and hits with": [
-   "MeleeSpearOffHandPlayer",
-   "MeleeSwordShieldPlayer"
-  ],
-  "the weapon requirement of the skill (Any ArmouredShield or ThrownShield) is not read": [
-   "ShieldBlockPlayer"
-  ],
-  "the weapon requirement of the skill (Any ArmouredShield) is not read": [
-   "FortifyingCryShockwavePlayer",
-   "ResonatingShieldPlayer",
-   "ShieldWallPlayer",
-   "TriggeredSupportTotemicAegisPlayer"
-  ],
-  "the weapon requirement of the skill (Any Martial Weapon and Unarmed) is not read": [
-   "AscendancyFragmentsOfThePastPlayer",
-   "BloodstalkerProjectilePlayer",
-   "BonespearFieldPlayer",
-   "ConcussiveRunesPlayer",
-   "EngulfedInDarknessFromHitWithChaosSkillsPlayer",
-   "EngulfedInDarknessPlayer",
-   "FragmentsOfThePastPlayer",
-   "SmashToSmithereensPlayer",
-   "VividStampedePlayer",
-   "WeaponmasterTriggeredBladePillarPlayer"
-  ],
-  "the weapon requirement of the skill (Any Melee Weapon and Unarmed) is not read": [
-   "PlaytestAttack"
-  ],
-  "the weapon requirement of the skill (Any Shield or ThrownShield) is not read": [
-   "NightfallEmbraceTheFallPlayer",
-   "NightfallSoaringMidnightPlayer"
-  ],
-  "the weapon requirement of the skill (Any Shield) is not read": [
-   "MagmaSprayPlayer"
-  ],
-  "the weapon requirement of the skill (Any Thrown Axe) is not read": [
-   "LeapingAxeCatchPlayer"
-  ],
-  "the weapon requirement of the skill (Buckler or Targe) is not read": [
-   "ParryPlayer"
-  ],
-  "the weapon requirement of the skill (Crossbow) is not read": [
-   "KineticOverloadPlayer"
-  ],
-  "the weapon requirement of the skill (Non-Talisman Martial Weapon) is not read": [
-   "VoltaicBarrierPlayer",
-   "VoltaicBarrierTriggeredChainLightningPlayer"
-  ],
-  "the weapon requirement of the skill (Non-Talisman Melee Weapon) is not read": [
-   "BrinerotArcingLightningPlayer",
-   "BrinerotLivingLightningZapPlayer",
-   "HollowResonancePlayer",
-   "MutewindTempestSnowballPlayer",
-   "RedbladeForgeEruptionPlayer",
-   "RedbladeForgeFlarePlayer",
-   "RedbladeForgePlayer",
-   "TemperWeaponCombustionPlayer"
-  ],
-  "the weapon requirement of the skill (Round Shields or Thrown Shield) is not read": [
-   "ShieldThrowPlayer"
-  ],
-  "the weapon requirement of the skill (SpearBowCrossbow) is not read": [
-   "ToxicDomainPustulePlayer"
-  ],
-  "the weapon requirement of the skill (Talisman) is not read": [
-   "PrimalAvatarQuadrillaSlamPlayer",
-   "TreeWhipPlayer"
-  ],
-  "the weapon requirement of the skill (Unarmed) is not read": [
-   "AcidicConcoctionPlayer",
-   "BleedingConcoctionPlayer",
-   "ExplosiveConcoctionPlayer",
-   "FulminatingConcoctionPlayer",
-   "ShatteringConcoctionPlayer"
-  ],
-  "the weapon requirement of the skill (Wand) is not read; stat set part: invalid damage stats": [
-   "TheStarsAnswerCometPlayer"
-  ],
-  "the weapon requirement row of this attack is empty, and what it hits with is not read": [
-   "AncestralCryProjectilePlayer",
-   "AncestralCryShockwavePlayer",
-   "ArcaneParryExplosionPlayer",
-   "AscendancyConductiveRunesPlayer",
-   "AscendancyFragmentsOfThePastFragmentPlayer",
-   "BallisticFleshChunkPlayer",
-   "BloodhoundsMarkExplosionPlayer",
-   "ChaosSpearTriggerChaosSurgePlayer",
-   "ChargedArcBoltsPlayer",
-   "CloneSiegeOfSandsDashPlayer",
-   "CloneSiegeOfTimeDashPlayer",
-   "CloudOfVipersAttackPlayer",
-   "ConductiveRunesPlayer",
-   "CulturalBannerKaruiStonePlayer",
-   "CulturalBannerMarakethWhirlwindPlayer",
-   "CurseOfRepulsionShockwavePlayer",
-   "DestructiveLinkSkeletonBombadierMinion",
-   "ElementalExpressionTriggeredPlayer",
-   "EscapeShotIceFragmentPlayer",
-   "ExplodeShadowIllusionPlayer",
-   "ExplodeVoidIllusionPlayer",
-   "ExplodingPoisonToadPlayer",
-   "FragmentsOfThePastFragmentPlayer",
-   "HonourboundBladeShockwavePlayer",
-   "IceFragmentsPlayer",
-   "IceTippedArrowsIceFragmentPlayer",
-   "InfernalCryCorpseExplosionPlayer",
-   "LivingLightningZapAttack",
-   "LivingLightningZapAttackTwo",
-   "MeleeUnarmedPlayer",
-   "MistRavenCompanionSwoopPlayer",
-   "NightmareStrikePlayer",
-   "QueensProcessionReservationPlayer",
-   "ReleaseDartsPlayer",
-   "ShadowExtractionBackstabPlayer",
-   "StompingGroundShockwavePlayer",
-   "SupportTriggeredSavageSnare",
-   "TrapConduitBeamPlayer",
-   "TriggeredArmourExplosionPlayer",
-   "TriggeredArmourImplosionPlayer",
-   "TriggeredBrambleslamPlayer",
-   "TriggeredCaltropsPlayer",
-   "TriggeredChargedflamePlayer",
-   "TriggeredCraterFromEnduranceChargePlayer",
-   "TriggeredCraterPlayer",
-   "TriggeredDeadlyCurrentAttackPlayer",
-   "TriggeredDeadlyResolvePlayer",
-   "TriggeredDreamersKnellPlayer",
-   "TriggeredExplosiveGrowthAttackPlayer",
-   "TriggeredExplosiveGrowthAttackPlayerTwo",
-   "TriggeredExplosiveRetreatPlayer",
-   "TriggeredFanTheFlamesPlayer",
-   "TriggeredFanTheFlamesPlayerTwo",
-   "TriggeredFleshChunksOnKillPlayer",
-   "TriggeredIceFragmentsOnHitPlayer",
-   "TriggeredImpalingBladeOnStunPlayer",
-   "TriggeredImpalingBladePlayer",
-   "TriggeredImpalingBladePlayerThree",
-   "TriggeredImpalingBladePlayerTwo",
-   "TriggeredInfernalEmpowermentExplosionPlayer",
-   "TriggeredIntimidateShockwavePlayer",
-   "TriggeredLightningBurstPlayer",
-   "TriggeredLunarBombardmentPlayer",
-   "TriggeredManaFlareAttackPlayer",
-   "TriggeredManaFlareTwoAttackPlayer",
-   "TriggeredMoltenShowerPlayer",
-   "TriggeredMoonbeamFromPowerChargePlayer",
-   "TriggeredMountainsWakePlayer",
-   "TriggeredPoisonSporesPustulePlayer",
-   "TriggeredRuneforgedBladesPlayer",
-   "TriggeredSevirasWrathBeamPlayer",
-   "TriggeredStaticShocksAttackPlayer",
-   "TriggeredSupportDismemberPlayer",
-   "TriggeredSupportGougePlayer",
-   "TriggeredSupportSplinteringIceIceFragmentAttackPlayer",
-   "TriggeredThunderousImpactPlayer",
-   "TriggeredToxicPustuleOnPoisonPlayer",
-   "TriggeredTrailOfCaltropsPlayer",
-   "TriggeredViperStrikeNovaPlayer",
-   "TriggeredViridisFangPlayer",
-   "TriggeredVolatileShadesExplosionPlayer",
-   "TriggeredVolcanicEruptionPlayer"
-  ],
-  "the weapon requirement row of this attack is empty, and what it hits with is not read; skill is not settled: the client tables do not say when stat set 2 hits": [
-   "GeminiSurgePlayer",
-   "RighteousDescentPlayer",
-   "ViridisWrathEntanglePlayer"
-  ],
-  "the weapon requirement row of this attack is empty, and what it hits with is not read; skill is not settled: the client tables do not say when stat set 2 hits; skill is not settled: the client tables do not say when stat set 3 hits": [
-   "AmazonTriggerElementalSurgePlayer"
-  ],
-  "the weapon requirement row of this attack is empty, and what it hits with is not read; skill is not settled: the client tables do not say when stat set 2 hits; skill is not settled: the client tables do not say when stat set 3 hits; skill is not settled: the client tables do not say when stat set 4 hits": [
-   "TriggeredCatalysingDischargeAttackPlayer"
-  ],
-  "the weapon requirement row of this attack is empty, and what it hits with is not read; stat set part: no stat level": [
-   "TriggeredBloodNovaFromLifeFlaskPlayer",
-   "TriggeredBloodNovaPlayer"
+  "the client states no base damage of this attack: it is not based on a weapon": [
+   "QueensProcessionReservationPlayer"
   ],
   "unresolved primary stat level": [
    "FreezingWordPlayer",
@@ -1196,19 +1237,17 @@
    "SoulforgedArrowsReservationPlayer",
    "TriggeredLightningDetonateDeadPlayer"
   ],
-  "unresolved spell multiplier": [
-   "TriggeredFanTheFlamesSpellPlayer",
-   "TriggeredFanTheFlamesSpellPlayerTwo",
-   "TriggeredSupportFrozenSpiteIceFragmentPlayer",
-   "TriggeredTitanicArrowsPlayer"
-  ],
   "unsupported cost type, unit or amount": [
+   "AscendancyFragmentsOfThePastPlayer",
+   "CurseOfRepulsionShockwavePlayer",
    "ExsanguinatePlayer",
+   "FragmentsOfThePastPlayer",
    "FrostflameNovaPlayer",
    "PerfectDrawPlayer",
    "RainOfBladesTriggeredPlayer",
    "TheFlawedEdictPlayer",
-   "TriggeredFistOfKalguurPlayer"
+   "VoltaicBarrierPlayer",
+   "VoltaicBarrierTriggeredChainLightningPlayer"
   ],
   "unsupported cost type, unit or amount; stat set part ignores damage stats": [
    "TriggeredExplosiveTransmutationExplosionPlayer"
@@ -1218,11 +1257,8 @@
    "GrimPillarsPlayer",
    "SkyfallPlayer"
   ],
-  "weapon or skill needs additional damage rules": [
-   "ArchonOfChayulaTornadoPlayer",
-   "TriggeredBladePillarOnHitPlayer",
-   "TriggeredBuriedBladeFromFrenzyChargePlayer",
-   "TriggeredWindDancerPlayer"
+  "what an attack with a thrown axe hits with is not traced": [
+   "LeapingAxeCatchPlayer"
   ]
  },
  "part": {
@@ -1806,6 +1842,29 @@
     "stat set 2: the client tables do not say when stat set 2 hits",
     "stat set 3: the client tables do not say when stat set 3 hits",
     "stat set 4: it hits again after an interval while it lasts",
+    "stat set 4: the client tables do not say when stat set 4 hits"
+   ],
+   "stats": [
+    "active_skill_base_area_of_effect_radius",
+    "active_skill_base_secondary_area_of_effect_radius",
+    "attacks_inflict_bleeding_on_hit",
+    "base_skill_effect_duration",
+    "base_skill_show_average_damage_instead_of_dps",
+    "blood_dash_slash_cone_angle",
+    "blood_slash_number_of_waves",
+    "display_skill_hits_with_both_weapons_when_dual_wielding",
+    "display_statset_hide_usage_stats",
+    "is_sand_disk_stat_set",
+    "sand_disk_base_number_of_disks_to_create",
+    "sand_disk_final_area_of_effect_+%_final",
+    "sand_disk_hit_frequency_ms",
+    "suppress_weapon_surges"
+   ]
+  },
+  "MeleeSwordShieldPlayer": {
+   "why": [
+    "stat set 2: the client tables do not say when stat set 2 hits",
+    "stat set 3: the client tables do not say when stat set 3 hits",
     "stat set 4: the client tables do not say when stat set 4 hits"
    ],
    "stats": [
@@ -2584,7 +2643,7 @@
    "active_skill_base_secondary_area_of_effect_radius": "no move"
   },
   "MeleeSwordShieldPlayer": {
-   "active_skill_base_secondary_area_of_effect_radius": "no scored build"
+   "active_skill_base_secondary_area_of_effect_radius": "no move"
   },
   "MeleeSwordSwordPlayer": {
    "active_skill_base_secondary_area_of_effect_radius": "no move"
@@ -2745,5 +2804,5 @@
    "active_skill_base_secondary_area_of_effect_radius": "no scored build"
   }
  },
- "digest": "17fa0aca25d47cb4365a63f5fc47c78a1ac9cbbb828d54a0a69e4f4ac25bff5f"
+ "digest": "76ffaa1453690db78eb6d284a0f4df722b396b9d13b845c8cc5646c1f289999f"
 }

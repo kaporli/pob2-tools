@@ -94,7 +94,7 @@ class Without:
     """Standard scorers with one option left out, from the captures of one read."""
 
     def __init__(self, install, tools, reader, scorer):
-        self.where, self.reader, self.memo, self.repeats = (install, tools), reader, {}, scorer.open_skills.repeats
+        self.where, self.reader, self.memo, self.rules = (install, tools), reader, {}, scorer.open_skills
 
     def read(self, capture, *args, **kw):
         key = capture.__module__, capture.__name__, str(args[2:]), str(kw)
@@ -104,7 +104,7 @@ class Without:
 
     def __iter__(self):
         """(option, scorer) of every option that no other one needs."""
-        names = [k for k in modes.HASHES if k not in cs.PIN_KEYS and k != "repeats"]
+        names = [k for k in modes.HASHES if k not in cs.PIN_KEYS and k not in ("repeats", "weapon_needs")]
         for name, change in [(n, {}) for n in names] + [("mana", {"mana": False}), ("hit_rules", {"hit_rules": False}), ("tree", {"tree": ""}),
                                                         ("coverage", {"coverage": "rows"}), ("support_wording", {"support_wording": None})]:
             hashes = {k: h for k, h in modes.HASHES.items() if k != name or change}
@@ -112,7 +112,10 @@ class Without:
                 scorer = cs.from_client(*self.where, hashes, read=self.read, **{**modes.OPTIONS, **change})
             except ValueError:
                 continue  # another option needs it
-            yield name, modes.set_mode(scorer, self.repeats)
+            modes.set_mode(scorer, self.rules.repeats)
+            if scorer.open_skills is not None:
+                scorer.open_skills.hands = self.rules.hands
+            yield name, scorer
 
 
 def causes(without, changed, rows):

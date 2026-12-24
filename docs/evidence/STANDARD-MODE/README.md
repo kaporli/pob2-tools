@@ -58,9 +58,11 @@ value it already has. The PoB record of the scenario gives the node no armour, a
 
 ## Skills
 
-The 965 skills of `docs/evidence/OPEN-SKILLS/census.json`, each stat set with a weapon the census used, by the best of its sets: 211 scored without a gap, 48 scored with one,
-207 deal no damage themselves, 499 refused. The runs without a number are 1388 "not covered yet", 543 "deals no damage itself" and 1 "not possible in the game": Cyclone with a
-single one-handed sword. 87 skills have a gap on some stat set (`gap_on_a_stat_set`): the 48, and 39 whose other sets have none. By `hits_err`, 22 of these sets err high, 13 low and 85 unknown.
+The 965 skills of `docs/evidence/OPEN-SKILLS/census.json`, each stat set with a weapon the census used, by the best of its sets: 215 scored without a gap, 54 scored with one,
+207 deal no damage themselves, 489 refused. The runs without a number are 1359 "not covered yet", 543 "deals no damage itself" and 9 "not possible in the game": Cyclone with a
+single one-handed sword, and 8 skills whose row names a shield or a Wand, or whose own damage replaces an empty hand's, on a build without one. The census has no build with a shield, so Shield
+Throw and Soaring Midnight, which score with one, count as refused here. 93 skills have a gap on some stat set (`gap_on_a_stat_set`): the 54, and 39 whose other sets have none. By `hits_err`,
+25 of these sets err high, 13 low and 88 unknown.
 
 31 of the 32 skills of `refused_only_when_opened` keep a number with a gap; the hits of Orb of Storms are settled (#391). By `hits_err`, a stat set other than the first is named:
 
@@ -131,7 +133,10 @@ The figure falls because a skill counted as modeled while the mode refuses it, o
 The channels and repeating skills of #391 came after that table, on the same collection: modeled 12289 to 12294, modeled_declared 1369 to 1372, partial 4486 to 4504, missing 9416 to 9390.
 What goes up to modeled is of Orb of Storms, whose number has no gap now. The other 11 skills have one, so their units are partial at most. 48 skills have a gap on the whole skill.
 
-* Weapons: 20 of the refused skills that lose units ask for a weapon the engine does not read (Unarmed for the five concoctions, shields, a thrown axe). It refuses them with every base.
+The weapon needs of #391 ([WEAPON-NEEDS](../WEAPON-NEEDS/README.md)) came after that, on a new collection of main 6e83a5b0: modeled 12294 to 12298 (one unit each of the four skills without a gap),
+modeled_declared 1372 as before, partial 4504 to 4523, missing 9390 to 9367. The own weapon stats of the eight skills with a gap are partial. 56 skills have a gap on the whole skill, shields included.
+
+* Weapons: the skills refused for a weapon the engine did not read are now read, except the thrown axe.
 * Glancing Blows moved EHP by 0.0005 on a bare build, which was noise. On an evading build (Dexterity, Evasion and deflection nodes) it moves EHP by 3%, so its two units go up.
 * Of the six stats on a block, four move the moment of death under `score_block`: Life, Guard, and Energy Shield lost and recovered. The recharge of Energy Shield and Mana move nothing.
 * Of the six maximum Mana stats only `oracle_maximum_mana_+%_final` moves a score on every plain build. The other eleven units stay partial.
@@ -156,7 +161,7 @@ the same steps (436 dps at 180% speed, 350 at 200%); its check does not try thos
 
 ## Client build
 
-The mode reads 57 captures. 56 were given the build number of another client, one at a time, and `modes.standard` refused each time. The other one, the client constants,
+Before `weapon_needs` the mode read 57 captures. 56 were given the build number of another client, one at a time, and `modes.standard` refused each time. The other one, the client constants,
 compares its hash while it reads. A kept capture is used only from the folder of the same build, index size and index time, and only with a pinned hash, so builds
 cannot mix.
 
@@ -167,6 +172,6 @@ model checks and the probe on equipped builds ran before the join with b2c2b153,
 
 ## Open
 
-* The 87 skills with a gap, and the 499 refused ones.
+* The 93 skills with a gap, and the 489 refused ones.
 * A skill that a passive grants (Sorcery Ward) is not read, and the score does not say so.
 * A stat whose reason for partial names more than a second option, see the coverage map above.

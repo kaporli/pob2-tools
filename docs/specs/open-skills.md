@@ -45,8 +45,8 @@ the hit took the weapon damage for it.
    Final Strike.
 5. `physical_damage_is_lucky`: the mean of the physical part is `min + (max - min) * 2/3`.
 6. A base damage type that starts at 0 is kept (one spear deals 0 to 133 Lightning).
-7. `MeleeSpearOffHandPlayer` and `MeleeSwordShieldPlayer` are refused. The client tables ask for a spear or a one-handed sword only. No table says
-   what the other hand must hold, or which hand hits.
+7. `MeleeSpearOffHandPlayer` and `MeleeSwordShieldPlayer` are refused outside the standard mode. The client tables ask for a spear or a one-handed sword
+   only, not what the other hand must hold. In the standard mode the hand with the listed class hits ([weapon-needs.md](weapon-needs.md)).
 8. `Score.gaps` lists every stat of the scored stat set that the hit does not read. It is a report: it does not lower the coverage.
 
 ## Skills
