@@ -41,7 +41,7 @@ The rows join `ClientScorer.raw_stats`, so every score that reads the stat has t
 | Self Sacrifice | loses a percent of maximum Life, gives a percent of that as Energy Shield | at most once per recovery duration |
 | Sorcery Ward | percent x Armour + percent x Evasion, each half away from zero, x strength, at most the skill's cap and 32000 (0x27dcc50) | Elemental damage of hits; whole again after its delay without a hit on it. Ceremonial Ablution: Physical and Chaos too |
 
-A use costs its cast time. The player uses Encase in Jade, Stone Ward, Self Sacrifice and Feast of Flesh at the size and as often as deals the most damage up to
+A use costs its cast time. The player uses Encase in Jade, Stone Ward, Self Sacrifice, Feast of Flesh and Demon Form at the size and as often as deals the most damage up to
 the death or the end of the fight, and not at all when that is without it (`left_out` says so). Jade that is spent is not held: the count of the build falls to
 the mean between two uses.
 
@@ -56,18 +56,18 @@ the mean between two uses.
 | Bastion of Light | Life regeneration | charges while `stationary` |
 | Feast of Flesh | Life and Mana per corpse, over its duration | `corpse` events; at most its number of corpses a use |
 
-Demon Form is held for the whole seconds that give the most damage per second out of those the Life pays for: within one form the Life does not reach the end,
-and over the fight the forms take no more than the Life at the start and what comes back.
+Demon Form is cast on half seconds and held for whole seconds the Life pays for: within one form the Life does not reach the end, and over the fight the forms take no more than the Life at
+the start and what comes back. Of those the player takes the time that deals the most damage up to the death, the enemy's hits included, or no form.
 
 ## Named defaults and assumptions
 
 Defaults of `held_buffs.Scenario`: `darkness` 30, `on_path` 1, `stationary` 1. The three events have none: without a declared rate the buff is left out.
 
 * The order of the Sorcery Ward barrier and Guard is not stated by the client's texts, and the server computes it. The barrier is taken first. Its units are `partial`.
-* What Self Sacrifice takes and gives is spread evenly between two uses.
-* Demon Form weighs its Life against the recovery, not against the enemy's hits, so a build can die sooner with it. The survival shows it.
+* What a use of Self Sacrifice takes and gives, and the Life a form takes, is spread evenly over the time from one to the next. Their units are `partial`.
+* Barkskin's Armour is the mean of its stacks over the fight, from the mean Energy Shield the hits remove. Its units are `partial`.
 * A Leyline or path is where the player stands for the declared share. How many there are is not modelled. The Ward a build starts with is not counted as extra.
-* Several Jade sources: the shortest interval.
+* The client has one source of Jade. A build with two is refused as not covered yet.
 
 A larger Guard can end later than a smaller one that is used up, and Jade and the store of Stone Ward wait for that. That is the client's rule.
 

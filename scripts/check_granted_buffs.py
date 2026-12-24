@@ -173,12 +173,9 @@ HELPS = {
 
 
 def rank(effect, line):
-    """How good a told score is: the damage dealt up to the death or the end of the fight, then the time of death. The Demon Form is held for the
-    damage per second alone, which its Life pays. A plain list of numbers ranks as it is."""
+    """How good a told score is: the damage dealt up to the death or the end of the fight, then the time of death. A plain list of numbers ranks as it is."""
     if not isinstance(line, list):
         return (line,)
-    if effect == "DemonFormPlayer":
-        return (line[0],)
     end = 99 if line[3] is None else line[3]
     return (round(line[0] * min(end, 20 if effect in hb.SKILL_READ else 99), 6), end, line[4] + (line[5] or 0))
 
@@ -188,7 +185,7 @@ def swept(proof):
     out, fell = {}, []
     cases = proof.cases()
     for effect, stats in HELPS.items():
-        make, score = cases[effect][0]
+        make, score = cases[effect][-1 if effect == "DemonFormPlayer" else 0]  # its Life and cooldown decide on little Life
         for stat, unit in stats.items():
             first = last = None
             for step in PLUS:

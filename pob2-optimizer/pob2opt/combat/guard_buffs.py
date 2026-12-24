@@ -75,13 +75,15 @@ def stacks_share(duration_s, window_s):
 AEGIS_READER = "Sorcery Ward barrier (combat.guard_buffs) in the survival timeline, standard mode"
 AEGIS_ORDER = "the client states no order of the barrier and Guard; it is taken before Guard"
 READER = "guard buffs (combat.guard_buffs, standard mode, score_held_buffs)"
-DECLARED = {"CloakOfDarknessPlayer": "the Darkness consumed per second is declared (Scenario.events)",
-            "SelfSacrificePlayer": "how often it is used is a named default"}
+DECLARED = {"CloakOfDarknessPlayer": "the Darkness consumed per second is declared (Scenario.events)"}
+PARTIAL = {"SelfSacrificePlayer": "the Life a use takes and the Energy Shield it gives are spread evenly over the time between two uses",
+           "BarkskinPlayer": "the Armour is the mean of the stacks over the fight, from the mean Energy Shield the hits remove"}
 
 
 def skill_claims():
     """{effect id: {stat id: (status, reader, reason)}} of the skills' own stats."""
-    out = {e: {s: (("modeled_declared", f"{READER}; {DECLARED[e]}", "") if e in DECLARED else ("modeled", READER, "")) for s in stats}
+    out = {e: {s: (("modeled_declared", f"{READER}; {DECLARED[e]}", "") if e in DECLARED else ("partial", READER, PARTIAL[e]) if e in PARTIAL
+                   else ("modeled", READER, "")) for s in stats}
            for e, stats in SKILL_READ.items()}
     out["StoneWardActivePlayer"] = {STONE_DURATION: ("modeled", READER, "")}
     return {**out, AEGIS: {s: ("partial", AEGIS_READER, AEGIS_ORDER) for s in AEGIS_READ}}

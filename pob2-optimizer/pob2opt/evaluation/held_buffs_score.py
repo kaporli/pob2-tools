@@ -31,7 +31,7 @@ NOT_MODELLED = (
     "Charge Regulation: the charges it consumes (they are held as declared)",
     "Guard skills: what a use of Self Sacrifice takes and gives is spread over the time between two; Jade is gained and Stone Ward stores again once no "
     "Guard is left",
-    "Demon Form: the Life it takes is weighed against the recovery alone, not against the enemy's hits; Bastion of Light: its Consecrated Ground",
+    "Demon Form: the Life it takes is spread evenly over a cycle; Barkskin: the mean of its stacks; Bastion of Light: its Consecrated Ground",
     "Leylines, Oaksworn Flame: where the ground is, beyond the declared share of time on it",
 )
 SPELL_KINDS = ("flame", "ice", "lightning", "elemental")
@@ -627,19 +627,22 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
             return dps_of(some)[0] * hb.exact(min(lives, float(enemy.window_s))), lives
 
         changed = True
-        while changed:  # a buff that only guards is used when it serves best, and not when the build deals less damage in the fight with it
+        while changed:  # a buff that moves the time of death is used when it serves best, and not when the build deals less damage in the fight with it
             changed = False
             for a in [x for x in axes if x.defensive]:
                 others = [x for x in axes if x is not a]
                 top, use = worth(axes), a
-                for other in (*a.choices, None):
-                    got = worth([*others, *([other] if other else [])])
+                sets = [(dps_of(x)[0], n, x, other) for n, other in enumerate((*a.choices, None)) for x in ([*others, *([other] if other else [])],)]
+                for most, _, some, other in sorted(sets, key=lambda x: (-x[0], x[1])):
+                    if most * hb.exact(float(enemy.window_s)) < top[0]:
+                        break  # not even to the end of the fight do these deal as much
+                    got = worth(some)
                     if got > top:
                         top, use = got, other
                 if use is not a:
                     changed = True
                     if use is None:
-                        left.append({"buff": a.name, **a.report, "left_out": "the build deals no more damage in the fight with it: its use costs more than the longer life gives"})
+                        left.append({"buff": a.name, **a.report, "left_out": "the build deals no more damage in the fight with it: it costs more than it gives"})
                         axes = others
                     else:
                         use.choices = (a, *(x for x in a.choices if x is not use))

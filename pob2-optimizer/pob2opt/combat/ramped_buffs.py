@@ -37,29 +37,36 @@ def flames(seconds, most):
     return total, Fraction(total, seconds) if seconds else Fraction(0)
 
 
-def demon_time(life, gain_per_s, loss_per_s, most, wait_s, use_s, window_s, speed, more, waits=True):
-    """(whole seconds held, seconds of a cycle), the choice that gives the most damage of those the Life pays for. life: what can be lost, all
-    but 1; gain_per_s: Life recovered per second; loss_per_s: Life one Demonflame takes per second; wait_s: the cooldown, which starts when the
-    form ends (waits) or begins; use_s: to cast it; speed, more: percent of a form and of one Demonflame. The Life never reaches the end within one form, and over
-    the fight the forms take no more than the Life at its start and what comes back: a form that takes more is cast later. A form as long as
-    the fight is cast once."""
+def steps(first, last, unit, part):
+    """`first` and what follows in whole `unit`s up to `last`, each step at least a `part` of the time where that is more than one unit."""
+    out, x = [], Fraction(first)
+    while x <= last:
+        out.append(x)
+        x += max(Fraction(int(x / part / unit)) * unit, unit)
+    return out
+
+
+def demon_times(life, gain_per_s, loss_per_s, most, wait_s, use_s, window_s, speed, more, waits=True):
+    """[(whole seconds held, seconds from one cast to the next)] worth casting, the one with the most damage per second first. life: what can be
+    lost, all but 1; gain_per_s: Life recovered per second; loss_per_s: Life one Demonflame takes per second; wait_s: the cooldown, which starts when
+    the form ends (waits) or begins; use_s: to cast it; speed, more: percent of a form and of one Demonflame. The Life never reaches the end within
+    one form, and over the fight the forms take no more than the Life at its start and what comes back. The player casts on half seconds, so a
+    shorter cooldown adds times and takes none away."""
     window = max(int(window_s), 1)
     budget = Fraction(life) / window + gain_per_s
-    best, left, top = (0, Fraction(0)), Fraction(life), Fraction(1)
+    out, left, holds, cycles = [], Fraction(life), set(steps(1, window, 1, 10)) | {window}, steps(Fraction(1, 2), 2 * window + 2, Fraction(1, 2), 20)
     for t in range(1, window + 1):
         left = min(left - loss_per_s * min(t - 1, most) + gain_per_s, Fraction(life))
         if left < 0:
             break
+        if t not in holds:
+            continue
         taken, mean = flames(t, most)
-        cycle = t + use_s + (0 if t >= window else wait_s if waits else max(wait_s - t, Fraction(0)))
-        if loss_per_s * taken > budget * cycle:
-            if budget <= 0:
-                break
-            cycle = loss_per_s * taken / budget
-        value = (t * Fraction(100 + speed, 100) * (100 + more * mean) / 100 + cycle - t - use_s) / cycle
-        if value > top:
-            best, top = (t, cycle), value
-    return best
+        least = t + use_s + (0 if t >= window else wait_s if waits else max(wait_s - t, Fraction(0)))
+        gives = t * Fraction(100 + speed, 100) * (100 + more * mean) / 100 - t - use_s
+        if gives > 0:
+            out += [(gives / x, -t, x) for x in cycles if x >= least and loss_per_s * taken <= budget * x]
+    return [(-t, x) for _, t, x in sorted(out, reverse=True)]
 
 
 def ley_share(ward, regen_per_s, drain_per_s, respawn_s):
@@ -85,7 +92,10 @@ DECLARED = {"LeylinesPlayer": "that the player stands on a Leyline is a named de
             "FeastOfFleshPlayer": "the corpses per second are declared (Scenario.events)"}
 
 
+DEMON_WHY = "the Life a form takes is spread evenly over the time from one form to the next"
+
+
 def skill_claims():
     """{effect id: {stat id: (status, reader, reason)}} of the skills' own stats."""
-    return {e: {s: (("modeled_declared", f"{READER}; {DECLARED[e]}", "") if e in DECLARED else ("modeled", READER, "")) for s in stats}
+    return {e: {s: (("modeled_declared", f"{READER}; {DECLARED[e]}", "") if e in DECLARED else ("partial", READER, DEMON_WHY)) for s in stats}
             for e, stats in SKILL_READ.items()}

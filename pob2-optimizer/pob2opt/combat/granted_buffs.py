@@ -86,7 +86,7 @@ def on_thresholds(rows, scenario):
 def rows(scorer, build, raw):
     """`grants` of every skill of `Build.buffs` that has some. raw: the build's stats without them."""
     snapshot, mine = getattr(scorer, "held_buffs", None), [b for b in build.buffs if b.effect in GRANTS]
-    if snapshot is None or not mine:
+    if snapshot is None or scorer.buffs is None or not mine:
         return []
     from ..evaluation.standing_buffs_score import near
     on_self, close = aura_effects.effect_on_self(raw)[0], None

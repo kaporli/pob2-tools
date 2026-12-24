@@ -255,19 +255,26 @@ def test_demonflames_come_one_a_second_from_the_second_on():
     assert ramp.flames(4, 10) == (6, F(3, 2)) and ramp.flames(5, 2) == (0 + 1 + 2 + 2 + 2, F(7, 5)) and ramp.flames(0, 10) == (0, 0)
 
 
+def demon_time(*args, **kw):
+    return next(iter(ramp.demon_times(*args, **kw)), (0, 0))
+
+
 def test_the_demon_form_is_held_as_long_as_its_life_lasts():
     args = dict(gain_per_s=F(0), loss_per_s=F(10), most=10, wait_s=F(15), use_s=F(1), window_s=20, speed=25, more=3)
-    free = ramp.demon_time(10 ** 6, **args)
+    free = demon_time(10 ** 6, **args)
     assert free == (20, 21)  # the whole fight, one cast
-    held_, cycle = ramp.demon_time(300, **args)
+    # a shorter cooldown takes no time away, nor does a faster cast, more Life or more recovery
+    all_of = lambda life=300, **kw: set(ramp.demon_times(life, **{**args, **kw}))  # noqa: E731
+    assert all_of() < all_of(wait_s=F(14)) and all_of() < all_of(use_s=F(1, 2)) and all_of() < all_of(400) and all_of() < all_of(gain_per_s=F(20))
+    held_, cycle = demon_time(300, **args)
     # eight whole seconds take 10 x (0 + 1 + ... + 7) = 280; a ninth 80 more
     assert held_ <= 8 and 10 * ramp.flames(held_, 10)[0] * 20 <= 300 * cycle
-    held_, cycle = ramp.demon_time(300, **{**args, "wait_s": F(2)})  # the cooldown would allow more than the Life at the start pays for
+    held_, cycle = demon_time(300, **{**args, "wait_s": F(2)})  # the cooldown would allow more than the Life at the start pays for
     assert held_ and 10 * ramp.flames(held_, 10)[0] * 20 <= 300 * cycle
-    assert ramp.demon_time(0, **args)[0] <= 1  # the first second takes nothing
-    assert ramp.demon_time(300, **{**args, "speed": 0, "more": 0}) == (0, 0)  # not worth the cast
+    assert demon_time(0, **args)[0] <= 1  # the first second takes nothing
+    assert demon_time(300, **{**args, "speed": 0, "more": 0}) == (0, 0)  # not worth the cast
     # a cooldown that runs while the form holds is never worse
-    gone = lambda waits, life: ramp.demon_time(life, **args, waits=waits)  # noqa: E731
+    gone = lambda waits, life: demon_time(life, **args, waits=waits)  # noqa: E731
     value = lambda x: F(0) if not x[0] else (x[0] * F(125, 100) * (100 + 3 * ramp.flames(x[0], 10)[1]) / 100 - x[0] - 1) / x[1]  # noqa: E731
     assert all(value(gone(False, n)) >= value(gone(True, n)) for n in range(0, 2000, 37))
     assert value(gone(False, 300)) > value(gone(True, 300))
@@ -279,7 +286,7 @@ def test_a_better_demon_form_never_gives_less(stat, steps):
     last = F(0)
     for x in steps:
         mine = {**args, stat: F(x)}
-        t, cycle = ramp.demon_time(400, **mine)
+        t, cycle = demon_time(400, **mine)
         gain = (t * F(100 + mine["speed"], 100) * (100 + mine["more"] * ramp.flames(t, 10)[1]) / 100 + cycle - t - 1) / cycle if t else F(1)
         assert gain >= last
         last = gain
@@ -326,7 +333,7 @@ def test_every_skill_scores_and_never_lowers_what_it_is_for(effect, monkeypatch)
         without = held(s, make(extra_defence_rows=SHIELD, extra_stats=jade), hb.Scenario(events=events), foe)
         got = held(s, make(effect, extra_defence_rows=SHIELD, extra_stats=jade), hb.Scenario(events=events), foe)
         dealt = lambda x: float(x.dps) * min(_lives(x), 20)  # noqa: E731
-        assert dealt(got) >= dealt(without) * (1 - 1e-9) or effect == "DemonFormPlayer" and got.dps >= without.dps
+        assert dealt(got) >= dealt(without) * (1 - 1e-9)
         assert of(got, effect)
 
 
@@ -461,6 +468,23 @@ def test_demon_form_raises_a_spell_and_an_attack_ends_it():
     assert "not a Spell" in of(held(a, attack("DemonFormPlayer")), "DemonFormPlayer")["left_out"]
 
 
+def test_demon_form_is_left_when_the_hits_and_its_loss_would_kill_too_soon():
+    s = fighter(spell_scorer())
+    calm, deadly = fight(s, damage=(("physical", 1),)), fight(s, damage=(("physical", 60),))
+    free, hit = (held(s, spell("DemonFormPlayer"), None, foe) for foe in (calm, deadly))
+    a, b = of(free, "DemonFormPlayer"), of(hit, "DemonFormPlayer")
+    dealt = lambda x: float(x.dps) * min(_lives(x), 20)  # noqa: E731
+    assert "left_out" not in a and ("left_out" in b or b["life_lost_per_s"] < a["life_lost_per_s"])
+    assert dealt(hit) >= float(hit.community.dps) * min(_lives(hit.community), 20)
+
+
+def test_two_sources_of_jade_are_not_covered():
+    s = fighter(spell_scorer())
+    b = spell("EncaseInJadePlayer", extra_stats=raw((guard.JADE_EVERY, 1000), (guard.JADE_EVERY, 500), (guard.JADE_MAX, 10)))
+    got = s.score_held_buffs(b, fight(s))
+    assert got.status == "refused" and "not covered yet" in got.reasons[0]
+
+
 def test_bastion_and_feast_enter_the_recovery_at_their_rate():
     s = fighter(spell_scorer())
     foe = fight(s)
@@ -515,6 +539,9 @@ def test_the_claims_are_those_the_models_read():
     for e, names in NAMES.items():
         if e in grant.GRANTS or e in guard.SKILL_READ or e in ramp.SKILL_READ or e == guard.AEGIS:
             assert set(names) <= set(got[e]), e
+    for e in ("DemonFormPlayer", "SelfSacrificePlayer", "BarkskinPlayer"):  # a mean stands for the course of the fight
+        assert {(v[0], bool(v[2])) for v in got[e].values()} == {("partial", True)}, e
+    assert {guard.AEGIS_EVERY, ramp.FLAMES_MAX, ramp.FLAMES_FREE} <= set(hb.partial_claims())
     assert {got[e][s][0] for e in ramp.DECLARED for s in ramp.SKILL_READ[e]} == {"modeled_declared"}
     assert {v[0] for v in got[guard.AEGIS].values()} == {"partial"}
     assert set(OWN) == set(NAMES)

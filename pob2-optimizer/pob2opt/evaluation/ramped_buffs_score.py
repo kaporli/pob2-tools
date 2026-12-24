@@ -33,18 +33,22 @@ def _demon(m, effect, skill, lv, v, src):
     pools, recovery = m.probe["pools"], m.community.survival.get("recovery") or {}
     gain = max(hb.exact(recovery.get("life_per_s") or 0), Fraction(0))
     wait, use = m.cooldown_s(lv, skill["types"]), m.use_s(skill)
-    held, cycle = rb.demon_time(max(int(pools.life) - 1, 0), gain, Fraction(loss, 60), most, wait, use, m.enemy.window_s, m.mag(speed), m.mag(more), bool(waits))
-    if not held:
-        return hb.Axis(effect, optional=True, report={"uptime": Fraction(0), "left_out": "the Life it takes is more than what it gives is worth"})
-    taken, mean = rb.flames(held, most)
-    whole = math.floor(mean * m.mag(more))
-    part = mean * m.mag(more) - whole
-    states = [(p * held / cycle, [hb.row(src, rb.SKILL_READ[effect][0], "Speed", "INC", m.mag(speed), ("Spell",)),
-                                  hb.row(src, rb.SKILL_READ[effect][1], "Damage", "MORE", x, ("Spell",))], [])
-              for p, x in ((1 - part, whole), (part, whole + 1)) if p]
-    drain = Fraction(loss, 60) * taken / cycle
-    return hb.Axis(effect, states, use_share=use / cycle, optional=True, life_per_s=-drain,
-                   report={"uptime": held / cycle, "held_s": held, "every_s": cycle, "mean_demonflames": mean, "life_lost_per_s": drain, "use_s": use, "assumes": "the player leaves the form when that gives the most damage"})
+    times = rb.demon_times(max(int(pools.life) - 1, 0), gain, Fraction(loss, 60), most, wait, use, m.enemy.window_s, m.mag(speed), m.mag(more), bool(waits))
+    if not times:
+        return hb.Axis(effect, report={"uptime": Fraction(0), "left_out": "the Life it takes is more than what it gives is worth"})
+
+    def one(held, cycle):
+        taken, mean = rb.flames(held, most)
+        whole = math.floor(mean * m.mag(more))
+        part = mean * m.mag(more) - whole
+        states = [(p * held / cycle, [hb.row(src, rb.SKILL_READ[effect][0], "Speed", "INC", m.mag(speed), ("Spell",)),
+                                      hb.row(src, rb.SKILL_READ[effect][1], "Damage", "MORE", x, ("Spell",))], [])
+                  for p, x in ((1 - part, whole), (part, whole + 1)) if p]
+        drain = Fraction(loss, 60) * taken / cycle
+        return hb.Axis(effect, states, use_share=use / cycle, optional=True, defensive=True, life_per_s=-drain,
+                       report={"uptime": held / cycle, "held_s": held, "every_s": cycle, "mean_demonflames": mean, "life_lost_per_s": drain, "use_s": use,
+                               "assumes": rb.DEMON_WHY})
+    return among([one(*x) for x in times])
 
 
 def axis(m, effect, skill, lv, v):

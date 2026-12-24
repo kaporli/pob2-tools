@@ -70,8 +70,10 @@ def axis(m, effect, skill, v):
         most = min(hb.total(m.raw, gb.JADE_MAX), m.snap["rules"]["jade_maximum"])
         if not every or most <= 0:
             return hb.Axis(effect, report={"left_out": f"the build has no source of Jade ({gb.JADE_EVERY}, {gb.JADE_MAX})"})
+        if len(every) > 1:
+            raise ValueError("Encase in Jade: more than one source of Jade is not covered yet")
         m.consumed += used
-        seconds, use, each = m.lasts(effect, v[1], "guard_flask_damage_absorption", skill["types"]), m.use_s(skill), Fraction(min(every), 1000)
+        seconds, use, each = m.lasts(effect, v[1], "guard_flask_damage_absorption", skill["types"]), m.use_s(skill), Fraction(every[0], 1000)
         out = []
         for n in range(most, 0, -1):
             x = _guard(effect, "after", gb.jade_guard(life, v[0], n), seconds, max(n * each, use), use, jade=n)

@@ -200,7 +200,7 @@ class Axis:
     blood_per_s: Fraction = Fraction(0)
     guard: tuple = ()  # (("every" or "after", seconds, Guard, seconds it lasts), ...), see `Build.extra_guard`
     stats: tuple = ()  # (source, stat, value) rows of the recovery models, at their expected value
-    defensive: bool = False  # its use costs damage and gives none: it is made only when the build lives so much longer that it deals more
+    defensive: bool = False  # it moves how long the build lives: it is used only where the build deals more damage up to the death
     choices: tuple = ()  # the same buff used at another time or less often: the player takes what deals the most damage up to the death
     counts: tuple = ()  # ((count of `Build.counts`, the most of it that is left), ...)
     report: dict = field(default_factory=dict)
@@ -532,13 +532,13 @@ def skill_claims():
 
 def claims():
     """{stat id: reader} of the mod and passive stats read for every build that holds them."""
-    return {"gain_archon_elemental_after_spending_100%_of_your_maximum_mana": READER, ramped_buffs.FLAMES_MAX: ramped_buffs.READER,
-            ramped_buffs.FLAMES_FREE: ramped_buffs.READER}
+    return {"gain_archon_elemental_after_spending_100%_of_your_maximum_mana": READER}
 
 
 def partial_claims():
     """{stat id: (reader, reason)}."""
-    return {EXPIRE_CATEGORY: (READER, TIMER), guard_buffs.AEGIS_EVERY: (guard_buffs.AEGIS_READER, guard_buffs.AEGIS_ORDER)}
+    return {EXPIRE_CATEGORY: (READER, TIMER), guard_buffs.AEGIS_EVERY: (guard_buffs.AEGIS_READER, guard_buffs.AEGIS_ORDER),
+            **{s: (ramped_buffs.READER, ramped_buffs.DEMON_WHY) for s in (ramped_buffs.FLAMES_MAX, ramped_buffs.FLAMES_FREE)}}
 
 
 MINION_ONLY = ("undeath",)  # kinds that raise no damage of the player
