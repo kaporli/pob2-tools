@@ -308,7 +308,7 @@ def _final_damage(entry, spec, scenario, armour):
 def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats):
     entry = snapshot["effects"].get(spec.effect)
     if entry is None:
-        raise ValueError(f"{spec.effect}: not a triggered skill of the client")
+        raise ValueError(f"{spec.effect}: {gr.MISSING.get(spec.effect, 'not a triggered skill of the client')}")
     if spec.supports:
         try:
             scorer.replay.check_supports(spec.effect, spec.supports)

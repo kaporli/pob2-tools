@@ -330,6 +330,15 @@ def test_a_skill_without_the_client_type_can_be_released_only_when_it_is_listed(
     assert timed_replay.released("ArcticArmourPlayer", {"Spell"}) and not timed_replay.released("any", {"Spell"})
 
 
+def test_a_skill_without_a_rule_says_what_is_missing():
+    snap, sce = snapshot(boom=effect()), ts.TriggeredScenario("rare", 50, assume_granted=True)
+
+    def why(name):
+        return ts.score_triggered(scorer("boom"), snap, tcs.build(), (ts.TriggeredSkill(name, 1),), tcs.bare(), sce).reasons[0]
+    assert "random points" in why("ApocalypseColdPlayer") and "the player uses it" in why("IronWardNovaPlayer") and "not a triggered skill" in why("Other")
+    assert not set(gr.MISSING) & (set(gr.RULES) | set(trd.REFUSED) | set(ge.NAMES))
+
+
 # ---------------------------------------------------------------- the rows of `event_rules`
 
 def supported(stat, value, **kw):

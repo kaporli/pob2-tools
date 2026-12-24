@@ -56,6 +56,8 @@ These numbers can be too high as well as too low: a declared share, a beam that 
 
 ## Not covered yet
 
+`score_triggered` gives these reasons (`granted_rules.MISSING`, `triggered.REFUSED`).
+
 | Skill | What is missing |
 |---|---|
 | Walking Calamity, Lunar Blessing (Wolf) | the rule is there; the weapon requirement of a Talisman form is not read |

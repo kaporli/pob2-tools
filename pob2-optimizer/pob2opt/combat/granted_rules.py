@@ -114,6 +114,21 @@ UNTYPED = frozenset({"ArcticArmourPlayer", "BriarpatchPlayer", "ChargedStaffShoc
                      "LivingLightningZapSpellTwo", "RadiancePlayer", "ShadowAssaultShadeStabPlayer", "SlicingWindsShockwavePlayer", "SpiritOfNgamahuSpell",
                      "SpiritsOfSoleraiSpell", "StaggeringPalmProjectilePlayer", "TriggeredSoulbreakerPlayer"})
 DECLARED = ("cold_infusion_consumed", "ice_coating", "sprint_end", "spell_use", "runic_inscription")  # events the caller names
+USED = "the player uses it: its use takes time off the source, which this score does not share out"
+MISSING = {  # skills of no snapshot here, and why
+    "ApocalypseColdPlayer": "not covered yet: its chunks fall at random points of its area (0x1e39150), and how many hit one target is not modeled",
+    "BitterDeadPlayer": f"{USED}. Its damage over time: list it in the dot_skills of score_dot",
+    "ChayulaCloneBodySwapPlayer": USED, "ChayulasGraspPlayer": USED, "SeismicCryPlayer": USED, "WolfArcticHowlPlayer": USED,
+    "FreezingWordPlayer": "no gem of the client holds it",
+    "FulminationPlayer": "not covered yet: it hits the other Shocked enemies near the target, whose states no layout declares",
+    "HeartOfIcePlayer": "it deals no damage of its own", "HydraPlayer": "it deals no damage of its own",
+    "IronWardNovaPlayer": f"{USED}. Its damage is what the buff stored",
+    "PlagueBearerNovaPlayer": f"{USED}. Its damage is what the buff stored",
+    "PlaytestSpell": "a playtest gem",
+    "RunicTemperingPlayer": "not covered yet: it deals Thorns damage, and when a plate answers a hit is not read",
+    "SoulforgedArrowsReservationPlayer": "not covered yet: a reservation that stores arrows for Bow skills, without a buff rule",
+    "TriggeredLightningDetonateDeadPlayer": "not covered yet: the percent of the corpse's Life it deals is not in the client's data",
+}
 SHARES = tuple(sorted({g.share[0] for g in RULES.values() if g.share}))
 AMOUNTS = {"shades": 1}  # the default of an amount that has one; the others are declared
 
