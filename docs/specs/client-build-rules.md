@@ -82,6 +82,24 @@ Three scenarios move, all by the 1% as Physical: one rounded end of the Physical
 
 The hits of these scenarios are small, so 1% rounds away in the 14 other Attacks. A large hit gains about 1% before the enemy's Armour.
 
+## Effect on the coverage map
+
+| | Build 27491293 | Build 27615557 |
+|---|---|---|
+| Units | 28867 | 28979 |
+| Modeled | 12289 (42.57%) | 12327 (42.54%) |
+| Declared | 1369 | 1369 |
+| Partial | 4486 | 4497 |
+| Missing | 9416 | 9475 |
+
+No unit that both builds have, of a modifier or a passive, changes between modeled and not modeled. The rest is new, removed or renumbered content: 112 units more, 38 more of them modeled. The share falls because the new content is modeled less often (34%) than the old.
+
+* Skills, modeled 773 to 772: Cobra Lash lost its line for endless poison stacks. The line it got instead (more chains after the first poisoned target) has no reader.
+* Supports, 389 to 390: Multi Trap has its own damage factor and an added use, and no longer the factor of Cluster Trap.
+* The conqueror boots' corpse cloud: its modifier now has a second line, so the rule for a modifier that only grants a skill no longer holds. Missing, was without a combat number.
+
+The stat classification was read again on the new executable. One art variation (electrocute) has a new calculation, and the werewolf visuals choose a hit effect: both without a combat number. The other verdicts hold.
+
 ## Moving the pins
 
 `scripts/switch_client_build.py` did it for build 27615557 and does it again after a join that brings a new pin. Client copies by path, never the Steam folder:
@@ -99,7 +117,9 @@ Last, after the final join with main, the records a default command reads:
 PINS=$(python -c "import json,sys; print(*(f'--pin {k.split(chr(47))[1]}={n}' for k, (o, n) in json.load(open(sys.argv[1])).items() if k.startswith('deployables:captures/')))" pins.json)
 python scripts/deployables_socketed_survey.py --install "$NEW" --tools "$TOOLS" $PINS --json docs/evidence/DEPLOYABLES/socketed.json      # before the coverage map, which reads it
 python scripts/refused_skills.py --install "$NEW" --tools "$TOOLS" --json docs/evidence/OPEN-SKILLS/census.json
-python scripts/switch_client_build.py readdress scripts/stat_status_build.py scripts/stat_status_scan.py
+python scripts/check_moving_skills.py --install "$NEW" --tools "$TOOLS" --json docs/evidence/OPEN-SKILLS/moving.json                      # after the census
+python scripts/check_second_options.py --install "$NEW" --tools "$TOOLS" --json docs/evidence/STANDARD-MODE/units.json                  # a unit test compares its pins; before the coverage map
+python scripts/switch_client_build.py readdress scripts/stat_status_build.py scripts/stat_status_scan.py scripts/stat_status_walk.py
 python scripts/stat_status_build.py --list > ids.txt
 <python with pefile and capstone> scripts/stat_status_scan.py --stats-file ids.txt --dump <dump of the new build> --exe <new executable> --json scan.json
 python scripts/stat_status_build.py --scan scan.json --dump <dump of the new build>

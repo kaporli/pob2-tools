@@ -1,7 +1,7 @@
 {
  "schema": "evidence.second_options/2",
  "mode": "standard/1",
- "pins": "36ee9e12c6d87acefed913a9c7c0fc738fa27bf153f35aaf39c9ed1ad0c25ad4",
+ "pins": "e5d55e8ba0bffb7c5b262afb5904b2edfa38ccc62659ae3659a1f1b0a042cbed",
  "options": "db09010b8dddad44f1cb090a1cf91310413693331ef19805564ef1d85ec7b6e5",
  "stats": {
   "attack_damage_+%_while_not_on_low_mana": [
@@ -775,6 +775,7 @@
    "DoomBlastPlayer",
    "DoomBlastPlayerTwo",
    "EternalScreamsPlayer",
+   "HeartOfIcePlayer",
    "LivingLightningZapSpell",
    "LivingLightningZapSpellTwo",
    "ShadowAssaultShadeStabPlayer",
@@ -1101,6 +1102,7 @@
    "ElementalExpressionTriggeredPlayer",
    "EscapeShotIceFragmentPlayer",
    "ExplodeShadowIllusionPlayer",
+   "ExplodeShadowIllusionSprintingPlayer",
    "ExplodeVoidIllusionPlayer",
    "ExplodingPoisonToadPlayer",
    "FragmentsOfThePastFragmentPlayer",
@@ -2346,7 +2348,6 @@
   "BoneBlastPlayer",
   "CandlemakersIncineratePlayer",
   "ChannelledBloodiedBladePlayer",
-  "CobraLashPlayer",
   "ContagionPlayer",
   "CyclonePlayer",
   "DeathBlastPlayer",
@@ -2734,5 +2735,5 @@
    "active_skill_base_secondary_area_of_effect_radius": "no scored build"
   }
  },
- "digest": "4d0c4ceb862500bc1422a7e902f0a3af204408126ed12a3b2ef79b4c831dd01b"
+ "digest": "d8381766b1625bade75a8a05ee435cf33c297570123a6ada67d445fb5d517ed9"
 }
