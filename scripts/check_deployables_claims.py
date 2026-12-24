@@ -51,7 +51,7 @@ STILL = {**dict.fromkeys(("totem_skill_attack_speed_+%", "totems_attack_speed_+%
          "ascendency_tactician_totem_skill_speed_+%_final": _SPEED, "ballista_attack_speed_+%": {CANNON: NOT_A_CANNON_SPEED},
          **dict.fromkeys(("number_of_additional_totems_allowed", "number_of_totems_allowed_is_1"), {WARRIOR: FIXED}),
          "base_limit_+": {WARRIOR: FIXED, TRAP: WAITING},
-         **dict.fromkeys(("base_number_of_traps_allowed", "trap_implicit_trap_rearm_time_override_ms"), {TRAP: WAITING}),
+         **dict.fromkeys(("base_number_of_traps_allowed", "trap_implicit_trap_rearm_time_override_ms", "trap_arming_duration_+%"), {TRAP: WAITING}),
          "totem_skill_gem_level_+": {IZARO: NO_HIT, **dict.fromkeys((SPELL, WARRIOR, CANNON), LEVEL_OF_GEM)},
          "summon_totem_cast_speed_+%": {CANNON: COOLDOWN},
          "additional_melee_attacking_totems_allowed": dict.fromkeys((DARK, SPELL, IZARO, SIEGE, CANNON, WARRIOR), OTHER_KIND),
@@ -85,7 +85,7 @@ def main(argv=None):
     raw_stats, buff_raw, extra = scorer.raw_stats, scorer._buff_raw, []
     scorer.raw_stats = lambda build: raw_stats(build) + extra
     scorer._buff_raw = lambda build: buff_raw(build) + extra
-    declared = {dep.HITS: dep.Scenario(hits_per_second=6), dep.WAIT: dep.Scenario(wait_us=30 * 10 ** 6), dep.NEAR: dep.Scenario(totems_near=2),
+    declared = {dep.HITS: dep.Scenario(hits_per_second=6), dep.WAIT: dep.Scenario(wait_us=int(scorer.deployables["game"]["TrapBaseLimit"]) * 6 * 10 ** 6), dep.NEAR: dep.Scenario(totems_near=2),
                 dep.RAGE: dep.Scenario(counts={"rage": 20}), dep.CURSES: dep.Scenario(counts={"curses_on_self": 2}),
                 dep.CHARGES: dep.Scenario(charges_per_s={"power": 1, "endurance": 1})}
 

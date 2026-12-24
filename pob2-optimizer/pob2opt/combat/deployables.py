@@ -176,7 +176,7 @@ MOD_CLAIMS = {
                     (BALLISTAE, "", "")),
     **dict.fromkeys((*TRAP_COOLDOWN, TRAP_LEVEL[0], REARM_CHANCE[0], "trap_damage_+%", "trap_critical_strike_chance_+%",
                      "trap_critical_strike_multiplier_+"), (TRAPS, "", "")),
-    **dict.fromkeys((TRAP_LIMIT[0], *REARM_TIME), (TRAPS, "", "")),
+    **dict.fromkeys((TRAP_LIMIT[0], *REARM_TIME, ARMING_TIME[0]), (TRAPS, "", "")),
     **dict.fromkeys(TRAP_USES, (TRAPS, "reported: stored uses do not change the steady rate", "")),
     **dict.fromkeys(("hazard_damage_+%", "hazard_critical_strike_chance_+%", "hazard_critical_strike_multiplier_+", REARM_CHANCE[1],
                      TRAP_LEVEL[1]), (TRAPS, _HAZARD, "")),

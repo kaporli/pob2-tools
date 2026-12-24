@@ -29,6 +29,7 @@ VARIANTS = {
     "passives:capture options": (True,), "passives:capture tree": (False, True), "skill_conversions:capture links2": (True,),
     "client_constants:capture recovery": (True,), "client_constants:capture defence": (False, True),
     "skill_geometry:capture v3": (3,), "skill_geometry:capture v4": (4,), "damage_conversion:capture links2": (True,), "deployables:captures": (),
+    "deployables:captures v4": ("v4",),
 }
 
 

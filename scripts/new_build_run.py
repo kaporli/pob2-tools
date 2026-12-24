@@ -35,7 +35,7 @@ def capture(job):
     plain = patch(table)
     try:
         snap = getattr(importlib.import_module("pob2opt.catalog." + module), fn)(Path(install), Path(tools), *extra)
-        if label == "deployables:captures":
+        if label.startswith("deployables:captures"):
             return label, {k: plain(v) for k, v in snap.items()}
         return label, {"": plain(snap)}
     except Exception as e:
