@@ -742,6 +742,8 @@ class ClientScorer:
 
     def _gaps(self, build, unchecked=()):
         out = blast_score.report(self, build, None if self.open_skills is None else self.open_skills.gaps(build.skill, build.part, build.skill_level, open_skills_module.object_lasts(self, build)))
+        if out is not None and (build.skill, build.part) in self.replay.always_hits:
+            out = {**out, "unread": [s for s in out["unread"] if s != client_hits.ALWAYS_HIT]}
         if self.mode and out is not None:
             missing = self.replay.unsettled(HitRequest(0, build.skill, build.skill_level, "target", part=build.part, charges=build.charges,
                                                        triggered_us=build.triggered_us, hand=build.hands[0] if build.hands else None))
@@ -1973,7 +1975,7 @@ class ClientScorer:
         if derived:
             out = self._finish(replace(out, rule=out.rule + "+low-life", digest=""))
         if self.mode and out.status == "refused":
-            out = self._finish(replace(out, refusals=refusals_module.split(out.reasons, refusals_module.weaponless(self, build)), digest=""))
+            out = self._finish(replace(out, refusals=refusals_module.split(out.reasons, refusals_module.facts(self, build)), digest=""))
         return out
 
     def raw_stats(self, build: Build):
@@ -2215,7 +2217,12 @@ class ClientScorer:
         if dealt:
             # Intimidated (round 3, engine model choice): the enemy deals that percent less of every damage type of its declared hit.
             hit = replace(hit, reduced_pct=float(dealt))
-        if "chaos" in d.get("keystones", {}).get("immune", ()):
+        immune = tuple(d.get("keystones", {}).get("immune", ()))
+        if immune and self.mode:
+            # #388: the enemy hit stays whole and the build takes nothing of these types, so the EHP counts the whole hit.
+            pools = incoming.immune(pools, immune)
+        elif "chaos" in immune:
+            # The minimal scorer, whose digest is pinned: its EHP counts the hit without the chaos part, so the immunity lowers it.
             # Chaos Inoculation (#258, engine model choice): the client text says immune to Chaos Damage. Immunity is not a
             # resistance, so penetration does not lower it: the chaos part of the enemy hit is removed. The text does not settle
             # that; the oracle agrees on the pools (oracle.txt rows */keystone_chaos_inoculation), survival has no oracle row.
@@ -2251,6 +2258,8 @@ class ClientScorer:
                     "window_s": enemy.window_s}
         if d.get("rolls"):  # #388: the evade cap and extra rolls, so a replay of these pools (evaluation.workloads) meets the same chance
             survival["rolls"] = dict(d["rolls"])
+        if immune and self.mode:
+            survival["immune"] = immune
         # Every timeline below counts from the same time to death, so none answers otherwise than the search when nothing recovers.
         again = None  # #372: runs the timeline once more for the pools and hit of `score_block`
         opted = flask_rep is not None or self.leech is not None or build.extra_life_per_s or build.extra_energy_shield_per_s
@@ -2361,14 +2370,14 @@ def to_candidate(identity, spend, score: Score, seed=0):
 def rank(entries, seed=0):
     """Deterministic ranking of [(identity, spend, Score)]: ranked builds by dps (descending), then identity; the rest are
     excluded with their reasons. Returns (ranking, excluded, frontier report). A build whose skill is not settled (`Score.not_covered`,
-    standard mode) keeps its place in the ranking but is not `Score.fully_covered`; the frontier, which recommends, leaves it out."""
+    standard mode) comes after every settled one, however high its dps, because that number may err; the frontier, which recommends, leaves it out."""
     from ..chayula import frontier as F
     ids = [e[0] for e in entries]
     if len(set(ids)) != len(ids):
         raise ValueError("duplicate candidate id")
     report = F.compare([to_candidate(i, s, sc, seed) for i, s, sc in entries], (seed,), F.Settings(cap=10 ** 9))
     ranking = sorted(((i, sc) for i, _, sc in entries if sc.status == "scored" and sc.ranked),
-                     key=lambda e: (-e[1].dps, e[0]))
+                     key=lambda e: (e[1].not_covered is not None, -e[1].dps, e[0]))
     excluded = {i: (sc.reasons or ("not scored",)) for i, _, sc in entries if not (sc.status == "scored" and sc.ranked)}
     return ranking, excluded, report
 
@@ -2631,6 +2640,8 @@ def from_client(install, tools, hashes, threshold=THRESHOLD, supports="v3", cove
     if "block" in hashes:  # #372, opt-in: block, deflection, Runic Ward and Parry against a declared enemy hit (`score_block`)
         from ..catalog import block as block_catalog
         scorer.block = block_catalog.load(read(block_catalog.capture, install, tools), hashes["block"])
+        if hit_rules:  # #388: the skills whose attacks make no accuracy roll
+            replay.always_hits = client_hits.sure_parts(scorer.block["skills"][client_hits.ALWAYS_HIT], inputs[6]["parts"])
     if "minions" in hashes:  # #351, opt-in: the minion model's count of minions for minion skills that reserve Spirit
         from ..catalog import minion_stats
         scorer.minions = minion_stats.load(read(minion_stats.capture, install, tools), hashes["minions"])
