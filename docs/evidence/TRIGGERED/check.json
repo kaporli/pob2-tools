@@ -1896,7 +1896,7 @@
    "status": "scored"
   },
   "SupportTriggeredSavageSnare": {
-   "reason": "the client marks its support as unused",
+   "reason": "the client marks the support or its skill as unused",
    "status": "refused"
   },
   "SuspendInTimePlayer": {
@@ -1968,7 +1968,7 @@
    "status": "scored"
   },
   "TriggeredAtzirisCallPlayer": {
-   "reason": "neither its support nor its own stat set has a stat in the client: no trigger and no damage",
+   "reason": "the client marks the support or its skill as unused",
    "status": "refused"
   },
   "TriggeredBattershoutExplosionPlayer": {
@@ -2224,7 +2224,7 @@
    "status": "refused"
   },
   "TriggeredDreamersKnellPlayer": {
-   "reason": "the client marks its support as unused",
+   "reason": "the client marks the support or its skill as unused",
    "status": "refused"
   },
   "TriggeredElementalDischargeOnConsumeIgnitePlayer": {
@@ -2392,7 +2392,7 @@
    "status": "scored"
   },
   "TriggeredFrozenVortexPlayer": {
-   "reason": "the client marks its support as unused",
+   "reason": "the client marks the support or its skill as unused",
    "status": "refused"
   },
   "TriggeredGasCloudPlayer": {
@@ -2412,7 +2412,7 @@
    "status": "scored"
   },
   "TriggeredHoarfrostPlayer": {
-   "reason": "not covered yet: its damage over time is a share of the life of an Ice Crystal, and no uncut gem makes its support",
+   "reason": "the client marks the support or its skill as unused",
    "status": "refused"
   },
   "TriggeredIceFragmentsOnHitPlayer": {
@@ -2560,11 +2560,11 @@
    "status": "scored"
   },
   "TriggeredManaFlareTwoAttackPlayer": {
-   "reason": "the client marks its support as unused",
+   "reason": "not covered yet: a use at full Mana triggers it, and how often Mana is full is not modeled",
    "status": "refused"
   },
   "TriggeredManaFlareTwoPlayer": {
-   "reason": "the client marks its support as unused",
+   "reason": "not covered yet: a use at full Mana triggers it, and how often Mana is full is not modeled",
    "status": "refused"
   },
   "TriggeredMoltenShowerPlayer": {
@@ -2720,7 +2720,7 @@
    "status": "scored"
   },
   "TriggeredSupportFromTheGraveIceFragmentPlayer": {
-   "reason": "the client marks its support as unused",
+   "reason": "the client marks the support or its skill as unused",
    "status": "refused"
   },
   "TriggeredSupportFrozenSpiteIceFragmentPlayer": {
@@ -2772,7 +2772,7 @@
    "status": "scored"
   },
   "TriggeredSupportTotemicAegisPlayer": {
-   "reason": "the client marks its support as unused",
+   "reason": "the client marks the support or its skill as unused",
    "status": "refused"
   },
   "TriggeredThunderousImpactPlayer": {
@@ -2788,7 +2788,7 @@
    "status": "scored"
   },
   "TriggeredTitanicArrowsPlayer": {
-   "reason": "the client marks its support as unused",
+   "reason": "the client marks the support or its skill as unused",
    "status": "refused"
   },
   "TriggeredToxicPustuleOnPoisonPlayer": {
@@ -2804,7 +2804,7 @@
    "status": "scored"
   },
   "TriggeredViridisFangPlayer": {
-   "reason": "the client marks its support as unused",
+   "reason": "the client marks the support or its skill as unused",
    "status": "refused"
   },
   "TriggeredVolatileShadesExplosionPlayer": {
