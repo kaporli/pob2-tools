@@ -32,6 +32,7 @@ the scoring: the capture is just not kept (`Reader.unkept`).
 | `coverage` | `settled` | `defence-read` counts a local armour stat that the defences applied as read, but refuses two weapons. `settled` counts the same and takes both |
 | `support_wording` | pinned | |
 | every optional snapshot | on | |
+| `replay.hit_kinds` | on | projectile, melee and the projectile count by the stat set of the hit, as the client does (`docs/specs/hit-kind.md`); the minimal mode keeps the types |
 
 A test compares the mode with the options and the snapshots `scripts/check_scorer_options.py` turns on, so a new one cannot be left out unnoticed.
 

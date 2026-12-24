@@ -28,6 +28,7 @@ class Count:
     fixed: str | None = None     # the stat that keeps the count as it is
     into: str | None = None      # what takes the added projectiles instead
     factor: int = 1
+    arrows: bool | None = None   # whether the projectiles are arrows, None when not known: then the skill's types say it
 
     @property
     def why(self):
@@ -46,9 +47,9 @@ class Count:
         return added if self.into == what else 0
 
 
-def of(stats, two_weapons=False):
-    """The rule of a stat set. stats: its stat ids, or None for an effect whose stats are not known: then every projectile counts."""
+def of(stats, two_weapons=False, arrows=None):
+    """The rule of a stat set. stats: its stat ids, or None for an effect whose stats are not known: then every projectile counts. arrows: as `Count`."""
     if stats is None:
         return Count()
     fixed = next((s for s in FIXED if s in stats), None)
-    return Count(any(s in stats for s in FIRES), fixed, INSTEAD.get(fixed), 2 if two_weapons and DOUBLE in stats else 1)
+    return Count(any(s in stats for s in FIRES), fixed, INSTEAD.get(fixed), 2 if two_weapons and DOUBLE in stats else 1, arrows)

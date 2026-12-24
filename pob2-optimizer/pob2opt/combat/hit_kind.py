@@ -6,7 +6,9 @@ The client asks the stats of the hit, not the type of the skill (executable, bui
   It gates the projectile damage of a hit (0x26be3b0) and the ailment chances of projectiles (0x277dd80).
 * `attack_is_melee` (0x2707ab0): an attack with `attack_is_melee_override`, or one with a melee weapon in the main hand that is no projectile and has no
   `attack_is_not_melee_override`. It gates the melee damage of a hit (0x26c2e00), whatever the skill's types. The table of melee weapons holds every martial class but Bow and Crossbow, the shields and the empty hand.
-* `skill_projectiles_are_arrows` (0x275d220): `skill_can_fire_arrows` with a Bow in the main hand. It gates the arrow stats of `combat.delivery`.
+* `skill_projectiles_are_arrows` (0x275d220): `skill_can_fire_arrows` with a Bow in the main hand. It gates the arrow stats of `combat.delivery`. What says
+  "with Bow Attacks" or "with Bow Skills" asks the type of the skill (0x278e750).
+* The same two flags gate the ailment (0x2801960, 0x277e940, 0x277f730), pin (0x27804a0) and stun (0x27e1e50, 0x27e23f0) stats of projectile and melee hits.
 
 A further stat set takes the stats of the first one that it does not ignore. An effect that is not in the open skills snapshot keeps its types.
 """
@@ -41,13 +43,12 @@ def dual(classes):
 
 
 def tags(types, stats, weapon):
-    """The skill's types with Projectile, Melee and Bow (arrows) as the client sees this hit. stats: the stat ids of the stat set, None for an unknown
+    """The skill's types with Projectile and Melee as the client sees this hit. stats: the stat ids of the stat set, None for an unknown
     effect."""
     if stats is None:
         return frozenset(types)
-    add = {k for k, on in (("Projectile", is_projectile(stats, weapon)), ("Melee", is_melee(stats, weapon, "Attack" in types)),
-                           (BOW, fires_arrows(stats, weapon))) if on}
-    return frozenset(types) - {"Projectile", "Melee", BOW} | add
+    add = {k for k, on in (("Projectile", is_projectile(stats, weapon)), ("Melee", is_melee(stats, weapon, "Attack" in types))) if on}
+    return frozenset(types) - {"Projectile", "Melee"} | add
 
 
 def mode(types, hit, radius):

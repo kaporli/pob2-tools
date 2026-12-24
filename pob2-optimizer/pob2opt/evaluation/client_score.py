@@ -1684,7 +1684,7 @@ class ClientScorer:
         if "ailment_hit" not in probe or "pools" not in probe:
             return StunScore(community, "refused", reasons=("stun: a build with several hands is not modelled",), rule=rule)
         ranges, crit_mult, crit_pct, hit_pct, rate = probe["ailment_hit"]
-        tags = self.replay.hit_tags(build)
+        tags = self.replay.skill_tags(build.skill)
         melee, attack = "Melee" in tags, "Attack" in tags
         opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
         raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)

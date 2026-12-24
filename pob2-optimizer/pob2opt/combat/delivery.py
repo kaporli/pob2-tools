@@ -79,6 +79,9 @@ class Inputs:
 ARROW_PIERCE = frozenset({"arrow_base_number_of_targets_to_pierce"})
 
 
+BOW_ATTACKS = "chance_to_fire_1_additional_projectile_%_with_rollover_with_bow_attacks"  # asks the type of the skill (0x278e750), the other Bow stats ask for arrows
+
+
 def read_stats(snapshot, rows, types, flags=frozenset(), count=None):
     """Inputs of raw rows [(source, stat id, value)] for a skill with the client types `types` and the geometry flags `flags` of its
     part. A stat out of its scope, on a skill that is not a projectile (projectile roles), whose projectile count is not modified,
@@ -92,6 +95,11 @@ def read_stats(snapshot, rows, types, flags=frozenset(), count=None):
             continue
         role, scope = entry["role"], entry["scope"]
         row = (source, stat, value)
+        if count is not None and count.arrows is not None and "Bow" in scope and stat != BOW_ATTACKS:
+            if not count.arrows:
+                inp.skipped.append((*row, "the projectiles are no arrows"))
+                continue
+            scope = [t for t in scope if t != "Bow"]
         need = [t for t in scope if t not in types]
         if need:
             inp.skipped.append((*row, "scope: needs " + ", ".join(need)))
@@ -238,7 +246,8 @@ def kind_of(scorer, build, scenario, supports):
     types, hit = scorer.replay.skill_tags(build.skill), scorer.replay.hit_tags(build)
     if not scorer.replay.hit_kinds:
         return scenario, types, None
-    count = projectile_count.of(scorer.replay.set_stats(build.skill, build.part), hit_kind.dual(scorer.replay.held(build).values()))
+    stats, held = scorer.replay.set_stats(build.skill, build.part), scorer.replay.held(build)
+    count = projectile_count.of(stats, hit_kind.dual(held.values()), None if stats is None else hit_kind.fires_arrows(stats, held.get("Weapon 1")))
     if scenario.mode is not None or hasattr(scenario, "connecting"):  # a flight is a contact use
         return scenario, hit, count
     try:

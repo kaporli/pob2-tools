@@ -13,11 +13,13 @@ Addresses are of build 27491293. The rules are the same in 27615557 (`docs/evide
 |---|---|
 | A hit is a projectile's with `base_is_projectile`, or with `skill_can_fire_arrows` and a Bow in the main hand. Never with `is_not_projectile_override` | 0x2707980 |
 | Projectile damage counts for such a hit only | 0x26be3b0 |
-| So do the ailment chances of projectiles | 0x277dd80 |
+| So do the ailment chances of projectiles, and pin by projectile damage | 0x277dd80, 0x2801960, 0x277e940, 0x277f730; 0x27804a0 |
 | A hit is melee when it is an attack with `attack_is_melee_override`, or an attack with a melee weapon or an empty hand that is no projectile and has no `attack_is_not_melee_override` | 0x2707ab0 |
 | Melee damage counts for such a hit only. No skill type is asked | 0x26c2e00 |
+| So do the stun buildup stats of melee hits, the inherent bonus of a melee hit among them | 0x27e1e50, 0x27e23f0 |
 | Projectiles are arrows with `skill_can_fire_arrows` and a Bow | 0x275d220 |
-| Arrow pierce, always pierce and arrow fork count for arrows only | 0x27b61b0, 0x27b68f0, 0x27caa00 |
+| Arrow pierce, always pierce and arrow fork count for arrows only, and so do additional arrows | 0x27b61b0, 0x27b68f0, 0x27caa00; 0x1cf7880 |
+| A chance "with Bow Attacks" asks the type of the skill | 0x278e750 |
 | A stat set without `base_is_projectile` or `show_number_of_projectiles` fires none | 0x278f250 |
 | The count is the own one when a stat says it is not modified | 0x278ee60 |
 | Else (own + added) x the final multipliers, cut to a whole number | 0x1cf7aa0, 0x1cf7880 |
@@ -35,11 +37,14 @@ an area is an area use: it is the blast, and hits every target in its radius. A 
 ## Assumptions
 
 - An effect the open skills snapshot lacks keeps its types, and every added projectile counts.
-- `ProjectilesNumberModifiersNotApplied` still keeps added projectiles out. The count functions do not read that type; for the four skills where a stat says the
-  same nothing depends on it.
+- `ProjectilesNumberModifiersNotApplied` still keeps added projectiles out. The count functions do not read that type; for three of the four skills with it
+  a stat says the same. Spear of Solaris has no such stat: its added projectiles are kept out by the type alone.
 - The skills that hand added projectiles to repeats get none, and the repeats are not counted: a lower bound, `partial`.
 
 ## Not covered yet
+
+- Where a projectile starts and which way it points (0x1cf3aa0, 0x1cf5d90, 0x1cf60f0): it decides which target a path meets, and a layout does not know it.
+- Still by the types of the skill: the poison stat of melee hits, and the events "a melee hit" and "a projectile attack hit" of buffs and triggers.
 
 - `active_skill_projectile_count_+%_final_while_dual_wielding`: no snapshot has its value.
 - The range of a projectile. Rule read, not built (0x1cf8290): the skill's override, else its longest flight time x speed, else 150

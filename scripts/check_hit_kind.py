@@ -6,6 +6,8 @@ Every stat set the standard mode scores is scored with every weapon class it can
 damage, on a declared pack with one more projectile, one more arrow, or arrows that pierce, and on targets far apart with one more projectile. Then:
 
 * moved     the stat sets whose number differs from the one by the skill's types, as [by the types, by the stat set].
+* states    the same for stun, pin and ailments: Heavy Stun and Pin buildup of a hit (a share of the enemy's poise) and its shock chance, plain and with a stat for
+            projectile or melee hits.
 * proof     {stat: {skill: [stat set and weapon, probe, the score, the score without the stat]}}. `hit_kind.claims` reads it.
 * still     the skills with the stat for which no run changed.
 
@@ -23,7 +25,7 @@ import refused_skills as census  # noqa: E402
 from check_second_options import Bench  # noqa: E402
 from dataclasses import replace  # noqa: E402
 
-from pob2opt.combat import delivery, geometry, hit_kind, projectile_count  # noqa: E402
+from pob2opt.combat import crowd_control, delivery, elemental, geometry, hit_kind, projectile_count  # noqa: E402
 from pob2opt.evaluation import modes  # noqa: E402
 
 DAMAGE = {"projectile damage": ("projectile_damage_+%", "FireballPlayer"), "melee damage": ("melee_damage_+%", "MeleeQuarterstaffPlayer")}  # and a skill it holds for
@@ -32,6 +34,11 @@ DECLARED = {"arrow pierce": "arrow_base_number_of_targets_to_pierce", "added pro
 READ = tuple(dict.fromkeys((*hit_kind.READ, *projectile_count.READ)))
 PACK = tuple(geometry.Place(f"t{i}", 20 + 6 * (i // 6), 6 * (i % 6) - 15, 1) for i in range(36))  # more targets than any skill here has projectiles
 APART = tuple(geometry.Place(f"t{i}", 20, 80 * i, 1) for i in range(4))  # too far from each other for a projectile that splits
+
+
+STATES = {"heavy stun": (), "heavy stun, projectile stat": (("check", "projectile_hit_damage_stun_multiplier_+%", 100),),
+          "heavy stun, melee stat": (("check", "melee_hit_damage_stun_multiplier_+%", 100),), "pin": (("check", "all_projectile_damage_can_pin", 1),),
+          "shock chance, projectile stat": (("check", "projectile_shock_chance_%", 20),)}
 
 
 class Runs:
@@ -62,6 +69,15 @@ class Runs:
             return float(got.total_dps) if got.status == "scored" else None
         return self.dps(replace(build, nodes=(self.nodes[probe],)))
 
+    def state(self, build, probe):
+        """The number of a probe of `STATES`, None without one."""
+        if probe.startswith("shock"):
+            got = self.sc.score_elemental(build, census.ENEMY, elemental.Scenario(enemy_level=census.LEVEL, stats=STATES[probe]))
+            return None if got.status != "scored" else float(got.ailments["shock"].get("chance") or 0)
+        got = self.sc.score_stun(build, census.ENEMY, crowd_control.Scenario(enemy_level=census.LEVEL, stats=STATES[probe]))
+        row = got.dealt.get("pin" if probe == "pin" else "heavy_stun") if got.status == "scored" else None
+        return None if row is None else float(row["per_hit"])
+
     def without(self, skill, stat, fn):
         """fn() with the stat taken out of every stat set of the skill."""
         held = self.sc.open_skills.skills[skill]
@@ -74,7 +90,7 @@ class Runs:
 
 def check(scorer):
     runs = Runs(scorer)
-    moved, proof, carriers = {}, {}, {}
+    moved, states, proof, carriers = {}, {}, {}, {}
     for skill, part, kind, build in runs.sets():
         stats = scorer.replay.set_stats(skill, part)
         if stats is None or scorer.score(build, census.ENEMY).status != "scored":
@@ -99,8 +115,15 @@ def check(scorer):
                 other = runs.without(skill, stat, lambda: runs.number(build, probe))
                 if other != now:
                     proof[stat][skill] = [name, probe, now, other]
+        for probe in STATES:
+            now = runs.state(build, probe)
+            scorer.replay.hit_kinds = False
+            was = runs.state(build, probe)
+            scorer.replay.hit_kinds = True
+            if now != was:
+                states.setdefault(probe, {})[name] = [was, now]
     still = {stat: sorted(skills - set(proof.get(stat, {}))) for stat, skills in sorted(carriers.items())}
-    return {"moved": moved, "proof": {k: dict(sorted(v.items())) for k, v in sorted(proof.items())}, "still": still}
+    return {"moved": moved, "states": states, "proof": {k: dict(sorted(v.items())) for k, v in sorted(proof.items())}, "still": still}
 
 
 def main(argv=None):

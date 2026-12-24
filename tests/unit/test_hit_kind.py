@@ -8,11 +8,13 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(Path(__file__).resolve().parent)]
+import test_crowd_control as tc  # noqa: E402
 import test_delivery as td  # noqa: E402
+import test_elemental_ailments as te  # noqa: E402
 import test_open_skills as opens  # noqa: E402
 from test_client_score import build, profile, wear  # noqa: E402
 
-from pob2opt.combat import blasts, delivery, hit_kind, projectile_count, projectile_flight  # noqa: E402
+from pob2opt.combat import blasts, crowd_control, delivery, hit_kind, projectile_count, projectile_flight  # noqa: E402
 from pob2opt.evaluation import modes  # noqa: E402
 
 PROOF = json.loads((ROOT / "docs/evidence/HIT-KIND/proof.json").read_text(encoding="utf-8"))
@@ -43,7 +45,7 @@ def raised(stats, flag, tags=(), weapon="Bow", mode=True):
     ((hit_kind.NOT_MELEE,), "Two Hand Mace", False, False, False), ((P, hit_kind.MELEE), "Bow", True, False, True)])
 def test_the_flags_and_the_weapon_decide_the_kind(stats, weapon, projectile, arrows, melee):
     got = hit_kind.tags(ATTACK | {"Projectile", "Melee", "Bow"}, frozenset(stats), weapon)
-    assert ("Projectile" in got, "Bow" in got, "Melee" in got) == (projectile, arrows, melee) and ATTACK <= got
+    assert ("Projectile" in got, hit_kind.fires_arrows(stats, weapon), "Melee" in got) == (projectile, arrows, melee) and ATTACK | {"Bow"} <= got
 
 
 def test_a_spell_is_never_melee_and_an_unknown_effect_keeps_its_types():
@@ -111,6 +113,11 @@ def test_an_arrow_stat_needs_a_skill_that_fires_arrows_and_a_bow():
     assert delivered((P, A), pierce, weapon="Spear")[1] == 1
 
 
+def test_a_stat_of_bow_attacks_asks_the_type_of_the_skill():
+    extra = delivery.BOW_ATTACKS, 100
+    assert delivered((P,), extra, tags=("Projectile", "Bow"))[1] == 2 and delivered((P, A), extra)[1] == 1
+
+
 def test_an_added_projectile_needs_a_stat_set_that_fires_projectiles():
     assert delivered((P,), ONE)[1] == 2 and delivered((P,), ONE, tags=())[1] == 2
     assert delivered((), ONE)[1] == 1 and delivered((A,), ONE)[1] == 1
@@ -167,6 +174,38 @@ def test_the_minimal_scorer_delivers_by_the_types():
 def test_more_projectiles_never_lower_a_score(more):
     for stats in ((P,), (P, A), (P, "number_of_projectiles_cannot_be_modified"), ()):
         assert delivered(stats, (ONE[0], more + 1))[1] >= (delivered(stats, (ONE[0], more))[1] if more else delivered(stats)[1])
+
+
+# ---- ailments, stun and pin ask the hit, not the skill
+
+def as_hit(s, *kinds):
+    s.replay.hit_tags = lambda b: ATTACK | set(kinds)
+    return s
+
+
+def test_stun_and_pin_of_projectiles_and_melee_hits_follow_the_hit():
+    more = ("melee_hit_damage_stun_multiplier_+%", 100), ("projectile_hit_damage_stun_multiplier_+%", 100), ("all_projectile_damage_can_pin", 1)
+    ask = lambda *kinds: as_hit(tc.on(), *kinds).score_stun(build(), profile(), crowd_control.Scenario(enemy_level=1, stats=tc.rows(*more)))  # noqa: E731
+    none, melee, projectile = ask(), ask("Melee"), ask("Projectile")
+    assert {r[1] for r in none.consumed}.isdisjoint(s for s, _ in more) and "pin" not in none.dealt
+    assert more[0] in {r[1:] for r in melee.consumed} and melee.dealt["heavy_stun"]["per_hit"] > none.dealt["heavy_stun"]["per_hit"]
+    assert set(more[1:]) <= {r[1:] for r in projectile.consumed} and "pin" in projectile.dealt
+
+
+def test_the_ailment_chance_of_projectiles_follows_the_hit():
+    ask = lambda *kinds: as_hit(te.scorer(), *kinds).score_elemental(  # noqa: E731
+        build(), te.bare(), te.em.Scenario(enemy_level=82, stats=te.stats(("all_damage_can_shock", 1), ("projectile_shock_chance_%", 20))))
+    row = "projectile_shock_chance_%", 20
+    assert row in {r[1:] for r in ask("Projectile").consumed} and row not in {r[1:] for r in ask().consumed}
+
+
+def test_the_time_an_enemy_is_stunned_follows_the_hit():
+    s, b, probe, got = tc.scorer(), build(enemy_level=1), {}, []
+    s._score(b, profile(), probe)
+    for kinds in (("Melee",), ()):
+        got.append({})
+        as_hit(s, *kinds)._stun_states(b, profile(), probe, [("t", "melee_hit_damage_stun_multiplier_+%", 100)], None, None, got[-1])
+    assert got[0]["heavy_stun"]["uptime"] > got[1]["heavy_stun"]["uptime"]
 
 
 # ---- the record

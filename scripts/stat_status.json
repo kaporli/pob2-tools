@@ -848,24 +848,6 @@
    },
    "status": "non_scoring"
   },
-  "check_for_targets_between_initiator_and_projectile_source": {
-   "evidence": [
-    {
-     "kind": "executable",
-     "note": "the readers compute the start position and the direction of a projectile, and move the start back to a target that stands between it and the character",
-     "ref": [
-      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
-     ]
-    }
-   ],
-   "reason": "targeting: where a projectile starts and which way it points. A score takes the targets a projectile meets and the distance to them as declared inputs, and no count, hit, chance or time comes from the start point",
-   "search": {
-    "exe_mov_edx_functions": 3,
-    "exe_other_immediates": 0,
-    "index": 9759
-   },
-   "status": "non_scoring"
-  },
   "chest_drop_reliquary_items": {
    "evidence": [
     {
@@ -2552,24 +2534,6 @@
    },
    "status": "non_scoring"
   },
-  "maintain_projectile_direction_when_using_contact_position": {
-   "evidence": [
-    {
-     "kind": "executable",
-     "note": "the readers compute the start position and the direction of a projectile, and move the start back to a target that stands between it and the character",
-     "ref": [
-      "2 functions of the stat index, verdicts in scripts/stat_status_walk.py"
-     ]
-    }
-   ],
-   "reason": "targeting: where a projectile starts and which way it points. A score takes the targets a projectile meets and the distance to them as declared inputs, and no count, hit, chance or time comes from the start point",
-   "search": {
-    "exe_mov_edx_functions": 2,
-    "exe_other_immediates": 0,
-    "index": 5521
-   },
-   "status": "non_scoring"
-  },
   "mana_globe_is_lava": {
    "evidence": [
     {
@@ -3373,60 +3337,6 @@
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 22245
-   },
-   "status": "non_scoring"
-  },
-  "projectile_uses_contact_direction": {
-   "evidence": [
-    {
-     "kind": "executable",
-     "note": "the readers compute the start position and the direction of a projectile, and move the start back to a target that stands between it and the character",
-     "ref": [
-      "3 functions of the stat index, verdicts in scripts/stat_status_walk.py"
-     ]
-    }
-   ],
-   "reason": "targeting: where a projectile starts and which way it points. A score takes the targets a projectile meets and the distance to them as declared inputs, and no count, hit, chance or time comes from the start point",
-   "search": {
-    "exe_mov_edx_functions": 3,
-    "exe_other_immediates": 0,
-    "index": 6367
-   },
-   "status": "non_scoring"
-  },
-  "projectile_uses_contact_position": {
-   "evidence": [
-    {
-     "kind": "executable",
-     "note": "the readers compute the start position and the direction of a projectile, and move the start back to a target that stands between it and the character",
-     "ref": [
-      "3 functions of the stat index, verdicts in scripts/stat_status_walk.py"
-     ]
-    }
-   ],
-   "reason": "targeting: where a projectile starts and which way it points. A score takes the targets a projectile meets and the distance to them as declared inputs, and no count, hit, chance or time comes from the start point",
-   "search": {
-    "exe_mov_edx_functions": 5,
-    "exe_other_immediates": 0,
-    "index": 4339
-   },
-   "status": "non_scoring"
-  },
-  "projectiles_not_offset": {
-   "evidence": [
-    {
-     "kind": "executable",
-     "note": "the readers compute the start position and the direction of a projectile, and move the start back to a target that stands between it and the character",
-     "ref": [
-      "2 functions of the stat index, verdicts in scripts/stat_status_walk.py"
-     ]
-    }
-   ],
-   "reason": "targeting: where a projectile starts and which way it points. A score takes the targets a projectile meets and the distance to them as declared inputs, and no count, hit, chance or time comes from the start point",
-   "search": {
-    "exe_mov_edx_functions": 2,
-    "exe_other_immediates": 0,
-    "index": 2379
    },
    "status": "non_scoring"
   },

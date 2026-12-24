@@ -43,12 +43,11 @@ More rules, each with the unit it rests on (`needs_unit`: the build of the map f
 On modifiers it stays missing. All 305 units are small passives that give 5 to the attribute the player picks: a combat number, so its
 family is attributes and requirements.
 
-## Start point and controls (#361)
+## Controls (#361)
 
-- `targeting`: five stats that set where a projectile starts and which way it points. A score takes the targets met and their distance as declared inputs,
-  and the readers give no count, hit, chance or time. This is a choice: a layout model that derives the targets from the start point would read them.
-  `has_modular_projectiles_enabled` stays missing, one of its readers is a virtual function whose use is not known.
-- `controls`: four stats for a queued key press, the aiming stance and the weapon set of an action.
+`controls`: four stats for how long a key press waits, whether an action may start in the aiming stance, and the weapon set it takes. None has a text. Their
+readers keep or drop a queued action, answer yes or no, or pick the set. The skills that have the weapon set stat load ammunition, reload or set a limit: none
+of them hits.
 
 ## The family "light, visuals and other utility"
 

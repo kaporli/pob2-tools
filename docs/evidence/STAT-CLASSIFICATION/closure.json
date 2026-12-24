@@ -308,11 +308,6 @@
    "feeds": [],
    "read": true
   },
-  "check_for_targets_between_initiator_and_projectile_source": {
-   "derived": [],
-   "feeds": [],
-   "read": true
-  },
   "chest_drop_reliquary_items": {
    "derived": [],
    "feeds": [],
@@ -780,11 +775,6 @@
    "feeds": [],
    "read": false
   },
-  "maintain_projectile_direction_when_using_contact_position": {
-   "derived": [],
-   "feeds": [],
-   "read": true
-  },
   "mana_globe_is_lava": {
    "derived": [],
    "feeds": [],
@@ -998,21 +988,6 @@
    "derived": [
     "virtual_power_siphon_skill_art_variation"
    ],
-   "feeds": [],
-   "read": true
-  },
-  "projectile_uses_contact_direction": {
-   "derived": [],
-   "feeds": [],
-   "read": true
-  },
-  "projectile_uses_contact_position": {
-   "derived": [],
-   "feeds": [],
-   "read": true
-  },
-  "projectiles_not_offset": {
-   "derived": [],
    "feeds": [],
    "read": true
   },
