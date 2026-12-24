@@ -47,7 +47,7 @@ OTHERS = ("DespairPlayer", "EntanglePlayer", "GasArrowPlayer", "ShadowstepPlayer
           "InfernalCryPlayer", "EyeOfWinterPlayer", "CorpseCloudPlayer", "AncestralWarriorTotemPlayer", "FrostWallPlayer", "GlacialBoltPlayer")
 # What the build does not state, as the sweep declares it.
 AMOUNTS = {"corpse_life": 50000, "totem_life": 3000, "plague": 5000, "armour_broken": 2000, "bleed_left": 4000, "blood_loss": 6000,
-           "overkill": 15000, "enemy_energy_shield": 20000, "venom": 5000, "briarpatch_stored": 200, "rage": 25}
+           "overkill": 15000, "enemy_energy_shield": 20000, "venom": 5000, "briarpatch_stored": 200, "rage": 25, "warcry_power": 60}
 SCARCE = {"charge_spent": 0.1, "reload": 0.1, "crystal_life_lost": 50}  # fewer Surges than uses of the source, so that each of them counts
 
 

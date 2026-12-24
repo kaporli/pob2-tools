@@ -18,8 +18,10 @@ import math
 from dataclasses import dataclass
 from fractions import Fraction
 
+from .warcries import CAP, PER_X
+
 HALF = Fraction(1, 2)
-POWER = {"rare": 5, "unique": 20}  # KeywordPopups Power (docs/specs/resources.md)
+POWER = {"normal": 1, "magic": 2, "rare": 5, "unique": 20}  # KeywordPopups Power (docs/specs/resources.md)
 VOLATILE_US = 500000  # Volatile Ice hits every half second until the Ignite ends (frostflame_nova.csd)
 STRIKES = 3  # Shadow Assault: every third strike is the Final Strike (its description)
 
@@ -29,7 +31,8 @@ class Grant:
     """event: of `triggered.DERIVED` or a declared one. needs: client types the source must have. source: the source has to be one of these
     skills. bars: it must not be one of these. other: a support grants it, and the supported skill need not be the source. rarity: the enemies
     it works on. share: the name of a share of the time (`TriggeredScenario.state_uptime`) and its default (None: worked out). chance: a fixed chance per event. parts: ((stat set, hits per trigger), ...). amount: the declared amount its
-    damage or its rate rests on. once: at most one release per use of the source. weapons: the main hand the source must have. ignites: it deals no hit but an Ignite of that hit. read: the stats the rate and the damage read.
+    damage or its rate rests on. once: at most one release per use of the source. count: the stat that says how many attacks a use of the owner Empowers: the default share is
+    that count over the uses the source makes until the owner is back. weapons: the main hand the source must have. ignites: it deals no hit but an Ignite of that hit. read: the stats the rate and the damage read.
     assumes: the assumptions the number rests on. gaps: what the skill also does."""
 
     event: str
@@ -43,6 +46,7 @@ class Grant:
     parts: tuple = ((1, 1),)
     amount: str = ""
     once: bool = False
+    count: str = ""
     weapons: tuple = ()
     ignites: bool = False
     read: tuple = ()
@@ -67,11 +71,14 @@ VENOM_CAP = "serpent_bearer_maximum_stored_poison_damage"
 PATCH_EVERY, STORED_CAP = "briarpatch_ground_creation_delay_ms", "briarpatch_maximum_stored_physical_damage"
 WIND_STAGE, WIND_STAGES = "wind_dancer_stages_gained_every_x_ms", "wind_dancer_maximum_number_of_stages"
 WIND_DAMAGE = "wind_dancer_damage_+%_final_per_stage"
+ARROWS = "shearing_bolts_number_of_empowered_attacks"
 OF_MANA = "support_burning_runes_base_fire_damage_equal_to_%_maximum_mana"
 
 _ONE_OF = "each trigger picks one of the three elemental skills with equal chance (inferred)"
 _STANDS = "the target stays where it lands"
 _BUFF_TIME = "the time to use the skill that gives the buff"
+_BYPASS = "the charge that gives it another use before its cooldown ends"
+_FIRST_HIT = "the first hit comes 0.5 s after the Ignite starts (inferred)"
 _FRAGMENTS = ("one of the fragments fired together damages an enemy (client keyword Fragment)", _STANDS)
 _PACE = "how fast it casts is not in the client data: one cast per cast time of its spell (inferred)"
 _FRAGMENT = dict(event="cold_infusion_consumed", needs=(), assumes=_FRAGMENTS)
@@ -98,15 +105,19 @@ RULES = {
     "ShardOfWinterFragmentsPlayer": Grant(**{**_FRAGMENT, "source": ("ShardOfWinterPlayer",)}),
     "TriggeredBladePillarPlayer": Grant(**_PILLAR, source=("EarthrendPlayer", "BladePlungePlayer")),
     "TriggeredBladePillarPlayerHighLimit": Grant(**_PILLAR, source=("RainOfSteelPlayer",)),
-    "TriggeredFrostflamePlayer": Grant("ignited"),
-    "TriggeredChargedflamePlayer": Grant("ignited"),
+    "TriggeredFrostflamePlayer": Grant("ignited", assumes=(_FIRST_HIT,)),
+    "TriggeredChargedflamePlayer": Grant("ignited", assumes=(_FIRST_HIT,)),
     "EscapeShotIceFragmentPlayer": Grant(**_ON_USE, source=("EscapeShotPlayer",)),
-    "IceTippedArrowsIceFragmentPlayer": Grant("hit", needs=("Attack", "Projectile"), weapons=("Bow", "Spear"), once=True, share=("ice_tipped_arrows", HALF), assumes=_FRAGMENTS,
-                                              gaps=("the conversion to Cold Damage of the Empowered attack", _BUFF_TIME)),
-    "TriggeredViperStrikeNovaPlayer": Grant("hit", needs=("Attack", "Melee"), once=True, share=("virulent_burst", HALF), assumes=("the target is in the burst",)),
-    "TriggeredIntimidateShockwavePlayer": Grant("hit", needs=("Attack", "Melee"), once=True, share=("intimidate", HALF), assumes=("the target is in the shockwave",), gaps=(_BUFF_TIME,)),
-    "TemperWeaponCombustionPlayer": Grant("hit", needs=("Attack",), once=True, share=("temper_weapon", HALF), assumes=("the target is in the explosion", "an attack combusts at most once (inferred)"), gaps=(_BUFF_TIME,)),
-    "HonourboundBladeShockwavePlayer": Grant("use", needs=("Attack", "Strike"), share=("honourbound", HALF), assumes=("the target is in the wave",)),
+    "IceTippedArrowsIceFragmentPlayer": Grant("hit", needs=("Attack", "Projectile"), weapons=("Bow", "Spear"), once=True, count=ARROWS, share=("ice_tipped_arrows", None), read=(ARROWS,), assumes=_FRAGMENTS,
+                                              gaps=("the conversion to Cold Damage of the Empowered attack", _BYPASS, _BUFF_TIME)),
+    "TriggeredViperStrikeNovaPlayer": Grant("hit", needs=("Attack", "Melee"), once=True, share=("virulent_burst", HALF), assumes=("the target is in the burst",),
+                                            gaps=("how often an Ambush or a dash gives its few Empowered attacks",)),
+    "TriggeredIntimidateShockwavePlayer": Grant("hit", needs=("Attack", "Melee"), once=True, count=PER_X, share=("intimidate", None), read=(PER_X, CAP),
+                                                assumes=("the target is in the shockwave",), gaps=(_BYPASS, _BUFF_TIME)),
+    "TemperWeaponCombustionPlayer": Grant("hit", needs=("Attack",), once=True, share=("temper_weapon", HALF), assumes=("the target is in the explosion", "an attack combusts at most once (inferred)"),
+                                          gaps=("the time to channel its strikes, each of which Empowers a few attacks up to a limit",)),
+    "HonourboundBladeShockwavePlayer": Grant("use", needs=("Attack", "Strike"), share=("honourbound", HALF), assumes=("the target is in the wave",),
+                                             gaps=("the Valour each Empowered attack spends, and how fast the build gains it",)),
     "TriggeredWindDancerPlayer": Grant("hit_taken", read=(WIND_STAGE, WIND_STAGES, WIND_DAMAGE), assumes=("the target is within the burst", "the stages come at a steady pace"),
                                        gaps=("the Evasion its stages give, which lets fewer hits land",)),
     "ArcticArmourPlayer": Grant("hit_taken", share=("melee_hits_taken", HALF), read=(ARMOUR_STAGE, ARMOUR_STAGES), assumes=("the target is the enemy that hits",)),
@@ -223,6 +234,12 @@ def interval_us(ms, increase=0):
 def buff_share(lasts_ms, cooldown_us):
     """The share of the time a buff with a cooldown is up when it is used as soon as it is back."""
     return min(Fraction(lasts_ms * 1000) / cooldown_us, Fraction(1)) if cooldown_us else Fraction(1)
+
+
+def empowered_share(attacks, cooldown_us, uses):
+    """The share of the source's uses that are Empowered: `attacks` of those it makes from one use of the owner to the next."""
+    made = Fraction(uses) * cooldown_us / 10 ** 6
+    return min(Fraction(attacks) / made, Fraction(1)) if made else Fraction(int(attacks > 0))
 
 
 def ignites(hits, chance, lasts_s):

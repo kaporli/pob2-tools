@@ -29,7 +29,7 @@ Specs: `docs/specs/triggered-skills.md`, `docs/specs/heralds-and-events.md`, `do
   `base_number_of_runic_aftershocks_allowed` as a limit and the interval of Lundara's Gale as a number. "No reference found" means the static index finds no code that names the stat, not proof that the client never uses it.
 * Several enemies (`layout`): each scored skill is delivered to two enemies next to each other, except 17 whose geometry is not in the data (`NO_GEOMETRY`), which are refused with a layout, and the five without a hit path.
 * Doom Blast and Annihilation: together 1623.0 dps, the sum of 464.9 and 1158.1 alone. No other model scores either of them. The two Doom Blasts cannot be there together: their supports share a family.
-* 154 claimed numbers, every one moves the dps. The 52 flags (a stat that only switches a trigger on or names its event) are not claimed.
+* 157 claimed numbers, every one moves the dps. The 52 flags (a stat that only switches a trigger on or names its event) are not claimed.
 
 ## Repeat
 

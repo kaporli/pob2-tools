@@ -273,6 +273,24 @@
    "half": 0.5,
    "one": 0.01
   },
+  "IceTippedArrowsPlayer shearing_bolts_number_of_empowered_attacks": {
+   "double": 1.9343,
+   "half": 0.5086,
+   "one": 0.2565,
+   "twentyfold": 3.312
+  },
+  "IntimidatePlayer warcry_empowers_per_X_monster_power": {
+   "double": 0.4,
+   "half": 2.0,
+   "one": 2.3585,
+   "twentyfold": "not triggered"
+  },
+  "IntimidatePlayer warcry_empowers_per_X_monster_power_mp_cap": {
+   "double": 1.2,
+   "half": 0.4,
+   "one": "not triggered",
+   "twentyfold": 1.2
+  },
   "PlagueBurstPlayer plague_burst_%_stored_value_to_deal_as_physical_damage": {
    "double": 2.0,
    "half": 0.5,
@@ -1251,7 +1269,7 @@
    "status": "ok"
   }
  ],
- "snapshot": "747d844c51c6d893671cd7ee6d740651154f4d3caf0dba5aa241d295e5b59dcf",
+ "snapshot": "8883c2644ef963b4a75ed06f83a2d0e2dcea84b9fe1c3f1ec3b0994f3d54b45b",
  "sweep": {
   "AmazonTriggerElementalSurgePlayer": {
    "damage": 59.8835,
@@ -1720,13 +1738,13 @@
   "IceTippedArrowsIceFragmentPlayer": {
    "damage": 51.1872,
    "declared": true,
-   "dps": 18.4917,
+   "dps": 10.5384,
    "event": "hit",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.361255,
+   "rate": 0.20588,
    "source": "LightningArrowPlayer",
-   "stat": "hit",
+   "stat": "shearing_bolts_number_of_empowered_attacks",
    "status": "scored"
   },
   "IntoTheShadowsPlayer": {
@@ -2592,13 +2610,13 @@
   "TriggeredIntimidateShockwavePlayer": {
    "damage": 42.1905,
    "declared": true,
-   "dps": 19.5441,
+   "dps": 16.5731,
    "event": "hit",
    "hits": 1.0,
    "part": 1,
-   "rate": 0.463235,
+   "rate": 0.392817,
    "source": "IceStrikePlayer",
-   "stat": "hit",
+   "stat": "warcry_empowers_per_X_monster_power",
    "status": "scored"
   },
   "TriggeredLightningBurstPlayer": {

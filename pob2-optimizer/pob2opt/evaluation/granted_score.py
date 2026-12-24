@@ -2,11 +2,12 @@
 the skills another skill of the build releases. Called by `evaluation.triggered_score`. See docs/specs/granted-skills.md."""
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 from fractions import Fraction
 
 from ..catalog.granted_effects import OWNERS
-from ..combat import ailments as ailments_module, curses, event_rules as ev, granted_rules as gr, skill_timing_mods as timing_mods, triggered as trd
+from ..combat import ailments as ailments_module, curses, empowered_uses, event_rules as ev, granted_rules as gr, skill_timing_mods as timing_mods, triggered as trd, warcries
 from . import event_score
 
 
@@ -111,6 +112,10 @@ class Granted:
             kind = getattr(self.events.enemy.hit, "source", "")
             if kind:
                 return Fraction(int(kind == "strike")), f" x the enemy's hits are declared as {kind}", False
+        if self.rule.count:
+            got, basis = self._empowered()
+            self.notes.append(f"{name}: {basis} (default, declare it with TriggeredScenario.state_uptime)")
+            return got, f" x {name} {float(got):.4g} (Empowered attacks over those made until its cooldown ends)", True
         if default is None:
             extra = 0
             if self.spec.effect == "WolfLunarBlessingBeamAttackPlayer":
@@ -124,6 +129,27 @@ class Granted:
         note = f"{name}: {float(default):g} of the time (default, declare it with TriggeredScenario.state_uptime)"
         self.notes += [note] if note not in self.notes else []
         return default, f" x {name} {float(default):g} (default)", True
+
+    def _empowered(self):
+        """(the share of the source's uses a skill Empowers that is used whenever it is back, in words)"""
+        def own(stat):
+            return trd.stat_value(self.owner["parts"], stat, self.spec.level) or 0
+        ms, stored = self.owner["cooldown"].get(str(self.spec.level), (0, 1))
+        if self.rule.count == warcries.PER_X:
+            power = Fraction(str(self.scenario.amounts["warcry_power"])) if "warcry_power" in self.scenario.amounts else gr.POWER[self.scenario.rarity]
+            if power < 0:
+                raise ValueError("the amount 'warcry_power' must not be negative")
+            p100, _ = warcries.scaled_power(int(power * 100), self.stats)
+            counts, _, _ = warcries.empowered({s: own(s) for s in (warcries.PER_X, warcries.CAP, warcries.MINIMUM, warcries.SKILL_EMPOWERS)}, self.stats, p100)
+            cooldown, _, _ = warcries.cooldown_us(ms, stored, self.stats)
+            said = f"the Power near it is {float(power):g}" + ("" if "warcry_power" in self.scenario.amounts else ", the scored enemy alone (TriggeredScenario.amounts['warcry_power'])") + ", "
+        else:
+            mods = timing_mods.read(self.stats, frozenset(self.owner["types"]), False, self.events.probe["flags"])
+            counts, said = ((own(self.rule.count), Fraction(1)),), ""
+            cooldown = trd._tick(ms, max(100 + mods["recovery_increase"], 1)) if ms else 0
+        made = self.events.uses * cooldown / 10 ** 6
+        attacks = empowered_uses.mean(empowered_uses.attacks(counts, self._sum(warcries.KEEP), max(math.ceil(made), 1)))
+        return gr.empowered_share(attacks, cooldown, self.events.uses), f"{said}{float(attacks):.4g} Empowered attacks per {cooldown / 10 ** 6:.4g} s, used whenever it is back"
 
     def stream(self):
         """(Stream of the releases before the chance of the plan, declared)."""

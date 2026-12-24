@@ -14,7 +14,7 @@ from test_event_triggers import with_ailments  # noqa: E402
 from test_triggered_skills import effect, part, snapshot  # noqa: E402
 
 from pob2opt.catalog import granted_effects as ge  # noqa: E402
-from pob2opt.combat import event_rules, granted_rules as gr, incoming, timed_replay, triggered as trd, triggered_claims as claims, uptime as up  # noqa: E402
+from pob2opt.combat import event_rules, granted_rules as gr, incoming, timed_replay, triggered as trd, triggered_claims as claims, uptime as up, warcries  # noqa: E402
 from pob2opt.combat.mitigation import Enemy  # noqa: E402
 from pob2opt.evaluation import client_score as cs, triggered_score as ts  # noqa: E402
 
@@ -252,8 +252,39 @@ def test_what_a_rule_leaves_out_or_assumes_is_in_the_score():
     assert any("one spirit at a time" in n for n in ngamahu)
 
 
+CRY = effect({warcries.PER_X: 10, warcries.CAP: 50}, cooldown=[8000, 1])
+
+
+def near(attacks, seconds):
+    return pytest.approx(attacks / seconds, rel=0.01)  # the cooldown ends on a server tick
+
+
+def test_a_warcry_empowers_as_many_attacks_as_the_power_near_it_gives():
+    def got(owner=CRY, **kw):
+        return rate("TriggeredIntimidateShockwavePlayer", effect(), owner, types=("Melee",), **kw)
+    assert got(rarity="unique") == near(2, 8) and got() == 0 == got(rarity="magic")  # Power 20, 5 and 2 of the enemy alone, one attack per 10
+    assert got(amounts={"warcry_power": 39}) == near(3, 8) and got(amounts={"warcry_power": 1000}) == near(5, 8)  # the client counts at most 50
+    assert got(rarity="unique", stats=(("warcry_monster_power_+%", 50, "x"),)) == near(3, 8)
+    assert got(rarity="unique", stats=(("warcry_empowers_next_x_melee_attacks", 1, "x"),)) == near(3, 8)
+    assert got(rarity="unique", stats=(("warcry_cooldown_speed_+%", 100, "x"),)) == near(2, 4)
+    assert got(rarity="unique", stats=((warcries.KEEP, 50, "x"),)) > 3 / 8
+    assert got(effect({warcries.PER_X: 1}, cooldown=[8000, 1]), rarity="unique") == USES  # 20 attacks for the 16 of the 8 s
+    least = effect({warcries.PER_X: 10, warcries.CAP: 50, warcries.MINIMUM: 1}, cooldown=[8000, 1])
+    assert got(least) == near(1, 8) and got(least, rarity="unique") == near(2, 8) and got(least, amounts={"warcry_power": 0}) == 0
+    assert got(states={"intimidate": 1}) == USES
+    notes = scored("TriggeredIntimidateShockwavePlayer", effect(), CRY, types=("Melee",), rarity="unique").skills[0].notes
+    assert any("the Power near it is 20, the scored enemy alone" in n and "2 Empowered attacks per 8.019 s" in n for n in notes)
+    assert "must not be negative" in scored("TriggeredIntimidateShockwavePlayer", effect(), CRY, types=("Melee",), amounts={"warcry_power": -1}).reasons[0]
+
+
+def test_the_share_of_empowered_attacks_is_their_count_over_the_uses_of_a_cooldown():
+    assert gr.empowered_share(4, 12 * 10 ** 6, 2) == F(1, 6) and gr.empowered_share(4, 10 ** 6, 2) == 1 == gr.empowered_share(4, 0, 2)
+    assert gr.empowered_share(4, 12 * 10 ** 6, 4) * 4 == gr.empowered_share(4, 12 * 10 ** 6, 2) * 2  # a faster attack has no more of them
+    assert gr.empowered_share(0, 0, 2) == 0
+
+
 def test_an_empowered_attack_releases_at_most_once_per_use():
-    for name, kinds in (("TriggeredIntimidateShockwavePlayer", ("Melee",)), ("TemperWeaponCombustionPlayer", ()), ("TriggeredViperStrikeNovaPlayer", ("Melee",))):
+    for name, kinds in (("TemperWeaponCombustionPlayer", ()), ("TriggeredViperStrikeNovaPlayer", ("Melee",))):
         assert rate(name, effect(), types=kinds) == USES / 2 and rate(name, effect(), types=kinds, states={gr.RULES[name].share[0]: 1}) == USES
     assert rate("HonourboundBladeShockwavePlayer", effect(), types=("Strike",), states={"honourbound": 0.25}) == USES / 4
     assert "triggered by Strike skills only" in scored("HonourboundBladeShockwavePlayer", effect()).reasons[0]
@@ -268,16 +299,21 @@ def test_an_empowered_attack_that_hits_several_times_releases_once(monkeypatch):
         real(self, *a)
         self.trials *= 3
     monkeypatch.setattr(ts._Events, "__init__", thrice)
-    full = {"types": ("Melee",), "states": {"intimidate": 1, "staggering_palm": 1}}
-    assert rate("TriggeredIntimidateShockwavePlayer", effect(), **full) == USES and rate("StaggeringPalmProjectilePlayer", effect(), **full) == 3 * USES
+    full = {"types": ("Melee",), "states": {"intimidate": 1, "staggering_palm": 1, "virulent_burst": 1, "temper_weapon": 1}}
+    assert rate("TriggeredViperStrikeNovaPlayer", effect(), **full) == USES == rate("TemperWeaponCombustionPlayer", effect(), **full)
+    assert rate("TriggeredIntimidateShockwavePlayer", effect(), CRY, **full) == USES and rate("StaggeringPalmProjectilePlayer", effect(), **full) == 3 * USES
 
 
 def test_ice_tipped_arrows_need_a_bow_or_a_spear():
     sc = scorer("IceTippedArrowsIceFragmentPlayer", tags=ATTACK, types=("Projectile",))
     held, sc.replay.weapon_class = {"types": ("Projectile",), "sc": sc}, lambda base: "Crossbow"
-    assert "released by attacks with a Bow or Spear only" in scored("IceTippedArrowsIceFragmentPlayer", effect(), **held).reasons[0]
+    arrows = effect({gr.ARROWS: 4}, cooldown=[12000, 1])
+    assert "released by attacks with a Bow or Spear only" in scored("IceTippedArrowsIceFragmentPlayer", effect(), arrows, **held).reasons[0]
     sc.replay.weapon_class = lambda base: "Bow"
-    assert rate("IceTippedArrowsIceFragmentPlayer", effect(), **held) == USES / 2
+    assert rate("IceTippedArrowsIceFragmentPlayer", effect(), arrows, **held) == near(4, 12)
+    faster = rate("IceTippedArrowsIceFragmentPlayer", effect(), arrows, stats=(("base_cooldown_speed_+%", 50, "x"),), **held)
+    assert faster == near(4, 8)
+    assert rate("IceTippedArrowsIceFragmentPlayer", effect(), arrows, states={"ice_tipped_arrows": 0.5}, **held) == USES / 2
 
 
 def test_gale_force_deals_more_per_stage_it_spends():
@@ -368,6 +404,10 @@ def test_a_listed_skill_that_reserves_needs_the_spirit():
     assert refused == {"A": "spirit: too much", "B": "spirit: too much"} and "what C reserves is not in the client data" in notes["C"]
     there = replace(tcs.build(), reservations=(seen[-1][0],))
     assert gl.reserved(stub, there, (a,), {}, None) == ({}, {})  # the build holds it already
+    unread = gl.reserved(stub, there, (replace(a, supports=()),), {}, None)[1]["A"]
+    assert "the supports of the reservation of A (S) do not count here" in unread
+    both = gl.reserved(stub, replace(there, reservations=(replace(seen[-1][0], effect="C"),)), (replace(c, supports=()),), {}, None)[1]["C"]
+    assert "supports of the reservation of C" in both and "the Spirit is not checked" in both
     assert gl.reserved(SimpleNamespace(), tcs.build(), (a,), {}, None) == ({}, {})
 
 
@@ -547,10 +587,12 @@ def test_fragments_of_a_frozen_corpse_and_broken_energy_shield_deal_their_percen
 # ---------------------------------------------------------------- the coverage map
 
 def test_a_number_is_as_settled_as_what_it_rests_on():
-    assert gr.verdict("TriggeredFrostflamePlayer") == ("modeled", "") and all(gr.verdict(n)[0] == "partial" for n, rule in gr.RULES.items() if rule.gaps)
+    assert gr.verdict("EscapeShotIceFragmentPlayer") == ("modeled", "") and all(gr.verdict(n)[0] == "partial" for n, rule in gr.RULES.items() if rule.gaps)
     assert "apparitions of enemies you kill" in gr.verdict("HarbingerOfMadnessPlayer")[1] and "charged blades" in gr.verdict("TriggeredBladePillarPlayer")[1]
-    assert {gr.verdict(n)[0] for n in ("SpiritsOfSoleraiSpell", "ApocalypseFirePlayer", "WalkingCalamityMeteorPlayer")} == {"partial"}
-    for name in ("HonourboundBladeShockwavePlayer", "ArcticArmourPlayer", "ShardOfWinterFragmentsPlayer", "ShadowAssaultShadeStabPlayer"):
+    assert {gr.verdict(n)[0] for n in ("SpiritsOfSoleraiSpell", "TriggeredFrostflamePlayer", "TriggeredChargedflamePlayer", "ApocalypseFirePlayer", "WalkingCalamityMeteorPlayer")} == {"partial"}
+    assert "Valour" in gr.verdict("HonourboundBladeShockwavePlayer")[1] and "Ambush" in gr.verdict("TriggeredViperStrikeNovaPlayer")[1]
+    assert "to channel its strikes" in gr.verdict("TemperWeaponCombustionPlayer")[1]
+    for name in ("ArcticArmourPlayer", "ShardOfWinterFragmentsPlayer", "ShadowAssaultShadeStabPlayer"):
         assert gr.verdict(name)[0] == "modeled_declared"
     snap = {**snapshot(ApocalypseLightningPlayer=effect({gr.PULSES: 3, "other": 1})), "owners": {"ApocalypsePlayer": APOCALYPSE}}
     got = claims.modeled(snap)

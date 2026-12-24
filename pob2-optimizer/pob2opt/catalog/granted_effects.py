@@ -34,9 +34,11 @@ NAMES = ("ApocalypseFirePlayer", "ApocalypseLightningPlayer", "ArcticArmourPlaye
          "WolfLunarBlessingBeamAttackPlayer")
 # The skill whose stats say how often or how long, by the skill it releases.
 OWNERS = {"ApocalypseFirePlayer": "ApocalypsePlayer", "ApocalypseLightningPlayer": "ApocalypsePlayer", "BlessingOfLunarisBeamSpellPlayer": "BlessingOfLunarisPlayer",
+          "IceTippedArrowsIceFragmentPlayer": "IceTippedArrowsPlayer",
           "LivingLightningZapSpell": "TriggeredLivingLightningSpellPlayer", "LivingLightningZapSpellTwo": "TriggeredLivingLightningSpellPlayerTwo",
           "SerpentBearerNovaPlayer": "SerpentBearerPlayer", "ShatteringPalmExplosionPlayer": "ShatteringPalmPlayer",
           "SpiritOfNgamahuSpell": "SummonSpiritOfNgamahuPlayer", "SpiritsOfSoleraiSpell": "SpiritsOfSoleraiPlayer", "TriggeredArcticTombPlayer": "ArcticTombPlayer",
+          "TriggeredIntimidateShockwavePlayer": "IntimidatePlayer",
           "TriggeredWindDancerPlayer": "WindDancerPlayer", "WalkingCalamityMeteorPlayer": "WalkingCalamityPlayer", "WolfLunarBlessingBeamAttackPlayer": "WolfLunarBlessingPlayer"}
 DOTS = {"TriggeredCreepingChillPlayer": "base_cold_damage_to_deal_per_minute", "TriggeredWastingHexPlayer": "base_chaos_damage_to_deal_per_minute"}
 

@@ -25,8 +25,9 @@ A share is the part of the time or of the events that counts. "1/2" is a named d
 | Blade Pillars | a use of Earthrend or Blade Plunge; of Rain of Steel | - | weapon, stat set 1 |
 | Frostflame, Chargedflame | every 0.5 s of an Ignite on the target | `ignited`, or the Ignite model | its own |
 | Ice Fragments of Escape Shot | a use of Escape Shot | - | weapon |
-| Ice-Tipped Arrows | a hit of a Bow or Spear Projectile Attack, once per use | `ice_tipped_arrows` 1/2 | weapon |
-| Virulent Burst, Intimidate, Temper Weapon | a hit of an Attack (the first two: Melee), once per use | `virulent_burst`, `intimidate`, `temper_weapon` 1/2 | weapon |
+| Ice-Tipped Arrows | a hit of a Bow or Spear Projectile Attack, once per use | `ice_tipped_arrows`: its 4 Empowered attacks over those made until its cooldown ends | weapon |
+| Intimidate | a hit of a Melee Attack, once per use | `intimidate`: likewise, the attacks its Power gives (below) | weapon |
+| Virulent Burst, Temper Weapon | a hit of an Attack (the first: Melee), once per use | `virulent_burst`, `temper_weapon` 1/2 | weapon |
 | Honourbound Blade | a use of a Strike | `honourbound` 1/2 | weapon |
 | Wind Dancer | an enemy hit that finds a stage | - | weapon, more per stage spent |
 | Arctic Armour | an enemy Melee hit that finds a stage | `melee_hits_taken` 1/2, or the declared kind of enemy hit | spell |
@@ -50,7 +51,13 @@ the damage of both sets. Damage that is neither a weapon's nor a spell's own ran
 * Shades (0x272e6e0): 3 (client keyword) plus the Shade limit and the skill limits of the build, twice that with a doubled limit or, for the modifier that asks it, without a helmet. More declared Shades count as the limit.
 * Spirits of Solerai (0x275f7a0), Living Lightning (0x275fad0): the limit of the skill plus the skill limits and the temporary minion limit, times a doubled limit, times the Archon of Undeath multiplier when the build
   states it, toward zero. None when the build can have only another kind of minion.
-* The skill limits (0x275d7c0): one for every skill, and one each for elemental, Fire, Cold, Lightning, orb, storm, fissure, plant, hazard and Curse skills. The supports that raise a limit are not read: a build with one is refused.
+* The skill limits (0x275d7c0): one for every skill, and one each for elemental, Fire, Cold, Lightning, orb, storm, fissure, plant, hazard and Curse skills. The supports that raise a limit are not read: listed for the
+  released skill they are refused, on its reservation (`Build.reservations`) a note of the score names them.
+* Empowered attacks: Ice-Tipped Arrows Empowers 4 attacks per 12 s of cooldown. Intimidate Empowers one attack per 10 Power near it, at most 50 Power, per 8 s, by the warcry rules of
+  `combat/warcries.py` (0x1d985d0, 0x1d9a290). The Power is the amount `warcry_power`, by default that of the scored enemy alone: 20 for a Unique (2 attacks), 5 for a Rare (1 attack: the skill counts any
+  Power near it as enough for one).
+  Both take the chance not to spend an Empowered attack. A faster source gets no more releases once it spends them all. A declared share replaces this. The extra use for a charge is not covered yet.
+  Virulent Burst (after an Ambush or a dash), Temper Weapon (a few per channelled strike) and Honourbound Blade (each attack spends Valour) have a supply no rule gives: the default share is named and the number is partial.
 
 ## Frostflame counts whole hits
 

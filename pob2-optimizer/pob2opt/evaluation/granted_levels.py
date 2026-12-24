@@ -76,15 +76,19 @@ def reserved(scorer, source, skills, holders, enemy):
     snap = getattr(scorer, "spirit", None)
     if snap is None:
         return {}, {}
-    there = {x.effect for x in (*source.reservations, *source.buffs)}
+    there = {x.effect: tuple(getattr(x, "supports", ())) for x in (*source.reservations, *source.buffs)}
     adds, notes = {}, {}
     for s in skills:
         holder = holders.get(s.effect, s.effect)
+        unread = sorted({n for n, _ in there.get(holder, ())} - {n for n, _ in s.supports})
+        if unread:
+            notes[s.effect] = f"not covered yet: the supports of the reservation of {holder} ({', '.join(unread)}) do not count here: list them in TriggeredSkill.supports"
         if holder in snap["effects"]:
             if holder not in there:
                 adds.setdefault(holder, (spirit.Reserve(holder, s.level or 1, tuple(s.supports), quality=s.quality if scorer.auras is not None else 0), []))[1].append(s.effect)
         elif "HasReservation" in scorer.replay.skill_tags(holder):
-            notes[s.effect] = f"not covered yet: what {holder} reserves is not in the client data read here, so the Spirit is not checked"
+            said = f"the Spirit is not checked: what {holder} reserves is not in the client data read here"
+            notes[s.effect] = f"{notes[s.effect]}; {said}" if s.effect in notes else said
     if not adds:
         return {}, notes
     out = scorer._score(replace(source, reservations=(*source.reservations, *(r for r, _ in adds.values()))), enemy)
