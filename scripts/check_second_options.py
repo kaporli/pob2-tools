@@ -2,18 +2,20 @@
 
     python scripts/check_second_options.py --install <PoE2 Steam dir> --tools <client tools> [--json docs/evidence/STANDARD-MODE/units.json]
 
-A stat counts when a score moves with it: the same build is scored with its carrier and with the carrier without that stat (a skill's own stat:
-with another value in a copy of the snapshot). A score is the dps, the EHP or the time to death, never a report field. The skills that detonate
-after a delay are measured by `check_fused_skills.measure`, with the scorer of the mode; the script fails when a sweep there lowers a score.
-`scripts/standard_units.py` reads the record for the coverage map: only a stat in `stats` or `skills` loses the "second option" ground for partial.
-A stat that was tried and moves nothing is in `no_move`; it stays partial. `gap`: the skills of the census that the mode never scores without a
-gap, with what is missing. The record holds client ids only.
+A stat counts when a score moves with it by more than one part in 10000 (`STEP`): the same build is scored with its carrier and with the carrier without that stat
+(a skill's own stat: with another value in a copy of the snapshot). A score is the dps, the EHP, the time to death or the moment of death in the recovery timeline, never a report field.
+A stat that every build has a use for (`EVERY`: the amount of Mana) has to move it on every plain build of the bench. The bench stops when a build it measures with is refused.
+The skills that detonate after a delay are measured by `check_fused_skills.measure`, with the scorer of the mode; a sweep there that lowers a score stops it too.
+
+The record: `stats` and `skills` are the stats that move a score, `no_move` those tried that do not. `gap`, `part`, `refused` and `out`: the skills without a clean number, and `radii`: the second and
+third area radii (`scripts/skill_numbers.py`). `digest` is the hash of the rest, so an edit by hand is seen. `scripts/standard_units.py` reads it for the coverage map. It holds client ids only.
 
 Spec: docs/specs/standard-mode.md.
 """
 import argparse
 import copy
 import json
+import math
 import warnings
 from collections import defaultdict
 from dataclasses import fields, replace
@@ -24,15 +26,39 @@ import check_moving_skills as moving
 import check_scorer_options as options
 import check_standard_mode as standard
 import refused_skills as census
-from pob2opt.combat import buffs, incoming, marks, uptime
+import skill_numbers
+from pob2opt.combat import block, buffs, incoming, marks, uptime
 from pob2opt.domain.identity import content_hash
 from pob2opt.evaluation import client_score as cs, modes
 
-SCHEMA = "evidence.second_options/1"
+SCHEMA = "evidence.second_options/2"
+STEP = 1e-4  # the least relative change of a score that counts: rounding inside a score stays far below it
 WEAPONS = "Metadata/Items/Weapons/"
 AXE = WEAPONS + "TwoHandWeapons/TwoHandAxes/FourTwoHandAxe1"
 COST = "base_skill_cost_life_instead_of_mana_%"
-FROM_MANA = "base_damage_removed_from_mana_before_life_%"
+MAXIMUM_MANA = ("base_maximum_mana", "maximum_mana_+%", "oracle_maximum_mana_+%_final", "vivisection_maximum_mana_+%_final", "ascendancy_beidats_gaze_mana_+_per_X_maximum_life",
+                "gain_no_inherent_bonus_from_intelligence")
+EVERY = frozenset(MAXIMUM_MANA)  # these have to move the score on every build of their case
+
+
+def differs(a, b):
+    """Whether two scores (numbers, None for no number, or nested rows of them) differ by more than STEP of the larger."""
+    if isinstance(a, (tuple, list)) and isinstance(b, (tuple, list)):
+        return len(a) != len(b) or any(differs(x, y) for x, y in zip(a, b))
+    if a is None or b is None or isinstance(a, (str, bool, tuple, list)) or isinstance(b, (str, bool, tuple, list)):
+        return a != b
+    a, b = float(a), float(b)
+    return math.isfinite(a) != math.isfinite(b) or math.isfinite(a) and abs(a - b) > STEP * max(abs(a), abs(b))
+
+
+def refuse(what, reasons):
+    raise SystemExit(f"the bench measures nothing with a refused build: {what}: " + "; ".join(map(str, reasons)))
+
+
+def dies(survival):
+    """The moment of death in the recovery timeline, infinite for a build that survives the fight."""
+    at = ((survival.get("recovery") or {}).get("timeline") or {}).get("died_at_s")
+    return math.inf if at is None else at
 
 
 class Bench:
@@ -42,10 +68,19 @@ class Bench:
         # a hundredth of the damage, so that what is paid and gained between the hits counts
         self.weak = replace(self.enemy, hit=replace(self.enemy.hit, damage=tuple((k, v / 100) for k, v in self.enemy.hit.damage)), window_s=60.0)
         self.maces = next(w["base_id"] for w in scorer.weapons if w["class_id"] == "One Hand Mace")
-        shields = {b["id"]: b for b in scorer.armour.values() if scorer.block["offhand"].get(b["id"]) == "TowerShield"}
-        self.shield = max(shields, key=lambda i: (shields[i]["armour"], i))
+        self.shield = self.best(lambda b: scorer.block["offhand"].get(b["id"]) == "TowerShield", "armour")
+        self.vest = self.best(lambda b: "/BodyArmours/" in b["id"], "evasion")
+
+    def best(self, kind, value):
+        """The worn base of a kind with the most armour or evasion."""
+        return max((b for b in self.sc.armour.values() if kind(b)), key=lambda b: (b[value], b["id"]))["id"]
 
     # builds
+    def attributes(self, stat):
+        """Two rings and an amulet with the highest value of an attribute, for what a base asks for."""
+        value, mod = max((m["stats"][0][1][1], k) for k, m in self.sc.gear.items() if not m["granted"] and [s for s, _ in m["stats"]] == [stat])
+        return tuple({"slot": slot, "base_id": base, "mods": [{"mod_id": mod, "values": [value]}]} for slot, base in (("Ring 2", "Iron Ring"), ("Amulet", "Crimson Amulet"), ("Belt", "Rawhide Belt")))
+
     def build(self, kind, **kw):
         cls, skill, level, weapon = {"spell": ("Witch", "FireballPlayer", 20, "Withered Wand"), "slam": ("Warrior", "GuillotineDropPlayer", 10, AXE),
                                      "mace": ("Warrior", "Melee1HMacePlayer", 20, self.maces)}[kind]
@@ -61,7 +96,18 @@ class Bench:
     # scores
     def plain(self, build, enemy=None):
         r = self.sc.score(build, enemy or self.enemy)
-        return None if r.status != "scored" else (r.dps, r.survival["ehp"], r.survival["time_to_death"])
+        return None if r.status != "scored" else (r.dps, r.survival["ehp"], r.survival["time_to_death"], dies(r.survival))
+
+    def blocked(self, build):
+        """`score_block` against the hit in several sizes over a minute, so that what a block gives back decides when the character dies."""
+        out = []
+        for size in (1, 4, 10, 16, 25):
+            hit = replace(self.blockable.hit, damage=tuple((k, v / size) for k, v in self.blockable.hit.damage))
+            r = self.sc.score_block(build, replace(self.blockable, hit=hit, window_s=60.0), block.Scenario(hit_kind="strike"))
+            if r.status != "scored":
+                return None
+            out.append((r.dps, r.survival["ehp"], r.survival["time_to_death"], dies(r.survival)))
+        return out
 
     def hit_blocked(self, build):
         return self.plain(build, self.blockable)
@@ -74,7 +120,10 @@ class Bench:
         return None if r.weighted_dps is None else (r.weighted_dps,)
 
     def carried(self, stat, build, score, slot="Ring 1", base="Iron Ring", most=6):
-        """The first carrier with which the score moves, as (kind, id), or None."""
+        """The first carrier with which the score moves, as (kind, id), or None. Stops when the build, or every carrier on it, is refused."""
+        if score(build) is None:
+            refuse(stat, self.sc.score(build, self.enemy).reasons or [score.__name__])
+        measured = 0
         for source, kind, ids in ((self.sc.passives, "node", self.nodes(stat)), (self.sc.gear, "mod", self.mods(stat))):
             for c in ids[:most]:
                 key = c if c in source else str(c)
@@ -94,29 +143,40 @@ class Bench:
                         got.append(None)
                     finally:
                         source[key] = kept
-                if None not in got and got[0] != got[1]:
+                measured += None not in got
+                if None not in got and differs(*got):
                     return [kind, str(c)]
+        if not measured:
+            refuse(stat, ["no carrier gives a scored build"])
         return None
+
+    def moved(self, stat, tries):
+        """The carrier of the first case that moves; of a stat in EVERY only when all of them move."""
+        got = [self.carried(stat, build, score) for build, score in tries] if stat in EVERY else (self.carried(stat, build, score) for build, score in tries)
+        return next((c for c in got if c), None) if stat not in EVERY or all(got) else None
 
 
 def cases(b):
     """{stat of a mod or a passive: [(build, score), ...]}, tried in turn."""
     pays = tuple(b.nodes(COST)[:3])
     blood = tuple(b.nodes("keystone_blood_magic")[:1])
-    drained = b.build("spell", nodes=tuple(b.nodes(FROM_MANA)[:12]))  # its Mana pays for hits, and runs out
     spell, slam, mace = b.build("spell"), b.build("slam"), b.build("mace")
-    shield = replace(mace, items=(*mace.items, {"slot": "Weapon 2", "base_id": b.shield, "mods": []}), nodes=tuple(b.nodes("additional_block_%")[:8]))
-    out = {s: [(drained, b.plain)] for s in ("base_maximum_mana", "maximum_mana_+%", "oracle_maximum_mana_+%_final", "vivisection_maximum_mana_+%_final",
-                                             "ascendancy_beidats_gaze_mana_+_per_X_maximum_life", "gain_no_inherent_bonus_from_intelligence")}
+    shield = replace(mace, items=(*mace.items, {"slot": "Weapon 2", "base_id": b.shield, "mods": []}, *b.attributes("additional_strength")), nodes=tuple(b.nodes("additional_block_%")[:8]))
+    charged = b.mods("base_maximum_energy_shield")[-1]
+    warded = replace(shield, items=tuple({**i, "mods": [*i["mods"], {"mod_id": charged, "values": [hi or lo for _, (lo, hi) in b.sc.gear[charged]["stats"]]}]} if i["slot"] == "Amulet" else i
+                                         for i in shield.items))
+    evader = cs.Build("Ranger", 90, "FireballPlayer", 20, items=({"slot": "Body Armour", "base_id": b.vest, "mods": []}, *b.attributes("additional_dexterity")), rewards=None,
+                      enemy_level=82, rarity="Rare", distance=1.5, nodes=tuple(dict.fromkeys(b.nodes("evasion_rating_+%")[:12] + b.nodes("base_deflection_rating_%_of_evasion_rating")[:8])))
+    out = {s: [(spell, b.plain), (slam, b.plain), (mace, b.plain)] for s in MAXIMUM_MANA}
     out |= {s: [(slam, b.derived), (mace, b.derived)] for s in ("attack_damage_+%_while_not_on_low_mana", "attack_speed_+%_while_not_on_low_mana",
                                                                 "attack_speed_+%_while_on_full_mana", "skill_speed_+%_while_on_full_mana")}
     out |= {s: [(spell, b.derived)] for s in ("cast_speed_+%_while_on_full_mana", "spell_damage_+%_per_200_mana_spent_recently")}
     out |= {s: [(b.build("spell", nodes=n), b.derived) for n in (pays, blood)] for s in (
         "spell_damage_+%_with_spells_that_cost_life", "spells_gain_%_physical_damage_if_they_cost_life", "non_skill_all_damage_%_to_gain_as_chaos_per_3_life_cost")}
     out |= {s: [(spell, b.long_fight), (b.build("spell", nodes=pays), b.long_fight)] for s in (COST, "base_skill_gain_life_cost_%_of_mana_cost")}
-    out |= {s: [(spell, b.plain), (shield, b.hit_blocked)] for s in ("keystone_glancing_blows", "base_damage_taken_+%")}
-    out |= {s: [(shield, b.hit_blocked), (replace(shield, nodes=(*shield.nodes, *drained.nodes)), b.hit_blocked),
-                (shield, lambda x: b.plain(x, replace(b.weak, hit=replace(b.blockable.hit, damage=b.weak.hit.damage))))] for s in (
+    out["base_damage_taken_+%"] = [(spell, b.plain)]
+    out["keystone_glancing_blows"] = [(evader, b.plain)]
+    out |= {s: [(shield, b.blocked), (warded, b.blocked)] for s in (
         "regenerate_%_armour_as_life_over_1_second_on_block", "gain_guard_equal_to_%_of_damage_blocked_on_block", "energy_shield_recharges_on_block_%",
         "energy_shield_%_to_lose_on_block", "damage_blocked_%_recouped_as_mana", "recover_energy_shield_equal_to_%_of_armour_rating_over_4_seconds_on_block")}
     return out
@@ -148,14 +208,19 @@ def moves(scorer, attribute, effect, stat, score):
     kept = getattr(scorer, attribute)
     before = score()
     if before is None:
-        return False
+        refuse(f"{effect} {stat}", ["no number"])
+    measured = 0
     try:
         for other in changed(kept, effect, stat):
             setattr(scorer, attribute, other)
-            if score() not in (None, before):
+            after = score()
+            measured += after is not None
+            if after is not None and differs(before, after):
                 return True
     finally:
         setattr(scorer, attribute, kept)
+    if not measured:
+        refuse(f"{effect} {stat}", ["no other value gives a number"])
     return False
 
 
@@ -214,7 +279,9 @@ def own_stats(b):
                 r = census.run(sc, shot, skills[shot]["level"], 1, bow, None)
                 got.append(r.dps if r.status == "scored" else None)
             opened.values = kept
-            out.append((ammo, stat, None not in got and got[0] != got[1]))
+            if None in got:
+                refuse(f"{ammo} {stat}", r.reasons)
+            out.append((ammo, stat, differs(*got)))
     record = json.loads((moving.CENSUS.parent / "moving.json").read_text(encoding="utf-8"))["moves"]
     snap, bases = sc.movement, census.plain_bases(sc.replay)
     for skill in sorted(set(record) & {i for i, s in skills.items() if not any("scored" in p for p in s["before"].values())}):
@@ -223,12 +290,14 @@ def own_stats(b):
         charges, pair = census.declared(row, part)
         build = census.build(skill, row["level"], int(part), bases.get(classes[0]) if classes else None, charges, pair)
         before = moving.route(sc, build)
+        if not isinstance(before, list):
+            refuse(skill, [before])
         for stat in record[skill]:
             sc.movement = {**snap, "effects": {**snap["effects"], skill: copy.deepcopy(snap["effects"][skill])}}
             for held in moving.values(sc.movement["effects"][skill], stat):
                 held[stat] = moving.other(stat, held[stat])
             after = moving.route(sc, build)
-            out.append((skill, stat, isinstance(before, list) and isinstance(after, list) and before != after))
+            out.append((skill, stat, isinstance(after, list) and differs(before, after)))
         sc.movement = snap
     found, lower = fused.measure(sc, skills)  # the skills that detonate after a delay, over a row of targets too
     if lower:
@@ -237,6 +306,21 @@ def own_stats(b):
         if row["opened"]:
             out += [(skill, s, s in row["hit"] + row["delivery"]) for s in dict.fromkeys((*row["tried_hit"], *row["tried_delivery"]))]
     return out
+
+
+def numbers(sc, rows):
+    """The parts of the record on skills without a clean number. `refused` is grouped by the reason; `out`: the skills no player can get."""
+    others = {s: {"level": 20, "before": {"1": {}}} for s in sorted(sc.skill_geometry["effects"]) if s not in rows and s not in sc.open_skills.ammo.values()}
+    rows = {**rows, **others}
+    found = skill_numbers.states(sc, rows)
+    open_, refused = skill_numbers.open_stats(sc, found, rows), defaultdict(list)
+    for skill, x in open_.items():
+        if x["state"] == skill_numbers.REFUSED:
+            refused["; ".join(x["why"])].append(skill)
+    return {"gap": {s: x["why"] for s, x in open_.items() if x["state"] == skill_numbers.GAP}, "refused": dict(sorted(refused.items())),
+            "part": {s: {"why": x["why"], "stats": x["stats"]} for s, x in open_.items() if x["state"] == "part"},
+            "out": sorted(s for s, r in rows.items() if "out" in r), "dots": skill_numbers.dots(sc, rows),
+            "radii": skill_numbers.radii(sc, rows, found, fused.area_nodes(sc), differs)}
 
 
 def main(argv=None):
@@ -249,7 +333,7 @@ def main(argv=None):
     b = Bench(modes.standard(args.install.resolve(), args.tools.resolve(), tree=""))
     stats, still = {}, []
     for stat, tries in cases(b).items():
-        found = next((c for build, score in tries if (c := b.carried(stat, build, score))), None)
+        found = b.moved(stat, tries)
         if found:
             stats[stat] = found
         else:
@@ -261,11 +345,11 @@ def main(argv=None):
         else:
             still.append(f"{skill}: {stat}")
     print(len(stats), "stats and", sum(map(len, own.values())), "own stats of", len(own), "skills move a score. No move:", *still, sep="\n  ")
+    rows = json.loads(standard.CENSUS.read_text(encoding="utf-8"))["skills"]
+    out = {"schema": SCHEMA, "mode": modes.MODE, "pins": content_hash(modes.HASHES), "options": content_hash(modes.OPTIONS), "stats": dict(sorted(stats.items())),
+           "skills": {k: sorted(v) for k, v in sorted(own.items())}, "no_move": sorted(still), **numbers(b.sc, rows)}
     if args.json:
-        rows = json.loads(standard.CENSUS.read_text(encoding="utf-8"))["skills"]
-        gap = {k: {part: g["missing"] for part, g in r["gaps"].items()} for k, r in sorted(standard.states_of(b.sc, rows)[0].items()) if r["is"] == "gap"}
-        out = {"schema": SCHEMA, "mode": modes.MODE, "pins": content_hash(modes.HASHES), "stats": dict(sorted(stats.items())), "skills": {k: sorted(v) for k, v in sorted(own.items())}, "no_move": sorted(still), "gap": gap}
-        args.json.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
+        args.json.write_text(json.dumps({**out, "digest": content_hash(out)}, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
