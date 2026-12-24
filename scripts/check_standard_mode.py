@@ -200,7 +200,7 @@ def main(argv=None):
     for key, row in ref["changed"].items():
         print("  changed", key, *(f"{k} {row['minimal'][k]} -> {row['standard'][k]}" for k in ("status", "dps", "ehp", "coverage") if row["minimal"][k] != row["standard"][k]))
     out["skills"] = got = skills(standard)
-    print("skills", got["is"], "refused runs", got["refused_runs"], "bad", got["bad"])
+    print("skills", got["is"], "runs without a number", got["runs_without_a_number"], "bad", got["bad"])
     without = Without(install, tools, reader, standard)
     if args.causes:
         out["causes"] = causes(without, ref["changed"], records(standard))
