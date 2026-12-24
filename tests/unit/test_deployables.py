@@ -325,7 +325,7 @@ KINDS = {"DarkEffigyPlayer": "totem", "SummonMetaTotemSpellTotemPlayer": "totem"
          "FreezingTrapThrowPlayer": "trap", "WeaverTrapThrowPlayer": "trap"}
 
 
-def claims(steam_build="27491293", unused=(), **more):
+def claims(steam_build="27615557", unused=(), **more):
     kinds = {**KINDS, **more}
     scored = {**dict.fromkeys(kinds), "DarkEffigyPlayer": "DarkEffigyProjectilePlayer", "FreezingTrapThrowPlayer": "FreezingTrapPlayer"}
     own = {"totem": (["SummonsTotem"], []), "ballista": (["SummonsTotem"], [cat.BALLISTA_FLAG]), "trap": (["ThrowsTrap"], [])}
