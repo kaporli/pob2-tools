@@ -8,7 +8,8 @@ Client rules:
 * Stone Ward: stores a percent of the Physical damage prevented from hits, up to a cap, and nothing while its Guard holds (text, stat of the used skill).
 * Cloak of Darkness: Guard per Darkness consumed, for its own duration.
 * Sorcery Ward: a barrier of percent x Armour + percent x Evasion, each rounded half away, times (100 + strength) / 100, rounded, at most the
-  skill's cap and 32000 (0x27dcc50). It takes the Elemental damage of hits before Mana, Energy Shield and Life. It is whole again `aegis_recharge_delay_ms`
+  skill's cap and 32000 (0x27dcc50). It takes the Elemental damage of hits before Mana, Energy Shield and Life, with
+  `AEGIS_EVERY` the Physical and Chaos damage too (text of the notable). It is whole again `aegis_recharge_delay_ms`
   after it stops taking damage or is depleted (text).
 * Barkskin: a percent of the Energy Shield an enemy hit removes, as base Armour for its duration; hits stack; at most the Armour of the worn
   armour items (0x27284d0), and the increases of Armour apply to it (0x2728590).
@@ -24,7 +25,8 @@ from fractions import Fraction
 from .curses import half_away
 
 AEGIS_MOST = 32000
-ELEMENTS = ("fire", "cold", "lightning")
+ELEMENTS, EVERY = ("lightning", "cold", "fire"), ("chaos", "lightning", "cold", "fire", "physical")  # in the order the pools take a hit
+AEGIS_EVERY = "sorcery_ward_applies_to_physical_chaos"
 JADE_EVERY, JADE_MAX = "buildup_jade_every_x_ms", "max_jade_stacks"
 STONE_DURATION = "stone_ward_guard_duration_ms"
 AEGIS_STRENGTH, AEGIS_FLAT = "aegis_+%_strength", "aegis_unique_shield_max_value"
@@ -70,6 +72,8 @@ def stacks_share(duration_s, window_s):
     return 1 - d / (2 * w) if w >= d else w / (2 * d)
 
 
+AEGIS_READER = "Sorcery Ward barrier (combat.guard_buffs) in the survival timeline, standard mode"
+AEGIS_ORDER = "the client states no order of the barrier and Guard; it is taken before Guard"
 READER = "guard buffs (combat.guard_buffs, standard mode, score_held_buffs)"
 DECLARED = {"CloakOfDarknessPlayer": "the Darkness consumed per second is declared (Scenario.events)",
             "SelfSacrificePlayer": "how often it is used is a named default"}
@@ -80,5 +84,4 @@ def skill_claims():
     out = {e: {s: (("modeled_declared", f"{READER}; {DECLARED[e]}", "") if e in DECLARED else ("modeled", READER, "")) for s in stats}
            for e, stats in SKILL_READ.items()}
     out["StoneWardActivePlayer"] = {STONE_DURATION: ("modeled", READER, "")}
-    return {**out, AEGIS: {s: ("partial", "Sorcery Ward barrier (combat.guard_buffs) in the survival timeline, standard mode",
-                               "the client states no order of the barrier and Guard; it is taken before Guard") for s in AEGIS_READ}}
+    return {**out, AEGIS: {s: ("partial", AEGIS_READER, AEGIS_ORDER) for s in AEGIS_READ}}

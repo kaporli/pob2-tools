@@ -206,6 +206,18 @@ def half(value):
     return math.trunc(value / 2) if abs(value) >= 2 else 0
 
 
+def notables(proof):
+    """{passive stat: what the skill's score says without and with it} of the notables that change one of these skills."""
+    out = {}
+    for effect, stat, first, then in (("SorceryWardPlayer", guard.AEGIS_EVERY, 0, 1), ("DemonFormPlayer", ramp.FLAMES_MAX, 10, 5), ("DemonFormPlayer", ramp.FLAMES_FREE, 0, 1)):
+        make, score = proof.cases()[effect][0]
+        b = make((effect,))
+        one, two = (score(replace(b, extra_stats=(*b.extra_stats, ("check", stat, x)))) for x in (first, then))
+        moved = [(x, y) for x, y in zip(one, two) if x != y]
+        out[stat] = {"values": [first, then], "score": moved[0] if moved else None}
+    return out
+
+
 def run(proof):
     out, wrong, cases = {}, [], {}
     for effect, pairs in proof.cases().items():
@@ -260,6 +272,9 @@ def main(argv=None):
     for name, got in beside.items():
         print(name, "changes nothing" if all(a == b for a, b in got) else "")
         wrong += [name] if all(a == b for a, b in got) else []
+    passive = notables(proof)
+    print("notables", passive)
+    wrong += [stat for stat, got in passive.items() if got["score"] is None]
     steps, fell = swept(proof)
     for name, got in steps.items():
         print(name, "no step changed a score:", [stat for stat, (a, b) in got.items() if a == b])
@@ -267,8 +282,9 @@ def main(argv=None):
     print("wrong:", *wrong, sep="\n")
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps({"rule": scorer.rule, "held_buffs": modes.HASHES["held_buffs"], "claims": claims, "beside": beside, "raised": steps}, indent=1,
-                                        sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        body = {"rule": scorer.rule, "held_buffs": modes.HASHES["held_buffs"], "claims": claims, "notables": passive, "beside": beside, "raised": steps}
+        lines = [f'"{k}": ' + (json.dumps(v) if isinstance(v, str) else "{\n" + ",\n".join(f" {json.dumps(n)}: {json.dumps(x)}" for n, x in v.items()) + "\n}") for k, v in body.items()]
+        args.json.write_text("{" + ",\n".join(lines) + "}\n", encoding="utf-8", newline="\n")
     return 1 if wrong else 0
 
 

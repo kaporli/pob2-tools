@@ -2,7 +2,7 @@
 Edge, Bastion of Light, Feast of Flesh. See docs/specs/granted-buffs.md.
 
 Client rules (texts, buff rows, executable 27491293):
-* Demon Form: one Demonflame a second, at most ten; each gives more Spell damage (0x26c1790) and takes Life every second. Its cooldown does not run while
+* Demon Form: one Demonflame a second, at most ten (`FLAMES_MAX`, no maximum with `FLAMES_FREE`); each gives more Spell damage (0x26c1790) and takes Life every second. Its cooldown does not run while
   it holds; it ends at 1 Life, and on a skill that is not a Spell. The Cast Speed is an increase.
 * Leylines: more damage (0x26b76a0) while on one, which takes Runic Ward per second (0x282c750) and lets none recover. Without Ward it goes, and
   is back after its respawn time.
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+FLAMES_MAX, FLAMES_FREE = "max_demon_form_stacks", "demon_form_has_no_max_stacks"
 SKILL_READ = {
     "DemonFormPlayer": ("demon_form_grants_cast_speed_+%", "demon_form_spell_damage_+%_final_per_stack", "demon_form_life_loss_per_minute_per_stack",
                         "demon_transformation_cooldown_does_not_tick"),

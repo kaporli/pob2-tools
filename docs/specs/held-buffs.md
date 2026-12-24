@@ -1,5 +1,7 @@
 # Held buffs: Archon, timed, stacking and staged buffs (#351, opt-in)
 
+Guard skills, Demon Form, Leylines and the buffs that hand on a stat: `granted-buffs.md`.
+
 Buffs whose value depends on how long, how often or how strongly the player holds them: the Archon buffs, 23 buff and persistent skills, and
 the supports that give the player a buff on an event. Auras that always hold are in `docs/specs/skill-buffs.md` and
 `docs/specs/aura-effects.md`. Parent #351.

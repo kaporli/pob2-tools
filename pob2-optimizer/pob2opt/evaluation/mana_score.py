@@ -10,7 +10,7 @@ import math
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
-from ..combat import mana_model, modifiers, resource_pace as pace, skill_timing_mods as tm
+from ..combat import granted_buffs, mana_model, modifiers, resource_pace as pace, skill_timing_mods as tm
 from ..domain.identity import content_hash
 
 SCHEMA = "evaluation.mana_score/1"
@@ -128,12 +128,13 @@ def skill_cost(scorer, build, bound, flags, declared=()):
     raw = raw_rows(scorer, build) + scorer._cost_rows(build, declared) + [tuple(r) for r in declared]
     tags = scorer.replay.skill_tags(build.skill)
     mods = tm.read(raw, tags, "Attack" in tags, flags)
-    return raw, mods, amounts(bound, mods)
+    return raw, mods, amounts(bound, mods, raw)
 
 
-def amounts(bound, mods):
-    """The whole units of one use and "drain", the costs per minute, of a bound skill."""
-    return {**tm.cost(bound.amount or 0, mods), "drain": tm.drain(bound.rate_per_minute, mods), "mana_increase": mods["mana_increase"],
+def amounts(bound, mods, raw):
+    """The whole units of one use and "drain", the costs per minute, of a bound skill; the Mana the build's buffs drain is in it."""
+    drain = tm.drain(bound.rate_per_minute, mods)
+    return {**tm.cost(bound.amount or 0, mods), "drain": {**drain, "mana": drain["mana"] + granted_buffs.mana_drain(raw)}, "mana_increase": mods["mana_increase"],
             "mana_efficiency": mods["mana_efficiency"] + mods["cost_efficiency"]}
 
 
@@ -159,7 +160,7 @@ def score_mana(scorer, build, enemy):
     free_cost = any(v and s in pace.NO_COST and (pace.NO_COST[s] is None or movement) for _, s, v in raw)
     if free_cost:
         mods["no_mana_cost"] = True
-        paid = amounts(bound, mods)  # no Mana cost, a coin's included
+        paid = amounts(bound, mods, raw)  # no Mana cost, a coin's included
     drains = {k: v / 60 for k, v in paid["drain"].items()}
     passive, gained = _mana_gain(scorer, build, probe, paid, raw, attack)
     life_passive, life_gained = _life_gain(probe["survival"])

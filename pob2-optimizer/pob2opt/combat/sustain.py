@@ -46,7 +46,6 @@ from ..catalog.sustain import (ALL_CORRUPTED, CHANNELLING, COMPLEMENT, FLASK_GLO
 NO_CHARMS = ("cannot_use_charms", "keystone_oasis")
 SCHEMA = "sustain/1"
 RESOURCES = ("life", "mana", "energy_shield")
-ELEMENTAL = ("fire", "cold", "lightning")
 LIFE_STATES = (LOW, FULL, NOT_FULL)
 GUARD_S = 4.0  # "for 4 seconds" (the stat texts of the flask Guard lines)
 READER = "recovery model (combat/sustain.py, opt-in ClientScorer(sustain=))"
@@ -429,7 +428,7 @@ class Plan:
     block_over: tuple = ()  # (resource, seconds, recovery per second while it runs)
     block_guard: float = 0.0  # Guard as a fraction of the blocked damage
     guard_after: tuple = ()  # (seconds, amount, seconds it lasts): given once the first have passed since the last Guard was gone, or the fight began
-    aegis: tuple = (0.0, 0.0)  # (Elemental damage of hits a barrier takes before every pool, seconds without a hit on it until it is whole again)
+    aegis: tuple = (0.0, 0.0, ())  # (damage of hits a barrier takes before every pool, seconds without a hit on it until it is whole again, its types)
 
 
 @dataclass(frozen=True)
@@ -622,7 +621,7 @@ def survives(pools, hit, rules, window_s, plan, met=None):
             if aegis < plan.aegis[0] and t - aegis_hit >= plan.aegis[1]:
                 aegis = plan.aegis[0]
             landing = dict(taken)
-            for kind in ELEMENTAL:
+            for kind in plan.aegis[2]:
                 used = min(landing.get(kind, 0.0), aegis)
                 if used > 0:
                     aegis, aegis_hit, landing[kind] = aegis - used, t, landing[kind] - used

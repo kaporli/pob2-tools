@@ -119,7 +119,7 @@ def magnitude(scorer, buff, raw):
 
 def mana_drain(stats):
     """Mana per minute the build's buffs drain."""
-    return sum(v for _, st, v in stats if st == MANA_DRAIN)
+    return sum(v for source, st, v in stats if st == MANA_DRAIN and source.startswith(SOURCE))
 
 
 READER = "granted buff stats (combat.granted_buffs, standard mode)"

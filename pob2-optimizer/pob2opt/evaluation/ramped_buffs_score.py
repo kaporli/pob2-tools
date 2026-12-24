@@ -26,14 +26,17 @@ def _demon(m, effect, skill, lv, v, src):
     if not m.spell:
         return hb.Axis(effect, report={"left_out": "a skill that is not a Spell ends the form"})
     speed, more, loss, waits = v
-    flame = m.snap["rules"]["demonflame"]
+    stated = [r for r in m.raw if r[1] in (rb.FLAMES_MAX, rb.FLAMES_FREE) and r[2]]
+    m.consumed += stated
+    most = hb.total(stated, rb.FLAMES_MAX) or m.snap["rules"]["demonflame"]["maximum"]  # the notable that grants the skill states what its text does
+    most = max(int(m.enemy.window_s), 1) if hb.total(stated, rb.FLAMES_FREE) else max(most, 0)
     pools, recovery = m.probe["pools"], m.community.survival.get("recovery") or {}
     gain = max(hb.exact(recovery.get("life_per_s") or 0), Fraction(0))
     wait, use = m.cooldown_s(lv, skill["types"]), m.use_s(skill)
-    held, cycle = rb.demon_time(max(int(pools.life) - 1, 0), gain, Fraction(loss, 60), flame["maximum"], wait, use, m.enemy.window_s, m.mag(speed), m.mag(more), bool(waits))
+    held, cycle = rb.demon_time(max(int(pools.life) - 1, 0), gain, Fraction(loss, 60), most, wait, use, m.enemy.window_s, m.mag(speed), m.mag(more), bool(waits))
     if not held:
         return hb.Axis(effect, optional=True, report={"uptime": Fraction(0), "left_out": "the Life it takes is more than what it gives is worth"})
-    taken, mean = rb.flames(held, flame["maximum"])
+    taken, mean = rb.flames(held, most)
     whole = math.floor(mean * m.mag(more))
     part = mean * m.mag(more) - whole
     states = [(p * held / cycle, [hb.row(src, rb.SKILL_READ[effect][0], "Speed", "INC", m.mag(speed), ("Spell",)),

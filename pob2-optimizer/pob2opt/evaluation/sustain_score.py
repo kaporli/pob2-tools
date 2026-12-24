@@ -6,7 +6,7 @@ from dataclasses import replace
 from ..catalog.sustain import ALL_CORRUPTED, CHANNELLING, COMPLEMENT, FLASK_GLOBAL, NONE_CORRUPTED, SOCKETS, STATIC, VOCAB
 from ..catalog.leech import VAMPIRIC
 from ..combat import flasks as flask_module
-from ..combat import incoming, sustain
+from ..combat import guard_buffs, incoming, sustain
 from . import guard_buffs_score
 
 COST_EVENT_MANA, COST_EVENT_S = 2000, 2  # the recharge start by Mana spent: Mana per event, least seconds between events
@@ -114,7 +114,7 @@ class Run:
                 every, after = (tuple(x[1:] for x in self.build.extra_guard if x[0] == kind) for kind in ("every", "after"))
                 plan = replace(plan, guard=plan.guard + tuple((1 / s, *x) for s, *x in every), guard_after=after, aegis=barrier or plan.aegis)
                 report.update(guard=[list(x) for x in plan.guard], **({"guard_after": [list(x) for x in after]} if after else {}),
-                              **({"aegis": list(barrier), "aegis_assumes": guard_buffs_score.ORDER} if barrier is not None else {}))
+                              **({"aegis": list(barrier), "aegis_assumes": guard_buffs.AEGIS_ORDER} if barrier is not None else {}))
             tl = sustain.survives(pools, hit, rules, window_s, plan if paid is None else paid.plan(plan), met) if hit.hit_rate else None
             if tl is not None:
                 report["recouped"] = tl["recouped"]

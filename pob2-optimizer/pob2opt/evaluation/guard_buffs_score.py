@@ -8,12 +8,11 @@ from fractions import Fraction
 from ..combat import guard_buffs as gb, held_buffs as hb, incoming, sustain
 
 NO_WEAR = "the build wears no Armour, which is the most this skill gives"
-ORDER = "the barrier takes the Elemental damage before Guard; the client states no order"
 
 
 def aegis(scorer, build, d, raw):
-    """(what the barrier takes, seconds until it is whole again) of the build's Sorcery Ward, or None. d: the defence totals; raw: the build's
-    stats."""
+    """(what the barrier takes, seconds until it is whole again, the damage types) of the build's Sorcery Ward, or None. d: the defence totals; raw:
+    the build's stats."""
     b = next((b for b in build.buffs if b.effect == gb.AEGIS), None)
     if b is None or getattr(scorer, "held_buffs", None) is None:
         return None
@@ -22,7 +21,7 @@ def aegis(scorer, build, d, raw):
         raise ValueError(f"{gb.AEGIS} level {b.level}: the client states no {[n for n in gb.AEGIS_READ if n not in s]}")
     percent, cap, delay = (s[n] for n in gb.AEGIS_READ)
     value = gb.aegis_value(percent, d["Armour"], d["Evasion"], cap, hb.total(raw, gb.AEGIS_STRENGTH), hb.total(raw, gb.AEGIS_FLAT))
-    return float(value * (1 if b.uptime is None else b.uptime)), delay / 1000
+    return float(value * (1 if b.uptime is None else b.uptime)), delay / 1000, gb.EVERY if hb.total(raw, gb.AEGIS_EVERY) else gb.ELEMENTS
 
 
 def _hit(m, armour=0):

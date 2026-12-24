@@ -773,7 +773,7 @@ class ClientScorer:
         lands = Fraction(bound.strikes) * self._hits(build)  # hits of one use, which pays its cost once
         _, _, paid = skill_cost(self, build, bound, flags, declared)
         out = mana_model.report(self.rules, d["Mana"], got.rows, raw, flags, paid=bound.amount, cost=paid,
-                                drain_per_minute=(bound.rate_per_minute or 0) + granted_buffs.mana_drain(self.raw_stats(build)), rate=rate, attack=attack,
+                                drain_per_minute=bound.rate_per_minute or 0, rate=rate, attack=attack,
                                 physical_per_use=lands * sum(dict(b.after).get("physical", Fraction(0)) for _, b, _ in strikes) / n, hits=lands,
                                 hit_pct=sum(Fraction(b.hit_pct or 0) for _, b, _ in strikes) / n,
                                 conditions=build.conditions, counts=dict(build.counts))
