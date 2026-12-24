@@ -121,7 +121,33 @@ another way, and when one on the list agrees. Without flags it exits 0.
 
 `scripts/check_standard_mode.py` runs the reference scenarios with both scorers and scores every skill of the open skills census in the standard mode.
 
+## Coverage map
+
+`scripts/standard_units.py` changes the units of `coverage_map.py` after its readers have decided them.
+
+* Up: a unit that is partial only because its reader needs a second option, when that option is in the mode and `scripts/check_second_options.py`
+  recorded that a score of the mode moves with the stat (`docs/evidence/STANDARD-MODE/units.json`). The whole reason must match one of `GROUNDS`. A
+  reason that names anything else as well (scored for n of m, a kind of skill, a report field, a missing rule) keeps the unit partial. A stat of the
+  movement model becomes `modeled_declared`, because the player's route is declared.
+* A stat that moves nothing stays partial, and that is then its reason. Moving means more than one part in 10000 of a dps, an EHP, a time to death or the moment of
+  death in the recovery timeline. A stat that every build has a use for (maximum Mana) has to move a score on each plain build of the bench: a spell, a slam and a mace strike.
+* Down, by skill. A unit of a skill counts only when the mode has a clean number for the skill with a build that fits:
+  * every stat set that scores has a gap (`gap`): all its units are partial, with the gap as the reason;
+  * the mode refuses every stat set (`refused`): the units that a hit of the skill reads (geometry, damage levels, conversions, charges, open skills, blasts, stun, elemental
+    ailments, damage over time, movement) are partial, with the refusal. A buff, a curse, a mark, a trigger or a minion does not need that hit and stays. So does the skill's own damage
+    over time when `score_dot` adds it to another skill (`dots`), which the caller declares;
+  * another stat set has a clean number (`part`): of the same units only the stats that no clean set has.
+  A skill that deals no damage itself is none of the three.
+* The second and third area radius of a hit count where they move a score of `score_delivery` (`radii`): `modeled` when the caller declares nothing, `modeled_declared` when he has
+  to ask for that area, otherwise partial.
+* A skill the bench never scored is not covered.
+
+A refusal of the bench is no reason: a refused stat set is tried again with a plain base of every weapon class, a second one, each kind of shield, no weapon and declared charges.
+The bench stops when it measures with a refused build, and when what is left asks for a weapon the engine reads. The skills no player can get (`out`) are treated like the others.
+
+The record names the hash of the pins and of the options it was made with, and its own digest. A unit test fails when `modes.HASHES` or `modes.OPTIONS` changes, and an edit by
+hand is refused: run `check_second_options.py` again then (about four minutes).
+
 ## Not done here
 
-* The coverage map still calls a unit partial when it needs a second option. The rule changes in a following change.
 * A malformed call (a level that is no integer) counts as `not covered yet`.
