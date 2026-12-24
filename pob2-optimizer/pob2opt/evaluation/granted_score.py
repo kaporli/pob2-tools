@@ -111,7 +111,7 @@ class Granted:
         landed, spec = ev_.trials * ev_.hit_p, self.spec
         share, why, declared = self._share()
         if event == "ignited":
-            got = ev_.ailment("ignite")
+            got = None if "ignited" in self.scenario.state_uptime else ev_.ailment("ignite")
             if "ignited" in self.scenario.state_uptime:
                 rate, basis, declared = Fraction(str(self.scenario.state_uptime["ignited"])) * 10 ** 6 / gr.VOLATILE_US, "declared ignited share, a hit every 0.5 s", True
             elif not got:

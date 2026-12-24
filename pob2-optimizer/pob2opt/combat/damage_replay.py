@@ -867,7 +867,7 @@ class DamageReplay:
                 raise ValueError("incompatible weapon class")
             if opened is not None:
                 opened.check_pair(name, any(c["two_slots"] for c in restriction["allowed"] if c["class_id"] == weapon["class_id"]), req.hand)
-        multiplier = _number(multiplier)
+        multiplier = _number(multiplier) if attack or not req.base_damage else 10000  # only the attack damage reads it (0x26c4b30)
         if req.base_damage:
             lo, hi, weapon_us = 0, 0, 0
         elif attack:

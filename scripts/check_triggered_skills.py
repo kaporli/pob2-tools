@@ -315,6 +315,24 @@ def loadouts(scorer, snapshot):
     return bad
 
 
+def released_hit(scorer, snapshot, effect, part, armed):
+    """(damage of one hit of a skill another skill releases, reasons), on the first source with or without a weapon that releases it."""
+    reasons = []
+    for spec in specs(scorer, snapshot, effect):
+        for cls, skill, weapon in SOURCES:
+            if armed != bool(weapon) and effect not in ANY_SOURCE:
+                continue
+            sc = ts.TriggeredScenario("unique", 80, assume_granted=True, state_uptime={s: 1 for s in trd.STATES}, amounts=AMOUNTS, events=up.Scenario(kill_rate=1, events={n: 1 for n in trd.DECLARED if n not in ("kill", "ms_moving")}))
+            out = ts.score_triggered(scorer, snapshot, source(cls, skill, weapon), (replace(spec, part=part),), enemy(), sc)
+            if out.status == "scored" and out.triggered_dps:
+                return float(out.skills[0].damage), []
+            reasons += out.reasons
+    return None, list(dict.fromkeys(reasons))
+
+
+ANY_SOURCE = ("HarbingerOfMadnessPlayer",)  # its source has a weapon, its damage has none
+
+
 def event_parity(scorer, snapshot, oracle):
     """The damage of one explosion of the heralds, Surges and storms against scripts/event_oracle.py. The oracle has neither the rate nor
     the amounts, so those are declared here: the amounts as none."""
@@ -323,6 +341,13 @@ def event_parity(scorer, snapshot, oracle):
         effect = r["skill"]
         if effect in claims_module.NO_LAYOUT:
             rows.append({"id": r["id"], "effect": effect, "status": "not compared", "reason": "the oracle gives no damage without an amount"})
+            continue
+        if len(r["id"]) > len(effect) and r["id"].startswith(effect):
+            got, reasons = released_hit(scorer, snapshot, effect, r["part"], bool(r["weapon"]))
+            ok = got is not None and (close(got, r["out"]["AverageDamage"]) or r["weapon"] and abs(got - r["out"]["AverageDamage"]) <= HALF)
+            rows.append({"id": r["id"], "effect": effect, "status": "ok" if ok else "mismatch", "engine": got, "oracle": r["out"]["AverageDamage"], "reasons": reasons})
+            if not ok:
+                bad.append(f"{r['id']}: {got} against {r['out']['AverageDamage']} {reasons}")
             continue
         skill, weapon = EVENT_SOURCES.get(r["id"].rsplit("-", 1)[-1], ("FireballPlayer", None))
         sc = ts.TriggeredScenario("rare", 80, assume_granted=True, state_uptime={s: 1 for s in trd.STATES}, amounts={**{n: 0 for n in ev.AMOUNTS}, "projectiles": 1},
