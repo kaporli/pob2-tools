@@ -337,7 +337,7 @@ def _score_skill(scorer, snapshot, source, spec, enemy, scenario, events, stats)
     if support is not None:
         _matching(snapshot, spec.effect, support, supported)
     try:
-        weapon_score.check_row(scorer, spec.effect, source.items)
+        weapon_score.check_row(scorer, spec.effect, source.items, {r[1] for r in stats})
     except ValueError as exc:
         raise ValueError(f"{spec.effect}: {exc}") from None
     fed = ()

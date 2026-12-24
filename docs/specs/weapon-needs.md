@@ -1,7 +1,8 @@
 # Which weapon an attack needs and hits with (#391)
 
 Standard mode only. `catalog/weapon_needs.py` reads the client, `combat/weapon_needs.py` holds the rules, `evaluation/weapon_score.py` adds the worn shield and the
-gaps. Evidence: `docs/evidence/WEAPON-NEEDS/README.md`. Addresses are of the executable of Steam build 27491293, read statically.
+gaps. Evidence: `docs/evidence/WEAPON-NEEDS/README.md`. Addresses are of the executable of Steam build 27491293, read statically. Build 27615557 has the same
+functions; one branch of 0x229cab0 differs (below).
 
 The rules decide only where no older rule does: an attack whose requirement row is empty, and an attack or spell whose row lists classes the hit did not
 read (`Open.by_hand`). A row in `SIMPLE`, a Talisman, a crossbow and `Any Martial Weapon` for a skill in a form keep their rule.
@@ -14,9 +15,13 @@ The client judges each hand on its own (0x229cab0, joined in 0x229c250).
 2. Without a row the hand must hold an attack weapon (byte table 0x342f038) or the main hand must be empty. Wands, Staves, Sceptres and a shield alone do not allow the attack.
 3. A skill of the type `UseGlobalStats` without a row asks for nothing. So does one with `any_weapon_type_allowed` or `ignore_skill_weapon_restrictions`.
 4. `RequiresOffHandNotWeapon`: not with an attack weapon in the off hand.
-5. A Talisman in the main hand takes no skill without a form (0x229c250: the client marks it unusable in the current form). Exempt: `usable_with_talisman`, what
-   0x27c4930 lets through (`usable_while_shapeshifted`, always instant, a number of triggers, persistent) and the types `UsableWhileShapeshifted`, `Persistent` and `Instant`. Not for a trigger.
-6. No hand allows it: "not possible in the game". For a triggered attack without a row it is "not covered yet": the check is followed for a use, not for a trigger.
+5. A Talisman in the main hand takes no skill without a form, an attack or a spell, whichever rule reads its row (0x229c250: the client marks it unusable in the current form). Exempt:
+   `usable_with_talisman`, what 0x27c4930 lets through (`usable_while_shapeshifted`, always instant, a number of triggers, persistent) and the types `UsableWhileShapeshifted`,
+   `Persistent` and `Instant`. Not for a trigger, nor for a spell a meta gem sets off. A totem, trap or mine is not judged: whether the check holds for the skill that places it is not read.
+6. No hand allows it: "not possible in the game". Four modifiers let a hand use what its row does not list, and no rule reads what it then gives: "not covered yet" (`lifted`).
+   `keystone_hollow_palm_technique` (empty hands for Warstaff skills), Facebreaker (empty hands for One Hand Mace skills), `keystone_feral` (an attack weapon for Talisman skills) and
+   `keystone_trarthan_rebellion_technique` (any attack weapon for the type `Grenade`). In build 27491293 `keystone_feral` takes any class in the hand, in 27615557 only attack weapons.
+   The engine has the new rule for both builds. For a triggered attack without a row it is "not covered yet": the check is followed for a use, not for a trigger.
 7. The listed class only in the off hand, and no attack weapon in the main hand: the off hand hits, with its own weapon. With a pair of which only one weapon can use the attack,
    or an empty main hand beside a weapon in the off hand that both can, no number: which hand hits is not traced.
 

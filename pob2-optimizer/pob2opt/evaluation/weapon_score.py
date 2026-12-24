@@ -34,12 +34,16 @@ def own_range(scorer, skill, part, level):
     return needs.range(types, level) if types else ()
 
 
-def check_row(scorer, skill, items):
-    """Raise when neither hand holds a class the requirement row of a triggered skill lists, whatever its damage comes from (an amount, an Ignite). In every mode."""
+def check_row(scorer, skill, items, stats=frozenset()):
+    """Raise when neither hand holds a class the requirement row of a triggered skill lists, whatever its damage comes from (an amount, an Ignite). In every mode.
+    stats: what the build's items and passives state."""
     allowed = {c["class_id"] for c in (scorer.replay._reqs.get((skill,)) or {"allowed": ()})["allowed"]}
     worn, shield = {i["slot"]: i["base_id"] for i in items if i.get("slot") in ("Weapon 1", "Weapon 2")}, _shield(scorer, items)
     held = {scorer.replay.weapon_class(b) for b in worn.values()} | ({shield["item_class"]} if shield else set()) | (set() if "Weapon 1" in worn else {weapon_needs.UNARMED})
     if allowed and not allowed & held:
+        main = scorer.replay.weapon_class(worn["Weapon 1"]) if "Weapon 1" in worn else weapon_needs.UNARMED
+        if lifted := weapon_needs.lifted(stats, scorer.replay.skill_tags(skill), allowed, main):
+            raise ValueError(lifted)
         raise ValueError(f"incompatible weapon class: the skill needs {' or '.join(sorted(allowed))}")
 
 

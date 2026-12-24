@@ -19,6 +19,7 @@ from . import ascendancy as ascendancy_module, buffs as buffs_module, client_bui
 from . import round3 as round3_module, weapon_needs
 from .events import DEFAULT_MAX_EVENTS, EventLimitExceeded
 from .timed_replay import TRIGGERS, TimedReplay, TimedRequest, TimedReport
+from .triggers import TRIGGERED_WORDS
 
 
 @dataclass(frozen=True)
@@ -1107,7 +1108,8 @@ class DamageReplay:
 
     def _hand_source(self, req, opened, char):
         """(what the attack hits with in place of a worn weapon, why no hand can use it), both None when the weapon check of `_resolve` decides (#391,
-        standard mode, `weapon_needs`). A triggered skill with a base damage of its own is held to its requirement row too, whichever rule reads the row."""
+        standard mode, `weapon_needs`). A triggered skill with a base damage of its own is held to its requirement row too, whichever rule reads the row.
+        With a Talisman every skill the player uses is judged, a spell included; one that a trigger or a meta gem sets off is not used."""
         restriction, tags = self._reqs.get((req.skill,)), self._tags[req.skill]
         if opened is None and self.open_skills is not None and self.open_skills.hands is not None and req.skill in weapon_needs.DEPLOYED:
             return None, ValueError("skill is not settled: " + weapon_needs.DEPLOYED[req.skill])
@@ -1115,20 +1117,28 @@ class DamageReplay:
         if restriction is None or opened is None or opened.hands is None or req.base_damage and not triggered:
             return None, None
         needs, allowed = opened.hands, frozenset(c["class_id"] for c in restriction["allowed"])
-        if not opened.by_hand(req.skill, restriction, tags) and not (req.base_damage and allowed):
+        judged = opened.by_hand(req.skill, restriction, tags) or bool(req.base_damage and allowed)
+        talisman = (req.triggered_us is None and not TRIGGERS & tags and not TRIGGERED_WORDS & frozenset(req.conditions)
+                    and any(i.get("slot") == "Weapon 1" and self.weapon_class(i.get("base_id")) == "Talisman" for i in req.items))
+        if not judged and not talisman:
             return None, None
-        hands = self.worn_hands(req.items, req.shield)
         stats = {r["stat"] for r in char.rows if r.get("stat")} | {r[1] for part in (char.left, char.refused, char.partial) for r in part}
+        formless = talisman and not opened.with_talisman(req.skill, req.part, tags, stats)
+        if not judged:
+            return None, ValueError(weapon_needs.FORMLESS) if formless else None
+        hands = self.worn_hands(req.items, req.shield)
         try:
             if req.base_damage:
                 needs.hand(req.skill, req.part, tags, allowed, hands, req.hand)
                 return None, None
             found = needs.source(req.skill, req.level, req.part, tags, allowed, hands, self._class[req.character[0]] if req.character else None, req.hand, stats)
-            if hands.main == "Talisman" and not TRIGGERS & tags and not opened.with_talisman(req.skill, req.part, tags, stats):
-                raise ValueError("incompatible weapon class: a skill without a form cannot be used with a Talisman")
+            if formless:
+                raise ValueError(weapon_needs.FORMLESS)
             return found, None
         except ValueError as exc:
-            if triggered and not allowed and "incompatible" in str(exc):  # the check of 0x229c250 is followed for a use, not for a trigger
+            if "incompatible" in str(exc) and (lifted := weapon_needs.lifted(stats, tags, allowed, hands.main)):
+                exc = ValueError(lifted)
+            elif triggered and not allowed and "incompatible" in str(exc):  # the check of 0x229c250 is followed for a use, not for a trigger
                 exc = ValueError(f"whether a triggered attack without a weapon requirement can hit with {hands.main} in the main hand is not traced")
             return None, exc
 

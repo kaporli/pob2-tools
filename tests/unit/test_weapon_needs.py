@@ -1,6 +1,7 @@
 """Which weapon an attack needs and hits with (#391, standard mode): the snapshot, the rule per hand, the shield and the score. Synthetic rows only; the
 client run is in docs/evidence/WEAPON-NEEDS/README.md."""
 import sys
+from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
 from types import SimpleNamespace
@@ -15,7 +16,8 @@ from test_armour_bases import snapshot as shields  # noqa: E402
 from test_client_score import bare, build  # noqa: E402
 
 from pob2opt.catalog import armour_bases, weapon_needs as catalog  # noqa: E402
-from pob2opt.combat import damage_replay, weapon_needs as wn  # noqa: E402
+from pob2opt.combat import damage_replay, modifiers, weapon_needs as wn  # noqa: E402
+from pob2opt.combat.triggers import TRIGGERED_WORDS  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import modes, refusals, weapon_score  # noqa: E402
 import skill_numbers  # noqa: E402
@@ -306,6 +308,46 @@ def test_a_talisman_takes_no_skill_without_a_form(monkeypatch):
     assert o.with_talisman("fire", 1, ATTACK)
 
 
+def test_a_talisman_takes_no_spell_without_a_form(monkeypatch):
+    def spell(*tags, form=None, mode=True, held=BOW, **kw):
+        s = opens.opened(tags=("Spell", *tags), weapon="Talisman")
+        s.replay._tags["fire"] = s.replay._tags["fire"] - {"Attack"}
+        s.replay._reqs[("fire",)] = {"requirement_id": None, "allowed": []}
+        s = modes.set_mode(s, hands={"skills": {}, "unarmed_crit_raw": 500, "casters": {}} if mode else None)
+        s.open_skills.forms = {"fire": form} if form else {}
+        got = run(s, held, **kw)
+        return got.reasons if wn.FORMLESS in " ".join(got.reasons) else ()
+    assert spell() and {r["kind"] for r in refusals.split(spell())} == {refusals.NOT_POSSIBLE}
+    for ok in (spell("UsableWhileShapeshifted"), spell("Persistent"), spell("Instant"), spell("Triggered"), spell("Herald"), spell(form="Bear"),
+               spell(mode=False), spell(held=wear("Weapon 2", "bow1")), spell("Triggered", triggered_us=10 ** 6), spell(triggered_us=10 ** 6), spell(conditions=TRIGGERED_WORDS)):
+        assert not ok
+    assert wn.FORMLESS not in " ".join(run(scorer(), BOW).reasons)
+
+
+def test_a_keystone_that_lets_the_hand_use_the_skill_is_not_called_impossible(monkeypatch):
+    hollow, feral = "keystone_hollow_palm_technique", "keystone_feral"
+    assert "not modelled" in wn.lifted({hollow}, (), {"Warstaff"}, "Unarmed") and not wn.lifted({hollow}, (), {"Dagger"}, "Unarmed")
+    assert not wn.lifted({hollow}, (), {"Warstaff"}, "Bow") and not wn.lifted(set(), (), {"Warstaff"}, "Unarmed")
+    face = next(s for s in wn.LIFT_EMPTY if "facebreaker" in s)
+    assert face in wn.lifted({face}, (), {"One Hand Mace"}, "Unarmed") and not wn.lifted({face}, (), {"Dagger"}, "Unarmed")
+    assert feral in wn.lifted({feral}, (), {"Talisman"}, "Bow") and not wn.lifted({feral}, (), {"Bow"}, "Spear")
+    assert not wn.lifted({feral}, (), {"Talisman"}, "Wand") and not wn.lifted({feral}, (), {"Talisman"}, "Unarmed")
+    assert wn.lifted({wn.LIFT_GRENADE}, {"Grenade"}, {"Crossbow"}, "Bow") and not wn.lifted({wn.LIFT_GRENADE}, (), {"Crossbow"}, "Bow")
+    assert not any(wn.lifted({wn.LIFT_GRENADE}, {"Grenade"}, {"Crossbow"}, main) for main in ("Unarmed", "Wand"))
+    s = scorer("Dagger", "Warstaff")
+    collect = modifiers.collect
+    for stats, kind in (([], refusals.NOT_POSSIBLE), ([("passive:1", hollow, "no rule")], refusals.NOT_COVERED)):
+        def states(*args, **kw):
+            got = collect(*args, **kw)
+            return replace(got, refused=[*got.refused, *stats])
+        monkeypatch.setattr(modifiers, "collect", states)
+        assert {r["kind"] for r in run(s).refusals if "hand" in r["reason"] or "weapon class" in r["reason"]} == {kind}
+    with pytest.raises(ValueError, match="not modelled"):
+        weapon_score.check_row(s, "fire", (), {hollow})
+    with pytest.raises(ValueError, match="incompatible"):
+        weapon_score.check_row(s, "fire", (BOW,), {hollow})
+
+
 def test_a_weapon_the_older_rules_ask_more_of_is_read_by_the_hand_rule():
     assert run(scorer(weapon="Crossbow"), BOW).average_hit == run(scorer(), BOW).average_hit
 
@@ -508,6 +550,9 @@ def test_a_triggered_skill_that_deals_no_hit_is_held_to_its_row_too(monkeypatch)
     monkeypatch.setitem(s.replay._reqs, ("boom",), {**s.replay._reqs[("boom",)], "allowed": [{"class_id": "Bow"}]})
     bad = one(s)
     assert bad.status == "refused" and "boom: incompatible weapon class: the skill needs Bow" in bad.reasons[0]
+    monkeypatch.setitem(s.replay._reqs, ("boom",), {**s.replay._reqs[("boom",)], "allowed": [{"class_id": "Warstaff"}]})
+    monkeypatch.setattr(s, "raw_stats", lambda b: [("passive:1", "keystone_hollow_palm_technique", 1)])
+    assert "not modelled" in one(s).reasons[0]
 
 
 def test_the_own_range_is_the_one_the_trigger_model_gives():

@@ -35,9 +35,14 @@ THROWN = frozenset({"Thrown Shield", "Thrown One Hand Axe", "Thrown Two Hand Axe
 # With a Talisman a skill without a form can be used only with one of these types or stats (0x229c250, 0x27c4930).
 WITHOUT_FORM = frozenset({"UsableWhileShapeshifted", "Persistent", "Instant", "usable_while_shapeshifted", "usable_with_talisman", "skill_is_always_instant",
                           "skill_number_of_triggers", "skill_is_persistent"})
+FORMLESS = "incompatible weapon class: a skill without a form cannot be used with a Talisman"
 OFF_NOT_WEAPON = "RequiresOffHandNotWeapon"  # disabled with an attack weapon in the off hand
 RATINGS = {"armour": ("Armour",), "evasion": ("Evasion",), "armour_and_evasion": ("Armour", "Evasion")}
 EMPTY_HAND = frozenset({"keystone_hollow_palm_technique", "local_unique_facebreaker_minimum_base_damage"})  # they give an empty hand another base
+# Keystones and an item with which the client lets a hand use a skill it could not (0x229cab0). No rule reads what the hand then gives.
+LIFT_EMPTY = {"keystone_hollow_palm_technique": "Warstaff", "unique_facebreaker_can_use_mace_attacks_with_both_hands_empty_using_facebreaker_base_damage": "One Hand Mace"}
+LIFT_WEAPON = {"keystone_feral": "Talisman"}  # {stat: the class the requirement row has to list}
+LIFT_GRENADE = "keystone_trarthan_rebellion_technique"
 NO_PER_RATING = "cannot_add_physical_damage_per_armour_and_evasion_rating"
 # Own range of a triggered skill that says neither "not based on your weapon" nor carries one of the two types: that the worn weapon does not join it is
 # an assumption.
@@ -106,6 +111,15 @@ def _at(value, level):
 def per_rating(rate, points, step):
     """What a shield's rating adds: cut to a whole number after the multiplication."""
     return rate * points // step
+
+
+def lifted(stats, tags, allowed, main):
+    """Why a hand the requirement row does not allow is no proof that the client forbids the skill, "" when it is. stats: what the character's items and
+    passives state. main: the class in the main hand."""
+    table = LIFT_EMPTY if main == UNARMED else LIFT_WEAPON if main in NO_ROW else {}
+    names = [s for s, kind in table.items() if s in stats and kind in allowed]
+    names += [LIFT_GRENADE] if LIFT_GRENADE in stats and "Grenade" in tags and main in NO_ROW - {UNARMED} else []
+    return f"what a hand gives a skill with {', '.join(names)} is not modelled" if names else ""
 
 
 def claims(skills):
