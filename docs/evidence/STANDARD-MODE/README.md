@@ -131,7 +131,9 @@ The figure falls because a skill counted as modeled while the mode refuses it, o
 * Weapons: 20 of the refused skills that lose units ask for a weapon the engine does not read (Unarmed for the five concoctions, shields, a thrown axe). It refuses them with every base.
 * Glancing Blows moved EHP by 0.0005 on a bare build, which was noise. On an evading build (Dexterity, Evasion and deflection nodes) it moves EHP by 3%, so its two units go up.
 * Of the six stats on a block, four move the moment of death under `score_block`: Life, Guard, and Energy Shield lost and recovered. The recharge of Energy Shield and Mana move nothing.
-* Of the six maximum Mana stats only `oracle_maximum_mana_+%_final` moves a score on every plain build. The other ten units stay partial.
+* Of the six maximum Mana stats only `oracle_maximum_mana_+%_final` moves a score on every plain build. The other eleven units stay partial.
+* Refused skills keep 373 units of 121 skills, all read by another model than the hit: triggers 196, totems and traps 42, energy triggers 39, minions 36, own damage over time 16,
+  warcries 12, offerings 10, empowering skills 7, marks 6, Dreamer's Wrath 5, buffs 4. That model gives each of these skills a number in the mode (declared events, shades and commands given).
 * Second area radius: 34 radii of the bench move only when the area is declared, 11 never, none undeclared. The rest are of skills without a clean number.
 * The skills no player can get lose 36 units by the same rules and keep 27. They are counted as before.
 

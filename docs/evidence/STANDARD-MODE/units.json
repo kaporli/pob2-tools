@@ -332,12 +332,9 @@
   "GravenStakesPlayer: active_skill_base_area_of_effect_radius",
   "GravenStakesPlayer: base_skill_detonation_time",
   "GravenStakesPlayer: is_area_damage",
-  "HailstormRoundsAmmoPlayer: active_skill_reload_speed_+%_final",
-  "HailstormRoundsAmmoPlayer: base_number_of_crossbow_bolts",
   "MeleeGrenadeLauncherPlayer: base_skill_detonation_time",
   "OilGrenadePlayer: active_skill_base_physical_damage_%_to_convert_to_fire",
   "OilGrenadePlayer: base_skill_detonation_time",
-  "PlasmaBlastAmmoPlayer: base_number_of_crossbow_bolts",
   "RollingMagmaPlayer: active_skill_base_physical_damage_%_to_convert_to_fire",
   "ScavengedPlatingPlayer: base_skill_effect_duration",
   "ScavengedPlatingPlayer: scavenged_plating_armour_+%_final_per_stack",
@@ -1009,7 +1006,81 @@
    "MeleeSpearOffHandPlayer",
    "MeleeSwordShieldPlayer"
   ],
-  "the client tables name no weapon for this attack": [
+  "the weapon requirement of the skill (Any ArmouredShield or ThrownShield) is not read": [
+   "ShieldBlockPlayer"
+  ],
+  "the weapon requirement of the skill (Any ArmouredShield) is not read": [
+   "FortifyingCryShockwavePlayer",
+   "ResonatingShieldPlayer",
+   "ShieldWallPlayer",
+   "TriggeredSupportTotemicAegisPlayer"
+  ],
+  "the weapon requirement of the skill (Any Martial Weapon and Unarmed) is not read": [
+   "AscendancyFragmentsOfThePastPlayer",
+   "BloodstalkerProjectilePlayer",
+   "BonespearFieldPlayer",
+   "ConcussiveRunesPlayer",
+   "EngulfedInDarknessFromHitWithChaosSkillsPlayer",
+   "EngulfedInDarknessPlayer",
+   "FragmentsOfThePastPlayer",
+   "SmashToSmithereensPlayer",
+   "VividStampedePlayer",
+   "WeaponmasterTriggeredBladePillarPlayer"
+  ],
+  "the weapon requirement of the skill (Any Melee Weapon and Unarmed) is not read": [
+   "PlaytestAttack"
+  ],
+  "the weapon requirement of the skill (Any Shield or ThrownShield) is not read": [
+   "NightfallEmbraceTheFallPlayer",
+   "NightfallSoaringMidnightPlayer"
+  ],
+  "the weapon requirement of the skill (Any Shield) is not read": [
+   "MagmaSprayPlayer"
+  ],
+  "the weapon requirement of the skill (Any Thrown Axe) is not read": [
+   "LeapingAxeCatchPlayer"
+  ],
+  "the weapon requirement of the skill (Buckler or Targe) is not read": [
+   "ParryPlayer"
+  ],
+  "the weapon requirement of the skill (Crossbow) is not read": [
+   "KineticOverloadPlayer"
+  ],
+  "the weapon requirement of the skill (Non-Talisman Martial Weapon) is not read": [
+   "VoltaicBarrierPlayer",
+   "VoltaicBarrierTriggeredChainLightningPlayer"
+  ],
+  "the weapon requirement of the skill (Non-Talisman Melee Weapon) is not read": [
+   "BrinerotArcingLightningPlayer",
+   "BrinerotLivingLightningZapPlayer",
+   "HollowResonancePlayer",
+   "MutewindTempestSnowballPlayer",
+   "RedbladeForgeEruptionPlayer",
+   "RedbladeForgeFlarePlayer",
+   "RedbladeForgePlayer",
+   "TemperWeaponCombustionPlayer"
+  ],
+  "the weapon requirement of the skill (Round Shields or Thrown Shield) is not read": [
+   "ShieldThrowPlayer"
+  ],
+  "the weapon requirement of the skill (SpearBowCrossbow) is not read": [
+   "ToxicDomainPustulePlayer"
+  ],
+  "the weapon requirement of the skill (Talisman) is not read": [
+   "PrimalAvatarQuadrillaSlamPlayer",
+   "TreeWhipPlayer"
+  ],
+  "the weapon requirement of the skill (Unarmed) is not read": [
+   "AcidicConcoctionPlayer",
+   "BleedingConcoctionPlayer",
+   "ExplosiveConcoctionPlayer",
+   "FulminatingConcoctionPlayer",
+   "ShatteringConcoctionPlayer"
+  ],
+  "the weapon requirement of the skill (Wand) is not read; stat set part: invalid damage stats": [
+   "TheStarsAnswerCometPlayer"
+  ],
+  "the weapon requirement row of this attack is empty, and what it hits with is not read": [
    "AncestralCryProjectilePlayer",
    "AncestralCryShockwavePlayer",
    "ArcaneParryExplosionPlayer",
@@ -1093,94 +1164,20 @@
    "TriggeredVolatileShadesExplosionPlayer",
    "TriggeredVolcanicEruptionPlayer"
   ],
-  "the client tables name no weapon for this attack; skill is not settled: the client tables do not say when stat set 2 hits": [
+  "the weapon requirement row of this attack is empty, and what it hits with is not read; skill is not settled: the client tables do not say when stat set 2 hits": [
    "GeminiSurgePlayer",
    "RighteousDescentPlayer",
    "ViridisWrathEntanglePlayer"
   ],
-  "the client tables name no weapon for this attack; skill is not settled: the client tables do not say when stat set 2 hits; skill is not settled: the client tables do not say when stat set 3 hits": [
+  "the weapon requirement row of this attack is empty, and what it hits with is not read; skill is not settled: the client tables do not say when stat set 2 hits; skill is not settled: the client tables do not say when stat set 3 hits": [
    "AmazonTriggerElementalSurgePlayer"
   ],
-  "the client tables name no weapon for this attack; skill is not settled: the client tables do not say when stat set 2 hits; skill is not settled: the client tables do not say when stat set 3 hits; skill is not settled: the client tables do not say when stat set 4 hits": [
+  "the weapon requirement row of this attack is empty, and what it hits with is not read; skill is not settled: the client tables do not say when stat set 2 hits; skill is not settled: the client tables do not say when stat set 3 hits; skill is not settled: the client tables do not say when stat set 4 hits": [
    "TriggeredCatalysingDischargeAttackPlayer"
   ],
-  "the client tables name no weapon for this attack; stat set part: no stat level": [
+  "the weapon requirement row of this attack is empty, and what it hits with is not read; stat set part: no stat level": [
    "TriggeredBloodNovaFromLifeFlaskPlayer",
    "TriggeredBloodNovaPlayer"
-  ],
-  "the weapon requirement of the skill (Any ArmouredShield or ThrownShield) is not read": [
-   "ShieldBlockPlayer"
-  ],
-  "the weapon requirement of the skill (Any ArmouredShield) is not read": [
-   "FortifyingCryShockwavePlayer",
-   "ResonatingShieldPlayer",
-   "ShieldWallPlayer",
-   "TriggeredSupportTotemicAegisPlayer"
-  ],
-  "the weapon requirement of the skill (Any Martial Weapon and Unarmed) is not read": [
-   "AscendancyFragmentsOfThePastPlayer",
-   "BloodstalkerProjectilePlayer",
-   "BonespearFieldPlayer",
-   "ConcussiveRunesPlayer",
-   "EngulfedInDarknessFromHitWithChaosSkillsPlayer",
-   "EngulfedInDarknessPlayer",
-   "FragmentsOfThePastPlayer",
-   "SmashToSmithereensPlayer",
-   "VividStampedePlayer",
-   "WeaponmasterTriggeredBladePillarPlayer"
-  ],
-  "the weapon requirement of the skill (Any Melee Weapon and Unarmed) is not read": [
-   "PlaytestAttack"
-  ],
-  "the weapon requirement of the skill (Any Shield or ThrownShield) is not read": [
-   "NightfallEmbraceTheFallPlayer",
-   "NightfallSoaringMidnightPlayer"
-  ],
-  "the weapon requirement of the skill (Any Shield) is not read": [
-   "MagmaSprayPlayer"
-  ],
-  "the weapon requirement of the skill (Any Thrown Axe) is not read": [
-   "LeapingAxeCatchPlayer"
-  ],
-  "the weapon requirement of the skill (Buckler or Targe) is not read": [
-   "ParryPlayer"
-  ],
-  "the weapon requirement of the skill (Crossbow) is not read": [
-   "KineticOverloadPlayer"
-  ],
-  "the weapon requirement of the skill (Non-Talisman Martial Weapon) is not read": [
-   "VoltaicBarrierPlayer",
-   "VoltaicBarrierTriggeredChainLightningPlayer"
-  ],
-  "the weapon requirement of the skill (Non-Talisman Melee Weapon) is not read": [
-   "BrinerotArcingLightningPlayer",
-   "BrinerotLivingLightningZapPlayer",
-   "HollowResonancePlayer",
-   "MutewindTempestSnowballPlayer",
-   "RedbladeForgeEruptionPlayer",
-   "RedbladeForgeFlarePlayer",
-   "RedbladeForgePlayer",
-   "TemperWeaponCombustionPlayer"
-  ],
-  "the weapon requirement of the skill (Round Shields or Thrown Shield) is not read": [
-   "ShieldThrowPlayer"
-  ],
-  "the weapon requirement of the skill (SpearBowCrossbow) is not read": [
-   "ToxicDomainPustulePlayer"
-  ],
-  "the weapon requirement of the skill (Talisman) is not read": [
-   "PrimalAvatarQuadrillaSlamPlayer",
-   "TreeWhipPlayer"
-  ],
-  "the weapon requirement of the skill (Unarmed) is not read": [
-   "AcidicConcoctionPlayer",
-   "BleedingConcoctionPlayer",
-   "ExplosiveConcoctionPlayer",
-   "FulminatingConcoctionPlayer",
-   "ShatteringConcoctionPlayer"
-  ],
-  "the weapon requirement of the skill (Wand) is not read; stat set part: invalid damage stats": [
-   "TheStarsAnswerCometPlayer"
   ],
   "unresolved primary stat level": [
    "FreezingWordPlayer",
@@ -2737,5 +2734,5 @@
    "active_skill_base_secondary_area_of_effect_radius": "no scored build"
   }
  },
- "digest": "db114acf95b3c4edf99ea374b3599c1dd85e40fe65576c2e69547f69076ff40d"
+ "digest": "4d0c4ceb862500bc1422a7e902f0a3af204408126ed12a3b2ef79b4c831dd01b"
 }

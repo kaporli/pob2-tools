@@ -301,9 +301,10 @@ def own_stats(b, found):
                 r = census.run(sc, shot, skills[shot]["level"], 1, bow, None)
                 got.append(r.dps if r.status == "scored" else None)
             opened.values = kept
-            if None in got and skill_numbers.BENCH.search("; ".join(r.reasons)):
-                refuse(f"{ammo} {stat}", r.reasons)
-            out.append((ammo, stat, None not in got and differs(*got)))  # a shot the engine refuses has no score to move
+            if None not in got:
+                out.append((ammo, stat, differs(*got)))
+            elif skill_numbers.BENCH.search("; ".join(r.reasons)):
+                refuse(f"{ammo} {stat}", r.reasons)  # else the engine refuses the shot: nothing is measured, and `refused` has it
     record = json.loads((moving.CENSUS.parent / "moving.json").read_text(encoding="utf-8"))["moves"]
     snap, bases = sc.movement, census.plain_bases(sc.replay)
     for skill in sorted(set(record) & {i for i, s in skills.items() if not any("scored" in p for p in s["before"].values())}):

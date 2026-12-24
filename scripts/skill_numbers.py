@@ -79,7 +79,7 @@ def named(scorer, skill, part, text):
     need = row and row["requirement_id"]
     if need and (need in damage_replay._SIMPLE or opened.weapon(skill, need)):
         raise SystemExit(f"{skill}, stat set {part}: no build of the bench has the weapon it needs: {need}")
-    return text.replace(NO_WEAPON, f"the weapon requirement of the skill ({need}) is not read" if need else "the client tables name no weapon for this attack")
+    return text.replace(NO_WEAPON, f"the weapon requirement of the skill ({need}) is not read" if need else "the weapon requirement row of this attack is empty, and what it hits with is not read")
 
 
 def state(scorer, skill, row, part, bases):
