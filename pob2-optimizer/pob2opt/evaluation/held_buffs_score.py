@@ -92,6 +92,10 @@ class _Model:
         self.mods = tm.read(self.raw, self.tags, self.attack, probe["flags"])
         self.extra_cost = 0
 
+    def cost_per_use(self):
+        bound = self.probe["bound"].plus_base(self.extra_cost, self.mods.get("doubled", False))
+        return tm.cost(bound.amount, self.mods)["mana"]
+
     # -- events ------------------------------------------------------------------------------------------------------
 
     def event(self, name):
@@ -123,7 +127,7 @@ class _Model:
                 return None, "; ".join(why or "never" for _, why in got)
             return max(found, key=lambda e: e.rate), ""
         if name == "mana":
-            cost = tm.cost(self.probe["bound"].amount + self.extra_cost, self.mods)["mana"] * Fraction(self.probe["rate"])
+            cost = self.cost_per_use() * Fraction(self.probe["rate"])
             if not cost or not self.max_mana:
                 return None, "the skill spends no Mana"
             return hb.Event(period_s=self.max_mana / cost, basis="Mana cost of the skill"), ""
@@ -608,7 +612,7 @@ def score_held_buffs(scorer, build, enemy, scenario=None):
     mana = {}
     if m.extra_cost:
         rate = Fraction(probe["rate"])
-        per_use = tm.cost(probe["bound"].amount + m.extra_cost, m.mods)["mana"]
+        per_use = m.cost_per_use()
         mana = {"extra_base_cost": m.extra_cost, "cost_per_use": per_use, "cost_per_second": per_use * rate}
         if "mana" in community.survival:
             gain = community.survival["mana"]["gain"]

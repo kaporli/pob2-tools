@@ -769,7 +769,7 @@ class ClientScorer:
         attack = "Attack" in self.replay._tags[build.skill]
         bound, n = strikes[0][2], len(strikes)
         lands = Fraction(bound.strikes) * self._hits(build)  # hits of one use, which pays its cost once
-        _, _, paid = skill_cost(self, build, bound, flags, d["Mana"], declared)
+        _, _, paid = skill_cost(self, build, bound, flags, declared)
         out = mana_model.report(self.rules, d["Mana"], got.rows, raw, flags, paid=bound.amount, cost=paid,
                                 drain_per_minute=bound.rate_per_minute or 0, rate=rate, attack=attack,
                                 physical_per_use=lands * sum(dict(b.after).get("physical", Fraction(0)) for _, b, _ in strikes) / n, hits=lands,
@@ -2205,6 +2205,9 @@ class ClientScorer:
         rate, bound = repeat_score.paced(self, build, enemy, bound, rate)  # #391 (standard mode): a channel's start and end hit nothing
         resistances = tuple((_RESIST[n].lower(), r["capped"]) for n, r in d["resistances"].items() if r["capped"])
         flags = d.get("keystones", {}).get("flags", ())
+        # The base Mana cost a coin adds, once and here: every reader of a cost takes it from the bound use.
+        cost_rows = [*build.extra_stats, *(probe or {}).get("declared", ())]
+        bound = bound.plus_base(coins.mana_cost(cost_rows, self.replay.skill_tags(build.skill), d["Mana"]), "mana_cost_doubled" in flags)
         # Mind Over Matter (#280, engine model choice): all damage left after energy shield is taken from Mana before Life.
         mom = "damage_from_mana_first" in flags
         extra = {**(d["mitigation"]["fields"] if defence else {}), **d.get("rolls", {})}

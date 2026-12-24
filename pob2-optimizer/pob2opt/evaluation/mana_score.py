@@ -10,7 +10,7 @@ import math
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
-from ..combat import coins, mana_model, modifiers, resource_pace as pace, skill_timing_mods as tm
+from ..combat import mana_model, modifiers, resource_pace as pace, skill_timing_mods as tm
 from ..domain.identity import content_hash
 
 SCHEMA = "evaluation.mana_score/1"
@@ -122,18 +122,18 @@ def raw_rows(scorer, build):
         **modifiers.options_of(scorer.passives, build.class_name, build.ascendancy)))
 
 
-def skill_cost(scorer, build, bound, flags, maximum_mana, declared=()):
+def skill_cost(scorer, build, bound, flags, declared=()):
     """(raw rows, `skill_timing_mods.read` of them, the cost): the one cost of the scored skill for its pace, its report and the survival. The
     rows are the build's, the cores', the skill's and supports' own (with the action stats snapshot) and the declared ones."""
     raw = raw_rows(scorer, build) + scorer._cost_rows(build, declared) + [tuple(r) for r in declared]
     tags = scorer.replay.skill_tags(build.skill)
     mods = tm.read(raw, tags, "Attack" in tags, flags)
-    return raw, mods, amounts(bound, mods, coins.mana_cost(raw, tags, maximum_mana))
+    return raw, mods, amounts(bound, mods)
 
 
-def amounts(bound, mods, extra=0):
-    """The whole units of one use and "drain", the costs per minute, of a bound skill. extra: base Mana cost a coin adds."""
-    return {**tm.cost((bound.amount or 0) + extra, mods), "drain": tm.drain(bound.rate_per_minute, mods), "mana_increase": mods["mana_increase"],
+def amounts(bound, mods):
+    """The whole units of one use and "drain", the costs per minute, of a bound skill."""
+    return {**tm.cost(bound.amount or 0, mods), "drain": tm.drain(bound.rate_per_minute, mods), "mana_increase": mods["mana_increase"],
             "mana_efficiency": mods["mana_efficiency"] + mods["cost_efficiency"]}
 
 
@@ -154,7 +154,7 @@ def score_mana(scorer, build, enemy):
     probe["rate"] = community.rate
     tags = scorer.replay.skill_tags(build.skill)
     attack = "Attack" in tags
-    raw, mods, paid = skill_cost(scorer, build, bound, flags, probe["totals"]["Mana"])
+    raw, mods, paid = skill_cost(scorer, build, bound, flags)
     movement = bool({"Movement", "Travel"} & set(tags))
     free_cost = any(v and s in pace.NO_COST and (pace.NO_COST[s] is None or movement) for _, s, v in raw)
     if free_cost:

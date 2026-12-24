@@ -8,16 +8,21 @@ from pathlib import Path
 import pytest
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "scripts"), str(Path(__file__).resolve().parent)]
+import test_charges_economy as TC  # noqa: E402
 import test_client_score as TS  # noqa: E402
 import test_damage_matrix as TM  # noqa: E402
 import test_deployables as TD  # noqa: E402
+import test_held_buffs as TH  # noqa: E402
 import test_minion_score as TMI  # noqa: E402
+import test_movement as TMO  # noqa: E402
+import test_timed_replay as TT  # noqa: E402
 import test_spirit_reservation as TSP  # noqa: E402
 from test_deployables import snap  # noqa: E402, F401
 from test_action_timing import client_scorer  # noqa: E402
 
 from pob2opt.catalog import damage_conversion as dc  # noqa: E402
 from pob2opt.combat import action_timing, client_build, coins, conversion_states, damage_matrix as dm, deployables as dep, minions, rage, spirit  # noqa: E402
+from pob2opt.combat import skill_timing_mods as tm  # noqa: E402
 from pob2opt.combat.conditions import Facts  # noqa: E402
 from pob2opt.domain.identity import content_hash  # noqa: E402
 from pob2opt.evaluation import minion_score as ms  # noqa: E402
@@ -54,6 +59,25 @@ def test_a_scored_skill_without_a_use_is_refused_on_the_new_build_only():
     out = s.score_timing(b, TS.bare(), lost)
     assert out.status == "refused" and "no stored use" in out.reasons[0]
     assert s.score_timing(b, TS.bare(), action_timing.Scenario()).status == "scored"
+
+
+def test_the_replay_takes_the_build_from_its_timing_snapshot():
+    def use(build, uses):
+        costs, _, timing, _, *profiles = TT.build(tamper=lambda t: t["levels"][0].update(cooldown_us=4_000_000, stored_uses=uses))
+        costs["sources"] = timing["sources"] = profiles[0]["sources"] = {"steam_build": build}
+        timing["cost_snapshot_sha256"] = content_hash(costs)
+        request = TT.TimedRequest(TT.act(), 1, "cast", action_timing=action_timing.Rules(added=-1))
+        return TT.go((costs, content_hash(costs), timing, content_hash(timing), profiles[0], content_hash(profiles[0])), [request])
+    assert use("27491293", 1).status == use("27615557", 2).status == "modeled"
+    out = use("27615557", 1)
+    assert out.status != "modeled" and "no stored use" in out.gaps[0]
+
+
+def test_a_blink_without_a_use_is_refused_on_the_new_build_only():
+    lost = TMO.stats(("base_added_cooldown_count", -1))
+    route = replace(TMO.ROUTE, leg_units=600, mode="blink", skill=("blink", 1), uptime=lost)
+    old, new = (TMO.scorer({**TMO.SNAP, "sources": s}).score_movement(TMO.build(), TMO.profile(), route) for s in (OLD, NEW))
+    assert old.status == "scored" and new.status == "refused" and "no stored use" in new.reasons[0]
 
 
 # ---------------------------------------------------------------- traps
@@ -121,6 +145,11 @@ def test_the_second_rage_final_multiplies_the_whole():
     assert rage.EFFECT_WHOLE in rage.EXTRA and rage.EFFECT_WHOLE in rage.claims()
 
 
+def test_the_rage_state_reads_the_second_final():
+    rows = TC.raw(("rage_effect_+%", 50), (rage.EFFECT_WHOLE, -50))
+    assert [rage.state(r, TC.snap4(), 1.0, 0.0, True, True, False).effective(30) for r in (rows[:1], rows)] == [45, 22]
+
+
 # ---------------------------------------------------------------- Spirit
 
 def stolen(sources, extra=0, freed=True):
@@ -154,6 +183,27 @@ def test_the_minion_score_takes_the_companion_limit():
         out = TMI.SCORER.score_minions(TMI.build(), TMI.ENEMY, ms.Scenario("SummonBeastPlayer", 10, beast["variety"], count=2, stats=(("i", stat, 1),)))
         assert out.status == "scored" or "limit of" not in out.reasons[0]
         assert "limit of 2 active minions" in TMI.refused("SummonBeastPlayer", count=3, stats=(("i", stat, 1),))
+
+
+def test_the_minion_score_takes_the_build_from_its_snapshot():
+    old, new = TMI.make(), TMI.make()
+    old.minion_model, new.minion_model = {**TMI.MODEL, "sources": OLD}, {**TMI.MODEL, "sources": NEW}
+    leader = dict(variety="Metadata/Monsters/Wolves/Wolf1", count=3, stats=(("i", "you_have_packleader_buff", 1),))
+    assert "limit of 1 active minions" in TMI.refused("SummonBeastPlayer", scorer=old, **leader)
+    out = new.score_minions(TMI.build(), TMI.ENEMY, ms.Scenario("SummonBeastPlayer", 10, **leader))
+    assert out.status == "scored" or "limit of" not in out.reasons[0]
+
+
+@pytest.mark.parametrize("pack", sorted(ms.PACKS))
+def test_the_companions_of_a_pack_do_not_count_one_by_one(pack):
+    out = TMI.SCORER.score_minions(TMI.build(), TMI.ENEMY, ms.Scenario(pack, 10, TMI.WOLF, count=3))
+    assert out.status == "scored" or "limit of" not in out.reasons[0]
+    assert "Companion" in TMI.DATA.skill(pack).types
+
+
+def test_a_minion_that_scales_with_the_players_life_counts_hulking_form():
+    plain, coin = (ms._facts(TMI.SCORER, TMI.build(extra_stats=x))[1]["max_life"] for x in ((), HULKING))
+    assert abs(coin / plain - 1.07) < 0.005
 
 
 # ---------------------------------------------------------------- damage gained as Physical and as Fire
@@ -207,6 +257,38 @@ def test_a_coins_cost_is_a_rounded_percent_of_maximum_mana():
     rows = [("c", COST, 2)]
     assert [coins.mana_cost(rows, {"Spell"}, m) for m in (0, 24, 25, 1000, 1024, 1025)] == [0, 0, 1, 20, 20, 21]
     assert coins.mana_cost(rows, {"Attack"}, 1000) == coins.mana_cost(rows, {"Spell", "Channel"}, 1000) == coins.mana_cost([], {"Spell"}, 1000) == 0
+
+
+@pytest.mark.parametrize("cost_pct,plain,coin", [(100, 3, 29), (150, 4, 43)])  # 3 Mana and 10% of 260: (3 + 26) x 1.5, cut
+def test_every_reader_of_a_cost_takes_the_coins_part_of_it(cost_pct, plain, coin):
+    s, client = TH.spell_scorer(), TH.spell_scorer()
+    client.actions = client_scorer().actions
+    given = tm.Scenario(), action_timing.Scenario()
+    for rows, want in (((), plain), ((("coin", COST, 10),), coin)):
+        b = TH.spell(extra_stats=rows, cost_pct=cost_pct)
+        got = [s.score_mana(b, TS.bare()).mana["cost_per_use"], client.score_mana(b, TS.bare()).mana["cost_per_use"]]
+        for scorer, scenario in zip((s, client), given):
+            report = scorer.score_timing(b, TS.bare(), scenario).timing["cost"]
+            got += [report["mana"], report["paid"]]
+        probe = {}
+        assert s._score(b, TS.bare(), probe).status == "scored" and probe["totals"]["Mana"] == 260
+        assert {*got, probe["bound"].amount} == {want}
+        # Archmage adds 6.1% of maximum Mana (16) to the same base, before the supports' multiplier
+        held = TH.held(s, replace(b, buffs=TH.spell("ArchmagePlayer").buffs)).mana
+        assert held["extra_base_cost"] == 16 and held["cost_per_use"] == (3 + 16 + (26 if rows else 0)) * cost_pct // 100
+        if rows:  # declared for the timing scenario instead of worn
+            bare = replace(b, extra_stats=())
+            assert client.score_timing(bare, TS.bare(), action_timing.Scenario(stats=rows)).timing["cost"]["mana"] == want
+
+
+def test_a_base_cost_is_added_before_eldritch_battery_doubles_it_and_never_to_a_triggered_use():
+    from pob2opt.combat.timed_replay import TimedBinding
+    bound = TimedBinding("fire", 1, 7, 6, None, price=(3, 2, 100, None))
+    assert bound.plus_base(26).amount == bound.plus_base(26, True).amount == 58 and bound.plus_base(0) is bound
+    free = TimedBinding("fire", 1, 7, 0, None, price=(0, 1, 100, None))
+    assert free.plus_base(26).amount == 26 and free.plus_base(26, True).amount == 52
+    assert TimedBinding("fire", 1, 7, 0, None).plus_base(26).amount == 0
+    assert bound.plus_base(26).plus_base(16).amount == 90
 
 
 def coin_scorer(sources=None):

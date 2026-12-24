@@ -34,7 +34,7 @@ import check_defences
 import check_scorer_options
 import check_typed_v4 as v4
 from pob_oracle import POB_DEFAULT_REWARDS
-from pob2opt.combat import enemy_presets, incoming
+from pob2opt.combat import client_build, enemy_presets, incoming
 from pob2opt.domain.identity import content_hash
 from pob2opt.evaluation import client_score as cs, modes
 
@@ -232,9 +232,7 @@ KNOWN = {
     },
     modes.STANDARD: {
         **BOTH,
-        "axe_two_hand": ("mismatch", ("speed",), _COOLDOWN),
-        "flail_melee": ("mismatch", ("speed", "physical_hit_min_max"), _COOLDOWN + "; " + _ONE_PERCENT),
-        **dict.fromkeys(("bow_shot_class", "ice_shot_elemental_nodes"), ("mismatch", ("physical_hit_min_max",), _ONE_PERCENT)),
+        **dict.fromkeys(("axe_two_hand", "flail_melee"), ("mismatch", ("speed",), _COOLDOWN)),
         **dict.fromkeys(("crossbow_shot", "def_life_mana", "mixed_06"), (*_LOW, "the scenario wears a crossbow it lacks the Strength and Dexterity for")),
         **dict.fromkeys(("bow_shot_aspd_crit", "lightning_arrow_phys_lightning"), (*_LOW, "the scenario wears a bow it lacks the Dexterity for")),
         "spell_mana_arcane": ("mismatch", ("speed",), "the audit replays without Arcane Surge; the rate of the score (Speed) agrees"),
@@ -245,8 +243,20 @@ KNOWN = {
 }
 
 
+# On top of these, what only data of client build 27615557 or later changes.
+SINCE_27615557 = {
+    modes.MINIMAL: {},
+    modes.STANDARD: {
+        "flail_melee": ("mismatch", ("speed", "physical_hit_min_max"), _COOLDOWN + "; " + _ONE_PERCENT),
+        **dict.fromkeys(("bow_shot_class", "ice_shot_elemental_nodes"), ("mismatch", ("physical_hit_min_max",), _ONE_PERCENT)),
+    },
+}
+
+
 def known(scorer):
-    return KNOWN[modes.STANDARD if scorer.mode else modes.MINIMAL]
+    """The list of the scorer's mode, for the client build of its damage conversion data (the snapshot the 1% is read from)."""
+    mode, data = modes.STANDARD if scorer.mode else modes.MINIMAL, getattr(scorer.replay, "conversion", None)
+    return {**KNOWN[mode], **(SINCE_27615557[mode] if client_build.is_new(getattr(data, "sources", None)) else {})}
 
 
 def fits(entry, row):
