@@ -288,8 +288,9 @@ def pairs(reach):
             yield stat, kind, sort if kind != cleric_score.CLERICS else "spell", read and read.per
 
 
-def ways(reach):
-    """[(name, monster, stat, sort)]: the first monster of `SPECTRES` that comes to its damage in each way, and the stats that must move it."""
+def ways(reach, uses):
+    """[(name, monster, stat, sort)]: the first monster of `SPECTRES` that comes to its damage in each way, and the stats that must move it. uses(monster): the
+    effects besides the default that the score uses, as a shared cooldown only shows where one of its effects is worth its time."""
     data, model, found = reach.data, reach.model, {}
     for v in reach.monsters.choices(data.skill(SPECTRES)):
         used = me.uses(data, model, v)
@@ -298,14 +299,15 @@ def ways(reach):
         by, cooldown = only and me.tie(model, only, v), only and me.times(model, only, v)["cooldown_ms"]
         speed = () if not only or cooldown else ("minion_attack_and_cast_speed_+%",)
         rate = speed or (("minion_cooldown_recovery_+%",) if cooldown else ())
-        groups = [t.get("group", NO_GROUP) for e in used.own for t in [me.times(model, e, v)]]
+        group = {e: me.times(model, e, v).get("group", NO_GROUP) for e in used.own}
+        shared = {e for e, g in group.items() if g != NO_GROUP and list(group.values()).count(g) > 1}
         for name, has, stats in (
                 *((f"set off: {link}", by and by.link == link, rate) for link in LINKS), ("damage over time", only and me.lasting(data, model, only), rate),
                 ("a drain", used.auras and not own, ()), ("once a life", used.last, ("minion_resummon_speed_+%",)), ("a declared rate", used.asked, ()),
-                ("cooldowns of one group", any(groups.count(g) > 1 and g != NO_GROUP for g in groups), ("minion_cooldown_recovery_+%",)),
+                ("cooldowns of one group", "cooldowns of one group" not in found and shared and shared & uses(v), ("minion_cooldown_recovery_+%",)),
                 ("no attack time", only and not me.is_cast(data, model, only) and not data.variety(v).attack_speed, rate)):
             if has and name not in found:
-                found[name] = v, ("minion_damage_+%", "minion_maximum_life_+%", *stats)
+                found[name] = v, ("minion_damage_+%", *(() if dict(reach.monsters.own[v]).get("base_cannot_be_damaged") else ("minion_maximum_life_+%",)), *stats)
     return [(name, v, stat, "damage") for name, (v, stats) in found.items() for stat in stats]
 
 
@@ -346,7 +348,8 @@ def main(argv=None):
         elif "beyond" in got:
             beyond.append(f"{what} {stat} {kind}: {got['beyond']}")
     each, usual = {}, dict(check.seen)
-    for name, v, stat, sort in ways(reach)[k::n]:
+    uses = lambda v: {o["effect"] for o in check.score(check.scenario(SPECTRES, variety=v)).minion.get("own_effects", ())}  # noqa: E731
+    for name, v, stat, sort in ways(reach, uses)[k::n]:
         if args.stat and stat not in args.stat:
             continue
         check.seen = {**usual, (SPECTRES, sort): [dict(variety=v)]}
