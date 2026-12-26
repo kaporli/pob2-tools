@@ -6,6 +6,9 @@ Every stat set the standard mode scores is scored with every weapon class it can
 damage, on a declared pack with one more projectile, one more arrow, or arrows that pierce, and on targets far apart with one more projectile. Then:
 
 * moved     the stat sets whose number differs from the one by the skill's types, as [by the types, by the stat set].
+* layouts   the same for `total_dps` of a bare build on `LAYOUTS`, whose places are in the file, for a mode left open and for a declared contact use.
+* primary   the number of the primary target with a second target nearer the character, for every stat set whose hit is of another kind than its skill:
+            how many runs were compared, and those that differ.
 * states    the same for stun, pin and ailments: Heavy Stun and Pin buildup of a hit (a share of the enemy's poise) and its shock chance, plain and with a stat for
             projectile or melee hits.
 * proof     {stat: {skill: [stat set and weapon, probe, the score, the score without the stat]}}. `hit_kind.claims` reads it.
@@ -17,6 +20,7 @@ import argparse
 import json
 import re
 import sys
+from itertools import product
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,8 +38,11 @@ DECLARED = {"arrow pierce": "arrow_base_number_of_targets_to_pierce", "added pro
 READ = tuple(dict.fromkeys((*hit_kind.READ, *projectile_count.READ)))
 PACK = tuple(geometry.Place(f"t{i}", 20 + 6 * (i // 6), 6 * (i % 6) - 15, 1) for i in range(36))  # more targets than any skill here has projectiles
 APART = tuple(geometry.Place(f"t{i}", 20, 80 * i, 1) for i in range(4))  # too far from each other for a projectile that splits
-
-
+# (x, y, radius) of the targets, the first is the primary one
+LAYOUTS = {"one": ((20, 0, 1),), "two": ((20, 0, 1), (34, 6, 1)),
+           "pack": ((20, 0, 1), (26, 4, 1), (30, -6, 1), (34, 8, 1), (40, 0, 1), (44, -10, 1), (52, 6, 1), (60, 0, 1))}
+NEARER = ((30, 0, 1), (18, 12, 1))  # the second target is nearer the character than the primary one
+MODES = {"open": None, "contact": "contact"}
 STATES = {"heavy stun": (), "heavy stun, projectile stat": (("check", "projectile_hit_damage_stun_multiplier_+%", 100),),
           "heavy stun, melee stat": (("check", "melee_hit_damage_stun_multiplier_+%", 100),), "pin": (("check", "all_projectile_damage_can_pin", 1),),
           "shock chance, projectile stat": (("check", "projectile_shock_chance_%", 20),)}
@@ -73,10 +80,23 @@ class Runs:
         """The number of a probe of `STATES`, None without one."""
         if probe.startswith("shock"):
             got = self.sc.score_elemental(build, census.ENEMY, elemental.Scenario(enemy_level=census.LEVEL, stats=STATES[probe]))
-            return None if got.status != "scored" else float(got.ailments["shock"].get("chance") or 0)
+            return None if got.status != "scored" else float(got.ailments["shock"]["chance_per_hit"])
         got = self.sc.score_stun(build, census.ENEMY, crowd_control.Scenario(enemy_level=census.LEVEL, stats=STATES[probe]))
         row = got.dealt.get("pin" if probe == "pin" else "heavy_stun") if got.status == "scored" else None
         return None if row is None else float(row["per_hit"])
+
+    def layout(self, build, at, mode):
+        """[primary, total] dps of the build on a layout, None when it is refused."""
+        got = self.sc.score_delivery(build, census.ENEMY, delivery.Scenario(tuple(geometry.Place(f"t{i}", *p) for i, p in enumerate(at)), mode=mode))
+        return [float(got.dps), float(got.total_dps)] if got.status == "scored" else None
+
+    def by_types(self, fn):
+        """fn() with the kind of the hit by the types of the skill, as in the minimal mode."""
+        self.sc.replay.hit_kinds = False
+        try:
+            return fn()
+        finally:
+            self.sc.replay.hit_kinds = True
 
     def without(self, skill, stat, fn):
         """fn() with the stat taken out of every stat set of the skill."""
@@ -90,20 +110,28 @@ class Runs:
 
 def check(scorer):
     runs = Runs(scorer)
-    moved, states, proof, carriers = {}, {}, {}, {}
+    moved, states, proof, carriers, layouts, primary, compared = {}, {}, {}, {}, {}, {}, 0
     for skill, part, kind, build in runs.sets():
         stats = scorer.replay.set_stats(skill, part)
         if stats is None or scorer.score(build, census.ENEMY).status != "scored":
             continue
         name = f"{skill}#{part} {kind or 'no weapon'}"
+        for how, mode in MODES.items():
+            for at in LAYOUTS:
+                now, was = (f(lambda: runs.layout(build, LAYOUTS[at], mode)) for f in (lambda fn: fn(), runs.by_types))
+                if now != was:
+                    layouts.setdefault(name, {})[f"{at}, {how}"] = [was and was[1], now and now[1]]
+            if scorer.replay.hit_tags(build) != scorer.replay.skill_tags(skill):
+                now, was = (f(lambda: runs.layout(build, NEARER, mode)) for f in (lambda fn: fn(), runs.by_types))
+                compared += 1
+                if (now and now[0]) != (was and was[0]):
+                    primary.setdefault(name, {})[how] = [was and was[0], now and now[0]]
+        both = [(name, build)]
         if projectile_count.DOUBLE in stats:
-            name, build = name + " in each hand", replace(build, items=tuple({**i, "slot": slot} for i in build.items for slot in ("Weapon 1", "Weapon 2")),
-                                                          hands=("Weapon 1", "Weapon 2"))
-        for probe in (*DAMAGE, *(DECLARED if hit_kind.ARROWS in stats else ("added projectile", "added projectile, targets apart"))):
-            now = runs.number(build, probe)
-            scorer.replay.hit_kinds = False
-            was = runs.number(build, probe)
-            scorer.replay.hit_kinds = True
+            both.append((name + " in each hand", replace(build, hands=("Weapon 1", "Weapon 2"), items=tuple(
+                {**i, "slot": slot} for i in build.items for slot in ("Weapon 1", "Weapon 2")))))
+        for (name, build), probe in product(both, (*DAMAGE, *(DECLARED if hit_kind.ARROWS in stats else ("added projectile", "added projectile, targets apart")))):
+            now, was = runs.number(build, probe), runs.by_types(lambda: runs.number(build, probe))
             if now != was:
                 moved.setdefault(probe, {})[name] = [was, now]
             for stat in READ:
@@ -116,14 +144,11 @@ def check(scorer):
                 if other != now:
                     proof[stat][skill] = [name, probe, now, other]
         for probe in STATES:
-            now = runs.state(build, probe)
-            scorer.replay.hit_kinds = False
-            was = runs.state(build, probe)
-            scorer.replay.hit_kinds = True
+            now, was = runs.state(build, probe), runs.by_types(lambda: runs.state(build, probe))
             if now != was:
                 states.setdefault(probe, {})[name] = [was, now]
     still = {stat: sorted(skills - set(proof.get(stat, {}))) for stat, skills in sorted(carriers.items())}
-    return {"moved": moved, "states": states, "proof": {k: dict(sorted(v.items())) for k, v in sorted(proof.items())}, "still": still}
+    return {"moved": moved, "layouts": {"places": LAYOUTS, "moved": layouts}, "primary": {"places": NEARER, "compared": compared, "differs": primary}, "states": states, "proof": {k: dict(sorted(v.items())) for k, v in sorted(proof.items())}, "still": still}
 
 
 def main(argv=None):
@@ -137,6 +162,7 @@ def main(argv=None):
         args.json.parent.mkdir(parents=True, exist_ok=True)
         text = re.sub(r"\[\s+([^][]*?)\s+\]", lambda m: "[" + re.sub(r"\s*\n\s*", " ", m[1]) + "]", json.dumps(out, indent=1))  # a run on one line
         args.json.write_text(text + "\n", encoding="utf-8", newline="\n")
+    print(len(out["layouts"]["moved"]), out["primary"]["compared"], out["primary"]["differs"], {k: len(v) for k, v in out["states"].items()})
     print({k: len(v) for k, v in out["moved"].items()}, {k: len(v) for k, v in out["proof"].items()}, out["still"])
     return 0
 

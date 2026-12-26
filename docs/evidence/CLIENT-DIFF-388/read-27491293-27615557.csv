@@ -168,6 +168,7 @@ old,new,verdict,reason
 0x2782470,,same,decompiled code equal once the names are paired
 0x2784260,,same,decompiled code equal once the names are paired
 0x2787260,,same,decompiled code equal once the names are paired
+0x278df30,,same,"compared in the new executable: a bit test in place of a mask, same stats and flags"
 0x2791570,,same,decompiled code equal once the names are paired
 0x2793cc0,,changed,floor of the stored uses 1 -> 0
 0x2793f50,,same,"read, same terms in another order"

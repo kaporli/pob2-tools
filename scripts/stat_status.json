@@ -306,13 +306,13 @@
    "evidence": [
     {
      "kind": "executable",
-     "note": "the readers keep or drop a queued action, answer yes or no for the stance, or pick the weapon set",
+     "note": "the readers keep or drop a queued action, or answer yes or no for the stance",
      "ref": [
       "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
      ]
     }
    ],
-   "reason": "controls: how long a pressed key waits for its turn, whether the action may start in the aiming stance, and which weapon set an action takes. None is a number of the action itself",
+   "reason": "controls: how long a pressed key waits for its turn, and whether the action may start in the aiming stance. Neither is a number of the action itself",
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
@@ -324,13 +324,13 @@
    "evidence": [
     {
      "kind": "executable",
-     "note": "the readers keep or drop a queued action, answer yes or no for the stance, or pick the weapon set",
+     "note": "the readers keep or drop a queued action, or answer yes or no for the stance",
      "ref": [
       "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
      ]
     }
    ],
-   "reason": "controls: how long a pressed key waits for its turn, whether the action may start in the aiming stance, and which weapon set an action takes. None is a number of the action itself",
+   "reason": "controls: how long a pressed key waits for its turn, and whether the action may start in the aiming stance. Neither is a number of the action itself",
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
@@ -342,13 +342,13 @@
    "evidence": [
     {
      "kind": "executable",
-     "note": "the readers keep or drop a queued action, answer yes or no for the stance, or pick the weapon set",
+     "note": "the readers keep or drop a queued action, or answer yes or no for the stance",
      "ref": [
       "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
      ]
     }
    ],
-   "reason": "controls: how long a pressed key waits for its turn, whether the action may start in the aiming stance, and which weapon set an action takes. None is a number of the action itself",
+   "reason": "controls: how long a pressed key waits for its turn, and whether the action may start in the aiming stance. Neither is a number of the action itself",
    "search": {
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 0,
@@ -735,24 +735,6 @@
     "exe_mov_edx_functions": 1,
     "exe_other_immediates": 1,
     "index": 17827
-   },
-   "status": "non_scoring"
-  },
-  "can_be_used_instantly_in_any_set": {
-   "evidence": [
-    {
-     "kind": "executable",
-     "note": "the readers keep or drop a queued action, answer yes or no for the stance, or pick the weapon set",
-     "ref": [
-      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
-     ]
-    }
-   ],
-   "reason": "controls: how long a pressed key waits for its turn, whether the action may start in the aiming stance, and which weapon set an action takes. None is a number of the action itself",
-   "search": {
-    "exe_mov_edx_functions": 1,
-    "exe_other_immediates": 0,
-    "index": 23714
    },
    "status": "non_scoring"
   },

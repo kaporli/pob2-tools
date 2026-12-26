@@ -99,6 +99,84 @@
    "VolcanoPlayer#1 no weapon": [436.05, 218.025]
   }
  },
+ "layouts": {
+  "places": {
+   "one": [
+    [20, 0, 1]
+   ],
+   "two": [
+    [20, 0, 1],
+    [34, 6, 1]
+   ],
+   "pack": [
+    [20, 0, 1],
+    [26, 4, 1],
+    [30, -6, 1],
+    [34, 8, 1],
+    [40, 0, 1],
+    [44, -10, 1],
+    [52, 6, 1],
+    [60, 0, 1]
+   ]
+  },
+  "moved": {
+   "ClusterTrapPlayer#1 TrapTool": {
+    "two, open": [26.70863309352518, 53.41726618705036],
+    "pack, open": [26.70863309352518, 133.5431654676259]
+   },
+   "CoilingBoltsPlayer#1 no weapon": {
+    "one, open": [null, 379.865],
+    "two, open": [null, 759.73],
+    "pack, open": [null, 1139.595],
+    "one, contact": [null, 379.865],
+    "two, contact": [null, 759.73],
+    "pack, contact": [null, 1139.595]
+   },
+   "ConcussiveTrapPlayer#1 TrapTool": {
+    "two, open": [37.589928057553955, 75.17985611510791],
+    "pack, open": [37.589928057553955, 225.53956834532374]
+   },
+   "ConcussiveTrapPlayer#2 TrapTool": {
+    "two, open": [183.00359712230215, 366.0071942446043],
+    "pack, open": [183.00359712230215, 915.0179856115108]
+   },
+   "CrushingEarthPlayer#1 no weapon": {
+    "two, open": [224.71, 449.42],
+    "pack, open": [224.71, 1123.55]
+   },
+   "FallingThunderPlayer#1 Warstaff": {
+    "two, open": [38.8235294117647, 77.6470588235294],
+    "pack, open": [38.8235294117647, 310.5882352941176]
+   },
+   "VolcanoPlayer#1 no weapon": {
+    "pack, open": [218.025, 654.075]
+   }
+  }
+ },
+ "primary": {
+  "places": [
+   [30, 0, 1],
+   [18, 12, 1]
+  ],
+  "compared": 66,
+  "differs": {
+   "EscapeShotPlayer#1 Bow": {
+    "contact": [0.0, 17.0316301703163]
+   },
+   "LightningRodPlayer#1 Bow": {
+    "contact": [0.0, 10.588230209733393]
+   },
+   "SiegeCascadePlayer#1 Crossbow": {
+    "contact": [0.0, 6.641083946337006]
+   },
+   "TornadoShotPlayer#1 Bow": {
+    "contact": [0.0, 17.394949630276287]
+   },
+   "VineArrowPlayer#1 Bow": {
+    "contact": [0.0, 20.798319327731093]
+   }
+  }
+ },
  "states": {
   "heavy stun, projectile stat": {
    "ArtilleryBallistaProjectilePlayer#1 Crossbow": [0.00124573844266, 0.00249147688531],
@@ -134,6 +212,31 @@
    "VineArrowPlayer#1 Bow": [0.00456770762307, 0.00913541524615],
    "ViridisWrathPlayer#1 Bow": [0.0481685531161, 0.032112368744],
    "VolcanoPlayer#1 no weapon": [0.06131405973, 0.030657029865]
+  },
+  "shock chance, projectile stat": {
+   "ArtilleryBallistaProjectilePlayer#1 Crossbow": [0.0, 0.2],
+   "BlazingVortexPlayer#1 Bow": [0.0, 0.2],
+   "ChargedSlashPlayer#1 One Hand Sword": [1.0, 0.00013589762941307318],
+   "ChargedSlashPlayer#1 Two Hand Sword": [1.0, 0.00020680074041119832],
+   "ClusterTrapPlayer#1 TrapTool": [0.2, 0.0],
+   "ConcussiveTrapPlayer#1 TrapTool": [0.2, 0.0],
+   "ConcussiveTrapPlayer#2 TrapTool": [0.2, 0.0],
+   "CrushingEarthPlayer#1 no weapon": [0.2, 0.0],
+   "EscapeShotPlayer#1 Bow": [0.0, 0.2],
+   "FallingThunderPlayer#1 Warstaff": [0.20007136653002425, 7.136653002425667e-05],
+   "HammerOfNgamahu#1 One Hand Mace": [0.0, 0.2],
+   "HammerOfNgamahu#1 Two Hand Mace": [0.0, 0.2],
+   "HammerOfNgamahu#2 One Hand Mace": [0.0, 0.2],
+   "HammerOfNgamahu#2 Two Hand Mace": [0.0, 0.2],
+   "LightningRodPlayer#1 Bow": [1.946359909752455e-05, 0.20001946359909753],
+   "RainOfArrowsPlayer#1 Bow": [0.0, 0.2],
+   "RainOfSteelPlayer#1 One Hand Sword": [0.0, 0.2],
+   "RainOfSteelPlayer#1 Two Hand Sword": [0.0, 0.2],
+   "SiegeCascadePlayer#1 Crossbow": [0.0, 0.2],
+   "StormblastBoltsPlayer#1 Crossbow": [1.1122056627156885e-05, 0.20001112205662716],
+   "TornadoShotPlayer#1 Bow": [0.0, 0.2],
+   "VineArrowPlayer#1 Bow": [0.0, 0.2],
+   "VolcanoPlayer#1 no weapon": [0.2, 0.0]
   },
   "heavy stun": {
    "BladeConduitPlayer#1 One Hand Sword": [0.00516750761398, 0.00775126142097],
@@ -203,7 +306,6 @@
    "ArtilleryBallistaProjectilePlayer": ["ArtilleryBallistaProjectilePlayer#1 Crossbow", "added projectile", 9.45, 1.89],
    "BallLightningPlayer": ["BallLightningPlayer#1 no weapon", "projectile damage", 73.575, 68.125],
    "BladeNovaPlayer": ["BladeNovaPlayer#1 no weapon", "projectile damage", 12.666666666666666, 11.333333333333334],
-   "BlazingVortexPlayer": ["BlazingVortexPlayer#1 Bow", "arrow pierce", 21.081182192293305, 3.0115974560419003],
    "BleedingConcoctionPlayer": ["BleedingConcoctionPlayer#1 no weapon", "projectile damage", 1331.875, 1232.5],
    "ChargedSlashPlayer": ["ChargedSlashPlayer#3 One Hand Sword", "projectile damage", 24.41860465116279, 22.790697674418606],
    "ClusterGrenadePlayer": ["ClusterGrenadePlayer#1 Crossbow", "projectile damage", 4.76226076555024, 4.448265550239235],
@@ -212,7 +314,6 @@
    "CoilingBoltsPlayer": ["CoilingBoltsPlayer#1 no weapon", "projectile damage", 409.84, 379.865],
    "ConcussiveTrapPlayer": ["ConcussiveTrapPlayer#3 TrapTool", "projectile damage", 46.492805755395686, 42.53597122302158],
    "DarkEffigyProjectilePlayer": ["DarkEffigyProjectilePlayer#1 no weapon", "projectile damage", 113.955, 105.395],
-   "ElectrocutingArrowPlayer": ["ElectrocutingArrowPlayer#1 Bow", "added projectile", 52.689056654601444, 26.344528327300722],
    "EmberFusilladePlayer": ["EmberFusilladePlayer#1 no weapon", "projectile damage", 704.8625, 652.7],
    "EssenceDrainPlayer": ["EssenceDrainPlayer#1 no weapon", "projectile damage", 285.55625, 264.15625],
    "EtherealKnivesPlayer": ["EtherealKnivesPlayer#1 Dagger", "projectile damage", 7.747370504220012, 7.151418926972319],
@@ -230,33 +331,24 @@
    "FrostboltPlayer": ["FrostboltPlayer#1 no weapon", "projectile damage", 272.3, 252.0],
    "FulminatingConcoctionPlayer": ["FulminatingConcoctionPlayer#1 no weapon", "projectile damage", 1781.6309523809523, 1649.2738095238096],
    "GalvanicRoundsPlayer": ["GalvanicRoundsPlayer#1 Crossbow", "projectile damage", 50.26761520858667, 47.754234448157334],
-   "GasArrowPlayer": ["GasArrowPlayer#1 Bow", "added projectile", 18.907563025210084, 9.453781512605042],
    "GlacialBoltPlayer": ["GlacialBoltPlayer#1 Crossbow", "projectile damage", 9.947368421052632, 9.578947368421053],
    "GlacialLancePlayer": ["GlacialLancePlayer#1 Spear", "projectile damage", 30.743990161923147, 28.727990807042943],
    "GravenStakesPlayer": ["GravenStakesPlayer#1 Crossbow", "added projectile", 14.713375796178344, 7.356687898089172],
    "HammerOfNgamahu": ["HammerOfNgamahu#1 One Hand Mace", "projectile damage", 17.5, 16.73913043478261],
    "HighVelocityRoundsPlayer": ["HighVelocityRoundsPlayer#1 Crossbow", "projectile damage", 31.68421052631579, 29.473684210526315],
    "IceShardsPlayer": ["IceShardsPlayer#1 Crossbow", "added projectile", 32.083208565300026, 16.041604282650013],
-   "IceShotPlayer": ["IceShotPlayer#1 Bow", "added projectile", 60.12602154812891, 30.063010774064455],
+   "IceShotPlayer": ["IceShotPlayer#2 Bow", "projectile damage", 31.197464010821605, 29.49578415568588],
    "IncendiaryShotPlayer": ["IncendiaryShotPlayer#1 Crossbow", "added projectile", 32.421052631578945, 2.9473684210526314],
    "KnifeFlipPlayer": ["KnifeFlipPlayer#1 no weapon", "projectile damage", 9.5, 8.5],
-   "LightningArrowPlayer": ["LightningArrowPlayer#1 Bow", "added projectile", 47.89915966386555, 23.949579831932773],
-   "LightningRodPlayer": ["LightningRodPlayer#1 Bow", "added projectile", 21.176460419466785, 10.588230209733393],
    "LightningSpearPlayer": ["LightningSpearPlayer#1 Spear", "projectile damage", 26.711991452162735, 24.695992097282527],
    "LightningTendrilsPlayer": ["LightningTendrilsPlayer#1 no weapon", "projectile damage", 1595.0333333333333, 1475.1333333333334],
-   "MagneticSalvoPlayer": ["MagneticSalvoPlayer#1 Bow", "arrow pierce", 115.96638655462185, 14.495798319327731],
-   "MeleeBowPlayer": ["MeleeBowPlayer#1 Bow", "added projectile", 59.2436974789916, 29.6218487394958],
    "MeleeCrossbowPlayer": ["MeleeCrossbowPlayer#1 Crossbow", "projectile damage", 47.57969175664087, 44.028968491219906],
    "MeleeGrenadeLauncherPlayer": ["MeleeGrenadeLauncherPlayer#1 Crossbow", "projectile damage", 22.575, 21.0],
-   "MoltenBlastPlayer": ["MoltenBlastPlayer#1 One Hand Mace in each hand", "projectile damage", 27.134831460674157, 25.95505617977528],
+   "MoltenBlastPlayer": ["MoltenBlastPlayer#1 One Hand Mace", "projectile damage", 27.134831460674157, 25.95505617977528],
    "OilBarragePlayer": ["OilBarragePlayer#1 Talisman", "projectile damage", 87.74985375024374, 80.999865000225],
    "OilGrenadePlayer": ["OilGrenadePlayer#1 Crossbow", "projectile damage", 9.975, 9.1875],
-   "PerfectSquallPlayer": ["PerfectSquallPlayer#1 Bow", "added projectile", 41.694054351811644, 20.847027175905822],
    "PermafrostBoltsPlayer": ["PermafrostBoltsPlayer#1 Crossbow", "projectile damage", 3.6842105263157894, 2.9473684210526314],
    "PestilentVolleyPlayer": ["PestilentVolleyPlayer#1 Dagger", "projectile damage", 5.959515772476932, 5.363564195229239],
-   "PhantasmalArrowPlayer": ["PhantasmalArrowPlayer#1 Bow", "added projectile", 8.823529411764707, 4.411764705882353],
-   "PoisonBurstArrowPlayer": ["PoisonBurstArrowPlayer#1 Bow", "added projectile", 52.94117647058823, 26.470588235294116],
-   "RainOfArrowsPlayer": ["RainOfArrowsPlayer#1 Bow", "arrow pierce", 490.0840336134454, 27.22689075630252],
    "RainOfSteelPlayer": ["RainOfSteelPlayer#1 One Hand Sword", "projectile damage", 24.41860465116279, 22.38372093023256],
    "RapidShotPlayer": ["RapidShotPlayer#1 Crossbow", "projectile damage", 77.69017650879256, 64.74181375732712],
    "RollingMagmaPlayer": ["RollingMagmaPlayer#1 Talisman", "projectile damage", 33.75, 30.375],
@@ -265,25 +357,18 @@
    "ShatteringConcoctionPlayer": ["ShatteringConcoctionPlayer#1 no weapon", "projectile damage", 1700.0, 1574.0],
    "ShockGrenadePlayer": ["ShockGrenadePlayer#1 Crossbow", "projectile damage", 7.875, 7.48125],
    "ShockburstShardsPlayer": ["ShockburstShardsPlayer#1 Crossbow", "projectile damage", 3.6842105263157894, 3.3157894736842106],
-   "ShockchainArrowPlayer": ["ShockchainArrowPlayer#1 Bow", "added projectile", 29.11764705882353, 14.558823529411764],
    "SiegeBallistaProjectilePlayer": ["SiegeBallistaProjectilePlayer#1 Crossbow", "added projectile", 12.6, 3.15],
    "SiegeCascadePlayer": ["SiegeCascadePlayer#1 Crossbow", "projectile damage", 6.906727304190486, 6.641083946337006],
-   "SnipePlayer": ["SnipePlayer#1 Bow", "added projectile", 26.659651063793007, 13.329825531896503],
    "SoulrendPlayer": ["SoulrendPlayer#1 no weapon", "projectile damage", 100.98125, 93.625],
    "SparkPlayer": ["SparkPlayer#1 no weapon", "projectile damage", 190.75, 176.7357142857143],
    "SpearOfSolarisPlayer": ["SpearOfSolarisPlayer#1 Spear", "projectile damage", 24.37037037037037, 22.296296296296298],
    "SpearThrowPlayer": ["SpearThrowPlayer#1 Spear", "projectile damage", 34.69196669571197, 32.33996895362981],
    "SpinningThrowPlayer": ["SpinningThrowPlayer#1 One Hand Axe", "projectile damage", 13.380809595202399, 11.806596701649175],
-   "SpiralVolleyPlayer": ["SpiralVolleyPlayer#1 Bow", "arrow pierce", 475.1824817518248, 26.399026763990268],
    "StormLancePlayer": ["StormLancePlayer#1 Spear", "projectile damage", 14.111995484161445, 13.607995645441394],
    "StormblastBoltsPlayer": ["StormblastBoltsPlayer#1 Crossbow", "projectile damage", 9.363057324840764, 8.694267515923567],
-   "StormcallerArrowPlayer": ["StormcallerArrowPlayer#1 Bow", "added projectile", 10.210079130814343, 5.105039565407171],
    "SulphiteGrenadePlayer": ["SulphiteGrenadePlayer#1 Crossbow", "projectile damage", 9.975, 9.1875],
-   "TornadoShotPlayer": ["TornadoShotPlayer#1 Bow", "added projectile", 34.78989926055257, 17.394949630276287],
    "ToxicGrenadePlayer": ["ToxicGrenadePlayer#1 Crossbow", "projectile damage", 5.425, 4.9],
-   "ToxicGrowthPlayer": ["ToxicGrowthPlayer#1 Bow", "arrow pierce", 50.42016806722689, 12.605042016806722],
    "TwisterPlayer": ["TwisterPlayer#1 Spear", "projectile damage", 17.472, 16.8],
-   "VineArrowPlayer": ["VineArrowPlayer#1 Bow", "added projectile", 41.596638655462186, 20.798319327731093],
    "WeaponGrantedChaosboltPlayer": ["WeaponGrantedChaosboltPlayer#1 no weapon", "projectile damage", 440.12666666666667, 407.31333333333333],
    "WhirlingBladesPlayer": ["WhirlingBladesPlayer#1 Dagger", "projectile damage", 5.856353591160221, 5.4380426203630625],
    "WhirlwindLancePlayer": ["WhirlwindLancePlayer#1 Spear", "projectile damage", 26.711991452162735, 24.19199225856248]
@@ -330,7 +415,7 @@
  "still": {
   "attack_is_melee_override": [],
   "attack_is_not_melee_override": ["BladeVortexPlayer", "ChargedSlashPlayer"],
-  "base_is_projectile": ["EscapeShotPlayer", "FreezingSalvoPlayer"],
+  "base_is_projectile": ["BlazingVortexPlayer", "ElectrocutingArrowPlayer", "EscapeShotPlayer", "FreezingSalvoPlayer", "GasArrowPlayer", "LightningArrowPlayer", "LightningRodPlayer", "MagneticSalvoPlayer", "MeleeBowPlayer", "PerfectSquallPlayer", "PhantasmalArrowPlayer", "PoisonBurstArrowPlayer", "RainOfArrowsPlayer", "ShockchainArrowPlayer", "SnipePlayer", "SpiralVolleyPlayer", "StormcallerArrowPlayer", "TornadoShotPlayer", "ToxicGrowthPlayer", "VineArrowPlayer"],
   "base_modifiers_to_number_of_projectiles_instead_apply_to_repeats": [],
   "base_modifiers_to_projectile_count_do_not_apply": [],
   "double_number_of_projectiles_from_dual_wielding": [],

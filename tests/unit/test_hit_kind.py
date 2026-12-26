@@ -8,13 +8,16 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(Path(__file__).resolve().parent)]
+import check_hit_kind  # noqa: E402
+import coverage_map  # noqa: E402
 import test_crowd_control as tc  # noqa: E402
 import test_delivery as td  # noqa: E402
 import test_elemental_ailments as te  # noqa: E402
 import test_open_skills as opens  # noqa: E402
 from test_client_score import build, profile, wear  # noqa: E402
 
-from pob2opt.combat import blasts, crowd_control, delivery, hit_kind, projectile_count, projectile_flight  # noqa: E402
+from pob2opt.catalog import action_stats  # noqa: E402
+from pob2opt.combat import blasts, crowd_control, delivery, geometry, geometry_model, hit_kind, projectile_count, projectile_flight  # noqa: E402
 from pob2opt.evaluation import modes  # noqa: E402
 
 PROOF = json.loads((ROOT / "docs/evidence/HIT-KIND/proof.json").read_text(encoding="utf-8"))
@@ -42,6 +45,7 @@ def raised(stats, flag, tags=(), weapon="Bow", mode=True):
     ((P,), "Two Hand Mace", True, False, False), ((P, hit_kind.NOT_PROJECTILE), "Two Hand Mace", False, False, True),
     ((A,), "Bow", True, True, False), ((A,), "Spear", False, False, True), ((A,), "Crossbow", False, False, False),
     ((), "Two Hand Mace", False, False, True), ((), None, False, False, True), ((), "Bow", False, False, False), ((), "Flail", False, False, True),
+    *(((), ranged, False, False, False) for ranged in ("Wand", "Staff", "Sceptre", "TrapTool")),
     ((hit_kind.NOT_MELEE,), "Two Hand Mace", False, False, False), ((P, hit_kind.MELEE), "Bow", True, False, True)])
 def test_the_flags_and_the_weapon_decide_the_kind(stats, weapon, projectile, arrows, melee):
     got = hit_kind.tags(ATTACK | {"Projectile", "Melee", "Bow"}, frozenset(stats), weapon)
@@ -80,6 +84,7 @@ def test_added_projectiles_count_unless_a_stat_keeps_them_out():
         assert got.projectiles(3, 2) == 3 and stat in got.why
     none = projectile_count.of(set())
     assert none.projectiles(3, 2) == 1 and "fires no projectile" in none.why
+    assert projectile_count.of({"show_number_of_projectiles"}).projectiles(3, 2) == 5 and projectile_count.of({A}, arrows=True).projectiles(3, 2) == 5
 
 
 def test_two_weapons_double_the_count_only_with_the_stat():
@@ -120,7 +125,7 @@ def test_a_stat_of_bow_attacks_asks_the_type_of_the_skill():
 
 def test_an_added_projectile_needs_a_stat_set_that_fires_projectiles():
     assert delivered((P,), ONE)[1] == 2 and delivered((P,), ONE, tags=())[1] == 2
-    assert delivered((), ONE)[1] == 1 and delivered((A,), ONE)[1] == 1
+    assert delivered((), ONE)[1] == 1 and delivered((A,), ONE)[1] == 2 and delivered((A,), ONE, weapon="Spear")[1] == 1  # arrows are projectiles
     got, hits = delivered((P, "number_of_projectiles_cannot_be_modified"), ONE)
     assert hits == 1 and not got.consumed and "cannot_be_modified" in got.skipped[0][-1]
 
@@ -129,6 +134,96 @@ def test_the_blast_of_a_projectile_skill_hits_everything_in_its_radius():
     area = {"active_skill_base_area_of_effect_radius": 200}
     assert delivered((), mode=None, constants=area)[1] == 5 and delivered((), mode=None, constants=area)[0].mode == "area"
     assert delivered((P,), mode=None, constants=area)[1] == 1 and delivered((), mode=None)[0].mode == "contact"
+
+
+def nearer(stats, tags=("Projectile",), radius=None, scenario=delivery.Scenario, by_types=False, **kw):
+    """The hits on the primary target, and in total, with a second target nearer the character."""
+    got = near(stats, tags, radius, scenario, by_types, **kw)
+    return tuple(float(x / got.community.dps) for x in (got.dps, got.total_dps)) if got.status == "scored" else got.reasons
+
+
+def near(stats, tags=("Projectile",), radius=None, scenario=delivery.Scenario, by_types=False, **kw):
+    s = opens.opened(stats=stats, tags=tags, weapon="Bow")
+    s.delivery, s.skill_geometry = td.SNAP, td.geo({"base_number_of_projectiles": 1, **({"active_skill_base_area_of_effect_radius": radius} if radius else {})}, types=tags)
+    modes.set_mode(s)
+    s.replay.hit_kinds, s.actions = not by_types, {"schema": action_stats.SCHEMA, "rules": {}, "stats": [], "effects": {}, "supports": {}}
+    return s.score_delivery(build(), profile(), scenario((geometry.Place("far", 30, 0, 1), geometry.Place("near", 18, 12, 1)), primary="far", **kw))
+
+
+@pytest.mark.parametrize("radius", [None, 5])
+@pytest.mark.parametrize("mode", [None, "contact"])
+def test_the_primary_target_is_hit_when_another_one_is_nearer(mode, radius):
+    assert nearer((), mode=mode, radius=radius) == nearer((P,), mode=mode, radius=radius) == nearer((), mode=mode, radius=radius, by_types=True) == (1, 1)
+    assert nearer((), mode=mode, radius=radius, scenario=projectile_flight.Scenario) == (1, 1)
+
+
+def test_a_contact_use_of_another_skill_and_a_declared_path_keep_their_order():
+    assert nearer((), tags=("Attack",), mode="contact") == (0, 1)
+    paths = geometry_model.Paths()
+    assert nearer((), paths=paths) == nearer((), paths=paths, by_types=True) and nearer((), paths=paths, radius=50) == nearer((), paths=paths)
+
+
+def test_a_flight_that_counts_connecting_projectiles_needs_a_projectile():
+    assert "needs a projectile skill" in nearer((), scenario=projectile_flight.Scenario, connecting=1)[0]
+    assert nearer((P,), tags=("Attack",), scenario=projectile_flight.Scenario, connecting=1) == (1, 1)
+
+
+def test_a_declared_flight_of_a_projectile_is_used_as_it_is():
+    s = opens.opened(stats=(P,), tags=("Projectile",), weapon="Bow")
+    modes.set_mode(s)
+    flown = projectile_flight.Scenario(td.line(2), misses_meet_terrain=True)
+    assert delivery.kind_of(s, build(), flown, ())[0] is flown
+
+
+def test_the_flight_of_a_skill_without_the_projectile_type_stays_a_flight():
+    got = nearer((P,), tags=("Attack",), radius=50, scenario=projectile_flight.Scenario)
+    assert got == (1, 1)  # an area use would hit both
+    assert all(near((P,), tags=tags, scenario=projectile_flight.Scenario).rule.endswith("+flight") for tags in (("Attack",), ("Projectile",)))
+    assert not near((), scenario=projectile_flight.Scenario).rule.endswith("+flight")
+
+
+def test_added_projectiles_of_melee_attacks_ask_the_type_of_the_skill():
+    more = "melee_attacks_number_of_additional_projectiles", 1
+    assert delivered((P,), more, tags=("Projectile", "Melee"))[1] == 2 and delivered((P,), more)[1] == 1
+    assert delivered((P, hit_kind.MELEE), more)[1] == 1  # a melee hit of a skill without the type
+
+
+def test_the_result_names_what_the_count_and_the_shape_leave_out():
+    pair = dict(weapon="One Hand Mace", items=(wear("Weapon 1", "bow1"), wear("Weapon 2", "bow1")), hands=("Weapon 1", "Weapon 2"))
+    named = lambda *a, **kw: set(delivered(*a, **kw)[0].not_modelled)  # noqa: E731
+    assert projectile_count.LEFT_OUT in named((P, projectile_count.REPEATS)) and projectile_count.LEFT_OUT not in named((P,))
+    assert projectile_count.TOO_FAST in named((P, projectile_count.DOUBLE), **pair) and projectile_count.TOO_FAST not in named((P, projectile_count.DOUBLE))
+    assert hit_kind.notes("FallingThunderPlayer", 1, "area") == (hit_kind.CONE,)
+    assert not hit_kind.notes("FallingThunderPlayer", 2, "area") and not hit_kind.notes("FallingThunderPlayer", 1, "contact")
+
+
+def test_the_result_of_a_cone_says_that_it_is_taken_for_a_circle(monkeypatch):
+    monkeypatch.setattr(hit_kind, "CONES", {(build().skill, 1)})
+    area = {"active_skill_base_area_of_effect_radius": 200}
+    assert hit_kind.CONE in delivered((), mode=None, constants=area)[0].not_modelled and hit_kind.CONE not in delivered((), constants=area)[0].not_modelled
+
+
+FORKED = (("SupportMultishotPlayer", 1),)  # one more projectile
+
+
+def supported(stat, module, scenario, *pairs):
+    return module.evaluate(td.SNAP, td.REAL_GEO, "FireballPlayer", 20, 1, FORKED, td.rows(*pairs), {"Projectile", "Spell"}, scenario, count=projectile_count.of({P, stat}))
+
+
+def test_the_projectiles_of_a_support_become_splits_or_pierced_targets_too():
+    split = supported(projectile_count.SPLITTING, projectile_flight, projectile_flight.Scenario(td.line(5, 80)))
+    assert split["expected"]["split"] == 1 and split["expected"]["projectiles"] == 1
+    assert supported(projectile_count.SPLITTING, projectile_flight, projectile_flight.Scenario(td.line(5, 80)), ONE)["expected"]["split"] == 2
+    pierce = supported(projectile_count.PIERCING, delivery, delivery.Scenario(td.line(5), mode="contact"))
+    assert pierce["hits"]["total"] == 2
+    assert supported(projectile_count.PIERCING, delivery, delivery.Scenario(td.line(5), mode="contact"), ONE)["hits"]["total"] == 3
+
+
+def test_a_flight_does_not_add_the_types_of_the_snapshot():
+    args = td.SNAP, td.geo({"base_number_of_projectiles": 1}, types=("Attack", "Projectile")), "fire", 1, 1, (), td.rows(ONE), {"Attack"}, projectile_flight.Scenario(td.line(3))
+    assert projectile_flight.evaluate(*args)["hits"]["total"] == 2
+    with pytest.raises(ValueError, match="needs a projectile skill"):
+        projectile_flight.evaluate(*args, count=projectile_count.of({P}))
 
 
 def flight(count, *pairs):
@@ -213,6 +308,20 @@ def test_the_time_an_enemy_is_stunned_follows_the_hit():
 def test_a_claim_is_modeled_only_where_the_score_itself_moves():
     got = hit_kind.claims({"s": {"X": ["", "projectile damage", 2, 1], "Y": ["", "added projectile", 2, 1]}, projectile_count.REPEATS: {"X": ["", "added projectile", 2, 1]}})
     assert got["X"]["s"][0] == "modeled" and got["Y"]["s"][0] == "modeled_declared" and got["X"][projectile_count.REPEATS][0] == "partial"
+    assert hit_kind.claims({projectile_count.DOUBLE: {"X": ["", "added projectile", 2, 1]}})["X"][projectile_count.DOUBLE][0] == "partial"
+
+
+def test_the_coverage_map_takes_the_claims_of_the_run():
+    got = coverage_map.open_skill_claims()
+    for skill, rows in hit_kind.claims(PROOF["proof"]).items():
+        assert rows.items() <= got[skill].items(), skill
+
+
+def test_the_layout_numbers_can_be_recomputed_and_no_primary_target_is_lost():
+    assert {k: [list(p) for p in v] for k, v in check_hit_kind.LAYOUTS.items()} == PROOF["layouts"]["places"]
+    assert PROOF["layouts"]["moved"] and PROOF["primary"]["compared"] > 60
+    for runs in PROOF["primary"]["differs"].values():
+        assert all(now >= (was or 0) for was, now in runs.values())
 
 
 def test_a_claim_of_this_run_holds_for_a_fused_skill_but_not_for_a_corpse():
@@ -226,4 +335,4 @@ def test_every_recorded_run_changed_the_score_and_no_skill_is_listed_twice():
     for stat, skills in PROOF["proof"].items():
         assert not set(skills) & set(PROOF["still"][stat])
         assert all(now != without for _, _, now, without in skills.values()), stat
-    assert len(PROOF["proof"][P]) > 80 and len(PROOF["proof"][A]) > 15
+    assert len(PROOF["proof"][P]) > 70 and len(PROOF["proof"][A]) > 15

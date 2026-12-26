@@ -45,9 +45,11 @@ family is attributes and requirements.
 
 ## Controls (#361)
 
-`controls`: four stats for how long a key press waits, whether an action may start in the aiming stance, and the weapon set it takes. None has a text. Their
-readers keep or drop a queued action, answer yes or no, or pick the set. The skills that have the weapon set stat load ammunition, reload or set a limit: none
-of them hits.
+`controls`: three stats for how long a key press waits and whether an action may start in the aiming stance. None has a text. Their readers keep or drop a
+queued action, or answer yes or no.
+
+`can_be_used_instantly_in_any_set` is not among them and stays missing. Its reader picks the weapon set whose copy of the skill acts. Most skills with it
+load ammunition or reload, but Molten Forge's anvil hits, and there the set can decide which weapon deals the hit.
 
 ## The family "light, visuals and other utility"
 

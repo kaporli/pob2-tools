@@ -1640,6 +1640,9 @@ class ClientScorer:
             not_modelled = projectile_flight.NOT_MODELLED + not_modelled[2:]
         if cap is not None:
             not_modelled += ("the time between the grenades of one attack: not covered yet",)
+        if count is not None:
+            from ..combat import hit_kind, projectile_count
+            not_modelled += (*projectile_count.notes(count), *hit_kind.notes(build.skill, build.part, got["mode"]))
         out = DeliveryScore(community, "scored", community.dps * hits["primary"], community.dps * hits["total"], got["mode"],
                             hits, got["expected"], got["radius_units"], got["shotgun"], got["consumed"], got["skipped"], moved,
                             cov, cov >= self.threshold, not_modelled, (), rule)

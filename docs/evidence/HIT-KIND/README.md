@@ -2,7 +2,7 @@
 
 Rules: `docs/specs/hit-kind.md`. Build 27615557.
 
-`proof.json` is written by the run below (half a minute). It scores every stat set of the census with each weapon class it can use, with a passive
+`proof.json` is written by the run below (about a minute). It scores every stat set of the census with each weapon class it can use, with a passive
 that raises projectile or melee damage, and on declared layouts with an added projectile, an added arrow or arrows that pierce.
 
 ```
@@ -13,6 +13,10 @@ python scripts/check_hit_kind.py --install <PoE2 dir> --tools <client tools> --j
   or melee damage shows it in the score itself, `modeled_declared` when only a layout does.
 - `still`: skills with the stat where no run changed. They stay missing.
 - `moved`: the numbers that differ from those by the types, as [by the types, by the stat set].
+- `layouts`: the places (x, y, radius) of the three layouts, and every number of a bare build on them that differs, as [by the types, by the stat set] in
+  `total_dps`. "open": the caller leaves the mode open. The table below is this list.
+- `primary`: the primary target at (30, 0) with another one at (18, 12), nearer the character. 66 runs: each stat set whose hit is of another kind than its skill,
+  mode open and contact. `differs` lists those where the primary target gets another number than by the types.
 - `states`: the same for the Heavy Stun and Pin buildup of a hit (a share of the enemy's poise) and its shock chance.
 
 ## Unread stats of the two groups, before
@@ -22,7 +26,7 @@ already name them and the class: (a) changes hits, damage or timing on the targe
 
 | Group | Class | Subject | Stats | Units | Now |
 |---|---|---|---|---|---|
-| Projectile | a | Kind of the hit and count | 8 | 115 | 38 modeled, 38 declared, 20 partial, 19 missing (skill not scored, or no run changed) |
+| Projectile | a | Kind of the hit and count | 8 | 115 | 39 modeled, 20 declared, 19 partial, 37 missing (skill not scored, or no run changed) |
 | Projectile | a | Start point and direction | 5 | 151 | missing: they decide which target a path meets, and a layout does not know the start point |
 | Projectile | a | Path, speed and range | 35 | 140 | missing: the same, and the flight model has no range |
 | Projectile | a | Barrage of a grenade or crossbow | 5 | 20 | missing: the time between its shots is not built |
@@ -31,7 +35,9 @@ already name them and the class: (a) changes hits, damage or timing on the targe
 | Area | a | Reach, step and dash of the action | 21 | 210 | missing: which rule a skill uses is not known, see the spec |
 | Area | b | One or a few skills | 68 | 120 | missing |
 
-Class (c), no effect on any score: none in these 824. Four stats on the same skills, counted in other groups, are recorded as non-scoring (77 units, `controls` in
+18 of the 37 are `base_is_projectile` on bow skills: `skill_can_fire_arrows` alone already makes the hit a projectile and fires the arrows, so no run changed.
+
+Class (c), no effect on any score: none in these 824. Three stats on the same skills, counted in other groups, are recorded as non-scoring (58 units, `controls` in
 `docs/evidence/STAT-CLASSIFICATION/README.md`). No stat qualified as server side: each has a reader, a text or a name of its own in the client.
 
 Other modules name 20 of the stats already (column `named_in`), to refuse a skill or for another kind of skill or action. The coverage map knows of those
@@ -41,11 +47,13 @@ readers, and none covers a unit counted here.
 
 - Bare builds: 2399 census runs and 204 triggered skills are the same. Both reference digests are the same.
 - Layouts (one target, two enemies, a pack of eight; the caller leaves the mode open): 17 numbers, all in `total_dps`. The primary target is as before.
+- A second target nearer the character: the primary target is as before in 61 of 66 runs. Five were 0 and now score: Escape Shot, Lightning Rod, Siege Cascade,
+  Tornado Shot and Vine Arrow, whose hit is a projectile though the skill has no such type, as a declared contact use.
 
 | Stat set | One | Two | Pack | Why |
 |---|---|---|---|---|
 | Coiling Bolts 1 (also with mode contact) | refused to 379.87 | refused to 759.73 | refused to 1139.60 | added projectiles become splits, which the model has |
-| Falling Thunder 1 | same | 38.82 to 77.65 | 38.82 to 310.59 | blast of a projectile skill: an area use |
+| Falling Thunder 1 | same | 38.82 to 77.65 | 38.82 to 310.59 | blast of a projectile skill: an area use. Can be too high: a cone in the client, a circle here |
 | Crushing Earth 1 | same | 224.71 to 449.42 | 224.71 to 1123.55 | same |
 | Volcano 1 | same | same | 218.03 to 654.08 | same |
 | Cluster Trap 1 | same | 26.71 to 53.42 | 26.71 to 133.54 | same |
@@ -60,7 +68,8 @@ readers, and none covers a unit counted here.
 - With melee damage: 12 rows. Up for Blade Conduit (4.90 to 5.42) and Tasalio's Charge (25.74 to 28.45), down for the thrown parts of Charged Slash and for
   melee skills used with a Bow.
 - With one more projectile: 26 rows. Down where the client keeps the count (the shards of Ice Shot 236.0 to 206.5, Freezing Salvo 29.0 to 14.5) or where the hit
-  is no projectile, up for Stormblast Bolts (26.1 to 34.8), Vine Arrow, Tornado Shot. Molten Blast with a mace in each hand 51.9 to 103.8.
+  is no projectile, up for Stormblast Bolts (26.1 to 34.8), Vine Arrow, Tornado Shot. Molten Blast with a mace in each hand 51.9 to 103.8, too high by its unread
+  attack speed.
 
 ## Check against PoB 0.26.0
 

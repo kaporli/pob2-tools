@@ -9,7 +9,7 @@ is marked **model choice** (see the spec) or is a declared input (`Scenario`).
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
 from fractions import Fraction
 from itertools import product
 
@@ -242,19 +242,38 @@ HELD = "each projectile needs a free use of the cooldown, which one projectile p
 
 def kind_of(scorer, build, scenario, supports):
     """(scenario, types, count) of a use. In the standard mode the types are those of the hit (`combat.hit_kind`), which also settle a mode the caller
-    leaves open, and count is the rule of its projectile count; None in the minimal one."""
+    leaves open, and count is the rule of its projectile count; None in the minimal one. Melee stays the type of the skill: the client asks it for the
+    added projectiles of melee attacks (0x278df30, `ActiveSkillType.FlagStat`). A declared path is a contact use. A hit of a projectile skill that
+    is no projectile lands on the primary target, not on the one nearest the character."""
     types, hit = scorer.replay.skill_tags(build.skill), scorer.replay.hit_tags(build)
     if not scorer.replay.hit_kinds:
         return scenario, types, None
     stats, held = scorer.replay.set_stats(build.skill, build.part), scorer.replay.held(build)
     count = projectile_count.of(stats, hit_kind.dual(held.values()), None if stats is None else hit_kind.fires_arrows(stats, held.get("Weapon 1")))
-    if scenario.mode is not None or hasattr(scenario, "connecting"):  # a flight is a contact use
-        return scenario, hit, count
-    try:
-        geom = geometry.skill_geometry(scorer.skill_geometry, build.skill, build.skill_level, part=build.part, supports=tuple(supports), own_area=True)
-    except ValueError:  # `evaluate` refuses it with the reason
-        return scenario, hit, count
-    return replace(scenario, mode=hit_kind.mode(types, hit, geom.radius_units is not None)), hit, count
+    hit = hit - {"Melee"} | types & {"Melee"}
+    straight, mode = scenario.paths is None and scenario.chain_range_units is None, scenario.mode
+    if hasattr(scenario, "connecting"):  # a flight is a contact use
+        if "Projectile" in hit or "Projectile" not in types or scenario.connecting is not None:
+            return scenario, hit, count
+        scenario, mode = Scenario(**{f.name: getattr(scenario, f.name) for f in fields(Scenario)}), "contact"
+    elif mode is None and not straight:
+        mode = "contact" if "Projectile" in types else "area"
+    elif mode is None:
+        try:
+            geom = geometry.skill_geometry(scorer.skill_geometry, build.skill, build.skill_level, part=build.part, supports=tuple(supports), own_area=True)
+        except ValueError:  # `evaluate` refuses it with the reason
+            return scenario, hit, count
+        mode = hit_kind.mode(types, hit, geom.radius_units is not None)
+    scenario = replace(scenario, mode=mode)
+    if mode == "contact" and straight and "Projectile" in types and "Projectile" not in hit:
+        scenario = primary_first(scenario)
+    return scenario, hit, count
+
+
+def primary_first(scenario):
+    """The scenario with its targets taken from the primary one outward, the order of `combat.projectile_flight`."""
+    first = next((p for p in scenario.places if p.name == scenario.primary), scenario.places[0])
+    return replace(scenario, places=(first, *(p for p in scenario.places if p is not first)), primary=first.name, origin=(first.x, first.y))
 
 
 def own_count(geo_snapshot, effect_id, level, part, count):

@@ -14,6 +14,8 @@ A further stat set takes the stats of the first one that it does not ignore. An 
 """
 from __future__ import annotations
 
+from . import projectile_count
+
 PROJECTILE, ARROWS, NOT_PROJECTILE = "base_is_projectile", "skill_can_fire_arrows", "is_not_projectile_override"
 MELEE, NOT_MELEE = "attack_is_melee_override", "attack_is_not_melee_override"
 READ = (PROJECTILE, ARROWS, NOT_PROJECTILE, MELEE, NOT_MELEE)
@@ -59,7 +61,15 @@ def mode(types, hit, radius):
 
 DECLARED = READER + "; changes the score of a declared layout (`score_delivery`) when a build adds a projectile or a target to pierce"
 # read, with a part of the rule left out
-OPEN = {"base_modifiers_to_number_of_projectiles_instead_apply_to_repeats": "the added projectiles repeat the skill instead: the repeats are not counted"}
+OPEN = {projectile_count.REPEATS: projectile_count.LEFT_OUT, projectile_count.DOUBLE: projectile_count.TOO_FAST}
+# Areas whose client text is a cone in front of the character. Its length is the radius stat; no data read so far gives its angle.
+CONES = {("FallingThunderPlayer", 1)}
+CONE = "the client hits a cone in front of the character, here a circle of its length around the aim: the number can be too high"
+
+
+def notes(skill, part, mode):
+    """What an area use of the stat set assumes about its shape, for `not_modelled`."""
+    return (CONE,) if mode == "area" and (skill, part) in CONES else ()
 
 
 def claims(proof):

@@ -2,10 +2,11 @@
 
 Executable, build 27491293, the same in 27615557: a use fires (its own count + the added ones) x the final multipliers (0x1cf7aa0, 0x1cf7880).
 
-* Without `base_is_projectile` and `show_number_of_projectiles` a stat set fires none (0x278f250): its hit is one contact, and nothing is added.
+* A stat set that fires no arrows and has neither `base_is_projectile` nor `show_number_of_projectiles` fires none (0x278f250, 0x27ecb00): its hit is one
+  contact, and nothing is added.
 * With a stat of `FIXED` it fires its own count, whatever a support, item or passive adds (0x278ee60).
 * `INSTEAD` hands the added ones to something else: more splits (0x278f9f0), more targets pierced (0x27b6660).
-* `DOUBLE`: two weapons double the count (0x278f040).
+* `DOUBLE`: a use with both hands doubles the count (0x278f040, 0x2642b10). The client's text of the stat: while dual wielding, spread over both weapons.
 """
 from __future__ import annotations
 
@@ -52,4 +53,15 @@ def of(stats, two_weapons=False, arrows=None):
     if stats is None:
         return Count()
     fixed = next((s for s in FIXED if s in stats), None)
-    return Count(any(s in stats for s in FIRES), fixed, INSTEAD.get(fixed), 2 if two_weapons and DOUBLE in stats else 1, arrows)
+    return Count(bool(arrows) or any(s in stats for s in FIRES), fixed, INSTEAD.get(fixed), 2 if two_weapons and DOUBLE in stats else 1, arrows)
+
+
+LEFT_OUT = "added projectiles repeat the skill instead: the repeats are not counted"
+TOO_FAST = "the lower attack speed of the skill while dual wielding is not read: the number is too high"
+
+
+def notes(count):
+    """What a result with this count leaves out, for its `not_modelled`."""
+    if count is None:
+        return ()
+    return (*((LEFT_OUT,) if count.fixed == REPEATS else ()), *((TOO_FAST,) if count.factor > 1 else ()))

@@ -271,11 +271,9 @@ GROUPS = [
     ("sound or camera", ("executable",), "where the reader tests it, it only plays or skips a sound or a screen shake",
      ["unique_rat_cage_chance_to_squeak_when_hit_by_fire_damage", "active_skill_disable_impact_audio",
       "damage_does_not_screenshake_on_crit", "skill_does_not_play_block_sound"]),
-    ("controls: how long a pressed key waits for its turn, whether the action may start in the aiming stance, and which weapon set an "
-     "action takes. None is a number of the action itself", ("executable",),
-     "the readers keep or drop a queued action, answer yes or no for the stance, or pick the weapon set",
-     ["action_allowed_queue_time_override_ms", "action_can_be_used_in_aiming_stance", "action_can_be_used_in_upward_aiming_stance",
-      "can_be_used_instantly_in_any_set"]),
+    ("controls: how long a pressed key waits for its turn, and whether the action may start in the aiming stance. Neither is a number "
+     "of the action itself", ("executable",), "the readers keep or drop a queued action, or answer yes or no for the stance",
+     ["action_allowed_queue_time_override_ms", "action_can_be_used_in_aiming_stance", "action_can_be_used_in_upward_aiming_stance"]),
 ]
 
 
