@@ -238,6 +238,7 @@ def skill_claims():
 
 MOVING_SKILLS = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "OPEN-SKILLS" / "moving.json"  # scripts/check_moving_skills.py
 OPEN_SKILLS = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "OPEN-SKILLS" / "census.json"  # scripts/refused_skills.py
+HIT_KIND = OPEN_SKILLS.parents[1] / "HIT-KIND" / "proof.json"  # the stats that tell a projectile, a melee hit and an arrow, by skill (#361)
 FUSED_SKILLS = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "FUSED-SKILLS" / "moving.json"  # scripts/check_fused_skills.py
 SKILL_KINDS = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "action-rules" / "real-score.json"
 MINION_SNAPSHOT = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "MINIONS" / "snapshot.json"
@@ -345,10 +346,11 @@ def flask_claims():
 def open_skill_claims(skills=()):
     """{effect id: {stat: (status, reader, reason)}} of the skills' own stats the opt-in of #391 reads for the time, the base damage and the needs of a use, from the
     recorded census. skills: the collection's."""
-    from pob2opt.combat import open_skills, repeats, weapon_needs
+    from pob2opt.combat import hit_kind, open_skills, repeats, weapon_needs
     out = open_skills.claims(json.loads(OPEN_SKILLS.read_text(encoding="utf-8"))["skills"])
     brought = weapon_needs.claims({s["id"]: s["stats"] for s in skills})  # attacks that bring their own weapon stats
-    for skill, rows in (*repeats.claims().items(), *brought.items()):  # channels and repeating skills
+    kinds = hit_kind.claims(json.loads(HIT_KIND.read_text(encoding="utf-8"))["proof"])
+    for skill, rows in (*repeats.claims().items(), *brought.items(), *kinds.items()):  # channels and repeating skills; projectile, melee, arrows (#361)
         out[skill] = {**out.get(skill, {}), **rows}
     return out
 

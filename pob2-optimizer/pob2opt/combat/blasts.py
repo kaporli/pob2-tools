@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from ..catalog import open_skills as catalog
+from . import hit_kind
 from .deployables import ANY_LIMIT, DOUBLE_LIMIT, TYPE_LIMITS
 from .open_skills import TOTEM, _round
 
@@ -129,6 +130,8 @@ def gate(record, stat, status, reader, reason):
     """The (status, reader, reason) of a skill's own stat, by what `scripts/check_fused_skills.py` measured. record: the skill's row there. A stat of the
     hit or of the delivery model is modeled when changing it changed the score. What another opt-in reads of a skill that itself needs the
     open skills snapshot is partial."""
+    if reader.startswith(hit_kind.READER) and not record.get("corpse"):  # its own run holds for these skills too (`scripts/check_hit_kind.py`)
+        return status, reader, reason
     if stat in record["hit"]:
         got = "modeled", READER if status == "missing" else reader, ""
     elif stat in record.get("default_only", ()):

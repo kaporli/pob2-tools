@@ -143,6 +143,21 @@
   }
  },
  "stats": {
+  "action_allowed_queue_time_override_ms": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
+  "action_can_be_used_in_aiming_stance": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
+  "action_can_be_used_in_upward_aiming_stance": {
+   "derived": [],
+   "feeds": [],
+   "read": true
+  },
   "active_skill_disable_impact_audio": {
    "derived": [],
    "feeds": [],

@@ -11,15 +11,15 @@ Steam build 27615557, schema `b7b9b258b4eab7631890c5d75814ca0b4b25aaea7470f6549e
 
 | Category | Coverage | modeled | modeled_declared | partial | conditional | neutral | ignored | gate | missing | non_scoring | server_side | Units |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| overall (pooled) | 42.69% | 12372 | 1421 | 4538 | 125 | 23 | 47 | 1 | 9337 | 1054 | 61 | 28979 |
-| skills | 10.52% | 798 | 516 | 1098 | 0 | 0 | 0 | 0 | 4462 | 711 | 4 | 7589 |
+| overall (pooled) | 42.82% | 12410 | 1441 | 4560 | 125 | 23 | 47 | 1 | 9199 | 1112 | 61 | 28979 |
+| skills | 11.02% | 836 | 536 | 1120 | 0 | 0 | 0 | 0 | 4324 | 769 | 4 | 7589 |
 | supports | 25.06% | 390 | 43 | 222 | 0 | 23 | 47 | 1 | 814 | 16 | 0 | 1556 |
 | mods | 55.46% | 7364 | 194 | 2135 | 69 | 0 | 0 | 0 | 3145 | 315 | 57 | 13279 |
 | passives | 58.28% | 3820 | 668 | 1083 | 56 | 0 | 0 | 0 | 916 | 12 | 0 | 6555 |
-| balanced (mean of the four) | 37.33% | | | | | | | | | | | |
-| mechanic families (mean) | 39.26% | | | | | | | | | | | |
+| balanced (mean of the four) | 37.45% | | | | | | | | | | | |
+| mechanic families (mean) | 39.35% | | | | | | | | | | | |
 
-Discovered (modeled, non_scoring or server_side): 46.54%, 13487 of 28979 units. skills 19.94%, supports 26.09%, mods 58.26%, passives 58.46%.
+Discovered (modeled, non_scoring or server_side): 46.87%, 13583 of 28979 units. skills 21.20%, supports 26.09%, mods 58.26%, passives 58.46%.
 
 ## Entities
 
@@ -39,12 +39,12 @@ Discovered (modeled, non_scoring or server_side): 46.54%, 13487 of 28979 units. 
 | skills | ascendancy triggered | 25.71% | 70 |
 | skills | gem delivery | 5.88% | 765 |
 | skills | gem effect | 10.42% | 777 |
-| skills | gem hit | 12.47% | 3480 |
+| skills | gem hit | 13.51% | 3480 |
 | skills | gem trigger | 32.73% | 55 |
 | skills | gem triggered | 0.00% | 77 |
 | skills | item delivery | 5.81% | 258 |
 | skills | item effect | 7.36% | 258 |
-| skills | item hit | 11.64% | 584 |
+| skills | item hit | 11.99% | 584 |
 | skills | item trigger | 21.74% | 23 |
 | skills | item triggered | 15.14% | 403 |
 | skills | passive delivery | 2.22% | 90 |
@@ -93,11 +93,11 @@ Discovered (modeled, non_scoring or server_side): 46.54%, 13487 of 28979 units. 
 | damage scaling and elemental rules | 82.23% | 2138 | 2600 | 86.38% |
 | minions and companions | 7.14% | 134 | 1876 | 10.13% |
 | life, mana and energy shield pools | 74.39% | 1214 | 1632 | 74.45% |
-| auras, buffs and reservation | 20.22% | 289 | 1429 | 28.97% |
-| skill timing: cooldown, duration, speed, cost | 40.75% | 553 | 1357 | 41.56% |
-| projectiles, chain and fork | 11.49% | 144 | 1253 | 14.92% |
+| auras, buffs and reservation | 20.22% | 289 | 1429 | 29.60% |
+| skill timing: cooldown, duration, speed, cost | 40.75% | 553 | 1357 | 42.30% |
+| projectiles, chain and fork | 14.60% | 183 | 1253 | 20.83% |
 | accuracy, hit chance and weapon rules | 70.85% | 875 | 1235 | 71.26% |
-| triggers and meta skills | 15.19% | 184 | 1211 | 23.29% |
+| triggers and meta skills | 15.19% | 184 | 1211 | 23.62% |
 | area, range and geometry | 25.35% | 293 | 1156 | 26.56% |
 | leech, regeneration and recovery | 57.08% | 629 | 1102 | 57.08% |
 | charges and resource economy | 32.20% | 332 | 1031 | 32.49% |
@@ -111,7 +111,7 @@ Discovered (modeled, non_scoring or server_side): 46.54%, 13487 of 28979 units. 
 | bleeding and poison | 47.28% | 321 | 679 | 47.28% |
 | curses, marks and warcries | 26.96% | 182 | 675 | 30.22% |
 | movement and travel | 21.31% | 133 | 624 | 21.47% |
-| item properties | 38.18% | 218 | 571 | 39.40% |
+| item properties | 38.00% | 217 | 571 | 39.23% |
 | map, atlas and league content | 29.76% | 158 | 531 | 56.12% |
 | block, parry and active defence | 65.62% | 315 | 480 | 66.04% |
 | critical strikes | 83.16% | 395 | 475 | 83.16% |
@@ -131,19 +131,19 @@ Discovered (modeled, non_scoring or server_side): 46.54%, 13487 of 28979 units. 
 | Rank | Work package | Stats | Units | Skills / supports / mods / passives | Most common reason |
 |---|---|---|---|---|---|
 | 1 | minions and companions | 617 | 1686 | 550 / 126 / 624 / 386 | minions and companions: the minion model does not read this stat |
-| 2 | auras, buffs and reservation | 534 | 1015 | 649 / 31 / 206 / 129 | auras, buffs and reservation: the engine has no effect model |
-| 3 | triggers and meta skills | 471 | 929 | 613 / 213 / 85 / 18 | triggers and meta skills: the engine has no delivery model |
+| 2 | auras, buffs and reservation | 533 | 1006 | 640 / 31 / 206 / 129 | auras, buffs and reservation: the engine has no effect model |
+| 3 | triggers and meta skills | 469 | 925 | 609 / 213 / 85 / 18 | triggers and meta skills: the engine has no delivery model |
 | 4 | charges and resource economy | 363 | 696 | 156 / 96 / 265 / 179 | no engine reader for this skill stat |
-| 5 | projectiles, chain and fork | 248 | 1066 | 626 / 83 / 237 / 120 | no engine reader for this skill stat |
-| 6 | totems, ballistae and banners | 246 | 546 | 297 / 54 / 45 / 150 | totems, ballistae and banners: the engine has no delivery model |
-| 7 | skill timing: cooldown, duration, speed, cost | 242 | 793 | 467 / 51 / 140 / 135 | reported by the timing score, no score number uses it |
+| 5 | totems, ballistae and banners | 246 | 546 | 297 / 54 / 45 / 150 | totems, ballistae and banners: the engine has no delivery model |
+| 6 | projectiles, chain and fork | 245 | 992 | 552 / 83 / 237 / 120 | no engine reader for this skill stat |
+| 7 | skill timing: cooldown, duration, speed, cost | 241 | 783 | 457 / 51 / 140 / 135 | reported by the timing score, no score number uses it |
 | 8 | shock, freeze, chill and electrocute | 207 | 414 | 58 / 48 / 160 / 148 | read for Chill; the other Slows are not modelled |
 | 9 | area, range and geometry | 202 | 849 | 484 / 48 / 160 / 157 | no engine reader for this skill stat |
 | 10 | bleeding and poison | 199 | 358 | 86 / 27 / 168 / 77 | open subject |
 | 11 | stun, pin and crowd control | 196 | 374 | 107 / 48 / 122 / 97 | no engine reader for this skill stat |
 | 12 | curses, marks and warcries | 191 | 471 | 227 / 39 / 121 / 84 | curses, marks and warcries: not read by the opt-in curse, mark and warcry models |
 | 13 | flasks and charms | 181 | 288 | 9 / 21 / 193 / 65 | item-local stat |
-| 14 | item properties | 170 | 346 | 111 / 34 / 160 / 41 | item-local stat |
+| 14 | item properties | 170 | 347 | 112 / 34 / 160 / 41 | item-local stat |
 | 15 | leech, regeneration and recovery | 150 | 473 | 7 / 21 / 369 / 76 | needs a declared kill rate (Scenario.kill_rate) or derive_kills |
 | 16 | granted skills and slots | 150 | 443 | 4 / 2 / 351 / 86 | item-local stat |
 | 17 | damage scaling and elemental rules | 140 | 354 | 151 / 12 / 104 / 87 | no reason |

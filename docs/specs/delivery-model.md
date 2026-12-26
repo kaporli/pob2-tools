@@ -27,7 +27,8 @@ Scope words map to ActiveSkillType ids: Attack, Spell, Bow (Arrows, Bow Attacks)
 
 Marked **client**, **model choice** or **declared**.
 
-* Mode (**declared**, default contact for a skill with the Projectile type, else area). An area use reads the area stats only; a contact use
+* Mode (**declared**, default contact for a skill with the Projectile type, else area; in the standard mode the blast of a projectile skill is an area
+  use, `docs/specs/hit-kind.md`). An area use reads the area stats only; a contact use
   reads the projectile, pierce, chain and fork stats only. A stat that changes nothing for the mode is listed as skipped, not consumed.
 * Counts (**model choice**: the skill's counts and the mods' add; floored at 1 projectile and at 0 pierce, chains and forks). Projectiles:
   skill count (or override) + added + Surpassing roll (**client**: floor(p/100) plus a p mod 100 chance) + 2 times the capped
@@ -75,8 +76,7 @@ Every vocabulary stat, the skill flags (`SKILL_STATS`) and the support stats rea
 (`SUPPORT_STATS`) are `partial` (`combat.delivery.partial_claims`, with the case as the reason): each is read only in a case (a skill kind,
 the Projectile type, a skill that can chain, an area or a contact use, a support that can support the skill), as the leech model counts
 its scoped stats. `claims()` (modeled) is empty.
-Recognition flags of a skill (`base_is_projectile`, `projectile_uses_contact_position`, `skill_can_fire_arrows`, ...) are not claimed:
-they only recognise a skill.
+In the standard mode the stat set, not the types, says whether a use fires projectiles or arrows and how many: `docs/specs/hit-kind.md`.
 
 ## Not modelled
 

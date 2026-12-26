@@ -8,7 +8,8 @@ down    a unit of a skill is partial when the mode has no clean number for it, w
         gap      the skill scores, but every stat set that does has a gap (`Score.not_covered`): all its units
         refused  the mode refuses every stat set: the units whose reader needs its hit (`ON_HIT`). The other readers (a buff, a curse, a trigger, a minion) do not
         part     another stat set has a clean number: only the stats that no such set holds, of the same readers
-radius  the second and third area radius count only where they move a score: as declared when the caller has to ask for that area.
+radius  the second and third area radius count only where they move a score: as declared when the caller has to ask for that area. The length of a cone the
+        engine takes for a circle is partial (`combat.hit_kind.CONES`).
 """
 from __future__ import annotations
 
@@ -38,7 +39,7 @@ GROUNDS = tuple((re.compile(text), needs, status, why) for text, needs, status, 
 ))
 # The readers that need a hit of the skill itself, by the start of their name. "Withered stacks of the aura" need none.
 ON_HIT = ("skill geometry", "skill damage levels", "skill conversions", "skill charges", "combat/open_skills.py", "delayed blasts", "crowd control rules", "elemental ailment model",
-          "combat/damage_matrix.py", "damage over time rules", "movement model")
+          "combat/damage_matrix.py", "damage over time rules", "movement model", "kind of the hit")
 DOT, AURA = "damage over time rules", "Withered stacks of the aura"
 RADII = {"active_skill_base_secondary_area_of_effect_radius": "secondary", "active_skill_base_tertiary_area_of_effect_radius": "tertiary"}
 GAP = "not covered yet: the standard mode scores this skill with a gap ({})"
@@ -96,7 +97,11 @@ class Skills:
         return PART.format("; ".join(part["why"])) if part and u["stat"] in part["stats"] else None
 
     def radius(self, u):
-        """(status, reason) of a second or third area radius that a hit reads, None for every other unit."""
+        """(status, reason) of a second or third area radius that a hit reads and of the length of a cone, None for every other unit."""
+        from pob2opt.catalog import skill_geometry
+        from pob2opt.combat import hit_kind
+        if u["stat"] == skill_geometry.RADIUS and any(u["entity"] == skill for skill, _ in hit_kind.CONES):
+            return "partial", hit_kind.CONE
         if u["stat"] not in RADII or not u["reader"].startswith(ON_HIT):
             return None
         name, how = RADII[u["stat"]], self.radii.get(u["entity"], {}).get(u["stat"], "no scored build")

@@ -302,6 +302,60 @@
   }
  },
  "stats": {
+  "action_allowed_queue_time_override_ms": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers keep or drop a queued action, or answer yes or no for the stance",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "controls: how long a pressed key waits for its turn, and whether the action may start in the aiming stance. Neither is a number of the action itself",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 17244
+   },
+   "status": "non_scoring"
+  },
+  "action_can_be_used_in_aiming_stance": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers keep or drop a queued action, or answer yes or no for the stance",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "controls: how long a pressed key waits for its turn, and whether the action may start in the aiming stance. Neither is a number of the action itself",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 17834
+   },
+   "status": "non_scoring"
+  },
+  "action_can_be_used_in_upward_aiming_stance": {
+   "evidence": [
+    {
+     "kind": "executable",
+     "note": "the readers keep or drop a queued action, or answer yes or no for the stance",
+     "ref": [
+      "1 function of the stat index, verdicts in scripts/stat_status_walk.py"
+     ]
+    }
+   ],
+   "reason": "controls: how long a pressed key waits for its turn, and whether the action may start in the aiming stance. Neither is a number of the action itself",
+   "search": {
+    "exe_mov_edx_functions": 1,
+    "exe_other_immediates": 0,
+    "index": 19405
+   },
+   "status": "non_scoring"
+  },
   "active_skill_disable_impact_audio": {
    "evidence": [
     {

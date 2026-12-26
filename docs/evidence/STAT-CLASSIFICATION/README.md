@@ -43,6 +43,14 @@ More rules, each with the unit it rests on (`needs_unit`: the build of the map f
 On modifiers it stays missing. All 305 units are small passives that give 5 to the attribute the player picks: a combat number, so its
 family is attributes and requirements.
 
+## Controls (#361)
+
+`controls`: three stats for how long a key press waits and whether an action may start in the aiming stance. None has a text. Their readers keep or drop a
+queued action, or answer yes or no.
+
+`can_be_used_instantly_in_any_set` is not among them and stays missing. Its reader picks the weapon set whose copy of the skill acts. Most skills with it
+load ammunition or reload, but Molten Forge's anvil hits, and there the set can decide which weapon deals the hit.
+
 ## The family "light, visuals and other utility"
 
 Its words (`display`, `dummy`, `visual`) also match stats that state a combat rule. `NOT_LIGHT` in `coverage_map.py` gives those the

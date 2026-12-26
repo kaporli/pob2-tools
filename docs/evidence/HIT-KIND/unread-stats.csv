@@ -1,0 +1,189 @@
+class,group,subject,stat,units,still_missing,named_in,skills
+a,projectile,barrage of a grenade or crossbow,projectiles_crossbow_barrage,9,9,catalog/delivery.py,ClusterGrenade ExplosiveGrenade FlashGrenade MeleeCrossbow MeleeGrenadeLauncher OilGrenade ...
+a,projectile,barrage of a grenade or crossbow,crossbow_barrage_attack_time_ratio_%,8,8,,ClusterGrenade ExplosiveGrenade FlashGrenade MeleeCrossbow OilGrenade ShockGrenade ...
+a,projectile,barrage of a grenade or crossbow,crossbow_barrage_debuff_duration_ms,1,1,,MeleeCrossbow
+a,projectile,barrage of a grenade or crossbow,crossbow_barrage_recoil_per_shot,1,1,,MeleeCrossbow
+a,projectile,barrage of a grenade or crossbow,projectiles_barrage,1,1,,OilBarrage
+a,projectile,kind of the hit and count,base_is_projectile,86,32,combat/hit_kind.py combat/projectile_count.py,AcidicConcoction Arc ArohonguiBloodMoon ArtilleryBallistaProjectile BallLightning BladeNova ...
+a,projectile,kind of the hit and count,skill_can_fire_arrows,21,1,combat/hit_kind.py,BlazingVortex ElectrocutingArrow EscapeShot FreezingSalvo GasArrow IceShot ...
+a,projectile,kind of the hit and count,base_modifiers_to_projectile_count_do_not_apply,3,2,combat/projectile_count.py,BlazingVortex HammerOfNgamahu TornadoShot
+a,projectile,kind of the hit and count,base_modifiers_to_number_of_projectiles_instead_apply_to_repeats,1,0,combat/hit_kind.py combat/projectile_count.py,FreezingSalvo
+a,projectile,kind of the hit and count,double_number_of_projectiles_from_dual_wielding,1,0,combat/projectile_count.py,MoltenBlast
+a,projectile,kind of the hit and count,modifiers_to_number_of_projectiles_instead_apply_to_number_of_targets_projectile_pierces,1,1,combat/projectile_count.py,NightfallSoaringMidnight
+a,projectile,kind of the hit and count,modifiers_to_number_of_projectiles_instead_apply_to_splitting,1,0,catalog/action_stats.py combat/projectile_count.py combat/projectile_flight.py,CoilingBolts
+a,projectile,kind of the hit and count,show_number_of_projectiles,1,1,combat/projectile_count.py,Volcano
+a,projectile,"path, speed and range of a projectile",has_modular_projectiles_enabled,25,25,,BlazingVortex ElectrocutingArrow EscapeShot ExplosiveSpear GasArrow GlacialLance ...
+a,projectile,"path, speed and range of a projectile",active_skill_projectile_speed_+%_variation_final,12,12,,BladeNova ComboKnifeThrow EtherealKnives FallingThunder HammerOfNgamahu IceShot ...
+a,projectile,"path, speed and range of a projectile",projectiles_fire_at_ground,10,10,,ArohonguiBloodMoon Bonestorm CrushingEarth EscapeShot GasArrow HammerOfNgamahu ...
+a,projectile,"path, speed and range of a projectile",fixed_projectile_spread,9,9,,ClusterGrenade ExplosiveGrenade FlashGrenade MeleeGrenadeLauncher OilGrenade ShockGrenade ...
+a,projectile,"path, speed and range of a projectile",active_skill_projectile_speed_+%_variation_final_if_multiple_projectiles,8,8,,ClusterGrenade ExplosiveGrenade FlashGrenade MeleeGrenadeLauncher OilGrenade ShockGrenade ...
+a,projectile,"path, speed and range of a projectile",ballistic_projectiles_always_bounce,8,8,,ClusterGrenade ExplosiveGrenade FlashGrenade MeleeGrenadeLauncher OilGrenade ShockGrenade ...
+a,projectile,"path, speed and range of a projectile",projectile_ballistic_angle_from_reference_event,8,8,,ClusterGrenade ExplosiveGrenade FlashGrenade MeleeGrenadeLauncher OilGrenade ShockGrenade ...
+a,projectile,"path, speed and range of a projectile",subsequent_barraging_projectile_random_angle_based_on_distance_to_target_location_%,7,7,,ClusterGrenade ExplosiveGrenade FlashGrenade OilGrenade ShockGrenade SulphiteGrenade ...
+a,projectile,"path, speed and range of a projectile",projectile_behaviour_only_explode,5,5,,AcidicConcoction BleedingConcoction ExplosiveConcoction FulminatingConcoction ShatteringConcoction
+a,projectile,"path, speed and range of a projectile",projectile_maximum_range_override,5,5,,Fireball Firebolt HammerOfNgamahu MoltenBlast ShieldThrow
+a,projectile,"path, speed and range of a projectile",projectile_ballistic_angle_from_target_distance,4,4,,ClusterGrenade ExplosiveSpear OilBarrage StormLance
+a,projectile,"path, speed and range of a projectile",projectiles_nova,4,4,catalog/support_effects.py,ClusterGrenade HammerOfNgamahu PerfectSquall Spark
+a,projectile,"path, speed and range of a projectile",total_projectile_spread_angle_override,4,4,,EtherealKnives IceShot KnifeFlip PestilentVolley
+a,projectile,"path, speed and range of a projectile",minimum_per_projectile_spread_angle_degrees,3,3,,GlacialLance PerfectSquall Twister
+a,projectile,"path, speed and range of a projectile",active_skill_projectile_speed_+%_final,2,2,,EtherealKnives PerfectSquall
+a,projectile,"path, speed and range of a projectile",projectile_ballistic_angle_override,2,2,,EtherealKnives PestilentVolley
+a,projectile,"path, speed and range of a projectile",projectile_ballistic_gravity_override,2,2,,EtherealKnives PestilentVolley
+a,projectile,"path, speed and range of a projectile",projectile_distance_override,2,2,,EscapeShot LightningTendrils
+a,projectile,"path, speed and range of a projectile",projectile_maximum_downwards_angle_degrees,2,2,,Firebolt OilBarrage
+a,projectile,"path, speed and range of a projectile",projectiles_move_with_precise_movement,2,2,,ExplosiveSpear StormLance
+a,projectile,"path, speed and range of a projectile",projectiles_should_collide_with_flying_monsters,2,2,,FallingThunder Spark
+a,projectile,"path, speed and range of a projectile",active_skill_returning_projectile_speed_+%_final,1,1,,ShieldThrow
+a,projectile,"path, speed and range of a projectile",area_of_effect_radius_modifiers_apply_to_projectile_speed,1,1,,ClusterGrenade
+a,projectile,"path, speed and range of a projectile",barrage_base_spread_arc_override,1,1,,OilBarrage
+a,projectile,"path, speed and range of a projectile",base_projectile_speed_+%,1,1,,KnifeFlip
+a,projectile,"path, speed and range of a projectile",projectile_angle_variance,1,1,,ClusterGrenade
+a,projectile,"path, speed and range of a projectile",projectile_chain_from_terrain_chance_%,1,1,,ShieldThrow
+a,projectile,"path, speed and range of a projectile",projectile_distance_variance,1,1,,ClusterGrenade
+a,projectile,"path, speed and range of a projectile",projectile_firing_forward_distance_override,1,1,,EyeOfWinter
+a,projectile,"path, speed and range of a projectile",projectile_spread_radius,1,1,,IceShot
+a,projectile,"path, speed and range of a projectile",projectile_target_location_forward_variance,1,1,,EtherealKnives
+a,projectile,"path, speed and range of a projectile",projectiles_can_chain_off_to_a_random_direction,1,1,,CobraLash
+a,projectile,"path, speed and range of a projectile",projectiles_can_split_from_terrain,1,1,,LightningSpear
+a,projectile,"path, speed and range of a projectile",projectiles_fire_at_ground_unless_target_is_above,1,1,,EtherealKnives
+a,projectile,"path, speed and range of a projectile",random_projectile_direction,1,1,catalog/support_effects.py,FrostDarts
+a,projectile,start point and direction of a projectile,projectile_uses_contact_position,59,59,,Arc ArohonguiBloodMoon Bonestorm ChargedArcBolts ChargedSlash ClusterGrenade ...
+a,projectile,start point and direction of a projectile,projectile_uses_contact_direction,42,42,,Arc ChargedArcBolts ChargedSlash ClusterGrenade CobraLash ElectrocutingArrow ...
+a,projectile,start point and direction of a projectile,check_for_targets_between_initiator_and_projectile_source,38,38,,Arc ChargedArcBolts ChargedSlash CobraLash CoilingBolts DeathBlast ...
+a,projectile,start point and direction of a projectile,maintain_projectile_direction_when_using_contact_position,10,10,,Bonestorm CoilingBolts DeathBlast EssenceDrain Fireball Frostbolt ...
+a,projectile,start point and direction of a projectile,projectiles_not_offset,2,2,,ClusterGrenade Volcano
+a,area,"where the action starts (reach, step, dash)",melee_conditional_step_distance,63,63,catalog/movement.py,ArmourBreaker BearFuryOfTheMountain BearLandslide BearMaul BladeOfNight BladePlunge ...
+a,area,"where the action starts (reach, step, dash)",attack_maximum_action_distance_+,34,34,catalog/movement.py,AxeSlash BearLandslide BladeConduit BladeDance BladePlunge ClawRake ...
+a,area,"where the action starts (reach, step, dash)",melee_range_+,30,30,,AxeChop AxeHeavyCleave AxeSlash BladeDance BladeOfNight ChannelledBloodiedBlade ...
+a,area,"where the action starts (reach, step, dash)",base_melee_dash_range,29,29,,BladeOfNight BloodHunt CrushingFear CullTheWeak ElementalSiphon GatheringStorm ...
+a,area,"where the action starts (reach, step, dash)",action_required_target_facing_angle_tolerance_degrees,11,11,,ArtilleryBallistaProjectile ClusterGrenade ExplosiveGrenade FlashGrenade MeleeCrossbow MeleeGrenadeLauncher ...
+a,area,"where the action starts (reach, step, dash)",melee_dash_placement_added_range,10,10,,BladeOfNight CrushingFear ElementalSiphon KillingPalm MeleeDagger MeleeDaggerDagger ...
+a,area,"where the action starts (reach, step, dash)",melee_strike_bonus_attack_distance,8,8,,KineticOverload Parry ParryDagger ParryQuarterstaff ParrySword ParrySwordTwoHand ...
+a,area,"where the action starts (reach, step, dash)",main_hand_weapon_range_+,5,5,,GlacialLance LightningSpear SpearThrow Twister WhirlwindLance
+a,area,"where the action starts (reach, step, dash)",range_backflip_conditional_distance,4,4,,Comet HisFoulEmergence LightningConduit ToxicGrowth
+a,area,"where the action starts (reach, step, dash)",molten_blast_target_range,2,2,,HammerOfNgamahu MoltenBlast
+a,area,"where the action starts (reach, step, dash)",moving_melee_conditional_step_distance,2,2,,BearMaul LeapSlam
+a,area,"where the action starts (reach, step, dash)",plunging_blade_minimum_target_distance,2,2,,BladePlunge Earthrend
+a,area,"where the action starts (reach, step, dash)",use_melee_pattern_range,2,2,,ClawRake TripleSlash
+a,area,"where the action starts (reach, step, dash)",extra_distance_from_target_when_feral_invocated,1,1,,RollingMagma
+a,area,"where the action starts (reach, step, dash)",leap_maximum_allowed_path_distance,1,1,,Disengage
+a,area,"where the action starts (reach, step, dash)",lightning_strike_maximum_action_distance_+_when_empowered,1,1,,FallingThunder
+a,area,"where the action starts (reach, step, dash)",main_hand_base_maximum_attack_distance,1,1,,ArtilleryBallistaProjectile
+a,projectile,"where the action starts (reach, step, dash)",minimum_projectile_target_distance_+,1,1,,OilBarrage
+a,area,"where the action starts (reach, step, dash)",perfect_draw_minimum_dash_range,1,1,,PerfectDraw
+a,projectile,"where the action starts (reach, step, dash)",projectile_minimum_range,1,1,,ArtilleryBallistaProjectile
+a,area,"where the action starts (reach, step, dash)",spell_maximum_action_distance_+%,1,1,,FrostBomb
+a,area,"where the action starts (reach, step, dash)",vaulting_impact_short_animation_maximum_range,1,1,,VaultingImpact
+a,area,"where the action starts (reach, step, dash)",world_cutter_melee_range_+_per_stage,1,1,,Worldcutter
+b,area,one skill's or a few skills' own parameter,sand_disk_final_area_of_effect_+%_final,11,11,,ArcticCyclone BladePlunge ChannelledSandScour Cyclone GladiatorsProwess Melee1HSword ...
+b,projectile,one skill's or a few skills' own parameter,is_source_of_chaining_lightning_damage,8,8,,Arc BallLightning ChargedArcBolts ChargedSlash EmberFusillade LightningArrow ...
+b,area,one skill's or a few skills' own parameter,active_skill_aftershock_damage_+%_final,5,5,catalog/curse_warcry.py,BearFuryOfTheMountain ForgeHammer MoltenCrash StarbornOnslaught VolcanicFissure
+b,projectile,one skill's or a few skills' own parameter,blazing_cluster_maximum_number_of_projectiles_allowed,4,4,,ArohonguiBloodMoon EmberFusillade ScatteringCalamity ShardOfWinter
+b,area,one skill's or a few skills' own parameter,blazing_cluster_subsequent_targeting_radius,4,4,,ArohonguiBloodMoon EmberFusillade ScatteringCalamity ShardOfWinter
+b,area,one skill's or a few skills' own parameter,display_causes_shockwave_when_readied,4,4,,Melee1HSword Melee2HSword MeleeSwordShield MeleeSwordSword
+b,area,one skill's or a few skills' own parameter,frost_wall_maximum_life,4,4,,FangsOfAgnarDivide FrostWall FrozenLocus GrimPillars
+b,area,one skill's or a few skills' own parameter,wall_maximum_length,4,4,,FangsOfAgnarDivide FlameWall FrostWall ShieldWall
+b,area,one skill's or a few skills' own parameter,action_attack_or_cast_time_uses_animation_length,3,3,catalog/minion_skills.py combat/minion_effects.py combat/open_skills.py,FangsOfAgnarDivide SwordLeapSlash SwordLunge
+b,area,one skill's or a few skills' own parameter,aftershock_delay_ms,3,3,,BearRampage FuriousSlam SuperchargedSlam
+b,area,one skill's or a few skills' own parameter,base_additional_damage_from_distance_+%_final,3,3,,Rake ShieldCharge TasaliosCharge
+b,projectile,one skill's or a few skills' own parameter,blazing_cluster_delay_between_projectiles_ms,3,3,,ArohonguiBloodMoon EmberFusillade ShardOfWinter
+b,area,one skill's or a few skills' own parameter,cascade_aftershock_angle_offset_override,3,3,,FuriousSlam Stampede Sunder
+b,area,one skill's or a few skills' own parameter,cascade_aftershock_spacing_area_%_override,3,3,,FuriousSlam Stampede Sunder
+b,projectile,one skill's or a few skills' own parameter,ethereal_knives_blade_left_in_ground_for_every_X_projectiles,3,3,,BladeNova ComboKnifeThrow KnifeFlip
+b,projectile,one skill's or a few skills' own parameter,tornado_shot_projectile_range,3,3,,BlazingVortex MutewindTempest TornadoShot
+b,area,one skill's or a few skills' own parameter,wall_expand_delay_ms,3,3,,FangsOfAgnarDivide FrostWall ShieldWall
+b,area,one skill's or a few skills' own parameter,active_skill_cone_angle,2,2,,CandlemakersIncinerate Incinerate
+b,projectile,one skill's or a few skills' own parameter,active_skill_projectile_count_+%_final_while_dual_wielding,2,2,chayula/live_mechanics.py combat/projectile_count.py,EtherealKnives WhirlingBlades
+b,area,one skill's or a few skills' own parameter,cascade_aftershock_additional_offset_distance,2,2,,FallingThunder RollingSlam
+b,area,one skill's or a few skills' own parameter,cascade_attack_base_total_distance,2,2,,GlacialCascade StormBlade
+b,area,one skill's or a few skills' own parameter,cascade_attack_starting_distance_offset,2,2,,GlacialCascade StormBlade
+b,area,one skill's or a few skills' own parameter,destroy_frost_wall_segment_on_hit,2,2,,FangsOfAgnarDivide GlacialCascade
+b,area,one skill's or a few skills' own parameter,fissures_nova,2,2,,BladePlunge StarbornOnslaught
+b,area,one skill's or a few skills' own parameter,frost_wall_damage_taken_+%_final_from_enemies,2,2,,FrozenLocus GrimPillars
+b,area,one skill's or a few skills' own parameter,glacial_cascade_attack_final_spike_rect_length,2,2,,GlacialCascade StormBlade
+b,projectile,one skill's or a few skills' own parameter,ice_volcano_eruption_additional_ice_fragment_projectiles,2,2,,AscendancyFragmentsOfThePast FragmentsOfThePast
+b,projectile,one skill's or a few skills' own parameter,ice_volcano_fires_projectiles_every_x_ms,2,2,,AscendancyFragmentsOfThePast FragmentsOfThePast
+b,projectile,one skill's or a few skills' own parameter,lightning_rod_number_of_chains_allowed,2,2,,LightningRod ShockchainArrow
+b,projectile,one skill's or a few skills' own parameter,molten_blast_projectile_speed_as_%_of_attack_time,2,2,,HammerOfNgamahu MoltenBlast
+b,area,one skill's or a few skills' own parameter,sandstorm_swipe_storm_radius_+_per_stage,2,2,,WhirlingSlash WhirlwindLance
+b,area,one skill's or a few skills' own parameter,spread_contagion_base_radius_when_using_corpse,2,2,,CorpseCloud DetonateDead
+b,area,one skill's or a few skills' own parameter,sunder_shockwave_limit_per_cascade,2,2,,BearLandslide Sunder
+b,area,one skill's or a few skills' own parameter,sunder_wave_radius_+_per_step,2,2,,BearLandslide Sunder
+b,projectile,one skill's or a few skills' own parameter,tornado_shot_projectile_damage_+%_final,2,2,catalog/dot_rules.py,BlazingVortex TornadoShot
+b,area,one skill's or a few skills' own parameter,use_time_+_ms_if_shapeshift_required,2,2,,BearMaul FuriousSlam
+b,area,one skill's or a few skills' own parameter,winter_fusillade_radius_+_per_stage,2,2,,ArohonguiBloodMoon ShardOfWinter
+b,area,one skill's or a few skills' own parameter,active_skill_base_travel_distance,1,1,,BatwingBrume
+b,area,one skill's or a few skills' own parameter,active_skill_cone_pullback_%,1,1,,WingBlast
+b,projectile,one skill's or a few skills' own parameter,active_skill_damage_+%_final_per_time_chained,1,1,,Exsanguinate
+b,area,one skill's or a few skills' own parameter,aftershock_radius_+_per_previous_aftershock,1,1,,SuperchargedSlam
+b,area,one skill's or a few skills' own parameter,awakened_forest_area_of_effect_+%_final_when_wet,1,1,,ThrashingVines
+b,projectile,one skill's or a few skills' own parameter,base_number_of_allowed_bone_storm_projectiles,1,1,,Bonestorm
+b,projectile,one skill's or a few skills' own parameter,base_number_of_arrow_rains_allowed,1,1,,RainOfArrows
+b,projectile,one skill's or a few skills' own parameter,base_number_of_projectiles_in_spiral_nova,1,1,,BladeNova
+b,area,one skill's or a few skills' own parameter,base_number_of_shield_walls_allowed,1,1,,ShieldWall
+b,area,one skill's or a few skills' own parameter,bell_distance_limit_for_recall,1,1,,TempestBell
+b,area,one skill's or a few skills' own parameter,bell_shockwave_cooldown_ms,1,1,catalog/resources.py combat/resources.py,TempestBell
+b,area,one skill's or a few skills' own parameter,bone_spear_target_rectangle_length,1,1,,Bonestorm
+b,area,one skill's or a few skills' own parameter,boneshatter_damage_+%_final_if_created_from_unique,1,1,,Boneshatter
+b,area,one skill's or a few skills' own parameter,comet_fall_time_uses_animation_length,1,1,,HisFoulEmergence
+b,projectile,one skill's or a few skills' own parameter,crossbow_ammo_has_no_ammo,1,1,,CrossbowRequiemAmmo
+b,projectile,one skill's or a few skills' own parameter,crossbow_ammo_is_temporary,1,1,,CrossbowRequiemAmmo
+b,projectile,one skill's or a few skills' own parameter,crossbow_ammo_skill_does_not_transition,1,1,,CrossbowRequiemAmmo
+b,area,one skill's or a few skills' own parameter,disengage_cone_angle,1,1,,Disengage
+b,area,one skill's or a few skills' own parameter,disengage_cone_radius,1,1,,Disengage
+b,area,one skill's or a few skills' own parameter,empyrean_descent_secondary_explosions_inner_radius,1,1,,StarbornOnslaught
+b,area,one skill's or a few skills' own parameter,empyrean_descent_secondary_explosions_outer_radius,1,1,,StarbornOnslaught
+b,area,one skill's or a few skills' own parameter,eviscerate_base_zone_radius,1,1,,Eviscerate
+b,area,one skill's or a few skills' own parameter,eviscerate_radius_+%_per_kill,1,1,,Eviscerate
+b,area,one skill's or a few skills' own parameter,eviscerate_radius_+%_per_kill_maximum,1,1,,Eviscerate
+b,area,one skill's or a few skills' own parameter,exsanguinate_base_distance,1,1,,Exsanguinate
+b,area,one skill's or a few skills' own parameter,exsanguinate_base_secondary_distance,1,1,,Exsanguinate
+b,projectile,one skill's or a few skills' own parameter,flame_wall_maximum_added_fire_damage,1,1,,FlameWall
+b,projectile,one skill's or a few skills' own parameter,flame_wall_maximum_added_lightning_damage_to_add_to_projectile,1,1,,FlameWall
+b,projectile,one skill's or a few skills' own parameter,flame_wall_minimum_added_fire_damage,1,1,,FlameWall
+b,projectile,one skill's or a few skills' own parameter,flame_wall_minimum_added_lightning_damage_to_add_to_projectile,1,1,,FlameWall
+b,area,one skill's or a few skills' own parameter,ice_chunk_refire_search_radius,1,1,,WolfCrossSlash
+b,projectile,one skill's or a few skills' own parameter,is_cluster_grenade_bomblet,1,1,,ClusterGrenade
+b,projectile,one skill's or a few skills' own parameter,lightning_arrow_maximum_number_of_extra_targets,1,1,,LightningArrow
+b,projectile,one skill's or a few skills' own parameter,lightning_burst_display,1,1,,LightningSpear
+b,projectile,one skill's or a few skills' own parameter,num_additional_projectiles_per_darkness_consumed,1,1,,WhirlingBlades
+b,projectile,one skill's or a few skills' own parameter,number_of_vine_arrow_pod_allowed,1,1,,VineArrow
+b,area,one skill's or a few skills' own parameter,perforate_area_of_effect_+%_final_with_two_handed_weapon,1,1,,Perforate
+b,area,one skill's or a few skills' own parameter,primal_strikes_stag_is_scaled_with_area_of_effect,1,1,,PrimalStrikes
+b,projectile,one skill's or a few skills' own parameter,primal_strikes_stag_volley_delay_ms,1,1,,PrimalStrikes
+b,projectile,one skill's or a few skills' own parameter,primal_strikes_stag_volley_spacing,1,1,,PrimalStrikes
+b,projectile,one skill's or a few skills' own parameter,projectile_spiral_nova_angle,1,1,,BladeNova
+b,projectile,one skill's or a few skills' own parameter,projectile_spiral_nova_starting_angle_offset,1,1,,BladeNova
+b,projectile,one skill's or a few skills' own parameter,projectile_spiral_nova_time_ms,1,1,,BladeNova
+b,projectile,one skill's or a few skills' own parameter,rain_of_arrows_delay_per_arrow,1,1,,RainOfArrows
+b,projectile,one skill's or a few skills' own parameter,rain_of_arrows_target_delay_ms,1,1,,RainOfArrows
+b,area,one skill's or a few skills' own parameter,sand_vortex_duration_+%_final_per_newly_created_disk_radius,1,1,,Sandblast
+b,area,one skill's or a few skills' own parameter,sand_vortex_maximum_duration_+%_final_per_newly_created_disk_radius,1,1,,Sandblast
+b,area,one skill's or a few skills' own parameter,sandstorm_swipe_nova_radius_+,1,1,,WhirlwindLance
+b,area,one skill's or a few skills' own parameter,sandstorm_swipe_nova_radius_+_per_stage,1,1,,WhirlingSlash
+b,area,one skill's or a few skills' own parameter,shapeshift_minimum_channel_time_ms_+,1,1,,BearRampage
+b,area,one skill's or a few skills' own parameter,shattering_spite_area_+%_per_lance_with_at_least_5_lances,1,1,,ShatteringSpite
+b,projectile,one skill's or a few skills' own parameter,shield_throw_additional_flight_time_per_chain_ms,1,1,,ShieldThrow
+b,projectile,one skill's or a few skills' own parameter,shield_throw_projectile_speed_modifiers_apply_inversely_to_flight_time,1,1,,ShieldThrow
+b,area,one skill's or a few skills' own parameter,shield_wall_damage_+%_final_for_first_500_ms_when_not_killed_by_self,1,1,,ShieldWall
+b,area,one skill's or a few skills' own parameter,shield_wall_damage_+%_final_when_slammed,1,1,,ShieldWall
+b,area,one skill's or a few skills' own parameter,shield_wall_maximum_life,1,1,,ShieldWall
+b,projectile,one skill's or a few skills' own parameter,single_primary_projectile,1,1,,EyeOfWinter
+b,area,one skill's or a few skills' own parameter,skill_added_attack_time_by_distance_ms,1,1,catalog/movement.py catalog/open_skills.py combat/minion_effects.py combat/open_skills.py,WyvernDevour
+b,projectile,one skill's or a few skills' own parameter,skill_mortar_maximum_projectile_distance,1,1,,FrostDarts
+b,projectile,one skill's or a few skills' own parameter,skill_mortar_minimum_projectile_distance,1,1,,FrostDarts
+b,area,one skill's or a few skills' own parameter,snap_maximum_proliferation_depth,1,1,evaluation/dreamers_wrath_score.py,Snap
+b,area,one skill's or a few skills' own parameter,snap_proliferation_base_delay_ms,1,1,,Snap
+b,area,one skill's or a few skills' own parameter,snap_proliferation_delay_range_ms,1,1,,Snap
+b,area,one skill's or a few skills' own parameter,spark_min_time_between_target_clearing_ms,1,1,,Spark
+b,area,one skill's or a few skills' own parameter,spark_pathing_width_bounds,1,1,,Spark
+b,projectile,one skill's or a few skills' own parameter,spiral_throw_extra_return_distance_per_segment,1,1,,SpiralThrow
+b,projectile,one skill's or a few skills' own parameter,spiral_throw_minimum_%_distance_before_returning,1,1,,SpiralThrow
+b,area,one skill's or a few skills' own parameter,spiral_throw_starting_distance_offset,1,1,,SpiralThrow
+b,area,one skill's or a few skills' own parameter,spiral_throw_total_distance_out,1,1,,SpiralThrow
+b,area,one skill's or a few skills' own parameter,titan_hand_distance_limit_for_recall,1,1,,RedbladeForge
+b,projectile,one skill's or a few skills' own parameter,vine_arrow_area_of_effect_+%_final_when_wet,1,1,,VineArrow
+b,projectile,one skill's or a few skills' own parameter,volcano_fires_projectiles_every_x_ms,1,1,,Volcano
+b,projectile,one skill's or a few skills' own parameter,volcano_initial_explosion_number_of_additional_projectiles_per_additional_stage,1,1,,Volcano
+b,area,one skill's or a few skills' own parameter,walking_calamity_meteor_frequency_+%_per_enemy_in_walking_calamity_radius,1,1,,WalkingCalamity
+b,area,one skill's or a few skills' own parameter,wing_blast_shockwave_damage_+%_final_if_created_from_unique,1,1,,WingBlast

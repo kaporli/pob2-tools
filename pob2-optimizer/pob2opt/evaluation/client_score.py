@@ -1495,7 +1495,7 @@ class ClientScorer:
         weapon = next((w["class_id"] for w in self.weapons if any(i.get("base_id") == w["base_id"] and i.get("slot") == "Weapon 1"
                                                                   for i in build.items)), None)
         dealt = stun_module.hit_averages(probe["ailment_hit"][0], probe["ailment_hit"][1], enemy.enemy, self.rules)
-        return elemental_module.inflicted(self.elemental, (build.skill, build.skill_level, build.part), self.replay.skill_tags(build.skill),
+        return elemental_module.inflicted(self.elemental, (build.skill, build.skill_level, build.part), self.replay.hit_tags(build),
                                           weapon, rows, hit, scenario, dealt)
 
     def _stun_states(self, build, enemy, probe, stats, hit, scenario, out):
@@ -1505,7 +1505,7 @@ class ClientScorer:
         why = ("needs the stun snapshot (stun=, catalog.stun)" if self.stun is None
                else "needs Build.enemy_level" if build.enemy_level is None else "")
         if not why:
-            tags = self.replay.skill_tags(build.skill)
+            tags = self.replay.hit_tags(build)
             weapon = next((w for w in self.weapons if any(i.get("base_id") == w["base_id"] and i.get("slot") == "Weapon 1"
                                                           for i in build.items)), None)
             inp = stun_module.read_stats(self.stun, list(stats), "Melee" in tags, "Projectile" in tags, weapon["class_id"] if weapon else None,
@@ -1614,20 +1614,20 @@ class ClientScorer:
         community = self._score(build, enemy, probe)
         if community.status != "scored":
             return DeliveryScore(community, "refused", reasons=("community score refused",) + tuple(community.reasons), rule=rule)
-        types = self.replay.skill_tags(build.skill)
+        supports = build.supports if supports is None else supports
         opts = modifiers.options_of(self.passives, build.class_name, build.ascendancy)
         raw = mana_model.raw_stats(self.passives, self.gear, tuple(build.nodes), tuple(build.items), **opts)
         rows = list(raw) + [tuple(r) for r in scenario.stats]
         from ..combat import delivery as delivery_module, projectile_flight
-        evaluate = delivery_module.evaluate
+        evaluate, (scenario, types, count) = delivery_module.evaluate, delivery_module.kind_of(self, build, scenario, supports)
         flight = projectile_flight.of(scenario, types) if self.actions is not None or isinstance(scenario, projectile_flight.Scenario) else None
         if flight is not None:  # the client's own order of flight events
             scenario, rows, rule, evaluate = flight, rows + self._action_rows(build, scenario.stats, supports), rule + "+flight", projectile_flight.evaluate
-        each = self.delivery, self.skill_geometry, build.skill, build.skill_level, build.part, build.supports if supports is None else supports, rows, types, scenario
+        each = self.delivery, self.skill_geometry, build.skill, build.skill_level, build.part, supports, rows, types, scenario
         try:
-            got, cap = evaluate(*each), delivery_module.shot_cap(self.delivery, build.skill, build.part, community.rate, probe.get("bound"))
+            got, cap = evaluate(*each, count=count), delivery_module.shot_cap(self.delivery, build.skill, build.part, community.rate, probe.get("bound"))
             if cap is not None:  # a grenade: each projectile needs a use of the cooldown
-                got = delivery_module.held_back(got, evaluate(*each, single=True), cap, self.delivery["stats"])
+                got = delivery_module.held_back(got, evaluate(*each, single=True, count=count), cap, self.delivery["stats"])
         except ValueError as exc:
             return DeliveryScore(community, "refused", reasons=(str(exc),), rule=rule)
         cov, moved = self._coverage_with_ailments(community, got["consumed"], delivery_module.ROW_NAMES)
@@ -1640,6 +1640,9 @@ class ClientScorer:
             not_modelled = projectile_flight.NOT_MODELLED + not_modelled[2:]
         if cap is not None:
             not_modelled += ("the time between the grenades of one attack: not covered yet",)
+        if count is not None:
+            from ..combat import hit_kind, projectile_count
+            not_modelled += (*projectile_count.notes(count), *hit_kind.notes(build.skill, build.part, got["mode"]))
         out = DeliveryScore(community, "scored", community.dps * hits["primary"], community.dps * hits["total"], got["mode"],
                             hits, got["expected"], got["radius_units"], got["shotgun"], got["consumed"], got["skipped"], moved,
                             cov, cov >= self.threshold, not_modelled, (), rule)

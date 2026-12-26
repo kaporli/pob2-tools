@@ -108,6 +108,7 @@ def test_a_refused_skill_loses_what_only_its_hit_reads():
     u = unit("", status="modeled")
     assert run(u, refused=no) == ("partial", "down") and u["reason"] == su.REFUSED.format("why")
     assert run(unit(), refused=no, skills={"Boom": ["s"]}) == ("partial", None)
+    assert run(unit("", status="modeled_declared", reader="kind of the hit"), refused=no) == ("partial", "down")
     for reader in ("held buffs model", "curse model", "triggered skill model (opt-in, score_triggered): skill geometry", su.DOT + ": " + su.AURA):
         assert run(unit("", status="modeled", reader=reader), refused=no) == ("modeled", None)
 
@@ -140,6 +141,15 @@ def test_a_skill_the_bench_never_scored_is_not_covered():
 def test_a_second_or_third_radius_counts_where_it_moves_a_score(stat, how, got):
     assert run(unit("", status="modeled", stat=stat), radii={"Boom": {stat: how}} if how else {}) == got
     assert run(unit("", status="modeled", stat=stat, reader="curse model")) == ("modeled", None)  # the area of the curse, not of a hit
+
+
+def test_the_length_of_a_cone_taken_for_a_circle_is_partial():
+    from pob2opt.catalog.skill_geometry import RADIUS
+    from pob2opt.combat import hit_kind
+    skill = next(iter(hit_kind.CONES))[0]
+    u = unit("", status="modeled", entity=skill, stat=RADIUS)
+    assert run(u, known=(skill,)) == ("partial", "down") and u["reason"] == hit_kind.CONE
+    assert run(unit("", status="modeled", stat=RADIUS)) == ("modeled", None)
 
 
 def test_a_radius_that_goes_up_is_declared_too():
