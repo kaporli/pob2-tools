@@ -57,7 +57,8 @@ def of(stats, two_weapons=False, arrows=None):
 
 
 LEFT_OUT = "added projectiles repeat the skill instead: the repeats are not counted"
-TOO_FAST = "the lower attack speed of the skill while dual wielding is not read: the number is too high"
+TOO_FAST = ("twice the projectiles while dual wielding, from the text of the stat; the lower attack speed of the skill while dual wielding is not read: "
+            "the number is too high")
 
 
 def notes(count):

@@ -253,6 +253,9 @@ def test_two_weapons_double_the_projectiles_a_use_fires():
     doubled = P, projectile_count.DOUBLE
     assert delivered(doubled, ONE, **pair)[1] == 4 and delivered((P,), ONE, **pair)[1] == 2
     assert delivered(doubled, ONE, weapon="One Hand Mace")[1] == 2
+    s = opens.opened(stats=doubled, tags=("Projectile",), weapon="One Hand Mace")
+    for hands in (("Weapon 1",), ("Weapon 2",), ()):  # two weapons worn, not both declared to hit
+        assert s.score(build(items=pair["items"], hands=hands), profile()).status == "refused"
     assert not hit_kind.dual(["One Hand Mace", "Sceptre"]) and not hit_kind.dual(["One Hand Mace"])
 
 
@@ -315,6 +318,10 @@ def test_the_coverage_map_takes_the_claims_of_the_run():
     got = coverage_map.open_skill_claims()
     for skill, rows in hit_kind.claims(PROOF["proof"]).items():
         assert rows.items() <= got[skill].items(), skill
+
+
+def test_every_probe_of_the_run_measures_something():
+    assert set(PROOF["states"]) == set(check_hit_kind.STATES) and set(check_hit_kind.DAMAGE) <= set(PROOF["moved"])
 
 
 def test_the_layout_numbers_can_be_recomputed_and_no_primary_target_is_lost():

@@ -39,7 +39,8 @@ stats ask the skill.
 an area is an area use: it is the blast, and hits every target in its radius. A target still takes one hit of a use.
 
 Without an area, or when the caller declares a contact use, such a hit lands on the primary target first and then on the targets nearest to it, the order of
-the flight model. It is not a projectile, so it takes no added ones. A declared path or chain range keeps the order of that path.
+the flight model. It is not a projectile, so it takes no added ones. A flight scenario for it becomes such a contact use (`misses_meet_terrain` has no meaning
+there) and is refused when it says how many projectiles connect. A declared path or chain range keeps the order of that path.
 
 ## Assumptions
 
@@ -49,7 +50,8 @@ the flight model. It is not a projectile, so it takes no added ones. A declared 
 - Freezing Salvo hands added projectiles to repeats: it gets none, and the repeats are not counted. `partial`, and the result says so. Not a lower bound, since
   the layout itself is a ceiling.
 - Molten Blast doubles with a martial weapon in each hand. Nothing in the executable's readable code sets the two hand flags the client asks. The stat's own text
-  names dual wielding and spreads the projectiles over both weapons, so that is the condition used. Its 15% lower attack speed while dual wielding is not read:
+  names dual wielding and spreads the projectiles over both weapons, so that is the condition used. A build with two weapons that declares one hand or none is
+  refused before that. Its 15% lower attack speed while dual wielding is not read:
   the doubled number is too high. `partial`, and the result says so.
 - Falling Thunder hits a cone in front of the character. The client gives the length (its area radius) and no angle was found, so it is a circle of that length
   around the aim. The number can be too high. `partial`, and the result says so.

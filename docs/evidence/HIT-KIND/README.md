@@ -60,6 +60,8 @@ readers, and none covers a unit counted here.
 | Concussive Trap 1 | same | 37.59 to 75.18 | 37.59 to 225.54 | same |
 | Concussive Trap 2 | same | 183.00 to 366.01 | 183.00 to 915.02 | same |
 
+- A flight scenario that says how many projectiles connect (`connecting`) is refused for a hit that is no projectile (Volcano, Charged Slash 1). It scored on
+  main. No run here has one.
 - Heavy Stun of a bare build: 12 rows. A melee hit builds half as much again, so Blade Conduit, Righteous Descent and Tasalio's Charge gain it (0.52% to 0.78% of
   the poise per hit for the first) and the thrown parts of Charged Slash, Hammer of Ngamahu, and Guillotine Drop and Viridis' Wrath with a Bow lose it.
 - With a stun, pin or shock stat for projectile or melee hits: 33, 12, 24 and 23 rows, the same skills in the same direction as the damage below.
